@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useDeleteDnsRecord } from '@/queries/dns'
@@ -50,21 +43,22 @@ export function RecordDeleteDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {needForce
-              ? t('records.managedTitle')
-              : t('records.deleteTitle', {
-                  name: record.name,
-                  type: record.type,
-                })}
-          </DialogTitle>
-          <DialogDescription>
-            {needForce ? t('records.managedBody') : t('records.deleteLead')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="sm"
+      title={
+        needForce
+          ? t('records.managedTitle')
+          : t('records.deleteTitle', {
+              name: record.name,
+              type: record.type,
+            })
+      }
+      subtitle={needForce ? t('records.managedBody') : t('records.deleteLead')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {needForce ? null : (
           <div className="space-y-1.5">
             <Label htmlFor="dnsp-record-confirm">
@@ -83,7 +77,7 @@ export function RecordDeleteDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('records.cancel')}
           </Button>
@@ -94,8 +88,8 @@ export function RecordDeleteDialog({
           >
             {needForce ? t('records.forceConfirm') : t('records.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

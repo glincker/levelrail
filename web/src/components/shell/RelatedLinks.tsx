@@ -2,8 +2,22 @@ import { Component, type ReactNode } from 'react'
 import { Link, useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
+import { useExperimentalFeatures } from '@/hooks/useExperimental'
+import { isFeatureVisible, type ExperimentalFeature } from '@/lib/experimental'
 import { relatedLinksFor } from '@/lib/relatedLinks'
 import { cn } from '@/lib/utils'
+
+// Only gated entries read the feature list, so other pages need no query.
+function Gated({
+  feature,
+  children,
+}: {
+  feature: ExperimentalFeature
+  children: ReactNode
+}) {
+  const enabled = useExperimentalFeatures()
+  return isFeatureVisible(feature, enabled) ? children : null
+}
 
 function RelatedLinksInner({ className }: { className?: string }) {
   const { t } = useTranslation('relatedLinks')
@@ -18,20 +32,29 @@ function RelatedLinksInner({ className }: { className?: string }) {
         <li className="text-xs font-medium text-muted-foreground">
           {t('heading')}
         </li>
-        {entries.map((e) => (
-          <li key={`${e.to}-${e.labelKey}`}>
-            <Link
-              to={e.to}
-              params={e.inheritParams ? true : undefined}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
-              )}
-            >
-              {t(`links.${e.labelKey}`)}
-              <ArrowRightGlassIcon size="1.2em" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
+        {entries.map((e) => {
+          const item = (
+            <li key={`${e.to}-${e.labelKey}`}>
+              <Link
+                to={e.to}
+                params={e.inheritParams ? true : undefined}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
+                )}
+              >
+                {t(`links.${e.labelKey}`)}
+                <ArrowRightGlassIcon size="1.2em" aria-hidden="true" />
+              </Link>
+            </li>
+          )
+          return e.feature ? (
+            <Gated key={`${e.to}-${e.labelKey}`} feature={e.feature}>
+              {item}
+            </Gated>
+          ) : (
+            item
+          )
+        })}
       </ul>
     </nav>
   )

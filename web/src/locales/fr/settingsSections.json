@@ -87,12 +87,7 @@
         "none": "Aucun certificat émis pour l'instant",
         "summary": "{{healthy}} sur {{total}} en bon état",
         "attention": "{{count}} expirent bientôt ou ont expiré",
-        "manage": "Gérer",
-        "healthy": "Valide",
-        "expiringSoon": "Expire bientôt",
-        "expired": "Expiré",
-        "expiresOn": "Expire le {{date}}",
-        "expiredOn": "Expiré le {{date}}"
+        "manage": "Gérer"
       },
       "secrets": {
         "title": "Secrets et clés",

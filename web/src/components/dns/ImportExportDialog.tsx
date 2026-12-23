@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -78,14 +72,15 @@ export function ImportExportDialog({
     (!replace || confirm === zoneName)
 
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('import.title')}</DialogTitle>
-          <DialogDescription>
-            {t('import.lead', { zone: zoneName })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="md"
+      title={t('import.title')}
+      subtitle={t('import.lead', { zone: zoneName })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <Tabs defaultValue="import">
           <TabsList>
             <TabsTrigger value="import">{t('import.tabImport')}</TabsTrigger>
@@ -185,7 +180,7 @@ export function ImportExportDialog({
             </div>
           </TabsContent>
         </Tabs>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

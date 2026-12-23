@@ -2,15 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RestoreGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -121,16 +113,24 @@ export function PITRPostgresRestoreDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="outline" size="sm" disabled={!canRestore} />}
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canRestore}
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <RestoreGlassIcon className="size-5" aria-hidden="true" />
         {t('pitrPostgres.restoreButton')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5">
             {asNew ? null : (
               <TriangleAlertGlassIcon
                 className="size-6 text-tone-warning"
@@ -138,143 +138,150 @@ export function PITRPostgresRestoreDialog({
               />
             )}
             {t('pitrPostgres.title', { name: databaseName })}
-          </DialogTitle>
-          <DialogDescription>
-            {asNew
-              ? t('pitrPostgres.newDescription', { name: databaseName })
-              : t('pitrPostgres.inPlaceDescription', { name: databaseName })}
-          </DialogDescription>
-        </DialogHeader>
+          </span>
+        }
+        subtitle={
+          asNew
+            ? t('pitrPostgres.newDescription', { name: databaseName })
+            : t('pitrPostgres.inPlaceDescription', { name: databaseName })
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {newAllowed ? (
+            <RadioGroup
+              aria-label={t('pitrPostgres.modeLabel')}
+              className="flex flex-wrap gap-4"
+              value={mode}
+              onValueChange={(value) => {
+                setChosenMode(
+                  value === 'in_place' ? 'in_place' : 'new_database',
+                )
+              }}
+            >
+              {(['new_database', 'in_place'] as const).map((value) => (
+                <label key={value} className="flex items-center gap-2 text-sm">
+                  <RadioGroupItem value={value} />
+                  {t(`pitrPostgres.mode.${value}`)}
+                </label>
+              ))}
+            </RadioGroup>
+          ) : null}
 
-        {newAllowed ? (
-          <RadioGroup
-            aria-label={t('pitrPostgres.modeLabel')}
-            className="flex flex-wrap gap-4"
-            value={mode}
-            onValueChange={(value) => {
-              setChosenMode(value === 'in_place' ? 'in_place' : 'new_database')
-            }}
-          >
-            {(['new_database', 'in_place'] as const).map((value) => (
-              <label key={value} className="flex items-center gap-2 text-sm">
-                <RadioGroupItem value={value} />
-                {t(`pitrPostgres.mode.${value}`)}
-              </label>
-            ))}
-          </RadioGroup>
-        ) : null}
+          <Field>
+            <FieldLabel htmlFor="pitr-target-time">
+              {t('pitrPostgres.restoreTo')}
+            </FieldLabel>
+            <Input
+              id="pitr-target-time"
+              type="datetime-local"
+              step={1}
+              min={start ? isoToLocalInputValue(start) : undefined}
+              max={end ? isoToLocalInputValue(end) : undefined}
+              aria-invalid={outside}
+              value={targetLocal}
+              onChange={(event) => {
+                setTargetLocal(event.target.value)
+              }}
+            />
+            <FieldDescription>
+              {start && end
+                ? t('pitrPostgres.window', {
+                    start: formatDate(start, '-'),
+                    end: formatDate(end, '-'),
+                  })
+                : null}
+            </FieldDescription>
+          </Field>
 
-        <Field>
-          <FieldLabel htmlFor="pitr-target-time">
-            {t('pitrPostgres.restoreTo')}
-          </FieldLabel>
-          <Input
-            id="pitr-target-time"
-            type="datetime-local"
-            step={1}
-            min={start ? isoToLocalInputValue(start) : undefined}
-            max={end ? isoToLocalInputValue(end) : undefined}
-            aria-invalid={outside}
-            value={targetLocal}
-            onChange={(event) => {
-              setTargetLocal(event.target.value)
-            }}
-          />
-          <FieldDescription>
-            {start && end
-              ? t('pitrPostgres.window', {
-                  start: formatDate(start, '-'),
-                  end: formatDate(end, '-'),
-                })
-              : null}
-          </FieldDescription>
-        </Field>
-
-        {outside ? (
-          <p role="alert" className="text-xs text-destructive">
-            {t('pitrPostgres.outside')}
-          </p>
-        ) : null}
-        {targetISO && !outside ? (
-          chosenBackup ? (
-            <p className="text-xs text-muted-foreground">
-              {t('pitrPostgres.replayFrom', {
-                when: formatDate(chosenBackup.started_at, '-'),
-              })}
-            </p>
-          ) : (
+          {outside ? (
             <p role="alert" className="text-xs text-destructive">
-              {t('pitrPostgres.noBackup')}
+              {t('pitrPostgres.outside')}
             </p>
-          )
-        ) : null}
+          ) : null}
+          {targetISO && !outside ? (
+            chosenBackup ? (
+              <p className="text-xs text-muted-foreground">
+                {t('pitrPostgres.replayFrom', {
+                  when: formatDate(chosenBackup.started_at, '-'),
+                })}
+              </p>
+            ) : (
+              <p role="alert" className="text-xs text-destructive">
+                {t('pitrPostgres.noBackup')}
+              </p>
+            )
+          ) : null}
 
-        {asNew ? (
-          <Field>
-            <FieldLabel htmlFor="pitr-restore-new-name">
-              {t('pitrPostgres.newName')}
-            </FieldLabel>
-            <Input
-              id="pitr-restore-new-name"
-              autoComplete="off"
-              spellCheck={false}
-              value={newName}
-              onChange={(event) => {
-                setNewName(event.target.value)
+          {asNew ? (
+            <Field>
+              <FieldLabel htmlFor="pitr-restore-new-name">
+                {t('pitrPostgres.newName')}
+              </FieldLabel>
+              <Input
+                id="pitr-restore-new-name"
+                autoComplete="off"
+                spellCheck={false}
+                value={newName}
+                onChange={(event) => {
+                  setNewName(event.target.value)
+                }}
+              />
+              <FieldDescription>
+                {t('pitrPostgres.newNameHint')}
+              </FieldDescription>
+            </Field>
+          ) : (
+            <Field>
+              <FieldLabel htmlFor="pitr-restore-confirm-name">
+                {t('pitrPostgres.confirmLabel', { name: databaseName })}
+              </FieldLabel>
+              <Input
+                id="pitr-restore-confirm-name"
+                autoComplete="off"
+                spellCheck={false}
+                value={confirmText}
+                onChange={(event) => {
+                  setConfirmText(event.target.value)
+                }}
+              />
+            </Field>
+          )}
+
+          {triggerRestore.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {triggerRestore.error.message}
+            </p>
+          ) : null}
+
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
               }}
-            />
-            <FieldDescription>{t('pitrPostgres.newNameHint')}</FieldDescription>
-          </Field>
-        ) : (
-          <Field>
-            <FieldLabel htmlFor="pitr-restore-confirm-name">
-              {t('pitrPostgres.confirmLabel', { name: databaseName })}
-            </FieldLabel>
-            <Input
-              id="pitr-restore-confirm-name"
-              autoComplete="off"
-              spellCheck={false}
-              value={confirmText}
-              onChange={(event) => {
-                setConfirmText(event.target.value)
-              }}
-            />
-          </Field>
-        )}
-
-        {triggerRestore.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {triggerRestore.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('pitrPostgres.cancel')}
-          </Button>
-          <Button
-            type="button"
-            variant={asNew ? 'default' : 'destructive'}
-            disabled={
-              !ready || outside || !chosenBackup || triggerRestore.isPending
-            }
-            onClick={submit}
-          >
-            {triggerRestore.isPending
-              ? t('pitrPostgres.submitting')
-              : asNew
-                ? t('pitrPostgres.submitNew')
-                : t('pitrPostgres.submitInPlace')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            >
+              {t('pitrPostgres.cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant={asNew ? 'default' : 'destructive'}
+              disabled={
+                !ready || outside || !chosenBackup || triggerRestore.isPending
+              }
+              onClick={submit}
+            >
+              {triggerRestore.isPending
+                ? t('pitrPostgres.submitting')
+                : asNew
+                  ? t('pitrPostgres.submitNew')
+                  : t('pitrPostgres.submitInPlace')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

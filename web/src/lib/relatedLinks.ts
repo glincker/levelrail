@@ -1,4 +1,5 @@
 import type { FileRouteTypes } from '@/routeTree.gen'
+import type { ExperimentalFeature } from './experimental'
 import type relatedLinksEn from '../locales/en/relatedLinks.json'
 
 export type RelatedTo = FileRouteTypes['to']
@@ -9,11 +10,19 @@ export interface RelatedLinkEntry {
   labelKey: keyof (typeof relatedLinksEn)['links']
   /** Reuse the current route params (app name) for the target. */
   inheritParams?: boolean
+  /** Hide the link while this experimental feature is off. */
+  feature?: ExperimentalFeature
 }
 
 // Keys are route ids without a trailing slash; targets are static paths so
 // a removed route fails typecheck here.
 export const RELATED_LINKS: Readonly<Record<string, RelatedLinkEntry[]>> = {
+  '/settings/users': [
+    { to: '/settings/teams', labelKey: 'teams' },
+    { to: '/settings/roles', labelKey: 'roles', feature: 'access-roles' },
+    { to: '/settings/sso', labelKey: 'sso', feature: 'saml-scim' },
+    { to: '/settings/session-policy', labelKey: 'sessionPolicy' },
+  ],
   '/settings/account': [
     { to: '/settings/security', labelKey: 'security' },
     { to: '/settings/session-policy', labelKey: 'sessionPolicy' },

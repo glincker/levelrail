@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { usePurgeAuditLog } from '../queries/auditLog'
@@ -33,62 +25,70 @@ export function PurgeAuditLogDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
         Purge old entries
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
             Purge old audit log entries?
-          </DialogTitle>
-          <DialogDescription>
-            Deletes every audit log entry older than the configured retention
-            window (APP_AUDIT_LOG_RETENTION_DAYS, 90 days by default) right now,
-            instead of waiting for the next automatic sweep. This cannot be
-            undone.
-          </DialogDescription>
-        </DialogHeader>
-        {purgeAuditLog.isError ? (
-          <p className="text-sm text-destructive">
-            {purgeAuditLog.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={purgeAuditLog.isPending}
-            onClick={() => {
-              purgeAuditLog.mutate(undefined, {
-                onSuccess: (result) => {
-                  setOpen(false)
-                  toast.add({
-                    title: `Purged ${result.deleted} audit log ${result.deleted === 1 ? 'entry' : 'entries'}.`,
-                    type: 'success',
-                  })
-                },
-              })
-            }}
-          >
-            {purgeAuditLog.isPending ? 'Purging...' : 'Purge now'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle="Deletes every audit log entry older than the configured retention window (APP_AUDIT_LOG_RETENTION_DAYS, 90 days by default) right now, instead of waiting for the next automatic sweep. This cannot be undone."
+        focusBody
+      >
+        <div className="grid gap-4">
+          {purgeAuditLog.isError ? (
+            <p className="text-sm text-destructive">
+              {purgeAuditLog.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={purgeAuditLog.isPending}
+              onClick={() => {
+                purgeAuditLog.mutate(undefined, {
+                  onSuccess: (result) => {
+                    setOpen(false)
+                    toast.add({
+                      title: `Purged ${result.deleted} audit log ${result.deleted === 1 ? 'entry' : 'entries'}.`,
+                      type: 'success',
+                    })
+                  },
+                })
+              }}
+            >
+              {purgeAuditLog.isPending ? 'Purging...' : 'Purge now'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

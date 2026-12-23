@@ -673,7 +673,8 @@
     "needsAttention": "要対応",
     "needsAttentionTip": "保留中のデプロイ、実行中と異なるライブイメージ、直近のデプロイが失敗または拒否されたアプリです。選択すると表示します。",
     "deploys14": "デプロイ(14日間)",
-    "deploys14Tip": "直近14日間の、1日あたりに開始されたデプロイ数です。"
+    "deploys14Tip": "直近14日間の、1日あたりに開始されたデプロイ数です。",
+    "metrics": "指標"
   },
   "filterBar": {
     "searchPlaceholder": "コミット、SHA、アプリを検索",
@@ -1082,13 +1083,14 @@
       "30d": "30日間",
       "90d": "90日間"
     },
-    "reason": {
-      "no_finished_deploys": "完了したデプロイがありません",
-      "not_enough_samples": "サンプルが不足しています",
-      "commit_time_unknown": "コミット時刻の記録がありません",
-      "no_failures": "失敗した変更はありません",
-      "not_restored_yet": "まだ復旧していません",
-      "window_too_short": "期間が短すぎます"
+    "waiting": "まだ計測できません。{{items}}",
+    "how": {
+      "no_finished_deploys": "この期間内にアプリをデプロイしてください。",
+      "not_enough_samples": "デプロイ数を増やすか、期間を長くしてください。",
+      "commit_time_unknown": "Git ソースからデプロイするとコミット時刻が記録されます。",
+      "no_failures": "失敗した変更がないため、復旧対象はありません。",
+      "not_restored_yet": "成功するデプロイを行うと未解決の失敗が解消されます。",
+      "window_too_short": "より長い期間を選んでください。"
     }
   },
   "promoteAll": {
@@ -1100,6 +1102,9 @@
     "none": "進行中のデプロイはありません",
     "count_other": "進行中のデプロイ {{count}} 件",
     "progress": "ステップの進捗",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "longRunning": "長時間実行中",
+    "showAll": "{{count}} 件すべて表示",
+    "showLess": "表示を減らす"
   }
 }

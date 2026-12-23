@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import type { SelfUpgradePlan } from '../../queries/selfUpgrade'
 
 export function UpgradeConfirmDialog({
@@ -33,19 +26,18 @@ export function UpgradeConfirmDialog({
   const allAcked = needAck.every((b) => acked[b.id])
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {t('upgradeNow.confirmTitle', { version: plan.target_version })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('upgradeNow.confirmDescription', {
-              current: plan.current_version,
-              target: plan.target_version,
-            })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('upgradeNow.confirmTitle', { version: plan.target_version })}
+      subtitle={t('upgradeNow.confirmDescription', {
+        current: plan.current_version,
+        target: plan.target_version,
+      })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-4 text-sm">
           {plan.breaking.length > 0 ? (
             <div className="space-y-2">
@@ -91,7 +83,7 @@ export function UpgradeConfirmDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -108,8 +100,8 @@ export function UpgradeConfirmDialog({
           >
             {pending ? t('selfUpgrade.starting') : t('upgradeNow.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

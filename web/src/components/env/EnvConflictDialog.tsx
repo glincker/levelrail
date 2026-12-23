@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 export interface EnvConflictDialogProps {
   open: boolean
@@ -41,17 +34,17 @@ export function EnvConflictDialog({
     })
   }
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(o) => {
         if (!o) onClose()
       }}
+      size="sm"
+      title={t('conflict.title')}
+      subtitle={t('conflict.description')}
+      focusBody
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('conflict.title')}</DialogTitle>
-          <DialogDescription>{t('conflict.description')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <ul className="max-h-72 space-y-1.5 overflow-auto text-sm">
           {keys.map((key) => (
             <li key={key} className="flex items-center gap-2">
@@ -75,7 +68,7 @@ export function EnvConflictDialog({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onReloadTheirs}>
             {t('conflict.reload')}
           </Button>
@@ -88,8 +81,8 @@ export function EnvConflictDialog({
           >
             {t('conflict.keepMine')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

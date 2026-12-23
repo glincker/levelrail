@@ -102,3 +102,16 @@ describe('options and summary', () => {
     )
   })
 })
+
+describe('editing an SMB share', () => {
+  it('lets a blank password keep the stored one', () => {
+    const smb = {
+      ...base,
+      protocol: 'cifs' as const,
+      path: 'backups',
+      username: 'u',
+    }
+    expect(validate(smb, [], true).password).toBeUndefined()
+    expect(validate(smb, []).password).toBe('passwordRequired')
+  })
+})

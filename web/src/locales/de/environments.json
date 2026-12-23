@@ -86,7 +86,8 @@
     "frozen": "Ein Deploy-Freeze ist aktiv. Versuchen Sie es erneut, wenn er endet."
   },
   "picker": {
-    "aria": "Projekt und Umgebung wählen",
+    "aria": "Team, Projekt und Umgebung wählen",
+    "clear": "Auswahl zurücksetzen",
     "allProjects": "Alle Projekte",
     "projects": "Projekte",
     "environments": "Umgebungen",

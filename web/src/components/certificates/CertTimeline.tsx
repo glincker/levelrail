@@ -178,14 +178,14 @@ export function CertTimeline({
                 />
               ))}
               {col.length > MAX_DOTS ? (
-                <span className="text-[0.5625rem] leading-none tabular-nums text-muted-foreground">
+                <span className="text-xs leading-none tabular-nums text-muted-foreground">
                   +{col.length - MAX_DOTS}
                 </span>
               ) : null}
             </span>
             <span
               className={cn(
-                'w-full truncate text-center text-[0.625rem] leading-none',
+                'w-full truncate text-center text-xs leading-none',
                 i === 0 ? 'text-tone-danger' : 'text-muted-foreground',
               )}
             >

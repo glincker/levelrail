@@ -5,15 +5,7 @@ import { BellOffGlassIcon, CirclePlusGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -102,121 +94,131 @@ function CreateSilenceDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
+    <>
+      <Button
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
         {tm('silence.newSilence')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{tm('silence.newSilence')}</DialogTitle>
-          <DialogDescription>
-            {tm('silence.dialogDescription')}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Field>
-            <FieldLabel htmlFor="silence-apps">{tm('silence.apps')}</FieldLabel>
-            <Input
-              id="silence-apps"
-              placeholder={tm('silence.appsPlaceholder')}
-              value={apps}
-              onChange={(e) => {
-                setApps(e.target.value)
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={tm('silence.newSilence')}
+        subtitle={tm('silence.dialogDescription')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <div className="space-y-3">
+            <Field>
+              <FieldLabel htmlFor="silence-apps">
+                {tm('silence.apps')}
+              </FieldLabel>
+              <Input
+                id="silence-apps"
+                placeholder={tm('silence.appsPlaceholder')}
+                value={apps}
+                onChange={(e) => {
+                  setApps(e.target.value)
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="silence-nodes">
+                {tm('silence.nodes')}
+              </FieldLabel>
+              <Input
+                id="silence-nodes"
+                placeholder={tm('silence.nodesPlaceholder')}
+                value={nodes}
+                onChange={(e) => {
+                  setNodes(e.target.value)
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="silence-kinds">
+                {tm('silence.kinds')}
+              </FieldLabel>
+              <Input
+                id="silence-kinds"
+                placeholder={tm('silence.kindsPlaceholder')}
+                value={kinds}
+                onChange={(e) => {
+                  setKinds(e.target.value)
+                }}
+              />
+            </Field>
+            <fieldset className="flex flex-wrap gap-4">
+              <legend className="mb-1 text-sm font-medium">
+                {tm('silence.severity')}
+              </legend>
+              {SEVERITIES.map((s) => (
+                <label key={s} className="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={severities.includes(s)}
+                    onCheckedChange={(checked) => {
+                      setSeverities((cur) =>
+                        checked ? [...cur, s] : cur.filter((x) => x !== s),
+                      )
+                    }}
+                  />
+                  {tm(`silence.severityLevel.${s}`)}
+                </label>
+              ))}
+            </fieldset>
+            <Field>
+              <FieldLabel htmlFor="silence-duration">
+                {tm('silence.duration')}
+              </FieldLabel>
+              <Input
+                id="silence-duration"
+                value={duration}
+                onChange={(e) => {
+                  setDuration(e.target.value)
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="silence-reason">
+                {tm('silence.reason')}
+              </FieldLabel>
+              <Input
+                id="silence-reason"
+                placeholder={tm('silence.reasonPlaceholder')}
+                value={reason}
+                onChange={(e) => {
+                  setReason(e.target.value)
+                }}
+              />
+            </Field>
+            {formError || create.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {formError || create.error?.message}
+              </p>
+            ) : null}
+          </div>
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOpen(false)
               }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="silence-nodes">
-              {tm('silence.nodes')}
-            </FieldLabel>
-            <Input
-              id="silence-nodes"
-              placeholder={tm('silence.nodesPlaceholder')}
-              value={nodes}
-              onChange={(e) => {
-                setNodes(e.target.value)
-              }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="silence-kinds">
-              {tm('silence.kinds')}
-            </FieldLabel>
-            <Input
-              id="silence-kinds"
-              placeholder={tm('silence.kindsPlaceholder')}
-              value={kinds}
-              onChange={(e) => {
-                setKinds(e.target.value)
-              }}
-            />
-          </Field>
-          <fieldset className="flex flex-wrap gap-4">
-            <legend className="mb-1 text-sm font-medium">
-              {tm('silence.severity')}
-            </legend>
-            {SEVERITIES.map((s) => (
-              <label key={s} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={severities.includes(s)}
-                  onCheckedChange={(checked) => {
-                    setSeverities((cur) =>
-                      checked ? [...cur, s] : cur.filter((x) => x !== s),
-                    )
-                  }}
-                />
-                {tm(`silence.severityLevel.${s}`)}
-              </label>
-            ))}
-          </fieldset>
-          <Field>
-            <FieldLabel htmlFor="silence-duration">
-              {tm('silence.duration')}
-            </FieldLabel>
-            <Input
-              id="silence-duration"
-              value={duration}
-              onChange={(e) => {
-                setDuration(e.target.value)
-              }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="silence-reason">
-              {tm('silence.reason')}
-            </FieldLabel>
-            <Input
-              id="silence-reason"
-              placeholder={tm('silence.reasonPlaceholder')}
-              value={reason}
-              onChange={(e) => {
-                setReason(e.target.value)
-              }}
-            />
-          </Field>
-          {formError || create.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {formError || create.error?.message}
-            </p>
-          ) : null}
+            >
+              {tm('silence.cancel')}
+            </Button>
+            <Button type="button" disabled={create.isPending} onClick={submit}>
+              {create.isPending ? tm('silence.creating') : tm('silence.create')}
+            </Button>
+          </ModalFooter>
         </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setOpen(false)
-            }}
-          >
-            {tm('silence.cancel')}
-          </Button>
-          <Button type="button" disabled={create.isPending} onClick={submit}>
-            {create.isPending ? tm('silence.creating') : tm('silence.create')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }
 

@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import {
   GitRepoSourcePicker,
@@ -207,12 +200,15 @@ export function GitSourceConnectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{t('dialog.title')}</DialogTitle>
-          <DialogDescription>{t(`dialog.step.${step}`)}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('dialog.title')}
+      subtitle={t(`dialog.step.${step}`)}
+      focusBody
+    >
+      <div className="grid gap-4">
         {step === 'source' && (
           <GitRepoSourcePicker disabled={busy} onSelect={setValue} />
         )}
@@ -227,7 +223,7 @@ export function GitSourceConnectDialog({
         {step === 'finish' && since && (
           <FirstDeployResult appName={target} since={since} />
         )}
-        <DialogFooter>
+        <ModalFooter>
           {step === 'source' && (
             <Button
               type="button"
@@ -274,8 +270,8 @@ export function GitSourceConnectDialog({
               {t('dialog.done')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

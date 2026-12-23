@@ -12,14 +12,7 @@ import {
   useRollbackCompose,
 } from '../queries/composeStack'
 import { formatAge } from '../lib/format'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -63,12 +56,15 @@ export function ComposeRollbackDialog({
         <RotateCcwGlassIcon size="1.4em" />
         {t('rollback.button')}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('rollback.title')}</DialogTitle>
-            <DialogDescription>{t('rollback.description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={t('rollback.title')}
+        subtitle={t('rollback.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           {revisions.isSuccess && earlier.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t('rollback.none')}
@@ -113,7 +109,7 @@ export function ComposeRollbackDialog({
               <AlertDescription>{rollback.error.message}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               disabled={!target || rollback.isPending}
@@ -135,9 +131,9 @@ export function ComposeRollbackDialog({
                 ? t('rollback.working')
                 : t('rollback.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }
@@ -162,12 +158,15 @@ export function ComposeDownDialog({ appId }: { appId: string }) {
         <TrashGlassIcon size="1.4em" />
         {t('down.button')}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('down.title', { app: appId })}</DialogTitle>
-            <DialogDescription>{t('down.description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={t('down.title', { app: appId })}
+        subtitle={t('down.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <Field orientation="horizontal">
             <Checkbox
               id="compose-down-volumes"
@@ -189,7 +188,7 @@ export function ComposeDownDialog({ appId }: { appId: string }) {
               <AlertDescription>{down.error.message}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -223,9 +222,9 @@ export function ComposeDownDialog({ appId }: { appId: string }) {
             >
               {down.isPending ? t('down.working') : t('down.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

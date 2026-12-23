@@ -87,12 +87,7 @@
         "none": "尚未签发证书",
         "summary": "{{total}} 个中 {{healthy}} 个正常",
         "attention": "{{count}} 个即将过期或已过期",
-        "manage": "管理",
-        "healthy": "正常",
-        "expiringSoon": "即将过期",
-        "expired": "已过期",
-        "expiresOn": "{{date}} 到期",
-        "expiredOn": "已于 {{date}} 过期"
+        "manage": "管理"
       },
       "secrets": {
         "title": "密钥与密钥对",

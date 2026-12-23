@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -188,18 +181,19 @@ function ConfirmSheet({
   const { t } = useTranslation('cloudflareHub')
   const { plan } = pending.preview
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onCancel()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t('zones.confirmTitle', { zone: pending.zone.name })}
-          </DialogTitle>
-          <DialogDescription>
-            {plan.critical
-              ? (plan.reason ?? t('zones.criticalDefault'))
-              : t('zones.confirmBody')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => !o && !busy && onCancel()}
+      size="sm"
+      title={t('zones.confirmTitle', { zone: pending.zone.name })}
+      subtitle={
+        plan.critical
+          ? (plan.reason ?? t('zones.criticalDefault'))
+          : t('zones.confirmBody')
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         <ul className="grid gap-1 font-mono text-xs">
           {plan.diff.map((d) => (
             <li key={d.field} className="flex flex-wrap gap-2">
@@ -210,7 +204,7 @@ function ConfirmSheet({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
             {t('zones.cancel')}
           </Button>
@@ -222,9 +216,9 @@ function ConfirmSheet({
           >
             {plan.critical ? t('zones.confirmCritical') : t('zones.apply')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

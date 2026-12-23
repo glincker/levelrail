@@ -34,6 +34,7 @@ import { StepDetails } from './StepDetails'
 import { StepSource } from './StepSource'
 import { StepTemplate } from './StepTemplate'
 import { useNameState } from './useNameTaken'
+import { useDomainUrl } from '../../overview/useAppUrl'
 
 type Step = 'template' | 'source' | 'details' | 'result'
 type ShownStep = Exclude<Step, 'result'>
@@ -131,11 +132,13 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
   const nameValid = !validate(values).name
   const nameState = useNameState(values.name, nameValid)
   const errors = validate(values, nameState === 'taken')
+  const toUrl = useDomainUrl()
   const preview = previewUrls({
     name: values.name,
     routeDomain: values.routeDomain,
     routePath: values.routePath,
     domains,
+    toUrl,
   })
 
   function goNext() {

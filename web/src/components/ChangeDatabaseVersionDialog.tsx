@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { DatabaseVersionPicker } from './databaseVersions/DatabaseVersionPicker'
 import { toast } from '@/components/ui/toast'
@@ -43,72 +35,83 @@ export function ChangeDatabaseVersionDialog({
   const unchanged = version.trim() === currentVersion
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="xs" />}>
+    <>
+      <Button
+        variant="outline"
+        size="xs"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <PencilGlassIcon className="size-4.5" aria-hidden="true" />
         {t('version.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('version.title', { name })}</DialogTitle>
-          <DialogDescription>{t('version.description')}</DialogDescription>
-        </DialogHeader>
-        <label className="space-y-1 text-sm font-medium">
-          {t('version.label')}
-          <DatabaseVersionPicker
-            engine={engine}
-            value={version}
-            placeholder={t('version.placeholder')}
-            onChange={setVersion}
-          />
-        </label>
-        <p className="text-xs text-muted-foreground">
-          {t(
-            engine === 'documentdb'
-              ? 'version.documentdbHint'
-              : 'version.pgvectorHint',
-          )}
-        </p>
-        {setDatabaseVersion.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {setDatabaseVersion.error.message}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={t('version.title', { name })}
+        subtitle={t('version.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <label className="space-y-1 text-sm font-medium">
+            {t('version.label')}
+            <DatabaseVersionPicker
+              engine={engine}
+              value={version}
+              placeholder={t('version.placeholder')}
+              onChange={setVersion}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              engine === 'documentdb'
+                ? 'version.documentdbHint'
+                : 'version.pgvectorHint',
+            )}
           </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('version.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={setDatabaseVersion.isPending || unchanged}
-            onClick={() => {
-              const next = version.trim()
-              setDatabaseVersion.mutate(
-                { name, version: next },
-                {
-                  onSuccess: () => {
-                    setOpen(false)
-                    toast.add({
-                      title: t('version.toast', { name, version: next }),
-                      type: 'success',
-                    })
+          {setDatabaseVersion.isError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {setDatabaseVersion.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              {t('version.cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={setDatabaseVersion.isPending || unchanged}
+              onClick={() => {
+                const next = version.trim()
+                setDatabaseVersion.mutate(
+                  { name, version: next },
+                  {
+                    onSuccess: () => {
+                      setOpen(false)
+                      toast.add({
+                        title: t('version.toast', { name, version: next }),
+                        type: 'success',
+                      })
+                    },
                   },
-                },
-              )
-            }}
-          >
-            {setDatabaseVersion.isPending
-              ? t('version.submitting')
-              : t('version.submit')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                )
+              }}
+            >
+              {setDatabaseVersion.isPending
+                ? t('version.submitting')
+                : t('version.submit')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

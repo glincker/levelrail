@@ -125,6 +125,20 @@ describe('DeploymentsPage', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 
+  it('renders a window of rows and loads more on request', async () => {
+    mockApi(
+      Array.from({ length: 25 }, (_, i) =>
+        makeDeployment({ id: `d${String(i)}` }),
+      ),
+    )
+    renderPage()
+    expect(await screen.findAllByText('Fix the login redirect')).toHaveLength(
+      20,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Load More' }))
+    expect(screen.getAllByText('Fix the login redirect')).toHaveLength(25)
+  })
+
   it('writes the open row into the URL', async () => {
     mockApi([makeDeployment({ id: 'a' })])
     const { onSearchChange } = renderPage()

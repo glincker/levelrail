@@ -24,6 +24,7 @@ import { PreviewFrame } from './SitePreview'
 import { EntryCards } from './EntryCards'
 import { NewSiteDialog } from './NewSiteDialog'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 function SiteCard({
   site,
@@ -39,8 +40,9 @@ function SiteCard({
     detail.data?.updated_at
   const sizeBytes = site.size_bytes ?? detail.data?.size_bytes
   const domain = site.domains[0]
+  const toUrl = useDomainUrl()
   const variant = app?.status.variant
-  const url = domain ? `https://${domain}` : null
+  const url = domain ? toUrl(domain) : null
   return (
     <li className="group relative flex w-64 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md motion-reduce:transition-none">
       <div className="relative h-40 w-full overflow-hidden border-b border-border bg-muted/40">

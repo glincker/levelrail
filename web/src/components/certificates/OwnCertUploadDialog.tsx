@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import {
   CertificateGlassIcon,
   KeyGlassIcon,
@@ -6,14 +6,7 @@ import {
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -60,6 +53,7 @@ function UploadForm({
   target: OwnCert | null
   onDone: () => void
 }) {
+  const formId = useId()
   const { t } = useTranslation('ownCerts')
   const validate = useValidateOwnCert()
   const save = useSaveOwnCert()
@@ -183,17 +177,17 @@ function UploadForm({
           </p>
         ) : null}
         <SwapHostList hosts={saved.swap_check ?? []} />
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" onClick={onDone}>
             {t('swap.done')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       {target ? null : (
         <div className="space-y-1">
           <Label htmlFor="own-cert-name">{t('upload.name')}</Label>
@@ -272,18 +266,19 @@ function UploadForm({
           <SkipCheckToggle checked={skipCheck} onChange={setSkipCheck} />
         </>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('upload.cancel')}
         </Button>
         <Button
           type="submit"
+          form={formId}
           writeAction
           disabled={!ready || pending || blocked}
         >
           {checked ? t('upload.save') : t('upload.check')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -300,24 +295,27 @@ export function OwnCertUploadDialog({
 }) {
   const { t } = useTranslation('ownCerts')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {target
-              ? t('upload.replaceTitle', { name: target.name })
-              : t('upload.title')}
-          </DialogTitle>
-          <DialogDescription>{t('upload.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={
+        target
+          ? t('upload.replaceTitle', { name: target.name })
+          : t('upload.title')
+      }
+      subtitle={t('upload.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <UploadForm
           target={target}
           onDone={() => {
             onOpenChange(false)
           }}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

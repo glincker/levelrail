@@ -4,6 +4,10 @@ import SiteGitCard from './SiteGitCard'
 
 const h = vi.hoisted(() => ({ mutate: vi.fn() }))
 
+vi.mock('../overview/useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../overview/useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }))

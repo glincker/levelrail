@@ -63,7 +63,7 @@ export function FileTile({
         />
         <span
           className={cn(
-            'flex items-center gap-1 truncate text-[0.6875rem]',
+            'flex items-center gap-1 truncate text-xs',
             filled
               ? 'text-tone-success'
               : optional
@@ -100,7 +100,7 @@ export function FileTile({
       {errors.length > 0 ? (
         <ul role="alert" className="basis-full space-y-0.5">
           {errors.map((m) => (
-            <li key={m} className="text-[0.6875rem] text-tone-danger">
+            <li key={m} className="text-xs text-tone-danger">
               {m}
             </li>
           ))}

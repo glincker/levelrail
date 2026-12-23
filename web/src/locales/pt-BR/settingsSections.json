@@ -87,12 +87,7 @@
         "none": "Nenhum certificado emitido ainda",
         "summary": "{{healthy}} de {{total}} saudáveis",
         "attention": "{{count}} expirando ou expirados",
-        "manage": "Gerenciar",
-        "healthy": "Válido",
-        "expiringSoon": "Expira em breve",
-        "expired": "Expirado",
-        "expiresOn": "Expira em {{date}}",
-        "expiredOn": "Expirou em {{date}}"
+        "manage": "Gerenciar"
       },
       "secrets": {
         "title": "Segredos e chaves",

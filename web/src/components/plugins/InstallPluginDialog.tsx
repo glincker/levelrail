@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -107,20 +100,23 @@ export function InstallPluginDialog({
     preview.manifest.name !== upgradeOf
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {upgradeOf
-              ? t('installDialog.upgradeTitle', { name: upgradeOf })
-              : t('installDialog.title')}
-          </DialogTitle>
-          <DialogDescription>
-            {preview
-              ? t('installDialog.reviewDescription')
-              : t('installDialog.description')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      size="sm"
+      title={
+        upgradeOf
+          ? t('installDialog.upgradeTitle', { name: upgradeOf })
+          : t('installDialog.title')
+      }
+      subtitle={
+        preview
+          ? t('installDialog.reviewDescription')
+          : t('installDialog.description')
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {preview ? (
           <PluginReview preview={preview} />
         ) : (
@@ -238,7 +234,7 @@ export function InstallPluginDialog({
             {error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -269,8 +265,8 @@ export function InstallPluginDialog({
                 : t('installDialog.review')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

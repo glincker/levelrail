@@ -87,12 +87,7 @@
         "none": "Сертификаты ещё не выпущены",
         "summary": "{{healthy}} из {{total}} в порядке",
         "attention": "Истекают или истекли: {{count}}",
-        "manage": "Управлять",
-        "healthy": "В порядке",
-        "expiringSoon": "Скоро истекает",
-        "expired": "Истёк",
-        "expiresOn": "Действует до {{date}}",
-        "expiredOn": "Истёк {{date}}"
+        "manage": "Управлять"
       },
       "secrets": {
         "title": "Секреты и ключи",

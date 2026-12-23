@@ -7,14 +7,14 @@ import { useTheme } from '@/components/ThemeProvider'
 import { AppearancePreview } from './AppearancePreview'
 import { ThemeCards } from './ThemeCards'
 
-/** AppearanceHub is the top of the page: live preview beside the theme choice, with a quiet saved or reset notice. */
+/** AppearanceHub is the top of the page: the main choices beside a live preview. */
 export function AppearanceHub({
   onReset,
-  lookSlot,
+  quickSlot,
 }: {
   onReset: () => void
-  /** Where the Look (glass or restrained) control mounts. */
-  lookSlot?: ReactNode
+  /** Accent and density controls, shown under the theme cards. */
+  quickSlot?: ReactNode
 }) {
   const { t } = useTranslation('settings')
   const { theme, setTheme } = useTheme()
@@ -22,14 +22,6 @@ export function AppearanceHub({
 
   return (
     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('appearancePage.hub.preview.title')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AppearancePreview />
-        </CardContent>
-      </Card>
       <Card>
         <CardHeader>
           <CardTitle>{t('appearancePage.hub.theme.title')}</CardTitle>
@@ -43,7 +35,7 @@ export function AppearanceHub({
               setNotice(t('appearancePage.hub.saved'))
             }}
           />
-          {lookSlot}
+          {quickSlot}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
               role="status"
@@ -65,6 +57,14 @@ export function AppearanceHub({
               {t('appearancePage.reset')}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('appearancePage.hub.preview.title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AppearancePreview />
         </CardContent>
       </Card>
     </div>

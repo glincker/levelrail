@@ -1,6 +1,6 @@
 {
   "title": "Update-Zentrale",
-  "subtitle": "Ausstehende Updates nach Klasse. Nur lesend: jedes auf seiner Quellseite anwenden.",
+  "subtitle": "Sichere Updates hier anwenden. Größere Änderungen öffnen zuerst eine Vorschau.",
   "source": "Quellseite öffnen",
   "counts": "{{pending}} ausstehend, {{unknown}} unbekannt, {{checked}} geprüft",
   "checkedAt": "Älteste Daten: {{when}}",
@@ -62,5 +62,22 @@
     "title": "Alles aktuell",
     "description": "Nichts wartet auf ein Update.",
     "checked": "Alles aktuell. Zuletzt geprüft {{when}}."
+  },
+  "action": {
+    "apply": "Anwenden",
+    "applying": "Wird angewendet",
+    "preview": "Vorschau",
+    "confirmTitle": "{{name}} aktualisieren?",
+    "confirmBody": "Die App wird mit dem neueren Image neu bereitgestellt. Volume-Daten werden bei einem Rollback nicht wiederhergestellt."
+  },
+  "backup": {
+    "yes": "Sicherung vorhanden",
+    "no": "Keine Sicherung",
+    "no_data": "Keine Daten zu sichern",
+    "unknown": "Sicherung unbekannt"
+  },
+  "to": {
+    "newerImage": "neueres Image",
+    "inPreview": "in der Vorschau wählen"
   }
 }

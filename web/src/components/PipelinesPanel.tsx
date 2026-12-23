@@ -10,15 +10,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Switch } from '@/components/ui/switch'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -84,65 +76,75 @@ function DeletePipelineDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+    <>
+      <Button
+        variant="destructive"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <TrashGlassIcon size="1.4em" aria-hidden="true" />
         Delete
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
             Delete &ldquo;{pipeline.name}&rdquo;?
-          </DialogTitle>
-          <DialogDescription>
-            This deletes the pipeline and its run history. This cannot be
-            undone.
-          </DialogDescription>
-        </DialogHeader>
-        {del.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{del.error.message}</AlertDescription>
-          </Alert>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={del.isPending}
-            onClick={() => {
-              del.mutate(pipeline.name, {
-                onSuccess: () => {
-                  setOpen(false)
-                  toast.add({
-                    title: `Pipeline "${pipeline.name}" deleted.`,
-                    type: 'success',
-                  })
-                },
-              })
-            }}
-          >
-            {del.isPending ? 'Deleting...' : 'Delete pipeline'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle="This deletes the pipeline and its run history. This cannot be undone."
+        focusBody
+      >
+        <div className="grid gap-4">
+          {del.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription>{del.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={del.isPending}
+              onClick={() => {
+                del.mutate(pipeline.name, {
+                  onSuccess: () => {
+                    setOpen(false)
+                    toast.add({
+                      title: `Pipeline "${pipeline.name}" deleted.`,
+                      type: 'success',
+                    })
+                  },
+                })
+              }}
+            >
+              {del.isPending ? 'Deleting...' : 'Delete pipeline'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

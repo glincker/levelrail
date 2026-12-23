@@ -86,7 +86,8 @@
     "frozen": "部署冻结正在生效。请在其结束后重试。"
   },
   "picker": {
-    "aria": "选择项目和环境",
+    "aria": "选择团队、项目和环境",
+    "clear": "清除范围",
     "allProjects": "所有项目",
     "projects": "项目",
     "environments": "环境",

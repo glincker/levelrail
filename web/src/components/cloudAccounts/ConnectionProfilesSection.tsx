@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import { NodeHandoffDialog } from './NodeHandoffDialog'
 import {
   useConnectionProfiles,
   useCreateConnectionProfile,
@@ -438,6 +440,8 @@ export function ConnectionProfilesSection() {
   const [showTrusted, setShowTrusted] = useState(false)
   const profiles = list.data ?? []
   const canWrite = actions.create
+  const isRoot = useIsRoot()
+  const [claiming, setClaiming] = useState<ConnectionProfile | null>(null)
 
   return (
     <section aria-labelledby="connection-profiles-title" className="space-y-3">
@@ -562,6 +566,17 @@ export function ConnectionProfilesSection() {
                 {t('profiles.heldBy')}
               </span>
               <HeldBy p={p} />
+              {isRoot && p.heldBy !== 'this' ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setClaiming(p)
+                  }}
+                >
+                  {t('handoff.claim')}
+                </Button>
+              ) : null}
               {canWrite ? (
                 <Button
                   variant="outline"
@@ -579,6 +594,18 @@ export function ConnectionProfilesSection() {
         </ul>
       )}
       {showTrusted && canWrite ? <TrustedList /> : null}
+      {claiming ? (
+        <NodeHandoffDialog
+          target={{
+            mode: 'claim',
+            profileId: claiming.id,
+            profileName: claiming.name,
+          }}
+          onClose={() => {
+            setClaiming(null)
+          }}
+        />
+      ) : null}
       <ImportDialog open={importing} onOpenChange={setImporting} />
       <SealedDialog open={sealing} onOpenChange={setSealing} />
     </section>

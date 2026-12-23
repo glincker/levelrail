@@ -5,14 +5,7 @@ import { SendGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import {
   Field,
   FieldDescription,
@@ -156,12 +149,15 @@ export function BroadcastComposer({
 
   return (
     <>
-      <Dialog open={open && plan === null} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-5xl">
-          <DialogHeader>
-            <DialogTitle>{t('messages.composer.title')}</DialogTitle>
-            <DialogDescription>{t('messages.description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open && plan === null}
+        onOpenChange={onOpenChange}
+        size="xl"
+        title={t('messages.composer.title')}
+        subtitle={t('messages.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <div className="grid gap-6 lg:grid-cols-2">
             <FieldGroup>
               <Field>
@@ -285,7 +281,7 @@ export function BroadcastComposer({
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -316,9 +312,9 @@ export function BroadcastComposer({
               <SendGlassIcon size="1.4em" data-icon="inline-start" />
               {t('messages.composer.review')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
 
       <ConfirmDialog
         open={plan !== null}

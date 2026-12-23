@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRightGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Kbd } from '@/components/kit'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import type { ChangeChip } from './changes'
 
 interface Props {
@@ -112,12 +105,15 @@ export function ChangeSummaryBar({
           </div>
         </div>
       </div>
-      <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('lb.bar.confirmTitle')}</DialogTitle>
-            <DialogDescription>{t('lb.bar.confirmHint')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={confirm}
+        onOpenChange={setConfirm}
+        size="sm"
+        title={t('lb.bar.confirmTitle')}
+        subtitle={t('lb.bar.confirmHint')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <ul className="space-y-2 text-sm">
             {risks.map((c) => (
               <li key={c.key} className="flex gap-2">
@@ -131,7 +127,7 @@ export function ChangeSummaryBar({
               </li>
             ))}
           </ul>
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -148,9 +144,9 @@ export function ChangeSummaryBar({
             >
               {t('lb.bar.saveAnyway')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

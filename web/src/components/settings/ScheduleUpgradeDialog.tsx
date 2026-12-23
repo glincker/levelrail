@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/button'
 import { Checkbox } from '../ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import {
@@ -75,16 +68,15 @@ export function ScheduleUpgradeDialog(props: ScheduleUpgradeDialogProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {t('schedule.dialogTitle', { version: target })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('schedule.dialogDescription')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('schedule.dialogTitle', { version: target })}
+      subtitle={t('schedule.dialogDescription')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-4">
           <Field>
             <FieldLabel htmlFor="schedule-when">
@@ -179,7 +171,7 @@ export function ScheduleUpgradeDialog(props: ScheduleUpgradeDialogProps) {
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -194,8 +186,8 @@ export function ScheduleUpgradeDialog(props: ScheduleUpgradeDialogProps) {
                 ? t('schedule.reschedule')
                 : t('schedule.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -13,6 +13,7 @@ import type { AppListEntry } from '../../types/appDetail'
 import { AppStatusText } from '../apps/AsleepStatus'
 import { TemplateLogo } from '../TemplateLogo'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
   const { t } = useTranslation('launch')
@@ -21,7 +22,8 @@ export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
     ...appNetworkQueryOptions(app.name),
     enabled: !app.domains?.length,
   })
-  const url = liveUrl(app, network, window.location.hostname)
+  const toUrl = useDomainUrl(Boolean(app.domains?.length))
+  const url = liveUrl(app, network, window.location.hostname, toUrl)
   const address = url?.replace(/^https?:\/\//, '').replace(/\/$/, '')
   return (
     <li className="relative flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted/50 motion-reduce:transition-none">

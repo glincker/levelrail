@@ -10,14 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import {
@@ -116,18 +109,19 @@ export function AppDevicesCard({ appName }: { appName: string }) {
         </form>
         <p className="text-xs text-muted-foreground">{t('adminOnly')}</p>
       </CardContent>
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('confirmTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('confirmDescription', { app: appName })}
-            </DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={confirming}
+        onOpenChange={setConfirming}
+        size="md"
+        title={t('confirmTitle')}
+        subtitle={t('confirmDescription', { app: appName })}
+        focusBody
+      >
+        <div className="grid gap-4">
           <p className="rounded-md bg-muted px-3 py-2 font-mono text-xs">
             {path.trim()}
           </p>
-          <DialogFooter>
+          <ModalFooter>
             <Button
               variant="outline"
               onClick={() => {
@@ -139,9 +133,9 @@ export function AppDevicesCard({ appName }: { appName: string }) {
             <Button disabled={grant.isPending} onClick={confirm}>
               {t('grant')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </Card>
   )
 }

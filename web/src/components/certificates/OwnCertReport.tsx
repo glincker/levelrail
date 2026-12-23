@@ -19,7 +19,7 @@ function Pill({ tone, children }: { tone: ExpiryTone; children: string }) {
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center rounded-full border border-border px-2 text-[0.6875rem] font-medium',
+        'inline-flex h-5 items-center rounded-full border border-border px-2 text-xs font-medium',
         TONE_TEXT[tone],
       )}
     >
@@ -83,13 +83,11 @@ function ChainSteps({
               text={s.label}
               className="truncate font-mono text-xs text-foreground"
             />
-            <span className="text-[0.6875rem] text-muted-foreground">
-              {s.hint}
-            </span>
+            <span className="text-xs text-muted-foreground">{s.hint}</span>
           </span>
         </li>
       ))}
-      <li className="flex items-center gap-2 pl-1 text-[0.6875rem]">
+      <li className="flex items-center gap-2 pl-1 text-xs">
         {trusted ? (
           <ShieldCheckGlassIcon
             size="1.1em"
@@ -152,7 +150,7 @@ export function OwnCertReport({
             <div className="flex flex-wrap gap-1.5">
               <span
                 className={cn(
-                  'inline-flex h-5 items-center gap-1 rounded-full border border-border px-2 text-[0.6875rem] font-medium',
+                  'inline-flex h-5 items-center gap-1 rounded-full border border-border px-2 text-xs font-medium',
                   report.key_matches ? 'text-tone-success' : 'text-tone-danger',
                 )}
                 title={t('report.key')}
@@ -168,7 +166,7 @@ export function OwnCertReport({
               </span>
               <span
                 title={t('report.chain')}
-                className="inline-flex h-5 items-center rounded-full border border-border px-2 text-[0.6875rem] font-medium text-muted-foreground"
+                className="inline-flex h-5 items-center rounded-full border border-border px-2 text-xs font-medium text-muted-foreground"
               >
                 {report.chain_reordered
                   ? t('report.chainRepaired')
@@ -232,7 +230,7 @@ export function OwnCertReport({
               {covered.map((h) => (
                 <li
                   key={h}
-                  className="rounded-full bg-tone-success-soft px-2 py-px font-mono text-[0.6875rem] text-tone-success"
+                  className="rounded-full bg-tone-success-soft px-2 py-px font-mono text-xs text-tone-success"
                 >
                   {h}
                 </li>
@@ -250,7 +248,7 @@ export function OwnCertReport({
                 {shadowed.map((h) => (
                   <li
                     key={h}
-                    className="rounded-full bg-tone-warning-soft px-2 py-px font-mono text-[0.6875rem] text-tone-warning"
+                    className="rounded-full bg-tone-warning-soft px-2 py-px font-mono text-xs text-tone-warning"
                   >
                     {h}
                   </li>

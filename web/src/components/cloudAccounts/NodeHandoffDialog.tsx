@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import {
   useClaimProfile,
@@ -85,16 +78,15 @@ export function NodeHandoffDialog({
       : []
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t(isRelease ? 'handoff.releaseTitle' : 'handoff.claimTitle')}
-          </DialogTitle>
-          <DialogDescription>
-            {t(isRelease ? 'handoff.releaseHelp' : 'handoff.claimHelp')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => !open && onClose()}
+      size="sm"
+      title={t(isRelease ? 'handoff.releaseTitle' : 'handoff.claimTitle')}
+      subtitle={t(isRelease ? 'handoff.releaseHelp' : 'handoff.claimHelp')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {released ? (
           <div className="space-y-2">
             <p className="text-sm">{t('handoff.released')}</p>
@@ -194,7 +186,7 @@ export function NodeHandoffDialog({
             ) : null}
           </div>
         )}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('handoff.close')}
           </Button>
@@ -211,9 +203,9 @@ export function NodeHandoffDialog({
               {t(isRelease ? 'handoff.release' : 'handoff.claim')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

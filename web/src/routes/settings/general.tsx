@@ -30,10 +30,7 @@ import {
 } from '@/components/settings/SettingsSkeletons'
 import { DiskUsageCard } from '@/components/settings/DiskUsageCard'
 import { DockerDiskUsageCard } from '@/components/settings/DockerDiskUsageCard'
-import {
-  CertificatesCard,
-  ManageCertificatesButton,
-} from '@/components/settings/CertificatesCard'
+import { CertificatesCard } from '@/components/settings/CertificatesCard'
 import { MasterKeyCard } from '@/components/settings/MasterKeyCard'
 import { DecisionEngineChip } from '@/components/DecisionEngineChip'
 import { SettingsHealthCard } from '@/components/settings/SettingsHealthCard'
@@ -160,7 +157,6 @@ function GeneralSettingsPage() {
                 id="certificates"
                 icon={<ShieldCheckGlassIcon size="1.4em" />}
                 title={t('general.sections.certificates.title')}
-                actions={<ManageCertificatesButton />}
                 attention={
                   certAtRisk > 0
                     ? {
@@ -171,7 +167,7 @@ function GeneralSettingsPage() {
                     : undefined
                 }
               >
-                <CertificatesCard />
+                <CertificatesCard embedded />
               </SettingsSection>
               {status.secrets_configured ? (
                 <MasterKeyCard>

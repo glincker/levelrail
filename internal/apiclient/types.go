@@ -5019,6 +5019,8 @@ type IngressSettingsResource struct {
 	PublicHTTPSPort int `json:"public_https_port"`
 	// TLSTerminatedUpstream: a proxy owns TLS, ACME is never attempted here.
 	TLSTerminatedUpstream bool `json:"tls_terminated_upstream"`
+	// IngressHTTPSPort is read-only, the port this server's ingress listens on.
+	IngressHTTPSPort int `json:"ingress_https_port,omitempty"`
 	// ACMESkippedUpstream and TrustedProxiesMissing are read-only.
 	ACMESkippedUpstream   bool `json:"acme_skipped_upstream,omitempty"`
 	TrustedProxiesMissing bool `json:"trusted_proxies_missing,omitempty"`

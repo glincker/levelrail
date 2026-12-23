@@ -84,11 +84,8 @@
     "empty": "メンバーシップの変更はまだ記録されていません。"
   },
   "switcher": {
-    "aria": "チームとプロジェクト",
     "allTeams": "すべてのチーム",
-    "allProjects": "すべてのプロジェクト",
     "team": "チーム",
-    "project": "プロジェクト",
     "pinned": "Pinned",
     "recent": "Recent",
     "allOrgs": "All organizations",

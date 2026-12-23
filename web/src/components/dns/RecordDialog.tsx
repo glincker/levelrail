@@ -3,13 +3,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { PresetCards, type PresetCard } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -181,16 +175,15 @@ export function RecordDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
-            {record ? tx('record.editTitle') : tx('record.addTitle')}
-          </DialogTitle>
-          <DialogDescription>
-            {tx('record.lead', { zone: zoneName })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="md"
+      title={record ? tx('record.editTitle') : tx('record.addTitle')}
+      subtitle={tx('record.lead', { zone: zoneName })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <RecommendFirstShell
           bare
           label={tx('record.type')}
@@ -450,7 +443,7 @@ export function RecordDialog({
             </>
           }
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

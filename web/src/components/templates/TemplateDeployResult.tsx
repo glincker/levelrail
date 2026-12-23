@@ -1,11 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import type { ComposeDeployResponse } from '../../queries/compose'
 import { TemplateAccessCard } from './TemplateAccessCard'
 
@@ -24,21 +18,17 @@ export function TemplateDeployResult({
   const { t } = useTranslation('templates')
   const main = result?.services[0]
   return (
-    <Dialog
+    <ModalShell
       open={result !== null && main !== undefined}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      title={t('result.title', { name: result?.app_id ?? '' })}
+      subtitle={t('result.services', { count: result?.services.length ?? 0 })}
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {t('result.title', { name: result?.app_id ?? '' })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('result.services', { count: result?.services.length ?? 0 })}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {main ? (
           <TemplateAccessCard
             app={main}
@@ -46,7 +36,7 @@ export function TemplateDeployResult({
             onNavigate={onClose}
           />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

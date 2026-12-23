@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -96,19 +89,18 @@ export function SslModeControl({
         {t(`certs.ssl.risk.${zone.ssl_mode}`)}
       </p>
       {target ? (
-        <Dialog open onOpenChange={(o) => !o && !set.isPending && reset()}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {t('certs.ssl.confirmTitle', { zone: zone.zone })}
-              </DialogTitle>
-              <DialogDescription>
-                {t('certs.ssl.change', {
-                  from: t(`certs.ssl.mode.${zone.ssl_mode}`),
-                  to: t(`certs.ssl.mode.${target}`),
-                })}
-              </DialogDescription>
-            </DialogHeader>
+        <ModalShell
+          open={true}
+          onOpenChange={(o) => !o && !set.isPending && reset()}
+          size="sm"
+          title={t('certs.ssl.confirmTitle', { zone: zone.zone })}
+          subtitle={t('certs.ssl.change', {
+            from: t(`certs.ssl.mode.${zone.ssl_mode}`),
+            to: t(`certs.ssl.mode.${target}`),
+          })}
+          focusBody
+        >
+          <div className="grid gap-4">
             <p className="text-sm text-muted-foreground">
               {t(`certs.ssl.risk.${target}`)}
             </p>
@@ -134,7 +126,7 @@ export function SslModeControl({
                 {error}
               </p>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button type="button" variant="ghost" onClick={reset}>
                 {t('cancel')}
               </Button>
@@ -146,10 +138,10 @@ export function SslModeControl({
               >
                 {t('certs.ssl.apply')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
             {stepUp.dialog}
-          </DialogContent>
-        </Dialog>
+          </div>
+        </ModalShell>
       ) : null}
     </div>
   )

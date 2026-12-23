@@ -143,13 +143,13 @@ export function NameChips({
       {shown.map((n) => (
         <span
           key={n}
-          className="min-w-0 max-w-44 truncate rounded bg-muted px-1.5 py-px font-mono text-[0.6875rem] text-muted-foreground"
+          className="min-w-0 max-w-44 truncate rounded bg-muted px-1.5 py-px font-mono text-xs text-muted-foreground"
         >
           {n}
         </span>
       ))}
       {rest > 0 ? (
-        <span className="shrink-0 rounded border border-border px-1.5 py-px text-[0.6875rem] tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded border border-border px-1.5 py-px text-xs tabular-nums text-muted-foreground">
           +{rest}
         </span>
       ) : null}
@@ -171,7 +171,7 @@ export function RowChip({
     <span
       title={title}
       className={cn(
-        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-border px-2 text-[0.6875rem] font-medium tabular-nums',
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-border px-2 text-xs font-medium tabular-nums',
         TONE_TEXT[tone],
       )}
     >

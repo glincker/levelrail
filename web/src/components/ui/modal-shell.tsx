@@ -33,6 +33,8 @@ const MODAL_EXPANDED = 'max-w-[calc(100vw-3rem)] sm:h-[calc(100dvh-3rem)]'
 export type ModalShellProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Ignore outside presses and focus loss, so typed input is not dropped. */
+  keepOpenOnOutsidePress?: boolean
   size?: ModalShellSize
   title: React.ReactNode
   subtitle?: React.ReactNode
@@ -49,6 +51,8 @@ export type ModalShellProps = {
   finalFocus?: React.RefObject<HTMLElement | null>
   /** Defaults to the first tabbable, which is a window control. */
   initialFocus?: React.RefObject<HTMLElement | null>
+  /** Focus the first control of the body (then the footer) instead of a window control. */
+  focusBody?: boolean
   className?: string
   bodyClassName?: string
   children: React.ReactNode
@@ -204,10 +208,14 @@ function ScrollBody({
   )
 }
 
+const TABBABLE =
+  'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+
 // Surface is the shared menu-surface glass (popovers, menus), so modals, sheets and menus read as one material.
 function ModalShell({
   open,
   onOpenChange,
+  keepOpenOnOutsidePress,
   size = 'lg',
   title,
   subtitle,
@@ -218,6 +226,7 @@ function ModalShell({
   footerStatus,
   finalFocus,
   initialFocus,
+  focusBody,
   className,
   bodyClassName,
   children,
@@ -230,7 +239,27 @@ function ModalShell({
     () => ({ statusEl, actionsEl, setUsed }),
     [statusEl, actionsEl],
   )
-  const handleOpenChange = (next: boolean) => {
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  const firstInBody = () =>
+    popupRef.current
+      ?.querySelector('[data-slot="modal-main"]')
+      ?.querySelector<HTMLElement>(TABBABLE) ??
+    popupRef.current
+      ?.querySelector('[data-slot="modal-footer"]')
+      ?.querySelector<HTMLElement>(TABBABLE) ??
+    true
+  const handleOpenChange = (
+    next: boolean,
+    details: ModalPrimitive.Root.ChangeEventDetails,
+  ) => {
+    if (
+      !next &&
+      keepOpenOnOutsidePress &&
+      (details.reason === 'outside-press' || details.reason === 'focus-out')
+    ) {
+      details.cancel()
+      return
+    }
     if (!next) setExpanded(false)
     onOpenChange(next)
   }
@@ -239,11 +268,12 @@ function ModalShell({
       <DialogPortal>
         <DialogOverlay className="bg-black/45 supports-[backdrop-filter]:backdrop-blur-[3px]" />
         <ModalPrimitive.Popup
+          ref={popupRef}
           data-slot="modal-shell"
           data-size={size}
           data-expanded={expanded ? '' : undefined}
           finalFocus={finalFocus}
-          initialFocus={initialFocus}
+          initialFocus={focusBody ? firstInBody : initialFocus}
           className={cn(
             'menu-surface motion-overlay motion-depth fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-clip-padding text-sm text-foreground outline-none motion-reduce:duration-0',
             expanded ? MODAL_EXPANDED : MODAL_SIZE[size],

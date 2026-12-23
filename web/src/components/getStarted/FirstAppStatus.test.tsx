@@ -7,6 +7,10 @@ import getStartedEn from '../../locales/en/getStarted.json'
 import type { AppListEntry } from '../../types/appDetail'
 import { FirstAppStatus } from './FirstAppStatus'
 
+vi.mock('../overview/useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../overview/useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: ReactNode; to: string }) => (
     <a href={to}>{children}</a>

@@ -28,8 +28,11 @@ func runOpen(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get app %q: %w", name, err))
 	}
 	urls := []string{}
-	for _, d := range app.Domains {
-		urls = append(urls, "https://"+d)
+	if len(app.Domains) > 0 {
+		toURL := domainURLBuilder(context.Background(), client)
+		for _, d := range app.Domains {
+			urls = append(urls, toURL(d))
+		}
 	}
 	if app.FallbackURL != "" {
 		urls = append(urls, app.FallbackURL)

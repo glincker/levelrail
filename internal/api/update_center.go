@@ -61,6 +61,10 @@ type updateCenterItem struct {
 	Detail  string     `json:"detail,omitempty"`
 	Undo    updateUndo `json:"undo"`
 	Link    string     `json:"link"`
+	// Backup says whether a copy of what this update touches exists now.
+	Backup updateBackup `json:"backup"`
+	// CanApply is set when the caller may run the existing apply route for this item.
+	CanApply bool `json:"can_apply,omitempty"`
 }
 
 type updateCenterClass struct {
@@ -208,9 +212,10 @@ func (rt *Router) updateCenterPlatform(r *http.Request, c *updateCenterClass) er
 		c.Checked = 1
 		return nil
 	}
+	undo := rt.platformUndo(r)
 	c.add(updateCenterItem{
 		ID: updateClassPlatform, Name: "control plane", Current: version.Version, Target: rel.Tag,
-		Risk: updateRiskMedium, Undo: rt.platformUndo(r), Link: c.Link,
+		Risk: updateRiskMedium, Undo: undo, Backup: restorePointBackup(undo), Link: c.Link,
 	})
 	return nil
 }
@@ -258,7 +263,8 @@ func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) erro
 				risk = updateRiskMedium
 			}
 			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Current: n.Version, Target: version.Version, Risk: risk, Detail: n.Class,
-				Undo: updateUndo{undoNone, "agent updates have no restore point"}, Link: "/nodes/" + url.PathEscape(n.ID)})
+				Backup: updateBackup{State: backupStateNoData},
+				Undo:   updateUndo{undoNone, "agent updates have no restore point"}, Link: "/nodes/" + url.PathEscape(n.ID)})
 		case n.Class == nodeinsight.SkewUnknown:
 			c.Unknown++
 		default:
@@ -334,7 +340,7 @@ func (rt *Router) updateCenterOS(r *http.Request, c *updateCenterClass) error {
 			if st.Security > 0 {
 				risk = updateRiskHigh
 			}
-			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Risk: risk,
+			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Risk: risk, Backup: updateBackup{State: backupStateNo},
 				Detail: strconv.Itoa(st.Total) + " package update(s), " + strconv.Itoa(st.Security) + " security",
 				Undo:   updateUndo{undoNone, "OS package updates cannot be undone from here"}, Link: "/nodes/" + url.PathEscape(n.ID)})
 		}
@@ -359,7 +365,7 @@ func (rt *Router) updateCenterDatabases(r *http.Request, c *updateCenterClass) e
 			if d.Security || eol {
 				risk = updateRiskHigh
 			}
-			c.add(updateCenterItem{ID: d.Database, Name: d.Database, Current: d.Engine + " " + d.Version, Risk: risk,
+			c.add(updateCenterItem{ID: d.Database, Name: d.Database, Current: d.Engine + " " + d.Version, Risk: risk, Backup: rt.databaseBackupState(r.Context(), d.Database),
 				Detail: strconv.Itoa(d.Available) + " newer version(s), support: " + d.Support,
 				Undo:   updateUndo{undoBackup, "an upgrade run takes a backup first; restoring it loses later writes"},
 				Link:   "/databases/" + url.PathEscape(d.Database)})
@@ -375,6 +381,10 @@ func (rt *Router) updateCenterDatabases(r *http.Request, c *updateCenterClass) e
 func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) error {
 	ctx := r.Context()
 	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
+	if err != nil {
+		return err
+	}
+	canDeploy, err := rt.authorizeRefPredicate(r, AbilityDeploy)
 	if err != nil {
 		return err
 	}
@@ -412,7 +422,12 @@ func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) erro
 		case u.LastResult == imageUpdateUpToDate || u.LastResult == imageUpdateRedeployed:
 			c.Checked++
 		case strings.HasPrefix(u.LastResult, "newer image found"):
+			apply, err := canDeploy(appRef(a.Name))
+			if err != nil {
+				return err
+			}
 			c.add(updateCenterItem{ID: a.Name, Name: a.Name, Current: a.Image, Risk: updateRiskUnknown, Detail: u.LastResult,
+				CanApply: apply, Backup: rt.volumeBackupState(ctx, []store.DesiredService{a}),
 				Undo: updateUndo{undoRedeploy, "redeploy the previous image; volume data is not restored"},
 				Link: "/apps/" + url.PathEscape(a.Name)})
 		default:
@@ -429,6 +444,10 @@ func (rt *Router) updateCenterTemplates(r *http.Request, c *updateCenterClass) e
 		return nil
 	}
 	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
+	if err != nil {
+		return err
+	}
+	canDeploy, err := rt.authorizeRefPredicate(r, AbilityDeploy)
 	if err != nil {
 		return err
 	}
@@ -455,7 +474,14 @@ func (rt *Router) updateCenterTemplates(r *http.Request, c *updateCenterClass) e
 		case !st.plan.HasChanges:
 			c.Checked++
 		default:
-			c.add(templateUpdateItem(id, st.plan))
+			it := templateUpdateItem(id, st.plan)
+			apply, err := canDeploy(appRef(id))
+			if err != nil {
+				return err
+			}
+			it.CanApply = apply && len(st.plan.Blockers) == 0
+			it.Backup = rt.appBackupState(r.Context(), id)
+			c.add(it)
 		}
 	}
 	return nil

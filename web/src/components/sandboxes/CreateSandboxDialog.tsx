@@ -1,15 +1,7 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useId, useMemo, useState, type FormEvent } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -35,6 +27,7 @@ interface SourceOption {
 }
 
 function CreateForm({ onDone }: { onDone: () => void }) {
+  const formId = useId()
   const t = useUntypedNamespaceT('sandboxes')
   const apps = useAppListOptional()
   const create = useCreateSandbox()
@@ -106,6 +99,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form
+      id={formId}
       onSubmit={submit}
       className="space-y-3"
       aria-label={t('create.formLabel')}
@@ -176,11 +170,11 @@ function CreateForm({ onDone }: { onDone: () => void }) {
           {message}
         </p>
       ) : null}
-      <DialogFooter>
-        <Button type="submit" disabled={create.isPending}>
+      <ModalFooter>
+        <Button type="submit" form={formId} disabled={create.isPending}>
           {create.isPending ? t('create.creating') : t('create.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -189,20 +183,31 @@ export function CreateSandboxDialog() {
   const t = useUntypedNamespaceT('sandboxes')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>{t('create.trigger')}</DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('create.title')}</DialogTitle>
-          <DialogDescription>{t('create.description')}</DialogDescription>
-        </DialogHeader>
-        <CreateForm
-          onDone={() => {
-            setOpen(false)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        {t('create.trigger')}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('create.title')}
+        subtitle={t('create.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <CreateForm
+            onDone={() => {
+              setOpen(false)
+            }}
+          />
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

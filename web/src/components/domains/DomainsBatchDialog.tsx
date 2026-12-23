@@ -8,14 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import {
   attachDropsSettings,
@@ -222,13 +215,15 @@ export function DomainsBatchDialog({
     sendable.length === 0 || (needsTarget && chosen === null) || batch.isPending
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{t(`bulk.body.${action}`)}</DialogDescription>
-        </DialogHeader>
-
+    <ModalShell
+      open={open}
+      onOpenChange={close}
+      size="md"
+      title={title}
+      subtitle={t(`bulk.body.${action}`)}
+      focusBody
+    >
+      <div className="grid gap-4">
         {results === null ? (
           <>
             {needsTarget ? (
@@ -315,7 +310,7 @@ export function DomainsBatchDialog({
 
         {batch.error ? <ApiErrorAlert error={batch.error} /> : null}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -352,8 +347,8 @@ export function DomainsBatchDialog({
                 : t('bulk.confirmThese', { count: waiting })}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

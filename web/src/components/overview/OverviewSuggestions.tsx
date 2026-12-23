@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SuggestionList } from '@/components/kit'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { DiagnosisFixes } from '../DiagnosisFixes'
@@ -34,14 +29,17 @@ export function OverviewSuggestions({
       <SuggestionList
         items={toSuggestionItems(descriptors, actions, dismiss)}
       />
-      <Dialog open={actions.fixOpen} onOpenChange={actions.setFixOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('suggestedFixes')}</DialogTitle>
-          </DialogHeader>
+      <ModalShell
+        open={actions.fixOpen}
+        onOpenChange={actions.setFixOpen}
+        size="md"
+        title={t('suggestedFixes')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <DiagnosisFixes appName={app.name} deployId={latest?.id} />
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </div>
   )
 }

@@ -4,13 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useHostingerConnect } from '../../queries/providerPool'
@@ -60,12 +54,15 @@ export function HostingerConnect() {
         <PlusGlassIcon size="1.4em" aria-hidden="true" />
         {t('hostinger.connect')}
       </Button>
-      <Dialog open={open} onOpenChange={close}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('hostinger.title')}</DialogTitle>
-            <DialogDescription>{t('hostinger.description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={close}
+        size="sm"
+        title={t('hostinger.title')}
+        subtitle={t('hostinger.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           {connect.isSuccess ? (
             <div className="space-y-3">
               <p role="status" className="text-sm">
@@ -130,8 +127,8 @@ export function HostingerConnect() {
               ) : null}
             </form>
           )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </>
   )
 }

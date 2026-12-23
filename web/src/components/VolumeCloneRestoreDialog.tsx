@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { CopyGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -53,88 +45,101 @@ export function VolumeCloneRestoreDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <CopyGlassIcon className="size-5" aria-hidden="true" />
         Restore as new volume
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Restore as a new volume</DialogTitle>
-          <DialogDescription>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title="Restore as a new volume"
+        subtitle={
+          <>
             Creates a brand-new, standalone Docker volume and restores this
             backup into it. &ldquo;{appName}/{volumeName}&rdquo;&apos;s own live
             contents are never touched. The new volume is not attached to any
             app: reference it by name to use it elsewhere.
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel htmlFor="volume-clone-restore-new-name">
-            New volume name (optional)
-          </FieldLabel>
-          <Input
-            id="volume-clone-restore-new-name"
-            placeholder="leave blank to generate a name"
-            autoComplete="off"
-            spellCheck={false}
-            value={newVolumeName}
-            onChange={(event) => {
-              setNewVolumeName(event.target.value)
-            }}
-          />
-        </Field>
-        {triggerCloneRestore.isError ? (
-          <p className="text-sm text-destructive">
-            {triggerCloneRestore.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            disabled={triggerCloneRestore.isPending}
-            onClick={() => {
-              triggerCloneRestore.mutate(
-                {
-                  backup_id: backup.id,
-                  new_volume_name: newVolumeName.trim() || undefined,
-                },
-                {
-                  onSuccess: (created) => {
-                    setOpen(false)
-                    setNewVolumeName('')
-                    toast.add({
-                      title: `Restoring backup into "${created.new_volume_name}".`,
-                      description:
-                        'This creates the new volume, then restores this backup into it.',
-                      type: 'success',
-                    })
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          <Field>
+            <FieldLabel htmlFor="volume-clone-restore-new-name">
+              New volume name (optional)
+            </FieldLabel>
+            <Input
+              id="volume-clone-restore-new-name"
+              placeholder="leave blank to generate a name"
+              autoComplete="off"
+              spellCheck={false}
+              value={newVolumeName}
+              onChange={(event) => {
+                setNewVolumeName(event.target.value)
+              }}
+            />
+          </Field>
+          {triggerCloneRestore.isError ? (
+            <p className="text-sm text-destructive">
+              {triggerCloneRestore.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={triggerCloneRestore.isPending}
+              onClick={() => {
+                triggerCloneRestore.mutate(
+                  {
+                    backup_id: backup.id,
+                    new_volume_name: newVolumeName.trim() || undefined,
                   },
-                  onError: (error) => {
-                    toast.add({
-                      title: 'Could not start restore.',
-                      description: error.message,
-                      type: 'error',
-                    })
+                  {
+                    onSuccess: (created) => {
+                      setOpen(false)
+                      setNewVolumeName('')
+                      toast.add({
+                        title: `Restoring backup into "${created.new_volume_name}".`,
+                        description:
+                          'This creates the new volume, then restores this backup into it.',
+                        type: 'success',
+                      })
+                    },
+                    onError: (error) => {
+                      toast.add({
+                        title: 'Could not start restore.',
+                        description: error.message,
+                        type: 'error',
+                      })
+                    },
                   },
-                },
-              )
-            }}
-          >
-            {triggerCloneRestore.isPending
-              ? 'Starting...'
-              : 'Restore as new volume'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                )
+              }}
+            >
+              {triggerCloneRestore.isPending
+                ? 'Starting...'
+                : 'Restore as new volume'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

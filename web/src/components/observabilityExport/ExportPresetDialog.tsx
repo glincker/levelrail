@@ -1,14 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -85,6 +78,7 @@ export function ExportPresetDialog({
   preset,
   onClose,
 }: Readonly<{ preset: ExportPreset; onClose: () => void }>) {
+  const formId = useId()
   const { t } = useTranslation('settings')
   const create = useCreateObservabilityExport()
   const test = useTestObservabilityExport()
@@ -119,16 +113,22 @@ export function ExportPresetDialog({
   const error = create.error?.message ?? test.error?.message
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PresetGlyph id={preset.id} />
-            {t('obsExport.dialog.title', { name: preset.name })}
-          </DialogTitle>
-          <DialogDescription>{preset.description}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => !open && onClose()}
+      size="md"
+      title={
+        <span className="flex items-center gap-2">
+          <PresetGlyph id={preset.id} />
+          {t('obsExport.dialog.title', { name: preset.name })}
+        </span>
+      }
+      subtitle={preset.description}
+      focusBody
+    >
+      <div className="grid gap-4">
         <form
+          id={formId}
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault()
@@ -202,7 +202,7 @@ export function ExportPresetDialog({
             </p>
           ) : null}
           {result ? <TestResults result={result} /> : null}
-          <DialogFooter>
+          <ModalFooter>
             {done ? (
               <>
                 {result && !result.ok ? (
@@ -227,16 +227,16 @@ export function ExportPresetDialog({
                 <Button type="button" variant="outline" onClick={onClose}>
                   {t('obsExport.dialog.cancel')}
                 </Button>
-                <Button type="submit" disabled={!canCreate}>
+                <Button type="submit" form={formId} disabled={!canCreate}>
                   {create.isPending
                     ? t('obsExport.dialog.creating')
                     : t('obsExport.dialog.create')}
                 </Button>
               </>
             )}
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

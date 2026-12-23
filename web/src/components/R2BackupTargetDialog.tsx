@@ -1,16 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
@@ -34,6 +26,7 @@ const EXAMPLE_BUCKET = 'my-backups'
 const BUCKET_RE = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/
 
 function R2Form({ onDone }: { onDone: () => void }) {
+  const formId = useId()
   const t = useUntypedNamespaceT('cloudStorageForms')
   const buckets = useR2Buckets()
   const save = useBackupTarget()
@@ -86,6 +79,7 @@ function R2Form({ onDone }: { onDone: () => void }) {
 
   return (
     <form
+      id={formId}
       onSubmit={submit}
       className="space-y-3"
       aria-label={t('r2.formLabel')}
@@ -194,11 +188,11 @@ function R2Form({ onDone }: { onDone: () => void }) {
           {message}
         </p>
       ) : null}
-      <DialogFooter>
-        <Button type="submit" disabled={save.isPending}>
+      <ModalFooter>
+        <Button type="submit" form={formId} disabled={save.isPending}>
           {save.isPending ? t('r2.saving') : t('r2.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -212,23 +206,33 @@ export function R2BackupTargetDialog() {
   if (!hub.data?.connected || !canWrite) return null
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         <BrandIcon name="cloudflare" className="size-4" />
         {t('r2.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('r2.title')}</DialogTitle>
-          <DialogDescription>{t('r2.description')}</DialogDescription>
-        </DialogHeader>
-        <R2Form
-          onDone={() => {
-            setOpen(false)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('r2.title')}
+        subtitle={t('r2.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <R2Form
+            onDone={() => {
+              setOpen(false)
+            }}
+          />
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

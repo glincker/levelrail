@@ -1,4 +1,4 @@
-import { useMemo, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CommitGraphGlassIcon,
@@ -254,16 +254,37 @@ export function LoadMore({
   hasNext,
   fetching,
   failed,
+  auto = false,
   onLoad,
 }: {
+  auto?: boolean
   hasNext: boolean
   fetching: boolean
   failed: boolean
   onLoad: () => void
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const latest = useRef(onLoad)
+  useEffect(() => {
+    latest.current = onLoad
+  })
+  const watch = auto && hasNext && !fetching && !failed
+  useEffect(() => {
+    const el = ref.current
+    if (!watch || !el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return
+      io.disconnect()
+      latest.current()
+    })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+    }
+  }, [watch])
   if (!hasNext) return null
   return (
-    <div className="flex flex-col items-center gap-1 pt-3">
+    <div ref={ref} className="flex flex-col items-center gap-1 pt-3">
       {failed && (
         <p className="text-xs text-tone-danger">Could not load more.</p>
       )}

@@ -1,14 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -185,12 +178,15 @@ export function UsageSettingsDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('settings.title')}</DialogTitle>
-          <DialogDescription>{t('settings.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('settings.title')}
+      subtitle={t('settings.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-5">
           <Choice
             label={t('settings.mode')}
@@ -350,15 +346,15 @@ export function UsageSettingsDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t('settings.cancel')}
           </Button>
           <Button onClick={submit} disabled={save.isPending}>
             {save.isPending ? t('settings.saving') : t('settings.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

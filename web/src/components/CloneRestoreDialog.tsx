@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { CopyGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -55,95 +47,108 @@ export function CloneRestoreDialog({
   const canSubmit = trimmedName.length > 0 && trimmedName !== databaseName
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <CopyGlassIcon className="size-5" aria-hidden="true" />
         Restore as new
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Restore as a new database</DialogTitle>
-          <DialogDescription>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title="Restore as a new database"
+        subtitle={
+          <>
             Creates a brand-new database and restores this backup into it.
             &ldquo;{databaseName}&rdquo;&apos;s own live data is never touched.
-          </DialogDescription>
-        </DialogHeader>
-        <Field>
-          <FieldLabel htmlFor="clone-restore-new-name">
-            New database name
-          </FieldLabel>
-          <Input
-            id="clone-restore-new-name"
-            placeholder={`e.g. ${databaseName}-staging`}
-            autoComplete="off"
-            spellCheck={false}
-            value={newName}
-            onChange={(event) => {
-              setNewName(event.target.value)
-            }}
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          <Field>
+            <FieldLabel htmlFor="clone-restore-new-name">
+              New database name
+            </FieldLabel>
+            <Input
+              id="clone-restore-new-name"
+              placeholder={`e.g. ${databaseName}-staging`}
+              autoComplete="off"
+              spellCheck={false}
+              value={newName}
+              onChange={(event) => {
+                setNewName(event.target.value)
+              }}
+            />
+          </Field>
+          <ProjectSelectField
+            idPrefix="clone-restore"
+            projects={projects}
+            value={project}
+            onValueChange={setProject}
           />
-        </Field>
-        <ProjectSelectField
-          idPrefix="clone-restore"
-          projects={projects}
-          value={project}
-          onValueChange={setProject}
-        />
-        {triggerCloneRestore.isError ? (
-          <p className="text-sm text-destructive">
-            {triggerCloneRestore.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            disabled={!canSubmit || triggerCloneRestore.isPending}
-            onClick={() => {
-              triggerCloneRestore.mutate(
-                {
-                  backup_id: backup.id,
-                  new_name: trimmedName,
-                  project_id:
-                    project === NO_PROJECT_VALUE ? undefined : project,
-                },
-                {
-                  onSuccess: (created) => {
-                    setOpen(false)
-                    setNewName('')
-                    setProject(NO_PROJECT_VALUE)
-                    toast.add({
-                      title: `Restoring backup into "${created.new_database_name}".`,
-                      description:
-                        'This creates and starts the new database, then restores this backup into it once it is up.',
-                      type: 'success',
-                    })
+          {triggerCloneRestore.isError ? (
+            <p className="text-sm text-destructive">
+              {triggerCloneRestore.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!canSubmit || triggerCloneRestore.isPending}
+              onClick={() => {
+                triggerCloneRestore.mutate(
+                  {
+                    backup_id: backup.id,
+                    new_name: trimmedName,
+                    project_id:
+                      project === NO_PROJECT_VALUE ? undefined : project,
                   },
-                  onError: (error) => {
-                    toast.add({
-                      title: 'Could not start restore.',
-                      description: error.message,
-                      type: 'error',
-                    })
+                  {
+                    onSuccess: (created) => {
+                      setOpen(false)
+                      setNewName('')
+                      setProject(NO_PROJECT_VALUE)
+                      toast.add({
+                        title: `Restoring backup into "${created.new_database_name}".`,
+                        description:
+                          'This creates and starts the new database, then restores this backup into it once it is up.',
+                        type: 'success',
+                      })
+                    },
+                    onError: (error) => {
+                      toast.add({
+                        title: 'Could not start restore.',
+                        description: error.message,
+                        type: 'error',
+                      })
+                    },
                   },
-                },
-              )
-            }}
-          >
-            {triggerCloneRestore.isPending
-              ? 'Starting...'
-              : 'Restore as new database'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                )
+              }}
+            >
+              {triggerCloneRestore.isPending
+                ? 'Starting...'
+                : 'Restore as new database'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

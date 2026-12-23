@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { formatBytes, formatNanoCpus } from '../../../lib/format'
 import type { ImpactKind } from './sizingHelpers'
@@ -33,22 +26,20 @@ export function ResourceChangeConfirm({
 }) {
   const { t } = useTranslation('databases')
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) onCancel()
       }}
+      size="sm"
+      title={t('sizing.confirmTitle')}
+      subtitle={t('sizing.confirmSummary', {
+        memory: memory > 0 ? formatBytes(memory) : t('sizing.noLimit'),
+        cpu: cpu > 0 ? formatNanoCpus(cpu) : t('sizing.noLimit'),
+      })}
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('sizing.confirmTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('sizing.confirmSummary', {
-              memory: memory > 0 ? formatBytes(memory) : t('sizing.noLimit'),
-              cpu: cpu > 0 ? formatNanoCpus(cpu) : t('sizing.noLimit'),
-            })}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <p className="text-sm text-foreground">
           {t(`sizing.impact.${impact}`)}
         </p>
@@ -64,15 +55,15 @@ export function ResourceChangeConfirm({
             {t('sizing.shrinkWarning')}
           </p>
         ) : null}
-        <DialogFooter className="flex-wrap">
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
             {t('sizing.cancel')}
           </Button>
           <Button type="button" disabled={pending} onClick={onConfirm}>
             {pending ? t('sizing.applying') : t('sizing.apply')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

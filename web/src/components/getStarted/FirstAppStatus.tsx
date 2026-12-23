@@ -24,6 +24,7 @@ import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
 import { useTriggerDeploy } from '../../queries/deploys'
 import type { AppPhase } from '../../lib/firstApp'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 /** FirstAppStatus renders the tracked app's deploy progress, its live URL, or its diagnosis. */
 export function FirstAppStatus({
@@ -44,12 +45,14 @@ export function FirstAppStatus({
     enabled: isRoot,
     retry: false,
   })
+  const toUrl = useDomainUrl()
   const address = firstAppAddress(
     app,
     network,
     urls,
     window.location.hostname,
     https?.state === 'issued',
+    toUrl,
   )
   const url = address?.url
   // On the dashboard the card itself is the destination, so the shortcut would be a no-op link.

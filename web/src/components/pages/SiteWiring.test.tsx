@@ -14,6 +14,10 @@ const h: {
   settings: undefined,
 }))
 
+vi.mock('../overview/useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../overview/useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, o?: Record<string, unknown>) =>

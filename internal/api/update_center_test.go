@@ -159,3 +159,42 @@ func TestUpdateCenterAgentAndRoot(t *testing.T) {
 		}
 	}
 }
+
+func TestUpdateCenterApplyAndBackup(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:v1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.RecordImageAutoUpdateCheck(ctx, "web", imageUpdateAvailable, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	root, _ := getUpdateCenter(t, rt, authedRequest(t, loginTestSession(t, rt, db), http.MethodGet, "/api/v1/update-center", ""))
+	reader, err := rt.createLocalUserInTeam(ctx, "reader@instance.test", "", teamMatrixPassword, []string{AbilityRead}, store.DefaultTeamID, store.TeamRoleDeveloper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, _ := getUpdateCenter(t, rt, authedRequest(t, sessionCookieForTest(t, rt, reader.ID), http.MethodGet, "/api/v1/update-center", ""))
+	for who, tc := range map[string]struct {
+		res  updateCenterResource
+		want bool
+	}{"root": {root, true}, "reader": {read, false}} {
+		items := updateClassByName(t, tc.res, updateClassImages).Items
+		if len(items) != 1 || items[0].CanApply != tc.want || items[0].Backup.State != backupStateNoData {
+			t.Errorf("%s images = %+v", who, items)
+		}
+	}
+}
+
+func TestLatestSuccess(t *testing.T) {
+	t.Parallel()
+	got := latestSuccess([]store.BackupHistory{
+		{Status: store.BackupStatusSucceeded, FinishedAt: "2026-01-01T00:00:00Z"},
+		{Status: "failed", FinishedAt: "2026-03-01T00:00:00Z"},
+		{Status: store.BackupStatusSucceeded, FinishedAt: "2026-02-01T00:00:00Z"},
+	})
+	if got == nil || got.Month() != time.February {
+		t.Errorf("latestSuccess = %v", got)
+	}
+}

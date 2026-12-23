@@ -87,12 +87,7 @@
         "none": "Aún no se han emitido certificados",
         "summary": "{{healthy}} de {{total}} en buen estado",
         "attention": "{{count}} por caducar o caducados",
-        "manage": "Administrar",
-        "healthy": "En buen estado",
-        "expiringSoon": "Caduca pronto",
-        "expired": "Caducado",
-        "expiresOn": "Caduca el {{date}}",
-        "expiredOn": "Caducó el {{date}}"
+        "manage": "Administrar"
       },
       "secrets": {
         "title": "Secretos y claves",

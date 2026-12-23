@@ -1,0 +1,8 @@
+{
+  "edit": "Modifier",
+  "title": "Modifier {{name}}",
+  "description": "Les applications qui montent ce partage utilisent les nouvelles valeurs à leur prochain déploiement.",
+  "passwordHint": "Laissez vide pour conserver le mot de passe actuel.",
+  "submit": "Enregistrer",
+  "saved": "{{name}} enregistré."
+}

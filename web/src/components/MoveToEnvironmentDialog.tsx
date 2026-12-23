@@ -3,15 +3,7 @@ import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -88,116 +80,125 @@ export function MoveToEnvironmentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
         Change
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>
-            Tag &ldquo;{appName}&rdquo; with an environment
-          </DialogTitle>
-          <DialogDescription>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={<>Tag &ldquo;{appName}&rdquo; with an environment</>}
+        subtitle={
+          <>
             Purely organizational: this doesn&apos;t change how {appName} runs.
-          </DialogDescription>
-        </DialogHeader>
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {!projectId ? (
+            <p className="text-sm text-muted-foreground">
+              Assign this app to a project first: environments belong to a
+              project.
+            </p>
+          ) : environments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No environments yet for this app&apos;s project. Create one from
+              the project&apos;s own detail page first.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="move-target-environment"
+                className="text-sm font-medium text-foreground"
+              >
+                Environment
+              </label>
+              <Select
+                value={targetEnvironmentId}
+                onValueChange={(value) => {
+                  if (value) {
+                    setTargetEnvironmentId(value)
+                  }
+                }}
+              >
+                <SelectTrigger id="move-target-environment" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_ENVIRONMENT_VALUE}>
+                    No environment
+                    {currentEnvironmentId ? '' : ' (current)'}
+                  </SelectItem>
+                  {environments.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
-        {!projectId ? (
-          <p className="text-sm text-muted-foreground">
-            Assign this app to a project first: environments belong to a
-            project.
-          </p>
-        ) : environments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No environments yet for this app&apos;s project. Create one from the
-            project&apos;s own detail page first.
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="move-target-environment"
-              className="text-sm font-medium text-foreground"
-            >
-              Environment
-            </label>
-            <Select
-              value={targetEnvironmentId}
-              onValueChange={(value) => {
-                if (value) {
-                  setTargetEnvironmentId(value)
-                }
+          {targetProtected ? (
+            <p className="flex items-start gap-1.5 text-sm text-foreground">
+              <TriangleAlertGlassIcon
+                className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                aria-hidden="true"
+              />
+              This environment is protected. Saving confirms tagging {appName}{' '}
+              into it.
+            </p>
+          ) : null}
+
+          {setAppEnvironment.isError ? (
+            <p className="flex items-start gap-1.5 text-sm text-destructive">
+              <TriangleAlertGlassIcon
+                className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                aria-hidden="true"
+              />
+              {setAppEnvironment.error.message}
+            </p>
+          ) : null}
+
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
               }}
             >
-              <SelectTrigger id="move-target-environment" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_ENVIRONMENT_VALUE}>
-                  No environment
-                  {currentEnvironmentId ? '' : ' (current)'}
-                </SelectItem>
-                {environments.map((e) => (
-                  <SelectItem key={e.id} value={e.id}>
-                    {e.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-
-        {targetProtected ? (
-          <p className="flex items-start gap-1.5 text-sm text-foreground">
-            <TriangleAlertGlassIcon
-              className="mt-0.5 size-6 shrink-0 text-tone-warning"
-              aria-hidden="true"
-            />
-            This environment is protected. Saving confirms tagging {appName}{' '}
-            into it.
-          </p>
-        ) : null}
-
-        {setAppEnvironment.isError ? (
-          <p className="flex items-start gap-1.5 text-sm text-destructive">
-            <TriangleAlertGlassIcon
-              className="mt-0.5 size-6 shrink-0 text-tone-warning"
-              aria-hidden="true"
-            />
-            {setAppEnvironment.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            disabled={
-              setAppEnvironment.isPending ||
-              !projectId ||
-              environments.length === 0 ||
-              isNoop
-            }
-            onClick={handleMove}
-          >
-            {setAppEnvironment.isPending
-              ? 'Saving...'
-              : targetProtected
-                ? 'Confirm and save'
-                : 'Save'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={
+                setAppEnvironment.isPending ||
+                !projectId ||
+                environments.length === 0 ||
+                isNoop
+              }
+              onClick={handleMove}
+            >
+              {setAppEnvironment.isPending
+                ? 'Saving...'
+                : targetProtected
+                  ? 'Confirm and save'
+                  : 'Save'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

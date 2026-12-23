@@ -87,12 +87,7 @@
         "none": "証明書はまだ発行されていません",
         "summary": "{{total}} 件中 {{healthy}} 件が正常",
         "attention": "{{count}} 件が期限間近または期限切れ",
-        "manage": "管理",
-        "healthy": "正常",
-        "expiringSoon": "まもなく期限切れ",
-        "expired": "期限切れ",
-        "expiresOn": "有効期限 {{date}}",
-        "expiredOn": "{{date}} に期限切れ"
+        "manage": "管理"
       },
       "secrets": {
         "title": "シークレットと鍵",

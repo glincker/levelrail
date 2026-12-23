@@ -23,6 +23,7 @@ import type { AppDetail } from '../../types/appDetail'
 import { directUrl } from '../../lib/firstApp'
 import { TemplateCredentialRow } from './TemplateCredentialRow'
 import { TemplateDescription } from './TemplateDescription'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 export interface TemplateAccessCardProps {
   /** The service whose address and generated secrets are shown. */
@@ -42,6 +43,7 @@ export function TemplateAccessCard({
 }: TemplateAccessCardProps) {
   const { t } = useTranslation('templates')
   const urls = useAppUrls(app.name)
+  const toUrl = useDomainUrl()
   const settings = useEnvSettings(app.name)
   const template = useServiceTemplate(templateId ?? app.template_id ?? '')
   const revealed = useRevealedValues()
@@ -72,7 +74,7 @@ export function TemplateAccessCard({
 
   const address =
     (app.domains ?? [])[0] !== undefined
-      ? `https://${(app.domains ?? [])[0]}`
+      ? toUrl((app.domains ?? [])[0] ?? '')
       : directUrl(urls.data)
   const keys = app.secret_env ?? []
 

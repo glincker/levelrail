@@ -1,18 +1,10 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -51,6 +43,7 @@ const EMPTY: FormValues = {
 // Saves an operator-written compose file as a custom template. It never
 // deploys anything; the template then shows under "Your templates".
 export function ImportTemplateDialog() {
+  const formId = useId()
   const { t } = useTranslation('templates')
   const [open, setOpen] = useState(false)
   const [fileError, setFileError] = useState(false)
@@ -120,139 +113,152 @@ export function ImportTemplateDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <UploadGlassIcon className="size-5" aria-hidden="true" />
         {t('importTemplate.button')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('importTemplate.title')}</DialogTitle>
-          <DialogDescription>
-            {t('importTemplate.description')}
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={(e) => {
-            void onSubmit(e)
-          }}
-          className="space-y-3"
-        >
-          <div className="flex gap-2">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="md"
+        title={t('importTemplate.title')}
+        subtitle={t('importTemplate.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <form
+            id={formId}
+            onSubmit={(e) => {
+              void onSubmit(e)
+            }}
+            className="space-y-3"
+          >
+            <div className="flex gap-2">
+              <Field>
+                <FieldLabel htmlFor="import-template-name">
+                  {t('importTemplate.nameLabel')}
+                </FieldLabel>
+                <Input
+                  id="import-template-name"
+                  {...register('name', {
+                    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                      if (!formState.dirtyFields.id) {
+                        setValue('id', slugifyTemplateId(e.target.value))
+                      }
+                    },
+                  })}
+                />
+                <FieldError errors={err('name')} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="import-template-id">
+                  {t('importTemplate.idLabel')}
+                </FieldLabel>
+                <Input
+                  id="import-template-id"
+                  className="font-mono"
+                  {...register('id')}
+                />
+                <FieldError errors={err('id')} />
+              </Field>
+            </div>
             <Field>
-              <FieldLabel htmlFor="import-template-name">
-                {t('importTemplate.nameLabel')}
+              <FieldLabel htmlFor="import-template-description">
+                {t('importTemplate.descriptionLabel')}
               </FieldLabel>
               <Input
-                id="import-template-name"
-                {...register('name', {
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                    if (!formState.dirtyFields.id) {
-                      setValue('id', slugifyTemplateId(e.target.value))
-                    }
-                  },
-                })}
+                id="import-template-description"
+                {...register('description')}
               />
-              <FieldError errors={err('name')} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="import-template-id">
-                {t('importTemplate.idLabel')}
+              <FieldLabel htmlFor="import-template-file">
+                {t('importTemplate.fileLabel')}
               </FieldLabel>
               <Input
-                id="import-template-id"
+                id="import-template-file"
+                type="file"
+                accept=".yml,.yaml,text/yaml,text/plain"
+                onChange={(e) => {
+                  void onFile(e.target.files?.[0])
+                }}
+              />
+              {fileError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {t('importTemplate.tooLarge')}
+                </p>
+              ) : null}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="import-template-compose">
+                {t('importTemplate.composeLabel')}
+              </FieldLabel>
+              <Textarea
+                id="import-template-compose"
+                rows={8}
+                className="font-mono text-xs"
+                placeholder={t('importTemplate.composePlaceholder')}
+                {...register('compose')}
+              />
+              <FieldError errors={err('compose')} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="import-template-variables">
+                {t('importTemplate.variablesLabel')}
+              </FieldLabel>
+              <Input
+                id="import-template-variables"
                 className="font-mono"
-                {...register('id')}
+                placeholder={t('importTemplate.variablesPlaceholder')}
+                {...register('variables')}
               />
-              <FieldError errors={err('id')} />
+              <FieldError errors={err('variables')} />
             </Field>
-          </div>
-          <Field>
-            <FieldLabel htmlFor="import-template-description">
-              {t('importTemplate.descriptionLabel')}
-            </FieldLabel>
-            <Input
-              id="import-template-description"
-              {...register('description')}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="import-template-file">
-              {t('importTemplate.fileLabel')}
-            </FieldLabel>
-            <Input
-              id="import-template-file"
-              type="file"
-              accept=".yml,.yaml,text/yaml,text/plain"
-              onChange={(e) => {
-                void onFile(e.target.files?.[0])
-              }}
-            />
-            {fileError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {t('importTemplate.tooLarge')}
+
+            {importTemplate.isError ? (
+              <p
+                role="alert"
+                className="flex items-start gap-1.5 text-sm text-destructive"
+              >
+                <TriangleAlertGlassIcon
+                  className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                  aria-hidden="true"
+                />
+                {importTemplate.error.message}
               </p>
             ) : null}
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="import-template-compose">
-              {t('importTemplate.composeLabel')}
-            </FieldLabel>
-            <Textarea
-              id="import-template-compose"
-              rows={8}
-              className="font-mono text-xs"
-              placeholder={t('importTemplate.composePlaceholder')}
-              {...register('compose')}
-            />
-            <FieldError errors={err('compose')} />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="import-template-variables">
-              {t('importTemplate.variablesLabel')}
-            </FieldLabel>
-            <Input
-              id="import-template-variables"
-              className="font-mono"
-              placeholder={t('importTemplate.variablesPlaceholder')}
-              {...register('variables')}
-            />
-            <FieldError errors={err('variables')} />
-          </Field>
 
-          {importTemplate.isError ? (
-            <p
-              role="alert"
-              className="flex items-start gap-1.5 text-sm text-destructive"
-            >
-              <TriangleAlertGlassIcon
-                className="mt-0.5 size-6 shrink-0 text-tone-warning"
-                aria-hidden="true"
-              />
-              {importTemplate.error.message}
-            </p>
-          ) : null}
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                handleOpenChange(false)
-              }}
-            >
-              {t('importTemplate.cancel')}
-            </Button>
-            <Button type="submit" disabled={importTemplate.isPending}>
-              {importTemplate.isPending
-                ? t('importTemplate.submitting')
-                : t('importTemplate.submit')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <ModalFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  handleOpenChange(false)
+                }}
+              >
+                {t('importTemplate.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                disabled={importTemplate.isPending}
+              >
+                {importTemplate.isPending
+                  ? t('importTemplate.submitting')
+                  : t('importTemplate.submit')}
+              </Button>
+            </ModalFooter>
+          </form>
+        </div>
+      </ModalShell>
+    </>
   )
 }

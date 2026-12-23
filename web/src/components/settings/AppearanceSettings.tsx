@@ -13,8 +13,7 @@ import {
   SunGlassIcon,
   TypeGlassIcon,
 } from '@thesvg/ui-react'
-import type { ComponentType, ReactNode } from 'react'
-import { SettingsLayout, SettingsSection } from '@/components/kit'
+import type { ComponentType } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +27,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { SettingRow, SettingRows } from '@/components/ui/setting-row'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AppearanceHub } from './appearance/AppearanceHub'
 import { useTheme } from '@/components/ThemeProvider'
 import {
@@ -406,36 +406,21 @@ function CustomAccentEditor({ appearance }: { appearance: Appearance }) {
   )
 }
 
-function SectionCard({
-  icon,
-  title,
-  children,
-}: {
-  icon: ReactNode
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          {icon}
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <SettingRows>{children}</SettingRows>
-      </CardContent>
-    </Card>
-  )
-}
-
-// Stack title over control: the section cards are only half width from xl.
+// Stack title over control so the choice tiles get the full width.
 const ROW = 'md:grid-cols-1 lg:grid-cols-1 py-3'
 const ROW_PAIR = 'md:grid-cols-1 lg:grid-cols-1 py-0'
 
+const TABS = ['presets', 'color', 'type', 'layout', 'look', 'sync'] as const
+type TabId = (typeof TABS)[number]
+
+/** Palette and deep links name a tab or a row inside one. */
+function tabForHash(hash: string): TabId | null {
+  if (hash === 'list-keys') return 'layout'
+  return TABS.find((id) => id === hash) ?? null
+}
+
 /** AppearanceSettings is the one place for theme base, font, size, width, spacing and density. */
-export function AppearanceSettings() {
+export function AppearanceSettings({ hash = '' }: { hash?: string }) {
   const { t } = useTranslation('settings')
   const { theme, setTheme } = useTheme()
   const appearance = useAppearance()
@@ -468,6 +453,14 @@ export function AppearanceSettings() {
     setDensity(undo.density)
     setTheme(undo.theme)
     setUndo(null)
+  }
+
+  const [tab, setTab] = useState<TabId>(tabForHash(hash) ?? 'presets')
+  const [seenHash, setSeenHash] = useState(hash)
+  if (hash !== seenHash) {
+    setSeenHash(hash)
+    const next = tabForHash(hash)
+    if (next) setTab(next)
   }
 
   const onReset = () => {
@@ -596,410 +589,66 @@ export function AppearanceSettings() {
 
   const current = activePreset(appearance, width, density, theme)
 
-  const sections = [
+  const tabs: { id: TabId; label: string; icon: typeof SparklesGlassIcon }[] = [
     {
       id: 'presets',
       label: t('appearancePage.presets.title'),
-      icon: <SparklesGlassIcon size="1.1em" />,
+      icon: SparklesGlassIcon,
     },
     {
       id: 'color',
       label: t('appearancePage.sections.color'),
-      icon: <PaletteGlassIcon size="1.1em" />,
+      icon: PaletteGlassIcon,
     },
     {
       id: 'type',
       label: t('appearancePage.sections.type'),
-      icon: <TypeGlassIcon size="1.1em" />,
+      icon: TypeGlassIcon,
     },
     {
       id: 'layout',
       label: t('appearancePage.sections.layout'),
-      icon: <LayoutDashboardGlassIcon size="1.1em" />,
+      icon: LayoutDashboardGlassIcon,
     },
     {
       id: 'look',
       label: t('appearancePage.sections.look'),
-      icon: <SparklesGlassIcon size="1.1em" />,
+      icon: ContrastGlassIcon,
     },
     {
       id: 'sync',
       label: t('appearancePage.sections.sync'),
-      icon: <RefreshCwGlassIcon size="1.1em" />,
+      icon: RefreshCwGlassIcon,
     },
   ]
 
   return (
-    <SettingsLayout sections={sections}>
-      <AppearanceHub onReset={onReset} />
-      <SettingsSection
-        id="presets"
-        title={t('appearancePage.presets.title')}
-        hideHeading
-        columns={1}
-      >
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('appearancePage.presets.title')}</CardTitle>
-            <CardDescription>
-              {current
-                ? t('appearancePage.presets.description')
-                : t('appearancePage.presets.customDescription')}
-            </CardDescription>
-            <CardAction className="flex items-center gap-2">
-              {undo ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={onUndo}
-                >
-                  {t('appearancePage.presets.undo')}
-                </Button>
+    <div className="min-w-0 space-y-4">
+      <AppearanceHub
+        onReset={onReset}
+        quickSlot={
+          <>
+            <SettingRow
+              wide
+              className={ROW_PAIR}
+              title={t('appearancePage.accent.title')}
+            >
+              <ChoiceGroup
+                compact
+                label={t('appearancePage.accent.title')}
+                value={appearance.accent}
+                options={accentOptions}
+                onChange={(accent) => setAppearance({ accent })}
+                {...common}
+              />
+              {appearance.accent === 'custom' ? (
+                <CustomAccentEditor appearance={appearance} />
               ) : null}
-              {current ? null : (
-                <Badge variant="accent">
-                  {t('appearancePage.presets.custom')}
-                </Badge>
-              )}
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <div
-              role="group"
-              aria-label={t('appearancePage.presets.title')}
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
-            >
-              {PRESETS.map((id) => {
-                const Icon = PRESET_ICON[id]
-                const active = current === id
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onPreset(id)}
-                    data-selected={active}
-                    className="glinr-lift flex min-w-0 flex-col items-start gap-2 p-3 text-left outline-none"
-                  >
-                    {active ? <LiftCheck /> : null}
-                    <span className="flex items-center gap-2 text-sm font-medium">
-                      <Icon
-                        aria-hidden="true"
-                        className="size-4 text-state-accent"
-                      />
-                      {t(`appearancePage.presets.${id}`)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {t(`appearancePage.presets.${id}Hint`)}
-                    </span>
-                    <span className="w-full">
-                      <PresetSwatch id={id} />
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      </SettingsSection>
-
-      <SettingsSection
-        id="color"
-        title={t('appearancePage.sections.color')}
-        hideHeading
-        columns={1}
-      >
-        <SectionCard
-          icon={
-            <PaletteGlassIcon
-              className="size-4 text-state-accent"
-              aria-hidden="true"
-            />
-          }
-          title={t('appearancePage.sections.color')}
-        >
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.darkBase.title')}
-            description={t('appearancePage.darkBase.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.darkBase.title')}
-              value={appearance.darkBase}
-              options={darkOptions}
-              onChange={(darkBase) => setAppearance({ darkBase })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.lightBase.title')}
-            description={t('appearancePage.lightBase.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.lightBase.title')}
-              value={appearance.lightBase}
-              options={lightOptions}
-              onChange={(lightBase) => setAppearance({ lightBase })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.accent.title')}
-            description={t('appearancePage.accent.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.accent.title')}
-              value={appearance.accent}
-              options={accentOptions}
-              onChange={(accent) => setAppearance({ accent })}
-              {...common}
-            />
-            {appearance.accent === 'custom' ? (
-              <CustomAccentEditor appearance={appearance} />
-            ) : null}
-          </SettingRow>
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.contrast.title')}
-            description={t('appearancePage.contrast.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.contrast.title')}
-              value={appearance.contrast}
-              options={contrastOptions}
-              onChange={(contrast) => setAppearance({ contrast })}
-              {...common}
-            />
-            <p className="mt-2 rounded-(--glinr-radius-element) bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-              {t('appearancePage.contrast.sample')}
-            </p>
-          </SettingRow>
-        </SectionCard>
-      </SettingsSection>
-
-      <SettingsSection
-        id="type"
-        title={t('appearancePage.sections.type')}
-        hideHeading
-        columns={1}
-      >
-        <SectionCard
-          icon={
-            <TypeGlassIcon
-              className="size-4 text-state-accent"
-              aria-hidden="true"
-            />
-          }
-          title={t('appearancePage.sections.type')}
-        >
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.font.title')}
-            description={t('appearancePage.font.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.font.title')}
-              value={appearance.font}
-              options={fontOptions}
-              onChange={(font) => setAppearance({ font })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            className={ROW}
-            title={t('appearancePage.textSize.title')}
-            description={t('appearancePage.textSize.description')}
-          >
-            <TextSizeControl
-              value={appearance.textSize}
-              label={t('appearancePage.textSize.slider')}
-              quickLabel={t('appearancePage.textSize.quick')}
-              sample={t('appearancePage.textSize.sample')}
-              resetLabel={t('appearancePage.textSize.reset')}
-            />
-          </SettingRow>
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.codeFont.title')}
-            description={t('appearancePage.codeFont.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.codeFont.title')}
-              value={appearance.codeFont}
-              options={codeFontOptions}
-              onChange={(codeFont) => setAppearance({ codeFont })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            className={ROW}
-            title={t('appearancePage.codeSize.title')}
-            description={t('appearancePage.codeSize.description')}
-          >
-            <div className="space-y-2">
-              <SliderControl
-                value={appearance.codeSize}
-                label={t('appearancePage.codeSize.slider')}
-                min={CODE_SIZE_MIN}
-                max={CODE_SIZE_MAX}
-                step={1}
-                unit="px"
-                resetLabel={t('appearancePage.codeSize.reset')}
-                isDefault={appearance.codeSize === DEF.codeSize}
-                onChange={(v) => setAppearance({ codeSize: clampCodeSize(v) })}
-                onReset={() => setAppearance({ codeSize: DEF.codeSize })}
-              />
-              <pre
-                aria-label={t('appearancePage.codeSize.sampleLabel')}
-                className="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2 font-mono"
-              >
-                {t('appearancePage.codeSize.sample')}
-              </pre>
-            </div>
-          </SettingRow>
-        </SectionCard>
-      </SettingsSection>
-
-      <SettingsSection
-        id="layout"
-        title={t('appearancePage.sections.layout')}
-        hideHeading
-        columns={1}
-      >
-        <SectionCard
-          icon={
-            <LayoutDashboardGlassIcon
-              className="size-4 text-state-accent"
-              aria-hidden="true"
-            />
-          }
-          title={t('appearancePage.sections.layout')}
-        >
-          <SettingRow
-            wide
-            className={ROW}
-            title={t('appearancePage.width.title')}
-            description={t('appearancePage.width.description')}
-          >
-            <ChoiceGroup
-              label={t('appearancePage.width.title')}
-              value={width}
-              options={widthOptions}
-              onChange={setPageWidth}
-              {...common}
-            />
-            {width === 'custom' ? (
-              <div className="mt-2">
-                <SliderControl
-                  value={appearance.contentWidth}
-                  label={t('appearancePage.width.slider')}
-                  min={CONTENT_WIDTH_MIN}
-                  max={CONTENT_WIDTH_MAX}
-                  step={CONTENT_WIDTH_STEP}
-                  unit="px"
-                  resetLabel={t('appearancePage.width.reset')}
-                  isDefault={appearance.contentWidth === DEF.contentWidth}
-                  onChange={(v) =>
-                    setAppearance({ contentWidth: clampContentWidth(v) })
-                  }
-                  onReset={() =>
-                    setAppearance({ contentWidth: DEF.contentWidth })
-                  }
-                />
-              </div>
-            ) : null}
-          </SettingRow>
-          <SettingRow
-            id="look"
-            wide
-            title={t('appearancePage.look.title')}
-            description={t('appearancePage.look.description')}
-          >
-            <ChoiceGroup
-              compact
-              label={t('appearancePage.look.title')}
-              value={appearance.look}
-              options={lookOptions}
-              onChange={(look) => setAppearance({ look })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            wide
-            title={t('appearancePage.backdrop.title')}
-            description={t('appearancePage.backdrop.description')}
-          >
-            <ChoiceGroup
-              compact
-              label={t('appearancePage.backdrop.title')}
-              value={appearance.backdrop}
-              options={backdropOptions}
-              onChange={(backdrop) => setAppearance({ backdrop })}
-              {...common}
-            />
-          </SettingRow>
-          <SettingRow
-            id="list-keys"
-            wide
-            title={t('appearancePage.listKeys.title')}
-            description={t('appearancePage.listKeys.description')}
-          >
-            <ChoiceGroup
-              compact
-              label={t('appearancePage.listKeys.title')}
-              value={appearance.listKeys}
-              options={listKeyOptions}
-              onChange={(listKeys) => setAppearance({ listKeys })}
-              {...common}
-            />
-          </SettingRow>
-          <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
-            <SettingRow
-              wide
-              className={ROW_PAIR}
-              title={t('appearancePage.radius.title')}
-              description={t('appearancePage.radius.description')}
-            >
-              <ChoiceGroup
-                compact
-                label={t('appearancePage.radius.title')}
-                value={appearance.radius}
-                options={radiusOptions}
-                onChange={(radius) => setAppearance({ radius })}
-                {...common}
-              />
             </SettingRow>
-            <SettingRow
-              wide
-              className={ROW_PAIR}
-              title={t('appearancePage.gutter.title')}
-              description={t('appearancePage.gutter.description')}
-            >
-              <ChoiceGroup
-                compact
-                label={t('appearancePage.gutter.title')}
-                value={appearance.gutter}
-                options={gutterOptions}
-                onChange={(gutter) => setAppearance({ gutter })}
-                {...common}
-              />
-            </SettingRow>
-          </div>
-          <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
             <SettingRow
               wide
               className={ROW_PAIR}
               title={t('generalPage.density.title')}
-              description={t('appearancePage.density.description')}
             >
               <ChoiceGroup
                 compact
@@ -1010,36 +659,390 @@ export function AppearanceSettings() {
                 {...common}
               />
             </SettingRow>
-            <SettingRow
-              wide
-              className={ROW_PAIR}
-              title={t('appearancePage.motion.title')}
-              description={t('appearancePage.motion.description')}
-            >
-              <ChoiceGroup
-                compact
-                label={t('appearancePage.motion.title')}
-                value={appearance.motion}
-                options={motionOptions}
-                onChange={(motion) => setAppearance({ motion })}
-                {...common}
-              />
-            </SettingRow>
-          </div>
-        </SectionCard>
-      </SettingsSection>
-
-      <SettingsSection
-        id="sync"
-        title={t('appearancePage.sections.sync')}
-        hideHeading
-        columns={1}
+          </>
+        }
+      />
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(tabForHash(String(v)) ?? 'presets')}
       >
-        <AppearanceSyncRow />
-        <p className="text-xs text-muted-foreground">
-          {t('appearancePage.savedHere')}
-        </p>
-      </SettingsSection>
-    </SettingsLayout>
+        <TabsList aria-label={t('appearancePage.title')}>
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              icon={<Icon className="size-4" aria-hidden="true" />}
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="presets">
+          <div id="presets">
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('appearancePage.presets.title')}</CardTitle>
+                <CardDescription>
+                  {current
+                    ? t('appearancePage.presets.description')
+                    : t('appearancePage.presets.customDescription')}
+                </CardDescription>
+                <CardAction className="flex items-center gap-2">
+                  {undo ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={onUndo}
+                    >
+                      {t('appearancePage.presets.undo')}
+                    </Button>
+                  ) : null}
+                  {current ? null : (
+                    <Badge variant="accent">
+                      {t('appearancePage.presets.custom')}
+                    </Badge>
+                  )}
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <div
+                  role="group"
+                  aria-label={t('appearancePage.presets.title')}
+                  className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+                >
+                  {PRESETS.map((id) => {
+                    const Icon = PRESET_ICON[id]
+                    const active = current === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onPreset(id)}
+                        data-selected={active}
+                        className="glinr-lift flex min-w-0 flex-col items-start gap-2 p-3 text-left outline-none"
+                      >
+                        {active ? <LiftCheck /> : null}
+                        <span className="flex items-center gap-2 text-sm font-medium">
+                          <Icon
+                            aria-hidden="true"
+                            className="size-4 text-state-accent"
+                          />
+                          {t(`appearancePage.presets.${id}`)}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {t(`appearancePage.presets.${id}Hint`)}
+                        </span>
+                        <span className="w-full">
+                          <PresetSwatch id={id} />
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="color">
+          <div id="color">
+            <Card>
+              <CardContent>
+                <SettingRows>
+                  <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
+                    <SettingRow
+                      wide
+                      className={ROW_PAIR}
+                      title={t('appearancePage.darkBase.title')}
+                      description={t('appearancePage.darkBase.description')}
+                    >
+                      <ChoiceGroup
+                        label={t('appearancePage.darkBase.title')}
+                        value={appearance.darkBase}
+                        options={darkOptions}
+                        onChange={(darkBase) => setAppearance({ darkBase })}
+                        {...common}
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      wide
+                      className={ROW_PAIR}
+                      title={t('appearancePage.lightBase.title')}
+                      description={t('appearancePage.lightBase.description')}
+                    >
+                      <ChoiceGroup
+                        label={t('appearancePage.lightBase.title')}
+                        value={appearance.lightBase}
+                        options={lightOptions}
+                        onChange={(lightBase) => setAppearance({ lightBase })}
+                        {...common}
+                      />
+                    </SettingRow>
+                  </div>
+                  <SettingRow
+                    wide
+                    className={ROW}
+                    title={t('appearancePage.contrast.title')}
+                    description={t('appearancePage.contrast.description')}
+                  >
+                    <ChoiceGroup
+                      label={t('appearancePage.contrast.title')}
+                      value={appearance.contrast}
+                      options={contrastOptions}
+                      onChange={(contrast) => setAppearance({ contrast })}
+                      {...common}
+                    />
+                    <p className="mt-2 rounded-(--glinr-radius-element) bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                      {t('appearancePage.contrast.sample')}
+                    </p>
+                  </SettingRow>
+                </SettingRows>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="type">
+          <div id="type">
+            <Card>
+              <CardContent>
+                <SettingRows>
+                  <SettingRow
+                    wide
+                    className={ROW}
+                    title={t('appearancePage.font.title')}
+                    description={t('appearancePage.font.description')}
+                  >
+                    <ChoiceGroup
+                      label={t('appearancePage.font.title')}
+                      value={appearance.font}
+                      options={fontOptions}
+                      onChange={(font) => setAppearance({ font })}
+                      {...common}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    wide
+                    className={ROW}
+                    title={t('appearancePage.codeFont.title')}
+                    description={t('appearancePage.codeFont.description')}
+                  >
+                    <ChoiceGroup
+                      label={t('appearancePage.codeFont.title')}
+                      value={appearance.codeFont}
+                      options={codeFontOptions}
+                      onChange={(codeFont) => setAppearance({ codeFont })}
+                      {...common}
+                    />
+                  </SettingRow>
+                  <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
+                    <SettingRow
+                      className={ROW_PAIR}
+                      title={t('appearancePage.textSize.title')}
+                      description={t('appearancePage.textSize.description')}
+                    >
+                      <TextSizeControl
+                        value={appearance.textSize}
+                        label={t('appearancePage.textSize.slider')}
+                        quickLabel={t('appearancePage.textSize.quick')}
+                        sample={t('appearancePage.textSize.sample')}
+                        resetLabel={t('appearancePage.textSize.reset')}
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      className={ROW_PAIR}
+                      title={t('appearancePage.codeSize.title')}
+                      description={t('appearancePage.codeSize.description')}
+                    >
+                      <div className="space-y-2">
+                        <SliderControl
+                          value={appearance.codeSize}
+                          label={t('appearancePage.codeSize.slider')}
+                          min={CODE_SIZE_MIN}
+                          max={CODE_SIZE_MAX}
+                          step={1}
+                          unit="px"
+                          resetLabel={t('appearancePage.codeSize.reset')}
+                          isDefault={appearance.codeSize === DEF.codeSize}
+                          onChange={(v) =>
+                            setAppearance({ codeSize: clampCodeSize(v) })
+                          }
+                          onReset={() =>
+                            setAppearance({ codeSize: DEF.codeSize })
+                          }
+                        />
+                        <pre
+                          aria-label={t('appearancePage.codeSize.sampleLabel')}
+                          className="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2 font-mono"
+                        >
+                          {t('appearancePage.codeSize.sample')}
+                        </pre>
+                      </div>
+                    </SettingRow>
+                  </div>
+                </SettingRows>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="layout">
+          <div id="layout">
+            <Card>
+              <CardContent>
+                <SettingRows>
+                  <SettingRow
+                    wide
+                    className={ROW}
+                    title={t('appearancePage.width.title')}
+                    description={t('appearancePage.width.description')}
+                  >
+                    <ChoiceGroup
+                      label={t('appearancePage.width.title')}
+                      value={width}
+                      options={widthOptions}
+                      onChange={setPageWidth}
+                      {...common}
+                    />
+                    {width === 'custom' ? (
+                      <div className="mt-2">
+                        <SliderControl
+                          value={appearance.contentWidth}
+                          label={t('appearancePage.width.slider')}
+                          min={CONTENT_WIDTH_MIN}
+                          max={CONTENT_WIDTH_MAX}
+                          step={CONTENT_WIDTH_STEP}
+                          unit="px"
+                          resetLabel={t('appearancePage.width.reset')}
+                          isDefault={
+                            appearance.contentWidth === DEF.contentWidth
+                          }
+                          onChange={(v) =>
+                            setAppearance({
+                              contentWidth: clampContentWidth(v),
+                            })
+                          }
+                          onReset={() =>
+                            setAppearance({ contentWidth: DEF.contentWidth })
+                          }
+                        />
+                      </div>
+                    ) : null}
+                  </SettingRow>
+                  <div className="grid gap-x-8 gap-y-4 py-4 xl:grid-cols-2">
+                    <SettingRow
+                      wide
+                      className={ROW_PAIR}
+                      title={t('appearancePage.radius.title')}
+                      description={t('appearancePage.radius.description')}
+                    >
+                      <ChoiceGroup
+                        compact
+                        label={t('appearancePage.radius.title')}
+                        value={appearance.radius}
+                        options={radiusOptions}
+                        onChange={(radius) => setAppearance({ radius })}
+                        {...common}
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      wide
+                      className={ROW_PAIR}
+                      title={t('appearancePage.gutter.title')}
+                      description={t('appearancePage.gutter.description')}
+                    >
+                      <ChoiceGroup
+                        compact
+                        label={t('appearancePage.gutter.title')}
+                        value={appearance.gutter}
+                        options={gutterOptions}
+                        onChange={(gutter) => setAppearance({ gutter })}
+                        {...common}
+                      />
+                    </SettingRow>
+                  </div>
+                  <SettingRow
+                    id="list-keys"
+                    wide
+                    title={t('appearancePage.listKeys.title')}
+                    description={t('appearancePage.listKeys.description')}
+                  >
+                    <ChoiceGroup
+                      compact
+                      label={t('appearancePage.listKeys.title')}
+                      value={appearance.listKeys}
+                      options={listKeyOptions}
+                      onChange={(listKeys) => setAppearance({ listKeys })}
+                      {...common}
+                    />
+                  </SettingRow>
+                </SettingRows>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="look">
+          <div>
+            <Card>
+              <CardContent>
+                <SettingRows>
+                  <SettingRow
+                    id="look"
+                    wide
+                    title={t('appearancePage.look.title')}
+                    description={t('appearancePage.look.description')}
+                  >
+                    <ChoiceGroup
+                      compact
+                      label={t('appearancePage.look.title')}
+                      value={appearance.look}
+                      options={lookOptions}
+                      onChange={(look) => setAppearance({ look })}
+                      {...common}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    wide
+                    title={t('appearancePage.backdrop.title')}
+                    description={t('appearancePage.backdrop.description')}
+                  >
+                    <ChoiceGroup
+                      compact
+                      label={t('appearancePage.backdrop.title')}
+                      value={appearance.backdrop}
+                      options={backdropOptions}
+                      onChange={(backdrop) => setAppearance({ backdrop })}
+                      {...common}
+                    />
+                  </SettingRow>
+                  <SettingRow
+                    wide
+                    className={ROW}
+                    title={t('appearancePage.motion.title')}
+                    description={t('appearancePage.motion.description')}
+                  >
+                    <ChoiceGroup
+                      compact
+                      label={t('appearancePage.motion.title')}
+                      value={appearance.motion}
+                      options={motionOptions}
+                      onChange={(motion) => setAppearance({ motion })}
+                      {...common}
+                    />
+                  </SettingRow>
+                </SettingRows>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="sync">
+          <div id="sync" className="space-y-2">
+            <AppearanceSyncRow />
+            <p className="text-xs text-muted-foreground">
+              {t('appearancePage.savedHere')}
+            </p>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

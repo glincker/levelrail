@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestUpdatesPending(t *testing.T) {
@@ -22,5 +24,19 @@ func TestUpdatesPending(t *testing.T) {
 	code := runUpdates("levelrail", []string{"pending", "--api-url", srv.URL, "--token", "t"}, &out, &errOut, func(string) (string, bool) { return "", false })
 	if code != 0 || !strings.Contains(out.String(), "os: unknown") || !strings.Contains(out.String(), "checked_at=2026-01-02T03:04:05Z") {
 		t.Fatalf("code = %d, out = %s, err = %s", code, out.String(), errOut.String())
+	}
+}
+
+func TestUpdateApplyCommand(t *testing.T) {
+	for _, tc := range []struct{ class, risk, want string }{
+		{"images", "unknown", "apply: lr apps auto-update check web --apply"},
+		{"templates", "low", "apply: lr apps template-upgrade bulk --app web (dry run, prints the confirm command)"},
+		{"templates", "high", "preview: lr apps template-upgrade bulk --app web"},
+		{"databases", "high", "preview: lr databases upgrades web"},
+		{"platform", "medium", "preview: lr upgrade"},
+	} {
+		if got := updateApplyCommand("lr", tc.class, apiclient.UpdateCenterItem{ID: "web", Risk: tc.risk}); got != tc.want {
+			t.Errorf("%s/%s = %q, want %q", tc.class, tc.risk, got, tc.want)
+		}
 	}
 }

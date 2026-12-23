@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { useHubStepUp } from '../../../hooks/useHubStepUp'
@@ -59,12 +52,15 @@ export function RevokeDialog({
     }, plan?.step_up?.reason)
   }
   return (
-    <Dialog open onOpenChange={(o) => !o && !revoke.isPending && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('certs.revoke.title')}</DialogTitle>
-          <DialogDescription>{cert.hosts.join(', ')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => !o && !revoke.isPending && onClose()}
+      size="sm"
+      title={t('certs.revoke.title')}
+      subtitle={cert.hosts.join(', ')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {plan ? <p className="text-sm">{t('certs.revoke.critical')}</p> : null}
         {inUse.length > 0 ? (
           <div className="grid gap-1.5">
@@ -95,7 +91,7 @@ export function RevokeDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('cancel')}
           </Button>
@@ -115,10 +111,10 @@ export function RevokeDialog({
           >
             {t('certs.revoke.apply')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
         {stepUp.dialog}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -1,14 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { useDemoInfo } from '@/hooks/useDemo'
 import { captureDemoEvent } from '@/lib/demoAnalytics'
@@ -31,12 +24,15 @@ export function DemoInstallDialog({
   const command = info.installCommand ?? ''
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('install.title')}</DialogTitle>
-          <DialogDescription>{t('install.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('install.title')}
+      subtitle={t('install.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {command ? (
           <div className="flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2">
             <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">
@@ -66,7 +62,7 @@ export function DemoInstallDialog({
             <li key={s}>{t(`install.steps.${s}`)}</li>
           ))}
         </ol>
-        <DialogFooter>
+        <ModalFooter>
           {info.docsUrl ? (
             <Button
               variant="outline"
@@ -104,8 +100,8 @@ export function DemoInstallDialog({
           >
             {t('banner.github')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

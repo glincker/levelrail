@@ -2,15 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -74,144 +66,149 @@ export function PITRRestoreIntoNewDialog({
   const nameValid = newName.trim() !== '' && newName.trim() !== databaseName
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="outline" size="sm" disabled={!canRestore} />}
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canRestore}
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <RestoreGlassIcon className="size-5" aria-hidden="true" />
         {t('pitrNew.restoreButton')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>
-            {t('pitrNew.title', { name: databaseName })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('pitrNew.description', { name: databaseName })}
-          </DialogDescription>
-        </DialogHeader>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={t('pitrNew.title', { name: databaseName })}
+        subtitle={t('pitrNew.description', { name: databaseName })}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <Field>
+            <FieldLabel htmlFor="pitr-new-target-time">
+              {t('pitrNew.restoreTo')}
+            </FieldLabel>
+            <Input
+              id="pitr-new-target-time"
+              type="datetime-local"
+              step={1}
+              min={
+                pitrWindow?.window_start
+                  ? isoToLocalInputValue(pitrWindow.window_start)
+                  : undefined
+              }
+              max={
+                pitrWindow?.window_end
+                  ? isoToLocalInputValue(pitrWindow.window_end)
+                  : undefined
+              }
+              value={targetLocal}
+              onChange={(event) => {
+                setTargetLocal(event.target.value)
+              }}
+            />
+            <FieldDescription>
+              {pitrWindow?.window_start && pitrWindow.window_end
+                ? t('pitrNew.window', {
+                    start: formatDate(pitrWindow.window_start, '-'),
+                    end: formatDate(pitrWindow.window_end, '-'),
+                  })
+                : null}
+            </FieldDescription>
+          </Field>
 
-        <Field>
-          <FieldLabel htmlFor="pitr-new-target-time">
-            {t('pitrNew.restoreTo')}
-          </FieldLabel>
-          <Input
-            id="pitr-new-target-time"
-            type="datetime-local"
-            step={1}
-            min={
-              pitrWindow?.window_start
-                ? isoToLocalInputValue(pitrWindow.window_start)
-                : undefined
-            }
-            max={
-              pitrWindow?.window_end
-                ? isoToLocalInputValue(pitrWindow.window_end)
-                : undefined
-            }
-            value={targetLocal}
-            onChange={(event) => {
-              setTargetLocal(event.target.value)
-            }}
-          />
-          <FieldDescription>
-            {pitrWindow?.window_start && pitrWindow.window_end
-              ? t('pitrNew.window', {
-                  start: formatDate(pitrWindow.window_start, '-'),
-                  end: formatDate(pitrWindow.window_end, '-'),
-                })
-              : null}
-          </FieldDescription>
-        </Field>
+          {targetISO && chosenBackup ? (
+            <p className="text-xs text-muted-foreground">
+              {t('pitrNew.replayFrom', {
+                when: formatDate(chosenBackup.started_at, '-'),
+              })}
+            </p>
+          ) : null}
+          {targetISO && !chosenBackup ? (
+            <p className="text-xs text-destructive">{t('pitrNew.noBackup')}</p>
+          ) : null}
 
-        {targetISO && chosenBackup ? (
-          <p className="text-xs text-muted-foreground">
-            {t('pitrNew.replayFrom', {
-              when: formatDate(chosenBackup.started_at, '-'),
-            })}
-          </p>
-        ) : null}
-        {targetISO && !chosenBackup ? (
-          <p className="text-xs text-destructive">{t('pitrNew.noBackup')}</p>
-        ) : null}
+          <Field>
+            <FieldLabel htmlFor="pitr-new-name">
+              {t('pitrNew.newName')}
+            </FieldLabel>
+            <Input
+              id="pitr-new-name"
+              autoComplete="off"
+              spellCheck={false}
+              value={newName}
+              onChange={(event) => {
+                setNewName(event.target.value)
+              }}
+            />
+            <FieldDescription>
+              {t('pitrNew.newNameHint', { engine })}
+            </FieldDescription>
+          </Field>
 
-        <Field>
-          <FieldLabel htmlFor="pitr-new-name">
-            {t('pitrNew.newName')}
-          </FieldLabel>
-          <Input
-            id="pitr-new-name"
-            autoComplete="off"
-            spellCheck={false}
-            value={newName}
-            onChange={(event) => {
-              setNewName(event.target.value)
-            }}
-          />
-          <FieldDescription>
-            {t('pitrNew.newNameHint', { engine })}
-          </FieldDescription>
-        </Field>
+          {triggerRestore.isError ? (
+            <p className="text-sm text-destructive">
+              {triggerRestore.error.message}
+            </p>
+          ) : null}
 
-        {triggerRestore.isError ? (
-          <p className="text-sm text-destructive">
-            {triggerRestore.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('pitrNew.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={
-              !nameValid ||
-              !targetISO ||
-              !chosenBackup ||
-              triggerRestore.isPending
-            }
-            onClick={() => {
-              if (!targetISO || !chosenBackup) return
-              triggerRestore.mutate(
-                {
-                  base_backup_id: chosenBackup.id,
-                  target_time: targetISO,
-                  restore_as: newName.trim(),
-                },
-                {
-                  onSuccess: () => {
-                    setOpen(false)
-                    setTargetLocal('')
-                    toast.add({
-                      title: t('pitrNew.startedTitle'),
-                      description: t('pitrNew.startedBody'),
-                      type: 'success',
-                    })
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              {t('pitrNew.cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={
+                !nameValid ||
+                !targetISO ||
+                !chosenBackup ||
+                triggerRestore.isPending
+              }
+              onClick={() => {
+                if (!targetISO || !chosenBackup) return
+                triggerRestore.mutate(
+                  {
+                    base_backup_id: chosenBackup.id,
+                    target_time: targetISO,
+                    restore_as: newName.trim(),
                   },
-                  onError: (error: ApiError) => {
-                    toast.add({
-                      title: t('pitrNew.failedTitle'),
-                      description: error.message,
-                      type: 'error',
-                    })
+                  {
+                    onSuccess: () => {
+                      setOpen(false)
+                      setTargetLocal('')
+                      toast.add({
+                        title: t('pitrNew.startedTitle'),
+                        description: t('pitrNew.startedBody'),
+                        type: 'success',
+                      })
+                    },
+                    onError: (error: ApiError) => {
+                      toast.add({
+                        title: t('pitrNew.failedTitle'),
+                        description: error.message,
+                        type: 'error',
+                      })
+                    },
                   },
-                },
-              )
-            }}
-          >
-            {triggerRestore.isPending
-              ? t('pitrNew.submitting')
-              : t('pitrNew.submit')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                )
+              }}
+            >
+              {triggerRestore.isPending
+                ? t('pitrNew.submitting')
+                : t('pitrNew.submit')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { DEFAULT_UNLOCK_MINUTES } from '../../hooks/useWriteUnlock'
@@ -40,20 +33,23 @@ export function WriteUnlockDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5">
-            <TriangleAlertGlassIcon
-              className="size-6 text-tone-warning"
-              aria-hidden="true"
-            />
-            {t('unlock.title')}
-          </DialogTitle>
-          <DialogDescription>
-            {t('unlock.description', { name: databaseName })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={close}
+      size="sm"
+      title={
+        <span className="flex items-center gap-1.5">
+          <TriangleAlertGlassIcon
+            className="size-6 text-tone-warning"
+            aria-hidden="true"
+          />
+          {t('unlock.title')}
+        </span>
+      }
+      subtitle={t('unlock.description', { name: databaseName })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-40 flex-1 space-y-1 text-sm">
             <span>{t('unlock.confirmLabel', { name: databaseName })}</span>
@@ -84,7 +80,7 @@ export function WriteUnlockDialog({
             </NativeSelect>
           </label>
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -105,8 +101,8 @@ export function WriteUnlockDialog({
           >
             {t('unlock.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

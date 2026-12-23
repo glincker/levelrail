@@ -27,6 +27,7 @@ import {
 import { StandaloneAdvancedOptions } from './StandaloneAdvancedOptions'
 import { StandaloneTargetPicker } from './StandaloneTargetPicker'
 import { ApiErrorAlert } from '../ApiErrorAlert'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const VALIDATE_DELAY_MS = 400
 
@@ -67,6 +68,7 @@ export function StandaloneDomainForm({
   const domainError = editing ? undefined : v?.domain_error
   const targetError = v?.target_error
   const target = targetString(draft)
+  const toUrl = useDomainUrl()
   const ready = Boolean(
     domain.trim() &&
     target &&
@@ -133,7 +135,7 @@ export function StandaloneDomainForm({
         {target ? (
           <p className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-sm">
             <span className="break-all">
-              https://{domain || t('standalone.domainPlaceholder')}
+              {toUrl(domain || t('standalone.domainPlaceholder'))}
             </span>
             <ArrowRightGlassIcon
               className="size-5 shrink-0 text-muted-foreground"

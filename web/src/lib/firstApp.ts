@@ -1,3 +1,4 @@
+import { domainUrl } from '../components/overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 import type { AppNetwork } from '../queries/appNetwork'
 import type { AppUrls } from '../queries/appUrls'
@@ -59,9 +60,10 @@ export function liveUrl(
   app: AppListEntry,
   network: AppNetwork | undefined,
   hostname: string,
+  toUrl: (domain: string) => string = domainUrl,
 ): string | undefined {
   const [domain] = app.domains ?? []
-  if (domain) return `https://${domain}`
+  if (domain) return toUrl(domain)
   if (network?.fallback_url) return network.fallback_url
   const loopbackOnly = app.bind_address === 'private' || app.bind_address === ''
   const browserOnHost = hostname === 'localhost' || hostname === '127.0.0.1'
@@ -98,10 +100,11 @@ export function firstAppAddress(
   urls: AppUrls | undefined,
   hostname: string,
   httpsIssued: boolean,
+  toUrl: (domain: string) => string = domainUrl,
 ): FirstAppAddress | undefined {
   const [domain] = app.domains ?? []
   if (domain) {
-    return { url: `https://${domain}`, kind: 'domain', certWarning: false }
+    return { url: toUrl(domain), kind: 'domain', certWarning: false }
   }
   if (httpsIssued && network?.fallback_url) {
     return { url: network.fallback_url, kind: 'fallback', certWarning: false }

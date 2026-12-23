@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -64,17 +57,17 @@ export function RotationPolicyDialog({
   }
 
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="sm"
+      title={t('dialog.title', { key: secretKey })}
+      subtitle={t('dialog.description')}
+      focusBody
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('dialog.title', { key: secretKey })}</DialogTitle>
-          <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="rotation-days">{t('dialog.interval')}</Label>
@@ -142,15 +135,15 @@ export function RotationPolicyDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>
           <Button type="button" disabled={pending} onClick={submit}>
             {pending ? t('dialog.saving') : t('dialog.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

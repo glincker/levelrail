@@ -117,6 +117,7 @@
     "noSecrets": "No contiene contraseñas, secretos de tokens ni códigos de recuperación."
   },
   "email": {
+    "noAddress": "Todavía no hay dirección de correo",
     "title": "Dirección de correo",
     "description": "Cambia la dirección con la que inicias sesión. Primero se envía un enlace de confirmación a la dirección nueva.",
     "newEmail": "Nueva dirección de correo",

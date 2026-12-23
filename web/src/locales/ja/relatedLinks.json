@@ -2,6 +2,9 @@
   "label": "関連ページ",
   "heading": "関連",
   "links": {
+    "teams": "チーム",
+    "roles": "ロール",
+    "sso": "シングルサインオン",
     "account": "アカウント",
     "alertRules": "アラートルール",
     "backups": "バックアップ",

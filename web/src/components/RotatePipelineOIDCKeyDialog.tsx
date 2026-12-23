@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useRotatePipelineOIDCKey } from '../queries/pipelineOidc'
@@ -33,72 +25,77 @@ export function RotatePipelineOIDCKeyDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
         Rotate signing key
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5">
             <TriangleAlertGlassIcon
               className="size-6 text-amber-600"
               aria-hidden="true"
             />
             Rotate the pipeline OIDC signing key?
-          </DialogTitle>
-          <DialogDescription>
-            Generates a fresh signing key and uses it for every new token from
-            now on. The previous key is not removed: it stays published in the
-            JWKS for 24 hours so tokens it already signed, and any cloud
-            provider still caching the old JWKS document, keep verifying. Only
-            once that window passes does the old key actually disappear from the
-            published set.
-          </DialogDescription>
-        </DialogHeader>
-        {rotate.isError ? (
-          <p className="text-sm text-destructive">{rotate.error.message}</p>
-        ) : null}
-        {rotate.isSuccess ? (
-          <p className="text-sm text-muted-foreground">
-            New key {rotate.data.new_kid}. Previous key {rotate.data.old_kid}{' '}
-            retires at {formatDateTime(new Date(rotate.data.retire_at))}.
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={rotate.isPending}
-            onClick={() => {
-              rotate.mutate(undefined, {
-                onSuccess: (result) => {
-                  toast.add({
-                    title: 'Pipeline OIDC signing key rotated.',
-                    description: `Previous key stays published until ${formatDateTime(
-                      new Date(result.retire_at),
-                    )}.`,
-                    type: 'success',
-                  })
-                },
-              })
-            }}
-          >
-            {rotate.isPending ? 'Rotating...' : 'Rotate key'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle="Generates a fresh signing key and uses it for every new token from now on. The previous key is not removed: it stays published in the JWKS for 24 hours so tokens it already signed, and any cloud provider still caching the old JWKS document, keep verifying. Only once that window passes does the old key actually disappear from the published set."
+        focusBody
+      >
+        <div className="grid gap-4">
+          {rotate.isError ? (
+            <p className="text-sm text-destructive">{rotate.error.message}</p>
+          ) : null}
+          {rotate.isSuccess ? (
+            <p className="text-sm text-muted-foreground">
+              New key {rotate.data.new_kid}. Previous key {rotate.data.old_kid}{' '}
+              retires at {formatDateTime(new Date(rotate.data.retire_at))}.
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={rotate.isPending}
+              onClick={() => {
+                rotate.mutate(undefined, {
+                  onSuccess: (result) => {
+                    toast.add({
+                      title: 'Pipeline OIDC signing key rotated.',
+                      description: `Previous key stays published until ${formatDateTime(
+                        new Date(result.retire_at),
+                      )}.`,
+                      type: 'success',
+                    })
+                  },
+                })
+              }}
+            >
+              {rotate.isPending ? 'Rotating...' : 'Rotate key'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

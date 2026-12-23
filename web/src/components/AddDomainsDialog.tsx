@@ -66,6 +66,7 @@ import { AddDomainWizard } from './domains/AddDomainWizard'
 import { StandaloneAddBody } from './domains/StandaloneAddBody'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const DomainDiagnosePanel = lazy(() =>
   import('./domains/DomainDiagnosePanel').then((m) => ({
@@ -94,6 +95,7 @@ function ResultRow({
     enabled: outcome.ok,
   })
   const [certOpen, setCertOpen] = useState(false)
+  const toUrl = useDomainUrl(outcome.ok)
   const next = domainNextStep(check.data)
   if (!outcome.ok) {
     return (
@@ -128,7 +130,7 @@ function ResultRow({
       </Button>
     ) : next === 'open_site' ? (
       <a
-        href={`https://${outcome.domain}`}
+        href={toUrl(outcome.domain)}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonVariants({ size: 'sm' })}

@@ -1,0 +1,8 @@
+{
+  "edit": "Editar",
+  "title": "Editar {{name}}",
+  "description": "Las apps que montan este recurso usan los nuevos valores en su próximo despliegue.",
+  "passwordHint": "Déjalo en blanco para conservar la contraseña actual.",
+  "submit": "Guardar cambios",
+  "saved": "{{name}} guardado."
+}

@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -72,14 +65,15 @@ export function BranchDatabaseDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('branch.title')}</DialogTitle>
-          <DialogDescription>
-            {t('branch.description', { name })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      title={t('branch.title')}
+      subtitle={t('branch.description', { name })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <Field>
           <FieldLabel htmlFor="branch-name">{t('branch.name')}</FieldLabel>
           <Input
@@ -145,7 +139,7 @@ export function BranchDatabaseDialog({
           </Field>
         )}
         {branch.isError ? <ApiErrorAlert error={branch.error} /> : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -162,8 +156,8 @@ export function BranchDatabaseDialog({
           >
             {branch.isPending ? t('branch.starting') : t('branch.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

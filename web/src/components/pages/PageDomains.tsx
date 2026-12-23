@@ -27,6 +27,7 @@ import {
   type SiteDomainSetup,
 } from '../../queries/pagesSites'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const DomainChecklist = lazy(() => import('./DomainChecklist'))
 
@@ -154,6 +155,7 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
       queryClient.invalidateQueries({ queryKey: appKeys.detail(app.name) }),
   })
   const domains = app.domains ?? []
+  const toUrl = useDomainUrl()
   if (domains.length === 0) {
     return (
       <EmptyState
@@ -182,7 +184,7 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
             className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2"
           >
             <a
-              href={`https://${d}`}
+              href={toUrl(d)}
               target="_blank"
               rel="noreferrer"
               className="font-mono text-sm underline-offset-2 hover:underline focus-visible:underline"

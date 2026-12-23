@@ -1,6 +1,6 @@
 {
   "title": "更新中心",
-  "subtitle": "按类别列出待处理更新。只读：请在各来源页面执行更新。",
+  "subtitle": "可在此应用安全的更新。较大的变更会先打开预览。",
   "source": "打开来源页面",
   "counts": "待处理 {{pending}}，未知 {{unknown}}，已检查 {{checked}}",
   "checkedAt": "最早的数据：{{when}}",
@@ -62,5 +62,22 @@
     "title": "全部已是最新",
     "description": "没有待更新的项目。",
     "checked": "全部已是最新。上次检查 {{when}}。"
+  },
+  "action": {
+    "apply": "应用",
+    "applying": "正在应用",
+    "preview": "预览",
+    "confirmTitle": "更新 {{name}}？",
+    "confirmBody": "将使用较新的镜像重新部署应用。回滚时不会恢复卷数据。"
+  },
+  "backup": {
+    "yes": "有备份",
+    "no": "无备份",
+    "no_data": "没有需要备份的数据",
+    "unknown": "备份状态未知"
+  },
+  "to": {
+    "newerImage": "较新的镜像",
+    "inPreview": "在预览中选择"
   }
 }

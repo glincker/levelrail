@@ -679,7 +679,8 @@
     "needsAttention": "Erfordert Aufmerksamkeit",
     "needsAttentionTip": "Angehaltene Deploys, Live-Images, die vom laufenden Stand abweichen, und Apps, deren letzter Deploy fehlschlug oder abgelehnt wurde. Auswählen zum Anzeigen.",
     "deploys14": "Deploys (14 Tage)",
-    "deploys14Tip": "Gestartete Deploys pro Tag in den letzten 14 Tagen."
+    "deploys14Tip": "Gestartete Deploys pro Tag in den letzten 14 Tagen.",
+    "metrics": "Kennzahlen"
   },
   "filterBar": {
     "searchPlaceholder": "Commit, SHA oder App suchen",
@@ -1092,13 +1093,14 @@
       "30d": "30 Tage",
       "90d": "90 Tage"
     },
-    "reason": {
-      "no_finished_deploys": "Keine abgeschlossenen Deployments",
-      "not_enough_samples": "Zu wenige Stichproben",
-      "commit_time_unknown": "Commit-Zeit nicht erfasst",
-      "no_failures": "Keine fehlgeschlagenen Änderungen",
-      "not_restored_yet": "Noch nicht wiederhergestellt",
-      "window_too_short": "Zeitraum zu kurz"
+    "waiting": "Noch nicht messbar. {{items}}",
+    "how": {
+      "no_finished_deploys": "Stelle in diesem Zeitraum eine App bereit.",
+      "not_enough_samples": "Es braucht mehr Bereitstellungen oder einen längeren Zeitraum.",
+      "commit_time_unknown": "Stelle aus einer Git-Quelle bereit, damit Commit-Zeiten erfasst werden.",
+      "no_failures": "Keine Änderung ist fehlgeschlagen, es gibt nichts wiederherzustellen.",
+      "not_restored_yet": "Eine erfolgreiche Bereitstellung schließt den offenen Fehler.",
+      "window_too_short": "Wähle einen längeren Zeitraum."
     }
   },
   "promoteAll": {
@@ -1111,6 +1113,9 @@
     "count_one": "{{count}} Deployment in Arbeit",
     "count_other": "{{count}} Deployments in Arbeit",
     "progress": "Schrittfortschritt",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "longRunning": "Läuft lange",
+    "showAll": "Alle {{count}} anzeigen",
+    "showLess": "Weniger anzeigen"
   }
 }

@@ -4,14 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { hstsQuery, useSetHsts } from '../../queries/securityCenter'
 
@@ -38,12 +31,15 @@ export function HstsFixButton() {
       <Button type="button" size="sm" onClick={() => setOpen(true)}>
         {t('actions.enable_hsts')}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('hsts.title')}</DialogTitle>
-            <DialogDescription>{t('hsts.description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={t('hsts.title')}
+        subtitle={t('hsts.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           {probe.isPending ? (
             <p className="text-sm text-muted-foreground" role="status">
               {t('hsts.probing')}
@@ -94,7 +90,7 @@ export function HstsFixButton() {
               </Alert>
             </div>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -110,9 +106,9 @@ export function HstsFixButton() {
             >
               {t('hsts.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

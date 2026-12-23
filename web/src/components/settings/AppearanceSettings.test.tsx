@@ -16,6 +16,9 @@ function setup() {
   )
 }
 
+const openTab = (name: string) =>
+  fireEvent.click(screen.getByRole('tab', { name }))
+
 beforeEach(() => {
   localStorage.clear()
   resetAppearance()
@@ -51,7 +54,9 @@ describe('AppearanceSettings presets', () => {
   it('shows Custom after changing one value, and Reset restores default', () => {
     setup()
     fireEvent.click(screen.getByRole('button', { name: /^OLED/ }))
+    openTab('Type')
     fireEvent.click(screen.getAllByRole('radio', { name: /^Rounded/ })[0]!)
+    openTab('Presets')
     expect(screen.getByText('Custom')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }))
     expect(getDensity()).toBe('compact')
@@ -81,6 +86,7 @@ describe('AppearanceSettings presets', () => {
 describe('AppearanceSettings personalization', () => {
   it('moves text size with the slider and the quick picks', () => {
     setup()
+    openTab('Type')
     fireEvent.change(screen.getByRole('slider', { name: 'Text size' }), {
       target: { value: '125' },
     })
@@ -117,6 +123,7 @@ describe('AppearanceSettings personalization', () => {
 
   it('writes the reduce motion attribute', () => {
     setup()
+    openTab('Look and background')
     fireEvent.click(screen.getByRole('radio', { name: /^Reduce/ }))
     expect(document.documentElement.getAttribute('data-motion')).toBe('on')
   })
@@ -125,9 +132,11 @@ describe('AppearanceSettings personalization', () => {
 describe('AppearanceSettings personalization', () => {
   it('changes corner roundness and shows Custom, then Reset clears it', () => {
     setup()
+    openTab('Layout')
     fireEvent.click(screen.getByRole('radio', { name: /^Sharp/ }))
     expect(getAppearance().radius).toBe('sharp')
     expect(document.documentElement.getAttribute('data-radius')).toBe('sharp')
+    openTab('Presets')
     expect(screen.getByText('Custom')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }))
     expect(getAppearance().radius).toBe('normal')
@@ -136,6 +145,7 @@ describe('AppearanceSettings personalization', () => {
 
   it('sets high contrast and shows the sample line', () => {
     setup()
+    openTab('Color')
     expect(screen.getByText('Muted text sample')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: /^On/ }))
     expect(getAppearance().contrast).toBe('on')
@@ -143,6 +153,7 @@ describe('AppearanceSettings personalization', () => {
 
   it('picks a code font and moves the code size slider', () => {
     setup()
+    openTab('Type')
     fireEvent.click(screen.getByRole('radio', { name: /^Menlo/ }))
     expect(getAppearance().codeFont).toBe('menlo')
     fireEvent.change(screen.getByRole('slider', { name: 'Code size' }), {
@@ -155,6 +166,7 @@ describe('AppearanceSettings personalization', () => {
 
   it('shows the content width slider only for the custom width', () => {
     setup()
+    openTab('Layout')
     expect(screen.queryByRole('slider', { name: 'Content width' })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: /^Exact width/ }))
     fireEvent.change(screen.getByRole('slider', { name: 'Content width' }), {
@@ -162,5 +174,20 @@ describe('AppearanceSettings personalization', () => {
     })
     expect(getAppearance().contentWidth).toBe(1000)
     expect(document.documentElement.getAttribute('data-width')).toBe('custom')
+  })
+})
+
+describe('AppearanceSettings deep links', () => {
+  it('opens the tab holding the linked row', () => {
+    render(
+      <AllI18n>
+        <ThemeProvider>
+          <AppearanceSettings hash="list-keys" />
+        </ThemeProvider>
+      </AllI18n>,
+    )
+    expect(
+      screen.getByRole('tab', { name: 'Layout' }).getAttribute('aria-selected'),
+    ).toBe('true')
   })
 })

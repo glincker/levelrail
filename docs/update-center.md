@@ -1,15 +1,17 @@
 ---
 title: "Update center"
-description: "Every pending update in one read only list, with risk and how to undo it."
+description: "Every pending update in one list, with versions, risk, backup and how to undo it."
 ---
 
 # Update center
 
-One read only list of pending updates. It applies nothing. Use the dashboard page, the CLI or `GET /api/v1/update-center`.
+One list of pending updates. Use the dashboard page, the CLI or `GET /api/v1/update-center`. The API and CLI only read.
 
 ## Dashboard
 
-Open the Servers page and pick the Updates tab, or search for "Update center" in the command palette. The page is at `/update-center`. It shows each class with its status, pending, unknown and checked counts, and a link to the source page. Each pending item shows its risk and how to undo it. The class and risk filters are kept in the URL, so a filtered view can be shared. A risk filter shows only matching pending items, so an empty result does not mean everything is up to date. Notes and item details come from the API and are in English.
+Open the Servers page and pick the Updates tab, or search for "Update center" in the command palette. The page is at `/update-center`. It shows each class with its status, pending, unknown and checked counts, and a link to the source page. Each pending item shows its versions, risk, whether a backup exists and how to undo it.
+
+With deploy access you can apply an app image update (after a confirmation) or a template upgrade (after reviewing the plan) from the page. These use the same routes, permission checks and audit entries as the app page. Every other class links to its preview. `updates pending` prints the matching command under each item. The class and risk filters are kept in the URL, so a filtered view can be shared. A risk filter shows only matching pending items, so an empty result does not mean everything is up to date. Notes and item details come from the API and are in English.
 
 ```bash
 levelrail-cli updates pending

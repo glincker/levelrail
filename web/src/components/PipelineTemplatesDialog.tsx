@@ -5,14 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
@@ -64,67 +57,78 @@ export function PipelineTemplatesDialog({ appName }: { appName: string }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         <LayoutGridGlassIcon size="1.4em" aria-hidden="true" />
         {t('templates.open')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('templates.title')}</DialogTitle>
-          <DialogDescription>{t('templates.description')}</DialogDescription>
-        </DialogHeader>
-        {isLoading ? (
-          <Skeleton className="h-40 w-full" />
-        ) : error ? (
-          <p className="text-sm text-destructive">
-            {t('templates.loadFailed')}
-          </p>
-        ) : (
-          <ul className="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
-            {(data ?? []).map((tpl) => (
-              <li key={tpl.id}>
-                <button
-                  type="button"
-                  aria-pressed={pickedId === tpl.id}
-                  onClick={() => pick(tpl)}
-                  className="glinr-lift h-full w-full p-3 pr-9 text-left text-sm outline-none"
-                >
-                  {pickedId === tpl.id ? <LiftCheck /> : null}
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-foreground">
-                      {tpl.name}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('templates.title')}
+        subtitle={t('templates.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          {isLoading ? (
+            <Skeleton className="h-40 w-full" />
+          ) : error ? (
+            <p className="text-sm text-destructive">
+              {t('templates.loadFailed')}
+            </p>
+          ) : (
+            <ul className="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
+              {(data ?? []).map((tpl) => (
+                <li key={tpl.id}>
+                  <button
+                    type="button"
+                    aria-pressed={pickedId === tpl.id}
+                    onClick={() => pick(tpl)}
+                    className="glinr-lift h-full w-full p-3 pr-9 text-left text-sm outline-none"
+                  >
+                    {pickedId === tpl.id ? <LiftCheck /> : null}
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-foreground">
+                        {tpl.name}
+                      </span>
+                      <Badge variant="outline">{tpl.language}</Badge>
                     </span>
-                    <Badge variant="outline">{tpl.language}</Badge>
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {tpl.description}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            aria-label={t('templates.name')}
-            placeholder={t('templates.name')}
-            className="w-56"
-            disabled={pickedId === ''}
-          />
-          <Button variant="outline" onClick={() => setOpen(false)}>
-            {t('templates.cancel')}
-          </Button>
-          <Button
-            disabled={pickedId === '' || name === '' || busy}
-            onClick={create}
-          >
-            {busy ? t('templates.creating') : t('templates.use')}
-          </Button>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {tpl.description}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              aria-label={t('templates.name')}
+              placeholder={t('templates.name')}
+              className="w-56"
+              disabled={pickedId === ''}
+            />
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {t('templates.cancel')}
+            </Button>
+            <Button
+              disabled={pickedId === '' || name === '' || busy}
+              onClick={create}
+            >
+              {busy ? t('templates.creating') : t('templates.use')}
+            </Button>
+          </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

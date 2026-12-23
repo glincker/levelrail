@@ -6,6 +6,10 @@ const h: { attempts: unknown[]; git: unknown; domains: string[] } = vi.hoisted(
   () => ({ attempts: [], git: undefined, domains: [] }),
 )
 
+vi.mock('../overview/useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../overview/useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }))

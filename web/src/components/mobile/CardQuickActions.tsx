@@ -18,6 +18,7 @@ import {
 import { useRestartApp } from '@/queries/apps'
 import { useRollbackToDeploy } from '@/queries/deployControl'
 import { useRollbackTargets } from '@/queries/deployGate'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const ROW =
   'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
@@ -42,6 +43,7 @@ export function CardQuickActions({
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'deploySafety'])
   const restart = useRestartApp()
+  const toUrl = useDomainUrl()
   const rollback = useRollbackToDeploy(app)
   const { data: targets } = useRollbackTargets(app)
   const target = targets?.find((x) => !x.live)
@@ -49,7 +51,7 @@ export function CardQuickActions({
   const copy = () => {
     if (!host) return
     void copyText(
-      `https://${host}`,
+      toUrl(host),
       () => {
         onOpenChange(false)
       },

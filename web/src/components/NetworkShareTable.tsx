@@ -8,6 +8,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DeleteNetworkShareDialog } from './DeleteNetworkShareDialog'
+import { EditNetworkShareDialog } from './EditNetworkShareDialog'
 import { useShareTest } from './networkShares/useShareTest'
 import type { NetworkShare } from '../types/networkShare'
 import { formatDateTime } from '@/lib/formatDate'
@@ -45,8 +46,8 @@ function TestButton({ share }: { share: NetworkShare }) {
   )
 }
 
-// A configured NFS/CIFS export plus its reachability test and delete
-// action. No column for which services mount it: GET
+// A configured NFS/CIFS export with its test, edit and delete actions.
+// No column for which services mount it: GET
 // /api/v1/network-shares carries none of that, the same boundary
 // RegistryCredentialTable draws for its own resource.
 export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
@@ -104,6 +105,7 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
       renderActions={(s) => (
         <span className="flex flex-wrap justify-end gap-2">
           <TestButton share={s} />
+          <EditNetworkShareDialog share={s} />
           <DeleteNetworkShareDialog share={s} />
         </span>
       )}

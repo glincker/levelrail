@@ -37,7 +37,7 @@ export function CertUsedBy({
         render={
           <button
             type="button"
-            className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-border px-2 text-[0.6875rem] font-medium text-tone-success tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full border border-border px-2 text-xs font-medium text-tone-success tabular-nums hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={t('usedBy.open', { label })}
           />
         }

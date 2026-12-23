@@ -87,12 +87,7 @@
         "none": "Noch keine Zertifikate ausgestellt",
         "summary": "{{healthy}} von {{total}} in Ordnung",
         "attention": "{{count}} laufen ab oder sind abgelaufen",
-        "manage": "Verwalten",
-        "healthy": "Gültig",
-        "expiringSoon": "Läuft bald ab",
-        "expired": "Abgelaufen",
-        "expiresOn": "Läuft ab am {{date}}",
-        "expiredOn": "Abgelaufen am {{date}}"
+        "manage": "Verwalten"
       },
       "secrets": {
         "title": "Geheimnisse und Schlüssel",

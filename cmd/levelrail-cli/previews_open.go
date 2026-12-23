@@ -10,7 +10,7 @@ import (
 
 // previewOpenURL turns a preview's domain into a browsable URL, or "" when
 // the preview has none yet (still building).
-func previewOpenURL(domain string) string {
+func previewOpenURL(domain string, toURL func(string) string) string {
 	domain = strings.TrimSpace(domain)
 	if domain == "" {
 		return ""
@@ -18,7 +18,7 @@ func previewOpenURL(domain string) string {
 	if strings.Contains(domain, "://") {
 		return domain
 	}
-	return "https://" + domain
+	return toURL(domain)
 }
 
 func appsPreviewsOpenUsage(prog string) string {
@@ -58,7 +58,7 @@ func runAppsPreviewsOpen(prog string, args []string, stdout, stderr io.Writer, l
 		if p.PRNumber != prNumber {
 			continue
 		}
-		url := previewOpenURL(p.Domain)
+		url := previewOpenURL(p.Domain, domainURLBuilder(context.Background(), client))
 		if url == "" {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview for app %q pr #%d has no URL yet (status %s)", positional[0], prNumber, p.Status))
 		}

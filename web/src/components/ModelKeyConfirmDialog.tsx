@@ -1,12 +1,5 @@
 import { useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_GRACE_SECONDS, GRACE_PRESETS } from '../lib/modelKeyForm'
 import type { ModelKey } from '../types/models'
@@ -30,23 +23,25 @@ export function ModelKeyConfirmDialog({
   const [grace, setGrace] = useState(DEFAULT_GRACE_SECONDS)
   const rotating = action === 'rotate'
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
+      size="sm"
+      title={
+        <>
+          {rotating ? 'Rotate' : 'Revoke'} key &ldquo;{target.name}&rdquo;?
+        </>
+      }
+      subtitle={
+        rotating
+          ? 'A new key is issued with the same name and limits. Clients must switch to it before the old key stops.'
+          : 'The key stops working at once and cannot be restored. Clients using it get 401.'
+      }
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {rotating ? 'Rotate' : 'Revoke'} key &ldquo;{target.name}&rdquo;?
-          </DialogTitle>
-          <DialogDescription>
-            {rotating
-              ? 'A new key is issued with the same name and limits. Clients must switch to it before the old key stops.'
-              : 'The key stops working at once and cannot be restored. Clients using it get 401.'}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {rotating ? (
           <div className="space-y-1.5">
             <p className="text-xs text-muted-foreground">
@@ -69,7 +64,7 @@ export function ModelKeyConfirmDialog({
             </div>
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -83,8 +78,8 @@ export function ModelKeyConfirmDialog({
           >
             {rotating ? 'Rotate key' : 'Revoke key'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

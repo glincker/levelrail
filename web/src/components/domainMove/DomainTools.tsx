@@ -3,14 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useAbilities } from '@/hooks/useAbilities'
@@ -94,12 +87,15 @@ export function DomainTools({ domains, apps }: Props) {
           {exp.error.message}
         </span>
       ) : null}
-      <Dialog open={open} onOpenChange={change}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription>{t('description')}</DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={change}
+        size="sm"
+        title={t('title')}
+        subtitle={t('description')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex w-full min-w-40 flex-1 flex-col gap-1">
               <Label htmlFor={`${ids}-domain`}>{t('domain')}</Label>
@@ -170,7 +166,7 @@ export function DomainTools({ domains, apps }: Props) {
               {t('done', { domain: apply.data.domain })}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             {check.data && !apply.data?.applied ? (
               <ConfirmAction
                 title={t('confirmTitle', { domain, to })}
@@ -200,9 +196,9 @@ export function DomainTools({ domains, apps }: Props) {
             >
               {t('close')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

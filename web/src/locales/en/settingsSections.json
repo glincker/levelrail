@@ -87,12 +87,7 @@
         "none": "No certificates issued yet",
         "summary": "{{healthy}} of {{total}} healthy",
         "attention": "{{count}} expiring or expired",
-        "manage": "Manage",
-        "healthy": "Healthy",
-        "expiringSoon": "Expiring soon",
-        "expired": "Expired",
-        "expiresOn": "Expires {{date}}",
-        "expiredOn": "Expired {{date}}"
+        "manage": "Manage"
       },
       "secrets": {
         "title": "Secrets and keys",

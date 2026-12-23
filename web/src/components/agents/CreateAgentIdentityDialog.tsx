@@ -1,16 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -43,6 +36,7 @@ function CreateForm({
   prefill: AgentPrefill | null
   onIssued: (issued: AgentTokenIssued) => void
 }>) {
+  const formId = useId()
   const { t } = useTranslation('agentIdentities')
   const { can } = useAbilities()
   const create = useCreateAgentIdentity()
@@ -74,7 +68,7 @@ function CreateForm({
   }
 
   return (
-    <form onSubmit={submit} className="min-w-0 space-y-4">
+    <form id={formId} onSubmit={submit} className="min-w-0 space-y-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div className="space-y-1">
           <Label htmlFor="agent-name">{t('create.name')}</Label>
@@ -168,14 +162,15 @@ function CreateForm({
           <AlertDescription>{create.error.message}</AlertDescription>
         </Alert>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button
           type="submit"
+          form={formId}
           disabled={create.isPending || !trimmed || abilities.length === 0}
         >
           {create.isPending ? t('create.pending') : t('create.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -200,23 +195,21 @@ export function CreateAgentIdentityDialog({
     onClose()
   }
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) close()
       }}
+      size="md"
+      title={issued ? t('issued.title') : t('create.title')}
+      subtitle={
+        issued
+          ? t('issued.description', { name: issued.agent.name })
+          : t('create.description')
+      }
+      focusBody
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
-            {issued ? t('issued.title') : t('create.title')}
-          </DialogTitle>
-          <DialogDescription>
-            {issued
-              ? t('issued.description', { name: issued.agent.name })
-              : t('create.description')}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {issued ? (
           <AgentIssuedToken
             issued={issued}
@@ -227,8 +220,8 @@ export function CreateAgentIdentityDialog({
         ) : (
           <CreateForm prefill={prefill} onIssued={setIssued} />
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

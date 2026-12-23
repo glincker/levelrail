@@ -2,15 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SlidersHorizontalGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -143,178 +135,180 @@ export function RuleNoiseDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={`Noise settings for ${rule.name}`}
-          />
-        }
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={`Noise settings for ${rule.name}`}
+        onClick={() => {
+          setOpen(true)
+        }}
       >
         <SlidersHorizontalGlassIcon className="size-5" aria-hidden="true" />
         Noise
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            Noise settings for &ldquo;{rule.name}&rdquo;
-          </DialogTitle>
-          <DialogDescription>
-            Hold a rule back until its condition has held for several checks in
-            a row, and mute it automatically when it fires and resolves over and
-            over. Blank counts use the control plane defaults.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          <Field>
-            <FieldLabel htmlFor="noise-severity">Severity</FieldLabel>
-            <Select
-              value={severity}
-              onValueChange={(v) => {
-                setSeverity(v as Severity)
-              }}
-            >
-              <SelectTrigger id="noise-severity" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SEVERITIES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="noise-consecutive">
-              Consecutive failing checks before firing
-            </FieldLabel>
-            <Input
-              id="noise-consecutive"
-              inputMode="numeric"
-              placeholder="default"
-              value={consecutive}
-              onChange={(e) => {
-                setConsecutive(e.target.value)
-              }}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={<>Noise settings for &ldquo;{rule.name}&rdquo;</>}
+        subtitle="Hold a rule back until its condition has held for several checks in a row, and mute it automatically when it fires and resolves over and over. Blank counts use the control plane defaults."
+        focusBody
+      >
+        <div className="grid gap-4">
+          <div className="space-y-3">
             <Field>
-              <FieldLabel htmlFor="noise-flap">
-                Flapping after N fires
-              </FieldLabel>
-              <Input
-                id="noise-flap"
-                inputMode="numeric"
-                placeholder="default"
-                value={flapThreshold}
-                onChange={(e) => {
-                  setFlapThreshold(e.target.value)
-                }}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="noise-flap-window">Within</FieldLabel>
-              <Input
-                id="noise-flap-window"
-                placeholder="default, e.g. 30m"
-                value={flapWindow}
-                onChange={(e) => {
-                  setFlapWindow(e.target.value)
-                }}
-              />
-            </Field>
-          </div>
-          <Field>
-            <FieldLabel htmlFor="noise-labels">Labels</FieldLabel>
-            <Input
-              id="noise-labels"
-              placeholder="team=core, env=prod"
-              value={labels}
-              onChange={(e) => {
-                setLabels(e.target.value)
-              }}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field>
-              <FieldLabel htmlFor="noise-escalate-channel">
-                {t('channelLabel')}
-              </FieldLabel>
+              <FieldLabel htmlFor="noise-severity">Severity</FieldLabel>
               <Select
-                value={escChannel}
+                value={severity}
                 onValueChange={(v) => {
-                  setEscChannel(v ?? NO_CHANNEL)
+                  setSeverity(v as Severity)
                 }}
               >
-                <SelectTrigger id="noise-escalate-channel">
+                <SelectTrigger id="noise-severity" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_CHANNEL}>{t('channelNone')}</SelectItem>
-                  {channels
-                    .filter((c) => c.id !== rule.channel_id)
-                    .map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
+                  {SEVERITIES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </Field>
             <Field>
-              <FieldLabel htmlFor="noise-escalate-after">
-                {t('afterLabel')}
+              <FieldLabel htmlFor="noise-consecutive">
+                Consecutive failing checks before firing
               </FieldLabel>
               <Input
-                id="noise-escalate-after"
+                id="noise-consecutive"
                 inputMode="numeric"
-                placeholder="15"
-                value={escMinutes}
+                placeholder="default"
+                value={consecutive}
                 onChange={(e) => {
-                  setEscMinutes(e.target.value)
+                  setConsecutive(e.target.value)
                 }}
               />
             </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field>
+                <FieldLabel htmlFor="noise-flap">
+                  Flapping after N fires
+                </FieldLabel>
+                <Input
+                  id="noise-flap"
+                  inputMode="numeric"
+                  placeholder="default"
+                  value={flapThreshold}
+                  onChange={(e) => {
+                    setFlapThreshold(e.target.value)
+                  }}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="noise-flap-window">Within</FieldLabel>
+                <Input
+                  id="noise-flap-window"
+                  placeholder="default, e.g. 30m"
+                  value={flapWindow}
+                  onChange={(e) => {
+                    setFlapWindow(e.target.value)
+                  }}
+                />
+              </Field>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="noise-labels">Labels</FieldLabel>
+              <Input
+                id="noise-labels"
+                placeholder="team=core, env=prod"
+                value={labels}
+                onChange={(e) => {
+                  setLabels(e.target.value)
+                }}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field>
+                <FieldLabel htmlFor="noise-escalate-channel">
+                  {t('channelLabel')}
+                </FieldLabel>
+                <Select
+                  value={escChannel}
+                  onValueChange={(v) => {
+                    setEscChannel(v ?? NO_CHANNEL)
+                  }}
+                >
+                  <SelectTrigger id="noise-escalate-channel">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_CHANNEL}>
+                      {t('channelNone')}
+                    </SelectItem>
+                    {channels
+                      .filter((c) => c.id !== rule.channel_id)
+                      .map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="noise-escalate-after">
+                  {t('afterLabel')}
+                </FieldLabel>
+                <Input
+                  id="noise-escalate-after"
+                  inputMode="numeric"
+                  placeholder="15"
+                  value={escMinutes}
+                  onChange={(e) => {
+                    setEscMinutes(e.target.value)
+                  }}
+                />
+              </Field>
+            </div>
+            <p className="text-xs text-muted-foreground">{t('afterHint')}</p>
+            <Field>
+              <FieldLabel htmlFor="noise-runbook">
+                {tr('fieldLabel')}
+              </FieldLabel>
+              <Input
+                id="noise-runbook"
+                placeholder={tr('fieldPlaceholder')}
+                value={runbook}
+                onChange={(e) => {
+                  setRunbook(e.target.value)
+                }}
+              />
+            </Field>
+            <p className="text-xs text-muted-foreground">{tr('fieldHint')}</p>
+            {formError || update.isError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {formError || update.error?.message}
+              </p>
+            ) : null}
           </div>
-          <p className="text-xs text-muted-foreground">{t('afterHint')}</p>
-          <Field>
-            <FieldLabel htmlFor="noise-runbook">{tr('fieldLabel')}</FieldLabel>
-            <Input
-              id="noise-runbook"
-              placeholder={tr('fieldPlaceholder')}
-              value={runbook}
-              onChange={(e) => {
-                setRunbook(e.target.value)
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOpen(false)
               }}
-            />
-          </Field>
-          <p className="text-xs text-muted-foreground">{tr('fieldHint')}</p>
-          {formError || update.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {formError || update.error?.message}
-            </p>
-          ) : null}
+            >
+              Cancel
+            </Button>
+            <Button type="button" disabled={update.isPending} onClick={submit}>
+              {update.isPending ? 'Saving...' : 'Save'}
+            </Button>
+          </ModalFooter>
         </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setOpen(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button type="button" disabled={update.isPending} onClick={submit}>
-            {update.isPending ? 'Saving...' : 'Save'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

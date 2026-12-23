@@ -57,16 +57,14 @@ function DeploymentsRoute() {
   const goTo = useNavigate()
   return (
     <DeploymentsPage
-      tabs={
-        <>
-          <DeploymentsSectionTabs />
-          <DeliveryMetricsCard
-            window={search.dw ?? DEFAULT_DELIVERY_WINDOW}
-            onWindowChange={(dw) => {
-              void navigate({ search: { ...search, dw }, replace: true })
-            }}
-          />
-        </>
+      tabs={<DeploymentsSectionTabs />}
+      metrics={
+        <DeliveryMetricsCard
+          window={search.dw ?? DEFAULT_DELIVERY_WINDOW}
+          onWindowChange={(dw) => {
+            void navigate({ search: { ...search, dw }, replace: true })
+          }}
+        />
       }
       search={parseDeploymentsSearch(search)}
       onViewApproval={() => {

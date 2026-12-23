@@ -117,6 +117,7 @@
     "noSecrets": "Não contém senhas, segredos de tokens nem códigos de recuperação."
   },
   "email": {
+    "noAddress": "Ainda sem endereço de e-mail",
     "title": "Endereço de e-mail",
     "description": "Altere o endereço com que você entra. Um link de confirmação é enviado primeiro ao novo endereço.",
     "newEmail": "Novo endereço de e-mail",

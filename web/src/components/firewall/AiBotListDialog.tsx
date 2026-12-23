@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
 
 function parse(text: string): string[] {
@@ -45,12 +38,15 @@ export function AiBotListDialog({
   const tooMany = parsed.length > max
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('bots.listTitle')}</DialogTitle>
-          <DialogDescription>{t('bots.listHelp')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('bots.listTitle')}
+      subtitle={t('bots.listHelp')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <Textarea
           aria-label={t('bots.listLabel')}
           aria-invalid={tooMany ? true : undefined}
@@ -71,7 +67,7 @@ export function AiBotListDialog({
             ? t('bots.listTooMany', { max })
             : t('bots.listCount', { count: parsed.length })}
         </p>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="ghost"
@@ -95,9 +91,9 @@ export function AiBotListDialog({
           >
             {t('save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

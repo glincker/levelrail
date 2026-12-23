@@ -903,7 +903,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 1,
     reason: 'pending-wrap',
   },
-  'components/settings/CertificatesCard.tsx': { max: 1, reason: 'revealable' },
   'components/settings/ChoiceGroup.tsx': { max: 1, reason: 'revealable' },
   'components/settings/IntegrityCard.tsx': { max: 1, reason: 'revealable' },
   'components/settings/ReconcileGuardCard.tsx': {

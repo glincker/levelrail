@@ -1,15 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { CertificateGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -18,6 +11,7 @@ import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
 import { daysLeft, formatDay } from './trustedCaDates'
 
 function AddForm({ onDone }: { onDone: () => void }) {
+  const formId = useId()
   const { t, i18n } = useTranslation('trustedCas')
   const add = useAddTrustedCa()
   const [name, setName] = useState('')
@@ -65,7 +59,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <div className="space-y-1">
         <Label htmlFor="ca-name">{t('add.name')}</Label>
         <Input
@@ -146,18 +140,19 @@ function AddForm({ onDone }: { onDone: () => void }) {
           ) : null}
         </dl>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('add.cancel')}
         </Button>
         <Button
           type="submit"
+          form={formId}
           writeAction
           disabled={!pem.trim() || add.isPending}
         >
           {preview ? t('add.save') : t('add.preview')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -171,19 +166,22 @@ export function AddTrustedCaDialog({
 }) {
   const { t } = useTranslation('trustedCas')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{t('add.title')}</DialogTitle>
-          <DialogDescription>{t('add.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('add.title')}
+      subtitle={t('add.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <AddForm
           onDone={() => {
             onOpenChange(false)
           }}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

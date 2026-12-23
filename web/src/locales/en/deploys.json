@@ -679,7 +679,8 @@
     "needsAttention": "Needs attention",
     "needsAttentionTip": "Held deploys, live images that differ from what is running, and apps whose latest deploy failed or was refused. Select to show them.",
     "deploys14": "Deploys (14 days)",
-    "deploys14Tip": "Deploys started per day over the last 14 days."
+    "deploys14Tip": "Deploys started per day over the last 14 days.",
+    "metrics": "Metrics"
   },
   "filterBar": {
     "searchPlaceholder": "Search commit, sha or app",
@@ -1092,13 +1093,14 @@
       "30d": "30 days",
       "90d": "90 days"
     },
-    "reason": {
-      "no_finished_deploys": "No finished deploys",
-      "not_enough_samples": "Not enough samples",
-      "commit_time_unknown": "Commit time not recorded",
-      "no_failures": "No failed changes",
-      "not_restored_yet": "Not restored yet",
-      "window_too_short": "Window too short"
+    "waiting": "Not measured yet. {{items}}",
+    "how": {
+      "no_finished_deploys": "Deploy an app within this window.",
+      "not_enough_samples": "More deploys are needed, or a longer window.",
+      "commit_time_unknown": "Deploy from a Git source so commit times are recorded.",
+      "no_failures": "No change has failed, so there is nothing to restore.",
+      "not_restored_yet": "Ship a successful deploy to close the open failure.",
+      "window_too_short": "Choose a longer window."
     }
   },
   "whatChanged": {
@@ -1153,6 +1155,9 @@
     "count_one": "{{count}} deployment in progress",
     "count_other": "{{count}} deployments in progress",
     "progress": "Step progress",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "longRunning": "Long running",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show less"
   }
 }

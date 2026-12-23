@@ -17,6 +17,7 @@ import { useSetupGuide } from '../../queries/setupGuide'
 import { FirstRunNextCard } from './FirstRunNextCard'
 import { FirstRunStrip } from './FirstRunStrip'
 import { useFirstAppPolling } from './useFirstAppPolling'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const HTTP_CONFLICT = 409
 
@@ -53,6 +54,7 @@ export function FirstRunStripLive({
     enabled: isRoot,
     retry: false,
   })
+  const toUrl = useDomainUrl()
   const address = app
     ? firstAppAddress(
         app,
@@ -60,6 +62,7 @@ export function FirstRunStripLive({
         urls,
         window.location.hostname,
         https?.state === 'issued',
+        toUrl,
       )?.url
     : undefined
   const model = useMemo(

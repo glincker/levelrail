@@ -6,14 +6,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { CodeBlock } from '@/components/ui/code-block'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import {
@@ -60,45 +53,60 @@ function SparkLogDialog({
     run.id,
   )
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         {t('spark.viewLog')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="lg"
+        title={
+          <>
             <SparkTerm term="driverLog">{t('spark.logTitle')}</SparkTerm>
-          </DialogTitle>
-          <DialogDescription>
+          </>
+        }
+        subtitle={
+          <>
             {run.job_name || run.task_id} {'· '}
             {formatDateTime(new Date(run.started_at))} {'· '}
             {retentionDays > 0
               ? t('spark.retention', { count: retentionDays })
               : t('spark.retentionForever')}
-          </DialogDescription>
-        </DialogHeader>
-        {data?.driver_log_path ? (
-          <p className="font-mono text-xs text-muted-foreground">
-            {data.driver_log_path}
-          </p>
-        ) : null}
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">
-            {t('history.logsLoading')}
-          </p>
-        ) : data?.output_withheld ? (
-          <p className="text-sm text-muted-foreground">
-            {t('history.outputWithheld')}
-          </p>
-        ) : data?.output ? (
-          <CodeBlock code={data.output} wrap maxHeight="lg" />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {t('history.logsEmpty')}
-          </p>
-        )}
-      </DialogContent>
-    </Dialog>
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {data?.driver_log_path ? (
+            <p className="font-mono text-xs text-muted-foreground">
+              {data.driver_log_path}
+            </p>
+          ) : null}
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">
+              {t('history.logsLoading')}
+            </p>
+          ) : data?.output_withheld ? (
+            <p className="text-sm text-muted-foreground">
+              {t('history.outputWithheld')}
+            </p>
+          ) : data?.output ? (
+            <CodeBlock code={data.output} wrap maxHeight="lg" />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t('history.logsEmpty')}
+            </p>
+          )}
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

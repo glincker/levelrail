@@ -23,6 +23,7 @@ import {
   type SatelliteMode,
 } from '../../lib/canvasSatellites'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const CERT_TONE: Record<CertState, Tone> = {
   valid: 'success',
@@ -62,9 +63,10 @@ export function InfraCanvasBadges({
   const { t } = useTranslation('infraCanvas')
   const dots = scale < BADGE_TAP_MIN_SCALE
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const toUrl = useDomainUrl()
   // Domain nodes carry no published-port fact, so only the https URL is copied.
   const copyUrl = (d: ProjectTopologyNode) => {
-    void copyText(`https://${d.label}`, () => {
+    void copyText(toUrl(d.label), () => {
       setCopiedId(d.id)
       window.setTimeout(() => setCopiedId(null), COPY_FEEDBACK_MS)
     })

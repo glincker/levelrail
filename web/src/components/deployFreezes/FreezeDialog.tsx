@@ -1,16 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useId, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { PresetCards } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
@@ -76,6 +70,7 @@ export function FreezeDialog({
   onOpenChange: (open: boolean) => void
   freeze: DeployFreeze | null
 }>) {
+  const formId = useId()
   const { t, i18n } = useTranslation('deployFreezes')
   const tx = useUntypedNamespaceT('deployFreezes')
   const save = useSaveDeployFreeze()
@@ -157,14 +152,15 @@ export function FreezeDialog({
 
   const field = 'grid gap-1 text-xs text-muted-foreground'
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
-            {freeze ? t('editTitle') : t('createTitle')}
-          </DialogTitle>
-        </DialogHeader>
-        <form onSubmit={submit} className="grid gap-3">
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={freeze ? t('editTitle') : t('createTitle')}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <form id={formId} onSubmit={submit} className="grid gap-3">
           <RecommendFirstShell
             bare
             label={tx('formLabel')}
@@ -375,7 +371,7 @@ export function FreezeDialog({
               {save.error.message}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -383,13 +379,17 @@ export function FreezeDialog({
             >
               {t('cancel')}
             </Button>
-            <Button type="submit" disabled={problem !== null || save.isPending}>
+            <Button
+              type="submit"
+              form={formId}
+              disabled={problem !== null || save.isPending}
+            >
               {save.isPending ? t('saving') : t('save')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

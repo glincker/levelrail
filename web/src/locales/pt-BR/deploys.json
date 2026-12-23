@@ -685,7 +685,8 @@
     "needsAttention": "Requer atenção",
     "needsAttentionTip": "Deploys retidos, imagens ativas diferentes das em execução e apps cujo último deploy falhou ou foi recusado. Selecione para exibi-los.",
     "deploys14": "Deploys (14 dias)",
-    "deploys14Tip": "Deploys iniciados por dia nos últimos 14 dias."
+    "deploys14Tip": "Deploys iniciados por dia nos últimos 14 dias.",
+    "metrics": "Métricas"
   },
   "filterBar": {
     "searchPlaceholder": "Buscar commit, sha ou app",
@@ -1099,13 +1100,14 @@
       "30d": "30 dias",
       "90d": "90 dias"
     },
-    "reason": {
-      "no_finished_deploys": "Nenhuma implantação concluída",
-      "not_enough_samples": "Amostras insuficientes",
-      "commit_time_unknown": "Horário do commit não registrado",
-      "no_failures": "Nenhuma mudança com falha",
-      "not_restored_yet": "Ainda não recuperado",
-      "window_too_short": "Período curto demais"
+    "waiting": "Ainda não medido. {{items}}",
+    "how": {
+      "no_finished_deploys": "Implante um app dentro deste período.",
+      "not_enough_samples": "São necessárias mais implantações ou um período maior.",
+      "commit_time_unknown": "Implante a partir de uma fonte Git para registrar o horário dos commits.",
+      "no_failures": "Nenhuma mudança falhou, não há o que restaurar.",
+      "not_restored_yet": "Faça uma implantação bem-sucedida para encerrar a falha aberta.",
+      "window_too_short": "Escolha um período maior."
     }
   },
   "whatChanged": {
@@ -1160,6 +1162,9 @@
     "count_one": "{{count}} deploy em andamento",
     "count_other": "{{count}} deploys em andamento",
     "progress": "Progresso da etapa",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "longRunning": "Demorando",
+    "showAll": "Mostrar todas as {{count}}",
+    "showLess": "Mostrar menos"
   }
 }

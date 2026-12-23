@@ -9,6 +9,7 @@ import { useSetGitDeploySettings } from '../../queries/gitDeploySettings'
 import { useDeployGitSource } from '../../queries/gitSourceConnect'
 import { usePagesSiteDetail } from '../../queries/pagesSites'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 function Row({
   label,
@@ -25,6 +26,7 @@ function Row({
 /** Repo, branch, last commit, trigger state and branch previews for a site deployed from git. Renders nothing for upload sites. */
 export default function SiteGitCard({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
+  const toUrl = useDomainUrl()
   const source = useGitSource(name)
   const detail = usePagesSiteDetail(name)
   const previews = usePreviewEnvironments(name)
@@ -138,7 +140,7 @@ export default function SiteGitCard({ name }: Readonly<{ name: string }>) {
             {live.map((p) => (
               <li key={p.preview_app_id}>
                 <a
-                  href={`https://${p.domain}`}
+                  href={toUrl(p.domain ?? '')}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"

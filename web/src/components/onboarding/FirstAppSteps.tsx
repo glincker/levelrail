@@ -28,6 +28,7 @@ import {
 import { copyText } from '../../lib/clipboard'
 import { setVisibleInterval } from '../../lib/pageVisibility'
 import { FirstAppStatus } from '../getStarted/FirstAppStatus'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 type SourceKind = 'git' | 'image' | 'template'
 const SOURCES: SourceKind[] = ['template', 'image', 'git']
@@ -59,10 +60,12 @@ function CopyAddress({ appName }: { appName: string }) {
   const t = useUntypedNamespaceT('onboarding')
   const { data: network } = useAppNetwork(appName)
   const { data: urls } = useAppUrls(appName)
+  const toUrl = useDomainUrl()
   const { data: apps } = useQuery(appListQueryOptions())
   const app = (apps ?? []).find((a) => a.name === appName)
   const url = app
-    ? firstAppAddress(app, network, urls, window.location.hostname, true)?.url
+    ? firstAppAddress(app, network, urls, window.location.hostname, true, toUrl)
+        ?.url
     : undefined
   if (!url) return null
   return (

@@ -36,7 +36,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { LazyTeamSwitcher } from '../teams/LazyTeamSwitcher'
 import { ScopePicker } from '../environments/ScopePicker'
 import { DockToggle } from '../dock/DockToggle'
 import { ThemeToggle } from '../ThemeToggle'
@@ -172,7 +171,6 @@ export function HeaderOverflow() {
           <ScopePicker />
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          <LazyTeamSwitcher />
           <CliStatusBadge />
           <NotificationCenter />
           <LazyWhatsNewPanel />

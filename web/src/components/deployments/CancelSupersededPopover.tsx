@@ -12,13 +12,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import {
@@ -117,17 +111,18 @@ export function CancelSupersededPopover({
   )
   if (open !== undefined) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('supersededPopover.title')}</DialogTitle>
-            <DialogDescription>
-              {t('supersededPopover.description')}
-            </DialogDescription>
-          </DialogHeader>
-          {content}
-        </DialogContent>
-      </Dialog>
+      <ModalShell
+        open={open}
+        onOpenChange={(next) => {
+          onOpenChange?.(next)
+        }}
+        size="sm"
+        title={t('supersededPopover.title')}
+        subtitle={t('supersededPopover.description')}
+        focusBody
+      >
+        <div className="grid gap-4">{content}</div>
+      </ModalShell>
     )
   }
   return (

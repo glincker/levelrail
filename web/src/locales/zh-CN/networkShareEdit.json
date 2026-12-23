@@ -1,0 +1,8 @@
+{
+  "edit": "编辑",
+  "title": "编辑 {{name}}",
+  "description": "挂载此共享的应用会在下次部署时使用新的值。",
+  "passwordHint": "留空则保留当前密码。",
+  "submit": "保存更改",
+  "saved": "已保存 {{name}}。"
+}

@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -26,61 +18,71 @@ export function RevokeAgentTokensDialog({ disabled }: { disabled: boolean }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="outline" size="sm" disabled={disabled} />}
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={disabled}
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         {t('aiControl.revoke.button')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
             {t('aiControl.revoke.title')}
-          </DialogTitle>
-          <DialogDescription>
-            {t('aiControl.revoke.description')}
-          </DialogDescription>
-        </DialogHeader>
-        {revoke.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{revoke.error.message}</AlertDescription>
-          </Alert>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleOpenChange(false)}
-          >
-            {t('aiControl.revoke.cancel')}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={revoke.isPending}
-            onClick={() =>
-              revoke.mutate(undefined, {
-                onSuccess: (r) => {
-                  setOpen(false)
-                  toast.add({
-                    title: t('aiControl.revoke.done', { count: r.revoked }),
-                    type: 'success',
-                  })
-                },
-              })
-            }
-          >
-            {revoke.isPending
-              ? t('aiControl.revoke.revoking')
-              : t('aiControl.revoke.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle={t('aiControl.revoke.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          {revoke.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription>{revoke.error.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
+            >
+              {t('aiControl.revoke.cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={revoke.isPending}
+              onClick={() =>
+                revoke.mutate(undefined, {
+                  onSuccess: (r) => {
+                    setOpen(false)
+                    toast.add({
+                      title: t('aiControl.revoke.done', { count: r.revoked }),
+                      type: 'success',
+                    })
+                  },
+                })
+              }
+            >
+              {revoke.isPending
+                ? t('aiControl.revoke.revoking')
+                : t('aiControl.revoke.confirm')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

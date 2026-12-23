@@ -1,14 +1,7 @@
 import { useEffect } from 'react'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,22 +34,21 @@ export function UndoPromotionDialog({
   const failure = undo.error?.message
 
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
+      size="md"
+      title={t('promotions.undo.title')}
+      subtitle={
+        done || failure
+          ? t('promotions.undo.summary')
+          : t('promotions.undo.description')
+      }
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('promotions.undo.title')}</DialogTitle>
-          <DialogDescription>
-            {done || failure
-              ? t('promotions.undo.summary')
-              : t('promotions.undo.description')}
-          </DialogDescription>
-        </DialogHeader>
-
+      <div className="grid gap-4">
         {failure ? (
           <Alert variant="destructive" role="alert">
             <AlertDescription>{failure}</AlertDescription>
@@ -93,7 +85,7 @@ export function UndoPromotionDialog({
           </p>
         )}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {done ? t('promotions.undo.close') : t('promotions.undo.cancel')}
           </Button>
@@ -109,9 +101,9 @@ export function UndoPromotionDialog({
                 : t('promotions.undo.confirm')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

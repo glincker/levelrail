@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { Kbd } from '@/components/kit/Kbd'
-import { LazyTeamSwitcher } from '../teams/LazyTeamSwitcher'
 import { ScopePicker } from '../environments/ScopePicker'
+import { useEnvironmentScope } from '@/lib/environmentScope'
+import { useProjectScope } from '@/lib/projectScope'
+import { useTeamScope } from '@/lib/teamScope'
+import { cn } from '@/lib/utils'
 import { CliModal } from '../cli/CliModal'
 import { CliStatusBadge } from '../cli/CliStatusBadge'
 import { HeaderOverflow, HeaderUtilities } from './HeaderOverflow'
@@ -26,11 +29,16 @@ const isMac = isMacPlatform()
 // Breakpoints are container queries on the header's own width, not the
 // viewport: the open sidebar takes 16rem, so a 768px window leaves ~512px.
 // Search is icon-only under @xl, What's new appears at @md, and the
-// environment switcher sits on its own row until @6xl.
+// scope picker sits on its own row until @6xl (phones: only while filtered).
 export function AppHeader({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation()
   const scrolled = useMainScrolled()
   const pageTitle = usePageTitle()
+  const teamId = useTeamScope().team
+  const projectId = useProjectScope()
+  const environmentId = useEnvironmentScope()
+  // An active filter stays on screen on phones too, so it can be seen and cleared.
+  const scoped = teamId !== '' || projectId !== '' || environmentId !== ''
   useEffect(loadDeferredStyles, [])
 
   return (
@@ -49,7 +57,12 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 shadow-header transition-opacity duration-150 not-group-data-[scrolled=true]/bar:opacity-0 motion-reduce:transition-none"
         />
-        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0">
+        <div
+          className={cn(
+            'relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0',
+            !scoped && '@max-md:flex-nowrap',
+          )}
+        >
           <SidebarTrigger
             className="-ml-1 @max-md:size-10"
             aria-label={t('shell.toggleSidebar')}
@@ -76,7 +89,12 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
               <Kbd keys={[isMac ? '⌘' : 'Ctrl', 'K']} />
             </span>
           </Button>
-          <div className="order-last w-full empty:hidden max-sm:hidden @max-md:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0">
+          <div
+            className={cn(
+              'order-last w-full empty:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0',
+              !scoped && 'max-sm:hidden @max-md:hidden',
+            )}
+          >
             <ScopePicker />
           </div>
           {pageTitle ? (
@@ -89,7 +107,6 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           ) : null}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <div className="flex shrink-0 items-center gap-2 max-sm:hidden @max-md:hidden @xl:gap-2.5">
-              <LazyTeamSwitcher />
               <CliStatusBadge />
             </div>
             <StatusChip />

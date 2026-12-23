@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteBackup } from '../queries/backupHistory'
@@ -44,69 +36,78 @@ export function ConfirmDeleteBackupDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
         Delete
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
             Delete this backup?
-          </DialogTitle>
-          <DialogDescription>
-            This permanently deletes this one archived backup, both the stored
-            file and its history entry. The rest of this backup history and any
-            recurring schedule are untouched. This cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        {deleteBackup.isError ? (
-          <p className="text-sm text-destructive">
-            {deleteBackup.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={deleteBackup.isPending}
-            onClick={() => {
-              deleteBackup.mutate(backupId, {
-                onSuccess: () => {
-                  setOpen(false)
-                  toast.add({
-                    title: 'Backup deleted.',
-                    type: 'success',
-                  })
-                },
-                onError: (error) => {
-                  toast.add({
-                    title: 'Could not delete backup.',
-                    description: error.message,
-                    type: 'error',
-                  })
-                },
-              })
-            }}
-          >
-            {deleteBackup.isPending ? 'Deleting...' : 'Delete'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle="This permanently deletes this one archived backup, both the stored file and its history entry. The rest of this backup history and any recurring schedule are untouched. This cannot be undone."
+        focusBody
+      >
+        <div className="grid gap-4">
+          {deleteBackup.isError ? (
+            <p className="text-sm text-destructive">
+              {deleteBackup.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteBackup.isPending}
+              onClick={() => {
+                deleteBackup.mutate(backupId, {
+                  onSuccess: () => {
+                    setOpen(false)
+                    toast.add({
+                      title: 'Backup deleted.',
+                      type: 'success',
+                    })
+                  },
+                  onError: (error) => {
+                    toast.add({
+                      title: 'Could not delete backup.',
+                      description: error.message,
+                      type: 'error',
+                    })
+                  },
+                })
+              }}
+            >
+              {deleteBackup.isPending ? 'Deleting...' : 'Delete'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }
 

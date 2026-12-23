@@ -86,7 +86,8 @@
     "frozen": "Um congelamento de deploys está ativo. Tente novamente quando ele terminar."
   },
   "picker": {
-    "aria": "Escolher projeto e ambiente",
+    "aria": "Escolher equipe, projeto e ambiente",
+    "clear": "Limpar escopo",
     "allProjects": "Todos os projetos",
     "projects": "Projetos",
     "environments": "Ambientes",

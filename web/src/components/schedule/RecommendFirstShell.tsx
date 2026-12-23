@@ -60,7 +60,7 @@ export function RecommendFirstShell({
         </div>
       </div>
       {footer ? (
-        <DialogFooter className="bottom-0 mx-0 mb-0 flex-row flex-wrap items-center justify-end gap-2 p-0 py-2">
+        <DialogFooter className="bottom-0 mx-0 mb-0 last:mb-0 flex-row flex-wrap items-center justify-end gap-2 p-0 py-2">
           {footer}
         </DialogFooter>
       ) : null}

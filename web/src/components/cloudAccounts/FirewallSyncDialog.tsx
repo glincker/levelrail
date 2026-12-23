@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -37,14 +31,15 @@ export function FirewallSyncDialog({
   const inSync = sync.data?.in_sync ?? fw.data?.in_sync
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t('firewall.title', { name: machine.name })}
-          </DialogTitle>
-          <DialogDescription>{t('firewall.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('firewall.title', { name: machine.name })}
+      subtitle={t('firewall.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {fw.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{fw.error.message}</AlertDescription>
@@ -89,8 +84,8 @@ export function FirewallSyncDialog({
             <AlertDescription>{sync.error.message}</AlertDescription>
           </Alert>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

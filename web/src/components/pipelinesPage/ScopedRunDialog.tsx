@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { initialParamValues } from '../../lib/pipelineParams'
 import {
   useStartScopedRun,
@@ -32,11 +26,14 @@ export function ScopedRunDialog({
   const start = useStartScopedRun()
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('run.title', { name: pipeline.name })}</DialogTitle>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="sm"
+      title={t('run.title', { name: pipeline.name })}
+      focusBody
+    >
+      <div className="grid gap-4">
         <PipelineParamFields
           params={params}
           values={values}
@@ -49,7 +46,7 @@ export function ScopedRunDialog({
             <AlertDescription>{start.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('run.cancel')}
           </Button>
@@ -65,9 +62,9 @@ export function ScopedRunDialog({
           >
             {start.isPending ? t('run.starting') : t('run.start')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

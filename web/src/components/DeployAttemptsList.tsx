@@ -28,6 +28,7 @@ import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { useDomainUrl } from './overview/useAppUrl'
 
 // DeployAttemptsList renders GET /api/v1/apps/{name}/deploy-attempts'
 // real, row-per-attempt history (internal/api/deploy_attempts.go), the
@@ -102,9 +103,10 @@ export function DeployAttemptsList({
   const [filtersOpen, setFiltersOpen] = useState(false)
   const { t } = useTranslation('common')
   const { data: app } = useApp(appName)
+  const toUrl = useDomainUrl()
   const { data: rollbackTargets } = useRollbackTargets(appName)
   const primaryDomain = app?.domains?.[0]
-  const visitUrl = primaryDomain ? `https://${primaryDomain}` : undefined
+  const visitUrl = primaryDomain ? toUrl(primaryDomain) : undefined
   const protectedEnv = useProtectedEnvironment(app)
   const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
     appName,

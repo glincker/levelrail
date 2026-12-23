@@ -117,6 +117,7 @@
     "noSecrets": "Enthält keine Passwörter, Token-Secrets oder Wiederherstellungscodes."
   },
   "email": {
+    "noAddress": "Noch keine E-Mail-Adresse",
     "title": "E-Mail-Adresse",
     "description": "Ändern Sie die Adresse, mit der Sie sich anmelden. Ein Bestätigungslink geht zuerst an die neue Adresse.",
     "newEmail": "Neue E-Mail-Adresse",

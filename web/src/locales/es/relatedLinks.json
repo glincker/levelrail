@@ -2,6 +2,9 @@
   "label": "Páginas relacionadas",
   "heading": "Relacionado",
   "links": {
+    "teams": "Equipos",
+    "roles": "Roles",
+    "sso": "Inicio de sesión único",
     "account": "Cuenta",
     "alertRules": "Reglas de alerta",
     "backups": "Copias de seguridad",

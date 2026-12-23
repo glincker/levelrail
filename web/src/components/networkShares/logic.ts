@@ -144,6 +144,7 @@ export function isReadOnly(options: string): boolean {
 export function validate(
   v: ShareValues,
   takenNames: readonly string[],
+  keepPassword = false,
 ): ShareErrors {
   const errors: ShareErrors = {}
   const name = v.name.trim()
@@ -160,7 +161,7 @@ export function validate(
   }
   if (v.protocol === 'cifs') {
     if (v.username.trim() === '') errors.username = 'usernameRequired'
-    if (v.password === '') errors.password = 'passwordRequired'
+    if (v.password === '' && !keepPassword) errors.password = 'passwordRequired'
   }
   return errors
 }
