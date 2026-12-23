@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -309,7 +310,7 @@ func TestComposeGitSourceDeployNowRecordsAttemptAndCursor(t *testing.T) {
 	head := commitRepoFile(t, repo, dir, "two", time.Date(2026, 11, 9, 10, 0, 0, 0, time.UTC))
 	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return head, nil }
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/stack/compose-source/deploy", ""))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/stack/compose-source/deploy?wait=true", ""))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("deploy now = %d %s", rec.Code, rec.Body.String())
 	}
@@ -611,5 +612,79 @@ func TestComposeMemberFreezeFailsClosedOnlyForCompose(t *testing.T) {
 	}
 	if st := rt.composeMemberFreeze(ctx, "web", deploy.FreezeStatus{}); st.Frozen {
 		t.Fatal("a single-service app was held by a members list error")
+	}
+}
+
+func deployNow(t *testing.T, rt *Router, cookie *http.Cookie) composeDeployAccepted {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/stack/compose-source/deploy", ""))
+	var out composeDeployAccepted
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || rec.Code != http.StatusAccepted || out.DeployID == "" {
+		t.Fatalf("deploy now = %d %s", rec.Code, rec.Body.String())
+	}
+	return out
+}
+
+// The request returns while the fetch is still blocked, both racing deploys settle, and
+// the background run keeps the caller's root ability for a bind mount.
+func TestComposeGitSourceDeployNowRunsInBackground(t *testing.T) {
+	rt, db, cookie, _, dir := newComposeGitRouter(t)
+	connectStack(t, rt, db, cookie)
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return "abc", nil }
+	file := "services:\n  web:\n    image: nginx:1.27\n    volumes:\n      - /srv/data:/data\n"
+	if err := os.WriteFile(filepath.Join(dir, "docker", "compose.yml"), []byte(file), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fetch, gate := rt.gitSourceFetch, make(chan struct{})
+	rt.gitSourceFetch = func(ctx context.Context, repoURL, ref, token string) (string, func(), error) {
+		<-gate
+		return fetch(ctx, repoURL, ref, token)
+	}
+
+	first, second := deployNow(t, rt, cookie), deployNow(t, rt, cookie)
+	awaitComposeStatus(t, db, map[string]int{store.DeployAttemptStatusRunning: 2})
+	close(gate)
+	if !rt.WaitDeploys(t.Context()) {
+		t.Fatal("deploys never finished")
+	}
+	for _, id := range []string{first.DeployID, second.DeployID} {
+		a, err := db.GetDeployAttempt(context.Background(), id)
+		// Whichever takes the lock second is either applied in turn or already outdated.
+		if err != nil || (a.Status != store.DeployAttemptStatusSucceeded && a.Status != store.DeployAttemptStatusSuperseded) {
+			t.Fatalf("attempt = %+v, %v", a, err)
+		}
+	}
+	if a, _ := db.GetDeployAttempt(context.Background(), second.DeployID); a.Status != store.DeployAttemptStatusSucceeded {
+		t.Fatalf("newest attempt = %+v", a)
+	}
+}
+
+func TestComposeGitSourceDeployNowFailureAndRestart(t *testing.T) {
+	rt, db, cookie, _, dir := newComposeGitRouter(t)
+	connectStack(t, rt, db, cookie)
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return "abc", nil }
+	if err := os.WriteFile(filepath.Join(dir, "docker", "compose.yml"), []byte("services: {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	failed := deployNow(t, rt, cookie)
+	if !rt.WaitDeploys(t.Context()) {
+		t.Fatal("deploy never finished")
+	}
+	a, err := db.GetDeployAttempt(context.Background(), failed.DeployID)
+	if err != nil || a.Status != store.DeployAttemptStatusFailed || !strings.Contains(a.Error, "refused") {
+		t.Fatalf("attempt = %+v, %v", a, err)
+	}
+
+	// A row the previous process left running is settled at boot.
+	id, ok := rt.saveComposeAttempt(context.Background(), "stack", "def", store.DeployAttemptSourceManual)
+	if !ok {
+		t.Fatal("save attempt")
+	}
+	if _, err := db.RecoverInterruptedDeployAttempts(context.Background(), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if a, err = db.GetDeployAttempt(context.Background(), id); err != nil || a.Status != store.DeployAttemptStatusFailed {
+		t.Fatalf("recovered = %+v, %v", a, err)
 	}
 }

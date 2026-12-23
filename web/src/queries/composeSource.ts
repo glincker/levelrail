@@ -14,7 +14,6 @@ import type {
 } from '../types/gitSource'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { deleteGitSource, gitSourceKeys } from './gitSources'
-import type { ComposeDeployResponse } from './compose'
 import { composeKeys } from './composeStack'
 
 export interface SetComposeSourceRequest {
@@ -103,9 +102,16 @@ export function useSetComposeSource(name: string) {
   })
 }
 
+// The deploy runs in the background; follow deploy_id in the deploy attempts.
+export interface ComposeDeployStarted {
+  app_id: string
+  deploy_id: string
+  status: string
+}
+
 export async function deployComposeSource(
   name: string,
-): Promise<ComposeDeployResponse> {
+): Promise<ComposeDeployStarted> {
   const res = await fetch(path(name, '/deploy'), { method: 'POST' })
   if (!res.ok) {
     throw new ApiError(
@@ -116,12 +122,12 @@ export async function deployComposeSource(
       ),
     )
   }
-  return (await res.json()) as ComposeDeployResponse
+  return (await res.json()) as ComposeDeployStarted
 }
 
 export function useDeployComposeSource(name: string) {
   const queryClient = useQueryClient()
-  return useMutation<ComposeDeployResponse, ApiError, void>({
+  return useMutation<ComposeDeployStarted, ApiError, void>({
     meta: { errorToast: false },
     mutationFn: () => deployComposeSource(name),
     onSettled: () => {

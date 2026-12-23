@@ -5,10 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -436,4 +439,123 @@ func (rt *Router) cancelWaitingComposeAttempts(ctx context.Context, appID string
 			}
 		}
 	}
+}
+
+// composeHeadDeploy is one accepted deploy-now; seq orders it against later ones.
+type composeHeadDeploy struct {
+	name, sha, attemptID string
+	gs                   store.GitSource
+	seq                  int64
+}
+
+var (
+	composeHeadSeq atomic.Int64
+	// composeHeadApplied is the newest seq applied per app, read and written under the app lock.
+	composeHeadApplied sync.Map
+)
+
+// startComposeHeadDeploy runs d detached from the request but with its caller, so every
+// check in deployComposeBody judges the same identity as a waiting request would.
+func (rt *Router) startComposeHeadDeploy(w http.ResponseWriter, r *http.Request, d composeHeadDeploy) {
+	base := context.WithoutCancel(r.Context())
+	req := r.Clone(base)
+	req.Body = http.NoBody
+	requestID := w.Header().Get(requestIDHeader)
+	timeout := rt.composeDeployTimeout(base)
+	// Owned and registered before the response, so the reaper and a cancel see it at once.
+	release := rt.ownAttempt(d.attemptID)
+	rt.cancels.Register(d.attemptID)
+	unbound := rt.reaper.setBound(d.attemptID, timeout)
+	rt.shutdown.deploys.Add(1)
+	go func() { //nolint:gosec // the deploy outlives the request that started it
+		defer rt.shutdown.deploys.Done()
+		defer rt.drainAfterFinish(context.Background(), d.attemptID)
+		defer release()
+		defer unbound()
+		bound := rt.cancels.Bind(base, d.attemptID)
+		defer func() {
+			if p := recover(); p != nil {
+				rt.logger.Error("api: compose git source: deploy panicked", slog.String("name", d.name), slog.Any("panic", p))
+				rt.finishComposeAttempt(base, d.attemptID, store.DeployAttemptStatusFailed, "deploy panicked")
+			}
+		}()
+		mu := composeGitLock(d.name)
+		if err := rt.lockComposeDeploy(bound, d.attemptID, mu, timeout); err != nil {
+			rt.failComposeHead(base, d, err.Error())
+			return
+		}
+		defer mu.Unlock()
+		dctx, cancel := context.WithTimeout(bound, timeout)
+		defer cancel()
+		rec := httptest.NewRecorder()
+		rec.Header().Set(requestIDHeader, requestID)
+		rt.runComposeHeadDeploy(rec, req.WithContext(dctx), d)
+	}()
+}
+
+// failComposeHead records why d did not apply; an operator's cancel wins over the error.
+func (rt *Router) failComposeHead(ctx context.Context, d composeHeadDeploy, msg string) {
+	ctx = context.WithoutCancel(ctx)
+	if rt.finishCanceled(ctx, d.attemptID, errors.New(msg)) {
+		return
+	}
+	rt.finishComposeAttempt(ctx, d.attemptID, store.DeployAttemptStatusFailed, msg)
+}
+
+// runComposeHeadDeploy fetches and applies d under the app lock, settles its attempt and
+// writes the outcome to w.
+func (rt *Router) runComposeHeadDeploy(w http.ResponseWriter, r *http.Request, d composeHeadDeploy) {
+	ctx := r.Context()
+	if newest, ok := composeHeadApplied.Load(d.name); ok && newest.(int64) > d.seq {
+		const msg = "not deployed: a newer deploy of this app already applied"
+		rt.finishComposeAttempt(ctx, d.attemptID, store.DeployAttemptStatusSuperseded, msg)
+		writeError(w, http.StatusConflict, msg)
+		return
+	}
+	// The stack may have been removed while this waited, and applying would recreate it.
+	if _, err := rt.composeMembers(ctx, d.name); errors.Is(err, store.ErrServiceNotFound) {
+		const msg = "not deployed: the stack was removed"
+		rt.finishComposeAttempt(ctx, d.attemptID, store.DeployAttemptStatusCanceled, msg)
+		writeError(w, http.StatusGone, msg)
+		return
+	}
+	body, order, status, msg := rt.fetchRepoComposeMeta(ctx, d.name, d.gs, d.sha)
+	if status != 0 {
+		rt.failComposeHead(ctx, d, msg)
+		writeError(w, status, strings.TrimSpace(msg))
+		return
+	}
+	// Past this point desired state changes, so a later cancel reports too late.
+	if err := rt.cancels.Commit(d.attemptID); err != nil {
+		rt.failComposeHead(ctx, d, err.Error())
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	rec := httptest.NewRecorder()
+	rec.Header().Set(requestIDHeader, w.Header().Get(requestIDHeader))
+	resp, ok := rt.deployComposeBody(rec, r, d.name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit})
+	maps.Copy(w.Header(), rec.Header())
+	if !ok {
+		status, reason := store.DeployAttemptStatusFailed, "compose deploy refused: "+importErrorText(rec.Body.Bytes())
+		// A protected environment holds it as its own approval, so this run did not fail.
+		if rec.Code == http.StatusAccepted {
+			status, reason = store.DeployAttemptStatusCanceled, "held for approval, see the app's deploy approvals"
+		}
+		rt.finishComposeAttempt(ctx, d.attemptID, status, reason)
+		w.WriteHeader(rec.Code)
+		_, _ = w.Write(rec.Body.Bytes())
+		return
+	}
+	composeHeadApplied.Store(d.name, d.seq)
+	// Deploy-now advances the cursor too, so a later stale push is judged against this commit.
+	if cursors, _ := rt.deploySafety.(composeCursorStore); cursors != nil {
+		if err := cursors.AdvanceDeployCursor(context.WithoutCancel(ctx), d.name, order); err != nil {
+			rt.finishComposeAttempt(ctx, d.attemptID, store.DeployAttemptStatusFailed, "deploy applied but its commit could not be recorded")
+			rt.internalError(w, "api: compose git source: advance cursor failed", err, slog.String("name", d.name))
+			return
+		}
+	}
+	rt.finishComposeAttempt(ctx, d.attemptID, store.DeployAttemptStatusSucceeded, "")
+	rt.changes.Publish(changeCompose, d.name)
+	writeJSON(w, http.StatusOK, resp)
 }

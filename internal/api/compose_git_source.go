@@ -364,8 +364,17 @@ func (rt *Router) handleSetComposeSource(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, status, result.Resource)
 }
 
+// composeDeployAccepted answers a deploy-now that runs in the background; the outcome is
+// on the attempt in GET /api/v1/apps/{name}/deploy-attempts.
+type composeDeployAccepted struct {
+	AppID    string `json:"app_id"`
+	DeployID string `json:"deploy_id"`
+	Status   string `json:"status"`
+}
+
 // handleDeployComposeSource handles POST /api/v1/apps/{name}/compose-source/deploy:
-// deploy the branch head now as the caller, so the caller's own abilities gate it.
+// deploy the branch head as the caller, so the caller's own abilities gate it. It answers
+// 202 once the attempt is recorded; ?wait=true holds the request and returns the result.
 func (rt *Router) handleDeployComposeSource(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	gs, ok := rt.loadComposeGitSource(w, r, name)
@@ -386,33 +395,25 @@ func (rt *Router) handleDeployComposeSource(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadGateway, "could not resolve the branch head of the repository")
 		return
 	}
-	mu := composeGitLock(name)
-	mu.Lock()
-	defer mu.Unlock()
+	if rt.shutdown.isDraining() {
+		writeError(w, http.StatusServiceUnavailable, "the control plane is shutting down, retry shortly")
+		return
+	}
 	attemptID, saved := rt.saveComposeAttempt(r.Context(), name, sha, store.DeployAttemptSourceManual)
 	if !saved {
 		rt.internalError(w, "api: compose git source: save attempt failed", errors.New("save attempt"), slog.String("name", name))
 		return
 	}
-	body, order, status, msg := rt.fetchRepoComposeMeta(r.Context(), name, *gs, sha)
-	if status != 0 {
-		rt.finishComposeAttempt(r.Context(), attemptID, store.DeployAttemptStatusFailed, msg)
-		writeError(w, status, strings.TrimSpace(msg))
+	d := composeHeadDeploy{name: name, sha: sha, attemptID: attemptID, gs: *gs, seq: composeHeadSeq.Add(1)}
+	// Without an attempt row there is nothing to watch, so the request has to carry the result.
+	if attemptID == "" || r.URL.Query().Get("wait") == "true" {
+		defer rt.ownAttempt(attemptID)()
+		mu := composeGitLock(name)
+		mu.Lock()
+		defer mu.Unlock()
+		rt.runComposeHeadDeploy(w, r, d)
 		return
 	}
-	resp, ok := rt.deployComposeBody(w, r, name, body, composeDeployOpts{source: store.ComposeRevisionSourceGit})
-	if !ok {
-		rt.finishComposeAttempt(r.Context(), attemptID, store.DeployAttemptStatusFailed, "compose deploy refused")
-		return
-	}
-	// Deploy-now advances the cursor too, so a later stale push is judged against this commit.
-	if cursors, _ := rt.deploySafety.(composeCursorStore); cursors != nil {
-		if err := cursors.AdvanceDeployCursor(r.Context(), name, order); err != nil {
-			rt.finishComposeAttempt(r.Context(), attemptID, store.DeployAttemptStatusFailed, "commit could not be recorded")
-			rt.internalError(w, "api: compose git source: advance cursor failed", err, slog.String("name", name))
-			return
-		}
-	}
-	rt.finishComposeAttempt(r.Context(), attemptID, store.DeployAttemptStatusSucceeded, "")
-	writeJSON(w, http.StatusOK, resp)
+	rt.startComposeHeadDeploy(w, r, d)
+	writeJSON(w, http.StatusAccepted, composeDeployAccepted{AppID: name, DeployID: attemptID, Status: store.DeployAttemptStatusRunning})
 }
