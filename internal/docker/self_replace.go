@@ -9,6 +9,7 @@ import (
 	"maps"
 	"path"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -105,19 +106,49 @@ func (s *SelfContainer) RestartPolicy() (string, int) {
 
 // ReplaceBlocker says why this container cannot be replaced in place, or "".
 func (s *SelfContainer) ReplaceBlocker(dataDir string) string {
+	_, why := s.Blocker(dataDir)
+	return why
+}
+
+// Blocker is ReplaceBlocker plus a stable code the dashboard can translate.
+func (s *SelfContainer) Blocker(dataDir string) (code, why string) {
 	labels := s.inspect.Config.Labels
 	switch {
 	case labels[swarmServiceLabel] != "":
-		return "this container belongs to a Swarm service, so update the service image instead"
+		return "swarm", "this container belongs to a Swarm service, so update the service image instead"
 	case labels[kubernetesPodLabel] != "":
-		return "this container is managed by Kubernetes, so update the workload image instead"
+		return "kubernetes", "this container is managed by Kubernetes, so update the workload image instead"
 	case s.inspect.HostConfig.AutoRemove:
-		return "this container was started with --rm, so Docker deletes it when it stops and there is nothing to roll back to"
+		return "auto_remove", "this container was started with --rm, so Docker deletes it when it stops and there is nothing to roll back to"
 	case strings.HasPrefix(string(s.inspect.HostConfig.NetworkMode), "container:"):
-		return "this container shares another container's network, which cannot be recreated safely"
+		return "shared_network", "this container shares another container's network, which cannot be recreated safely"
 	}
 	if s.dataMount(dataDir) == nil {
-		return "the data directory " + dataDir + " is not on a writable volume or bind mount, so replacing the container would lose it"
+		return "data_not_on_volume", "the data directory " + dataDir + " is not on a writable volume or bind mount, so replacing the container would lose it"
+	}
+	return "", ""
+}
+
+// Manager names the tool that started the container, or "".
+func (s *SelfContainer) Manager() string {
+	labels := s.inspect.Config.Labels
+	switch {
+	case labels["com.docker.compose.project"] != "":
+		return "compose"
+	case labels["net.unraid.docker.managed"] != "":
+		return "unraid"
+	}
+	return ""
+}
+
+var synologyVolume = regexp.MustCompile(`^/volume\d+/`)
+
+// Host names the NAS the engine runs on when its mount sources show one, or "".
+func (s *SelfContainer) Host() string {
+	for _, m := range s.inspect.Mounts {
+		if synologyVolume.MatchString(m.Source) {
+			return "synology"
+		}
 	}
 	return ""
 }

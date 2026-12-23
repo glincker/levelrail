@@ -188,7 +188,7 @@ Then deploy a small test app before you move anything real onto the NAS.
 
 ## Updating
 
-Open **Settings > Updates** in the dashboard and choose the upgrade, or run `levelrail-cli upgrade --apply`. The server replaces its own container and keeps its settings, see [Docker upgrades](/upgrade-and-uninstall#upgrading). It needs a release that has this feature on both sides, so the first update to such a release is still done by hand:
+Open **Settings > Updates** in the dashboard and choose the upgrade, or run `levelrail-cli upgrade --apply`. The server replaces its own container and keeps its settings, see [Docker upgrades](/upgrade-and-uninstall#upgrading). `levelrail-cli upgrade status` shows how the server runs and, when it cannot upgrade itself, why and the fix. It needs a release that has this feature on both sides. A server that still says "the control plane does not run as root on this host" is older than that, so recreate it once by hand:
 
 1. Read the [release notes](/changelog) and take a [backup](#backups).
 2. If you pinned a version, edit the image tag in the Project's compose file.

@@ -100,6 +100,8 @@ Use **Settings > Updates** in the dashboard, or `levelrail-cli upgrade --apply`.
 - Do not redeploy the compose project while an upgrade runs. If the compose file pins a version, change the tag afterwards; `latest` needs no edit.
 - The newest archives stay in `upgrade-archives` in the data directory (`updates.restore_points_keep`, default 3). `APP_UPGRADE_STOP_TIMEOUT_SECONDS` (default 60) is how long the old container gets to stop.
 
+`levelrail-cli upgrade status` shows how the server runs (Docker, system service or binary), whether it can upgrade itself with the one fix when it cannot, and when the last backup was taken.
+
 To do it by hand, or to reach the first release that has this feature, pull the new tag and recreate the container:
 
 ```bash

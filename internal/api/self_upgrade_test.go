@@ -175,6 +175,13 @@ func (f *fakeContainerUpgrader) Launch(_ context.Context, args []string) error {
 	return f.err
 }
 func (f *fakeContainerUpgrader) PinnedImage() string { return f.pinned }
+func (f *fakeContainerUpgrader) Install() InstallInfo {
+	info := InstallInfo{Kind: InstallContainer, Manager: "compose", ManualCommand: "docker compose pull && docker compose up -d"}
+	if f.reason != "" {
+		info.Blocker, info.Reason = "no_socket", f.reason
+	}
+	return info
+}
 
 func TestContainerNeverAutoUpgradesWithoutASavedPolicyOrWhenPinned(t *testing.T) {
 	rt, cookie, _, _ := newScheduleRouter(t)
@@ -235,7 +242,12 @@ func TestSelfUpgradeInContainer(t *testing.T) {
 			if err := json.Unmarshal(body, &plan); err != nil {
 				t.Fatal(err)
 			}
-			if plan.CanApply != (tt.reason == "") || !strings.HasPrefix(plan.Command, "levelrail-cli upgrade --apply --version v1.1.0") || strings.Contains(string(body), "systemctl") {
+			// A blocked container cannot run the one-click command, so it gets the manual recreate.
+			want := "levelrail-cli upgrade --apply --version v1.1.0"
+			if tt.reason != "" {
+				want = f.Install().ManualCommand
+			}
+			if plan.CanApply != (tt.reason == "") || want == "" || !strings.HasPrefix(plan.Command, want) || strings.Contains(string(body), "systemctl") {
 				t.Errorf("plan = %s", body)
 			}
 		})

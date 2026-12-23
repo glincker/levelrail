@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/bundle"
 	"github.com/glincker/levelrail/internal/cpbackup"
@@ -66,6 +67,9 @@ type containerUpgrader struct {
 	checkedAt time.Time
 	blocker   string
 	self      *docker.SelfContainer
+	// seen is self even when an upgrade is blocked.
+	seen        *docker.SelfContainer
+	blockerCode string
 }
 
 // newContainerUpgrader returns nil unless this process runs as a container.
@@ -88,47 +92,94 @@ func (u *containerUpgrader) Supported() (bool, string) {
 	return why == "", why
 }
 
+// Install implements api.ContainerUpgrader.
+func (u *containerUpgrader) Install() api.InstallInfo {
+	_, why := u.inspect()
+	u.mu.Lock()
+	seen, code := u.seen, u.blockerCode
+	u.mu.Unlock()
+	return containerInstall(seen, code, why, bundle.ServerImageRepo(u.brand.RepoSlug()))
+}
+
+// containerInstall describes the container; self is nil when the engine is out of reach.
+func containerInstall(self *docker.SelfContainer, code, why, repo string) api.InstallInfo {
+	info := api.InstallInfo{Kind: api.InstallContainer, Blocker: code, Reason: why}
+	ref := repo + ":latest"
+	if self != nil {
+		info.Manager, info.Host = self.Manager(), self.Host()
+		if movingTag(self.ImageRef()) {
+			ref = self.ImageRef()
+		} else {
+			info.PinnedImage = self.ImageRef()
+		}
+	}
+	info.ManualCommand = "docker pull " + ref
+	if info.Manager == "compose" {
+		info.ManualCommand = "docker compose pull && docker compose up -d"
+	}
+	switch code {
+	case blockerNoSocket:
+		info.FixCommand = "- /var/run/docker.sock:/var/run/docker.sock"
+	case blockerSocketDenied:
+		info.FixCommand = "stat -c %g /var/run/docker.sock"
+	}
+	return info
+}
+
 func (u *containerUpgrader) inspect() (*docker.SelfContainer, string) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if !u.checkedAt.IsZero() && time.Since(u.checkedAt) < containerSupportTTL {
 		return u.self, u.blocker
 	}
-	u.self, u.blocker = u.readSelf()
+	u.seen, u.blockerCode, u.blocker = u.readSelf()
+	u.self = u.seen
+	if u.blocker != "" {
+		u.self = nil
+	}
 	u.checkedAt = time.Now()
 	return u.self, u.blocker
 }
 
-func (u *containerUpgrader) readSelf() (*docker.SelfContainer, string) {
+const (
+	blockerNoSocket     = "no_socket"
+	blockerSocketDenied = "socket_denied"
+)
+
+// readSelf returns the container even when blocked, so the page can say how it runs.
+func (u *containerUpgrader) readSelf() (*docker.SelfContainer, string, string) {
 	const noDocker = "this server runs in a container that cannot reach the Docker engine; mount /var/run/docker.sock into it"
 	if u.clientErr != nil {
-		return nil, noDocker
+		return nil, blockerNoSocket, noDocker
 	}
 	if u.client.Runtime().Kind == docker.RuntimeKindPodman {
-		return nil, "this server runs in a Podman container, which cannot be upgraded from here yet"
+		return nil, "podman", "this server runs in a Podman container, which cannot be upgraded from here yet"
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), containerInspectTimeout)
 	defer cancel()
 	if err := u.client.Ping(ctx); err != nil {
-		return nil, noDocker
+		if strings.Contains(err.Error(), "permission denied") {
+			return nil, blockerSocketDenied, "this server cannot open the Docker socket: permission denied"
+		}
+		return nil, blockerNoSocket, noDocker
 	}
 	id := docker.ReadSelf().ID
 	if id == "" {
-		return nil, "this server runs in a container but could not find its own container id"
+		return nil, "no_container_id", "this server runs in a container but could not find its own container id"
 	}
 	self, err := u.client.InspectSelfContainer(ctx, id)
 	if err != nil {
-		return nil, "the Docker engine does not know the container this server runs in"
+		return nil, "unknown_container", "the Docker engine does not know the container this server runs in"
 	}
-	if why := self.ReplaceBlocker(u.dataDir); why != "" {
-		return nil, why
+	if code, why := self.Blocker(u.dataDir); why != "" {
+		return self, code, why
 	}
 	for _, m := range self.MountsUnder(u.dataDir) {
 		if !selfupgrade.KeptInPlace(m) {
-			return nil, "a separate volume is mounted inside the data directory at " + m + ", which a rollback could not restore"
+			return self, "nested_mount", "a separate volume is mounted inside the data directory at " + m + ", which a rollback could not restore"
 		}
 	}
-	return self, ""
+	return self, "", ""
 }
 
 // PinnedImage returns the image reference when it names one release, which an

@@ -187,6 +187,19 @@ export interface SelfUpgradeStatus {
   last_finished: SelfUpgradeAttempt | null
   verified: boolean
   progress?: UpgradeProgress | null
+  install?: SelfUpgradeInstall
+  last_backup_at?: string
+}
+
+export interface SelfUpgradeInstall {
+  kind: 'container' | 'service' | 'binary'
+  manager?: 'compose' | 'unraid'
+  host?: 'synology'
+  pinned_image?: string
+  blocker?: string
+  reason?: string
+  fix_command?: string
+  manual_command?: string
 }
 
 export class UpgradeRunningError extends ApiError {

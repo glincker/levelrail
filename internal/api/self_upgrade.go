@@ -87,6 +87,8 @@ type ContainerUpgrader interface {
 	// PinnedImage is the image reference when it names one release, or "".
 	PinnedImage() string
 	Disk() selfupgrade.DiskReport
+	// Install says how this container was started and what stops an upgrade.
+	Install() InstallInfo
 	Launch(ctx context.Context, args []string) error
 }
 
@@ -94,6 +96,12 @@ const (
 	containerUpgradeCLI = "levelrail-cli upgrade --apply"
 	// containerNoRestore explains why old releases are not one click in a container.
 	containerNoRestore = "this server runs as a container, which keeps no earlier release to switch back to; a failed upgrade still rolls back by itself"
+)
+
+const (
+	reasonNotRoot      = "the control plane does not run as root on this host"
+	reasonNoSystemd    = "systemd is not the init system on this host"
+	reasonNoSystemdRun = "systemd-run is not installed"
 )
 
 var errContainerNoRestore = errors.New(containerNoRestore)
@@ -132,13 +140,13 @@ func (c *selfUpgradeConfig) canRestore() (bool, string) {
 
 func hostCanLaunch() (bool, string) {
 	if os.Geteuid() != 0 {
-		return false, "the control plane does not run as root on this host"
+		return false, reasonNotRoot
 	}
 	if _, err := os.Stat("/run/systemd/system"); err != nil {
-		return false, "systemd is not the init system on this host"
+		return false, reasonNoSystemd
 	}
 	if _, err := exec.LookPath("systemd-run"); err != nil {
-		return false, "systemd-run is not installed"
+		return false, reasonNoSystemdRun
 	}
 	return true, ""
 }
@@ -421,6 +429,12 @@ func (rt *Router) buildSelfUpgradePlan(ctx context.Context, target string) (self
 		}
 		if len(ids) > 0 {
 			plan.Command += ackFlag + strings.Join(ids, ",")
+		}
+	}
+	if rt.selfUpgrade.container != nil && !plan.CanApply {
+		// The one-click command cannot work here, so show the manual recreate.
+		if manual := rt.selfUpgrade.container.Install().ManualCommand; manual != "" {
+			plan.Command = manual
 		}
 	}
 	return plan, http.StatusOK, ""

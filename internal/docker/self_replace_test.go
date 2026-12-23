@@ -144,3 +144,13 @@ func TestAWorkingUpgradeHelperIsNeverRemoved(t *testing.T) {
 		})
 	}
 }
+
+func TestSelfManagerHostAndBlockerCode(t *testing.T) {
+	s := selfFixture(t, `{"Mounts":[{"Type":"volume","Source":"/volume1/@docker/volumes/data/_data","Destination":"/data","RW":true}]}`)
+	if s.Manager() != "compose" || s.Host() != "synology" {
+		t.Fatalf("manager = %q host = %q", s.Manager(), s.Host())
+	}
+	if code, why := s.Blocker("/elsewhere"); code != "data_not_on_volume" || why == "" {
+		t.Fatalf("code = %q why = %q", code, why)
+	}
+}
