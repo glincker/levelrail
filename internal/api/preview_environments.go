@@ -620,7 +620,8 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		PublicURL: rt.publicURLFunc(ctx),
+		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
 		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)

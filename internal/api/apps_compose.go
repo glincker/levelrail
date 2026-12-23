@@ -229,6 +229,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
+	file.PublicURL = rt.publicURLFunc(r.Context())
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {

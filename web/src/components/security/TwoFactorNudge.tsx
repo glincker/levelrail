@@ -35,8 +35,9 @@ const WINDOW_SECONDS = 30
 const RING_RADIUS = 9
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-// Routes where a prompt would get in the way of signing in or first setup.
-const QUIET_PATHS = ['/login', '/onboarding', '/setup', '/reset-password']
+// Prompt only on a bare landing page, so it never covers what a deep link or guide step opened.
+// Advisory only: enforced two-factor policy is applied by the server.
+const LANDING_URLS = ['/', '/apps']
 
 function otherDialogOpen(): boolean {
   return (
@@ -285,14 +286,18 @@ export function TwoFactorNudgeDialog({
 export default function TwoFactorNudge() {
   const username = useAuthUsername()
   const navigate = useNavigate()
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  // One string so a query or hash (which opens dialogs and sections) also defers the prompt.
+  const url = useRouterState({
+    select: ({ location }) =>
+      `${location.pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ''}`,
+  })
   const [snoozed, setSnoozed] = useState(
     () => (username ? readRemindUntil(username) : 0) > Date.now(),
   )
-  const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p))
+  const landing = LANDING_URLS.includes(url)
   const onboarding = useMeOnboarding()
   const onboardingShown = useOnboardingCardShown()
-  const eligible = Boolean(username) && !snoozed && !quiet
+  const eligible = Boolean(username) && !snoozed && landing
 
   const session = useQuery({ ...sessionQueryOptions(), enabled: eligible })
   const status = useQuery({
@@ -325,7 +330,7 @@ export default function TwoFactorNudge() {
     // A microtask keeps the first read out of the effect body's synchronous path.
     queueMicrotask(() => setOtherOpen(otherDialogOpen()))
     return () => observer.disconnect()
-  }, [eligible, pathname])
+  }, [eligible, url])
 
   // Once shown, only a deliberate action or a gained factor may close it.
   const [latched, setLatched] = useState(false)

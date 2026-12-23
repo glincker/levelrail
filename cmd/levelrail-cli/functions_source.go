@@ -71,7 +71,7 @@ func deployFunctionFromRepo(ctx context.Context, client *Client, name string, po
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get function %q: %w", name, err))
 	}
-	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: appURL(app.Domains, app.FallbackURL)}
+	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: publicURL(ctx, client, app)}
 	return writeScheduledTaskResult(stdout, stderr, of, row, func() {
 		_, _ = fmt.Fprintf(stdout, "function %q built from %s and live, sleeps after %dm idle\n", name, repo, row.IdleMinutes)
 		if row.URL != "" {

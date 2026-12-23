@@ -283,6 +283,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	}
 
 	outcomes, err := rt.builder.DeploySpec(deployCtx, deploy.MultiRequest{
+		PublicURL: rt.publicURLFunc(deployCtx),
 		// Compose files add names the early checks never saw; the same checks run on the final set.
 		CheckServices: func(_ context.Context, names []string) error {
 			return rt.checkFinalServiceNames(r, name, names)

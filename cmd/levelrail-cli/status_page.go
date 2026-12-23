@@ -514,7 +514,7 @@ func statusBadgeCommand() apiCmd {
 				pageURL = strings.TrimRight(c.BaseURL(), "/") + settings.PublicPath
 			}
 			if settings.CustomDomain != "" {
-				prefix = "https://" + settings.CustomDomain
+				prefix = domainURLBuilder(ctx, c)(settings.CustomDomain)
 				pageURL = prefix + "/"
 			}
 			badge := prefix + "/status/badge.svg?component=" + url.QueryEscape(comp.ID) + "&window=" + window

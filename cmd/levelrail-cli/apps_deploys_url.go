@@ -54,7 +54,7 @@ func runAppsDeploysURL(prog string, args []string, stdout, stderr io.Writer, loo
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("get app %q: %w", name, err))
 		}
-		res.URL = appURL(app.Domains, app.FallbackURL)
+		res.URL = publicURL(ctx, client, app)
 	}
 	if res.URL == "" {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy %q has no URL: it is not among the newest successful deploys that keep one (see APP_DEPLOY_URL_KEEP)", id))

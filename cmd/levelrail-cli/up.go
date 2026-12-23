@@ -376,7 +376,7 @@ func executeUp(ctx context.Context, client *Client, prog string, inf upInference
 	}
 
 	if final, err := client.GetApp(ctx, name); err == nil {
-		result.URL = appPrimaryURL(final)
+		result.URL = publicURL(ctx, client, final)
 	}
 	return nil
 }
@@ -465,13 +465,6 @@ func hasDomain(domains []string, d string) bool {
 		}
 	}
 	return false
-}
-
-func appPrimaryURL(app appResource) string {
-	if len(app.Domains) > 0 {
-		return "https://" + app.Domains[0]
-	}
-	return app.FallbackURL
 }
 
 func upUsage(prog string) string {

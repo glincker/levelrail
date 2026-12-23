@@ -2,9 +2,7 @@ package main
 
 import (
 	"context"
-	"net"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -82,20 +80,13 @@ func deployURLWait(lookupEnv func(string) (string, bool)) (time.Duration, error)
 
 const certKindInternal = "internal"
 
-// publicURL returns the address clients really use: the app's primary URL plus the public HTTPS
-// port when ingress runs on a non-default one (the stored domain has no port).
+// publicURL returns the address clients really use: the app's first domain with the public
+// HTTPS port (the stored domain has none), else its fallback URL.
 func publicURL(ctx context.Context, c *Client, app appResource) string {
-	raw := appPrimaryURL(app)
-	u, err := url.Parse(raw)
-	if raw == "" || err != nil || u.Port() != "" || len(app.Domains) == 0 {
-		return raw
+	if len(app.Domains) == 0 {
+		return app.FallbackURL
 	}
-	ing, err := c.GetIngressSettings(ctx)
-	if err != nil || ing.PublicHTTPSPort <= 0 || ing.PublicHTTPSPort == 443 {
-		return raw
-	}
-	u.Host = net.JoinHostPort(u.Hostname(), strconv.Itoa(ing.PublicHTTPSPort))
-	return u.String()
+	return domainURLBuilder(ctx, c)(app.Domains[0])
 }
 
 // fallbackCertKind reads who issued the certificate behind an automatic (no domain) URL,

@@ -70,7 +70,7 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 		rt.logger.Warn("api: rerender domain env: resolve caller failed", slog.String("error", err.Error()))
 		return report
 	}
-	patches, err := rerenderMemberEnv(rev, svc.AppID, members, serviceName, before)
+	patches, err := rerenderMemberEnv(rev, svc.AppID, members, serviceName, before, rt.publicURLFunc(ctx))
 	if err != nil {
 		rt.logger.Warn("api: rerender domain env failed", slog.String("app", svc.AppID), slog.String("error", err.Error()))
 		return report
@@ -136,7 +136,7 @@ func (rt *Router) auditDomainRerender(r *http.Request, member string, keys []str
 // domains (edited member had before) rendered, so hand edits are kept, and
 // only if it resolves fully. Only keys built purely from FQDN or URL tokens
 // are touched and nothing is generated or persisted.
-func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.DesiredService, edited string, before []string) ([]envPatch, error) {
+func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.DesiredService, edited string, before []string, urlFor func(string) string) ([]envPatch, error) {
 	raw, err := compose.Parse([]byte(rev.Compose))
 	if err != nil {
 		return nil, err
@@ -154,11 +154,16 @@ func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.
 		}
 		return out
 	}
-	cur, curUnres, err := renderDomainEnv(rev, domains(false))
+	cur, curUnres, err := renderDomainEnv(rev, domains(false), urlFor)
 	if err != nil {
 		return nil, err
 	}
-	old, _, err := renderDomainEnv(rev, domains(true))
+	old, _, err := renderDomainEnv(rev, domains(true), urlFor)
+	if err != nil {
+		return nil, err
+	}
+	// Values stored before SERVICE_URL carried the port are not hand edits.
+	portless, _, err := renderDomainEnv(rev, domains(true), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -180,7 +185,7 @@ func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.
 			if !has {
 				continue
 			}
-			if !prevOK || stored != prev {
+			if !prevOK || (stored != prev && stored != portless[key][envKey]) {
 				p.Kept = append(p.Kept, envKey)
 				continue
 			}
@@ -198,7 +203,7 @@ func rerenderMemberEnv(rev store.ComposeRevision, appID string, members []store.
 // renderDomainEnv resolves the stored body against the given per-service
 // domains and returns each service's env plus the (service, key) pairs left
 // unresolved.
-func renderDomainEnv(rev store.ComposeRevision, runtime map[string]string) (map[string]compose.Environment, map[string]bool, error) {
+func renderDomainEnv(rev store.ComposeRevision, runtime map[string]string, urlFor func(string) string) (map[string]compose.Environment, map[string]bool, error) {
 	file, err := compose.Parse([]byte(rev.Compose))
 	if err != nil {
 		return nil, nil, err
@@ -210,6 +215,7 @@ func renderDomainEnv(rev store.ComposeRevision, runtime map[string]string) (map[
 	// the members' domains are the source of truth.
 	file.Domains = nil
 	file.RuntimeDomains = runtime
+	file.PublicURL = urlFor
 	for svcKey, svc := range file.Services {
 		for envKey, tmpl := range svc.Environment {
 			if legacyURLKey.MatchString(envKey) && isWholeFQDNToken(tmpl) {

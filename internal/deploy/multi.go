@@ -56,6 +56,8 @@ type MultiRequest struct {
 	// AuthorizeProject, when set, lets a caller join a memberless app
 	// recorded under a project it may act for (a retry without the switcher).
 	AuthorizeProject func(ctx context.Context, projectID string) error
+	// PublicURL renders a compose SERVICE_URL host with the port clients use.
+	PublicURL func(host string) string
 	// AllowBindMounts is set only when the caller holds the root ability.
 	// Webhook, preview and other unattended paths leave it false, so a spec
 	// carrying a hostPath volume is refused before anything is written.
@@ -126,7 +128,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	submitted := req.Services
-	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir)
+	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir, compose.WithPublicURL(req.PublicURL))
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
@@ -262,7 +264,7 @@ func staticOutcomeImage(commitSHA string) string {
 // key collision between an expanded compose service and any other
 // entry (compose-expanded or not): silently picking one would deploy
 // the wrong thing under a name the operator didn't expect.
-func expandComposeServices(services map[string]spec.Service, sourceDir string) (out map[string]spec.Service, warnings []string, err error) {
+func expandComposeServices(services map[string]spec.Service, sourceDir string, opts ...compose.ExpandOption) (out map[string]spec.Service, warnings []string, err error) {
 	hasCompose := false
 	for _, svc := range services {
 		if svc.Build.Type == spec.BuildCompose {
@@ -284,7 +286,7 @@ func expandComposeServices(services map[string]spec.Service, sourceDir string) (
 			continue
 		}
 
-		expanded, expandedWarnings, err := compose.ExpandBuildService(svc, sourceDir)
+		expanded, expandedWarnings, err := compose.ExpandBuildService(svc, sourceDir, opts...)
 		if err != nil {
 			return nil, nil, fmt.Errorf("service %q: %w", key, err)
 		}

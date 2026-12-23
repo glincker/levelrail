@@ -41,6 +41,9 @@ type File struct {
 	// host). Only SERVICE_FQDN and SERVICE_URL resolution reads it, so a
 	// re-render never changes what ToDesiredServices persists.
 	RuntimeDomains map[string]string
+	// PublicURL renders a SERVICE_URL host with the port clients use; nil
+	// means "https://host". SERVICE_FQDN stays the bare host.
+	PublicURL func(host string) string
 	// Networks lists this file's own top-level networks: names, sorted.
 	// Only used by Notices to detect that custom networks were declared
 	// at all; Levelrail doesn't create per-network isolation from this.

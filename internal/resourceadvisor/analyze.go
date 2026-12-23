@@ -3,6 +3,7 @@ package resourceadvisor
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/rightsizing"
@@ -31,10 +32,12 @@ func Analyze(in Input) []Finding {
 			out = append(out, notEnoughData(r, c, th))
 			continue
 		}
+		first := len(out)
 		out = append(out, limitFindings(r, th, now)...)
 		if f, ok := growthFinding(r, nodeMem[r.NodeID], th, now); ok {
 			out = append(out, f)
 		}
+		nameReplica(out[first:], r.PeakReplica)
 		if f, ok := idleFinding(r, th, now); ok {
 			out = append(out, f)
 		}
@@ -96,6 +99,20 @@ func notEnoughData(r Resource, have time.Duration, th Thresholds) Finding {
 	f.Evidence = Evidence{Window: rightsizing.HumanDuration(have), WindowSeconds: int64(have.Seconds()), Samples: len(r.Memory)}
 	f.Params["need"], f.Params["have"] = rightsizing.HumanDuration(th.MinData), rightsizing.HumanDuration(have)
 	return f
+}
+
+// nameReplica says which replica the memory figures come from.
+func nameReplica(findings []Finding, replica *int) {
+	if replica == nil {
+		return
+	}
+	for i, f := range findings {
+		switch f.Kind {
+		case KindMemoryLimitMissing, KindMemoryLimitTight, KindMemoryOverProvisioned, KindMemoryGrowth:
+			findings[i].Why += fmt.Sprintf(" Memory figures follow the busiest replica; replica %d peaked highest.", *replica)
+			findings[i].Params["replica"] = strconv.Itoa(*replica)
+		}
+	}
 }
 
 // Sort orders findings by severity, then estimated memory saving, then id.

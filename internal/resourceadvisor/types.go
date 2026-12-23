@@ -201,6 +201,8 @@ type Resource struct {
 	MemoryLimit int64
 	NanoCPUs    int64
 	Memory      []Sample
+	// PeakReplica is set when Memory follows the busiest replica: the slot with the highest reading.
+	PeakReplica *int
 	CPUPercent  []Sample
 	Restarts    int
 	OOM         *OOM

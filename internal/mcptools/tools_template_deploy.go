@@ -35,13 +35,13 @@ type deployTemplateOutput struct {
 	WaitNote   string               `json:"wait_note,omitempty"`
 }
 
-func newDeployTemplateOutput(res apiclient.ComposeStackDeploy) deployTemplateOutput {
+func newDeployTemplateOutput(res apiclient.ComposeStackDeploy, ingress apiclient.IngressSettingsResource) deployTemplateOutput {
 	out := deployTemplateOutput{App: res.AppID, Services: []templateServiceOut{}}
 	keys := map[string]struct{}{}
 	for _, s := range res.Services {
 		svc := templateServiceOut{Name: s.Name, Image: s.Image}
 		if len(s.Domains) > 0 {
-			svc.URL = "https://" + s.Domains[0]
+			svc.URL = ingress.DomainURL(s.Domains[0])
 		}
 		out.Services = append(out.Services, svc)
 		for _, k := range s.SecretEnv {
@@ -75,7 +75,8 @@ func registerDeployTemplateTool(server *mcp.Server, client *apiclient.Client) {
 		if err != nil {
 			return nil, deployTemplateOutput{}, fmt.Errorf("deploy template %q: %w", in.ID, err)
 		}
-		out := newDeployTemplateOutput(res)
+		ingress, _ := client.GetIngressSettings(ctx) // unreadable settings give plain https links
+		out := newDeployTemplateOutput(res, ingress)
 		if in.Wait && out.App != "" {
 			w, err := waitDeploy(ctx, client, out.App, "latest", in.MaxWaitSeconds)
 			if err != nil {

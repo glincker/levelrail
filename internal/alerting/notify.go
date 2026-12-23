@@ -217,13 +217,15 @@ type genericPayload struct {
 	LogsLink      string           `json:"logs_link,omitempty"`
 	DeployLink    string           `json:"deploy_link,omitempty"`
 	Runbook       string           `json:"runbook,omitempty"`
+	Replica       *int             `json:"replica,omitempty"`
 }
 
 func notifyGeneric(ctx context.Context, client *http.Client, url string, ev Event) error {
 	payload := genericPayload{
 		RuleID: ev.Rule.ID, RuleName: ev.Rule.Name, Kind: string(ev.Rule.Kind),
 		ResourceID: ev.Rule.ResourceID, Resolved: ev.Resolved, Value: ev.Rule.LastValue,
-		Firing: ev.Rule.Firing, FiringSince: ev.Rule.FiringSince, LogLines: ev.LogLines,
+		Replica: ev.Rule.WorstReplica,
+		Firing:  ev.Rule.Firing, FiringSince: ev.Rule.FiringSince, LogLines: ev.LogLines,
 		CertNotices: ev.CertNotices, PatchNotices: ev.PatchNotices, DiskSpaceNotices: ev.DiskSpaceNotices,
 		ResourceUsageNotices: ev.ResourceUsageNotices,
 		NodeOfflineNotices:   ev.NodeOfflineNotices,
@@ -720,6 +722,9 @@ func summaryBody(ev Event) string {
 	}
 	if ev.Headline == "" && ev.Rule.LastValue != nil {
 		fmt.Fprintf(&b, ", value=%v", *ev.Rule.LastValue)
+		if ev.Rule.WorstReplica != nil {
+			fmt.Fprintf(&b, " (replica %d)", *ev.Rule.WorstReplica)
+		}
 	}
 	if len(ev.GroupNotices) > 0 {
 		fmt.Fprintf(&b, "\nAlerts:\n- %s", strings.Join(ev.GroupNotices, "\n- "))

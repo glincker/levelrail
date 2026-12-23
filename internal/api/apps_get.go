@@ -242,6 +242,11 @@ func (rt *Router) publicHTTPSURL(ctx context.Context, host string) string {
 	return rt.ingressHTTPSURL(s, host)
 }
 
+// publicURLFunc binds publicHTTPSURL for compose SERVICE_URL variables.
+func (rt *Router) publicURLFunc(ctx context.Context) func(host string) string {
+	return func(host string) string { return rt.publicHTTPSURL(ctx, host) }
+}
+
 // previewURLFor is publicHTTPSURL for a possibly empty preview domain.
 func (rt *Router) previewURLFor(ctx context.Context, domain string) string {
 	if domain == "" {
