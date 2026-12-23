@@ -222,7 +222,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   },
   'components/audit/AgentActivityPanel.tsx': { max: 1, reason: 'revealable' },
   'components/backups/CoverageList.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/backups/CoverageSummary.tsx': { max: 1, reason: 'revealable' },
   'components/backups/DrillTimeline.tsx': { max: 1, reason: 'pending-wrap' },
   'components/backups/OrphanedDataPanel.tsx': { max: 1, reason: 'revealable' },
   'components/backups/ProtectAllDialog.tsx': { max: 1, reason: 'revealable' },

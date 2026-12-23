@@ -11,6 +11,10 @@ import (
 	"github.com/tonistiigi/fsutil"
 )
 
+// builtImageLabel is how cleanup on a shared host tells our images from others.
+// Any "levelrail." prefix counts as ours, see docker.LevelrailOwned.
+const builtImageLabel = "levelrail.image.built"
+
 // newSolveOpt turns a Request into the SolveOpt BuildKit's client needs.
 // It uses the dockerfile.v0 frontend so any plain Dockerfile is accepted,
 // per the declarative app spec's build config, and an exporter of type
@@ -85,6 +89,7 @@ func newSolveOpt(ctx context.Context, req Request, cache CacheConfig, out io.Wri
 	for k, v := range req.BuildArgs {
 		attrs["build-arg:"+k] = v
 	}
+	attrs["label:"+builtImageLabel] = "true"
 
 	opt := &bkclient.SolveOpt{
 		Frontend:      "dockerfile.v0",

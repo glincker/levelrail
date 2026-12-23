@@ -248,6 +248,10 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if _, userSet := req.Env["NODE_OPTIONS"]; req.NodeHeapMB > 0 && !userSet {
 		image.Config.Env = dropBuildHeapEnv(image.Config.Env, req.NodeHeapMB)
 	}
+	if image.Config.Labels == nil {
+		image.Config.Labels = map[string]string{}
+	}
+	image.Config.Labels[builtImageLabel] = "true"
 	imageConfig, err := json.Marshal(image)
 	if err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: marshal image config: %w", err)

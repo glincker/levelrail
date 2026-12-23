@@ -428,6 +428,13 @@
     "invalidPort": "1から65535のポートを入力してください。",
     "invalidPath": "/metrics のようなシンプルなパスを使用してください。"
   },
+  "replicas": {
+    "title": "レプリカ別",
+    "subtitle": "上限に近いレプリカは、上のアプリ平均では見えません。",
+    "replica": "レプリカ {{index}}",
+    "cpu": "CPU",
+    "memory": "メモリ"
+  },
   "accessSearch": {
     "formLabel": "リクエストフィルター",
     "status": "ステータス",

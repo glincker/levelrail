@@ -42,7 +42,7 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 	if testing.Short() {
 		t.Skip("flaky under concurrent Docker daemon load on shared CI runners, covered by the nightly full suite")
 	}
-	c := liveClient(t)
+	c := scopedLiveClient(t)
 	ctx := context.Background()
 
 	const (
@@ -146,7 +146,8 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 		t.Fatalf("start container mounting named volume: %v", err)
 	}
 
-	anonVolResp, err := c.cli.VolumeCreate(ctx, volume.CreateOptions{}) // no Name: Docker assigns the anonymous 64-hex id
+	// No Name: Docker assigns the anonymous 64-hex id. The label makes it ours.
+	anonVolResp, err := c.cli.VolumeCreate(ctx, volume.CreateOptions{Labels: c.withInstanceLabel(nil)})
 	if err != nil {
 		t.Fatalf("create anonymous volume: %v", err)
 	}
@@ -155,6 +156,12 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 	if !isAnonymousVolumeName(anonVolumeName) {
 		t.Fatalf("test setup invariant broken: Docker-assigned volume name %q doesn't match this package's own anonymous-name pattern", anonVolumeName)
 	}
+
+	foreignVol, err := c.cli.VolumeCreate(ctx, volume.CreateOptions{})
+	if err != nil {
+		t.Fatalf("create foreign anonymous volume: %v", err)
+	}
+	t.Cleanup(func() { _ = c.cli.VolumeRemove(context.Background(), foreignVol.Name, true) })
 
 	// --- Run the real cleanup, keeping only the desired-but-stopped
 	// container and the two running ones.
@@ -192,7 +199,7 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 		t.Fatalf("list dangling images after prune: %v", err)
 	}
 	for _, img := range images {
-		if img.ID == inUseImage.ID {
+		if img.ID == inUseImage.ID || !LevelrailOwned(img.Labels) {
 			// The underlying content is still present (tagged as
 			// nginx:alpine and in use), it must not show up as a
 			// dangling leftover under a different identity.
@@ -207,10 +214,13 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 	if vols, err := c.cli.VolumeList(ctx, volume.ListOptions{}); err != nil {
 		t.Fatalf("list volumes after prune: %v", err)
 	} else {
-		var sawNamed, sawAnon bool
+		var sawNamed, sawAnon, sawForeign bool
 		for _, v := range vols.Volumes {
 			if v.Name == namedVolume {
 				sawNamed = true
+			}
+			if v.Name == foreignVol.Name {
+				sawForeign = true
 			}
 			if v.Name == anonVolumeName {
 				sawAnon = true
@@ -219,8 +229,21 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 		if !sawNamed {
 			t.Error("named volume mounted into a running container was removed by Prune, want it to survive")
 		}
+		if !sawForeign {
+			t.Error("unlabelled anonymous volume of another owner was removed by Prune, want it to survive")
+		}
 		if sawAnon {
 			t.Error("genuinely anonymous, unattached volume survived Prune, want it removed")
 		}
 	}
+}
+
+// scopedLiveClient limits containers and volumes to what this run creates, so a
+// live prune cannot reach anything else on the daemon.
+func scopedLiveClient(t *testing.T) *Client {
+	t.Helper()
+	c := liveClient(t)
+	c.instanceLabelKey = "levelrail.test.prune"
+	c.instanceLabelValue = t.Name() + "-" + time.Now().Format("150405.000000000")
+	return c
 }

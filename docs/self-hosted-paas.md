@@ -68,7 +68,7 @@ Positioning, not a ranking. Every project below is useful, and the full comparis
     No. There is no bin-packing scheduler or CRD ecosystem. Replica [autoscaling](/autoscaling) on CPU, memory or request load is built in (beta), and the reconciler pattern runs without the Kubernetes runtime.
   </Accordion>
   <Accordion title="Is it ready to run my apps?">
-    Yes. Single-server is stable in v1.x, and the [feature status](/feature-status) page labels every area.
+    Yes. Single-server is stable in v2.x, and the [feature status](/feature-status) page labels every area.
   </Accordion>
 </AccordionGroup>
 

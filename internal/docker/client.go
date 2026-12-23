@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -34,6 +35,8 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
+	// cpuQuota caches whether the host can cap CPU time, see CPUQuotaUnsupported.
+	cpuQuota atomic.Int32
 	volSizes volumeSizeCache
 	devices  sync.Map
 
@@ -487,6 +490,8 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	c.hardening.applyReadOnlyRootfs(hostConfig, spec)
 	applyRuntimeOptions(hostConfig, spec)
 	c.hardening.clampTenantPids(hostConfig, spec)
+	c.labelImageVolumes(ctx, spec.Image, hostConfig)
+	c.weightCPULimit(ctx, spec.Name, &hostConfig.Resources)
 
 	runImage := c.runRef(ctx, spec.Image)
 	labels := mirrorLabels(c.workloadLabels(spec.Labels), spec.Image, runImage)
@@ -1134,6 +1139,13 @@ func (c *Client) UpdateResources(ctx context.Context, id string, resources Resou
 			MemorySwap: updateMemorySwap(resources.MemoryBytes, resources.SwapMemoryBytes),
 			CpusetCpus: resources.CPUSetCPUs,
 		},
+	}
+	if c.CPUQuotaUnsupported(ctx) {
+		if update.NanoCPUs == 0 {
+			// Shares of 0 mean unchanged, so a removed limit must restore the default weight.
+			update.CPUShares = sharesPerCPU
+		}
+		c.weightCPULimit(ctx, id, &update.Resources)
 	}
 	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
 		return fmt.Errorf("docker: update resources for container %s: %w", id, err)

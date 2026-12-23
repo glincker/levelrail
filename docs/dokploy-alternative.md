@@ -95,7 +95,7 @@ These are the design differences.
     Yes, Apache 2.0 with a single edition and no feature gated behind a plan.
   </Accordion>
   <Accordion title="Is it ready to run my apps?">
-    Yes. Single-server is stable in v1.x. Multi-node is beta: enrollment, cordon and drain are verified against real Docker daemons.
+    Yes. Single-server is stable in v2.x. Multi-node is beta: enrollment, cordon and drain are verified against real Docker daemons.
   </Accordion>
   <Accordion title="Does Levelrail support SSO, SAML and SCIM?">
     Levelrail has password, passkey and TOTP sign-in, OAuth sign-in with 20 providers and generic OpenID Connect, IAM policies, teams and a hash-chained audit log, all in the one free edition. SAML single sign-on and SCIM provisioning exist but are beta: they sit behind the `saml-scim` feature toggle, are off by default, and are tested against a test identity provider rather than a live Okta or Entra ID tenant. See [SAML and SCIM](/sso-saml). Dokploy also has SSO support; see its own documentation for which protocols and plans.

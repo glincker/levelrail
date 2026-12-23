@@ -436,6 +436,13 @@
     "invalidPort": "Informe uma porta de 1 a 65535.",
     "invalidPath": "Use um caminho simples como /metrics."
   },
+  "replicas": {
+    "title": "Por réplica",
+    "subtitle": "Uma réplica perto do limite fica escondida na média do aplicativo acima.",
+    "replica": "Réplica {{index}}",
+    "cpu": "CPU",
+    "memory": "Memória"
+  },
   "accessSearch": {
     "formLabel": "Filtros de requisições",
     "status": "Status",

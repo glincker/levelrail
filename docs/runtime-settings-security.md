@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 261 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 264 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -39,6 +39,7 @@ description: The 261 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `agent.destructive_approval` | `false` | Every delete, rollback, stop, restore, prune and similar request from an agent waits for a person. One approval lets the same request run once; unanswered requests expire and never run. | bool; any valid bool; seed `APP_AGENT_DESTRUCTIVE_APPROVAL` |
 | `agent.identity_default_days` | `30` | Days a new AI agent identity lasts when no lifetime is chosen, from 1 to 90. Never longer than the maximum lifetime. | int; value must be between 1 and 90; seed `APP_AGENT_IDENTITY_DEFAULT_DAYS` |
 | `agent.identity_max_days` | `90` | Longest lifetime in days an AI agent identity can be created with, from 1 to 90. Existing agents keep their expiry. | int; value must be between 1 and 90; seed `APP_AGENT_IDENTITY_MAX_DAYS` |
 | `agent.sign_in_approver_misses_per_hour` | `10` | How many unknown or used AI agent sign-in codes one person may enter in an hour before lookups pause, from 1 to 100. Weakening it asks for confirmation. | int; value must be between 1 and 100; seed `APP_AGENT_SIGN_IN_APPROVER_MISSES_PER_HOUR` |
@@ -49,6 +50,8 @@ description: The 261 runtime settings in the Security area, with defaults, range
 | `agent.sign_in_pending_per_ip_max` | `3` | How many sign-in requests from one network address (one /64 for IPv6) may wait for approval at once, from 1 to 50. Weakening it asks for confirmation. | int; value must be between 1 and 50; seed `APP_AGENT_SIGN_IN_PENDING_PER_IP_MAX` |
 | `agent.sign_in_poll_interval_seconds` | `5` | Seconds a waiting agent must leave between polls, from 1 to 60. Polling sooner doubles its interval. | int; value must be between 1 and 60; seed `APP_AGENT_SIGN_IN_POLL_INTERVAL_SECONDS` |
 | `agent.sign_in_start_per_ip_per_hour` | `10` | How many sign-in requests one network address (one /64 for IPv6) may start in an hour, from 1 to 100. Weakening it asks for confirmation. | int; value must be between 1 and 100; seed `APP_AGENT_SIGN_IN_START_PER_IP_PER_HOUR` |
+| `agent.write_projects` | empty | Project ids agents may write to when the write scope is projects. Empty means no writes at all in that scope. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_AGENT_WRITE_PROJECTS` |
+| `agent.write_scope` | `all` | all: agents write wherever their token and the AI control mode allow. projects: agents write only inside the listed projects; reads are unchanged. For read only access use the AI control mode observe. Weakening it asks for confirmation. | string; one of all, projects; seed `APP_AGENT_WRITE_SCOPE` |
 
 ## api
 

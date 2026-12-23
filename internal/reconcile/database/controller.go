@@ -244,6 +244,7 @@ type Controller struct {
 	// isn't set, meaning "use defaultSlowQueryThresholdMs"; see
 	// effectiveSlowQueryThresholdMs.
 	slowQueryThresholdMs int
+	nodeCPUQuotaMissing  func(nodeID string) bool
 	paramsMaxMemoryMB    func() int
 	crashLoopLive        func() (int, time.Duration)
 	provRec              *dbprovision.Recorder
@@ -403,13 +404,13 @@ func WithProvisionRecorder(rec *dbprovision.Recorder) Option {
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if c.provRec == nil {
 		res, err := c.reconcileOnce(ctx)
-		return c.rollbackFailedParams(ctx, res), err
+		return c.noteCPUWeight(ctx, c.rollbackFailedParams(ctx, res)), err
 	}
 	c.prov = c.provRec.Open(ctx, c.dbName)
 	defer func() { c.prov = nil }()
 	res, err := c.reconcileOnce(ctx)
 	c.finishProvision(ctx, res, err)
-	res = c.rollbackFailedParams(ctx, res)
+	res = c.noteCPUWeight(ctx, c.rollbackFailedParams(ctx, res))
 	return res, err
 }
 

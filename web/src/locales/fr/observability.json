@@ -436,6 +436,13 @@
     "invalidPort": "Saisissez un port de 1 à 65535.",
     "invalidPath": "Utilisez un chemin simple comme /metrics."
   },
+  "replicas": {
+    "title": "Par réplique",
+    "subtitle": "Une réplique proche de sa limite disparaît dans la moyenne de l'application ci-dessus.",
+    "replica": "Réplique {{index}}",
+    "cpu": "CPU",
+    "memory": "Mémoire"
+  },
   "accessSearch": {
     "formLabel": "Filtres de requêtes",
     "status": "Statut",

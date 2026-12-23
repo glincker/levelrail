@@ -105,6 +105,10 @@ func keptImages(recs []docker.ImageRecord) []janitor.Item {
 
 func (p *Preview) add(c Class) {
 	for _, it := range c.Items {
+		// A kept item in a deletable class frees nothing.
+		if c.Deletable && it.Action == janitor.ActionKept {
+			continue
+		}
 		c.Bytes += max(it.SizeBytes, 0)
 	}
 	if c.Deletable {

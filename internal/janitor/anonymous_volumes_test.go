@@ -2,6 +2,7 @@ package janitor
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -126,5 +127,32 @@ func TestAnonymousVolumes_DryRunMatchesRealRunWhenDeletionOff(t *testing.T) {
 	_, res, _ := runAnon(t, func(*Policy) {}, Options{Trigger: TriggerManual, DryRun: true})
 	if it := anonItem(t, res); it.Action != ActionKept {
 		t.Fatalf("dry run promised removal that a real run skips: %+v", it)
+	}
+}
+
+type unownedDocker struct{ *keepDocker }
+
+func (unownedDocker) ListUnownedAnonymousVolumes(context.Context) ([]docker.AnonymousVolume, error) {
+	return []docker.AnonymousVolume{{Name: "cccc", SizeBytes: 3}}, nil
+}
+
+func TestForeignImagesAndVolumesAreReportedAsSkipped(t *testing.T) {
+	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
+	kd := &keepDocker{fakeDocker: &fakeDocker{}, recs: []docker.ImageRecord{{ID: "sha256:abababababababab", SizeBytes: 8}}}
+	now := time.Now()
+	var removed []string
+	e := newEngine(fs, kd.fakeDocker, 5, nil, &now, &removed)
+	e.Docker = unownedDocker{kd}
+	rep, err := e.Run(context.Background(), Options{Trigger: TriggerManual, DryRun: true, Force: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for st, name := range map[Stage]string{StageImages: "1 other images", StageVolumes: "1 anonymous volumes of unknown owner"} {
+		items := stage(t, rep, st).Items
+		if !slices.ContainsFunc(items, func(it Item) bool {
+			return it.Name == name && it.Count == 1 && it.Action == ActionKept && it.Detail == skippedForeign
+		}) {
+			t.Errorf("%s items = %+v, want a skipped row %q", st, items, name)
+		}
 	}
 }

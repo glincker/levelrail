@@ -69,7 +69,7 @@ func (d *fakeDocker) DiskUsage(context.Context) (docker.DiskUsage, error) {
 }
 func (d *fakeDocker) ListAllImages(context.Context) ([]docker.ImageRecord, error) {
 	return []docker.ImageRecord{
-		{ID: "sha256:dangling000000", SizeBytes: 10},
+		{ID: "sha256:dangling000000", SizeBytes: 10, Labels: map[string]string{"levelrail.image.built": "true"}},
 		{ID: "sha256:rollback000000", Tags: []string{"web:1"}, SizeBytes: 20},
 	}, nil
 }

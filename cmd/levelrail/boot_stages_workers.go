@@ -72,6 +72,12 @@ func (s *bootState) startTelemetry() {
 		}
 		return s.apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyMetricsSampleInterval)
 	})
+	collector.SetReplicaSeriesCap(func() int {
+		if s.apiRouter == nil {
+			return 0
+		}
+		return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyMetricsMaxReplicaSeries)
+	})
 	if s.apiRouter != nil {
 		s.apiRouter.SetPresence(presence)
 	}

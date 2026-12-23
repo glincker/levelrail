@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // metricsQueryResult keeps the full resource for --json output, with its metric and points split out for the table.
@@ -13,6 +15,8 @@ type metricsQueryResult struct {
 	Metric string
 	Points []metricPointResource
 	Extra  func(io.Writer)
+	// Replicas, when the query split by replica, replaces the points table.
+	Replicas []apiclient.ReplicaMetricSeries
 }
 
 // metricsCommandConfig holds what differs between apps, databases, and nodes metrics; the rest is shared.
@@ -69,6 +73,10 @@ func runMetricsCommand(prog string, args []string, stdout, stderr io.Writer, loo
 	if err := renderResult(stdout, of.Format, of.Query, result.Value, func() {
 		if result.Extra != nil {
 			result.Extra(stdout)
+		}
+		if result.Replicas != nil {
+			printReplicaMetricsHuman(stdout, result.Metric, result.Replicas)
+			return
 		}
 		printMetricPointsHuman(stdout, result.Metric, result.Points)
 	}); err != nil {

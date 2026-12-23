@@ -5,7 +5,7 @@ description: "Current Levelrail limits by area: release status, multi-node, feat
 "og:url": "https://docs.levelrail.com/known-limits"
 ---
 
-Multi-node section last updated 2026-12-21. Other sections date from 2026-11-08 or the date they name.
+Multi-node section last updated 2026-12-21. Release status, upgrades, template results and beta flags were updated 2026-12-23. Other sections date from 2026-11-08 or the date they name.
 
 Current limits, each with the page it comes from. Labels and evidence change with every release, so check [feature status](feature-status.md) for the latest.
 
@@ -13,7 +13,7 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 
 ## Release status
 
-- Levelrail is v1.x. Single node is production ready; the per-feature labels below and in [feature status](feature-status.md) say what is still beta. Source: [roadmap](roadmap.md).
+- Levelrail is v2.x. Single node is production ready; the per-feature labels below and in [feature status](feature-status.md) say what is still beta. Source: [roadmap](roadmap.md).
 - Single node is the stable scope. Multi-node, stacks and flagged features are beta or experimental. Source: [feature status](feature-status.md).
 
 ## Multi-node
@@ -49,7 +49,7 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 
 ## Upgrades
 
-- Upgrade restore points are beta. Systemd and agent reconnection after an upgrade, and a live host run, are not yet proven. Source: [feature status](feature-status.md), [upgrade safely](upgrade-safely.md).
+- Upgrades with a restore point have run on real x86_64 hosts. The forced restore after a failed verification and the downgrade refusal have run in the test harness only, not on a real host. Source: [feature status](feature-status.md), [upgrade safely](upgrade-safely.md).
 - Restoring across a schema change discards data written since the pre-upgrade snapshot. The attempt records how many minutes that was. Source: [upgrade safely](upgrade-safely.md).
 - A release older than your database schema is blocked and not offered. Source: [upgrade safely](upgrade-safely.md).
 - After the first verified release signature, an upgrade to a release without a signature bundle is refused. Source: [upgrade safely](upgrade-safely.md).
@@ -57,7 +57,7 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 
 ## Templates and databases
 
-- The last local catalog smoke (2026-10-25, plus eight hand-booted on 2026-10-27) passed 101 of 108 templates that need no operator configuration. The rest of the catalog is untested. Source: [feature status](feature-status.md), [templates status](templates-status.md).
+- The last local catalog smoke (2026-12-15) passed 99 of 109 templates that need no operator configuration. Templates that need configuration are skipped. Source: [template status](templates-status.md).
 - Point-in-time restore covers Postgres, MySQL, MariaDB and MongoDB. MongoDB needs oplog capture switched on, restores into a new database only, and works for databases on the control plane's own node. TLS is built for Postgres, Redis, Valkey, KeyDB, Dragonfly, MySQL, MariaDB, MongoDB, ClickHouse, Meilisearch, Qdrant and Typesense (on at creation for Postgres, Redis and, from the TLS release on, MySQL, MariaDB and MongoDB; older MySQL, MariaDB and MongoDB databases, Redis and every Valkey and KeyDB database can be switched with `PUT /api/v1/databases/{name}/tls`, and Valkey and KeyDB stay plaintext until switched). A local Docker TLS handshake passed for KeyDB. Dragonfly runs without a password until TLS is switched on: its server refuses TLS without one, so the toggle creates a password at that moment and connection strings then use `rediss://` on port 6379 (a local Docker run with TLS, plaintext refusal, backup and restore passed, 2026-12-09; optional TLS is not available for it). ClickHouse, Meilisearch, Qdrant and Typesense are off until switched; a local Docker run with backup and restore passed for each (2026-12-08). Memcached has no TLS because its `host:port` connection value cannot tell an app to use it, and no TLS path except the Valkey toggle with a `rediss` connection (arm64 Ubuntu VM, 2026-11-08) was run on a real host. Source: [roadmap](roadmap.md), [feature status](feature-status.md).
 - Database backups for compose services (Postgres, MySQL, MariaDB) can be restored through the API, `apps backups restore` and a Restore button in the dashboard card (root only). The schedules, run history, dashboard card and restore are built and unit tested, and the Postgres schedule and typed-confirm restore ran on a real host (arm64 Ubuntu VM, 2026-11-08). MySQL and MariaDB compose services and the dashboard card have not. Source: [compose apps](compose-apps.md), [feature status](feature-status.md).
 
@@ -66,7 +66,7 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 
 ## Behind flags or beta
 
-- Seventeen features sit behind the platform gate and are off by default. Ten are experimental: AI models on GPU nodes, the load balancer, platform as code, Cloudflare Tunnel, access roles, global environments, AI control, plugins, mail DNS and remote MCP. Seven are beta: AI assistant chat, resource advisor, CLI console, mobile API, git push deploy, canvas, and SAML and SCIM. Turn one on in Settings, Beta features, with `levelrail-cli settings beta-features set <feature> on`, or list it in `APP_EXPERIMENTAL`. Features wired at server start show "restart to apply" until the control plane restarts. Add `--restart` to the CLI command to restart it at once (root or a supervised install). Source: [experimental features](experimental-features.md), [feature status](feature-status.md).
+- Some features sit behind a switch in Settings, Beta features, each marked beta or experimental. Most are off by default; `git-push` and `iac` are on until you switch them off. Turn one on there, with `levelrail-cli settings beta-features set <feature> on`, or list it in `APP_EXPERIMENTAL`. Features wired at server start show "restart to apply" until the control plane restarts. Add `--restart` to the CLI command to restart it at once (root or a supervised install). Source: [experimental features](experimental-features.md), [feature status](feature-status.md).
 - Saved `abuse.*` runtime settings reach the ingress limiter on the next policy save and proxy refresh; unit tested only, not benchmarked on real traffic. Source: [ingress abuse defense](abuse-defense.md), [feature status](feature-status.md).
 - `git remote add --apply` and `rotate --apply` keep the push token out of `.git/config` by default and read it from `LEVELRAIL_GIT_TOKEN` at push time. With `--store-token-in-config` the token is stored unencrypted in the repository config, so anyone who can read that repository can push deploys to the app. The flags are unit tested with fakes and have not run against a live control plane. Source: [git push deploy](git-push-deploy.md).
 - Git push, webhook and manual git builds honor `dockerfilePath` from `levelrail-definition.json` when no Dockerfile path is stored and the base directory has no `Dockerfile`. On a push, `imageName` and `dockerfileLines` are refused with a message; webhook and manual builds ignore the file in that case and fall back to the default build. Source: [git push deploy](git-push-deploy.md).

@@ -28,7 +28,7 @@ Allow-lists use the `DOCKER-USER` chain through `iptables` (`internal/exposure/m
 These could not be confirmed from code and need a test on a real shared host:
 
 1. **Same-name containers without a label.** A container with no instance label is treated as this install's own when its name matches a service name and hash (`ownsInstance`). A foreign container named like that could be removed as stale. The hash makes an accidental match very unlikely.
-2. **Dangling image pruning.** The janitor removes untagged images. This review did not confirm that it is limited to images Levelrail built, so another tool's untagged images may be removed.
+2. **Images and unnamed volumes.** Cleanup removes only untagged images and unused unnamed volumes that carry a Levelrail label, and reports the rest as skipped. Items created before this labelling stay until you remove them yourself. Build cache is shared by the whole daemon, so unused cache from other tools can be trimmed.
 3. **Orphaned volumes.** A named volume that no Levelrail app uses is a candidate, even if another tool created it. Keep "Delete volumes after quarantine" off on a shared host, and keep preview-only mode on until you have read the preview.
 4. **Rule position changes.** Another tool that also edits `DOCKER-USER` can shift rule positions between a read and a delete. No test covers that.
 5. **A panel that manages the same Docker daemon** may recreate or stop Levelrail containers. No interop run exists.

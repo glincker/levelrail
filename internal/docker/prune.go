@@ -262,7 +262,22 @@ func (c *Client) prunableContainers(ctx context.Context, keep []string) ([]conta
 	if summaries, err = c.withoutExternal(ctx, summaries); err != nil {
 		return nil, err
 	}
-	return stoppedNotKept(summaries, keep), nil
+	return stoppedNotKept(c.withoutForeign(summaries), keep), nil
+}
+
+// withoutForeign matters only without an instance label, where the list filter
+// cannot scope: containers of other tools are then left out here.
+func (c *Client) withoutForeign(in []container.Summary) []container.Summary {
+	if c.hasInstanceLabel() {
+		return in
+	}
+	out := make([]container.Summary, 0, len(in))
+	for _, s := range in {
+		if LevelrailOwned(s.Labels) {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // PlannedContainer is one container a prune would remove.
@@ -290,26 +305,10 @@ type PruneImagesResult struct {
 	ReclaimedBytes uint64
 }
 
-// PruneDanglingImages removes only dangling images: untagged and not
-// referenced by any container, Docker's own conservative default for
-// `docker image prune` (no -a flag). The "dangling" filter is set.
+// PruneDanglingImages removes untagged images Levelrail built, one by one:
+// the daemon prune would also take the untagged images of other tools.
 func (c *Client) PruneDanglingImages(ctx context.Context) (PruneImagesResult, error) {
-	f := filters.NewArgs()
-	f.Add("dangling", "true")
-	report, err := c.cli.ImagesPrune(ctx, f)
-	if err != nil {
-		return PruneImagesResult{}, fmt.Errorf("docker: prune dangling images: %w", err)
-	}
-	removed := make([]string, 0, len(report.ImagesDeleted))
-	for _, d := range report.ImagesDeleted {
-		switch {
-		case d.Deleted != "":
-			removed = append(removed, d.Deleted)
-		case d.Untagged != "":
-			removed = append(removed, d.Untagged)
-		}
-	}
-	return PruneImagesResult{Removed: removed, ReclaimedBytes: report.SpaceReclaimed}, nil
+	return c.PruneDanglingImagesKeeping(ctx, nil)
 }
 
 // PruneVolumesResult is one PruneAnonymousVolumes call's outcome.
@@ -318,9 +317,8 @@ type PruneVolumesResult struct {
 	ReclaimedBytes uint64
 }
 
-// PruneAnonymousVolumes removes only anonymous volumes (Docker's own
-// randomly-generated 64-character hex name, assigned when a container
-// mounts a volume without one, e.g. a Dockerfile's own VOLUME.
+// PruneAnonymousVolumes removes only unused anonymous volumes (64-character hex
+// name) that carry our label, see ownsVolume.
 func (c *Client) PruneAnonymousVolumes(ctx context.Context) (PruneVolumesResult, error) {
 	dangling, err := c.ListDanglingAnonymousVolumes(ctx)
 	if err != nil {
@@ -351,25 +349,39 @@ type AnonymousVolume struct {
 }
 
 // ListDanglingAnonymousVolumes is the read-only half of PruneAnonymousVolumes:
-// the same selection (anonymous name, mounted by no container in any state),
-// never a named volume, so a dry run shows exactly what a prune would remove.
+// unnamed, mounted by no container in any state, and provably ours.
 func (c *Client) ListDanglingAnonymousVolumes(ctx context.Context) ([]AnonymousVolume, error) {
+	ours, _, err := c.danglingAnonymousVolumes(ctx)
+	return ours, err
+}
+
+// ListUnownedAnonymousVolumes lists unused unnamed volumes cleanup leaves alone.
+func (c *Client) ListUnownedAnonymousVolumes(ctx context.Context) ([]AnonymousVolume, error) {
+	_, unowned, err := c.danglingAnonymousVolumes(ctx)
+	return unowned, err
+}
+
+func (c *Client) danglingAnonymousVolumes(ctx context.Context) (ours, unowned []AnonymousVolume, err error) {
 	inUse, err := c.mountedVolumeNames(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	vols, err := c.cli.VolumeList(ctx, volume.ListOptions{})
 	if err != nil {
-		return nil, fmt.Errorf("docker: list volumes: %w", err)
+		return nil, nil, fmt.Errorf("docker: list volumes: %w", err)
 	}
-	var out []AnonymousVolume
 	for _, v := range vols.Volumes {
 		if v == nil || !isAnonymousVolumeName(v.Name) || inUse[v.Name] {
 			continue
 		}
-		out = append(out, AnonymousVolume{Name: v.Name, SizeBytes: volumeSize(v)})
+		av := AnonymousVolume{Name: v.Name, SizeBytes: volumeSize(v)}
+		if c.ownsVolume(v.Labels) {
+			ours = append(ours, av)
+		} else {
+			unowned = append(unowned, av)
+		}
 	}
-	return out, nil
+	return ours, unowned, nil
 }
 
 // mountedVolumeNames returns the set of volume names referenced by any

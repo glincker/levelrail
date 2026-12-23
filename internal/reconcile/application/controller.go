@@ -339,6 +339,8 @@ type Controller struct {
 	deviceGrants         DeviceGrantLister                             // nil attaches no device, see WithDeviceGrants
 	deviceNode           string
 	deviceFS             dockerguard.DeviceFS
+	// nodeCPUQuotaMissing answers for remote nodes, see WithNodeCPUQuota.
+	nodeCPUQuotaMissing func(nodeID string) bool
 	// deviceSkips holds why granted devices were left out of this pass.
 	deviceSkips      []string
 	workloadIdentity WorkloadIdentityMounts // nil adds no identity mount, see WithWorkloadIdentity
@@ -764,6 +766,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil || started == nil {
 		return result, rerr
 	}
+	result = c.noteCPUWeight(ctx, started, result)
 	// A deploy or restart that landed mid-pass owns the next verdict. Publishing
 	// this one would stamp the old release's outcome on the new attempt; the
 	// nudge that deploy sent already queues the next pass.

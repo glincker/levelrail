@@ -99,7 +99,9 @@ func (c *Client) StartBrowser(ctx context.Context, spec BrowserSpec) (*Browser, 
 		User:         spec.User,
 		ExposedPorts: nat.PortSet{port: struct{}{}},
 	}
-	resp, err := c.cli.ContainerCreate(ctx, cfg, browserHostConfig(spec, port), nil, nil, spec.Name)
+	hc := browserHostConfig(spec, port)
+	c.weightCPULimit(ctx, spec.Name, &hc.Resources)
+	resp, err := c.cli.ContainerCreate(ctx, cfg, hc, nil, nil, spec.Name)
 	if err != nil {
 		return nil, fmt.Errorf("docker: create browser container %q: %w", spec.Name, err)
 	}

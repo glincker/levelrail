@@ -17,6 +17,9 @@ func runAppsMetrics(prog string, args []string, stdout, stderr io.Writer, lookup
 	if rest, wantRequests := splitRequestsFlag(args); wantRequests {
 		return runAppsRequests(prog, rest, stdout, stderr, lookupEnv)
 	}
+	if rest, wantReplicas := splitByReplicaFlag(args); wantReplicas {
+		return runMetricsCommand(prog, rest, stdout, stderr, lookupEnv, replicaMetricsConfig())
+	}
 	return runMetricsCommand(prog, args, stdout, stderr, lookupEnv, metricsCommandConfig{
 		cmdLabel: "apps metrics",
 		argLabel: "app name",
@@ -36,6 +39,9 @@ func appsMetricsUsage(prog string) string {
 Queries one metric's time series for an app (the same data the dashboard's
 per-app metrics chart reads), aggregated into buckets by --step or, if
 omitted, returned as raw unaggregated samples.
+
+Add --by-replica (cpu_percent or memory_usage_bytes) to see each replica of
+an app with more than one, instead of the average.
 
 Flags:
 %[2]s`, prog, metricsUsageFlags(prog))

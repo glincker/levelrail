@@ -61,6 +61,7 @@ func (c *Client) RunOneShot(ctx context.Context, spec OneShotSpec) (OneShotResul
 		RestartPolicy: container.RestartPolicy{Name: container.RestartPolicyDisabled},
 		Resources:     container.Resources{Memory: spec.MemoryBytes, MemorySwap: spec.MemoryBytes, NanoCPUs: spec.NanoCPUs},
 	}
+	c.weightCPULimit(ctx, spec.Name, &hc.Resources)
 	if spec.PidsLimit > 0 {
 		pids := spec.PidsLimit
 		hc.PidsLimit = &pids

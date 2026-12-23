@@ -428,6 +428,13 @@
     "invalidPort": "请输入 1 到 65535 之间的端口。",
     "invalidPath": "请使用类似 /metrics 的普通路径。"
   },
+  "replicas": {
+    "title": "按副本",
+    "subtitle": "接近上限的单个副本会被上方的应用平均值掩盖。",
+    "replica": "副本 {{index}}",
+    "cpu": "CPU",
+    "memory": "内存"
+  },
   "accessSearch": {
     "formLabel": "请求筛选",
     "status": "状态",

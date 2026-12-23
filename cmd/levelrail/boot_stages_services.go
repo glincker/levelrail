@@ -538,6 +538,7 @@ func (s *bootState) startReconciler() {
 	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
 	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
+		onboardingReports:            s.onboardingReports,
 		dockerAPI:                    dockerAPI,
 		workloadIdentity:             workloadIdentity,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),

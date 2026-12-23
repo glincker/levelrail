@@ -82,6 +82,8 @@ type metricsResponse struct {
 	PreviousPoints []metricPoint `json:"previous_points,omitempty"`
 	// Markers are the deploys, rollbacks and config changes in the window.
 	Markers []deploytimeline.Marker `json:"markers,omitempty"`
+	// Replicas is set for by=replica: one series per replica slot with samples in the window.
+	Replicas []replicaSeries `json:"replicas,omitempty"`
 }
 
 // handleQueryMetrics handles GET /api/v1/apps/{name}/metrics; see
@@ -134,6 +136,11 @@ func (rt *Router) queryResourceMetrics(w http.ResponseWriter, r *http.Request, l
 		return
 	}
 
+	if by := r.URL.Query().Get("by"); by != "" && (by != "replica" || noun != "app" || !telemetry.HasReplicaSeries(metric)) {
+		writeError(w, http.StatusBadRequest, "by=replica is only available for an app's cpu_percent and memory_usage_bytes")
+		return
+	}
+
 	samples, err := rt.telemetry.QueryMetrics(r.Context(), resourceID, metric, from, to)
 	if err != nil {
 		// A federated query with a partial result (ADR 008: some agents
@@ -176,6 +183,13 @@ func (rt *Router) queryResourceMetrics(w http.ResponseWriter, r *http.Request, l
 	}
 
 	if noun == "app" {
+		if r.URL.Query().Get("by") == "replica" {
+			resp.Replicas, err = rt.replicaMetrics(r.Context(), resourceID, metric, from, to, step)
+			if err != nil {
+				rt.internalError(w, "api: "+opName+": replica series failed", err, slog.String("name", name), slog.String("metric", metric))
+				return
+			}
+		}
 		resp.Markers = rt.metricMarkers(r.Context(), name, from, to)
 	}
 

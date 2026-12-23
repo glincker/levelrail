@@ -64,6 +64,7 @@ type dynamicSourceDeps struct {
 	deployGate         deployGate
 	previewNotifier    previewNotifier
 	db                 *store.DB
+	onboardingReports  *agent.OnboardingStore
 	runtime            docker.Runtime
 	driver             *ingressdriver.Driver
 	logger             *slog.Logger
@@ -450,6 +451,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		requestHolderOption(deps.settingsService),
 		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
+		application.WithNodeCPUQuota(nodeLacksCPUQuota(deps.onboardingReports)),
 		application.WithHookRunRecorder(deps.db),
 		application.WithHookTimeoutSource(func(ctx context.Context) time.Duration {
 			if s := deps.settingsService(); s != nil {
@@ -783,6 +785,7 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 			return svc.Limit(ctx, runtimesettings.KeyDBCrashLoopRestarts),
 				time.Duration(svc.Limit(ctx, runtimesettings.KeyDBCrashLoopWindowSeconds)) * time.Second
 		}))
+		dbOpts = append(dbOpts, database.WithNodeCPUQuota(nodeLacksCPUQuota(deps.onboardingReports)))
 		controllers = append(controllers, database.New(desired.Name, deps.db, dbRuntime, dbOpts...))
 	}
 	return controllers

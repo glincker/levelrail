@@ -432,6 +432,13 @@
     "invalidPort": "Geben Sie einen Port von 1 bis 65535 ein.",
     "invalidPath": "Verwenden Sie einen einfachen Pfad wie /metrics."
   },
+  "replicas": {
+    "title": "Pro Replikat",
+    "subtitle": "Ein Replikat nahe am Limit geht im App-Durchschnitt oben unter.",
+    "replica": "Replikat {{index}}",
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher"
+  },
   "accessSearch": {
     "formLabel": "Anfragefilter",
     "status": "Status",

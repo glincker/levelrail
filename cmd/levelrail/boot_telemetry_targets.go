@@ -56,10 +56,13 @@ func telemetryTargets(db *store.DB, local docker.Runtime, registry *agent.Regist
 				if !c.Running || !application.OwnsContainer(svc.Name, c.Name) {
 					continue
 				}
+				replica, _ := application.ReplicaIndex(svc.Name, c.Name)
 				targets = append(targets, telemetry.Target{
 					ResourceID:  "service:" + svc.Name,
 					ContainerID: c.ID,
 					NodeID:      nodeID,
+					Replica:     replica,
+					Replicas:    svc.Replicas,
 				})
 			}
 		}

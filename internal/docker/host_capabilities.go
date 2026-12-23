@@ -22,7 +22,7 @@ func (c *Client) HostCapabilities(ctx context.Context) (HostCapabilities, error)
 		return HostCapabilities{}, fmt.Errorf("docker: info: %w", err)
 	}
 	return HostCapabilities{
-		CPUQuota: info.CPUCfsQuota, PidsLimit: info.PidsLimit, CgroupVersion: info.CgroupVersion,
+		CPUQuota: info.CPUCfsQuota && info.CPUCfsPeriod, PidsLimit: info.PidsLimit, CgroupVersion: info.CgroupVersion,
 		StorageDriver: info.Driver, RootDir: info.DockerRootDir,
 	}, nil
 }

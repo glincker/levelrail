@@ -5,6 +5,7 @@
     "about": "About {{label}}"
   },
   "resources": {
+    "cpuWeightOnly": "This host's kernel has no CPU quota support. The CPU limit is applied as a relative weight: it only takes effect when CPUs are busy and is not a hard cap.",
     "summary": "Resource summary",
     "replicas": "Replicas",
     "limits": "Limits",

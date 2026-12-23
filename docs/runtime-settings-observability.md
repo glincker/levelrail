@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 468 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 469 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -487,6 +487,7 @@ description: The 468 runtime settings in the Observability area, with defaults, 
 | `metrics.idle_interval` | `1m` | How often metrics are collected while nobody has a dashboard open, from 15 seconds to 24 hours. Takes effect after a restart. | duration; value must be a duration between 15s and 24h0m0s; seed `APP_METRICS_IDLE_INTERVAL`; needs a restart |
 | `metrics.max_db_bytes` | `1073741824` | Bytes the metrics database may grow to before pruning removes the oldest rows early, 0 for no cap, otherwise at least 16 MiB. A saved change applies to the next prune. | int; value must be 0 (no cap) or at least 16777216 bytes (16 MiB); seed `APP_METRICS_MAX_DB_BYTES` |
 | `metrics.max_markers` | `50` | Most deploy, rollback and config markers returned with an app metrics chart, newest kept. | int; value must be between 1 and 500; seed `APP_METRICS_MAX_MARKERS` |
+| `metrics.max_replica_series` | `10` | Most replicas per app whose CPU and memory are also stored one by one, from 0 (off) to 50. Apps with one replica store none. | int; value must be between 0 and 50; seed `APP_METRICS_MAX_REPLICA_SERIES` |
 | `metrics.presence_window` | `2m` | How long after the last metrics read a viewer still counts as watching, from 15 seconds to 24 hours. Takes effect after a restart. | duration; value must be a duration between 15s and 24h0m0s; seed `APP_METRICS_PRESENCE_WINDOW`; needs a restart |
 | `metrics.prune_every` | `1h` | How often the retention sweep runs, from 1m to 24h. A saved change applies after the current wait ends. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_METRICS_PRUNE_EVERY` |
 | `metrics.raw_query_max_range` | `6h` | Widest chart range served from raw samples, from 1m to 87600h; wider ranges read a rollup tier. A save is rejected when it breaks the rule that each tier keeps its query range plus one bucket and each coarser tier outlasts the finer one. | duration; value must be a duration between 1m0s and 87600h0m0s; seed `APP_METRICS_RAW_QUERY_MAX_RANGE` |

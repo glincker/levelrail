@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 577 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 583 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -230,7 +230,7 @@ description: The 577 runtime settings in the Deploys area, with defaults, ranges
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `bulk.concurrency` | `4` | How many apps one bulk action works on at the same time, within a wave. From 1 to 32. The next wave uses a changed value. | int; value must be between 1 and 32; seed `APP_BULK_CONCURRENCY` |
+| `bulk.concurrency` | `4` | How many apps one bulk action works on at the same time, within a wave, and how many builds of a bulk base image rebuild run at once. From 1 to 32. The next wave or queue decision uses a changed value. | int; value must be between 1 and 32; seed `APP_BULK_CONCURRENCY` |
 | `bulk.confirm_above` | `10` | A bulk redeploy, restart or stop over more apps than this needs confirm_count equal to the number of targets. From 1 to 2000. The next request uses a changed value. | int; value must be between 1 and 2000; seed `APP_BULK_CONFIRM_ABOVE` |
 | `bulk.max_apps` | `200` | Most apps one bulk action (POST /api/v1/apps/bulk) may target; a bigger selection is refused with HTTP 400 and nothing runs. From 1 to 2000. The next request uses a changed value. | int; value must be between 1 and 2000; seed `APP_BULK_MAX_APPS` |
 | `bulk.max_pause_seconds` | `300` | Upper limit in seconds for the pause between waves of a staggered bulk action, from 0 to 3600. A longer requested pause is shortened to this value. 0 disables pauses. | int; value must be between 0 and 3600 |
@@ -620,6 +620,9 @@ description: The 577 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `preview.browser_cpu_millis` | `1000` | CPU cap for the headless browser container in thousandths of a core (1000 is one core), from 100 to 8000. A change applies to the next browser start. | int; value must be between 100 and 8000; seed `APP_PREVIEW_BROWSER_CPU_MILLIS` |
 | `preview.browser_memory_mb` | `512` | Memory cap in MB for the headless browser container, from 128 to 8192. A change applies to the next browser start. | int; value must be between 128 and 8192; seed `APP_PREVIEW_MEMORY_MB` |
+| `preview.compose_max_cpu_millis` | `4000` | CPU limits of all services in one compose preview added together, from 100 to 256000 millicores (1000 is one core). | int; value must be between 100 and 256000; seed `APP_PREVIEW_COMPOSE_MAX_CPU_MILLIS` |
+| `preview.compose_max_memory_mib` | `4096` | Memory limits of all services in one compose preview added together, from 64 to 1048576 MiB. | int; value must be between 64 and 1048576; seed `APP_PREVIEW_COMPOSE_MAX_MEMORY_MIB` |
+| `preview.compose_max_services` | `10` | Most services one pull request preview of a compose app may start, from 1 to 100. A larger file fails the preview. | int; value must be between 1 and 100; seed `APP_PREVIEW_COMPOSE_MAX_SERVICES` |
 | `preview.default_mode` | `screenshot` | How app cards get their picture when an app has no preview choice of its own. screenshot renders the real page once with a short-lived headless browser and caches the image. metadata only reads the page's own share image or title and never starts a browser. A per-app choice always wins. | string; one of metadata, screenshot; seed `APP_PREVIEW_DEFAULT_MODE` |
 | `preview.env_max_per_app` | `10` | Most live previews one app may hold, from 0 to 1000; 0 means no cap. An app's own cap wins. When full, the oldest preview is replaced, or the new one is refused if the app's policy says reject. Applies to the next preview. | int; value must be between 0 and 1000; seed `APP_PREVIEW_ENV_MAX_PER_APP` |
 | `preview.env_max_total` | `50` | Most live previews across all apps, from 0 to 1000; 0 means no cap. Applies to the next preview. | int; value must be between 0 and 1000; seed `APP_PREVIEW_ENV_MAX_TOTAL` |
@@ -675,8 +678,11 @@ description: The 577 runtime settings in the Deploys area, with defaults, ranges
 | `registry.dockerhub.tag_max_limit` | `100` | Most tags one tag picker request may ask for, from 1 to 100. Requests asking for more are lowered to this value. | int; value must be between 1 and 100; seed `APP_REGISTRY_DOCKERHUB_TAG_MAX_LIMIT` |
 | `registry.dockerhub.tag_page_size` | `25` | Most repositories or tags one Docker Hub browser request lists, from 1 to 100. The next request uses a changed value. | int; value must be between 1 and 100; seed `APP_REGISTRY_DOCKERHUB_TAG_PAGE_SIZE` |
 | `registry.dockerhub.use_credential` | `true` | When on, a connected Docker Hub token authenticates pulls and digest lookups from docker.io, which raises the pull limit. Turn it off to pull anonymously again. The environment variable only seeds the default. | bool; any valid bool; seed `APP_REGISTRY_DOCKERHUB_USE_CREDENTIAL` |
+| `registry.mirror_all_pulls` | `false` | When on, registry.mirror_prefix also applies to apps, databases, templates, helper images and build FROM lines. Images with their own registry credential are pulled directly. Off keeps the prefix to the node agent and BuildKit images. | bool; any valid bool; seed `APP_REGISTRY_MIRROR_ALL_PULLS` |
+| `registry.mirror_credential` | empty | Name or ID of a saved registry credential whose host is the mirror. It is sent only to the mirror; an app's own credential is never sent there. Empty pulls anonymously. | string; any valid string; seed `APP_REGISTRY_MIRROR_CREDENTIAL` |
 | `registry.mirror_fallbacks` | empty | Ordered host/namespace entries tried in turn when a node pulls the agent image, for example docker.io/levelrail, quay.io/glinr, ghcr.io/glincker. The first entry that pulls wins and is tagged back to the expected name. Empty pulls from ghcr.io only. Read when a node is provisioned; the environment variable only seeds the default. | string_list; colon separated list; seed `APP_REGISTRY_MIRROR_FALLBACKS` |
-| `registry.mirror_prefix` | empty | A hostname, with an optional path and no scheme, put in front of the registry host when pulling the node agent and BuildKit images, for example m.daocloud.io. Digest pins are kept. Empty pulls directly. Read when a node is provisioned or the build daemon starts; the environment variable only seeds the default. | string; must be a hostname with an optional path, for example m.daocloud.io; seed `APP_REGISTRY_MIRROR_PREFIX` |
+| `registry.mirror_prefix` | empty | A hostname, with an optional path and no scheme, put in front of the registry host when pulling the node agent and BuildKit images, for example art.example.com/remote. Turn on registry.mirror_all_pulls to use it for every public pull. Digest pins are kept. Empty pulls directly. The environment variable only seeds the default. | string; must be a hostname with an optional path, for example m.daocloud.io; seed `APP_REGISTRY_MIRROR_PREFIX` |
+| `registry.mirror_rules` | empty | registry=host/path entries for mirrors with one repository per upstream, for example docker.io=art.example.com/dockerhub, ghcr.io=art.example.com/ghcr. The path replaces the registry host and wins over the prefix. | string_list; colon separated list; seed `APP_REGISTRY_MIRROR_RULES` |
 
 ## resources
 

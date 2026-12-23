@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { InfoTip } from '@/components/kit'
 import { CpuGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail, ServiceResources } from '../types/appDetail'
+import { useQuery } from '@tanstack/react-query'
 import { useUpdateApp } from '../queries/apps'
+import { deployStatusQueryOptions } from '../queries/deploys'
+import { CpuWeightNotice } from './CpuWeightNotice'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -178,6 +181,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
   const { t: tp } = useTranslation('appPages')
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const notifyRestartRequired = useRestartRequiredToast()
+  const { data: conditions } = useQuery(deployStatusQueryOptions(app.name))
   const { control, register, handleSubmit, formState } =
     useForm<ResourcesFormValues>({
       resolver: zodResolver(resourcesSchema),
@@ -219,6 +223,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <CpuWeightNotice conditions={conditions} />
         <form
           onSubmit={(e) => {
             void onSubmit(e)

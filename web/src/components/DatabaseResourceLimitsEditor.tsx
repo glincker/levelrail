@@ -7,7 +7,12 @@ import type {
   DatabaseResource,
   ServiceResources,
 } from '../types/databaseDetail'
-import { useSetDatabaseResources } from '../queries/databases'
+import { useQuery } from '@tanstack/react-query'
+import {
+  databaseStatusQueryOptions,
+  useSetDatabaseResources,
+} from '../queries/databases'
+import { CpuWeightNotice } from './CpuWeightNotice'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -180,6 +185,9 @@ export function DatabaseResourceLimitsEditor({
 }: {
   database: DatabaseResource
 }) {
+  const { data: conditions } = useQuery(
+    databaseStatusQueryOptions(database.name),
+  )
   const setResources = useSetDatabaseResources()
   const { control, register, handleSubmit, formState } =
     useForm<ResourcesFormValues>({
@@ -251,6 +259,7 @@ export function DatabaseResourceLimitsEditor({
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <CpuWeightNotice conditions={conditions} />
         <form
           onSubmit={(e) => {
             void onSubmit(e)

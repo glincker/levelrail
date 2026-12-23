@@ -3,7 +3,7 @@ import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ShieldCheckGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
+import { UploadGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -15,8 +15,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupCoverage } from '../../queries/backupCoverage'
 import { CoverageList } from '../../components/backups/CoverageList'
 import { restorableApps } from '../../components/backups/coverageHelpers'
-import { CoverageSummary } from '../../components/backups/CoverageSummary'
-import { PostureCard } from '../../components/backups/PostureCard'
 import { RestoreProofStrip } from '../../components/backups/RestoreProofStrip'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { NotBackedUpCard } from '../../components/backups/NotBackedUpCard'
@@ -74,7 +72,6 @@ function BackupsPage() {
   const isEmpty =
     data !== undefined && (!hasTargets || data.resources.length === 0)
   const size = isEmpty ? 'hero' : 'compact'
-  const canProtect = hasTargets && (data?.summary.unprotected ?? 0) > 0
 
   return (
     <PageTemplate
@@ -102,17 +99,6 @@ function BackupsPage() {
                   }}
                 >
                   {t('newServer.open')}
-                </Button>
-              ) : null}
-              {canProtect ? (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setProtectOpen(true)
-                  }}
-                >
-                  <ShieldCheckGlassIcon size="1.4em" />
-                  {t('summary.protectEverything')}
                 </Button>
               ) : null}
             </>
@@ -157,6 +143,15 @@ function BackupsPage() {
         </>
       ) : (
         <>
+          {isEmpty ? null : (
+            <RestoreProofStrip
+              rows={data.resources}
+              summary={data.summary}
+              onProtect={() => {
+                setProtectOpen(true)
+              }}
+            />
+          )}
           <SameDiskBanner targets={data.targets} sameDisk={data.same_disk} />
           <NotBackedUpCard
             coverage={data}
@@ -180,11 +175,6 @@ function BackupsPage() {
           {data.resources.length === 0 ? (
             <BackupsEmptyState total={data.resources.length} />
           ) : null}
-          {isEmpty ? null : <RestoreProofStrip rows={data.resources} />}
-          {isEmpty ? null : (
-            <CoverageSummary summary={data.summary} showAction={false} />
-          )}
-          {isEmpty ? null : <PostureCard />}
           {isEmpty ? null : (
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
               <CopyPlacesSection rows={data.resources} targets={data.targets} />

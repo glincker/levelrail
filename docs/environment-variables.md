@@ -1247,6 +1247,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_METRICS_IDLE_INTERVAL` | [`metrics.idle_interval`](/runtime-settings-observability#metrics) | `1m` |
 | `APP_METRICS_MAX_DB_BYTES` | [`metrics.max_db_bytes`](/runtime-settings-observability#metrics) | `1073741824` |
 | `APP_METRICS_MAX_MARKERS` | [`metrics.max_markers`](/runtime-settings-observability#metrics) | `50` |
+| `APP_METRICS_MAX_REPLICA_SERIES` | [`metrics.max_replica_series`](/runtime-settings-observability#metrics) | `10` |
 | `APP_METRICS_PRESENCE_WINDOW` | [`metrics.presence_window`](/runtime-settings-observability#metrics) | `2m` |
 | `APP_METRICS_PRUNE_EVERY` | [`metrics.prune_every`](/runtime-settings-observability#metrics) | `1h` |
 | `APP_METRICS_RAW_QUERY_MAX_RANGE` | [`metrics.raw_query_max_range`](/runtime-settings-observability#metrics) | `6h` |

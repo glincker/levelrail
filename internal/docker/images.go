@@ -43,19 +43,16 @@ func (r ImageRecord) MatchesRef(refs []string) bool {
 	return false
 }
 
-// PruneDanglingImagesKeeping removes dangling images one by one, skipping those
-// protected names, because the daemon prune cannot exclude an image.
+// PruneDanglingImagesKeeping removes our own dangling images one by one,
+// skipping protected ones and every image Levelrail did not build.
 func (c *Client) PruneDanglingImagesKeeping(ctx context.Context, protected []string) (PruneImagesResult, error) {
-	if len(protected) == 0 {
-		return c.PruneDanglingImages(ctx)
-	}
 	recs, err := c.ListAllImages(ctx)
 	if err != nil {
 		return PruneImagesResult{}, err
 	}
 	var res PruneImagesResult
 	for _, r := range recs {
-		if len(r.Tags) != 0 || r.Containers > 0 || r.MatchesRef(protected) {
+		if len(r.Tags) != 0 || r.Containers > 0 || !r.Owned() || r.MatchesRef(protected) {
 			continue
 		}
 		// Non-forced, so the daemon keeps any image still in use.
@@ -63,7 +60,7 @@ func (c *Client) PruneDanglingImagesKeeping(ctx context.Context, protected []str
 			continue
 		}
 		res.Removed = append(res.Removed, r.ID)
-		res.ReclaimedBytes += uint64(max(r.SizeBytes, 0))
+		res.ReclaimedBytes += uint64(max(r.SizeBytes-max(r.SharedBytes, 0), 0)) //nolint:gosec // guarded non-negative
 	}
 	return res, nil
 }

@@ -1026,6 +1026,7 @@ metrics.cap_target_percent
 metrics.idle_interval
 metrics.max_db_bytes
 metrics.max_markers
+metrics.max_replica_series
 metrics.presence_window
 metrics.prune_every
 metrics.raw_query_max_range
