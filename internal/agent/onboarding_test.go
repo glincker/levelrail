@@ -167,7 +167,7 @@ func TestOnboardingIntervalFromEnv(t *testing.T) {
 func TestOnboardingPBHostFactsRoundTripAndBounds(t *testing.T) {
 	in := OnboardingReport{Facts: nodepreflight.Facts{
 		Platform: nodepreflight.HostPlatform{Kind: nodepreflight.PlatformSynology, Version: "7.2.2-72806", Confidence: nodepreflight.ConfidenceConfirmed, Source: nodepreflight.SourceVersionFile},
-		Docker:   &nodepreflight.DockerCapabilities{PidsLimit: true, CgroupVersion: "1", StorageDriver: "btrfs", RootDir: "/volume1/@docker"},
+		Docker:   &nodepreflight.DockerCapabilities{NoCPUShares: true, PidsLimit: true, CgroupVersion: "1", StorageDriver: "btrfs", RootDir: "/volume1/@docker"},
 	}}
 	got := onboardingFromPB(onboardingToPB(in)).Facts
 	if got.Platform != in.Facts.Platform || got.Docker == nil || *got.Docker != *in.Facts.Docker {

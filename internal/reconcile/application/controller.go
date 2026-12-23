@@ -339,8 +339,8 @@ type Controller struct {
 	deviceGrants         DeviceGrantLister                             // nil attaches no device, see WithDeviceGrants
 	deviceNode           string
 	deviceFS             dockerguard.DeviceFS
-	// nodeCPUQuotaMissing answers for remote nodes, see WithNodeCPUQuota.
-	nodeCPUQuotaMissing func(nodeID string) bool
+	// nodeCPULimit answers for remote nodes, see WithNodeCPULimit.
+	nodeCPULimit func(nodeID string) docker.CPULimitSupport
 	// deviceSkips holds why granted devices were left out of this pass.
 	deviceSkips      []string
 	workloadIdentity WorkloadIdentityMounts // nil adds no identity mount, see WithWorkloadIdentity
@@ -2747,7 +2747,7 @@ var StorageEnvKeys = []string{
 func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
 	id := desired.RegistryCredentialID
 	if id == "" {
-		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
+		if desired.Labels[appspec.NoRegistryMatchLabel] != "" || c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
 		lookup, _ := c.registryCreds.(store.ProjectOrgLookup)

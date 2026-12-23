@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { PageSpinner } from '@/components/ui/page-spinner'
 import type { ShareValues } from './networkShares/logic'
 
@@ -19,20 +19,26 @@ export function CreateNetworkShareDialog({
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant={prefill ? 'outline' : 'default'}
-            size={prefill ? 'sm' : 'default'}
-          />
-        }
+    <>
+      <Button
+        type="button"
+        variant={prefill ? 'outline' : 'default'}
+        size={prefill ? 'sm' : 'default'}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true)
+        }}
       >
         <PlusGlassIcon size="1.4em" aria-hidden="true" />
         {triggerLabel ?? t('networkSharesPage.dialog.open')}
-      </DialogTrigger>
-      <DialogContent className="flex max-h-[90dvh] min-w-0 flex-col overflow-hidden sm:max-h-[90dvh] sm:max-w-xl">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('networkSharesPage.dialog.title')}
+        subtitle={t('networkSharesPage.dialog.description')}
+      >
         <Suspense fallback={<PageSpinner />}>
           <ShareFlow
             prefill={prefill}
@@ -41,7 +47,7 @@ export function CreateNetworkShareDialog({
             }}
           />
         </Suspense>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

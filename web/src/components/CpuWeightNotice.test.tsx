@@ -18,5 +18,13 @@ describe('CpuWeightNotice', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /not a hard cap/,
     )
+    rerender(
+      <CpuWeightNotice
+        conditions={[{ ...condition, Reason: 'CPULimitNotEnforced' }]}
+      />,
+    )
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /not enforced/,
+    )
   })
 })

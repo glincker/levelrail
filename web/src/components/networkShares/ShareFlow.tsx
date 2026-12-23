@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -6,16 +6,11 @@ import {
   EyeOffGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { DraftBanner } from '../DraftBanner'
 import { useDraft } from '../../hooks/useDraft'
@@ -31,6 +26,7 @@ import type {
 import { FieldError, FieldHelp } from './Fields'
 import {
   isReadOnly,
+  keepsPassword,
   normalizePath,
   remoteAddress,
   suggestName,
@@ -75,6 +71,7 @@ export function ShareFlow({
 }>) {
   const { t } = useTranslation('settings')
   const { t: te } = useTranslation('networkShareEdit')
+  const formId = useId()
   const draft = useDraft(
     share ? `network-share:${share.id}` : 'network-share',
     share ? savedValues(share) : { ...INITIAL, ...prefill },
@@ -94,7 +91,7 @@ export function ShareFlow({
     .filter((s) => s.id !== share?.id)
     .map((s) => s.name)
   // The stored password is write-only, so blank keeps it.
-  const keepPassword = share?.protocol === 'cifs'
+  const keepPassword = share !== undefined && keepsPassword(share, values)
   const errors = validate(values, takenNames, keepPassword)
   const isSmb = values.protocol === 'cifs'
 
@@ -179,23 +176,12 @@ export function ShareFlow({
 
   return (
     <form
+      id={formId}
       noValidate
       onSubmit={onSubmit}
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
+      className="flex min-w-0 flex-col gap-4"
     >
-      <DialogHeader>
-        <DialogTitle>
-          {share
-            ? te('title', { name: share.name })
-            : t('networkSharesPage.dialog.title')}
-        </DialogTitle>
-        <DialogDescription>
-          {share
-            ? te('description')
-            : t('networkSharesPage.dialog.description')}
-        </DialogDescription>
-      </DialogHeader>
-      <div className="-mx-(--glinr-dialog-pad) min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-(--glinr-dialog-pad)">
+      <div className="min-w-0 space-y-4">
         <DraftBanner draft={draft} onRestore={() => setNameTouched(true)} />
         <ProtocolCards value={values.protocol} onChange={chooseProtocol} />
 
@@ -329,7 +315,9 @@ export function ShareFlow({
               <FieldHelp id="share-password-help">
                 {keepPassword
                   ? te('passwordHint')
-                  : t('networkSharesPage.dialog.passwordHint')}
+                  : share?.protocol === 'cifs'
+                    ? te('passwordAgain')
+                    : t('networkSharesPage.dialog.passwordHint')}
               </FieldHelp>
             </div>
           </div>
@@ -408,18 +396,18 @@ export function ShareFlow({
             })
           : t('networkSharesPage.dialog.summaryEmpty')}
       </p>
-      <DialogFooter className="sm:flex-wrap">
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t('networkSharesPage.dialog.cancel')}
         </Button>
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" form={formId} disabled={save.isPending}>
           {save.isPending
             ? t('networkSharesPage.dialog.submitting')
             : share
               ? te('submit')
               : t('networkSharesPage.dialog.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

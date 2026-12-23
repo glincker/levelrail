@@ -244,7 +244,7 @@ type Controller struct {
 	// isn't set, meaning "use defaultSlowQueryThresholdMs"; see
 	// effectiveSlowQueryThresholdMs.
 	slowQueryThresholdMs int
-	nodeCPUQuotaMissing  func(nodeID string) bool
+	nodeCPULimit         func(nodeID string) docker.CPULimitSupport
 	paramsMaxMemoryMB    func() int
 	crashLoopLive        func() (int, time.Duration)
 	provRec              *dbprovision.Recorder

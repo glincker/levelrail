@@ -367,6 +367,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		// Runs before the name locks release, so no other owner can take a name in between.
 		defer func() {
 			if !applied {
+				if len(previousServices) == 0 {
+					// A half applied first deploy has no gate or usable preview, so none of it may stay.
+					opts.preview.leftover = rt.teardownPreviewApp(context.WithoutCancel(r.Context()), name)
+				}
 				rt.undoPreviewSecrets(context.WithoutCancel(r.Context()), name, pending)
 			}
 		}()

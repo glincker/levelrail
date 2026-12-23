@@ -99,3 +99,6 @@ func ValidateLabels(labels map[string]string) error {
 // NoSharedEnvLabel keeps organization and project shared env and secrets out of a service that
 // still belongs to a project, such as a pull request copy of a stack.
 const NoSharedEnvLabel = ReservedLabelPrefix + "no-shared-env"
+
+// NoRegistryMatchLabel keeps a service from pulling with a stored registry credential it does not name.
+const NoRegistryMatchLabel = ReservedLabelPrefix + "no-registry-match"

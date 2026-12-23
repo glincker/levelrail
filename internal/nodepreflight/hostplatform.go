@@ -45,7 +45,9 @@ type HostPlatform struct {
 
 // DockerCapabilities is what the daemon's /info says it can do.
 type DockerCapabilities struct {
-	CPUQuota      bool   `json:"cpu_quota"`
+	CPUQuota bool `json:"cpu_quota"`
+	// NoCPUShares is inverted so a report from an older agent does not read as lacking shares.
+	NoCPUShares   bool   `json:"no_cpu_shares,omitempty"`
 	PidsLimit     bool   `json:"pids_limit"`
 	CgroupVersion string `json:"cgroup_version,omitempty"`
 	StorageDriver string `json:"storage_driver,omitempty"`

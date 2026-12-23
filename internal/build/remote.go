@@ -70,6 +70,8 @@ type RemoteRequest struct {
 	Driver string
 	// Platform is the target os/arch, empty for the node's own.
 	Platform string
+	// InstanceID is the control plane the image is labelled for.
+	InstanceID string
 }
 
 // NewRemoteRequest turns a local Dockerfile build into a dispatchable
@@ -99,6 +101,7 @@ func NewRemoteRequest(req Request, cache CacheConfig) (RemoteRequest, error) {
 		Cache:          CacheConfig{RegistryRef: cache.ForApp(req.cacheID()).RegistryRef, RegistryInsecure: cache.RegistryInsecure},
 		Network:        req.Network,
 		Platform:       req.Platform,
+		InstanceID:     req.InstanceID,
 	}, nil
 }
 
@@ -116,6 +119,7 @@ func NewRemoteRailpackRequest(req RailpackRequest, cache CacheConfig) (RemoteReq
 		Cache:            CacheConfig{RegistryRef: cache.RegistryRef, RegistryInsecure: cache.RegistryInsecure},
 		Network:          req.Network,
 		RailpackProvider: req.Provider,
+		InstanceID:       req.InstanceID,
 	}, nil
 }
 
@@ -151,14 +155,15 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 			BuildArgs:      req.BuildArgs,
 			NoCache:        req.NoCache,
 			// The wire has no pull flag, so a fresh build on a node also refreshes its bases.
-			PullBase: req.NoCache,
-			Network:  req.Network,
-			Push:     req.Push,
+			PullBase:   req.NoCache,
+			Network:    req.Network,
+			Push:       req.Push,
+			InstanceID: req.InstanceID,
 		}, req.Cache, out, progress)
 	case RemoteKindRailpack:
 		// Railpack ignores cache config here exactly as BuildRailpack does
 		// locally: newRailpackSolveOpt wires no cache entries at all.
-		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Platform: req.Platform, Env: req.BuildArgs, Provider: req.RailpackProvider, Push: req.Push}, out, progress)
+		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Platform: req.Platform, Env: req.BuildArgs, Provider: req.RailpackProvider, Push: req.Push, InstanceID: req.InstanceID}, out, progress)
 	default:
 		return nil, fmt.Errorf("build: dispatched build has an unrecognized kind %q", req.Kind)
 	}

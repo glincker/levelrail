@@ -9,11 +9,18 @@ import (
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/session/secrets/secretsprovider"
 	"github.com/tonistiigi/fsutil"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
-// builtImageLabel is how cleanup on a shared host tells our images from others.
-// Any "levelrail." prefix counts as ours, see docker.LevelrailOwned.
-const builtImageLabel = "levelrail.image.built"
+// builtLabelValue is the docker.ImageBuiltLabel value. A build without an instance
+// still sets it, so an id inherited from a base image never claims the result.
+func builtLabelValue(instanceID string) string {
+	if instanceID == "" {
+		return "unknown"
+	}
+	return instanceID
+}
 
 // newSolveOpt turns a Request into the SolveOpt BuildKit's client needs.
 // It uses the dockerfile.v0 frontend so any plain Dockerfile is accepted,
@@ -89,7 +96,7 @@ func newSolveOpt(ctx context.Context, req Request, cache CacheConfig, out io.Wri
 	for k, v := range req.BuildArgs {
 		attrs["build-arg:"+k] = v
 	}
-	attrs["label:"+builtImageLabel] = "true"
+	attrs["label:"+docker.ImageBuiltLabel] = builtLabelValue(req.InstanceID)
 
 	opt := &bkclient.SolveOpt{
 		Frontend:      "dockerfile.v0",

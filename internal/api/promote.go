@@ -203,7 +203,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if res.env.Protected {
+	if rt.deployNeedsApproval(r.Context(), res.env) {
 		snapshot, err := promoteEnvSnapshot(res.source, res.target, req.IncludeEnv)
 		if err != nil {
 			rt.internalError(w, "api: promote app: snapshot env failed", err, slog.String("name", name))

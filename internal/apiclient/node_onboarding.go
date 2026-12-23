@@ -45,6 +45,7 @@ type NodeHostPlatform struct {
 // NodeDockerCapabilities mirrors internal/nodepreflight.DockerCapabilities.
 type NodeDockerCapabilities struct {
 	CPUQuota      bool   `json:"cpu_quota"`
+	NoCPUShares   bool   `json:"no_cpu_shares,omitempty"`
 	PidsLimit     bool   `json:"pids_limit"`
 	CgroupVersion string `json:"cgroup_version,omitempty"`
 	StorageDriver string `json:"storage_driver,omitempty"`

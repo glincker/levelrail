@@ -5,6 +5,7 @@
     "about": "关于{{label}}"
   },
   "resources": {
+    "cpuNotEnforced": "此主机的内核既不支持 CPU 配额，也不支持 CPU 权重。CPU 限制不会生效。",
     "cpuWeightOnly": "此主机的内核不支持 CPU 配额。CPU 限制会作为相对权重应用：仅在 CPU 繁忙时生效，并非硬性上限。",
     "summary": "资源概览",
     "replicas": "副本",

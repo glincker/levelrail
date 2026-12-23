@@ -116,7 +116,7 @@ func probeDocker(ctx context.Context, rt docker.Runtime, f *nodepreflight.Facts)
 	}); ok {
 		if c, err := h.HostCapabilities(ctx); err == nil {
 			f.Docker = &nodepreflight.DockerCapabilities{
-				CPUQuota: c.CPUQuota, PidsLimit: c.PidsLimit, CgroupVersion: c.CgroupVersion,
+				CPUQuota: c.CPUQuota, NoCPUShares: !c.CPUShares, PidsLimit: c.PidsLimit, CgroupVersion: c.CgroupVersion,
 				StorageDriver: c.StorageDriver, RootDir: c.RootDir,
 			}
 		}
@@ -190,6 +190,7 @@ func onboardingToPB(r OnboardingReport) *agentpb.OnboardingReport {
 	}
 	if c := f.Docker; c != nil {
 		out.DockerInfoOk, out.DockerCpuQuota, out.DockerPidsLimit = true, c.CPUQuota, c.PidsLimit
+		out.DockerNoCpuShares = c.NoCPUShares
 		out.DockerCgroupVersion, out.DockerStorageDriver, out.DockerRootDir = c.CgroupVersion, c.StorageDriver, c.RootDir
 	}
 	return out
@@ -207,7 +208,7 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 	var caps *nodepreflight.DockerCapabilities
 	if p.GetDockerInfoOk() {
 		c := nodepreflight.DockerCapabilities{
-			CPUQuota: p.GetDockerCpuQuota(), PidsLimit: p.GetDockerPidsLimit(), CgroupVersion: p.GetDockerCgroupVersion(),
+			CPUQuota: p.GetDockerCpuQuota(), NoCPUShares: p.GetDockerNoCpuShares(), PidsLimit: p.GetDockerPidsLimit(), CgroupVersion: p.GetDockerCgroupVersion(),
 			StorageDriver: p.GetDockerStorageDriver(), RootDir: p.GetDockerRootDir(),
 		}.Sanitized()
 		caps = &c

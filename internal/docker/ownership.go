@@ -14,9 +14,29 @@ import (
 // Docker records no creator, so without it a later cleanup cannot claim the volume.
 const AnonymousVolumeLabel = "levelrail.volume.anonymous"
 
-// Owned reports whether labels prove Levelrail built the image. Anything else on
-// a shared host, pulled images included, is left alone by cleanup.
-func (r ImageRecord) Owned() bool { return LevelrailOwned(r.Labels) }
+// ImageBuiltLabel holds the id of the instance that built an image. Containers
+// inherit image labels, so it never says anything about a container's owner.
+const ImageBuiltLabel = "levelrail.image.built"
+
+// Owned reports whether the listing instance built the image. Without a known
+// instance nothing is owned, so cleanup leaves every image alone.
+func (r ImageRecord) Owned() bool {
+	return r.Instance != "" && r.Labels[ImageBuiltLabel] == r.Instance
+}
+
+type imageInstanceKey struct{}
+
+// WithImageInstance names the control plane an image listing is for. An agent has
+// no instance of its own, so the id comes with each cleanup request.
+func WithImageInstance(ctx context.Context, instance string) context.Context {
+	return context.WithValue(ctx, imageInstanceKey{}, instance)
+}
+
+// ImageInstance returns the id set by WithImageInstance, empty without one.
+func ImageInstance(ctx context.Context) string {
+	id, _ := ctx.Value(imageInstanceKey{}).(string)
+	return id
+}
 
 // ownsVolume is strict: with an instance label configured only an exact match counts.
 func (c *Client) ownsVolume(labels map[string]string) bool {

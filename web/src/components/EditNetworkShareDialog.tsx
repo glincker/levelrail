@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { PageSpinner } from '@/components/ui/page-spinner'
 import type { NetworkShare } from '../types/networkShare'
 
@@ -15,13 +15,25 @@ export function EditNetworkShareDialog({
   const { t } = useTranslation('networkShareEdit')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true)
+        }}
       >
         {t('edit')}
-      </DialogTrigger>
-      <DialogContent className="flex max-h-[90dvh] min-w-0 flex-col overflow-hidden sm:max-h-[90dvh] sm:max-w-xl">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('title', { name: share.name })}
+        subtitle={t('description')}
+      >
         <Suspense fallback={<PageSpinner />}>
           <ShareFlow
             share={share}
@@ -30,7 +42,7 @@ export function EditNetworkShareDialog({
             }}
           />
         </Suspense>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

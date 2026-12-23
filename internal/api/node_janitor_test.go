@@ -25,7 +25,7 @@ func TestNodeBudgetPreviewListsOldestAndFreesNothing(t *testing.T) {
 		items = append(items, janitor.Item{Name: n, SizeBytes: 2 * gb, Action: janitor.ActionKept})
 	}
 	agent := &fakeBudgetAgent{prev: nodecapacity.Preview{Classes: []nodecapacity.Class{{Name: nodecapacity.ClassRollbackImages, Items: items}}}}
-	_, plan, err := previewNodeBudget(context.Background(), agent, nil, nil, 10*gb)
+	_, plan, err := previewNodeBudget(context.Background(), agent, "inst", nil, nil, 10*gb)
 	if err != nil {
 		t.Fatal(err)
 	}

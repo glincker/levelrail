@@ -399,8 +399,8 @@ func (rt *Router) readReleaseGates(ctx context.Context, svc store.DesiredService
 		if err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
 			return g, fmt.Errorf("check environment protection: %w", err)
 		}
-		if err == nil && env.Protected {
-			g.environment = "environment " + env.Name + " is protected now"
+		if err == nil && rt.deployNeedsApproval(ctx, env) {
+			g.environment = "environment " + env.Name + " is protected or needs approval now"
 		}
 	}
 	return g, nil
@@ -702,8 +702,7 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "the release before this deploy is no longer available to roll back to")
 		return
 	}
-	if env, err := rt.environments.GetEnvironment(r.Context(), existing.EnvironmentID); existing.EnvironmentID != "" && err == nil && env.Protected {
-		writeError(w, http.StatusConflict, "this app is in a protected environment: use the plain rollback and restore the data by hand")
+	if rt.refuseIfProtectedEnvironment(w, r, name, "use the plain rollback and restore the data by hand") {
 		return
 	}
 	if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {

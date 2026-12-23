@@ -45,7 +45,7 @@ var baseRebuildMessages = map[string]string{
 	baseRebuildSource:      "the running build did not come from the app's git source, redeploy it instead",
 	baseRebuildNoCommit:    "the commit of the running build is not recorded, redeploy it instead",
 	baseRebuildPending:     "a deploy for this app is already running or queued",
-	baseRebuildProtected:   "this app is in a protected environment: push to the branch so the deploy goes through approval",
+	baseRebuildProtected:   "deploys to this app need approval: push to the branch so the deploy goes through approval",
 }
 
 // baseRebuildSources are the attempts a replay of the stored git source reproduces.

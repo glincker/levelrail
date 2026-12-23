@@ -254,7 +254,7 @@ func (rt *Router) checkImportScope(r *http.Request, p importApplyPackage) (strin
 		if err != nil || (p.ProjectID != "" && env.ProjectID != "" && env.ProjectID != p.ProjectID) {
 			return importCodeUnknownEnv, "unknown environment_id for this project"
 		}
-		if env.Protected {
+		if rt.deployNeedsApproval(ctx, env) {
 			return importCodeProtectedEnv, "this environment is protected; create the app elsewhere and move it with approval"
 		}
 	}

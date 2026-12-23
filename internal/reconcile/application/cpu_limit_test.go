@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -11,11 +12,17 @@ import (
 func TestNoteCPUWeightOnRemoteNodeWithoutQuota(t *testing.T) {
 	limited := &store.DesiredService{NodeID: "nas", Resources: &store.ServiceResources{NanoCPUs: 5e8}}
 	c := &Controller{}
-	WithNodeCPUQuota(func(id string) bool { return id == "nas" })(c)
+	WithNodeCPULimit(func(id string) docker.CPULimitSupport {
+		return map[string]docker.CPULimitSupport{"nas": docker.CPULimitWeight, "old": docker.CPULimitNone}[id]
+	})(c)
 
 	got := c.noteCPUWeight(context.Background(), limited, ready("Running"))
 	if len(got.Conditions) != 2 || got.Conditions[1].Type != reconcile.ConditionTypeCPULimit {
 		t.Fatalf("conditions = %+v, want Ready plus CPULimit", got.Conditions)
+	}
+	bare := &store.DesiredService{NodeID: "old", Resources: limited.Resources}
+	if got := c.noteCPUWeight(context.Background(), bare, ready("Running")); len(got.Conditions) != 2 || got.Conditions[1].Reason != reconcile.ReasonCPUNotEnforced {
+		t.Errorf("node without quota or shares got %+v", got.Conditions)
 	}
 	other := &store.DesiredService{NodeID: "box", Resources: limited.Resources}
 	if got := c.noteCPUWeight(context.Background(), other, ready("Running")); len(got.Conditions) != 1 {

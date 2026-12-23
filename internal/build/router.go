@@ -65,6 +65,9 @@ type Router struct {
 	// warmImages and warmPull feed WarmBaseImages; either nil turns warming off.
 	warmImages func(ctx context.Context) []string
 	warmPull   func(ctx context.Context, nodeID, ref string) error
+
+	// instanceID labels every built image, see WithRouterInstance.
+	instanceID string
 }
 
 // RouterOption configures optional Router behavior.
@@ -113,6 +116,12 @@ func WithRouterPlatformWait(f func(ctx context.Context) time.Duration) RouterOpt
 	return func(r *Router) { r.platformWait = f }
 }
 
+// WithRouterInstance labels every image with the control plane that asked for it, so
+// cleanup on a shared daemon removes only its own.
+func WithRouterInstance(id string) RouterOption {
+	return func(r *Router) { r.instanceID = id }
+}
+
 // NewRouter builds a Router over local. nodes and remote may both be nil,
 // which pins every build to local: that is the single-node default, not a
 // degraded mode.
@@ -142,6 +151,7 @@ func NewDriverRouter(local Driver, nodes NodeSource, remote NodeBuilder, opts ..
 
 // Build implements internal/deploy.ImageBuilder.
 func (r *Router) Build(ctx context.Context, req Request, progress func(ProgressEvent)) (*Result, error) {
+	req.InstanceID = r.instanceID
 	res, err := r.build(ctx, req, progress)
 	return res, r.withDriverHint(err)
 }
@@ -230,6 +240,7 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 			}, progress)
 		}
 	}
+	req.InstanceID = r.instanceID
 	res, err := r.buildRailpack(ctx, req, progress)
 	return res, r.withDriverHint(err)
 }

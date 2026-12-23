@@ -254,7 +254,7 @@ func (rt *Router) scheduledDeployEnvironment(ctx context.Context, svc store.Desi
 	if err != nil {
 		return store.Environment{}, false, fmt.Errorf("load environment: %w", err)
 	}
-	return env, env.Protected, nil
+	return env, rt.deployNeedsApproval(ctx, env), nil
 }
 
 // requestScheduledDeployApproval files a pending approval attributed to whoever scheduled the deploy.

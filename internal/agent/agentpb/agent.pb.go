@@ -1218,8 +1218,10 @@ type OnboardingReport struct {
 	DockerCgroupVersion string `protobuf:"bytes,26,opt,name=docker_cgroup_version,json=dockerCgroupVersion,proto3" json:"docker_cgroup_version,omitempty"`
 	DockerStorageDriver string `protobuf:"bytes,27,opt,name=docker_storage_driver,json=dockerStorageDriver,proto3" json:"docker_storage_driver,omitempty"`
 	DockerRootDir       string `protobuf:"bytes,28,opt,name=docker_root_dir,json=dockerRootDir,proto3" json:"docker_root_dir,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Inverted so an older agent, which never sets it, does not read as lacking shares.
+	DockerNoCpuShares bool `protobuf:"varint,29,opt,name=docker_no_cpu_shares,json=dockerNoCpuShares,proto3" json:"docker_no_cpu_shares,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *OnboardingReport) Reset() {
@@ -1446,6 +1448,13 @@ func (x *OnboardingReport) GetDockerRootDir() string {
 		return x.DockerRootDir
 	}
 	return ""
+}
+
+func (x *OnboardingReport) GetDockerNoCpuShares() bool {
+	if x != nil {
+		return x.DockerNoCpuShares
+	}
+	return false
 }
 
 // RenewalReport describes the agent's renewal schedule and last failure.
@@ -8605,7 +8614,9 @@ type BuildRequest struct {
 	// control plane or agent keeps working. Honored only with build_driver_v1.
 	Driver string `protobuf:"bytes,11,opt,name=driver,proto3" json:"driver,omitempty"`
 	// platform is the target os/arch, empty for the node's own.
-	Platform      string `protobuf:"bytes,12,opt,name=platform,proto3" json:"platform,omitempty"`
+	Platform string `protobuf:"bytes,12,opt,name=platform,proto3" json:"platform,omitempty"`
+	// instance_id is the control plane the image is labelled for.
+	InstanceId    string `protobuf:"bytes,13,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8720,6 +8731,13 @@ func (x *BuildRequest) GetDriver() string {
 func (x *BuildRequest) GetPlatform() string {
 	if x != nil {
 		return x.Platform
+	}
+	return ""
+}
+
+func (x *BuildRequest) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
 	}
 	return ""
 }
@@ -10194,7 +10212,9 @@ type CleanupRequest struct {
 	FenceToken  uint64 `protobuf:"varint,3,opt,name=fence_token,json=fenceToken,proto3" json:"fence_token,omitempty"`
 	FenceTarget string `protobuf:"bytes,4,opt,name=fence_target,json=fenceTarget,proto3" json:"fence_target,omitempty"`
 	// keep_images are image refs of stopped apps the node must not remove.
-	KeepImages    []string `protobuf:"bytes,5,rep,name=keep_images,json=keepImages,proto3" json:"keep_images,omitempty"`
+	KeepImages []string `protobuf:"bytes,5,rep,name=keep_images,json=keepImages,proto3" json:"keep_images,omitempty"`
+	// instance_id is the asking control plane; without it no image is removed.
+	InstanceId    string `protobuf:"bytes,6,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10262,6 +10282,13 @@ func (x *CleanupRequest) GetKeepImages() []string {
 		return x.KeepImages
 	}
 	return nil
+}
+
+func (x *CleanupRequest) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
 }
 
 type CleanupItem struct {
@@ -10782,7 +10809,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"onboarding\x18\f \x01(\v2$.levelrail.agent.v1.OnboardingReportH\x00R\n" +
 	"onboardingB\t\n" +
-	"\apayload\"\xe6\b\n" +
+	"\apayload\"\x97\t\n" +
 	"\x10OnboardingReport\x12%\n" +
 	"\x0ecloud_provider\x18\x01 \x01(\tR\rcloudProvider\x12!\n" +
 	"\fcloud_region\x18\x02 \x01(\tR\vcloudRegion\x12\x1d\n" +
@@ -10813,7 +10840,8 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x11docker_pids_limit\x18\x19 \x01(\bR\x0fdockerPidsLimit\x122\n" +
 	"\x15docker_cgroup_version\x18\x1a \x01(\tR\x13dockerCgroupVersion\x122\n" +
 	"\x15docker_storage_driver\x18\x1b \x01(\tR\x13dockerStorageDriver\x12&\n" +
-	"\x0fdocker_root_dir\x18\x1c \x01(\tR\rdockerRootDir\"\xa3\x02\n" +
+	"\x0fdocker_root_dir\x18\x1c \x01(\tR\rdockerRootDir\x12/\n" +
+	"\x14docker_no_cpu_shares\x18\x1d \x01(\bR\x11dockerNoCpuShares\"\xa3\x02\n" +
 	"\rRenewalReport\x12>\n" +
 	"\rnext_renew_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vnextRenewAt\x12\x1d\n" +
 	"\n" +
@@ -11380,7 +11408,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x03cmd\x18\x01 \x03(\tR\x03cmd\x12\x1c\n" +
 	"\tcontainer\x18\x02 \x01(\tR\tcontainer\x12\x1b\n" +
 	"\texit_code\x18\x03 \x01(\x05R\bexitCode\x12\x16\n" +
-	"\x06stderr\x18\x04 \x01(\tR\x06stderr\"\xa2\x04\n" +
+	"\x06stderr\x18\x04 \x01(\tR\x06stderr\"\xc3\x04\n" +
 	"\fBuildRequest\x121\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1d.levelrail.agent.v1.BuildKindR\x04kind\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\tR\x03tag\x12'\n" +
@@ -11395,7 +11423,9 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x04push\x18\n" +
 	" \x01(\v2\x1e.levelrail.agent.v1.PushTargetR\x04push\x12\x16\n" +
 	"\x06driver\x18\v \x01(\tR\x06driver\x12\x1a\n" +
-	"\bplatform\x18\f \x01(\tR\bplatform\x1a<\n" +
+	"\bplatform\x18\f \x01(\tR\bplatform\x12\x1f\n" +
+	"\vinstance_id\x18\r \x01(\tR\n" +
+	"instanceId\x1a<\n" +
 	"\x0eBuildArgsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"P\n" +
@@ -11502,7 +11532,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x05peers\x18\x02 \x03(\v2\".levelrail.agent.v1.MeshPeerStatusR\x05peers\"c\n" +
 	"\x15RotateMeshKeyResponse\x12$\n" +
 	"\x0eold_public_key\x18\x01 \x01(\tR\foldPublicKey\x12$\n" +
-	"\x0enew_public_key\x18\x02 \x01(\tR\fnewPublicKey\"\xb7\x01\n" +
+	"\x0enew_public_key\x18\x02 \x01(\tR\fnewPublicKey\"\xd8\x01\n" +
 	"\x0eCleanupRequest\x12\x17\n" +
 	"\adry_run\x18\x01 \x01(\bR\x06dryRun\x12'\n" +
 	"\x0fkeep_containers\x18\x02 \x03(\tR\x0ekeepContainers\x12\x1f\n" +
@@ -11510,7 +11540,9 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"fenceToken\x12!\n" +
 	"\ffence_target\x18\x04 \x01(\tR\vfenceTarget\x12\x1f\n" +
 	"\vkeep_images\x18\x05 \x03(\tR\n" +
-	"keepImages\"p\n" +
+	"keepImages\x12\x1f\n" +
+	"\vinstance_id\x18\x06 \x01(\tR\n" +
+	"instanceId\"p\n" +
 	"\vCleanupItem\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06detail\x18\x02 \x01(\tR\x06detail\x12\x1d\n" +

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"net/http"
@@ -362,7 +363,7 @@ func (rt *Router) handleNodeCleanup(w http.ResponseWriter, r *http.Request) {
 			images, err = rt.stoppedAppImages(r.Context())
 		}
 		if err == nil {
-			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), keep, images, rt.nodeBudgetBytes(r.Context(), id))
+			prev, plan, err = previewNodeBudget(r.Context(), rt.remoteCleaner(id), rt.summaryInstanceID(r.Context()), keep, images, rt.nodeBudgetBytes(r.Context(), id))
 		}
 		if err != nil {
 			rt.internalError(w, "api: node cleanup preview failed", err, slog.String("node_id", id))
@@ -425,7 +426,7 @@ func (rt *Router) runNodeCleanup(ctx context.Context, nodeID, trigger, actor str
 		}
 		if err == nil {
 			// Node scope: a persisted per-node counter, so an older cleanup with a staler keep list is refused.
-			res, err = c.NodeCleanup(rt.nodeCleanupFence(ctx, nodeID), false, keep, images)
+			res, err = c.NodeCleanup(docker.WithImageInstance(rt.nodeCleanupFence(ctx, nodeID), rt.summaryInstanceID(ctx)), false, keep, images)
 		}
 	} else {
 		err = errors.New("cleanup is not available on this node")

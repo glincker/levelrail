@@ -9,10 +9,16 @@ export function CpuWeightNotice({
   conditions?: ReconcileCondition[]
 }) {
   const { t } = useTranslation('appPages')
-  if (!conditions?.some((c) => c.Reason === 'CPUSharesOnly')) return null
+  const reasons = conditions?.map((c) => c.Reason)
+  const key = reasons?.includes('CPULimitNotEnforced')
+    ? 'resources.cpuNotEnforced'
+    : reasons?.includes('CPUSharesOnly')
+      ? 'resources.cpuWeightOnly'
+      : null
+  if (!key) return null
   return (
     <Alert className="mt-3">
-      <AlertDescription>{t('resources.cpuWeightOnly')}</AlertDescription>
+      <AlertDescription>{t(key)}</AlertDescription>
     </Alert>
   )
 }

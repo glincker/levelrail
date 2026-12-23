@@ -22,8 +22,8 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// protectedEnvironmentOf returns the protected environment a service lives in.
-// found is false for an unprotected or untagged service.
+// protectedEnvironmentOf returns the environment a service lives in; found means deploys
+// there wait for approval. Read env.Protected for rules only a protected environment has.
 func (rt *Router) protectedEnvironmentOf(ctx context.Context, name string) (env store.Environment, found bool, err error) {
 	if rt.apps == nil || rt.environments == nil {
 		return store.Environment{}, false, nil
@@ -45,21 +45,22 @@ func (rt *Router) protectedEnvironmentOf(ctx context.Context, name string) (env 
 	if err != nil {
 		return store.Environment{}, false, err
 	}
-	return e, e.Protected, nil
+	return e, rt.deployNeedsApproval(ctx, e), nil
 }
 
 // refuseIfProtectedEnvironment stops a direct write to what runs in a protected
 // environment, so the change goes through the approval flow instead. hint says
 // which path does take approval. true means a response was written.
 func (rt *Router) refuseIfProtectedEnvironment(w http.ResponseWriter, r *http.Request, name, hint string) bool {
-	_, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
+	env, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
 	if err != nil {
 		rt.logger.Error("api: check protected environment failed", slog.String("name", name), slog.String("error", err.Error()))
 		writeError(w, http.StatusServiceUnavailable, "could not check whether this app needs deploy approval, retry later")
 		return true
 	}
-	if protected {
-		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hint)
+	// Volume data is not a deploy, so only a protected environment locks it.
+	if protected && (env.Protected || hint != hintVolumeDataProtected) {
+		writeError(w, http.StatusConflict, approvalStateText(env)+hint)
 		return true
 	}
 	return false
@@ -101,7 +102,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 	if opts.approved || opts.noCaller {
 		return true
 	}
-	_, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
+	env, protected, err := rt.protectedEnvironmentOf(r.Context(), name)
 	if err != nil {
 		rt.logger.Error("api: check protected environment failed", slog.String("name", name), slog.String("error", err.Error()))
 		writeError(w, http.StatusServiceUnavailable, "could not check whether this app needs deploy approval, retry later")
@@ -112,7 +113,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 	}
 	actorType, actorID, actorName, ok := rt.currentActor(r)
 	if !ok || len(opts.interpEnv) > 0 || len(opts.promptedArgs) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial || opts.databaseLinks != nil {
-		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hintComposeThroughApproval)
+		writeError(w, http.StatusConflict, approvalStateText(env)+hintComposeThroughApproval)
 		return false
 	}
 	hr := deploy.HeldRequest{
@@ -177,7 +178,11 @@ func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environme
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
 		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
 	}
-	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
+	state := "is protected"
+	if !env.Protected {
+		state = "needs a second approval"
+	}
+	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q %s, the deploy awaits approval %s\n", env.Name, state, id)
 }
 
 // newerPendingHold reports whether a pending replay approval for name was filed after since.

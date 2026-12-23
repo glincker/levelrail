@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 
 	bkclient "github.com/moby/buildkit/client"
@@ -64,6 +65,8 @@ type RailpackRequest struct {
 	Platform string
 	// Provider, when set, is the provider the app's build settings require.
 	Provider string
+	// InstanceID is the control plane the image is labelled for. Set by the Router.
+	InstanceID string
 
 	perAppCache bool
 }
@@ -251,7 +254,7 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if image.Config.Labels == nil {
 		image.Config.Labels = map[string]string{}
 	}
-	image.Config.Labels[builtImageLabel] = "true"
+	image.Config.Labels[docker.ImageBuiltLabel] = builtLabelValue(req.InstanceID)
 	imageConfig, err := json.Marshal(image)
 	if err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: marshal image config: %w", err)

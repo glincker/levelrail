@@ -35,8 +35,8 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
-	// cpuQuota caches whether the host can cap CPU time, see CPUQuotaUnsupported.
-	cpuQuota atomic.Int32
+	// cpuLimit caches how the host limits CPU time, see CPULimitSupport.
+	cpuLimit atomic.Int32
 	volSizes volumeSizeCache
 	devices  sync.Map
 
@@ -1140,13 +1140,11 @@ func (c *Client) UpdateResources(ctx context.Context, id string, resources Resou
 			CpusetCpus: resources.CPUSetCPUs,
 		},
 	}
-	if c.CPUQuotaUnsupported(ctx) {
-		if update.NanoCPUs == 0 {
-			// Shares of 0 mean unchanged, so a removed limit must restore the default weight.
-			update.CPUShares = sharesPerCPU
-		}
-		c.weightCPULimit(ctx, id, &update.Resources)
+	if update.NanoCPUs == 0 && c.CPULimitSupport(ctx) == CPULimitWeight {
+		// Shares of 0 mean unchanged, so a removed limit must restore the default weight.
+		update.CPUShares = sharesPerCPU
 	}
+	c.weightCPULimit(ctx, id, &update.Resources)
 	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
 		return fmt.Errorf("docker: update resources for container %s: %w", id, err)
 	}

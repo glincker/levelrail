@@ -336,6 +336,9 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 		if rt.projectBuildFull(ctx, a.ServiceName, append(rt.runningApps(attemptApps(running)), attemptApps(started)...)) {
 			continue
 		}
+		if rt.dropUnapprovedQueued(ctx, a) {
+			continue
+		}
 		moved, err := rt.deploySafety.StartQueuedDeployAttempt(ctx, a.ID, time.Now())
 		if err != nil || !moved {
 			if err != nil {
@@ -351,6 +354,28 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 		started = append(started, a)
 	}
 	return started
+}
+
+// dropUnapprovedQueued ends a queued deploy whose app came under approval while it waited and
+// reports whether it must not start now. An approved deploy is replayed and never queued.
+func (rt *Router) dropUnapprovedQueued(ctx context.Context, a store.DeployAttempt) bool {
+	_, held, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+	if err != nil {
+		rt.logger.Warn("api: deploy queue: approval check failed, keeping deploy queued", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("error", err.Error()))
+		return true
+	}
+	if !held {
+		return false
+	}
+	const why = "needs deploy approval"
+	rt.logger.Info("api: deploy queue: dropped", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("why", why))
+	moved, err := rt.deploySafety.CancelDeployAttempt(ctx, a.ID, store.DeployAttemptStatusQueued, why, time.Now())
+	if err != nil {
+		rt.logger.Warn("api: deploy queue: cancel failed", slog.String("attempt_id", a.ID), slog.String("error", err.Error()))
+	} else if moved {
+		rt.recordWebhookDeliveryOutcome(ctx, a.ID, store.DeployAttemptStatusCanceled, why)
+	}
+	return true
 }
 
 const queuedFreezeUnreadableReason = "waiting: the deploy freeze could not be read, retrying"

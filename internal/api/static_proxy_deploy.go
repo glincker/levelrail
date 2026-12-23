@@ -78,8 +78,8 @@ func (rt *Router) proxyFacts(ctx context.Context, app string) (proxyguard.Facts,
 // in a protected environment. A proxy would bypass that, so such targets are
 // refused like missing ones. The controller applies the same rule at serve time.
 func (rt *Router) proxyTargetRestricted(ctx context.Context, app string) (bool, error) {
-	if _, protected, err := rt.protectedEnvironmentOf(ctx, app); err != nil || protected {
-		return protected, err
+	if env, _, err := rt.protectedEnvironmentOf(ctx, app); err != nil || env.Protected {
+		return env.Protected, err
 	}
 	if rt.gate != nil {
 		gated, err := rt.gate.ListLoginGatedApps(ctx)

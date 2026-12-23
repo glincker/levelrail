@@ -195,6 +195,51 @@ func TestHandleUpdateNetworkShare_Success(t *testing.T) {
 	}
 }
 
+func TestHandleUpdateNetworkShare_EndpointChangeNeedsPassword(t *testing.T) {
+	const base = `{"name":"nas","protocol":"cifs","host":"nas.lan","remote_path":"/media","username":"u","mount_options":"ro,sec=ntlmssp"`
+	tests := []struct {
+		name, body string
+		want       int
+	}{
+		{"unrelated edits keep it", `{"name":"nas2","protocol":"cifs","host":"nas.lan","remote_path":"/other","username":"u","mount_options":"sec=ntlmssp,uid=1"}`, http.StatusOK},
+		{"host", strings.Replace(base, "nas.lan", "evil.lan", 1) + `}`, http.StatusBadRequest},
+		{"host with password", strings.Replace(base, "nas.lan", "new.lan", 1) + `,"password":"pw2"}`, http.StatusOK},
+		{"port", strings.Replace(base, "ro,", "ro, PORT=1445,", 1) + `}`, http.StatusBadRequest},
+		{"ip", strings.Replace(base, "ro,", "ip=10.0.0.9,", 1) + `}`, http.StatusBadRequest},
+		{"addr", strings.Replace(base, "ro,", "addr=10.0.0.9,", 1) + `}`, http.StatusBadRequest},
+		{"sec changed", strings.Replace(base, "ntlmssp", "none", 1) + `}`, http.StatusBadRequest},
+		{"sec removed", strings.Replace(base, ",sec=ntlmssp", "", 1) + `}`, http.StatusBadRequest},
+		{"to nfs", `{"name":"nas","protocol":"nfs","host":"evil.lan","remote_path":"/media"}`, http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rt, db := newTestRouterWithNetworkShareSecrets(t, &fakeNetworkShareSecretsSetter{})
+			cookie := loginTestSession(t, rt, db)
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/network-shares", base+`,"password":"pw"}`))
+			var created networkShareResource
+			if err := json.NewDecoder(rec.Body).Decode(&created); err != nil {
+				t.Fatal(err)
+			}
+			path := "/api/v1/network-shares/" + created.ID
+			rec = httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, path, tt.body))
+			if rec.Code != tt.want {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tt.want, rec.Body.String())
+			}
+			if tt.name != "to nfs" {
+				return
+			}
+			rec = httptest.NewRecorder()
+			back := strings.Replace(base, "nas.lan", "evil.lan", 1) + `}`
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, path, back))
+			if rec.Code != http.StatusBadRequest {
+				t.Errorf("back to cifs without a password = %d, want 400", rec.Code)
+			}
+		})
+	}
+}
+
 func TestHandleDeleteNetworkShare_Success(t *testing.T) {
 	setter := &fakeNetworkShareSecretsSetter{}
 	rt, db := newTestRouterWithNetworkShareSecrets(t, setter)

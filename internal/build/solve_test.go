@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	bkclient "github.com/moby/buildkit/client"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 // discardWriteCloser adapts io.Discard to io.WriteCloser so newSolveOpt
@@ -97,6 +99,9 @@ func TestNewSolveOpt(t *testing.T) {
 				t.Fatalf("newSolveOpt(context.Background(), ) unexpected error: %v", err)
 			}
 
+			if got := opt.FrontendAttrs["label:"+docker.ImageBuiltLabel]; got != builtLabelValue(tt.req.InstanceID) {
+				t.Errorf("built label = %q, want the instance", got)
+			}
 			if opt.Frontend != "dockerfile.v0" {
 				t.Errorf("Frontend = %q, want %q", opt.Frontend, "dockerfile.v0")
 			}

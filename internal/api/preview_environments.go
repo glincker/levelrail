@@ -224,6 +224,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		deployErr      error
 	)
 	static := isStaticPreviewSource(gs)
+	migrateService := previewName
 	runDeploy := func(domain string) (string, bool, error) {
 		if !static {
 			if err := rt.preGatePreviewContainer(ctx, appName, previewName, domain, policy); err != nil {
@@ -232,7 +233,9 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		}
 		switch {
 		case gs.ComposePath != "":
-			return rt.deployPreviewCompose(ctx, appName, previewName, gs, sourceDir, domain, vars)
+			used, public, err := rt.deployPreviewCompose(ctx, appName, previewName, gs, sourceDir, domain, vars)
+			migrateService = public
+			return used, false, err
 		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
 		case static:
@@ -313,7 +316,12 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes = append(notes, strategyNotes...)
 		var migrateNote string
 		if migrateErr == nil {
-			migrateNote, migrateErr = rt.runPreviewMigrate(ctx, previewName, policy, len(gs.Databases) > 0)
+			migratePolicy := policy
+			if gs.ComposePath != "" {
+				// A stack brings its own database, so the app's database strategy does not apply.
+				migratePolicy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
+			}
+			migrateNote, migrateErr = rt.runPreviewMigrate(ctx, migrateService, migratePolicy, len(gs.Databases) > 0)
 		}
 		if migrateErr != nil {
 			// Fail closed, but only a database this run created goes: an earlier push's seeded one stays.

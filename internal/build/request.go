@@ -72,6 +72,9 @@ type Request struct {
 
 	// CacheID names the app's own registry cache ref. Empty derives it from Tag.
 	CacheID string
+
+	// InstanceID is the control plane the image is labelled for. Set by the Router.
+	InstanceID string
 }
 
 func (r Request) cacheID() string { return SanitizeCacheID(r.CacheID, r.Tag) }

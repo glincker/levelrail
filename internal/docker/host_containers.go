@@ -227,6 +227,9 @@ func managedBy(labels map[string]string, instance string) string {
 		return ManagedOtherInstance
 	}
 	for k := range labels {
+		if k == ImageBuiltLabel {
+			continue
+		}
 		if strings.HasPrefix(k, hostReservedLabelPrefix) || strings.HasPrefix(k, "levelrail.") {
 			return ManagedPlatform
 		}

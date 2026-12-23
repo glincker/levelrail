@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -274,5 +275,87 @@ func TestAppUpdateKeepsReservedLabels(t *testing.T) {
 		if rec.Code != http.StatusOK || err != nil || got.Labels[spec.NoSharedEnvLabel] != "true" {
 			t.Fatalf("labels %q: %d %s, stored %v", labels, rec.Code, rec.Body.String(), got.Labels)
 		}
+	}
+}
+
+// failingComposeSaver fails the second service save, after the first one is live.
+type failingComposeSaver struct {
+	AppComposeStore
+	saves int
+}
+
+func (f *failingComposeSaver) SaveDesiredService(ctx context.Context, svc store.DesiredService) error {
+	if f.saves++; f.saves > 1 {
+		return errors.New("save failed")
+	}
+	return f.AppComposeStore.SaveDesiredService(ctx, svc)
+}
+
+func TestComposePreviewFailedFirstDeployLeavesNothing(t *testing.T) {
+	rt, db, cookie, _, repo := newComposeGitRouter(t)
+	if err := os.WriteFile(filepath.Join(repo, "docker", "compose.yml"), []byte(previewStackFile), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gs := connectStack(t, rt, db, cookie)
+	enableStackPreviews(t, db, &gs)
+	rt.builder = &sequencedBuilder{db: db}
+	saver := &failingComposeSaver{AppComposeStore: rt.appCompose}
+	rt.appCompose = saver
+
+	if status, msg := stackPullRequest(t, rt, gs, "opened"); status == http.StatusOK || saver.saves != 2 {
+		t.Fatalf("open = %d %q after %d saves, want a failure on the second", status, msg, saver.saves)
+	}
+	if left, err := db.ListServicesByApp(context.Background(), "stack-pr-7"); err != nil || len(left) != 0 {
+		t.Fatalf("services left running: %+v, %v", left, err)
+	}
+}
+
+func TestComposePreviewForkGetsNoRegistryMatch(t *testing.T) {
+	for _, tc := range []struct{ fork, allow, want bool }{{true, false, true}, {true, true, false}, {false, false, false}} {
+		rt, db, cookie, _, repo := newComposeGitRouter(t)
+		ctx := context.Background()
+		gs := connectStack(t, rt, db, cookie)
+		vars := previewEnvVars{PRNumber: 7, Fork: tc.fork, Policy: store.PreviewAppSettings{AppName: "stack", AllowForkSecrets: tc.allow}}
+		if _, _, err := rt.deployPreviewCompose(ctx, "stack", "stack-pr-7", gs, repo, "", vars); err != nil {
+			t.Fatal(err)
+		}
+		got, err := db.ListServicesByApp(ctx, "stack-pr-7")
+		if err != nil || len(got) == 0 {
+			t.Fatalf("services = %+v, %v", got, err)
+		}
+		for _, s := range got {
+			if blocked := s.Labels[spec.NoRegistryMatchLabel] != ""; blocked != tc.want {
+				t.Errorf("fork=%v allow=%v: %s blocked = %v, want %v", tc.fork, tc.allow, s.Name, blocked, tc.want)
+			}
+		}
+	}
+}
+
+func TestComposePreviewMigratesInThePublicService(t *testing.T) {
+	rt, db, cookie, _, repo := newComposeGitRouter(t)
+	ctx := context.Background()
+	if err := os.WriteFile(filepath.Join(repo, "docker", "compose.yml"), []byte(previewStackFile), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gs := connectStack(t, rt, db, cookie)
+	vars := previewEnvVars{PRNumber: 7, Policy: store.PreviewAppSettings{AppName: "stack"}}
+	if _, public, err := rt.deployPreviewCompose(ctx, "stack", "stack-pr-7", gs, repo, "", vars); err != nil || public != "" {
+		t.Fatalf("public = %q, %v, want none for a stack without a domain", public, err)
+	}
+	web, err := db.GetDesiredService(ctx, "stack-web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	web.Domains = []string{"stack.example.com"}
+	if err := db.SaveDesiredService(ctx, *web); err != nil {
+		t.Fatal(err)
+	}
+	if _, public, err := rt.deployPreviewCompose(ctx, "stack", "stack-pr-7", gs, repo, "", vars); err != nil || public != "stack-pr-7-web" {
+		t.Fatalf("public = %q, %v, want stack-pr-7-web", public, err)
+	}
+	s := store.DefaultPreviewAppSettings("stack")
+	s.MigrateCommand = "true"
+	if note, err := rt.runPreviewMigrate(ctx, "", s, false); err != nil || !strings.Contains(note, "skipped") {
+		t.Fatalf("no public service = %q, %v, want a skip note", note, err)
 	}
 }

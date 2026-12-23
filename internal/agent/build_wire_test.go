@@ -26,6 +26,7 @@ func TestBuildRequestWireRoundTrip(t *testing.T) {
 				NoCache:        true,
 				Cache:          build.CacheConfig{RegistryRef: "reg.example/cache:app", RegistryInsecure: true},
 				Network:        build.NetworkNone,
+				InstanceID:     "inst-1",
 			},
 		},
 		{
@@ -54,7 +55,7 @@ func TestBuildRequestWireRoundTrip(t *testing.T) {
 			want := tt.req
 			want.ContextDir = ""
 			if got.Kind != want.Kind || got.Tag != want.Tag || got.Target != want.Target ||
-				got.DockerfilePath != want.DockerfilePath || got.NoCache != want.NoCache || got.Cache != want.Cache {
+				got.DockerfilePath != want.DockerfilePath || got.NoCache != want.NoCache || got.InstanceID != want.InstanceID || got.Cache != want.Cache {
 				t.Errorf("round trip = %+v, want %+v", got, want)
 			}
 			if len(got.BuildArgs) != len(want.BuildArgs) {

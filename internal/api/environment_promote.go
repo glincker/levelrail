@@ -198,7 +198,7 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 			out := environmentPromotePreview{
 				ProjectID: plan.project.ID, From: toEnvironmentResource(plan.from), To: toEnvironmentResource(plan.to),
 				Apps: rows, EnvDiff: diffEffectiveEnv(effA, effB),
-				NeedsApproval: plan.to.Protected, NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
+				NeedsApproval: rt.deployNeedsApproval(r.Context(), plan.to), NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
 			}
 			for i, row := range rows {
 				if row.Status == bulkPromoteChanged {
@@ -272,7 +272,8 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	batchID := ""
-	if plan.to.Protected {
+	needsApproval := rt.deployNeedsApproval(r.Context(), plan.to)
+	if needsApproval {
 		id, err := store.NewDeployApprovalID()
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: mint batch id failed", err)
@@ -305,7 +306,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		soakUnmet := bulkSoakOverridden(req, gateSoak)
-		if plan.to.Protected {
+		if needsApproval {
 			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
 			if err != nil {
 				rt.internalError(w, "api: bulk promote: snapshot env failed", err, slog.String("source", src.Name))

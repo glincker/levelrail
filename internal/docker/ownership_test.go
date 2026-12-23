@@ -25,7 +25,7 @@ func TestCleanupLeavesWhatItCannotProveIsOurs(t *testing.T) {
 			}
 			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/images/json"):
-			_, _ = w.Write([]byte(`[{"Id":"ourimage","Labels":{"levelrail.image.built":"true"}},{"Id":"foreignimage","Labels":{"com.other":"x"}},{"Id":"pulledimage"}]`))
+			_, _ = w.Write([]byte(`[{"Id":"ourimage","Labels":{"levelrail.image.built":"me"}},{"Id":"otherinstance","Labels":{"levelrail.image.built":"you"}},{"Id":"legacyimage","Labels":{"levelrail.image.built":"true"}},{"Id":"foreignimage","Labels":{"com.other":"x"}},{"Id":"pulledimage"}]`))
 		case strings.HasSuffix(r.URL.Path, "/containers/json"):
 			_, _ = w.Write([]byte(`[]`))
 		case strings.HasSuffix(r.URL.Path, "/volumes"):
@@ -48,6 +48,21 @@ func TestCleanupLeavesWhatItCannotProveIsOurs(t *testing.T) {
 	unowned, err := c.ListUnownedAnonymousVolumes(context.Background())
 	if err != nil || len(unowned) != 2 {
 		t.Errorf("unowned = %+v, %v, want the two foreign volumes", unowned, err)
+	}
+}
+
+func TestImageOwnedNeedsAKnownInstance(t *testing.T) {
+	labels := map[string]string{ImageBuiltLabel: "me"}
+	if !(ImageRecord{Labels: labels, Instance: "me"}).Owned() {
+		t.Error("an image this instance built must be owned")
+	}
+	for _, r := range []ImageRecord{{Labels: labels}, {Labels: labels, Instance: "you"}, {Instance: "me"}, {}} {
+		if r.Owned() {
+			t.Errorf("%+v is owned, want left alone", r)
+		}
+	}
+	if LevelrailOwned(labels) {
+		t.Error("a container that only inherited the image label must not be ours")
 	}
 }
 

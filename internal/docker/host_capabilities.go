@@ -9,6 +9,7 @@ import (
 // keeps its data. Appliance kernels often lack CPU quota.
 type HostCapabilities struct {
 	CPUQuota      bool
+	CPUShares     bool
 	PidsLimit     bool
 	CgroupVersion string
 	StorageDriver string
@@ -22,7 +23,7 @@ func (c *Client) HostCapabilities(ctx context.Context) (HostCapabilities, error)
 		return HostCapabilities{}, fmt.Errorf("docker: info: %w", err)
 	}
 	return HostCapabilities{
-		CPUQuota: info.CPUCfsQuota && info.CPUCfsPeriod, PidsLimit: info.PidsLimit, CgroupVersion: info.CgroupVersion,
+		CPUQuota: info.CPUCfsQuota && info.CPUCfsPeriod, CPUShares: info.CPUShares, PidsLimit: info.PidsLimit, CgroupVersion: info.CgroupVersion,
 		StorageDriver: info.Driver, RootDir: info.DockerRootDir,
 	}, nil
 }

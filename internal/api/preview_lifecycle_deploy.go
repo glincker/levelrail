@@ -53,7 +53,7 @@ func (rt *Router) applyPreviewDatabaseStrategy(ctx context.Context, preview *sto
 // is true when this call created the preview database, so only that one may
 // be torn down on failure.
 func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview *store.PreviewEnvironment, appName, previewName string, gs store.GitSource, s store.PreviewAppSettings, ready bool) ([]string, bool, error) {
-	if len(gs.Services) > 0 || len(gs.Databases) > 0 {
+	if len(gs.Services) > 0 || len(gs.Databases) > 0 || gs.ComposePath != "" {
 		return nil, false, nil
 	}
 	switch s.DatabaseStrategy {

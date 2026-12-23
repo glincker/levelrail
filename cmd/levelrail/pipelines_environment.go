@@ -4,12 +4,14 @@ import (
 	"context"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // pipelineEnvironmentProtected looks the job's environment up by name in the
 // project that owns the app. A lookup error counts as not found, so the job waits.
-func pipelineEnvironmentProtected(db *store.DB) func(ctx context.Context, app, environment string) (bool, bool) {
+func pipelineEnvironmentProtected(db *store.DB, settings *runtimesettings.Service) func(ctx context.Context, app, environment string) (bool, bool) {
 	// ref: 3c41dab2a4d4
 	return func(ctx context.Context, app, environment string) (bool, bool) {
 		svc, err := db.GetDesiredService(ctx, app)
@@ -22,7 +24,8 @@ func pipelineEnvironmentProtected(db *store.DB) func(ctx context.Context, app, e
 		}
 		for _, e := range envs {
 			if strings.EqualFold(e.Name, environment) {
-				return e.Protected, true
+				held, err := api.DeployNeedsApproval(ctx, settings, e)
+				return held || err != nil, true
 			}
 		}
 		return true, false

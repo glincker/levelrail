@@ -308,6 +308,10 @@ func loadBuilder(ctx context.Context, logger *slog.Logger, db *store.DB, telemet
 	if recordOpt != nil {
 		routerOpts = append(routerOpts, recordOpt)
 	}
+	// An unknown id only means built images are never cleaned up; openDocker already warned.
+	if instanceID, ierr := db.GetOrCreateInstanceID(ctx); ierr == nil {
+		routerOpts = append(routerOpts, build.WithRouterInstance(instanceID))
+	}
 	router := engine.router(buildRunnerNodeSource(db, agentRegistry, hostReports), agent.NewBuildDispatcher(agentRegistry), build.WithRouterLogger(logger),
 		build.WithRouterQuery(buildRunnerQuery(db)),
 		build.WithRouterTransfer(newRegistryTransfer(logger).config(db, runtimesettings.New(db, os.LookupEnv), rawDockerCli, logger)),

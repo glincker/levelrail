@@ -74,8 +74,17 @@ func (rt *Router) moveToEnvironment(w http.ResponseWriter, r *http.Request, m en
 	if !ok {
 		return
 	}
-	if gate := protectedMoveEnvironment(source, target); gate.ID != "" {
-		if !m.confirm {
+	gate := protectedMoveEnvironment(source, target)
+	if gate.ID == "" && m.kind == environmentMoveApp {
+		// A move in or out would otherwise carry an unapproved release past the deploy hold.
+		if rt.riskyDeployGate(ctx, target) {
+			gate = target
+		} else if rt.riskyDeployGate(ctx, source) {
+			gate = source
+		}
+	}
+	if gate.ID != "" {
+		if gate.Protected && !m.confirm {
 			writeEnvironmentConfirmationRequired(w, gate)
 			return
 		}

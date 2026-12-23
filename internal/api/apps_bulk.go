@@ -408,7 +408,11 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 	}
 	switch req.Action {
 	case bulkActionRedeploy:
-		if env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID); err == nil && env.Protected {
+		if env, held, err := rt.protectedEnvironmentOf(ctx, svc.Name); err != nil {
+			return fail("approval check", err)
+		} else if held && !env.Protected {
+			return bulkStatusSkipped, "needs deploy approval: redeploy it individually to go through approval"
+		} else if held {
 			return bulkStatusSkipped, "protected environment: redeploy it individually to go through approval"
 		}
 		refusal, contractDone := rt.envContractDeployRefusal(ctx, &svc, rt.eventActor(r))
@@ -502,7 +506,7 @@ func (rt *Router) bulkSetEnvironment(ctx context.Context, value string, svc stor
 			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 			return bulkStatusError, "protected environment check failed"
 		}
-		if srcProtected || target.Protected {
+		if srcProtected || rt.deployNeedsApproval(ctx, target) {
 			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
 		}
 	}

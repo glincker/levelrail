@@ -317,7 +317,8 @@ func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.Response
 	return true
 }
 
-// composeProtectedEnvironment reports a compose app protected when any member's environment is.
+// composeProtectedEnvironment is protectedEnvironmentOf for a stack: one held member holds it,
+// and a protected member is reported first.
 func (rt *Router) composeProtectedEnvironment(ctx context.Context, appID string) (store.Environment, bool, error) {
 	members, err := rt.composeMembers(ctx, appID)
 	if errors.Is(err, store.ErrServiceNotFound) {
@@ -326,7 +327,7 @@ func (rt *Router) composeProtectedEnvironment(ctx context.Context, appID string)
 	if err != nil {
 		return store.Environment{}, false, fmt.Errorf("list compose members: %w", err)
 	}
-	var first store.Environment
+	var first, held store.Environment
 	for _, m := range members {
 		if m.EnvironmentID == "" {
 			continue
@@ -341,9 +342,15 @@ func (rt *Router) composeProtectedEnvironment(ctx context.Context, appID string)
 		if e.Protected {
 			return e, true, nil
 		}
+		if held.ID == "" && rt.deployNeedsApproval(ctx, e) {
+			held = e
+		}
 		if first.ID == "" {
 			first = e
 		}
+	}
+	if held.ID != "" {
+		return held, true, nil
 	}
 	return first, false, nil
 }

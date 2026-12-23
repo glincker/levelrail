@@ -105,10 +105,14 @@ func sanitizeImageTagPart(s string) string {
 // runPreviewMigrate runs the app's migrate command once in the preview's
 // container, which already carries the preview env and database. It returns a
 // note on success and an error carrying the masked output on failure; no
-// command configured is a quiet no-op.
+// command configured is a quiet no-op, and an empty name (a stack with no public
+// service) skips it with a note.
 func (rt *Router) runPreviewMigrate(ctx context.Context, previewName string, s store.PreviewAppSettings, appYAMLDatabases bool) (string, error) {
 	if s.MigrateCommand == "" {
 		return "", nil
+	}
+	if previewName == "" {
+		return "migration skipped: the stack has no public service to run it in", nil
 	}
 	if err := previewMigrateDatabaseGuard(s, appYAMLDatabases); err != nil {
 		return "", err

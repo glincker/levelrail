@@ -199,7 +199,7 @@ func TestClient_Prune_Live_RemovesOnlyGenuineGarbage(t *testing.T) {
 		t.Fatalf("list dangling images after prune: %v", err)
 	}
 	for _, img := range images {
-		if img.ID == inUseImage.ID || !LevelrailOwned(img.Labels) {
+		if img.ID == inUseImage.ID || img.Labels[ImageBuiltLabel] != c.instanceLabelValue {
 			// The underlying content is still present (tagged as
 			// nginx:alpine and in use), it must not show up as a
 			// dangling leftover under a different identity.

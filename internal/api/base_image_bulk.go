@@ -167,7 +167,7 @@ func (rt *Router) needsRiskyApproval(ctx context.Context, svc store.DesiredServi
 	if err != nil {
 		return false, fmt.Errorf("load environment: %w", err)
 	}
-	return rt.riskyDeployGate(ctx, env), nil
+	return rt.deployNeedsApproval(ctx, env), nil
 }
 
 // supersedeRebuilds replaces the queued bulk rebuild of name with the newer deploy newID.

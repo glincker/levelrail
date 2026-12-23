@@ -100,7 +100,11 @@ func printHostFacts(out io.Writer, ob apiclient.NodeOnboarding) {
 	}
 	if c := ob.DockerCapabilities; c != nil {
 		_, _ = fmt.Fprintf(out, "docker:   cpu_quota=%t pids_limit=%t cgroup=%s driver=%s root=%s\n", c.CPUQuota, c.PidsLimit, dash(c.CgroupVersion), dash(c.StorageDriver), dash(c.RootDir))
-		if !c.CPUQuota {
+		switch {
+		case c.CPUQuota:
+		case c.NoCPUShares:
+			_, _ = fmt.Fprintln(out, "          this kernel has no CPU quota and no CPU shares: CPU limits are not enforced")
+		default:
 			_, _ = fmt.Fprintln(out, "          this kernel has no CPU quota: CPU limits apply as relative weights, not hard caps")
 		}
 	}

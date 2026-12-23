@@ -74,6 +74,10 @@ type composePreview struct {
 	cpu    float64
 	// project is the production stack's, for policy, signature, quota and registry scope.
 	project string
+	// noRegistryMatch keeps stored registry credentials away from the preview's image pulls.
+	noRegistryMatch bool
+	// leftover lists what the cleanup of a failed first deploy could not remove.
+	leftover []string
 	// caps bound the whole preview, not one service.
 	maxServices int
 	maxMemory   int64
@@ -135,6 +139,9 @@ func (p *composePreview) shape(services []store.DesiredService) error {
 			labels = map[string]string{}
 		}
 		labels[spec.NoSharedEnvLabel] = "true"
+		if p.noRegistryMatch {
+			labels[spec.NoRegistryMatchLabel] = "true"
+		}
 		d.Labels = labels
 		env := make(map[string]string, len(d.Env)+len(p.env))
 		for k, v := range d.Env {
@@ -221,25 +228,26 @@ func composePublicKey(appName string, members []store.DesiredService, body []byt
 
 // deployPreviewCompose applies the pull request's compose file under previewName, so service,
 // network, volume and generated secret names are its own. No production env is passed in.
-func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName string, gs store.GitSource, sourceDir, wantDomain string, vars previewEnvVars) (string, bool, error) {
+// It returns the preview's host and the name of its public service, "" when it has none.
+func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName string, gs store.GitSource, sourceDir, wantDomain string, vars previewEnvVars) (usedDomain, publicService string, err error) {
 	body, err := rt.readRepoComposeFile(ctx, sourceDir, gs.ComposePath)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	if err := checkRepoComposeKeys(body); err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	members, err := rt.composeMembers(ctx, appName)
 	if err != nil {
-		return "", false, fmt.Errorf("load the services of %q: %w", appName, err)
+		return "", "", fmt.Errorf("load the services of %q: %w", appName, err)
 	}
 	project, err := rt.composeParentProject(members)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	public, err := composePublicKey(appName, members, body)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	domain := wantDomain
 	if public == "" {
@@ -255,10 +263,11 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 		env["PREVIEW_URL"] = u
 	}
 	p := &composePreview{name: previewName, public: public, domain: domain, env: env, memory: previewMemoryBytes(memory), cpu: cpu,
-		project:     project,
-		maxServices: rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxServices),
-		maxMemory:   int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxMemoryMiB)) * bytesPerMiB,
-		maxNanoCPUs: int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxCPUMillis)) * nanoCPUsPerMilli,
+		project:         project,
+		noRegistryMatch: !previewInheritsEnv(vars.Fork, vars.Policy),
+		maxServices:     rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxServices),
+		maxMemory:       int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxMemoryMiB)) * bytesPerMiB,
+		maxNanoCPUs:     int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxCPUMillis)) * nanoCPUsPerMilli,
 	}
 
 	// Same claim limits as a push deploy: there is no signed-in caller to authorize more.
@@ -270,12 +279,16 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 		interpEnv: env, preview: p,
 	})
 	if !ok {
-		return "", false, fmt.Errorf("compose deploy refused: %s", importErrorText(rec.Body.Bytes()))
+		reason := "compose deploy refused: " + importErrorText(rec.Body.Bytes())
+		if len(p.leftover) > 0 {
+			reason = cleanupPendingReason(reason, p.leftover)
+		}
+		return "", "", errors.New(reason)
 	}
 	for _, s := range resp.Services {
 		if s.Name == previewName+"-"+public {
-			return domain, false, nil
+			return domain, s.Name, nil
 		}
 	}
-	return "", false, nil
+	return "", "", nil
 }

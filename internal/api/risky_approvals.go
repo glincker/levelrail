@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -20,13 +22,56 @@ func (rt *Router) riskyProject(ctx context.Context, projectID string) bool {
 	if projectID == "" || rt.runtimeSettings == nil {
 		return false
 	}
-	return slices.Contains(rt.runtimeSettings.List(ctx, runtimesettings.KeyApprovalsRiskyProjects), projectID)
+	ids, err := rt.runtimeSettings.ListChecked(ctx, runtimesettings.KeyApprovalsRiskyProjects)
+	if err != nil {
+		// An unreadable list keeps the approval step instead of skipping it.
+		rt.logger.Error("api: read approval projects failed", slog.String("error", err.Error()), slog.String("project_id", projectID))
+		return true
+	}
+	return slices.Contains(ids, projectID)
 }
 
 // riskyDeployGate returns the production environment of an opted in project, so a
 // deploy there waits for approval like a protected one.
 func (rt *Router) riskyDeployGate(ctx context.Context, env store.Environment) bool {
-	return env.ID != "" && strings.EqualFold(env.Name, "production") && rt.riskyProject(ctx, env.ProjectID)
+	if env.ID == "" || rt.runtimeSettings == nil {
+		return false
+	}
+	env.Protected = false
+	held, err := DeployNeedsApproval(ctx, rt.runtimeSettings, env)
+	if err != nil {
+		rt.logger.Error("api: check deploy approval failed, holding", slog.String("error", err.Error()), slog.String("environment_id", env.ID))
+	}
+	return held || err != nil
+}
+
+// deployNeedsApproval is the one test for whether a deploy into env waits for approval.
+func (rt *Router) deployNeedsApproval(ctx context.Context, env store.Environment) bool {
+	return env.Protected || rt.riskyDeployGate(ctx, env)
+}
+
+// DeployNeedsApproval is deployNeedsApproval for callers outside this package; an
+// unreadable setting is an error, so the caller refuses.
+func DeployNeedsApproval(ctx context.Context, settings *runtimesettings.Service, env store.Environment) (bool, error) {
+	if env.Protected {
+		return true, nil
+	}
+	if env.ProjectID == "" || !strings.EqualFold(env.Name, "production") {
+		return false, nil
+	}
+	ids, err := settings.ListChecked(ctx, runtimesettings.KeyApprovalsRiskyProjects)
+	if err != nil {
+		return false, fmt.Errorf("read approval projects: %w", err)
+	}
+	return slices.Contains(ids, env.ProjectID), nil
+}
+
+// approvalStateText names why env holds deploys, for refusal messages.
+func approvalStateText(env store.Environment) string {
+	if env.Protected {
+		return "this app is in a protected environment: "
+	}
+	return "deploys to this app's production environment need approval: "
 }
 
 // riskyAppGate resolves the app's environment and returns it when the app's project opted in.

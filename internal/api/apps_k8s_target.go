@@ -190,7 +190,7 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 	if envID != "" && rt.environments != nil {
-		if env, err := rt.environments.GetEnvironment(ctx, envID); err == nil && env.Protected {
+		if env, err := rt.environments.GetEnvironment(ctx, envID); err == nil && rt.deployNeedsApproval(ctx, env) {
 			writeError(w, http.StatusConflict, "the default environment is protected: create the app in an unprotected environment first")
 			return
 		}

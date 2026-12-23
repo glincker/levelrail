@@ -3,6 +3,7 @@
   "title": "Editar {{name}}",
   "description": "Las apps que montan este recurso usan los nuevos valores en su próximo despliegue.",
   "passwordHint": "Déjalo en blanco para conservar la contraseña actual.",
+  "passwordAgain": "Vuelve a escribir la contraseña: se enviaría a otro servidor o de otra forma.",
   "submit": "Guardar cambios",
   "saved": "{{name}} guardado."
 }
