@@ -11,6 +11,10 @@
     "noContainer": "このアプリには実行中のコンテナがないため、ストリームするものがありません。",
     "deploy": "デプロイする"
   },
+  "baseImageBanner": {
+    "title": "古いベースイメージを使うアプリ: {{count}}",
+    "action": "すべて再ビルド"
+  },
   "bulkBar": {
     "region": "一括操作",
     "selected": "{{count}}件選択中",
@@ -42,7 +46,8 @@
       "remove-tag": "タグを削除",
       "set-environment": "環境を設定",
       "move-to-project": "プロジェクトへ移動",
-      "delete": "削除"
+      "delete": "削除",
+      "rebuild-base-image": "ベースイメージを再ビルド"
     },
     "value": {
       "add-tag": "タグ(keyまたはkey:value)",

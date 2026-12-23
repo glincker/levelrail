@@ -26,7 +26,9 @@ const (
 
 // HeldRequest is what a held deploy needs to be replayed after its freeze.
 type HeldRequest struct {
-	Kind        string    `json:"kind"`
+	Kind string `json:"kind"`
+	// BulkRebuild marks a bulk base image rebuild, which the queue starts a few at a time.
+	BulkRebuild bool      `json:"bulk_rebuild,omitempty"`
 	Image       string    `json:"image,omitempty"`
 	CheckoutRef string    `json:"checkout_ref,omitempty"`
 	CommitLabel string    `json:"commit_label,omitempty"`

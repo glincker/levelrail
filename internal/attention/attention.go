@@ -120,6 +120,7 @@ const (
 	KindBuildQueuePaused        = "build_queue_paused"
 	KindEnvChanged              = "env_changed"
 	KindLogBudgetNear           = "log_budget_near"
+	KindBaseImageRebuild        = "base_image_rebuild"
 )
 
 func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []Item {

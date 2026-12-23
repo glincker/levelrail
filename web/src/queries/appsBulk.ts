@@ -14,6 +14,7 @@ export type BulkAction =
   | 'delete'
   | 'scale'
   | 'rollback'
+  | 'rebuild-base-image'
   | 'set-memory'
   | 'set-cpu'
   | 'set-env'

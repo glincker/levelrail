@@ -234,7 +234,7 @@ func (rt *Router) handleRebuildBaseImage(w http.ResponseWriter, r *http.Request)
 	if !ok || rt.refuseNodeCritical(ctx, w, st.svc, st.svc.Image, store.DeployAttemptSourceManual) {
 		return
 	}
-	id, err := rt.queueBaseRebuild(ctx, st, note)
+	id, err := rt.queueBaseRebuild(ctx, st, note, false)
 	if errors.Is(err, errBaseRebuildRaced) {
 		writeError(w, http.StatusConflict, baseRebuildMessages[baseRebuildPending])
 		return
@@ -250,7 +250,7 @@ func (rt *Router) handleRebuildBaseImage(w http.ResponseWriter, r *http.Request)
 var errBaseRebuildRaced = errors.New("a newer deploy started first")
 
 // queueBaseRebuild orders itself with webhook and poller enqueues, as the lost image rebuild does.
-func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, freezeNote string) (string, error) {
+func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, freezeNote string, bulk bool) (string, error) {
 	rt.gitEnqueueMu.Lock()
 	defer rt.gitEnqueueMu.Unlock()
 	var cursor store.DeployCursor
@@ -264,8 +264,8 @@ func (rt *Router) queueBaseRebuild(ctx context.Context, st baseImageState, freez
 	}
 	bg := withRerunOf(context.WithoutCancel(ctx), st.built.ID)
 	hr := deploy.HeldRequest{
-		Kind: deploy.HeldKindGit, CheckoutRef: st.built.CommitSHA, CommitLabel: st.built.CommitSHA, CommitSHA: st.built.CommitSHA,
-		Branch: st.built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt, FreezeNote: freezeNote, ForceFresh: true,
+		Kind: deploy.HeldKindGit, Image: st.svc.Image, CheckoutRef: st.built.CommitSHA, CommitLabel: st.built.CommitSHA, CommitSHA: st.built.CommitSHA,
+		Branch: st.built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt, FreezeNote: freezeNote, ForceFresh: true, BulkRebuild: bulk,
 	}
 	rt.buildStartMu.Lock()
 	if rt.newerDeployStarting(bg, st.svc.Name) {

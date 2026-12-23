@@ -43,7 +43,7 @@ levelrail-cli apps bulk set-environment staging --env development
 levelrail-cli apps bulk delete --tag scratch
 ```
 
-Actions: `redeploy`, `restart`, `stop`, `start`, `add-tag`, `remove-tag`, `set-environment`, `move-to-project`, `delete`, `scale`, `rollback`, `set-memory`, `set-cpu` and `set-env`. The last three take `512Mi`, `0.5` and `KEY=VALUE`; a raise is checked against project and team quota, and `--dry-run` shows each app's before and after.
+Actions: `redeploy`, `restart`, `stop`, `start`, `add-tag`, `remove-tag`, `set-environment`, `move-to-project`, `delete`, `scale`, `rollback`, `rebuild-base-image`, `set-memory`, `set-cpu` and `set-env`. The last three take `512Mi`, `0.5` and `KEY=VALUE`; a raise is checked against project and team quota, and `--dry-run` shows each app's before and after.
 
 `POST /api/v1/apps/bulk` takes `action`, one of `names`, `tag` or `environment`, an optional `value`, and `dry_run`. It always answers **207** with one result per app:
 
@@ -59,6 +59,17 @@ Actions: `redeploy`, `restart`, `stop`, `start`, `add-tag`, `remove-tag`, `set-e
 Each app is authorized on its own against your abilities and IAM policies, so a denied app never blocks the rest and is never silently dropped. Up to `APP_BULK_CONCURRENCY` (default 4) apps run at once, and a request may name at most `APP_BULK_MAX_APPS` (default 200).
 
 `delete` needs `confirm_names` equal to the exact set of target apps. The dashboard and CLI run a dry run first and fill it from the list you confirmed. Every deleted app gets its own audit log entry. `redeploy` skips apps in protected environments, so approval flows are never bypassed in bulk.
+
+### Rebuild after a base image fix
+
+When a base image tag moves, the attention feed lists the apps built on the old one, and the Apps page offers **Rebuild all**. From the CLI:
+
+```bash
+levelrail-cli apps bulk rebuild-base-image --dry-run
+levelrail-cli apps bulk rebuild-base-image
+```
+
+Without a selector this covers every such app you may deploy. Each one rebuilds its running commit without cache, through the normal health gate, and `bulk.concurrency` builds run at a time. Other deploys start first and rebuilds leave one deploy slot free when the cap is above one. Apps that are protected, in a protected environment, inside a deploy freeze, waiting on a second admin approval, already deploying, or without a single git source are skipped with the reason. A rebuild still waiting in the queue is replaced by any newer deploy of its app, and canceled if the running image changes (for example by a rollback) or the app becomes protected.
 
 The MCP server exposes `bulk_apps` (mutating) and `bulk_delete_apps` (destructive, gated like other destructive tools).
 

@@ -11,6 +11,10 @@
     "noContainer": "此应用没有运行中的容器，因此没有可流式查看的内容。",
     "deploy": "去部署"
   },
+  "baseImageBanner": {
+    "title": "使用过期基础镜像的应用: {{count}}",
+    "action": "全部重新构建"
+  },
   "bulkBar": {
     "region": "批量操作",
     "selected": "已选择 {{count}} 项",
@@ -42,7 +46,8 @@
       "remove-tag": "移除标签",
       "set-environment": "设置环境",
       "move-to-project": "移动到项目",
-      "delete": "删除"
+      "delete": "删除",
+      "rebuild-base-image": "重新构建基础镜像"
     },
     "value": {
       "add-tag": "标签（key 或 key:value）",

@@ -26,7 +26,7 @@ func init() {
 	registerLimit(Definition{
 		Key: KeyBulkConcurrency, Category: CategoryDeploys, Default: "4", Env: "APP_BULK_CONCURRENCY", Apply: ApplyLive,
 		Title:       "Bulk actions: apps run at once",
-		Description: "How many apps one bulk action works on at the same time, within a wave. From 1 to 32. The next wave uses a changed value.",
+		Description: "How many apps one bulk action works on at the same time, within a wave, and how many builds of a bulk base image rebuild run at once. From 1 to 32. The next wave or queue decision uses a changed value.",
 	}, 1, 32)
 	registerLimit(Definition{
 		Key: KeyBulkConfirmAbove, Category: CategoryDeploys, Default: "10", Env: "APP_BULK_CONFIRM_ABOVE", Apply: ApplyLive,

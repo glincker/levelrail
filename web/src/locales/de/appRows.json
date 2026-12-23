@@ -11,6 +11,10 @@
     "noContainer": "Für diese App läuft kein Container, daher gibt es nichts zu streamen.",
     "deploy": "Jetzt deployen"
   },
+  "baseImageBanner": {
+    "title": "Apps mit veraltetem Basis-Image: {{count}}",
+    "action": "Alle neu bauen"
+  },
   "bulkBar": {
     "region": "Sammelaktionen",
     "selected": "{{count}} ausgewählt",
@@ -42,7 +46,8 @@
       "remove-tag": "Tag entfernen",
       "set-environment": "Umgebung festlegen",
       "move-to-project": "In Projekt verschieben",
-      "delete": "Löschen"
+      "delete": "Löschen",
+      "rebuild-base-image": "Basis-Image neu bauen"
     },
     "value": {
       "add-tag": "Tag (Schlüssel oder Schlüssel:Wert)",

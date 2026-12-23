@@ -58,6 +58,7 @@ const MORE: { value: BulkAction; needsValue: boolean }[] = [
   { value: 'set-cpu', needsValue: true },
   { value: 'set-env', needsValue: true },
   { value: 'rollback', needsValue: false },
+  { value: 'rebuild-base-image', needsValue: false },
   { value: 'delete', needsValue: false },
 ]
 
@@ -135,7 +136,7 @@ function ResultList({ results }: { results: BulkAppResult[] }) {
   )
 }
 
-function BulkDialog({
+export function BulkDialog({
   action,
   value,
   names,

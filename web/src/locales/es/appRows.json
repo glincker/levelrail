@@ -11,6 +11,10 @@
     "noContainer": "No hay ningun contenedor en ejecucion para esta app, asi que no hay nada que mostrar.",
     "deploy": "Desplegar"
   },
+  "baseImageBanner": {
+    "title": "Aplicaciones con una imagen base desactualizada: {{count}}",
+    "action": "Reconstruir todas"
+  },
   "bulkBar": {
     "region": "Acciones en bloque",
     "selected": "{{count}} seleccionadas",
@@ -42,7 +46,8 @@
       "remove-tag": "Quitar etiqueta",
       "set-environment": "Asignar entorno",
       "move-to-project": "Mover a proyecto",
-      "delete": "Eliminar"
+      "delete": "Eliminar",
+      "rebuild-base-image": "Reconstruir imagen base"
     },
     "value": {
       "add-tag": "Etiqueta (clave o clave:valor)",

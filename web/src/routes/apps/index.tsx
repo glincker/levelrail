@@ -42,6 +42,11 @@ const BulkActionsBar = lazy(() =>
   })),
 )
 import { AppsFilterBar } from '../../components/AppsFilterBar'
+const BaseImageRebuildBanner = lazy(() =>
+  import('../../components/apps/BaseImageRebuildBanner').then((m) => ({
+    default: m.BaseImageRebuildBanner,
+  })),
+)
 const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
 )
@@ -458,6 +463,9 @@ function AppListPage() {
           <ListKeyboardHint open={hintOpen} onClose={closeHint} />
         </div>
       ) : null}
+      <Suspense fallback={null}>
+        <BaseImageRebuildBanner canAct={canDeploy} />
+      </Suspense>
       {noApps ? (
         <AppsFirstRun />
       ) : pages.isPending ? (
