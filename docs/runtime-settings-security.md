@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 264 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 266 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -263,6 +263,8 @@ description: The 264 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `fixit.auto_max_reclaim_gb` | `50` | Most gigabytes one fix may remove without a click. A larger cleanup is refused and reported. From 1 to 10000. | int; value must be between 1 and 10000; seed `APP_FIXIT_AUTO_MAX_RECLAIM_GB` |
+| `fixit.auto_max_targets` | `25` | Most things one fix may change without a click. A larger set is refused and reported. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_FIXIT_AUTO_MAX_TARGETS` |
 | `fixit.max_per_hour` | `0` | Most times one fix may be applied per hour. 0 keeps the built-in cap. Read when the fix engine starts, so a change needs a restart. | int; value must be between 0 and 1000; seed `APP_FIXIT_MAX_PER_HOUR`; needs a restart |
 
 ## git

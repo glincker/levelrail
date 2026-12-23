@@ -11,5 +11,6 @@ Usage:
   levelrail-cli fixes list [--subject S] [--all]
   levelrail-cli fixes preview <id>
   levelrail-cli fixes apply <id> [--param k=v] [--yes]
+  levelrail-cli fixes auto [list|enable <id>|disable <id>]
 ```
 

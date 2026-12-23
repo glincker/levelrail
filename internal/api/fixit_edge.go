@@ -64,7 +64,7 @@ func (rt *Router) trustedProxiesFix() fixit.Fix {
 		ID: "settings.ingress.trusted_proxies", CheckID: "trusted_proxies", Subject: SubjectSettings, Kind: fixit.KindAuto,
 		Title: "Trust the proxy in front of this server",
 		Why:   "Requests arrive through a proxy, so apps and per-visitor limits see the proxy address instead of the real visitor.",
-		Risk:  fixit.RiskSafe, Reversible: true, Needs: AbilityRoot,
+		Risk:  fixit.RiskSafe, Reversible: true, Needs: AbilityRoot, NoStanding: true,
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			a := fixit.Applicability{Changes: []fixit.Change{}}
 			if rt.edgeStore() == nil || rt.trustedProxiesActive(ctx) {

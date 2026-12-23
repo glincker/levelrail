@@ -10,6 +10,8 @@ const (
 	KeyMaxTagsPerApp                 = "tags.max_per_app"
 	KeyMaxTagsPerResource            = "tags.max_per_resource"
 	KeyFixitMaxPerHour               = "fixit.max_per_hour"
+	KeyFixitAutoMaxTargets           = "fixit.auto_max_targets"
+	KeyFixitAutoMaxReclaimGB         = "fixit.auto_max_reclaim_gb"
 	KeyDeployApprovalClaimTimeoutSec = "deploy.approval_claim_timeout_seconds"
 	KeyApproveDigestCheckTimeoutSec  = "deploy.approve_digest_check_timeout_seconds"
 	KeyGitAccessCacheTTL             = "git.access_cache_ttl_seconds"
@@ -93,6 +95,16 @@ func init() {
 		Title:       "Fix-it applies per hour",
 		Description: "Most times one fix may be applied per hour. 0 keeps the built-in cap. Read when the fix engine starts, so a change needs a restart.",
 	}, 0, 1000)
+	registerLimit(Definition{
+		Key: KeyFixitAutoMaxTargets, Category: CategorySecurity, Default: "25", Env: "APP_FIXIT_AUTO_MAX_TARGETS", Apply: ApplyLive,
+		Title:       "Automatic fix target limit",
+		Description: "Most things one fix may change without a click. A larger set is refused and reported. From 1 to 1000.",
+	}, 1, 1000)
+	registerLimit(Definition{
+		Key: KeyFixitAutoMaxReclaimGB, Category: CategorySecurity, Default: "50", Env: "APP_FIXIT_AUTO_MAX_RECLAIM_GB", Apply: ApplyLive,
+		Title:       "Automatic cleanup size limit",
+		Description: "Most gigabytes one fix may remove without a click. A larger cleanup is refused and reported. From 1 to 10000.",
+	}, 1, 10000)
 	registerLimit(Definition{
 		Key: KeyDeployApprovalClaimTimeoutSec, Category: CategoryDeploys, Default: "900", Env: "APP_DEPLOY_APPROVAL_CLAIM_TIMEOUT_SECONDS", Apply: ApplyLive,
 		Title:       "Deploy approval claim timeout",

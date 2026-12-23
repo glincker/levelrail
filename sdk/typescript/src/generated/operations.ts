@@ -1702,6 +1702,8 @@ export const operations = {
   handleDisableHostFirewall: ["POST","/api/v1/firewall/host/disable",1,0],
   handleEnableHostFirewall: ["POST","/api/v1/firewall/host/enable",1,0],
   handleListFixes: ["GET","/api/v1/fixes",0,0],
+  handleListFixStanding: ["GET","/api/v1/fixes/standing",0,0],
+  handleSetFixStanding: ["PUT","/api/v1/fixes/standing",1,0],
   handleApplyFix: ["POST","/api/v1/fixes/{id}/apply",1,0],
   handlePreviewFix: ["POST","/api/v1/fixes/{id}/preview",1,0],
   handleEvaluateFeatureFlag: ["GET","/api/v1/flags/evaluate/{key}",0,0],

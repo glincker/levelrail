@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3218 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3220 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1983,6 +1983,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/firewall/host/disable", Ability: "AbilityRoot", Group: "Other", Handler: "handleDisableHostFirewall", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/host/enable", Ability: "AbilityRoot", Group: "Other", Handler: "handleEnableHostFirewall", Description: ""},
 	{Method: "GET", Path: "/api/v1/fixes", Ability: "AbilityRead", Group: "Other", Handler: "handleListFixes", Description: ""},
+	{Method: "GET", Path: "/api/v1/fixes/standing", Ability: "AbilityRead", Group: "Other", Handler: "handleListFixStanding", Description: "Lists which safe fixes may apply without a click."},
+	{Method: "PUT", Path: "/api/v1/fixes/standing", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetFixStanding", Description: "A standing approval lets a fix change the host unattended, so only root grants it."},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyFix", Description: "Fixes prune Docker data, write settings and re-verify host state, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewFix", Description: ""},
 	{Method: "GET", Path: "/api/v1/fleet-audit", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetAudit", Description: "Host port map and apps missing limits, probes or a pinned image tag."},

@@ -619,6 +619,7 @@ func (s *bootState) startSchedulers() {
 	footprint.Schedule(ctx, "image update check", imageupdate.IntervalFromEnv(logger), logger, imageUpdateScheduler.Tick)
 
 	apiRouter.StartAdvisorAutoApply(ctx)
+	apiRouter.StartFixitStanding(ctx)
 
 	go apiRouter.RunCertWatchdog(ctx)
 

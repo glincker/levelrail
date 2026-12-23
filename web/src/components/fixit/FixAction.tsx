@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { claimAutoApply } from '../../lib/fixAutoApply'
 import { FixCli } from './FixCli'
+import { StandingToggle } from './StandingToggle'
 import { formatBytes } from '../../lib/format'
 import {
   useApplyFix,
@@ -243,6 +244,7 @@ export function FixAction({
                 </p>
               ) : null}
               {result ? <FixResultLine result={result} /> : null}
+              {auto ? <StandingToggle fixId={fix.id} /> : null}
               {fix.command && !auto ? (
                 <FixCli steps={[{ command: fix.command }]} />
               ) : null}
@@ -359,6 +361,7 @@ export function FixAction({
             {apply.isPending ? t('rechecking') : t('recheck')}
           </Button>
         ) : null}
+        {auto ? <StandingToggle fixId={fix.id} /> : null}
       </div>
 
       {apply.isError ? (

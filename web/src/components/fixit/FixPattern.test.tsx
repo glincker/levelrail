@@ -69,6 +69,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
+// Apply requests only: the standing approval toggle also reads its own list.
+function applyCalls() {
+  return fetchMock.mock.calls.filter(
+    ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+  ).length
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -109,10 +116,10 @@ describe('fix pattern anatomy', () => {
   it('auto-applies a safe reversible fix once on load', async () => {
     const { rerender } = render(wrap(<FixAction fix={base} autoApply />))
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(applyCalls()).toBe(1)
     })
     rerender(wrap(<FixAction fix={base} autoApply />))
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(applyCalls()).toBe(1)
   })
 
   it.each([
@@ -124,12 +131,12 @@ describe('fix pattern anatomy', () => {
   ])('does not auto-apply a %s fix', async (_name, patch) => {
     render(wrap(<FixAction fix={{ ...base, ...patch }} autoApply />))
     await new Promise((r) => setTimeout(r, 20))
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(applyCalls()).toBe(0)
   })
 
   it('does not auto-apply without the autoApply opt in', async () => {
     render(wrap(<FixAction fix={base} />))
     await new Promise((r) => setTimeout(r, 20))
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(applyCalls()).toBe(0)
   })
 })

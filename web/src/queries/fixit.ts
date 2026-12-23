@@ -131,6 +131,58 @@ export function useFixForCheck(checkId: string): Fix | undefined {
   return data?.find((f) => f.check_id === target && f.failing)
 }
 
+export interface StandingFix {
+  fix_id: string
+  title: string
+  enabled: boolean
+  status?: 'applying' | 'applied' | 'refused' | 'stopped'
+  message?: string
+  applied_at?: string
+}
+
+const standingKey = [...fixKeys.all, 'standing'] as const
+
+export function useStandingFixes() {
+  return useQuery({
+    queryKey: standingKey,
+    queryFn: async (): Promise<StandingFix[]> => {
+      const res = await fetch('/api/v1/fixes/standing')
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `fetch fixes failed: ${res.status}`),
+        )
+      }
+      return ((await res.json()) as { fixes?: StandingFix[] }).fixes ?? []
+    },
+    staleTime: 10_000,
+    retry: false,
+  })
+}
+
+export function useSetStandingFix() {
+  const qc = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: async (vars: { fixId: string; enabled: boolean }) => {
+      const res = await fetch('/api/v1/fixes/standing', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fix_id: vars.fixId, enabled: vars.enabled }),
+      })
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `save failed: ${res.status}`),
+        )
+      }
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: standingKey })
+    },
+  })
+}
+
 export function useApplyFix() {
   const qc = useQueryClient()
   return useMutation({

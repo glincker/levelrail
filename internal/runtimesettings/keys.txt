@@ -819,6 +819,8 @@ events.docker_max_per_second
 events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window
+fixit.auto_max_reclaim_gb
+fixit.auto_max_targets
 fixit.max_per_hour
 fixit.repair_max_attempts
 fixit.repair_settle_seconds

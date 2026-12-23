@@ -9,6 +9,7 @@ import {
 import { StatusHero, type Tone } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { DoctorFixAll } from './DoctorFixAll'
+import { StandingFixList } from '../fixit/StandingToggle'
 import type { SeverityCounts } from '../../lib/doctorModel'
 import { cn } from '@/lib/utils'
 
@@ -104,6 +105,7 @@ export function DoctorSummary({
         </div>
       ) : null}
       {running ? null : <DoctorFixAll onDone={onRerun} />}
+      <StandingFixList />
     </StatusHero>
   )
 }

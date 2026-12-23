@@ -154,6 +154,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_RESERVED_PREFIXES` | [`env.reserved_prefixes`](/runtime-settings-security#env) | `LEVELRAIL_` |
 | `APP_ENV_VALUE_MAX_BYTES` | [`env.value_max_bytes`](/runtime-settings-security#env) | `65536` |
 | `APP_FIREWALL_CONFIRM_WINDOW` | [`firewall.confirm_window`](/runtime-settings-security#firewall) | `60s` |
+| `APP_FIXIT_AUTO_MAX_RECLAIM_GB` | [`fixit.auto_max_reclaim_gb`](/runtime-settings-security#fixit) | `50` |
+| `APP_FIXIT_AUTO_MAX_TARGETS` | [`fixit.auto_max_targets`](/runtime-settings-security#fixit) | `25` |
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings-security#fixit) | `0` |
 | `APP_GITHUB_SHARED_APP_SLUG` | [`git.github_shared_app_slug`](/runtime-settings-security#git) | empty |
 | `APP_GITHUB_SHARED_CLIENT_ID` | [`git.github_shared_client_id`](/runtime-settings-security#git) | empty |

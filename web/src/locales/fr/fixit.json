@@ -119,5 +119,13 @@
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "standing": {
+    "off": "Auto désactivé",
+    "on": "Auto activé",
+    "applied": "Appliqué automatiquement",
+    "refused": "Auto refusé",
+    "stopped": "Auto arrêté",
+    "label": "Appliquer automatiquement : {{title}}"
+  }
 }

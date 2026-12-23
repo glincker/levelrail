@@ -117,5 +117,13 @@
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "standing": {
+    "off": "自動オフ",
+    "on": "自動オン",
+    "applied": "自動適用済み",
+    "refused": "自動適用を拒否",
+    "stopped": "自動適用を停止",
+    "label": "自動で適用: {{title}}"
+  }
 }

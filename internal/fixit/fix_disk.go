@@ -60,6 +60,7 @@ func DiskFix(d DiskDeps) Fix {
 			add("Build cache", r.BuildCacheBytes)
 			if n := len(r.OrphanNetworks); n > 0 {
 				a.Changes = append(a.Changes, Change{Label: "Orphaned networks", Detail: fmt.Sprintf("%d network(s)", n)})
+				a.Targets = len(a.Changes) - 1 + n
 			}
 			if len(a.Changes) == 0 {
 				a.Kind = KindManual

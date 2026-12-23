@@ -3447,6 +3447,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/external-apps/{name}/volumes | AbilityRoot | handleListExternalAppVolumes |
 | POST | /api/v1/external-apps/{name}/volumes/{volume}/backups | AbilityRoot | handleBackupExternalAppVolume |
 | GET | /api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download | AbilityRoot | handleDownloadExternalAppBackup |
+| GET | /api/v1/fixes/standing | AbilityRead | handleListFixStanding |
+| PUT | /api/v1/fixes/standing | AbilityRoot | handleSetFixStanding |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |
