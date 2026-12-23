@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 func TestImageMirrorWire(t *testing.T) {
-	ctx := registrymirror.WithOverride(context.Background(),
-		registrymirror.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
+	ctx := registrypin.WithOverride(context.Background(),
+		registrypin.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
 		func(context.Context, string) (string, string, bool) { return "u", "p", true })
 	pull := func() *agentpb.AgentRequest {
 		return &agentpb.AgentRequest{Op: &agentpb.AgentRequest_PullImage{PullImage: &agentpb.PullImageRequest{Ref: "nginx"}}}
@@ -32,13 +32,13 @@ func TestImageMirrorWire(t *testing.T) {
 	req := pull()
 	current.attachImageMirror(ctx, req)
 	got := withRequestMirror(context.Background(), req.GetImageMirror())
-	if ref := registrymirror.Image(got, "nginx"); ref != "art.example.com/hub/library/nginx:latest" {
+	if ref := registrypin.Image(got, "nginx"); ref != "art.example.com/hub/library/nginx:latest" {
 		t.Errorf("agent rewrite = %q", ref)
 	}
-	if user, password, ok := registrymirror.Credential(got, "art.example.com"); !ok || user != "u" || password != "p" {
+	if user, password, ok := registrypin.Credential(got, "art.example.com"); !ok || user != "u" || password != "p" {
 		t.Error("agent did not get the login")
 	}
-	if _, _, ok := registrymirror.Credential(got, "other.example.com"); ok {
+	if _, _, ok := registrypin.Credential(got, "other.example.com"); ok {
 		t.Error("login offered to another host")
 	}
 }

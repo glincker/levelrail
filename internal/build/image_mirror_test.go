@@ -5,13 +5,13 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 func TestMirrorContexts(t *testing.T) {
 	const dockerfile = "ARG V=1.27\nFROM golang:${V} AS build\nFROM build AS test\nFROM scratch\n" +
 		"COPY --from=build /a /a\nCOPY --from=ghcr.io/o/tool:2 /t /t\nFROM nginx\n"
-	got, err := mirrorContexts(registrymirror.Mirror{Prefix: "art.example.com"}, []byte(dockerfile), map[string]string{"V": "1.26"})
+	got, err := mirrorContexts(registrypin.Mirror{Prefix: "art.example.com"}, []byte(dockerfile), map[string]string{"V": "1.26"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,8 +26,8 @@ func TestMirrorContexts(t *testing.T) {
 }
 
 func TestMirrorBuildAuthScopes(t *testing.T) {
-	ctx := registrymirror.WithOverride(context.Background(),
-		registrymirror.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
+	ctx := registrypin.WithOverride(context.Background(),
+		registrypin.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
 		func(context.Context, string) (string, string, bool) { return "u", "p", true })
 	for name, tt := range map[string]struct {
 		scopes []string

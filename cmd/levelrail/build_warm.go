@@ -9,7 +9,7 @@ import (
 
 	"github.com/docker/docker/api/types/registry"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 
 	"github.com/docker/docker/api/types/image"
 	dockerclient "github.com/docker/docker/client"
@@ -51,11 +51,11 @@ func warmPull(registry *agent.Registry, local *dockerclient.Client) func(ctx con
 
 // warmLocal pulls through the image mirror and keeps the requested name.
 func warmLocal(ctx context.Context, local *dockerclient.Client, ref string) error {
-	from, mirrored := registrymirror.Current(ctx).Rewrite(ref)
+	from, mirrored := registrypin.Current(ctx).Rewrite(ref)
 	opts := image.PullOptions{}
 	if mirrored {
 		host, _, _ := strings.Cut(from, "/")
-		if user, password, ok := registrymirror.Credential(ctx, host); ok {
+		if user, password, ok := registrypin.Credential(ctx, host); ok {
 			auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
 			if err != nil {
 				return fmt.Errorf("pull %s: encode mirror login: %w", from, err)

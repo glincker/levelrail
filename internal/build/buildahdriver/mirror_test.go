@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/build"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 func TestMirrorArgs(t *testing.T) {
@@ -20,8 +20,8 @@ func TestMirrorArgs(t *testing.T) {
 	ramDirs, confDirs = func() []string { return []string{ram} }, func() []string { return nil }
 	t.Cleanup(func() { ramDirs, confDirs = oldRAM, oldConf })
 	t.Setenv("HOME", t.TempDir())
-	ctx := registrymirror.WithOverride(context.Background(),
-		registrymirror.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
+	ctx := registrypin.WithOverride(context.Background(),
+		registrypin.Mirror{Rules: []string{"docker.io=art.example.com/hub"}},
 		func(context.Context, string) (string, string, bool) { return "u", "s3cret", true })
 
 	global, sub, cleanup, err := mirrorArgs(ctx, "", tmp, func(build.ProgressEvent) {})

@@ -1,6 +1,9 @@
 package runtimesettings
 
-import "github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+import (
+	"github.com/glincker/levelrail/internal/registrypin"
+	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+)
 
 // KeyRegistryMirrorPrefix is the pull-through prefix for image pulls.
 const KeyRegistryMirrorPrefix = "registry.mirror_prefix"
@@ -21,7 +24,7 @@ func init() {
 	Register(Definition{
 		Key: KeyRegistryMirrorPrefix, Category: CategoryDeploys, Kind: KindString, Default: "",
 		Env: "APP_REGISTRY_MIRROR_PREFIX", Apply: ApplyLive,
-		CheckValue:  registrymirror.Validate,
+		CheckValue:  registrypin.Validate,
 		Title:       "Image mirror prefix",
 		Description: "A hostname, with an optional path and no scheme, put in front of the registry host when pulling the node agent and BuildKit images, for example art.example.com/remote. Turn on registry.mirror_all_pulls to use it for every public pull. Digest pins are kept. Empty pulls directly. The environment variable only seeds the default.",
 	})
@@ -34,7 +37,7 @@ func init() {
 	Register(Definition{
 		Key: KeyRegistryMirrorRules, Category: CategoryDeploys, Kind: KindStringList, Default: "",
 		Env: "APP_REGISTRY_MIRROR_RULES", Apply: ApplyLive,
-		CheckItem:   registrymirror.ValidateRule,
+		CheckItem:   registrypin.ValidateRule,
 		Title:       "Image mirror per registry",
 		Description: "registry=host/path entries for mirrors with one repository per upstream, for example docker.io=art.example.com/dockerhub, ghcr.io=art.example.com/ghcr. The path replaces the registry host and wins over the prefix.",
 	})

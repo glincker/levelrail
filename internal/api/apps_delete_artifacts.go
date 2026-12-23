@@ -2,11 +2,14 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -20,7 +23,10 @@ type rollbackPinDeleter interface {
 func (rt *Router) removeAppArtifactsUnlessReused(ctx context.Context, name, nodeID string) {
 	unlock := lockAppName(name)
 	defer unlock()
-	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+	if _, err := rt.apps.GetDesiredService(ctx, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		rt.logger.Warn("api: delete app: could not confirm the name is gone, artifact cleanup skipped", slog.String("error", err.Error()), slog.String("name", name))
+		return
+	} else if err == nil {
 		rt.logger.Info("api: delete app: name reused during teardown, artifact cleanup skipped", slog.String("name", name))
 		return
 	}
@@ -76,12 +82,29 @@ func (rt *Router) removeAppImages(ctx context.Context, name, nodeID string, pins
 		rt.logger.Warn("api: delete app: image inventory unavailable", slog.String("error", err.Error()), slog.String("name", name))
 		return
 	}
+	// A suspended clone has no container, so only its desired state shows that it still needs the image.
+	services, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		rt.logger.Warn("api: delete app: list apps failed, images kept", slog.String("error", err.Error()), slog.String("name", name))
+		return
+	}
+	var used []string
+	for _, s := range services {
+		used = append(used, taggedImageRef(s.Image), s.ImageID)
+	}
 	refs := map[string]bool{}
 	for _, p := range pins {
 		refs[p.PinRef] = true
 	}
+	keep := map[string]bool{}
+	for _, ref := range used {
+		keep[ref] = true
+	}
 	if recs, lerr := inv.ListAllImages(ctx); lerr == nil {
 		for _, r := range recs {
+			for _, tag := range tagsInUse(r, used) {
+				keep[tag] = true
+			}
 			if r.Containers > 0 {
 				continue
 			}
@@ -93,10 +116,36 @@ func (rt *Router) removeAppImages(ctx context.Context, name, nodeID string, pins
 		}
 	}
 	for ref := range refs {
+		if keep[ref] {
+			continue
+		}
 		if err := inv.RemoveImage(ctx, ref); err != nil {
 			rt.logger.Warn("api: delete app: remove image failed", slog.String("error", err.Error()), slog.String("ref", ref))
 		}
 	}
+}
+
+// tagsInUse returns the tags of r that must stay: the used ones, or all of them when r is
+// used by id or digest only, since dropping its last tag would delete the content.
+func tagsInUse(r docker.ImageRecord, used []string) []string {
+	var tags []string
+	for _, t := range r.Tags {
+		if slices.Contains(used, t) {
+			tags = append(tags, t)
+		}
+	}
+	if len(tags) == 0 && r.MatchesRef(used) {
+		return r.Tags
+	}
+	return tags
+}
+
+// taggedImageRef spells out the implied latest tag, the way the daemon lists it.
+func taggedImageRef(ref string) string {
+	if ref == "" || strings.Contains(ref, "@") || strings.LastIndex(ref, ":") > strings.LastIndex(ref, "/") {
+		return ref
+	}
+	return ref + ":latest"
 }
 
 // imageRepoIs matches a locally built image (repository equals the app name)

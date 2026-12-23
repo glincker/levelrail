@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"syscall"
 )
 
@@ -25,7 +24,7 @@ func terminateProcess(pid int, _ string) error {
 	return nil
 }
 
-func prepareChild(*exec.Cmd) {}
+func childProcAttr() *syscall.SysProcAttr { return nil }
 
 func interruptProcess(p *os.Process) error {
 	if err := p.Signal(os.Interrupt); err != nil {

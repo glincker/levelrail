@@ -1106,5 +1106,4 @@ export const TRUNCATION_ALLOWLIST: Record<
   'lib/destructiveSql.ts': { max: 3, reason: 'pending-wrap' },
   'routes/settings/containers.tsx': { max: 3, reason: 'revealable' },
   'routes/settings/dr-report.tsx': { max: 1, reason: 'revealable' },
-  'routes/settings/index.tsx': { max: 2, reason: 'pending-wrap' },
 }

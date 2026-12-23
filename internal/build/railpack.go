@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/client/llb"
@@ -298,7 +298,7 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if err := applyPush(ctx, opt, req.Push, CacheConfig{}); err != nil {
 		return nil, nil, err
 	}
-	if req.Push == nil && len(registrymirror.Current(ctx).Targets()) > 0 {
+	if req.Push == nil && len(registrypin.Current(ctx).Targets()) > 0 {
 		opt.Session = append(opt.Session, mirrorAuthProvider(ctx))
 	}
 	return def, opt, nil

@@ -12,7 +12,7 @@ import (
 	"github.com/docker/docker/api/types/volume"
 	dockerclient "github.com/docker/docker/client"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 type dockerEngine struct{ cli *dockerclient.Client }
@@ -85,7 +85,7 @@ func (d dockerEngine) HasImage(ctx context.Context, ref string) (bool, error) {
 
 func (d dockerEngine) PullImage(ctx context.Context, ref string) error {
 	opts := image.PullOptions{}
-	if user, password, ok := registrymirror.PlatformCredential(ctx, ref); ok {
+	if user, password, ok := registrypin.PlatformCredential(ctx, ref); ok {
 		auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
 		if err != nil {
 			return err

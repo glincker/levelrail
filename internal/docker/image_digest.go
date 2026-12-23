@@ -10,7 +10,7 @@ import (
 	"github.com/distribution/reference"
 	"github.com/docker/docker/api/types/registry"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // ImageSource says where ResolveImage got an image's content identity.
@@ -213,7 +213,7 @@ func localDigest(ctx context.Context, named reference.Named, repoDigests []strin
 	if d := repoDigestFor(named, repoDigests); d != "" {
 		return d
 	}
-	if to, ok := registrymirror.Current(ctx).Rewrite(named.String()); ok {
+	if to, ok := registrypin.Current(ctx).Rewrite(named.String()); ok {
 		if m, err := reference.ParseNormalizedNamed(to); err == nil {
 			return repoDigestFor(m, repoDigests)
 		}

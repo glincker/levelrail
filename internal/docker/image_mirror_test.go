@@ -4,12 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 func TestMirrorOwnCredentialAndLabelTrust(t *testing.T) {
-	ctx := registrymirror.WithOverride(context.Background(),
-		registrymirror.Mirror{Rules: []string{"docker.io=art.example.com/hub"}}, nil)
+	ctx := registrypin.WithOverride(context.Background(),
+		registrypin.Mirror{Rules: []string{"docker.io=art.example.com/hub"}}, nil)
 	const mirrored = "art.example.com/hub/library/nginx:latest"
 
 	if from, ok := mirrorFrom(ctx, "nginx", &RegistryAuth{Username: "u"}); ok || from != "nginx" {

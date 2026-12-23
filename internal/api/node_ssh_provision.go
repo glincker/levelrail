@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 	"github.com/glincker/levelrail/internal/sshprovision"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/version"
@@ -270,7 +270,7 @@ func (rt *Router) prepareSSHProvision(ctx context.Context, name, role, fingerpri
 		JoinToken:        token.plaintext,
 		CAFingerprint:    rt.agentCAFingerprint,
 		NodeName:         name,
-		AgentImage:       registrymirror.Apply(sshProvisionAgentImage(rt.brand.AgentName()), rt.registryMirrorPrefix(ctx)),
+		AgentImage:       registrypin.Apply(sshProvisionAgentImage(rt.brand.AgentName()), rt.registryMirrorPrefix(ctx)),
 		MeshEnabled:      rt.mesh != nil,
 		MirrorFallbacks:  rt.registryMirrorFallbacks(ctx),
 	}

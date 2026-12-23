@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 const (
@@ -105,7 +105,7 @@ func (m *APIManager) imageRef(ctx context.Context) string {
 	if m.cfg.MirrorPrefix == nil {
 		return m.cfg.Image
 	}
-	return registrymirror.Platform(ctx, m.cfg.Image, m.cfg.MirrorPrefix(ctx))
+	return registrypin.Platform(ctx, m.cfg.Image, m.cfg.MirrorPrefix(ctx))
 }
 
 func (m *APIManager) dataPath(ref string) string {

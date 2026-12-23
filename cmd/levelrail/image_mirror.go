@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -18,9 +18,9 @@ func wireImageMirror(rs *runtimesettings.Service, db *store.DB, secretsManager *
 	if rs == nil {
 		return
 	}
-	source := func(ctx context.Context) registrymirror.Mirror {
+	source := func(ctx context.Context) registrypin.Mirror {
 		prefix := rs.String(ctx, runtimesettings.KeyRegistryMirrorPrefix)
-		m := registrymirror.Mirror{Rules: rs.List(ctx, runtimesettings.KeyRegistryMirrorRules), PlatformPrefix: prefix}
+		m := registrypin.Mirror{Rules: rs.List(ctx, runtimesettings.KeyRegistryMirrorRules), PlatformPrefix: prefix}
 		if rs.Bool(ctx, runtimesettings.KeyRegistryMirrorAllPulls) {
 			m.Prefix = prefix
 		}
@@ -50,5 +50,5 @@ func wireImageMirror(rs *runtimesettings.Service, db *store.DB, secretsManager *
 		}
 		return cred.Username, password, true
 	}
-	registrymirror.SetLive(source, login)
+	registrypin.SetLive(source, login)
 }

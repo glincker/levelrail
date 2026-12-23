@@ -354,7 +354,7 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 	cmd := exec.CommandContext(ctx, s.bin) //nolint:gosec // the binary is the operator's own control plane
 	cmd.Env = devChildEnv(os.Environ(), devEnvConfig{DataDir: s.opts.dataDir, Ports: s.ports, Admin: admin, DockerSock: s.sock})
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	prepareChild(cmd)
+	cmd.SysProcAttr = childProcAttr()
 	cmd.Cancel = func() error { return interruptProcess(cmd.Process) }
 	cmd.WaitDelay = devChildGrace
 	if err := cmd.Start(); err != nil {

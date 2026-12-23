@@ -15,7 +15,7 @@ import (
 	"syscall"
 
 	"github.com/glincker/levelrail/internal/build"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 var (
@@ -64,7 +64,7 @@ func processAlive(pid int) bool {
 func mirrorArgs(ctx context.Context, isolation, tmp string, progress func(build.ProgressEvent)) (global, sub []string, cleanup func(), err error) {
 	// ref: ebbea7f1966e
 	cleanup = func() {}
-	m := registrymirror.Current(ctx)
+	m := registrypin.Current(ctx)
 	targets := m.Targets()
 	if len(targets) == 0 {
 		return nil, nil, cleanup, nil
@@ -79,7 +79,7 @@ func mirrorArgs(ctx context.Context, isolation, tmp string, progress func(build.
 	auths := map[string]map[string]string{}
 	for _, target := range targets {
 		host, _, _ := strings.Cut(target, "/")
-		if user, password, ok := registrymirror.Credential(ctx, host); ok {
+		if user, password, ok := registrypin.Credential(ctx, host); ok {
 			auths[target] = map[string]string{"auth": base64.StdEncoding.EncodeToString([]byte(user + ":" + password))}
 		}
 	}

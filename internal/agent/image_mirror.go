@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // CapImageMirror means the agent honors the mirror policy carried on a request. An older
@@ -19,7 +19,7 @@ func (t *GRPCTransport) attachImageMirror(ctx context.Context, req *agentpb.Agen
 	if !t.caps.has(CapImageMirror) {
 		return
 	}
-	m := registrymirror.Current(ctx)
+	m := registrypin.Current(ctx)
 	targets := m.Targets()
 	if len(targets) == 0 {
 		return
@@ -28,7 +28,7 @@ func (t *GRPCTransport) attachImageMirror(ctx context.Context, req *agentpb.Agen
 	if requestPulls(req) {
 		for _, target := range targets {
 			host, _, _ := strings.Cut(target, "/")
-			if user, password, ok := registrymirror.Credential(ctx, host); ok {
+			if user, password, ok := registrypin.Credential(ctx, host); ok {
 				out.LoginHost, out.Username, out.Password = host, user, password
 				break
 			}
@@ -52,7 +52,7 @@ func withRequestMirror(ctx context.Context, in *agentpb.ImageMirror) context.Con
 	if in == nil {
 		return ctx
 	}
-	var login registrymirror.Login
+	var login registrypin.Login
 	if in.GetLoginHost() != "" {
 		host, user, password := in.GetLoginHost(), in.GetUsername(), in.GetPassword()
 		login = func(_ context.Context, h string) (string, string, bool) {
@@ -62,5 +62,5 @@ func withRequestMirror(ctx context.Context, in *agentpb.ImageMirror) context.Con
 			return user, password, true
 		}
 	}
-	return registrymirror.WithOverride(ctx, registrymirror.Mirror{Prefix: in.GetPrefix(), Rules: in.GetRules()}, login)
+	return registrypin.WithOverride(ctx, registrypin.Mirror{Prefix: in.GetPrefix(), Rules: in.GetRules()}, login)
 }

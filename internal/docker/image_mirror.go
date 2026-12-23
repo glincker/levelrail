@@ -7,7 +7,7 @@ import (
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/image"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // mirrorImageLabel keeps the reference a container was asked to run when it was
@@ -18,7 +18,7 @@ const mirrorImageLabel = "io.levelrail.image-ref"
 func mirrorAuth(ctx context.Context, ref string) *RegistryAuth {
 	// ref: 3f3e9deb9a3b
 	host, _, _ := strings.Cut(ref, "/")
-	user, password, ok := registrymirror.Credential(ctx, host)
+	user, password, ok := registrypin.Credential(ctx, host)
 	if !ok {
 		return nil
 	}
@@ -32,7 +32,7 @@ func (c *Client) inspectImage(ctx context.Context, ref string) (image.InspectRes
 	if err == nil || !strings.Contains(ref, "@") || !cerrdefs.IsNotFound(err) {
 		return resp, err
 	}
-	if to, ok := registrymirror.Current(ctx).Rewrite(ref); ok {
+	if to, ok := registrypin.Current(ctx).Rewrite(ref); ok {
 		return c.cli.ImageInspect(ctx, to)
 	}
 	return resp, err
@@ -40,7 +40,7 @@ func (c *Client) inspectImage(ctx context.Context, ref string) (image.InspectRes
 
 // runRef is the name the engine can create a container from.
 func (c *Client) runRef(ctx context.Context, ref string) string {
-	to, ok := registrymirror.Current(ctx).Rewrite(ref)
+	to, ok := registrypin.Current(ctx).Rewrite(ref)
 	if !ok || !strings.Contains(ref, "@") {
 		return ref
 	}
@@ -56,7 +56,7 @@ func mirrorFrom(ctx context.Context, ref string, auth *RegistryAuth) (string, bo
 	if auth != nil {
 		return ref, false
 	}
-	return registrymirror.Current(ctx).Rewrite(ref)
+	return registrypin.Current(ctx).Rewrite(ref)
 }
 
 // mirrorLabels always sets the label so an image or caller cannot supply its own.
@@ -81,7 +81,7 @@ func requestedImage(ctx context.Context, labels map[string]string, engineImage s
 		if _, have, ok := strings.Cut(engineImage, "@"); pinned && ok && want == have {
 			return v
 		}
-		if to, ok := registrymirror.Current(ctx).Rewrite(v); ok && to == engineImage {
+		if to, ok := registrypin.Current(ctx).Rewrite(v); ok && to == engineImage {
 			return v
 		}
 	}

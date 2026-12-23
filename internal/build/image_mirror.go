@@ -17,12 +17,12 @@ import (
 
 	"github.com/distribution/reference"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // mirrorContexts overrides each external image a Dockerfile names with its
 // mirrored copy, which works on the engine's embedded BuildKit too.
-func mirrorContexts(m registrymirror.Mirror, dockerfile []byte, args map[string]string) (map[string]string, error) {
+func mirrorContexts(m registrypin.Mirror, dockerfile []byte, args map[string]string) (map[string]string, error) {
 	// ref: b1f19199196a
 	parsed, err := parser.Parse(strings.NewReader(string(dockerfile)))
 	if err != nil {
@@ -89,7 +89,7 @@ func mirrorBuildAuth(ctx context.Context, host string, scopes []string) types.Au
 	if len(scopes) == 0 {
 		return types.AuthConfig{}
 	}
-	m := registrymirror.Current(ctx)
+	m := registrypin.Current(ctx)
 	for _, scope := range scopes {
 		for _, one := range strings.Fields(scope) {
 			parts := strings.Split(one, ":")
@@ -98,7 +98,7 @@ func mirrorBuildAuth(ctx context.Context, host string, scopes []string) types.Au
 			}
 		}
 	}
-	user, password, ok := registrymirror.Credential(ctx, host)
+	user, password, ok := registrypin.Credential(ctx, host)
 	if !ok {
 		return types.AuthConfig{}
 	}
@@ -108,7 +108,7 @@ func mirrorBuildAuth(ctx context.Context, host string, scopes []string) types.Au
 // applyImageMirror points a Dockerfile solve at the mirror. A Dockerfile that
 // cannot be parsed is left to the frontend to report.
 func applyImageMirror(ctx context.Context, opt *bkclient.SolveOpt, dockerfile string, args map[string]string) {
-	m := registrymirror.Current(ctx)
+	m := registrypin.Current(ctx)
 	if len(m.Targets()) == 0 {
 		return
 	}
@@ -140,7 +140,7 @@ func mirrorAuthProvider(build context.Context) session.Attachable {
 
 // mirrorSources rewrites the image sources of a prebuilt LLB definition (Railpack).
 func mirrorSources(ctx context.Context, def *llb.Definition) (*llb.Definition, error) {
-	m := registrymirror.Current(ctx)
+	m := registrypin.Current(ctx)
 	if len(m.Targets()) == 0 {
 		return def, nil
 	}
