@@ -1461,7 +1461,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
 	}
-	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx)...)
+	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
 	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
@@ -2450,7 +2450,7 @@ func WithTunnelRoutes(fn func(context.Context) []string) Option {
 }
 
 // publishedTunnelHosts are app hostnames published through our own connector, which gets an internal certificate.
-func (c *Controller) publishedTunnelHosts(ctx context.Context) []string {
+func (c *Controller) publishedTunnelHosts(ctx context.Context, services []store.DesiredService) []string {
 	st, ok := c.store.(upstreamTLSReader)
 	if !ok {
 		return nil
@@ -2469,7 +2469,11 @@ func (c *Controller) publishedTunnelHosts(ctx context.Context) []string {
 	}
 	var hosts []string
 	for _, e := range entries {
-		if e.InternalCert {
+		// A domain moved or removed since publishing must get its normal certificate again.
+		owns := slices.ContainsFunc(services, func(s store.DesiredService) bool {
+			return s.Name == e.AppID && slices.ContainsFunc(s.Domains, func(d string) bool { return strings.EqualFold(d, e.Hostname) })
+		})
+		if e.InternalCert && owns {
 			hosts = append(hosts, e.Hostname)
 		}
 	}

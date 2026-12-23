@@ -299,6 +299,7 @@ func (rt *Router) attachCloudflare(w http.ResponseWriter, r *http.Request, req d
 		if tc, ok = rt.cloudflareTunnelClient(w, r, false); !ok {
 			return
 		}
+		defer lockTunnelWrites()()
 		if tun, ok = rt.pickAttachTunnel(w, r, tc, req.TunnelID); !ok {
 			return
 		}

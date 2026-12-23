@@ -426,7 +426,7 @@
     "switchHelp": "当 Traefik、nginx 或 Caddy 占用 80 和 443 端口时开启此项。此实例将不再运行 ACME,并使用公网端口生成链接。",
     "acmeSkipped": "证书签发已存储,但在代理处理 HTTPS 期间会被跳过。",
     "portLabel": "公网 HTTPS 端口",
-    "portHelp": "如果 Traefik 或 nginx 之类的代理转发到此入口,请输入客户端使用的端口(通常为 443),以便链接正常工作。",
+    "portHelp": "如果 Traefik 或 nginx 之类的代理转发到此入口,请输入客户端使用的端口(通常为 443),以便链接正常工作。如果路由器或 NAS 将 443 转发到自定义入口端口,请填写 443。留空时重定向保留入口监听端口。",
     "portInvalid": "请输入 0 到 65535 之间的端口,或留空。",
     "switchHint": "当 Traefik、nginx 或 Caddy 占用 80 和 443 端口时开启。",
     "portHint": "在代理之后，填写客户端使用的端口 (通常为 443)。"

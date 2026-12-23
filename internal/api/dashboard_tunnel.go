@@ -199,17 +199,22 @@ func (rt *Router) fillDashboardChanges(ctx context.Context, p *dashboardTunnelPl
 	}
 	action, detail := actionCreate, host+" -> "+service
 	if p.tunnel != nil {
+		var old []string
+		same := true
+		// Applying replaces every rule of the hostname, path rules included.
 		for _, h := range p.tunnel.Hostnames {
-			if !strings.EqualFold(h.Hostname, host) {
-				continue
+			if strings.EqualFold(h.Hostname, host) {
+				old = append(old, strings.TrimSpace(h.Path+" "+h.Service))
+				same = same && h.Path == "" && h.Service == service
 			}
-			if h.Service == service {
-				action, p.routed = actionKeep, true
-			} else {
-				action, detail = actionReplace, h.Service+" -> "+service
-				confirm(confirmRoute)
-			}
-			break
+		}
+		switch {
+		case len(old) == 0:
+		case same:
+			action, p.routed = actionKeep, true
+		default:
+			action, detail = actionReplace, strings.Join(old, ", ")+" -> "+service
+			confirm(confirmRoute)
 		}
 	}
 	add(changeRoute, action, detail)
@@ -313,11 +318,14 @@ func (rt *Router) handleDashboardTunnel(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	unlock := lockTunnelWrites()
+	defer unlock()
 	p, ok := rt.planDashboardTunnel(w, r, tc, req)
 	if !ok {
 		return
 	}
 	if req.DryRun {
+		unlock()
 		writeJSON(w, http.StatusOK, p.resp)
 		return
 	}
@@ -328,10 +336,10 @@ func (rt *Router) handleDashboardTunnel(w http.ResponseWriter, r *http.Request) 
 	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, true, dashboardTunnelReason) {
 		return
 	}
-	rt.applyDashboardTunnel(w, r, tc, p)
+	rt.applyDashboardTunnel(w, r, tc, p, unlock)
 }
 
-func (rt *Router) applyDashboardTunnel(w http.ResponseWriter, r *http.Request, tc *cloudflarehub.TunnelClient, p dashboardTunnelPlan) {
+func (rt *Router) applyDashboardTunnel(w http.ResponseWriter, r *http.Request, tc *cloudflarehub.TunnelClient, p dashboardTunnelPlan, unlock func()) {
 	ctx := r.Context()
 	host := p.resp.Hostname
 	if p.tunnel == nil {
@@ -369,6 +377,7 @@ func (rt *Router) applyDashboardTunnel(w http.ResponseWriter, r *http.Request, t
 		}
 	}
 	rt.auditCloudflareTunnel(r, "cloudflare.tunnel.dashboard", p.tunnel.ID, host, nil)
+	unlock()
 	rt.saveDashboardURL(r, &p)
 	writeJSON(w, http.StatusOK, p.resp)
 }

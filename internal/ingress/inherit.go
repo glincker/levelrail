@@ -1,6 +1,7 @@
 package ingress
 
 import (
+	"cmp"
 	"fmt"
 	"net"
 	"os"
@@ -138,7 +139,7 @@ func (s *InheritedSockets) listenAddrs() []string {
 // gets a plain note, because a redirect there would end in a failed handshake.
 // With the redirect off the socket stays held so clients are not refused.
 func (s *InheritedSockets) redirectServer(redirect bool, hosts []string, publicPort int, h *Hardening) *Server {
-	return certRedirectServer("fd/"+strconv.Itoa(s.HTTP), &AutoHTTPSConfig{Disabled: true}, redirect, hosts, publicPort, h)
+	return certRedirectServer("fd/"+strconv.Itoa(s.HTTP), &AutoHTTPSConfig{Disabled: true}, redirect, hosts, cmp.Or(publicPort, s.HTTPSPort), h)
 }
 
 // certRedirectServer is the port 80 server shared by the inherited and the
@@ -161,8 +162,8 @@ func certRedirectServer(listen string, auto *AutoHTTPSConfig, redirect bool, hos
 	return srv
 }
 
-// httpsRedirectLocation targets the public HTTPS port, not the listen port:
-// behind a forward visitors cannot reach the latter.
+// httpsRedirectLocation keeps a non-default HTTPS port in the redirect target,
+// otherwise plain HTTP on a custom port would bounce to port 443.
 func httpsRedirectLocation(port int) string {
 	if port <= 0 || port == 443 {
 		return "https://{http.request.host}{http.request.uri}"

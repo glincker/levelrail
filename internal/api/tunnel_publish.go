@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cutoververify"
@@ -32,6 +33,16 @@ const (
 
 	actionInternal = "internal"
 )
+
+// tunnelWriteMu serializes read, plan and write of tunnel routes and the published
+// list, which are both replaced whole.
+var tunnelWriteMu sync.Mutex
+
+// lockTunnelWrites returns an unlock that is safe to call early and again in a defer.
+func lockTunnelWrites() func() {
+	tunnelWriteMu.Lock()
+	return sync.OnceFunc(tunnelWriteMu.Unlock)
+}
 
 type tunnelPublishRequest struct {
 	AppID            string `json:"app_id"`
@@ -128,6 +139,8 @@ type publishPlan struct {
 	out    tunnelPublishResponse
 	entry  store.TunnelPublished
 	domain bool
+	prev   *store.TunnelPublished
+	unlock func()
 }
 
 func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Request) {
@@ -177,14 +190,18 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	unlock := lockTunnelWrites()
+	defer unlock()
 	p, ok := rt.planPublish(w, r, tc, req, out)
 	if !ok {
 		return
 	}
 	if req.DryRun {
+		unlock()
 		writeJSON(w, http.StatusOK, p.out)
 		return
 	}
+	p.unlock = unlock
 	if dashboardTunnelUnconfirmed(dashboardTunnelRequest{Overwrite: req.Overwrite, ReplaceConnector: req.ReplaceConnector}, p.out.NeedsConfirm) {
 		writeCloudflareError(w, http.StatusConflict, "confirm_required", "this would replace something that exists: "+strings.Join(p.out.NeedsConfirm, ", "))
 		return
@@ -283,6 +300,13 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 	// A domain the app already had may hold a public certificate, which is verified instead of replaced.
 	p.entry = store.TunnelPublished{Hostname: req.Hostname, AppID: req.AppID, ZoneID: zone.ID, Service: p.out.Service,
 		InternalCert: !p.domain || !settings.ACMEEnabled}
+	if p.prev, err = rt.publishedEntry(ctx, req.Hostname); err != nil {
+		return fail("api: publish: read published", err)
+	}
+	// A retry sees the domain we added, so the first run's certificate choice stands.
+	if p.prev != nil && p.prev.AppID == req.AppID {
+		p.entry.InternalCert = p.prev.InternalCert
+	}
 	domainAction, certAction := actionCreate, actionInternal
 	if p.domain {
 		domainAction = actionKeep
@@ -299,11 +323,7 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 func (rt *Router) applyPublish(w http.ResponseWriter, r *http.Request, tc *cloudflarehub.TunnelClient, p publishPlan) {
 	ctx := r.Context()
 	host, app := p.entry.Hostname, p.entry.AppID
-	prev, err := rt.publishedEntry(ctx, host)
-	if err != nil {
-		rt.internalError(w, "api: publish: read published", err)
-		return
-	}
+	prev := p.prev
 	if p.tunnel == nil {
 		tun, err := tc.Create(ctx, p.resp.TunnelName)
 		rt.auditCloudflareTunnel(r, "cloudflare.tunnel.create", tun.ID, p.resp.TunnelName, err)
@@ -355,6 +375,8 @@ func (rt *Router) applyPublish(w http.ResponseWriter, r *http.Request, tc *cloud
 		}
 	}
 	rt.auditCloudflareTunnel(r, "cloudflare.tunnel.publish", p.tunnel.ID, host, nil)
+	// Waiting for DNS can be slow and changes nothing.
+	p.unlock()
 	p.out.CheckResult = waitForHostname(ctx, host)
 	writeJSON(w, http.StatusOK, p.out)
 }
@@ -385,6 +407,7 @@ func (rt *Router) handleUnpublishFromTunnel(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	host := strings.ToLower(strings.TrimSpace(req.Hostname))
+	defer lockTunnelWrites()()
 	entry, err := rt.publishedEntry(r.Context(), host)
 	if err != nil {
 		rt.internalError(w, "api: unpublish: read published", err)

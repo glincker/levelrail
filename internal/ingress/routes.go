@@ -10,6 +10,7 @@ package ingress
 // either kind, needs on top of that.
 
 import (
+	"cmp"
 	"fmt"
 	"log/slog"
 	"net"
@@ -381,8 +382,8 @@ type RoutesOptions struct {
 	// redirect every routed host to https. Off keeps the port unbound
 	// outside ACME challenges (non-root dev runs cannot bind port 80).
 	HTTPRedirect bool
-	// PublicHTTPSPort is the port redirects send visitors to; 0 means 443,
-	// which a router or NAS may forward to ListenAddr's port.
+	// PublicHTTPSPort is the port redirects send visitors to; 0 means ListenAddr's
+	// port. Set 443 when a router or NAS forwards 443 to a custom port.
 	PublicHTTPSPort int
 	// FallbackCertLifetime is how long the internal fallback certificate
 	// served while public ACME issuance fails lives, so the public CA is
@@ -824,7 +825,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			if port == 0 {
 				port = 80
 			}
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, opts.PublicHTTPSPort, opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, cmp.Or(opts.PublicHTTPSPort, listenPort(opts.ListenAddr)), opts.Hardening)
 		}
 		if opts.Hardening != nil {
 			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()

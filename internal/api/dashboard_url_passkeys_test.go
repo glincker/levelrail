@@ -73,6 +73,9 @@ func TestDashboardURLAppliesToPasskeysLive(t *testing.T) {
 		t.Fatalf("refused save still stored %q", u)
 	}
 	saveURL(t, h, `{"dashboard_url":""}`, http.StatusConflict)
+	if err := h.rt.setDashboardURLFromFix(context.Background(), "http://new.example.net", nil); err == nil {
+		t.Fatal("a fix stranded passkeys without acceptance")
+	}
 	saveURL(t, h, moved+`,"accept_passkey_reset":true}`, http.StatusOK)
 
 	if o := options(); o.PasskeyRPID != "new.example.net" {

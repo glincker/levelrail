@@ -432,7 +432,7 @@
     "switchHelp": "Actívalo cuando Traefik, nginx o Caddy ocupe los puertos 80 y 443. Entonces esta instancia nunca ejecuta ACME y genera los enlaces con el puerto público.",
     "acmeSkipped": "La emisión de certificados se guarda pero se omite mientras un proxy se encarga de HTTPS.",
     "portLabel": "Puerto HTTPS público",
-    "portHelp": "Si un proxy como Traefik o nginx reenvía a este ingress, escribe el puerto que usan los clientes (normalmente 443) para que los enlaces funcionen.",
+    "portHelp": "Si un proxy como Traefik o nginx reenvía a este ingress, escribe el puerto que usan los clientes (normalmente 443) para que los enlaces funcionen. Indica 443 si un router o NAS reenvía el 443 a un puerto propio del ingress. Vacío mantiene el puerto del ingress en las redirecciones.",
     "portInvalid": "Escribe un puerto entre 0 y 65535, o déjalo en blanco.",
     "switchHint": "Actívalo si Traefik, nginx o Caddy usan los puertos 80 y 443.",
     "portHint": "Detrás de un proxy, indica el puerto de los clientes (normalmente 443)."

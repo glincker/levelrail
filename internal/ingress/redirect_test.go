@@ -43,12 +43,20 @@ func TestHTTPSRedirectLocationKeepsCustomPort(t *testing.T) {
 	}
 }
 
+func TestInheritedRedirectDefaultsToItsHTTPSPort(t *testing.T) {
+	srv := (&InheritedSockets{HTTP: 3, HTTPSPort: 8443}).redirectServer(true, []string{"a.example.com"}, 0, nil)
+	raw, _ := json.Marshal(srv)
+	if !strings.Contains(string(raw), "{http.request.host}:8443{http.request.uri}") {
+		t.Errorf("redirect drops the https port: %s", raw)
+	}
+}
+
 func TestRoutesRedirectServerUsesPublicPort(t *testing.T) {
 	for _, tc := range []struct {
 		public int
 		want   string
 	}{
-		{0, "https://{http.request.host}{http.request.uri}"},
+		{0, "https://{http.request.host}:18443{http.request.uri}"},
 		{443, "https://{http.request.host}{http.request.uri}"},
 		{8443, "https://{http.request.host}:8443{http.request.uri}"},
 	} {

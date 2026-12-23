@@ -441,7 +441,7 @@ func (rt *Router) webhookPublicURLFix() fixit.Fix {
 			if urlIsPrivate(u) && !allowPrivateWebhookURL() {
 				return fmt.Errorf("%s is not reachable from a git host; use a public hostname, or set %s=true to allow it", u, envGitWebhookAllowPrivate)
 			}
-			if err := rt.ingressSettings.SetDashboardURL(ctx, u); err != nil {
+			if err := rt.setDashboardURLFromFix(ctx, u, in.Params); err != nil {
 				return fmt.Errorf("save dashboard url: %w", err)
 			}
 			return nil
