@@ -24,6 +24,7 @@ Usage:
   levelrail-cli domains tuning <verb> [flags]           proxy tuning presets: compression, streaming, websocket, timeouts
   levelrail-cli domains maintenance <verb> [flags]      take one of an app's domains in or out of maintenance mode
   levelrail-cli domains reach show|set <domain> [mode]  how visitors reach a domain: direct, tunnel or dns01
+  levelrail-cli domains reach check|forwarding          outside port check, router forwarding values
   levelrail-cli domains redirect <verb> [flags]         point one of an app's domains at a target URL
   levelrail-cli domains tls-cert <verb> [flags]         upload or clear a domain's own (BYO) TLS certificate
   levelrail-cli domains check <app> <domain> [flags]    run a real DNS lookup and report whether the domain reaches this control plane
@@ -477,6 +478,8 @@ Subcommands: set, show
 usage:
   levelrail-cli domains reach show <domain> [flags]
   levelrail-cli domains reach set <domain> auto|direct|tunnel|tailnet|dns01 [--dry-run] [--yes] [flags]
+  levelrail-cli domains reach check [flags]        ask from outside whether the public web ports answer
+  levelrail-cli domains reach forwarding [flags]   port forwarding values to type into a router
 ```
 
 ## levelrail-cli domains redirect

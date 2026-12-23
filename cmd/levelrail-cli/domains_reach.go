@@ -15,10 +15,15 @@ func domainsReachUsage(prog string) string {
 	return fmt.Sprintf(`usage:
   %[1]s domains reach show <domain> [flags]
   %[1]s domains reach set <domain> auto|direct|tunnel|tailnet|dns01 [--dry-run] [--yes] [flags]
+  %[1]s domains reach check [flags]        ask from outside whether the public web ports answer
+  %[1]s domains reach forwarding [flags]   port forwarding values to type into a router
 `, prog)
 }
 
 func runDomainsReach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && (args[0] == "check" || args[0] == "forwarding") {
+		return runDomainsReachPorts(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	}
 	if len(args) == 0 || (args[0] != "show" && args[0] != "set") {
 		_, _ = fmt.Fprint(stderr, domainsReachUsage(prog))
 		return exitUsage
@@ -79,6 +84,64 @@ func runDomainsReach(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+// runDomainsReachPorts serves the two server-wide verbs, which take no domain.
+func runDomainsReachPorts(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	label := "domains reach " + verb
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, label, "print the result as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() { _, _ = fmt.Fprint(stderr, domainsReachUsage(prog)) }
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if _, ok := requireArgs(fs, stderr, prog, label, "no arguments", 0); !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+
+	var result any
+	var show func()
+	if verb == "check" {
+		check, err := client.CheckIngressReach(context.Background())
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("check reach: %w", err))
+		}
+		result, show = check, func() { printReachCheck(stdout, check) }
+	} else {
+		fwd, err := client.GetIngressForwarding(context.Background())
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read forwarding values: %w", err))
+		}
+		result, show = fwd, func() { printForwarding(stdout, fwd) }
+	}
+	if err := renderResult(stdout, of.Format, of.Query, result, show); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
+func printReachCheck(out io.Writer, c apiclient.ReachCheck) {
+	if !c.Configured {
+		_, _ = fmt.Fprintln(out, "no reachability service is configured, ports were not checked")
+	}
+	for _, p := range c.Ports {
+		_, _ = fmt.Fprintf(out, "port %d: %s\n", p.Port, p.Result)
+	}
+	if c.Error != "" {
+		_, _ = fmt.Fprintf(out, "check failed: %s\n", c.Error)
+	}
+}
+
+func printForwarding(out io.Writer, f apiclient.IngressForwarding) {
+	for _, r := range f.Rows {
+		addr := r.InternalAddress
+		if addr == "" {
+			addr = "<this server's LAN address>"
+		}
+		_, _ = fmt.Fprintf(out, "%s: %s %d -> %s:%d\n", r.Name, r.Protocol, r.ExternalPort, addr, r.InternalPort)
+	}
 }
 
 func reachSetFlags(fs *flag.FlagSet) (dryRun, yes *bool) {

@@ -48,3 +48,45 @@ func (c *Client) SetDomainReach(ctx context.Context, domain string, req DomainRe
 	err := c.do(ctx, http.MethodPut, domainReachPath(domain), req, &out)
 	return out, err
 }
+
+// ReachPortResult is the outside-check verdict for one public port.
+type ReachPortResult struct {
+	Port   int    `json:"port"`
+	Result string `json:"result"`
+}
+
+// ReachCheck is the dial-back answer for the public web ports.
+type ReachCheck struct {
+	Configured bool              `json:"configured"`
+	Ports      []ReachPortResult `json:"ports"`
+	Error      string            `json:"error,omitempty"`
+	CheckedAt  time.Time         `json:"checked_at"`
+}
+
+// ForwardingRow is one port forwarding rule to type into a router.
+type ForwardingRow struct {
+	Name            string `json:"name"`
+	Protocol        string `json:"protocol"`
+	ExternalPort    int    `json:"external_port"`
+	InternalAddress string `json:"internal_address,omitempty"`
+	InternalPort    int    `json:"internal_port"`
+}
+
+// IngressForwarding is the set of router forwarding values.
+type IngressForwarding struct {
+	Rows          []ForwardingRow `json:"rows"`
+	AddressSource string          `json:"address_source,omitempty"`
+	DSM           bool            `json:"dsm,omitempty"`
+}
+
+// CheckIngressReach calls POST /api/v1/ingress/reach-check.
+func (c *Client) CheckIngressReach(ctx context.Context) (ReachCheck, error) {
+	var out ReachCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/ingress/reach-check", nil, &out)
+	return out, err
+}
+
+// GetIngressForwarding calls GET /api/v1/ingress/forwarding.
+func (c *Client) GetIngressForwarding(ctx context.Context) (IngressForwarding, error) {
+	return getJSON[IngressForwarding](ctx, c, "/api/v1/ingress/forwarding")
+}

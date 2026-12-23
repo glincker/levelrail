@@ -33,10 +33,7 @@ const MODAL_EXPANDED = 'max-w-[calc(100vw-3rem)] sm:h-[calc(100dvh-3rem)]'
 
 export type ModalShellProps = {
   open?: boolean
-  onOpenChange?: (
-    open: boolean,
-    details: ModalPrimitive.Root.ChangeEventDetails,
-  ) => void
+  onOpenChange?: (open: boolean) => void
   /** A DialogTrigger rendered in place, so focus returns to it. */
   trigger?: React.ReactNode
   /** Ignore outside presses and focus loss, so typed input is not dropped. */
@@ -300,7 +297,7 @@ function ModalShell({
       return
     }
     if (!next) setExpanded(false)
-    onOpenChange?.(next, details)
+    onOpenChange?.(next)
   }
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -320,64 +317,72 @@ function ModalShell({
             className,
           )}
         >
-          <ModalControls
-            expanded={expanded}
-            onToggle={() => setExpanded((v) => !v)}
-          />
-          <div
-            data-slot="modal-header"
-            className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
-          >
-            {logo ? <div className="shrink-0">{logo}</div> : null}
+          {/* Same slot name as DialogContent, so callers can find the content of either. */}
+          <div data-slot="dialog-content" className="contents">
+            <ModalControls
+              expanded={expanded}
+              onToggle={() => setExpanded((v) => !v)}
+            />
             <div
-              ref={setHeaderEl}
-              className="flex min-w-0 flex-1 flex-col gap-1"
+              data-slot="modal-header"
+              className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
             >
-              {title ? <DialogTitle>{title}</DialogTitle> : null}
-              {subtitle ? (
-                <DialogDescription>{subtitle}</DialogDescription>
+              {logo ? <div className="shrink-0">{logo}</div> : null}
+              <div
+                ref={setHeaderEl}
+                className="flex min-w-0 flex-1 flex-col gap-1"
+              >
+                {title ? <DialogTitle>{title}</DialogTitle> : null}
+                {subtitle ? (
+                  <DialogDescription>{subtitle}</DialogDescription>
+                ) : null}
+              </div>
+              {actions ? (
+                <div className="flex shrink-0 items-center gap-2">
+                  {actions}
+                </div>
               ) : null}
             </div>
-            {actions ? (
-              <div className="flex shrink-0 items-center gap-2">{actions}</div>
-            ) : null}
-          </div>
-          <ModalFooterContext.Provider value={footerCtx}>
-            <ScrollBody className={bodyClassName}>
-              <div
-                className={cn(
-                  'p-4',
-                  aside &&
-                    'grid gap-4 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-6',
-                )}
-              >
-                {aside ? (
-                  <aside data-slot="modal-aside" className="min-w-0 space-y-3">
-                    {aside}
-                  </aside>
-                ) : null}
-                <div data-slot="modal-main" className="min-w-0">
-                  {children}
+            <ModalFooterContext.Provider value={footerCtx}>
+              <ScrollBody className={bodyClassName}>
+                <div
+                  className={cn(
+                    'p-4',
+                    aside &&
+                      'grid gap-4 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-6',
+                  )}
+                >
+                  {aside ? (
+                    <aside
+                      data-slot="modal-aside"
+                      className="min-w-0 space-y-3"
+                    >
+                      {aside}
+                    </aside>
+                  ) : null}
+                  <div data-slot="modal-main" className="min-w-0">
+                    {children}
+                  </div>
                 </div>
+              </ScrollBody>
+            </ModalFooterContext.Provider>
+            <div
+              data-slot="modal-footer"
+              hidden={!(used || footer || footerStatus)}
+              className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/10 bg-(--menu-solid) bg-linear-to-b from-foreground/3 to-foreground/3 px-4 py-3 [&[hidden]]:hidden"
+            >
+              <div
+                ref={setStatusEl}
+                className="min-w-0 text-sm text-muted-foreground"
+              >
+                {footerStatus}
               </div>
-            </ScrollBody>
-          </ModalFooterContext.Provider>
-          <div
-            data-slot="modal-footer"
-            hidden={!(used || footer || footerStatus)}
-            className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/10 bg-(--menu-solid) bg-linear-to-b from-foreground/3 to-foreground/3 px-4 py-3 [&[hidden]]:hidden"
-          >
-            <div
-              ref={setStatusEl}
-              className="min-w-0 text-sm text-muted-foreground"
-            >
-              {footerStatus}
-            </div>
-            <div
-              ref={setActionsEl}
-              className="ml-auto flex flex-wrap items-center justify-end gap-2"
-            >
-              {footer}
+              <div
+                ref={setActionsEl}
+                className="ml-auto flex flex-wrap items-center justify-end gap-2"
+              >
+                {footer}
+              </div>
             </div>
           </div>
         </ModalPrimitive.Popup>
