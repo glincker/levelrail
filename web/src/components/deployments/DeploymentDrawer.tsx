@@ -2,7 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CommitGraphGlassIcon, GitBranchGlassIcon } from '@thesvg/ui-react'
+import {
+  CommitGraphGlassIcon,
+  ExternalLinkGlassIcon,
+  GitBranchGlassIcon,
+} from '@thesvg/ui-react'
 import {
   Sheet,
   SheetContent,
@@ -196,7 +200,22 @@ function DrawerBody({
             <Row label={t('drawer.commit')}>
               <span className="inline-flex items-center gap-1 font-mono">
                 <CommitGraphGlassIcon className="size-5" aria-hidden="true" />
-                {shortSha(d.commit_sha)}
+                {d.commit_url ? (
+                  <a
+                    href={d.commit_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                  >
+                    {shortSha(d.commit_sha)}
+                    <ExternalLinkGlassIcon
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  shortSha(d.commit_sha)
+                )}
               </span>
             </Row>
           )}

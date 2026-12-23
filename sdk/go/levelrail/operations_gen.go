@@ -2548,6 +2548,7 @@ var Operations = map[string]Operation{
 	"handleResourceAdvisorState":               {Method: "POST", Path: "/api/v1/resource-advisor/findings/{id}/dismiss", HasBody: true, Stream: false},
 	"handleResourceAdvisorSummary":             {Method: "GET", Path: "/api/v1/resource-advisor/summary", HasBody: false, Stream: false},
 	"handleRestartApp":                         {Method: "POST", Path: "/api/v1/apps/{name}/compose/services/{service}/restart", HasBody: true, Stream: false},
+	"handleRestartDatabase":                    {Method: "POST", Path: "/api/v1/databases/{name}/restart", HasBody: true, Stream: false},
 	"handleRestartExternalApp":                 {Method: "POST", Path: "/api/v1/external-apps/{name}/restart", HasBody: true, Stream: false},
 	"handleRestartModel":                       {Method: "POST", Path: "/api/v1/models/{name}/restart", HasBody: true, Stream: false},
 	"handleRestartPlugin":                      {Method: "POST", Path: "/api/v1/plugins/{name}/restart", HasBody: true, Stream: false},

@@ -267,5 +267,9 @@
   "quickAdd": {
     "label": "Quick add",
     "chip": "Add key {{key}}"
+  },
+  "filter": {
+    "label": "Filter by name",
+    "none": "No variable name contains \"{{query}}\"."
   }
 }

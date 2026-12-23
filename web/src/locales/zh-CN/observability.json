@@ -459,5 +459,30 @@
     "newer": "较新",
     "older": "较旧",
     "tab": "请求"
+  },
+  "databaseLogs": {
+    "download": "下载日志",
+    "liveTab": "实时",
+    "searchTab": "搜索",
+    "title": "日志搜索",
+    "description": "在所选时间范围内搜索已存储的容器日志。这不是实时日志，实时内容请查看“实时”标签页。",
+    "searchPlaceholder": "搜索日志内容...",
+    "searchLabel": "搜索日志内容",
+    "clearSearch": "清除搜索",
+    "entries": "条目数：{{total}}",
+    "matching": "匹配“{{query}}”的条目数：{{total}}",
+    "lines": "行数：{{total}}（先显示近期内容，然后实时更新）",
+    "empty": "暂无输出。新行写入后会显示在这里。",
+    "noContainer": "没有正在运行的容器可产生日志：{{reason}}",
+    "troubleshoot": "查看状态以排查问题"
+  },
+  "logSearchEmpty": {
+    "title": "未找到日志条目",
+    "nothingMatched": "所选时间范围内没有与“{{query}}”匹配的内容。",
+    "noOutput": {
+      "app": "所选时间范围内未采集到此应用的日志。",
+      "database": "所选时间范围内未采集到此数据库的日志。"
+    },
+    "clear": "清除筛选"
   }
 }

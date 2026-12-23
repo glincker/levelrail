@@ -13,9 +13,15 @@ import {
 } from '@thesvg/ui-react'
 import { ActionMenu } from '@/components/kit'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { useTriggerBackup } from '../../queries/backupHistory'
-import { useStartDatabase, useStopDatabase } from '../../queries/databases'
+import { useDatabaseLinks } from '../../queries/databaseLinks'
+import {
+  useRestartDatabase,
+  useStartDatabase,
+  useStopDatabase,
+} from '../../queries/databases'
 import type { DatabaseResource } from '../../types/databaseDetail'
 import { engineHasBackups } from '@/lib/databaseCatalog'
 import { DeleteDatabaseDialog } from '../DeleteDatabaseDialog'
@@ -28,6 +34,42 @@ const BackupSetupDialog = lazy(() =>
     default: m.BackupSetupDialog,
   })),
 )
+
+// Mounted only while open, so linked apps are read at the moment they matter.
+function StopDatabaseConfirm({
+  name,
+  onOpenChange,
+  onConfirm,
+}: {
+  name: string
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation('databases')
+  const links = useDatabaseLinks(name)
+  const apps = [...new Set((links.data ?? []).map((l) => l.app))]
+  const consequence = links.isPending
+    ? t('detail.stopChecking')
+    : links.isError
+      ? t('detail.stopUnknownApps')
+      : apps.length > 0
+        ? t('detail.stopLinkedApps', { apps: apps.join(', ') })
+        : t('detail.stopNoApps')
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={onOpenChange}
+      title={t('detail.stopTitle', { name })}
+      description={t('detail.stopDescription')}
+      consequences={[consequence]}
+      confirmLabel={t('detail.stopConfirm')}
+      confirmDisabled={links.isPending}
+      tone="destructive"
+      onConfirm={onConfirm}
+    />
+  )
+}
 
 // One primary action (Start when stopped, otherwise Back up now), the rest in
 // the overflow menu so Delete never carries the weight of the primary.
@@ -43,8 +85,10 @@ export function DatabaseActionBar({
   const backup = useTriggerBackup(name)
   const stop = useStopDatabase()
   const start = useStartDatabase()
-  const [restarting, setRestarting] = useState(false)
+  const restart = useRestartDatabase()
+  const restarting = restart.isPending
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [stopOpen, setStopOpen] = useState(false)
   const [setupOpen, setSetupOpen] = useState(false)
   const [branchOpen, setBranchOpen] = useState(false)
   const targetId = database.backup_target_id
@@ -84,17 +128,13 @@ export function DatabaseActionBar({
     })
   }
 
-  async function runRestart() {
-    setRestarting(true)
-    try {
-      await stop.mutateAsync(name)
-      await start.mutateAsync(name)
-      toast.add({ title: t('detail.restarted', { name }), type: 'success' })
-    } catch (error) {
-      onError(error instanceof Error ? error : new Error(String(error)))
-    } finally {
-      setRestarting(false)
-    }
+  function runRestart() {
+    restart.mutate(name, {
+      onSuccess: () => {
+        toast.add({ title: t('detail.restarted', { name }), type: 'success' })
+      },
+      onError,
+    })
   }
 
   if (database.provision_state) {
@@ -177,9 +217,7 @@ export function DatabaseActionBar({
             label: restarting ? t('detail.restarting') : t('detail.restart'),
             icon: <RotateCwGlassIcon size="1.4em" />,
             disabled: restarting || suspended,
-            onSelect: () => {
-              void runRestart()
-            },
+            onSelect: runRestart,
           },
           {
             id: 'toggle',
@@ -190,7 +228,11 @@ export function DatabaseActionBar({
               <PauseGlassIcon size="1.4em" />
             ),
             disabled: start.isPending || stop.isPending || restarting,
-            onSelect: suspended ? runStart : runStop,
+            onSelect: suspended
+              ? runStart
+              : () => {
+                  setStopOpen(true)
+                },
           },
           {
             id: 'restore',
@@ -233,6 +275,16 @@ export function DatabaseActionBar({
           engine={database.engine}
           open={branchOpen}
           onOpenChange={setBranchOpen}
+        />
+      ) : null}
+      {stopOpen ? (
+        <StopDatabaseConfirm
+          name={name}
+          onOpenChange={setStopOpen}
+          onConfirm={() => {
+            setStopOpen(false)
+            runStop()
+          }}
         />
       ) : null}
       <DeleteDatabaseDialog

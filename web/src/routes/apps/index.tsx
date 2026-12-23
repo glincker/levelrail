@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import {
   DatabaseGlassIcon,
   DownloadGlassIcon,
@@ -118,6 +119,7 @@ export const Route = createFileRoute('/apps/')({
 function AppListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('common')
+  usePageTitle(t('appsList.title', { defaultValue: 'Apps' }))
   const { data: staticSites } = useQuery(staticSitesQueryOptions())
   const hasExternalApps = (useExternalApps().data ?? []).length > 0
   const search = Route.useSearch()

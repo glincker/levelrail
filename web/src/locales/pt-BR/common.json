@@ -1993,5 +1993,38 @@
   "clipboard": {
     "copied": "Copiado",
     "failed": "Não foi possível copiar. Selecione o texto abaixo."
+  },
+  "databaseAttachment": {
+    "title": "Banco de dados",
+    "injected": "Injetado como <code>{{envVar}}</code> ({{field}}) na inicialização do contêiner.",
+    "detachTitle": "Desvincular o banco de dados?",
+    "detachBody": "{{app}} deixa de receber <code>{{envVar}}</code> na próxima inicialização do contêiner. O banco de dados em si não é afetado.",
+    "detach": "Desvincular",
+    "detaching": "Desvinculando...",
+    "none": "Nenhum banco de dados vinculado. Vincule um banco de dados gerenciado para injetar o valor de conexão como variável de ambiente, sem copiar host, porta ou senha.",
+    "noDatabases": "Ainda não há bancos de dados gerenciados. Crie um primeiro na página Bancos de dados.",
+    "collision": "Este app já tem uma variável chamada <code>{{envVar}}</code>. Vincular este banco vai substituí-la sem aviso na inicialização do contêiner.",
+    "choose": "Escolha um banco de dados gerenciado",
+    "attach": "Vincular",
+    "attaching": "Vinculando...",
+    "attached": "Banco de dados vinculado.",
+    "attachedBody": "{{app}} agora recebe o valor de conexão como {{envVar}}.",
+    "attachFailed": "Não foi possível vincular o banco de dados.",
+    "detached": "Banco de dados desvinculado.",
+    "detachedBody": "{{app}} não recebe mais um valor de conexão.",
+    "detachFailed": "Não foi possível desvincular o banco de dados.",
+    "showOptions": "Opções de variável e campo",
+    "hideOptions": "Ocultar opções",
+    "envVarLabel": "Nome da variável",
+    "fieldLabel": "Campo",
+    "fields": {
+      "url": "URL de conexão completa",
+      "host": "Host",
+      "port": "Porta",
+      "username": "Usuário",
+      "password": "Senha",
+      "database": "Nome do banco"
+    },
+    "specNote": "Equivale à sintaxe <code>{{syntax}}</code> do app.yaml, para apps sem arquivo de especificação editado à mão."
   }
 }

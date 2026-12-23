@@ -2556,6 +2556,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleResourceAdvisorState": Operation("POST", "/api/v1/resource-advisor/findings/{id}/dismiss", True, False),
     "handleResourceAdvisorSummary": Operation("GET", "/api/v1/resource-advisor/summary", False, False),
     "handleRestartApp": Operation("POST", "/api/v1/apps/{name}/compose/services/{service}/restart", True, False),
+    "handleRestartDatabase": Operation("POST", "/api/v1/databases/{name}/restart", True, False),
     "handleRestartExternalApp": Operation("POST", "/api/v1/external-apps/{name}/restart", True, False),
     "handleRestartModel": Operation("POST", "/api/v1/models/{name}/restart", True, False),
     "handleRestartPlugin": Operation("POST", "/api/v1/plugins/{name}/restart", True, False),

@@ -535,7 +535,7 @@
       "gitlab": "Job GitLab CI",
       "circleci": "Étapes du job CircleCI"
     },
-    "snippetNote": "Définissez LEVELRAIL_API_URL sur l'adresse du tableau de bord. Elle est publique, pas un secret."
+    "snippetNote": "La tâche définit LEVELRAIL_API_URL avec l’adresse du tableau de bord (publique, non secrète). Pointez DEPLOY_IMAGE vers l’image publiée par votre build."
   },
   "buildHooks": {
     "title": "Hooks de build",

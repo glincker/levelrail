@@ -541,7 +541,7 @@
       "gitlab": "Задача GitLab CI",
       "circleci": "Шаги задачи CircleCI"
     },
-    "snippetNote": "Задайте LEVELRAIL_API_URL равным адресу панели. Он публичный, не секрет."
+    "snippetNote": "Задание задаёт LEVELRAIL_API_URL равным адресу панели (он публичный, не секрет). Укажите в DEPLOY_IMAGE образ, который публикует ваша сборка."
   },
   "buildHooks": {
     "title": "Хуки сборки",

@@ -1,4 +1,5 @@
 import { SearchGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from './ui/button'
 import { EmptyState } from './ui/empty-state'
 import type { TimeRangeKey } from '../lib/timeRange'
@@ -25,6 +26,7 @@ export function LogSearchEmptyState({
   search: LogSearchState
 }) {
   const { query, rangeKey, setQuery, setRangeKey } = search
+  const { t } = useTranslation('observability')
   const canBroaden = query.trim() !== '' || rangeKey !== WIDEST_RANGE_KEY
 
   function clearFilters() {
@@ -36,16 +38,16 @@ export function LogSearchEmptyState({
     <EmptyState
       className="py-8"
       icon={<SearchGlassIcon className="size-6" />}
-      title="No log entries found"
+      title={t('logSearchEmpty.title')}
       description={
         query
-          ? `Nothing matched "${query}" in the selected time range.`
-          : `No log output was captured for this ${resourceKind} in the selected time range.`
+          ? t('logSearchEmpty.nothingMatched', { query })
+          : t(`logSearchEmpty.noOutput.${resourceKind}`)
       }
       action={
         canBroaden ? (
           <Button size="sm" variant="outline" onClick={clearFilters}>
-            Clear filters
+            {t('logSearchEmpty.clear')}
           </Button>
         ) : undefined
       }

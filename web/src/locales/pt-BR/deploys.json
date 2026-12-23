@@ -535,7 +535,7 @@
       "gitlab": "Job do GitLab CI",
       "circleci": "Etapas do job do CircleCI"
     },
-    "snippetNote": "Defina LEVELRAIL_API_URL como o endereço do painel. Ele é público, não é um segredo."
+    "snippetNote": "O job define LEVELRAIL_API_URL com o endereço do painel (público, não é segredo). Aponte DEPLOY_IMAGE para a imagem que seu build publica."
   },
   "buildHooks": {
     "title": "Build hooks",

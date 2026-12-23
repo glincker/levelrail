@@ -1440,6 +1440,7 @@ export const operations = {
   handleDatabaseReplicaStatus: ["GET","/api/v1/databases/{name}/replica/status",0,0],
   handleDatabaseResourceRecommendation: ["GET","/api/v1/databases/{name}/resource-recommendation",0,0],
   handleSetDatabaseResources: ["PUT","/api/v1/databases/{name}/resources",1,0],
+  handleRestartDatabase: ["POST","/api/v1/databases/{name}/restart",1,0],
   handleTriggerRestore: ["POST","/api/v1/databases/{name}/restore",1,0],
   handleCloneRestore: ["POST","/api/v1/databases/{name}/restore-as-new",1,0],
   handleDatabaseRestorePreview: ["GET","/api/v1/databases/{name}/restore-preview",0,0],

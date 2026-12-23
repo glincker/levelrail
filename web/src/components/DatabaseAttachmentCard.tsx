@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Banner } from '@/components/ui/banner'
@@ -18,6 +18,7 @@ import { toast, toastAction } from '@/components/ui/toast'
 import { DisconnectConnectionDialog } from './ConnectionCard'
 import { useSetAppDatabase, useClearAppDatabase } from '../queries/apps'
 import { useDatabases } from '../queries/databases'
+import { expectedEnvVar } from '../lib/databaseCatalog'
 import type { AppDetail } from '../types/appDetail'
 
 // Attach/detach card for PUT/DELETE /api/v1/apps/{name}/database
@@ -27,24 +28,21 @@ import type { AppDetail } from '../types/appDetail'
 // story StorageAttachmentCard already tells for object storage, applied
 // to a database (feature parity baseline this platform targets).
 //
-// Field defaults to "url" (a full connection string) and env var
-// defaults to "DATABASE_URL", the common case; the "more fields" toggle
-// exposes the per-field variants (host/port/username/password/database)
-// and a custom env var name for the less common case.
+// The env var is left empty unless typed, so the server's engine default applies.
 const fieldOptions = [
-  { value: 'url', label: 'Full connection URL' },
-  { value: 'host', label: 'Host' },
-  { value: 'port', label: 'Port' },
-  { value: 'username', label: 'Username' },
-  { value: 'password', label: 'Password' },
-  { value: 'database', label: 'Database name' },
-]
+  'url',
+  'host',
+  'port',
+  'username',
+  'password',
+  'database',
+] as const
 
 export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
   const [selectedDatabase, setSelectedDatabase] = useState('')
-  const [envVar, setEnvVar] = useState('DATABASE_URL')
+  const [envVar, setEnvVar] = useState('')
   const [field, setField] = useState('url')
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -60,8 +58,18 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
     (d) => d.name === attachment?.database_name,
   )
 
+  const chosen = databases.find((d) => d.name === selectedDatabase)
+  const typedEnvVar = envVar.trim()
+  const expected =
+    chosen && !chosen.external
+      ? expectedEnvVar(chosen.engine, field)
+      : 'DATABASE_URL'
+  const effectiveEnvVar = typedEnvVar || expected
   const collidingEnvKey =
-    !attachment && app.env?.[envVar] !== undefined ? envVar : undefined
+    !attachment && chosen && app.env?.[effectiveEnvVar] !== undefined
+      ? effectiveEnvVar
+      : undefined
+  const code = { code: <code className="font-mono" /> }
 
   function handleAttach() {
     if (!selectedDatabase) {
@@ -71,16 +79,19 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
       {
         name: app.name,
         databaseName: selectedDatabase,
-        envVar: envVar || undefined,
+        envVar: typedEnvVar || undefined,
         field: field || undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: (result) => {
           const attachedName = selectedDatabase
           setSelectedDatabase('')
           toast.add({
-            title: 'Database attached.',
-            description: `${app.name} now gets its connection value as ${envVar || 'DATABASE_URL'}.`,
+            title: t('databaseAttachment.attached'),
+            description: t('databaseAttachment.attachedBody', {
+              app: app.name,
+              envVar: result.env_var,
+            }),
             type: 'success',
             actionProps: toastAction(t('actions.viewDatabase'), () => {
               void navigate({
@@ -92,7 +103,7 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
         },
         onError: (error) => {
           toast.add({
-            title: 'Could not attach database.',
+            title: t('databaseAttachment.attachFailed'),
             description: error.message,
             type: 'error',
           })
@@ -106,14 +117,14 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
       onSuccess: () => {
         setConfirmOpen(false)
         toast.add({
-          title: 'Database detached.',
-          description: `${app.name} no longer gets a connection value injected.`,
+          title: t('databaseAttachment.detached'),
+          description: t('databaseAttachment.detachedBody', { app: app.name }),
           type: 'success',
         })
       },
       onError: (error) => {
         toast.add({
-          title: 'Could not detach database.',
+          title: t('databaseAttachment.detachFailed'),
           description: error.message,
           type: 'error',
         })
@@ -124,7 +135,7 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Database</CardTitle>
+        <CardTitle>{t('databaseAttachment.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {attachment ? (
@@ -139,57 +150,60 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                   {attachedDatabase?.name ?? attachment.database_name}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Injected as{' '}
-                  <code className="font-mono">{attachment.env_var}</code> (
-                  {attachment.field}) at container start.
+                  <Trans
+                    t={t}
+                    i18nKey="databaseAttachment.injected"
+                    values={{
+                      envVar: attachment.env_var,
+                      field: attachment.field,
+                    }}
+                    components={code}
+                  />
                 </p>
               </div>
             </div>
             <DisconnectConnectionDialog
               open={confirmOpen}
               onOpenChange={setConfirmOpen}
-              title="Detach database?"
+              title={t('databaseAttachment.detachTitle')}
               description={
-                <>
-                  {app.name} stops getting{' '}
-                  <code className="font-mono">{attachment.env_var}</code>{' '}
-                  injected at its next container start. The database itself is
-                  not affected.
-                </>
+                <Trans
+                  t={t}
+                  i18nKey="databaseAttachment.detachBody"
+                  values={{ app: app.name, envVar: attachment.env_var }}
+                  components={code}
+                />
               }
               pending={clearAppDatabase.isPending}
-              actionLabel="Detach"
-              pendingLabel="Detaching..."
+              actionLabel={t('databaseAttachment.detach')}
+              pendingLabel={t('databaseAttachment.detaching')}
               onConfirm={handleDetach}
             />
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              No database attached. Attach an existing managed database to
-              inject its connection value as an env var, no manual
-              host/port/password copy-paste needed.
+              {t('databaseAttachment.none')}
             </p>
             {databases.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No managed databases yet. Create one from the Databases page
-                first.
+                {t('databaseAttachment.noDatabases')}
               </p>
             ) : (
               <Field>
                 <FieldLabel htmlFor="database-attach-select">
-                  Database
+                  {t('databaseAttachment.title')}
                 </FieldLabel>
                 {collidingEnvKey ? (
                   <Banner
                     variant="warning"
                     title={
-                      <>
-                        This app already has an env var named{' '}
-                        <code className="font-mono">{collidingEnvKey}</code>.
-                        Attaching this database will silently override it at
-                        container start.
-                      </>
+                      <Trans
+                        t={t}
+                        i18nKey="databaseAttachment.collision"
+                        values={{ envVar: collidingEnvKey }}
+                        components={code}
+                      />
                     }
                   />
                 ) : null}
@@ -206,7 +220,9 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                       id="database-attach-select"
                       className="w-full"
                     >
-                      <SelectValue placeholder="Choose a managed database" />
+                      <SelectValue
+                        placeholder={t('databaseAttachment.choose')}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {databases.map((d) => (
@@ -223,7 +239,9 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                     onClick={handleAttach}
                   >
                     <DatabaseGlassIcon className="size-5" aria-hidden="true" />
-                    {setAppDatabase.isPending ? 'Attaching...' : 'Attach'}
+                    {setAppDatabase.isPending
+                      ? t('databaseAttachment.attaching')
+                      : t('databaseAttachment.attach')}
                   </Button>
                 </div>
                 <button
@@ -231,24 +249,26 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                   className="text-left text-sm text-muted-foreground underline-offset-2 hover:underline"
                   onClick={() => setShowAdvanced((v) => !v)}
                 >
-                  {showAdvanced ? 'Hide options' : 'Env var / field options'}
+                  {showAdvanced
+                    ? t('databaseAttachment.hideOptions')
+                    : t('databaseAttachment.showOptions')}
                 </button>
                 {showAdvanced ? (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Field>
                       <FieldLabel htmlFor="database-attach-env-var">
-                        Env var name
+                        {t('databaseAttachment.envVarLabel')}
                       </FieldLabel>
                       <Input
                         id="database-attach-env-var"
                         value={envVar}
                         onChange={(e) => setEnvVar(e.target.value)}
-                        placeholder="DATABASE_URL"
+                        placeholder={expected}
                       />
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="database-attach-field">
-                        Field
+                        {t('databaseAttachment.fieldLabel')}
                       </FieldLabel>
                       <Select
                         value={field}
@@ -263,8 +283,8 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                         </SelectTrigger>
                         <SelectContent>
                           {fieldOptions.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
+                            <SelectItem key={opt} value={opt}>
+                              {t(`databaseAttachment.fields.${opt}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -273,12 +293,13 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                   </div>
                 ) : null}
                 <FieldDescription>
-                  Matches app.yaml&apos;s own{' '}
-                  <code className="font-mono">
-                    {'{ from: "<database>.<field>" }'}
-                  </code>{' '}
-                  env var syntax; this is the equivalent for an app not
-                  hand-editing a spec file.
+                  <Trans
+                    t={t}
+                    i18nKey="databaseAttachment.specNote"
+                    values={{ syntax: '{ from: "<database>.<field>" }' }}
+                    components={code}
+                    shouldUnescape
+                  />
                 </FieldDescription>
               </Field>
             )}

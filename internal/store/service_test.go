@@ -2419,3 +2419,50 @@ func TestServiceFenceTokenNeverGoesBackwards(t *testing.T) {
 		t.Fatal("a second service must draw a later epoch")
 	}
 }
+
+func TestUpdateServiceDatabaseAttachment_MarksEnvDirty(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "nginx"}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	dirty := func() bool {
+		t.Helper()
+		svc, err := db.GetDesiredService(ctx, "web")
+		if err != nil {
+			t.Fatalf("get: %v", err)
+		}
+		return svc.EnvDirty
+	}
+	set := func(att *DatabaseAttachment) {
+		t.Helper()
+		if err := db.UpdateServiceDatabaseAttachment(ctx, "web", att); err != nil {
+			t.Fatalf("update: %v", err)
+		}
+	}
+	restart := func() {
+		t.Helper()
+		if err := db.RestartService(ctx, "web"); err != nil {
+			t.Fatalf("restart: %v", err)
+		}
+	}
+	att := &DatabaseAttachment{DatabaseName: "main", EnvVar: "DATABASE_URL", Field: "url"}
+
+	set(nil)
+	if dirty() {
+		t.Fatal("clearing an absent attachment marked the app")
+	}
+	set(att)
+	if !dirty() {
+		t.Fatal("attach did not mark the app")
+	}
+	restart()
+	set(att)
+	if dirty() {
+		t.Fatal("an unchanged attachment marked the app")
+	}
+	set(nil)
+	if !dirty() {
+		t.Fatal("detach did not mark the app")
+	}
+}

@@ -1981,5 +1981,38 @@
   "clipboard": {
     "copied": "コピーしました",
     "failed": "コピーできませんでした。下のテキストを選択してください。"
+  },
+  "databaseAttachment": {
+    "title": "データベース",
+    "injected": "コンテナ起動時に <code>{{envVar}}</code>（{{field}}）として注入されます。",
+    "detachTitle": "データベースの接続を解除しますか？",
+    "detachBody": "次回のコンテナ起動から {{app}} に <code>{{envVar}}</code> は注入されなくなります。データベース自体には影響しません。",
+    "detach": "解除",
+    "detaching": "解除中...",
+    "none": "データベースは接続されていません。既存の管理データベースを接続すると、ホスト、ポート、パスワードをコピーせずに接続値が環境変数として注入されます。",
+    "noDatabases": "管理データベースはまだありません。先にデータベースページで作成してください。",
+    "collision": "このアプリにはすでに <code>{{envVar}}</code> という環境変数があります。接続すると、コンテナ起動時に何も通知せず上書きされます。",
+    "choose": "管理データベースを選択",
+    "attach": "接続",
+    "attaching": "接続中...",
+    "attached": "データベースを接続しました。",
+    "attachedBody": "{{app}} は接続値を {{envVar}} として受け取ります。",
+    "attachFailed": "データベースを接続できませんでした。",
+    "detached": "データベースの接続を解除しました。",
+    "detachedBody": "{{app}} に接続値は注入されなくなりました。",
+    "detachFailed": "データベースの接続を解除できませんでした。",
+    "showOptions": "環境変数とフィールドの設定",
+    "hideOptions": "設定を隠す",
+    "envVarLabel": "環境変数名",
+    "fieldLabel": "フィールド",
+    "fields": {
+      "url": "接続URL全体",
+      "host": "ホスト",
+      "port": "ポート",
+      "username": "ユーザー名",
+      "password": "パスワード",
+      "database": "データベース名"
+    },
+    "specNote": "app.yaml の <code>{{syntax}}</code> 環境変数構文に相当します。仕様ファイルを手で編集しないアプリ向けです。"
   }
 }

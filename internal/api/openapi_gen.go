@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3220 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3221 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1107,6 +1107,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/replica/run", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRunDatabasePromotion", Description: "Carries out the open promotion request of a database."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/replica/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseReplicaStatus", Description: "Returns the newest promotion of a database in any state."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/resource-recommendation", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseResourceRecommendation", Description: "Resource right-sizing, the database counterpart to GET /apps/{name}/resource-recommendation above (database_resource_recommendation.go)."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/restart", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleRestartDatabase", Description: "Replaces a running database's container."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-preview", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseRestorePreview", Description: "Restore preview: read-only size, age, target and overwrite scope of one restore."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-test", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseRestoreTest", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/restore-test", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleStartDatabaseRestoreTest", Description: "Restore test: newest backup into a throwaway container, result kept in the drill history."},

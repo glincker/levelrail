@@ -944,7 +944,14 @@
     "delete": "削除...",
     "stopToast": "「{{name}}」を停止しています。",
     "startToast": "「{{name}}」を起動しています。",
-    "branch": "ブランチ"
+    "branch": "ブランチ",
+    "stopTitle": "{{name}} を停止しますか？",
+    "stopDescription": "データベースを再び開始するまでコンテナは削除されます。データは保持されます。",
+    "stopLinkedApps": "次の接続中アプリはデータベースを利用できなくなります: {{apps}}。",
+    "stopNoApps": "このデータベースに接続しているアプリはありません。",
+    "stopChecking": "接続中のアプリを確認しています...",
+    "stopUnknownApps": "接続中のアプリを確認できませんでした。このデータベースを使うアプリは利用できなくなります。",
+    "stopConfirm": "データベースを停止"
   },
   "connection": {
     "forApps": "アプリ向け(メッシュ経由)",

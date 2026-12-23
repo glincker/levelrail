@@ -1982,5 +1982,38 @@
   "clipboard": {
     "copied": "Copied",
     "failed": "Could not copy. Select the text below."
+  },
+  "databaseAttachment": {
+    "title": "Database",
+    "injected": "Injected as <code>{{envVar}}</code> ({{field}}) at container start.",
+    "detachTitle": "Detach database?",
+    "detachBody": "{{app}} stops getting <code>{{envVar}}</code> injected at its next container start. The database itself is not affected.",
+    "detach": "Detach",
+    "detaching": "Detaching...",
+    "none": "No database attached. Attach an existing managed database to inject its connection value as an env var, with no copying of host, port or password.",
+    "noDatabases": "No managed databases yet. Create one from the Databases page first.",
+    "collision": "This app already has an env var named <code>{{envVar}}</code>. Attaching this database will silently override it at container start.",
+    "choose": "Choose a managed database",
+    "attach": "Attach",
+    "attaching": "Attaching...",
+    "attached": "Database attached.",
+    "attachedBody": "{{app}} now gets its connection value as {{envVar}}.",
+    "attachFailed": "Could not attach database.",
+    "detached": "Database detached.",
+    "detachedBody": "{{app}} no longer gets a connection value injected.",
+    "detachFailed": "Could not detach database.",
+    "showOptions": "Env var / field options",
+    "hideOptions": "Hide options",
+    "envVarLabel": "Env var name",
+    "fieldLabel": "Field",
+    "fields": {
+      "url": "Full connection URL",
+      "host": "Host",
+      "port": "Port",
+      "username": "Username",
+      "password": "Password",
+      "database": "Database name"
+    },
+    "specNote": "Matches the <code>{{syntax}}</code> env var syntax of app.yaml, for an app without a hand-edited spec file."
   }
 }

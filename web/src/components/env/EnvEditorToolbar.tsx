@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import type { ExportFormat } from '../../queries/envProtection'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +41,9 @@ export interface EnvEditorToolbarProps {
   onWriteOnly: (value: boolean) => void
   onReview: () => void
   onDiscard: () => void
+  /** Name filter text; undefined hides the box. */
+  filter?: string
+  onFilter: (value: string) => void
 }
 
 export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
@@ -173,6 +177,18 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
           </label>
         </PopoverContent>
       </Popover>
+      {props.filter !== undefined ? (
+        <Input
+          type="search"
+          value={props.filter}
+          onChange={(e) => {
+            props.onFilter(e.target.value)
+          }}
+          aria-label={t('filter.label')}
+          placeholder={t('filter.label')}
+          className="h-8 w-48 font-mono max-sm:h-10 max-sm:w-full"
+        />
+      ) : null}
       {props.dirty ? (
         <div className="ml-auto flex gap-2">
           <Button

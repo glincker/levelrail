@@ -292,32 +292,33 @@ func (rt *Router) handleApplyDatabaseParams(w http.ResponseWriter, r *http.Reque
 }
 
 // applyStagedDatabaseParams promotes a staged set once a start of a stopped
-// database succeeded; a failure leaves it staged and is only logged.
-func (rt *Router) applyStagedDatabaseParams(r *http.Request, name string) {
+// database succeeded; a failure leaves it staged and is only logged. True means applied.
+func (rt *Router) applyStagedDatabaseParams(r *http.Request, name string) bool {
 	s, ok := rt.databases.(databaseParamsStore)
 	if !ok {
-		return
+		return false
 	}
 	p, err := s.GetDatabaseEngineParams(r.Context(), name)
 	if err != nil || p.PendingRaw == nil {
-		return
+		return false
 	}
 	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)
 	if err != nil {
-		return
+		return false
 	}
 	if bad := rt.stagedParamsIncompatible(r.Context(), d, p.Pending); len(bad) > 0 {
 		rt.logger.Warn("api: staged database params not applied on start: invalid on this version", slog.String("name", name), slog.String("params", strings.Join(bad, ",")))
-		return
+		return false
 	}
 	applied, err := s.ApplyDatabaseEngineParams(r.Context(), name, *p.PendingRaw)
 	if err != nil {
 		rt.logger.Warn("api: apply staged database params on start failed", slog.String("name", name), slog.String("error", err.Error()))
-		return
+		return false
 	}
 	if applied {
 		rt.auditDatabaseParams(r, AuditActionDatabaseParamsApply, AbilityWriteSensitive, http.MethodPost, name, p.Pending)
 	}
+	return applied
 }
 
 func (rt *Router) writeDatabaseParams(w http.ResponseWriter, r *http.Request, s databaseParamsStore, d *store.DesiredDatabase) {

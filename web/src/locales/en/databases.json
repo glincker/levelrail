@@ -952,7 +952,14 @@
     "delete": "Delete...",
     "stopToast": "Stopping \"{{name}}\".",
     "startToast": "Starting \"{{name}}\".",
-    "branch": "Branch"
+    "branch": "Branch",
+    "stopTitle": "Stop {{name}}?",
+    "stopDescription": "The container is removed until you start the database again. Data is kept.",
+    "stopLinkedApps": "These linked apps lose their database: {{apps}}.",
+    "stopNoApps": "No apps are linked to this database.",
+    "stopChecking": "Checking linked apps...",
+    "stopUnknownApps": "Linked apps could not be checked. Any app using this database loses it.",
+    "stopConfirm": "Stop database"
   },
   "connection": {
     "forApps": "For apps (over the mesh)",

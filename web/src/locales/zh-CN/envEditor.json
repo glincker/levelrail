@@ -266,5 +266,9 @@
   "quickAdd": {
     "label": "快速添加",
     "chip": "添加键 {{key}}"
+  },
+  "filter": {
+    "label": "按名称筛选",
+    "none": "没有变量名包含“{{query}}”。"
   }
 }

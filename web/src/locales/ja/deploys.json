@@ -523,7 +523,7 @@
       "gitlab": "GitLab CIのジョブ",
       "circleci": "CircleCIのジョブのステップ"
     },
-    "snippetNote": "LEVELRAIL_API_URL にダッシュボードのアドレスを設定してください。これは公開情報であり、シークレットではありません。"
+    "snippetNote": "ジョブは LEVELRAIL_API_URL にダッシュボードのアドレスを設定します（公開情報で、秘密ではありません）。DEPLOY_IMAGE はビルドがプッシュするイメージにしてください。"
   },
   "buildHooks": {
     "title": "ビルドフック",

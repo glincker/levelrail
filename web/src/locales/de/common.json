@@ -1982,5 +1982,38 @@
   "clipboard": {
     "copied": "Kopiert",
     "failed": "Kopieren fehlgeschlagen. Markiere den Text unten."
+  },
+  "databaseAttachment": {
+    "title": "Datenbank",
+    "injected": "Wird beim Containerstart als <code>{{envVar}}</code> ({{field}}) injiziert.",
+    "detachTitle": "Datenbank trennen?",
+    "detachBody": "{{app}} erhält <code>{{envVar}}</code> ab dem nächsten Containerstart nicht mehr. Die Datenbank selbst bleibt unverändert.",
+    "detach": "Trennen",
+    "detaching": "Wird getrennt...",
+    "none": "Keine Datenbank verbunden. Verbinden Sie eine vorhandene verwaltete Datenbank, um ihren Verbindungswert als Umgebungsvariable zu injizieren, ohne Host, Port oder Passwort zu kopieren.",
+    "noDatabases": "Noch keine verwalteten Datenbanken. Erstellen Sie zuerst eine auf der Seite Datenbanken.",
+    "collision": "Diese App hat bereits eine Umgebungsvariable <code>{{envVar}}</code>. Das Verbinden überschreibt sie beim Containerstart stillschweigend.",
+    "choose": "Verwaltete Datenbank wählen",
+    "attach": "Verbinden",
+    "attaching": "Wird verbunden...",
+    "attached": "Datenbank verbunden.",
+    "attachedBody": "{{app}} erhält den Verbindungswert jetzt als {{envVar}}.",
+    "attachFailed": "Datenbank konnte nicht verbunden werden.",
+    "detached": "Datenbank getrennt.",
+    "detachedBody": "{{app}} erhält keinen Verbindungswert mehr.",
+    "detachFailed": "Datenbank konnte nicht getrennt werden.",
+    "showOptions": "Optionen für Variable und Feld",
+    "hideOptions": "Optionen ausblenden",
+    "envVarLabel": "Name der Umgebungsvariable",
+    "fieldLabel": "Feld",
+    "fields": {
+      "url": "Vollständige Verbindungs-URL",
+      "host": "Host",
+      "port": "Port",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "database": "Datenbankname"
+    },
+    "specNote": "Entspricht der Variablensyntax <code>{{syntax}}</code> in app.yaml, für Apps ohne manuell bearbeitete Spec-Datei."
   }
 }

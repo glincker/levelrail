@@ -1301,6 +1301,14 @@ func (c *Client) StartDatabase(ctx context.Context, name string) (DatabaseResour
 	return out, err
 }
 
+// RestartDatabase calls POST /api/v1/databases/{name}/restart: the container
+// is removed before the call returns and rebuilt on the same data.
+func (c *Client) RestartDatabase(ctx context.Context, name string) (DatabaseResource, error) {
+	var out DatabaseResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/restart", nil, &out)
+	return out, err
+}
+
 // DeleteDatabase calls DELETE /api/v1/databases/{name}.
 func (c *Client) DeleteDatabase(ctx context.Context, name string, force bool) error {
 	_, err := c.DeleteDatabaseDetaching(ctx, name, force)

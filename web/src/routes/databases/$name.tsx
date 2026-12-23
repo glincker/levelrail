@@ -1,4 +1,6 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import {
   databaseDetailQueryOptions,
   databaseStatusQueryOptions,
@@ -24,6 +26,24 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+
+// Last path segment to the sidebar's own label for that page.
+const SECTION_KEYS: Readonly<Record<string, string>> = {
+  overview: 'databases:home.nav.overview',
+  explorer: 'databases:home.nav.explorer',
+  console: 'databases:home.nav.query',
+  branches: 'databases:home.nav.branches',
+  extensions: 'dbExtensions:title',
+  network: 'dbNav:nav.networking',
+  networking: 'dbNav:nav.networking',
+  access: 'dbNav:nav.access',
+  credentials: 'dbNav:nav.credentials',
+  metrics: 'databases:home.monitoring.metrics',
+  logs: 'databases:home.monitoring.logs',
+  'slow-queries': 'databases:home.monitoring.slow',
+  integrations: 'databases:home.nav.integrations',
+  settings: 'databases:home.nav.settings',
+}
 
 // Layout route: primes the database and status queries once so the section
 // routes and sidebar read the same cache.
@@ -55,6 +75,12 @@ function DatabaseDetailLayout() {
   const { data: database } = useDatabase(name)
   const { data: conditions } = useDatabaseStatus(name)
   const status = summarizeDatabaseStatus(conditions)
+  const { t } = useTranslation(['databases', 'dbNav', 'dbExtensions'])
+  const section = useRouterState({
+    select: (s) => s.location.pathname.split('/').filter(Boolean).pop(),
+  })
+  const sectionKey = section ? SECTION_KEYS[section] : undefined
+  usePageTitle(database.name, sectionKey ? t(sectionKey) : undefined)
 
   return (
     <PageTemplate

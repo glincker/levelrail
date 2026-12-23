@@ -48,6 +48,7 @@ type deploymentResource struct {
 	Branch          string              `json:"branch"`
 	CommitMessage   string              `json:"commit_message"`
 	Author          string              `json:"author"`
+	CommitURL       string              `json:"commit_url"`
 	PRNumber        *int                `json:"pr_number"`
 	StartedAt       time.Time           `json:"started_at"`
 	FinishedAt      *time.Time          `json:"finished_at"`
@@ -295,6 +296,7 @@ func (rt *Router) handleListDeployments(w http.ResponseWriter, r *http.Request) 
 	}
 	rt.attachPreviewURLs(r.Context(), out.Items)
 	rt.attachSupplyChain(r.Context(), out.Items)
+	rt.attachCommitURLs(r.Context(), out.Items)
 	writeJSON(w, http.StatusOK, out)
 }
 

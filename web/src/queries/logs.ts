@@ -118,6 +118,14 @@ export function useLogSearch(appName: string, params: LogSearchParams) {
   return useQuery(logSearchQueryOptions(appName, params))
 }
 
+export function databaseLogDownloadURL(
+  databaseName: string,
+  params: LogSearchParams,
+): string {
+  const query = buildLogQuery({ ...params, limit: undefined })
+  return `/api/v1/databases/${encodeURIComponent(databaseName)}/logs/download?${query.toString()}`
+}
+
 // Same filters as fetchLogEntries but a plain-text attachment, consumed as
 // a browser navigation target (<a href download>), not a Query fetcher.
 export function logDownloadURL(

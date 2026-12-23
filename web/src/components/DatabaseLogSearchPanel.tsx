@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { SearchGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import {
+  DownloadGlassIcon,
+  SearchGlassIcon,
+  XGlassIcon,
+} from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { useDatabaseLogSearch } from '../queries/databaseLogs'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { databaseLogDownloadURL } from '../queries/logs'
+import { buttonVariants } from './ui/button'
 import { Input } from './ui/input'
 import { LogSearchEmptyState } from './LogSearchEmptyState'
 import { Skeleton } from './ui/skeleton'
@@ -11,6 +18,7 @@ import {
   resolveTimeRange,
   type TimeRangeKey,
 } from '../lib/timeRange'
+import type { DatabaseLogsSearch } from '../lib/observabilitySearch'
 import { TimeRangeControls } from './TimeRangeControls'
 import { formatTime } from '@/lib/formatDate'
 
@@ -43,12 +51,22 @@ function LogSearchSkeleton() {
 
 export function DatabaseLogSearchPanel({
   databaseName,
+  search: urlSearch,
+  onSearchChange,
 }: {
   databaseName: string
+  search: DatabaseLogsSearch
+  onSearchChange: (patch: DatabaseLogsSearch) => void
 }) {
-  const [query, setQuery] = useState('')
+  const query = urlSearch.q ?? ''
+  const setQuery = (value: string) => {
+    onSearchChange({ q: value || undefined })
+  }
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS)
-  const [rangeKey, setRangeKey] = useState<TimeRangeKey>(DEFAULT_TIME_RANGE_KEY)
+  const rangeKey = urlSearch.range ?? DEFAULT_TIME_RANGE_KEY
+  const setRangeKey = (range: TimeRangeKey) => {
+    onSearchChange({ range })
+  }
   const [refreshNonce, setRefreshNonce] = useState(0)
 
   const range = useMemo(
@@ -63,6 +81,7 @@ export function DatabaseLogSearchPanel({
     q: debouncedQuery.trim() || undefined,
   })
   const entries = data ?? []
+  const { t } = useTranslation('observability')
   const search = { query: debouncedQuery, rangeKey, setQuery, setRangeKey }
 
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
@@ -83,11 +102,10 @@ export function DatabaseLogSearchPanel({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            Log search
+            {t('databaseLogs.title')}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Searches stored container log entries in the selected range. Not a
-            live tail; see the Live tab for that.
+            {t('databaseLogs.description')}
           </p>
         </div>
         <TimeRangeControls
@@ -96,7 +114,20 @@ export function DatabaseLogSearchPanel({
           onRefresh={() => {
             setRefreshNonce((n) => n + 1)
           }}
-        />
+        >
+          <a
+            href={databaseLogDownloadURL(databaseName, {
+              from: range.from,
+              to: range.to,
+              q: debouncedQuery.trim() || undefined,
+            })}
+            download
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <DownloadGlassIcon className="size-5" aria-hidden="true" />
+            {t('databaseLogs.download')}
+          </a>
+        </TimeRangeControls>
       </div>
 
       <div className="relative mt-3">
@@ -109,8 +140,8 @@ export function DatabaseLogSearchPanel({
           onChange={(e) => {
             setQuery(e.target.value)
           }}
-          placeholder="Search log messages..."
-          aria-label="Search log messages"
+          placeholder={t('databaseLogs.searchPlaceholder')}
+          aria-label={t('databaseLogs.searchLabel')}
           className="pl-8 font-mono"
         />
         {query ? (
@@ -119,7 +150,7 @@ export function DatabaseLogSearchPanel({
             onClick={() => {
               setQuery('')
             }}
-            aria-label="Clear search"
+            aria-label={t('databaseLogs.clearSearch')}
             className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <XGlassIcon className="size-5" aria-hidden="true" />
@@ -137,9 +168,14 @@ export function DatabaseLogSearchPanel({
         ) : (
           <>
             <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-              {entries.length.toLocaleString()}{' '}
-              {entries.length === 1 ? 'entry' : 'entries'}
-              {debouncedQuery ? ` matching "${debouncedQuery}"` : ''}
+              {debouncedQuery
+                ? t('databaseLogs.matching', {
+                    total: entries.length.toLocaleString(),
+                    query: debouncedQuery,
+                  })
+                : t('databaseLogs.entries', {
+                    total: entries.length.toLocaleString(),
+                  })}
             </p>
             <div
               ref={setScrollEl}

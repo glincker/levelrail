@@ -529,7 +529,7 @@
       "gitlab": "Job de GitLab CI",
       "circleci": "Pasos del job de CircleCI"
     },
-    "snippetNote": "Define LEVELRAIL_API_URL con la dirección del panel. Es pública, no es un secreto."
+    "snippetNote": "El trabajo define LEVELRAIL_API_URL con la dirección del panel (pública, no es un secreto). Apunta DEPLOY_IMAGE a la imagen que publica tu compilación."
   },
   "buildHooks": {
     "title": "Build hooks",

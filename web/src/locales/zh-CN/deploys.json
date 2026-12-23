@@ -523,7 +523,7 @@
       "gitlab": "GitLab CI 作业",
       "circleci": "CircleCI 作业步骤"
     },
-    "snippetNote": "将 LEVELRAIL_API_URL 设为仪表盘地址。它是公开的,不是密钥。"
+    "snippetNote": "该任务将 LEVELRAIL_API_URL 设为控制台地址（公开信息，不是密钥）。请将 DEPLOY_IMAGE 指向构建推送的镜像。"
   },
   "buildHooks": {
     "title": "构建钩子",

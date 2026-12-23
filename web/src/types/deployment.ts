@@ -57,6 +57,8 @@ export interface Deployment {
   digest_reason: string
   rollout_state: string
   commit_sha: string
+  /** Empty when the repository host is not a known forge. */
+  commit_url?: string
   branch: string
   commit_message: string
   author: string

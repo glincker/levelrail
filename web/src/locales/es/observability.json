@@ -463,5 +463,30 @@
     "newer": "Más recientes",
     "older": "Más antiguas",
     "tab": "Solicitudes"
+  },
+  "databaseLogs": {
+    "download": "Descargar registros",
+    "liveTab": "En vivo",
+    "searchTab": "Buscar",
+    "title": "Búsqueda de registros",
+    "description": "Busca en los registros guardados del contenedor en el intervalo elegido. No es en vivo; para eso usa la pestaña En vivo.",
+    "searchPlaceholder": "Buscar mensajes de registro...",
+    "searchLabel": "Buscar mensajes de registro",
+    "clearSearch": "Borrar búsqueda",
+    "entries": "Entradas: {{total}}",
+    "matching": "Entradas que coinciden con \"{{query}}\": {{total}}",
+    "lines": "Líneas: {{total}} (contexto reciente y luego en vivo)",
+    "empty": "Aún no hay salida. Las líneas nuevas aparecen aquí a medida que se escriben.",
+    "noContainer": "No hay ningún contenedor en ejecución que genere registros: {{reason}}",
+    "troubleshoot": "Ver el estado para solucionar el problema"
+  },
+  "logSearchEmpty": {
+    "title": "No se encontraron entradas de registro",
+    "nothingMatched": "Nada coincide con \"{{query}}\" en el intervalo elegido.",
+    "noOutput": {
+      "app": "No se capturó salida de esta app en el intervalo elegido.",
+      "database": "No se capturó salida de esta base de datos en el intervalo elegido."
+    },
+    "clear": "Borrar filtros"
   }
 }

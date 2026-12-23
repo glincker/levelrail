@@ -181,11 +181,7 @@ function ProviderSnippet({
   apiUrl: string
 }) {
   const { t } = useTranslation('deploys')
-  const snippet = jobSnippet(
-    provider,
-    appName,
-    apiUrl === '' ? '$LEVELRAIL_API_URL' : apiUrl,
-  )
+  const snippet = jobSnippet(provider, appName, apiUrl)
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">

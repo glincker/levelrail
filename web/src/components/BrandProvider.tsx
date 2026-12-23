@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { brandQueryOptions } from '../queries/brand'
 import { setActiveClient } from '../lib/cliCommand'
@@ -38,7 +38,8 @@ export function BrandProvider({ children }: { children: ReactNode }) {
 
   // The Go handler already injects these into index.html; this covers the
   // Vite dev server and any static-fallback shell with no server rewrite.
-  useEffect(() => {
+  // A layout effect, so a page's own title (a passive effect) is set after it.
+  useLayoutEffect(() => {
     if (!brand.Name) return
     document.title = brand.Name
     const setMeta = (attr: 'name' | 'property', key: string, value: string) => {

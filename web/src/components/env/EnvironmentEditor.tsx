@@ -56,6 +56,9 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
 
+// A name filter only helps once the list no longer fits on a screen.
+const FILTER_AFTER = 8
+
 function download(name: string, text: string, json: boolean) {
   const blob = new Blob([text], {
     type: json ? 'application/json' : 'text/plain',
@@ -95,6 +98,7 @@ export function EnvironmentEditor({
   const navigate = useNavigate()
   const [rebuildKeys, setRebuildKeys] = useState<string[]>([])
   const [mode, setMode] = useState<'table' | 'bulk'>('table')
+  const [filter, setFilter] = useState('')
   const [bulkText, setBulkText] = useState('')
   const [adding, setAdding] = useState<{ key?: string } | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
@@ -148,6 +152,7 @@ export function EnvironmentEditor({
   // A fix request from the contract card is applied once, during render.
   if (request && handledNonce !== request.nonce) {
     setHandledNonce(request.nonce)
+    setFilter('')
     setFocusNote(
       request.reason ? { key: request.key, reason: request.reason } : null,
     )
@@ -199,6 +204,13 @@ export function EnvironmentEditor({
   const inheritedRows = state.rows.filter(
     (r) => r.origin === 'inherited' && !ownKeys.has(r.key),
   )
+
+  // Only hides rows: edits, review and save still cover every variable.
+  const canFilter = ownRows.length + inheritedRows.length > FILTER_AFTER
+  const needle = canFilter ? filter.trim().toLowerCase() : ''
+  const matches = (row: EnvRow) => row.key.toLowerCase().includes(needle)
+  const shownOwn = needle ? ownRows.filter(matches) : ownRows
+  const shownInherited = needle ? inheritedRows.filter(matches) : inheritedRows
 
   const reveal = (row: EnvRow) => {
     void gate.guard(
@@ -360,6 +372,8 @@ export function EnvironmentEditor({
             setReviewOpen(true)
           }}
           onDiscard={state.discard}
+          filter={canFilter && mode === 'table' ? filter : undefined}
+          onFilter={setFilter}
         />
         <p
           role="status"
@@ -515,12 +529,17 @@ export function EnvironmentEditor({
               />
             ) : (
               <EnvRowList
-                rows={ownRows}
+                rows={shownOwn}
                 label={t('title')}
                 renderRow={renderRow}
               />
             )}
-            {inheritedRows.length > 0 ? (
+            {needle && shownOwn.length + shownInherited.length === 0 ? (
+              <p role="status" className="p-3 text-sm text-muted-foreground">
+                {t('filter.none', { query: filter.trim() })}
+              </p>
+            ) : null}
+            {shownInherited.length > 0 ? (
               <section
                 aria-label={t('inherited.title')}
                 className="border-t border-border"
@@ -534,7 +553,7 @@ export function EnvironmentEditor({
                   </p>
                 </div>
                 <EnvRowList
-                  rows={inheritedRows}
+                  rows={shownInherited}
                   label={t('inherited.title')}
                   renderRow={renderRow}
                 />

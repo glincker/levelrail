@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { appListQueryOptions } from '../../queries/apps'
@@ -87,6 +88,7 @@ export const Route = createFileRoute('/domains/')({
 
 function DomainsPage() {
   const { t } = useTranslation('domains')
+  usePageTitle(t('page.title'))
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const { connected, source, setSource } = useSourceFilter(

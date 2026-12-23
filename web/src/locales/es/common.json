@@ -1982,5 +1982,38 @@
   "clipboard": {
     "copied": "Copiado",
     "failed": "No se pudo copiar. Selecciona el texto de abajo."
+  },
+  "databaseAttachment": {
+    "title": "Base de datos",
+    "injected": "Se inyecta como <code>{{envVar}}</code> ({{field}}) al iniciar el contenedor.",
+    "detachTitle": "¿Desvincular la base de datos?",
+    "detachBody": "{{app}} dejará de recibir <code>{{envVar}}</code> en el próximo inicio del contenedor. La base de datos no se ve afectada.",
+    "detach": "Desvincular",
+    "detaching": "Desvinculando...",
+    "none": "No hay ninguna base de datos vinculada. Vincula una base de datos administrada para inyectar su valor de conexión como variable de entorno, sin copiar host, puerto ni contraseña.",
+    "noDatabases": "Aún no hay bases de datos administradas. Crea una primero en la página Bases de datos.",
+    "collision": "Esta app ya tiene una variable de entorno llamada <code>{{envVar}}</code>. Al vincular esta base de datos se sobrescribirá al iniciar el contenedor sin avisar.",
+    "choose": "Elige una base de datos administrada",
+    "attach": "Vincular",
+    "attaching": "Vinculando...",
+    "attached": "Base de datos vinculada.",
+    "attachedBody": "{{app}} ahora recibe su valor de conexión como {{envVar}}.",
+    "attachFailed": "No se pudo vincular la base de datos.",
+    "detached": "Base de datos desvinculada.",
+    "detachedBody": "{{app}} ya no recibe ningún valor de conexión.",
+    "detachFailed": "No se pudo desvincular la base de datos.",
+    "showOptions": "Opciones de variable y campo",
+    "hideOptions": "Ocultar opciones",
+    "envVarLabel": "Nombre de la variable",
+    "fieldLabel": "Campo",
+    "fields": {
+      "url": "URL de conexión completa",
+      "host": "Host",
+      "port": "Puerto",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "database": "Nombre de la base de datos"
+    },
+    "specNote": "Equivale a la sintaxis <code>{{syntax}}</code> de app.yaml, para apps sin un archivo de especificación editado a mano."
   }
 }

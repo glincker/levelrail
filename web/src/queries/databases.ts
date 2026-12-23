@@ -337,6 +337,22 @@ async function startDatabase(name: string): Promise<DatabaseResource> {
   return (await res.json()) as DatabaseResource
 }
 
+async function restartDatabase(name: string): Promise<DatabaseResource> {
+  const res = await fetch(
+    `/api/v1/databases/${encodeURIComponent(name)}/restart`,
+    {
+      method: 'POST',
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `restart database failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DatabaseResource
+}
+
 export function useStopDatabase() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -352,6 +368,17 @@ export function useStartDatabase() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: startDatabase,
+    onSuccess: (updated) => {
+      queryClient.setQueryData(databaseKeys.detail(updated.name), updated)
+      invalidateDatabaseList(queryClient)
+    },
+  })
+}
+
+export function useRestartDatabase() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: restartDatabase,
     onSuccess: (updated) => {
       queryClient.setQueryData(databaseKeys.detail(updated.name), updated)
       invalidateDatabaseList(queryClient)

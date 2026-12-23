@@ -960,7 +960,14 @@
     "delete": "Excluir...",
     "stopToast": "Parando \"{{name}}\".",
     "startToast": "Iniciando \"{{name}}\".",
-    "branch": "Branch"
+    "branch": "Branch",
+    "stopTitle": "Parar {{name}}?",
+    "stopDescription": "O contêiner é removido até você iniciar o banco novamente. Os dados são mantidos.",
+    "stopLinkedApps": "Estes apps vinculados ficam sem o banco de dados: {{apps}}.",
+    "stopNoApps": "Nenhum app está vinculado a este banco.",
+    "stopChecking": "Verificando apps vinculados...",
+    "stopUnknownApps": "Não foi possível verificar os apps vinculados. Qualquer app que use este banco o perderá.",
+    "stopConfirm": "Parar banco de dados"
   },
   "connection": {
     "forApps": "Para apps (pela malha)",

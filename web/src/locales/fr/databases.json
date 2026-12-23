@@ -960,7 +960,14 @@
     "delete": "Supprimer...",
     "stopToast": "Arrêt de \"{{name}}\".",
     "startToast": "Démarrage de \"{{name}}\".",
-    "branch": "Branche"
+    "branch": "Branche",
+    "stopTitle": "Arrêter {{name}} ?",
+    "stopDescription": "Le conteneur est supprimé jusqu’au redémarrage de la base. Les données sont conservées.",
+    "stopLinkedApps": "Ces applications liées perdent leur base de données : {{apps}}.",
+    "stopNoApps": "Aucune application n’est liée à cette base.",
+    "stopChecking": "Vérification des applications liées...",
+    "stopUnknownApps": "Impossible de vérifier les applications liées. Toute application utilisant cette base la perdra.",
+    "stopConfirm": "Arrêter la base"
   },
   "connection": {
     "forApps": "Pour les apps (via le mesh)",

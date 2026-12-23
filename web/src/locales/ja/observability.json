@@ -459,5 +459,30 @@
     "newer": "新しい",
     "older": "古い",
     "tab": "リクエスト"
+  },
+  "databaseLogs": {
+    "download": "ログをダウンロード",
+    "liveTab": "ライブ",
+    "searchTab": "検索",
+    "title": "ログ検索",
+    "description": "選択した期間の保存済みコンテナログを検索します。リアルタイム表示ではありません。ライブタブをご覧ください。",
+    "searchPlaceholder": "ログメッセージを検索...",
+    "searchLabel": "ログメッセージを検索",
+    "clearSearch": "検索をクリア",
+    "entries": "件数: {{total}}",
+    "matching": "「{{query}}」に一致する件数: {{total}}",
+    "lines": "行数: {{total}}（直近の内容に続いてライブ表示）",
+    "empty": "まだ出力はありません。新しい行は書き込まれ次第ここに表示されます。",
+    "noContainer": "ログを出力するコンテナが実行されていません: {{reason}}",
+    "troubleshoot": "状態を確認して原因を調べる"
+  },
+  "logSearchEmpty": {
+    "title": "ログが見つかりません",
+    "nothingMatched": "選択した期間に「{{query}}」と一致するものはありません。",
+    "noOutput": {
+      "app": "選択した期間にこのアプリのログ出力はありません。",
+      "database": "選択した期間にこのデータベースのログ出力はありません。"
+    },
+    "clear": "フィルターをクリア"
   }
 }

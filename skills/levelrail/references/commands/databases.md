@@ -33,6 +33,7 @@ Usage:
   levelrail-cli databases delete <name> [flags]  stop and remove a database, keep its data volume (--force if apps use it)
   levelrail-cli databases stop <name> [flags]     stop a database's container, keep its data
   levelrail-cli databases start <name> [flags]    bring a stopped database's container back
+  levelrail-cli databases restart <name> [flags]  replace a database's container, keep its data
   levelrail-cli databases sleep <name> [flags]    put a database to sleep ("sleep status <name>" shows blockers)
   levelrail-cli databases wake <name> [flags]     wake a sleeping database
   levelrail-cli databases restore-test <name> [flags]  restore the newest backup into a throwaway container and report ok or failed

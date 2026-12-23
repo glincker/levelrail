@@ -197,12 +197,12 @@ function mockServer(overrides: Record<string, (call: Call) => Response> = {}) {
   return calls
 }
 
-function renderEditor() {
+function renderEditor(edited: AppDetail = app) {
   const queryClient = createTestQueryClient()
   render(
     <I18nextProvider i18n={testI18n}>
       <QueryClientProvider client={queryClient}>
-        <EnvironmentEditor app={app} />
+        <EnvironmentEditor app={edited} />
       </QueryClientProvider>
     </I18nextProvider>,
   )
@@ -227,6 +227,21 @@ describe('EnvironmentEditor', () => {
     ).toBeInTheDocument()
     expect(screen.getAllByText('Hidden value').length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toContain(REAL_SECRET)
+  })
+
+  it('filters a long list by name without dropping variables', async () => {
+    mockServer()
+    const extra = Object.fromEntries(
+      Array.from({ length: 10 }, (_, i) => [`FLAG_${String(i)}`, 'on']),
+    )
+    renderEditor({ ...app, env: { ...app.env, ...extra } })
+    const box = await screen.findByRole('searchbox', { name: 'Filter by name' })
+    await userEvent.type(box, 'secret')
+    const list = screen.getByRole('list', { name: 'Environment' })
+    expect(within(list).getByText('API_SECRET')).toBeInTheDocument()
+    expect(within(list).queryByText('FLAG_1')).not.toBeInTheDocument()
+    await userEvent.clear(box)
+    expect(screen.getByText('FLAG_1')).toBeInTheDocument()
   })
 
   it('opens the review dialog for a dropped env file', async () => {

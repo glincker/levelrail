@@ -1283,6 +1283,7 @@ Endpoints for:
 | PUT | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleEnableDatabaseExtension |
 | DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
 | GET | /api/v1/databases/{name}/move/preview | AbilityRoot | handlePreviewMove |
+| POST | /api/v1/databases/{name}/restart | AbilityWriteSensitive | handleRestartDatabase |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

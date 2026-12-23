@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState, type KeyboardEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FilterChips, type ActiveFilter } from '../../components/FilterChips'
@@ -69,6 +70,7 @@ function isTyping(target: EventTarget): boolean {
 function DatabaseListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('databases')
+  usePageTitle(t('list.title'))
   const { data: databases } = useSuspenseQuery(databaseListQueryOptions())
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })

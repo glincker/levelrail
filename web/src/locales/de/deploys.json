@@ -529,7 +529,7 @@
       "gitlab": "GitLab-CI-Job",
       "circleci": "CircleCI-Job-Schritte"
     },
-    "snippetNote": "Setzen Sie LEVELRAIL_API_URL auf die Dashboard-Adresse. Sie ist öffentlich, kein Secret."
+    "snippetNote": "Der Job setzt LEVELRAIL_API_URL auf die Dashboard-Adresse (öffentlich, kein Geheimnis). Setzen Sie DEPLOY_IMAGE auf das Image, das Ihr Build veröffentlicht."
   },
   "buildHooks": {
     "title": "Build-Hooks",

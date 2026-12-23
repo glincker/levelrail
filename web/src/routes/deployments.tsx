@@ -1,4 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
   deployLogsPath,
   deploymentsInfiniteOptions,
@@ -55,6 +57,8 @@ function DeploymentsRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const goTo = useNavigate()
+  const { t } = useTranslation('deploys')
+  usePageTitle(t('page.title'))
   return (
     <DeploymentsPage
       tabs={<DeploymentsSectionTabs />}
