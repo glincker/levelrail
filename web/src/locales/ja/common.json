@@ -129,6 +129,7 @@
     "backToApps": "アプリ一覧に戻る",
     "viewOverview": "概要を表示",
     "viewApp": "アプリを表示",
+    "redeployCached": "キャッシュ済みイメージを再デプロイ",
     "viewDatabase": "データベースを表示",
     "closeToast": "通知を閉じる"
   },

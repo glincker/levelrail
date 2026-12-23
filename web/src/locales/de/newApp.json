@@ -428,7 +428,11 @@
       "path": "Vollständigen Pfad angeben, z. B. /data",
       "name": "Kleinbuchstaben, Ziffern und Bindestriche, mit Buchstaben beginnend",
       "duplicate": "Pfad oder Name wird schon verwendet"
-    }
+    },
+    "portFromImage": "Das Image deklariert Port {{ports}}.",
+    "portNotExposed": "Das Image deklariert Port {{ports}}, nicht {{port}}. Prüfen Sie, ob Ihre App auf {{port}} lauscht.",
+    "registryAdd": "Registry-Anmeldung hinzufügen",
+    "registryAttached": "Zum Laden dieses Images wird die Anmeldung {{name}} verwendet. Diese Prüfung liest anonym, daher kann die Warnung bleiben."
   },
   "upload": {
     "title": "Von Ihrem Computer deployen",

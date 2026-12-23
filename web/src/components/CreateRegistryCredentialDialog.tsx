@@ -135,26 +135,56 @@ const defaultValues: CreateRegistryCredentialFormValues = {
   expires_at: '',
 }
 
+function presetForHost(host: string): RegistryHostPreset {
+  const fixed = PRESET_ORDER.find(
+    (id) => REGISTRY_HOST_PRESETS[id].host === host,
+  )
+  if (fixed) return fixed
+  if (/\.dkr\.ecr\..+\.amazonaws\.com$/.test(host)) return 'ecr'
+  if (/(^|\.)gcr\.io$|\.pkg\.dev$/.test(host)) return 'gar'
+  return host.endsWith('.azurecr.io') ? 'acr' : 'custom'
+}
+
+function valuesForHost(host: string): CreateRegistryCredentialFormValues {
+  const spec = REGISTRY_HOST_PRESETS[presetForHost(host)]
+  return {
+    ...defaultValues,
+    name: spec.name || host.replace(/[^a-z0-9-]+/gi, '-'),
+    registry_host: host,
+    username: spec.username ?? '',
+  }
+}
+
 // Adds a username/password pair for pulling a private image, referenced
 // by name from app.yaml's build.registryCredential field. POST
 // /api/v1/registry-credentials requires write:sensitive, the same
 // ability tier CreateBackupTargetDialog's own doc comment explains for
 // the identical reason (a live credential in the request body).
-export function CreateRegistryCredentialDialog() {
+// With initialHost the caller owns the open state and no trigger is drawn.
+export function CreateRegistryCredentialDialog({
+  initialHost,
+  onDismiss,
+  onCreated,
+}: {
+  initialHost?: string
+  onDismiss?: () => void
+  onCreated?: (created: { name: string; registry_host: string }) => void
+} = {}) {
   const fields = useRegistryCredentialFields()
   const brand = useBrand()
   const displayName = brand.ShortName || brand.Name
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(Boolean(initialHost))
   const [revealPassword, setRevealPassword] = useState(false)
-  const [hostPreset, setHostPreset] =
-    useState<RegistryHostPreset>(DEFAULT_PRESET)
+  const [hostPreset, setHostPreset] = useState<RegistryHostPreset>(() =>
+    initialHost ? presetForHost(initialHost) : DEFAULT_PRESET,
+  )
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const tx = useUntypedNamespaceT('registryCredentials')
   const createCredential = useCreateRegistryCredential()
   const { register, handleSubmit, formState, reset, setValue, getValues } =
     useForm<CreateRegistryCredentialFormValues>({
       resolver: zodResolver(createRegistryCredentialSchema),
-      defaultValues,
+      defaultValues: initialHost ? valuesForHost(initialHost) : defaultValues,
     })
 
   const selectedPreset = REGISTRY_HOST_PRESETS[hostPreset]
@@ -196,6 +226,7 @@ export function CreateRegistryCredentialDialog() {
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
+      onDismiss?.()
       reset(defaultValues)
       setHostPreset(DEFAULT_PRESET)
       setAdvancedOpen(false)
@@ -217,6 +248,7 @@ export function CreateRegistryCredentialDialog() {
       },
       {
         onSuccess: (created) => {
+          onCreated?.(created)
           handleOpenChange(false)
           toast.add({
             title: `Registry credential "${created.name}" added.`,
@@ -243,7 +275,9 @@ export function CreateRegistryCredentialDialog() {
       onOpenChange={handleOpenChange}
       size="sm"
       trigger={
-        <DialogTrigger render={<Button />}>Add credential</DialogTrigger>
+        initialHost ? undefined : (
+          <DialogTrigger render={<Button />}>Add credential</DialogTrigger>
+        )
       }
       focusBody
     >
@@ -291,6 +325,8 @@ export function CreateRegistryCredentialDialog() {
             </ModalHeader>
             <form
               onSubmit={(e) => {
+                // Submit events bubble through the portal to a host form.
+                e.stopPropagation()
                 void onSubmit(e)
               }}
             >
@@ -438,14 +474,13 @@ export function CreateRegistryCredentialDialog() {
                     </Field>
                   </div>
                 }
-                footer={
-                  <Button type="submit" disabled={createCredential.isPending}>
-                    {createCredential.isPending
-                      ? 'Adding...'
-                      : 'Add credential'}
-                  </Button>
-                }
               />
+              {/* Not ModalFooter: its portal would take the submit button out of the form. */}
+              <div className="sticky bottom-0 -mx-4 mt-4 -mb-4 flex justify-end border-t border-foreground/10 bg-(--menu-solid) px-4 py-3">
+                <Button type="submit" disabled={createCredential.isPending}>
+                  {createCredential.isPending ? 'Adding...' : 'Add credential'}
+                </Button>
+              </div>
             </form>
           </>
         )}

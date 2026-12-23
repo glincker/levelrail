@@ -311,6 +311,11 @@ levelrail-cli apps deploy web --image nginx:1.27 --pull
 With `--pull` (API: `"pull": true`) a deploy fails with 502 when the
 registry is unreachable instead of deploying the cached image.
 
+A deploy stores the tag with the digest it resolved, for example
+`nginx:latest@sha256:...`. Redeploying that same reference with pull resolves
+the tag again. A digest you named yourself, or one you rolled back to, stays
+pinned. In the dashboard, Redeploy pulls when the tag is not a version number.
+
 `apps deploys list` shows the digest, the rollout state the controller
 last observed (`serving` or `mismatch`) and any reason.
 

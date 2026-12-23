@@ -129,6 +129,7 @@
     "backToApps": "返回应用",
     "viewOverview": "查看概览",
     "viewApp": "查看应用",
+    "redeployCached": "重新部署缓存的镜像",
     "viewDatabase": "查看数据库",
     "closeToast": "关闭通知"
   },

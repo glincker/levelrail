@@ -129,6 +129,7 @@
     "backToApps": "Voltar aos apps",
     "viewOverview": "Ver visão geral",
     "viewApp": "Ver app",
+    "redeployCached": "Reimplantar a imagem em cache",
     "viewDatabase": "Ver banco de dados",
     "closeToast": "Fechar notificação"
   },

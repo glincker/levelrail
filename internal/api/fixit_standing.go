@@ -203,8 +203,11 @@ func (rt *Router) handleSetFixStanding(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "standing approval storage is not configured")
 		return
 	}
-	var req fixitStandingRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&req); err != nil || req.Enabled == nil || req.FixID == "" {
+	req, ok := decodeJSON[fixitStandingRequest](w, r, 1<<12)
+	if !ok {
+		return
+	}
+	if req.Enabled == nil || req.FixID == "" {
 		writeError(w, http.StatusBadRequest, "fix_id and enabled are required")
 		return
 	}

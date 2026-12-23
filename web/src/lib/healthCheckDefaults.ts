@@ -1,11 +1,7 @@
 import type { ServiceHealth } from '../types/appDetail'
 
-// Matches docs/app-spec-reference.md's own top-of-file example
-// (readiness: 5s interval / 2s timeout, liveness: 30s interval / 3
-// failures) and the CLI's interactive wizard default
-// (cmd/levelrail-cli/apps_create_interactive.go), so a health check
-// enabled through either creation form behaves identically to one
-// hand-written in app.yaml.
+// Placeholder and one click prefill only. Create forms start with the check
+// off, so a path is never guessed for the user.
 export const HEALTH_CHECK_DEFAULT_PATH = '/healthz'
 
 const NS_PER_SECOND = 1_000_000_000

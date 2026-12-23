@@ -104,6 +104,7 @@
     "backToApps": "Volver a las aplicaciones",
     "viewOverview": "Ver resumen",
     "viewApp": "Ver aplicación",
+    "redeployCached": "Volver a desplegar la imagen en caché",
     "viewDatabase": "Ver base de datos"
   },
   "tableLabels": {

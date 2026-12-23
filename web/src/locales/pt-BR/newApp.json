@@ -436,7 +436,11 @@
       "path": "Use um caminho completo, ex.: /data",
       "name": "Letras minúsculas, números e hífens, começando com letra",
       "duplicate": "Esse caminho ou nome já está em uso"
-    }
+    },
+    "portFromImage": "A imagem declara a porta {{ports}}.",
+    "portNotExposed": "A imagem declara a porta {{ports}}, não a {{port}}. Verifique se o app escuta na {{port}}.",
+    "registryAdd": "Adicionar login do registro",
+    "registryAttached": "O login {{name}} será usado para baixar esta imagem. Esta verificação lê de forma anônima, então o aviso pode continuar."
   },
   "upload": {
     "title": "Fazer deploy a partir do seu computador",

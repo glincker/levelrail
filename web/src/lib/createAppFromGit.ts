@@ -4,7 +4,6 @@ import { setGitSource } from '../queries/gitSources'
 import { connectGitHubRepoAsSource } from '../queries/githubApp'
 import { connectRepoAsSource } from '../queries/gitConnections'
 import type { GitSourceBuildType, GitSourceResource } from '../types/gitSource'
-import { HEALTH_CHECK_DEFAULT_PATH } from './healthCheckDefaults'
 import { storageRowsSchema } from './createAppVolumes'
 import type { GitRepoSourceValue } from '@/components/GitRepoSourcePicker'
 
@@ -123,11 +122,10 @@ export const DEFAULT_VALUES: FormInput = {
   buildArgs: [],
   image: '',
   domain: '',
-  // Mirrors the CLI's interactive wizard default
-  // (apps_create_interactive.go): on by default at the documented
-  // /healthz convention.
-  healthCheckEnabled: true,
-  healthCheckPath: HEALTH_CHECK_DEFAULT_PATH,
+  // Off by default: a guessed path fails the first deploy of an app that
+  // does not serve it. A framework preset switches it on.
+  healthCheckEnabled: false,
+  healthCheckPath: '',
   volumes: [],
 }
 
@@ -267,11 +265,14 @@ export async function connectGitSourceFor(
   return { resource, autoRegistered: false }
 }
 
-// One env var the repo documents, shown as a fill-in row on the create form.
+// One env var on a create form: repo-documented (required) or added by the user.
 export interface EnvHintRow {
   name: string
   value: string
   secret: boolean
+  custom?: boolean
+  id?: string
+  secretTouched?: boolean
 }
 
 // Adds a blank row for each required hint not already present, keeping
@@ -289,7 +290,40 @@ export function mergeEnvHintRows(
 
 // Required rows that are still empty block the deploy.
 export function missingEnvRows(rows: readonly EnvHintRow[]): string[] {
-  return rows.filter((r) => r.value.trim() === '').map((r) => r.name)
+  return rows
+    .filter((r) => !r.custom && r.value.trim() === '')
+    .map((r) => r.name)
+}
+
+// Same names .env parsing accepts.
+const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_.-]*$/
+
+export type EnvRowError = 'invalidName' | 'duplicate'
+
+export function envRowError(
+  rows: readonly EnvHintRow[],
+  index: number,
+): EnvRowError | null {
+  const row = rows[index]
+  if (!row) return null
+  const name = row.name.trim()
+  if (name === '') return row.value === '' ? null : 'invalidName'
+  if (!ENV_NAME_PATTERN.test(name)) return 'invalidName'
+  return rows.findIndex((r) => r.name.trim() === name) === index
+    ? null
+    : 'duplicate'
+}
+
+// A secret is never downgraded to plain env: it blocks until the user decides.
+export function envRowsBlocked(
+  rows: readonly EnvHintRow[],
+  secretsOff: boolean,
+): boolean {
+  return (
+    missingEnvRows(rows).length > 0 ||
+    rows.some((_, i) => envRowError(rows, i) !== null) ||
+    (secretsOff && rows.some((r) => r.secret && r.value.trim() !== ''))
+  )
 }
 
 // Splits filled rows into plain env and encrypted secrets for POST /api/v1/apps.
@@ -301,9 +335,10 @@ export function envPayloadFrom(rows: readonly EnvHintRow[]): {
   const env: Record<string, string> = {}
   const secrets: Record<string, string> = {}
   for (const r of rows) {
-    if (r.value.trim() === '') continue
-    if (r.secret) secrets[r.name] = r.value
-    else env[r.name] = r.value
+    const name = r.name.trim()
+    if (name === '' || r.value.trim() === '') continue
+    if (r.secret) secrets[name] = r.value
+    else env[name] = r.value
   }
   const secretNames = Object.keys(secrets)
   return {

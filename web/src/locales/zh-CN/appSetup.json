@@ -50,5 +50,21 @@
     "setBackup": "设置备份",
     "dismiss": "关闭后续步骤",
     "alertName": "{{name}} 重启"
+  },
+  "envRows": {
+    "help": "在应用首次启动前设置所需的变量。机密值会加密存储。",
+    "add": "添加变量",
+    "paste": "粘贴 .env",
+    "pasteLabel": "粘贴 .env 内容",
+    "pasteAdd": "添加这些行",
+    "cancel": "取消",
+    "unnamed": "变量 {{row}}",
+    "nameLabel": "变量 {{row}} 的名称",
+    "secret": "机密",
+    "secretLabel": "将 {{name}} 作为机密存储",
+    "remove": "移除 {{name}}",
+    "invalidName": "请使用字母、数字、下划线、点或连字符，且不能以数字开头。",
+    "duplicate": "该名称已被使用。",
+    "secretsOff": "由于未设置主密钥，此服务器无法存储机密。请设置主密钥，或关闭“机密”。"
   }
 }

@@ -129,6 +129,7 @@
     "backToApps": "Zurück zu den Apps",
     "viewOverview": "Übersicht ansehen",
     "viewApp": "App ansehen",
+    "redeployCached": "Zwischengespeichertes Image neu bereitstellen",
     "viewDatabase": "Datenbank ansehen",
     "closeToast": "Benachrichtigung schließen"
   },

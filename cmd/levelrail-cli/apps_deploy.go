@@ -136,7 +136,8 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("load app %q: %w", name, err))
 		}
-		image = unpinnedImage(current.Image)
+		// The server drops a pin it added itself, so an operator's digest stays put.
+		image = current.Image
 	}
 	if image == "" && cfg.knownImagesOnly && releaseID == "" {
 		previous, err := previousDeployImage(ctx, client, name)
@@ -296,7 +297,7 @@ Flags:
   --dockerfile-file string   build the Dockerfile at this local path, no git repository needed
   --context-file string      add a relative local file to that build context (repeatable, symlinks refused)
   --pull                     re-resolve the tag against its registry, failing rather than deploying a cached
-                             image; without --image, redeploys the app's current tag at its newest digest
+                             image; without --image, redeploys the app's current tag at its newest digest (a digest you named stays)
   --diff                     show what this deploy would change (config, env keys, image) against the last
                              successful deploy, then exit without deploying
   --at string                schedule the deploy once instead of running it now: an RFC 3339 time or "in 2h".

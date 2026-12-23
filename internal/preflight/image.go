@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +25,8 @@ var (
 // ImageInfo is what a manifest lookup learned about an image.
 type ImageInfo struct {
 	SizeBytes int64
+	// ExposedPorts are the TCP ports the image config declares, ascending.
+	ExposedPorts []int
 }
 
 // ImageInspector resolves an image reference against its registry.
@@ -102,6 +106,14 @@ func parseImageRef(ref string) imageRef {
 	return imageRef{host: host, repo: rest, tag: tag}
 }
 
+// loginHost is the registry host a stored credential for ref would name.
+func loginHost(ref string) string {
+	if host := parseImageRef(ref).host; host != "registry-1.docker.io" {
+		return host
+	}
+	return "docker.io"
+}
+
 func (r *RegistryInspector) fetch(ctx context.Context, ref string) (ImageInfo, error) {
 	p := parseImageRef(ref)
 	scheme := "https"
@@ -127,7 +139,37 @@ func (r *RegistryInspector) fetch(ctx context.Context, ref string) (ImageInfo, e
 	if err != nil {
 		return ImageInfo{}, err
 	}
-	return manifestSize(body, func(digest string) ([]byte, error) { return get(base + digest) }), nil
+	info, config := manifestSize(body, func(digest string) ([]byte, error) { return get(base + digest) })
+	if config != "" {
+		// Ports only prefill a form, so a config that cannot be read is not an error.
+		if blob, berr := get(scheme + "://" + p.host + "/v2/" + p.repo + "/blobs/" + config); berr == nil {
+			info.ExposedPorts = exposedPorts(blob)
+		}
+	}
+	return info, nil
+}
+
+func exposedPorts(config []byte) []int {
+	var doc struct {
+		Config struct {
+			ExposedPorts map[string]struct{} `json:"ExposedPorts"`
+		} `json:"config"`
+	}
+	if err := json.Unmarshal(config, &doc); err != nil {
+		return nil
+	}
+	var ports []int
+	for key := range doc.Config.ExposedPorts {
+		number, proto, _ := strings.Cut(key, "/")
+		if proto != "" && proto != "tcp" {
+			continue
+		}
+		if n, err := strconv.Atoi(number); err == nil && n > 0 && n <= 65535 {
+			ports = append(ports, n)
+		}
+	}
+	slices.Sort(ports)
+	return ports
 }
 
 // tokenChallenge is a registry's 401 bearer challenge.
@@ -242,7 +284,10 @@ func (r *RegistryInspector) token(ctx context.Context, ch *tokenChallenge) (stri
 }
 
 type manifestDoc struct {
-	Config    struct{ Size int64 }   `json:"config"`
+	Config struct {
+		Size   int64
+		Digest string
+	} `json:"config"`
 	Layers    []struct{ Size int64 } `json:"layers"`
 	Manifests []struct {
 		Digest   string `json:"digest"`
@@ -254,11 +299,12 @@ type manifestDoc struct {
 }
 
 // manifestSize sums config and layer sizes, following an index to its
-// linux/amd64 entry. Anything unparseable yields an unknown (zero) size.
-func manifestSize(body []byte, fetchByDigest func(string) ([]byte, error)) ImageInfo {
+// linux/amd64 entry, and returns the config digest. Anything unparseable
+// yields an unknown (zero) size.
+func manifestSize(body []byte, fetchByDigest func(string) ([]byte, error)) (ImageInfo, string) {
 	var doc manifestDoc
 	if err := json.Unmarshal(body, &doc); err != nil {
-		return ImageInfo{}
+		return ImageInfo{}, ""
 	}
 	if len(doc.Layers) == 0 && len(doc.Manifests) > 0 {
 		digest := doc.Manifests[0].Digest
@@ -270,16 +316,16 @@ func manifestSize(body []byte, fetchByDigest func(string) ([]byte, error)) Image
 		}
 		inner, err := fetchByDigest(digest)
 		if err != nil {
-			return ImageInfo{}
+			return ImageInfo{}, ""
 		}
 		doc = manifestDoc{}
 		if err := json.Unmarshal(inner, &doc); err != nil {
-			return ImageInfo{}
+			return ImageInfo{}, ""
 		}
 	}
 	size := doc.Config.Size
 	for _, l := range doc.Layers {
 		size += l.Size
 	}
-	return ImageInfo{SizeBytes: size}
+	return ImageInfo{SizeBytes: size}, doc.Config.Digest
 }

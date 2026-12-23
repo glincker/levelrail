@@ -6,6 +6,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { PreflightReport, PreflightStatus } from '../types/preflight'
+import type { RegistryLogin } from '../lib/registryLogin'
 
 // Matches imageVolumeCheckPrefix (internal/preflight/image_volumes.go).
 const IMAGE_VOLUME_PREFIX = 'image_volume:'
@@ -44,10 +45,14 @@ export function PreflightReportList({
   report,
   onAddStorage,
   mountedPaths = [],
+  login,
+  onAddLogin,
 }: {
   report: PreflightReport
   onAddStorage?: (path: string) => void
   mountedPaths?: string[]
+  login?: RegistryLogin | null
+  onAddLogin?: (host: string) => void
 }) {
   const { t } = useTranslation('newApp')
   if (report.checks.length === 0) {
@@ -70,6 +75,23 @@ export function PreflightReportList({
             <p className="text-muted-foreground">{c.reason}</p>
             {c.fix && c.status !== 'pass' ? (
               <p className="text-xs text-foreground">{c.fix}</p>
+            ) : null}
+            {c.registry_host && login?.host === c.registry_host ? (
+              <p className="text-xs text-foreground" role="status">
+                {t('fields.registryAttached', { name: login.name })}
+              </p>
+            ) : c.registry_host && onAddLogin ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-1"
+                onClick={() => {
+                  onAddLogin(c.registry_host ?? '')
+                }}
+              >
+                {t('fields.registryAdd')}
+              </Button>
             ) : null}
             {onAddStorage && c.id.startsWith(IMAGE_VOLUME_PREFIX) ? (
               <Button

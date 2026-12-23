@@ -163,16 +163,22 @@ func checkImageAndDisk(ctx context.Context, req Request, env Env) []Check {
 		switch {
 		case err == nil:
 			size = info.SizeBytes
-			out = append(out, pass(id, name, "the registry has this image"+sizeNote(size)))
+			found := pass(id, name, "the registry has this image"+sizeNote(size))
+			found.ImagePorts = info.ExposedPorts
+			out = append(out, found)
 		case errors.Is(err, ErrImageNotFound):
 			out = append(out, fail(id, name, "the registry reports no such image or tag",
 				"Check the name and tag for typos, and that the tag was pushed."))
 		case errors.Is(err, ErrImageUnauthorized):
-			out = append(out, warn(id, name, "the registry needs credentials to read this image (or the name is wrong)",
-				"Add a registry credential for this registry before deploying a private image."))
+			denied := warn(id, name, "the registry needs credentials to read this image (or the name is wrong)",
+				"Add a registry credential for this registry before deploying a private image.")
+			denied.RegistryHost = loginHost(req.Image)
+			out = append(out, denied)
 		case errors.Is(err, ErrImageRateLimited):
-			out = append(out, warn(id, name, "the registry is rate limiting anonymous pulls",
-				"Add registry credentials so pulls are authenticated, or retry later."))
+			limited := warn(id, name, "the registry is rate limiting anonymous pulls",
+				"Add registry credentials so pulls are authenticated, or retry later.")
+			limited.RegistryHost = loginHost(req.Image)
+			out = append(out, limited)
 		default:
 			out = append(out, warn(id, name, "could not reach the registry: "+err.Error(), "Check the node's outbound network access."))
 		}

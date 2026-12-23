@@ -393,14 +393,12 @@ func readCommonServiceAnswers(p *wizardPrompter, portPrompt, domainPrompt string
 	}
 	c.domain = domain
 
-	health, err := p.readLine("Health check path (default: /healthz, type 'skip' for none): ")
+	health, err := p.readLine("Health check path, e.g. /healthz (optional, press enter to skip): ")
 	if err != nil {
 		return wizardCommonServiceAnswers{}, err
 	}
 	switch strings.ToLower(health) {
-	case "":
-		c.healthPath = "/healthz"
-	case "skip", "none", "no":
+	case "", "skip", "none", "no":
 		c.healthPath = ""
 	default:
 		c.healthPath = health

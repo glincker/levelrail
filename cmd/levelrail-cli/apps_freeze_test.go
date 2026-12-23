@@ -40,7 +40,7 @@ func TestRun_AppsFreezeSetAndShow(t *testing.T) {
 	}
 }
 
-func TestRun_AppsDeployPullReresolvesCurrentTag(t *testing.T) {
+func TestRun_AppsDeployPullSendsCurrentImage(t *testing.T) {
 	var deployBody string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -56,7 +56,7 @@ func TestRun_AppsDeployPullReresolvesCurrentTag(t *testing.T) {
 	defer srv.Close()
 
 	_, _ = runCLIExpectOK(t, []string{"apps", "deploy", "web", "--pull", "--api-url", srv.URL})
-	if !strings.Contains(deployBody, `"image":"nginx:latest"`) || !strings.Contains(deployBody, `"pull":true`) {
+	if !strings.Contains(deployBody, `"image":"nginx:latest@sha256:old"`) || !strings.Contains(deployBody, `"pull":true`) {
 		t.Fatalf("deploy body = %s", deployBody)
 	}
 }

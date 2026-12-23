@@ -428,7 +428,11 @@
       "path": "Use a full path, e.g. /data",
       "name": "Lowercase letters, numbers and hyphens, starting with a letter",
       "duplicate": "This path or name is already used"
-    }
+    },
+    "portFromImage": "The image declares port {{ports}}.",
+    "portNotExposed": "The image declares port {{ports}}, not {{port}}. Check that your app listens on {{port}}.",
+    "registryAdd": "Add registry login",
+    "registryAttached": "Login {{name}} will be used to pull this image. This check reads anonymously, so the warning can stay."
   },
   "upload": {
     "title": "Deploy from your computer",

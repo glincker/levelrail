@@ -50,5 +50,21 @@
     "setBackup": "Backup einrichten",
     "dismiss": "Nächste Schritte ausblenden",
     "alertName": "{{name}} Neustarts"
+  },
+  "envRows": {
+    "help": "Legen Sie fest, was die App vor dem ersten Start braucht. Geheime Werte werden verschlüsselt gespeichert.",
+    "add": "Variable hinzufügen",
+    "paste": ".env einfügen",
+    "pasteLabel": ".env-Zeilen einfügen",
+    "pasteAdd": "Zeilen hinzufügen",
+    "cancel": "Abbrechen",
+    "unnamed": "Variable {{row}}",
+    "nameLabel": "Name der Variable {{row}}",
+    "secret": "Geheim",
+    "secretLabel": "{{name}} als Geheimnis speichern",
+    "remove": "{{name}} entfernen",
+    "invalidName": "Verwenden Sie Buchstaben, Ziffern, Unterstriche, Punkte oder Bindestriche, nicht mit einer Ziffer beginnend.",
+    "duplicate": "Dieser Name wird bereits verwendet.",
+    "secretsOff": "Dieser Server kann keine Geheimnisse speichern, da kein Hauptschlüssel gesetzt ist. Setzen Sie einen oder deaktivieren Sie Geheim."
   }
 }

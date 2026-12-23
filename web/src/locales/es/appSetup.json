@@ -50,5 +50,21 @@
     "setBackup": "Configurar copia",
     "dismiss": "Descartar siguientes pasos",
     "alertName": "Reinicios de {{name}}"
+  },
+  "envRows": {
+    "help": "Define lo que la app necesita antes de su primer arranque. Los valores secretos se guardan cifrados.",
+    "add": "Añadir variable",
+    "paste": "Pegar .env",
+    "pasteLabel": "Pega las líneas de .env",
+    "pasteAdd": "Añadir líneas",
+    "cancel": "Cancelar",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Nombre de la variable {{row}}",
+    "secret": "Secreto",
+    "secretLabel": "Guardar {{name}} como secreto",
+    "remove": "Quitar {{name}}",
+    "invalidName": "Usa letras, números, guiones bajos, puntos o guiones, sin empezar por un número.",
+    "duplicate": "Este nombre ya está en uso.",
+    "secretsOff": "Este servidor no puede guardar secretos porque no hay una clave maestra. Configúrala o desactiva Secreto."
   }
 }

@@ -129,6 +129,7 @@
     "backToApps": "Back to apps",
     "viewOverview": "View overview",
     "viewApp": "View app",
+    "redeployCached": "Redeploy cached image",
     "viewDatabase": "View database",
     "closeToast": "Close notification"
   },

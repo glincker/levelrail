@@ -33,6 +33,10 @@ type Check struct {
 	Fix    string `json:"fix,omitempty"`
 	// Code is a stable machine readable id, set by policy checks.
 	Code string `json:"code,omitempty"`
+	// ImagePorts are the ports the image declares, set on the image check.
+	ImagePorts []int `json:"image_ports,omitempty"`
+	// RegistryHost is set when a login for that registry could clear the check.
+	RegistryHost string `json:"registry_host,omitempty"`
 }
 
 // Report is every check's result plus the worst status among them.

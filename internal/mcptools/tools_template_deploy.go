@@ -71,11 +71,11 @@ func registerDeployTemplateTool(server *mcp.Server, client *apiclient.Client) {
 		Name:        "deploy_template",
 		Description: "Install a catalog template as a new app. Returns app, services, URLs and secret key names only. wait=true blocks for the outcome.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployTemplateInput) (*mcp.CallToolResult, deployTemplateOutput, error) {
+		ingress, _ := client.GetIngressSettings(ctx) // unreadable settings give plain https links
 		res, err := client.InstallTemplate(ctx, in.ID, apiclient.TemplateInstallRequest{Name: in.Name, Env: in.Env})
 		if err != nil {
 			return nil, deployTemplateOutput{}, fmt.Errorf("deploy template %q: %w", in.ID, err)
 		}
-		ingress, _ := client.GetIngressSettings(ctx) // unreadable settings give plain https links
 		out := newDeployTemplateOutput(res, ingress)
 		if in.Wait && out.App != "" {
 			w, err := waitDeploy(ctx, client, out.App, "latest", in.MaxWaitSeconds)

@@ -428,7 +428,11 @@
       "path": "Usa una ruta completa, p. ej. /data",
       "name": "Minúsculas, números y guiones, empezando por una letra",
       "duplicate": "Esa ruta o nombre ya está en uso"
-    }
+    },
+    "portFromImage": "La imagen declara el puerto {{ports}}.",
+    "portNotExposed": "La imagen declara el puerto {{ports}}, no el {{port}}. Comprueba que tu app escucha en {{port}}.",
+    "registryAdd": "Añadir acceso al registro",
+    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir."
   },
   "upload": {
     "title": "Desplegar desde tu computadora",

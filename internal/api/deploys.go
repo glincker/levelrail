@@ -170,6 +170,16 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// A redeploy stores tag@digest, so pull must drop a pin the server added or the tag never moves.
+	if req.Pull && !req.Rollback && req.ReleaseID == "" && req.RerunOf == "" && !req.QueueWhileOffline &&
+		req.Image == existing.Image && docker.ImageDigestOf(req.Image) != "" {
+		if rt.pinnedFromTag(r.Context(), name, req.Image) {
+			req.Image = docker.UnpinImageRef(req.Image)
+		} else {
+			req.imageWarning = "this image is pinned to a digest, so the same content was redeployed"
+		}
+	}
+
 	target := *existing
 	if req.Rollback {
 		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)
@@ -187,6 +197,28 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 }
 
 const errCodeInvalidImageRef = "invalid_image_reference"
+
+// pinnedFromTag reports whether the server resolved ref from a tag since the app last switched to it.
+// A digest the operator named, or one returned to by rollback, stays pinned.
+func (rt *Router) pinnedFromTag(ctx context.Context, name, ref string) bool {
+	if rt.deployAttempts == nil {
+		return false
+	}
+	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: redeploy: list deploy attempts failed, digest kept", slog.String("name", name), slog.String("error", err.Error()))
+		return false
+	}
+	for _, a := range attempts {
+		if a.Image != ref {
+			return false
+		}
+		if a.DigestReason == store.DigestReasonResolved || a.DigestReason == store.DigestReasonPullFailedUsingCached {
+			return true
+		}
+	}
+	return false
+}
 
 // validateImageReference rejects an image that Docker could never pull, so the
 // mistake surfaces at trigger time instead of as a failed deploy later.
