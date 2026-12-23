@@ -181,6 +181,7 @@
     },
     "missingTitle": "Erforderliche Variablen sind leer",
     "missingBody": "Gehen Sie zurück und füllen Sie aus: {{keys}}",
+    "fix": "Beheben",
     "deploy": "Deployen",
     "deploying": "Wird erstellt und deployt...",
     "failed": {
@@ -334,6 +335,7 @@
       "noProject": "Kein Projekt",
       "environment": "Umgebung",
       "noEnvironment": "Keine Umgebung",
+      "deploysTo": "Wird bereitgestellt in {{name}}",
       "protectedEnv": "{{name}} (geschützt, hier nicht verfügbar)",
       "deploy": "Den ersten Build jeder App starten",
       "columns": {

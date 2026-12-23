@@ -151,7 +151,8 @@
       "action": {
         "add": "Ajouter",
         "overwrite": "Ecraser",
-        "skip": "Ignorer"
+        "skip": "Ignorer",
+        "declared": "Déclarée, sans valeur"
       },
       "secretKept": "Secret, reste scelle",
       "overwrite": "Ecraser les cles existantes",
@@ -161,7 +162,16 @@
       "done": "{{count}} cles copiees vers {{name}}."
     },
     "selectRow": "Selectionner {{key}}",
-    "copySelected": "Copier {{count}} selectionnees vers {{name}}"
+    "copySelected": "Copier {{count}} selectionnees vers {{name}}",
+    "services": {
+      "title": "Services",
+      "none": "Aucun service dans les deux environnements.",
+      "onlyIn": "Seulement dans {{name}}",
+      "image": "Image",
+      "replicas": "Réplicas",
+      "envKeys": "{{count}} clés d’environnement",
+      "inSync": "Synchronisé"
+    }
   },
   "promoteSbom": {
     "link": "Télécharger le SBOM de cette image"

@@ -166,7 +166,7 @@ export function SettingsPageIndex({ label }: { label: string }) {
   const matching = sections.filter((s) => matchesQuery(s, query))
 
   return (
-    <div className="sticky top-2 z-10 space-y-2">
+    <div className="space-y-2 lg:sticky lg:top-2 lg:z-10">
       {needs.length > 0 ? (
         <ul
           aria-label={t('page.attention')}
@@ -199,11 +199,11 @@ export function SettingsPageIndex({ label }: { label: string }) {
       ) : null}
       <nav
         aria-label={label}
-        className="flex items-center gap-2 overflow-x-auto rounded-xl border border-border bg-popover/95 px-2 py-1.5 shadow-floating backdrop-blur"
+        className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-popover/95 px-2 py-1.5 shadow-floating backdrop-blur"
       >
         <div
           role="search"
-          className="relative w-36 shrink-0 border-r border-border pr-2 sm:w-44"
+          className="relative w-full shrink-0 sm:w-44 sm:border-r sm:border-border sm:pr-2"
         >
           <label htmlFor={inputId} className="sr-only">
             {t('page.filter')}
@@ -226,7 +226,7 @@ export function SettingsPageIndex({ label }: { label: string }) {
         <p role="status" className="sr-only">
           {query ? t('search.count', { count: matching.length }) : null}
         </p>
-        <ul className="flex items-center gap-1">
+        <ul className="flex min-w-0 flex-wrap items-center gap-1">
           {ordered.map((s) => {
             const dim = !matchesQuery(s, query)
             return (

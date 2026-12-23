@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -9,14 +10,9 @@ export function CliCommandBox({ command }: { command: string }) {
   const [copied, setCopied] = useState(false)
 
   function copy() {
-    void navigator.clipboard
-      .writeText(command)
-      .then(() => {
-        setCopied(true)
-      })
-      .catch(() => {
-        setCopied(false)
-      })
+    void copyText(command, () => {
+      setCopied(true)
+    })
   }
 
   return (

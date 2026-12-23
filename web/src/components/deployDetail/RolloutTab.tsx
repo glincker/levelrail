@@ -22,6 +22,7 @@ import { RolloutCountsPanel } from './RolloutCountsPanel'
 import { RolloutStateCard } from './RolloutStateCard'
 import { useDeployDetailT } from './useDeployDetailT'
 import type { TimelineRow } from './timelineRows'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const ICON: Record<DeployStageStatus, UiIcon> = {
   pending: CircleGlassIcon,
@@ -34,7 +35,7 @@ const ICON: Record<DeployStageStatus, UiIcon> = {
 
 const ICON_CLASS: Record<DeployStageStatus, string> = {
   pending: 'text-muted-foreground',
-  running: 'text-info animate-spin motion-reduce:animate-none',
+  running: 'text-info lr-spin',
   done: 'text-success',
   failed: 'text-tone-danger',
   skipped: 'text-muted-foreground/60',
@@ -87,7 +88,8 @@ function RolloutRow({
       className="min-w-0 space-y-1 py-1 md:min-w-44 md:flex-1"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <StageIcon
+        <SpinIcon
+          icon={StageIcon}
           className={cn('size-4 shrink-0', ICON_CLASS[stage.status])}
           aria-hidden="true"
         />

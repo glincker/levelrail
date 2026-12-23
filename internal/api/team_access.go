@@ -204,6 +204,9 @@ func visibleOrganization(r *http.Request, id string) bool {
 
 // requestVisibility resolves the caller's environment visibility.
 func (rt *Router) requestVisibility(r *http.Request) (store.Visibility, error) {
+	if m := projectAccessFrom(r.Context()); m != nil && m.caller.visLoaded {
+		return m.caller.vis, nil
+	}
 	principalType, principalID, _, err := rt.callerPrincipal(r)
 	if err != nil {
 		return store.Visibility{}, err

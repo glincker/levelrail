@@ -286,7 +286,7 @@ func (dr *dockerRun) applyFlag(flag, val string, unsupported func(string), warn 
 
 // parsePublish parses [ip:][host:]container[/proto].
 func parsePublish(s string) (PortMapping, error) {
-	s, _, _ = strings.Cut(s, "/")
+	s, proto, _ := strings.Cut(s, "/")
 	parts := strings.Split(s, ":")
 	var host, cont string
 	switch len(parts) {
@@ -304,6 +304,9 @@ func parsePublish(s string) (PortMapping, error) {
 		return PortMapping{}, fmt.Errorf("importplan: invalid container port in %q", s)
 	}
 	pm := PortMapping{Container: c}
+	if strings.EqualFold(proto, spec.PortProtocolUDP) {
+		pm.Protocol = spec.PortProtocolUDP
+	}
 	if host != "" {
 		h, err := strconv.Atoi(host)
 		if err != nil || h < 1 || h > 65535 {

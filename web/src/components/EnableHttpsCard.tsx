@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CircleCheckGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -15,11 +14,12 @@ import {
 } from '../queries/httpsStatus'
 import { HttpsPreflightLights } from './HttpsPreflightLights'
 import type { HttpsStatus } from '../queries/httpsStatus'
-import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
 import {
-  libraryCertForHost,
-  ownCertsQueryOptions,
-} from '../queries/tlsLibrary'
+  isPasskeyResetConflict,
+  useUpdateDashboardUrl,
+} from '../queries/dashboardUrl'
+import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
+import { libraryCertForHost, ownCertsQueryOptions } from '../queries/tlsLibrary'
 import { usePublicIp } from '../lib/publicIp'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -36,6 +36,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const HTTPS_SCHEME = 'https:'
 
@@ -61,11 +63,14 @@ function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
             title: t('card.dashboardUrlSaved', { url: target }),
             type: 'success',
           }),
-        onError: () =>
-          toast.add({ title: t('card.dashboardUrlFailed'), type: 'error' }),
+        onError: (error) => {
+          if (isPasskeyResetConflict(error)) return
+          toast.add({ title: t('card.dashboardUrlFailed'), type: 'error' })
+        },
       },
     )
   }, [status, update, t])
+  return update
 }
 
 function EnableForm({
@@ -150,7 +155,7 @@ function StatusBody({
     return (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-sm" role="status">
-          <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+          <LevelrailLoader size="row" decorative />
           {t('card.pending', { domain: status.domain })}
         </p>
         <HttpsPreflightLights />
@@ -234,7 +239,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   const username = useAuthUsername()
   const publicIp = usePublicIp()
   const [retrying, setRetrying] = useState(false)
-  useAutoSaveDashboardUrl(status)
+  const saveUrl = useAutoSaveDashboardUrl(status)
 
   const showForm = status?.state === 'off' || retrying
   const initialEmail =
@@ -251,7 +256,11 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
         <CardContent className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-0.5">
           <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
             <LockGlassIcon aria-hidden="true" className="size-5 shrink-0" />
-            <span className="truncate">{t('card.title')}</span>
+            <TruncatedText
+              as="span"
+              text={t('card.title')}
+              className="truncate"
+            />
           </p>
           <Button
             type="button"
@@ -316,6 +325,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
             rechecking={isFetching}
           />
         ) : null}
+        <PasskeyResetConfirm update={saveUrl} />
       </CardContent>
     </Card>
   )

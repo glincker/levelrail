@@ -95,6 +95,8 @@ These four are on demand: none is in the default session, enable the toolset fir
 | --- | --- | --- |
 | `list_inbox` | `inbox` | Your notification inbox with the unread count. Takes `unread_only` and `limit`. |
 | `simulate_placement` | `nodes` | Dry run, root token. With `cpu_milli`, `memory_mib` and `count`: where the apps would land. With one of `zone` or `node`: what happens if it is lost. Creates and changes nothing. |
+| `preview_move` | `nodes` | Dry run of moving an app or database (`kind`, `name`, optional `node_id`): downtime, volumes, data size, refusal. Moves nothing. |
+| `get_fleet_summary` | `nodes` | Workload health, projects, servers, monthly cost, open risks and recent changes. Server fields need root. |
 | `get_cdn_overview` | `metrics` | Fleet edge view over `window` (`5m`, `1h`, `24h`): request rate, 5xx rate, cache hit ratio, traffic per node. |
 | `verify_audit_log` | `audit` | Walks the audit hash chain and reports edited, removed or truncated rows. Root token. |
 

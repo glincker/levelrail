@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -86,6 +87,49 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 		out.ReadyTimeout = startPeriod + interval*time.Duration(max(hc.Retries, 1))
 	}
 	return out, "", nil
+}
+
+// devTCPTargetPattern captures the port of a loopback /dev/tcp connect.
+var devTCPTargetPattern = regexp.MustCompile(`/dev/tcp/(?:127\.0\.0\.1|localhost|0\.0\.0\.0)/(\d+)`)
+
+// tcpHealthFromDroppedCheck turns a /dev/tcp check that declared a
+// start_period into a TCP readiness probe on the published port, so the
+// slow-boot grace is not lost with the check. nil when there is no
+// start_period or no published port to connect to.
+func tcpHealthFromDroppedCheck(hc *Healthcheck, mainPort int) *composeHealth {
+	if hc == nil || mainPort == 0 {
+		return nil
+	}
+	command, _, _, err := healthcheckCommand("", hc.Test)
+	if err != nil {
+		return nil
+	}
+	m := devTCPTargetPattern.FindStringSubmatch(command)
+	if m == nil || m[1] != strconv.Itoa(mainPort) {
+		return nil
+	}
+	startPeriod, err := parseComposeDuration(hc.StartPeriod)
+	if err != nil || startPeriod <= 0 {
+		return nil
+	}
+	interval, err := parseComposeDuration(hc.Interval)
+	if err != nil {
+		return nil
+	}
+	timeout, err := parseComposeDuration(hc.Timeout)
+	if err != nil {
+		return nil
+	}
+	if interval <= 0 {
+		interval = composeDefaultInterval
+	}
+	probe := store.ServiceProbe{TCP: true, Interval: interval, Timeout: timeout, Failures: hc.Retries}
+	return &composeHealth{
+		ServiceProbe:    probe,
+		StartPeriod:     startPeriod,
+		ReadyTimeout:    startPeriod + interval*time.Duration(max(hc.Retries, 1)),
+		fromHealthcheck: true,
+	}
 }
 
 // healthcheckCommand normalizes test into a shell command string (for
@@ -233,9 +277,15 @@ func (h *composeHealth) startupFailures() int {
 // toSpecHealth converts h into app.yaml's string-duration shape for
 // ExpandBuildService's git-sourced path.
 func (h *composeHealth) toSpecHealth() *spec.Health {
-	// app.yaml has no tcp probe: the deploy gate's implicit port connect covers it.
-	if h == nil || h.TCP {
+	if h == nil {
 		return nil
+	}
+	if h.TCP {
+		// app.yaml has no tcp probe (the deploy gate's port connect covers it), but the ready budget must survive.
+		if h.ReadyTimeout <= 0 {
+			return nil
+		}
+		return &spec.Health{ReadyTimeout: durationToSpecString(h.ReadyTimeout)}
 	}
 	probe := func(failures int) *spec.Probe {
 		return &spec.Probe{

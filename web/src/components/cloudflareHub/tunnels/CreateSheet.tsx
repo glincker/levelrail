@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/sheet'
 import {
   useCreateTunnel,
+  type Tunnel,
   type TunnelRun,
 } from '../../../queries/cloudflareTunnels'
 
@@ -31,7 +32,7 @@ export function CreateSheet({
   onCreated,
   onClose,
 }: Readonly<{
-  onCreated: (name: string, run: TunnelRun) => void
+  onCreated: (tunnel: Tunnel, run: TunnelRun) => void
   onClose: () => void
 }>) {
   const { t } = useTranslation('cloudflareHub')
@@ -47,7 +48,7 @@ export function CreateSheet({
       { name: clean },
       {
         onSuccess: (res) => {
-          onCreated(res.tunnel.name, res.run)
+          onCreated(res.tunnel, res.run)
           create.reset()
         },
         onError: (err) => setError(err.message),

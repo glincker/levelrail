@@ -1,0 +1,38 @@
+/* Loaded with the card chunk so none of this ships in the first load. */
+.signin-exit {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.signin-exit > * {
+  min-height: 0;
+}
+.signin-exit[data-leaving] > * {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signin-exit {
+    transition:
+      grid-template-rows 320ms ease,
+      opacity 240ms ease,
+      translate 320ms ease;
+  }
+  .signin-exit[data-leaving] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+  .signin-mark path {
+    stroke-dasharray: 1;
+    animation: signin-draw 420ms 120ms ease-out both;
+  }
+}
+
+@keyframes signin-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

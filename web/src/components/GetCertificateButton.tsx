@@ -5,7 +5,6 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleMinusGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -33,6 +32,7 @@ import type {
   PreflightItem,
 } from '../queries/domainCert'
 import { formatDate, formatDateTime } from '@/lib/formatDate'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const PORTS_CODE = 'ports'
 
@@ -192,10 +192,7 @@ function Progress({
   return (
     <div className="space-y-2" role="status">
       <p className="flex items-center gap-2 text-sm font-medium">
-        <LoaderCircleGlassIcon
-          className="size-5 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LevelrailLoader size="row" decorative />
         {t('domainCert.progress.pendingTitle')}
       </p>
       <p className="text-sm text-muted-foreground">
@@ -254,10 +251,7 @@ function Review({
         <PreflightList items={data.items} />
       ) : (
         <p className="flex items-center gap-2 text-sm" role="status">
-          <LoaderCircleGlassIcon
-            className="size-5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="row" decorative />
           {t('domainCert.checking')}
         </p>
       )}
@@ -360,23 +354,39 @@ function Flow({ domain, onClose }: { domain: string; onClose: () => void }) {
 export function GetCertificateButton({
   domain,
   variant = 'outline',
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   domain: string
   variant?: 'outline' | 'default' | 'ghost'
+  // Controlled mode lets a menu item open the same flow without a second button.
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  hideTrigger?: boolean
 }) {
   const { t } = useTranslation('https')
-  const [open, setOpen] = useState(false)
+  const [localOpen, setLocalOpen] = useState(false)
+  const open = controlledOpen ?? localOpen
+  const setOpen = (next: boolean) => {
+    if (controlledOpen === undefined) setLocalOpen(next)
+    onOpenChange?.(next)
+  }
   return (
     <>
-      <Button
-        type="button"
-        size="sm"
-        variant={variant}
-        onClick={() => setOpen(true)}
-      >
-        <LockGlassIcon className="size-5" aria-hidden="true" />
-        {t('domainCert.action')}
-      </Button>
+      {hideTrigger ? null : (
+        <Button
+          type="button"
+          size="sm"
+          variant={variant}
+          onClick={() => {
+            setOpen(true)
+          }}
+        >
+          <LockGlassIcon className="size-5" aria-hidden="true" />
+          {t('domainCert.action')}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>

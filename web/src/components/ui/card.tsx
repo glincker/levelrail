@@ -2,24 +2,40 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
+/** Surface recipe shared by Card and card-looking buttons so they cannot drift. */
+export const CARD_SURFACE =
+  'rounded-(--glinr-radius-card) bg-card shadow-card ring-1 ring-foreground/10'
+export const CARD_SURFACE_INTERACTIVE =
+  'motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-(--glinr-motion-base) motion-safe:ease-(--glinr-motion-ease) hover:shadow-card-hover'
+
 function Card({
   className,
   size = 'default',
   variant = 'default',
+  interactive = false,
   ...props
 }: React.ComponentProps<'div'> & {
   size?: 'default' | 'sm'
   variant?: 'default' | 'object'
+  /** Lifts on hover; only for cards that are links, buttons or pickers. */
+  interactive?: boolean
 }) {
   return (
     <div
       data-slot="card"
       data-size={size}
       data-variant={variant}
+      data-interactive={interactive || undefined}
       className={cn(
-        'group/card flex flex-col gap-(--card-spacing) overflow-clip rounded-(--glinr-radius-card) bg-card look-glass:shadow-[var(--glinr-elev-1)] py-(--card-spacing) text-sm text-card-foreground shadow-card ring-1 ring-foreground/10 [--card-spacing:var(--glinr-card-pad)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--glinr-radius-card) *:[img:last-child]:rounded-b-(--glinr-radius-card)',
+        CARD_SURFACE,
+        'group/card flex flex-col gap-(--card-spacing) overflow-clip py-(--card-spacing) text-sm text-card-foreground [--card-spacing:var(--glinr-card-pad)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--glinr-radius-card) *:[img:last-child]:rounded-b-(--glinr-radius-card)',
         variant === 'object' &&
           'shadow-[var(--glinr-elev-1),var(--glinr-layer-edge)]',
+        interactive &&
+          cn(
+            CARD_SURFACE_INTERACTIVE,
+            'data-[variant=object]:hover:shadow-[var(--glinr-elev-2),var(--glinr-layer-edge)]',
+          ),
         className,
       )}
       {...props}
@@ -91,7 +107,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="card-footer"
       className={cn(
-        'flex items-center rounded-b-container border-t bg-muted/50 p-(--card-spacing)',
+        'flex items-center border-t border-foreground/10 p-(--card-spacing)',
         className,
       )}
       {...props}

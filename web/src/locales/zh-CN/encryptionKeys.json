@@ -13,8 +13,7 @@
     "current": "当前",
     "rotate": "轮换密钥",
     "rotateAll": "轮换所有密钥",
-    "neverRotated": "创建于 {{date}}",
-    "rotatedOn": "轮换于 {{date}}"
+    "neverRotated": "创建于 {{date}}"
   },
   "lastRun": {
     "title": "上次全部轮换的运行",

@@ -23,6 +23,7 @@ import {
   type RecentQuery,
 } from '../lib/logExplorer'
 import type { LogQuerySpec, SavedLogQuery } from '../types/logExplorer'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Saved and recent log searches for one app. Saved queries live on the
 // server (private, or shared with everyone who can see the app, optionally
@@ -95,7 +96,10 @@ export function SavedLogQueriesMenu({
                     aria-hidden="true"
                   />
                 ) : null}
-                <span className="truncate">{q.name}</span>
+                <span className="truncate">
+                  <ClipReveal text={q.name} />
+                  {q.name}
+                </span>
               </Button>
               {q.mine ? (
                 <Button
@@ -131,7 +135,10 @@ export function SavedLogQueriesMenu({
                     onApply({ q: r.q, level: r.level, fields: r.field })
                   }}
                 >
-                  <span className="truncate">{describeQuery(r)}</span>
+                  <span className="truncate">
+                    <ClipReveal text={describeQuery(r)} />
+                    {describeQuery(r)}
+                  </span>
                 </Button>
               ))}
             </>

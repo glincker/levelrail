@@ -11,6 +11,7 @@
     "cardSecrets": "Com valores de segredos",
     "cardSecretsCaption": "Copia também os valores reais dos segredos. Sem dados.",
     "cardSecretsNone": "Nenhum segredo declarado aqui ainda.",
+    "secretsConsequence": "O novo ambiente recebe cópias reais de cada valor de segredo, então quem puder lê-lo também poderá ler os segredos.",
     "nameLabel": "Nome do novo ambiente",
     "namePlaceholder": "ex.: staging-eu",
     "loading": "Carregando prévia...",

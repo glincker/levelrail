@@ -2,8 +2,10 @@ package api
 
 import (
 	"bytes"
+	stdctx "context"
 	"encoding"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"reflect"
@@ -114,9 +116,19 @@ func (rt *Router) internalError(w http.ResponseWriter, context string, err error
 		writeJSON(w, t.status, t)
 		return
 	}
-	rt.logger.Error(context, attrs...)
+	if clientGone(err) {
+		rt.logger.Debug(context, attrs...)
+	} else {
+		rt.logger.Error(context, attrs...)
+	}
 	msg := "Something went wrong on the server."
 	writeJSON(w, http.StatusInternalServerError, typedError{Error: msg, Code: errCodeInternal, Message: msg, Fix: fixForCode(errCodeInternal), RequestID: reqID})
+}
+
+// clientGone reports a request the browser aborted, which is not a server fault
+// and must not raise ERROR lines.
+func clientGone(err error) bool {
+	return errors.Is(err, stdctx.Canceled)
 }
 
 // encodeJSON writes v, and when the output holds a null it re-encodes a

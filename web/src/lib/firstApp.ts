@@ -1,6 +1,7 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { AppNetwork } from '../queries/appNetwork'
 import type { AppUrls } from '../queries/appUrls'
+import { urlHost } from './urlReachability'
 
 export const APP_POLL_INTERVAL_MS = 3_000
 export const APP_POLL_BUDGET_MS = 10 * 60_000
@@ -105,7 +106,15 @@ export function firstAppAddress(
   if (httpsIssued && network?.fallback_url) {
     return { url: network.fallback_url, kind: 'fallback', certWarning: false }
   }
-  const direct = directUrl(urls)
+  // Of several LAN addresses, only the one this browser already uses is known to work.
+  const lan = (urls?.addresses ?? []).find(
+    (a) =>
+      a.kind === 'lan' &&
+      a.reachable_hint === 'reachable' &&
+      a.url &&
+      urlHost(a.url) === hostname,
+  )?.url
+  const direct = lan ?? directUrl(urls)
   if (direct) return { url: direct, kind: 'direct', certWarning: false }
   if (urls?.http_fallback_url) {
     return { url: urls.http_fallback_url, kind: 'http', certWarning: false }

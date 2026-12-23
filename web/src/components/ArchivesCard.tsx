@@ -28,6 +28,7 @@ import {
 import type { ArchiveBundle } from '../queries/archives'
 import { ArchiveBrowseDialog } from './ArchiveBrowseDialog'
 import { ArchivePolicyForm } from './ArchivePolicyForm'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function VerifiedLabel({ bundle }: { bundle: ArchiveBundle }) {
   const { t } = useTranslation('archives')
@@ -58,9 +59,11 @@ function BundleRow({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-2">
       <div className="min-w-0">
-        <p className="truncate font-mono text-sm text-foreground">
-          {bundle.id}
-        </p>
+        <TruncatedText
+          as="p"
+          text={bundle.id}
+          className="truncate font-mono text-sm text-foreground"
+        />
         <p className="text-xs text-muted-foreground">
           {t(`kind.${bundle.kind}`)}
           {' · '}

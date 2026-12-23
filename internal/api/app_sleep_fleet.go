@@ -36,7 +36,9 @@ type sleepFleetResource struct {
 	// AsleepSeconds7d sums the last 7 days over every app with sleeping on, null when unknown.
 	AsleepSeconds7d *int64          `json:"asleep_seconds_7d"`
 	Apps            []sleepFleetApp `json:"apps"`
-	Page            *pageInfo       `json:"page,omitempty"`
+	// IdleLimits lets a client check an idle time before it creates anything.
+	IdleLimits sleepIdleLimits `json:"idle_limits"`
+	Page       *pageInfo       `json:"page,omitempty"`
 }
 
 // handleSleepFleet handles GET /api/v1/sleep: every app with sleeping on that
@@ -61,6 +63,7 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 	measured, asleep7d := rt.fleetSleepStats(r.Context(), rows, canRead, now)
 	out := buildSleepFleet(rows, svcs, measured, canRead)
 	out.AsleepSeconds7d = asleep7d
+	out.IdleLimits = currentIdleLimits()
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
 	for i := range out.Apps {
 		out.Apps[i].WakeTiming = toWakeTimingResource(rt.wakeTiming(r.Context(), out.Apps[i].Name))

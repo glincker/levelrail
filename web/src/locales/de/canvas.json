@@ -29,7 +29,25 @@
     "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
     "details": "Details",
     "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt.",
-    "saveFailed": "Nicht gespeichert: {{reason}}. Ihre Änderungen bleiben auf diesem Gerät erhalten."
+    "saveFailed": "Nicht gespeichert: {{reason}}. Ihre Änderungen bleiben auf diesem Gerät erhalten.",
+    "noteLabel": "Hinweis zur Bereitstellung",
+    "notePlaceholder": "Hinweis zu dieser Bereitstellung (optional)",
+    "becomes": "wird zu",
+    "state": {
+      "absent": "Nicht vorhanden",
+      "added": "Hinzugefügt",
+      "running": "Läuft",
+      "removed": "Entfernt",
+      "connected": "Verbunden",
+      "disconnected": "Nicht verbunden",
+      "unlinked": "Nicht verknüpft",
+      "linked": "Verknüpft",
+      "unrouted": "Keine Route",
+      "routedElsewhere": "Zu anderer App geroutet",
+      "routed": "Hierher geroutet",
+      "restarted": "Neu gestartet",
+      "redeployed": "Neu bereitgestellt"
+    }
   },
   "appForm": {
     "title": "App hinzufügen",
@@ -85,7 +103,10 @@
     "removeApp": "App {{name}} entfernen",
     "removeDatabase": "Datenbank {{name}} entfernen",
     "addTemplate": "{{name}} aus Vorlage {{template}} hinzufügen",
-    "addServiceRef": "{{app}} mit {{target}} verbinden"
+    "addServiceRef": "{{app}} mit {{target}} verbinden",
+    "routeDomain": "{{host}} auf {{app}} leiten",
+    "restartApp": "App {{name}} neu starten",
+    "redeployApp": "App {{name}} erneut bereitstellen"
   },
   "review": {
     "title": "Änderungen prüfen",
@@ -108,7 +129,12 @@
       "unsupported": "{{app}} erreicht {{database}} über seine app.yaml, nicht über eine Verbindung, daher kann Canvas sie nicht entfernen. Bearbeiten Sie stattdessen die app.yaml.",
       "loading": "Aktuelle Verbindungen werden abgefragt...",
       "template": "Vorlage {{templateId}} als {{name}} installieren",
-      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen"
+      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen",
+      "domain": "{{host}} auf {{app}} leiten",
+      "domainMove": "{{host}} von {{fromApp}} zu {{app}} verschieben",
+      "restart": "{{app}} neu starten. Die App ist währenddessen kurz nicht erreichbar.",
+      "redeploy": "{{app}} mit dem aktuellen Image erneut bereitstellen. Eine geschützte Umgebung kann eine Freigabe verlangen.",
+      "noAbility": "Dein Konto darf das nicht tun."
     },
     "nothing": "Nichts anzuwenden.",
     "apply": "Anwenden",
@@ -123,7 +149,8 @@
     "stepStatus": {
       "applied": "Angewendet",
       "failed": "Fehlgeschlagen: {{error}}",
-      "skipped": "Übersprungen"
+      "skipped": "Übersprungen",
+      "pending": "Wartet auf Freigabe"
     },
     "removals": {
       "title": "Entfernungen",
@@ -158,7 +185,8 @@
       "redis": "Redis-Datenbank hinzufügen",
       "mysql": "MySQL-Datenbank hinzufügen"
     },
-    "fromTemplate": "Aus Vorlage"
+    "fromTemplate": "Aus Vorlage",
+    "projectsInGroup": "Projekte in Gruppe"
   },
   "removed": {
     "status": "Wird entfernt",
@@ -167,7 +195,6 @@
     "removeLabel": "Entfernen von {{name}} vormerken",
     "undoLabel": "Entfernen von {{name}} rückgängig machen"
   },
-  "mobileNote": "Canvas ist auf dem Telefon nicht verfügbar, das Dashboard wird angezeigt.",
   "focus": {
     "selected": "{{kind}} {{name}} ausgewählt",
     "openTab": "{{tab}} öffnen",
@@ -190,5 +217,521 @@
     "empty": "Keine Vorlage passt.",
     "name": "Name",
     "submit": "Zum Entwurf hinzufügen"
+  },
+  "shell": {
+    "switchToCanvas": "Zum Canvas-Modus wechseln",
+    "switchToClassic": "Zum klassischen Modus wechseln",
+    "dock": {
+      "label": "Schnellnavigation",
+      "projects": "Projekte",
+      "servers": "Server",
+      "domains": "Domains",
+      "account": "Konto",
+      "classic": "Klassischer Modus",
+      "dashboards": "Dashboards"
+    },
+    "top": {
+      "projects": "Projekte",
+      "home": "Startseite",
+      "search": "Suchen",
+      "switchProject": "Projekt wechseln",
+      "tabs": "Projektbereiche"
+    },
+    "tabs": {
+      "architecture": "Architektur",
+      "observability": "Observability",
+      "logs": "Logs",
+      "settings": "Einstellungen"
+    },
+    "offer": {
+      "title": "Canvas-Modus testen",
+      "body": "Eine Projektwand und eine Live-Karte statt der Seitenleiste. Jederzeit über das Dock zurückwechseln.",
+      "try": "Canvas testen",
+      "later": "Nicht jetzt",
+      "dismiss": "Schließen"
+    },
+    "panel": {
+      "app": "App",
+      "noApps": "Noch keine Apps in diesem Projekt",
+      "noAppsBody": "Füge im Tab Architektur eine App hinzu, dann erscheinen hier ihre Logs und Metriken.",
+      "team": "Team:",
+      "noTeam": "Keins",
+      "appSettings": "App-Einstellungen"
+    },
+    "hud": {
+      "menu": "Canvas-Menü"
+    }
+  },
+  "wall": {
+    "title": "Projekte",
+    "search": "Projekte suchen",
+    "sort": "Projekte sortieren",
+    "sorts": {
+      "name": "Name",
+      "newest": "Neueste",
+      "oldest": "Älteste"
+    },
+    "layoutGrid": "Raster",
+    "layoutList": "Liste",
+    "mapLabel": "Projektkarte nach Ebene: Rand, Dienste, Daten",
+    "mapError": "Karte nicht verfügbar",
+    "loading": "Lädt",
+    "online": "{{online}} von {{total}} online",
+    "empty": {
+      "title": "Noch keine Projekte",
+      "description": "Erstelle dein erstes Projekt, um Apps und Datenbanken hier zu sehen.",
+      "templates": "Mit einer Vorlage starten"
+    },
+    "noMatch": {
+      "title": "Kein Projekt gefunden",
+      "description": "Versuche einen anderen Namen.",
+      "clear": "Suche löschen"
+    },
+    "lastDeploy": "Letztes Deployment {{when}}",
+    "noDeploys": "Noch keine Deployments",
+    "groups": {
+      "title": "Gruppen in {{name}}",
+      "description": "Ordner für Apps und Datenbanken in diesem Projekt. Beim Löschen einer Gruppe bleibt der Inhalt erhalten.",
+      "manage": "Gruppen für {{name}} verwalten",
+      "nameLabel": "Gruppenname",
+      "namePlaceholder": "Neuer Gruppenname",
+      "create": "Gruppe hinzufügen",
+      "save": "Speichern",
+      "rename": "{{name}} umbenennen",
+      "delete": "{{name}} löschen",
+      "deleteTitle": "Gruppe {{name}} löschen?",
+      "deleteBody": "Enthaltene Apps und Datenbanken bleiben erhalten und sind danach ohne Gruppe.",
+      "deleteConfirm": "Gruppe löschen",
+      "assign": "Gruppe für {{name}}",
+      "ungrouped": "Keine Gruppe",
+      "filter": "Nach Gruppe filtern",
+      "all": "Alle Gruppen",
+      "listLabel": "Gruppen",
+      "resourcesLabel": "Apps und Datenbanken",
+      "empty": {
+        "title": "Noch keine Gruppen",
+        "description": "Füge oben eine Gruppe hinzu und ordne dann Apps und Datenbanken zu."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Datenbank"
+      },
+      "count_one": "{{count}} Eintrag",
+      "count_other": "{{count}} Einträge",
+      "more_one": "+{{count}} weitere",
+      "more_other": "+{{count}} weitere"
+    }
+  },
+  "sheet": {
+    "label": "Details zu {{name}}",
+    "resize": "Seitenleiste in der Größe ändern",
+    "pin": "Leiste anheften",
+    "unpin": "Leiste lösen",
+    "pinFull": "Limit für angeheftete Leisten erreicht",
+    "close": "Leiste schließen",
+    "closeTab": "Tab {{name}} schließen",
+    "stack": "Angeheftete Leisten",
+    "tabsLabel": "Ressourcen-Tabs",
+    "openClassic": "Auf der klassischen Seite öffnen",
+    "tab": {
+      "overview": "Übersicht",
+      "deployments": "Deployments",
+      "variables": "Variablen",
+      "domains": "Domains",
+      "metrics": "Metriken",
+      "console": "Konsole",
+      "settings": "Einstellungen",
+      "data": "Daten",
+      "credentials": "Zugangsdaten",
+      "backups": "Backups",
+      "extensions": "Erweiterungen",
+      "apps": "Apps"
+    },
+    "reason": {
+      "database": {
+        "data": "Der Daten-Explorer ist noch nicht im Panel. Öffne ihn auf der klassischen Seite.",
+        "credentials": "Die Zugangsdaten sind noch nicht im Panel. Öffne sie auf der klassischen Seite.",
+        "backups": "Backups liegen in den Datenbank-Einstellungen. Öffne sie auf der klassischen Seite.",
+        "metrics": "Die Datenbank-Metriken sind noch nicht im Panel. Öffne sie auf der klassischen Seite.",
+        "settings": "Die Datenbank-Einstellungen sind noch nicht im Panel. Öffne sie auf der klassischen Seite."
+      }
+    },
+    "allTabs": "Alle Tabs",
+    "server": {
+      "noApps": "Auf diesem Server laufen keine Apps.",
+      "settingsHint": "Servereinstellungen, Labels und Wartung findest du auf der Serverseite.",
+      "openSettings": "Servereinstellungen öffnen",
+      "notFound": "Dieser Server ist nicht in der Knotenliste."
+    }
+  },
+  "snapshot": {
+    "svg": "Karte als SVG speichern",
+    "png": "Karte als PNG speichern",
+    "failed": "Die Karte konnte nicht exportiert werden."
+  },
+  "health": {
+    "title": "Zustand, letzte 24 Stunden",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}} % verfügbar",
+    "noData": "Noch keine Probe-Daten",
+    "summary_one": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfall",
+    "summary_other": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfälle",
+    "summaryDown_one": "{{count}} Vorfall, {{minutes}} Min. Ausfall in 24 h",
+    "summaryDown_other": "{{count}} Vorfälle, {{minutes}} Min. Ausfall in 24 h",
+    "noIncidents": "Keine Vorfälle in 24 h",
+    "summaryNone": "Keine Zustandsdaten in den letzten 24 Stunden",
+    "state": {
+      "up": "Aktiv",
+      "degraded": "Eingeschränkt",
+      "down": "Ausgefallen",
+      "deploying": "Deployment",
+      "unknown": "Unbekannt"
+    }
+  },
+  "compose": {
+    "open": "Compose einfügen",
+    "title": "Compose-Datei einfügen",
+    "description": "Sieh dir zuerst jeden Dienst auf der Karte an. Es wird nichts erstellt, bis du auf Erstellen drückst.",
+    "name": "Stack-Name",
+    "yaml": "Compose-Datei",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Compose-Datei hochladen",
+    "chooseFile": "Datei auswählen",
+    "dropHint": "oder eine .yml- oder .yaml-Datei auf das Feld ziehen",
+    "fileType": "Nur .yml- und .yaml-Dateien werden akzeptiert.",
+    "fileTooLarge": "Diese Datei ist größer als {{kb}} KB. Füge nur die Compose-Datei ein.",
+    "noServices": "Diese Datei enthält keine Dienste zum Erstellen.",
+    "preview": "Auf der Karte anzeigen",
+    "previewing": "Wird gelesen...",
+    "cancel": "Abbrechen",
+    "reviewLabel": "Compose-Prüfung",
+    "reviewTitle_one": "{{count}} Dienst aus deiner Compose-Datei",
+    "reviewTitle_other": "{{count}} Dienste aus deiner Compose-Datei",
+    "notCreated": "Noch nicht erstellt",
+    "create": "Erstellen",
+    "creating": "Wird erstellt...",
+    "build": "aus dem Quellcode gebaut",
+    "port": "Port {{port}}",
+    "dependsOn": "nach {{list}}",
+    "created": "Stack erstellt",
+    "nameTaken": "Ein Stack namens {{name}} existiert bereits. Wähle einen neuen Namen.",
+    "newName": "Neuer Stack-Name",
+    "fileFailed": "Erstellt, aber einige Dienste konnten nicht unter diesem Projekt abgelegt werden."
+  },
+  "template": {
+    "open": "Aus Vorlage",
+    "title": "Mit einer Vorlage starten",
+    "description": "Zuerst die Dienste auf der Karte ansehen. Nichts wird bereitgestellt, bis du prüfst und auf Bereitstellen drückst.",
+    "pick": "Vorlage",
+    "placeholder": "Vorlage wählen",
+    "noServices": "Diese Vorlage hat keine Dienste zum Platzieren.",
+    "failed": "Die Vorlage konnte nicht gelesen werden.",
+    "reviewLabel": "Vorlagenprüfung",
+    "reviewTitle_one": "{{name}}: {{count}} Dienst",
+    "reviewTitle_other": "{{name}}: {{count}} Dienste"
+  },
+  "zones": {
+    "meshLines": {
+      "group": "Verbindungen im privaten Netzwerk",
+      "label": "{{a}} zu {{b}}: {{status}}",
+      "status": {
+        "ok": "verbunden",
+        "degraded": "eingeschränkt",
+        "down": "ausgefallen",
+        "unknown": "unbekannt"
+      }
+    },
+    "viewLabel": "Canvas-Ansicht",
+    "viewMap": "Karte",
+    "viewServers": "Server",
+    "thisServer": "Dieser Server",
+    "controlPlane": "Steuerungsebene",
+    "gpus": "GPUs: {{total}}",
+    "health": {
+      "healthy": "Fehlerfrei",
+      "attention": "Braucht Aufmerksamkeit",
+      "cordoned": "Gesperrt",
+      "offline": "Offline",
+      "pending": "Ausstehend",
+      "unknown": "Unbekannt"
+    },
+    "reserved": {
+      "cpu": "CPU reserviert",
+      "memory": "Speicher reserviert"
+    },
+    "dropHere": "App oder Datenbank hier ablegen",
+    "empty": "Hier läuft nichts aus diesem Projekt",
+    "moveNamed": "{{name}} auf einen anderen Server verschieben",
+    "moveToServer": "Auf Server verschieben",
+    "otherProjects": "Aus anderen Projekten: {{total}}",
+    "links": "Mesh-Verbindungen",
+    "link": {
+      "ok": "{{name}}: verbunden",
+      "degraded": "{{name}}: eingeschränkt",
+      "down": "{{name}}: getrennt",
+      "unknown": "{{name}}: unbekannt"
+    },
+    "whatIf": "Was, wenn er ausfällt?",
+    "loading": "Server werden geladen...",
+    "loadError": "Die Serveransicht konnte nicht geladen werden: {{reason}}",
+    "stats": {
+      "servers": "Server",
+      "clouds": "Clouds",
+      "regions": "Regionen",
+      "workloads": "Workloads"
+    },
+    "risk": {
+      "replicas_one_zone": "Alle {{replicas}} Replikate von {{name}} liegen in einer Zone.",
+      "replicas_one_provider": "Alle {{replicas}} Replikate von {{name}} liegen bei einem Anbieter.",
+      "noBackups": "{{name}} hat keine Backups",
+      "backupFailing": "Backups von {{name}} schlagen fehl",
+      "workload": "{{name}} braucht Aufmerksamkeit",
+      "server": "{{name}} ist nicht fehlerfrei",
+      "disk": "{{name}}: Festplatte zu {{percent}}% voll",
+      "memory": "{{name}}: Arbeitsspeicher zu {{percent}}% belegt",
+      "deployFailed": "Das letzte Deployment von {{name}} ist fehlgeschlagen",
+      "volumeNoBackups": "{{name}} hat keine Backups",
+      "volumeBackupFailing": "Backups von {{name}} schlagen fehl",
+      "domain": "Domain {{name}} braucht Aufmerksamkeit"
+    },
+    "unlabeledCloud": "Selbst verwaltet",
+    "singleServer": "Alles läuft auf einem Server. Mit einem zweiten Server können Sie Apps und Datenbanken verschieben.",
+    "addServer": "Server hinzufügen",
+    "move": {
+      "from": "Von {{name}}.",
+      "checking": "Es wird geprüft, ob der Umzug möglich ist...",
+      "noCheck": "Der Umzug konnte nicht geprüft werden: {{reason}}",
+      "cannot": "Dorthin kann nicht verschoben werden.",
+      "retryable": "Das kann sich von selbst lösen. Gleich erneut prüfen.",
+      "again": "Erneut prüfen",
+      "offline": "Während die Daten umziehen, ist der Dienst nicht erreichbar.",
+      "online": "Er bleibt erreichbar: Die neue Kopie wird geprüft, bevor die alte stoppt.",
+      "data": {
+        "volume_copy": "Die gespeicherten Daten werden auf den neuen Server kopiert.",
+        "logical_dump_restore": "Die Daten werden exportiert und in eine neue Kopie auf dem neuen Server geladen."
+      },
+      "image_stream": {
+        "app": "Die App wurde hier gebaut und wird daher an den neuen Server gesendet.",
+        "database": "Die Datenbanksoftware wird an den neuen Server gesendet."
+      },
+      "image_pull": {
+        "app": "Der neue Server lädt zuerst die App herunter.",
+        "database": "Der neue Server lädt zuerst die Datenbanksoftware herunter."
+      },
+      "size": "Zu kopierende Daten: etwa {{size}}.",
+      "sizeUnknown": "Die Datenmenge ist noch nicht bekannt."
+    },
+    "failure": {
+      "title": "Was, wenn {{name}} ausfällt?",
+      "subtitle": "Ein Testlauf. Nichts wird verschoben.",
+      "running": "Simulation läuft...",
+      "summary": "Verdrängt: {{displaced}}. Ohne Ziel: {{unplaced}}.",
+      "stays": "Kann nicht verschoben werden: {{reason}}",
+      "movesTo": "Würde nach {{name}} verschoben",
+      "close": "Schließen"
+    },
+    "headline": {
+      "ok": "Alles ist fehlerfrei",
+      "attention": "Risiken: {{total}}",
+      "risks": "Was Aufmerksamkeit braucht"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "Arbeitsspeicher",
+      "disk": "Festplatte",
+      "of": "{{used}} von {{total}}"
+    },
+    "serverCount": "Server: {{total}}",
+    "addHint": "Verteilen Sie Ihre Apps auf weitere Clouds und Regionen.",
+    "stage": "Server-Canvas. Zum Verschieben ziehen.",
+    "zoom": {
+      "in": "Vergrößern",
+      "out": "Verkleinern",
+      "fit": "An Bildschirm anpassen"
+    },
+    "drag": {
+      "checking": "Wird geprüft...",
+      "accepts": "Kann hierher",
+      "refuses": "Kann nicht hierher",
+      "unknown": "Prüfung fehlgeschlagen"
+    },
+    "openNamed": "{{name}} öffnen",
+    "moveShort": "Verschieben",
+    "action": {
+      "setUpBackups": "Backups einrichten",
+      "fixBackups": "Backups reparieren",
+      "freeSpace": "Speicher freigeben",
+      "open": "Ansehen",
+      "seeDeploy": "Deployment ansehen"
+    },
+    "viewOverview": "Übersicht",
+    "follow": {
+      "cancel": "Umzug abbrechen",
+      "cancelNamed": "Umzug von {{name}} abbrechen",
+      "cancelling": "Wird abgebrochen...",
+      "cancelNote": "Sie können abbrechen, bis die neue Kopie übernimmt.",
+      "cancelled": "Umzug abgebrochen",
+      "cancelledHint": "{{name}} ist auf dem ursprünglichen Server geblieben.",
+      "steps": "Schritte",
+      "history": "Umzugsverlauf",
+      "historyTitle": "Umzugsverlauf",
+      "historyHint": "Letzte Umzüge zwischen Ihren Servern, neueste zuerst.",
+      "historyLoading": "Umzüge werden geladen...",
+      "historyEmpty": "Noch wurde nichts verschoben.",
+      "route": "{{from}} nach {{to}}",
+      "toastCancelled": "Umzug von {{name}} abgebrochen.",
+      "toast": {
+        "rolled_back": "Umzug von {{name}} wurde zurückgesetzt.",
+        "failed": "Umzug von {{name}} ist fehlgeschlagen."
+      }
+    },
+    "arrived": "Gerade hinzugefügt",
+    "area": {
+      "ask": "Was, wenn er ausfällt? {{name}}",
+      "lost": "Ausgefallene Server: {{names}}",
+      "controlPlane": "Hier läuft die Steuerungsebene. Solange sie ausfällt, wird nichts von selbst verschoben.",
+      "summary": "Bleibt offline: {{down}}. Würde umziehen: {{moves}}.",
+      "nothing": "Auf diesen Servern läuft nichts.",
+      "goesToo": "Würde nur nach {{name}} umziehen, das ebenfalls ausfällt",
+      "approximate": "Jeder Server wird einzeln simuliert, daher kann freier Platz auf den anderen doppelt gezählt werden."
+    },
+    "trend": {
+      "cpu": "Container-CPU",
+      "memory": "Container-Speicher",
+      "label": "Verlauf {{name}}, aktuell {{value}}"
+    },
+    "rtt": "Umlaufzeit ab Steuerungsebene: {{ms}} ms",
+    "drain": "Leeren",
+    "saving": "Wird gespeichert...",
+    "pause": {
+      "trigger": "Pausieren",
+      "title": "Neue Platzierungen auf {{name}} pausieren?",
+      "preview": "Apps und Datenbanken, die hier weiterlaufen: {{total}}. Nichts wird verschoben und nichts Neues platziert."
+    },
+    "resume": {
+      "trigger": "Fortsetzen",
+      "title": "Platzierungen auf {{name}} fortsetzen?",
+      "preview": "Apps und Datenbanken hier: {{total}}. Neue können wieder platziert werden. Nichts wird zurückverschoben."
+    },
+    "many": {
+      "select": "{{name}} zum gemeinsamen Verschieben auswählen",
+      "selected": "Ausgewählt: {{total}}",
+      "move": "Zusammen verschieben",
+      "clear": "Auswahl aufheben",
+      "view": "Gruppenverschiebung ansehen",
+      "title": "Mehrere auf einmal verschieben",
+      "subtitle": "Datenbanken werden zuerst verschoben, eine nach der anderen. Die erste Ablehnung stoppt den Rest.",
+      "target": "Verschieben nach",
+      "already": "Bereits dort",
+      "blocked": "Wird nicht verschoben: ein früherer Eintrag wurde abgelehnt.",
+      "queued": "Wartet, bis es dran ist",
+      "moving": "Wird verschoben...",
+      "moved": "Verschoben",
+      "stopped": "Hier angehalten: {{reason}}",
+      "cancelled": "Abgebrochen, der Rest wurde nicht gestartet.",
+      "notMoved": "Nicht verschoben",
+      "start": "{{total}} verschieben",
+      "keepOpen": "Du kannst dieses Fenster schließen. Wenn du die Serveransicht verlässt, werden die wartenden nicht mehr gestartet."
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} Projekt",
+      "projects_other": "{{count}} Projekte",
+      "today_one": "{{shown}} Deployment heute",
+      "today_other": "{{shown}} Deployments heute"
+    },
+    "chart_one": "{{count}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen",
+    "chart_other": "{{count}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen",
+    "chartDay_one": "{{date}}: {{count}} Deployments, {{failed}} fehlgeschlagen",
+    "chartDay_other": "{{date}}: {{count}} Deployments, {{failed}} fehlgeschlagen",
+    "chartSummary_one": "{{count}} Deployment in {{days}} Tagen",
+    "chartSummary_other": "{{count}} Deployments in {{days}} Tagen",
+    "openMap": "Karte öffnen",
+    "mapEmpty": "Noch keine Apps",
+    "view": {
+      "label": "Ansicht anpassen",
+      "summary": "Zusammenfassung",
+      "maps": "Karten-Vorschau",
+      "unassigned": "Ohne Projekt",
+      "newTile": "Kachel für neues Projekt",
+      "activity": "Letzte Aktivität"
+    },
+    "unassigned": {
+      "title_one": "{{count}} Ressource ohne Projekt",
+      "title_other": "{{count}} Ressourcen ohne Projekt",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere"
+    },
+    "tile": {
+      "text": "Eine weitere App mit ihren Daten gruppieren",
+      "repo": "Aus einem Repository bereitstellen",
+      "template": "Mit einer Vorlage starten"
+    },
+    "recent": {
+      "title": "Letzte Aktivität"
+    },
+    "status": {
+      "building": "Wird gebaut",
+      "queued": "In Warteschlange",
+      "ready": "Live",
+      "failed": "Fehlgeschlagen",
+      "canceled": "Abgebrochen",
+      "held": "Angehalten",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "rolled_back": "Zurückgesetzt",
+      "superseded": "Ersetzt",
+      "refused": "Abgelehnt"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "Noch nichts bereitgestellt",
+      "ok": "Alles sieht gesund aus",
+      "attention": "Dinge, die Aufmerksamkeit brauchen: {{total}}"
+    },
+    "running": "In Betrieb: {{running}} von {{total}} Apps und Datenbanken",
+    "loading": "Übersicht wird geladen...",
+    "loadError": "Einige Angaben konnten nicht geladen werden: {{reason}}",
+    "present": "Präsentieren",
+    "exitPresent": "Präsentation beenden",
+    "attention": "Braucht Aufmerksamkeit",
+    "seeMap": "Auf der Karte ansehen",
+    "seeServers": "Server ansehen",
+    "backups": {
+      "title": "Backups",
+      "open": "Backups öffnen",
+      "nothing": "Hier werden keine Daten gespeichert, die gesichert werden müssten.",
+      "summary": "Gesichert: {{covered}} von {{total}}",
+      "verified": "Wiederherstellung getestet",
+      "unverified": "Wiederherstellung noch nicht getestet",
+      "failing": "Fehlgeschlagen",
+      "missing": "Nicht gesichert"
+    },
+    "deploys": {
+      "title": "Deployments",
+      "none": "Keine Deployments in den letzten {{days}} Tagen.",
+      "summary": "{{total}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen.",
+      "status": {
+        "building": "Wird gebaut",
+        "queued": "In der Warteschlange",
+        "ready": "Live",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Abgebrochen",
+        "held": "Angehalten",
+        "awaiting_approval": "Wartet auf Freigabe",
+        "rolled_back": "Zurückgesetzt",
+        "superseded": "Ersetzt",
+        "refused": "Abgelehnt"
+      }
+    },
+    "places": {
+      "title": "Wo es läuft",
+      "counts": "Server: {{servers}}. Apps und Datenbanken hier: {{workloads}}.",
+      "cpu": "CPU reserviert",
+      "memory": "Arbeitsspeicher",
+      "disk": "Festplatte",
+      "hint": "Die Prozentwerte zeigen jeweils den vollsten Server."
+    }
   }
 }

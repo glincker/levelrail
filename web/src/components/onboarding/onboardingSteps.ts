@@ -1,16 +1,31 @@
-export const ONBOARDING_STEPS = [
-  'language',
-  'welcome',
-  'usage',
+export const ADMIN_STEPS = [
   'profile',
   'preferences',
+  'usage',
+  'server',
+  'address',
+  'signin',
+  'email',
+  'backups',
   'finish',
 ] as const
 
-export type OnboardingStepId = (typeof ONBOARDING_STEPS)[number]
+export const MEMBER_STEPS = ['profile', 'preferences', 'tour'] as const
 
-/** stepIndex maps the server's current_step to a position; unknown ids start over at the welcome step. */
-export function stepIndex(current: string | undefined): number {
-  const at = ONBOARDING_STEPS.findIndex((s) => s === current)
+export type OnboardingStepId =
+  (typeof ADMIN_STEPS)[number] | (typeof MEMBER_STEPS)[number]
+
+export const OPTIONAL_STEPS: readonly OnboardingStepId[] = [
+  'signin',
+  'email',
+  'backups',
+]
+
+/** stepIndex maps the server's current_step to a position; unknown ids start at the first step. */
+export function stepIndex(
+  steps: readonly OnboardingStepId[],
+  current: string | undefined,
+): number {
+  const at = steps.findIndex((s) => s === current)
   return at === -1 ? 0 : at
 }

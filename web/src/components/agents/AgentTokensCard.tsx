@@ -104,6 +104,7 @@ export function AgentTokensCard({
           columns={COLUMNS}
           getRowId={(token) => token.id}
           ariaLabel={t('tableLabels.agentTokens')}
+          flush
           getRowProps={(token) => ({
             className: token.revoked_at ? 'opacity-60' : undefined,
           })}
@@ -115,9 +116,7 @@ export function AgentTokensCard({
     </>
   )
   if (embedded) {
-    return (
-      <div className="space-y-3 px-4 py-3">{content}</div>
-    )
+    return <div className="space-y-3 px-4 py-3">{content}</div>
   }
 
   return (
@@ -132,7 +131,7 @@ export function AgentTokensCard({
           <CreateAgentTokenDialog />
         </CardAction>
       </CardHeader>
-      <CardContent>{content}</CardContent>
+      <CardContent className="px-0">{content}</CardContent>
     </Card>
   )
 }

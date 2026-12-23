@@ -68,9 +68,11 @@ By default the built-in client writes DNS records. To use the plugin instead, bu
 
 Then the domain Fix button, go-live, add-domain automation and the records editor all write through the plugin. There is no automatic fallback: if the plugin is down or paused, the fix reports it, so you always know which code wrote a record. Every write is verified afterwards, and a record the plugin accepted but cannot see is reported as unconfirmed and stays undoable. The Cloudflare proxy toggle is not applied to records the plugin writes yet. See ADR 038.
 
+`alidns` is the sibling for Alibaba Cloud DNS (Alidns): it lists domains and creates, updates, deletes and verifies records for A, AAAA, CNAME, TXT, MX, SRV, CAA and NS. The credential is a RAM user access key as JSON (`access_key_id`, `access_key_secret`, optional `role_arn` for a short lived STS role). A main account key is refused. Adding an identical record is a quiet success, so ACME DNS-01 challenges and repeated reconciles never duplicate records. The free tier minimum TTL is 600 seconds and a lower value is rejected, never changed. Proxied or CDN records are not supported. Outbound hosts: `alidns.aliyuncs.com` and `sts.aliyuncs.com`. Setup, least privilege policy and limits are in the plugin README.
+
 ## Self-hosted services
 
-Zulip and Matrix run on your own server, so the shipped manifest lists a placeholder host (`zulip.example.com`, `matrix.example.com`). Hosts a plugin declares are shown at approval but are not yet enforced per host (see [plugins](/plugins)), so the placeholder gives the plugin network access and the plugin itself only ever calls the `base_url` or `homeserver` you configure. To declare your real host, copy the manifest, change `outbound_hosts`, sign it with your own key and install that copy. The image digest stays the same.
+Zulip and Matrix run on your own server, so their manifests declare no fixed host. They set `outbound_hosts_from_config`, so the allowed host is the one parsed from the address you configure (`base_url` for Zulip, `homeserver` for Matrix). In the default `proxy` egress mode only the declared host list is reachable, enforced by the egress proxy; with `plugins.egress_mode` set to `open` the list is not enforced and the plugin has general network access (see [plugins](/plugins)).
 
 ## Failure handling
 

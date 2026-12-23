@@ -21,6 +21,8 @@ import type {
   DynamoTable,
 } from '../../../types/databaseDynamo'
 import { JsonTree } from '../mongo/JsonTree'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LIMIT_CHOICES = [10, 25, 50, 100]
 const SORT_OPS: DynamoSortOp[] = ['=', '<', '<=', '>', '>=', 'begins_with']
@@ -111,9 +113,11 @@ export function DynamoItems({
   return (
     <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="truncate font-mono text-sm font-medium">
-          {table.TableName}
-        </h2>
+        <TruncatedText
+          as="h2"
+          text={table.TableName}
+          className="truncate font-mono text-sm font-medium"
+        />
         <Badge variant="outline">{t('viewer.dynamo.readOnly')}</Badge>
         {table.TimeToLive?.TimeToLiveStatus === 'ENABLED' ? (
           <Badge variant="outline">
@@ -294,9 +298,9 @@ export function DynamoItems({
                       {columns.map((c) => (
                         <td
                           key={c}
-                          title={attrType(it[c])}
                           className="max-w-64 truncate px-2 py-1 font-mono text-xs"
                         >
+                          <ClipReveal text={attrType(it[c])} />
                           {cellText(it[c])}
                         </td>
                       ))}

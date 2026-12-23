@@ -1,0 +1,4 @@
+{
+  "server": "Server",
+  "allOnOne": "All {{n}} copies run on one server. If that server goes down, the app goes down with it."
+}

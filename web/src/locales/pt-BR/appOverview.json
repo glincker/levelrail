@@ -4,6 +4,8 @@
   "port": "Porta",
   "memoryLimit": "Limite de memória",
   "cpuLimit": "Limite de CPU",
+  "inUse": "Em uso: {{value}}",
+  "inUseOfLimit": "Em uso: {{value}} ({{percent}}% do limite)",
   "swapLimit": "Limite de swap",
   "cpuPinning": "Fixação de CPU",
   "notSet": "não definido",
@@ -104,7 +106,8 @@
     "pending": "Pendente",
     "refused": "Recusado",
     "awaiting_approval": "Aguardando aprovação",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "deployedDown": "Implantado, não está em execução"
   },
   "duration": "{{minutes}} min {{seconds}} s",
   "wiring": {
@@ -172,6 +175,9 @@
   },
   "detailsTrigger": "Configuração e diagnóstico",
   "activityLabel": "Atividade",
+  "activityTitle": "Atividade",
+  "activityViewAll": "Ver toda a atividade",
+  "activityEmpty": "Nada ainda. Seu primeiro deploy aparecerá aqui.",
   "liveLogsLabel": "Logs ao vivo",
   "appSummaryLabel": "Resumo do app",
   "suggestedFixes": "Correções sugeridas",

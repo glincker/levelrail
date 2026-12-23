@@ -164,6 +164,7 @@ func (rt *Router) withTeamGate(required string, next http.HandlerFunc) http.Hand
 
 const (
 	msgInstanceOnly   = "this is an instance wide action; ask an instance admin, or switch to a team you can manage"
+	msgProtectedEnv   = "protected environments can only be changed or deleted by a team admin or owner"
 	msgTeamRoleTooLow = "your team role does not allow this; ask a team admin or owner"
 )
 
@@ -211,6 +212,10 @@ func (rt *Router) teamRouteDecision(r *http.Request, scope *teamScope, required 
 		}
 		if !hasAbility(capAbilities(abilities, owner.TeamID, role), required) {
 			return http.StatusForbidden, msgTeamRoleTooLow, nil
+		}
+		// Undo is held for approval by its own handler, so a developer must reach that hold.
+		if p.kind == "environment" && !strings.HasSuffix(path, "/promotions/{promotionId}/undo") && rt.protectedEnvDenied(r.Context(), role, required, r.PathValue("id")) {
+			return http.StatusForbidden, msgProtectedEnv, nil
 		}
 		if p.kind == "team" && r.Method == http.MethodDelete && path == p.prefix && role != store.TeamRoleOwner {
 			return http.StatusForbidden, "only a team owner can delete the team", nil
@@ -344,4 +349,35 @@ func (rt *Router) ownerOfObject(ctx context.Context, kind, id string) (store.Res
 		return db.TeamOfEnvironment(ctx, id)
 	}
 	return store.ResourceOwner{TeamID: id}, nil
+}
+
+// protectedEnvDenied applies the protection rule to the environment object
+// itself, so a developer cannot unprotect or delete it to escape the rule.
+// Only the path gate calls it: body references must keep reaching approvals.
+func (rt *Router) protectedEnvDenied(ctx context.Context, role, ability, id string) bool {
+	if rt.environments == nil {
+		return false
+	}
+	env, err := rt.environments.GetEnvironment(ctx, id)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return false
+	}
+	if err != nil {
+		return true // fail closed when protection cannot be read
+	}
+	return protectedDenied(role, ability, &store.EnvironmentRef{ID: id, Protected: env.Protected})
+}
+
+// teamRoleDeniesProtected reports whether the caller's team role is below admin
+// for the team owning environment id; single user installs never deny.
+func (rt *Router) teamRoleDeniesProtected(r *http.Request, id string) bool {
+	scope, _ := callerTeamScope(r.Context())
+	if scope == nil {
+		return false
+	}
+	owner, err := rt.ownerOfObject(r.Context(), "environment", id)
+	if err != nil {
+		return !errors.Is(err, store.ErrEnvironmentNotFound)
+	}
+	return !store.TeamRoleAtLeast(scope.roleFor(&owner), store.TeamRoleAdmin)
 }

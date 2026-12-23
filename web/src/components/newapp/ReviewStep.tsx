@@ -36,6 +36,7 @@ export function ReviewStep({
   analysis,
   edits,
   deploying,
+  blocked = false,
   failure,
   onBack,
   onDeploy,
@@ -44,6 +45,8 @@ export function ReviewStep({
   analysis: ImportAnalysis
   edits: NewAppEdits
   deploying: boolean
+  /** Holds Deploy while the linked server is still resolving. */
+  blocked?: boolean
   failure: {
     step: ApplyStep
     message: string
@@ -119,6 +122,23 @@ export function ReviewStep({
           <AlertTitle>{t('review.missingTitle')}</AlertTitle>
           <AlertDescription>
             {t('review.missingBody', { keys: missing.join(', ') })}
+            <span className="mt-2 flex">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const first = missing[0]
+                  onBack()
+                  // Wait for the findings step to mount before focusing its field.
+                  requestAnimationFrame(() => {
+                    document.getElementById(`env-${first}`)?.focus()
+                  })
+                }}
+              >
+                {t('review.fix')}
+              </Button>
+            </span>
           </AlertDescription>
         </Alert>
       ) : null}
@@ -167,7 +187,7 @@ export function ReviewStep({
         </Button>
         <Button
           type="button"
-          disabled={deploying || missing.length > 0}
+          disabled={deploying || blocked || missing.length > 0}
           onClick={onDeploy}
         >
           <RocketGlassIcon size="1.4em" />

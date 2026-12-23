@@ -149,6 +149,10 @@ export interface TokenResource {
   // Server the token is bound to and the address it was last seen from.
   instance_id?: string
   last_ip?: string
+  // Self-reported by the CLI using the token; shown only.
+  client_os?: string
+  client_arch?: string
+  client_version?: string
   // CIDRs or addresses the token may be used from; absent means any address.
   allowed_networks?: string[]
   // Seeded from the dev fixtures file by a dev-mode server; never set in release builds.

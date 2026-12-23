@@ -161,9 +161,5 @@
     "sectionLabel": "Silencios",
     "emptyTitle": "No hay silencios activos",
     "emptyDescription": "Silencia una alerta desde su fila, o crea aquí un silencio para un cambio planificado."
-  },
-  "effects": {
-    "alertsSilenced": "Alertas de caída, DNS, certificado y solicitudes silenciadas",
-    "statusOngoing": "Página de estado: en curso"
   }
 }

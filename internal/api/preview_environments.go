@@ -119,7 +119,7 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, fmt.Sprintf("ignored: pull request #%d is a draft, previews build once it is ready for review\n", ev.Number)
 	}
 
-	if msg := previewLabelsGateMessage(previewEffectiveLabels(settings), ev); msg != "" {
+	if msg := rt.previewTriggerMessage(ctx, settings, ev); msg != "" {
 		return http.StatusOK, msg
 	}
 
@@ -212,7 +212,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	defer cleanup()
 
 	wantDomain := choice.Host
-	policy := rt.previewSettings(ctx, appName)
+	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
 	}
@@ -225,6 +225,11 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	)
 	static := isStaticPreviewSource(gs)
 	runDeploy := func(domain string) (string, bool, error) {
+		if !static {
+			if err := rt.preGatePreviewContainer(ctx, appName, previewName, domain, policy); err != nil {
+				return "", false, err
+			}
+		}
 		switch {
 		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
@@ -283,12 +288,24 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes, exposeErr = rt.finishStaticPreviewExposure(ctx, appName, previewName, usedDomain, policy)
 		if exposeErr != nil {
 			rt.logger.Error("api: pull request webhook: static preview exposure failed", slog.String("error", exposeErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
-			rt.teardownPreviewStatic(ctx, previewName)
-			rt.finishPreviewFailed(ctx, gs, preview, "preview not published: "+exposeErr.Error())
+			reason := "preview not published: " + exposeErr.Error()
+			if left := rt.closePreviewExposure(ctx, appName, previewName, usedDomain, func() []string { return rt.teardownPreviewStatic(ctx, previewName) }); len(left) > 0 {
+				preview.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
+			}
+			rt.finishPreviewFailed(ctx, gs, preview, reason)
 			return http.StatusInternalServerError, "deploy failed\n"
 		}
 	} else {
-		notes = rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+		var gateErr error
+		notes, gateErr = rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+		if gateErr != nil {
+			reason := "preview not published: " + gateErr.Error()
+			if left := rt.closePreviewExposure(ctx, appName, previewName, usedDomain, func() []string { return rt.teardownPreviewApp(ctx, previewName) }); len(left) > 0 {
+				preview.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
+			}
+			rt.finishPreviewFailed(ctx, gs, preview, reason)
+			return http.StatusInternalServerError, "preview gate failed\n"
+		}
 		notes = append(notes, seedNotes...)
 		strategyNotes, createdDB, migrateErr := rt.applyPreviewDatabaseStrategyReady(ctx, preview, appName, previewName, gs, policy, policy.MigrateCommand != "")
 		notes = append(notes, strategyNotes...)
@@ -505,7 +522,7 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	}
 	svcSpec.Domains = domainSlice(wantDomain)
 	svcSpec.Env = injectPreviewEnv(svcSpec.Env, vars, rt.previewURLFor(ctx, wantDomain))
-	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true}
+	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
@@ -583,13 +600,40 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		return "", false, err
 	}
 	defer release()
+	admittedNames := make(map[string]bool, len(keys))
+	for _, k := range keys {
+		admittedNames[previewName+"-"+k] = true
+	}
 
 	ctx, err = rt.previewSignatureScope(ctx, appName, appName+"-"+primaryKey)
 	if err != nil {
 		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName,
+		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
+		CheckServices: func(cctx context.Context, names []string) error {
+			sorted := append([]string(nil), names...)
+			sort.Strings(sorted)
+			members := map[string]bool{}
+			if existing, lerr := rt.appGroups.ListServicesByApp(cctx, previewName); lerr == nil {
+				for _, m := range existing {
+					members[m.Name] = true
+				}
+			}
+			for _, n := range sorted {
+				if admittedNames[n] {
+					continue
+				}
+				if members[n] {
+					continue
+				}
+				if ferr := rt.appNameCheck(withPreviewSystem(cctx), n); ferr != nil {
+					return fmt.Errorf("preview service name %q: %w", n, ferr)
+				}
+			}
+			return nil
+		},
 	}, nil)
 	if err != nil {
 		return "", false, err
@@ -636,6 +680,8 @@ func previewServicesSpec(services map[string]spec.Service, domain string) (map[s
 	primaryKey := ""
 	for _, k := range keys {
 		svc := services[k]
+		// Previews never inherit extra container privileges, matching the single service path.
+		svc.Runtime = nil
 		hadDomain := len(svc.Domains) > 0
 		svc.Domains = nil
 		if hadDomain && primaryKey == "" && domain != "" {

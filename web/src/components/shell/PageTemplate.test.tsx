@@ -92,14 +92,14 @@ describe('PageTemplate header height', () => {
     expect(wrap?.className).toContain('empty:hidden')
   })
 
-  it('puts actions on their own full row below lg and inline from lg', () => {
+  it('puts actions on their own full row below the page container breakpoint and inline from it', () => {
     render(
       <PageTemplate title="T" actions={<button type="button">A</button>} />,
     )
     const cls =
       document.querySelector('[data-slot="page-hero-actions"]')?.className ?? ''
     expect(cls).toContain('basis-full')
-    expect(cls).toContain('lg:basis-auto')
+    expect(cls).toContain('@min-[48rem]/page:basis-auto')
     expect(cls).not.toContain('min-h-')
   })
 })

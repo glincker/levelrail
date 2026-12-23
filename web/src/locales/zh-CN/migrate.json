@@ -49,8 +49,7 @@
     "previewApp": "{{name}}，镜像 {{image}}，端口 {{port}}，{{env}} 个环境变量，{{secrets}} 个密钥，{{volumes}} 个卷",
     "previewDomains": "域名：{{domains}}",
     "previewDatabase": "{{name}}，{{engine}} {{version}}，创建为空",
-    "dropped": "未带过来：{{keys}}",
-    "unselectable": "此项目无法在这里导入"
+    "dropped": "未带过来：{{keys}}"
   },
   "fix": {
     "title": "修复",
@@ -102,7 +101,6 @@
     "checkingDns": "检查中",
     "dnsResult": "DNS 检查：{{verdict}}",
     "confirm": "仍然确认",
-    "stepNote": "备注（可选）",
     "undoAgent": "撤销 agent 验证"
   },
   "steps": {
@@ -344,5 +342,25 @@
       "databases": "仅数据库"
     },
     "docs": "阅读 {{name}} 指南"
+  },
+  "inPlace": {
+    "keep": "保持原样",
+    "recorded": "已记录,照常运行",
+    "dialogTitle": "认领 {{name}}",
+    "choiceKeep": "保持原样 (推荐)",
+    "choiceCopy": "新建一个副本应用",
+    "copyExplain": "仅用镜像创建第二个应用。此容器继续运行,数据不会移动。",
+    "lostTitle": "副本不会获得",
+    "lostMounts": "挂载的数据: {{list}}",
+    "lostEnv": "变量: {{list}}",
+    "lostUnknown": "无法读取此容器的挂载和变量。请视为均不会带过去。",
+    "lostNone": "未发现挂载或变量。",
+    "accept": "我了解副本启动时不包含这些内容",
+    "appName": "应用名称",
+    "cancel": "取消",
+    "record": "保持原样",
+    "create": "创建副本",
+    "done": "已记录 {{name}}。未做任何更改。",
+    "created": "已创建应用 {{name}}。"
   }
 }

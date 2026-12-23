@@ -93,7 +93,12 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "the source is not connected: connect it again with its token before staging")
 		return
 	}
-	calc, err := rt.calcAppImport(r.Context(), sess, items, live)
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	calc, err := rt.calcAppImport(sctx, sess, items, live)
 	if err != nil {
 		rt.internalError(w, "api: app import: evaluate session failed", err, slog.String("session_id", sess.ID))
 		return
@@ -115,6 +120,25 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeDatabaseRefs(w, r, connectDBs...) {
 		return
 	}
+	// A target project may appear after the session was created, so the
+	// session check alone does not cover it.
+	targets := make([]string, 0, len(calc.plan.Apps)+len(calc.plan.Databases))
+	for _, a := range calc.plan.Apps {
+		targets = append(targets, a.Project)
+	}
+	for _, d := range calc.plan.Databases {
+		targets = append(targets, d.Project)
+	}
+	checked := map[string]bool{}
+	for _, p := range targets {
+		if checked[p] {
+			continue
+		}
+		checked[p] = true
+		if !rt.authorizeImportProject(w, r, p) {
+			return
+		}
+	}
 	for _, a := range calc.plan.Apps {
 		if len(a.Secrets) > 0 && rt.secrets == nil {
 			writeError(w, http.StatusNotImplemented, "secrets are not configured on this control plane (no master key set)")
@@ -128,7 +152,7 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 	defer rt.appImportLive.end(sess.ID)
 
 	ctx := r.Context()
-	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, links: calc.links, providerRefs: rt.callerHasAbility(r, AbilityRoot)}
+	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, links: calc.links, providerRefs: rt.callerHasAbility(r, AbilityRoot), canSee: rt.databaseCanSee(r)}
 	failedDBs := applier.createImportDatabases(ctx, calc.plan.Databases)
 	for _, planned := range calc.plan.Apps {
 		i := itemByPlan(items, planned.SourceID)

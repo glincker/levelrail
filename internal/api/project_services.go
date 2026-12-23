@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,6 +44,7 @@ type projectServiceSet struct {
 	edges []projectServiceEdge
 	refs  []startorder.Ref
 	graph startorder.Graph
+	apps  map[string]store.DesiredService
 }
 
 // loadProjectServices builds the project's service graph from stored desired state:
@@ -77,7 +79,7 @@ func (rt *Router) loadProjectServices(w http.ResponseWriter, r *http.Request) (*
 		rt.internalError(w, "api: project services: visibility", err)
 		return nil, false
 	}
-	set := &projectServiceSet{graph: startorder.Graph{}}
+	set := &projectServiceSet{graph: startorder.Graph{}, apps: map[string]store.DesiredService{}}
 	var controllers []string
 	var shown []store.DesiredService
 	for _, s := range apps {
@@ -100,6 +102,7 @@ func (rt *Router) loadProjectServices(w http.ResponseWriter, r *http.Request) (*
 	}
 	for _, s := range shown {
 		ref := startorder.App(s.Name)
+		set.apps[s.Name] = s
 		set.refs = append(set.refs, ref)
 		set.nodes = append(set.nodes, projectServiceNode{
 			Ref: ref.String(), Kind: string(ref.Kind), Name: s.Name, Replicas: s.Replicas,
@@ -241,6 +244,9 @@ func (rt *Router) runProjectAction(w http.ResponseWriter, r *http.Request, actio
 		return
 	}
 	if !req.Apply {
+		if action == projectdeploy.ActionDeploy {
+			rt.annotateStepChanges(r.Context(), steps, set.apps)
+		}
 		writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, DryRun: true})
 		return
 	}
@@ -258,9 +264,9 @@ func (rt *Router) runProjectAction(w http.ResponseWriter, r *http.Request, actio
 	timeout := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthTimeout, 120)) * time.Second
 	poll := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthPoll, 2)) * time.Second
 	ex := &projectExecutor{rt: rt, r: r, projectID: r.PathValue("id"), poll: poll}
+	ex.actorType, ex.actorID, ex.actorName, _ = rt.currentActor(r)
 	res := projectdeploy.Run(r.Context(), steps, action, ex, timeout)
-	actorType, actorID, _, _ := rt.currentActor(r)
-	rt.auditSystemEvent(r.Context(), actorType+":"+actorID, "project."+string(action), fmt.Sprintf("%s ok=%t failed=%q rolled_back=%d", r.PathValue("id"), res.OK, res.Failed, len(res.RolledBack)))
+	rt.auditSystemEvent(r.Context(), ex.actorType+":"+ex.actorID, "project."+string(action), fmt.Sprintf("%s ok=%t failed=%q rolled_back=%d", r.PathValue("id"), res.OK, res.Failed, len(res.RolledBack)))
 	writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, Result: &res})
 }
 
@@ -277,10 +283,21 @@ type projectExecutor struct {
 	r         *http.Request
 	projectID string
 	poll      time.Duration
+	// before is each app's image when this run first touched it, for undo.
+	before   map[string]string
+	deployed map[string]string
+	// actor is resolved once at run start, since a mid run revoke empties it.
+	actorType, actorID, actorName string
 }
 
+// stepDenied marks a step refused before it ran, so its audit row reads 403.
+type stepDenied struct{ msg string }
+
+func (e stepDenied) Error() string { return e.msg }
+
 func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
-	req, err := http.NewRequestWithContext(ctx, method, path, strings.NewReader(body))
+	// The memo is dropped so handlers resolve the caller fresh; allowStep gates each step.
+	req, err := http.NewRequestWithContext(authMemoBypass(withoutProjectAccessMemo(ctx)), method, path, strings.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
@@ -298,12 +315,114 @@ func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[
 	return rec, nil
 }
 
-func (e *projectExecutor) Deploy(ctx context.Context, name string) error {
-	_, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, "{}", e.rt.handleTriggerDeploy)
-	return err
+// allowStep rechecks the caller per step, since sub requests skip route middleware.
+func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
+	// Agent tokens pass the AI control gate on the route, which steps skip.
+	if agentNameFrom(e.r.Context()) != "" {
+		return stepDenied{"project runs are not available to agent tokens, deploy each app directly"}
+	}
+	r := e.r.WithContext(authMemoBypass(withoutProjectAccessMemo(ctx)))
+	denied, err := e.rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(name)})
+	if err != nil {
+		return fmt.Errorf("resolve caller: %w", err)
+	}
+	if denied != nil {
+		return stepDenied{"no deploy access to " + name}
+	}
+	return nil
 }
 
-func (e *projectExecutor) Rollback(ctx context.Context, name string) error {
+// stepAudit records one row per step, pathed at the app, so the actor shows for each app that moved.
+func (e *projectExecutor) stepAudit(ctx context.Context, name string, err error) {
+	status := http.StatusOK
+	var denied stepDenied
+	switch {
+	case errors.As(err, &denied):
+		status = http.StatusForbidden
+	case err != nil:
+		status = http.StatusBadGateway
+	}
+	sr := e.r.Clone(ctx)
+	sr.URL.Path = "/api/v1/apps/" + name + "/deploys"
+	e.rt.recordAuditProject(ctx, sr, AbilityDeploy, e.actorType, e.actorID, e.actorName, status, e.projectID)
+}
+
+// stepResult turns a deploy response into a step error when it only queued an approval.
+func stepResult(rec *httptest.ResponseRecorder, name string) error {
+	var res struct {
+		PendingApproval *struct {
+			ID string `json:"id"`
+		} `json:"pending_approval"`
+	}
+	if json.Unmarshal(rec.Body.Bytes(), &res) == nil && res.PendingApproval != nil {
+		return fmt.Errorf("%s needs deploy approval %s before it can move", name, res.PendingApproval.ID)
+	}
+	return nil
+}
+
+func (e *projectExecutor) Deploy(ctx context.Context, name string) (err error) {
+	defer func() { e.stepAudit(ctx, name, err) }()
+	if err := e.allowStep(ctx, name); err != nil {
+		return err
+	}
+	// A redeploy reuses the app's current image, like the dashboard redeploy.
+	svc, err := e.rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return fmt.Errorf("load app %s: %w", name, err)
+	}
+	if svc.Image == "" {
+		return fmt.Errorf("%s has no image to redeploy, use its build or publish", name)
+	}
+	if e.before == nil {
+		e.before = map[string]string{}
+	}
+	if _, seen := e.before[name]; !seen {
+		e.before[name] = svc.Image
+	}
+	if e.deployed == nil {
+		e.deployed = map[string]string{}
+	}
+	e.deployed[name] = svc.Image
+	body, err := json.Marshal(deployTriggerRequest{Image: svc.Image})
+	if err != nil {
+		return err
+	}
+	rec, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
+	if err != nil {
+		return err
+	}
+	return stepResult(rec, name)
+}
+
+// undoDeploy restores the image recorded before this run and leaves apps it never changed alone.
+func (e *projectExecutor) undoDeploy(ctx context.Context, name, image string) error {
+	svc, err := e.rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return fmt.Errorf("load app %s: %w", name, err)
+	}
+	// Only revert our own change, never a deploy someone else made during the run.
+	if svc.Image == image || svc.Image != e.deployed[name] {
+		return nil
+	}
+	body, err := json.Marshal(deployTriggerRequest{Image: image, Rollback: true})
+	if err != nil {
+		return err
+	}
+	rec, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
+	if err != nil {
+		return err
+	}
+	return stepResult(rec, name)
+}
+
+func (e *projectExecutor) Rollback(ctx context.Context, name string) (err error) {
+	defer func() { e.stepAudit(ctx, name, err) }()
+	if err := e.allowStep(ctx, name); err != nil {
+		return err
+	}
+	if image, ok := e.before[name]; ok {
+		return e.undoDeploy(ctx, name, image)
+	}
 	rec, err := e.sub(ctx, http.MethodGet, "/api/v1/apps/"+name+"/rollback-targets", map[string]string{"name": name}, "", e.rt.handleListRollbackTargets)
 	if err != nil {
 		return err
@@ -345,4 +464,112 @@ func (e *projectExecutor) WaitHealthy(ctx context.Context, ref startorder.Ref, t
 		case <-time.After(e.poll):
 		}
 	}
+}
+
+// annotateStepChanges adds image, env key and port differences to deploy steps; names only, no values.
+func (rt *Router) annotateStepChanges(ctx context.Context, steps []projectdeploy.Step, apps map[string]store.DesiredService) {
+	for i := range steps {
+		svc, ok := apps[steps[i].Name]
+		if !ok || steps[i].Action != "deploy" {
+			continue
+		}
+		steps[i].Changes = rt.stepChanges(ctx, svc)
+	}
+}
+
+func (rt *Router) stepChanges(ctx context.Context, svc store.DesiredService) *projectdeploy.StepChanges {
+	var out projectdeploy.StepChanges
+	if last := rt.lastSucceededImage(ctx, svc.Name); last != "" && unpinnedRef(last) != unpinnedRef(svc.Image) {
+		out.Image = &projectdeploy.ValueChange{From: last, To: svc.Image}
+	}
+	var applied *store.AppliedConfig
+	if events := rt.appEvents(); events != nil {
+		applied, _ = events.GetAppliedConfig(ctx, svc.Name)
+	}
+	if applied != nil {
+		rt.envKeyChanges(ctx, svc, applied, &out)
+		if prev, ok := applied.Fields[store.AppliedFieldPort]; ok && svc.Port != 0 && prev != strconv.Itoa(svc.Port) {
+			out.Ports = &projectdeploy.ValueChange{From: prev, To: strconv.Itoa(svc.Port)}
+		}
+	}
+	if out.Image == nil && out.Ports == nil && len(out.EnvAdded)+len(out.EnvRemoved)+len(out.EnvChanged) == 0 {
+		return nil
+	}
+	return &out
+}
+
+// lastSucceededImage reads one row when the store pages, else the full history.
+func (rt *Router) lastSucceededImage(ctx context.Context, name string) string {
+	if rt.deployAttempts == nil {
+		return ""
+	}
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		id, err := p.NewestSucceededDeployAttemptID(ctx, name)
+		if err != nil || id == "" {
+			return ""
+		}
+		a, err := rt.deployAttempts.GetDeployAttempt(ctx, id)
+		if err != nil || a == nil {
+			return ""
+		}
+		return a.Image
+	}
+	list, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		return ""
+	}
+	var last *store.DeployAttempt
+	for i := range list {
+		a := &list[i]
+		if a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" && (last == nil || a.StartedAt.After(last.StartedAt)) {
+			last = a
+		}
+	}
+	if last == nil {
+		return ""
+	}
+	return last.Image
+}
+
+// envKeyChanges classifies drifted env and secret keys as added, removed or changed; names only.
+func (rt *Router) envKeyChanges(ctx context.Context, svc store.DesiredService, applied *store.AppliedConfig, out *projectdeploy.StepChanges) {
+	pending, err := rt.computePendingChanges(ctx, svc)
+	if err != nil {
+		return
+	}
+	declared := map[string]bool{}
+	for k := range svc.Env {
+		declared[k] = true
+	}
+	for k := range svc.VaultEnv {
+		declared[k] = true
+	}
+	for _, k := range store.SecretEnvNames(svc.SecretEnv) {
+		declared[k] = true
+	}
+	for _, c := range pending.Changes {
+		if c.Kind != pendingKindEnv && c.Kind != pendingKindSecret {
+			continue
+		}
+		for _, k := range c.Keys {
+			_, was := applied.EnvHashes[k]
+			switch {
+			case !was:
+				out.EnvAdded = append(out.EnvAdded, k)
+			case !declared[k]:
+				out.EnvRemoved = append(out.EnvRemoved, k)
+			default:
+				out.EnvChanged = append(out.EnvChanged, k)
+			}
+		}
+	}
+}
+
+// withPinnedAgent carries the agent name of the token behind a session link, so per step gates see it.
+func (rt *Router) withPinnedAgent(r *http.Request, originTokenID string) *http.Request {
+	rec, err := rt.tokens.GetAPITokenByID(r.Context(), originTokenID)
+	if err != nil || rt.bindAgent(r.Context(), rec) != nil {
+		return r
+	}
+	return r.WithContext(withAgentName(r.Context(), rec.AgentName))
 }

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RequiredChecksList } from './ciWorkflow/RequiredChecksList'
 import { useState } from 'react'
@@ -27,10 +28,15 @@ import {
   useCIWorkflow,
   useRemoveCITrust,
 } from '../queries/ciDeploy'
-import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import {
+  isPasskeyResetConflict,
+  useUpdateDashboardUrl,
+} from '../queries/dashboardUrl'
+import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { ciProviderOf, jobSnippet, type CIProvider } from '../lib/ciProviders'
 import { CIProviderPicker, CITrustForm } from './CITrustForm'
 import { activeClient } from '../lib/cliCommand'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function TrustList({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
@@ -58,7 +64,11 @@ function TrustList({ appName }: { appName: string }) {
               <span className="rounded bg-muted px-1.5 py-0.5 text-xs">
                 {t(`ciDeploy.providers.${ciProviderOf(trust.provider)}`)}
               </span>
-              <span className="truncate font-medium">{trust.repository}</span>
+              <TruncatedText
+                as="span"
+                text={trust.repository}
+                className="truncate font-medium"
+              />
               <span className="truncate text-muted-foreground">
                 {trust.ref_pattern}
                 {trust.environment !== '' &&
@@ -66,9 +76,11 @@ function TrustList({ appName }: { appName: string }) {
               </span>
             </span>
             {trust.issuer && (
-              <span className="block truncate text-xs text-muted-foreground">
-                {t('ciDeploy.issuerShown', { issuer: trust.issuer })}
-              </span>
+              <TruncatedText
+                as="span"
+                text={t('ciDeploy.issuerShown', { issuer: trust.issuer })}
+                className="block truncate text-xs text-muted-foreground"
+              />
             )}
             {ciProviderOf(trust.provider) === 'gitlab' &&
               trust.protected_ref_only === false && (
@@ -111,16 +123,19 @@ function DashboardUrlFix({ appName }: { appName: string }) {
   const queryClient = useQueryClient()
   const update = useUpdateDashboardUrl()
 
+  function onSaved() {
+    void queryClient.invalidateQueries({
+      queryKey: ciDeployKeys.workflow(appName),
+    })
+  }
+
   function applyAddress() {
     update.mutate(
       { dashboard_url: window.location.origin },
       {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({
-            queryKey: ciDeployKeys.workflow(appName),
-          })
-        },
+        onSuccess: onSaved,
         onError: (error) => {
+          if (isPasskeyResetConflict(error)) return
           toast.add({
             title: t('ciDeploy.toast.addressError'),
             description: error.message,
@@ -145,6 +160,7 @@ function DashboardUrlFix({ appName }: { appName: string }) {
           {t('ciDeploy.useThisAddress', { origin: window.location.origin })}
         </Button>
       </AlertAction>
+      <PasskeyResetConfirm update={update} onSaved={onSaved} />
     </Alert>
   )
 }
@@ -199,14 +215,9 @@ function WorkflowPanel({
   const workflow = useCIWorkflow(appName)
 
   function copy() {
-    navigator.clipboard.writeText(workflow.data.yaml).then(
-      () => {
-        toast.add({ title: t('ciDeploy.toast.copied'), type: 'success' })
-      },
-      () => {
-        toast.add({ title: t('ciDeploy.toast.copyFailed'), type: 'error' })
-      },
-    )
+    void copyText(workflow.data.yaml, undefined, {
+      title: t('ciDeploy.toast.copied'),
+    })
   }
 
   return (

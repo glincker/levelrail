@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
@@ -273,6 +274,19 @@ func (rt *Router) userBackupTarget(ctx context.Context, id string) (store.Backup
 		return store.BackupTarget{}, store.ErrBackupTargetNotFound
 	}
 	return t, nil
+}
+
+// callerBackupTarget is userBackupTarget for a request. A caller who cannot see the ownerless targets
+// may only reuse one already assigned to the resource they are authorized for.
+func (rt *Router) callerBackupTarget(r *http.Request, id string, assigned ...string) (store.BackupTarget, error) {
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		return store.BackupTarget{}, fmt.Errorf("resolve caller: %w", err)
+	}
+	if hidden && !slices.Contains(assigned, id) {
+		return store.BackupTarget{}, store.ErrBackupTargetNotFound
+	}
+	return rt.userBackupTarget(r.Context(), id)
 }
 
 // isHiddenTarget is the check for paths whose own validation handles unknown ids.

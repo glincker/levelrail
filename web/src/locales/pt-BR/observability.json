@@ -131,7 +131,6 @@
     "title": "Contexto da falha",
     "crashloopTitle": "Este app está em crashloop",
     "deployFailedTitle": "O último deploy falhou",
-    "crashloopSummary": "{{count}} reinícios nos últimos {{minutes}} minutos. Estas são as últimas linhas que o container escreveu.",
     "deploySummary": "O deploy de {{image}} não foi concluído. Estas são as últimas linhas da saída dele.",
     "copy": "Copiar linhas",
     "openDeployLogs": "Abrir logs do deploy",
@@ -189,10 +188,7 @@
       "database_connections_high": "Dispara enquanto as conexões abertas estiverem iguais ou acima deste percentual do limite. Deixe 0 para o padrão (80).",
       "database_down": "Dispara enquanto o banco de dados não estiver aceitando conexões.",
       "database_backup_stale": "Dispara quando o backup bem-sucedido mais recente for mais antigo que isto. Deixe 0 para o padrão (26 horas)."
-    },
-    "pickDatabase": "Escolha qual banco de dados observar",
-    "badPercent": "Deve estar entre 0 e 100",
-    "badHours": "Deve estar entre 0 e 8760"
+    }
   },
   "alertKinds": {
     "whatToDo": "O que fazer",
@@ -250,6 +246,11 @@
       "label": "Entrega de e-mails falhando",
       "description": "Dispara enquanto os e-mails de saída continuam falhando no envio.",
       "action": "Verifique as configurações do provedor de e-mail e os erros de entrega recentes e depois envie um e-mail de teste."
+    },
+    "mesh_link_down": {
+      "label": "Link privado fora do ar",
+      "description": "Dispara quando o link privado entre dois servidores continua fora do ar.",
+      "action": "Verifique se a porta UDP 51820 está aberta entre os dois servidores e abra Rede para ver qual link está fora."
     },
     "ups_on_battery": {
       "label": "Nobreak na bateria",
@@ -394,6 +395,9 @@
     "newErrorTypes_many": "{{count}} novos tipos de erro desde este deploy",
     "newErrorTypes_other": "{{count}} novos tipos de erro desde este deploy",
     "tabErrors": "Erros",
+    "tabLive": "Ao vivo",
+    "tabSearch": "Pesquisar",
+    "tabArchive": "Arquivo",
     "conditionPattern": "{{count}} ou mais linhas correspondendo a {{what}} em {{minutes}} min",
     "conditionRate": "Mais de {{rate}} linhas por minuto em {{level}} ou acima ao longo de {{minutes}} min",
     "searchPlaceholder": "Buscar mensagens de log...",

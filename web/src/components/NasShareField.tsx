@@ -80,7 +80,9 @@ export function NasShareField({
       </div>
       {test.isSuccess ? (
         <p role="status" className="text-sm text-muted-foreground">
-          {t('nasTarget.shareOk')}
+          {t(
+            test.data.mounted ? 'nasTarget.shareMounted' : 'nasTarget.shareOk',
+          )}
         </p>
       ) : null}
       {test.isError ? <FieldError>{test.error.message}</FieldError> : null}

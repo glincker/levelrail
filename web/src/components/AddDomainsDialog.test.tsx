@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AddDomainsDialog } from './AddDomainsDialog'
 import domainsEn from '../locales/en/domains.json'
+import httpsEn from '../locales/en/https.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -39,9 +40,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['domains'],
+  ns: ['domains', 'https'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: { en: { domains: domainsEn, https: httpsEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -225,5 +226,110 @@ describe('AddDomainsDialog', () => {
     expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
       add: ['web.apps.example.com'],
     })
+  })
+})
+
+type CheckFixture = {
+  status?: string
+  proxy_certificate?: { status: string; not_after: string }
+}
+
+function stubRowFetch(check: CheckFixture) {
+  const fetchMock = vi.fn(
+    (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+      if (init?.method === 'PATCH') {
+        const body = JSON.parse(init.body as string) as { add: string[] }
+        return Promise.resolve(
+          res({ app: 'web', domains: body.add, changed: true }),
+        )
+      }
+      if (url.includes('/check?')) {
+        return Promise.resolve(
+          res({ domain: 'web.apps.example.com', resolved: true, ...check }),
+        )
+      }
+      return Promise.resolve(res({ apps_base_domain: 'apps.example.com' }))
+    },
+  )
+  vi.stubGlobal('fetch', fetchMock)
+}
+
+async function openRowMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'Actions for web.apps.example.com',
+    }),
+  )
+  return screen.findAllByRole('menuitem')
+}
+
+describe('AddDomainsDialog row next step', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function submitPrefilled(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('button', { name: /^Advanced/ }))
+    await user.type(
+      screen.getByRole('textbox', { name: 'Domains' }),
+      'web.apps.example.com',
+    )
+    await user.click(screen.getByRole('button', { name: 'Add 1 domain' }))
+  }
+
+  it('leads with Diagnose when DNS is not connected', async () => {
+    stubRowFetch({ status: 'propagating' })
+    const user = userEvent.setup()
+    renderDialog()
+    await submitPrefilled(user)
+    expect(
+      await screen.findByRole('button', { name: 'Diagnose' }),
+    ).toBeInTheDocument()
+    const items = (await openRowMenu(user)).map((el) => el.textContent)
+    expect(items).toEqual(['Show record', 'Get a real certificate'])
+  })
+
+  it('leads with the certificate when DNS is ok and none is active', async () => {
+    stubRowFetch({ status: 'connected' })
+    const user = userEvent.setup()
+    renderDialog()
+    await submitPrefilled(user)
+    expect(
+      await screen.findByRole('button', { name: 'Get a real certificate' }),
+    ).toBeInTheDocument()
+    const items = (await openRowMenu(user)).map((el) => el.textContent)
+    expect(items).toEqual(['Show record', 'Diagnose'])
+  })
+
+  it('leads with a plain https link once the site is live', async () => {
+    stubRowFetch({
+      status: 'connected',
+      proxy_certificate: { status: 'healthy', not_after: '2027-06-01' },
+    })
+    const user = userEvent.setup()
+    renderDialog()
+    await submitPrefilled(user)
+    const link = await screen.findByRole('link', { name: 'Open live site' })
+    expect(link).toHaveAttribute('href', 'https://web.apps.example.com')
+    const items = (await openRowMenu(user)).map((el) => el.textContent)
+    expect(items).toEqual(['Show record', 'Diagnose', 'Get a real certificate'])
+  })
+
+  it('shows no primary while the check has no status yet', async () => {
+    stubRowFetch({})
+    const user = userEvent.setup()
+    renderDialog()
+    await submitPrefilled(user)
+    const items = (await openRowMenu(user)).map((el) => el.textContent)
+    expect(items).toEqual(['Show record', 'Diagnose', 'Get a real certificate'])
   })
 })

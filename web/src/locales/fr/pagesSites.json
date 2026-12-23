@@ -141,6 +141,7 @@
     "tls": "TLS",
     "provisioning": "Mise en place",
     "remove": "Retirer {{domain}}",
+    "dnsLeft": "{{domain}} a été retiré, mais son enregistrement DNS est toujours en place. Supprimez-le chez votre fournisseur DNS.",
     "progress": "Progression du domaine",
     "step": {
       "dns": "DNS",

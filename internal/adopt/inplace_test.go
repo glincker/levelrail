@@ -2,6 +2,7 @@ package adopt
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -57,5 +58,35 @@ func TestAdoptInPlaceThreeStacks(t *testing.T) {
 	}
 	if !strings.Contains(compose, "18001") || !strings.Contains(compose, "a_data") {
 		t.Fatalf("export lost port or volume:\n%s", compose)
+	}
+}
+
+func TestPlanInPlaceFor(t *testing.T) {
+	rep := Report{Candidates: []Candidate{
+		{ID: "compose:blog", Name: "blog", Kind: KindCompose, Containers: []Container{{Name: "blog-web-1", State: "exited"}, {Name: "db", State: "exited"}}},
+		{ID: "container:job", Name: "job", Kind: KindUnknown, Containers: []Container{{Name: "job"}}},
+		{ID: "compose:db", Name: "db", Kind: KindCompose, Containers: []Container{{Name: "db-main-1"}}},
+	}}
+	for _, tc := range []struct {
+		name, want string
+		err        error
+	}{
+		{name: "blog-web-1", want: "blog"},
+		{name: "job", want: "job"},
+		{name: "nope"},
+		{name: "db", err: ErrAmbiguousName},
+		{name: "compose:db", want: "db"},
+	} {
+		p, err := PlanInPlaceFor(rep, tc.name)
+		if !errors.Is(err, tc.err) {
+			t.Fatalf("%s: err = %v, want %v", tc.name, err, tc.err)
+		}
+		got := ""
+		if len(p.Records) == 1 {
+			got = p.Records[0].Name
+		}
+		if got != tc.want || len(p.Records) > 1 {
+			t.Fatalf("%s: records = %+v, want %q", tc.name, p.Records, tc.want)
+		}
 	}
 }

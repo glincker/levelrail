@@ -13,7 +13,14 @@ import (
 // plain Compose users while this platform probes from outside.
 func resolveServiceHealth(serviceKey string, hc *Healthcheck, pp *spec.PlatformProbe, mainPort int) (*composeHealth, string, error) {
 	if pp == nil {
-		return resolveHealthcheck(serviceKey, hc)
+		h, warning, err := resolveHealthcheck(serviceKey, hc)
+		if h == nil && warning != "" && err == nil {
+			// A /dev/tcp check with a start_period keeps that budget as a TCP readiness probe.
+			if tcp := tcpHealthFromDroppedCheck(hc, mainPort); tcp != nil {
+				return tcp, "", nil
+			}
+		}
+		return h, warning, err
 	}
 	h, err := resolvePlatformProbe(serviceKey, pp, mainPort)
 	if err != nil {

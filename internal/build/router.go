@@ -152,11 +152,18 @@ func (r *Router) build(ctx context.Context, req Request, progress func(ProgressE
 	if req.Network, err = EffectiveNetwork(ctx, req.Network); err != nil {
 		return nil, err
 	}
+	want, err := r.wantPlatform(ctx, AppFor(ctx, req.Tag))
+	if err != nil {
+		return nil, err
+	}
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err
 	}
 	if nodeID == "" {
+		if req.Platform, err = r.localPlatform(ctx, want); err != nil {
+			return nil, err
+		}
 		if auth, done := r.localCacheAuth(ctx, req); auth != nil {
 			defer done()
 			req.CacheAuth = auth
@@ -178,7 +185,9 @@ func (r *Router) build(ctx context.Context, req Request, progress func(ProgressE
 		return nil, err
 	}
 	remoteReq.Driver = r.wireDriver()
-	remoteReq.Platform = r.nodePlatform(ctx, nodeID)
+	if remoteReq.Platform = want; want == "" {
+		remoteReq.Platform = r.nodePlatform(ctx, nodeID)
+	}
 	return r.dispatchWith(ctx, nodeID, remoteReq, progress)
 }
 
@@ -226,11 +235,18 @@ func (r *Router) BuildRailpack(ctx context.Context, req RailpackRequest, progres
 }
 
 func (r *Router) buildRailpack(ctx context.Context, req RailpackRequest, progress func(ProgressEvent)) (*Result, error) {
+	want, err := r.wantPlatform(ctx, AppFor(ctx, req.Tag))
+	if err != nil {
+		return nil, err
+	}
 	nodeID, err := r.selectNode(ctx, AppFor(ctx, req.Tag))
 	if err != nil {
 		return nil, err
 	}
 	if nodeID == "" {
+		if req.Platform, err = r.localPlatform(ctx, want); err != nil {
+			return nil, err
+		}
 		return r.local.BuildRailpack(ctx, req, progress)
 	}
 
@@ -244,6 +260,7 @@ func (r *Router) buildRailpack(ctx context.Context, req RailpackRequest, progres
 	if err != nil {
 		return nil, err
 	}
+	remoteReq.Platform = want
 	return r.dispatchWith(ctx, nodeID, remoteReq, progress)
 }
 
@@ -372,6 +389,9 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 		q = r.query(ctx, app)
 	}
 	q.App = app
+	if p := PlatformFrom(ctx); p != "" {
+		q.TargetArch = p
+	}
 	if r.local != nil {
 		q.Driver = r.local.Describe().Name
 	}
@@ -379,7 +399,7 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if p.Now.IsZero() {
 		p.Now = time.Now()
 	}
-	return ChooseBuildNode(nodes, q, p), nil
+	return r.targetServer(ctx, nodes, q, p, ChooseBuildNode(nodes, q, p)), nil
 }
 
 func (r *Router) defaultSlots(ctx context.Context, app string) int {

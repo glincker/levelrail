@@ -74,6 +74,7 @@
     "unread_other": "{{count}} unread alerts"
   },
   "page": {
+    "stepUpReason": "Approving a deploy to {{app}} needs a quick check that it is you.",
     "title": "Inbox",
     "description": "Alerts, approval requests and failures that need you, with one action each.",
     "kindFilter": "Filter by kind",
@@ -138,8 +139,34 @@
       "redeployLastGood": "Redeploy last good",
       "confirmRedeploy": "Confirm redeploy",
       "confirmRetry": "Confirm retry",
-      "pendingApproval": "The redeploy of {{app}} is waiting for approval."
-    }
+      "pendingApproval": "The redeploy of {{app}} is waiting for approval.",
+      "ack": "Ack",
+      "ackedShort": "Acknowledged",
+      "acked": "Alert acknowledged.",
+      "ackFailed": "Could not acknowledge. Nothing changed.",
+      "snooze": "Silence 1 h",
+      "snoozedShort": "Silenced",
+      "snoozed": "Alert silenced for 1 hour.",
+      "snoozeFailed": "Could not silence. Nothing changed.",
+      "snoozeReason": "Silenced from the inbox",
+      "openApp": "Open app",
+      "fixRestart": "Restart app",
+      "fixDeploy": "Review deploy",
+      "fixCert": "Open certificates",
+      "fixNode": "Open server",
+      "fixAlerts": "Open alerts",
+      "fixConfirmTitle": "Restart {{app}}?",
+      "fixConfirmBody": "{{app}} restarts and is briefly unavailable.",
+      "fixConfirmLabel": "Restart",
+      "fixRestarted": "Restarting {{app}}.",
+      "fixFailed": "Could not restart {{app}}. Nothing changed.",
+      "causeAfterDeploy": "Started after deploy {{ref}}, {{age}}",
+      "actions": "Actions: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Clear the filter for {{name}}",
+    "filteredLoadMore": "Load more",
+    "filteredMoreBody": "Nothing from this app in the alerts loaded so far. Older alerts may match."
   },
   "certCard": {
     "domain": "Domain",

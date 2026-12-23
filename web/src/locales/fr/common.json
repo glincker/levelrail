@@ -67,7 +67,6 @@
     "rerunOf": "Nouvelle tentative de {{id}}",
     "rerunOfLabel": "Ouvrir les journaux de {{id}}, le déploiement que celui-ci a relancé",
     "current": "En cours",
-    "rollbackBadge": "Retour arrière",
     "outcomeFailed": "Ne sert pas le trafic",
     "rollBack": "Revenir",
     "selectToCompare": "Sélectionner pour comparer",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "L'instance précédente du conteneur s'est terminée",
-    "copyLineAria": "Copier cette ligne de journal",
     "copyLine": "Copier la ligne",
     "copied": "Copié",
     "lineCopied": "Ligne copiée",
@@ -290,7 +288,8 @@
         "browser": "navigateur"
       }
     },
-    "noTraffic": "Aucun trafic"
+    "noTraffic": "Aucun trafic",
+    "moreActions": "Plus d'actions"
   },
   "appAnalysis": {
     "confidence": "Confiance {{level}}",
@@ -367,7 +366,6 @@
     "restartConfirm": "Redémarrer",
     "stopTitle": "Arrêter {{name}} ?",
     "stopDescription": "L'application cesse de servir le trafic jusqu'à son redémarrage.",
-    "stopConsequence": "La configuration, l'environnement et les domaines sont conservés.",
     "stopConfirm": "Arrêter",
     "rollbackTitle": "Revenir en arrière sur {{name}} ?",
     "rollbackDescription": "Redéploie la version précédente : {{image}}.",
@@ -520,6 +518,9 @@
         "storage": "Aperçu",
         "assets": "Ressources",
         "networkShares": "Partages réseau",
+        "homelab": "Homelab",
+        "serverLinks": "Liaisons de serveurs",
+        "nas": "NAS",
         "domains": "Domaines",
         "dns": "DNS",
         "mail": "E-mail",
@@ -652,6 +653,7 @@
       "deployments": "Déploiements",
       "schedules": "Planifications",
       "fleet": "Parc",
+      "fleet-map": "Carte du parc",
       "oncall": "Astreinte",
       "projects": "Projets",
       "templates": "Modèles",
@@ -674,6 +676,9 @@
       "registry": "Registre",
       "registry-credentials": "Identifiants",
       "network-shares": "Partages réseau",
+      "homelab": "Homelab",
+      "server-links": "Liaisons de serveurs",
+      "nas": "NAS",
       "node-providers": "Fournisseurs cloud",
       "iam-policies": "Politiques IAM",
       "models": "Modèles d'IA",
@@ -683,6 +688,7 @@
       "approvals": "Approbations de déploiement",
       "inbox": "Boîte de réception",
       "alerts": "Alertes",
+      "query": "Requête",
       "assistant": "Assistant IA",
       "settings": "Paramètres",
       "help": "Aide",
@@ -747,7 +753,11 @@
       "dockerDown": "Docker est injoignable. Les déploiements et les redémarrages échoueront.",
       "viewNode": "Voir le nœud",
       "diskFull": "Disque presque plein.",
-      "diskFullDetail": "Disque presque plein, {{detail}}."
+      "diskFullDetail": "Disque presque plein, {{detail}}.",
+      "more_one": "{{count}} de plus",
+      "more_many": "{{count}} de plus",
+      "more_other": "{{count}} de plus",
+      "fewer": "Afficher moins"
     },
     "notifications": {
       "title": "Notifications",
@@ -939,9 +949,7 @@
     "signInTitle": "Connexion",
     "signInHint": "Saisissez vos identifiants pour continuer.",
     "setupTitle": "Configurer le compte administrateur",
-    "setupHint": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte.",
-    "signInTab": "Connexion",
-    "setupTab": "Configurer le compte administrateur"
+    "setupHint": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte."
   },
   "localMode": {
     "title": "Fonctionne sur cet ordinateur",
@@ -979,7 +987,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Connexion",
       "eyebrowSetup": "Premier lancement",
       "titleSignIn": "Connexion",
       "titleSetup": "Configurer le compte administrateur",
@@ -1013,7 +1020,6 @@
       "ssoContinue": "Continuer avec le SSO",
       "ssoCheck": "Continuer",
       "ssoContinueWith": "Continuer avec le SSO ({{name}})",
-      "ssoRouted": "Votre organisation se connecte via {{provider}}.",
       "ssoNoRoute": "Aucune authentification unique n'est configurée pour cette adresse. Connectez-vous avec votre mot de passe ou une autre option."
     },
     "banner": {
@@ -1313,6 +1319,16 @@
       "clone": "Cloner",
       "delete": "Supprimer",
       "created": "Créé {{when}}"
+    },
+    "create": {
+      "trigger": "Nouveau projet",
+      "title": "Nouveau projet",
+      "description": "Un nom pour regrouper des apps et bases de données liées. Purement organisationnel, rien ne change dans leur exécution.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "p. ex. mon-saas",
+      "submit": "Créer le projet",
+      "pending": "Création...",
+      "created": "Projet \"{{name}}\" créé."
     }
   },
   "apiError": {
@@ -1725,6 +1741,8 @@
       "agentConnect": "Connexions des agents",
       "aiUsage": "Utilisation de l'IA",
       "appAnalysis": "Analyse de l'application",
+      "databaseParams": "Paramètres de la base de données",
+      "databaseServices": "Services de la base de données",
       "vitalsRoutes": "Web vitals par route",
       "cleanupHistory": "Historique du nettoyage",
       "engineStats": "Statistiques du moteur de base de données",
@@ -1915,5 +1933,46 @@
       "drift": "Dérives ouvertes : {{count}}"
     },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
+  },
+  "loader": {
+    "label": "Chargement"
+  },
+  "forceAction": {
+    "disconnect": "Déconnecter quand même",
+    "delete": "Supprimer quand même",
+    "disconnectTitle": "{{name}} est encore utilisé"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone ou iPad",
+      "android": "Android",
+      "unknown": "Appareil inconnu"
+    },
+    "arch": {
+      "appleSilicon": "puce Apple",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Choisissez votre ordinateur"
+  },
+  "spendBudgetDelete": {
+    "action": "Supprimer la limite",
+    "title": "Supprimer ce budget ?",
+    "description": "{{budget}} : la limite mensuelle de {{amount}} est retirée. Les serveurs existants continuent de fonctionner.",
+    "confirm": "Supprimer le budget",
+    "pending": "Suppression",
+    "done": "Budget supprimé."
+  },
+  "clipboard": {
+    "copied": "Copié",
+    "failed": "Copie impossible. Sélectionnez le texte ci-dessous."
   }
 }

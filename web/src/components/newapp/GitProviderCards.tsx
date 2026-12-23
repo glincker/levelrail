@@ -21,7 +21,7 @@ export function GitProviderCards() {
   return (
     <div className="@container space-y-2">
       <details className="group rounded-lg border border-border bg-card">
-        <Summary className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+        <Summary className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
           {t('source.git.connectTitle')}
         </Summary>
         <div className="space-y-2 px-3 pb-3">

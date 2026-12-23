@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -16,7 +17,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { useBrand } from '@/hooks/useBrand'
 import { usePinnedPages } from '@/hooks/usePinnedPages'
 import {
@@ -62,22 +62,14 @@ export function DocsPageToolbar({
   const pinned = isPinned(routePath)
 
   const handleCopy = useCallback(() => {
-    navigator.clipboard
-      .writeText(markdown)
-      .then(() => {
+    void copyText(
+      markdown,
+      () => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
-        toast.add({
-          title: t('toolbar.copyMarkdown'),
-          type: 'success',
-        })
-      })
-      .catch(() => {
-        toast.add({
-          title: 'Could not copy to clipboard',
-          type: 'error',
-        })
-      })
+      },
+      { title: t('toolbar.copyMarkdown') },
+    )
   }, [markdown, t])
 
   return (

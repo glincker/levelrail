@@ -16,6 +16,7 @@ import { OrgBanner, OrgDesignPicker } from './OrgDesign'
 import { OrgBannerImageControl } from './OrgBannerImageControl'
 import { resolveAccent, resolveBanner } from '@/lib/orgPresets'
 import { ORG_SLUG_MAX, ORG_SLUG_MIN, slugProblem } from './orgSlug'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface OrgProfileCardProps {
   organization: OrganizationResource
@@ -110,9 +111,11 @@ export function OrgProfileCard({
           imageUrl={bannerPreview || organization.banner_image_url}
           className="h-16 sm:h-20"
         />
-        <p className="truncate px-3 py-2 text-sm font-medium text-(--org-accent-fg)">
-          {name.trim() || organization.name}
-        </p>
+        <TruncatedText
+          as="p"
+          text={name.trim() || organization.name}
+          className="truncate px-3 py-2 text-sm font-medium text-(--org-accent-fg)"
+        />
       </div>
       {canManage ? (
         <OrgAvatarUploader

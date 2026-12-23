@@ -43,7 +43,7 @@ export function DatabasesStatusStrip({
     <div
       role="group"
       aria-label={t('filter.statusGroup')}
-      className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+      className="flex flex-wrap items-center gap-2"
     >
       {DB_STATUS_BUCKETS.map((bucket) => {
         const on = active === bucket
@@ -56,7 +56,7 @@ export function DatabasesStatusStrip({
               onChange(on ? null : bucket)
             }}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors duration-150 pointer-coarse:min-h-10 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors duration-150 max-sm:min-h-8 pointer-coarse:min-h-10 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               on
                 ? 'choice-active text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',

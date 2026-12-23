@@ -61,8 +61,6 @@
     "title": "Restaurer {{app}}/{{volume}}",
     "description": "Les restaurations vont toujours dans un nouveau volume. Le volume existant n'est jamais écrasé.",
     "stepBackup": "Choisir une sauvegarde",
-    "stepDestination": "Choisir où",
-    "stepConfirm": "Confirmer",
     "backup": "Sauvegarde",
     "noBackups": "Il n'existe aucune sauvegarde réussie de ce volume à restaurer.",
     "destination": "Destination",
@@ -83,7 +81,6 @@
     "started": "Restauration dans {{name}}",
     "startedDescription": "Suivez la progression dans l'historique des restaurations de ce volume.",
     "failed": "Impossible de démarrer la restauration",
-    "stepCheck": "Vérifier votre application",
     "checkTitle": "Restauration lancée. Vérifiez maintenant votre application.",
     "checkOpen": "Ouvrez votre application et vérifiez qu’elle se charge toujours.",
     "checkData": "Une fois la restauration terminée, vérifiez que vos données sont de retour dans {{name}}.",
@@ -290,7 +287,14 @@
     "placeholder": {
       "name": "p. ex. offsite-backups"
     },
-    "missing": "{{field}} est obligatoire."
+    "missing": "{{field}} est obligatoire.",
+    "savedKey": {
+      "label": "Clé enregistrée",
+      "newKey": "Saisir une nouvelle clé",
+      "fullAccount": "Il s’agit d’une clé de compte complète. Elle donne accès à tous les buckets, pas seulement à celui-ci.",
+      "backupOnly": "Seules les clés déjà enregistrées avec une destination de sauvegarde peuvent être réutilisées ici.",
+      "createKey": "Créer une clé de stockage"
+    }
   },
   "protectAll": {
     "title": "Tout protéger",
@@ -700,8 +704,6 @@
     "open": "Restaurer sur un nouveau serveur",
     "title": "Restaurer sur un nouveau serveur",
     "description": "Remet une application, ses volumes et ses bases de données sur un autre nœud depuis leurs dernières sauvegardes. Rien d’existant n’est écrasé.",
-    "stepChoose": "Choisir l’application et le nœud",
-    "stepReview": "Vérifier",
     "stepProgress": "Progression",
     "app": "Application",
     "appPlaceholder": "Sélectionner une application",
@@ -854,7 +856,8 @@
         "two": "Donnez la lecture et l'écriture à un utilisateur dédié.",
         "three": "Enregistrez-le comme partage réseau, puis testez-le."
       }
-    }
+    },
+    "shareMounted": "Le partage a été monté : le chemin et la connexion fonctionnent."
   },
   "sqliteCopies": {
     "title": "Base de données SQLite",

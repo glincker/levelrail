@@ -44,9 +44,39 @@ describe('DeployDiffPanel', () => {
     expect(screen.queryByText('postgres://x')).toBeNull()
   })
 
+  it('shows no empty from-to pair for an added literal key', () => {
+    const c: DeployCompare = {
+      ...compare,
+      changes: [],
+      env_changes: [{ key: 'QA_MODE', kind: 'literal', status: 'added' }],
+    }
+    render(<DeployDiffPanel compare={c} />)
+    expect(screen.getByText('QA_MODE')).toBeTruthy()
+    expect(screen.queryByText(/none/i)).toBeNull()
+  })
+
   it('links each group from the summary strip', () => {
     render(<DeployDiffPanel compare={compare} />)
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
     expect(links).toEqual(['#diff-image', '#diff-config', '#diff-env'])
+  })
+})
+
+describe('DeployDiffPanel empty and long values', () => {
+  it('says No changes for an empty diff', () => {
+    render(
+      <DeployDiffPanel
+        compare={{ ...compare, changes: [], env_changes: [] }}
+      />,
+    )
+    expect(screen.getByRole('status').textContent).toBe('diff.noChanges')
+  })
+
+  it('shows the full value and offers a copy button', () => {
+    render(<DeployDiffPanel compare={compare} />)
+    expect(screen.getAllByText('a:2').length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByRole('button', { name: /diff.copyValue/ }).length,
+    ).toBeGreaterThan(0)
   })
 })

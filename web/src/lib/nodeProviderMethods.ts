@@ -1,4 +1,5 @@
 import type { NodeProviderMethod } from '../types/nodeProvision'
+import { nodeProviderEntry } from './nodeProviders/registry'
 
 // Short URL spellings accepted in ?method= so a deep link stays readable.
 const ALIASES: Record<string, NodeProviderMethod> = {
@@ -23,23 +24,14 @@ const ALL: readonly NodeProviderMethod[] = [
 ]
 
 // Methods shown when the API did not send a list (older control plane).
-const FALLBACK: Record<string, NodeProviderMethod[]> = {
-  hetzner: ['api_token'],
-  digitalocean: ['api_token'],
-  vultr: ['api_token'],
-  aws: ['access_key', 'assume_role', 'ambient'],
-  azure: ['service_account_json', 'workload_identity_federation'],
-  gcp: ['service_account_json'],
-  oracle: ['api_key'],
-  custom: ['manual'],
-}
-
 export function supportedMethods(
   provider: string,
   fromApi: NodeProviderMethod[] | undefined,
 ): NodeProviderMethod[] {
-  if (fromApi && fromApi.length > 0) return fromApi
-  return FALLBACK[provider] ?? ['api_token']
+  const listed = (fromApi ?? []).filter((m) => ALL.includes(m))
+  if (listed.length > 0) return listed
+  const known = nodeProviderEntry(provider)
+  return known ? [...known.methods] : ['api_token']
 }
 
 // Picks the method for the dialog: the URL value (or its alias) when the

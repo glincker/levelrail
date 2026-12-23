@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -61,14 +62,12 @@ export function useCliPairing() {
     ? cliSnippets.login(pairing.server_url, pairing.code, clientName(brand))
     : ''
   const copy = () => {
-    navigator.clipboard.writeText(command).then(
+    void copyText(
+      command,
       () => {
         setCopied(true)
-        toast.add({ title: t('connectCli.copied'), type: 'success' })
       },
-      () => {
-        toast.add({ title: t('connectCli.copyFailed'), type: 'error' })
-      },
+      { title: t('connectCli.copied') },
     )
   }
   return {

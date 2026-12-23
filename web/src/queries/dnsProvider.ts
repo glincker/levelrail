@@ -39,14 +39,25 @@ export interface DnsProviderRequest {
   custom_base_domain?: string
 }
 
-export type DnsTestStatus = 'ok' | 'wrong_ip' | 'not_resolving' | 'unavailable'
+export type DnsTestStatus =
+  'ok' | 'wrong_ip' | 'not_resolving' | 'unavailable' | 'proxied'
 
 export interface DnsProviderFix {
   kind: 'switch_provider' | 'custom_domain'
   provider?: string
 }
 
+export interface DnsTunnelRoute {
+  enabled: boolean
+  public_hostname: string
+  service: string
+  http_host_header: string
+  origin_server_name: string
+  warnings?: string[]
+}
+
 export interface DnsProviderTestResult {
+  tunnel?: DnsTunnelRoute
   status: DnsTestStatus
   provider: string
   hostname?: string

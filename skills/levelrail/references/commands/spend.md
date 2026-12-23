@@ -17,6 +17,7 @@ Usage:
   levelrail-cli spend caps revoke app NAME
   levelrail-cli spend caps paused
   levelrail-cli spend caps resume app NAME --reason TEXT
+  levelrail-cli spend budget list|summary|set|delete   cloud server spend lock, see spend budget --help
 
 A cap alerts at each warn level once a month. In block_deploys mode, new
 deploys are refused at 100% until the month rolls over, the cap is raised,
@@ -44,6 +45,7 @@ Usage:
   levelrail-cli spend caps revoke app NAME
   levelrail-cli spend caps paused
   levelrail-cli spend caps resume app NAME --reason TEXT
+  levelrail-cli spend budget list|summary|set|delete   cloud server spend lock, see spend budget --help
 
 A cap alerts at each warn level once a month. In block_deploys mode, new
 deploys are refused at 100% until the month rolls over, the cap is raised,

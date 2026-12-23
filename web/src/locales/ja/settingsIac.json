@@ -1,0 +1,387 @@
+{
+  "iacPage": {
+    "title": "Infrastructure as Code",
+    "description": "プロジェクト、環境、アプリ、ドメイン、データベースを YAML で記述し、計画を確認してから適用します。",
+    "filesTitle": "リソースファイル",
+    "filesDescription": "--- で区切られた 1 つ以上の YAML ドキュメントです。ドキュメントにシークレットの値は含めず、secretRef で参照してください。",
+    "yamlLabel": "YAML",
+    "upload": "ファイルをアップロード",
+    "sourceLabel": "ソース",
+    "sourcePlaceholder": "infra-repo",
+    "sourceHint": "この適用で作成されたアプリにタグを付け、後で prune で見つけられるようにします。",
+    "projectLabel": "対象のプロジェクトのみ",
+    "projectPlaceholder": "shop",
+    "prune": "Prune: このソースが作成し、ファイルにもはや宣言されていないアプリを削除する",
+    "pruneNeedsSource": "Prune にはソース名が必要です。",
+    "noDeploy": "環境の変更を適用するために、実行中のアプリを再起動しない",
+    "planning": "計画中...",
+    "plan": "計画",
+    "apply": "適用",
+    "confirmTitle": "これらの変更を適用しますか？",
+    "confirmSummary": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件です。",
+    "confirmNote": "適用は、現在の状態が確認した計画と一致している場合にのみ進みます。",
+    "confirmDeletes": "{{count}} 件のリソースを削除します。",
+    "cancel": "キャンセル",
+    "planTitle": "計画",
+    "resultTitle": "結果",
+    "resultCounts": "適用 {{applied}} 件、失敗 {{failed}} 件、スキップ {{skipped}} 件",
+    "banner": {
+      "description": "プロジェクト、アプリ、ドメイン、データベースを YAML で記述し、計画を確認してから適用します。",
+      "diagram": {
+        "host": "ホスト",
+        "docker": "Docker",
+        "ingress": "イングレス"
+      }
+    },
+    "optionsTitle": "オプション",
+    "optionsDescription": "適用が既知のアプリをどう扱うかを設定します。",
+    "filesChosen_one": "{{count}} 件のファイルを準備済み",
+    "filesChosen_other": "{{count}} 件のファイルを準備済み",
+    "noFiles": "計画するには、下に YAML を貼り付けるか、ファイルをアップロードしてください。",
+    "planAgain": "計画をやり直す",
+    "planFailed": "計画を作成できませんでした。ファイルを修正してから、もう一度計画してください。",
+    "applyFailed": "適用は完了しませんでした。現在の状態を確認するため、もう一度計画してください。"
+  },
+  "iacExport": {
+    "title": "エクスポート",
+    "description": "稼働中の状態をリソースファイルとして書き出します。読み取れるすべてを対象にするには、両方の欄を空欄のままにしてください。",
+    "project": "プロジェクト",
+    "projectPlaceholder": "shop",
+    "app": "アプリ",
+    "appPlaceholder": "web",
+    "includeValues": "プレーンな環境変数の値を含める",
+    "run": "エクスポート",
+    "running": "エクスポート中...",
+    "download": "ダウンロード",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "warning": "警告: {{message}}",
+    "textLabel": "エクスポートしたリソースファイル",
+    "button": "コードとしてエクスポート",
+    "dialogTitle": "{{name}} をコードとしてエクスポート",
+    "dialogDescription": "この 1 つのリソースのリソースファイルです。シークレットの値は含まれません。",
+    "loading": "エクスポート中...",
+    "empty": "エクスポートするものはありません。",
+    "studioButton": "現在の状態をテンプレートとしてエクスポート"
+  },
+  "iacPlan": {
+    "summary": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件、変更なし {{noop}} 件",
+    "summaryErrors": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件、変更なし {{noop}} 件、エラー {{error}} 件",
+    "keptNote": "保持、ファイルには含まれていません",
+    "denied": "拒否",
+    "warning": "警告: {{message}}",
+    "matches": "稼働中の状態はすでにファイルと一致しています。",
+    "status": {
+      "applied": "適用済み",
+      "failed": "失敗",
+      "denied": "拒否",
+      "skipped": "スキップ",
+      "noop": "変更なし"
+    },
+    "fix": "修正: {{hint}}",
+    "codes": {
+      "item_failed": {
+        "message": "この項目は失敗しました。",
+        "fix": "計画の行に表示されたメッセージを確認してください。"
+      },
+      "permission_denied": {
+        "message": "このトークンは、このリソースを変更できません。",
+        "fix": "必要な権限を持つトークンを使うか、ファイルからそのリソースを削除してください。"
+      },
+      "protected_resource": {
+        "message": "このリソースは、この変更から保護されています。",
+        "fix": "保護を解除するか、ファイルに宣言してください。"
+      },
+      "immutable_field": {
+        "message": "フィールドはその場では変更できません。",
+        "fix": "意図的にリソースを作り直すか、フィールドを稼働中の値に戻してください。"
+      },
+      "synced_externally": {
+        "message": "このリソースは外部のソースが管理しています。",
+        "fix": "元のソースで変更してください。"
+      },
+      "ref_project_missing": {
+        "message": "プロジェクトが存在せず、宣言もされていません。",
+        "fix": "Project のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_environment_missing": {
+        "message": "環境が存在せず、宣言もされていません。",
+        "fix": "Environment のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_app_missing": {
+        "message": "アプリが存在せず、宣言もされていません。",
+        "fix": "App のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_secret_missing": {
+        "message": "参照先のシークレットがありません。",
+        "fix": "先にシークレットを作成するか、existing: true を外してください。"
+      },
+      "schema_unknown_field": {
+        "message": "このフィールドは、この種類のスキーマに含まれていません。",
+        "fix": "参照と綴りを照合するか、フィールドを削除してください。"
+      },
+      "plan_stale": {
+        "message": "計画を作成した後に、稼働中の状態が変わりました。",
+        "fix": "計画をやり直し、新しい計画を適用してください。"
+      },
+      "stack_locked": {
+        "message": "スタックは手動での変更からロックされています。",
+        "fix": "マニフェストを変更して適用するか、管理者に依頼してください。"
+      },
+      "prune_guard": {
+        "message": "Prune が、ガードで許可された数を超えて削除しようとしています。",
+        "fix": "計画を確認し、意図したものであれば大量の prune を確定してください。"
+      },
+      "invalid_document": {
+        "message": "ドキュメントの検証に失敗しました。",
+        "fix": "ファイル、行、フィールドについて、問題の行を確認してください。"
+      },
+      "invalid_name": {
+        "message": "リソース名が命名規則に違反しています。",
+        "fix": "metadata.name には、小文字の英字、数字、ハイフンを使ってください。"
+      },
+      "cron_schedule_invalid": {
+        "message": "cron のスケジュールが無効です。",
+        "fix": "spec.schedule を修正してください。例: 0 3 * * *"
+      },
+      "cron_job_invalid": {
+        "message": "cron ジョブの名前、コマンド、タイムゾーン、または上限が無効です。",
+        "fix": "そのフィールドの問題の行を確認して修正してください。"
+      },
+      "cron_http_invalid": {
+        "message": "cron ジョブの http 呼び出しが無効です。",
+        "fix": "パスはアプリ上に保ち、各ヘッダーには値か secretRef を指定してください。"
+      },
+      "alert_rule_invalid": {
+        "message": "アラートのルールに、メトリクス、比較演算子、またはしきい値がありません。",
+        "fix": "3 つすべてを設定し、比較演算子は >、<、>=、<= のいずれかにしてください。"
+      },
+      "dns_name_invalid": {
+        "message": "アプリの DNS 名が単純な名前ではないか、ワイルドカードか、上限を超えています。",
+        "fix": "dns.internal_* の上限内で、shop のような小文字の英字、数字、ハイフンを使ってください。"
+      },
+      "dns_name_reserved": {
+        "message": "アプリの DNS 名は予約済みの一覧に含まれています。",
+        "fix": "別の名前を選んでください。"
+      },
+      "dns_name_conflict": {
+        "message": "別のアプリがすでにこの DNS 名を使っています。",
+        "fix": "他のアプリが使っていない名前を選んでください。"
+      },
+      "registry_credential_not_found": {
+        "message": "ビルドが、コントロールプレーンに存在しないレジストリの認証情報を指定しています。",
+        "fix": "先に registry-credentials create で認証情報を作成するか、名前を修正してください。"
+      },
+      "environment_protected": {
+        "message": "アプリが保護された環境に割り当てられようとしています。",
+        "fix": "環境の保護を解除するか、通常の承認の流れでデプロイしてください。"
+      },
+      "unavailable": {
+        "message": "コントロールプレーンは、この種類のリソースを提供していません。",
+        "fix": "コントロールプレーンが、この種類を認識するバージョンで動作しているか確認してください。"
+      },
+      "read_failed": {
+        "message": "リソースの稼働中の状態を読み取れなかったため、比較できません。",
+        "fix": "再試行してください。繰り返す場合は、コントロールプレーンのログを確認してください。"
+      },
+      "schema_version_unsupported": {
+        "message": "ドキュメントのバージョンは、このコントロールプレーンが読み取れるものではありません。",
+        "fix": "version: 1 を設定してください。"
+      },
+      "ownership_conflict": {
+        "message": "このリソースは、すでに別のスタックまたはソースが所有しています。",
+        "fix": "所有しているスタックまたはソースから適用するか、先にそこで所有権を解放してください。"
+      },
+      "plan_hash_version": {
+        "message": "送信された計画のハッシュは古い形式（キーなし）で、このコントロールプレーンはもう受け付けません。",
+        "fix": "計画をやり直して、最新のハッシュを取得してください。"
+      },
+      "stack_source_sync": {
+        "message": "スタックはソースから同期されているため、直接の適用は拒否されます。",
+        "fix": "スタックではなく、ソースを変更してください。"
+      },
+      "apply_disabled": {
+        "message": "このコントロールプレーンまたはスタックでは、適用が無効になっています。",
+        "fix": "管理者に有効にしてもらってください。"
+      },
+      "invalid_request": {
+        "message": "リクエスト自体が不正です。たとえば、フィールドがないか、読み取れません。",
+        "fix": "リクエストを修正して、もう一度送信してください。"
+      },
+      "approval_pending": {
+        "message": "クラウドの計画は、承認待ちのリビジョンの保存済みエンジン計画を置き換えようとしています。",
+        "fix": "指定されたリビジョンを先に承認または却下するか、supersede=true を付けて計画し、そのリビジョンを廃止してください。"
+      },
+      "plan_superseded": {
+        "message": "その承認が指定していた保存済みのエンジン計画は、後の計画に置き換えられました。",
+        "fix": "計画をやり直して、新しい承認を依頼してください。"
+      },
+      "interrupted": {
+        "message": "計画のジョブの実行中に、コントロールプレーンが停止しました。",
+        "fix": "計画をやり直してください。"
+      },
+      "plan_job_not_found": {
+        "message": "このスタックにこの ID の計画ジョブは存在しないか、保持期間の後に削除されました。",
+        "fix": "ジョブ ID を確認するか、計画をやり直してください。"
+      },
+      "plan_timeout": {
+        "message": "計画ジョブが cloud.engine_timeout_seconds を超えて実行されました。",
+        "fix": "計画をやり直すか、cloud.engine_timeout_seconds を上げてください。"
+      },
+      "sync_repo_unreachable": {
+        "message": "同期されたスタックの Git リポジトリを取得できないか、その認証情報を使えませんでした。",
+        "fix": "リポジトリの URL、ブランチ、credential_ref を確認してから、同期の更新を実行してください。"
+      },
+      "sync_path_invalid": {
+        "message": "同期のパスがチェックアウトの外に出ているか、.git を指しているか、シンボリックリンクを含んでいます。",
+        "fix": ".. とシンボリックリンクを含まない相対パスを使ってください。"
+      },
+      "sync_limits_exceeded": {
+        "message": "リポジトリ、または同期パス配下のファイルが、サイズまたはファイル数の上限を超えました。",
+        "fix": "パスを絞るか、stacks.sync_max_repo_mb、stacks.sync_max_files、stacks.sync_max_file_kb を上げてください。"
+      },
+      "sync_plan_failed": {
+        "message": "同期パスのドキュメントが検証されなかったか、計画できませんでした。",
+        "fix": "同じコミットで CLI の計画を実行し、各問題を確認してください。"
+      },
+      "compose_path_invalid": {
+        "message": "spec.compose.path が絶対パスか、.. やバックスラッシュ、NUL バイトを含むか、シンボリックリンクを経由しています。",
+        "fix": "適用するフォルダー内の相対パスを使ってください。例: compose/shop.yaml"
+      },
+      "compose_ref_missing": {
+        "message": "アプリが、リクエストと一緒に送られなかった compose ファイルを参照しています。",
+        "fix": "そのファイルを含むフォルダーから、最新の CLI で適用し、パスを確認してください。"
+      },
+      "compose_too_large": {
+        "message": "compose ファイル、またはすべての compose ファイルの合計が、サイズ上限を超えています。",
+        "fix": "プロジェクトを分割するか、iac.compose_max_file_kb または iac.compose_max_total_kb を上げてください。"
+      },
+      "compose_too_many_files": {
+        "message": "リクエストに含まれる compose ファイルが上限より多いです。",
+        "fix": "一度に適用する compose アプリを減らすか、iac.compose_max_files を上げてください。"
+      },
+      "compose_mode_conflict": {
+        "message": "アプリが spec.compose と spec.service の両方を設定しています。",
+        "fix": "どちらか一方を残してください。compose プロジェクトなら spec.compose、単一のサービスなら spec.service です。"
+      },
+      "compose_unsupported_key": {
+        "message": "参照されている compose ファイルが、厳格モードで拒否されるキーを使っています。例: build、env_file、include、extends.file、または未知のトップレベルキーです。",
+        "fix": "そのキーを削除し、適用する前に値を spec.compose.env に入れ、イメージをビルドしてください。"
+      },
+      "compose_rejected": {
+        "message": "参照されている compose ファイルが、ガードのルールに違反しています。例: privileged、ホストのネットワーク、バインドマウント、ソケットのマウント、危険な extra_hosts のエントリです。メッセージにルールの名前が示されます。",
+        "fix": "ルールに挙げられた設定を削除してください。IaC の compose アプリがホストへのアクセス権を持つことはありません。"
+      },
+      "compose_secret_literal": {
+        "message": "参照されている compose ファイルに、リテラルのシークレットらしき値があります。メッセージにはサービスとキーの名前が示され、値は示されません。",
+        "fix": "値を ${NAME} に置き換え、spec.compose.env で NAME を secretRef と共に宣言してください。"
+      },
+      "compose_var_missing": {
+        "message": "参照されている compose ファイルの ${VAR} が、spec.compose.env で宣言されていません。ホストの環境変数は読み取られません。",
+        "fix": "spec.compose.env で変数を宣言するか、${VAR:-value} で既定値を設定してください。"
+      },
+      "compose_no_deploy_unsupported": {
+        "message": "compose アプリを含む計画に no_deploy が指定されましたが、compose のエンドポイントは保存のたびにデプロイします。",
+        "fix": "no_deploy なしで適用するか、この適用から compose アプリを外してください。"
+      },
+      "compose_apply_failed": {
+        "message": "compose アプリはデプロイされましたが、その後のプロジェクト、環境、タグの設定、またはスタックの台帳への記録が失敗しました。初回のデプロイは、compose の削除の経路で再度削除されます（名前付きボリュームは残ります）。再デプロイの場合は、実行中のまま残ります。",
+        "fix": "エラーに示された原因を修正してから、計画と適用をやり直してください。再デプロイが失敗した後は、次の計画で差分が表示されます。"
+      },
+      "sync_secret_in_repo": {
+        "message": "同期されたドキュメントに、リテラルのシークレットの値が含まれています。ステータスにはファイルと行が示されますが、値は示されません。",
+        "fix": "リテラルを secretRef に置き換え、シークレット API で値を設定してから、漏えいした認証情報をローテーションしてください。"
+      },
+      "sync_disk_low": {
+        "message": "空きディスクが stacks.sync_min_free_mb を下回っていたため、同期は何も取得しませんでした。",
+        "fix": "コントロールプレーンのデータボリュームの空き容量を確保するか、その設定を下げてください。"
+      },
+      "sync_apply_failed": {
+        "message": "同期による適用は拒否されたか失敗し、スタックは変更されませんでした。",
+        "fix": "同じコミットでスタックの計画を実行してください。スタックのロック、保護されたアプリ、適用の設定を確認してください。"
+      }
+    }
+  },
+  "iacImport": {
+    "button": "YAML をインポート",
+    "dialogTitle": "{{name}} の YAML をインポート",
+    "dialogDescription": "リソースの YAML を貼り付けるかアップロードして、変更される内容をプレビューします。ここでは何も適用されません。",
+    "textLabel": "プレビューする YAML",
+    "placeholder": "kind: App",
+    "preview": "プレビュー",
+    "previewing": "計画中...",
+    "upload": "ファイルをアップロード",
+    "uploadLabel": "YAML ファイルをアップロード",
+    "cliNote": "適用するには、次を実行してください:"
+  },
+  "iacHelp": {
+    "hint": "キーをクリックすると、その働きが表示されます。",
+    "default": "既定値: {{value}}。"
+  },
+  "iacStudio": {
+    "tabFiles": "ファイル",
+    "tabStudio": "スタジオ",
+    "templates": "テンプレート",
+    "use": "使う",
+    "copy": "コピー",
+    "useNamed": "テンプレート {{name}} を使う",
+    "copyNamed": "テンプレート {{name}} をコピー",
+    "editor": "リソースの YAML",
+    "placeholder": "version: 1\nkind: App\nmetadata:\n  name: web",
+    "cloudNote": "クラウドの種類は、クラウド機能がオンの場合にのみ受け付けられます。ここではクラウドの認証情報は入力しません。",
+    "planHash": "計画",
+    "beta": "ベータ",
+    "codeDoc": "エラーコード {{code}}。リファレンスを開く",
+    "applyDisabled": "このインスタンスでは適用が無効です。計画は引き続き使えます。",
+    "replan": "計画をやり直す",
+    "viewLabel": "エディターの表示",
+    "resultLabel": "計画の結果",
+    "copyFailed": "クリップボードにコピーできませんでした",
+    "viewYaml": "YAML",
+    "viewForm": "フォーム",
+    "formLoading": "フォームを読み込んでいます",
+    "stack": {
+      "title": "スタックの履歴",
+      "pick": "スタック",
+      "none": "スタックはまだありません。スタックが適用されると、ここにリビジョンが表示されます。",
+      "timeline": "リビジョンのタイムライン",
+      "noRevisions": "リビジョンはまだありません。",
+      "loadFailed": "リビジョンを読み込めませんでした。",
+      "driftNone": "最後に適用されたリビジョンからの差分はありません。",
+      "diffLive": "稼働中の状態と比較"
+    },
+    "planAction": {
+      "create": "作成",
+      "update": "更新",
+      "delete": "削除",
+      "noop": "変更なし",
+      "error": "エラー"
+    },
+    "multiDoc": "このテキストには複数のドキュメントがあります。フォームには、最初のドキュメントが読み取り専用で表示されます。どれかを変更するには、YAML で編集してください。",
+    "parseLine": "このドキュメントは解析できません（行 {{line}}）。",
+    "editAsYaml": "YAML で編集",
+    "exportedNote": "稼働中の状態からエクスポートしました。シークレットは含まれず、参照としてエクスポートされます。",
+    "copyYaml": "YAML をコピー",
+    "copied": "コピーしました",
+    "localTemplates": {
+      "cron-job": {
+        "title": "Cron ジョブ",
+        "description": "スケジュールに従って、アプリ上でコマンドを実行するか、パスを呼び出します。"
+      }
+    }
+  },
+  "iacEstimate": {
+    "title": "見積もり",
+    "verdict": {
+      "fits": "収まる",
+      "does_not_fit": "収まらない",
+      "unknown": "判定不可"
+    },
+    "added": "追加: CPU {{cpu}}m、メモリ {{memory}}",
+    "nodes": "配置先: {{names}}",
+    "perMonth": "月額 {{amount}}",
+    "fromTo": "{{before}} から {{after}}",
+    "unsized": "サイズ未定 (CPU とメモリの上限なし): {{names}}",
+    "note": "請求額ではなく見積もりです。宣言された上限と参考料金、簡易的な容量確認に基づきます。"
+  }
+}

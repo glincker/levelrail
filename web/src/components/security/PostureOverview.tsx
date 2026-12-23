@@ -29,6 +29,7 @@ import { useUpdateCodeLoginSettings } from '../../queries/signIn'
 import { HstsFixButton } from './HstsFixButton'
 import { postureItemKey } from './postureCopy'
 import { formatTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEVERITY_VARIANT = {
   critical: 'destructive',
@@ -264,9 +265,11 @@ function ChecklistRow({
           </p>
         )}
         {item.status === 'fail' && item.subjects && item.subjects.length > 0 ? (
-          <p className="truncate text-xs text-muted-foreground">
-            {item.subjects.join(', ')}
-          </p>
+          <TruncatedText
+            as="p"
+            text={item.subjects.join(', ')}
+            className="truncate text-xs text-muted-foreground"
+          />
         ) : null}
         {item.status === 'fail' && item.fix?.cli ? (
           <p className="font-mono text-xs text-muted-foreground">

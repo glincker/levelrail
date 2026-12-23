@@ -20,7 +20,7 @@ import { CARD_FLOAT, INPUT_RECESSED, PRESS } from './emailStyles'
 
 /** EmailDeliveryCard sends a test through a chosen provider and checks each provider's sender domain. */
 export function EmailDeliveryCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const { data } = useEmailProviders()
   const providers = data ?? []
   const [to, setTo] = useState('')

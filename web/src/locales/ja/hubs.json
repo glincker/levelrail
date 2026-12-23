@@ -59,5 +59,161 @@
     },
     "accounts_other": "{{count}}件のアカウント",
     "manage": "管理"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "プロバイダーの数値",
+      "active": "稼働中の{{servers}}",
+      "burn": "1時間あたりの費用",
+      "committed": "今期の確定額",
+      "budget": "予算の使用率",
+      "noBudget": "予算なし",
+      "perHour": "{{price}}/時",
+      "budgetBar": "予算: {{state}}"
+    },
+    "budget": {
+      "ok": "上限内",
+      "warning": "上限に近い",
+      "blocked": "ブロック中"
+    },
+    "serverState": {
+      "active": "アクティブ",
+      "deleted": "削除済み",
+      "unknown_outcome": "結果不明",
+      "running": "稼働中",
+      "creating": "作成中",
+      "failed": "失敗",
+      "released": "解放済み"
+    },
+    "row": {
+      "meta": "{{actor}}、{{when}}",
+      "system": "システム",
+      "counts": "予算に計上",
+      "unknownOutcome": "プロバイダーが{{server}}を確認していません。課金が続く可能性があるため、コンソールを確認してください。"
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "{{servers}}はまだありません",
+      "emptyBody": "{{server}}を追加すると、価格と予算への影響がここに表示されます。",
+      "more": "さらに読み込む"
+    },
+    "activity": {
+      "title": "アクティビティ",
+      "empty": "まだ何も起きていません。",
+      "unknown": "不明"
+    },
+    "conn": {
+      "notConnected": "未接続",
+      "invalid": "認証情報が無効",
+      "ok": "接続済み",
+      "unknown": "未検証"
+    },
+    "menu": {
+      "label": "プロバイダーの操作",
+      "rotate": "認証情報をローテーション",
+      "update": "プラグインを更新",
+      "disconnect": "切断",
+      "uninstall": "プラグインをアンインストール"
+    },
+    "header": {
+      "label": "{{name}}の概要",
+      "version": "v{{v}}",
+      "signed": "署名済み",
+      "update": "更新あり",
+      "docs": "ドキュメント",
+      "console": "コンソール"
+    },
+    "credential": {
+      "stored": "認証情報を{{when}}に検証",
+      "none": "{{server}}を追加するには認証情報を接続してください。",
+      "never": "未実施"
+    },
+    "readOnly": "この操作はあなたのロールでは読み取り専用です。",
+    "add": "{{server}}を追加",
+    "connect": "接続",
+    "unavailable": {
+      "title": "ハブを利用できません",
+      "body": "このサーバーにはこのプロバイダーのハブデータがありません。接続を確認して再試行してください。",
+      "back": "ハブに戻る"
+    },
+    "index": {
+      "title": "プロバイダーハブ",
+      "spend": "{{price}}/時",
+      "noSpend": "支出なし",
+      "open": "開く"
+    },
+    "budgetCard": {
+      "label": "支出予算",
+      "title": "支出予算",
+      "edit": "支出予算を編集",
+      "state": {
+        "ok": "上限内",
+        "warning": "上限に近い",
+        "blocked": "ロック中",
+        "none": "予算なし"
+      },
+      "counted_one": "{{count}} 台をカウント",
+      "counted_other": "{{count}} 台をカウント",
+      "unknown_one": "(結果不明 {{count}} 台)",
+      "unknown_other": "(結果不明 {{count}} 台)",
+      "bar": "予算の {{used}} パーセントを使用",
+      "usage": "{{limit}} 中 {{used}}、{{warn}} パーセントで警告",
+      "none": "このプロバイダーには上限がありません。サーバーは制限されません。",
+      "scope": "スコープ",
+      "scopeId": "チームまたはユーザー ID",
+      "scopes": {
+        "instance": "インスタンス",
+        "team": "チーム",
+        "user": "ユーザー"
+      },
+      "limit": "月間上限",
+      "currency": "通貨",
+      "save": "上限を保存",
+      "saving": "保存中",
+      "saved": "予算を保存しました。",
+      "viewerReason": "予算を変更できるのは管理者のみです。",
+      "errors": {
+        "amount": "正の金額を入力してください。",
+        "currency": "3 文字の通貨コードを使用してください。",
+        "scopeId": "チームまたはユーザー ID を入力してください。"
+      },
+      "appliesTo": "適用先",
+      "targets": {
+        "provider": "このプロバイダー",
+        "all": "すべてのプロバイダー"
+      },
+      "enforcement": "上限到達時",
+      "enforcements": {
+        "lock": "新規サーバーをロック",
+        "warn": "警告のみ"
+      },
+      "shown": "表示中: {{budget}}",
+      "blocking": "新規サーバーをブロック中: {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "見積もり {{hourly}}/時、月額約 {{monthly}}",
+      "headroom": "予算の余裕: 残り {{remaining}}",
+      "exceeds": "このサイズは予算を超えます(残り {{remaining}})。小さいサイズを選ぶか上限を上げてください。",
+      "warnOver": "このサイズは予算を超えます(残り {{remaining}})。この予算は警告のみのため、作成できます。",
+      "refusedTitle": "支出予算によりこのサーバーは拒否されました",
+      "openBudget": "プロバイダーの予算を開く",
+      "otherScope": "このサイズは、あなたのサーバーを対象としない予算を超えます（残り {{remaining}}）。そのまま作成できます。"
+    },
+    "rowActions": {
+      "confirmGone": "消滅を確認",
+      "confirmTitle": "\"{{name}}\" が存在しないことを確認しますか？",
+      "confirmBody": "このサーバーが存在するかプロバイダーに問い合わせます。存在しない場合のみ予算が解放されます。",
+      "consoleChecked": "プロバイダーのコンソールを確認し、該当するサーバーがないことを確認しました",
+      "released": "\"{{name}}\" を予算から解放しました。",
+      "stillExists": "サーバー \"{{name}}\" はまだ存在するため、予算に計上され続けます。解放するには破棄してください。",
+      "destroy": "破棄",
+      "destroyTitle": "\"{{name}}\" を破棄しますか？",
+      "destroyBody": "プロバイダー上のサーバーを完全に削除し、予算を解放します。元に戻せません。",
+      "destroyConfirm": "サーバーを破棄",
+      "destroying": "破棄しています...",
+      "destroyed": "サーバー \"{{name}}\" を破棄しました。",
+      "force": "ノードでワークロードが実行中でも破棄する",
+      "checking": "確認しています..."
+    }
   }
 }

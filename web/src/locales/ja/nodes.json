@@ -73,36 +73,6 @@
     },
     "afterRunLive": "新しいマシンでコマンドを実行してください。エージェントがこのコントロールプレーンに接続すると、すぐに進捗が下に表示されます。"
   },
-  "move": {
-    "trigger": "移動",
-    "title": "「{{name}}」を別のノードに移動",
-    "descriptionApp": "移動は各ステップで検証され、移動先がアプリを実行できない場合は、自動でロールバックされます。移動先が起動するまで、トラフィックは保留されます。",
-    "descriptionDatabase": "データベースとそのデータボリュームが移動先にコピーされ、検証されてから、古いコピーが停止されます。それを使うアプリは、その後に再起動されます。",
-    "targetLabel": "移動先",
-    "automatic": "自動(最も負荷の低い対象ノード)",
-    "controlPlane": "コントロールプレーン",
-    "cordoned": "隔離中",
-    "offline": "オフライン",
-    "noTargets": "移動先にできるほかのノードがありません。先にノードを追加してください。",
-    "statefulWarning": "{{name}}にはデータボリューム({{volumes}})があるため、コピー中は停止されます。ボリュームのサイズに応じて、ダウンタイムが長くなります。",
-    "statelessNote": "{{name}}は、移動先に配置され、検証されてから、古いコピーが停止されるため、ダウンタイムは発生しないはずです。",
-    "start": "移動",
-    "starting": "開始中...",
-    "moving": "移動中...",
-    "cancel": "キャンセル",
-    "close": "閉じる",
-    "done": "完了",
-    "toastSucceeded": "「{{name}}」を移動しました。",
-    "status": {
-      "running": "移動中",
-      "succeeded": "移動が完了しました",
-      "failed": "移動に失敗しました",
-      "rolled_back": "移動をロールバックしました"
-    },
-    "failedFallback": "移動が途中で失敗しました。失敗したフェーズを、上のステップで確認してください。",
-    "rolledBackHint": "{{name}}は、まだ元のノードにあります。上のエラーを修正してから、もう一度移動してください。",
-    "failedHint": "移動は、失敗とマークされたフェーズで停止しました。原因を修正してから、もう一度移動を開始してください。"
-  },
   "phase": {
     "preflight": "プリフライトチェック",
     "prepull": "ターゲットノードでイメージを事前取得",
@@ -177,6 +147,16 @@
         "failed": "失敗"
       },
       "back": "ノードのドレインに戻る"
+    },
+    "plan": {
+      "title": "すべての移動先",
+      "loading": "各項目の移動先を計算しています...",
+      "summary": "{{moves}} 件が移動、{{stays}} 件が残ります",
+      "colItem": "項目",
+      "colTo": "移動先",
+      "staysHint": "残る項目はこのノードで動き続け、ノードは引き続き隔離されたままです。",
+      "empty": "このノードには何も配置されていません。",
+      "failed": "プランを読み込めませんでした。それでもドレインは実行できます。"
     }
   },
   "drains": {
@@ -366,6 +346,7 @@
   "list": {
     "title": "ノード",
     "tableLabel": "ノード",
+    "cardTitle": "サーバー",
     "description": "このコントロールプレーンが、アプリとデータベースを配置するサーバーです。",
     "help": "マルチノードのガイド",
     "count_other": "ノード{{count}}件",
@@ -380,7 +361,12 @@
     "agentUnknown": "不明",
     "resourceCount_other": "リソース{{count}}件",
     "emptyTitle": "サーバーは1台です",
-    "emptyDescription": "すべてが、コントロールプレーンをホストしているマシンで動作しています。サーバーを追加すると、アプリとデータベースをマシン間で分散したり、ビルドを本番から切り離したり、このマシンのサイズを変えずに容量を追加したりできます。"
+    "emptyDescription": "すべてが、コントロールプレーンをホストしているマシンで動作しています。サーバーを追加すると、アプリとデータベースをマシン間で分散したり、ビルドを本番から切り離したり、このマシンのサイズを変えずに容量を追加したりできます。",
+    "icon": "サーバー",
+    "addServer": "サーバーを追加",
+    "addAnother": "別のサーバーを追加",
+    "thisMachine": "このマシン",
+    "agentBuiltIn": "内蔵"
   },
   "status": {
     "pending": "保留中",
@@ -394,7 +380,10 @@
     "gpuFree": "GPU 空き{{free}}/{{total}}",
     "outdated": "エージェントが古い",
     "outdatedHint": "サポートされるエージェントの最小バージョンは{{min}}です",
-    "actions": "{{name}}の操作"
+    "actions": "{{name}}の操作",
+    "healthLabel": "{{name}} の状態: {{status}}",
+    "healthPressure": "高負荷",
+    "worker": "ワーカー"
   },
   "cordon": {
     "trigger": "隔離",
@@ -599,81 +588,6 @@
     "revokeAll": "すべて失効",
     "revoked_other": "参加トークン{{count}}件を失効しました"
   },
-  "capacity": {
-    "title": "キャパシティ",
-    "freeSpace": "空き容量",
-    "waiting": "このノードからの最初のホストの測定値を待っています。",
-    "noReading": "測定値なし",
-    "freePct": "{{pct}}%が空き",
-    "usedPct": "{{pct}}%を使用",
-    "metrics": {
-      "disk": "ディスク",
-      "inodes": "inode",
-      "memory": "メモリ",
-      "swap": "スワップ"
-    },
-    "levels": {
-      "warn": "低",
-      "critical": "危険"
-    },
-    "blocked": "このノードでの新しいビルドとデプロイはブロックされています: {{reason}}。実行中のバージョンは、配信を続けます。ブロックを解除するには、容量を空けてください。",
-    "cleanupUnsupported": "クリーンアップは、現在コントロールプレーンのノードでのみ実行できます。このノードで、直接容量を空けてください。",
-    "dialogTitle": "容量を空ける",
-    "dialogBody": "削除される内容を確認してください。ロールバック用のイメージとボリュームは、削除されません。",
-    "scanning": "ノードをスキャン中...",
-    "neverRemoved": "削除されません",
-    "more": "ほか{{count}}件",
-    "cancel": "キャンセル",
-    "confirm": "{{size}}を空ける",
-    "freeing": "空けています...",
-    "freed": "{{size}}を空けました",
-    "classes": {
-      "dangling_images": {
-        "title": "ダングリングイメージ",
-        "hint": "どのコンテナも使っていない、タグのないイメージレイヤーです。"
-      },
-      "build_cache": {
-        "title": "ビルドキャッシュ",
-        "hint": "保持期間を過ぎたか、予算を超えた、未使用のビルドキャッシュです。"
-      },
-      "stopped_containers": {
-        "title": "停止中のコンテナ",
-        "hint": "どのアプリももう必要としていない、終了したコンテナです。"
-      },
-      "rollback_images": {
-        "title": "ロールバック用に保持するイメージ",
-        "hint": "ロールバックで必要になる可能性のある、タグ付きのイメージです。"
-      },
-      "orphaned_volumes": {
-        "title": "孤立したボリューム",
-        "hint": "確認用の表示のみです。ここからボリュームが削除されることはありません。"
-      }
-    },
-    "settings": "しきい値と自動クリーンアップ",
-    "settingsHint": "空欄にすると、コントロールプレーンの既定値を使います。ディスク、inode、メモリの値は空きの割合で、スワップは使用率です。",
-    "useDefault": "既定値",
-    "fields": {
-      "diskWarn": "ディスクの警告(空き%)",
-      "diskCrit": "ディスクの危険(空き%)",
-      "inodeWarn": "inodeの警告(空き%)",
-      "inodeCrit": "inodeの危険(空き%)",
-      "memWarn": "メモリの警告(利用可能%)",
-      "memCrit": "メモリの危険(利用可能%)",
-      "swapWarn": "スワップの警告(使用%)",
-      "swapCrit": "スワップの危険(使用%)"
-    },
-    "autoClean": "自動クリーンアップ",
-    "autoCleanHint": "このノードの空き容量が少なくなると、ダングリングイメージ、未使用のビルドキャッシュ、停止中のコンテナを、自動で削除します。既定ではオフです。",
-    "save": "保存",
-    "saving": "保存中...",
-    "saved": "キャパシティの設定を保存しました",
-    "history": "クリーンアップの履歴",
-    "noRuns": "クリーンアップは、まだありません。",
-    "triggers": {
-      "manual": "手動",
-      "auto": "自動"
-    }
-  },
   "failure": {
     "title": "障害への対応",
     "description": "このノードに、到達できない状態が続いた場合の動作です。ステートレスなアプリは、正常なノードへ移動できます。ノードローカルのデータを持つアプリとデータベースは、自動では移動しません。",
@@ -712,6 +626,8 @@
       "wait": "ノードの復帰を待機中",
       "restore": "別のノードに配置されました。そこで、バックアップからデータをリストアしてください。"
     },
+    "manualWarning": "このサーバーが停止しても、何も自動では移動しません。",
+    "enableAuto": "ステートレスなアプリを自動で移動する",
     "markLost": "ノードを喪失とマーク",
     "lostTitle": "このノードを喪失とマークしますか?",
     "lostDescription": "ステートレスなアプリは、ただちに正常なノードへ移動します。ノードローカルのデータを持つものは、あなたが判断するまで、そのままです。ノードが復帰した場合は、古いコピーが停止されます。",
@@ -1011,85 +927,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "API署名キー、リージョン、コンパートメント、サブネット。",
-    "form": {
-      "intro": "1つのコンパートメントでインスタンスを管理できるユーザーのAPI署名キーです。サーバーの作成と確認にのみ使います。",
-      "tenancy": "テナンシーOCID",
-      "user": "ユーザーOCID",
-      "fingerprint": "キーのフィンガープリント",
-      "region": "リージョン",
-      "compartment": "コンパートメントOCID",
-      "compartmentHelp": "既定はテナンシー(ルートコンパートメント)です。",
-      "subnet": "サブネットOCID",
-      "key": "秘密鍵 (PEM)",
-      "keyFile": "ファイルから読み込む",
-      "keyHelp": "ブラウザには保存されず、保存後は二度と表示されません。",
-      "keyStored": "キーは保存済みです。置き換えるには新しいキーを貼り付けてください。",
-      "keyStoredHelp": "保存済みのキーは表示されません。置き換えるには新しいキーを貼り付けてください。",
-      "permissionsTitle": "最小権限",
-      "permissions": "コンパートメント内でinstance-familyの管理とvirtual-network-familyの使用、イメージとコンパートメントの読み取りが必要です。専用のユーザーとキーを使ってください。",
-      "testAndConnect": "テストして接続",
-      "test": "接続をテスト",
-      "testing": "テスト中...",
-      "testStored": "保存済みの接続をテスト",
-      "saving": "保存中...",
-      "saved": "{{provider}}の認証情報を保存しました。",
-      "disconnect": "切断",
-      "confirmDisconnect": "切断を確認",
-      "disconnected": "{{provider}}を切断しました。",
-      "howTitle": "これらの値の入手方法",
-      "how1": "Oracleコンソールでプロフィール、APIキー、APIキーの追加の順に開きます。",
-      "how2": "秘密鍵をダウンロードし、最後に表示される設定スニペットをコピーします。",
-      "how3": "スニペットを下に貼り付け、鍵を読み込みます。専用ユーザーを使ってください。",
-      "configTitle": "OCI設定を貼り付け",
-      "configFile": "設定ファイルを読み込む",
-      "configHelp": "~/.oci/config の [DEFAULT] ブロックを貼り付けます。このブラウザ内でのみ読み取られます。",
-      "detected": "検出: テナンシー {{tenancy}}、リージョン {{region}}",
-      "edit": "編集",
-      "done": "完了",
-      "missing": "設定に見つかりません: {{fields}}",
-      "manualHelp": "下に値を入力してください。",
-      "keyFromConfig": "設定は {{path}} を指しています。そのファイルをここで読み込んでください。",
-      "advanced": "詳細設定",
-      "advancedHint": "コンパートメント(任意)",
-      "advancedHintServers": "コンパートメントとサブネット(サーバー作成にはサブネットが必要)",
-      "subnetHelp": "サーバーの作成に必要です。コンパートメント内のサブネットを使います。",
-      "subnetOptional": "任意。サーバーを作成するときのみ必要です。",
-      "subnetNeeded": "サーバーを作成するには詳細設定でサブネットを追加してください。",
-      "errors": {
-        "tenancy": "ocid1.tenancy で始まるIDが必要です。",
-        "user": "ocid1.user で始まるIDが必要です。",
-        "fingerprint": "aa:bb:cc:... の形式の16組の16進数が必要です。",
-        "region": "us-phoenix-1 のようなリージョンが必要です。",
-        "compartment": "ocid1.compartment で始まるIDが必要です。",
-        "subnet": "ocid1.subnet で始まるIDが必要です。",
-        "key": "PEM形式の秘密鍵が必要です。"
-      }
-    },
-    "wizard": {
-      "title": "APIキーのガイド付き設定",
-      "intro": "OracleはCompute APIへのサインインを提供していないため、権限を絞ったAPIキーで接続します。キーペアはこのブラウザ内で作成され、秘密鍵は下の認証情報の保存時にのみ送信されます。",
-      "keyTitle": "1. キーペアを作成",
-      "generate": "キーペアを生成",
-      "regenerate": "新しいペアを生成",
-      "generating": "生成中...",
-      "use": "フォームでキーを使う",
-      "used": "キーをフォームに入力済み",
-      "failed": "このブラウザではキーを生成できませんでした。HTTPSまたはlocalhostで最新のブラウザを使ってください。",
-      "consoleSteps": "Oracleコンソールで、プロファイル、APIキー、APIキーの追加、公開キーの貼付けの順に開き、これを貼り付けます。",
-      "publicKey": "公開キー",
-      "fingerprint": "フィンガープリント",
-      "privateNote": "秘密鍵は表示されません。下のフォームに入力され、使用後はこの補助から消去されます。保持するには認証情報を保存してください。",
-      "policyTitle": "2. 権限を絞ったポリシーを作成",
-      "policyNote": "専用グループの専用ユーザーに、1つのコンパートメントに対する次の文だけを付与します。テナンシーレベルの権限はありません。",
-      "cliNote": "OCI CLIでの同じ設定:",
-      "copy": "コピー",
-      "copied": "コピーしました",
-      "checkTitle": "3. 接続を確認",
-      "check": "接続を確認",
-      "checking": "確認中...",
-      "checkNeedsSave": "先に認証情報を保存してから確認してください。",
-      "checkOk": "接続しました。利用可能なリージョン: {{total}}"
-    },
     "sizes": {
       "flex": "フレキシブルシェイプ",
       "preset": "{{ocpus}} OCPU、{{memory}} GB",
@@ -1104,23 +941,6 @@
       "micro": "マイクロシェイプの上限を超えます。{{setting}} を引き上げてください。",
       "paidShape": "このシェイプは枠の上限の対象外で、課金される可能性があります。使うには {{setting}} をオンにしてください。",
       "unknownPrice": "Oracleがこのシェイプの価格を提供しないため、価格上限を確認できません。許可するには {{setting}}(または provision.allow_unknown_price)をオンにしてください。"
-    },
-    "session": {
-      "modeLabel": "認証情報の種類",
-      "modeKey": "APIキー",
-      "modeSession": "ブラウザセッション(テスト用、数時間で失効)",
-      "intro": "APIキーを作らず、ブラウザでログインします。セッションは数時間で切れるため、テスト専用です。",
-      "command": "お使いのコンピューターでこのコマンドを実行",
-      "commandHelp": "ブラウザでログインし、~/.oci にトークンファイルと秘密鍵ファイルを書き出します。",
-      "profile": "プロファイル設定(任意)",
-      "profileHelp": "~/.oci/config の tenancy と region の行を貼り付けます。それ以外は読み取りません。",
-      "token": "セキュリティトークンファイルの内容",
-      "key": "セッション秘密鍵ファイルの内容",
-      "keyHelp": "一度だけ送信され、暗号化して保存され、再表示されません。",
-      "check": "セッションを確認",
-      "connect": "接続",
-      "expires": "セッションの有効期限: {{when}}",
-      "saved": "{{provider}} をブラウザセッションで接続しました"
     }
   },
   "builderTrust": {
@@ -1160,7 +980,6 @@
     "tipLabel": "ビルダーについて",
     "tip": "ビルダーはこのサーバーのイメージビルドを実行し、デプロイを軽く保ちます。各アプリのビルド設定で、使うビルダーを選べます。",
     "addButton": "ビルダーを追加",
-    "empty": "ビルダーはまだありません。このサーバーのビルドを担当させるノートパソコンや余裕のあるマシンを追加してください。",
     "col": {
       "name": "ビルダー",
       "status": "状態",
@@ -1169,7 +988,8 @@
       "lastSeen": "最終確認",
       "builds": "ビルド",
       "avg": "平均ビルド時間",
-      "pressure": "負荷"
+      "pressure": "負荷",
+      "lastBuild": "最後のビルド"
     },
     "buildsNow": "{{used}} / {{total}}",
     "never": "なし",
@@ -1192,13 +1012,31 @@
       "once": "表示は一度だけです。今すぐコピーしてください。",
       "done": "完了",
       "waiting": "ビルダーの接続を待っています...",
-      "joined": "{{name}} が接続しました。ビルドの準備ができています。"
+      "joined": "{{name}} が接続しました。ビルドの準備ができています。",
+      "explainer": "一度だけ使え、表示も一度だけです。個人ビルダーは、環境が許可しない限り本番には使われません。",
+      "back": "戻る",
+      "continue": "次へ",
+      "open": "ビルダーを開く",
+      "expiresIn": "あと {{time}} で期限切れ",
+      "expired": "トークンの期限が切れました。戻って新しく作成してください。",
+      "sceneLabel": "お使いのマシンがこのサーバーに接続中",
+      "steps": {
+        "choose": "マシンを選択",
+        "prereq": "前提条件を確認",
+        "token": "参加トークンを作成",
+        "run": "マシンで実行"
+      },
+      "prereq": {
+        "intro": "ダッシュボードからはまだマシンが見えません。各行をマシン上で実行し、失敗したら直してください。",
+        "cli": "{{cli}} CLI をインストール済み",
+        "lima": "Lima をインストール済み",
+        "docker": "Docker をインストール済み",
+        "runCheck": "{{name}} の確認コマンド"
+      },
+      "newCommand": "新しいコマンドを作成"
     },
     "tierFor": "{{name}} のティア",
     "activeBuilds": "{{active}} 件ビルド中",
-    "slotsTotal": "{{total}} スロット",
-    "emptyTipLabel": "ビルダーの追加について",
-    "emptyTip": "ビルドを担当させるマシンで、コマンドを一つ実行してください。接続するとこのページが更新されます。トークンは一度だけ使えます。",
     "avg": "平均 {{value}}",
     "load": "ビルドスロット {{total}} 件中 {{used}} 件使用中",
     "status": {
@@ -1242,6 +1080,27 @@
       "failed": "失敗",
       "agent": "エージェント {{value}}",
       "acceptsApps": "このノードはアプリも実行しているため、ここでは一時停止できません。"
+    },
+    "countLabel_other": "ビルダー {{count}} 台",
+    "emptyHeadline": "このサーバーの外でビルド",
+    "emptyHelper": "ノート PC や余っているマシンを追加",
+    "addAnother": "別のビルダーを追加",
+    "noBuildYet": "ビルドはまだありません",
+    "loadFailed": "ビルダーを読み込めませんでした。",
+    "addMachine": "ビルドマシンを追加",
+    "addMachineHint": "ビルドがこのサーバーから分離され、デプロイは速いままです。",
+    "local": {
+      "cores_one": "{{count}} コア",
+      "cores_other": "{{count}} コア",
+      "lastBuild": "前回のビルド {{when}}: {{app}}",
+      "noBuild": "ビルドはまだありません",
+      "status": {
+        "ready": "準備完了",
+        "busy": "ビルド中",
+        "pressure": "高負荷",
+        "draining": "ドレイン中",
+        "offline": "オフライン"
+      }
     }
   },
   "installAgent": {
@@ -1393,6 +1252,7 @@
     "topError": "アプリの CPU を読み込めませんでした。",
     "topEmpty": "このノードのアプリはまだ CPU を報告していません。",
     "hostLine": "ホスト使用 {{busy}}、スチール {{steal}}",
+    "stealLine": "スチール {{steal}}",
     "alertsTitle": "CPU アラート",
     "alertsHint": "組み込みアラートはすべてのサーバーとアプリが対象です。スイッチで無効にできます。",
     "alertsError": "組み込みアラートを読み込めませんでした。",
@@ -1465,5 +1325,157 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "最後の起動 {{at}}",
     "target": "{{mac}} を起動します"
+  },
+  "sshFailure": {
+    "auth": "サーバーが SSH キーまたはパスワードを拒否しました。ユーザー名と、キーが authorized_keys にあるかを確認してください。",
+    "unreachable": "コントロールプレーンがサーバーの SSH ポートに接続できませんでした。アドレス、ポート、ファイアウォールを確認してください。",
+    "hostKey": "検証後にサーバーのホストキーが変わりました。再試行する前に、サーバーの管理者に新しいキーを確認してください。",
+    "os": "このサーバーは Linux ではありません。参加できるのは Linux サーバーのみです。",
+    "arch": "このサーバーの CPU はサポートされていません。amd64 または arm64 のサーバーを使ってください。",
+    "systemd": "この Linux ディストリビューションには systemd がありません。Ubuntu や Debian など systemd ベースのものを使ってください。",
+    "docker": "サーバーに Docker をインストールまたは起動できませんでした。原因は通常 Docker サービスのログにあります。",
+    "sudo": "SSH ユーザーはパスワードなしで sudo を実行できません。root を使うか、このユーザーにパスワードなしの sudo を許可してください。",
+    "enrollTimeout": "サーバーのセットアップは完了しましたが、エージェントが接続しませんでした。このコントロールプレーンのアドレスに到達できるか確認してください。",
+    "tryCommand": "確認するには、お使いのコンピューターで次を実行してください。",
+    "fallback": "プロビジョニングに失敗しました。"
+  },
+  "empty": {
+    "title": "最初のサーバーを接続",
+    "body": "マシン、クラウドアカウント、クラスターを接続して、アプリを配置します。",
+    "connect": "接続",
+    "riderLabel": "{{brand}} を接続",
+    "sceneLabel": "接続できるサーバーの種類の軌道",
+    "add": "サーバーを追加",
+    "cloudLink": "クラウドを接続",
+    "tilesLabel": "サーバーの接続方法",
+    "tile": {
+      "ssh": "SSH 経由の Linux",
+      "command": "コマンドを貼り付け",
+      "cloud": "クラウド VM",
+      "build": "ビルドマシン",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "wizard": {
+    "title": "サーバーを追加",
+    "step1Title": "何を接続しますか?",
+    "step1Description": "サーバーの場所を選びます。確定するまで何も作成されません。",
+    "stepsLabel": "サーバー追加の手順",
+    "stepOf": "手順 {{current}} / {{total}}",
+    "steps": {
+      "choose": "選択",
+      "prepare": "準備",
+      "review": "確認",
+      "connect": "接続"
+    },
+    "groups": {
+      "linux": "お持ちの Linux サーバー",
+      "cloud": "クラウド VM",
+      "build": "ビルドマシン",
+      "kubernetes": "Kubernetes クラスター"
+    },
+    "buildTitle": "ビルドマシンを追加",
+    "buildHint": "別のマシンでイメージをビルドします。ビルダーの設定を開きます。",
+    "k8sTitle": "Kubernetes クラスターを接続",
+    "k8sHint": "既存のクラスターを管理下に置きます。",
+    "cloud": {
+      "back": "戻る",
+      "continue": "次へ",
+      "chooseRegion": "リージョンを選択",
+      "selectRegion": "リージョンを選択",
+      "regionRequired": "続行するにはリージョンを選択してください。",
+      "chooseSize": "サイズを選択",
+      "sizeRequired": "続行するにはサイズを選択してください。",
+      "pricingVaries": "料金は変動します。プロバイダーのコンソールで確認してください",
+      "perMonth": "/月",
+      "nameAndRole": "名前と役割",
+      "nameRule": "名前は小文字で始め、小文字、数字、ハイフンのみを使用してください。",
+      "name": "名前",
+      "nameHint": "使用できるのは小文字、数字、ハイフンのみです。",
+      "role": "役割",
+      "roleGeneral": "一般",
+      "roleBuild": "ビルド",
+      "controlPlane": "コントロールプレーンのアドレス",
+      "controlPlaneHint": "新しいサーバーがこのコントロールプレーンに接続するためのホストとポート。既定はポート 9443 です。",
+      "allowSshInbound": "SSH の受信を許可（任意。オフはこのプラットフォームの既定の、受信ポートなしに合わせます）",
+      "confirm": "確認",
+      "creating": "作成中...",
+      "create": "作成",
+      "summaryProvider": "プロバイダー",
+      "summaryRegion": "リージョン",
+      "summarySize": "サイズ",
+      "summaryName": "名前",
+      "summaryRole": "役割",
+      "sshInbound": "SSH 受信",
+      "sshAllowed": "許可",
+      "sshOff": "オフ (既定)",
+      "creatingNode": "ノードを作成中",
+      "creatingNodeBody": "数分かかる場合があります。サーバーが起動し、必要に応じて Docker をインストールしてから、このコントロールプレーンに登録されます。",
+      "viewNode": "ノードを表示",
+      "startOver": "最初からやり直す",
+      "reviewRetry": "確認してやり直す",
+      "closeKeepsProvisioning": "閉じる (プロビジョニングは継続)",
+      "provisionFailed": "プロビジョニングに失敗しました。",
+      "inProgress": "進行中",
+      "stage": {
+        "creating": "サーバーを作成中",
+        "booting": "起動中",
+        "enrolling": "登録中",
+        "ready": "準備完了"
+      }
+    },
+    "ssh": {
+      "title": "SSH で接続中",
+      "progressBody": "数分かかる場合があります。接続し、リモートホストを検出し、必要に応じて Docker をインストールしてから、このコントロールプレーンに登録します。",
+      "done": "完了",
+      "tryAgain": "再試行",
+      "closeKeepsProvisioning": "閉じる (プロビジョニングは継続)",
+      "connectTitle": "SSH で接続",
+      "header": "既存のマシンに SSH でノードエージェントをインストールして追加します。認証情報はこのインストールに一度だけ使われ、保存されません。",
+      "host": "ホスト",
+      "port": "ポート",
+      "username": "ユーザー名",
+      "privateKey": "秘密鍵",
+      "passphrase": "パスフレーズ (任意)",
+      "password": "パスワード",
+      "credentialHint": "この認証済み接続で一度だけ送信され、保存されません。",
+      "name": "名前",
+      "nameHint": "使用できるのは小文字、数字、ハイフンのみです。",
+      "role": "役割",
+      "roleGeneral": "一般",
+      "roleBuild": "ビルド",
+      "controlPlane": "コントロールプレーンのアドレス",
+      "controlPlaneHint": "追加されたマシンがこのコントロールプレーンに接続するためのホストとポート。既定はポート 9443 です。",
+      "back": "戻る",
+      "connecting": "接続中...",
+      "connectAction": "接続",
+      "fillIn": "ユーザー、小文字の名前、認証情報、コントロールプレーンのアドレスを入力してください。",
+      "detected": "検出",
+      "inProgress": "進行中",
+      "stage": {
+        "connecting": "接続中",
+        "detecting": "ホストを検出中",
+        "installing": "エージェントをインストール中",
+        "enrolling": "登録中",
+        "ready": "準備完了"
+      }
+    },
+    "stepSkipped": "この方法では不要"
+  },
+  "companion": {
+    "title": "サーバーをさらに接続",
+    "label": "サーバーを接続する方法"
+  },
+  "localHost": {
+    "description": "Levelrail 本体が動作しているサーバーです。",
+    "online": "オンライン",
+    "usage": "現在の使用状況",
+    "manage": "このサーバーを管理",
+    "updates": "アップデート",
+    "cleanup": "ディスクのクリーンアップ",
+    "status": "システムの状態",
+    "amount": "{{used}} / {{total}}",
+    "memory": "メモリ",
+    "disk": "ディスク"
   }
 }

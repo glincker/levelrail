@@ -9,6 +9,7 @@ import {
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { SkeletonTile, Sparkline } from '@/components/kit'
 import { TONE, type Tone } from '../kit/tone'
 import { cn } from '@/lib/utils'
@@ -62,63 +63,75 @@ function Bar({
   )
 }
 
+// One shared row grid: fixed label column, right aligned unsplittable value,
+// bar below, so every card lines up across a grid row.
+const GAUGE_ROW =
+  'grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-xs'
+
 function Gauge({
   label,
   value,
   detail,
+  hint,
 }: {
   label: string
-  value: number
+  value?: number
   detail: string
+  hint?: string
 }) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="tabular-nums text-foreground">{detail}</span>
+    <div className={GAUGE_ROW}>
+      <TruncatedText text={label} className="text-muted-foreground" />
+      <span
+        title={hint}
+        className="text-right whitespace-nowrap tabular-nums text-foreground"
+      >
+        {detail}
+      </span>
+      <div className="col-span-2 h-1.5">
+        {value === undefined ? null : (
+          <Bar value={value} tone={gaugeTone(value)} label={label} />
+        )}
       </div>
-      <Bar value={value} tone={gaugeTone(value)} label={label} />
     </div>
   )
 }
 
-function HostCard({ host }: { host: HostGauge }) {
+export function HostCard({ host }: { host: HostGauge }) {
   const { t } = useTranslation('dashboard')
   const cpuRatio = host.cpu?.cores
     ? ratio(host.cpu.percent / 100, host.cpu.cores)
     : undefined
   return (
     <div className={cn('space-y-3 p-4', FLOATING_CARD)}>
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="truncate text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
-          {host.name}
-        </h3>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+        <TruncatedText
+          as="h3"
+          text={host.name}
+          className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)"
+        />
         {host.isLocal ? (
-          <span className="text-xs text-muted-foreground">
+          <Badge variant="outline" className="shrink-0 whitespace-nowrap">
             {t('resources.controlPlane')}
-          </span>
+          </Badge>
         ) : null}
       </div>
       {host.cpu ? (
-        cpuRatio !== undefined ? (
-          <Gauge
-            label={t('resources.cpu')}
-            value={cpuRatio}
-            detail={t('resources.cpuOfCores', {
-              percent: formatCpuNumber(host.cpu.percent),
-              cores: host.cpu.cores,
-            })}
-          />
-        ) : (
-          <div className="flex items-baseline justify-between text-xs">
-            <span className="text-muted-foreground">{t('resources.cpu')}</span>
-            <span className="tabular-nums">
-              {t('resources.cpuContainers', {
-                percent: formatCpuNumber(host.cpu.percent),
-              })}
-            </span>
-          </div>
-        )
+        <Gauge
+          label={t('resources.cpu')}
+          value={cpuRatio}
+          detail={
+            host.cpu.cores
+              ? t('resources.cpuOfCores', {
+                  percent: formatCpuNumber(host.cpu.percent),
+                  cores: host.cpu.cores,
+                })
+              : `${formatCpuNumber(host.cpu.percent)}%`
+          }
+          hint={t('resources.cpuContainers', {
+            percent: formatCpuNumber(host.cpu.percent),
+          })}
+        />
       ) : null}
       {host.memory ? (
         <Gauge
@@ -197,7 +210,7 @@ function MemoryStack({ breakdown }: { breakdown: MemoryBreakdown }) {
     breakdown.totalBytes,
   )
   return (
-    <div className="space-y-2">
+    <div className={cn('flex-1 space-y-3 p-4', FLOATING_CARD)}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
           {t('resources.memoryBreakdown')}
@@ -264,9 +277,11 @@ function ConsumerRow({
         aria-label={t(`resources.kind.${c.kind}`)}
         className="size-5 shrink-0 text-muted-foreground"
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {c.name}
-      </span>
+      <TruncatedText
+        as="span"
+        text={c.name}
+        className="min-w-0 flex-1 truncate text-sm font-medium"
+      />
       {c.kind === 'other' ? (
         <Badge variant="warning">{t('resources.notManaged', { brand })}</Badge>
       ) : null}
@@ -302,7 +317,7 @@ function ConsumerRow({
     </>
   )
   const cls =
-    'flex items-center gap-3 px-3 py-2 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none'
+    'flex items-center gap-3 px-4 py-2 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none'
   if (c.kind === 'other') {
     return (
       <Link to="/settings/containers" className={cls}>
@@ -335,8 +350,8 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
       : first.cpuPercent
     : 0
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+    <div className={cn('flex flex-col', FLOATING_CARD)}>
+      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
           {t('resources.topConsumers')}
         </h3>
@@ -350,9 +365,13 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
               key={s}
               type="button"
               size="sm"
-              variant={sort === s ? 'secondary' : 'ghost'}
+              variant="ghost"
               aria-pressed={sort === s}
-              className="h-6 px-2 text-xs"
+              className={cn(
+                'h-6 max-sm:-my-1 max-sm:h-8 border border-transparent px-2 text-xs hover:bg-muted/50',
+                sort === s &&
+                  'border-state-accent bg-state-selected text-foreground',
+              )}
               onClick={() => {
                 setSort(s)
               }}
@@ -362,9 +381,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
           ))}
         </div>
       </div>
-      <ul
-        className={cn('divide-y divide-border overflow-hidden', FLOATING_CARD)}
-      >
+      <ul className="divide-y divide-border border-t border-border">
         {shown.map((c) => (
           <li key={`${c.kind}:${c.name}`}>
             <ConsumerRow c={c} max={max} sort={sort} />
@@ -376,6 +393,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
           type="button"
           size="sm"
           variant="ghost"
+          className="m-1 self-start"
           onClick={() => {
             setAll((v) => !v)
           }}
@@ -403,33 +421,53 @@ export function ResourcesView({ data }: { data: DashboardResources }) {
     data.consumers.length === 0 &&
     data.breakdown === undefined
   if (empty) return null
+  const single = data.gauges.length === 1
+  const ranked = rankConsumers(data.consumers, 'memory').length > 0
+  const hosts = data.gauges.map((g) => <HostCard key={g.id} host={g} />)
+  const memory = data.breakdown ? (
+    <MemoryStack breakdown={data.breakdown} />
+  ) : null
+  // With one server its card stacks over the breakdown so no column is left empty.
+  const aside = single || memory
   return (
-    <section aria-label={t('resources.title')} className="space-y-4">
+    <section aria-label={t('resources.title')} className="@container space-y-3">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
           {t('resources.title')}
         </h2>
-        {data.databaseCount > 0 ? (
-          <Link
-            to="/databases"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            {t('resources.databasesLine', { count: data.databaseCount })}
-          </Link>
-        ) : null}
-      </div>
-      {data.gauges.length > 0 ? (
-        <div className="space-y-2">
+        <div className="flex items-baseline gap-3 text-xs text-muted-foreground">
           <InstanceWideLabel />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 @4xl:grid-cols-4">
-            {data.gauges.map((g) => (
-              <HostCard key={g.id} host={g} />
-            ))}
-          </div>
+          {data.gauges.length > 0 ? (
+            <span>
+              {t('resources.serversLine', { count: data.gauges.length })}
+            </span>
+          ) : null}
+          {data.databaseCount > 0 ? (
+            <Link to="/databases" className="hover:text-foreground">
+              {t('resources.databasesLine', { count: data.databaseCount })}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      {!single && data.gauges.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-3">
+          {hosts}
         </div>
       ) : null}
-      {data.breakdown ? <MemoryStack breakdown={data.breakdown} /> : null}
-      <TopConsumers consumers={data.consumers} />
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-3',
+          aside && ranked && '@3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+        )}
+      >
+        {aside ? (
+          <div className="flex min-w-0 flex-col gap-3">
+            {single ? hosts : null}
+            {memory}
+          </div>
+        ) : null}
+        <TopConsumers consumers={data.consumers} />
+      </div>
     </section>
   )
 }

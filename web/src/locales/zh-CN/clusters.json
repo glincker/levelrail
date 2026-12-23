@@ -7,7 +7,11 @@
     "description": "开启运行时设置 k8s.clusters_enabled 后才能连接集群。"
   },
   "empty": {
-    "description": "尚未连接任何集群。请在下方添加。"
+    "title": "连接你的第一个集群",
+    "description": "连接 EKS、GKE、AKS、k3s 或任意 Kubernetes 集群,即可部署并监控工作负载。",
+    "learn": "了解更多",
+    "sceneLabel": "可连接的集群类型",
+    "riderLabel": "连接 {{brand}}"
   },
   "privateApiBlocked": "私有和回环 API 地址已被阻止。如果集群位于你自己的网络，请通过运行时设置 k8s.allow_private_api 允许。",
   "adminWarning": "此凭据是集群管理员。建议改用限定在命名空间内的服务账号。",
@@ -63,11 +67,14 @@
     "untested": "未测试"
   },
   "list": {
-    "toggle": "显示 {{name}} 的节点和命名空间"
+    "toggle": "显示 {{name}} 的节点和命名空间",
+    "checked": "检查于 {{when}}",
+    "neverChecked": "尚未检查",
+    "healthLabel": "{{name}}:{{status}}"
   },
   "actions": {
-    "test": "测试",
-    "testing": "测试中",
+    "test": "立即检查",
+    "testing": "检查中",
     "disconnect": "断开连接",
     "disconnectNamed": "断开 {{name}}"
   },
@@ -475,5 +482,17 @@
         "other": "Relay error: {{class}}"
       }
     }
-  }
+  },
+  "wizard": {
+    "open": "连接集群",
+    "title": "连接集群",
+    "close": "关闭",
+    "phase": {
+      "choose": "位置",
+      "prepare": "详情",
+      "review": "验证",
+      "connect": "完成"
+    }
+  },
+  "retry": "重试"
 }

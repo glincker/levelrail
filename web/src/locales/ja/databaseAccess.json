@@ -48,7 +48,6 @@
       "disabled": "無効",
       "expired": "期限切れ"
     },
-    "connectionLimit": "上限 {{count}}",
     "unlimited": "上限なし",
     "never": "なし",
     "protectedNote": "プラットフォームのロールのため、ここでは変更できません",
@@ -125,6 +124,7 @@
     "expiredWaiting": "期限切れ、削除待ち"
   },
   "who": {
+    "loadFailed": "このデータベースにアクセスできるユーザーを読み取れませんでした: {{error}}",
     "tableLabel": "アクセスできるユーザー",
     "title": "このデータベースを管理できるユーザー",
     "description": "このプラットフォーム上で、自身の権限またはIAMポリシーによってこのデータベースに対する権限を持つユーザーとトークンです。",

@@ -99,7 +99,6 @@
     "hash": "计划哈希 {{hash}}",
     "close": "关闭",
     "git": "提交 {{sha}}",
-    "ciRun": "CI 运行",
     "loadFailed": "无法加载此修订。"
   },
   "diff": {

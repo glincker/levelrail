@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log/slog"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // RequestDrainer hands over and resets request activity accumulated since the
@@ -34,18 +36,11 @@ func (s *RequestSampler) SampleOnce(ctx context.Context, at time.Time) error {
 	return s.db.RecordRequests(ctx, s.src.DrainByApp(), at)
 }
 
-// Run samples every interval until ctx is cancelled.
+// Run samples every interval until ctx is cancelled. It schedules ticks on a timer and returns at once.
 func (s *RequestSampler) Run(ctx context.Context) {
-	ticker := time.NewTicker(s.interval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case now := <-ticker.C:
-			if err := s.SampleOnce(ctx, now.UTC().Truncate(time.Second)); err != nil && !errors.Is(err, context.Canceled) {
-				s.logger.ErrorContext(ctx, "request metrics sample failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, s.interval, s.interval, func(ctx context.Context) {
+		if err := s.SampleOnce(ctx, time.Now().UTC().Truncate(time.Second)); err != nil && !errors.Is(err, context.Canceled) {
+			s.logger.ErrorContext(ctx, "request metrics sample failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }

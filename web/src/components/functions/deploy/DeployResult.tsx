@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { functionsQueryOptions } from '../../../queries/functions'
 import { CopyButton } from '../FunctionTemplates'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const URL_POLL_INTERVAL_MS = 3_000
 
@@ -49,12 +50,13 @@ export function DeployResult({
         {t('deploy.result.title', { name })}
       </h3>
       <p className="flex items-start gap-2 text-sm">
-        <Status
+        <SpinIcon
+          icon={Status}
           aria-hidden="true"
           className={
             live || failed
               ? 'mt-0.5 size-4 shrink-0'
-              : 'mt-0.5 size-4 shrink-0 animate-spin motion-reduce:animate-none'
+              : 'mt-0.5 size-4 shrink-0 lr-spin'
           }
         />
         {message}

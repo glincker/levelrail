@@ -1,0 +1,27 @@
+api_version: 1
+name: scaleway
+display_name: Scaleway
+version: 0.1.0
+kind: cloud_provider
+publisher: GLINCKER
+description: Creates, reads and deletes Scaleway Instances with a per call API key.
+summary: European cloud with Instances billed by the hour.
+image: ghcr.io/glincker/levelrail-plugin-scaleway@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+contract_version: 2
+readiness:
+  capabilities:
+    - { id: servers_create_delete, needs: [InstancesFullAccess, BlockStorageFullAccess], unlocked_by: [InstancesFullAccess, BlockStorageFullAccess], checks: [probe_instance_read, probe_block_read, probe_instance_write] }
+    - { id: account_network_prepare, needs: [InstancesFullAccess], unlocked_by: [InstancesFullAccess], checks: [probe_group_read, probe_instance_write] }
+    - { id: sizes_prices, needs: [InstancesReadOnly], unlocked_by: [InstancesFullAccess], checks: [probe_sizes, probe_price] }
+    - { id: billing_read, needs: [BillingReadOnly], unlocked_by: [BillingReadOnly], checks: [probe_billing] }
+outbound_hosts:
+  - api.scaleway.com
+links:
+  docs_home: https://www.scaleway.com/en/docs/
+  console_home: https://console.scaleway.com/
+scopes: [InstancesFullAccess, BlockStorageFullAccess, ProjectReadOnly]
+credential_fields:
+  - { name: secret_key, label: Secret key, secret: true, required: true }
+  - { name: project_id, label: Project ID, required: true }
+  - { name: access_key, label: Access key }

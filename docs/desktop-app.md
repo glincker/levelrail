@@ -2,60 +2,65 @@
 title: "Desktop app"
 icon: "/assets/icons/download-simple.svg"
 sidebarTitle: "Desktop app"
-description: A small macOS and Windows app that watches your Levelrail servers from the tray and opens each dashboard in its own window. Built from the open repository, with unsigned CI builds.
+description: A macOS app for Apple silicon that runs Levelrail on your Mac, watches your other Levelrail servers from the menu bar and opens their dashboards.
 "og:url": "https://docs.levelrail.com/desktop-app"
 ---
 
-The desktop app is a thin native shell around your own Levelrail dashboard. The source lives in the `desktop/` folder of the repository and is one Tauri 2 codebase for macOS and Windows. This page describes what works today.
+The desktop app runs Levelrail on your Mac and keeps an eye on your other Levelrail servers from the menu bar. This page describes version 0.1.0.
 
-## What it does
+## Download
 
-- Adds a server profile from a URL. The URL must use `https`. Plain `http` is accepted only for `localhost` and `127.0.0.1`. A URL with a username or password is rejected, and only the origin (scheme, host, port) is kept.
-- Checks each profile against the server's public `/healthz` endpoint and shows the result as online, offline or unknown. An invalid certificate counts as offline and there is no way to bypass it.
-- Shows a tray icon (menu bar on macOS) whose color and menu reflect the worst status across your profiles. The menu has Open dashboard, a Server picker that chooses which profile Open uses (the choice lasts for the session), Profiles, Refresh now and Quit.
-- Opens the dashboard in an app window that loads the server's own origin. That window has no access to native commands: no capability is granted to remote pages, so scripts on the dashboard cannot call into the app.
-- Keeps navigation inside the profile's origin. Links to other sites, and pop-up windows, open in your default browser instead.
-- Sends a native notification when a profile changes between online and offline.
-- Checks for app updates when an update feed is configured (see Auto update below). With no feed configured it never contacts anything.
+Get version 0.1.0 from the [release page](https://github.com/glincker/levelrail/releases/tag/desktop/v0.1.0). It needs a Mac with Apple silicon and macOS 13 or later. There is no published Windows or Intel Mac build.
 
-Profiles are stored in a local file in the app data folder. It holds names and URLs only.
+The app is signed with an Apple Developer ID and notarized by Apple. Open the disk image and drag Levelrail into Applications. To check the download, compare it with the SHA-256 file on the same release page.
 
-## Auto update
+## This Mac
 
-Updates use the Tauri updater and are off until you set both variables below. The feed must be served over `https`, and every update is verified against the public key before it installs. When a newer version is found the tray menu shows an Install update entry and a notification appears once per version. No key is shipped in the repository.
+The app can set up and run Levelrail in a private Linux VM on your Mac, called This Mac. See [Desktop runtime](/desktop-runtime) for what the VM does. It is experimental.
 
-## Not included
+- Start and stop it from the app or the menu bar.
+- Deploy a folder or a starter app.
+- See apps, logs, variables, deployments and databases.
+- Opening the dashboard signs you in with a single use link, made from a password saved in your Keychain. Accounts with two-factor sign in as usual. You can require the password instead, in Settings.
 
+## Your other servers
 
-- No sign in handling beyond the dashboard's own login page. The app stores no credentials, tokens or cookies of its own.
-- No background polling. Status is checked at startup, when you add a profile, and when you press refresh.
-- No per-profile separation of cookies, no local VM control, no autostart.
-- No signing or notarization. CI builds an unsigned DMG (macOS) and NSIS installer (Windows) as workflow artifacts. They are not published as a download, and the OS will warn on first launch.
-- Not tested on Windows by hand. The Windows build is compiled and unit tested in CI only.
+- Add a server by URL. It must use `https`. Plain `http` is accepted only for `localhost`, `127.0.0.1` and `levelrail.localhost`. A URL with a username or password is rejected.
+- The app checks each server's public `/healthz` endpoint every 30 seconds and shows it as online, offline or unknown. An invalid certificate counts as offline, with no way to bypass it.
+- The menu bar icon shows the worst status across your servers, and you get a notification when a server goes online or offline.
+- A server's dashboard opens in your default browser.
+- To see a server's apps and databases in the app, pair with it. Approve the sign-in in your browser, or enter a pairing code from the dashboard's "Connect your CLI" card. The bundled command line tool keeps the token. The app renews it before it gets old, if the token is allowed to.
+- Disconnecting deletes the saved token from your Mac. The server accepts it until it expires or you revoke it there.
 
-## Build from source
+## Settings in the app
 
-You need a Rust toolchain. The shared logic (URL rules, profile store, health client, status model) is a plain library crate and its tests run without a GUI:
+You can have Levelrail open when you log in (it starts in the menu bar), and also start This Mac then. Both are off until you turn them on. The app can also tell you when a folder or starter run finishes, and can make a diagnostics file for a bug report. It does not send that file anywhere.
 
-```sh
-cd desktop
-cargo test -p levelrail-desktop-core
-```
+## Servers in the menu bar
 
-Building the app itself uses the Tauri 2 prerequisites for your platform:
+This is not in a published download yet. It is planned for version 0.2.0.
 
-```sh
-cd desktop
-cargo build -p levelrail-desktop
-```
+The menu bar lists the servers behind each Levelrail you have connected to the app, and behind This Mac while it is running. Each one shows its health: Online, Cordoned, Offline, Pending or Unknown.
 
-## Settings
+- Click a server to open its page in the dashboard.
+- A long list is cut at 15 servers. The last entry opens the full list.
+- The lists refresh every two minutes, and when you press Refresh now.
+- Listing servers needs a sign-in with full access. With less access, an older server, an offline server or no answer, no list is shown.
+
+## Updates
+
+The 0.1.0 download has no update feed set, so get new versions from the releases page. The app checks for its own updates only when both the feed URL and the public key below are set. The feed must use `https`, and each update is checked against the key before it installs.
+
+## Environment variables
+
+The app reads these from its own environment.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_DESKTOP_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the health check request. Invalid or zero values use the default. |
-| `APP_DESKTOP_UPDATE_ENDPOINT` | unset | HTTPS URL of the update feed. Updates stay off while this or the key is unset. |
+| `APP_DESKTOP_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the health check request. |
+| `APP_DESKTOP_POLL_SECONDS` | `30` | Seconds between server status checks. |
+| `APP_DESKTOP_UPDATE_ENDPOINT` | unset | HTTPS URL of the update feed. |
 | `APP_DESKTOP_UPDATE_PUBKEY` | unset | Public key that update signatures are checked against. |
-| `APP_DESKTOP_UPDATE_CHECK_HOURS` | `24` | Hours between update checks. Invalid or zero values use the default. |
+| `APP_DESKTOP_UPDATE_CHECK_HOURS` | `24` | Hours between update checks. |
 
-The custom link scheme for the app is `levelrail-app://`. It is reserved for a later slice and is not registered yet.
+A number that is invalid or zero uses the default.

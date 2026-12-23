@@ -107,3 +107,46 @@ func TestDBUpgradePolicyDefaultAndOverride(t *testing.T) {
 		t.Error("deleting the platform default succeeded")
 	}
 }
+
+func TestUpgradesRefusedWhileDatabaseMoves(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := "2026-10-05T00:00:00Z"
+	old := MajorUpgrade{ID: "mu_old", DatabaseName: "main", FromVersion: "15", ToVersion: "16", StartedAt: now}
+	if err := db.StartMajorUpgrade(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishMajorUpgrade(ctx, old.ID, BackupStatusSucceeded, "", now); err != nil {
+		t.Fatal(err)
+	}
+	move := NodeMove{ID: "mv_1", Kind: NodeMoveKindDatabase, Resource: "main", FromNodeID: "a", ToNodeID: "b", Phase: "preflight", StartedAt: now, UpdatedAt: now}
+	if err := db.CreateNodeMove(ctx, move); err != nil {
+		t.Fatal(err)
+	}
+	start := func(id, name string) error {
+		return db.CreateDBUpgradeRun(ctx, DBUpgradeRun{ID: id, DatabaseName: name, Engine: EnginePostgres, FromVersion: "16.4", ToVersion: "16.11",
+			Kind: "patch", Source: DBUpgradeSourceAuto, State: DBUpgradeStatePending, CreatedAt: now})
+	}
+	for what, err := range map[string]error{
+		"run":      start("dbu_1", "main"),
+		"major":    db.StartMajorUpgrade(ctx, MajorUpgrade{ID: "mu_1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", StartedAt: now}),
+		"rollback": db.ReopenMajorUpgradeForRollback(ctx, old),
+	} {
+		if !errors.Is(err, ErrDatabaseMoving) {
+			t.Errorf("%s while moving = %v, want ErrDatabaseMoving", what, err)
+		}
+	}
+	if err := start("dbu_2", "other"); err != nil {
+		t.Errorf("another database: %v", err)
+	}
+	move.Status = NodeMoveStatusSucceeded
+	if err := db.SaveNodeMove(ctx, move); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.ReopenMajorUpgradeForRollback(ctx, old); err != nil {
+		t.Errorf("rollback after the move: %v", err)
+	}
+	if running, err := db.ListRunningMajorUpgrades(ctx); err != nil || len(running) != 1 {
+		t.Errorf("a rollback must show as running: %v, %v", running, err)
+	}
+}

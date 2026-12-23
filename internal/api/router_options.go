@@ -603,6 +603,11 @@ func (rt *Router) SetMeshZone(zone string) {
 	rt.meshZone = zone
 }
 
+// SetMeshDatabaseZone mirrors application.MeshDatabaseConfig.Zone, set even when container DNS is not bound.
+func (rt *Router) SetMeshDatabaseZone(zone string) {
+	rt.meshDatabaseZone = zone
+}
+
 // SetMesh wires GET /api/v1/mesh and POST /api/v1/nodes/{id}/mesh/rotate-key
 // to this node's live mesh device and coordinator. A late setter for the
 // same reason SetLocalNodeID is: cmd/levelrail's mesh setup runs after

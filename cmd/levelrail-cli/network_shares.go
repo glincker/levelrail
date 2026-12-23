@@ -45,7 +45,7 @@ func networkSharesUsage(prog string) string {
   %[1]s network-shares create --name NAME --protocol nfs|cifs --host HOST --remote-path PATH [flags]         connect a new network share
   %[1]s network-shares update <id> --name NAME --protocol nfs|cifs --host HOST --remote-path PATH [flags]    update a network share, optionally rotating its password
   %[1]s network-shares delete <id> [flags]                                                                   disconnect a network share
-  %[1]s network-shares test <id> [flags]                                                                     check a share's host is reachable on its protocol's standard port
+  %[1]s network-shares test <id> [flags]                                                                     try mounting a share, or check that its host answers
 
 Run "%[1]s network-shares <subcommand> -h" for a subcommand's own flags.
 `, prog)

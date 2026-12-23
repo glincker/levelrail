@@ -18,6 +18,7 @@ import { useIsDemo } from '../hooks/useDemo'
 import { startDemoGuard } from '../lib/demoGuardRuntime'
 import { DemoAnalytics } from '../components/demo/DemoAnalytics'
 import { BrandProvider } from '../components/BrandProvider'
+import { useShellMode } from '../hooks/useViewMode'
 import { AppSidebar } from '../components/AppSidebar'
 import { useShortcuts } from '../hooks/useShortcuts'
 import { useChangesStream } from '../hooks/useChangesStream'
@@ -26,15 +27,27 @@ import { PreferencesApplier } from '../components/account/PreferencesApplier'
 import { AppearanceSyncApplier } from '../components/account/AppearanceSyncApplier'
 import { BottomTabBar } from '../components/shell/BottomTabBar'
 import { AppHeader } from '../components/shell/AppHeader'
+import { BannerStack } from '../components/shell/BannerStack'
 import { ShellBanner } from '../components/shell/ShellBanner'
 import { MAIN_CONTENT_ID, SkipLink } from '../components/shell/SkipLink'
 import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
 import { useResetMainScroll } from '../components/shell/useResetMainScroll'
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar'
 import { Toaster } from '../components/ui/toast'
+import { loadDeferredStyles } from '@/lib/deferredStyles'
 
 // The shortcuts overlay is only needed once someone opens it.
 // Conditional banners render nothing until data says otherwise, so they stay off the first load.
+const CanvasShell = React.lazy(() =>
+  import('@/components/canvasShell/CanvasShell').then((m) => ({
+    default: m.CanvasShell,
+  })),
+)
+const CanvasOfferCard = React.lazy(() =>
+  import('@/components/canvasShell/CanvasOfferCard').then((m) => ({
+    default: m.CanvasOfferCard,
+  })),
+)
 const LayoutSync = React.lazy(() => import('@/components/usage/LayoutSync'))
 const ShellBanners = React.lazy(
   () => import('../components/shell/ShellBanners'),
@@ -56,10 +69,18 @@ const NavTabStrip = React.lazy(() =>
   })),
 )
 // The 2FA nudge only matters for accounts without a second factor, so it stays out of first load.
+const InstallCard = React.lazy(() =>
+  import('../components/InstallCard').then((m) => ({
+    default: m.InstallCard,
+  })),
+)
 const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
+const OnboardingGate = React.lazy(
+  () => import('../components/onboarding/OnboardingGate'),
+)
 const GetStartedBubble = React.lazy(
   () => import('../components/getStarted/GetStartedBubble'),
 )
@@ -170,6 +191,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 // fetching in the component body. Brand hydration and auth-awareness were
 // both flagged as deferred work on this file; both land in this pass.
 function RootLayout() {
+  React.useEffect(loadDeferredStyles, [])
   return (
     <ThemeProvider>
       <BrandProvider>
@@ -232,6 +254,7 @@ function AppShell() {
     onOpenStageOverlay: openStageOverlay,
     onShowShortcuts: openShortcuts,
   })
+  const canvasShell = useShellMode().mode === 'canvas'
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const hash = useRouterState({ select: (s) => s.location.hash })
   useResetMainScroll(pathname, hash)
@@ -251,7 +274,7 @@ function AppShell() {
       <AppearanceSyncApplier />
       <SkipLink />
       <RouteAnnouncer pathname={pathname} paused={commandPaletteOpen} />
-      <AppSidebar />
+      {canvasShell ? null : <AppSidebar />}
       {paletteMounted && (
         <React.Suspense fallback={null}>
           <CommandPalette
@@ -277,43 +300,60 @@ function AppShell() {
           />
         </React.Suspense>
       )}
-      <SidebarInset className="min-h-0">
-        <LazyDemoChrome />
-        <AppHeader onSearch={openPalette} />
-        <ShellBanner />
-        <React.Suspense fallback={null}>
-          <ShellBanners />
-          <LayoutSync />
-          <TwoFactorNudge />
-        </React.Suspense>
-        <main
-          id={MAIN_CONTENT_ID}
-          tabIndex={-1}
-          className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-32 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-18"
-        >
-          <div
-            aria-hidden="true"
-            data-main-sentinel=""
-            className="pointer-events-none absolute top-0 left-0 h-px w-px"
-          />
-          <div className="mx-auto w-full min-w-0 max-w-(--glinr-content-max) has-[[data-page-width=full]]:max-w-none has-[[data-page-width=wide]]:max-w-(--glinr-content-max-wide)">
-            <div className="mb-4 empty:hidden"></div>
-            <div className="mb-4 border-b border-border empty:hidden">
-              <React.Suspense fallback={null}>
-                <NavTabStrip />
+      {canvasShell ? (
+        <SidebarInset className="min-h-0">
+          <React.Suspense fallback={<DelayedFallback />}>
+            <CanvasShell onSearch={openPalette} />
+          </React.Suspense>
+        </SidebarInset>
+      ) : (
+        <SidebarInset className="min-h-0">
+          <LazyDemoChrome />
+          <AppHeader onSearch={openPalette} />
+          <BannerStack>
+            <ShellBanner />
+            <React.Suspense fallback={null}>
+              <ShellBanners />
+            </React.Suspense>
+          </BannerStack>
+          <React.Suspense fallback={null}>
+            <InstallCard />
+            <LayoutSync />
+            <TwoFactorNudge />
+          </React.Suspense>
+          <React.Suspense fallback={null}>
+            <CanvasOfferCard />
+          </React.Suspense>
+          <main
+            id={MAIN_CONTENT_ID}
+            tabIndex={-1}
+            className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-32 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-32"
+          >
+            <div
+              aria-hidden="true"
+              data-main-sentinel=""
+              className="pointer-events-none absolute top-0 left-0 h-px w-px"
+            />
+            <div className="mx-auto w-full min-w-0 max-w-(--glinr-content-max) has-[[data-page-width=full]]:max-w-none has-[[data-page-width=wide]]:max-w-(--glinr-content-max-wide)">
+              <div className="mb-4 empty:hidden"></div>
+              <div className="mb-4 border-b border-border empty:hidden">
+                <React.Suspense fallback={null}>
+                  <NavTabStrip />
+                </React.Suspense>
+              </div>
+              <React.Suspense fallback={<DelayedFallback />}>
+                <Outlet />
               </React.Suspense>
             </div>
-            <React.Suspense fallback={<DelayedFallback />}>
-              <Outlet />
-            </React.Suspense>
-          </div>
-        </main>
-        <React.Suspense fallback={null}>
-          <DockPanel />
-          <GetStartedBubble />
-        </React.Suspense>
-        <BottomTabBar />
-      </SidebarInset>
+          </main>
+          <React.Suspense fallback={null}>
+            <DockPanel />
+            <GetStartedBubble />
+            <OnboardingGate />
+          </React.Suspense>
+          <BottomTabBar />
+        </SidebarInset>
+      )}
     </SidebarProvider>
   )
 }

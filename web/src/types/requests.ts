@@ -8,6 +8,7 @@ export interface RequestPoint {
   error_rate_4xx: number
   error_rate_5xx: number
   upstream_errors: number
+  waking?: number
   p50_ms: number
   p95_ms: number
   p99_ms: number
@@ -26,6 +27,7 @@ export interface RequestSummary {
   p95_ms: number
   p99_ms?: number
   upstream_errors: number
+  waking?: number
 }
 
 export interface RequestSeries {

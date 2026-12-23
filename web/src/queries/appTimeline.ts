@@ -3,7 +3,12 @@
 // reads resolve to null on 404 or 501 so the page works before the backend
 // lands.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { pollMs } from '@/lib/pollTier'
@@ -101,7 +106,7 @@ export async function fetchPendingChanges(
 /** Resolves to null when the backend has no timeline endpoint yet. */
 export function useAppTimeline(appName: string, enabled = true) {
   return useQuery({
-    enabled,
+    enabled: enabled && appName !== '',
     queryKey: timelineKeys.list(appName),
     queryFn: () => fetchTimeline(appName),
     refetchInterval: TIMELINE_REFETCH_MS,
@@ -109,12 +114,18 @@ export function useAppTimeline(appName: string, enabled = true) {
   })
 }
 
-export function usePendingChanges(appName: string) {
-  return useQuery({
+export function pendingChangesQueryOptions(appName: string) {
+  return queryOptions({
     queryKey: timelineKeys.pending(appName),
     queryFn: () => fetchPendingChanges(appName),
-    refetchInterval: TIMELINE_REFETCH_MS,
     retry: false,
+  })
+}
+
+export function usePendingChanges(appName: string) {
+  return useQuery({
+    ...pendingChangesQueryOptions(appName),
+    refetchInterval: TIMELINE_REFETCH_MS,
   })
 }
 

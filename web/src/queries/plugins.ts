@@ -58,6 +58,7 @@ export interface PluginPreview {
   removed_abilities: string[]
   added_hosts: string[]
   removed_hosts: string[]
+  config_hosts?: string[]
   reapproval_required: boolean
 }
 

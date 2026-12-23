@@ -25,7 +25,7 @@ func (c *Controller) initDefaultTimeout(ctx context.Context) time.Duration {
 			return d
 		}
 	}
-	return c.hookTimeout
+	return c.hookLimit(ctx)
 }
 
 // runInitContainers runs each init container to completion in order, before the

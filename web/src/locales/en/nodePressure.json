@@ -1,0 +1,21 @@
+{
+  "pressure": {
+    "cpu": "CPU",
+    "disk": "Disk",
+    "memory": "Memory",
+    "heartbeat": "Heartbeat",
+    "never": "never",
+    "unknown": "unknown",
+    "secondsAgo_one": "{{count}} s ago",
+    "secondsAgo_other": "{{count}} s ago",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago",
+    "alertMe": "Alert me",
+    "alertOn": "Disk alert on",
+    "alertEnabled": "Disk alert turned on",
+    "alertBannerNoPct": "Alert me when a node disk is nearly full",
+    "alertError": "Could not turn on the disk alert"
+  }
+}

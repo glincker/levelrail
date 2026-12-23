@@ -20,12 +20,19 @@ type fakeGateRecorder struct {
 	mu      sync.Mutex
 	events  []store.DeployGateEvent
 	reasons []string
+	// onStabilityStart fires once, synchronously, when the gate begins its
+	// window, so a fault lands after the baseline without a wall clock delay.
+	onStabilityStart func()
+	startOnce        sync.Once
 }
 
 func (f *fakeGateRecorder) RecordGateEvent(_ context.Context, e store.DeployGateEvent) error {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.events = append(f.events, e)
+	f.mu.Unlock()
+	if e.Phase == deploysafety.PhaseStability && e.Status == deploysafety.StatusStarted && f.onStabilityStart != nil {
+		f.startOnce.Do(f.onStabilityStart)
+	}
 	return nil
 }
 
@@ -60,6 +67,16 @@ func gateDesired() *store.DesiredService {
 	}
 }
 
+// healthyProbeTimeout keeps a slow but healthy probe from counting as a failure on a loaded machine, well inside WithReadyBudget.
+const healthyProbeTimeout = 2 * time.Second
+
+// gateDesiredTolerant is gateDesired for tests that expect healthy probes to pass.
+func gateDesiredTolerant() *store.DesiredService {
+	d := gateDesired()
+	d.Health.Readiness.Timeout = healthyProbeTimeout
+	return d
+}
+
 func gateOptions(rec *fakeGateRecorder, threshold int, window, drain time.Duration) []Option {
 	cfg := deploysafety.Effective{SuccessThreshold: threshold, StableWindow: window, DrainTimeout: drain}
 	return []Option{WithStabilityGate(cfg, nil), WithGateRecorder(rec), WithGateTick(10 * time.Millisecond), WithReadyBudget(2 * time.Second)}
@@ -82,7 +99,7 @@ func TestStabilityGate_PassesAfterWindowAndConsecutiveChecks(t *testing.T) {
 	srv := alwaysHealthy()
 	defer srv.Close()
 	rt := newFakeRuntime(serverPort(t, srv))
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	target := ContainerName("web", desired.Image, "")
 	rt.setExitState(target, &docker.ExitState{Running: true})
 	rec := &fakeGateRecorder{}
@@ -151,13 +168,13 @@ func TestStabilityGate_FailuresKeepOldReleaseServing(t *testing.T) {
 			rt := newFakeRuntime(serverPort(t, srv))
 			oldName := ContainerName("web", "img:v1", "")
 			rt.seed(oldName, true)
-			desired := gateDesired()
+			desired := gateDesiredTolerant()
 			target := ContainerName("web", desired.Image, "")
 			rt.setExitState(target, &docker.ExitState{Running: true})
-			if tt.breakIt != nil {
-				time.AfterFunc(80*time.Millisecond, func() { tt.breakIt(rt, target) })
-			}
 			rec := &fakeGateRecorder{}
+			if tt.breakIt != nil {
+				rec.onStabilityStart = func() { tt.breakIt(rt, target) }
+			}
 			opts := append(gateOptions(rec, 3, 400*time.Millisecond, 0), WithReadyBudget(300*time.Millisecond))
 
 			c := New("web", &fakeStore{svc: desired}, rt, opts...)
@@ -192,7 +209,7 @@ func TestStabilityGate_InspectErrorIsUnverifiedNotPassed(t *testing.T) {
 	oldName := ContainerName("web", "img:v1", "")
 	rt.seed(oldName, true)
 	rt.inspectExitErr = errors.New("docker daemon unreachable")
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 
 	rec := &fakeGateRecorder{}
 	opts := append(gateOptions(rec, 1, 50*time.Millisecond, 0), WithReadyBudget(200*time.Millisecond))
@@ -218,7 +235,7 @@ func TestStabilityGate_HalfSucceededRolloutRetiresNothing(t *testing.T) {
 	old0, old1 := ReplicaContainerName("web", "img:v1", "", 0), ReplicaContainerName("web", "img:v1", "", 1)
 	rt.seed(old0, true)
 	rt.seed(old1, true)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	desired.Replicas = 2
 	desired.Strategy = strategyBlueGreen
 	new0, new1 := ReplicaContainerName("web", desired.Image, "", 0), ReplicaContainerName("web", desired.Image, "", 1)
@@ -261,7 +278,7 @@ func TestDrain_PreviousReleaseOutlivesCutover(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	oldName := ContainerName("web", "img:v1", "")
 	rt.seed(oldName, true)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
 	rec := &fakeGateRecorder{}
 	tracker := NewDrainTracker()
@@ -305,7 +322,7 @@ func TestDrain_ZeroTimeoutRetiresAtCutover(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	oldName := ContainerName("web", "img:v1", "")
 	rt.seed(oldName, true)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	c := New("web", &fakeStore{svc: desired}, rt, WithStabilityGate(deploysafety.Effective{SuccessThreshold: 1}, nil))
 	if _, err := c.Reconcile(context.Background()); err != nil {
 		t.Fatalf("Reconcile() error = %v", err)
@@ -329,7 +346,7 @@ func TestStabilityGate_CrashRestartSkipsWindow(t *testing.T) {
 	srv := alwaysHealthy()
 	defer srv.Close()
 	rt := newFakeRuntime(serverPort(t, srv))
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	target := ContainerName("web", desired.Image, "")
 	rt.seed(target, false)
 	rt.setExitState(target, &docker.ExitState{Running: true})

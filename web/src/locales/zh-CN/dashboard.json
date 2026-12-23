@@ -76,7 +76,8 @@
     "requests": "请求数",
     "errorRate": "失败的请求",
     "noTraffic": "暂无访客",
-    "deploys24h": "最近 24 小时的更新",
+    "deploys24h": "更新,24 小时",
+    "gpus": "GPU",
     "nodesOnline": "在线服务器",
     "lastHour": "最近一小时,所有应用。",
     "addDomain": "添加域名",
@@ -124,7 +125,8 @@
     "requestTrend": "{{name}} 的请求趋势",
     "viewAll_other": "查看全部 {{count}} 项",
     "showLess": "收起",
-    "databasesLine_other": "{{count}} 个数据库"
+    "databasesLine_other": "{{count}} 个数据库",
+    "serversLine_other": "{{count}} 台服务器"
   },
   "recommendations": {
     "line_other": "{{count}} 条建议"
@@ -150,14 +152,7 @@
     "title": "推荐的下一步",
     "seeAll": "状态页",
     "continue": "继续",
-    "setupProgress": "设置已就绪 {{percent}}%",
-    "quiet": "没有需要你处理的内容。{{total}} 个应用中有 {{running}} 个在运行,最近 24 小时有 {{deploys}} 次更新。",
-    "group": {
-      "copy_other": "{{count}} 个数据库的数据复制失败",
-      "show_other": "显示全部 {{count}} 项",
-      "hide": "隐藏"
-    },
-    "review": "查看"
+    "setupProgress": "设置已就绪 {{percent}}%"
   },
   "deploys": {
     "title": "最近的部署",
@@ -179,8 +174,8 @@
   "strip": {
     "unchecked": "无法完成全部检查,状态未知",
     "nodeOffline_other": "{{count}} 个节点离线:{{names}}",
-    "nodeOfflineSince": "自",
-    "nodeOfflineView": "查看节点",
+    "nodeOfflineMoreLabel_one": "另有 {{count}} 个离线节点,打开节点",
+    "nodeOfflineMoreLabel_other": "另有 {{count}} 个离线节点,打开节点",
     "ok_other": "全部 {{count}} 个应用健康",
     "issues_other": "{{count}} 项需要处理",
     "causes_other": "{{count}} 个问题,源自 {{causes}} 个根本原因",
@@ -211,7 +206,7 @@
     "open": "打开 {{domain}}"
   },
   "widgets": {
-    "attention": "需要你处理",
+    "attention": "推荐的下一步",
     "apps": "应用",
     "activity": "最近的部署",
     "fleet": "集群",
@@ -280,18 +275,21 @@
     "hiddenSuffix": "{{name}}(已隐藏)",
     "addTitle": "新建仪表盘",
     "addDescription": "从现成的仪表盘开始,或从空白开始。",
-    "empty": "空仪表盘",
+    "empty": "空白",
     "metricsNote": "整个集群的汇总数据。自定义它即可创建你自己的副本。",
     "customize": "自定义",
     "emptyName": "未命名仪表盘",
     "metricsEmptyTitle": "暂无指标",
     "metricsEmptyBody": "第一个应用运行后会出现指标。部署一个即可在这里查看 CPU、内存和流量。",
-    "metricsEmptyAction": "部署你的第一个应用"
+    "metricsEmptyAction": "部署你的第一个应用",
+    "actions": "{{name}} 的操作",
+    "add": "新建看板",
+    "moveLeft": "左移",
+    "moveRight": "右移",
+    "hide": "隐藏标签页",
+    "emptyHint": "从空白开始并添加组件。"
   },
   "manage": {
-    "label": "管理",
-    "new": "新建面板",
-    "starter": "从入门模板新建",
     "import": "导入 YAML 或 JSON",
     "importFile": "仪表盘 JSON 文件",
     "edit": "编辑面板",
@@ -313,7 +311,8 @@
     "importSubmit": "Import",
     "importUrl": "或从 https 地址加载",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "加载"
+    "importFetch": "加载",
+    "importHint": "粘贴、选择文件或从链接加载。"
   },
   "updateStrip": {
     "label": "有可用更新",
@@ -445,5 +444,119 @@
     "week": "过去 7 天应用累计休眠 {{duration}}",
     "view": "查看休眠中的应用",
     "suggestions_other": "{{count}} 个空闲应用待查看"
+  },
+  "updateCard": {
+    "label": "有可用更新",
+    "checking": "检查中",
+    "ready": "可以升级",
+    "warnings": "警告:{{count}}",
+    "blocked": "已阻止:{{reason}}",
+    "blockedGeneric": "已阻止:更新检查发现了问题",
+    "backupAge": "上次备份 {{age}}",
+    "noBackup": "尚无备份",
+    "disabledReason": "请先解决阻碍项",
+    "upgrade": "升级"
+  },
+  "greeting": {
+    "morning": "早上好，{{name}}",
+    "afternoon": "下午好，{{name}}",
+    "evening": "晚上好，{{name}}",
+    "late": "夜深了还在忙，{{name}}",
+    "morningPlain": "早上好",
+    "afternoonPlain": "下午好",
+    "eveningPlain": "晚上好",
+    "latePlain": "夜深了还在忙",
+    "failing_other": "{{count}} 个应用出现故障",
+    "disk": "磁盘已用 {{percent}}%",
+    "backups_other": "{{count}} 个资源需要检查备份",
+    "more_other": "另有 {{count}} 项",
+    "running_other": "{{count}} 个应用中 {{running}} 个正在运行",
+    "deploys_other": "今天部署 {{count}} 次",
+    "updatedNow": "刚刚更新",
+    "updatedAgo_other": "{{count}} 分钟前更新",
+    "namePrompt": "该怎么称呼你？",
+    "nameSave": "保存",
+    "nameDismiss": "暂不"
+  },
+  "problems": {
+    "critical": "严重",
+    "warning": "警告",
+    "actionFor": "{{action}}:{{title}}",
+    "logs": "打开 {{name}} 的日志",
+    "details": "详情:{{title}}",
+    "output": "服务器输出",
+    "headline": {
+      "appStart": "{{name}} 无法启动",
+      "appFailing": "{{name}} 运行异常",
+      "updateFailed": "{{name}} 的最近一次更新失败",
+      "copy_one": "数据复制失败",
+      "copy_other": "{{count}} 个数据库的数据复制失败",
+      "portTaken": "端口 {{port}} 被占用",
+      "runtime": "容器运行时仅尽力支持",
+      "diskFull": "磁盘快满了",
+      "diskLow": "磁盘空间不足",
+      "check": "{{name}} 需要检查",
+      "backup_one": "{{count}} 个资源没有备份",
+      "backup_other": "{{count}} 个资源没有备份",
+      "tokens": "过期的 API 令牌仍在使用",
+      "capacity": "{{name}} 空间不足",
+      "plain": "{{name}}",
+      "generic": "{{name}} 需要处理"
+    },
+    "why": {
+      "nameTaken": "旧容器已占用了它的名称。",
+      "portTaken": "它需要的端口被其他程序占用。",
+      "disk": "磁盘已满。",
+      "memory": "内存不足。",
+      "image": "无法下载它的镜像。",
+      "permission": "所需操作未获允许。",
+      "refused": "无法连接到它需要的服务。",
+      "timeout": "响应时间过长。",
+      "exit": "因错误而停止。",
+      "unknown": "报告了一个问题,详情中有完整输出。",
+      "copy": "数据没有复制过来。",
+      "port": "其他程序正在使用该端口,安全网站可能无法打开。",
+      "runtime": "适合开发,不适合生产服务器。",
+      "check": "一项配置检查未通过。",
+      "backup": "如果此服务器故障,将无法恢复。",
+      "tokens": "替换之前,客户端可能会停止工作。",
+      "capacity": "可用磁盘或内存不足。",
+      "node": "服务器已停止上报。",
+      "cert": "访问者可能会看到安全警告。",
+      "generic": "详情中有服务器上报的内容。"
+    },
+    "action": {
+      "recreate": "用新容器重启",
+      "restart": "重启",
+      "rollback": "回滚",
+      "redeploy": "重新部署",
+      "cleanup": "释放空间",
+      "seeCheck": "查看检查",
+      "backup": "设置备份",
+      "review": "查看",
+      "retryCopy": "重试复制"
+    }
+  },
+  "rail": {
+    "allRunning_other": "全部 {{count}} 个应用正在运行",
+    "problems": "需要你处理"
+  },
+  "dock": {
+    "label": "概览操作",
+    "git": "Git",
+    "template": "模板",
+    "compose": "Compose",
+    "more": "更多选项",
+    "showGuide": "显示设置指南",
+    "hideTrack": "隐藏运行概况",
+    "showTrack": "显示运行概况",
+    "hideHero": "隐藏问候语",
+    "showHero": "显示问候语"
+  },
+  "runningSummary": {
+    "label": "当前运行中",
+    "apps_other": "{{count}} 个应用正在运行",
+    "databases_other": "{{count}} 个数据库正常",
+    "servers_other": "{{count}} 台服务器在线"
   }
 }

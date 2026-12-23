@@ -14,9 +14,32 @@ type ServerAppShare struct {
 	Saving *float64 `json:"monthly_saving"`
 }
 
+// Where a server's monthly price came from.
+const (
+	PriceSourceProvider = "provider"
+	PriceSourceManual   = "manual"
+)
+
+// ServerMeta describes a server Levelrail created at a cloud provider.
+type ServerMeta struct {
+	Provider string
+	Region   string
+	// ListPrice is the provider's own price, set only when it is in another
+	// currency than the settings: it is shown as is, never converted.
+	ListPrice    *float64
+	ListCurrency string
+	// FromProvider is true when the node price is the provider's price.
+	FromProvider bool
+}
+
 // ServerShare is one node's bill shared out per app, with the unused rest.
 type ServerShare struct {
 	NodeID       string           `json:"node_id"`
+	Provider     string           `json:"provider,omitempty"`
+	Region       string           `json:"region,omitempty"`
+	PriceSource  string           `json:"price_source,omitempty"`
+	ListPrice    *float64         `json:"list_price,omitempty"`
+	ListCurrency string           `json:"list_currency,omitempty"`
 	MonthlyPrice *float64         `json:"monthly_price"`
 	Idle         *float64         `json:"idle_share"`
 	Apps         []ServerAppShare `json:"apps"`
@@ -30,6 +53,8 @@ type ServerSharesInput struct {
 	Settings Settings
 	// Savings is the advisor's monthly saving per "kind:name"; absent means unknown.
 	Savings map[string]float64
+	// Created lists the provider servers by node id; each is reported even with no usage.
+	Created map[string]ServerMeta
 }
 
 type serverKey struct{ kind, name string }
@@ -52,9 +77,14 @@ func ServerShares(in ServerSharesInput) []ServerShare {
 		days[r.NodeID][r.Day] = true
 		weight[r.NodeID][serverKey{r.Kind, r.Name}] += usageWeight(r.DailyUsage, in.Nodes[r.NodeID], s)
 	}
-	ids := make([]string, 0, len(weight))
+	ids := make([]string, 0, len(weight)+len(in.Created))
 	for id := range weight {
 		ids = append(ids, id)
+	}
+	for id := range in.Created {
+		if weight[id] == nil {
+			ids = append(ids, id)
+		}
 	}
 	sort.Strings(ids)
 	out := make([]ServerShare, 0, len(ids))
@@ -75,10 +105,21 @@ func oneServer(id string, in ServerSharesInput, weight map[serverKey]float64, n 
 	if sum > 1 {
 		scale = 1 / sum
 	}
-	if np.Priced() {
+	// The price is known without capacity; only splitting it between apps needs it.
+	if np.MonthlyPrice > 0 {
 		price := np.MonthlyPrice
-		idle := price * (1 - sum*scale)
-		srv.MonthlyPrice, srv.Idle = &price, &idle
+		srv.MonthlyPrice, srv.PriceSource = &price, PriceSourceManual
+		if np.Priced() || len(weight) == 0 {
+			idle := price * (1 - sum*scale)
+			srv.Idle = &idle
+		}
+	}
+	if m, ok := in.Created[id]; ok {
+		srv.Provider, srv.Region = m.Provider, m.Region
+		srv.ListPrice, srv.ListCurrency = m.ListPrice, m.ListCurrency
+		if m.FromProvider {
+			srv.PriceSource = PriceSourceProvider
+		}
 	}
 	for k, w := range weight {
 		a := ServerAppShare{Kind: k.kind, Name: k.name}

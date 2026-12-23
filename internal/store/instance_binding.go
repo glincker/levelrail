@@ -184,11 +184,20 @@ type TokenBinding struct {
 	BoundAt    string
 	LastIP     string
 	LastSeenAt string
+	// Client is what the CLI last said about its machine; self-reported, display only.
+	Client ClientPlatform
+}
+
+// ClientPlatform is the parsed OS, architecture and version of a CLI client.
+type ClientPlatform struct {
+	OS      string
+	Arch    string
+	Version string
 }
 
 // BindOrCheckToken binds an unbound token to instanceID on first use (so existing tokens
 // keep working) and reports whether the token belongs to this instance.
-func (db *DB) BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip string) (bool, error) {
+func (db *DB) BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip string, client ...ClientPlatform) (bool, error) {
 	now := time.Now()
 	if _, err := db.ExecContext(ctx, `
 		INSERT OR IGNORE INTO api_token_bindings (token_id, instance_id, bound_at, last_ip, last_seen_at)
@@ -197,13 +206,20 @@ func (db *DB) BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip stri
 		return false, fmt.Errorf("store: bind token %q: %w", tokenID, err)
 	}
 	var bound, lastIP, lastSeen string
-	err := db.QueryRowContext(ctx, `SELECT instance_id, last_ip, last_seen_at FROM api_token_bindings WHERE token_id = ?`, tokenID).
-		Scan(&bound, &lastIP, &lastSeen)
+	var known ClientPlatform
+	err := db.QueryRowContext(ctx, `SELECT instance_id, last_ip, last_seen_at, client_os, client_arch, client_version FROM api_token_bindings WHERE token_id = ?`, tokenID).
+		Scan(&bound, &lastIP, &lastSeen, &known.OS, &known.Arch, &known.Version)
 	if err != nil {
 		return false, fmt.Errorf("store: read token binding %q: %w", tokenID, err)
 	}
 	if bound != instanceID {
 		return false, nil
+	}
+	if len(client) > 0 && client[0].OS != "" && client[0] != known {
+		if _, err := db.ExecContext(ctx, `UPDATE api_token_bindings SET client_os = ?, client_arch = ?, client_version = ? WHERE token_id = ?`,
+			client[0].OS, client[0].Arch, client[0].Version, tokenID); err != nil {
+			return true, fmt.Errorf("store: record token client %q: %w", tokenID, err)
+		}
 	}
 	seen, perr := time.Parse(time.RFC3339Nano, lastSeen)
 	if lastIP != ip || perr != nil || now.Sub(seen) > tokenSeenWriteInterval {
@@ -216,7 +232,7 @@ func (db *DB) BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip stri
 
 // ListTokenBindings returns every binding keyed by token id.
 func (db *DB) ListTokenBindings(ctx context.Context) (map[string]TokenBinding, error) {
-	rows, err := db.QueryContext(ctx, `SELECT token_id, instance_id, bound_at, last_ip, last_seen_at FROM api_token_bindings`)
+	rows, err := db.QueryContext(ctx, `SELECT token_id, instance_id, bound_at, last_ip, last_seen_at, client_os, client_arch, client_version FROM api_token_bindings`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list token bindings: %w", err)
 	}
@@ -224,7 +240,7 @@ func (db *DB) ListTokenBindings(ctx context.Context) (map[string]TokenBinding, e
 	out := map[string]TokenBinding{}
 	for rows.Next() {
 		var b TokenBinding
-		if err := rows.Scan(&b.TokenID, &b.InstanceID, &b.BoundAt, &b.LastIP, &b.LastSeenAt); err != nil {
+		if err := rows.Scan(&b.TokenID, &b.InstanceID, &b.BoundAt, &b.LastIP, &b.LastSeenAt, &b.Client.OS, &b.Client.Arch, &b.Client.Version); err != nil {
 			return nil, fmt.Errorf("store: scan token binding: %w", err)
 		}
 		out[b.TokenID] = b

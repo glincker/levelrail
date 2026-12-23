@@ -350,12 +350,13 @@ func (rt *Router) recordRestartScheduleAudit(ctx context.Context, action, app, r
 	})
 }
 
-// RunAppRestartScheduler sweeps due scheduled restarts on interval until ctx is done.
+// RunAppRestartScheduler sweeps due scheduled restarts on interval until ctx is done. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunAppRestartScheduler(ctx context.Context, interval time.Duration) error {
-	return footprint.Every(ctx, "restart schedule", interval, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "restart schedule", interval, rt.logger, func(ctx context.Context) error {
 		_, err := rt.SweepAppRestartSchedules(ctx, time.Now())
 		return err
 	})
+	return nil
 }
 
 const restartDueListLimit = 200

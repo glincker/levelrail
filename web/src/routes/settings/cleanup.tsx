@@ -42,7 +42,7 @@ function CleanupPage() {
               className={cn(
                 '-mb-px flex shrink-0 items-center border-b-2 px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
                 tab === id
-                  ? 'border-foreground text-foreground'
+                  ? 'border-state-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >

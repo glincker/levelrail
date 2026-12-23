@@ -69,6 +69,7 @@ export function ImportPlanPreview({
   const portInvalid =
     single !== undefined &&
     plan.deploy !== 'compose' &&
+    !(port === '' && single.published_ports) &&
     !(portNumber > 0 && portNumber < 65536)
   const canDeploy =
     plan.deploy !== 'none' && nameValid && missing.length === 0 && !portInvalid

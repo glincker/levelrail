@@ -143,8 +143,6 @@
       "add": "添加地址",
       "addPlaceholder": "name@example.com",
       "remove": "移除",
-      "reasonAdmin": "由管理员添加",
-      "reasonUnsub": "已从某条消息退订",
       "added": "地址已添加到退订列表。"
     }
   },

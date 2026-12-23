@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Sugeridas para ti",
       "subtitle": "Según cómo usas Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Memoria",
+      "any": "Cualquier memoria",
+      "small": "Hasta {{small}} de RAM",
+      "medium": "Hasta {{medium}} de RAM",
+      "large": "Más de {{medium}} de RAM"
+    },
+    "clearAll": "Borrar filtros ({{count}})"
   },
   "requirements": {
     "title": "Qué necesita esto y qué añade Levelrail",
@@ -134,7 +142,6 @@
     "services": "Servicios: {{services}}",
     "elevatedWarning": "Esta plantilla pide acceso elevado al host. Levelrail nunca lo concede automáticamente.",
     "acknowledge": "Entiendo y acepto el acceso elevado indicado arriba",
-    "acknowledgeRequired": "Reconoce el acceso elevado para desplegar.",
     "finding": {
       "privileged": "Se ejecuta en modo privilegiado, lo que da al contenedor acceso casi root al host",
       "docker_socket": "Monta el socket de Docker, lo que equivale a root en el host",
@@ -332,7 +339,14 @@
     "nameHint": "Agrupa todos los servicios que define esta plantilla bajo un solo nombre de aplicación.",
     "composeHint": "Rellenado desde la plantilla. Edítalo si lo necesitas antes de desplegar.",
     "deploying": "Desplegando...",
-    "deploy": "Desplegar"
+    "deploy": "Desplegar",
+    "variables": {
+      "title": "Valores para esta instalación",
+      "commandSecret": "Secreto usado en el comando de inicio de {{service}}",
+      "entrypointSecret": "Secreto usado en el entrypoint de {{service}}",
+      "generated": "Se genera al instalar: {{names}}",
+      "missing": "Completa los valores obligatorios antes de desplegar: {{keys}}"
+    }
   },
   "facts": {
     "license": {

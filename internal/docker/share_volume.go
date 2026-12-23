@@ -30,12 +30,14 @@ type ShareVolumeEnsurer interface {
 	EnsureShareVolume(ctx context.Context, share ShareVolume) error
 }
 
-var mountPasswordRe = regexp.MustCompile(`(password=)(?:[^,\s"']|,,)*`)
+// A password may hold spaces and commas, so mask up to the next
+// option Levelrail writes, or to the end of the line when there is none.
+var mountPasswordRe = regexp.MustCompile(`(?m)(password=)(?:.*?[^,](,(?:addr|vers)=)|.*$)`)
 
 // RedactMountSecrets masks any password in a mount option string or error text.
 func RedactMountSecrets(text string) string {
 	// ref: 545f4c1a979c
-	return mountPasswordRe.ReplaceAllString(text, "${1}***")
+	return mountPasswordRe.ReplaceAllString(text, "${1}***${2}")
 }
 
 const (

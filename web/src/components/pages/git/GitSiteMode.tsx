@@ -28,6 +28,7 @@ import {
   stageFromDeployment,
   staticDetection,
 } from './pagesGitLogic'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const rawDebounce: unknown = import.meta.env.VITE_REPO_PREVIEW_DEBOUNCE_MS
 const DEBOUNCE_MS = Number(rawDebounce) || 450
@@ -276,9 +277,11 @@ export default function GitSiteMode({
                   aria-hidden="true"
                 />
               )}
-              <span className="truncate">
-                {detected.framework || t('git.plainHtml')}
-              </span>
+              <TruncatedText
+                as="span"
+                text={detected.framework || t('git.plainHtml')}
+                className="truncate"
+              />
             </p>
             <span className="flex items-center gap-2">
               <span className="rounded-full border border-border px-2 py-0.5 text-xs">

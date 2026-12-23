@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -76,11 +77,11 @@ function BuildRowItem({
       <span className="col-span-3 flex min-w-0 items-center gap-2 @3xl:col-span-1">
         <AppLogo image={row.image ?? ''} />
         <span className="min-w-0">
-          <span className="block truncate font-medium">{row.app}</span>
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}
-            {row.branch ? ` ${row.branch}` : ''}
-          </span>
+          <TruncatedText text={row.app} className="font-medium" />
+          <TruncatedText
+            text={`${row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}${row.branch ? ` ${row.branch}` : ''}`}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </span>
       </span>
       <span className="flex min-w-0 flex-col items-end gap-1 @3xl:items-start">
@@ -117,8 +118,8 @@ function BuildRowItem({
       </span>
       <span className="max-w-32 min-w-0 text-muted-foreground @3xl:max-w-none">
         <span className={NARROW_LABEL}>{t('columns.node')}</span>
-        <span className="block truncate">{row.node || t('node.local')}</span>
-        <span className="block truncate text-xs">{row.platform ?? '-'}</span>
+        <TruncatedText text={row.node || t('node.local')} />
+        <TruncatedText text={row.platform ?? '-'} className="text-xs" />
       </span>
       <span className="col-span-4 flex min-w-0 flex-col items-end gap-1 @3xl:col-span-1">
         {row.hint ? (

@@ -17,7 +17,7 @@ vi.mock('@/components/kit', () => ({
   StatusPill: ({ label }: { label: string }) => <span>{label}</span>,
 }))
 vi.mock('../../queries/certificates', () => ({
-  useCertificates: () => ({
+  useOptionalCertificates: () => ({
     data: [{ domain: 'a.example.com', status: 'healthy' }],
   }),
 }))

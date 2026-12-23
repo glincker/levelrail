@@ -7,7 +7,6 @@
   "edit": "编辑 {{path}}",
   "delete": "删除 {{path}}",
   "redacted": "已脱敏",
-  "secretBadge": "密钥",
   "size": "{{count}} 字节",
   "loadError": "无法加载文件。",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "没有卷",
     "empty": "写入容器内部的数据会在重新部署时丢失。",
-    "add": "添加卷"
+    "add": "添加卷",
+    "gauge": {
+      "barLabel": "{{name}} 的占用率",
+      "used": "已用 {{size}}",
+      "ofBudget": "占预算的 {{percent}}%",
+      "ofDisk": "占节点磁盘的 {{percent}}%",
+      "warn": "即将占满",
+      "critical": "几乎已满",
+      "stale": "上次读数已过期",
+      "unmeasured": "尚未测量"
+    },
+    "actions": {
+      "wipe": "清空",
+      "wipeTitle": "清空 {{name}}",
+      "wipeDescription": "删除此卷中的所有文件。应用必须已停止，没有备份的数据无法恢复。",
+      "wipeOtherNodes": "仅删除此应用所在节点上的副本。应用之前运行过的其他节点上残留的副本不会被删除。",
+      "wiping": "正在清空...",
+      "wiped": "{{name}} 已清空",
+      "stepUp": "请确认密码以清空此卷。",
+      "noLimit": "本地卷没有大小上限。需要更多空间时，请检查节点的可用磁盘（growth-check），或将数据迁移到更大的磁盘。"
+    }
   }
 }

@@ -37,6 +37,20 @@ type LoadBalancerResource struct {
 	Config     *LoadBalancerConfig `json:"config,omitempty"`
 	Algorithms []string            `json:"algorithms"`
 	Formats    []string            `json:"export_formats"`
+	Probe      *UpstreamProbe      `json:"upstream_probe,omitempty"`
+}
+
+// UpstreamProbe says which protocol the app's own port speaks.
+type UpstreamProbe struct {
+	Checked     bool   `json:"checked"`
+	SpeaksHTTPS bool   `json:"speaks_https"`
+	CertTrusted bool   `json:"cert_trusted"`
+	ServerName  string `json:"server_name,omitempty"`
+}
+
+// GetLoadBalancerProbe is GetLoadBalancer plus a probe of the app's own port.
+func (c *Client) GetLoadBalancerProbe(ctx context.Context, name string) (LoadBalancerResource, error) {
+	return getJSON[LoadBalancerResource](ctx, c, "/api/v1/apps/"+PathEscape(name)+"/loadbalancer?probe=true")
 }
 
 // LoadBalancerArtifact is one generated infrastructure-as-code file.

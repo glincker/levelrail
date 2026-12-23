@@ -9,7 +9,7 @@ import { FleetTiles } from './FleetTiles'
 import { RecentActivity } from './RecentActivity'
 import { ResourcesView } from './ResourcesSection'
 import { InstanceWideLabel, ScopeIndicator } from './ScopeIndicator'
-import { StatusStrip } from './StatusStrip'
+import { RailProblem } from './RailProblem'
 import { RecentAlertsCard } from '../RecentAlertsCard'
 import { ResourceAdvisorTile } from '../resourceAdvisor/ResourceAdvisorTile'
 import { SleepFleetCard } from './SleepFleetCard'
@@ -323,10 +323,11 @@ describe('no duplicated attention', () => {
     }
   })
 
-  it('leaves sign-in requests to the banner and renders one strip', async () => {
+  it('leaves sign-in requests to the banner and names one problem', async () => {
     stubApi()
-    const { container } = renderUi(<StatusStrip apps={1} />)
-    expect(await screen.findByText('1 thing needs attention')).toBeVisible()
+    const { container } = renderUi(<RailProblem />)
+    expect(await screen.findByText('web is failing')).toBeVisible()
+    expect(screen.queryByText('Sign-in waiting')).toBeNull()
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
   })
 })

@@ -18,6 +18,9 @@ describe('page actions by route', () => {
       'restart',
       'redeploy',
     ])
+    expect(app.find((s) => s.id === 'rollback')?.search).toEqual({
+      action: 'rollback',
+    })
     expect(
       pageActionSpecs('database', { resource: 'db' }).map((s) => s.id),
     ).toEqual(['backup', 'console'])

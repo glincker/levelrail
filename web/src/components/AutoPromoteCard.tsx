@@ -81,9 +81,7 @@ export function AutoPromoteCard({
       {data?.waiting ? (
         <p className="text-xs text-muted-foreground">
           {tx(`autoPromote.waiting.${data.waiting}`, { percent })}
-          {data.waiting === 'blocked' && data.detail
-            ? ` ${data.detail}`
-            : null}
+          {data.waiting === 'blocked' && data.detail ? ` ${data.detail}` : null}
         </p>
       ) : null}
       {last ? (

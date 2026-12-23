@@ -59,6 +59,8 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsImageSigning(prog, args[1:], stdout, stderr, lookupEnv)
 	case "restore-schedule":
 		return runAppsProjectsRestoreSchedule(prog, args[1:], stdout, stderr, lookupEnv)
+	case "groups":
+		return runAppsProjectsGroups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clone":
 		return runAppsProjectsClone(prog, args[1:], stdout, stderr, lookupEnv)
 	case "export":
@@ -80,6 +82,7 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects list [flags]                         list projects
   %[1]s apps projects get <id> [flags]                     show one project
   %[1]s apps projects rename <id> <new-name> [flags]       rename a project
+  %[1]s apps projects groups <verb> ...                    folders of apps and databases (list, create, rename, move, delete, assign, unassign)
   %[1]s apps projects delete <id> [flags]                  delete a project
   %[1]s apps projects stop <id> [flags]                    stop every app and database in a project
   %[1]s apps projects start <id> [flags]                   start every app and database in a project

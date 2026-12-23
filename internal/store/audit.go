@@ -120,6 +120,9 @@ const AuditActionSSHProvisionHostKeySkipped = "node_ssh_provision.host_key_skipp
 // AuditActionSSHHostKeyAccepted marks an explicit replacement of a node SSH host key pin; its Detail holds both fingerprints.
 const AuditActionSSHHostKeyAccepted = "node_ssh_host_key.accepted"
 
+// AuditActionAutoRollback is the audit action for a rollback the system started on its own.
+const AuditActionAutoRollback = "deploy.auto_rollback"
+
 // AuditActionLegacyTokenMigrated marks a pre-library API token imported into the auth library on upgrade.
 const AuditActionLegacyTokenMigrated = "api_token.legacy_migrated"
 

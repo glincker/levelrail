@@ -164,13 +164,19 @@
   },
   "servers": {
     "title": "Servers",
-    "description": "Each server's monthly price shared out by what its apps use. Servers without a price are left out.",
+    "description": "按云和地区列出每台服务器的月费，并按其应用的用量分摊。价格未知的服务器单独列出，不计入合计。",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
-    "idle": "Idle"
+    "idle": "Idle",
+    "unknownTitle": "价格未知",
+    "unknownPrice": "未知",
+    "otherCurrency": "服务商标价 {{amount}}，币种不同",
+    "total": "已定价服务器的月度合计",
+    "noCloud": "未记录云服务商",
+    "noRegion": "未记录地区"
   },
   "monthly": {
     "title": "Monthly by project",

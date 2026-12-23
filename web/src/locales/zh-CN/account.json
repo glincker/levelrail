@@ -14,7 +14,6 @@
     "timezoneDefault": "浏览器默认（{{zone}}）",
     "timezoneHint": "整个仪表盘中的日期都使用此时区。",
     "language": "语言",
-    "languageDefault": "浏览器默认",
     "theme": "主题",
     "themeLight": "浅色",
     "themeDark": "深色",
@@ -37,7 +36,6 @@
     "zoneEmpty": "没有匹配的时区。",
     "languageHint": "仪表盘语言，母语名称在前。",
     "languageSearch": "搜索语言",
-    "languageEmpty": "没有匹配的语言。",
     "themeHint": "选择后立即生效。",
     "themeBrowser": "浏览器默认",
     "landingHint": "登录时打开的页面。",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "最近和正在运行的部署",
     "landingAlertsHint": "未处理的告警",
     "landingAccountHint": "此页面",
-    "gravatarShort": "默认关闭。",
-    "gravatarMore": "这有什么作用",
     "reset": "恢复默认值"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "邮箱地址",
     "description": "更改你登录所用的地址。确认链接会先发送到新地址。",
-    "current": "当前地址",
     "newEmail": "新邮箱地址",
     "password": "当前密码",
     "code": "验证器代码",
@@ -180,7 +175,6 @@
     "consequenceTokens": "你创建的所有 API 令牌都会被撤销。",
     "consequenceSessions": "你会在所有地方退出登录。",
     "consequenceExport": "如果想要一份副本，请先导出你的数据。",
-    "typeEmail": "输入你的邮箱地址以确认",
     "confirm": "删除账户",
     "pending": "删除中",
     "mismatch": "这不是你的邮箱地址。",

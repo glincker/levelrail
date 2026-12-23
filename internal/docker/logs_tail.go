@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"strconv"
 
 	"github.com/docker/docker/api/types/container"
@@ -18,6 +19,10 @@ var errTailFull = errors.New("log tail cap reached")
 
 // TailLogs returns the last lines of a container's combined output through the Engine API, without timestamps.
 func (c *Client) TailLogs(ctx context.Context, name string, lines int) (string, error) {
+	tty, err := c.hasTTY(ctx, name)
+	if err != nil {
+		return "", fmt.Errorf("docker: tail logs %q: %w", name, err)
+	}
 	rc, err := c.openLogs(ctx, name, container.LogsOptions{
 		ShowStdout: true, ShowStderr: true, Tail: strconv.Itoa(lines),
 	})
@@ -27,10 +32,29 @@ func (c *Client) TailLogs(ctx context.Context, name string, lines int) (string, 
 	defer func() { _ = rc.Close() }()
 	var buf bytes.Buffer
 	w := &cappedWriter{w: &buf, left: maxTailBytes}
-	if _, err := stdcopy.StdCopy(w, w, rc); err != nil && !errors.Is(err, errTailFull) {
+	if tty {
+		_, err = io.Copy(w, rc)
+	} else {
+		_, err = stdcopy.StdCopy(w, w, rc)
+	}
+	if err != nil && !errors.Is(err, errTailFull) {
 		return buf.String(), fmt.Errorf("docker: read logs %q: %w", name, err)
 	}
 	return buf.String(), nil
+}
+
+// hasTTY reports whether the container's log stream is raw: Docker only frames output without a terminal.
+func (c *Client) hasTTY(ctx context.Context, name string) (bool, error) {
+	ctx, cancel := context.WithTimeoutCause(ctx, logReadLimits().Idle, ErrLogReadTimeout)
+	defer cancel()
+	resp, err := c.cli.ContainerInspect(ctx, name)
+	if err != nil {
+		if errors.Is(context.Cause(ctx), ErrLogReadTimeout) {
+			err = ErrLogReadTimeout
+		}
+		return false, err
+	}
+	return resp.Config != nil && resp.Config.Tty, nil
 }
 
 type cappedWriter struct {

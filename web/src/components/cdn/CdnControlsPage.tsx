@@ -14,6 +14,7 @@ import { HelpLink } from '@/components/HelpLink'
 import { domainsQueryOptions, type Domain } from '../../queries/domains'
 import type { DomainTab } from '../domain/domainTabs'
 import { CdnFrame } from './CdnFrame'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type Kind = 'redirects' | 'routing'
 
@@ -41,10 +42,8 @@ export function CdnControlsPage({ kind }: Readonly<{ kind: Kind }>) {
       header: t('controls.domain'),
       primary: true,
       cell: (d) => (
-        <span
-          className="block max-w-72 truncate font-mono text-xs"
-          title={d.domain}
-        >
+        <span className="block max-w-72 truncate font-mono text-xs">
+          <ClipReveal text={d.domain} />
           {d.domain}
         </span>
       ),

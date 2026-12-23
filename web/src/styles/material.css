@@ -15,11 +15,6 @@
     var(--glinr-specular), var(--glinr-glass-inner), var(--glinr-shadow-float);
 }
 
-.glass-ultrathin {
-  --glass-fill: var(--glinr-material-ultrathin);
-  --glass-blur: var(--glinr-blur-ultrathin);
-  --glass-sat: var(--glinr-saturate-ultrathin);
-}
 .glass-thin {
   --glass-fill: var(--glinr-material-thin);
   --glass-blur: var(--glinr-blur-thin);
@@ -34,11 +29,6 @@
   --glass-fill: var(--glinr-material-thick);
   --glass-blur: var(--glinr-blur-thick);
   --glass-sat: var(--glinr-saturate-thick);
-}
-.glass-tinted {
-  --glass-fill: var(--glinr-material-tinted);
-  --glass-blur: var(--glinr-blur-tinted);
-  --glass-sat: var(--glinr-saturate-tinted);
 }
 
 /* Without backdrop-filter the translucent fills would show content through, so keep them solid. */
@@ -113,6 +103,14 @@
     inset 0 0 0 1px var(--menu-ring),
     var(--menu-shadow);
 }
+/* Light modals and sheets are near solid, so page content never muddies a form. */
+.menu-surface:is(
+  [data-slot='dialog-content'],
+  [data-slot='modal-shell'],
+  [data-slot='sheet-content']
+) {
+  --menu-fill: oklch(1 0 0 / 0.97);
+}
 .dark .menu-surface,
 [data-mode='dark'] .menu-surface,
 .menu-surface:where(.dark *) {
@@ -153,6 +151,31 @@
   .menu-surface.motion-overlay {
     transition-duration: 160ms;
     transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+/* Depth modals: the panel rises and tips upright, transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-overlay.motion-depth {
+    transition-property: opacity, scale, translate, transform, display, overlay;
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    transform-origin: 50% 100%;
+    transform: none;
+  }
+  .motion-overlay.motion-depth[data-starting-style],
+  .motion-overlay.motion-depth[data-ending-style] {
+    scale: 0.94;
+    transform: perspective(1200px) translateY(1.25rem) rotateX(8deg);
+  }
+  .motion-overlay.motion-depth[data-ending-style] {
+    transition-duration: var(--glinr-motion-fast);
+  }
+  @starting-style {
+    .motion-overlay.motion-depth[data-open] {
+      scale: 0.94;
+      transform: perspective(1200px) translateY(1.25rem) rotateX(8deg);
+    }
   }
 }
 
@@ -223,5 +246,69 @@
     .motion-overlay[data-open] {
       scale: 1;
     }
+  }
+}
+
+@media (forced-colors: active) {
+  .menu-surface {
+    background-color: Canvas;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* Levelrail loader: a spirit level whose bubble slides, overshoots and settles dead centre, then the ticks lock.
+   Transform and opacity only. Reduced motion shows the settled state. */
+@keyframes lr-level-slide {
+  0% {
+    transform: translateX(-6.5px);
+  }
+  34% {
+    transform: translateX(6.5px);
+  }
+  54% {
+    transform: translateX(-3.5px);
+  }
+  70% {
+    transform: translateX(1.8px);
+  }
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes lr-level-lock {
+  0%,
+  70% {
+    opacity: 0.35;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+.lr-loader-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lr-level-slide 1.7s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.lr-loader-ticks {
+  animation: lr-level-lock 1.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-loader-bubble {
+    animation: none;
+  }
+  .lr-loader-ticks {
+    animation: none;
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .lr-loader-bubble {
+    fill: CanvasText;
   }
 }

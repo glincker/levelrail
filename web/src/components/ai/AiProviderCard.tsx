@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { aiProviderBrand } from '../../lib/providerBrands'
 import type { AiProvider } from '../../queries/aiProviders'
 import { pillState, type PillState } from './aiProviderState'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PILL: Record<
   PillState,
@@ -71,6 +72,7 @@ export function AiProviderCard({
           muted={!connected}
         />
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <ClipReveal text={provider.label} />
           {provider.label}
         </span>
       </span>

@@ -113,7 +113,7 @@ type Definition struct {
 	CheckItem func(item string) error
 	// AllowedStrings limits a string setting to these values.
 	AllowedStrings []string
-	// CheckValue vets a canonical value on API writes only (floors and minimums); env and saved rows are not rechecked.
+	// CheckValue vets a canonical value on API writes and saved rows; env seeds outside a duration range are clamped.
 	CheckValue func(canonical string) error
 	// EnvConvert rewrites the env value into this setting's unit before validation (for example a Go duration into days).
 	EnvConvert func(raw string) (string, error)

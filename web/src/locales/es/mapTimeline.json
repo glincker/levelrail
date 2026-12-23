@@ -1,0 +1,25 @@
+{
+  "open": "Recorrer el último día",
+  "title": "Historial del mapa",
+  "live": "En vivo",
+  "now": "Ahora",
+  "close": "Cerrar historial",
+  "slider": "Hora en las últimas {{hours}} horas",
+  "loading": "Cargando historial",
+  "error": "No se pudo cargar el historial",
+  "partial": "No se muestran los eventos más antiguos.",
+  "event": {
+    "deploy": "{{app}} despliegue: {{detail}}",
+    "failed": "{{app}} despliegue fallido: {{detail}}",
+    "alert": "{{app}} alerta: {{detail}}"
+  },
+  "inWindow_one": "{{count}} evento en este periodo",
+  "inWindow_many": "{{count}} de eventos en este periodo",
+  "inWindow_other": "{{count}} eventos en este periodo",
+  "deploys_one": "{{count}} despliegue",
+  "deploys_many": "{{count}} de despliegues",
+  "deploys_other": "{{count}} despliegues",
+  "failures_one": "{{count}} fallo",
+  "failures_many": "{{count}} de fallos",
+  "failures_other": "{{count}} fallos"
+}

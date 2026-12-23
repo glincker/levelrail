@@ -1,0 +1,75 @@
+{
+  "title": "Capacité",
+  "freeSpace": "Espace libre",
+  "waiting": "En attente de la première mesure de l'hôte pour ce node.",
+  "noReading": "Pas de mesure",
+  "freePct": "{{pct}} % libres",
+  "usedPct": "{{pct}} % utilisés",
+  "metrics": {
+    "disk": "Disque",
+    "inodes": "Inodes",
+    "memory": "Mémoire",
+    "swap": "Swap"
+  },
+  "levels": {
+    "warn": "Faible",
+    "critical": "Critique"
+  },
+  "blocked": "Les nouveaux builds et déploiements sur ce node sont bloqués : {{reason}}. La version en cours continue d'être servie. Libérez de l'espace pour débloquer.",
+  "cleanupUnsupported": "Le nettoyage ne s'exécute pour l'instant que sur le node du control plane. Libérez de l'espace directement sur ce node.",
+  "dialogTitle": "Libérer de l'espace",
+  "dialogBody": "Examinez ce qui serait supprimé. Les images et volumes de rollback ne sont jamais supprimés.",
+  "scanning": "Analyse du node...",
+  "neverRemoved": "Jamais supprimé",
+  "more": "et {{count}} de plus",
+  "cancel": "Annuler",
+  "confirm": "Libérer {{size}}",
+  "freeing": "Libération...",
+  "freed": "{{size}} libérés",
+  "classes": {
+    "dangling_images": {
+      "title": "Images orphelines",
+      "hint": "Couches d'images sans tag qu'aucun conteneur n'utilise."
+    },
+    "build_cache": {
+      "title": "Cache de build",
+      "hint": "Cache de build inactif dépassant sa limite d'âge ou son budget."
+    },
+    "stopped_containers": {
+      "title": "Conteneurs arrêtés",
+      "hint": "Conteneurs terminés qu'aucune app ne veut plus."
+    },
+    "rollback_images": {
+      "title": "Images conservées pour le rollback",
+      "hint": "Images taguées dont un rollback peut avoir besoin."
+    },
+    "orphaned_volumes": {
+      "title": "Volumes orphelins",
+      "hint": "Affichés pour examen uniquement. Les volumes ne sont jamais supprimés d'ici."
+    }
+  },
+  "settings": "Seuils et nettoyage automatique",
+  "settingsHint": "Laissez un champ vide pour utiliser la valeur par défaut du control plane. Les valeurs de disque, d'inodes et de mémoire sont en pourcentage libre, le swap en pourcentage utilisé.",
+  "useDefault": "Par défaut",
+  "fields": {
+    "diskWarn": "Avertissement disque (% libre)",
+    "diskCrit": "Critique disque (% libre)",
+    "inodeWarn": "Avertissement inodes (% libre)",
+    "inodeCrit": "Critique inodes (% libre)",
+    "memWarn": "Avertissement mémoire (% disponible)",
+    "memCrit": "Critique mémoire (% disponible)",
+    "swapWarn": "Avertissement swap (% utilisé)",
+    "swapCrit": "Critique swap (% utilisé)"
+  },
+  "autoClean": "Nettoyage automatique",
+  "autoCleanHint": "Quand ce node manque d'espace, supprime automatiquement les images orphelines, le cache de build inactif et les conteneurs arrêtés. Désactivé par défaut.",
+  "save": "Enregistrer",
+  "saving": "Enregistrement...",
+  "saved": "Paramètres de capacité enregistrés",
+  "history": "Historique des nettoyages",
+  "noRuns": "Aucun nettoyage pour l'instant.",
+  "triggers": {
+    "manual": "manuel",
+    "auto": "auto"
+  }
+}

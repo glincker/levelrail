@@ -334,6 +334,9 @@ func (rt *Router) handlePairPeerBackupTarget(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusConflict, errNoBackupKey)
 		return
 	}
+	if rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	var req pairPeerTargetRequest
 	if !decodeReq(w, r, &req) {
 		return

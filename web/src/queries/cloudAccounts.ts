@@ -244,8 +244,9 @@ export function useProbeCloudAccount() {
 export function useDeleteCloudAccount() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) =>
-      apiRequest<null>(`${BASE}/${enc(id)}`, {
+    meta: { errorToast: false },
+    mutationFn: ({ id, force }: { id: string; force?: boolean }) =>
+      apiRequest<null>(`${BASE}/${enc(id)}${force ? '?force=true' : ''}`, {
         method: 'DELETE',
         fallbackMessage: 'delete cloud account failed',
       }),

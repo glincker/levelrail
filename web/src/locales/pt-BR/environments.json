@@ -151,7 +151,8 @@
       "action": {
         "add": "Adicionar",
         "overwrite": "Sobrescrever",
-        "skip": "Ignorar"
+        "skip": "Ignorar",
+        "declared": "Declarada, sem valor"
       },
       "secretKept": "Segredo, continua selado",
       "overwrite": "Sobrescrever chaves que ja existem",
@@ -161,7 +162,16 @@
       "done": "{{count}} chaves copiadas para {{name}}."
     },
     "selectRow": "Selecionar {{key}}",
-    "copySelected": "Copiar {{count}} selecionadas para {{name}}"
+    "copySelected": "Copiar {{count}} selecionadas para {{name}}",
+    "services": {
+      "title": "Serviços",
+      "none": "Nenhum serviço em nenhum dos ambientes.",
+      "onlyIn": "Somente em {{name}}",
+      "image": "Imagem",
+      "replicas": "Réplicas",
+      "envKeys": "{{count}} chaves de ambiente",
+      "inSync": "Sincronizado"
+    }
   },
   "promoteSbom": {
     "link": "Baixar o SBOM desta imagem"

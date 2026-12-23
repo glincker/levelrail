@@ -99,7 +99,7 @@ export function HelpLink({
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'icon' }),
               'size-9 text-foreground/70 hover:text-foreground [&_svg]:size-6',
-              labelOnMobile && 'w-auto gap-1.5 px-2 sm:w-9 sm:px-0',
+              labelOnMobile && 'max-sm:w-auto max-sm:gap-1.5 max-sm:px-2',
               className,
             )}
           >

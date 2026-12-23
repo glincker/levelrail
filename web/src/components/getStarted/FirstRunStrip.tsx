@@ -17,6 +17,8 @@ import type {
   FirstRunStep,
   FirstRunStepState,
 } from '../../lib/firstRunSteps'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const LINK =
   'inline-flex items-center gap-1 pointer-coarse:min-h-10 text-xs font-medium text-foreground underline-offset-2 hover:underline'
@@ -33,9 +35,10 @@ function StateIcon({ state }: { state: FirstRunStepState }) {
   }
   if (state === 'working') {
     return (
-      <LoaderCircleGlassIcon
+      <SpinIcon
+        icon={LoaderCircleGlassIcon}
         aria-hidden
-        className={cn(base, 'text-primary motion-safe:animate-spin')}
+        className={cn(base, 'text-primary lr-spin')}
       />
     )
   }
@@ -134,9 +137,11 @@ export function FirstRunStrip({
           </a>
         ) : null}
         {model.address ? (
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
-            {model.address}
-          </span>
+          <TruncatedText
+            as="span"
+            text={model.address}
+            className="min-w-0 truncate text-xs text-muted-foreground"
+          />
         ) : null}
         {model.hasDomain || !model.appName ? null : (
           <Link

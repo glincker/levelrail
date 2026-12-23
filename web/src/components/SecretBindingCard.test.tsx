@@ -3,9 +3,20 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '@/components/ui/toast'
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import settingsSectionsEn from '../locales/en/settingsSections.json'
 import { SecretBindingCard } from './SecretBindingCard'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  fallbackLng: 'en',
+  ns: ['settingsSections'],
+  resources: { en: { settingsSections: settingsSectionsEn } },
+  interpolation: { escapeValue: false },
+})
 
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: vi.fn() },

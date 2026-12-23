@@ -1,16 +1,32 @@
-import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import { useMemo, type ReactNode } from 'react'
+import { useQueryClient, useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
 import { NodeCertificatesCard } from './NodeCertificatesCard'
-import { ServerGlassIcon } from '@thesvg/ui-react'
+import {
+  PlusGlassIcon,
+  ServerGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { nodePagesQueryOptions } from '../../queries/nodes'
 import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
 import { NODE_LIST_GRID, RowSkeleton } from '../../components/NodeRow'
 import { NodesTable } from '../../components/NodesTable'
 import { BuildersSection } from '../builders/BuildersSection'
-import { AddNodeWizard } from '../../components/AddNodeWizard'
+import {
+  AddNodeWizard,
+  type AddNodeWizardProps,
+} from '../../components/AddNodeWizard'
 import { BuildStrainSuggestion } from '../../components/BuildStrainSuggestion'
 import { NodePoolsCard } from '../../components/nodes/NodePoolsCard'
 import { ZoneSpreadCard } from '../../components/nodes/ZoneSpreadCard'
@@ -18,11 +34,16 @@ import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
-import { LazyNodesDiagram } from '../banners/LazyInfraDiagrams'
+import { NODE_PROVIDER_REGISTRY } from '../../lib/nodeProviders/registry'
+import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
+import { ConnectCompanion } from './ConnectCompanion'
+import { LOCAL_NODE_ID, withLocalNodeRow } from './localNodeRow'
+import { useNodeResources } from '../../queries/nodeResources'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
+import { DataTableCard } from '../../components/ui/data-table-card'
 import { LoadMore } from '../../components/ui/load-more'
 
 // Column labels match NODE_LIST_GRID so the header never drifts from the rows.
@@ -45,107 +66,356 @@ function ListHeader() {
 }
 
 const PAGE_WRAPPER =
-  'mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)'
+  '@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)'
 
-// Hero while this server is the only node, so the primary action is Add node.
+export type ServersNavTarget = '/clusters' | '/settings/node-providers'
+
+type QuickAction = 'wizard' | 'builder' | 'clusters'
+
+type WizardPreselect = AddNodeWizardProps['preselect']
+
+interface QuickTile {
+  id: 'ssh' | 'command' | 'cloud' | 'build' | 'kubernetes'
+  brand: BrandIconName | null
+  action: QuickAction
+  preselect?: WizardPreselect
+}
+
+// Orbit riders that map to a wizard start; other brands just open step 1.
+const RIDER_PRESELECT: Partial<Record<BrandIconName, WizardPreselect>> = {
+  linux: 'ssh',
+  debian: 'ssh',
+  docker: 'custom',
+  ...Object.fromEntries(NODE_PROVIDER_REGISTRY.map((e) => [e.brand, e.id])),
+}
+
+// Only flows that exist today: no macOS or Windows tile without a join path.
+const QUICK_TILES: QuickTile[] = [
+  { id: 'ssh', brand: 'linux', action: 'wizard', preselect: 'ssh' },
+  { id: 'command', brand: null, action: 'wizard', preselect: 'custom' },
+  { id: 'cloud', brand: 'hetzner', action: 'wizard' },
+  { id: 'build', brand: 'docker', action: 'builder' },
+  { id: 'kubernetes', brand: 'kubernetes', action: 'clusters' },
+]
+
+const FOCUS_HIGHLIGHT_MS = 3000
+
+function EmptyHero({
+  onAdd,
+  onBuilder,
+  onNavigate,
+}: {
+  onAdd: (preselect?: WizardPreselect) => void
+  onBuilder: () => void
+  onNavigate?: (to: ServersNavTarget) => void
+}) {
+  const { t } = useTranslation('nodes')
+  const run = (action: QuickAction, preselect?: WizardPreselect) => {
+    if (action === 'wizard') onAdd(preselect)
+    else if (action === 'builder') onBuilder()
+    else onNavigate?.('/clusters')
+  }
+  const pick = (kind: OrbitRiderKind, brand: BrandIconName) => {
+    if (kind === 'cluster') run('clusters')
+    else if (kind === 'builder') run('builder')
+    else run('wizard', RIDER_PRESELECT[brand])
+  }
+  return (
+    <section className="@container">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-4">
+          <OrbitScene onPick={pick} className="max-w-70 @3xl:max-w-xl" />
+          <ul
+            aria-label={t('empty.tilesLabel')}
+            className="flex flex-wrap justify-center gap-2"
+          >
+            {QUICK_TILES.map((tile) => (
+              <li key={tile.id}>
+                <button
+                  type="button"
+                  onClick={() => run(tile.action, tile.preselect)}
+                  className="flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-foreground shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+                >
+                  <span className="flex size-7 items-center justify-center rounded-full bg-muted">
+                    {tile.brand ? (
+                      <BrandIcon name={tile.brand} className="size-4" />
+                    ) : (
+                      <TerminalGlassIcon
+                        className="size-4"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  {t(`empty.tile.${tile.id}`)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <h2 className="text-2xl font-semibold text-foreground">
+            {t('empty.title')}
+          </h2>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t('empty.body')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button aria-haspopup="dialog" onClick={() => onAdd()}>
+              {t('empty.add')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => onNavigate?.('/settings/node-providers')}
+            >
+              {t('empty.cloudLink')}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// Hero while this server is the only node, so the primary action is Add server.
 export function NodeListView({
   nodes,
   total,
   usageByNodeId,
   counts,
   footer,
+  autoAdd = false,
+  focusId,
+  onParamsConsumed,
+  onNavigate,
 }: {
   nodes: NodeResource[]
   total: number
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
   counts: ReadonlyMap<string, number>
   footer?: ReactNode
+  autoAdd?: boolean
+  focusId?: string
+  onParamsConsumed?: () => void
+  onNavigate?: (to: ServersNavTarget) => void
 }) {
   const { t } = useTranslation('nodes')
   const solo = nodes.every((n) => n.is_local)
-  const size = solo ? 'hero' : 'compact'
   const {
     setContainer: setListContainer,
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
+  const [wizard, setWizard] = useState<{
+    open: boolean
+    preselect?: WizardPreselect
+  }>({ open: false })
+  const openWizard = useCallback((preselect?: WizardPreselect) => {
+    setWizard({ open: true, preselect })
+  }, [])
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const openBuilder = useCallback(() => {
+    setBuilderOpen(true)
+  }, [])
+
+  // Lets the closing wizard release focus before the builder dialog opens.
+  const deferBuilder = useCallback(() => {
+    window.setTimeout(openBuilder, 0)
+  }, [openBuilder])
+
+  useEffect(() => {
+    if (!autoAdd) return
+    // Deferred so the open does not set state synchronously inside the effect.
+    queueMicrotask(() => openWizard())
+    onParamsConsumed?.()
+  }, [autoAdd, openWizard, onParamsConsumed])
+
+  // The param is consumed right away; this state keeps the row marked for a while after.
+  const [focusedId, setFocusedId] = useState<string | undefined>()
+  const [seenFocus, setSeenFocus] = useState<string | undefined>()
+  // A cold load takes the id only once its row exists, so scroll and highlight follow the rows.
+  if (!focusId && seenFocus) {
+    setSeenFocus(undefined)
+  } else if (
+    focusId &&
+    focusId !== seenFocus &&
+    nodes.some((n) => n.id === focusId)
+  ) {
+    setSeenFocus(focusId)
+    setFocusedId(focusId)
+  }
+  const pickRider = (kind: OrbitRiderKind, brand: BrandIconName) => {
+    if (kind === 'cluster') onNavigate?.('/clusters')
+    else if (kind === 'builder') openBuilder()
+    else openWizard(RIDER_PRESELECT[brand])
+  }
+  const showCompanion = solo && nodes.length > 0
+
+  useEffect(() => {
+    if (!focusedId) return
+    const timer = window.setTimeout(() => {
+      setFocusedId(undefined)
+    }, FOCUS_HIGHLIGHT_MS)
+    return () => window.clearTimeout(timer)
+  }, [focusedId])
+
+  useEffect(() => {
+    // Consumed once the row exists, or once the list has loaded without it.
+    if (focusId && nodes.length > 0) onParamsConsumed?.()
+  }, [focusId, nodes, onParamsConsumed])
+
   return (
     <div className={PAGE_WRAPPER}>
-      <PageBanner
-        icon={<ServerGlassIcon size="1.4em" />}
-        titleKey="nodes:list.title"
-        descriptionKey={
-          solo ? 'nodes:banner.description' : 'nodes:list.description'
-        }
-        action={
-          <>
-            {nodes.length > 0 && !solo ? (
-              <span className="text-sm text-muted-foreground">
-                {t('list.count', { count: total })}
-              </span>
-            ) : null}
-            <HelpLink path="/multi-node" label={t('list.help')} />
-            <AddNodeWizard />
-          </>
-        }
-        illustration={<LazyNodesDiagram size={size} />}
-        size={size}
-      />
-      {solo ? (
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t('list.emptyDescription')}
-        </p>
+      <div>
+        <PageBanner
+          icon={<ServerGlassIcon size="1.4em" />}
+          titleKey="nodes:list.title"
+          descriptionKey={
+            solo ? 'nodes:banner.description' : 'nodes:list.description'
+          }
+          action={
+            <>
+              {nodes.length > 0 && !solo ? (
+                <span className="text-sm text-muted-foreground">
+                  {t('list.count', { count: total })}
+                </span>
+              ) : null}
+              <HelpLink path="/multi-node" label={t('list.help')} />
+              <Button
+                size="sm"
+                aria-haspopup="dialog"
+                onClick={() => openWizard()}
+              >
+                <PlusGlassIcon size="1.4em" />
+                {t('list.addServer')}
+              </Button>
+            </>
+          }
+          size="compact"
+        />
+      </div>
+      {nodes.length === 0 ? (
+        <EmptyHero
+          onAdd={openWizard}
+          onBuilder={openBuilder}
+          onNavigate={onNavigate}
+        />
       ) : null}
-      <BuildersSection />
+      {nodes.length > 0 ? (
+        <div className="@container flex flex-col gap-(--glinr-page-gap)">
+          <div
+            className={
+              showCompanion
+                ? 'grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
+                : 'flex flex-col gap-(--glinr-page-gap)'
+            }
+          >
+            <div className="flex min-w-0 flex-col">
+              <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+              <div
+                ref={setListContainer}
+                className="flex min-w-0 flex-1 flex-col"
+              >
+                <NodesTable
+                  nodes={nodes}
+                  usageByNodeId={usageByNodeId}
+                  counts={counts}
+                  focusedId={focusedId}
+                  onAdd={solo ? undefined : () => openWizard()}
+                />
+              </div>
+              {footer}
+            </div>
+            {showCompanion ? (
+              <ConnectCompanion
+                onAdd={() => openWizard()}
+                onCloud={() => onNavigate?.('/settings/node-providers')}
+                onPick={pickRider}
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2 [&>*]:min-w-0">
+        <BuildersSection
+          addOpen={builderOpen}
+          onAddOpenChange={setBuilderOpen}
+        />
+        <NodeCertificatesCard hasRemote={!solo} />
+      </div>
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
-      <NodeCertificatesCard />
       <BuildStrainSuggestion nodes={nodes} />
-      {nodes.length > 0 ? (
-        <>
-          <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-          <div
-            ref={setListContainer}
-            className="min-w-0 overflow-x-auto rounded-lg"
-          >
-            <NodesTable
-              nodes={nodes}
-              usageByNodeId={usageByNodeId}
-              counts={counts}
-            />
-          </div>
-        </>
-      ) : null}
       {nodes.length > 0 && !solo ? <NodePoolsCard /> : null}
       <ZoneSpreadCard />
       <LazyNodeDomainsCard />
       <ResilienceCard />
-      {footer}
+      <AddNodeWizard
+        open={wizard.open}
+        onOpenChange={(open) => setWizard((w) => ({ ...w, open }))}
+        preselect={wizard.preselect}
+        highlight
+        onBuildMachine={deferBuilder}
+      />
     </div>
   )
 }
 
 export function NodeListPage() {
+  const navigate = useNavigate()
+  const search = useSearch({ from: '/nodes/' })
+  const clearParams = useCallback(() => {
+    void navigate({
+      to: '/nodes',
+      search: (prev) => ({ ...prev, add: undefined, focus: undefined }),
+      replace: true,
+    })
+  }, [navigate])
+  const goTo = useCallback(
+    (to: ServersNavTarget) => {
+      void navigate({ to })
+    },
+    [navigate],
+  )
   const pages = useSuspenseInfiniteQuery(nodePagesQueryOptions())
-  const nodes = useMemo(
+  const listed = useMemo(
     () => pages.data.pages.flatMap((p) => p.items),
     [pages.data],
   )
-  const total = pages.data.pages.at(-1)?.total ?? nodes.length
+  const total = pages.data.pages.at(-1)?.total ?? listed.length
   // Plain query: a 501 (telemetry not configured) is a real state, and the
   // list must render either way with the usage cells falling back to "-".
-  const { data: usage } = useFleetResourceUsage()
+  const { data: usage, isPending: usagePending } = useFleetResourceUsage()
+  const nodes = useMemo(
+    () => withLocalNodeRow(listed, usage?.nodes ?? []),
+    [listed, usage],
+  )
+  // The built-in host has no node row to carry a resource_count.
+  const builtIn = nodes.some((n) => n.synthetic)
+  const hosted = useNodeResources(LOCAL_NODE_ID, builtIn)
+  // With mesh off the host row only exists once usage resolves; wait instead of flashing the empty scene.
+  if (listed.length === 0 && usagePending) return <NodeListPending />
   const usageByNodeId = new Map((usage?.nodes ?? []).map((n) => [n.node_id, n]))
-  const counts = new Map(nodes.map((n) => [n.id, n.resource_count ?? 0]))
+  const counts = new Map(
+    nodes.flatMap((n) => {
+      const count = n.synthetic
+        ? hosted.data?.resources.length
+        : (n.resource_count ?? 0)
+      return count === undefined ? [] : [[n.id, count] as const]
+    }),
+  )
   return (
     <NodeListView
       nodes={nodes}
       total={total}
       usageByNodeId={usageByNodeId}
       counts={counts}
+      autoAdd={search.add === 1}
+      focusId={search.focus}
+      onParamsConsumed={clearParams}
+      onNavigate={goTo}
       footer={
         <LoadMore
-          loaded={nodes.length}
+          loaded={listed.length}
           total={total}
           loading={pages.isFetchingNextPage}
           onLoadMore={() => {
@@ -158,19 +428,37 @@ export function NodeListPage() {
 }
 
 export function NodeListPending() {
+  const { t } = useTranslation('nodes')
+  // The companion slot is reserved only when the cached list was a lone local server.
+  const cached = useQueryClient().getQueryData(nodePagesQueryOptions().queryKey)
+  const cachedNodes = cached?.pages.flatMap((p) => p.items) ?? []
+  const likelySolo =
+    cachedNodes.length > 0 && cachedNodes.every((n) => n.is_local)
   return (
     <div className={PAGE_WRAPPER}>
       <PageBanner
         icon={<ServerGlassIcon size="1.4em" />}
         titleKey="nodes:list.title"
-        descriptionKey="nodes:list.description"
+        descriptionKey="nodes:banner.description"
         size="compact"
       />
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <ListHeader />
-        {Array.from({ length: 3 }, (_, i) => (
-          <RowSkeleton key={i} />
-        ))}
+      <div
+        className={
+          likelySolo
+            ? 'grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
+            : undefined
+        }
+      >
+        <DataTableCard title={t('list.cardTitle')}>
+          <ListHeader />
+          <RowSkeleton />
+        </DataTableCard>
+        {likelySolo ? (
+          <div
+            aria-hidden="true"
+            className="hidden rounded-(--glinr-radius-card) bg-muted/30 @5xl:block"
+          />
+        ) : null}
       </div>
     </div>
   )

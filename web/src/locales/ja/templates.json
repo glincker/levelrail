@@ -117,7 +117,15 @@
     "suggested": {
       "title": "おすすめ",
       "subtitle": "Levelrail の使い方に基づく"
-    }
+    },
+    "memory": {
+      "label": "メモリ",
+      "any": "すべてのメモリ",
+      "small": "{{small}} 以下のRAM",
+      "medium": "{{medium}} 以下のRAM",
+      "large": "{{medium}} 超のRAM"
+    },
+    "clearAll": "フィルターを解除 ({{count}})"
   },
   "requirements": {
     "title": "必要なものと、Levelrailが追加するもの",
@@ -134,7 +142,6 @@
     "services": "サービス: {{services}}",
     "elevatedWarning": "このテンプレートは、ホストへの昇格されたアクセスを求めています。Levelrailがこれを自動で許可することはありません。",
     "acknowledge": "上に示された昇格されたアクセスを理解し、承諾します",
-    "acknowledgeRequired": "デプロイするには、昇格されたアクセスに同意してください。",
     "finding": {
       "privileged": "特権モードで動作し、コンテナにホストへのほぼroot相当のアクセスを与える",
       "docker_socket": "Dockerソケットをマウントする。これはホストのroot権限に相当する",
@@ -322,7 +329,14 @@
     "nameHint": "このテンプレートが定義するすべてのサービスを、1つのアプリ名の下にまとめます。",
     "composeHint": "テンプレートから入力済みです。必要に応じて、デプロイする前に編集してください。",
     "deploying": "デプロイ中...",
-    "deploy": "デプロイ"
+    "deploy": "デプロイ",
+    "variables": {
+      "title": "このインストールの値",
+      "commandSecret": "{{service}} の起動コマンドで使うシークレット",
+      "entrypointSecret": "{{service}} のエントリポイントで使うシークレット",
+      "generated": "インストール時に生成: {{names}}",
+      "missing": "デプロイ前に必須の値を入力してください: {{keys}}"
+    }
   },
   "facts": {
     "license": {

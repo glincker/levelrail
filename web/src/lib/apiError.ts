@@ -29,6 +29,16 @@ interface TypedDetails {
 const typedDetails = new Map<string, TypedDetails>()
 const MAX_TYPED_DETAILS = 50
 
+// Only the borrowed backup key 409 may be forced. These 409s carry no own code,
+// and others (live provisions are billed servers) must never offer force.
+export function isBorrowedKeyConflict(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status === 409 &&
+    err.message.startsWith('backup targets')
+  )
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string

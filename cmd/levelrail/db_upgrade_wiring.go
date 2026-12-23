@@ -10,14 +10,13 @@ import (
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbupgrade"
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // startDatabaseUpgrades wires the upgrade advisor, policy API and runner,
 // then starts the controller and the optional registry tag refresh.
 // Backups need the master key; without it every run fails at its backup step.
-func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.DB, secretsManager *secrets.Manager,
+func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.DB, creds backup.SecretsResolver,
 	client *docker.Client, storage backup.Downloader, nudge func(), backupRunner *backup.Runner, verifyRunner *backup.VerifyRunner,
 	alertingDB *alerting.DB, dispatcher *alerting.DeployDispatcher, isLocal func(nodeID string) bool, apiRouter *api.Router) {
 	catalog, err := dbupgrade.LoadCatalog()
@@ -35,9 +34,9 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	if verifyRunner != nil {
 		rt.Verifier = verifyRunner
 	}
-	if secretsManager != nil {
+	if creds != nil {
 		rt.Restorer = &backup.RestoreRunner{
-			Store: db, Secrets: secretsManager, Downloader: storage, Restorer: &backup.ContainerRestorer{Runtime: client, Fences: db},
+			Store: db, Secrets: creds, Downloader: storage, Restorer: &backup.ContainerRestorer{Runtime: client, Fences: db},
 			Identities: backupIdentities(backupRunner),
 		}
 	}
@@ -63,7 +62,10 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	})
 	apiRouter.SetDatabaseVersionCatalog(versions)
 	go versions.Run(ctx)
-	go manager.Run(ctx, dbupgrade.DurationFromEnv(dbupgrade.EnvInterval, dbupgrade.DefaultInterval, logger))
+	// Nothing to upgrade until a database exists.
+	startWhenUsed(ctx, logger, "database upgrades", anyRows(db.ListDesiredDatabases), func() {
+		go manager.Run(ctx, dbupgrade.DurationFromEnv(dbupgrade.EnvInterval, dbupgrade.DefaultInterval, logger))
+	})
 
 	refresher := &dbupgrade.Refresher{Catalog: catalog, Lister: dbupgrade.DockerHubLister{}, Logger: logger,
 		FirstDelay: dbupgrade.DurationFromEnv(envRefreshFirstDelay, defaultRefreshFirstDelay, logger)}

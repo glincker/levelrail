@@ -49,7 +49,7 @@ export function DeliveryFilters({
               onClick={() => toggle(cat)}
               className={`h-7 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11 ${
                 on
-                  ? 'border-primary bg-primary/10 text-foreground'
+                  ? 'border-state-accent bg-state-selected text-foreground'
                   : 'border-border text-muted-foreground hover:text-foreground'
               }`}
             >

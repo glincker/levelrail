@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 import { AddTagDialog } from '../AddTagDialog'
 import { CloneAppDialog } from '../CloneAppDialog'
 import { DeleteAppDialog } from '../DeleteAppDialog'
-import { PromoteAppDialog } from '../PromoteAppDialog'
+import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { SaveAsTemplateDialog } from '../SaveAsTemplateDialog'
 import { useIsStaticSite } from '../../queries/staticSites'
 import type { AppDetail } from '../../types/appDetail'
@@ -82,7 +82,7 @@ export function HeroActions({
           <ExternalLinkGlassIcon size="1.4em" aria-hidden="true" />
           <span className="max-sm:sr-only">{t('overviewHero.openApp')}</span>
           {isStatic ? null : (
-            <span className="max-lg:hidden">
+            <span className="@max-3xl:hidden">
               <Kbd keys={['O']} />
             </span>
           )}
@@ -109,7 +109,7 @@ export function HeroActions({
               : t('overviewHero.openApp')}
           </span>
           {isStatic ? null : (
-            <span className="max-lg:hidden">
+            <span className="@max-3xl:hidden">
               <Kbd keys={['O']} />
             </span>
           )}
@@ -288,7 +288,7 @@ export function HeroActions({
           onOpenChange={setTagOpen}
         />
       ) : null}
-      <PromoteAppDialog
+      <LazyPromoteAppDialog
         appName={app.name}
         projectId={app.project_id}
         control={{

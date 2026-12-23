@@ -37,6 +37,10 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/pairings/{kind}/{id}", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleRevokePairing)))
 	mux.HandleFunc("GET /api/v1/settings/auth/code-login", rt.requireAbility(AbilityRead, rt.handleGetCodeLoginSettings))
 	mux.HandleFunc("PUT /api/v1/settings/auth/code-login", rt.requireAbility(AbilityRoot, rt.handlePutCodeLoginSettings))
+	// Which ways back into the account work, with a safe, at risk or exposed level; masked email, no secrets.
+	mux.HandleFunc("GET /api/v1/auth/recovery-status", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleAccountRecoveryStatus))
+	// Root plus step-up: sends one test email to the caller's own address only and records it as proof delivery works.
+	mux.HandleFunc("POST /api/v1/auth/recovery-status/test-email", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleAccountRecoveryTestEmail)))
 
 	// Session links (session_links.go): a short-lived, single-use,
 	// URL-embeddable token for browser automation to skip manual login.

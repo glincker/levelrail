@@ -74,6 +74,7 @@
     "unread_other": "{{count}} alertas sin leer"
   },
   "page": {
+    "stepUpReason": "Aprobar un despliegue de {{app}} requiere una comprobación rápida de que eres tú.",
     "title": "Bandeja",
     "description": "Alertas, solicitudes de aprobación y fallos que requieren tu atención, con una acción para cada uno.",
     "kindFilter": "Filtrar por tipo",
@@ -138,8 +139,34 @@
       "redeployLastGood": "Redesplegar última correcta",
       "confirmRedeploy": "Confirmar redespliegue",
       "confirmRetry": "Confirmar reintento",
-      "pendingApproval": "El redespliegue de {{app}} está pendiente de aprobación."
-    }
+      "pendingApproval": "El redespliegue de {{app}} está pendiente de aprobación.",
+      "ack": "Confirmar",
+      "ackedShort": "Confirmada",
+      "acked": "Alerta confirmada.",
+      "ackFailed": "No se pudo confirmar. No cambió nada.",
+      "snooze": "Silenciar 1 h",
+      "snoozedShort": "Silenciada",
+      "snoozed": "Alerta silenciada durante 1 hora.",
+      "snoozeFailed": "No se pudo silenciar. No cambió nada.",
+      "snoozeReason": "Silenciada desde la bandeja",
+      "openApp": "Abrir app",
+      "fixRestart": "Reiniciar app",
+      "fixDeploy": "Revisar despliegue",
+      "fixCert": "Abrir certificados",
+      "fixNode": "Abrir servidor",
+      "fixAlerts": "Abrir alertas",
+      "fixConfirmTitle": "¿Reiniciar {{app}}?",
+      "fixConfirmBody": "{{app}} se reinicia y no estará disponible un momento.",
+      "fixConfirmLabel": "Reiniciar",
+      "fixRestarted": "Reiniciando {{app}}.",
+      "fixFailed": "No se pudo reiniciar {{app}}. No cambió nada.",
+      "causeAfterDeploy": "Empezó tras el despliegue {{ref}}, {{age}}",
+      "actions": "Acciones: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Quitar el filtro de {{name}}",
+    "filteredLoadMore": "Cargar más",
+    "filteredMoreBody": "No hay nada de esta app en las alertas cargadas. Las más antiguas podrían coincidir."
   },
   "certCard": {
     "domain": "Dominio",

@@ -23,6 +23,7 @@ go build ./cmd/levelrail ./cmd/levelrail-agent ./cmd/levelrail-cli ./cmd/levelra
 scripts/install-hooks.sh                 # once per clone or worktree
 scripts/affected-tests.sh                # tests for what you changed, plus dependents
 go test -short ./internal/foo            # one package
+scripts/release-guards.sh                # freeze lane guard set before a release push (--list to see it)
 scripts/smoke.sh -- nodes list -- attention   # boot a real dev server, drive the real CLI
 golangci-lint run
 cd web && npm ci && npx tsc -b && npx vitest run --changed

@@ -1,13 +1,10 @@
 import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
-import {
-  LoaderGlassIcon,
-  TriangleAlertGlassIcon,
-  InboxGlassIcon,
-} from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon, InboxGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { GitBuildDetection, GitBuildSuggestion } from '../types/gitSource'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 interface GitBuildSuggestionsProps {
   branch: string
@@ -85,7 +82,7 @@ export function GitBuildSuggestions({
           className="flex items-center gap-2 text-sm text-muted-foreground"
           role="status"
         >
-          <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+          <LevelrailLoader size="row" decorative />
           {t('detected.loading')}
         </p>
       ) : null}

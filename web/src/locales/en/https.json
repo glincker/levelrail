@@ -84,7 +84,8 @@
       "ok": "Resolves to this server",
       "wrong_ip": "Resolves to a different address",
       "not_resolving": "Does not resolve",
-      "unavailable": "Cannot be tested"
+      "unavailable": "Cannot be tested",
+      "proxied": "Proxied by Cloudflare (expected)"
     },
     "fixHeading": "Fix:",
     "fixSwitch": "Switch to {{provider}}",
@@ -94,7 +95,16 @@
     "confirmBody": "This app is reachable at {{host}}.",
     "confirmOldStops": "The old hostname stops working as soon as the new one is routed.",
     "confirmNoDowntime": "The route updates in place with no downtime. Bookmarks and webhooks using the old hostname need updating.",
-    "confirmAction": "Change hostname"
+    "confirmAction": "Change hostname",
+    "tunnel": {
+      "enabled": "A Cloudflare tunnel is on. Use these values for the public hostname:",
+      "disabled": "If you route this name through a Cloudflare tunnel, use these values:",
+      "publicHostname": "Public hostname",
+      "service": "Service URL",
+      "hostHeader": "HTTP Host Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "A two-level wildcard is not covered by the free Cloudflare certificate. It needs a paid certificate."
+    }
   },
   "domain": {
     "automatic": "Automatic"
@@ -130,12 +140,8 @@
   "certTable": {
     "internalBadge": "Internal CA",
     "internalHint": "Signed by this server's own short-lived CA and renewed automatically. Browsers show a warning until you enable HTTPS.",
-    "internalRenews": "Renews automatically",
-    "acmeBadge": "Let's Encrypt",
     "custom": "Custom",
     "proxyBadge": "Your proxy",
-    "proxyRenews": "Managed by your proxy, renews automatically.",
-    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page.",
     "proxyLink": "Open the proxy page",
     "getTrusted": "Get a trusted certificate",
     "useOwn": "Use my own certificate",
@@ -148,7 +154,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "Renews automatically",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "Managed by your proxy, renews automatically.",
+    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page."
   },
   "domainCert": {
     "action": "Get a real certificate",
@@ -384,7 +394,24 @@
       }
     },
     "yearsLeft_one": "{{count}} year left",
-    "yearsLeft_other": "{{count}} years left"
+    "yearsLeft_other": "{{count}} years left",
+    "renew": {
+      "now": "Renew now",
+      "pending": "Requesting...",
+      "waiting": "Renewal requested. Waiting for the certificate authority.",
+      "done": "Renewed until {{date}}",
+      "failed": "Renewal failed: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "This domain does not point at this server yet. Set its A or AAAA record to this server, wait for DNS, then retry.",
+      "no_response": "The certificate authority could not reach this server on port 80. Open port 80 in your firewall, then retry.",
+      "rate_limit": "The certificate authority is rate limiting this domain. Wait before trying again.",
+      "rate_limit_at": "The certificate authority is rate limiting this domain. Try again after {{time}}.",
+      "unauthorized": "The challenge on port 80 was answered by something else. Make sure this server answers port 80 for this domain, then retry.",
+      "caa": "A CAA record forbids this certificate authority. Edit the CAA record to allow it, then retry.",
+      "unknown": "The certificate request failed. Check the details below, then retry.",
+      "details": "Details"
+    }
   },
   "internalCa": {
     "title": "Internal CA",
@@ -468,5 +495,22 @@
     "sent": "Test event sent.",
     "cooldown": "A test was just sent. Try again in a minute.",
     "channels": "Event webhooks"
+  },
+  "createCert": {
+    "label": "Request a real certificate for HTTPS",
+    "help": "Asks Let’s Encrypt once the app exists. DNS must already point here. This turns on public certificates for every domain on this server.",
+    "requested": "Certificate requested for {{domain}}",
+    "failed": "No certificate yet for {{domain}}"
+  },
+  "upstreamHttps": {
+    "title": "This app serves HTTPS itself, but it is reached over HTTP",
+    "trusted": "Its certificate verifies for {{name}}.",
+    "untrusted": "Its certificate does not verify for {{name}}. Skipping verification accepts any certificate.",
+    "legend": "Certificate verification",
+    "verify": "Verify the certificate",
+    "skip": "Skip verification (self-signed certificate)",
+    "connect": "Connect to the app over HTTPS",
+    "saved": "The app is now reached over HTTPS.",
+    "saveFailed": "Could not switch the app to HTTPS."
   }
 }

@@ -1,5 +1,6 @@
 api_version: 1
 name: dingtalk
+display_name: DingTalk
 version: 0.1.0
 kind: notification_channel
 publisher: GLINCKER

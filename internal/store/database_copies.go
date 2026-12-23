@@ -41,6 +41,10 @@ var (
 	ErrDatabaseCopyIsPrimary = errors.New("store: the primary copy cannot be removed")
 	// ErrDatabaseHasCopies means the writer cannot be moved as if it were the only copy.
 	ErrDatabaseHasCopies = errors.New("store: the database has copies and cannot be moved")
+	// ErrDatabaseUpgradeActive means a version upgrade is still running on the database.
+	ErrDatabaseUpgradeActive = errors.New("store: an upgrade is running on this database")
+	// ErrDatabaseMoving means the database is being moved to another node, so nothing else may rewrite its data.
+	ErrDatabaseMoving = errors.New("store: the database is being moved to another server")
 	// ErrDatabaseFenceUnproven means nothing says the old writer can no longer write.
 	ErrDatabaseFenceUnproven = errors.New("store: the old writer must be stopped or marked lost before the fence moves")
 )
@@ -290,6 +294,15 @@ func (db *DB) ListReplicaDatabaseCopies(ctx context.Context) ([]DatabaseCopy, er
 		}
 	}
 	return out, nil
+}
+
+// NodeHasDatabaseCopy reports whether any database copy, writer or replica, sits on the node.
+func (db *DB) NodeHasDatabaseCopy(ctx context.Context, nodeID string) (bool, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM database_copies WHERE node_id = ?`, nodeID).Scan(&n); err != nil {
+		return false, fmt.Errorf("store: count database copies on node %q: %w", nodeID, err)
+	}
+	return n > 0, nil
 }
 
 // DeleteDatabaseCopy removes a replica. A database never fenced again after its

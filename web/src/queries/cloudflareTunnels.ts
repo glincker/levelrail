@@ -5,6 +5,7 @@ import { pollMs } from '../lib/pollTier'
 import { cfRequest, hasCode, isCfUnavailable } from './cloudflareApi'
 import type { StepUpNeed } from './cloudflareDnsEditor'
 import { useApiMutation } from './useApiMutation'
+import { cloudflareTunnelKeys } from './cloudflareTunnel'
 import { cfCache } from './cloudflareQueryOptions'
 
 export type TunnelStatus = 'healthy' | 'degraded' | 'down' | 'inactive'
@@ -142,6 +143,24 @@ export function useTunnelRun() {
       }),
     invalidate: () => [],
     gcTime: 0,
+  })
+}
+
+export const isConnectorInUse = (e: unknown) => hasCode(e, 'connector_in_use')
+
+export function useRunTunnelHere() {
+  return useApiMutation<
+    { tunnel_id: string; enabled: boolean },
+    { id: string; replace: boolean }
+  >({
+    meta: { errorToast: false },
+    fn: ({ id, replace }) =>
+      cfRequest('/api/v1/cloudflare/local-connector', {
+        method: 'PUT',
+        body: { tunnel_id: id, replace },
+        fallbackMessage: 'Could not start the tunnel on this server',
+      }),
+    invalidate: () => [tunnelsKey, cloudflareTunnelKeys.all],
   })
 }
 

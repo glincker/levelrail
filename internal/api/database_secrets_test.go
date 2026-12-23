@@ -164,3 +164,22 @@ func TestCreateDatabase_WipesStaleNamespaceAndRefusesControlPlane(t *testing.T) 
 		t.Fatalf("control plane namespace err = %v, want refusal", err)
 	}
 }
+
+func TestDatabaseDelete_BlockedWhileUpgradeRuns(t *testing.T) {
+	t.Parallel()
+	rt, db, _, cookie := newDatabaseSecretsRouter(t)
+	run := store.DBUpgradeRun{ID: "dbu_busy", DatabaseName: "orders", Engine: "redis", FromVersion: "7", ToVersion: "7.2", Kind: "patch", Source: store.DBUpgradeSourceManual, State: store.DBUpgradeStateUpgrading, CreatedAt: "2026-10-10T00:00:00Z"}
+	if err := db.CreateDBUpgradeRun(context.Background(), run); err != nil {
+		t.Fatal(err)
+	}
+	if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/databases/orders", ""); got != http.StatusConflict {
+		t.Fatalf("delete during upgrade = %d, want 409", got)
+	}
+	run.State = store.DBUpgradeStateFailed
+	if err := db.UpdateDBUpgradeRun(context.Background(), run); err != nil {
+		t.Fatal(err)
+	}
+	if got := secretsDo(t, rt, cookie, http.MethodDelete, "/api/v1/databases/orders", ""); got != http.StatusNoContent {
+		t.Fatalf("delete after upgrade ended = %d", got)
+	}
+}

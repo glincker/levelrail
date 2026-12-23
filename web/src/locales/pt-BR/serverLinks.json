@@ -1,0 +1,124 @@
+{
+  "title": "Vínculos de servidores",
+  "description": "Conecte este servidor a outro servidor Levelrail e escolha o que ele pode ver.",
+  "loading": "Carregando",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "compare": "Comparar frase",
+  "unknownPeer": "o outro servidor",
+  "lastSeen": "Visto pela última vez {{at}}",
+  "stepUp": "Confirme que é você para mudar o que um servidor vinculado pode fazer.",
+  "field": {
+    "name": "Nome neste servidor"
+  },
+  "state": {
+    "pending": "Aguardando confirmação",
+    "active": "Vinculado",
+    "suspended": "Suspenso",
+    "revoked": "Revogado"
+  },
+  "role": {
+    "dial": "Você se conecta a {{peer}}",
+    "listen": "{{peer}} se conecta a você"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "Você confirmou",
+      "no": "Você não confirmou"
+    },
+    "there": {
+      "yes": "O outro servidor confirmou",
+      "no": "O outro servidor não confirmou"
+    }
+  },
+  "action": {
+    "compare": "Comparar frase",
+    "access": "Acesso",
+    "suspend": "Suspender",
+    "resume": "Retomar",
+    "revoke": "Revogar",
+    "cancelInvite": "Cancelar convite"
+  },
+  "actionFor": {
+    "compare": "Comparar a frase de {{name}}",
+    "access": "Alterar o acesso de {{name}}",
+    "suspend": "Suspender {{name}}",
+    "resume": "Retomar {{name}}",
+    "revoke": "Revogar {{name}}"
+  },
+  "grants": {
+    "legend": "Projetos visíveis",
+    "hint": "Somente leitura. Nada é compartilhado até você escolher um projeto.",
+    "none": "Ainda não há projetos.",
+    "loadError": "Não foi possível carregar os projetos.",
+    "nothing": "Nenhum projeto compartilhado",
+    "chip": "{{project}}: somente leitura"
+  },
+  "invite": {
+    "open": "Criar convite",
+    "title": "Criar convite",
+    "subtitle": "Gere um código de uso único para o outro servidor.",
+    "copyNow": "Copie agora. Ele é mostrado só uma vez.",
+    "defaultName": "Segundo servidor",
+    "address": "Endereço que o outro servidor usa para chegar a este",
+    "addressHint": "Host e porta, por exemplo home.example.com:7443.",
+    "submit": "Criar",
+    "code": "Convite de uso único",
+    "expires": "Válido até {{at}}."
+  },
+  "accept": {
+    "open": "Aceitar convite",
+    "title": "Aceitar convite",
+    "subtitle": "Cole o código criado no outro servidor.",
+    "defaultName": "Outro servidor",
+    "code": "Código do convite",
+    "submit": "Aceitar"
+  },
+  "pairing": {
+    "title": "Compare a frase",
+    "subtitle": "Os dois servidores devem mostrar as mesmas palavras.",
+    "phrase": "Frase de pareamento",
+    "peer": "Identifica-se como {{name}}, chave",
+    "matches": "O outro servidor mostra as mesmas palavras",
+    "mismatch": "Se as palavras forem diferentes, feche e revogue.",
+    "waiting": "Aguardando o outro servidor usar o convite.",
+    "confirm": "Confirmar"
+  },
+  "access": {
+    "title": "O que {{name}} pode ver",
+    "save": "Salvar acesso"
+  },
+  "revoke": {
+    "title": "Revogar {{name}}?",
+    "body": "A conexão é encerrada de vez. Para vincular de novo, crie um novo convite."
+  },
+  "withdraw": {
+    "title": "Cancelar o convite para {{name}}?",
+    "body": "O código de convite deixa de funcionar. Crie um novo para vincular novamente.",
+    "keep": "Manter"
+  },
+  "blocked": {
+    "locked": {
+      "title": "O bloqueio de emergência está ativo",
+      "body": "Os vínculos ainda podem ser reduzidos, suspensos e revogados. Nada novo pode ser adicionado."
+    },
+    "off": {
+      "title": "A vinculação está desativada",
+      "body": "Ative para criar ou aceitar convites.",
+      "action": "Abrir a configuração"
+    },
+    "missing": {
+      "title": "A vinculação não está disponível",
+      "body": "O componente de vinculação está desativado ou não instalado neste servidor."
+    },
+    "other": {
+      "title": "Vinculação indisponível"
+    }
+  },
+  "empty": {
+    "title": "Vincule dois servidores em três passos",
+    "one": "Crie um convite em um servidor.",
+    "two": "Aceite no outro.",
+    "three": "Confira se a frase é igual e confirme nos dois."
+  }
+}

@@ -1,6 +1,5 @@
-import { useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
 import {
   Select,
   SelectContent,
@@ -9,7 +8,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
-import { fillTemplateTarget, isTemplateKey } from '@/lib/dashboardGrid'
+import {
+  fillTemplateTarget,
+  isTemplateKey,
+  widgetTitle,
+} from '@/lib/dashboardGrid'
 import { useAppListOptional } from '@/queries/apps'
 import {
   missingAnySources,
@@ -18,6 +21,99 @@ import {
 } from '@/queries/connectedSources'
 import { useDashboardTemplates } from '@/queries/customDashboards'
 import type { DashboardDoc, DashboardTemplate } from '@/types/dashboards'
+
+// Shown first: the role based views; the rest keep the server order.
+const FEATURED = ['operations', 'leadership', 'capacity']
+const rank = (key: string) => {
+  const i = FEATURED.indexOf(key)
+  return i < 0 ? FEATURED.length : i
+}
+
+const WIRE_SPAN = {
+  S: 'col-span-1',
+  M: 'col-span-2',
+  L: 'col-span-4',
+} as const
+
+const WIRE =
+  'grid h-16 auto-rows-[0.625rem] grid-cols-4 content-start gap-1 overflow-hidden rounded-md bg-muted/40 p-1.5'
+
+/** Empty tiles in the grid's own proportions, so layouts compare at a glance. */
+export function Wireframe({ doc, name }: { doc: DashboardDoc; name: string }) {
+  const { t } = useTranslation('dashboards')
+  const widgets = doc.widgets
+    .map((w) =>
+      widgetTitle({ ...w, target: undefined }, t(`widget.type.${w.type}`)),
+    )
+    .join(', ')
+  return (
+    <span
+      role="img"
+      aria-label={`${t('template.contents', { name })}: ${widgets}`}
+      className={WIRE}
+    >
+      {doc.widgets.map((w) => (
+        <span
+          key={w.id}
+          className={cn(
+            'rounded-xs border border-muted-foreground/30 bg-card',
+            WIRE_SPAN[w.size],
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** One pickable layout: a wireframe over its name and one line about it. */
+export function LayoutTile({
+  name,
+  description,
+  preview,
+  disabled,
+  onClick,
+  children,
+}: {
+  name: string
+  description: string
+  preview: ReactNode
+  disabled?: boolean
+  onClick: () => void
+  /** Extra control under the tile, such as the app to read from. */
+  children?: ReactNode
+}) {
+  const id = useId()
+  return (
+    <li className="flex flex-col gap-2">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-labelledby={`${id}-name`}
+        aria-describedby={`${id}-about`}
+        onClick={onClick}
+        className="flex flex-1 cursor-pointer flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-left outline-none hover:border-state-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border"
+      >
+        {preview}
+        <span id={`${id}-name`} className="text-sm font-medium">
+          {name}
+        </span>
+        <span id={`${id}-about`} className="text-xs text-muted-foreground">
+          {description}
+        </span>
+      </button>
+      {children}
+    </li>
+  )
+}
+
+/** A dashed tile for choices that are not a ready-made layout. */
+export function EmptyWireframe({ children }: { children?: ReactNode }) {
+  return (
+    <span className="flex h-16 items-center justify-center rounded-md border border-dashed border-muted-foreground/40 text-muted-foreground">
+      {children}
+    </span>
+  )
+}
 
 function TemplateCard({
   tpl,
@@ -33,7 +129,8 @@ function TemplateCard({
   onPick: (doc: DashboardDoc) => void
 }) {
   const { t } = useTranslation('dashboards')
-  const [app, setApp] = useState('')
+  const [picked, setApp] = useState('')
+  const app = picked || (apps[0] ?? '')
   const needsApp = tpl.needs_target === 'app'
   const key = tpl.key
   const missing = [
@@ -45,22 +142,25 @@ function TemplateCard({
     ? t(`template.${key}.description`)
     : (tpl.doc.description ?? '')
   return (
-    <li
-      className={cn(
-        'flex flex-col gap-3 rounded-lg border border-border bg-card p-4',
-        missing.length > 0 && 'opacity-60',
-      )}
+    <LayoutTile
+      name={name}
+      description={
+        missing.length > 0
+          ? t('template.needs', { source: missing.join(' / ') })
+          : description
+      }
+      preview={<Wireframe doc={tpl.doc} name={name} />}
+      disabled={busy || missing.length > 0 || (needsApp && app === '')}
+      onClick={() =>
+        onPick({
+          ...tpl.doc,
+          widgets: needsApp
+            ? fillTemplateTarget(tpl.doc.widgets, app)
+            : tpl.doc.widgets,
+        })
+      }
     >
-      <div>
-        <h3 className="text-sm font-medium">{name}</h3>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {missing.length > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t('template.needs', { source: missing.join(' / ') })}
-        </p>
-      ) : null}
-      {needsApp ? (
+      {needsApp && missing.length === 0 ? (
         <Select
           value={app}
           onValueChange={(v) => {
@@ -82,32 +182,21 @@ function TemplateCard({
           </SelectContent>
         </Select>
       ) : null}
-      <Button
-        className="mt-auto"
-        disabled={busy || missing.length > 0 || (needsApp && app === '')}
-        onClick={() =>
-          onPick({
-            ...tpl.doc,
-            widgets: needsApp
-              ? fillTemplateTarget(tpl.doc.widgets, app)
-              : tpl.doc.widgets,
-          })
-        }
-      >
-        {t('template.use')}
-      </Button>
-    </li>
+    </LayoutTile>
   )
 }
 
-/** One click starter dashboards; app based ones ask which app to read from first. */
+/** One click starter dashboards; app based ones are prefilled with the first app. */
 export function TemplatePicker({
   busy,
-  compact = false,
+  before,
+  after,
   onPick,
 }: {
   busy: boolean
-  compact?: boolean
+  /** Extra tiles around the starters. */
+  before?: ReactNode
+  after?: ReactNode
   onPick: (doc: DashboardDoc) => void
 }) {
   const { t } = useTranslation('dashboards')
@@ -117,17 +206,21 @@ export function TemplatePicker({
   const connected = useConnectedSources()
   return (
     <section aria-label={t('template.label')}>
-      <ul className={compact ? 'grid gap-4' : 'grid gap-4 md:grid-cols-3'}>
-        {(templates.data ?? []).map((tpl) => (
-          <TemplateCard
-            key={tpl.key}
-            tpl={tpl}
-            apps={names}
-            connected={connected}
-            busy={busy}
-            onPick={onPick}
-          />
-        ))}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {before}
+        {[...(templates.data ?? [])]
+          .sort((a, b) => rank(a.key) - rank(b.key))
+          .map((tpl) => (
+            <TemplateCard
+              key={tpl.key}
+              tpl={tpl}
+              apps={names}
+              connected={connected}
+              busy={busy}
+              onPick={onPick}
+            />
+          ))}
+        {after}
       </ul>
     </section>
   )

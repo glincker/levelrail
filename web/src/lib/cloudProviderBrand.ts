@@ -1,3 +1,4 @@
+import { NODE_PROVIDER_IDS } from './nodeProviders/registry'
 import { nodeProviderBrand } from './providerBrands'
 
 // Sections the landing page can render. A later slice (discovery, spend,
@@ -6,16 +7,7 @@ import { nodeProviderBrand } from './providerBrands'
 export type CloudProviderFeature =
   'connection' | 'capabilities' | 'servers' | 'create' | 'resources' | 'spend'
 
-export const CLOUD_PROVIDER_IDS = [
-  'digitalocean',
-  'hetzner',
-  'vultr',
-  'aws',
-  'azure',
-  'gcp',
-  'oracle',
-  'custom',
-] as const
+export const CLOUD_PROVIDER_IDS = [...NODE_PROVIDER_IDS, 'custom'] as const
 
 export type CloudProviderId = (typeof CLOUD_PROVIDER_IDS)[number]
 
@@ -79,6 +71,17 @@ export const CLOUD_PROVIDERS: Record<
     consoleUrl: 'https://my.vultr.com/',
     tokenUrl: 'https://my.vultr.com/settings/#settingsapi',
     docsUrl: 'https://docs.vultr.com/vultr-api',
+    features: BASE,
+    quickFactRegions: true,
+  },
+  linode: {
+    id: 'linode',
+    brand: nodeProviderBrand('linode'),
+    dotClass: 'bg-tone-success',
+    chipClass: 'border-tone-success/40 bg-tone-success/10',
+    consoleUrl: 'https://cloud.linode.com/',
+    tokenUrl: 'https://cloud.linode.com/profile/tokens',
+    docsUrl: 'https://techdocs.akamai.com/linode-api/reference/get-started',
     features: BASE,
     quickFactRegions: true,
   },

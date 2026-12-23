@@ -17,7 +17,13 @@ import (
 const pluginBodyLimit = 128 << 10
 
 // SetPluginManager enables the plugin routes and plugin channel kinds.
-func (rt *Router) SetPluginManager(m *plugin.Manager) { rt.plugins = m }
+func (rt *Router) SetPluginManager(m *plugin.Manager) {
+	rt.plugins = m
+	if m != nil {
+		m.SetReservedCloudIDs(builtinProviderIDs())
+		m.SetOrphanAge(rt.orphanMinAge)
+	}
+}
 
 type pluginResource struct {
 	plugin.Record

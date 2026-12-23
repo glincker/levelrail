@@ -4,6 +4,8 @@ import (
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/glincker/levelrail/internal/sleepbounds"
 )
 
 // Environment variables that tune sleep detection and port wake.
@@ -49,8 +51,8 @@ const (
 	DefaultPortWakeRetry           = 2 * time.Second
 	DefaultPortWakeCollect         = 250 * time.Millisecond
 	DefaultPortWakeMinPort         = 1024
-	DefaultIdleMin                 = 5
-	DefaultIdleMax                 = 7 * 24 * 60
+	DefaultIdleMin                 = sleepbounds.DefaultIdleMinMinutes
+	DefaultIdleMax                 = sleepbounds.DefaultIdleMaxMinutes
 	DefaultIdleDefault             = 30
 	DefaultHoldFloor               = 10 * time.Second
 	DefaultHoldMax                 = 120 * time.Second

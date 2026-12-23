@@ -23,6 +23,8 @@ export interface MeOnboarding {
   milestone?: string
   next_milestone?: string
   restore_due?: boolean
+  /** True for a new account that has not finished or skipped the flow. */
+  auto_open?: boolean
 }
 
 export interface OnboardingUpdate {

@@ -10,14 +10,21 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 // Beta: the guard runs before the loader so a switched-off Canvas fires no project requests.
 export const Route = createFileRoute('/projects/$id/canvas')({
-  beforeLoad: async ({ context: { queryClient }, location, params }) => {
+  validateSearch: (search: Record<string, unknown>): { arriving?: string } =>
+    typeof search.arriving === 'string' ? { arriving: search.arriving } : {},
+  beforeLoad: async ({
+    context: { queryClient },
+    location,
+    params,
+    search,
+  }) => {
     await requireExperimental(queryClient, 'canvas', location.href)
     // The canvas is now one view of the project page; old links keep working.
     // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw redirect({
       to: '/projects/$id',
       params: { id: params.id },
-      search: { view: 'canvas' },
+      search: { view: 'canvas', ...search },
       replace: true,
     })
   },

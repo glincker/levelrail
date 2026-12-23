@@ -19,7 +19,6 @@
     "redeploy": "Erneut deployen",
     "branch": "Branch",
     "branchOther": "Nicht der verbundene Branch. Push-Deploys folgen weiterhin {{branch}}.",
-    "byAuthor": "{{author}}, {{age}}",
     "noMessage": "Keine Commit-Nachricht",
     "refresh": "Commits aktualisieren",
     "noCommits": "Dieser Branch hat noch keine Commits.",

@@ -29,7 +29,25 @@
     "restored": "Se restauró tu borrador sin guardar",
     "details": "Detalles",
     "conflict": "Este borrador cambió en otro lugar, se muestra la versión más reciente.",
-    "saveFailed": "No se ha guardado: {{reason}}. Tus cambios se conservan en este dispositivo."
+    "saveFailed": "No se ha guardado: {{reason}}. Tus cambios se conservan en este dispositivo.",
+    "noteLabel": "Nota del despliegue",
+    "notePlaceholder": "Nota para este despliegue (opcional)",
+    "becomes": "pasa a",
+    "state": {
+      "absent": "No existe",
+      "added": "Añadido",
+      "running": "En ejecución",
+      "removed": "Eliminado",
+      "connected": "Conectado",
+      "disconnected": "Sin conectar",
+      "unlinked": "Sin vincular",
+      "linked": "Vinculado",
+      "unrouted": "Sin ruta",
+      "routedElsewhere": "Enrutado a otra app",
+      "routed": "Enrutado aquí",
+      "restarted": "Reiniciada",
+      "redeployed": "Vuelta a desplegar"
+    }
   },
   "appForm": {
     "title": "Añadir una app",
@@ -85,7 +103,10 @@
     "removeApp": "Eliminar la app {{name}}",
     "removeDatabase": "Eliminar la base de datos {{name}}",
     "addTemplate": "Añadir {{name}} desde la plantilla {{template}}",
-    "addServiceRef": "Conectar {{app}} con {{target}}"
+    "addServiceRef": "Conectar {{app}} con {{target}}",
+    "routeDomain": "Dirigir {{host}} a {{app}}",
+    "restartApp": "Reiniciar la app {{name}}",
+    "redeployApp": "Volver a desplegar la app {{name}}"
   },
   "review": {
     "title": "Revisar los cambios",
@@ -108,7 +129,12 @@
       "unsupported": "{{app}} llega a {{database}} mediante su app.yaml, no mediante una conexión, así que el lienzo no puede quitarla. Edita app.yaml en su lugar.",
       "loading": "Buscando las conexiones actuales...",
       "template": "Instalar la plantilla {{templateId}} como {{name}}",
-      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}"
+      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}",
+      "domain": "Dirigir {{host}} a {{app}}",
+      "domainMove": "Mover {{host}} de {{fromApp}} a {{app}}",
+      "restart": "Reiniciar {{app}}. Queda brevemente no disponible durante el reinicio.",
+      "redeploy": "Volver a desplegar {{app}} con su imagen actual. Un entorno protegido puede pedir aprobación.",
+      "noAbility": "Tu cuenta no tiene permiso para hacerlo."
     },
     "nothing": "No hay nada que aplicar.",
     "apply": "Aplicar",
@@ -123,7 +149,8 @@
     "stepStatus": {
       "applied": "Aplicado",
       "failed": "Fallido: {{error}}",
-      "skipped": "Omitido"
+      "skipped": "Omitido",
+      "pending": "Esperando aprobación"
     },
     "removals": {
       "title": "Eliminaciones",
@@ -158,7 +185,8 @@
       "redis": "Añadir base de datos Redis",
       "mysql": "Añadir base de datos MySQL"
     },
-    "fromTemplate": "Desde plantilla"
+    "fromTemplate": "Desde plantilla",
+    "projectsInGroup": "Proyectos del grupo"
   },
   "removed": {
     "status": "Se eliminará",
@@ -167,7 +195,6 @@
     "removeLabel": "Poner en cola la eliminación de {{name}}",
     "undoLabel": "Deshacer la eliminación de {{name}}"
   },
-  "mobileNote": "Canvas no está disponible en el móvil, se muestra el panel.",
   "focus": {
     "selected": "{{kind}} {{name}} seleccionado",
     "openTab": "Abrir {{tab}}",
@@ -190,5 +217,531 @@
     "empty": "Ninguna plantilla coincide.",
     "name": "Nombre",
     "submit": "Añadir al borrador"
+  },
+  "shell": {
+    "switchToCanvas": "Cambiar al modo Canvas",
+    "switchToClassic": "Cambiar al modo Clásico",
+    "dock": {
+      "label": "Navegación rápida",
+      "projects": "Proyectos",
+      "servers": "Servidores",
+      "domains": "Dominios",
+      "account": "Cuenta",
+      "classic": "Modo Clásico",
+      "dashboards": "Paneles"
+    },
+    "top": {
+      "projects": "Proyectos",
+      "home": "Inicio",
+      "search": "Buscar",
+      "switchProject": "Cambiar de proyecto",
+      "tabs": "Secciones del proyecto"
+    },
+    "tabs": {
+      "architecture": "Arquitectura",
+      "observability": "Observabilidad",
+      "logs": "Registros",
+      "settings": "Ajustes"
+    },
+    "offer": {
+      "title": "Prueba el modo Canvas",
+      "body": "Un muro de proyectos y un mapa en vivo en lugar de la barra lateral. Vuelve cuando quieras desde el dock.",
+      "try": "Probar Canvas",
+      "later": "Ahora no",
+      "dismiss": "Descartar"
+    },
+    "panel": {
+      "app": "App",
+      "noApps": "Este proyecto aún no tiene apps",
+      "noAppsBody": "Añade una app desde la pestaña Arquitectura y sus registros y métricas aparecerán aquí.",
+      "team": "Equipo:",
+      "noTeam": "Ninguno",
+      "appSettings": "Ajustes de la app"
+    },
+    "hud": {
+      "menu": "Menú del lienzo"
+    }
+  },
+  "wall": {
+    "title": "Proyectos",
+    "search": "Buscar proyectos",
+    "sort": "Ordenar proyectos",
+    "sorts": {
+      "name": "Nombre",
+      "newest": "Más recientes",
+      "oldest": "Más antiguos"
+    },
+    "layoutGrid": "Cuadrícula",
+    "layoutList": "Lista",
+    "mapLabel": "Mapa del proyecto por nivel: borde, servicios, datos",
+    "mapError": "Mapa no disponible",
+    "loading": "Cargando",
+    "online": "{{online}} de {{total}} en línea",
+    "empty": {
+      "title": "Aún no hay proyectos",
+      "description": "Crea tu primer proyecto para ver sus apps y bases de datos aquí.",
+      "templates": "Empezar con una plantilla"
+    },
+    "noMatch": {
+      "title": "Ningún proyecto coincide",
+      "description": "Prueba con otro nombre.",
+      "clear": "Borrar búsqueda"
+    },
+    "lastDeploy": "Último despliegue {{when}}",
+    "noDeploys": "Aún sin despliegues",
+    "groups": {
+      "title": "Grupos en {{name}}",
+      "description": "Carpetas para las apps y bases de datos de este proyecto. Al borrar un grupo se conserva su contenido.",
+      "manage": "Gestionar grupos de {{name}}",
+      "nameLabel": "Nombre del grupo",
+      "namePlaceholder": "Nombre del nuevo grupo",
+      "create": "Añadir grupo",
+      "save": "Guardar",
+      "rename": "Renombrar {{name}}",
+      "delete": "Eliminar {{name}}",
+      "deleteTitle": "¿Eliminar el grupo {{name}}?",
+      "deleteBody": "Las apps y bases de datos que contiene se conservan y quedan sin grupo.",
+      "deleteConfirm": "Eliminar grupo",
+      "assign": "Grupo de {{name}}",
+      "ungrouped": "Sin grupo",
+      "filter": "Filtrar por grupo",
+      "all": "Todos los grupos",
+      "listLabel": "Grupos",
+      "resourcesLabel": "Apps y bases de datos",
+      "empty": {
+        "title": "Aún no hay grupos",
+        "description": "Añade un grupo arriba y luego archiva en él apps y bases de datos."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Base de datos"
+      },
+      "count_one": "{{count}} elemento",
+      "count_many": "{{count}} de elementos",
+      "count_other": "{{count}} elementos",
+      "more_one": "+{{count}} más",
+      "more_many": "+{{count}} más",
+      "more_other": "+{{count}} más"
+    }
+  },
+  "sheet": {
+    "label": "Detalles de {{name}}",
+    "resize": "Cambiar el tamaño del panel",
+    "pin": "Fijar panel",
+    "unpin": "Desfijar panel",
+    "pinFull": "Límite de paneles fijados alcanzado",
+    "close": "Cerrar panel",
+    "closeTab": "Cerrar pestaña {{name}}",
+    "stack": "Paneles fijados",
+    "tabsLabel": "Pestañas del recurso",
+    "openClassic": "Abrir en la página clásica",
+    "tab": {
+      "overview": "Resumen",
+      "deployments": "Despliegues",
+      "variables": "Variables",
+      "domains": "Dominios",
+      "metrics": "Métricas",
+      "console": "Consola",
+      "settings": "Ajustes",
+      "data": "Datos",
+      "credentials": "Credenciales",
+      "backups": "Copias de seguridad",
+      "extensions": "Extensiones",
+      "apps": "Apps"
+    },
+    "reason": {
+      "database": {
+        "data": "El explorador de datos aún no está en el panel. Ábrelo en la página clásica.",
+        "credentials": "Las credenciales aún no están en el panel. Ábrelas en la página clásica.",
+        "backups": "Las copias están en los ajustes de la base de datos. Ábrelas en la página clásica.",
+        "metrics": "Las métricas de la base de datos aún no están en el panel. Ábrelas en la página clásica.",
+        "settings": "Los ajustes de la base de datos aún no están en el panel. Ábrelos en la página clásica."
+      }
+    },
+    "allTabs": "Todas las pestañas",
+    "server": {
+      "noApps": "Ninguna app se ejecuta en este servidor.",
+      "settingsHint": "Los ajustes, etiquetas y mantenimiento del servidor están en su página.",
+      "openSettings": "Abrir ajustes del servidor",
+      "notFound": "Este servidor no está en la lista de nodos."
+    }
+  },
+  "snapshot": {
+    "svg": "Guardar el mapa como SVG",
+    "png": "Guardar el mapa como PNG",
+    "failed": "No se pudo exportar el mapa."
+  },
+  "health": {
+    "title": "Salud, últimas 24 horas",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}}% activo",
+    "noData": "Aún sin datos de sondeo",
+    "summary_one": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidente",
+    "summary_many": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} de incidentes",
+    "summary_other": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidentes",
+    "summaryDown_one": "{{count}} incidente, {{minutes}} min caído en 24 h",
+    "summaryDown_other": "{{count}} incidentes, {{minutes}} min caído en 24 h",
+    "noIncidents": "Sin incidentes en 24 h",
+    "summaryNone": "Sin datos de salud en las últimas 24 horas",
+    "state": {
+      "up": "Activo",
+      "degraded": "Degradado",
+      "down": "Caído",
+      "deploying": "Desplegando",
+      "unknown": "Desconocido"
+    }
+  },
+  "compose": {
+    "open": "Pegar compose",
+    "title": "Pegar un archivo compose",
+    "description": "Primero mira cada servicio en el mapa. No se crea nada hasta que pulses Crear.",
+    "name": "Nombre del stack",
+    "yaml": "Archivo Compose",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Subida del archivo Compose",
+    "chooseFile": "Elegir archivo",
+    "dropHint": "o suelta un archivo .yml o .yaml en el recuadro",
+    "fileType": "Solo se aceptan archivos .yml y .yaml.",
+    "fileTooLarge": "Ese archivo supera los {{kb}} KB. Pega solo el archivo de compose.",
+    "noServices": "Este archivo no tiene servicios que crear.",
+    "preview": "Previsualizar en el mapa",
+    "previewing": "Leyendo...",
+    "cancel": "Cancelar",
+    "reviewLabel": "Revisión de Compose",
+    "reviewTitle_one": "{{count}} servicio de tu archivo compose",
+    "reviewTitle_other": "{{count}} servicios de tu archivo compose",
+    "notCreated": "Aún no creado",
+    "create": "Crear",
+    "creating": "Creando...",
+    "build": "compilado desde el código fuente",
+    "port": "puerto {{port}}",
+    "dependsOn": "después de {{list}}",
+    "created": "Stack creado",
+    "nameTaken": "Ya existe un stack llamado {{name}}. Elige un nombre nuevo.",
+    "newName": "Nuevo nombre del stack",
+    "fileFailed": "Creado, pero algunos servicios no se pudieron archivar en este proyecto."
+  },
+  "template": {
+    "open": "Desde una plantilla",
+    "title": "Empezar desde una plantilla",
+    "description": "Mira primero sus servicios en el mapa. No se despliega nada hasta que revises y pulses Desplegar.",
+    "pick": "Plantilla",
+    "placeholder": "Elige una plantilla",
+    "noServices": "Esta plantilla no tiene servicios que colocar.",
+    "failed": "No se pudo leer la plantilla.",
+    "reviewLabel": "Revisión de la plantilla",
+    "reviewTitle_one": "{{name}}: {{count}} servicio",
+    "reviewTitle_other": "{{name}}: {{count}} servicios"
+  },
+  "zones": {
+    "meshLines": {
+      "group": "Enlaces de la red privada",
+      "label": "{{a}} a {{b}}: {{status}}",
+      "status": {
+        "ok": "conectado",
+        "degraded": "degradado",
+        "down": "caído",
+        "unknown": "desconocido"
+      }
+    },
+    "viewLabel": "Vista del lienzo",
+    "viewMap": "Mapa",
+    "viewServers": "Servidores",
+    "thisServer": "Este servidor",
+    "controlPlane": "Plano de control",
+    "gpus": "GPU: {{total}}",
+    "health": {
+      "healthy": "Correcto",
+      "attention": "Requiere atención",
+      "cordoned": "Acordonado",
+      "offline": "Sin conexión",
+      "pending": "Pendiente",
+      "unknown": "Desconocido"
+    },
+    "reserved": {
+      "cpu": "CPU reservada",
+      "memory": "Memoria reservada"
+    },
+    "dropHere": "Suelta aquí una app o base de datos",
+    "empty": "Nada de este proyecto se ejecuta aquí",
+    "moveNamed": "Mover {{name}} a otro servidor",
+    "moveToServer": "Mover a un servidor",
+    "otherProjects": "De otros proyectos: {{total}}",
+    "links": "Enlaces de la malla",
+    "link": {
+      "ok": "{{name}}: conectado",
+      "degraded": "{{name}}: degradado",
+      "down": "{{name}}: caído",
+      "unknown": "{{name}}: desconocido"
+    },
+    "whatIf": "¿Y si falla?",
+    "loading": "Cargando servidores...",
+    "loadError": "No se pudo cargar la vista de servidores: {{reason}}",
+    "stats": {
+      "servers": "Servidores",
+      "clouds": "Nubes",
+      "regions": "Regiones",
+      "workloads": "Cargas"
+    },
+    "risk": {
+      "replicas_one_zone": "Las {{replicas}} réplicas de {{name}} están en una sola zona.",
+      "replicas_one_provider": "Las {{replicas}} réplicas de {{name}} están en un solo proveedor.",
+      "noBackups": "{{name}} no tiene copias de seguridad",
+      "backupFailing": "Las copias de seguridad de {{name}} están fallando",
+      "workload": "{{name}} necesita atención",
+      "server": "{{name}} no está en buen estado",
+      "disk": "{{name}}: disco al {{percent}}%",
+      "memory": "{{name}}: memoria al {{percent}}%",
+      "deployFailed": "El último despliegue de {{name}} falló",
+      "volumeNoBackups": "{{name}} no tiene copias de seguridad",
+      "volumeBackupFailing": "Las copias de {{name}} están fallando",
+      "domain": "El dominio {{name}} requiere atención"
+    },
+    "unlabeledCloud": "Autogestionado",
+    "singleServer": "Todo se ejecuta en un servidor. Con un segundo servidor podrás mover aplicaciones y bases de datos.",
+    "addServer": "Añadir un servidor",
+    "move": {
+      "from": "Desde {{name}}.",
+      "checking": "Comprobando si se puede mover...",
+      "noCheck": "No se pudo comprobar el traslado: {{reason}}",
+      "cannot": "No se puede mover allí.",
+      "retryable": "Puede resolverse solo. Vuelve a comprobarlo en un momento.",
+      "again": "Comprobar de nuevo",
+      "offline": "Estará fuera de línea mientras se mueven sus datos.",
+      "online": "Sigue en línea: la copia nueva se comprueba antes de detener la anterior.",
+      "data": {
+        "volume_copy": "Sus datos guardados se copian al servidor nuevo.",
+        "logical_dump_restore": "Sus datos se exportan y se cargan en una copia nueva en el servidor nuevo."
+      },
+      "image_stream": {
+        "app": "La aplicación se compiló aquí, así que se envía al servidor nuevo.",
+        "database": "El software de la base de datos se envía al servidor nuevo."
+      },
+      "image_pull": {
+        "app": "El servidor nuevo descarga primero la aplicación.",
+        "database": "El servidor nuevo descarga primero el software de la base de datos."
+      },
+      "size": "Datos a copiar: unos {{size}}.",
+      "sizeUnknown": "Aún no se conoce la cantidad de datos."
+    },
+    "failure": {
+      "title": "¿Y si falla {{name}}?",
+      "subtitle": "Un simulacro. No se mueve nada.",
+      "running": "Simulando...",
+      "summary": "Desplazadas: {{displaced}}. Sin destino: {{unplaced}}.",
+      "stays": "No se puede mover: {{reason}}",
+      "movesTo": "Se movería a {{name}}",
+      "close": "Cerrar"
+    },
+    "headline": {
+      "ok": "Todo está en buen estado",
+      "attention": "Riesgos: {{total}}",
+      "risks": "Qué necesita atención"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "Memoria",
+      "disk": "Disco",
+      "of": "{{used}} de {{total}}"
+    },
+    "serverCount": "Servidores: {{total}}",
+    "addHint": "Distribuye tus apps entre más nubes y regiones.",
+    "stage": "Lienzo de servidores. Arrastra para desplazar.",
+    "zoom": {
+      "in": "Acercar",
+      "out": "Alejar",
+      "fit": "Ajustar a la pantalla"
+    },
+    "drag": {
+      "checking": "Comprobando...",
+      "accepts": "Se puede mover aquí",
+      "refuses": "No se puede mover aquí",
+      "unknown": "No se pudo comprobar"
+    },
+    "openNamed": "Abrir {{name}}",
+    "moveShort": "Mover",
+    "action": {
+      "setUpBackups": "Configurar copias",
+      "fixBackups": "Arreglar copias",
+      "freeSpace": "Liberar espacio",
+      "open": "Ver",
+      "seeDeploy": "Ver despliegue"
+    },
+    "viewOverview": "Resumen",
+    "follow": {
+      "cancel": "Cancelar traslado",
+      "cancelNamed": "Cancelar el traslado de {{name}}",
+      "cancelling": "Cancelando...",
+      "cancelNote": "Puede cancelar hasta que la nueva copia tome el relevo.",
+      "cancelled": "Traslado cancelado",
+      "cancelledHint": "{{name}} se quedó en su servidor original.",
+      "steps": "Pasos",
+      "history": "Historial de traslados",
+      "historyTitle": "Historial de traslados",
+      "historyHint": "Traslados recientes entre sus servidores, los más nuevos primero.",
+      "historyLoading": "Cargando traslados...",
+      "historyEmpty": "Todavía no se ha trasladado nada.",
+      "route": "De {{from}} a {{to}}",
+      "toastCancelled": "Traslado de {{name}} cancelado.",
+      "toast": {
+        "rolled_back": "El traslado de {{name}} se revirtió.",
+        "failed": "El traslado de {{name}} falló."
+      }
+    },
+    "arrived": "Recién añadido",
+    "area": {
+      "ask": "¿Y si cae? {{name}}",
+      "lost": "Servidores perdidos: {{names}}",
+      "controlPlane": "El plano de control se ejecuta aquí. Mientras esté caído, nada se mueve solo.",
+      "summary": "Siguen caídos: {{down}}. Se moverían: {{moves}}.",
+      "nothing": "No se ejecuta nada en estos servidores.",
+      "goesToo": "Solo se movería a {{name}}, que también se pierde",
+      "approximate": "Cada servidor se simula por separado, así que el espacio libre en los demás puede contarse dos veces."
+    },
+    "trend": {
+      "cpu": "CPU de contenedores",
+      "memory": "Memoria de contenedores",
+      "label": "Tendencia de {{name}}, ahora {{value}}"
+    },
+    "rtt": "Ida y vuelta desde el plano de control: {{ms}} ms",
+    "drain": "Vaciar",
+    "saving": "Guardando...",
+    "pause": {
+      "trigger": "Pausar",
+      "title": "¿Pausar nuevas asignaciones en {{name}}?",
+      "preview": "Apps y bases de datos que siguen funcionando aquí: {{total}}. No se mueve nada y no se coloca nada nuevo."
+    },
+    "resume": {
+      "trigger": "Reanudar",
+      "title": "¿Reanudar asignaciones en {{name}}?",
+      "preview": "Apps y bases de datos aquí: {{total}}. Se podrán colocar otras nuevas. No se devuelve nada."
+    },
+    "many": {
+      "select": "Seleccionar {{name}} para mover juntos",
+      "selected": "Seleccionados: {{total}}",
+      "move": "Mover juntos",
+      "clear": "Quitar selección",
+      "view": "Ver el traslado en grupo",
+      "title": "Mover varios a la vez",
+      "subtitle": "Las bases de datos se mueven primero, de una en una. El primer rechazo detiene el resto.",
+      "target": "Mover a",
+      "already": "Ya está allí",
+      "blocked": "No se moverá: uno anterior fue rechazado.",
+      "queued": "Esperando su turno",
+      "moving": "Moviendo...",
+      "moved": "Movido",
+      "stopped": "Detenido aquí: {{reason}}",
+      "cancelled": "Cancelado, el resto no se inició.",
+      "notMoved": "No se movió",
+      "start": "Mover {{total}}",
+      "keepOpen": "Puedes cerrar esta ventana. Si sales de la vista de servidores, los que esperan no se iniciarán."
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} proyecto",
+      "projects_other": "{{count}} proyectos",
+      "projects_many": "{{count}} proyectos",
+      "today_one": "{{shown}} despliegue hoy",
+      "today_other": "{{shown}} despliegues hoy",
+      "today_many": "{{shown}} despliegues hoy"
+    },
+    "chart_one": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chart_other": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chart_many": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chartDay_one": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartDay_other": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartDay_many": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartSummary_one": "{{count}} despliegue en {{days}} días",
+    "chartSummary_other": "{{count}} despliegues en {{days}} días",
+    "chartSummary_many": "{{count}} despliegues en {{days}} días",
+    "openMap": "Abrir mapa",
+    "mapEmpty": "Aún no hay apps",
+    "view": {
+      "label": "Personalizar vista",
+      "summary": "Línea de resumen",
+      "maps": "Mapas en tarjetas",
+      "unassigned": "Sin proyecto",
+      "newTile": "Tarjeta de proyecto nuevo",
+      "activity": "Actividad reciente"
+    },
+    "unassigned": {
+      "title_one": "{{count}} recurso sin proyecto",
+      "title_other": "{{count}} recursos sin proyecto",
+      "title_many": "{{count}} recursos sin proyecto",
+      "more_one": "{{count}} más",
+      "more_other": "{{count}} más",
+      "more_many": "{{count}} más"
+    },
+    "tile": {
+      "text": "Agrupa otra app y sus datos",
+      "repo": "Desplegar desde un repositorio",
+      "template": "Empezar con una plantilla"
+    },
+    "recent": {
+      "title": "Actividad reciente"
+    },
+    "status": {
+      "building": "Compilando",
+      "queued": "En cola",
+      "ready": "Activo",
+      "failed": "Fallido",
+      "canceled": "Cancelado",
+      "held": "Retenido",
+      "awaiting_approval": "Pendiente de aprobación",
+      "rolled_back": "Revertido",
+      "superseded": "Reemplazado",
+      "refused": "Rechazado"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "Aún no hay nada desplegado",
+      "ok": "Todo parece en buen estado",
+      "attention": "Cosas que requieren atención: {{total}}"
+    },
+    "running": "En ejecución: {{running}} de {{total}} apps y bases de datos",
+    "loading": "Cargando el resumen...",
+    "loadError": "No se pudieron cargar algunos datos: {{reason}}",
+    "present": "Presentar",
+    "exitPresent": "Salir de la presentación",
+    "attention": "Requiere atención",
+    "seeMap": "Ver en el mapa",
+    "seeServers": "Ver servidores",
+    "backups": {
+      "title": "Copias de seguridad",
+      "open": "Abrir copias",
+      "nothing": "Aquí no hay datos almacenados que copiar.",
+      "summary": "Con copia: {{covered}} de {{total}}",
+      "verified": "Restauración probada",
+      "unverified": "Restauración sin probar",
+      "failing": "Fallando",
+      "missing": "Sin copia"
+    },
+    "deploys": {
+      "title": "Despliegues",
+      "none": "Sin despliegues en los últimos {{days}} días.",
+      "summary": "{{total}} despliegues en los últimos {{days}} días, {{failed}} fallidos.",
+      "status": {
+        "building": "Compilando",
+        "queued": "En cola",
+        "ready": "Activo",
+        "failed": "Fallido",
+        "canceled": "Cancelado",
+        "held": "Retenido",
+        "awaiting_approval": "Esperando aprobación",
+        "rolled_back": "Revertido",
+        "superseded": "Reemplazado",
+        "refused": "Rechazado"
+      }
+    },
+    "places": {
+      "title": "Dónde se ejecuta",
+      "counts": "Servidores: {{servers}}. Apps y bases de datos aquí: {{workloads}}.",
+      "cpu": "CPU reservada",
+      "memory": "Memoria",
+      "disk": "Disco",
+      "hint": "Los porcentajes muestran el servidor más lleno de cada lugar."
+    }
   }
 }

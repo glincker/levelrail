@@ -96,7 +96,7 @@ export function CreateAgentTokenDialog() {
                 {AGENT_PRESETS.map((p) => (
                   <label
                     key={p.id}
-                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-input p-2.5 has-checked:border-primary/40 has-checked:bg-primary/5"
+                    className="flex cursor-pointer items-start gap-2 rounded-lg border border-input p-2.5 has-checked:border-state-accent has-checked:bg-state-selected"
                   >
                     <input
                       type="radio"

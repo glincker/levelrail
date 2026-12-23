@@ -1,55 +1,163 @@
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HammerGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent } from '@/components/ui/card'
+import {
+  HammerGlassIcon,
+  PlusGlassIcon,
+  ServerGlassIcon,
+} from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { InfoTip } from '../kit/InfoTip'
 import { useBuilders } from '../../queries/builders'
+import { useBuildRunners, type BuildRunner } from '../../queries/buildRunners'
+import { formatAge } from '../../lib/format'
 import { AddBuilderButton } from './AddBuilderButton'
 import { BuilderCard } from './BuilderCard'
+import { BuildersGallery } from './BuildersGallery'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
-// Builders come from the builder read model; the control plane is not listed.
-export function BuildersSection() {
+// The dialog chunk loads on first open so the nodes page stays light.
+const AddBuilderDialog = lazy(() => import('./AddBuilderDialog'))
+
+// Remote builders come from the builder read model; this server from the runner list.
+export function BuildersSection({
+  addOpen,
+  onAddOpenChange,
+}: Readonly<{
+  addOpen?: boolean
+  onAddOpenChange?: (open: boolean) => void
+}> = {}) {
   const { t } = useTranslation('nodes')
-  const { data, isSuccess } = useBuilders()
+  const { t: tc } = useTranslation('common')
+  const { data, isPending, isError, isFetching, refetch } = useBuilders()
   const builders = data?.builders ?? []
+  const [innerOpen, setInnerOpen] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const open = addOpen ?? innerOpen
+  const setOpen = (next: boolean) => {
+    if (next) setLoaded(true)
+    setInnerOpen(next)
+    onAddOpenChange?.(next)
+  }
+
+  const local = useBuildRunners().data?.runners?.find(
+    (r) => r.kind === 'control_plane',
+  )
+  const count = builders.length + (local ? 1 : 0)
 
   return (
-    <section aria-labelledby="builders-title" className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2
-          id="builders-title"
-          className="flex items-center gap-2 text-sm font-semibold"
-        >
+    <Card className="@container">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
           <HammerGlassIcon aria-hidden="true" className="size-4" />
-          {t('builders.title')}
-          <InfoTip label={t('builders.tipLabel')}>{t('builders.tip')}</InfoTip>
-        </h2>
-        {builders.length > 0 ? (
-          <span className="ml-auto">
-            <AddBuilderButton />
-          </span>
+          <h2 id="builders-title">{t('builders.title')}</h2>
+          <Badge
+            variant="muted"
+            aria-label={t('builders.countLabel', { count })}
+          >
+            {count}
+          </Badge>
+          <InfoTip label={t('builders.tipLabel')}>
+            <span className="block">{t('builders.tip')}</span>
+            <span className="mt-1 block">{t('builders.add.explainer')}</span>
+          </InfoTip>
+        </CardTitle>
+        {/* The empty state carries its own call to action, so one primary stays. */}
+        {builders.length > 0 || isError ? (
+          <CardAction>
+            <AddBuilderButton onOpen={() => setOpen(true)} />
+          </CardAction>
         ) : null}
-      </div>
-      {isSuccess && builders.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-3">
-            <p className="flex-1 basis-56 text-sm text-muted-foreground">
-              {t('builders.empty')}
-            </p>
-            <span className="flex items-center gap-1.5">
-              <AddBuilderButton variant="default" />
-              <InfoTip label={t('builders.emptyTipLabel')}>
-                {t('builders.emptyTip')}
-              </InfoTip>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col gap-3">
+        {local ? <LocalBuilderRow runner={local} /> : null}
+        {isError && builders.length === 0 ? (
+          <div className="flex items-center gap-3 rounded-lg bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+            <TruncatedText
+              as="span"
+              text={t('builders.loadFailed')}
+              className="min-w-0 flex-1 truncate"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              {tc('actions.retry')}
+            </Button>
+          </div>
+        ) : builders.length > 0 ? (
+          <BuildersGallery
+            builders={builders}
+            onAdd={() => setOpen(true)}
+            renderCard={(b) => <BuilderCard key={b.id} builder={b} />}
+          />
+        ) : (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            disabled={isPending}
+            onClick={() => setOpen(true)}
+            className="flex w-full items-center gap-3 rounded-lg border border-dashed border-border px-4 py-3 text-left outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-state-accent motion-reduce:transition-none"
+          >
+            <PlusGlassIcon size="1.4em" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-foreground">
+                {t('builders.addMachine')}
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {t('builders.addMachineHint')}
+              </span>
             </span>
-          </CardContent>
-        </Card>
-      ) : (
-        <ul className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
-          {builders.map((b) => (
-            <BuilderCard key={b.id} builder={b} />
-          ))}
-        </ul>
-      )}
-    </section>
+          </button>
+        )}
+      </CardContent>
+      {loaded || open ? (
+        <Suspense fallback={null}>
+          <AddBuilderDialog open={open} onOpenChange={setOpen} />
+        </Suspense>
+      ) : null}
+    </Card>
+  )
+}
+
+function LocalBuilderRow({ runner }: Readonly<{ runner: BuildRunner }>) {
+  const { t } = useTranslation('nodes')
+  const facts = [
+    runner.cpu_cores
+      ? t('builders.local.cores', { count: runner.cpu_cores })
+      : null,
+    runner.architecture,
+    runner.last_build_at
+      ? t('builders.local.lastBuild', {
+          when: formatAge(runner.last_build_at, ''),
+          app: runner.last_build_app ?? '',
+        })
+      : t('builders.local.noBuild'),
+  ].filter(Boolean)
+  return (
+    <div className="flex items-center gap-3 rounded-lg bg-muted/30 px-4 py-3">
+      <ServerGlassIcon size="1.4em" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-foreground">
+          {t('row.thisServer')}
+        </span>
+        <span className="block text-xs text-muted-foreground">
+          {facts.join(' \u00b7 ')}
+        </span>
+      </span>
+      <Badge variant={runner.status === 'offline' ? 'warning' : 'success'}>
+        {t(`builders.local.status.${runner.status}`)}
+      </Badge>
+    </div>
   )
 }

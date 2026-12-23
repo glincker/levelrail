@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { loginOptionsQueryOptions } from '../queries/signIn'
-import { recoveryCommand } from '../lib/cliCommand'
+import { containerCommand, recoveryCommand } from '../lib/cliCommand'
 import { CopyLine } from './LockedOutDialog'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -58,7 +58,10 @@ export function RegisterForm({
   const registerAdmin = useRegister()
   const brand = useBrand()
   const { t } = useTranslation('signIn')
-  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
+  const options = useQuery(loginOptionsQueryOptions()).data
+  const localVM = options?.local_vm === true
+  const installKind = options?.install_kind
+  const inContainer = installKind === 'container' || installKind === 'synology'
   const { register, handleSubmit, formState } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema(t)),
     defaultValues: {
@@ -100,10 +103,27 @@ export function RegisterForm({
             <FieldError errors={[formState.errors.setupToken]} />
           ) : (
             <>
-              <FieldDescription>{t('setup.tokenHint')}</FieldDescription>
+              <FieldDescription>
+                {t(inContainer ? 'setup.logHint' : 'setup.tokenHint')}
+              </FieldDescription>
               <CopyLine
-                value={recoveryCommand(brand, 'setup-token', localVM)}
+                value={
+                  inContainer
+                    ? containerCommand(brand, 'setup-token')
+                    : recoveryCommand(brand, 'setup-token', localVM)
+                }
               />
+              {inContainer ? (
+                <>
+                  <FieldDescription>
+                    {t('setup.containerName')}
+                  </FieldDescription>
+                  {installKind === 'synology' ? (
+                    <FieldDescription>{t('setup.synology')}</FieldDescription>
+                  ) : null}
+                  <FieldDescription>{t('setup.presetAdmin')}</FieldDescription>
+                </>
+              ) : null}
             </>
           )}
         </Field>

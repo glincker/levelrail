@@ -1,14 +1,9 @@
-import { ServerGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card'
+import { useTranslation } from 'react-i18next'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes } from '@/lib/format'
+import { SettingRow } from '../settingsKit/SettingRow'
 import type { SystemStatus } from '@/queries/systemStatus'
 
 export function DiskUsageSkeleton() {
@@ -31,40 +26,34 @@ export function DiskUsageSkeleton() {
   )
 }
 
-// Only rendered when the backend actually reported disk usage
-// (data_dir_total_bytes/data_dir_free_bytes are omitempty on the wire:
-// no WithDataDir configured, or the statfs call itself failed), so this
-// never shows a fabricated 0/0 bar.
+// Only fills in when the backend reported disk usage, so a fabricated 0/0 bar never shows.
 export function DiskUsageCard({ status }: { status: SystemStatus }) {
-  if (!status.data_dir_total_bytes || !status.data_dir_free_bytes) {
-    return null
+  const { t } = useTranslation('settingsSections')
+  const total = status.data_dir_total_bytes
+  const free = status.data_dir_free_bytes
+  if (!total || !free) {
+    return (
+      <p className="px-4 py-3 text-sm text-muted-foreground">
+        {t('general.sections.storage.unavailable')}
+      </p>
+    )
   }
-  const usedBytes = status.data_dir_total_bytes - status.data_dir_free_bytes
-  const usedPercent = Math.round(
-    (usedBytes / status.data_dir_total_bytes) * 100,
-  )
+  const used = total - free
+  const percent = Math.round((used / total) * 100)
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <ServerGlassIcon className="size-5" />
-          </div>
-          <div>
-            <CardTitle>Data directory</CardTitle>
-            <CardDescription>
-              Disk usage where apps, databases, and control plane state live.
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Progress value={usedPercent} />
-        <p className="text-sm text-muted-foreground">
-          {formatBytes(usedBytes)} used of{' '}
-          {formatBytes(status.data_dir_total_bytes)} ({usedPercent}%)
-        </p>
-      </CardContent>
-    </Card>
+    <SettingRow
+      label={t('general.sections.storage.dataDir')}
+      hint={t('general.sections.storage.dataDirHint')}
+    >
+      <Progress value={percent} />
+      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+        {t('general.sections.storage.usedPercent', {
+          used: formatBytes(used),
+          total: formatBytes(total),
+          percent,
+          free: formatBytes(free),
+        })}
+      </p>
+    </SettingRow>
   )
 }

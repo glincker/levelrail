@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { useArchiveRows } from '../queries/archives'
 import type { ArchiveBundle } from '../queries/archives'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PAGE = 25
 
@@ -91,8 +92,8 @@ export function ArchiveBrowseDialog({
                     <td
                       key={c}
                       className="max-w-64 truncate px-2 py-1.5 font-mono"
-                      title={cell(r[c])}
                     >
+                      <ClipReveal text={cell(r[c])} />
                       {cell(r[c])}
                     </td>
                   ))}

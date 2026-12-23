@@ -44,4 +44,13 @@ describe('AppDeploys', () => {
     expect(screen.getAllByText('deploys.rollback')).toHaveLength(4)
     expect(screen.getAllByText('duration')).toHaveLength(5)
   })
+
+  it('does not call the live deploy of a down app Live or Succeeded', () => {
+    render(
+      <AppDeploys name="web" attempts={[attempt(0, { live: true })]} appDown />,
+    )
+    expect(screen.queryByText('deploys.live')).toBeNull()
+    expect(screen.queryByText('state.succeeded')).toBeNull()
+    expect(screen.getByText('state.deployedDown')).toBeInTheDocument()
+  })
 })

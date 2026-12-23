@@ -371,6 +371,9 @@ type LocalSink struct {
 	// persistFn optionally persists a newly generated private key before
 	// RotateKey makes it live. See WithKeyPersistFunc.
 	persistFn func(Key) error
+
+	// state saves applied configs for Restore; nil without WithStateFile. Guarded by mu.
+	state *stateStore
 }
 
 // LocalSinkOption configures NewLocalSink.
@@ -432,6 +435,11 @@ func (s *LocalSink) ApplyMesh(ctx context.Context, nodeID string, cfg DeviceConf
 	// (key_rotation.go), never returned to a caller, so this does not
 	// violate DeviceConfig.PrivateKey's "never re-exposed" rule.
 	s.lastCfg = cfg
+	if s.state != nil {
+		saved := cfg
+		saved.ListenPort = port // peers know the port really in use
+		s.state.save(saved)
+	}
 	pub := s.publicKey
 	s.mu.Unlock()
 

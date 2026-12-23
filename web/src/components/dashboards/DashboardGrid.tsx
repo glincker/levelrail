@@ -14,8 +14,10 @@ import {
   widgetTitle,
   WIDGET_SIZES,
 } from '@/lib/dashboardGrid'
+import { CARD_SURFACE } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import type { DashboardWidget } from '@/types/dashboards'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** A responsive four column grid; edit mode adds keyboard reachable move, resize and remove buttons. */
 export function DashboardGrid({
@@ -41,13 +43,18 @@ export function DashboardGrid({
           <li
             key={w.id}
             className={cn(
-              'flex min-w-0 flex-col rounded-lg border border-border bg-card p-4 text-card-foreground',
+              CARD_SURFACE,
+              'flex min-w-0 flex-col p-4',
               w.size === 'S' ? 'md:col-span-1' : 'md:col-span-2',
               SIZE_SPAN[w.size],
             )}
           >
-            <div className="mb-3 flex items-start justify-between gap-2">
-              <h3 className="truncate text-sm font-medium">{title}</h3>
+            <div className="mb-3 flex min-h-8 items-center justify-between gap-2 border-b border-foreground/8 pb-2">
+              <TruncatedText
+                as="h3"
+                text={title}
+                className="truncate text-sm font-semibold"
+              />
               {editing ? (
                 <div
                   className="flex shrink-0 items-center gap-1"

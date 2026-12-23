@@ -195,7 +195,7 @@ function ConfirmSheet({
             </Detail>
             {pv.entry.outbound_hosts.length > 0 ? (
               <p className="text-sm text-muted-foreground">
-                {t('approve.networkNote')}
+                {t('approve.networkNotePreview')}
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">

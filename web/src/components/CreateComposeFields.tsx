@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ import {
   TriangleAlertGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,8 +24,11 @@ import { useIsRoot } from '../hooks/useIsRoot'
 import { DraftRestoredNotice } from './DraftRestoredNotice'
 import { PublishedPortError } from './PublishedPortError'
 import { NodePicker } from './NodePicker'
+import { NodeTargetChip } from './NodeTargetChip'
+import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
 import { useTranslation } from 'react-i18next'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Same app-name shape validateAppResource (internal/api/apps.go)
 // ultimately enforces server-side; this is fast client-side feedback
@@ -207,7 +210,10 @@ function PullPolicyHelper({ onInsert }: { onInsert: (line: string) => void }) {
 export function CreateComposeFields({
   open,
   onCreated,
+  nodeParam,
 }: {
+  /** Raw `node` link param; validated here, an explicit picker choice wins. */
+  nodeParam?: string
   /** The owning dialog's own open state, used only to reset this
    *  form's local state on close. See CreateAppFields's identical prop
    *  for the full reasoning. */
@@ -219,10 +225,13 @@ export function CreateComposeFields({
   onCreated: () => void
 }) {
   const { t } = useTranslation('compose')
+  const formId = useId()
   const deployCompose = useDeployCompose()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
-  const [nodeId, setNodeId] = useState('')
+  const target = useNodeParam(nodeParam)
+  const [pickedNode, setNodeId] = useState<string | undefined>()
+  const nodeId = pickedNode ?? (target.status === 'ready' ? target.node.id : '')
   const {
     register,
     handleSubmit,
@@ -333,9 +342,11 @@ export function CreateComposeFields({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {service.name}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={service.name}
+                    className="truncate text-sm font-medium text-foreground"
+                  />
                   <Badge variant="success">Created</Badge>
                   {service.replicas > 1 ? (
                     <Badge variant="outline">{service.replicas} replicas</Badge>
@@ -344,16 +355,22 @@ export function CreateComposeFields({
                     <Badge variant="outline">always pulls latest</Badge>
                   ) : null}
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
-                  {service.image}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={service.image}
+                  className="truncate text-xs text-muted-foreground"
+                />
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 render={
-                  <Link to="/apps/$name" params={{ name: service.name }} />
+                  <Link
+                    to="/apps/$name"
+                    params={{ name: service.name }}
+                    onClick={onCreated}
+                  />
                 }
                 nativeButton={false}
               >
@@ -362,7 +379,7 @@ export function CreateComposeFields({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           {services[0] ? (
             <Button
               type="button"
@@ -371,6 +388,7 @@ export function CreateComposeFields({
                 <Link
                   to="/apps/$name/services"
                   params={{ name: services[0].name }}
+                  onClick={onCreated}
                 />
               }
               nativeButton={false}
@@ -381,13 +399,14 @@ export function CreateComposeFields({
           <Button type="button" onClick={onCreated}>
             Done
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
 
   return (
     <form
+      id={formId}
       onSubmit={(e) => {
         void onSubmit(e)
       }}
@@ -413,6 +432,7 @@ export function CreateComposeFields({
         <FieldError errors={[formState.errors.name]} />
       </Field>
 
+      <NodeTargetChip target={target} />
       <NodePicker id="compose-node" value={nodeId} onChange={setNodeId} />
 
       <Field>
@@ -457,11 +477,15 @@ export function CreateComposeFields({
         <PublishedPortError error={deployCompose.error} />
       ) : null}
 
-      <DialogFooter>
-        <Button type="submit" disabled={deployCompose.isPending}>
+      <ModalFooter>
+        <Button
+          type="submit"
+          form={formId}
+          disabled={deployCompose.isPending || target.status === 'loading'}
+        >
           {deployCompose.isPending ? 'Deploying...' : 'Deploy'}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

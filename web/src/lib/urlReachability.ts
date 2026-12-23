@@ -57,6 +57,11 @@ export function isPrivateHost(rawHost: string): boolean {
   )
 }
 
+/** True when the browser reached this host over a home network; loopback may be a tunnel. */
+export function isLanHost(host: string): boolean {
+  return isPrivateHost(host) && !/^(localhost|127\.|\[?::1)/.test(host)
+}
+
 export function urlHost(url: string): string | null {
   try {
     return new URL(url).hostname

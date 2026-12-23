@@ -22,6 +22,14 @@ Daily granularity covers month to date, the last 30 days or last month. Monthly 
 
 **Top movers** lists the groups whose cost grew most against the previous period. Only increases are listed.
 
+## Server prices
+
+The **Servers** card shares each server's monthly price out by what its apps use. A price you set in [Usage and cost](/usage-and-cost) or in the `advisor.node_prices` setting always wins. A server Levelrail created at a cloud with no price of yours uses the provider's own list price, recorded when the server was created.
+
+Servers are grouped by cloud and then by region, with a monthly subtotal for each that adds up to the servers total. A server you added yourself has no cloud recorded and is grouped under that heading.
+
+A price is never guessed. A server is listed apart as unknown when the provider returns no price and you have set none, or when the provider bills in a different currency than your usage settings (the list price is shown, not converted). Those servers are not counted in any total. A server created without a recorded price gets one the next time you open that provider's spend section.
+
 ## Forecast and range
 
 The month end forecast projects the month from the mean of the most recent full days (up to seven), so a spike early in the month does not dominate. The range is an 80 percent band from the spread of those days: the remaining days are treated as independent, so the band widens with the square root of the days left and is never below what is already spent.

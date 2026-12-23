@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -165,6 +167,9 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if *routeDomain != "" && (*path == "/" || *path == "") {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--domain needs --path below /, for example --path /hello"))
 		}
+		if code := preflightFunctionDeploy(ctx, client, *idle, stdout, stderr, jsonOut); code != exitOK {
+			return code
+		}
 		var code int
 		if *image == "" {
 			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, wait: *wait}, of, stdout, stderr, jsonOut)
@@ -201,6 +206,18 @@ func deployFunction(ctx context.Context, client *Client, name, image string, por
 		return exitUsage
 	}
 	app, err := client.CreateApp(ctx, appResource{Name: name, Image: image, Port: port, Env: envs})
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict {
+		// A retry after a half-finished deploy: reuse the app only when it is already a function.
+		if existing, gerr := client.GetApp(ctx, name); gerr == nil {
+			if sl, serr := client.GetAppSleep(ctx, name); serr == nil && sl.Settings.HoldRequests {
+				app, err = existing, nil
+				_, _ = fmt.Fprintf(stderr, "reused existing function %q (--port and --env were not changed)\n", name)
+			} else {
+				err = fmt.Errorf("%w (an app with this name exists and is not a function; pick another name)", err)
+			}
+		}
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create function %q: %w", name, err))
 	}
@@ -290,6 +307,26 @@ func listFunctionInvocations(ctx context.Context, client *Client, name string, l
 			_, _ = fmt.Fprintf(stdout, "%-16s %s %-6s %-24s %d %6.0fms%s%s\n", inv.ID, inv.Time.Format(time.RFC3339), inv.Method, inv.Path, inv.Status, inv.DurationMs, cold, replay)
 		}
 	})
+}
+
+// preflightFunctionDeploy refuses a deploy that would stop half way: it checks the token abilities
+// and the server's idle bounds before anything is created. An unreadable answer lets the deploy go on.
+func preflightFunctionDeploy(ctx context.Context, client *Client, idle time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
+	if who, err := client.Whoami(ctx); err == nil {
+		for _, need := range []string{"write", "deploy"} {
+			if !slices.Contains(who.Abilities, need) && !slices.Contains(who.Abilities, "root") {
+				_, _ = fmt.Fprintf(stderr, "warning: this token does not list the %q ability that functions deploy needs; the server decides\n", need)
+			}
+		}
+	}
+	// Only a readable server answer bounds --idle; an unreachable one lets the deploy report it.
+	if fleet, err := client.ListSleepFleet(ctx); err == nil && fleet.IdleLimits.MaxMinutes > 0 {
+		lo, hi := fleet.IdleLimits.MinMinutes, fleet.IdleLimits.MaxMinutes
+		if mins := int(idle / time.Minute); mins < lo || mins > hi {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--idle must be between %dm and %dm (got %s)", lo, hi, idle))
+		}
+	}
+	return exitOK
 }
 
 // functionInvokeClient sends the CLI User-Agent so an ingress bot list does not refuse the call.

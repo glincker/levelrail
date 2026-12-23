@@ -17,10 +17,8 @@ import { AppPaletteActions } from '../../components/apps/AppPaletteActions'
 import { parseAppAction, type AppPaletteAction } from '../../lib/paletteAction'
 import { ManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
 import { AppHeaderBadges } from '../../components/apps/AppHeaderBadges'
-import {
-  DeploySheet,
-  type DeployTab,
-} from '../../components/overview/DeploySheet'
+import type { DeployTab } from '../../components/overview/DeploySheet'
+import { LazyDeploySheet } from '../../components/overview/LazyDeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
 import { PublishLockBanner } from '../../components/PublishLockControls'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
@@ -144,7 +142,7 @@ function AppDetailLayout() {
   )
   const content = (
     <>
-      <DeploySheet
+      <LazyDeploySheet
         appName={app.name}
         tab={deployTab}
         onClose={() => {
@@ -152,7 +150,13 @@ function AppDetailLayout() {
         }}
       />
       <AppPaletteActions app={app} action={action} onDeploy={setDeployTab} />
-      {isOverview ? null : <StuckPanel kind="app" name={app.name} />}
+      {isOverview || app.suspended ? null : (
+        <StuckPanel
+          kind="app"
+          name={app.name}
+          defaultOpen={section === 'deploys'}
+        />
+      )}
       <AppTabStrip name={app.name} />
       <Suspense fallback={<DelayedFallback />}>
         <Outlet />

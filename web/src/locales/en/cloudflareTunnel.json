@@ -1,14 +1,6 @@
 {
   "title": "Cloudflare Tunnel",
   "pageDescription": "Expose this control plane to the internet without opening an inbound port.",
-  "description": "A connector on this server dials out to your Cloudflare account. Which hostname reaches which service is set in Cloudflare.",
-  "state": {
-    "connected": "Connected",
-    "connecting": "Connecting",
-    "error": "Error",
-    "off": "Off",
-    "degraded": "Degraded"
-  },
   "steps": {
     "title": "Setup steps",
     "create": "In Cloudflare, go to Networking > Tunnels and create a tunnel.",
@@ -47,7 +39,8 @@
   },
   "firewall": {
     "title": "Connected but visitors get a 502?",
-    "body": "A host firewall such as ufw can block the connector network from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:"
+    "body": "A host firewall such as ufw can block the connector network from reaching this server, and the connector logs then show a dial timeout. Allow the ports your routes use:",
+    "dsm": "On DSM, allow ports {{ports}} from the connector network under Control Panel > Security > Firewall."
   },
   "logs": {
     "show": "Show connector logs",
@@ -60,6 +53,120 @@
   },
   "blocked": {
     "title": "Visitors cannot reach this server",
-    "body": "Cloudflare is connected, but a firewall on this host blocks the connector network {{network}} (subnet {{subnet}}). Run this on the server, or add the same rule to your firewall. It is not run for you, and this notice clears at the next check."
+    "body": "Cloudflare is connected, but a firewall on this host blocks the connector network {{network}} (subnet {{subnet}}). Run this on the server, or add the same rule to your firewall. It is not run for you, and this notice clears at the next check.",
+    "dsm": "A firewall on this NAS blocks the connector network {{network}} (subnet {{subnet}}). Allow it in DSM under Control Panel > Security > Firewall."
+  },
+  "guide": {
+    "pick": "Pick the system of the machine that will run the connector. It can differ from this computer.",
+    "systems": "Operating system",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "Install cloudflared (Debian and Ubuntu; other distributions: see Cloudflare's package repository).",
+      "macos": "Install cloudflared with Homebrew.",
+      "windows": "Download and run the installer.",
+      "docker": "Docker must be installed. The image is pulled on first run."
+    },
+    "run": {
+      "linux": "Install it as a service with the token.",
+      "macos": "Install it as a service with the token.",
+      "windows": "In PowerShell run as administrator, install the service.",
+      "docker": "Start the connector container."
+    },
+    "verify": "Check that it is running. The tunnel shows a connected connector within a minute.",
+    "download": "Download the Windows installer",
+    "elsewhere": "Run the connector on another machine instead"
+  },
+  "copyUrl": "Copy {{url}}",
+  "health": {
+    "connected": "Healthy",
+    "connecting": "Connecting",
+    "degraded": "Connected, but visitors cannot get through",
+    "error": "Connector is not running",
+    "off": "Off",
+    "failing_one": "{{count}} route cannot reach its service",
+    "failing_other": "{{count}} routes cannot reach their service",
+    "turnOn": "Turn on",
+    "open": "Open",
+    "fix": "Fix routes",
+    "settings": "Token and settings"
+  },
+  "routes": {
+    "title": "Routes",
+    "use": "Use this service URL",
+    "error": {
+      "refused": "Nothing is listening at this address.",
+      "timeout": "The connection times out, often a firewall.",
+      "tls": "The certificate does not match: set Origin Server Name or No TLS Verify.",
+      "dns": "The service host name does not resolve.",
+      "failed": "The connector cannot reach this service."
+    },
+    "warning": {
+      "wildcard_depth": "Cloudflare’s free certificate does not cover a wildcard below a subdomain.",
+      "https_ip": "An https service by IP needs Origin Server Name or No TLS Verify."
+    },
+    "status": "Tunnel status and routes"
+  },
+  "check": {
+    "label": "Public hostname",
+    "placeholder": "app.example.com",
+    "action": "Check it",
+    "checking": "Checking...",
+    "result": {
+      "ok": "It answers through Cloudflare.",
+      "origin_unreachable": "502: the connector cannot reach the service.",
+      "connector_down": "1033 or 530: no connector is running for this name.",
+      "no_route": "404: add a public hostname for this exact name.",
+      "dns_missing": "No DNS record yet.",
+      "not_public": "The name resolves to a private address, so it was not requested.",
+      "not_cloudflare": "The answer did not come from Cloudflare.",
+      "unreachable": "Not reachable over https. The free certificate covers one subdomain level only.",
+      "other": "Unexpected status from Cloudflare.",
+      "other_server": "Another server answered for this name.",
+      "not_https": "The request arrived without https proof, so sign-in would fail."
+    }
+  },
+  "next": {
+    "title": "Next",
+    "dashboard": "Set the dashboard domain",
+    "app": "Add a domain to an app",
+    "twoFactor": "Turn on 2FA",
+    "access": "Protect with Access"
+  },
+  "dashboard": {
+    "title": "Dashboard through Cloudflare",
+    "open": "Set up tunnel",
+    "manual": "Manual setup",
+    "connect": "Connect Cloudflare",
+    "warning": "This puts the admin sign-in on the internet.",
+    "subdomain": "Subdomain",
+    "zone": "Zone",
+    "tunnel": "Tunnel",
+    "autoTunnel": "Running one, or a new one",
+    "preview": "Preview changes",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Replace what exists, as listed above",
+    "action": {
+      "create": "Create",
+      "keep": "Keep",
+      "replace": "Replace",
+      "start": "Start"
+    },
+    "change": {
+      "tunnel": "tunnel",
+      "route": "route",
+      "dns_record": "DNS record",
+      "connector": "connector",
+      "dashboard_url": "dashboard URL, after the check passes (plain http sign-in then stops)"
+    },
+    "urlSet": "Done. The dashboard URL is now {{url}}.",
+    "urlPending": "Set up, dashboard URL not changed yet.",
+    "retry": "Check again"
   }
 }

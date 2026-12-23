@@ -553,13 +553,71 @@ func (rt *Router) validAllowedRegions(ctx context.Context, a store.CloudAccount,
 	return out, 0, ""
 }
 
+// sharedSecretAccountRefs lists the connection refs of every account on the provider's shared secret.
+func (rt *Router) sharedSecretAccountRefs(ctx context.Context, provider string) ([]string, error) {
+	st, ok := rt.cloudAcctStore()
+	if !ok {
+		return nil, nil
+	}
+	accts, err := st.ListCloudAccounts(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	var refs []string
+	for _, a := range accts {
+		if cloudAccountSecretRef(a) == store.NodeProviderSecretsKey(provider) {
+			refs = append(refs, store.ConnectionRefCloudAccount+a.ID)
+		}
+	}
+	return refs, nil
+}
+
+// refuseLendingAccountDelete answers 409 while backup targets take their key from account a.
+func (rt *Router) refuseLendingAccountDelete(w http.ResponseWriter, r *http.Request, a store.CloudAccount) bool {
+	refs := []string{store.ConnectionRefCloudAccount + a.ID}
+	// The provider connection is an alias of the default account, and of any account on the shared secret.
+	shared := cloudAccountSecretRef(a) == store.NodeProviderSecretsKey(a.Provider)
+	if a.ID == store.DefaultCloudAccountID(a.Provider) || shared {
+		refs = append(refs, store.ConnectionRefNodeProvider+a.Provider)
+	}
+	// Deleting this account removes the shared secret, so its siblings' borrowers break too.
+	if shared {
+		siblings, err := rt.sharedSecretAccountRefs(r.Context(), a.Provider)
+		if err != nil {
+			rt.internalError(w, "api: delete cloud account: list accounts failed", err, slog.String("account", a.ID))
+			return true
+		}
+		refs = append(append(refs, store.ConnectionRefCloudAccount+store.DefaultCloudAccountID(a.Provider)), siblings...)
+	}
+	borrowers, err := rt.targetsBorrowingFrom(r.Context(), refs...)
+	if err != nil {
+		rt.internalError(w, "api: delete cloud account: check borrowed keys failed", err, slog.String("account", a.ID))
+		return true
+	}
+	if len(borrowers) == 0 {
+		return false
+	}
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		rt.internalError(w, "api: delete cloud account: resolve caller", err)
+		return true
+	}
+	names := " " + strings.Join(borrowers, ", ")
+	if hidden {
+		names = ""
+	}
+	writeError(w, http.StatusConflict, "backup targets"+names+" still use this account's key and would stop working, give them their own keys or pass force=true to delete it anyway")
+	return true
+}
+
 func (rt *Router) handleDeleteCloudAccount(w http.ResponseWriter, r *http.Request) {
 	a, ok := rt.loadCloudAccount(w, r)
 	if !ok {
 		return
 	}
 	st, _ := rt.cloudAcctStore()
-	if r.URL.Query().Get("force") != "true" && rt.nodeProvisions != nil {
+	force := r.URL.Query().Get("force") == "true"
+	if !force && rt.nodeProvisions != nil {
 		provs, err := rt.nodeProvisions.ListNodeProvisions(r.Context())
 		if err != nil {
 			rt.internalError(w, "api: list provisions for account delete failed", err)
@@ -571,6 +629,10 @@ func (rt *Router) handleDeleteCloudAccount(w http.ResponseWriter, r *http.Reques
 				return
 			}
 		}
+	}
+	// Billed servers are reported first: the dashboard offers force only for the key warning below.
+	if !force && rt.refuseLendingAccountDelete(w, r, a) {
+		return
 	}
 	rt.revokeVaultAccount(r.Context(), a)
 	rt.revokeDOOAuthAccount(r.Context(), a)
@@ -920,7 +982,7 @@ func (rt *Router) handleAWSLinkKit(w http.ResponseWriter, r *http.Request) {
 // accountID means the provider's default account, falling back to the legacy per provider secret.
 func (rt *Router) resolveNodeProvisionerForAccount(ctx context.Context, providerName, accountID string) (p NodeProvisioner, ok bool, status int, msg string) {
 	if !isKnownNodeProvider(providerName) {
-		return nil, false, http.StatusNotFound, "unknown provider"
+		return rt.resolvePluginNodeProvisioner(ctx, providerName, accountID)
 	}
 	if rt.nodeProviderSecrets == nil {
 		return nil, false, http.StatusNotImplemented, "node provisioning is not configured on this control plane (no master key set)"

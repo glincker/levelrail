@@ -6,11 +6,7 @@
     "passwordNote": "此处从不显示密码。请把 <password> 替换为访问页面中的凭据。",
     "internal": "来自此服务器上的应用",
     "public": "来自互联网",
-    "copyUri": "复制连接字符串",
-    "copyCommand": "复制命令",
-    "tunnelTitle": "没有公开端口？使用隧道",
-    "tunnelBody": "CLI 会打开一个本地端口，通过控制平面转发到此数据库。不会向互联网暴露任何内容。",
-    "tunnelAfter": "该命令会打印本地端口的连接字符串。添加 --launch 可自动启动 psql、mysql 或 redis-cli（请先设置 LEVELRAIL_DB_PASSWORD）。"
+    "copyCommand": "复制命令"
   },
   "connect": {
     "title": "连接到 {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "支持 postgres://、mysql://、mongodb+srv:// 或 rediss://。密码加密保存,之后不会再显示。",
       "pasteParsed": "已根据连接字符串填入详情,密码取自该字符串。",
       "orFields": "或者自己填写详情",
-      "hostLooksLike": "类似:{{hint}}",
       "docs": "{{provider}} 连接文档",
       "caLink": "下载 {{provider}} 的 CA 证书包",
       "verifyNote": "证书将按系统根证书校验。",
@@ -233,7 +228,9 @@
     "title": "删除“{{name}}”？",
     "description": "这会停止数据库并将其从 Levelrail 中移除。其数据卷以及你存储目标中的备份会保留，因此运维人员仍可恢复数据。连接到它的应用会失去连接。",
     "inUseTitle": "仍有应用在使用此数据库",
-    "inUseDescription": "只有在你已迁移或分离这些应用后，才选择仍然删除。",
+    "inUseDescription": "仍然删除会将这些应用与数据库分离。之后请重启或重新部署它们。",
+    "detached": "已从以下应用分离：{{apps}}。",
+    "detachFailed": "未能分离的应用数：{{failed}}。请检查它们的环境设置。",
     "cancel": "取消",
     "confirm": "删除数据库",
     "confirmAnyway": "仍然删除",
@@ -328,10 +325,8 @@
     "started": "“{{name}}”的主版本升级已开始。",
     "history": "升级历史",
     "empty": "还没有主版本升级。",
-    "colFrom": "从",
     "colTo": "到",
     "colStatus": "状态",
-    "colPhase": "阶段",
     "status": {
       "running": "运行中",
       "succeeded": "成功",
@@ -464,13 +459,7 @@
       "writesOn": "已启用写入",
       "writeToggle": "允许写入",
       "writeToggleHint": "仅限管理员。在已提交的事务中运行一条语句，并记录在审计日志中。",
-      "writeConfirmTitle": "允许写入语句？",
-      "writeConfirmDescription": "在此控制台中运行的语句会更改“{{name}}”中的数据，并立即提交。每条语句都会记录在审计日志中。请输入数据库名称以继续。",
-      "writeConfirmLabel": "数据库名称",
-      "writeConfirmAction": "启用写入",
-      "writeDisable": "返回只读",
       "cancel": "取消",
-      "tabResults": "结果",
       "tabHistory": "历史",
       "tabSaved": "已保存",
       "noResultsYet": "运行一条语句即可在此查看结果。",
@@ -901,6 +890,7 @@
   "list": {
     "title": "数据库",
     "tableLabel": "数据库",
+    "cardTitle": "数据库",
     "count_other": "{{count}} 个数据库",
     "new": "新建数据库",
     "colName": "名称",
@@ -954,7 +944,6 @@
     "delete": "删除...",
     "stopToast": "正在停止“{{name}}”。",
     "startToast": "正在启动“{{name}}”。",
-    "backToList": "返回数据库",
     "branch": "分支"
   },
   "connection": {
@@ -1214,79 +1203,7 @@
     "submit": "创建数据库",
     "submitting": "创建中...",
     "created": "正在创建数据库“{{name}}”。",
-    "createdPartial": "数据库“{{name}}”已创建，但无法应用规格或备份。请检查其设置。",
     "dockerDown": "此服务器上的 Docker 没有响应。在其恢复之前无法创建数据库。",
-    "placement": {
-      "title": "运行位置",
-      "kinds": {
-        "local": {
-          "title": "此服务器",
-          "note": "与 Levelrail 同机"
-        },
-        "node": {
-          "title": "现有节点",
-          "note": "已连接"
-        },
-        "cloud": {
-          "title": "新的云节点",
-          "note": "在云上创建服务器"
-        },
-        "host": {
-          "title": "任意 Linux 主机",
-          "note": "数据中心或你自己的机器"
-        }
-      },
-      "local": "在 {{name}} 上运行，可用磁盘 {{free}}。",
-      "localNoDisk": "在 {{name}} 上运行。未上报可用磁盘。",
-      "auto": "自动选择",
-      "autoPick": "将使用 {{name}}",
-      "autoNone": "当前没有符合条件的节点。",
-      "diskFree": "可用 {{free}}",
-      "diskUnknown": "磁盘未上报",
-      "load": "负载 {{percent}}%",
-      "workloads": "工作负载 {{count}}",
-      "noNodes": "尚未连接其他节点。",
-      "addNode": "添加节点",
-      "noCloud": "尚未连接云账户。",
-      "connectCloud": "连接云账户",
-      "comingSoon": "即将推出",
-      "connected": "已连接",
-      "notConnected": "连接",
-      "region": "区域",
-      "size": "规格",
-      "pick": "选择",
-      "estimate": "约 {{price}} {{currency}} 每月",
-      "noEstimate": "此规格未上报价格。",
-      "spendNote": "创建云节点会产生费用。创建任何内容之前，你需要先确认规格和月度估算。",
-      "combinedPending": "在一个流程中同时创建节点和数据库将在下次更新中提供。请先添加节点，再在其上创建数据库。",
-      "addCloudNode": "添加云节点",
-      "hostNote": "在装有 Docker 的任意 Linux 主机上运行安装命令。节点出现后，再在其上创建数据库。",
-      "hostCommand": "显示安装命令",
-      "reasons": {
-        "offline": "离线",
-        "cordoned": "已隔离，不接受新任务",
-        "outdated": "代理版本过旧",
-        "failing": "节点故障",
-        "noDocker": "Docker 不可用",
-        "lowDisk": "可用磁盘不足"
-      },
-      "providers": {
-        "aws": "AWS",
-        "azure": "Azure",
-        "gcp": "Google Cloud",
-        "oracle": "Oracle Cloud",
-        "hetzner": "Hetzner",
-        "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
-      },
-      "summary": {
-        "local": "将在此服务器 ({{name}}) 上运行。",
-        "node": "将在 {{name}} 上运行。",
-        "auto": "自动选择：将在 {{name}} 上运行。",
-        "cloud": "需要先有一个新的云节点。请先添加，再在其上创建数据库。",
-        "host": "需要先在你的主机上有一个节点。请先添加，再在其上创建数据库。"
-      }
-    },
     "commonEngines": "常用引擎",
     "moreEngines": {
       "label": "更多",

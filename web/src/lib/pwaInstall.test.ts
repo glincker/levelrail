@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isIOSSafari } from './pwaInstall'
+import { isIOSSafari, resolveInstallState } from './pwaInstall'
 
 describe('isIOSSafari', () => {
   it('detects Safari on iPhone and rejects other iOS browsers', () => {
@@ -16,5 +16,19 @@ describe('isIOSSafari', () => {
     expect(isIOSSafari('Mozilla/5.0 (X11; Linux x86_64) Chrome/120')).toBe(
       false,
     )
+  })
+})
+
+describe('resolveInstallState', () => {
+  const base = { standalone: false, canPrompt: false, ios: false }
+  it('walks not installable, installable, installed', () => {
+    expect(resolveInstallState(base)).toBe('unavailable')
+    expect(resolveInstallState({ ...base, ios: true })).toBe('ios')
+    expect(resolveInstallState({ ...base, canPrompt: true })).toBe(
+      'installable',
+    )
+    expect(
+      resolveInstallState({ ...base, canPrompt: true, standalone: true }),
+    ).toBe('installed')
   })
 })

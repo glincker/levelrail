@@ -15,6 +15,9 @@ import (
 // ErrNotAdoptable marks a candidate that cannot be taken over in place.
 var ErrNotAdoptable = errors.New("adopt: candidate not adoptable in place")
 
+// ErrAmbiguousName marks a name that fits more than one stack.
+var ErrAmbiguousName = errors.New("adopt: name fits more than one stack, use one of the IDs")
+
 // Record is what the control plane keeps for an adopted stack: the exact ports
 // and mounts it saw, so a later check can prove nothing moved.
 type Record struct {
@@ -60,6 +63,36 @@ func PlanInPlace(rep Report) InPlacePlan {
 		p.Records = append(p.Records, Record{Name: c.Name, Containers: c.Containers})
 	}
 	return p
+}
+
+// PlanInPlaceFor plans only the stack a candidate ID, stack name or container name points at.
+// Naming it is an explicit choice, so an unknown workload kind is recorded too. A name that
+// fits several stacks is refused; an ID never is ambiguous.
+func PlanInPlaceFor(rep Report, name string) (InPlacePlan, error) {
+	p := InPlacePlan{Records: []Record{}, Skipped: []Note{}}
+	var ids []string
+	for _, c := range rep.Candidates {
+		if len(c.Containers) == 0 {
+			continue
+		}
+		rec := Record{Name: c.Name, Containers: c.Containers}
+		if c.ID == name {
+			p.Records = []Record{rec}
+			return p, nil
+		}
+		match := c.Name == name
+		for _, ct := range c.Containers {
+			match = match || strings.TrimPrefix(ct.Name, "/") == name
+		}
+		if match {
+			p.Records = append(p.Records, rec)
+			ids = append(ids, c.ID)
+		}
+	}
+	if len(ids) > 1 {
+		return InPlacePlan{}, fmt.Errorf("%w: %s fits %s", ErrAmbiguousName, name, strings.Join(ids, ", "))
+	}
+	return p, nil
 }
 
 // ApplyInPlace records the plan and proves the host was left alone: no container

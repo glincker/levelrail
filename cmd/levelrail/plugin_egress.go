@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -88,7 +90,35 @@ func runPluginEgress(ctx context.Context, logger *slog.Logger, lookup func(strin
 
 // runPluginEgressSignals stops the sidecar on SIGTERM or interrupt.
 func runPluginEgressSignals(logger *slog.Logger) error {
+	if len(os.Args) > 2 {
+		return runPluginEgressControl(context.Background(), os.Args[2], os.Stdin, os.Stdout, os.LookupEnv)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	return runPluginEgress(ctx, logger, os.LookupEnv)
+}
+
+// runPluginEgressControl reaches the running sidecar's own socket from inside its
+// container, so a host that cannot connect to the bind mounted socket still can push.
+func runPluginEgressControl(ctx context.Context, verb string, in io.Reader, out io.Writer, lookup func(string) (string, bool)) error {
+	socket, _ := lookup(egress.EnvPolicySocket)
+	socket = strings.TrimSpace(socket)
+	if socket == "" {
+		return fmt.Errorf("%s is required", egress.EnvPolicySocket)
+	}
+	switch verb {
+	case "push":
+		p, err := egress.DecodePolicy(io.LimitReader(in, 1<<20))
+		if err != nil {
+			return err
+		}
+		return egress.PushPolicy(ctx, socket, p)
+	case "denials":
+		rows, err := egress.FetchDenials(ctx, socket, 5*time.Second)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(out).Encode(rows)
+	}
+	return fmt.Errorf("unknown plugin-egress command %q", verb)
 }

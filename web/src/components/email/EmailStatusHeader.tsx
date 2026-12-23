@@ -28,7 +28,7 @@ function Stat({
 
 /** EmailStatusHeader is one compact bar: primary and backup state, running-on-backup, last send and last error. */
 export function EmailStatusHeader() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const { data: providers } = useEmailProviders()
   const { data: status } = useEmailStatus()
   const primary = providerByRole(providers, 'primary')

@@ -123,6 +123,8 @@ type dynamicSourceDeps struct {
 	staleRouteMaxAge func() time.Duration
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
+	// previewGateRequired lists the preview services that must be gated before they are routed.
+	previewGateRequired func(context.Context) ([]string, error)
 	// lanDomain reads the live ingress.lan_domain setting.
 	lanDomain func(context.Context) string
 	// internalSuffixes reads the live ingress.internal_suffixes list.
@@ -197,7 +199,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			ingressreconcile.WithListenAddr(deps.ingressHTTPSAddr),
 			ingressreconcile.WithHostNetworkGrant(deps.hostNetworkGrant),
 			ingressreconcile.WithHTTPListenAddr(deps.ingressHTTPAddr),
-			ingressAdminOption(),
+			ingressreconcile.WithAdminListen(ingressAdminListen()),
 			ingressreconcile.WithHTTPRedirect(deps.httpRedirect),
 			ingressreconcile.WithRequestStats(),
 			ingressreconcile.WithFirewall(),
@@ -261,7 +263,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithTLSLibrarySettings(deps.tlsLibrarySettings))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
@@ -429,6 +431,14 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
+		application.WithHookTimeoutSource(func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				if d := s.Duration(ctx, runtimesettings.KeyDeployHookTimeout); d > 0 {
+					return runtimesettings.ClampDeployHookTimeout(d)
+				}
+			}
+			return 0
+		}),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
 		application.WithProbeAttemptRecorder(deps.db),
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),
@@ -584,14 +594,20 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 
 // nodeOfflineControllerFor keeps an unreachable node's app from showing a stale Ready.
 func nodeOfflineControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService) reconcile.Controller {
-	name, since := svc.NodeID, time.Time{}
-	if n, err := deps.db.GetNode(ctx, svc.NodeID); err == nil && n != nil {
-		name = n.Name
-		if n.LastSeenAt != nil {
-			since = *n.LastSeenAt
-		}
-	}
+	name, since := offlineNodeFacts(ctx, deps, svc.NodeID)
 	return application.NewNodeOfflineController(svc.Name, name, since)
+}
+
+// offlineNodeFacts is the node's name and when it was last seen, the id and zero when it has no row.
+func offlineNodeFacts(ctx context.Context, deps dynamicSourceDeps, nodeID string) (name string, since time.Time) {
+	n, err := deps.db.GetNode(ctx, nodeID)
+	if err != nil || n == nil {
+		return nodeID, time.Time{}
+	}
+	if n.LastSeenAt != nil {
+		since = *n.LastSeenAt
+	}
+	return n.Name, since
 }
 
 // nodeRecentlyRecovered is true when the node went back online within
@@ -660,7 +676,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			}
 			continue
 		}
-		svcOpts := append(appOpts[:len(appOpts):len(appOpts)], application.WithPassSnapshot(snap, nodeID), application.WithImageIDCache(deps.imageIDs, nodeID), application.WithNodeRecovering(nodeRecentlyRecovered(ctx, deps, svc.NodeID)))
+		svcOpts := append(appOpts[:len(appOpts):len(appOpts)], application.WithHomeNode(svc.NodeID), application.WithPassSnapshot(snap, nodeID), application.WithImageIDCache(deps.imageIDs, nodeID), application.WithNodeRecovering(nodeRecentlyRecovered(ctx, deps, svc.NodeID)))
 		appCtl := reconcile.Controller(application.New(svc.Name, deps.db, svcRuntime, svcOpts...))
 		if svc.NodeID != "" {
 			// Only a placed app can have attempts queued for an offline node.
@@ -704,6 +720,8 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		if err != nil {
 			deps.logger.Warn("skipping database for this reconcile pass: node transport unavailable",
 				slog.String("database", desired.Name), slog.String("node_id", desired.NodeID), slog.String("error", err.Error()))
+			nodeName, since := offlineNodeFacts(ctx, deps, desired.NodeID)
+			controllers = append(controllers, database.NewNodeOfflineController(desired.Name, nodeName, since))
 			continue
 		}
 		dbOpts := databaseCredentialOpts(ctx, deps, desired)
@@ -721,7 +739,7 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		if deps.restartPolicy != nil {
 			dbOpts = append(dbOpts, database.WithRestartPolicy(deps.restartPolicy))
 		}
-		dbOpts = append(dbOpts, database.WithSharedState(databaseSharedState()), database.WithRemoteNode(runtimeNodeID(deps, desired.NodeID) != ""))
+		dbOpts = append(dbOpts, database.WithHomeNode(desired.NodeID), database.WithSharedState(databaseSharedState()), database.WithRemoteNode(runtimeNodeID(deps, desired.NodeID) != ""))
 		dbOpts = append(dbOpts, database.WithAgentVersion(agentVersionLookup(deps)))
 		dbOpts = append(dbOpts, database.WithParamsMaxMemory(func() int {
 			if svc := deps.settingsService(); svc != nil {

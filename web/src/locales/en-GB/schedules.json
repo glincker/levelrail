@@ -16,5 +16,11 @@
     "wake": "Wake",
     "maintenance": "Maintenance",
     "pipeline": "Pipeline"
-  }
+  },
+  "daysLabel": "Days",
+  "hasClash": "Has clashes",
+  "clashTotal": "Runs in a clash: {{total}}",
+  "clashesWith": "Clashes with {{others}}",
+  "noRuns": "Nothing runs on this day.",
+  "stripLabel": "24 hour strip. Runs: {{total}}, in a clash: {{clashes}}."
 }

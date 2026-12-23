@@ -143,8 +143,6 @@
       "add": "Add address",
       "addPlaceholder": "name@example.com",
       "remove": "Remove",
-      "reasonAdmin": "Added by an administrator",
-      "reasonUnsub": "Unsubscribed from a message",
       "added": "Address added to the opt-out list."
     }
   },

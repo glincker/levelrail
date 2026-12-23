@@ -1,7 +1,6 @@
 import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { AppDetail } from '../types/appDetail'
 import type { GitSourceResource } from '../types/gitSource'
@@ -12,6 +11,8 @@ import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { RotateWebhookSecretDialog } from './RotateWebhookSecretDialog'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Lazy: the reliability panel only shows for connected sources, so keep it out of the source route chunk.
 const GitSourceReliability = lazy(() =>
@@ -52,7 +53,11 @@ export function GitSourceConnectedView({
     <div className="space-y-3">
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
         <dt className="text-muted-foreground">{t('connected.repository')}</dt>
-        <dd className="min-w-0 truncate font-mono">{source.repo_url}</dd>
+        <TruncatedText
+          as="dd"
+          text={source.repo_url}
+          className="min-w-0 truncate font-mono"
+        />
         <dt className="text-muted-foreground">{t('connected.branch')}</dt>
         <dd className="font-mono">{source.branch}</dd>
         <dt className="text-muted-foreground">
@@ -130,9 +135,7 @@ export function GitSourceConnectedView({
           disabled={disconnecting}
           onClick={onDisconnect}
         >
-          {disconnecting ? (
-            <LoaderGlassIcon className="size-5 animate-spin" />
-          ) : null}
+          {disconnecting ? <LevelrailLoader size="row" decorative /> : null}
           {t('connected.disconnect')}
         </Button>
       </div>

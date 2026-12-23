@@ -69,7 +69,9 @@ func printOnboarding(out io.Writer, ob apiclient.NodeOnboarding) {
 	if ob.Detected != nil && ob.Detected.Source != "" {
 		_, _ = fmt.Fprintf(out, "detected: provider=%s region=%s zone=%s (from %s)\n", dash(ob.Detected.Provider), dash(ob.Detected.Region), dash(ob.Detected.Zone), ob.Detected.Source)
 	}
-	_, _ = fmt.Fprintf(out, "labels:   provider=%s region=%s zone=%s\n\n", dash(d.Provider), dash(d.Region), dash(d.Zone))
+	_, _ = fmt.Fprintf(out, "labels:   provider=%s region=%s zone=%s\n", dash(d.Provider), dash(d.Region), dash(d.Zone))
+	printHostFacts(out, ob)
+	_, _ = fmt.Fprintln(out)
 	if len(ob.Checks) == 0 {
 		_, _ = fmt.Fprintf(out, "no preflight facts yet (stage: %s)\n", ob.Stage)
 		return
@@ -90,6 +92,18 @@ func printOnboarding(out io.Writer, ob apiclient.NodeOnboarding) {
 		}
 	}
 	_, _ = fmt.Fprintf(out, "\n%d passed, %d warnings, %d failed, %d unverified\n", ob.Summary.Pass, ob.Summary.Warn, ob.Summary.Fail, ob.Summary.Unknown)
+}
+
+func printHostFacts(out io.Writer, ob apiclient.NodeOnboarding) {
+	if p := ob.HostPlatform; p != nil {
+		_, _ = fmt.Fprintf(out, "host:     %s %s (%s, self-reported)\n", p.Kind, p.Version, p.Confidence)
+	}
+	if c := ob.DockerCapabilities; c != nil {
+		_, _ = fmt.Fprintf(out, "docker:   cpu_quota=%t pids_limit=%t cgroup=%s driver=%s root=%s\n", c.CPUQuota, c.PidsLimit, dash(c.CgroupVersion), dash(c.StorageDriver), dash(c.RootDir))
+		if !c.CPUQuota {
+			_, _ = fmt.Fprintln(out, "          this kernel has no CPU quota: an app with a CPU limit may fail to start")
+		}
+	}
 }
 
 // runNodesPreflight implements "nodes preflight <id-or-name> [--wait]".

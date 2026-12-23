@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { MAIN_CONTENT_ID } from '@/components/shell/SkipLink'
 import { prefersReducedMotion } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface SectionNavItem {
   id: string
@@ -173,7 +174,10 @@ export function SectionNav({
                       {it.icon}
                     </span>
                   ) : null}
-                  <span className="truncate">{it.label}</span>
+                  <span className="truncate">
+                    <ClipReveal text={it.label} />
+                    {it.label}
+                  </span>
                 </a>
               </li>
             )
@@ -253,10 +257,13 @@ export function SettingsSection({
       <div className={cn('mb-3', hideHeading && 'sr-only')}>
         <h2
           id={headingId}
-          className="flex items-center gap-2 text-base font-medium"
+          className="glinr-panel-header flex items-center gap-2.5"
         >
           {icon ? (
-            <span className="text-state-accent" aria-hidden="true">
+            <span
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-(--glinr-radius-element) bg-muted/50 text-foreground ring-1 ring-foreground/10"
+              aria-hidden="true"
+            >
               {icon}
             </span>
           ) : null}

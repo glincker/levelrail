@@ -18,7 +18,7 @@ export function RecommendationsLineView({
       {count > 0 ? (
         <Link
           to="/status"
-          className="inline-flex items-center gap-1.5 hover:text-foreground"
+          className="inline-flex items-center gap-1.5 hover:text-foreground max-sm:-my-1.5 max-sm:min-h-8"
         >
           <LightbulbGlassIcon aria-hidden="true" className="size-5" />
           {t('recommendations.line', { count })}

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useLogStream } from '../../../../../hooks/useLogStream'
 import { useDeployStepStream } from '../../../../../hooks/useDeployStepStream'
 import { useNowTick } from '../../../../../hooks/useNowTick'
@@ -8,7 +8,10 @@ import {
   deployLogDownloadURL,
 } from '../../../../../queries/deployLogs'
 import { buildDeployStepStreamUrl } from '../../../../../queries/deploySteps'
-import { deployAttemptsQueryOptions } from '../../../../../queries/deployAttempts'
+import {
+  deployAttemptsQueryOptions,
+  useDeployAttempts,
+} from '../../../../../queries/deployAttempts'
 import { useDeployProgress } from '../../../../../hooks/useDeployProgress'
 import { useApp } from '../../../../../queries/apps'
 import { useBuildRunnerInfo } from '../../../../../queries/buildRunners'
@@ -62,6 +65,7 @@ import {
   type RunLiveState,
 } from '../../../../../hooks/useRunLiveFeedback'
 import { isLogHash, scrollBehavior } from '../../../../../lib/runSections'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // Split out: only a failed or unusual deploy needs these cards.
@@ -112,6 +116,7 @@ function DeployLogsPage() {
   const { t } = useDeployDetailT()
   const { name, deployId } = Route.useParams()
   const { attempts, conditions } = useDeployProgress(name)
+  const { isFetching: attemptsFetching } = useDeployAttempts(name)
   const attempt = attempts.find((a) => a.id === deployId)
   const attemptFinished =
     attempt !== undefined && TERMINAL_STATUSES.has(attempt.status)
@@ -191,18 +196,37 @@ function DeployLogsPage() {
   )
 
   if (!attempt) {
+    // A just-started deploy can be missing from the cached list while it refetches.
+    if (attemptsFetching) return <DeployLogsSkeleton />
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-2">
-        <p className="text-sm text-muted-foreground">
-          {t('page.notInHistory')}
-        </p>
-        <LogTerminal
-          lines={lines}
-          isPaused={isPaused}
-          pause={pause}
-          resume={resume}
-          heightClassName="h-[50vh]"
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <Breadcrumbs
+          projectId={app.project_id}
+          environmentId={app.environment_id}
+          appName={name}
+          page="Deploy"
         />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t('page.notInHistory')}
+          </p>
+          <Button
+            size="sm"
+            render={<Link to="/apps/$name/deploys" params={{ name }} />}
+            nativeButton={false}
+          >
+            {t('deployRail.allDeploys')}
+          </Button>
+        </div>
+        {lines.length > 0 ? (
+          <LogTerminal
+            lines={lines}
+            isPaused={isPaused}
+            pause={pause}
+            resume={resume}
+            heightClassName="h-[50vh]"
+          />
+        ) : null}
       </div>
     )
   }

@@ -76,7 +76,8 @@
     "requests": "リクエスト",
     "errorRate": "失敗したリクエスト",
     "noTraffic": "まだ訪問者はいません",
-    "deploys24h": "直近24時間の更新",
+    "deploys24h": "更新、24時間",
+    "gpus": "GPU",
     "nodesOnline": "オンラインのサーバー",
     "lastHour": "直近1時間、全アプリ。",
     "addDomain": "ドメインを追加",
@@ -124,7 +125,8 @@
     "requestTrend": "{{name}} のリクエスト推移",
     "viewAll_other": "{{count}} 件すべてを表示",
     "showLess": "表示を減らす",
-    "databasesLine_other": "データベース {{count}} 件"
+    "databasesLine_other": "データベース {{count}} 件",
+    "serversLine_other": "サーバー {{count}} 台"
   },
   "recommendations": {
     "line_other": "おすすめ {{count}} 件"
@@ -150,14 +152,7 @@
     "title": "おすすめの次のステップ",
     "seeAll": "ステータスページ",
     "continue": "続ける",
-    "setupProgress": "セットアップ {{percent}}% 完了",
-    "quiet": "対応が必要なものはありません。{{total}} 件中 {{running}} 件のアプリが実行中で、直近24時間の更新は {{deploys}} 件です。",
-    "group": {
-      "copy_other": "{{count}} 件のデータベースでデータコピーに失敗しました",
-      "show_other": "{{count}} 件すべてを表示",
-      "hide": "隠す"
-    },
-    "review": "確認"
+    "setupProgress": "セットアップ {{percent}}% 完了"
   },
   "deploys": {
     "title": "最近のデプロイ",
@@ -179,8 +174,8 @@
   "strip": {
     "unchecked": "一部を確認できないため、状態は不明です",
     "nodeOffline_other": "{{count}} 台のノードがオフラインです: {{names}}",
-    "nodeOfflineSince": "から",
-    "nodeOfflineView": "ノードを表示",
+    "nodeOfflineMoreLabel_one": "ほか {{count}} 台のオフラインノード、ノードを開く",
+    "nodeOfflineMoreLabel_other": "ほか {{count}} 台のオフラインノード、ノードを開く",
     "ok_other": "全 {{count}} 件のアプリが正常です",
     "issues_other": "対応が必要な項目が {{count}} 件あります",
     "causes_other": "{{causes}} 件の根本原因による {{count}} 件の問題",
@@ -211,7 +206,7 @@
     "open": "{{domain}} を開く"
   },
   "widgets": {
-    "attention": "要対応",
+    "attention": "おすすめの次のステップ",
     "apps": "アプリ",
     "activity": "最近のデプロイ",
     "fleet": "フリート",
@@ -280,18 +275,21 @@
     "hiddenSuffix": "{{name}}(非表示)",
     "addTitle": "新規ダッシュボード",
     "addDescription": "既成のダッシュボードから始めるか、空のダッシュボードから始めます。",
-    "empty": "空のダッシュボード",
+    "empty": "空白",
     "metricsNote": "フリート全体の合計です。カスタマイズして自分用のコピーを作成できます。",
     "customize": "カスタマイズ",
     "emptyName": "無題のダッシュボード",
     "metricsEmptyTitle": "メトリクスはまだありません",
     "metricsEmptyBody": "最初のアプリが実行されるとメトリクスが表示されます。アプリをデプロイすると、CPU、メモリ、トラフィックがここに表示されます。",
-    "metricsEmptyAction": "最初のアプリをデプロイ"
+    "metricsEmptyAction": "最初のアプリをデプロイ",
+    "actions": "{{name}} の操作",
+    "add": "新しいボード",
+    "moveLeft": "左へ移動",
+    "moveRight": "右へ移動",
+    "hide": "タブを隠す",
+    "emptyHint": "空の状態から始めてウィジェットを追加します。"
   },
   "manage": {
-    "label": "管理",
-    "new": "新規ボード",
-    "starter": "スターターから新規作成",
     "import": "YAMLまたはJSONをインポート",
     "importFile": "ダッシュボードのJSONファイル",
     "edit": "ボードを編集",
@@ -313,7 +311,8 @@
     "importSubmit": "Import",
     "importUrl": "または https アドレスから読み込む",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "読み込む"
+    "importFetch": "読み込む",
+    "importHint": "貼り付け、ファイル選択、またはリンクから読み込みます。"
   },
   "updateStrip": {
     "label": "アップデートがあります",
@@ -445,5 +444,119 @@
     "week": "過去 7 日間のアプリのスリープ時間 {{duration}}",
     "view": "スリープ中のアプリを表示",
     "suggestions_other": "確認が必要なアイドルアプリ {{count}} 件"
+  },
+  "updateCard": {
+    "label": "アップデートがあります",
+    "checking": "確認中",
+    "ready": "アップグレード可能",
+    "warnings": "警告: {{count}} 件",
+    "blocked": "ブロック中: {{reason}}",
+    "blockedGeneric": "ブロック中: アップデートの確認で問題が見つかりました",
+    "backupAge": "最終バックアップ {{age}}",
+    "noBackup": "バックアップなし",
+    "disabledReason": "先にブロックを解消してください",
+    "upgrade": "アップグレード"
+  },
+  "greeting": {
+    "morning": "おはようございます、{{name}}さん",
+    "afternoon": "こんにちは、{{name}}さん",
+    "evening": "こんばんは、{{name}}さん",
+    "late": "遅くまでお疲れさまです、{{name}}さん",
+    "morningPlain": "おはようございます",
+    "afternoonPlain": "こんにちは",
+    "eveningPlain": "こんばんは",
+    "latePlain": "遅くまでお疲れさまです",
+    "failing_other": "{{count}} 件のアプリが失敗しています",
+    "disk": "ディスク使用率 {{percent}}%",
+    "backups_other": "{{count}} 件のリソースでバックアップの確認が必要です",
+    "more_other": "ほか {{count}} 件",
+    "running_other": "{{count}} 件中 {{running}} 件のアプリが稼働中",
+    "deploys_other": "今日のデプロイ {{count}} 件",
+    "updatedNow": "たった今更新",
+    "updatedAgo_other": "{{count}} 分前に更新",
+    "namePrompt": "どのようにお呼びしますか？",
+    "nameSave": "保存",
+    "nameDismiss": "後で"
+  },
+  "problems": {
+    "critical": "重大",
+    "warning": "警告",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "{{name}} のログを開く",
+    "details": "詳細: {{title}}",
+    "output": "サーバー出力",
+    "headline": {
+      "appStart": "{{name}} を起動できません",
+      "appFailing": "{{name}} で障害が発生しています",
+      "updateFailed": "{{name}} の最新の更新に失敗しました",
+      "copy_one": "データのコピーに失敗しました",
+      "copy_other": "{{count}} 件のデータベースでデータのコピーに失敗しました",
+      "portTaken": "ポート {{port}} は使用中です",
+      "runtime": "コンテナランタイムは限定サポートです",
+      "diskFull": "ディスクがほぼ満杯です",
+      "diskLow": "ディスクの空きが少なくなっています",
+      "check": "{{name}} の確認が必要です",
+      "backup_one": "{{count}} 件のリソースがバックアップされていません",
+      "backup_other": "{{count}} 件のリソースがバックアップされていません",
+      "tokens": "期限切れの API トークンがまだ使われています",
+      "capacity": "{{name}} の空き容量が不足しています",
+      "plain": "{{name}}",
+      "generic": "{{name}} の対応が必要です"
+    },
+    "why": {
+      "nameTaken": "古いコンテナが同じ名前を使っています。",
+      "portTaken": "必要なポートを別のプログラムが使っています。",
+      "disk": "ディスクが満杯です。",
+      "memory": "メモリが不足しました。",
+      "image": "イメージをダウンロードできませんでした。",
+      "permission": "必要な操作が許可されませんでした。",
+      "refused": "必要な接続先に接続できませんでした。",
+      "timeout": "応答に時間がかかりすぎました。",
+      "exit": "エラーで停止しました。",
+      "unknown": "問題が報告されました。詳細で全出力を確認できます。",
+      "copy": "データはコピーされていません。",
+      "port": "別のプログラムが使用中のため、安全なサイトが表示されない可能性があります。",
+      "runtime": "開発には適していますが、本番サーバー向けではありません。",
+      "check": "セットアップのチェックに失敗しました。",
+      "backup": "このサーバーが故障すると復元できません。",
+      "tokens": "置き換えるまでクライアントが停止する可能性があります。",
+      "capacity": "ディスクかメモリの空きが少なくなっています。",
+      "node": "サーバーからの応答が途絶えています。",
+      "cert": "訪問者にセキュリティ警告が表示される可能性があります。",
+      "generic": "サーバーの報告内容は詳細で確認できます。"
+    },
+    "action": {
+      "recreate": "新しいコンテナで再起動",
+      "restart": "再起動",
+      "rollback": "ロールバック",
+      "redeploy": "再デプロイ",
+      "cleanup": "空き容量を確保",
+      "seeCheck": "チェックを見る",
+      "backup": "バックアップを設定",
+      "review": "確認",
+      "retryCopy": "コピーを再試行"
+    }
+  },
+  "rail": {
+    "allRunning_other": "{{count}} 個のアプリすべてが稼働中",
+    "problems": "要対応"
+  },
+  "dock": {
+    "label": "ダッシュボードの操作",
+    "git": "Git",
+    "template": "テンプレート",
+    "compose": "Compose",
+    "more": "その他のオプション",
+    "showGuide": "セットアップガイドを表示",
+    "hideTrack": "稼働状況を非表示",
+    "showTrack": "稼働状況を表示",
+    "hideHero": "挨拶を非表示",
+    "showHero": "挨拶を表示"
+  },
+  "runningSummary": {
+    "label": "現在稼働中",
+    "apps_other": "稼働中のアプリ {{count}} 個",
+    "databases_other": "正常なデータベース {{count}} 個",
+    "servers_other": "オンラインのサーバー {{count}} 台"
   }
 }

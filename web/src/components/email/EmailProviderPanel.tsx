@@ -59,7 +59,7 @@ function RegionSelect({
   id: string
   regions: string[]
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <Controller
       control={form.control}
@@ -93,7 +93,7 @@ export function EmailProviderPanel({
   sesRegions,
   onClose,
 }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const uid = useId()
   const create = useCreateEmailProvider()
   const update = useUpdateEmailProvider()
@@ -262,7 +262,7 @@ export function EmailProviderPanel({
                   setValue('smtpHost', preset.host, { shouldDirty: true })
                   setValue('smtpPort', preset.port, { shouldDirty: true })
                 }}
-                className={`flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground ${PRESS}`}
+                className={`flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground ${PRESS}`}
               >
                 <ProviderMark logoId={preset.logoId} label={preset.name} />
                 {preset.name}

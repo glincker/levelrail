@@ -14,6 +14,7 @@ import type {
 import { isMailUp, type MailStatus } from '@/queries/mailStatus'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_TONE: Record<MailCheckStatus, string> = {
   pass: 'text-tone-success',
@@ -105,10 +106,8 @@ export function MailChecklist({
               <span className="min-w-0">
                 <span className="font-medium">{t(`items.${row.key}`)}</span>
                 <span className="sr-only"> {t(`status.${rowStatus}`)}</span>
-                <span
-                  className="block truncate text-xs text-muted-foreground"
-                  title={detail}
-                >
+                <span className="block truncate text-xs text-muted-foreground">
+                  <ClipReveal text={detail} />
                   {rowStatus === 'not_tested' ? t('status.not_tested') : detail}
                 </span>
                 {row.key === 'server' && status && !status.installed && (

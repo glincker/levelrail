@@ -181,3 +181,22 @@ func TestRetryAfterRunEndKeepsArtifactVolume(t *testing.T) {
 		t.Fatal("artifact volume kept after the run succeeded")
 	}
 }
+
+type ambiguousRunStore struct{ *store.DB }
+
+func (ambiguousRunStore) GetPipelineRunIDByPrefix(context.Context, string) (string, error) {
+	return "", store.ErrPipelineRunPrefixAmbiguous
+}
+
+func TestSweepRetryVolumesKeepsVolumeWithAmbiguousPrefix(t *testing.T) {
+	t.Parallel()
+	h := newHarnessWithArtifacts(t, func(string) execResult { return execResult{} }, newArtifactStoreT(t, ArtifactLimits{Retention: time.Hour}))
+	rt := &orphanRuntime{fakeRuntime: h.rt, vols: []docker.NamedVolume{{Name: "t-pl-deadbeef-art"}}}
+	h.e.cfg.InstanceID = "me"
+	h.e.cfg.Runtime = func(string) (Runtime, error) { return rt, nil }
+	h.e.cfg.Store = ambiguousRunStore{h.db}
+	h.e.sweepRetryVolumes(context.Background())
+	if len(rt.dropped) != 0 {
+		t.Fatalf("ambiguous prefix volume removed: %v", rt.dropped)
+	}
+}

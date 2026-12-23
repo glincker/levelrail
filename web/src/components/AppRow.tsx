@@ -25,6 +25,7 @@ import { AppQuickActions } from './apps/AppQuickActions'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAppRowMetrics } from './apps/useAppRowMetrics'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shared column grid for the sticky header (routes/apps/index.tsx) and
 // every row. Traffic columns only exist from lg up.
@@ -64,6 +65,7 @@ export function AppRow({
           params={{ name: app.name }}
           className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
         >
+          <ClipReveal text={app.name} />
           {app.name}
         </Link>
         <AppDescription text={app.description} />
@@ -167,9 +169,9 @@ function AppDescription({ text }: { text?: string }) {
   return (
     <span
       className="max-w-full min-w-0 truncate text-xs text-muted-foreground"
-      title={text}
       aria-label={t('description', { text })}
     >
+      <ClipReveal text={text} />
       {text}
     </span>
   )

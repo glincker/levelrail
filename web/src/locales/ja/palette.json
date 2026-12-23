@@ -34,7 +34,8 @@
     "Ask": "見つかりませんか?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "要対応"
+    "Problems": "要対応",
+    "Best": "ページと設定"
   },
   "kind": {
     "app": "アプリ",
@@ -135,6 +136,9 @@
       "nav-backups": "データのバックアップスケジュールと復元ポイントです。",
       "nav-launch": "ワンタップでアプリを開けます。",
       "nav-assets": "自分のバケットにファイルをアップロードし、URLをコピーして、コストを確認します。",
+      "nav-homelab": "自宅のサーバー、NAS、ネットワーク、バックアップを問題のある順に表示。",
+      "nav-server-links": "2 台のサーバーを連携し、フレーズを確認して閲覧範囲を選びます。",
+      "nav-nas": "NAS のディスク状態、共有、バックアップ。",
       "nav-pages": "静的サイトを公開: フォルダをドロップし、ロールバックし、ドメインとルートを設定します。",
       "nav-domains": "アプリのドメイン、証明書、ルーティングです。",
       "nav-dns": "DNSのゾーンとレコードです。",
@@ -154,6 +158,7 @@
       "nav-usage": "アプリごとのリソース使用量とコストです。",
       "nav-costs": "支出の推移を確認します。",
       "nav-approvals": "承認待ちのデプロイです。",
+      "nav-query": "ログ、アクセスリクエスト、DNS 検索を検索します。",
       "nav-help": "ドキュメント、ショートカット、サポートです。",
       "nav-templates": "数クリックでデプロイできる、既製のサービスのカタログです。",
       "nav-variables": "共有変数の保管場所です。組織、プロジェクト、アプリごとに、件数も表示されます。",
@@ -166,6 +171,7 @@
       "nav-storage": "ノードのディスク使用量です。イメージ、コンテナ、ボリューム、ビルドキャッシュを確認し、クリーンアップできます。",
       "nav-resources": "インスタンス全体のリソースを、1つの一覧にまとめています。",
       "nav-fleet": "アプリの危険な設定を監査し、起動順を確認します。",
+      "nav-fleet-map": "すべてのプロジェクトのアプリとデータベースを、全サーバーと全クラウドにわたって1枚のマップに表示します。",
       "nav-sandboxes": "git ref 上のアプリまたは環境の短命なコピー。",
       "nav-oncall": "現在のオンコール担当、ローテーション、代理。",
       "nav-resource-advisor": "CPUとメモリの適正サイズの提案です。",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-registrar": "Cloudflare ハブのこのタブを開きます。",
       "settings-trusted-cas": "このサーバーが信頼するルートCA証明書を管理します。",
-      "settings-own-certificates": "独自のワイルドカード証明書や社内 CA 証明書をアップロードします。"
+      "settings-own-certificates": "独自のワイルドカード証明書や社内 CA 証明書をアップロードします。",
+      "action-account-recovery": "ロックアウトされたときに戻る手段を確認して整えます。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",
@@ -357,8 +364,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "キャンバスマップ"
+    },
+    "canvasPan": "マップを移動",
+    "canvasZoom": "拡大または縮小",
+    "canvasOpen": "フォーカス中のカードを開く",
+    "canvasClose": "開いているパネルを閉じる",
+    "canvasLock": "編集のロックと解除",
+    "canvasNudge": "フォーカス中のカードを移動 (Shiftで大きく)",
+    "canvasFind": "ノードを検索",
+    "keyArrows": "矢印キー"
   },
   "viewMode": {
     "canvas": "キャンバスモードで見る",
@@ -367,6 +383,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "{{name}} をロールバック",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -381,5 +398,85 @@
     "open": "開く",
     "restart": "アプリを再起動",
     "keywords": "問題 エラー 警告 修正"
+  },
+  "nodeActions": {
+    "restart": "{{name}} を再起動",
+    "redeploy": "{{name}} を再デプロイ",
+    "logs": "{{name}} のログを開く",
+    "copyUrl": "{{name}} の URL をコピー",
+    "classic": "{{name}} を Classic で開く",
+    "copied": "URL をコピーしました。"
+  },
+  "cloud": {
+    "keywords": "クラウド プロバイダー hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "クラウドプロバイダーに接続",
+    "addServer": "サーバーを追加",
+    "addServerKeywords": "新規 ノード 作成 vps",
+    "budget": "支出予算",
+    "budgetKeywords": "コスト 上限 制限 お金 支出",
+    "installPlugin": "プラグインをインストール",
+    "pluginKeywords": "マーケットプレイス 拡張 追加",
+    "pluginLocked": "ベータ機能でプラグインをオンにしてください",
+    "builtin": "クラウドプロバイダー",
+    "installed": "クラウドプロバイダープラグイン、インストール済み",
+    "installable": "クラウドプロバイダープラグイン、マーケットプレイスからインストール",
+    "providerKeywords": "クラウド プロバイダー サーバー vps"
+  },
+  "crumb": {
+    "root": "設定",
+    "area": "設定 › {{area}}"
+  },
+  "fallback": {
+    "docs": "ドキュメントで「{{term}}」を検索",
+    "settings": "すべての設定を見る"
+  },
+  "fields": {
+    "password": {
+      "label": "パスワード",
+      "keywords": "変更 リセット ログイン"
+    },
+    "passkeys": {
+      "label": "パスキー",
+      "keywords": "passkey webauthn セキュリティキー"
+    },
+    "two-factor": {
+      "label": "二要素認証",
+      "keywords": "2fa mfa otp totp 認証アプリ"
+    },
+    "sessions": {
+      "label": "ログイン中のセッション",
+      "keywords": "端末 ログアウト"
+    },
+    "theme": {
+      "label": "テーマと色",
+      "keywords": "ダーク ライト モード 色"
+    },
+    "text-size": {
+      "label": "文字サイズとフォント",
+      "keywords": "フォント 大きく 小さく"
+    },
+    "invite": {
+      "label": "ユーザーを招待",
+      "keywords": "メンバー追加"
+    },
+    "auto-updates": {
+      "label": "自動更新",
+      "keywords": "アップグレード"
+    },
+    "volumes": {
+      "label": "未使用のボリューム",
+      "keywords": "孤立ボリューム 整理 ディスク"
+    },
+    "secrets": {
+      "label": "暗号化キー",
+      "keywords": "シークレット マスターキー"
+    },
+    "areas": {
+      "account": "アカウント",
+      "appearance": "外観",
+      "users": "ユーザー",
+      "updates": "更新",
+      "general": "全般"
+    }
   }
 }

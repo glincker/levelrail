@@ -16,6 +16,15 @@ import (
 // secret under a service name. An existing service passes (callers verify
 // ownership); a new name must not be reserved, a database, a stack or parked.
 func (rt *Router) admitNewServiceName(ctx context.Context, name string) error {
+	return rt.admitServiceNameWith(ctx, name, rt.appNameFree)
+}
+
+// checkNewServiceName is admitNewServiceName without the secret wipe, for hooks that run after values were written.
+func (rt *Router) checkNewServiceName(ctx context.Context, name string) error {
+	return rt.admitServiceNameWith(ctx, name, rt.appNameCheck)
+}
+
+func (rt *Router) admitServiceNameWith(ctx context.Context, name string, free func(context.Context, string) error) error {
 	if err := spec.AppNamespace(name); err != nil {
 		return err
 	}
@@ -24,12 +33,35 @@ func (rt *Router) admitNewServiceName(ctx context.Context, name string) error {
 	} else if !errors.Is(err, store.ErrServiceNotFound) {
 		return fmt.Errorf("check app %q: %w", name, err)
 	}
-	return rt.appNameFree(ctx, name)
+	return free(ctx, name)
 }
 
-// AdmitNewServiceName lets the deploy pipeline run the same gate before it stores file secrets.
+// AdmitNewServiceName is the deploy pipeline's gate. A name the API admitted in this request was
+// already cleared under its lock, so only check; any other path clears a leftover namespace itself.
 func (rt *Router) AdmitNewServiceName(ctx context.Context, name string) error {
+	if admittedInRequest(ctx, name) {
+		return rt.checkNewServiceName(ctx, name)
+	}
+	// Not reentrant: the API path releases its locks before DeploySpec, so this cannot self-deadlock.
+	unlock := lockAppName(name)
+	defer unlock()
 	return rt.admitNewServiceName(ctx, name)
+}
+
+type admittedNamesKey struct{}
+
+// withAdmittedNames marks ctx with names the API already admitted and wiped under the name lock.
+func withAdmittedNames(ctx context.Context, names []string) context.Context {
+	set := make(map[string]bool, len(names))
+	for _, n := range names {
+		set[n] = true
+	}
+	return context.WithValue(ctx, admittedNamesKey{}, set)
+}
+
+func admittedInRequest(ctx context.Context, name string) bool {
+	set, _ := ctx.Value(admittedNamesKey{}).(map[string]bool)
+	return set[name]
 }
 
 // admittedNames is the set of names a request admitted and still holds locked.

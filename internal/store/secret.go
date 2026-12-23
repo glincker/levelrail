@@ -64,7 +64,11 @@ var ErrSecretValueNotFound = errors.New("store: secret value not found")
 // secret's value (rotating it) is the normal case, updating its DEK is
 // not.
 func (db *DB) SaveSecretValue(ctx context.Context, serviceName, envKey string, ciphertext []byte) error {
-	_, err := db.ExecContext(ctx, `
+	return saveSecretValue(ctx, db, serviceName, envKey, ciphertext)
+}
+
+func saveSecretValue(ctx context.Context, q execer, serviceName, envKey string, ciphertext []byte) error {
+	_, err := q.ExecContext(ctx, `
 		INSERT INTO service_secret_values (service_name, env_key, ciphertext, updated_at)
 		VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (service_name, env_key) DO UPDATE SET

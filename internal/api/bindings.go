@@ -100,11 +100,17 @@ func (rt *Router) bindingCallerScope(r *http.Request) (*teamScope, []string, err
 	return s, abilities, err
 }
 
-// connectionReadable is "may this caller read the connection": instance
+// connectionReadable is "may this caller read the connection". Lists use one
+// newConnectionViewer instead, so its lookups run once per request.
+func (rt *Router) connectionReadable(r *http.Request, c connhub.Connection) (bool, error) {
+	return rt.newConnectionViewer(r).readable(c)
+}
+
+// connectionInScope is the scope half of connectionReadable: instance
 // connections need instance read:sensitive, org ones a role in that org that
 // grants it, app ones read:sensitive on that app.
 // A scope whose app or org was deleted has no id and reads like an instance one.
-func (rt *Router) connectionReadable(r *http.Request, c connhub.Connection) (bool, error) {
+func (rt *Router) connectionInScope(r *http.Request, c connhub.Connection) (bool, error) {
 	if c.ScopeType == store.ConnectionScopeApp && c.ScopeID != "" {
 		denied, err := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(c.ScopeID)})
 		return denied == nil, err

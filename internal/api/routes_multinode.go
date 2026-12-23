@@ -10,7 +10,15 @@ import (
 // mesh pair diagnostics.
 func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleStartMove(store.NodeMoveKindApp)))
+	// Dry run of the move: method, downtime, data size and any refusal, changing nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/move/preview", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePreviewMove(store.NodeMoveKindApp)))
 	mux.HandleFunc("POST /api/v1/databases/{name}/move", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleStartMove(store.NodeMoveKindDatabase)))
+	// Dry run of the move: method, downtime, data size and any refusal, changing nothing.
+	mux.HandleFunc("GET /api/v1/databases/{name}/move/preview", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handlePreviewMove(store.NodeMoveKindDatabase)))
+	// Dry run of moving every database and app of a project to one node, changing nothing.
+	mux.HandleFunc("GET /api/v1/projects/{id}/move/preview", rt.requireAbility(AbilityRoot, rt.requireProjectAccess(AbilityRoot, rt.handlePreviewProjectMove)))
+	// Starts the next move of a project, databases first, and nothing when any item is refused.
+	mux.HandleFunc("POST /api/v1/projects/{id}/move", rt.requireAbility(AbilityRoot, rt.requireProjectAccess(AbilityRoot, rt.handleStartProjectMove)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/placement", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPlacement(store.NodeMoveKindApp)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/placement/decision", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPlacementDecision(store.NodeMoveKindApp)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/placement/decision", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetPlacementDecision(store.NodeMoveKindDatabase)))
@@ -25,6 +33,8 @@ func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/databases/{name}/placement", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetPlacement(store.NodeMoveKindDatabase)))
 	mux.HandleFunc("GET /api/v1/node-moves", rt.requireAbility(AbilityRoot, rt.handleListNodeMoves))
 	mux.HandleFunc("GET /api/v1/node-moves/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNodeMove))
+	// Cancels a running move before the new copy takes over; the source starts again. 409 once it is too late.
+	mux.HandleFunc("POST /api/v1/node-moves/{id}/cancel", rt.requireAbility(AbilityRoot, rt.handleCancelNodeMove))
 	mux.HandleFunc("GET /api/v1/node-drains/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNodeDrain))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/drains", rt.requireAbility(AbilityRoot, rt.handleListNodeDrains))
 	mux.HandleFunc("GET /api/v1/node-pools", rt.requireAbility(AbilityRoot, rt.handleListNodePools))

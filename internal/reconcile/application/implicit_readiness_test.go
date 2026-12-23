@@ -111,7 +111,7 @@ func hasInfoContaining(rec *fakeGateRecorder, sub string) bool {
 }
 
 func TestDeployReadiness_ExplicitProbeWinsOverTCP(t *testing.T) {
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	c := New("web", &fakeStore{svc: desired}, newFakeRuntime(1), gateOptions(&fakeGateRecorder{}, 1, 0, 0)...)
 	got := c.deployReadinessProbeFor(desired)
 	if got == nil || got.TCP || got.Path != "/healthz" {

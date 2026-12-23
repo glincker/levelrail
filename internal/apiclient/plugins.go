@@ -32,6 +32,8 @@ type Plugin struct {
 	InstalledAt        string          `json:"installed_at"`
 	InstalledBy        string          `json:"installed_by"`
 	LastError          string          `json:"last_error"`
+	// EgressMode is "proxy" when declared hosts are enforced, "open" when they are not.
+	EgressMode string `json:"egress_mode"`
 }
 
 // PluginPanel is a read-only card a plugin contributes through its manifest.
@@ -84,6 +86,7 @@ type PluginPreview struct {
 	RemovedAbilities   []string           `json:"removed_abilities"`
 	AddedHosts         []string           `json:"added_hosts"`
 	RemovedHosts       []string           `json:"removed_hosts"`
+	ConfigHosts        []string           `json:"config_hosts"`
 	ReapprovalRequired bool               `json:"reapproval_required"`
 }
 

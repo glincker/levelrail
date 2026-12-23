@@ -13,7 +13,6 @@
   },
   "logSearch": {
     "allTime": "Buscar em todo o período",
-    "allTimeActive": "Buscando em todo o período",
     "backToHour": "Voltar para a última hora",
     "hint": "Mostrando a última hora para uma primeira busca rápida."
   }

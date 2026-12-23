@@ -33,6 +33,7 @@ import {
   toSavedQuery,
   type ActivityView,
 } from './activityModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface ChipOption {
   value: string
@@ -176,7 +177,10 @@ export function SavedFilters({
                   className="min-w-0 flex-1 justify-start"
                   onClick={() => onApply(fromSavedQuery(f.query))}
                 >
-                  <span className="truncate">{f.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={f.name} />
+                    {f.name}
+                  </span>
                 </Button>
                 <Button
                   type="button"

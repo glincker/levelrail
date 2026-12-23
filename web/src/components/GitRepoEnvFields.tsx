@@ -9,6 +9,7 @@ import {
   missingEnvRows,
   type EnvHintRow,
 } from '../lib/createAppFromGit'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Reads the repo's example env file once a repo and ref are picked and
 // shows each required variable as an empty field. The parent blocks the
@@ -69,7 +70,11 @@ export function GitRepoEnvFields({
       <p className="text-muted-foreground text-xs">{t('envHints.help')}</p>
       {rows.map((row, i) => (
         <div key={row.name} className="flex items-center gap-2">
-          <code className="w-2/5 truncate font-mono text-xs">{row.name}</code>
+          <TruncatedText
+            as="code"
+            text={row.name}
+            className="w-2/5 font-mono text-xs"
+          />
           <Input
             aria-label={t('envHints.valueLabel', { name: row.name })}
             type={row.secret ? 'password' : 'text'}

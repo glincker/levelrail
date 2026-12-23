@@ -1,0 +1,486 @@
+{
+  "email": {
+    "title": "邮件",
+    "description": "后端告警通知和密码重置邮件通过它发送。默认关闭；在保存之前，使用 APP_SMTP_* 环境变量启动的控制平面仍可正常工作。",
+    "helpLabel": "邮件通知帮助",
+    "backendLabel": "后端",
+    "backendNotConfigured": "未配置",
+    "smtp": {
+      "label": "SMTP",
+      "presetsLabel": "为已知提供商快速填写",
+      "host": "主机",
+      "port": "端口",
+      "username": "用户名",
+      "from": "发件地址",
+      "password": "密码",
+      "passwordSet": "已配置密码。留空则保持不变。"
+    },
+    "ses": {
+      "label": "AWS SES",
+      "region": "区域",
+      "accessKeyId": "访问密钥 ID",
+      "from": "发件地址",
+      "secretAccessKey": "秘密访问密钥",
+      "secretSet": "已配置秘密密钥。留空则保持不变。",
+      "secretUnset": "尚未设置秘密密钥。"
+    },
+    "resend": {
+      "label": "Resend",
+      "from": "发件地址",
+      "apiKey": "API 密钥"
+    },
+    "save": "保存",
+    "saving": "保存中...",
+    "saveSuccess": "邮件设置已保存。",
+    "test": {
+      "title": "发送测试邮件",
+      "description": "通过上方已保存的后端发送一封真实邮件，走的是告警通知和密码重置所用的同一路径。",
+      "placeholder": "you@yourdomain.com",
+      "send": "发送测试邮件",
+      "sending": "发送中...",
+      "success": "测试邮件已发送到 {{to}}。"
+    },
+    "comingSoon": "更多通知选项即将在此推出：自定义邮件模板、发送速率限制，以及按告警设置的频率控制。",
+    "channelsCta": "想要的是 Slack、Discord 或 Webhook 通知？",
+    "channelsLink": "通知渠道",
+    "wizard": {
+      "intro": "密码重置和告警邮件通过 SMTP 服务器发出。请输入你的服务器信息并保存，然后在继续之前向真实收件箱发送一封测试邮件。",
+      "configured": "已保存的后端：{{backend}}。",
+      "others": "改用 AWS SES 或 Resend？"
+    }
+  },
+  "emailPage": {
+    "eyebrow": "通知",
+    "title": "邮件",
+    "description": "发送告警通知、邀请和密码重置链接的提供商。",
+    "help": "邮件通知指南",
+    "status": {
+      "none": "未配置"
+    }
+  },
+  "emailDelivery": {
+    "title": "邮件投递",
+    "validation": {
+      "fromRequired": "发件地址为必填项",
+      "hostRequired": "主机为必填项",
+      "portRequired": "端口为必填项",
+      "regionRequired": "请选择 AWS 区域",
+      "accessKeyRequired": "访问密钥 ID 为必填项",
+      "smtpUsernameRequired": "SMTP 用户名为必填项",
+      "domainRequired": "发送域名为必填项",
+      "emailInvalid": "请输入有效的邮箱地址"
+    },
+    "secretSet": "已配置。留空则保持不变。",
+    "secretUnset": "尚未设置。",
+    "username": "用户名",
+    "password": "密码",
+    "apiKey": "API 密钥",
+    "providers": {
+      "smtp": "SMTP",
+      "ses": "AWS SES（API）",
+      "ses_smtp": "AWS SES（SMTP）",
+      "resend": "Resend",
+      "postmark": "Postmark",
+      "sendgrid": "SendGrid",
+      "mailgun": "Mailgun"
+    },
+    "sender": {
+      "title": "发件人",
+      "description": "邮件来自谁。所有提供商都使用这些设置。",
+      "fromName": "发件人名称",
+      "fromAddress": "发件地址",
+      "replyTo": "回复地址",
+      "envelopeFrom": "信封发件人",
+      "envelopeHelp": "退信发往的地址。留空则使用发件地址。",
+      "optional": "可选。"
+    },
+    "provider": {
+      "title": "提供商",
+      "description": "邮件如何投递。请选择一个并填写其详情。"
+    },
+    "smtp": {
+      "presets": "为已知中继快速填写",
+      "host": "主机",
+      "hostPlaceholder": "smtp.example.com",
+      "port": "端口"
+    },
+    "ses": {
+      "region": "区域",
+      "regionHelp": "你的发件人身份完成验证的 AWS 区域。",
+      "regionPlaceholder": "选择区域",
+      "accessKeyId": "访问密钥 ID",
+      "secretAccessKey": "秘密访问密钥"
+    },
+    "sesSmtp": {
+      "credentialsTitle": "SES SMTP 凭据不是你的 IAM 密钥",
+      "credentialsBody": "请在 SES 控制台（SMTP 设置）中创建 SMTP 凭据，并在此输入该用户名和密码。IAM 访问密钥会被拒绝。",
+      "derivedHost": "连接到 email-smtp.{{region}}.amazonaws.com。",
+      "port587": "587（STARTTLS）",
+      "port465": "465（TLS）"
+    },
+    "mailgun": {
+      "domain": "发送域名",
+      "domainPlaceholder": "mg.example.com",
+      "region": "区域",
+      "us": "美国",
+      "eu": "欧洲"
+    },
+    "postmark": {
+      "token": "服务器令牌"
+    },
+    "limits": {
+      "title": "投递限制",
+      "description": "保护你的提供商账户免受失控循环影响的上限。超过上限的发送会快速失败，并显示在日志中。",
+      "perMinute": "每分钟发送数",
+      "perDay": "每天发送数",
+      "zeroHelp": "0 表示使用服务器默认值，除非另行设置，否则默认值为不限制。"
+    },
+    "security": {
+      "title": "安全",
+      "description": "与邮件服务器的连接如何受到保护。",
+      "tlsMode": "TLS 模式",
+      "modes": {
+        "auto": "自动（提供时使用 STARTTLS）",
+        "starttls": "要求 STARTTLS",
+        "tls": "从一开始就使用 TLS（465 端口）",
+        "none": "不加密"
+      },
+      "verify": "验证服务器证书",
+      "verifyOff": "证书检查已关闭。此服务器与邮件服务器之间的任何人都可以读取或更改你的邮件。仅在受信任的私有网络中这样做。",
+      "apiNote": "此提供商通过 HTTPS 并使用经验证的证书访问。这里无需配置任何内容。"
+    },
+    "status": {
+      "configured": "已配置",
+      "fromEnv": "SMTP 来自服务器环境变量",
+      "openLog": "投递日志",
+      "lastSuccess": "上次成功发送",
+      "lastFailure": "上次失败",
+      "never": "从未",
+      "sent24h": "24 小时内已发送",
+      "failed24h": "24 小时内失败"
+    },
+    "test": {
+      "title": "发送测试邮件",
+      "description": "通过已保存的提供商发送一封真实邮件，走的是告警和密码重置所用的同一路径。地址留空则发送给你自己。",
+      "placeholder": "你自己的地址",
+      "send": "发送测试邮件",
+      "sending": "发送中...",
+      "success": "测试邮件已发送到 {{to}}。",
+      "response": "提供商：{{provider}}。消息 ID：{{id}}。",
+      "noId": "未返回",
+      "fix": "修复："
+    },
+    "failure": {
+      "auth_failed": {
+        "title": "提供商拒绝了凭据",
+        "fix": "请重新输入密码或 API 密钥并再次保存。请检查该用户名是否属于同一个账户。",
+        "fixSesSmtp": "SES SMTP 凭据在 SES 控制台中生成，与 IAM 访问密钥不是一回事。请在那里创建 SMTP 凭据，并在此粘贴用户名和密码。"
+      },
+      "sender_not_verified": {
+        "title": "发件地址未经验证",
+        "fix": "请在提供商控制台中验证发件地址或其整个域名，然后再次发送测试。"
+      },
+      "region_mismatch": {
+        "title": "发件人在另一个区域验证",
+        "fix": "请选择发件人身份完成验证的区域，或在所选区域中进行验证。"
+      },
+      "port_blocked": {
+        "title": "无法连接邮件服务器",
+        "fix": "请检查主机和端口。许多云会阻止 25 端口，因此请尝试 587 或 465，并检查此服务器前面的任何防火墙。"
+      },
+      "tls_error": {
+        "title": "安全连接失败",
+        "fix": "请使 TLS 模式与端口匹配（587 使用 STARTTLS，465 使用 TLS）。对于使用自有证书的私有服务器，请在“安全”下关闭证书验证。"
+      },
+      "rate_limited": {
+        "title": "发送被限流",
+        "fix": "提供商或此处设置的发送上限正在限流。请等待一分钟后重试，或在“投递限制”下提高上限。"
+      },
+      "not_configured": {
+        "title": "尚未设置提供商",
+        "fix": "发送测试之前，请选择提供商、填写其详情并保存。"
+      },
+      "other": {
+        "title": "发送失败",
+        "fix": "请阅读下方的提供商响应。如果不清楚，请在提供商仪表盘中查看被拒绝的消息。"
+      }
+    },
+    "domain": {
+      "title": "发件域名检查",
+      "description": "查找你的发件地址域名的 SPF、DKIM 和 DMARC，使邮件进入收件箱而不是垃圾邮件。",
+      "run": "检查域名",
+      "recheck": "重新检查",
+      "checking": "检查中...",
+      "checked": "已找到 {{domain}} 的记录。",
+      "pass": "通过",
+      "warn": "需要关注",
+      "types": {
+        "spf": "SPF",
+        "dkim": "DKIM",
+        "dmarc": "DMARC"
+      },
+      "codes": {
+        "spf_ok": "已发布 SPF 记录。",
+        "spf_missing": "没有 SPF 记录。请发布以 v=spf1 开头、并授权你的提供商的 TXT 记录。",
+        "spf_multiple": "存在多条 SPF 记录。请将它们合并为一条，接收方会拒绝重复的记录。",
+        "spf_permissive": "SPF 以 +all 结尾，这会授权任何发件人。请使用 ~all 或 -all。",
+        "spf_no_include": "SPF 不包含 {{include}}。请添加 include:{{include}}，除非你的提供商使用其自己的 return-path 域名。",
+        "dkim_found": "已发布 DKIM 密钥。",
+        "dkim_not_found": "在常见的 selector 上没有找到 DKIM 密钥。请添加你的提供商在其域名验证页面上显示的 DKIM 记录。",
+        "dmarc_ok": "已发布会隔离或拒绝的 DMARC 策略。",
+        "dmarc_monitor_only": "DMARC 处于监控模式（p=none）。在 SPF 和 DKIM 通过之后，请改为 quarantine 或 reject。",
+        "dmarc_missing": "没有 DMARC 记录。请在 _dmarc 处发布值为 v=DMARC1; p=none 的 TXT 记录，以开始监控。"
+      },
+      "providerHints": {
+        "ses": "SES：在“已验证身份”下验证该域名，并发布它给出的三条 DKIM CNAME 记录。",
+        "ses_smtp": "SES：在“已验证身份”下验证该域名，并发布它给出的三条 DKIM CNAME 记录。",
+        "resend": "Resend：在“Domains”下添加该域名，并发布它列出的 SPF 和 DKIM 记录，然后等待其显示为 Verified。",
+        "postmark": "Postmark：在“Sender Signatures”下添加该域名，并发布它列出的 DKIM 和 Return-Path 记录。",
+        "sendgrid": "SendGrid：运行“Domain Authentication”，并发布它生成的 CNAME 记录。",
+        "mailgun": "Mailgun：添加发送域名，并发布其 DNS 页面上的 SPF、DKIM 和跟踪记录。"
+      }
+    },
+    "log": {
+      "title": "邮件投递日志",
+      "description": "每一次出站邮件尝试及其结果。除非服务器设置为保留完整地址，否则收件人会被缩短显示。",
+      "back": "邮件设置",
+      "searchPlaceholder": "搜索收件人、消息 ID 或错误",
+      "allStatuses": "所有状态",
+      "allProviders": "所有提供商",
+      "columns": {
+        "time": "时间",
+        "status": "状态",
+        "to": "收件人",
+        "provider": "提供商",
+        "kind": "类型"
+      },
+      "statuses": {
+        "sent": "已发送",
+        "failed": "失败",
+        "bounced": "已退信"
+      },
+      "noKind": "常规",
+      "emptyTitle": "还没有投递记录",
+      "emptyBody": "随着告警、密码重置和测试邮件发出，发送记录会显示在这里。请在设置页面发送一封测试邮件，即可看到第一行。",
+      "retry": "重试",
+      "detailTitle": "投递详情",
+      "attempts": "尝试次数",
+      "messageId": "提供商消息 ID",
+      "failureKind": "失败原因",
+      "error": "提供商响应"
+    },
+    "reveal": {
+      "show": "显示",
+      "hide": "隐藏",
+      "copy": "复制",
+      "copied": "已复制",
+      "autoHide": "30 秒后自动隐藏。每次显示都会记录在审计日志中。",
+      "stepUp": "请使用你的密码和验证器代码确认是你本人，以显示此凭据。",
+      "needsTwoFactor": "显示凭据需要双重验证。请先在账户安全设置中设置它。",
+      "failed": "无法显示凭据。"
+    }
+  },
+  "emailBranding": {
+    "title": "品牌",
+    "description": "所有富文本邮件共享的徽标、强调色和页脚：密码重置、邀请、告警和公告。",
+    "logo": "徽标 URL",
+    "logoHint": "需为 https 图片 URL。服务器从不抓取该图片，因此远程徽标会告知其主机何时打开了邮件。",
+    "color": "强调色",
+    "colorHint": "六位十六进制值，例如 #107292。留空则使用品牌色。",
+    "footerText": "页脚文字",
+    "footerHint": "仅限纯文本。可用变量：{{variables}}。",
+    "address": "邮寄地址",
+    "links": "页脚链接",
+    "linkLabel": "标签",
+    "linkUrl": "https 链接",
+    "addLink": "添加链接",
+    "removeLink": "移除链接",
+    "poweredBy": "显示“由……提供支持”一行",
+    "save": "保存品牌设置",
+    "saving": "正在保存...",
+    "saved": "邮件品牌设置已保存。",
+    "preview": "预览",
+    "previewTitle": "邮件品牌预览",
+    "invalidHttps": "请使用完整的 https:// 地址。不接受纯 http 和其他协议。",
+    "invalidColor": "请使用六位十六进制颜色，例如 #107292。",
+    "templates": {
+      "label": "从模板开始",
+      "dashboardLink": "打开控制面板",
+      "minimal": {
+        "name": "极简",
+        "text": "由 {{brand_name}} 发送。"
+      },
+      "standard": {
+        "name": "标准",
+        "text": "由 {{brand_name}} 从 {{instance_name}} 发送。有疑问？请发送至 {{support_email}}。{{year}}"
+      },
+      "compliance": {
+        "name": "合规",
+        "text": "你收到此邮件，是因为 {{instance_name}} 上发生了相关活动。有疑问？请发送至 {{support_email}}。{{year}} {{brand_name}}",
+        "address": "{{brand_name}}，请将此行替换为你的邮寄地址"
+      }
+    }
+  },
+  "emailProviders": {
+    "title": "提供商",
+    "description": "主要提供商发送所有邮件。如果它失败，备份提供商会接管，直到主要提供商恢复。",
+    "loadError": "无法加载提供商：{{message}}",
+    "retry": "重试",
+    "roles": {
+      "primary": "主要",
+      "backup": "备用"
+    },
+    "health": {
+      "healthy": "正常",
+      "failing": "故障",
+      "paused": "已暂停",
+      "untested": "尚未测试",
+      "none": "未设置"
+    },
+    "runningOnBackup": "正在使用备用提供商",
+    "status": {
+      "lastError": "最近一次错误",
+      "noError": "无"
+    },
+    "row": {
+      "noFrom": "尚未设置发件地址",
+      "lastOk": "发送于 {{when}}",
+      "neverOk": "尚未发送",
+      "enabledLabel": "启用 {{name}}",
+      "edit": "编辑",
+      "editLabel": "编辑 {{name}}",
+      "test": "测试",
+      "testLabel": "通过 {{name}} 发送测试邮件",
+      "promote": "设为主要",
+      "promoteLabel": "将 {{name}} 设为主要提供商",
+      "promoted": "{{name}} 已成为主要提供商",
+      "remove": "移除",
+      "removeLabel": "移除 {{name}}",
+      "lastError": "最近一次错误：{{kind}}。运行测试以查看解决办法。"
+    },
+    "secret": {
+      "set": "设置",
+      "replace": "替换",
+      "replaceLabel": "替换 {{label}}",
+      "replaceHint": "输入新值。保存后会覆盖已存储的值。",
+      "keep": "保留已存储的值"
+    },
+    "panel": {
+      "editTitle": "编辑{{role}}提供商",
+      "addTitle": "添加{{role}}提供商",
+      "backend": "提供商",
+      "name": "标签",
+      "fromOverride": "此提供商的发件地址",
+      "fromOverrideHelp": "可选。留空则以 {{from}} 发送。",
+      "fromOverrideNoShared": "除非在下方设置了发件地址，否则需要填写。",
+      "sesSmtpNote": "SES SMTP 凭据来自 SES 控制台（SMTP 设置），不是你的 IAM 密钥。",
+      "needsSender": "此提供商尚未设置发件地址。请先设置，再保存。",
+      "needsSenderLink": "前往发件人身份",
+      "save": "保存提供商",
+      "add": "添加提供商",
+      "cancel": "取消"
+    },
+    "remove": {
+      "title": "移除 {{name}}？",
+      "description": "该提供商及其已存储的凭据将被删除。",
+      "primaryWithBackup": "存在备用提供商时，无法移除主要提供商。请先将备用提供商设为主要，或移除备用提供商。",
+      "consequenceCredentials": "其凭据将被删除，且无法恢复。",
+      "consequenceNoFailover": "主要提供商出现故障时，邮件将没有备用方案。",
+      "consequenceNoMail": "在你添加提供商之前，告警、邀请和密码重置邮件将停止发送。",
+      "confirm": "移除提供商",
+      "removing": "移除中...",
+      "done": "已移除 {{name}}"
+    },
+    "add": {
+      "primary": {
+        "title": "添加提供商",
+        "body": "选择告警、邀请和密码重置邮件的发送来源。",
+        "action": "添加提供商"
+      },
+      "backup": {
+        "title": "添加备用提供商",
+        "body": "如果主要提供商开始故障，邮件会自动切换到备用提供商。",
+        "action": "添加备用"
+      }
+    }
+  },
+  "emailSender": {
+    "title": "发件人身份与限额",
+    "optional": "可选",
+    "fromPlaceholder": "noreply@your-domain.com",
+    "envelopePlaceholder": "可选，默认为发件地址",
+    "capsHelp": "发送上限：0 表示使用服务器默认值，除非另行设置，否则不限制。",
+    "useSuggestion": "建议值：{{value}}",
+    "useSuggestionLabel": "使用建议值 {{value}}",
+    "domainHint": "请确认 {{domain}} 已在你的提供商处通过验证。",
+    "mailgunMismatch": "{{domain}} 不属于你的 Mailgun 域名 {{mailgun}}，Mailgun 很可能会拒绝它。",
+    "domainHintLink": "检查 SPF、DKIM 和 DMARC"
+  },
+  "emailTest": {
+    "title": "投递检查",
+    "description": "仅通过一个提供商发送真实邮件（不进行故障转移），然后确认其发件域名已发布 SPF、DKIM 和 DMARC。",
+    "provider": "发送途径",
+    "to": "收件地址",
+    "domainFor": "{{name}} 的域名"
+  },
+  "emailPresets": {
+    "intro": "选择你的提供商，其连接详情会自动填入，你只需添加凭据和发件地址。",
+    "docs": "提供商文档",
+    "items": {
+      "resend": {
+        "name": "Resend",
+        "bestFor": "使用已验证域名进行简单的 API 发送。",
+        "credentialHint": "在 Resend 控制台的 API Keys 下创建 API 密钥。"
+      },
+      "ses": {
+        "name": "Amazon SES（API）",
+        "bestFor": "希望使用 IAM 密钥调用 SES API 的 AWS 账户。",
+        "credentialHint": "使用有权通过 SES 发送邮件的 IAM 访问密钥对应的密钥。"
+      },
+      "ses_smtp": {
+        "name": "Amazon SES（SMTP）",
+        "bestFor": "更倾向于使用 SMTP 凭据的 AWS 账户。",
+        "credentialHint": "在 SES 控制台的 SMTP 设置下创建 SMTP 凭据。它们不是你的 IAM 密钥。"
+      },
+      "postmark": {
+        "name": "Postmark",
+        "bestFor": "带有已验证发件人签名的事务性邮件。",
+        "credentialHint": "从你的 Postmark 服务器复制 Server API token。"
+      },
+      "sendgrid": {
+        "name": "SendGrid",
+        "bestFor": "已完成域名认证的现有 SendGrid 账户。",
+        "credentialHint": "在 Settings 下的 API Keys 中创建具有 Mail Send 权限的 API 密钥。"
+      },
+      "mailgun": {
+        "name": "Mailgun",
+        "bestFor": "从你在 Mailgun 中验证过的域名发送。",
+        "credentialHint": "从 Mailgun 控制台复制一个发送用的 API 密钥，然后输入你的发送域名。"
+      },
+      "gmail": {
+        "name": "Google Workspace 或 Gmail",
+        "bestFor": "来自 Google 账户的低流量邮件。",
+        "credentialHint": "为该账户使用应用专用密码。用户名请填写完整的账户地址。"
+      },
+      "microsoft365": {
+        "name": "Microsoft 365",
+        "bestFor": "来自 Microsoft 365 邮箱的低流量邮件。",
+        "credentialHint": "使用邮箱密码或应用专用密码。用户名请填写完整的邮箱地址。"
+      },
+      "brevo": {
+        "name": "Brevo",
+        "bestFor": "通过 SMTP 中继发送的 Brevo 账户。",
+        "credentialHint": "在你的 Brevo 账户中创建 SMTP 密钥。用户名为你的 Brevo 登录名。"
+      },
+      "smtp": {
+        "name": "其他 SMTP 服务器",
+        "bestFor": "任何支持 SMTP 的邮件服务器或中继。",
+        "credentialHint": "使用你的邮件服务器提供的密码。"
+      }
+    },
+    "ownMailServer": {
+      "name": "使用我的邮件服务器",
+      "bestFor": "通过邮件页面，以你自己的域名的 noreply 地址发送。"
+    }
+  }
+}

@@ -142,9 +142,9 @@ func (w *Watchdog) retry(ctx context.Context, c Candidate, now time.Time) {
 		slog.String("reason", c.Reason), slog.Int("attempt", s.Attempts), slog.Time("next_at", s.NextAt))
 }
 
-// Run ticks until ctx ends.
+// Run ticks until ctx ends. It schedules ticks on a timer and returns at once.
 func (w *Watchdog) Run(ctx context.Context) {
-	_ = footprint.Every(ctx, "cert watchdog", w.interval, nil, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "cert watchdog", w.interval, nil, func(ctx context.Context) error {
 		w.Tick(ctx)
 		return nil
 	})

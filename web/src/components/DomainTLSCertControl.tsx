@@ -32,11 +32,15 @@ import { formatDate } from '@/lib/formatDate'
 export function DomainTLSCertControl({
   appName,
   domain,
+  autoIssued = true,
 }: {
   appName: string
   domain: string
+  // False when the platform is not issuing this domain's certificate (no
+  // certificate yet, or the proxy manages it): the Automatic TLS badge is hidden.
+  autoIssued?: boolean
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const compact = useCompactSettings()
   const { data: cert, isLoading } = useDomainTLSCert(appName, domain)
   const [open, setOpen] = useState(false)
@@ -112,9 +116,9 @@ export function DomainTLSCertControl({
                 : t('proxySetup.byo.pending')}
             </Badge>
           </>
-        ) : (
+        ) : autoIssued ? (
           <Badge variant="muted">{t('proxySetup.byo.automatic')}</Badge>
-        )
+        ) : null
       }
       summary={
         uploaded && cert?.expires_at

@@ -29,7 +29,7 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
   const { t } = useTranslation('resilience')
   const level: DiskLevel = volume.level
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
+    <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
       <div className="space-y-0.5">
         <p className="text-sm font-medium">
           {t(`disk.volume.${volume.name}`, { defaultValue: volume.name })}
@@ -103,34 +103,38 @@ export function DiskResilienceCard() {
         ns: 'settingsSections',
       })}
     >
-      <div className="space-y-3 p-4">
-        {isLoading && <ListSkeleton rows={2} />}
-        {isError && (
-          <Alert variant="destructive">
-            <AlertDescription>{t('disk.loadError')}</AlertDescription>
-          </Alert>
-        )}
-        {data?.refusing && (
-          <Alert variant="destructive">
-            <AlertDescription>{t('disk.refusing')}</AlertDescription>
-          </Alert>
-        )}
-        {data && (
-          <ul className="divide-y divide-border">
-            {data.volumes.map((v) => (
-              <VolumeRow key={v.name} volume={v} />
-            ))}
-          </ul>
-        )}
-        {data && (
+      {isLoading || isError || data?.refusing ? (
+        <div className="space-y-3 p-4">
+          {isLoading && <ListSkeleton rows={2} />}
+          {isError && (
+            <Alert variant="destructive">
+              <AlertDescription>{t('disk.loadError')}</AlertDescription>
+            </Alert>
+          )}
+          {data?.refusing && (
+            <Alert variant="destructive">
+              <AlertDescription>{t('disk.refusing')}</AlertDescription>
+            </Alert>
+          )}
+        </div>
+      ) : null}
+      {data && (
+        <ul className="divide-y divide-border">
+          {data.volumes.map((v) => (
+            <VolumeRow key={v.name} volume={v} />
+          ))}
+        </ul>
+      )}
+      {data && (
+        <div className="p-4">
           <p className="text-xs text-muted-foreground">
             {t('disk.thresholds', {
               low: formatMib(data.thresholds.low_free_bytes),
               critical: formatMib(data.thresholds.critical_free_bytes),
             })}
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </SettingsSection>
   )
 }

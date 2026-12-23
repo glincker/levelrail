@@ -76,9 +76,19 @@ func TestIntegrityEndpointsAndFixes(t *testing.T) {
 	if rec := call(http.MethodPost, "/api/v1/system/integrity/restore", `{"name":"snap.db"}`); rec.Code != http.StatusAccepted || fi.restored != "snap.db" || !strings.Contains(rec.Body.String(), `"restart"`) {
 		t.Fatalf("restore = %d %s", rec.Code, rec.Body.String())
 	}
+	// The grant is single use: a second restore needs a fresh step-up.
+	if rec := call(http.MethodPost, "/api/v1/system/integrity/restore", `{"name":"snap.db"}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "step_up_required") {
+		t.Fatalf("grant reuse after a restore: %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := serveMobile(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/step-up", stepBody)); rec.Code != http.StatusOK {
+		t.Fatalf("step-up = %d %s", rec.Code, rec.Body.String())
+	}
 	fi.restore = errors.New("no verified control plane snapshot is available")
 	if rec := call(http.MethodPost, "/api/v1/system/integrity/restore", ""); rec.Code != http.StatusConflict {
 		t.Fatalf("a refused restore must be 409, got %d", rec.Code)
+	}
+	if rec := serveMobile(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/step-up", stepBody)); rec.Code != http.StatusOK {
+		t.Fatalf("step-up = %d %s", rec.Code, rec.Body.String())
 	}
 	fi.restore = cpbackup.ErrInvalidName
 	if rec := call(http.MethodPost, "/api/v1/system/integrity/restore", `{"name":"../x"}`); rec.Code != http.StatusBadRequest {
@@ -91,6 +101,12 @@ func TestIntegrityEndpointsAndFixes(t *testing.T) {
 		t.Fatalf("guard fix = %d resets %d", rec.Code, fg.resets)
 	}
 	fi.restore = nil
+	if rec := call(http.MethodPost, "/api/v1/system/control-plane-health/fix", `{"fix":"integrity_restore"}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "step_up_required") {
+		t.Fatalf("the restore fix without step-up = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := serveMobile(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/auth/step-up", stepBody)); rec.Code != http.StatusOK {
+		t.Fatalf("step-up = %d %s", rec.Code, rec.Body.String())
+	}
 	if rec := call(http.MethodPost, "/api/v1/system/control-plane-health/fix", `{"fix":"integrity_restore"}`); rec.Code != http.StatusOK {
 		t.Fatalf("integrity fix = %d %s", rec.Code, rec.Body.String())
 	}

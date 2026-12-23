@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -7,6 +8,7 @@ import { formatNumber } from '@/lib/formatDate'
 import { useLatestBuildAttestation } from '../queries/buildAttestation'
 import { useSbom, useSupplyChainSettings } from '../queries/supplyChain'
 import type { AttestationVerification } from '../types/buildAttestation'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type ProvenanceT = (key: string, options?: Record<string, unknown>) => string
 
@@ -36,10 +38,8 @@ function CopyCommand({ command }: Readonly<{ command: string }>) {
   const Icon = copied ? CheckGlassIcon : CopyGlassIcon
   return (
     <div className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5">
-      <code
-        className="min-w-0 flex-1 truncate font-mono text-xs"
-        title={command}
-      >
+      <code className="min-w-0 flex-1 truncate font-mono text-xs">
+        <ClipReveal text={command} />
         {command}
       </code>
       <Button
@@ -49,10 +49,7 @@ function CopyCommand({ command }: Readonly<{ command: string }>) {
         aria-label={t('copyCommand')}
         title={copied ? t('copied') : t('copyCommand')}
         onClick={() => {
-          void navigator.clipboard
-            .writeText(command)
-            .then(() => setCopied(true))
-            .catch(() => undefined)
+          void copyText(command, () => setCopied(true))
         }}
       >
         <Icon className="size-3.5" aria-hidden="true" />

@@ -1,0 +1,96 @@
+{
+  "title": "NAS",
+  "description": "状態、共有、バックアップ。",
+  "connectNas": "NAS を接続",
+  "hosts": "NAS ホスト",
+  "empty": "NAS はまだありません。接続するか、ネットワーク共有を追加してください。",
+  "notConnected": "状態は不明です。SNMPv3 を接続して読み取ってください。",
+  "notLoaded": "読み込めませんでした。",
+  "checking": "NAS を読み取り中...",
+  "checkedAt": "{{time}} に取得",
+  "refresh": "更新",
+  "edit": "編集",
+  "readHealth": "状態を読み取る",
+  "openDsm": "DSM を開く",
+  "cancel": "キャンセル",
+  "level": {
+    "ok": "正常",
+    "unknown": "不明",
+    "warning": "警告",
+    "critical": "重大"
+  },
+  "verdict": {
+    "ok": "報告された項目はすべて正常です。",
+    "unknown": "状態は不明です。正常とは見なさないでください。",
+    "warning": "確認が必要な項目があります。",
+    "critical": "すぐに対応してください。データが危険です。"
+  },
+  "volumes": {
+    "title": "ボリューム",
+    "none": "NAS からボリューム情報が返りませんでした。",
+    "free": "{{total}} 中 {{free}} 空き",
+    "sizeUnknown": "容量不明",
+    "used": "{{name}} 使用率 {{percent}}%"
+  },
+  "shares": {
+    "title": "Levelrail の共有",
+    "none": "このホストの共有は登録されていません。",
+    "manage": "管理"
+  },
+  "backups": {
+    "title": "この NAS を使うバックアップ"
+  },
+  "connect": {
+    "title": "NAS の状態を読み取る",
+    "subtitle": "SNMPv3 の読み取り専用です。DSM へのサインインは不要です。",
+    "host": "ホスト",
+    "port": "UDP ポート",
+    "username": "SNMP ユーザー",
+    "auth_password": "認証パスワード",
+    "auth_protocol": "認証プロトコル",
+    "priv_password": "暗号化パスワード",
+    "priv_protocol": "暗号化プロトコル",
+    "steps": "DSM のコントロールパネル、端末と SNMP、SNMP で SNMPv3 を有効にします。",
+    "save": "保存",
+    "saving": "保存中..."
+  },
+  "remove": {
+    "action": "切断",
+    "title": "この NAS の読み取りを停止しますか?",
+    "body": "保存した SNMP パスワードは削除されます。共有とバックアップは残ります。"
+  },
+  "state": {
+    "normal": "正常",
+    "initialized": "初期化済み",
+    "not_initialized": "未初期化",
+    "system_partition_failed": "システムパーティション障害",
+    "crashed": "クラッシュ",
+    "warning": "警告",
+    "critical": "重大",
+    "failing": "故障中",
+    "unknown": "不明",
+    "repairing": "修復中",
+    "migrating": "移行中",
+    "expanding": "拡張中",
+    "deleting": "削除中",
+    "creating": "作成中",
+    "syncing": "同期中",
+    "parity_checking": "パリティ確認中",
+    "assembling": "組み立て中",
+    "canceling": "キャンセル中",
+    "degraded": "劣化",
+    "data_scrubbing": "データスクラブ中",
+    "deploying": "展開中",
+    "undeploying": "展開解除中",
+    "mounting_cache": "キャッシュのマウント中",
+    "unmounting_cache": "キャッシュのアンマウント中",
+    "expanding_unfinished_shr": "拡張が未完了",
+    "converting_shr_to_pool": "プールへ変換中",
+    "migrating_shr": "移行中"
+  },
+  "bays": "ドライブベイ",
+  "noReading": "測定値なし",
+  "moreActions": "その他の操作",
+  "repairDsm": "DSM で修復",
+  "checkSettings": "設定を確認"
+}

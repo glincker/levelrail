@@ -27,6 +27,35 @@ func (rt *Router) authorizePipelineSteps(w http.ResponseWriter, r *http.Request,
 		rt.authorizeRefs(w, r, AbilityWriteSensitive, notFoundAs(http.StatusForbidden, "backup steps require the write_sensitive ability on the database"), databaseRefs(databases)...)
 }
 
+// authorizePipelineTargets applies callerBackupTarget to backup steps at save time, as runs have no caller.
+func (rt *Router) authorizePipelineTargets(w http.ResponseWriter, r *http.Request, def *pipeline.Definition) bool {
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		rt.internalError(w, "api: pipeline backup target: resolve caller", err)
+		return false
+	}
+	if !hidden {
+		return true
+	}
+	for _, job := range def.Jobs {
+		for _, s := range job.AllSteps() {
+			if s.Kind() != pipeline.KindBackup {
+				continue
+			}
+			db, err := rt.databases.GetDesiredDatabase(r.Context(), s.With["database"])
+			if err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+				rt.internalError(w, "api: pipeline backup target: load database", err)
+				return false
+			}
+			if db == nil || db.BackupTargetID == "" || s.With["target"] != db.BackupTargetID {
+				writeError(w, http.StatusNotFound, "backup target not found")
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // authorizePipelineYAML is authorizePipelineSteps for stored YAML; unparsable text is refused.
 func (rt *Router) authorizePipelineYAML(w http.ResponseWriter, r *http.Request, yaml, app string) bool {
 	def, err := pipeline.Parse([]byte(yaml))

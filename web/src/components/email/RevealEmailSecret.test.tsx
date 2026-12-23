@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RevealEmailSecret, REVEAL_HIDE_AFTER_MS } from './RevealEmailSecret'
 import settingsEn from '../../locales/en/settings.json'
+import settingsEmailEn from '../../locales/en/settingsEmail.json'
 import envEditorEn from '../../locales/en/envEditor.json'
 
 const SECRET = 'prov-secret-AAAA-do-not-cache'
@@ -15,7 +16,13 @@ void testI18n.use(initReactI18next).init({
   lng: 'en',
   ns: ['settings', 'envEditor'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, envEditor: envEditorEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      settingsEmail: settingsEmailEn,
+      envEditor: envEditorEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

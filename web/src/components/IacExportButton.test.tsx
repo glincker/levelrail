@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import settingsEn from '../locales/en/settings.json'
+import settingsIacEn from '../locales/en/settingsIac.json'
 import { IacExportButton } from './IacExportButton'
 
 void i18next.use(initReactI18next).init({
@@ -12,7 +13,7 @@ void i18next.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['settings'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn } },
+  resources: { en: { settings: settingsEn, settingsIac: settingsIacEn } },
   interpolation: { escapeValue: false },
 })
 

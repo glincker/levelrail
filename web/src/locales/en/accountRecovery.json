@@ -1,0 +1,82 @@
+{
+  "title": "Account recovery",
+  "description": "Ways back in if you lose your password or second factor. Codes go to {{email}}.",
+  "noEmail": "no address on file",
+  "keywords": "recovery locked out lockout email otp code backup admin reset forgot access",
+  "listLabel": "Recovery paths",
+  "level": {
+    "safe": "Safe",
+    "at_risk": "At risk",
+    "exposed": "Exposed"
+  },
+  "state": {
+    "ok": "Ready",
+    "missing": "Missing",
+    "warn": "Needs attention"
+  },
+  "verifiedAt": "Last delivery check {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "Email delivery",
+      "ok": "A test email arrived, so sign-in codes will reach you.",
+      "missing": "No email provider is set up, so no code can reach you.",
+      "warn": "Email is set up but delivery was never confirmed."
+    },
+    "account_email_verified": {
+      "title": "Your email address",
+      "ok": "Your address is on file and confirmed.",
+      "missing": "Your account has no email address.",
+      "warn": "Your address is not confirmed yet."
+    },
+    "login_code_enabled": {
+      "title": "Sign-in by email code",
+      "ok": "You can sign in with a one-time code sent by email.",
+      "missing": "Email code sign-in is off.",
+      "warn": "Email code sign-in needs working email delivery."
+    },
+    "mfa_recovery_codes": {
+      "title": "Recovery codes",
+      "ok": "You hold unused recovery codes for your second factor.",
+      "missing": "You have no recovery codes for your second factor.",
+      "warn": "Only a few recovery codes are left."
+    },
+    "second_admin": {
+      "title": "A second administrator",
+      "ok": "Another administrator can let you back in.",
+      "missing": "You are the only administrator.",
+      "warn": "The other administrator cannot sign in either."
+    },
+    "host_recovery_documented": {
+      "title": "Server access",
+      "ok": "The server owner can reset access from the host.",
+      "missing": "Nobody has confirmed host access to this server.",
+      "warn": "Host access is not confirmed."
+    }
+  },
+  "fix": {
+    "send_test_email": "Send test email",
+    "setup_email": "Set up email",
+    "add_account_email": "Add email",
+    "regenerate_recovery_codes": "Get new codes",
+    "enable_login_code": "Turn on",
+    "invite_second_admin": "Invite admin"
+  },
+  "testEmail": {
+    "notConfigured": "Email is not set up yet. Set it up first.",
+    "noAccountEmail": "Your account has no email address. Add one first.",
+    "sent": "Test email sent to {{to}} via {{provider}} on {{at}}.",
+    "stepUp": "Confirm it is you before a test email is sent."
+  },
+  "locked": {
+    "title": "If you are locked out",
+    "body": "Run these on the server itself, as the server owner."
+  },
+  "banner": {
+    "at_risk": "You could get locked out: one recovery step is missing.",
+    "exposed": "You have no way back in if you lose your password.",
+    "fix": "Fix now"
+  },
+  "palette": {
+    "label": "Account recovery"
+  }
+}

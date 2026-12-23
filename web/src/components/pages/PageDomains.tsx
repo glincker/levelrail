@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type FormEvent } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -17,14 +17,16 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { DomainStepper } from './DomainStepper'
 import { CertTruthBadge } from '../CertTruthBadge'
 import { ProxyHandledTlsBadge } from '../ProxyDomainStatus'
-import { appKeys, useUpdateApp } from '../../queries/apps'
+import { appKeys } from '../../queries/apps'
 import { useCertificates } from '../../queries/certificates'
 import type { AppDetail } from '../../types/appDetail'
 import {
   addSiteDomain,
+  removeSiteDomain,
   fetchSiteDomainStatus,
   type SiteDomainSetup,
 } from '../../queries/pagesSites'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DomainChecklist = lazy(() => import('./DomainChecklist'))
 
@@ -38,7 +40,10 @@ function CopyCell({
   const { copied, copy } = useCopyToClipboard()
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <code className="truncate font-mono text-xs">{value}</code>
+      <code className="truncate font-mono text-xs">
+        <ClipReveal text={value} />
+        {value}
+      </code>
       <Button
         type="button"
         size="icon-sm"
@@ -142,7 +147,12 @@ function SetupCard({
 function DomainList({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('pagesSites')
   const { data: certificates } = useCertificates()
-  const update = useUpdateApp(app.name, { inlineError: true })
+  const queryClient = useQueryClient()
+  const remove = useMutation({
+    mutationFn: (d: string) => removeSiteDomain(app.name, d),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: appKeys.detail(app.name) }),
+  })
   const domains = app.domains ?? []
   if (domains.length === 0) {
     return (
@@ -195,23 +205,28 @@ function DomainList({ app }: Readonly<{ app: AppDetail }>) {
               size="icon-sm"
               variant="ghost"
               className="ml-auto"
-              disabled={update.isPending}
+              disabled={remove.isPending}
               aria-label={t('domains.remove', { domain: d })}
-              onClick={() =>
-                update.mutate({
-                  ...app,
-                  domains: domains.filter((x) => x !== d),
-                })
-              }
+              onClick={() => remove.mutate(d)}
             >
               <XGlassIcon className="size-4" aria-hidden="true" />
             </Button>
           </li>
         )
       })}
-      {update.isError ? (
+      {remove.data?.map((r) => (
+        <li
+          key={r.domain}
+          className="px-3 py-1.5 text-xs text-destructive"
+          role="alert"
+        >
+          {t('domains.dnsLeft', { domain: r.domain })}
+          {r.message ? ` ${r.message}` : ''}
+        </li>
+      ))}
+      {remove.isError ? (
         <li className="px-3 py-1.5 text-xs text-destructive" role="alert">
-          {update.error.message}
+          {remove.error.message}
         </li>
       ) : null}
     </ul>

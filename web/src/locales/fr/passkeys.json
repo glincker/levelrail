@@ -5,18 +5,12 @@
     "statusEnabled_one": "La connexion par passkey est activée, {{count}} passkey enregistrée",
     "statusEnabled_other": "La connexion par passkey est activée, {{count}} passkeys enregistrées",
     "statusEnabled_many": "La connexion par passkey est activée, {{count}} passkeys enregistrées",
-    "statusOff": "La connexion par passkey est désactivée tant que vous n'ajoutez pas de passkey",
     "retry": "Réessayer",
     "add": "Ajouter une passkey",
     "test": "Tester la connexion",
     "testing": "En attente de votre passkey...",
     "testOk": "Passkey vérifiée. Rien d'autre n'a changé.",
     "testFailedTitle": "Le test de la passkey a échoué"
-  },
-  "empty": {
-    "title": "Aucune passkey pour l'instant",
-    "body": "Les passkeys résistent à l'hameçonnage, sont plus rapides qu'un mot de passe et restent sur votre appareil ou dans votre gestionnaire de mots de passe. Ajoutez-en une pour vous connecter d'un geste ou d'un regard.",
-    "action": "Ajouter votre première passkey"
   },
   "nudge": {
     "backupTitle": "Ajoutez une seconde passkey comme secours",
@@ -100,5 +94,21 @@
     "lastMethod": "C'est votre seul moyen de vous connecter. Ajoutez d'abord une autre passkey, un mot de passe ou l'authentification à deux facteurs.",
     "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
     "unknown": "La demande de passkey a échoué. Réessayez."
+  },
+  "blocked": {
+    "title": "Les passkeys ne peuvent pas encore fonctionner ici",
+    "no_url": "Aucune URL de tableau de bord n'est définie. Les passkeys sont liées à cette adresse.",
+    "ip_address": "L'URL du tableau de bord est une adresse IP. Les passkeys ont besoin d'un nom de domaine.",
+    "invalid": "L'URL du tableau de bord ne convient pas aux passkeys. Vérifiez l'adresse.",
+    "other_host": "Les passkeys sont liées à {{rpId}}, mais cette page est ouverte sur {{host}}. Ouvrez le tableau de bord sur {{rpId}}.",
+    "insecure": "Cette page n'est pas en https. Ouvrez le tableau de bord en https pour utiliser les passkeys.",
+    "link": "Réglages de l'URL du tableau de bord"
+  },
+  "urlChange": {
+    "title": "Les passkeys enregistrées ne fonctionneront plus",
+    "body": "Toutes les passkeys de ce serveur restent liées à l'ancienne adresse. Après ce changement, il faudra les ajouter de nouveau à la nouvelle.",
+    "fallback": "Vérifiez que chaque compte peut se connecter autrement, par exemple avec un mot de passe.",
+    "confirm": "Enregistrer quand même",
+    "cancel": "Annuler"
   }
 }

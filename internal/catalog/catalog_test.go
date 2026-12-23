@@ -146,14 +146,10 @@ var tcpOnlyTemplates = map[string]bool{
 	"libretranslate": true, // first boot downloads language models for many minutes
 	"transmission":   true, // every HTTP path is behind the configured basic auth
 	"invoice-ninja":  true, // the :5 image serves php-fpm, its HTTP front is unverified
-	"grimmory":       true, // nightly image with no documented endpoint
 	"databasus":      true, // no documented health endpoint
 	"statusnook":     true, // no documented health endpoint
 	"qdrant":         true, // no curl/wget in the image, GET /readyz via raw /dev/tcp (the key only guards the data API)
-	"chroma":         true, // no curl/wget in the image, GET heartbeat via raw /dev/tcp
 	"supertokens":    true, // no curl/wget in the image, GET /hello via raw /dev/tcp is the documented check
-	"nodebb":         true, // no curl/wget in the image, a raw /dev/tcp connect is the documented check
-	"mumble":         true, // voice server speaks only its own protocol, a raw /dev/tcp connect is the only check
 }
 
 // testCapGrants gives a template the grants its manifest declares, as an install would.

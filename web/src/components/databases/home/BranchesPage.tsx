@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GitBranchGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -32,6 +34,7 @@ import {
   type BranchResource,
 } from '../../../queries/databaseBranches'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MODES = ['full', 'schema', 'anonymized'] as const
 const EXPIRIES = ['1d', '7d', '30d', 'never'] as const
@@ -323,9 +326,11 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
           </AlertDescription>
         </Alert>
       ) : rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          {t('empty')}
-        </p>
+        <EmptyState
+          compact
+          icon={<GitBranchGlassIcon size="1.4em" />}
+          title={t('empty')}
+        />
       ) : (
         <ul className="divide-y rounded-lg border">
           {rows.map(({ branch: b, depth }) => (
@@ -342,7 +347,11 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
                     {'└'.padStart(depth + 1, ' ')}
                   </span>
                 ) : null}
-                <span className="truncate font-medium">{b.name}</span>
+                <TruncatedText
+                  as="span"
+                  text={b.name}
+                  className="truncate font-medium"
+                />
               </span>
               <Badge variant="muted">
                 {t(`mode.${b.mode}` as 'mode.full', { defaultValue: b.mode })}

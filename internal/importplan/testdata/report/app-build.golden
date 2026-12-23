@@ -7,4 +7,4 @@ ignored-safe | compose | services.app.expose | internal ports need no declaratio
 ignored-safe | compose | services.app.links | legacy links are not created; service names already resolve | services reach each other by service name; remove it
 ignored-safe | compose | services.app.mem_reservation | soft memory reservations are not applied | remove it; only a hard memory limit is applied
 ignored-safe | compose | services.cache.image | the image uses the latest tag, which can change between deploys | pin a version or digest
-ignored-safe | compose | services.cache.ports.6380 | no host port is set, so the port is reachable through ingress and the app network only | add HOST:CONTAINER if it must be published on the node
+ignored-safe | compose | services.cache.ports.6380 | no host port is set, so nothing is published on the server; only the routed web port is reachable, through ingress | to publish it on the node, give it a host port and list it in x-levelrail-published-ports

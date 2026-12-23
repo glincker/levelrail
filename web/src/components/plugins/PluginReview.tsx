@@ -52,6 +52,9 @@ export function PluginReview({
 }: Readonly<{ preview: PluginPreview }>) {
   const { t } = useTranslation('plugins')
   const { manifest: m, verification: v } = preview
+  const hosts = [
+    ...new Set([...m.outbound_hosts, ...(preview.config_hosts ?? [])]),
+  ]
   const upgrade = preview.action === 'upgrade'
   return (
     <div className="space-y-4">
@@ -116,13 +119,13 @@ export function PluginReview({
       <div className="space-y-1">
         <p className="text-sm font-medium">{t('approve.network')}</p>
         <p className="text-sm text-muted-foreground">
-          {m.outbound_hosts.length === 0
+          {hosts.length === 0
             ? t('approve.networkNone')
-            : t('approve.networkHosts', { hosts: m.outbound_hosts.join(', ') })}
+            : t('approve.networkHosts', { hosts: hosts.join(', ') })}
         </p>
-        {m.outbound_hosts.length > 0 ? (
+        {hosts.length > 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t('approve.networkNote')}
+            {t('approve.networkNotePreview')}
           </p>
         ) : null}
       </div>

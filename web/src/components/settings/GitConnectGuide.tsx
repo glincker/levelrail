@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -96,10 +97,7 @@ export function GitConnectGuide({
               size="sm"
               variant="outline"
               onClick={() => {
-                void navigator.clipboard.writeText(redirect).then(
-                  () => setCopied('done'),
-                  () => setCopied('failed'),
-                )
+                void copyText(redirect, () => setCopied('done'))
               }}
             >
               {copied === 'done' ? (

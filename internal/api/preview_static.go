@@ -95,7 +95,7 @@ func (rt *Router) deployPreviewStatic(ctx context.Context, appName, previewName 
 	// A static build reads build args only, so app env never needs to reach it.
 	svcSpec.Port, svcSpec.Env = 0, nil
 	svcSpec.Domains = domainSlice(wantDomain)
-	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, PreviewParent: appName}
+	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, PreviewParent: appName, ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
 	if err := rt.inheritSitePassword(ctx, appName, previewName); err != nil {
@@ -152,7 +152,8 @@ func (rt *Router) finishStaticPreviewExposure(ctx context.Context, appName, prev
 	}
 	gateRequested := s.GateBasicAuth && domain != ""
 	s.GateBasicAuth = false
-	notes = append(notes, rt.secureReachablePreview(ctx, appName, domain, s)...)
+	secNotes, _ := rt.secureReachablePreview(ctx, appName, domain, s)
+	notes = append(notes, secNotes...)
 	if gateRequested {
 		if err := rt.gatePreviewDomain(ctx, appName, domain, store.PreviewAppSettings{GateUsername: s.GateUsername}); err != nil {
 			return notes, fmt.Errorf("apply basic auth gate: %w", err)

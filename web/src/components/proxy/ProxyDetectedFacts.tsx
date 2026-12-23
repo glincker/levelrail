@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import type { DetectedProxy } from '../../queries/proxyIntegration'
 
 function Fact({ label, value }: { label: string; value: string }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1">
       <dt className="w-full shrink-0 text-xs text-muted-foreground sm:w-36">
@@ -32,7 +32,7 @@ export function ProxyDetectedFacts({
   detected: DetectedProxy
   quietMissing?: boolean
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <div className="min-w-0 space-y-3">
       <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">

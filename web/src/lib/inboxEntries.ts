@@ -38,6 +38,8 @@ export interface InboxEntry {
   deletable: boolean
   resolved: boolean
   groupKey?: string
+  /** The alert rule kind, set for alert rows so a fix can be mapped. */
+  ruleKind?: string
   action?: InboxAction
   // What the row's logo is drawn from; each is set only when the source has it.
   app?: string
@@ -80,6 +82,11 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
     })
 
   for (const a of src.alerts ?? []) {
+    // Some platform-wide alerts record the resource sentinel as the app.
+    const app =
+      a.resource_id === 'platform' && a.app === a.resource_id
+        ? undefined
+        : a.app || undefined
     mark(
       {
         id: a.id,
@@ -88,12 +95,13 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
         title: `${a.rule_name} ${src.t(`event.${a.event}`)}`,
         detail: a.detail ?? '',
         at: a.at,
-        href: a.app ? `/apps/${a.app}/alerts` : '/alerts',
-        app: a.app || undefined,
+        href: app ? `/apps/${app}/alerts` : '/alerts',
+        app,
         resolved: a.resolved,
+        ruleKind: a.rule_kind,
         groupKey: [
           a.rule_id,
-          a.app ?? '',
+          app ?? '',
           a.node ?? '',
           a.resource_id ?? '',
           a.event,

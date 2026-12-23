@@ -13,6 +13,7 @@ import { formatDurationMs } from '../lib/deployDuration'
 import { useNowTick } from '../hooks/useNowTick'
 import { BuildStagesPanel } from './buildStages/BuildStagesPanel'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 // The at-a-glance primary element for the live deploy view (Build, then
 // Roll out), the Jenkins/GitHub-Actions-style stage list the app
@@ -63,7 +64,7 @@ const STATUS_ICON: Record<DeployStageStatus, UiIcon> = {
 
 const STATUS_ICON_CLASS: Record<DeployStageStatus, string> = {
   pending: 'text-muted-foreground',
-  running: 'text-primary animate-spin motion-reduce:animate-none',
+  running: 'text-primary lr-spin',
   done: TONE.success.text,
   failed: 'text-destructive',
   skipped: 'text-muted-foreground/60',
@@ -85,7 +86,8 @@ function DeployStageRow({ stage }: { stage: DeployStage }) {
 
   return (
     <li className="flex items-start gap-3">
-      <StatusIcon
+      <SpinIcon
+        icon={StatusIcon}
         className={`mt-0.5 size-5 shrink-0 ${STATUS_ICON_CLASS[stage.status]}`}
         aria-hidden="true"
       />

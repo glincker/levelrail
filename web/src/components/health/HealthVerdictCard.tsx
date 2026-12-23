@@ -19,7 +19,7 @@ import type {
   VerdictState,
 } from '../../lib/healthVerdict'
 import { formatRelative } from '../kit/formatRelative'
-import { VERDICT_TONE } from './verdictStyle'
+import { APP_STATUS_WORDS } from '../../lib/appStatus'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
 
 const ICON: Record<VerdictState, typeof MoonGlassIcon> = {
@@ -82,7 +82,8 @@ export function HealthVerdictCard({
 }>) {
   const { t } = useTranslation('settingsKit')
   const factText = useFactText()
-  const tone = TONE[VERDICT_TONE[verdict.state]]
+  const word = APP_STATUS_WORDS[verdict.label]
+  const tone = TONE[word.tone]
   const Icon = ICON[verdict.state]
   const hint =
     verdict.state === 'asleep'
@@ -107,29 +108,29 @@ export function HealthVerdictCard({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Icon aria-hidden="true" size="2.5rem" className={tone.text} />
         <div className="min-w-0 flex-1 basis-56">
-          <p className="flex flex-wrap items-baseline gap-x-3">
+          <p className="flex flex-wrap items-center gap-x-2">
             <span
               role="status"
               className={cn('text-2xl font-semibold', tone.text)}
             >
-              {t(`healthPage.state.${verdict.label}`)}
+              {t(word.labelKey)}
             </span>
-            {verdict.since ? (
-              <span className="text-sm text-foreground">
-                {t('healthPage.verdict.since', {
-                  time: formatTime(new Date(verdict.since)),
-                })}{' '}
-                <span className="text-muted-foreground">
-                  (<RelativeTime at={verdict.since} live />)
-                </span>
-              </span>
-            ) : verdict.state === 'failing' || verdict.state === 'degraded' ? (
-              <span className="text-sm text-muted-foreground">
-                {t('healthPage.verdict.sinceUnknown')}
-              </span>
-            ) : null}
             <InfoTip>{t('healthPage.verdict.tip')}</InfoTip>
           </p>
+          {verdict.since ? (
+            <p className="text-sm text-foreground">
+              {t('healthPage.verdict.since', {
+                time: formatTime(new Date(verdict.since)),
+              })}{' '}
+              <span className="text-muted-foreground">
+                (<RelativeTime at={verdict.since} live />)
+              </span>
+            </p>
+          ) : verdict.state === 'failing' || verdict.state === 'degraded' ? (
+            <p className="text-sm text-muted-foreground">
+              {t('healthPage.verdict.sinceUnknown')}
+            </p>
+          ) : null}
           {verdict.facts.length > 0 ? (
             <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground">
               {verdict.facts.map((fact) => (

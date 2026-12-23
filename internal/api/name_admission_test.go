@@ -101,3 +101,30 @@ func TestAdmitNewServiceNameReservedAndDatabase(t *testing.T) {
 		t.Errorf("a free name must pass: %v", err)
 	}
 }
+
+func TestDeployGateDoesNotWipeInlineSecretsOfFreshService(t *testing.T) {
+	rt, _, setter, _ := admissionRouter(t)
+	ctx := withAdmittedNames(context.Background(), []string{"fresh-app"})
+	if err := rt.admitNewServiceName(ctx, "fresh-app"); err != nil {
+		t.Fatal(err)
+	}
+	if err := setter.SetValueGuarded(ctx, "fresh-app", "K", "v", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.AdmitNewServiceName(ctx, "fresh-app"); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(setter.deletedNamespaces); n != 1 {
+		t.Fatalf("DeleteAll ran %d times for a first deploy, want 1", n)
+	}
+}
+
+func TestAdmitNewServiceNamePipelineOnlyClearsLeftover(t *testing.T) {
+	rt, _, setter, _ := admissionRouter(t)
+	if err := rt.AdmitNewServiceName(context.Background(), "fresh-app"); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(setter.deletedNamespaces); n != 1 || setter.deletedNamespaces[0] != "fresh-app" {
+		t.Fatalf("unmarked admit wiped %v, want fresh-app once", setter.deletedNamespaces)
+	}
+}

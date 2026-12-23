@@ -36,10 +36,52 @@ export interface NodeMove {
   status: NodeMoveStatus
   error?: string
   drain_id?: string
+  cancel_requested?: boolean
+  // Only on the start response: how stateful data is carried.
+  method?: 'volume_copy' | 'logical_dump_restore'
   steps: NodeMoveStep[]
+  // Only while volume data is being copied; unknown values are omitted.
+  progress?: {
+    bytes_copied: number
+    total_bytes?: number
+    seconds_left?: number
+  }
   started_at: string
   updated_at: string
   finished_at?: string
+}
+
+// Dry run of a move; method and image_transfer are absent when refused.
+export interface MovePreview {
+  kind: NodeMoveKind
+  resource: string
+  from_node_id: string
+  to_node_id: string
+  stateful: boolean
+  volumes: string[]
+  method?: 'volume_copy' | 'logical_dump_restore' | ImageTransfer
+  image_transfer?: ImageTransfer
+  downtime: boolean
+  data_size_bytes?: number
+  allowed: boolean
+  refusal?: string
+  retryable?: boolean
+}
+
+export type ImageTransfer = 'image_stream' | 'image_pull' | 'none'
+
+export interface NodeDrainPlanItem {
+  kind: string
+  name: string
+  target_node: { id: string; name: string } | null
+  reason?: string
+}
+
+export interface NodeDrainPlan {
+  node_id: string
+  items: NodeDrainPlanItem[]
+  moves: number
+  stays: number
 }
 
 export interface NodeDrainBlocked {
@@ -160,6 +202,8 @@ export interface MeshConnectivityNode {
   name: string
   mesh_address: string
   view_error?: string
+  // Control plane to server, not server to server.
+  control_rtt_ms?: number
 }
 
 export interface MeshConnectivity {

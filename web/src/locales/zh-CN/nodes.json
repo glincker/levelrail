@@ -73,36 +73,6 @@
     },
     "afterRunLive": "请在新机器上运行该命令。agent 一联系上此控制平面，进度就会显示在下方。"
   },
-  "move": {
-    "trigger": "迁移",
-    "title": "将“{{name}}”迁移到另一个节点",
-    "descriptionApp": "迁移的每一步都会被验证，如果目标节点无法运行应用，则会自动回滚。在目标节点启动期间，流量会被挂起。",
-    "descriptionDatabase": "数据库及其数据卷会被复制到目标节点，并在旧副本停止之前完成验证。使用它的应用随后会被重启。",
-    "targetLabel": "迁移到",
-    "automatic": "自动（负载最低的合格节点）",
-    "controlPlane": "控制平面",
-    "cordoned": "已隔离",
-    "offline": "离线",
-    "noTargets": "没有其他节点可供迁移。请先添加一个节点。",
-    "statefulWarning": "{{name}} 有数据卷（{{volumes}}），因此在复制期间会被停止。预计停机时间会随卷大小增长。",
-    "statelessNote": "{{name}} 会先在目标节点上准备并验证，然后再停止旧副本，因此应该没有停机时间。",
-    "start": "迁移",
-    "starting": "启动中...",
-    "moving": "迁移中...",
-    "cancel": "取消",
-    "close": "关闭",
-    "done": "完成",
-    "toastSucceeded": "“{{name}}”已迁移。",
-    "status": {
-      "running": "迁移中",
-      "succeeded": "迁移完成",
-      "failed": "迁移失败",
-      "rolled_back": "迁移已回滚"
-    },
-    "failedFallback": "迁移在中途失败。请在上方的步骤中查看失败的阶段。",
-    "rolledBackHint": "{{name}} 仍在其原来的节点上。请修复上方的错误，然后再次尝试迁移。",
-    "failedHint": "迁移在标记为失败的阶段停止。请修复原因，然后重新开始迁移。"
-  },
   "phase": {
     "preflight": "预检",
     "prepull": "在目标节点上预拉取镜像",
@@ -177,6 +147,16 @@
         "failed": "失败"
       },
       "back": "返回节点排空"
+    },
+    "plan": {
+      "title": "所有内容的去向",
+      "loading": "正在计算每个项目的去向...",
+      "summary": "{{moves}} 个迁移，{{stays}} 个保留",
+      "colItem": "项目",
+      "colTo": "迁移到",
+      "staysHint": "保留的项目会继续在此节点上运行，该节点保持禁止调度。",
+      "empty": "此节点上没有放置任何内容。",
+      "failed": "无法加载计划，你仍可以继续排空。"
     }
   },
   "drains": {
@@ -366,6 +346,7 @@
   "list": {
     "title": "节点",
     "tableLabel": "节点",
+    "cardTitle": "服务器",
     "description": "此控制平面用来放置应用和数据库的服务器。",
     "help": "多节点指南",
     "count_other": "{{count}} 个节点",
@@ -380,7 +361,12 @@
     "agentUnknown": "未知",
     "resourceCount_other": "{{count}} 个资源",
     "emptyTitle": "你有一台服务器",
-    "emptyDescription": "所有内容都运行在托管控制平面的那台机器上。添加服务器，即可把应用和数据库分散到多台机器上，让构建远离生产环境，或者在不调整这台机器规格的情况下增加容量。"
+    "emptyDescription": "所有内容都运行在托管控制平面的那台机器上。添加服务器，即可把应用和数据库分散到多台机器上，让构建远离生产环境，或者在不调整这台机器规格的情况下增加容量。",
+    "icon": "服务器",
+    "addServer": "添加服务器",
+    "addAnother": "添加另一台服务器",
+    "thisMachine": "本机",
+    "agentBuiltIn": "内置"
   },
   "status": {
     "pending": "待处理",
@@ -394,7 +380,10 @@
     "gpuFree": "GPU 空闲 {{free}}/{{total}}",
     "outdated": "Agent 已过时",
     "outdatedHint": "支持的最低 agent 版本为 {{min}}",
-    "actions": "{{name}} 的操作"
+    "actions": "{{name}} 的操作",
+    "healthLabel": "{{name}} 的状态:{{status}}",
+    "healthPressure": "高负载",
+    "worker": "工作节点"
   },
   "cordon": {
     "trigger": "隔离",
@@ -599,81 +588,6 @@
     "revokeAll": "全部撤销",
     "revoked_other": "已撤销 {{count}} 个加入令牌"
   },
-  "capacity": {
-    "title": "容量",
-    "freeSpace": "可用空间",
-    "waiting": "正在等待此节点的第一次主机读数。",
-    "noReading": "无读数",
-    "freePct": "{{pct}}% 空闲",
-    "usedPct": "已用 {{pct}}%",
-    "metrics": {
-      "disk": "磁盘",
-      "inodes": "Inode",
-      "memory": "内存",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "偏低",
-      "critical": "严重"
-    },
-    "blocked": "此节点上新的构建和部署已被阻止：{{reason}}。运行中的版本继续提供服务。释放空间即可解除阻止。",
-    "cleanupUnsupported": "清理目前只在控制平面节点上运行。请直接在此节点上释放空间。",
-    "dialogTitle": "释放空间",
-    "dialogBody": "请查看将被删除的内容。回滚镜像和卷绝不会被删除。",
-    "scanning": "正在扫描节点...",
-    "neverRemoved": "绝不删除",
-    "more": "以及另外 {{count}} 项",
-    "cancel": "取消",
-    "confirm": "释放 {{size}}",
-    "freeing": "释放中...",
-    "freed": "已释放 {{size}}",
-    "classes": {
-      "dangling_images": {
-        "title": "悬空镜像",
-        "hint": "没有任何容器使用的无标签镜像层。"
-      },
-      "build_cache": {
-        "title": "构建缓存",
-        "hint": "超出保留时长或超出预算的闲置构建缓存。"
-      },
-      "stopped_containers": {
-        "title": "已停止的容器",
-        "hint": "没有任何应用还需要的已退出容器。"
-      },
-      "rollback_images": {
-        "title": "为回滚保留的镜像",
-        "hint": "回滚可能需要的带标签镜像。"
-      },
-      "orphaned_volumes": {
-        "title": "孤立的卷",
-        "hint": "仅供查看。绝不会从这里删除卷。"
-      }
-    },
-    "settings": "阈值与自动清理",
-    "settingsHint": "留空的字段使用控制平面默认值。磁盘、inode 和内存的值是空闲百分比，swap 是已用百分比。",
-    "useDefault": "默认",
-    "fields": {
-      "diskWarn": "磁盘警告（空闲 %）",
-      "diskCrit": "磁盘严重（空闲 %）",
-      "inodeWarn": "Inode 警告（空闲 %）",
-      "inodeCrit": "Inode 严重（空闲 %）",
-      "memWarn": "内存警告（可用 %）",
-      "memCrit": "内存严重（可用 %）",
-      "swapWarn": "Swap 警告（已用 %）",
-      "swapCrit": "Swap 严重（已用 %）"
-    },
-    "autoClean": "自动清理",
-    "autoCleanHint": "当此节点空间不足时，自动删除悬空镜像、闲置的构建缓存和已停止的容器。默认关闭。",
-    "save": "保存",
-    "saving": "保存中...",
-    "saved": "容量设置已保存",
-    "history": "清理历史",
-    "noRuns": "还没有清理记录。",
-    "triggers": {
-      "manual": "手动",
-      "auto": "自动"
-    }
-  },
   "failure": {
     "title": "故障处理",
     "description": "当此节点持续不可达时会发生什么。无状态应用可以迁移到健康的节点。带有节点本地数据的应用和数据库绝不会自行迁移。",
@@ -712,6 +626,8 @@
       "wait": "正在等待节点恢复",
       "restore": "已放置到另一个节点。请在那里从备份恢复其数据。"
     },
+    "manualWarning": "如果这台服务器宕机，任何内容都不会自动迁移。",
+    "enableAuto": "自动迁移无状态应用",
     "markLost": "标记节点为丢失",
     "lostTitle": "将此节点标记为丢失？",
     "lostDescription": "无状态应用现在会迁移到健康的节点。任何带有节点本地数据的内容会保持原位，直到你做出决定。如果节点恢复，过期的副本会被停止。",
@@ -1011,85 +927,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "API 签名密钥、区域、区间和子网。",
-    "form": {
-      "intro": "某个可管理一个区间内实例的用户的 API 签名密钥,仅用于创建和检查服务器。",
-      "tenancy": "租户 OCID",
-      "user": "用户 OCID",
-      "fingerprint": "密钥指纹",
-      "region": "区域",
-      "compartment": "区间 OCID",
-      "compartmentHelp": "默认为租户(根区间)。",
-      "subnet": "子网 OCID",
-      "key": "私钥 (PEM)",
-      "keyFile": "从文件加载",
-      "keyHelp": "不会保存在浏览器中,保存后不再显示。",
-      "keyStored": "已保存密钥。粘贴新密钥可替换。",
-      "keyStoredHelp": "已保存的密钥不会显示。粘贴新密钥可替换。",
-      "permissionsTitle": "最小权限",
-      "permissions": "在该区间内管理 instance-family、使用 virtual-network-family,并可读取镜像和区间。请使用专用用户和密钥。",
-      "testAndConnect": "测试并连接",
-      "test": "测试连接",
-      "testing": "测试中...",
-      "testStored": "测试已保存的连接",
-      "saving": "保存中...",
-      "saved": "{{provider}} 凭据已保存。",
-      "disconnect": "断开连接",
-      "confirmDisconnect": "确认断开",
-      "disconnected": "{{provider}} 已断开。",
-      "howTitle": "如何获取这些值",
-      "how1": "在 Oracle 控制台打开你的个人资料,然后选择 API 密钥,再选择添加 API 密钥。",
-      "how2": "下载私钥,并复制最后显示的配置片段。",
-      "how3": "把片段粘贴到下方并加载密钥。请使用专用用户。",
-      "configTitle": "粘贴你的 OCI 配置",
-      "configFile": "加载配置文件",
-      "configHelp": "粘贴 ~/.oci/config 中的 [DEFAULT] 块。仅在此浏览器中读取。",
-      "detected": "已检测到:租户 {{tenancy}},区域 {{region}}",
-      "edit": "编辑",
-      "done": "完成",
-      "missing": "配置中未找到:{{fields}}",
-      "manualHelp": "请在下方填写这些值。",
-      "keyFromConfig": "你的配置指向 {{path}}。请在此加载该文件。",
-      "advanced": "高级",
-      "advancedHint": "隔间,可选",
-      "advancedHintServers": "隔间和子网(创建服务器需要子网)",
-      "subnetHelp": "创建服务器所需。请使用该隔间内的子网。",
-      "subnetOptional": "可选。仅在创建服务器时需要。",
-      "subnetNeeded": "请在高级中添加子网以创建服务器。",
-      "errors": {
-        "tenancy": "需要以 ocid1.tenancy 开头的 ID。",
-        "user": "需要以 ocid1.user 开头的 ID。",
-        "fingerprint": "需要 16 组十六进制,如 aa:bb:cc:...。",
-        "region": "需要类似 us-phoenix-1 的区域。",
-        "compartment": "需要以 ocid1.compartment 开头的 ID。",
-        "subnet": "需要以 ocid1.subnet 开头的 ID。",
-        "key": "需要 PEM 私钥。"
-      }
-    },
-    "wizard": {
-      "title": "API密钥引导设置",
-      "intro": "Oracle不提供Compute API的登录方式,因此使用权限受限的API密钥连接。密钥对在此浏览器中生成,私钥只会在下方保存凭据时发送。",
-      "keyTitle": "1. 创建密钥对",
-      "generate": "生成密钥对",
-      "regenerate": "重新生成密钥对",
-      "generating": "生成中...",
-      "use": "在表单中使用密钥",
-      "used": "密钥已填入表单",
-      "failed": "此浏览器无法生成密钥。请使用支持的最新浏览器,并通过HTTPS或localhost访问。",
-      "consoleSteps": "在Oracle控制台打开我的个人资料、API密钥、添加API密钥,选择粘贴公钥并粘贴此内容。",
-      "publicKey": "公钥",
-      "fingerprint": "指纹",
-      "privateNote": "私钥不会显示。它会填入下方表单,使用后从此助手中清除。保存凭据即可保留。",
-      "policyTitle": "2. 创建受限策略",
-      "policyNote": "在独立用户组中创建专用用户,仅授予针对一个区间的这些语句。不授予租户级权限。",
-      "cliNote": "使用OCI CLI完成相同设置:",
-      "copy": "复制",
-      "copied": "已复制",
-      "checkTitle": "3. 检查连接",
-      "check": "检查连接",
-      "checking": "检查中...",
-      "checkNeedsSave": "请先保存凭据,再检查。",
-      "checkOk": "已连接。可用区域:{{total}}"
-    },
     "sizes": {
       "flex": "弹性规格",
       "preset": "{{ocpus}} OCPU,{{memory}} GB",
@@ -1104,23 +941,6 @@
       "micro": "将超出 micro 规格上限。请提高 {{setting}}。",
       "paidShape": "此规格不在额度限制内,可能产生费用。开启 {{setting}} 才能使用。",
       "unknownPrice": "Oracle 未给出此规格的价格,无法检查价格上限。开启 {{setting}}(或 provision.allow_unknown_price)以允许。"
-    },
-    "session": {
-      "modeLabel": "凭据类型",
-      "modeKey": "API 密钥",
-      "modeSession": "浏览器会话(仅用于测试,数小时后过期)",
-      "intro": "通过浏览器登录,无需创建 API 密钥。会话只持续数小时,仅用于测试。",
-      "command": "在你的电脑上运行此命令",
-      "commandHelp": "它会打开浏览器登录,并在 ~/.oci 下写入令牌文件和私钥文件。",
-      "profile": "配置文件内容(可选)",
-      "profileHelp": "粘贴 ~/.oci/config 中的 tenancy 和 region 行,不会读取其他内容。",
-      "token": "安全令牌文件内容",
-      "key": "会话私钥文件内容",
-      "keyHelp": "只发送一次,加密保存,不再显示。",
-      "check": "检查会话",
-      "connect": "连接",
-      "expires": "会话将于 {{when}} 过期",
-      "saved": "{{provider}} 已通过浏览器会话连接"
     }
   },
   "builderTrust": {
@@ -1160,7 +980,6 @@
     "tipLabel": "关于构建节点",
     "tip": "构建节点为此服务器运行镜像构建，让部署保持轻量。请在每个应用的构建设置中选择它使用哪个构建节点。",
     "addButton": "添加构建节点",
-    "empty": "还没有构建节点。添加笔记本电脑或闲置机器，即可借助此服务器进行构建。",
     "col": {
       "name": "构建节点",
       "status": "状态",
@@ -1169,7 +988,8 @@
       "lastSeen": "最近在线",
       "builds": "构建",
       "avg": "平均构建时长",
-      "pressure": "负载"
+      "pressure": "负载",
+      "lastBuild": "最近一次构建"
     },
     "buildsNow": "{{used}} / {{total}}",
     "never": "从未",
@@ -1192,13 +1012,31 @@
       "once": "仅显示一次，请立即复制。",
       "done": "完成",
       "waiting": "正在等待你的构建节点连接...",
-      "joined": "{{name}} 已连接，可以开始构建。"
+      "joined": "{{name}} 已连接，可以开始构建。",
+      "explainer": "仅可使用一次,且只显示一次。个人构建器不会用于生产,除非某个环境允许。",
+      "back": "返回",
+      "continue": "继续",
+      "open": "打开构建器",
+      "expiresIn": "{{time}} 后过期",
+      "expired": "令牌已过期。请返回并创建新的令牌。",
+      "sceneLabel": "你的机器正在连接此服务器",
+      "steps": {
+        "choose": "选择机器",
+        "prereq": "检查前提条件",
+        "token": "创建加入令牌",
+        "run": "在你的机器上运行"
+      },
+      "prereq": {
+        "intro": "仪表板暂时看不到你的机器。请在机器上运行每一行,并修复失败项。",
+        "cli": "已安装 {{cli}} CLI",
+        "lima": "已安装 Lima",
+        "docker": "已安装 Docker",
+        "runCheck": "{{name}} 的检查命令"
+      },
+      "newCommand": "创建新命令"
     },
     "tierFor": "{{name}} 的层级",
     "activeBuilds": "{{active}} 个正在构建",
-    "slotsTotal": "{{total}} 个槽位",
-    "emptyTipLabel": "关于添加构建节点",
-    "emptyTip": "在应该执行构建的机器上运行一条命令。连接后此页面会自动更新，令牌只能使用一次。",
     "avg": "平均 {{value}}",
     "load": "{{used}} / {{total}} 个构建槽位正在使用",
     "status": {
@@ -1242,6 +1080,27 @@
       "failed": "失败",
       "agent": "代理 {{value}}",
       "acceptsApps": "此节点同时运行应用，因此不能在这里暂停。"
+    },
+    "countLabel_other": "{{count}} 个构建器",
+    "emptyHeadline": "在此服务器之外构建",
+    "emptyHelper": "添加一台笔记本或闲置机器",
+    "addAnother": "再添加一个构建器",
+    "noBuildYet": "还没有构建",
+    "loadFailed": "无法加载构建器。",
+    "addMachine": "添加构建机器",
+    "addMachineHint": "构建不再占用此服务器，部署保持快速。",
+    "local": {
+      "cores_one": "{{count}} 核",
+      "cores_other": "{{count}} 核",
+      "lastBuild": "上次构建 {{when}}：{{app}}",
+      "noBuild": "还没有构建",
+      "status": {
+        "ready": "就绪",
+        "busy": "忙碌",
+        "pressure": "压力过大",
+        "draining": "排空中",
+        "offline": "离线"
+      }
     }
   },
   "installAgent": {
@@ -1393,6 +1252,7 @@
     "topError": "无法加载应用 CPU。",
     "topEmpty": "此节点上还没有应用上报 CPU。",
     "hostLine": "主机繁忙 {{busy}}，窃取 {{steal}}",
+    "stealLine": "窃取 {{steal}}",
     "alertsTitle": "CPU 告警",
     "alertsHint": "内置告警覆盖所有服务器和应用。关闭开关即可停用。",
     "alertsError": "无法加载内置告警。",
@@ -1465,5 +1325,157 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "上次唤醒 {{at}}",
     "target": "将唤醒 {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "服务器拒绝了 SSH 密钥或密码。请检查用户名，并确认密钥在其 authorized_keys 中。",
+    "unreachable": "控制平面无法通过 SSH 端口连接到服务器。请检查地址、端口和防火墙。",
+    "hostKey": "服务器的主机密钥自验证后已发生变化。重试前请先向服务器所有者确认新密钥。",
+    "os": "此服务器未运行 Linux。只有 Linux 服务器可以加入。",
+    "arch": "不支持此服务器的 CPU。请使用 amd64 或 arm64 服务器。",
+    "systemd": "此 Linux 发行版没有 systemd。请使用基于 systemd 的发行版，如 Ubuntu 或 Debian。",
+    "docker": "无法在服务器上安装或启动 Docker。原因通常可在 Docker 服务日志中找到。",
+    "sudo": "该 SSH 用户无法在不输入密码的情况下运行 sudo。请使用 root，或允许该用户免密码使用 sudo。",
+    "enrollTimeout": "服务器已完成设置，但其代理一直没有上线。请检查它能否访问此控制平面的地址。",
+    "tryCommand": "在你的电脑上运行以下命令进行检查：",
+    "fallback": "预配失败。"
+  },
+  "empty": {
+    "title": "连接你的第一台服务器",
+    "body": "连接一台机器、云账号或集群，然后在上面部署应用。",
+    "connect": "连接",
+    "riderLabel": "连接 {{brand}}",
+    "sceneLabel": "可连接的服务器类型轨道",
+    "add": "添加服务器",
+    "cloudLink": "连接云",
+    "tilesLabel": "连接服务器的方式",
+    "tile": {
+      "ssh": "通过 SSH 连接 Linux",
+      "command": "粘贴命令",
+      "cloud": "云虚拟机",
+      "build": "构建机器",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "wizard": {
+    "title": "添加服务器",
+    "step1Title": "要连接什么?",
+    "step1Description": "选择服务器所在的位置。确认之前不会创建任何内容。",
+    "stepsLabel": "添加服务器的步骤",
+    "stepOf": "第 {{current}} 步,共 {{total}} 步",
+    "steps": {
+      "choose": "选择",
+      "prepare": "准备",
+      "review": "检查",
+      "connect": "连接"
+    },
+    "groups": {
+      "linux": "你的 Linux 服务器",
+      "cloud": "云虚拟机",
+      "build": "构建机器",
+      "kubernetes": "Kubernetes 集群"
+    },
+    "buildTitle": "添加构建机器",
+    "buildHint": "在单独的机器上构建镜像。将打开构建器设置。",
+    "k8sTitle": "连接 Kubernetes 集群",
+    "k8sHint": "将现有集群纳入管理。",
+    "cloud": {
+      "back": "返回",
+      "continue": "继续",
+      "chooseRegion": "选择区域",
+      "selectRegion": "选择区域",
+      "regionRequired": "请选择区域以继续。",
+      "chooseSize": "选择规格",
+      "sizeRequired": "请选择规格以继续。",
+      "pricingVaries": "价格不固定，请查看服务商控制台",
+      "perMonth": "/月",
+      "nameAndRole": "名称和角色",
+      "nameRule": "名称必须以小写字母开头，且只能包含小写字母、数字和连字符。",
+      "name": "名称",
+      "nameHint": "仅限小写字母、数字和连字符。",
+      "role": "角色",
+      "roleGeneral": "通用",
+      "roleBuild": "构建",
+      "controlPlane": "控制平面地址",
+      "controlPlaneHint": "新服务器连接此控制平面所用的主机和端口，默认端口为 9443。",
+      "allowSshInbound": "允许入站 SSH（可选；关闭与平台默认的无入站端口一致）",
+      "confirm": "确认",
+      "creating": "创建中...",
+      "create": "创建",
+      "summaryProvider": "服务商",
+      "summaryRegion": "区域",
+      "summarySize": "规格",
+      "summaryName": "名称",
+      "summaryRole": "角色",
+      "sshInbound": "入站 SSH",
+      "sshAllowed": "允许",
+      "sshOff": "关闭（默认）",
+      "creatingNode": "正在创建节点",
+      "creatingNodeBody": "这可能需要几分钟：服务器启动，必要时安装 Docker，然后注册到此控制平面。",
+      "viewNode": "查看节点",
+      "startOver": "重新开始",
+      "reviewRetry": "检查并重试",
+      "closeKeepsProvisioning": "关闭（继续预配）",
+      "provisionFailed": "预配失败。",
+      "inProgress": "进行中",
+      "stage": {
+        "creating": "正在创建服务器",
+        "booting": "启动中",
+        "enrolling": "注册中",
+        "ready": "就绪"
+      }
+    },
+    "ssh": {
+      "title": "正在通过 SSH 连接",
+      "progressBody": "这可能需要几分钟：连接、检测远程主机、必要时安装 Docker，然后注册到此控制平面。",
+      "done": "完成",
+      "tryAgain": "重试",
+      "closeKeepsProvisioning": "关闭（继续预配）",
+      "connectTitle": "通过 SSH 连接",
+      "header": "通过 SSH 安装节点代理，接管一台已有的机器。凭据仅用于本次安装，且从不保存。",
+      "host": "主机",
+      "port": "端口",
+      "username": "用户名",
+      "privateKey": "私钥",
+      "passphrase": "口令短语（可选）",
+      "password": "密码",
+      "credentialHint": "仅通过同一条已认证连接发送一次，且从不保存。",
+      "name": "名称",
+      "nameHint": "仅限小写字母、数字和连字符。",
+      "role": "角色",
+      "roleGeneral": "通用",
+      "roleBuild": "构建",
+      "controlPlane": "控制平面地址",
+      "controlPlaneHint": "被接管的机器连接此控制平面所用的主机和端口，默认端口为 9443。",
+      "back": "返回",
+      "connecting": "连接中...",
+      "connectAction": "连接",
+      "fillIn": "请填写用户、小写名称、凭据和控制平面地址。",
+      "detected": "已检测到",
+      "inProgress": "进行中",
+      "stage": {
+        "connecting": "正在连接",
+        "detecting": "正在检测主机",
+        "installing": "正在安装代理",
+        "enrolling": "注册中",
+        "ready": "就绪"
+      }
+    },
+    "stepSkipped": "此方式无需此步骤"
+  },
+  "companion": {
+    "title": "连接更多服务器",
+    "label": "连接更多服务器的方式"
+  },
+  "localHost": {
+    "description": "运行 Levelrail 本身的服务器。",
+    "online": "在线",
+    "usage": "当前用量",
+    "manage": "管理此服务器",
+    "updates": "更新",
+    "cleanup": "磁盘清理",
+    "status": "系统状态",
+    "amount": "{{used}} / {{total}}",
+    "memory": "内存",
+    "disk": "磁盘"
   }
 }

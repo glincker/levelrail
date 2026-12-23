@@ -1,0 +1,176 @@
+{
+  "title": "Homelab",
+  "description": "サーバー、NAS、ネットワーク、バックアップ。",
+  "checking": "確認中...",
+  "partial": "一部のデータを読み込めませんでした。",
+  "verdict": {
+    "critical": "今すぐ対応",
+    "warning": "要確認",
+    "unknown": "データ不足",
+    "ok": "すべて正常"
+  },
+  "counts": {
+    "critical_one": "重大 {{count}} 件",
+    "critical_other": "重大 {{count}} 件",
+    "warning_one": "警告 {{count}} 件",
+    "warning_other": "警告 {{count}} 件"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "サーバー",
+    "network": "ネットワーク"
+  },
+  "level": {
+    "ok": "正常",
+    "unknown": "不明",
+    "warning": "警告",
+    "critical": "重大"
+  },
+  "add": {
+    "open": "追加",
+    "server": "サーバーを追加",
+    "nas": "NAS を追加",
+    "share": "共有を追加",
+    "target": "バックアップ先を追加",
+    "device": "ネットワーク機器を追加"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: システムパーティション障害",
+      "hint": "今すぐバックアップし、ドライブを修復または交換してください",
+      "fix": "NAS を修復"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "ドライブが障害を報告しています",
+      "fix": "ドライブを確認"
+    },
+    "volume": {
+      "title": "{{volume}} の使用率は {{percent}}% です",
+      "hint": "空き容量を確保するか容量を追加してください",
+      "fix": "NAS を開く"
+    },
+    "noRedundancy": {
+      "title": "ドライブ1台、冗長性なし",
+      "hint": "ドライブが故障するとデータが失われます",
+      "fix": "バックアップ先を追加"
+    },
+    "nasReported": {
+      "title": "NAS が障害を報告しています",
+      "hint": "NAS からの報告",
+      "fix": "NAS を開く"
+    },
+    "unreachable": {
+      "title": "NAS の状態を読み取れません",
+      "hint": "電源、ネットワーク、SNMP を確認してください",
+      "fix": "接続を確認"
+    },
+    "notMonitored": {
+      "title": "NAS は監視されていません",
+      "hint": "状態は不明です",
+      "fix": "SNMPv3 を接続"
+    },
+    "serverOffline": {
+      "title": "サーバーがオフラインです",
+      "hint": "電源とネットワークを確認してください",
+      "fix": "サーバーを開く"
+    },
+    "serverCordoned": {
+      "title": "サーバーは新しいアプリを受け付けません",
+      "hint": "隔離 (cordon) されています",
+      "fix": "サーバーを開く"
+    },
+    "serverPending": {
+      "title": "サーバーの参加が完了していません",
+      "hint": "セットアップを完了してください",
+      "fix": "セットアップを完了"
+    },
+    "deviceOffline": {
+      "title": "デバイスがオフラインです",
+      "hint": "電源と配線を確認してください",
+      "fix": "管理画面を開く"
+    },
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "ボリュームの修復が必要です",
+      "fix": "NAS を開く"
+    }
+  },
+  "server": {
+    "online": "オンライン",
+    "offline": "オフライン",
+    "cordoned": "隔離中",
+    "pending": "保留中"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "disk": "ディスク"
+  },
+  "noData": "データなし",
+  "notLoaded": "読み込めませんでした。",
+  "online": "オンライン",
+  "offline": "オフライン",
+  "kind": {
+    "router": "ルーター",
+    "switch": "スイッチ",
+    "access_point": "アクセスポイント",
+    "iot": "IoT",
+    "other": "その他"
+  },
+  "noNas": "NAS はまだありません。",
+  "noServers": "サーバーはまだありません。",
+  "allServers": "すべてのサーバー",
+  "lastSeen": "最終確認",
+  "map": {
+    "title": "バックアップの対象と保存先",
+    "sources": "バックアップ対象のデータ",
+    "nowhere": "バックアップなし",
+    "protected": "{{total}} 件中 {{protected}} 件を保護済み",
+    "last": "最新のバックアップ",
+    "empty": "バックアップ対象はまだありません。",
+    "more_one": "他 {{count}} 件",
+    "more_other": "他 {{count}} 件",
+    "protect_one": "{{count}} 件を保護",
+    "protect_other": "{{count}} 件を保護",
+    "state": {
+      "verified": "復元テスト済み",
+      "unverified": "復元テスト未実施",
+      "never_ran": "未実行",
+      "failing": "前回のバックアップが失敗",
+      "unprotected": "バックアップなし"
+    },
+    "issue": {
+      "failing": "前回のバックアップが失敗しました",
+      "failingNas": "これらのコピーは障害のある NAS 上にあります",
+      "neverRan": "一度も実行されていないバックアップがあります",
+      "sameDisk": "サーバーと同じディスクのため、実質的なコピーではありません",
+      "unprotected": "バックアップの予定がなく、障害時に失われます",
+      "unused": "ここにはまだ何もコピーされていません"
+    },
+    "fix": {
+      "failing": "バックアップを修正",
+      "failingNas": "2 つ目の保存先を追加",
+      "neverRan": "バックアップを実行",
+      "sameDisk": "別の保存先を追加"
+    }
+  },
+  "noDevices": "ネットワーク機器はまだありません。",
+  "unknown": "未確認",
+  "device": {
+    "addTitle": "ネットワーク機器を追加",
+    "editTitle": "ネットワーク機器を編集",
+    "subtitle": "Levelrail は応答の有無を確認します。スキャンは行いません。",
+    "name": "名前",
+    "address": "アドレス",
+    "addressHint": "IP アドレスまたはホスト名。:ポート は任意です。",
+    "kind": "種類",
+    "admin_url": "管理画面の URL（任意）",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "remove": "削除",
+    "removeTitle": "{{name}} を削除しますか？",
+    "removeBody": "確認を停止します。機器自体には影響しません。",
+    "edit": "機器を編集"
+  }
+}

@@ -11,6 +11,7 @@ import {
 import { WhatChangedTimeline } from './WhatChangedTimeline'
 import { buttonVariants, Button } from './ui/button'
 import { Skeleton } from './ui/skeleton'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function Heading({ children }: { children: string }) {
   return (
@@ -160,10 +161,8 @@ export function InvestigationPanel({
                     <tbody>
                       {data.top_routes.map((r) => (
                         <tr key={r.route} className="border-t border-border">
-                          <td
-                            className="max-w-48 truncate py-1 font-mono text-xs"
-                            title={r.route}
-                          >
+                          <td className="max-w-48 truncate py-1 font-mono text-xs">
+                            <ClipReveal text={r.route} />
                             {r.route}
                           </td>
                           <td className="py-1 text-right">{r.requests}</td>

@@ -231,7 +231,8 @@
       "git": "Conecta GitHub para desplegar en cada push"
     },
     "url": {
-      "preview": "Sin un dominio definido, una aplicación recibe una dirección como {{url}}."
+      "preview": "Sin un dominio definido, una aplicación recibe una dirección como {{url}}.",
+      "previewLan": "Sin dominio, abra la app en su red en {{host}} con el puerto asignado."
     },
     "status": {
       "liveDetail": "{{name}} pasó su health check y está sirviendo tráfico.",
@@ -255,6 +256,12 @@
     "help": "Estos pasos hacen más seguro el servidor para usuarios reales. Ninguno bloquea tu primer despliegue.",
     "finished": "Pasos terminados ({{count}})"
   },
+  "nextRun": {
+    "title": "Próximos pasos para tu app",
+    "domain": "Añadir un dominio",
+    "backup": "Añadir un destino de copias de seguridad",
+    "alert": "Añadir una regla de alerta"
+  },
   "strip": {
     "title": "Pon tu primera aplicación en vivo",
     "live": "Tu aplicación está en vivo",
@@ -273,7 +280,9 @@
         "done": "Todas las comprobaciones pasan",
         "attention": "Requiere atención",
         "failed": "Una comprobación falló",
-        "working": "Revisando..."
+        "working": "Revisando...",
+        "error": "La comprobación del servidor no respondió",
+        "adminOnly": "Un administrador comprueba el servidor"
       },
       "domain": {
         "title": "Dirección",
@@ -324,7 +333,7 @@
   "quickstart": {
     "title": "Primer despliegue",
     "progress": "{{done}} de {{total}}",
-    "dismiss": "Ocultar inicio rápido",
+    "dismiss": "Ocultar para siempre",
     "skip": "Omitir",
     "unskip": "Deshacer",
     "optional": "Opcional",

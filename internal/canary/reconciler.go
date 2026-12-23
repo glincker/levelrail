@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -55,6 +56,8 @@ func (d *Dials) Get(app string) (Pair, bool) {
 type Store interface {
 	ListCanaryReleases(ctx context.Context) ([]store.CanaryRelease, error)
 	SetCanaryRelease(ctx context.Context, c store.CanaryRelease) error
+	SetCanaryStatusReason(ctx context.Context, service, image string, stageIndex int, reason string) (bool, error)
+	AdvanceCanaryStage(ctx context.Context, service, image string, fromStage, fromWeight, toStage, toWeight int) (bool, error)
 }
 
 // Stats reads cumulative per-upstream counters; ingress.RequestStats satisfies it.
@@ -67,6 +70,12 @@ type Stats interface {
 type Actions interface {
 	Promote(ctx context.Context, rel store.CanaryRelease) error
 	Rollback(ctx context.Context, rel store.CanaryRelease, reason string) error
+}
+
+// AdvanceGate is an optional Actions extension: a non-empty reason holds a staged
+// canary at its current weight (freeze, protection), so traffic never climbs while blocked.
+type AdvanceGate interface {
+	AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string
 }
 
 // Signals are the extra rollback inputs beyond edge traffic. Both are optional.
@@ -223,9 +232,23 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 	d := r.judgeNow(ctx, in)
 	switch d.Action {
 	case Advance:
+		if g, ok := r.actions.(AdvanceGate); ok {
+			if why := g.AdvanceBlocked(ctx, rel); why != "" {
+				// An operator pause (manual stage or a reason this gate did not write) must stay visible.
+				if rel.StatusReason == why || policyOf(rel).PauseFor(rel.StageIndex) == canarypolicy.ManualPause ||
+					(rel.StatusReason != "" && !strings.HasPrefix(rel.StatusReason, "held:")) {
+					return nil
+				}
+				// Reason only: a whole-row save would undo an operator weight or stage change made since the read.
+				if _, err := r.store.SetCanaryStatusReason(ctx, app, rel.Image, rel.StageIndex, why); err != nil {
+					return fmt.Errorf("canary: record hold %q: %w", app, err)
+				}
+				return nil
+			}
+		}
 		next := rel.StageIndex + 1
-		rel.StageIndex, rel.Weight, rel.StatusReason = next, policyOf(rel).Weight(next), ""
-		if err := r.store.SetCanaryRelease(ctx, rel); err != nil {
+		// Guarded on the stage and weight read this tick; if an operator changed it, the next tick rereads.
+		if _, err := r.store.AdvanceCanaryStage(ctx, app, rel.Image, rel.StageIndex, rel.Weight, next, policyOf(rel).Weight(next)); err != nil {
 			return fmt.Errorf("canary: advance %q: %w", app, err)
 		}
 		r.drop(app)

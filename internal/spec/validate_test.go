@@ -252,3 +252,12 @@ func TestValidateServiceName_RejectsControlPlaneNamespaces(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateNewAppNameRefusesCanarySuffix(t *testing.T) {
+	if err := ValidateNewAppName("x--canary"); err == nil {
+		t.Fatal("x--canary accepted")
+	}
+	if err := ValidateNewAppName("x-canary"); err != nil {
+		t.Fatalf("x-canary refused: %v", err)
+	}
+}

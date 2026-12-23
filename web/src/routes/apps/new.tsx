@@ -13,6 +13,8 @@ import {
   DeployLinkNotice,
 } from '../../components/newapp/DeployLinkForm'
 import { DeployLinkDialog } from '../../components/newapp/DeployLinkDialog'
+import { NodeTargetChip } from '../../components/NodeTargetChip'
+import { useNodeParam } from '../../hooks/useNodeParam'
 import { useDeployLinkPrefill } from '../../hooks/useDeployLinkPrefill'
 import { stringifySearch } from '../../lib/deployLink'
 import {
@@ -43,6 +45,7 @@ function NewAppPage() {
   const { t } = useTranslation('newApp')
   const search = Route.useSearch()
   const prefill = useDeployLinkPrefill(search)
+  const target = useNodeParam(search.node)
   const navigate = useNavigate({ from: '/apps/new' })
   const searchKey = JSON.stringify(search)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -122,8 +125,11 @@ function NewAppPage() {
           </p>
         </div>
       ) : null}
+      <NodeTargetChip target={target} />
       <NewAppWizard
         connectSlot={slot}
+        nodeId={target.status === 'ready' ? target.node.id : undefined}
+        placementPending={target.status === 'loading'}
         {...(prefill.active ? {} : { view, onView: setView })}
       />
       {linkOpen && !prefill.active ? (

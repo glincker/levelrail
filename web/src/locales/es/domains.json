@@ -171,13 +171,6 @@
     "none": "Ninguno",
     "noneHint": "Los dominios comodín y los servidores con dirección privada necesitan uno."
   },
-  "proxyManaged": {
-    "badge": "Administrado por tu proxy",
-    "line": "Certificado administrado por tu proxy (emitido por {{issuer}}, vence el {{date}}, se renueva automáticamente)",
-    "lineNoIssuer": "Certificado administrado por tu proxy (vence el {{date}}, se renueva automáticamente)",
-    "unknown": "Certificado administrado por tu proxy. Este servidor aún no lo ha visto: verifica la ruta en la página del proxy.",
-    "link": "Abrir la página del proxy"
-  },
   "acme": {
     "title": "Falló la solicitud del certificado",
     "renewalTitle": "Falló la renovación del certificado",
@@ -337,6 +330,7 @@
       "open": "Abrir {{domain}} en una pestaña nueva",
       "dnsRecord": "Mostrar registro DNS",
       "diagnose": "Diagnosticar",
+      "hideDiagnose": "Ocultar diagnóstico",
       "copy": "Copiar dominio",
       "copied": "Dominio copiado",
       "recheck": "Volver a comprobar el DNS",
@@ -430,264 +424,6 @@
       "expiry": "Caduca antes"
     }
   },
-  "proxyPicker": {
-    "title": "Proxy",
-    "description": "Elige qué proxy responde en los puertos 80 y 443. A los proveedores administrados se les escriben y recargan los archivos de rutas por ti. Los proveedores manuales muestran la configuración que debes agregar tú.",
-    "choose": "Proveedor de proxy",
-    "loadFailed": "No se pudo leer el estado del proxy.",
-    "retry": "Comprobar de nuevo",
-    "detected": "Detectado",
-    "provider": {
-      "embedded": "Caddy integrado",
-      "traefik": "Traefik",
-      "nginx": "nginx",
-      "caddy": "Caddy (externo)",
-      "haproxy": "HAProxy"
-    },
-    "mode": {
-      "builtin": "Integrado",
-      "managed": "Administrado",
-      "manual": "Manual"
-    },
-    "embeddedBody": "El ingress propio de Levelrail sirve los puertos 80 y 443 y se encarga de los certificados. No se escribe nada en otro proxy.",
-    "useEmbedded": "Usar el ingress integrado",
-    "usingEmbedded": "Ingress integrado en uso",
-    "embeddedDone": "El enrutamiento ahora usa el ingress integrado. Se quitaron los archivos de rutas escritos en tu proxy.",
-    "embeddedFailed": "No se pudo cambiar al ingress integrado.",
-    "notDetected": "No se encontró este proxy en este servidor. Inícialo con los puertos 80 y 443 publicados y vuelve a comprobar.",
-    "manualBody": "Levelrail no modifica {{proxy}}. La simulación muestra la configuración para tus dominios, la agregas a mano y luego vuelves a comprobar.",
-    "managedBody": "Levelrail escribe un archivo de ruta por dominio en {{proxy}}, lo comprueba, recarga el proxy y verifica cada dominio por HTTPS.",
-    "dryRun": "Simulación",
-    "dryRunning": "Comprobando...",
-    "apply": "Aplicar y verificar",
-    "applying": "Aplicando...",
-    "recheck": "Volver a comprobar",
-    "applyDone": "Rutas aplicadas. Esperando a que tu proxy las tome.",
-    "applyFailed": "No se pudieron aplicar las rutas.",
-    "dryRunFailed": "La simulación encontró un problema.",
-    "manualNoApply": "Los proveedores manuales nunca se aplican automáticamente.",
-    "changes": {
-      "title": "Qué cambiaría",
-      "none": "Nada que cambiar. Las rutas ya están en su lugar.",
-      "manualTitle": "Agrega esto a tu proxy"
-    },
-    "inputs": {
-      "dir": "Directorio de rutas en este servidor",
-      "dirHint": "La carpeta de la que tu proxy lee los archivos de rutas. No se pudo detectar.",
-      "certDir": "Directorio de certificados dentro del contenedor del proxy",
-      "certDirHint": "Por ejemplo /etc/letsencrypt/live. No se pudo detectar."
-    },
-    "rejected": {
-      "title": "El proxy rechazó las rutas nuevas",
-      "body": "No se conservó nada: los archivos se revirtieron y tu proxy sigue sirviendo lo que tenía. Corrige el problema de abajo y vuelve a intentarlo."
-    },
-    "rootOnly": "Cambiar el proxy requiere una cuenta o un token root.",
-    "applyWaiting": "Aplicar y verificar se activa en cuanto se encuentre {{proxy}} en este servidor. Instálalo arriba, o vuelve a comprobar cuando esté en ejecución.",
-    "fixViaCli": "Corregir con la CLI"
-  },
-  "proxyMissing": {
-    "title": "{{proxy}} todavía no se está ejecutando en este servidor",
-    "looked": "Levelrail buscó un contenedor en ejecución que publique el puerto 80 o el 443 y use una imagen de {{proxy}}. No encontró ninguno.",
-    "foundOther": "Levelrail buscó un contenedor de {{proxy}} en los puertos 80 y 443 y encontró {{other}} en su lugar.",
-    "refusedTitle": "No se cambió nada",
-    "installed": "Proxy iniciado. Comprobando lo que detectó.",
-    "installFailed": "No se pudo iniciar el proxy.",
-    "install": {
-      "title": "Instalar e iniciar {{proxy}} por mí",
-      "body": "Levelrail inicia por ti un contenedor oficial de {{proxy}}, con los puertos 80 y 443 publicados. Primero ves el plan exacto.",
-      "unsupported": "La instalación automática solo está disponible para Traefik. {{proxy}} necesita certificados que tú proporcionas, así que inícialo tú o elige otra opción.",
-      "action": "Instalar e iniciar {{proxy}} por mí"
-    },
-    "builtin": {
-      "title": "Volver al Caddy integrado",
-      "body": "Vuelve al ingress que viene con este plano de control. Se conservan tus dominios y ajustes.",
-      "action": "Usar el Caddy integrado"
-    },
-    "elsewhere": {
-      "title": "Se ejecuta en otro lugar",
-      "body": "Tu proxy se ejecuta en otro host o con otro nombre. Escribe cómo acceder a él y vuelve a comprobar.",
-      "action": "Escribirlo a mano",
-      "hide": "Ocultar los campos"
-    },
-    "plan": {
-      "title": "Exactamente lo que va a pasar",
-      "image": "Imagen",
-      "container": "Contenedor",
-      "ports": "Puertos",
-      "restart": "Política de reinicio",
-      "mount": "Montaje",
-      "file": "Se escribe en {{path}}",
-      "safety": "Solo se crea este contenedor. Los contenedores que ya ejecutas nunca se detienen ni se eliminan, y ejecutarlo dos veces no crea un segundo contenedor.",
-      "confirm": "Confirmar e iniciar",
-      "installing": "Iniciando...",
-      "cancel": "Cancelar"
-    },
-    "manual": {
-      "body": "Estos valores predeterminados corresponden a una configuración estándar. Cambia lo que sea distinto en tu servidor.",
-      "save": "Guardar estos valores",
-      "saved": "Valores del proxy guardados. Vuelve a comprobar para buscarlo.",
-      "saveFailed": "No se pudieron guardar los valores del proxy.",
-      "fields": {
-        "container": "Nombre del contenedor",
-        "dynamic_dir": "Directorio de rutas en este servidor",
-        "entrypoint_http": "Entrypoint HTTP",
-        "entrypoint_https": "Entrypoint HTTPS",
-        "cert_resolver": "Resolver de certificados",
-        "upstream_host": "Host upstream"
-      },
-      "hints": {
-        "container": "El nombre del contenedor del proxy.",
-        "dynamic_dir": "La carpeta de la que tu proxy lee los archivos de rutas.",
-        "entrypoint_http": "El entrypoint que escucha en el puerto 80.",
-        "entrypoint_https": "El entrypoint que escucha en el puerto 443.",
-        "cert_resolver": "Déjalo vacío si el proxy no emite certificados.",
-        "upstream_host": "Cómo accede el proxy a este servidor, por ejemplo host.docker.internal."
-      },
-      "errors": {
-        "name": "Usa letras, números, puntos, guiones o guiones bajos.",
-        "absolute": "Escribe una ruta absoluta que empiece con /.",
-        "path": "Sin espacios ni .. en la ruta.",
-        "host": "Escribe un nombre de host o una dirección sin http://."
-      }
-    }
-  },
-  "proxySetup": {
-    "title": "Poner este dominio en vivo",
-    "description": "Tu proxy ya ocupa los puertos 80 y 443. Levelrail escribe las rutas que necesita y luego comprueba que lleguen el tráfico y un certificado.",
-    "unavailable": "La integración con proxy no está disponible en esta versión del servidor.",
-    "loadFailed": "No se pudo leer el estado del proxy. Se reintentará en la siguiente actualización.",
-    "steps": {
-      "detect": "Encontrar tu proxy",
-      "tls_upstream": "Dejar que el proxy se encargue de HTTPS",
-      "routes": "Escribir las rutas",
-      "dns": "Apuntar el DNS a este servidor",
-      "verify": "Comprobar el tráfico y el certificado"
-    },
-    "stepState": {
-      "done": "Listo",
-      "todo": "Pendiente",
-      "blocked": "Bloqueado",
-      "error": "Error",
-      "waiting": "En espera"
-    },
-    "waitingDetail": "esperando a que se encuentre tu proxy",
-    "setup": "Configurar el enrutamiento",
-    "settingUp": "Configurando...",
-    "setupDone": "Rutas escritas. Esperando a que tu proxy las tome.",
-    "setupFailed": "No se pudo configurar el enrutamiento.",
-    "confirm": {
-      "title": "¿Escribir las rutas en tu proxy?",
-      "directory": "Levelrail escribirá un archivo de ruta por dominio en {{dir}}. Tu proxy lee ese directorio por sí mismo, no se cambia nada más.",
-      "directoryUnknown": "No se detectó ningún directorio. Corrige primero lo que falta.",
-      "domainsLabel": "Dominios que reciben una ruta",
-      "noDomains": "Aún no hay dominios. Solo se escribe la ruta del panel cuando tiene un dominio.",
-      "submit": "Escribir rutas",
-      "cancel": "Cancelar"
-    },
-    "domains": {
-      "title": "Dominios",
-      "target": {
-        "app": "Aplicación {{app}}",
-        "dashboard": "Panel"
-      },
-      "state": {
-        "todo": "Aún sin configurar",
-        "handled": "Lo gestiona tu proxy",
-        "waiting": "Esperando el certificado",
-        "live": "En vivo",
-        "error": "Error"
-      },
-      "certificate": {
-        "expired": "{{issuer}}, venció el {{date}}",
-        "pending": "Certificado predeterminado del proxy, esperando la emisión",
-        "valid": "{{issuer}}, válido hasta el {{date}}",
-        "untrusted": "{{issuer}}, no confiable, válido hasta el {{date}}"
-      },
-      "checked": "Comprobado {{time}}",
-      "neverChecked": "Aún no se ha comprobado",
-      "verify": "Verificar",
-      "verifying": "Verificando...",
-      "verifyLive": "{{domain}} está en vivo.",
-      "verifyNotLive": "{{domain}} todavía no está en vivo.",
-      "verifyFailed": "No se pudo verificar {{domain}}.",
-      "lastError": "Último problema: {{error}}",
-      "makeLive": "Poner este dominio en vivo",
-      "summary": {
-        "ready": "Certificado listo",
-        "waiting": "Esperando que el proxy obtenga un certificado",
-        "waitingSince": "Esperando que el proxy obtenga un certificado (desde {{time}})",
-        "default": "El proxy sirve su certificado por defecto: no pudo obtener uno",
-        "unwired": "Ruta sin conectar",
-        "unreachable": "La ruta no responde"
-      },
-      "retry": "Reintentar solicitud de certificado",
-      "retrying": "Reintentando...",
-      "retryFailed": "No se pudo reintentar {{domain}}.",
-      "copy": "Copiar",
-      "copied": "Copiado"
-    },
-    "facts": {
-      "title": "Lo que Levelrail detectó",
-      "detectedBadge": "detectado",
-      "proxy": "Proxy",
-      "container": "Contenedor",
-      "image": "Imagen",
-      "ports": "Puertos publicados",
-      "directory": "Directorio de rutas",
-      "entrypointHttp": "Entrypoint HTTP",
-      "entrypointHttps": "Entrypoint HTTPS",
-      "resolver": "Resolver de certificados",
-      "upstream": "Host upstream",
-      "notFound": "no encontrado",
-      "missingTitle": "La configuración todavía no puede continuar",
-      "missingBody": "Levelrail no pudo leer esto de tu proxy. Agrégalo al proxy, o escríbelo en los ajustes del proxy, y luego actualiza.",
-      "kind": {
-        "traefik": "Traefik",
-        "nginx": "nginx",
-        "caddy": "Caddy",
-        "haproxy": "HAProxy",
-        "none": "Ninguno"
-      }
-    },
-    "none": {
-      "title": "No se detectó ningún proxy existente",
-      "body": "Si un proxy se ejecuta en un lugar que Levelrail no puede ver, configúralo a mano con la guía manual.",
-      "guide": "Abrir la guía manual"
-    },
-    "handledByProxy": "Lo gestiona tu proxy",
-    "byo": {
-      "disclosure": "Tengo mi propio certificado",
-      "hint": "Solo hace falta si compraste un certificado. De lo contrario, los certificados se emiten automáticamente.",
-      "uploaded": "Certificado propio",
-      "applied": "En uso",
-      "pending": "Pendiente",
-      "applyIssue": "El certificado subido está guardado pero no está en uso: {{issue}}",
-      "masterKeyFix": "Revisar ajustes de cifrado",
-      "expires": "vence el {{date}}",
-      "certLabel": "Certificado (PEM)",
-      "keyLabel": "Clave privada (PEM)",
-      "replaceHint": "Reemplaza por completo el certificado subido actualmente; no hay actualización parcial.",
-      "newHint": "Se usa en lugar de la emisión automática para este dominio, a partir de la siguiente pasada de reconciliación.",
-      "bothRequired": "Se necesitan tanto un certificado como una clave privada.",
-      "uploadedToast": "Certificado subido para {{domain}}.",
-      "uploadFailed": "Falló la subida del certificado.",
-      "upload": "Subir",
-      "uploading": "Subiendo...",
-      "revert": "Volver a TLS automático",
-      "revertTitle": "¿Volver {{domain}} a TLS automático?",
-      "revertBody": "El certificado subido se descarta de inmediato. Si la emisión automática no puede llegar a este dominio, HTTPS dejará de funcionar hasta que se suba o se emita un certificado nuevo.",
-      "cancel": "Cancelar",
-      "revertConfirm": "Volver",
-      "reverting": "Volviendo...",
-      "revertedToast": "{{domain}} volvió a TLS automático.",
-      "revertFailed": "No se pudo volver a TLS automático.",
-      "automatic": "TLS automático",
-      "add": "Añadir certificado",
-      "replace": "Reemplazar",
-      "close": "Cerrar",
-      "warnings": "Subido con advertencias"
-    }
-  },
   "ingressUpstream": {
     "bannerTitle": "Tu proxy se encarga de HTTPS",
     "bannerBody": "Esta instancia no solicita certificados. Apunta tus dominios al host del proxy, y el proxy termina TLS y reenvía a este ingress.",
@@ -696,7 +432,7 @@
     "switchHelp": "Actívalo cuando Traefik, nginx o Caddy ocupe los puertos 80 y 443. Entonces esta instancia nunca ejecuta ACME y genera los enlaces con el puerto público.",
     "acmeSkipped": "La emisión de certificados se guarda pero se omite mientras un proxy se encarga de HTTPS.",
     "portLabel": "Puerto HTTPS público",
-    "portHelp": "Si un proxy como Traefik o nginx reenvía a este ingress, escribe el puerto que usan los clientes (normalmente 443) para que los enlaces funcionen.",
+    "portHelp": "Si un proxy como Traefik o nginx reenvía a este ingress, escribe el puerto que usan los clientes (normalmente 443) para que los enlaces funcionen. Indica 443 si un router o NAS reenvía el 443 a un puerto propio del ingress. Vacío mantiene el puerto del ingress en las redirecciones.",
     "portInvalid": "Escribe un puerto entre 0 y 65535, o déjalo en blanco.",
     "switchHint": "Actívalo si Traefik, nginx o Caddy usan los puertos 80 y 443.",
     "portHint": "Detrás de un proxy, indica el puerto de los clientes (normalmente 443)."
@@ -785,7 +521,6 @@
     "saved": "Dominio base de las aplicaciones guardado",
     "invalid": "Escribe un nombre de host como apps.example.com.",
     "zoneChecking": "Buscando la zona en tu proveedor de DNS...",
-    "zoneFound": "Zona {{zone}} encontrada en {{provider}}",
     "zoneNotFound": "No hay una zona para este nombre en tu proveedor de DNS. Conecta primero un proveedor que la administre.",
     "noProvider": "Todavía no hay un proveedor de DNS conectado.",
     "noProviderAction": "Conecta Cloudflare, Route53 o Google Cloud DNS abajo.",
@@ -942,7 +677,6 @@
     "removeConfirm": "Eliminar",
     "removing": "Eliminando...",
     "pageDescription": "Controles de tráfico de {{domain}}, con proxy a {{target}}. Los cambios se aplican en la siguiente pasada del ingress.",
-    "proxiesTo": "Hace proxy a",
     "doneLabel": "Listo"
   },
   "serverAddress": {
@@ -958,7 +692,7 @@
       "env": "De la configuración",
       "none": "Desconocida"
     },
-    "nat": "Esta dirección no está en ninguna interfaz de red de aquí, así que el servidor está detrás de un NAT o de una asignación de direcciones de la nube. Reenvía los puertos 80 y 443 a ella.",
+    "nat": "Esta dirección no está en ninguna interfaz de red de este equipo, así que el servidor está detrás de NAT o de una asignación de dirección en la nube. Redirige los puertos públicos 80 y 443 a los puertos que este servidor usa para el tráfico de las apps (en una instalación en NAS: 80 a 18080 y 443 a 18443). Los dominios servidos por un túnel no necesitan redirección.",
     "upstream": "Un proxy delante termina TLS. Apunta el DNS a ese proxy, no a este servidor.",
     "noneDetected": "No se detectó ninguna dirección pública. Defínela abajo para que las comprobaciones y los registros de DNS sean correctos.",
     "override": "Definir la dirección manualmente",
@@ -1120,7 +854,8 @@
       "refused": "refused",
       "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
       "failed": "TLS check failed: {{message}}"
-    }
+    },
+    "addAtProvider": "Añade este registro en tu proveedor de DNS."
   },
   "appLimits": {
     "title": "Tope de tamaño de solicitud",
@@ -1372,7 +1107,6 @@
     "routing": "Enrutamiento",
     "security": "Seguridad",
     "pages": "Páginas",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "Ruta de navegación",
     "back": "Dominios",
@@ -1931,5 +1665,27 @@
     "revoke": "Revocar",
     "revokeTitle": "¿Revocar el enlace de {{label}}?",
     "revokeConsequence": "Quien use este enlace pierde la sesión al instante."
+  },
+  "dashboardDomain": {
+    "title": "Dominio del panel",
+    "notSet": "Sin configurar",
+    "current": "Dirección actual",
+    "needs": "Apunta un registro DNS a este servidor y mantén abiertos los puertos 80 y 443.",
+    "set": "Configurar dominio del panel",
+    "change": "Cambiar",
+    "about": "La dirección con la que abres este panel de control.",
+    "field": "Dominio",
+    "invalid": "Introduce un nombre de dominio válido, por ejemplo panel.example.com.",
+    "save": "Guardar dominio",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "saved": "Dominio del panel guardado.",
+    "https": {
+      "issued": "HTTPS activo",
+      "pending": "HTTPS pendiente",
+      "off": "HTTPS desactivado",
+      "failed": "HTTPS con error"
+    },
+    "httpsSettings": "Ajustes de HTTPS"
   }
 }

@@ -77,12 +77,18 @@ export function NewAppWizard({
   connectSlot,
   view,
   onView,
+  nodeId,
+  placementPending = false,
 }: {
   initial?: WizardInitial
   connectSlot?: HTMLElement | null
   /** URL-held state for deep links; without it the wizard keeps its own. */
   view?: NewAppView
   onView?: SetNewAppView
+  /** Server picked before the wizard opened, e.g. from the Add server finish step. */
+  nodeId?: string
+  /** The linked server is still resolving; deploying now would place automatically. */
+  placementPending?: boolean
 } = {}) {
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
@@ -123,7 +129,12 @@ export function NewAppWizard({
 
   const deploy = useMutation({
     mutationFn: (job: DeployJob) =>
-      applyNewApp(job.analysis, job.source, job.edits, job.resume),
+      applyNewApp(
+        job.analysis,
+        job.source,
+        nodeId ? { ...job.edits, nodeId } : job.edits,
+        job.resume,
+      ),
     onSuccess: (result) => {
       clearImportDraft()
       clearDraftsByPrefix('repo-')
@@ -307,6 +318,7 @@ export function NewAppWizard({
           ) : null}
           <div className={analyze.isPending ? 'hidden' : undefined}>
             <SourceStep
+              nodeId={nodeId}
               connectSlot={connectSlot}
               busy={analyze.isPending}
               error={analyze.isError ? analyze.error.message : null}
@@ -373,6 +385,7 @@ export function NewAppWizard({
           analysis={analysis}
           edits={edits}
           deploying={deploy.isPending}
+          blocked={placementPending}
           failure={failure}
           onBack={() => {
             setStep('findings')

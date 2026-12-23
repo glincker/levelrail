@@ -30,5 +30,15 @@
   "moved": "Proyecto \"{{name}}\" movido.",
   "noTeams": "Aún no hay equipos. Crea uno primero en Ajustes.",
   "teamLabel": "Equipo:",
-  "teamNone": "ninguno"
+  "teamNone": "ninguno",
+  "activityTitle": "Actividad del proyecto",
+  "activityEmpty": "Sin cambios recientes en este proyecto.",
+  "activityEmptyAction": "Abrir una app",
+  "activityFilter": "Filtrar actividad",
+  "activityAll": "Todo",
+  "activityDeploys": "Despliegues",
+  "activityConfig": "Configuración",
+  "activityMore": "Cargar más",
+  "activityError": "No se pudo cargar la actividad.",
+  "activityLoading": "Cargando actividad"
 }

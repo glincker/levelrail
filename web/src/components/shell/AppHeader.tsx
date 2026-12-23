@@ -19,6 +19,7 @@ import { StatusChip } from './StatusChip'
 import { isMacPlatform } from '@/lib/platform'
 import { usePageTitle } from './pageTitleStore'
 import { useMainScrolled } from './useMainScrolled'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const isMac = isMacPlatform()
 
@@ -42,13 +43,13 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
         <div
           aria-hidden="true"
           data-slot="bar-surface"
-          className="absolute inset-0 origin-top border-b border-border bg-background transition-transform duration-150 group-data-[scrolled=true]/bar:@6xl:scale-y-90 motion-reduce:transition-none"
+          className="absolute inset-0 border-b border-border bg-background transition-shadow duration-150 group-data-[scrolled=true]/bar:shadow-sm motion-reduce:transition-none"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 shadow-header transition-opacity duration-150 not-group-data-[scrolled=true]/bar:opacity-0 motion-reduce:transition-none"
         />
-        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0 @6xl:transition-transform @6xl:duration-150 motion-reduce:transition-none group-data-[scrolled=true]/bar:@6xl:-translate-y-1">
+        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0">
           <SidebarTrigger
             className="-ml-1 @max-md:size-10"
             aria-label={t('shell.toggleSidebar')}
@@ -68,13 +69,14 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           >
             <SearchGlassIcon size="1.4em" />
             <span className="hidden flex-1 truncate text-left @xl:inline">
+              <ClipReveal text={t('shell.search.placeholder')} />
               {t('shell.search.placeholder')}
             </span>
             <span className="hidden @xl:inline-flex">
               <Kbd keys={[isMac ? '⌘' : 'Ctrl', 'K']} />
             </span>
           </Button>
-          <div className="order-last w-full empty:hidden @max-md:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0">
+          <div className="order-last w-full empty:hidden max-sm:hidden @max-md:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0">
             <ScopePicker />
           </div>
           {pageTitle ? (
@@ -86,7 +88,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
             </span>
           ) : null}
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <div className="flex shrink-0 items-center gap-2 @max-md:hidden @xl:gap-2.5">
+            <div className="flex shrink-0 items-center gap-2 max-sm:hidden @max-md:hidden @xl:gap-2.5">
               <LazyTeamSwitcher />
               <CliStatusBadge />
             </div>

@@ -622,16 +622,30 @@ func (c *Client) GetDeployApproval(ctx context.Context, id string) (DeployApprov
 // Fails with 403 if the caller is the same actor who requested it, or
 // 409 if it's no longer pending (already decided, or expired).
 func (c *Client) ApproveDeployApproval(ctx context.Context, id string) (DeployApprovalDecisionResult, error) {
+	return c.ApproveDeployApprovalWithProof(ctx, id, nil)
+}
+
+// ApproveDeployApprovalWithProof is ApproveDeployApproval with an optional step-up proof.
+func (c *Client) ApproveDeployApprovalWithProof(ctx context.Context, id string, proof *StepUpProof) (DeployApprovalDecisionResult, error) {
 	var out DeployApprovalDecisionResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/approve", nil, &out)
+	var body any
+	if proof != nil {
+		body = ApproveDeployApprovalRequest{StepUp: proof}
+	}
+	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/approve", body, &out)
 	return out, err
 }
 
 // RejectDeployApproval calls POST /api/v1/deploy-approvals/{id}/reject:
 // records the decision, the app's desired state is left untouched.
 func (c *Client) RejectDeployApproval(ctx context.Context, id, reason string) (DeployApprovalResource, error) {
+	return c.RejectDeployApprovalWithProof(ctx, id, reason, nil)
+}
+
+// RejectDeployApprovalWithProof is RejectDeployApproval with an optional step-up proof.
+func (c *Client) RejectDeployApprovalWithProof(ctx context.Context, id, reason string, proof *StepUpProof) (DeployApprovalResource, error) {
 	var out DeployApprovalResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/reject", RejectDeployApprovalRequest{Reason: reason}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/reject", RejectDeployApprovalRequest{Reason: reason, StepUp: proof}, &out)
 	return out, err
 }
 
@@ -1011,6 +1025,16 @@ type DeleteAppResult struct {
 	Error   string `json:"error,omitempty"`
 	// WillNotRestore names credential categories an undo cannot bring back.
 	WillNotRestore []string `json:"will_not_restore,omitempty"`
+	// VolumesKept names the data a delete_data delete could not remove.
+	VolumesKept []KeptVolume `json:"volumes_kept,omitempty"`
+}
+
+// KeptVolume mirrors internal/api's keptVolume.
+type KeptVolume struct {
+	Name     string `json:"name"`
+	NodeID   string `json:"node_id,omitempty"`
+	NodeName string `json:"node_name,omitempty"`
+	Reason   string `json:"reason"`
 }
 
 // DeleteAppResult calls DELETE /api/v1/apps/{name} and reports whether
@@ -1254,11 +1278,33 @@ func (c *Client) StartDatabase(ctx context.Context, name string) (DatabaseResour
 
 // DeleteDatabase calls DELETE /api/v1/databases/{name}.
 func (c *Client) DeleteDatabase(ctx context.Context, name string, force bool) error {
+	_, err := c.DeleteDatabaseDetaching(ctx, name, force)
+	return err
+}
+
+// DatabaseDetach is what a forced delete did to the apps using the database.
+type DatabaseDetach struct {
+	Apps []string
+	// Failed is the number of apps not detached, "unknown", or empty.
+	Failed string
+}
+
+// DeleteDatabaseDetaching is DeleteDatabase that also returns what a forced delete detached.
+func (c *Client) DeleteDatabaseDetaching(ctx context.Context, name string, force bool) (DatabaseDetach, error) {
 	path := "/api/v1/databases/" + PathEscape(name)
 	if force {
 		path += "?force=true"
 	}
-	return c.do(ctx, http.MethodDelete, path, nil, nil)
+	h, err := c.doHeaders(ctx, http.MethodDelete, path, nil, nil)
+	return databaseDetach(h), err
+}
+
+func databaseDetach(h http.Header) DatabaseDetach {
+	d := DatabaseDetach{Failed: h.Get("X-Detach-Failed")}
+	if v := h.Get("X-Detached-Apps"); v != "" {
+		d.Apps = strings.Split(v, ",")
+	}
+	return d
 }
 
 // ListDatabaseEngines calls GET /api/v1/database-engines: every engine
@@ -1401,6 +1447,52 @@ func (c *Client) SetCloudflareTunnel(ctx context.Context, req UpdateCloudflareTu
 func (c *Client) DisconnectCloudflareTunnel(ctx context.Context) (CloudflareTunnelResource, error) {
 	var out CloudflareTunnelResource
 	err := c.do(ctx, http.MethodDelete, "/api/v1/settings/cloudflare-tunnel", nil, &out)
+	return out, err
+}
+
+// CheckCloudflareTunnelHostname calls POST /api/v1/settings/cloudflare-tunnel/check.
+func (c *Client) CheckCloudflareTunnelHostname(ctx context.Context, hostname string) (CloudflareTunnelCheck, error) {
+	var out CloudflareTunnelCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/cloudflare-tunnel/check", map[string]string{"hostname": hostname}, &out)
+	return out, err
+}
+
+// GetCloudflareTunnelRoutes calls GET /api/v1/settings/cloudflare-tunnel/routes.
+func (c *Client) GetCloudflareTunnelRoutes(ctx context.Context) ([]CloudflareTunnelLoggedRoute, error) {
+	var out struct {
+		Routes []CloudflareTunnelLoggedRoute `json:"routes"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/cloudflare-tunnel/routes", nil, &out)
+	return out.Routes, err
+}
+
+// PublishApp calls POST /api/v1/domains/publish; applying needs step-up.
+func (c *Client) PublishApp(ctx context.Context, req PublishAppRequest) (PublishApp, error) {
+	var out PublishApp
+	err := c.do(ctx, http.MethodPost, "/api/v1/domains/publish", req, &out)
+	return out, err
+}
+
+// UnpublishApp calls POST /api/v1/domains/unpublish.
+func (c *Client) UnpublishApp(ctx context.Context, appID, hostname string, dryRun bool) (PublishApp, error) {
+	var out PublishApp
+	err := c.do(ctx, http.MethodPost, "/api/v1/domains/unpublish", map[string]any{"app_id": appID, "hostname": hostname, "dry_run": dryRun}, &out)
+	return out, err
+}
+
+// ListPublished calls GET /api/v1/domains/published for one app.
+func (c *Client) ListPublished(ctx context.Context, appID string) ([]PublishedHost, error) {
+	var out struct {
+		Published []PublishedHost `json:"published"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/domains/published?app_id="+url.QueryEscape(appID), nil, &out)
+	return out.Published, err
+}
+
+// SetDashboardTunnel calls POST /api/v1/settings/dashboard-tunnel; applying needs step-up.
+func (c *Client) SetDashboardTunnel(ctx context.Context, req DashboardTunnelRequest) (DashboardTunnel, error) {
+	var out DashboardTunnel
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/dashboard-tunnel", req, &out)
 	return out, err
 }
 
@@ -3113,12 +3205,15 @@ func (c *Client) DeleteNetworkShare(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, networkSharePath(id), nil, nil)
 }
 
-// TestNetworkShare calls POST /api/v1/network-shares/{id}/test: dials
-// the share's host on its protocol's standard port to confirm it's
-// reachable. This is a reachability check only, never an authentication
-// check.
-func (c *Client) TestNetworkShare(ctx context.Context, id string) error {
-	return c.do(ctx, http.MethodPost, networkSharePath(id)+"/test", nil, nil)
+// TestNetworkShare calls POST /api/v1/network-shares/{id}/test. mounted is
+// true when the control plane really mounted the share, false when it could
+// only check that the host answers.
+func (c *Client) TestNetworkShare(ctx context.Context, id string) (mounted bool, err error) {
+	var out struct {
+		Mounted bool `json:"mounted"`
+	}
+	err = c.do(ctx, http.MethodPost, networkSharePath(id)+"/test", nil, &out)
+	return out.Mounted, err
 }
 
 // GetNetworkTopology calls GET /api/v1/network/topology: a read-only,
@@ -4327,8 +4422,13 @@ func (c *Client) ListOrphanedVolumes(ctx context.Context) ([]OrphanedVolumeResou
 // volumes, after the control plane re-confirms each one is still
 // genuinely orphaned.
 func (c *Client) CleanupOrphanedVolumes(ctx context.Context, names []string) (CleanupOrphanedVolumesResult, error) {
+	return c.CleanupOrphanedVolumesOn(ctx, "", names)
+}
+
+// CleanupOrphanedVolumesOn is CleanupOrphanedVolumes for the server nodeID.
+func (c *Client) CleanupOrphanedVolumesOn(ctx context.Context, nodeID string, names []string) (CleanupOrphanedVolumesResult, error) {
 	var out CleanupOrphanedVolumesResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/volumes/orphaned/cleanup", CleanupOrphanedVolumesRequest{Names: names}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/volumes/orphaned/cleanup", CleanupOrphanedVolumesRequest{Names: names, NodeID: nodeID}, &out)
 	return out, err
 }
 
@@ -4977,6 +5077,11 @@ func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
 // memory, so dumps past httpx.MaxDownload still work. It returns bytes written.
 func (c *Client) DownloadBackupTo(ctx context.Context, name, historyID string, w io.Writer) (int64, error) {
 	path := "/api/v1/databases/" + PathEscape(name) + "/backups/" + PathEscape(historyID) + "/download"
+	return c.downloadTo(ctx, path, w)
+}
+
+// downloadTo streams a GET response body into w, mapping non-2xx to an APIError.
+func (c *Client) downloadTo(ctx context.Context, path string, w io.Writer) (int64, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil) //nolint:gosec // c.baseURL is the operator-supplied API target
 	if err != nil {
 		return 0, fmt.Errorf("build request: %w", err)

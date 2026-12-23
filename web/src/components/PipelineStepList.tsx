@@ -1,19 +1,16 @@
+import { useTranslation } from 'react-i18next'
+import { copyText } from '@/lib/clipboard'
 import { LinkGlassIcon } from '@thesvg/ui-react'
-import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import type { PipelineJob } from '../types/pipelines'
 import { formatDuration, stepLink } from '../lib/pipelineStatus'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
-async function copyStepLink(job: string, step?: number) {
-  try {
-    await navigator.clipboard.writeText(
-      stepLink(window.location.href, job, step),
-    )
-    toast.add({ title: 'Link copied', type: 'success' })
-  } catch {
-    toast.add({ title: 'Could not copy the link', type: 'error' })
-  }
+async function copyStepLink(title: string, job: string, step?: number) {
+  await copyText(stepLink(window.location.href, job, step), undefined, {
+    title,
+  })
 }
 
 // One row per step with its status and duration. Picking a row narrows the
@@ -27,6 +24,7 @@ export function PipelineStepList({
   step?: number
   onPickStep: (step?: number) => void
 }) {
+  const { t } = useTranslation('pipelines')
   return (
     <ol className="divide-y divide-border rounded-lg border border-border text-sm">
       {job.steps.map((s) => {
@@ -46,15 +44,19 @@ export function PipelineStepList({
                 status={s.status}
                 className="size-5 shrink-0"
               />
-              <span className="truncate text-foreground">{s.name}</span>
+              <span className="truncate text-foreground">
+                <ClipReveal text={s.name} />
+                {s.name}
+              </span>
               <span className="text-xs text-muted-foreground">{s.kind}</span>
               {s.finally ? (
                 <span className="shrink-0 rounded-sm border border-border px-1 text-xs text-muted-foreground">
-                  finally
+                  {t('stepList.finally')}
                 </span>
               ) : null}
               {s.reason ? (
                 <span className="truncate text-xs text-muted-foreground">
+                  <ClipReveal text={s.reason} />
                   {s.reason}
                 </span>
               ) : null}
@@ -64,8 +66,10 @@ export function PipelineStepList({
             </button>
             <button
               type="button"
-              aria-label={`Copy link to step ${s.name}`}
-              onClick={() => void copyStepLink(job.key, s.index)}
+              aria-label={t('stepList.copyLink', { name: s.name })}
+              onClick={() =>
+                void copyStepLink(t('stepList.copied'), job.key, s.index)
+              }
               className="mr-1 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <LinkGlassIcon className="size-5" aria-hidden="true" />

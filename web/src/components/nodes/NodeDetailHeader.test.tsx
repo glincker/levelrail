@@ -25,7 +25,9 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: vi.fn() }),
 }))
 vi.mock('../CordonNodeDialog', () => ({ CordonNodeDialog: () => null }))
-vi.mock('../DrainNodeDialog', () => ({ DrainNodeDialog: () => null }))
+vi.mock('../DrainNodeDialog', () => ({
+  DrainNodeDialog: () => <button type="button">Drain</button>,
+}))
 vi.mock('./WakeButton', () => ({ WakeButton: () => null }))
 vi.mock('./DestroyServerAction', () => ({ DestroyServerAction: () => null }))
 vi.mock('../DeleteNodeDialog', () => ({ DeleteNodeDialog: () => null }))
@@ -52,6 +54,13 @@ describe('node detail', () => {
   it('uses the compact banner for a connected node', () => {
     render(<NodeDetailHeader node={node({})} />)
     expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
+  })
+
+  it('offers no drain on the control plane host', () => {
+    const { rerender } = render(<NodeDetailHeader node={node({})} />)
+    expect(screen.getByRole('button', { name: 'Drain' })).toBeTruthy()
+    rerender(<NodeDetailHeader node={node({ is_local: true })} />)
+    expect(screen.queryByRole('button', { name: 'Drain' })).toBeNull()
   })
 
   it('shows the fix button when the node is offline', () => {

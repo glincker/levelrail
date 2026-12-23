@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 // Matches internal/chaos.Result.
@@ -38,10 +38,14 @@ export async function fetchResilienceReport(
   return (await res.json()) as ResilienceReport
 }
 
-export function useResilienceReport() {
-  return useQuery({
+export function resilienceReportQueryOptions() {
+  return queryOptions({
     queryKey: ['resilience-report'],
     queryFn: ({ signal }) => fetchResilienceReport(signal),
     staleTime: 60_000,
   })
+}
+
+export function useResilienceReport() {
+  return useQuery(resilienceReportQueryOptions())
 }

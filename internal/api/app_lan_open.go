@@ -597,7 +597,7 @@ func (rt *Router) auditLANOpenExpired(ctx context.Context, o store.AppLANOpen) {
 	}
 }
 
-// RunLANOpenSweeper sweeps once at boot, so openings that expired while down close at once, then on an interval.
+// RunLANOpenSweeper sweeps once at boot, so openings that expired while down close at once, then on an interval. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunLANOpenSweeper(ctx context.Context) error {
 	interval := lanOpenSweepDefault
 	if v, err := time.ParseDuration(os.Getenv(envLANOpenSweepInterval)); err == nil && v > 0 {
@@ -610,5 +610,6 @@ func (rt *Router) RunLANOpenSweeper(ctx context.Context) error {
 	if err := sweep(ctx); err != nil {
 		rt.logger.Warn("api: lan open sweep failed", slog.String("error", err.Error()))
 	}
-	return footprint.Every(ctx, "lan open sweep", interval, rt.logger, sweep)
+	footprint.Schedule(ctx, "lan open sweep", interval, rt.logger, sweep)
+	return nil
 }

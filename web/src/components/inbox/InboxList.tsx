@@ -16,9 +16,11 @@ import type { InboxRow } from '../../lib/inboxManage'
 import { formatAge } from '../../lib/format'
 import { appListQueryOptions } from '../../queries/apps'
 import { databaseListQueryOptions } from '../../queries/databases'
+import { InboxAlertActions } from './InboxAlertActions'
 import { InboxRowAction } from './InboxRowAction'
 import { InboxRowLogo } from './InboxRowLogo'
 import { SignInDecision } from './SignInDecision'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SEVERITY_DOT: Record<InboxEntry['severity'], string> = {
   critical: 'bg-destructive',
@@ -170,7 +172,13 @@ function GroupRow({
         ) : (
           <ChevronRightGlassIcon size="1.4em" />
         )}
-        <span className="truncate font-medium">
+        <span
+          className="truncate font-medium"
+          title={t('page.group.label', {
+            title: head.title,
+            count: ids.length,
+          })}
+        >
           {t('page.group.label', { title: head.title, count: ids.length })}
         </span>
         <span className="shrink-0 text-xs text-muted-foreground">
@@ -262,6 +270,7 @@ function EntryRow({
                   e.read ? 'text-muted-foreground' : 'font-medium',
                 )}
               >
+                <ClipReveal text={e.title} />
                 {e.title}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
@@ -274,6 +283,11 @@ function EntryRow({
         {/* Keyed by entry so an armed confirm never carries to another row. */}
         <InboxRowAction key={e.id} entry={e} onDismiss={p.onDismiss} />
       </div>
+      {e.kind === 'alert' && !e.archived && !e.resolved ? (
+        <div className="px-3 pb-2.5 pl-12">
+          <InboxAlertActions key={e.id} entry={e} />
+        </div>
+      ) : null}
       {e.action?.type === 'signIn' && !e.archived ? (
         <div className="px-3 pb-2.5 pl-12">
           <SignInDecision id={e.action.approvalId} />

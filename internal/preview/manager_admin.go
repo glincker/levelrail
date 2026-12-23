@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 const (
@@ -505,20 +507,8 @@ func (m *Manager) Start(ctx context.Context) {
 	m.mu.Lock()
 	m.baseCtx = ctx
 	m.mu.Unlock()
-	go func() {
-		defer m.pool.closeAll()
-		m.Sweep(ctx)
-		t := time.NewTicker(m.cfg.SweepInterval)
-		defer t.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-				m.Sweep(ctx)
-			}
-		}
-	}()
+	context.AfterFunc(ctx, m.pool.closeAll)
+	footprint.After(ctx, 0, m.cfg.SweepInterval, m.Sweep)
 }
 
 // Summary is the app-level status shown in the UI and CLI.

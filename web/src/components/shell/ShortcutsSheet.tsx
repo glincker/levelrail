@@ -10,7 +10,7 @@ import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { isFeatureLocked } from '@/lib/experimental'
 import { useRouteAvailable } from '@/lib/routeAvailability'
 import { DEPLOYMENT_SHORTCUTS } from '@/lib/deploymentsKeyboard'
-import { GO_TARGETS, OPEN_CLI_KEY } from '@/lib/shortcuts'
+import { CANVAS_SHORTCUTS, GO_TARGETS, OPEN_CLI_KEY } from '@/lib/shortcuts'
 
 interface Row {
   keys: string[]
@@ -73,6 +73,12 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
     { keys: ['x'], label: t('shortcutsSheet.selectRow') },
     { keys: ['Enter'], label: t('shortcutsSheet.openRow') },
   ]
+  const canvasRows: Row[] = CANVAS_SHORTCUTS.map((s) => ({
+    keys: s.keys.map((k) =>
+      k === 'Arrows' ? t('shortcutsSheet.keyArrows') : k,
+    ),
+    label: t(`shortcutsSheet.${s.labelKey}`),
+  }))
   const deployRows: Row[] = DEPLOYMENT_SHORTCUTS.map((s) => ({
     keys: s.keys,
     label: s.label,
@@ -88,6 +94,7 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
           <Group title={t('shortcutsSheet.groups.global')} rows={globalRows} />
           <Group title={t('shortcutsSheet.groups.goTo')} rows={goRows} />
           <Group title={t('shortcutsSheet.groups.lists')} rows={listRows} />
+          <Group title={t('shortcutsSheet.groups.canvas')} rows={canvasRows} />
           <Group
             title={t('shortcutsSheet.groups.deployments')}
             rows={deployRows}

@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Grid2x2GlassIcon,
@@ -14,19 +13,21 @@ import {
   type ViewMode,
 } from '../../lib/appsListView'
 
-const CHIP: Record<StatusBucket, { label: string; dot: string }> = {
-  running: { label: 'Running', dot: TONE.success.solid },
-  deploying: { label: 'Deploying', dot: TONE.warning.solid },
-  failing: { label: 'Failing', dot: TONE.danger.solid },
-  stopped: { label: 'Stopped', dot: TONE.neutral.solid },
-  asleep: { label: '', dot: TONE.info.solid },
+const CHIP_DOT: Record<StatusBucket, string> = {
+  running: TONE.success.solid,
+  deploying: TONE.warning.solid,
+  failing: TONE.danger.solid,
+  stopped: TONE.neutral.solid,
+  asleep: TONE.info.solid,
 }
 
-// Its own boundary, so a late namespace never blanks the whole chip row.
-function AsleepLabel() {
-  const { t } = useTranslation('appRows')
-  return t('status.asleep')
-}
+const CHIP_LABEL_KEY = {
+  running: 'statusChips.running',
+  deploying: 'statusChips.deploying',
+  failing: 'statusChips.failing',
+  stopped: 'statusChips.stopped',
+  asleep: 'status.asleep',
+} as const satisfies Record<StatusBucket, string>
 
 export function AppsStatusChips({
   counts,
@@ -38,6 +39,7 @@ export function AppsStatusChips({
   active: StatusFilter
   onChange: (next: StatusFilter) => void
 }) {
+  const { t } = useTranslation('appRows')
   // Only fleets that actually have a sleeping app get the extra chip.
   const buckets = STATUS_BUCKETS.filter(
     (b) => b !== 'asleep' || active === b || (counts?.asleep ?? 0) > 0,
@@ -45,11 +47,10 @@ export function AppsStatusChips({
   return (
     <div
       role="group"
-      aria-label="Filter by status"
+      aria-label={t('statusChips.filter')}
       className="flex flex-wrap items-center gap-2"
     >
       {buckets.map((bucket) => {
-        const chip = CHIP[bucket]
         const on = active === bucket
         return (
           <button
@@ -60,9 +61,9 @@ export function AppsStatusChips({
               onChange(on ? null : bucket)
             }}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm transition-colors duration-150',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 max-sm:min-h-8 pointer-coarse:min-h-10 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
               on
-                ? 'choice-active text-foreground'
+                ? 'border-state-accent bg-state-selected text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               counts?.[bucket] === 0 && !on && 'text-muted-foreground/70',
             )}
@@ -75,7 +76,7 @@ export function AppsStatusChips({
             ) : (
               <span
                 aria-hidden="true"
-                className={cn('size-2 rounded-full', chip.dot)}
+                className={cn('size-2 rounded-full', CHIP_DOT[bucket])}
               />
             )}
             {counts ? (
@@ -88,13 +89,7 @@ export function AppsStatusChips({
                 className="h-3.5 w-4 animate-pulse rounded bg-muted motion-reduce:animate-none"
               />
             )}
-            {bucket === 'asleep' ? (
-              <Suspense fallback={null}>
-                <AsleepLabel />
-              </Suspense>
-            ) : (
-              chip.label
-            )}
+            {t(CHIP_LABEL_KEY[bucket])}
           </button>
         )
       })}
@@ -109,6 +104,7 @@ export function ViewToggle({
   mode: ViewMode
   onChange: (next: ViewMode) => void
 }) {
+  const { t } = useTranslation('appRows')
   const btn = (value: ViewMode, label: string, icon: React.ReactNode) => (
     <button
       type="button"
@@ -118,7 +114,7 @@ export function ViewToggle({
         onChange(value)
       }}
       className={cn(
-        'rounded-md p-1.5 transition-colors',
+        'rounded-md p-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
         mode === value
           ? 'bg-muted text-foreground'
           : 'text-muted-foreground hover:text-foreground',
@@ -130,11 +126,19 @@ export function ViewToggle({
   return (
     <div
       role="group"
-      aria-label="View mode"
+      aria-label={t('viewToggle.label')}
       className="flex items-center gap-0.5 rounded-lg border border-border p-0.5"
     >
-      {btn('table', 'Table view', <Rows2GlassIcon className="size-5" />)}
-      {btn('grid', 'Card view', <Grid2x2GlassIcon className="size-5" />)}
+      {btn(
+        'table',
+        t('viewToggle.table'),
+        <Rows2GlassIcon className="size-5" />,
+      )}
+      {btn(
+        'grid',
+        t('viewToggle.card'),
+        <Grid2x2GlassIcon className="size-5" />,
+      )}
     </div>
   )
 }

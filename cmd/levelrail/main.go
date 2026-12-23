@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -134,6 +135,8 @@ const (
 )
 
 func main() {
+	// First, so the restricted link process never touches server state.
+	core.RunLinkChild(os.Args[1:])
 	if code, handled := bootArgsExit(os.Args[1:], os.Args[0], os.Stdout, os.Stderr); handled {
 		os.Exit(code)
 	}
@@ -312,9 +315,15 @@ func main() {
 // startDecisionEngine runs the optional external engine supervisor; with no engine configured it does nothing.
 func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 	cfg := core.LoadConfig(os.Getenv)
+	// The engine must outlive the signal so draining can use it; the supervisors only learn of it.
+	cfg.Shutdown = shutdown.Done()
+	linkCfg := core.LoadLinkConfig(os.Getenv, cfg)
+	linkCfg.Blocked = linkAdminConflict()
+	link := core.NewLinkSupervisor(linkCfg, dataDirFromEnv(), logger)
+	core.SetLinkRole(link)
 	if cfg.Mode == core.ModeOff {
 		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })
-		return func() { api.SetCoreStatusSource(nil) }
+		return func() { api.SetCoreStatusSource(nil); core.SetLinkRole(nil) }
 	}
 	exe, err := os.Executable()
 	if err != nil {
@@ -331,8 +340,6 @@ func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 		return cfg.Mode, core.Status{State: core.StateAbsent}
 	})
 	ctx, cancel := context.WithCancel(context.Background())
-	// The engine must outlive the signal so draining can use it; the supervisor only learns of it.
-	cfg.Shutdown = shutdown.Done()
 	done := make(chan struct{})
 	go func(cfg core.Config) {
 		defer close(done)
@@ -343,6 +350,9 @@ func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 		if cfg.Path == "" {
 			return
 		}
+		var linkDone sync.WaitGroup
+		defer linkDone.Wait()
+		linkDone.Go(func() { link.Run(ctx, cfg.Path) })
 		s := core.NewSupervisor(cfg, dataDirFromEnv(), logger)
 		sup.Store(s)
 		s.Run(ctx)
@@ -351,6 +361,7 @@ func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 		cancel()
 		<-done
 		core.Reset()
+		core.SetLinkRole(nil)
 		api.SetCoreDeliveryNote(nil)
 	}
 }

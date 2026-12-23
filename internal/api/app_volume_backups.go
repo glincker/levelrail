@@ -39,6 +39,15 @@ type volumeContinuousStore interface {
 	SetServiceVolumeContinuous(ctx context.Context, serviceName, volumeName string, on bool) error
 }
 
+// volumeBackupTargetID is the target already scheduled for a volume, or "".
+func (rt *Router) volumeBackupTargetID(ctx context.Context, service, volume string) (string, error) {
+	cfg, err := rt.serviceVolumeBackupSchedule.GetServiceVolumeBackupSchedule(ctx, service, volume)
+	if err != nil && !errors.Is(err, store.ErrServiceVolumeBackupNotFound) {
+		return "", fmt.Errorf("load volume backup schedule: %w", err)
+	}
+	return cfg.BackupTargetID, nil
+}
+
 // handleTriggerVolumeBackup starts a volume backup and returns once it is recorded and under way.
 func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Request) {
 	if rt.serviceVolumeBackupRunner == nil {
@@ -64,7 +73,12 @@ func (rt *Router) handleTriggerVolumeBackup(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger volume backup")
+	assigned, err := rt.volumeBackupTargetID(r.Context(), serviceName, volumeName)
+	if err != nil {
+		rt.internalError(w, "api: trigger volume backup: load schedule failed", err)
+		return
+	}
+	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger volume backup", assigned)
 	if !ok {
 		return
 	}
@@ -248,7 +262,12 @@ func (rt *Router) handleSetVolumeBackupSchedule(w http.ResponseWriter, r *http.R
 			return
 		}
 	}
-	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set volume backup schedule: load backup target failed") {
+	assigned, err := rt.volumeBackupTargetID(r.Context(), serviceName, volumeName)
+	if err != nil {
+		rt.internalError(w, "api: set volume backup schedule: load schedule failed", err)
+		return
+	}
+	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set volume backup schedule: load backup target failed", assigned) {
 		return
 	}
 

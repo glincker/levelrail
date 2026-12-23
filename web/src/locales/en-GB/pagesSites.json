@@ -3,5 +3,8 @@
     "state": {
       "canceled": "Cancelled"
     }
+  },
+  "domains": {
+    "dnsLeft": "{{domain}} was removed, but its DNS record is still in place. Delete it at your DNS provider."
   }
 }

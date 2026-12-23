@@ -46,6 +46,7 @@ import {
 } from '../../queries/inbox'
 import { useInboxEntries } from '../../queries/inboxFeed'
 import { InboxAction } from './InboxAction'
+import { entryApp } from './alertScope'
 
 const InboxList = lazy(() =>
   import('./InboxList').then((m) => ({ default: m.InboxList })),
@@ -63,7 +64,12 @@ function isTyping(target: EventTarget | null): boolean {
   )
 }
 
-export function InboxView() {
+interface InboxViewProps {
+  app?: string
+  onClearApp?: () => void
+}
+
+export function InboxView({ app, onClearApp }: InboxViewProps = {}) {
   const { t } = useTranslation('inbox')
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [archived, setArchived] = useState(false)
@@ -72,7 +78,16 @@ export function InboxView() {
   const [pick, setPick] = useState<SelectionState>(NO_SELECTION)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const lastUndo = useRef<(() => Promise<void>) | null>(null)
-  const { entries, isPending, hasMore, loadMore } = useInboxEntries(archived)
+  const {
+    entries: all,
+    isPending,
+    hasMore,
+    loadMore,
+  } = useInboxEntries(archived)
+  const entries = useMemo(
+    () => (app ? all.filter((e) => entryApp(e) === app) : all),
+    [all, app],
+  )
   const mark = useMarkInboxRead()
   const archive = useArchiveInbox()
   const del = useDeleteInbox()
@@ -182,7 +197,7 @@ export function InboxView() {
         <div
           role="group"
           aria-label={t('page.kindFilter')}
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap gap-1 max-sm:w-full max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0"
         >
           {(['all', ...INBOX_KINDS] as const).map((k) => (
             <Button
@@ -223,7 +238,11 @@ export function InboxView() {
           className="ml-auto"
           disabled={unread.length === 0 || mark.isPending}
           onClick={() => {
-            mark.mutate({ all: true, ids: unread.map((e) => e.id) })
+            mark.mutate(
+              app
+                ? { ids: unread.map((e) => e.id) }
+                : { all: true, ids: unread.map((e) => e.id) },
+            )
           }}
         >
           <CheckGlassIcon size="1.4em" />
@@ -235,6 +254,19 @@ export function InboxView() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        {app ? (
+          <Badge variant="outline" className="gap-1">
+            {t('page.appFilter', { name: app })}
+            <button
+              type="button"
+              aria-label={t('page.clearAppFilter', { name: app })}
+              className="inline-flex items-center justify-center rounded-full px-1 text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={onClearApp}
+            >
+              <span aria-hidden="true">x</span>
+            </button>
+          </Badge>
+        ) : null}
         <label className="flex items-center gap-2">
           <Checkbox
             aria-label={t('bulk.selectAll')}
@@ -287,10 +319,24 @@ export function InboxView() {
           icon={<InboxGlassIcon className="size-6" />}
           title={t(archived ? 'page.emptyArchivedTitle' : 'page.emptyTitle')}
           description={t(
-            archived ? 'page.emptyArchivedBody' : 'page.emptyBody',
+            app && hasMore
+              ? 'page.filteredMoreBody'
+              : archived
+                ? 'page.emptyArchivedBody'
+                : 'page.emptyBody',
           )}
           action={
-            archived ? undefined : (
+            app && hasMore ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  loadMore()
+                }}
+              >
+                {t('page.filteredLoadMore')}
+              </Button>
+            ) : archived ? undefined : (
               <Button
                 size="sm"
                 variant="outline"

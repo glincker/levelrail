@@ -12,13 +12,13 @@ The build did not follow the original phase plan in order. Parts of multi-node s
 
 ## Now, next, later
 
-Last updated 2026-11-20. Levelrail is v1.x and single node is production ready. Everything below is planned, not promised: quarters are targets, items can move or drop, and nothing here is a commitment to a date. Items marked planned have no shipped code unless the line says so.
+Last updated 2026-12-21. Levelrail is v1.x and single node is production ready. Everything below is planned, not promised: quarters are targets, items can move or drop, and nothing here is a commitment to a date. Items marked planned have no shipped code unless the line says so.
 
 ### Now (Q4 2026)
 
 Goal: move beta features to stable. Reliability and evidence first.
 
-- Real hosts: record real-host runs for the multi-node WireGuard mesh and cross-host transport, and a bare metal or VPS idle-footprint number. The mesh and cross-host transport are unverified outside fakes and local Docker daemons. Status: open, see [Open work](#open-work).
+- Real hosts: widen the multi-node runs and record a bare metal or VPS idle-footprint number. Join, mesh, a remote app and database moves ran on two real servers (2026-12-21); move downtime, drains, failure policies and three or more servers are not verified. Status: open, see [Open work](#open-work).
 - Public ACME: renewal close to expiry, DNS-01 wildcards and a deliberate failure against the production CA. Status: open, one live run against Let's Encrypt on a public VPS is recorded in the [runbook](/acme-verification-runbook).
 - Upgrade and downgrade testing across more releases with real data. Status: started, see [Upgrade safely](/upgrade-safely).
 - Stacks hardening: stacks are experimental behind `APP_EXPERIMENTAL=iac`, with drift, approvals and rollback built. Status: shipping in the 0.8 line, see the [changelog](/changelog) and [ADR 042](https://github.com/glincker/levelrail/blob/main/adr/042-stacks-and-revisions.md).
@@ -68,7 +68,7 @@ Phase 5 (chaos testing, upgrade and downgrade testing across versions, security 
 - Deploy strategies: rolling, recreate, blue-green. Rollback to retained images, deploy history, deploy comparison, and deterministic build-failure diagnosis.
 - Pre and post-deploy hooks. A failing pre-deploy hook blocks cutover and keeps the old container serving.
 - Git providers: GitHub (App flow, including GitHub Enterprise Server), GitLab, Bitbucket Cloud and Gitea, with HMAC-verified webhooks and webhook delivery history with replay. See [git integrations](/git-integrations).
-- [Preview environments](/previews) per pull request (opt-in), with optional ephemeral databases and PR status comments. See [deploy previews](/deploy-previews).
+- [Preview environments](/previews) per pull request (opt-in), with optional ephemeral databases and PR status comments. See [preview environments](/preview-environments).
 - Embedded Caddy ingress: automatic TLS (internal issuer by default, public ACME toggleable), zero-config `sslip.io` hostnames, per-domain bring-your-own certificates. See [domains and ingress](/domains-and-ingress).
 - Envelope-encrypted secrets with master-key rotation. See [security](/security).
 - Codespaces: a dev container config in `.devcontainer` for a one-click dev setup.
@@ -89,7 +89,7 @@ Phase 5 (chaos testing, upgrade and downgrade testing across versions, security 
 
 - Node-local metrics (15s resolution) and log store with full-text and JSON search, federated across nodes, and a Prometheus remote-read endpoint. Deploy markers appear on metric charts.
 - Crashloop detection with the last 200 log lines surfaced in the UI.
-- Alerting with 25 rule kinds and 18 notification channel kinds, with retries for transient failures and delivery history.
+- Alerting with 25 rule kinds and 20 notification channel kinds, with retries for transient failures and delivery history.
 - Attention list, [status page](/status-page), capacity forecast, right-sizing suggestions and certificate renewal visibility. See [observability](/observability).
 - Email providers with a primary and an optional backup that takes over automatically, provider templates, branding, and a credential reveal behind a password and two-factor check. See [email notifications](/email-notifications).
 - Monthly egress and cost caps per app and per project, with alerts at 50, 80 and 100 percent, a deploy guard with an audited override, a month-end forecast and a pause preview. See [spend caps](/spend-caps).
@@ -102,7 +102,7 @@ Phase 5 (chaos testing, upgrade and downgrade testing across versions, security 
 - Guided add-node flow with provider, region and zone auto-detect from cloud metadata, preflight checks with fixes, and provider-aware spread (beta, see [add a node anywhere](/add-node-anywhere)).
 - Manual placement, moving an app with its volumes, WireGuard mesh with cross-node service DNS, and distributed certificate storage.
 
-The join flow is verified across two real Docker daemons, but not across a real WAN. The mesh itself is not verified on real hosts. See [multi-node](/multi-node).
+Join, the mesh, a remote app and database moves have run on two real servers at different providers. See [what has been verified](/multi-node-quickstart#what-has-been-verified).
 
 ### Identity and access
 
@@ -144,7 +144,7 @@ These exist and are tested, but are gated or carry a beta label. See [feature st
 
 ## Open work
 
-The first items in [Now, next, later](#now-next-later) (real public ACME, multi-node on real hosts, upgrade and downgrade testing, load and failover numbers, template coverage) are open work too. Details that are not repeated there:
+The first items in [Now, next, later](#now-next-later) (real public ACME, wider multi-node runs, upgrade and downgrade testing, load and failover numbers, template coverage) are open work too. Details that are not repeated there:
 
 - Idle footprint on Linux: measured in a Docker Desktop container (not bare metal) with a harness and opt-in regression guard. A bare metal or VPS number is still open. See [performance](/performance).
 - Template coverage: a sample of the templates is deployed by e2e tests, not the whole catalog.

@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EmailBrandingCard } from './EmailBrandingCard'
 import settingsEn from '../../locales/en/settings.json'
+import settingsEmailEn from '../../locales/en/settingsEmail.json'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
@@ -12,7 +13,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['settings'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn } },
+  resources: { en: { settings: settingsEn, settingsEmail: settingsEmailEn } },
   interpolation: { escapeValue: false },
 })
 

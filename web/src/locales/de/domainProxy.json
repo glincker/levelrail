@@ -1,0 +1,279 @@
+{
+  "proxyManaged": {
+    "badge": "Von deinem Proxy verwaltet",
+    "line": "Zertifikat wird von deinem Proxy verwaltet (ausgestellt von {{issuer}}, läuft ab am {{date}}, wird automatisch erneuert)",
+    "lineNoIssuer": "Zertifikat wird von deinem Proxy verwaltet (läuft ab am {{date}}, wird automatisch erneuert)",
+    "unknown": "Zertifikat wird von deinem Proxy verwaltet. Dieser Server hat es noch nicht gesehen: Prüfe die Route auf der Proxy-Seite.",
+    "link": "Proxy-Seite öffnen"
+  },
+  "proxyPicker": {
+    "title": "Proxy",
+    "description": "Wähle, welcher Proxy auf den Ports 80 und 443 antwortet. Verwaltete Anbieter bekommen ihre Routendateien automatisch geschrieben und neu geladen. Manuelle Anbieter zeigen dir die Konfiguration, die du selbst ergänzen musst.",
+    "choose": "Proxy-Anbieter",
+    "loadFailed": "Der Proxy-Status konnte nicht gelesen werden.",
+    "retry": "Erneut prüfen",
+    "detected": "Erkannt",
+    "provider": {
+      "embedded": "Integriertes Caddy",
+      "traefik": "Traefik",
+      "nginx": "nginx",
+      "caddy": "Caddy (extern)",
+      "haproxy": "HAProxy"
+    },
+    "mode": {
+      "builtin": "Integriert",
+      "managed": "Verwaltet",
+      "manual": "Manuell"
+    },
+    "embeddedBody": "Der eigene Ingress von Levelrail bedient die Ports 80 und 443 und übernimmt die Zertifikate. Nichts wird in einen anderen Proxy geschrieben.",
+    "useEmbedded": "Integrierten Ingress verwenden",
+    "usingEmbedded": "Integrierter Ingress in Verwendung",
+    "embeddedDone": "Das Routing läuft jetzt über den integrierten Ingress. Routendateien, die in deinen Proxy geschrieben wurden, sind entfernt.",
+    "embeddedFailed": "Umstellung auf den integrierten Ingress war nicht möglich.",
+    "notDetected": "Dieser Proxy wurde auf diesem Server nicht gefunden. Starte ihn mit veröffentlichten Ports 80 und 443 und prüfe dann erneut.",
+    "manualBody": "Levelrail ändert {{proxy}} nicht. Der Testlauf zeigt dir die Konfiguration für deine Domains, du fügst sie von Hand hinzu und prüfst dann erneut.",
+    "managedBody": "Levelrail schreibt eine Routendatei pro Domain in {{proxy}}, prüft sie, lädt den Proxy neu und prüft jede Domain über HTTPS.",
+    "dryRun": "Testlauf",
+    "dryRunning": "Wird geprüft...",
+    "apply": "Anwenden und prüfen",
+    "applying": "Wird angewendet...",
+    "recheck": "Erneut prüfen",
+    "applyDone": "Routen angewendet. Es wird darauf gewartet, dass dein Proxy sie übernimmt.",
+    "applyFailed": "Die Routen konnten nicht angewendet werden.",
+    "dryRunFailed": "Der Testlauf hat ein Problem gefunden.",
+    "manualNoApply": "Manuelle Anbieter werden nie automatisch angewendet.",
+    "changes": {
+      "title": "Was sich ändern würde",
+      "none": "Nichts zu ändern. Die Routen sind bereits eingerichtet.",
+      "manualTitle": "Dies zu deinem Proxy hinzufügen"
+    },
+    "inputs": {
+      "dir": "Routenverzeichnis auf diesem Server",
+      "dirHint": "Der Ordner, aus dem dein Proxy Routendateien liest. Er konnte nicht erkannt werden.",
+      "certDir": "Zertifikatsverzeichnis im Proxy-Container",
+      "certDirHint": "Zum Beispiel /etc/letsencrypt/live. Es konnte nicht erkannt werden."
+    },
+    "rejected": {
+      "title": "Der Proxy hat die neuen Routen abgelehnt",
+      "body": "Nichts wurde übernommen: Die Dateien wurden zurückgerollt, und dein Proxy liefert weiterhin das aus, was er vorher hatte. Behebe das Problem unten und versuche es dann erneut."
+    },
+    "rootOnly": "Zum Ändern des Proxys brauchst du ein Root-Konto oder ein Root-Token.",
+    "applyWaiting": "Anwenden und prüfen wird aktiv, sobald {{proxy}} auf diesem Server gefunden wird. Installiere ihn oben oder prüfe erneut, sobald er läuft.",
+    "fixViaCli": "Über die CLI beheben"
+  },
+  "proxyMissing": {
+    "title": "{{proxy}} läuft auf diesem Server noch nicht",
+    "looked": "Levelrail hat nach einem laufenden Container gesucht, der Port 80 oder 443 veröffentlicht und ein {{proxy}}-Image verwendet. Es wurde keiner gefunden.",
+    "foundOther": "Levelrail hat nach einem {{proxy}}-Container auf den Ports 80 und 443 gesucht und stattdessen {{other}} gefunden.",
+    "refusedTitle": "Nichts wurde geändert",
+    "installed": "Proxy gestartet. Es wird geprüft, was erkannt wurde.",
+    "installFailed": "Der Proxy konnte nicht gestartet werden.",
+    "install": {
+      "title": "{{proxy}} für dich installieren und starten",
+      "body": "Levelrail startet für dich einen offiziellen {{proxy}}-Container mit veröffentlichten Ports 80 und 443. Du siehst vorher den genauen Plan.",
+      "unsupported": "Die automatische Installation ist nur für Traefik verfügbar. {{proxy}} braucht Zertifikate, die du selbst bereitstellst. Starte ihn daher selbst oder wähle eine andere Option.",
+      "action": "{{proxy}} für mich installieren und starten"
+    },
+    "builtin": {
+      "title": "Zurück zum integrierten Caddy",
+      "body": "Wechsle zurück zum Ingress, der mit dieser Steuerungsebene mitgeliefert wird. Deine Domains und Einstellungen bleiben erhalten.",
+      "action": "Integriertes Caddy verwenden"
+    },
+    "elsewhere": {
+      "title": "Er läuft woanders",
+      "body": "Dein Proxy läuft auf einem anderen Host oder unter einem anderen Namen. Gib an, wie er erreichbar ist, und prüfe dann erneut.",
+      "action": "Von Hand eingeben",
+      "hide": "Felder ausblenden"
+    },
+    "plan": {
+      "title": "Genau was passieren wird",
+      "image": "Image",
+      "container": "Container",
+      "ports": "Ports",
+      "restart": "Neustart-Richtlinie",
+      "mount": "Mount",
+      "file": "Geschrieben nach {{path}}",
+      "safety": "Es wird nur dieser Container erstellt. Container, die du bereits betreibst, werden nie gestoppt oder entfernt, und wenn du dies zweimal ausführst, entsteht kein zweiter Container.",
+      "confirm": "Bestätigen und starten",
+      "installing": "Wird gestartet...",
+      "cancel": "Abbrechen"
+    },
+    "manual": {
+      "body": "Diese Standardwerte entsprechen einer üblichen Einrichtung. Ändere, was auf deinem Server abweicht.",
+      "save": "Diese Werte speichern",
+      "saved": "Proxy-Werte gespeichert. Prüfe erneut, um nach ihm zu suchen.",
+      "saveFailed": "Die Proxy-Werte konnten nicht gespeichert werden.",
+      "fields": {
+        "container": "Containername",
+        "dynamic_dir": "Routenverzeichnis auf diesem Server",
+        "entrypoint_http": "HTTP-Entrypoint",
+        "entrypoint_https": "HTTPS-Entrypoint",
+        "cert_resolver": "Zertifikats-Resolver",
+        "upstream_host": "Upstream-Host"
+      },
+      "hints": {
+        "container": "Der Name des Proxy-Containers.",
+        "dynamic_dir": "Der Ordner, aus dem dein Proxy Routendateien liest.",
+        "entrypoint_http": "Der Entrypoint, der auf Port 80 lauscht.",
+        "entrypoint_https": "Der Entrypoint, der auf Port 443 lauscht.",
+        "cert_resolver": "Leer lassen, wenn der Proxy keine Zertifikate ausstellt.",
+        "upstream_host": "Wie der Proxy diesen Server erreicht, zum Beispiel host.docker.internal."
+      },
+      "errors": {
+        "name": "Verwende Buchstaben, Zahlen, Punkte, Bindestriche oder Unterstriche.",
+        "absolute": "Gib einen absoluten Pfad ein, der mit / beginnt.",
+        "path": "Keine Leerzeichen oder .. im Pfad.",
+        "host": "Gib einen Hostnamen oder eine Adresse ohne http:// ein."
+      }
+    }
+  },
+  "proxySetup": {
+    "title": "Diese Domain online schalten",
+    "description": "Dein Proxy belegt bereits die Ports 80 und 443. Levelrail schreibt die nötigen Routen und prüft dann, ob Traffic und ein Zertifikat ankommen.",
+    "unavailable": "Die Proxy-Integration ist in dieser Serverversion nicht verfügbar.",
+    "loadFailed": "Der Proxy-Status konnte nicht gelesen werden. Er wird beim nächsten Aktualisieren erneut versucht.",
+    "steps": {
+      "detect": "Deinen Proxy finden",
+      "tls_upstream": "HTTPS vom Proxy übernehmen lassen",
+      "routes": "Routen schreiben",
+      "dns": "DNS auf diesen Server zeigen lassen",
+      "verify": "Traffic und Zertifikat prüfen"
+    },
+    "stepState": {
+      "done": "Fertig",
+      "todo": "Offen",
+      "blocked": "Blockiert",
+      "error": "Fehler",
+      "waiting": "Wartet"
+    },
+    "waitingDetail": "wartet, bis dein Proxy gefunden wird",
+    "setup": "Routing einrichten",
+    "settingUp": "Wird eingerichtet...",
+    "setupDone": "Routen geschrieben. Es wird darauf gewartet, dass dein Proxy sie übernimmt.",
+    "setupFailed": "Das Routing konnte nicht eingerichtet werden.",
+    "confirm": {
+      "title": "Routen in deinen Proxy schreiben?",
+      "directory": "Levelrail schreibt eine Routendatei pro Domain nach {{dir}}. Dein Proxy liest dieses Verzeichnis selbstständig, sonst wird nichts geändert.",
+      "directoryUnknown": "Es wurde kein Verzeichnis erkannt. Behebe zuerst die fehlenden Punkte.",
+      "domainsLabel": "Domains, die eine Route erhalten",
+      "noDomains": "Noch keine Domains. Nur die Dashboard-Route wird geschrieben, wenn sie eine Domain hat.",
+      "submit": "Routen schreiben",
+      "cancel": "Abbrechen"
+    },
+    "domains": {
+      "title": "Domains",
+      "target": {
+        "app": "App {{app}}",
+        "dashboard": "Dashboard"
+      },
+      "state": {
+        "todo": "Noch nicht eingerichtet",
+        "handled": "Von deinem Proxy übernommen",
+        "waiting": "Wartet auf Zertifikat",
+        "live": "Online",
+        "error": "Fehler"
+      },
+      "certificate": {
+        "expired": "{{issuer}}, abgelaufen am {{date}}",
+        "pending": "Standardzertifikat des Proxys, wartet auf Ausstellung",
+        "valid": "{{issuer}}, gültig bis {{date}}",
+        "untrusted": "{{issuer}}, nicht vertrauenswürdig, gültig bis {{date}}"
+      },
+      "checked": "Geprüft {{time}}",
+      "neverChecked": "Noch nicht geprüft",
+      "verify": "Prüfen",
+      "verifying": "Wird geprüft...",
+      "verifyLive": "{{domain}} ist online.",
+      "verifyNotLive": "{{domain}} ist noch nicht online.",
+      "verifyFailed": "{{domain}} konnte nicht geprüft werden.",
+      "lastError": "Letztes Problem: {{error}}",
+      "makeLive": "Diese Domain online schalten",
+      "summary": {
+        "ready": "Zertifikat bereit",
+        "waiting": "Es wird darauf gewartet, dass der Proxy ein Zertifikat erhält",
+        "waitingSince": "Es wird darauf gewartet, dass der Proxy ein Zertifikat erhält (seit {{time}})",
+        "default": "Der Proxy liefert sein Standardzertifikat aus: Er konnte keins bekommen",
+        "unwired": "Route nicht verbunden",
+        "unreachable": "Route antwortet nicht"
+      },
+      "retry": "Zertifikatsanfrage wiederholen",
+      "retrying": "Wird wiederholt...",
+      "retryFailed": "{{domain}} konnte nicht erneut versucht werden.",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
+    },
+    "facts": {
+      "title": "Was Levelrail erkannt hat",
+      "detectedBadge": "erkannt",
+      "proxy": "Proxy",
+      "container": "Container",
+      "image": "Image",
+      "ports": "Veröffentlichte Ports",
+      "directory": "Routenverzeichnis",
+      "entrypointHttp": "HTTP-Entrypoint",
+      "entrypointHttps": "HTTPS-Entrypoint",
+      "resolver": "Zertifikats-Resolver",
+      "upstream": "Upstream-Host",
+      "notFound": "nicht gefunden",
+      "missingTitle": "Die Einrichtung kann noch nicht fortgesetzt werden",
+      "missingBody": "Levelrail konnte diese Werte nicht aus deinem Proxy lesen. Ergänze sie im Proxy oder trage sie in den Proxy-Einstellungen ein und lade dann neu.",
+      "kind": {
+        "traefik": "Traefik",
+        "nginx": "nginx",
+        "caddy": "Caddy",
+        "haproxy": "HAProxy",
+        "none": "Keiner"
+      }
+    },
+    "none": {
+      "title": "Kein bestehender Proxy erkannt",
+      "body": "Läuft ein Proxy an einem Ort, den Levelrail nicht sehen kann, richte ihn von Hand mit der Anleitung für die manuelle Einrichtung ein.",
+      "guide": "Manuelle Anleitung öffnen"
+    },
+    "handledByProxy": "Von deinem Proxy übernommen",
+    "byo": {
+      "disclosure": "Ich habe mein eigenes Zertifikat",
+      "hint": "Nur nötig, wenn du ein Zertifikat gekauft hast. Ansonsten werden Zertifikate automatisch ausgestellt.",
+      "uploaded": "Eigenes Zertifikat",
+      "applied": "In Verwendung",
+      "pending": "Ausstehend",
+      "applyIssue": "Das hochgeladene Zertifikat ist gespeichert, wird aber nicht verwendet: {{issue}}",
+      "masterKeyFix": "Verschlüsselungseinstellungen prüfen",
+      "expires": "läuft ab {{date}}",
+      "certLabel": "Zertifikat (PEM)",
+      "keyLabel": "Privater Schlüssel (PEM)",
+      "replaceHint": "Ersetzt das hochgeladene Zertifikat vollständig. Eine Teilaktualisierung gibt es nicht.",
+      "newHint": "Wird für diese Domain statt der automatischen Ausstellung verwendet, ab dem nächsten Abgleich.",
+      "bothRequired": "Sowohl ein Zertifikat als auch ein privater Schlüssel sind erforderlich.",
+      "uploadedToast": "Zertifikat für {{domain}} hochgeladen.",
+      "uploadFailed": "Das Hochladen des Zertifikats ist fehlgeschlagen.",
+      "upload": "Hochladen",
+      "uploading": "Wird hochgeladen...",
+      "revert": "Zurück zu automatischem TLS",
+      "revertTitle": "{{domain}} auf automatisches TLS zurücksetzen?",
+      "revertBody": "Das hochgeladene Zertifikat wird sofort verworfen. Kann die automatische Ausstellung diese Domain nicht erreichen, bricht HTTPS ab, bis ein neues Zertifikat hochgeladen oder ausgestellt wurde.",
+      "cancel": "Abbrechen",
+      "revertConfirm": "Zurücksetzen",
+      "reverting": "Wird zurückgesetzt...",
+      "revertedToast": "{{domain}} auf automatisches TLS zurückgesetzt.",
+      "revertFailed": "Zurücksetzen auf automatisches TLS war nicht möglich.",
+      "automatic": "Automatisches TLS",
+      "add": "Zertifikat hinzufügen",
+      "replace": "Ersetzen",
+      "close": "Schließen",
+      "warnings": "Mit Warnungen hochgeladen"
+    }
+  },
+  "servingPath": {
+    "label": "Weg vom Internet zur App",
+    "internet": "Internet",
+    "answers": "antwortet",
+    "answersRuns": "antwortet und führt die App aus",
+    "runs": "führt die App aus",
+    "app": "App",
+    "controlServer": "Steuerserver",
+    "unknownServer": "Unbekannter Server",
+    "offline": "Offline",
+    "remoteNote": "{{answering}} antwortet auf den Ports 80 und 443 und leitet Anfragen an {{server}} weiter."
+  }
+}

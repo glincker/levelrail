@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import type { TargetDraft, TargetMode } from '../../lib/standaloneDomain'
 import { useStandaloneCandidates } from '../../queries/standaloneDomains'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 const MODES: TargetMode[] = ['port', 'address', 'url', 'app', 'container']
 
@@ -80,11 +81,13 @@ export function StandaloneTargetPicker({
             size="sm"
             role="radio"
             aria-checked={draft.mode === m}
-            variant={draft.mode === m ? 'secondary' : 'outline'}
+            variant="outline"
+            className={draft.mode === m ? SELECTED_CHOICE : undefined}
             onClick={() => {
               set({ mode: m })
             }}
           >
+            <SelectedMark on={draft.mode === m} />
             {t(`standalone.targetMode.${m}`)}
           </Button>
         ))}

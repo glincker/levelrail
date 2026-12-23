@@ -16,6 +16,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { setStoredUsername } from '../lib/authStore'
 import { useAcceptTeamInvite } from '../queries/teams'
 
 interface AcceptTeamInviteSearch {
@@ -111,7 +112,9 @@ function AcceptTeamInvitePage() {
                     ? { token }
                     : { token, email, password, display_name: name },
                   {
-                    onSuccess: () => {
+                    onSuccess: (accepted) => {
+                      // Without this the route guard sends the new session to /login.
+                      if (!signedIn) setStoredUsername(accepted.email)
                       toast.add({ title: t('accept.joined'), type: 'success' })
                       void navigate({ to: '/' })
                     },

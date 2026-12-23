@@ -48,7 +48,6 @@
       "disabled": "Desativado",
       "expired": "Expirado"
     },
-    "connectionLimit": "limite {{count}}",
     "unlimited": "sem limite",
     "never": "Nunca",
     "protectedNote": "Função da plataforma, não pode ser alterada aqui",
@@ -129,6 +128,7 @@
     "expiredWaiting": "expirado, sendo removido"
   },
   "who": {
+    "loadFailed": "Não foi possível ler quem pode acessar este banco de dados: {{error}}",
     "tableLabel": "Quem pode acessar",
     "title": "Quem pode gerenciar este banco de dados",
     "description": "Pessoas e tokens nesta plataforma com permissões neste banco de dados, a partir das próprias permissões e das políticas de IAM.",

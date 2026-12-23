@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
+import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useGitSourcePlan } from '../queries/gitSourceConnect'
 import type { GitSourcePlanSuggestion } from '../queries/gitSourceConnect'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Typing a repo URL must not send one plan request per keystroke.
 const PLAN_DEBOUNCE_MS = 400
@@ -29,7 +30,7 @@ export function GitSourceSwitchPlan({
   if (plan.isLoading) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <LoaderGlassIcon className="size-4 animate-spin" />
+        <LevelrailLoader size="inline" decorative />
         {t('connect.planLoading')}
       </p>
     )

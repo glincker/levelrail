@@ -1,8 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
-import { useIsMobile } from '../../hooks/use-mobile'
 import { useLogStream } from '../../hooks/useLogStream'
 import { levelOf } from './logLevels'
 import { LogLevelTag } from '../LogLevelTag'
@@ -42,29 +39,15 @@ function TailBody({ appName }: { appName: string }) {
 
 export function LogsTail({ appName }: { appName: string }) {
   const { t } = useTranslation('appOverview')
-  const isMobile = useIsMobile()
-  const [override, setOverride] = useState<boolean | null>(null)
-  const open = override ?? !isMobile
 
+  // Always open: a collapsible tail would shift the page when toggled.
   return (
     <section
       aria-label={t('liveLogsLabel')}
       className="rounded-xl border border-border bg-card"
     >
       <div className="flex items-center justify-between px-3 py-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOverride(!open)}
-          className="flex items-center gap-1.5 text-sm font-medium"
-        >
-          {open ? (
-            <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
-          ) : (
-            <ChevronRightGlassIcon className="size-5" aria-hidden="true" />
-          )}
-          Live logs
-        </button>
+        <h2 className="text-sm font-medium">Live logs</h2>
         <Link
           to="/apps/$name/logs"
           params={{ name: appName }}
@@ -73,7 +56,7 @@ export function LogsTail({ appName }: { appName: string }) {
           Open logs
         </Link>
       </div>
-      {open ? <TailBody appName={appName} /> : null}
+      <TailBody appName={appName} />
     </section>
   )
 }

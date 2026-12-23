@@ -6,11 +6,7 @@
     "passwordNote": "Passwords are never shown here. Replace <password> with a credential from the Access page.",
     "internal": "From apps on this server",
     "public": "From the internet",
-    "copyUri": "Copy connection string",
-    "copyCommand": "Copy command",
-    "tunnelTitle": "No public port? Use a tunnel",
-    "tunnelBody": "The CLI opens a local port that relays to this database through the control plane. Nothing is exposed to the internet.",
-    "tunnelAfter": "The command prints a connection string for the local port. Add --launch to start psql, mysql or redis-cli automatically (set LEVELRAIL_DB_PASSWORD first)."
+    "copyCommand": "Copy command"
   },
   "connect": {
     "title": "Connect to {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// or rediss://. The password is stored encrypted and never shown again.",
       "pasteParsed": "Details filled in from the connection string. The password is taken from the string.",
       "orFields": "Or fill in the details yourself",
-      "hostLooksLike": "Looks like: {{hint}}",
       "docs": "{{provider}} connection docs",
       "caLink": "Download the {{provider}} CA bundle",
       "verifyNote": "Certificates are checked against the system roots.",
@@ -233,7 +228,9 @@
     "title": "Delete \"{{name}}\"?",
     "description": "This stops the database and removes it from Levelrail. Its data volume and backups in your storage destination are kept, so the data can still be recovered by an operator. Apps that connect to it will lose the connection.",
     "inUseTitle": "Apps still use this database",
-    "inUseDescription": "Delete anyway only if you have already moved or detached these apps.",
+    "inUseDescription": "Delete anyway detaches these apps from the database. Restart or redeploy them afterwards.",
+    "detached": "Detached from: {{apps}}.",
+    "detachFailed": "Apps not detached: {{failed}}. Check their environment settings.",
     "cancel": "Cancel",
     "confirm": "Delete database",
     "confirmAnyway": "Delete anyway",
@@ -328,10 +325,8 @@
     "started": "Major upgrade of \"{{name}}\" started.",
     "history": "Upgrade history",
     "empty": "No major upgrades yet.",
-    "colFrom": "From",
     "colTo": "To",
     "colStatus": "Status",
-    "colPhase": "Phase",
     "status": {
       "running": "Running",
       "succeeded": "Succeeded",
@@ -468,13 +463,7 @@
       "writesOn": "Writes enabled",
       "writeToggle": "Allow writes",
       "writeToggleHint": "Admin only. Runs one statement in a committed transaction and is recorded in the audit log.",
-      "writeConfirmTitle": "Allow write statements?",
-      "writeConfirmDescription": "Statements run in this console will change data in \"{{name}}\" and are committed immediately. Each one is recorded in the audit log. Type the database name to continue.",
-      "writeConfirmLabel": "Database name",
-      "writeConfirmAction": "Enable writes",
-      "writeDisable": "Back to read-only",
       "cancel": "Cancel",
-      "tabResults": "Results",
       "tabHistory": "History",
       "tabSaved": "Saved",
       "noResultsYet": "Run a statement to see results here.",
@@ -908,6 +897,7 @@
   "list": {
     "title": "Databases",
     "tableLabel": "Databases",
+    "cardTitle": "Databases",
     "count_one": "{{count}} database",
     "count_other": "{{count}} databases",
     "new": "New database",
@@ -962,7 +952,6 @@
     "delete": "Delete...",
     "stopToast": "Stopping \"{{name}}\".",
     "startToast": "Starting \"{{name}}\".",
-    "backToList": "Back to databases",
     "branch": "Branch"
   },
   "connection": {
@@ -1222,79 +1211,7 @@
     "submit": "Create database",
     "submitting": "Creating...",
     "created": "Database \"{{name}}\" is being created.",
-    "createdPartial": "Database \"{{name}}\" created, but size or backups could not be applied. Check its settings.",
     "dockerDown": "Docker is not responding on this server. Databases cannot be created until it is back.",
-    "placement": {
-      "title": "Where it runs",
-      "kinds": {
-        "local": {
-          "title": "This server",
-          "note": "Next to Levelrail"
-        },
-        "node": {
-          "title": "Existing node",
-          "note": "Already connected"
-        },
-        "cloud": {
-          "title": "New cloud node",
-          "note": "Create a server on a cloud"
-        },
-        "host": {
-          "title": "Any Linux host",
-          "note": "Datacenter or your own machine"
-        }
-      },
-      "local": "Runs on {{name}}, {{free}} free disk.",
-      "localNoDisk": "Runs on {{name}}. Free disk is not reported.",
-      "auto": "Auto pick",
-      "autoPick": "Would use {{name}}",
-      "autoNone": "No eligible node right now.",
-      "diskFree": "{{free}} free",
-      "diskUnknown": "disk not reported",
-      "load": "{{percent}}% load",
-      "workloads": "Workloads {{count}}",
-      "noNodes": "No other node is connected yet.",
-      "addNode": "Add a node",
-      "noCloud": "No cloud account is connected.",
-      "connectCloud": "Connect a cloud account",
-      "comingSoon": "Coming soon",
-      "connected": "Connected",
-      "notConnected": "Connect",
-      "region": "Region",
-      "size": "Size",
-      "pick": "Choose",
-      "estimate": "About {{price}} {{currency}} per month",
-      "noEstimate": "No price reported for this size.",
-      "spendNote": "Creating a cloud node costs money. You confirm the size and monthly estimate before anything is created.",
-      "combinedPending": "Creating the node and the database in one flow arrives in the next update. Add the node now, then create the database on it.",
-      "addCloudNode": "Add a cloud node",
-      "hostNote": "Run the install command on any Linux host with Docker. Once the node appears, create the database on it.",
-      "hostCommand": "Show install command",
-      "reasons": {
-        "offline": "Offline",
-        "cordoned": "Cordoned, not accepting new work",
-        "outdated": "Agent is out of date",
-        "failing": "Node is failing",
-        "noDocker": "Docker not available",
-        "lowDisk": "Low free disk"
-      },
-      "providers": {
-        "aws": "AWS",
-        "azure": "Azure",
-        "gcp": "Google Cloud",
-        "oracle": "Oracle Cloud",
-        "hetzner": "Hetzner",
-        "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
-      },
-      "summary": {
-        "local": "Will run on this server ({{name}}).",
-        "node": "Will run on {{name}}.",
-        "auto": "Auto pick: will run on {{name}}.",
-        "cloud": "Needs a new cloud node first. Add it, then create the database on it.",
-        "host": "Needs a node on your host first. Add it, then create the database on it."
-      }
-    },
     "commonEngines": "Common engines",
     "moreEngines": {
       "label": "More",

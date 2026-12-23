@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
   CircleCheckGlassIcon,
-  LoaderCircleGlassIcon,
   ServerGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
@@ -29,6 +28,7 @@ import {
 import { useMeshSettings } from '../queries/meshSettings'
 import { findNewNode, looksLikeMac } from '../lib/installAgent'
 import type { NodeResource } from '../types/nodeDetail'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type OsTab = 'linux' | 'macos'
 
@@ -52,11 +52,7 @@ function WaitingStatus({ joined }: Readonly<{ joined?: NodeResource }>) {
         </>
       ) : (
         <>
-          <LoaderCircleGlassIcon
-            aria-hidden="true"
-            size="1.4em"
-            className="animate-spin motion-reduce:animate-none"
-          />
+          <LevelrailLoader size="row" decorative />
           {t('installAgent.waiting')}
         </>
       )}

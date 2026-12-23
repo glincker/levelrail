@@ -27,6 +27,9 @@ func (rt *Router) doctorCheckTunnelOrigin(ctx context.Context) []doctorCheckReso
 		message, _, commands := splitFirewallNotice(notice)
 		c.Status, c.Message = doctorStatusWarn, message
 		c.Fix, c.DocsPath = strings.Join(commands, "\n"), "/cloudflare-tunnel#host-firewall"
+		if hostIsSynology() {
+			c.Message, c.Fix = dsmFirewallNotice, ""
+		}
 	}
 	return []doctorCheckResource{c}
 }

@@ -127,7 +127,7 @@ function TeamsSettingsPage() {
                 aria-selected={tm.id === team.id}
                 variant="outline"
                 size="sm"
-                className="aria-selected:border-foreground aria-selected:bg-muted"
+                className="aria-selected:border-state-accent aria-selected:bg-state-selected"
                 onClick={() => {
                   setSelected(tm.id)
                 }}

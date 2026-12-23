@@ -108,11 +108,14 @@ export function NodeSelectField({
             <SelectItem value={LOCAL_NODE_VALUE}>
               This control plane (local)
             </SelectItem>
-            {nodes.map((node) => (
-              <SelectItem key={node.id} value={node.id}>
-                {node.name}
-              </SelectItem>
-            ))}
+            {/* The control plane's own row is already the local item above. */}
+            {nodes
+              .filter((node) => !node.is_local)
+              .map((node) => (
+                <SelectItem key={node.id} value={node.id}>
+                  {node.name}
+                </SelectItem>
+              ))}
           </SelectContent>
         </Select>
       )}

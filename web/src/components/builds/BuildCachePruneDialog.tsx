@@ -4,6 +4,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { usePruneBuildCache } from '../../queries/buildCenter'
 import { sizeLabel } from './buildFormat'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 interface Props {
   node: string
@@ -71,9 +72,11 @@ export function BuildCachePruneDialog({ node, open, onOpenChange }: Props) {
               key={c.id}
               className="flex items-center justify-between gap-3 border-b border-border px-3 py-1.5 last:border-b-0"
             >
-              <span className="truncate text-xs">
-                {c.description || c.type}
-              </span>
+              <TruncatedText
+                as="span"
+                text={c.description || c.type}
+                className="truncate text-xs"
+              />
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                 {sizeLabel(c.size_bytes)}
               </span>

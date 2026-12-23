@@ -21,6 +21,7 @@ import {
   type SleepBulkItem,
   type SleepItemStatus,
 } from '../../queries/sleepBulk'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_STYLE: Record<SleepItemStatus, string> = {
   ready: 'text-foreground',
@@ -47,9 +48,11 @@ function PlanList({ items }: { items: SleepBulkItem[] }) {
           <span className="tabular-nums text-muted-foreground">
             {index + 1}.
           </span>
-          <span className="min-w-0 flex-1 truncate font-medium">
-            {item.name}
-          </span>
+          <TruncatedText
+            as="span"
+            text={item.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <span className="text-xs text-muted-foreground">
             {t(`kind.${item.kind}`)} · {t('step', { wave: item.wave })}
           </span>

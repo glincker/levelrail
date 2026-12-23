@@ -53,7 +53,10 @@
     "takenAt": "Erstellt",
     "warning": "Jede verknüpfte Datenbank wird in eine neue Datenbank wiederhergestellt und die Verknüpfungen der App werden auf die Kopien umgestellt. Die ursprünglichen Datenbanken werden nicht verändert, aber Schreibvorgänge seit diesem Deploy bleiben in ihnen zurück.",
     "loading": "Snapshots werden gesucht...",
+    "previewLoading": "Es wird geprüft, welche Schreibvorgänge zurückbleiben würden...",
+    "previewFailed": "Die Vorschau der zurückbleibenden Schreibvorgänge konnte nicht erstellt werden. Die Wiederherstellung behält trotzdem die ursprünglichen Datenbanken.",
     "reasonNoSnapshot": "Vor diesem Deploy wurde kein nutzbarer Snapshot erstellt.",
+    "noTarget": "Keine frühere Version zum Zurückrollen vorhanden",
     "reasonProtected": "Diese App liegt in einer geschützten Umgebung. Verwenden Sie das einfache Rollback und stellen Sie die Daten von Hand wieder her.",
     "reasonLoadFailed": "Die Snapshots für diese App konnten nicht geladen werden.",
     "cancel": "Abbrechen",
@@ -350,7 +353,6 @@
     "holdLabel": "Anfragen beim Aufwachen zurückhalten (Funktionsmodus)",
     "holdHelp": "Eine Anfrage, die eintrifft, während die App im Ruhezustand ist, wartet auf ihren Start und wird dann wiedergegeben. Verwenden Sie dies für API-Aufrufer; es gelten auch die Funktionslimits.",
     "holdAriaLabel": "Anfragen beim Aufwachen zurückhalten",
-    "badgeAsleep": "Im Ruhezustand",
     "fleetTitle": "Ruhende Apps",
     "fleetSummary": "{{sleeping}} von {{enabled}} Apps im Ruhezustand",
     "fleetEmpty": "Noch keine App geht bei Leerlauf in den Ruhezustand. Schalten Sie es im Tab Ruhezustand einer App ein, um ihren Speicher freizugeben, solange niemand zugreift.",
@@ -781,7 +783,19 @@
     "decided": "Über diese Anfrage wurde bereits entschieden oder sie ist abgelaufen.",
     "body": "Angefragt von {{name}}. Erst Ihre Auswahl ändert etwas.",
     "later": "Später",
-    "close": "Schließen"
+    "close": "Schließen",
+    "app": "App",
+    "environment": "Umgebung",
+    "askedBy": "Angefragt von",
+    "changes": "Änderung",
+    "done": "Fertig",
+    "stepUpReason": "Das Genehmigen eines Deploys für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
+    "change": {
+      "deploy": "{{image}} deployen",
+      "promote": "{{image}} promoten",
+      "delete_app": "Die App löschen",
+      "restore_app": "Die App wiederherstellen"
+    }
   },
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",
@@ -934,7 +948,6 @@
     "title": "Build-Runner",
     "description": "Wähle, wo diese App gebaut wird. Leer lassen, um der globalen Strategie zu folgen.",
     "node": "Build-Knoten",
-    "anyNode": "Beliebiger Build-Knoten",
     "labels": "Labels",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "An diesen Knoten binden",
@@ -1020,6 +1033,8 @@
     "config": "Konfiguration",
     "env": "Umgebung",
     "unchanged": "Keine Änderungen.",
+    "noChanges": "Keine Änderungen",
+    "copyValue": "Wert {{value}} kopieren",
     "none": "(keine)",
     "hidden": "Wert wird nicht angezeigt",
     "status": {
@@ -1085,5 +1100,17 @@
       "not_restored_yet": "Noch nicht wiederhergestellt",
       "window_too_short": "Zeitraum zu kurz"
     }
+  },
+  "promoteAll": {
+    "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
+    "contractWarning": "Env-Vertragswarnung: {{keys}}"
+  },
+  "lane": {
+    "title": "Wird gebaut",
+    "none": "Keine Deployments in Arbeit",
+    "count_one": "{{count}} Deployment in Arbeit",
+    "count_other": "{{count}} Deployments in Arbeit",
+    "progress": "Schrittfortschritt",
+    "cancel": "Abbrechen"
   }
 }

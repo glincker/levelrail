@@ -23,6 +23,7 @@ import type { ModelResource } from '../../types/models'
 import type { ExternalEndpoint } from '../../types/modelEndpoints'
 import { EndpointFix } from './EndpointFix'
 import { EndpointHealthBadge } from './EndpointHealthBadge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const NO_FALLBACK = 'none'
 const POSITIVE_INT = /^[1-9][0-9]*$/
@@ -207,9 +208,11 @@ export function ModelEndpointPanel({ model }: { model: ModelResource }) {
             <dt className="text-xs text-muted-foreground">
               {t('endpoint.health.upstream')}
             </dt>
-            <dd className="mt-0.5 truncate font-mono text-sm">
-              {endpoint.base_url}
-            </dd>
+            <TruncatedText
+              as="dd"
+              text={endpoint.base_url}
+              className="mt-0.5 truncate font-mono text-sm"
+            />
           </div>
           <div className="rounded-md border border-border p-3">
             <dt className="text-xs text-muted-foreground">

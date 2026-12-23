@@ -19,7 +19,6 @@
     "redeploy": "Volver a desplegar",
     "branch": "Rama",
     "branchOther": "No es la rama conectada. Los despliegues por push siguen a {{branch}}.",
-    "byAuthor": "{{author}}, {{age}}",
     "noMessage": "Sin mensaje de commit",
     "refresh": "Actualizar los commits",
     "noCommits": "Esta rama aún no tiene commits.",

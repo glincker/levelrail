@@ -85,6 +85,10 @@ func LoadCA(certPEM, keyPEM []byte) (*CA, error) {
 	if !ok {
 		return nil, fmt.Errorf("agent: load CA: private key is %T, want ed25519.PrivateKey", parsedKey)
 	}
+	// A mismatched pair would sign agent certificates no agent can verify.
+	if pub, ok := cert.PublicKey.(ed25519.PublicKey); !ok || !pub.Equal(key.Public()) {
+		return nil, fmt.Errorf("agent: load CA: private key does not match the certificate")
+	}
 
 	return &CA{cert: cert, certDER: certBlock.Bytes, key: key}, nil
 }

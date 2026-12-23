@@ -6,6 +6,7 @@ import {
   FolderGlassIcon,
   GlobeGlassIcon,
   KeyboardGlassIcon,
+  SettingsGlassIcon,
   TerminalGlassIcon,
   UsersGlassIcon,
 } from '@thesvg/ui-react'
@@ -26,6 +27,7 @@ import {
   domainFromPath,
   useTrafficPaletteItems,
 } from '../components/trafficPaletteItems'
+import { useAccountRecoveryPaletteItems } from '../components/accountRecoveryPaletteItems'
 import { useMailPaletteItems } from '../components/mailPaletteItems'
 import { useResourcePaletteItems } from '../components/resourcePaletteItems'
 import { useAppTabPaletteItems } from '../components/apps/useAppTabPaletteItems'
@@ -35,6 +37,9 @@ import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePalettePageActions } from './usePalettePageActions'
 import { useProblemPaletteItems } from './useProblemPaletteItems'
+import { usePaletteProviderItems } from './usePaletteProviderItems'
+import { usePaletteHubItems } from './usePaletteHubItems'
+import { PALETTE_FIELDS } from '../lib/paletteFields'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -47,6 +52,7 @@ const NO_DOMAINS: readonly never[] = []
 // Client-only entries (routes, page actions, theme); entities come from the search service.
 export function usePaletteBaseItems(
   onShowShortcuts?: () => void,
+  searching = false,
 ): PaletteItem[] {
   const navigate = useNavigate()
   const { t } = useTranslation('palette')
@@ -68,9 +74,12 @@ export function usePaletteBaseItems(
   const appSettingItems = useAppSettingPaletteItems()
   const statusSettingItems = useStatusSettingPaletteItems()
   const mailItems = useMailPaletteItems()
+  const recoveryItems = useAccountRecoveryPaletteItems()
   const pageActionItems = usePalettePageActions()
   const problemItems = useProblemPaletteItems()
   const settingsEntries = useSettingsPaletteEntries()
+  const providerItems = usePaletteProviderItems(searching)
+  const hubItems = usePaletteHubItems(searching)
   const { data: orgs } = useQuery(teamListQueryOptions())
   const multiOrg = (orgs?.length ?? 0) > 1
 
@@ -101,6 +110,26 @@ export function usePaletteBaseItems(
         tCommon('shell.locked.paletteSubtitle'),
       ),
     )
+    // Breadcrumb under each settings row says where it leads.
+    for (const i of items) {
+      if (i.group !== 'Settings' || i.locked || i.key === 'settings-hub')
+        continue
+      i.subtitle = i.subtitle
+        ? t('crumb.area', { area: i.subtitle })
+        : t('crumb.root')
+    }
+    for (const f of PALETTE_FIELDS) {
+      items.push({
+        key: `field-${f.id}`,
+        label: t(`fields.${f.id}.label`),
+        keywords: t(`fields.${f.id}.keywords`),
+        subtitle: t('crumb.area', { area: t(`fields.areas.${f.area}`) }),
+        group: 'Settings',
+        icon: <SettingsGlassIcon size="1.4em" />,
+        preview: { kind: 'page', path: f.to },
+        run: go(f.to, undefined, undefined, f.hash),
+      })
+    }
     const createWords = t('create.keywords')
     for (const i of items) {
       if (i.key.startsWith('action-create-') || i.key === 'action-new-app') {
@@ -164,8 +193,11 @@ export function usePaletteBaseItems(
       ...appSettingItems,
       ...statusSettingItems,
       ...mailItems,
+      ...recoveryItems,
       ...pageActionItems,
       ...problemItems,
+      ...providerItems,
+      ...hubItems,
     )
     return items
   }, [
@@ -178,8 +210,11 @@ export function usePaletteBaseItems(
     appSettingItems,
     statusSettingItems,
     mailItems,
+    recoveryItems,
     pageActionItems,
     problemItems,
+    providerItems,
+    hubItems,
     multiOrg,
     onShowShortcuts,
     pageActions,

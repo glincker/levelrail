@@ -61,8 +61,6 @@
     "title": "Restaurar {{app}}/{{volume}}",
     "description": "Las restauraciones siempre van a un volumen nuevo. El volumen existente nunca se sobrescribe.",
     "stepBackup": "Elige un respaldo",
-    "stepDestination": "Elige dónde",
-    "stepConfirm": "Confirmar",
     "backup": "Respaldo",
     "noBackups": "No hay ningún respaldo exitoso de este volumen para restaurar.",
     "destination": "Destino",
@@ -83,7 +81,6 @@
     "started": "Restaurando en {{name}}",
     "startedDescription": "Sigue el progreso en el historial de restauraciones de este volumen.",
     "failed": "No se pudo iniciar la restauración",
-    "stepCheck": "Revisa tu aplicación",
     "checkTitle": "Restauración iniciada. Ahora revisa tu aplicación.",
     "checkOpen": "Abre tu aplicación y comprueba que sigue cargando.",
     "checkData": "Cuando termine la restauración, confirma que tus datos han vuelto a {{name}}.",
@@ -289,7 +286,14 @@
     "placeholder": {
       "name": "p. ej. respaldos-externos"
     },
-    "missing": "{{field}} es obligatorio."
+    "missing": "{{field}} es obligatorio.",
+    "savedKey": {
+      "label": "Clave guardada",
+      "newKey": "Introducir una clave nueva",
+      "fullAccount": "Es una clave de cuenta completa. Accede a todos los buckets, no solo a este.",
+      "backupOnly": "Aquí solo se pueden reutilizar claves ya guardadas con un destino de copia de seguridad.",
+      "createKey": "Crear una clave de almacenamiento"
+    }
   },
   "protectAll": {
     "title": "Proteger todo",
@@ -691,8 +695,6 @@
     "open": "Restaurar en un servidor nuevo",
     "title": "Restaurar en un servidor nuevo",
     "description": "Recupera una aplicación, sus volúmenes y bases de datos en otro nodo desde sus últimos respaldos. No se sobrescribe nada existente.",
-    "stepChoose": "Elegir aplicación y nodo",
-    "stepReview": "Revisar",
     "stepProgress": "Progreso",
     "app": "Aplicación",
     "appPlaceholder": "Selecciona una aplicación",
@@ -860,7 +862,8 @@
         "two": "Da lectura y escritura a un usuario dedicado.",
         "three": "Regístrala como recurso compartido y pruébala."
       }
-    }
+    },
+    "shareMounted": "El recurso se montó: la ruta y el inicio de sesión funcionan."
   },
   "sqliteCopies": {
     "title": "Base de datos SQLite",

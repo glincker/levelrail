@@ -149,6 +149,9 @@ func (rt *Router) handleMajorUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if rt.refuseWhileMoving(w, r, name) {
+		return
+	}
 	id, err := randomMajorUpgradeID()
 	if err != nil {
 		rt.internalError(w, "api: major upgrade: generate id failed", err)
@@ -160,6 +163,25 @@ func (rt *Router) handleMajorUpgrade(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	writeJSON(w, http.StatusAccepted, majorUpgradeResource{ID: id, DatabaseName: name, FromVersion: d.Version, ToVersion: req.Version, Status: store.BackupStatusRunning, Phase: "preflight"})
+}
+
+const databaseMovingMessage = "the database is being moved to another server: wait for the move to finish"
+
+// refuseWhileMoving answers 409 while a move of the database runs. The store refuses the upgrade too,
+// this only tells the caller before the background run starts.
+func (rt *Router) refuseWhileMoving(w http.ResponseWriter, r *http.Request, name string) bool {
+	if rt.multiNode == nil {
+		return false
+	}
+	running, err := rt.multiNode.store.ListNodeMoves(r.Context(), store.NodeMoveFilter{Kind: store.NodeMoveKindDatabase, Resource: name, Status: store.NodeMoveStatusRunning, Limit: 1})
+	if err != nil {
+		rt.internalError(w, "api: check running move failed", err, slog.String("name", name))
+		return true
+	}
+	if len(running) > 0 {
+		writeError(w, http.StatusConflict, databaseMovingMessage)
+	}
+	return len(running) > 0
 }
 
 // checkNoRestoreInFlight refuses an upgrade while a restore of the same
@@ -233,6 +255,9 @@ func (rt *Router) handleRollbackMajorUpgrade(w http.ResponseWriter, r *http.Requ
 	}
 	if u.SnapshotVolume == "" {
 		writeError(w, http.StatusConflict, "this upgrade has no rollback snapshot (discarded, or never taken)")
+		return
+	}
+	if rt.refuseWhileMoving(w, r, name) {
 		return
 	}
 	go func() { //nolint:gosec // see handleMajorUpgrade

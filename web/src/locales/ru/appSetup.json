@@ -43,5 +43,14 @@
     "dismiss": "Закрыть",
     "qrLabel": "QR-код рабочего URL",
     "qrLoading": "Загрузка QR-кода"
+  },
+  "nextSteps": {
+    "title": "Следующие шаги",
+    "openUrl": "Открыть URL",
+    "addDomain": "Добавить домен",
+    "turnOnAlert": "Включить оповещение",
+    "setBackup": "Настроить резервную копию",
+    "dismiss": "Скрыть следующие шаги",
+    "alertName": "Перезапуски {{name}}"
   }
 }

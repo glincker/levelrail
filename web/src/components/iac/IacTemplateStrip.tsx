@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +16,7 @@ const MAX_CARDS = 4
 export function IacTemplateStrip({
   onUse,
 }: Readonly<{ onUse: (yaml: string) => void }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const queryClient = useQueryClient()
   const { data } = useQuery(stackTemplatesQueryOptions())
   const [note, setNote] = useState('')
@@ -40,8 +41,8 @@ export function IacTemplateStrip({
 
   async function copy(id: string) {
     try {
-      await navigator.clipboard.writeText(await render(id))
-      setNote(t('iacStudio.copied'))
+      const ok = await copyText(await render(id))
+      setNote(t(ok ? 'iacStudio.copied' : 'iacStudio.copyFailed'))
     } catch {
       setNote(t('iacStudio.copyFailed'))
     }

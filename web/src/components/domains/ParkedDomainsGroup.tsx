@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LinkGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
@@ -8,6 +9,7 @@ import {
   toggleKey,
   type BatchAction,
 } from '../../lib/domainsBatch'
+import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { tlsDaysText, tlsTone } from '../../lib/domainTls'
@@ -23,6 +25,7 @@ import {
   AttachParkedDialog,
   DeleteParkedDialog,
 } from './DomainLifecycleDialogs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DNS_VARIANT = {
   pointing: 'success',
@@ -89,7 +92,11 @@ export function ParkedDomainsGroup() {
     () => true,
   )
   return (
-    <section aria-labelledby="parked-domains-heading" className="space-y-2">
+    <Card
+      role="region"
+      aria-labelledby="parked-domains-heading"
+      className="gap-2 px-(--card-spacing)"
+    >
       <div className="flex items-center gap-2">
         <h2 id="parked-domains-heading" className="text-sm font-medium">
           {t('parked.title')}
@@ -131,11 +138,16 @@ export function ParkedDomainsGroup() {
       />
       <ParkedRetentionStrip parked={parked} />
       <p className="text-xs text-muted-foreground">{t('parked.hint')}</p>
-      <ul className="divide-y divide-border rounded-lg border border-border">
+      <ul className="divide-y divide-border rounded-lg bg-muted/40">
         {parked.map((p) => (
           <li
             key={p.domain}
-            className="flex flex-wrap items-center gap-2 px-3 py-2"
+            className={cn(
+              'flex flex-wrap items-center gap-2 border-l-2 px-3 py-2',
+              selected.has(p.domain)
+                ? 'border-state-accent bg-state-selected'
+                : 'border-transparent hover:bg-muted/50',
+            )}
           >
             <RowSelectBox
               domain={p.domain}
@@ -145,6 +157,7 @@ export function ParkedDomainsGroup() {
               }}
             />
             <span className="min-w-0 flex-1 truncate font-mono text-sm">
+              <ClipReveal text={p.domain} />
               {p.domain}
             </span>
             {p.parked_from ? (
@@ -230,6 +243,6 @@ export function ParkedDomainsGroup() {
           }}
         />
       ) : null}
-    </section>
+    </Card>
   )
 }

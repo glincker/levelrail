@@ -17,22 +17,124 @@ import (
 // AuditActionNodeMaintenance is the audit action of a created or removed node maintenance window.
 const AuditActionNodeMaintenance = "node.maintenance_change"
 
+// AuditActionNodeMaintenanceSkipped is the audit action of a window drain refused at run time.
+const AuditActionNodeMaintenanceSkipped = "node.maintenance_skipped"
+
 const maxMaintenanceReasonChars = 200
 
 // SetNodeMaintenance enables the node maintenance routes and the placement filter that reads them.
 func (rt *Router) SetNodeMaintenance(m *nodemaint.Manager) { rt.nodeMaint = m }
 
-// StartNodeDrain starts a drain with automatic targets, for a window that asked to drain.
-func (rt *Router) StartNodeDrain(ctx context.Context, nodeID string) error {
+// StartNodeDrain starts a drain with automatic targets, for a window that asked to drain. The
+// creator's access is checked again here, against what is on the node now.
+func (rt *Router) StartNodeDrain(ctx context.Context, win store.NodeMaintenance) error {
 	// ref: 05557eebbceb
 	if rt.multiNode == nil || rt.multiNode.runner == nil {
 		return errors.New("api: drains need multi-node")
 	}
-	_, err := rt.multiNode.runner.StartDrain(ctx, nodeID, "")
+	ownerType, reason, err := rt.nodeDrainRefusal(ctx, win.CreatedBy, win.NodeID)
+	if err != nil {
+		return fmt.Errorf("api: recheck maintenance window creator: %w", err)
+	}
+	if reason != "" {
+		rt.auditNodeDrainSkipped(ctx, win, ownerType, reason)
+		return fmt.Errorf("%w: %s", nodemaint.ErrDrainDenied, reason)
+	}
+	_, err = rt.multiNode.runner.StartDrain(ctx, win.NodeID, "")
 	if errors.Is(err, store.ErrNodeMoveInProgress) {
 		return nil
 	}
 	return err
+}
+
+// nodeDrainRefusal says why ownerID may not drain nodeID now, empty when it may. A lookup
+// failure is an error, so nothing moves until the check can be made.
+func (rt *Router) nodeDrainRefusal(ctx context.Context, ownerID, nodeID string) (ownerType, reason string, err error) {
+	ownerType, abilities, reason, err := rt.nodeDrainOwner(ctx, ownerID)
+	if err != nil || reason != "" {
+		return ownerType, reason, err
+	}
+	if !hasAbility(abilities, AbilityRoot) {
+		return ownerType, "the window's creator no longer has root access", nil
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, ownerType, ownerID)
+	if err != nil {
+		return ownerType, "", fmt.Errorf("list creator policies: %w", err)
+	}
+	resources, err := (&moveExecutor{rt: rt}).Remaining(ctx, nodeID)
+	if err != nil {
+		return ownerType, "", fmt.Errorf("list resources on node: %w", err)
+	}
+	for _, res := range resources {
+		kind := "app"
+		if res.Kind == store.NodeMoveKindDatabase {
+			kind = "database"
+		}
+		allowed, hidden, err := rt.authorizeResourceInEnvironment(ctx, ownerType, ownerID, abilities, policies, AbilityWrite, kind+":"+res.Name)
+		if err != nil {
+			return ownerType, "", err
+		}
+		if !allowed || hidden {
+			return ownerType, fmt.Sprintf("the window's creator has no write access to %s %s", kind, res.Name), nil
+		}
+	}
+	return ownerType, "", nil
+}
+
+// nodeDrainOwner resolves the stored creator id, a user or an API token, to its live abilities.
+func (rt *Router) nodeDrainOwner(ctx context.Context, id string) (ownerType string, abilities []string, reason string, err error) {
+	const gone = "the window's creator no longer exists or is disabled"
+	if rt.auth != nil {
+		if rt.roles != nil {
+			if _, err := rt.roles.RevertExpiredRoleGrants(ctx, id, time.Now()); err != nil {
+				return store.PrincipalTypeUser, nil, "", fmt.Errorf("revert expired roles: %w", err)
+			}
+		}
+		u, err := rt.auth.GetUserByID(ctx, id)
+		switch {
+		case err == nil && u != nil:
+			if rt.accountDisabled(ctx, id) {
+				return store.PrincipalTypeUser, nil, gone, nil
+			}
+			return store.PrincipalTypeUser, u.Abilities, "", nil
+		case err != nil && !errors.Is(err, store.ErrUserNotFound):
+			return store.PrincipalTypeUser, nil, "", fmt.Errorf("load creator: %w", err)
+		}
+	}
+	abilities, owner, ok := rt.tokenStillActive(ctx, id)
+	if !ok || rt.tokenStackScoped(ctx, id) || rt.tokenSiteScoped(ctx, id) {
+		return store.PrincipalTypeToken, nil, "the window's creator token is revoked, expired, narrowed or gone", nil
+	}
+	if owner != "" {
+		if _, active := rt.userStillActive(ctx, owner); !active {
+			return store.PrincipalTypeToken, nil, gone, nil
+		}
+		// Same clamp as a live request: an expired grant must not survive on the token.
+		abilities = rt.clampToOwnerAbilities(ctx, owner, abilities)
+	}
+	return store.PrincipalTypeToken, abilities, "", nil
+}
+
+// auditNodeDrainSkipped records why a window's drain did not run.
+func (rt *Router) auditNodeDrainSkipped(ctx context.Context, win store.NodeMaintenance, ownerType, reason string) {
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: maintenance skip audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	kind := "session"
+	if ownerType == store.PrincipalTypeToken {
+		kind = "token"
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: kind, ActorID: win.CreatedBy, ActorName: rt.auditActorName(ctx, kind, win.CreatedBy, win.CreatedBy),
+		Ability: AbilityRoot, Method: AuditActionNodeMaintenanceSkipped,
+		Path:       "/api/v1/nodes/" + win.NodeID + "/maintenance/" + win.ID + "#" + reason,
+		StatusCode: http.StatusForbidden, CreatedAt: store.FormatAuditTime(time.Now()),
+	}
+	if err := rt.auditLog.SaveAuditEntry(ctx, entry); err != nil {
+		rt.logger.Warn("api: maintenance skip audit save failed", slog.String("error", err.Error()), slog.String("window_id", win.ID))
+	}
 }
 
 // nodeMaintenanceUntil maps node id to the end of the window open now. A read failure only costs
@@ -167,6 +269,10 @@ func (rt *Router) handleCreateNodeMaintenance(w http.ResponseWriter, r *http.Req
 	req.Reason = strings.TrimSpace(req.Reason)
 	if msg := rt.validateMaintenanceRequest(r.Context(), req, time.Now().UTC()); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	// The window drains later without a caller, so the caller is checked here.
+	if req.Drain && rt.refuseDrainDenied(w, r, id) {
 		return
 	}
 	win, err := m.Store.InsertNodeMaintenance(r.Context(), store.NodeMaintenance{NodeID: id, StartsAt: req.StartsAt.UTC(),

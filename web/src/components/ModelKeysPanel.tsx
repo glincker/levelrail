@@ -18,6 +18,7 @@ import type { ModelKey } from '../types/models'
 import { CreateModelKeyDialog } from './CreateModelKeyDialog'
 import { ModelKeyConfirmDialog, type KeyAction } from './ModelKeyConfirmDialog'
 import { ModelKeyRevealDialog } from './ModelKeyRevealDialog'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_TONE: Record<ModelKey['status'], Tone> = {
   active: 'success',
@@ -68,7 +69,11 @@ const COLUMNS: ResponsiveColumn<ModelKey>[] = [
     header: 'Models',
     priority: 2,
     cell: (k) => (
-      <span className="block truncate text-xs">{modelsLabel(k)}</span>
+      <TruncatedText
+        as="span"
+        text={modelsLabel(k)}
+        className="block truncate text-xs"
+      />
     ),
   },
   {

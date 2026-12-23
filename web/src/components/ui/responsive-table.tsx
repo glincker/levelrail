@@ -49,7 +49,7 @@ export interface ResponsiveColumn<T> {
   id: string
   header: ReactNode
   cell: (row: T) => ReactNode
-  /** 1 always shows, 2 hides below a 42rem container, 3 below a 56rem one. */
+  /** 1 always shows, 2 hides below a 42rem container, 3 below a 56rem one, 4 below a 64rem one. */
   priority?: ColumnPriority
   /** Card title below md. Defaults to the first column. */
   primary?: boolean
@@ -97,6 +97,8 @@ export interface ResponsiveTableProps<T> {
   /** Stable id; with it, optional columns get a Columns menu that is remembered. */
   tableId?: string
   className?: string
+  /** Edge to edge inside a Card or DataTableCard: no box of its own, rows keep their dividers. */
+  flush?: boolean
 }
 
 const INTERACTIVE =
@@ -235,6 +237,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     horizontalScroll = false,
     estimateRowHeight = 56,
     className,
+    flush = false,
     tableId,
   } = props
   const [choices, setChoices] = useState<Record<string, boolean>>(() =>
@@ -299,7 +302,10 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   const spacer = (h: number) => ({ height: h })
 
   const scrollClass = cn(
-    '@container/rtable rounded-lg border border-border bg-card',
+    '@container/rtable',
+    flush
+      ? 'bg-transparent'
+      : 'rounded-(--glinr-radius-card) bg-card ring-1 ring-foreground/10',
     virtual || horizontalScroll
       ? cn('overflow-auto', scrollHeightClass)
       : 'overflow-x-clip',
@@ -383,10 +389,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
         aria-label={ariaLabel}
         aria-rowcount={virtual ? rows.length + 1 : undefined}
         containerClassName="overflow-visible"
-        className={cn(
-          'bg-card',
-          horizontalScroll ? 'min-w-max' : 'table-fixed',
-        )}
+        className={horizontalScroll ? 'min-w-max' : 'table-fixed'}
       >
         <TableHeader className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--glinr-border)]">
           <TableRow className="hover:bg-transparent">

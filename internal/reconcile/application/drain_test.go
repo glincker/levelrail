@@ -43,7 +43,7 @@ func TestDrain_RollingKeepsOldReplicasUntilCutover(t *testing.T) {
 	for _, name := range old {
 		rt.seed(name, true)
 	}
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	desired.Replicas, desired.Strategy = 2, strategyRolling
 	for i := range 2 {
 		rt.setExitState(ReplicaContainerName("web", desired.Image, "", i), &docker.ExitState{Running: true})
@@ -80,8 +80,10 @@ func TestDrain_RollbackOntoRunningReleaseDrainsNewer(t *testing.T) {
 			v1, v2 := ContainerName("web", "img:v1", ""), ContainerName("web", "img:v2", "")
 			rt.seed(v1, true)
 			rt.seed(v2, true)
-			desired := gateDesired()
+			desired := gateDesiredTolerant()
 			desired.Image = "img:v1"
+			// Generous probe timeout: this test asserts drain, not probe latency under load.
+			desired.Health.Readiness.Timeout = 5 * time.Second
 			tracker := NewDrainTracker()
 			if tt.wasServing {
 				tracker.moved("web", v2)
@@ -115,7 +117,7 @@ func TestDrain_RollbackStopsOlderHeldRelease(t *testing.T) {
 	now := time.Now()
 	rt.containers[oldest].Created = now.Add(-3 * time.Hour)
 	rt.containers[serving].Created = now.Add(-2 * time.Hour)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	desired.Image = "rollback/web:dep_1"
 	rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
 	rec := &fakeGateRecorder{}
@@ -145,7 +147,7 @@ func TestDrain_OverlappingCutoverKeepsEarlierDrain(t *testing.T) {
 	now := time.Now()
 	rt.containers[v1].Created = now.Add(-time.Hour)
 	rt.containers[v2].Created = now.Add(-10 * time.Second)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	desired.Image = "img:v3"
 	rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
 	tracker := NewDrainTracker()
@@ -170,7 +172,7 @@ func TestDrain_KeepsCurrentScaleDownReplicas(t *testing.T) {
 	srv := alwaysHealthy()
 	defer srv.Close()
 	rt := newFakeRuntime(serverPort(t, srv))
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	base, extra := ReplicaContainerName("web", desired.Image, "", 0), ReplicaContainerName("web", desired.Image, "", 1)
 	for _, name := range []string{base, extra} {
 		rt.seed(name, true)
@@ -226,7 +228,7 @@ func TestDrain_StoppedFailedReleaseKeepsServingDrain(t *testing.T) {
 	now := time.Now()
 	rt.containers[serving].Created = now.Add(-3 * time.Hour)
 	rt.containers[failed].Created = now.Add(-2 * time.Hour)
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	desired.Image = "img:v3"
 	rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
 	rec := &fakeGateRecorder{}
@@ -250,7 +252,7 @@ func TestDrain_PublishesHoldDuringDrainWindow(t *testing.T) {
 	rt.fakeRuntime = newFakeRuntime(serverPort(t, srv))
 	rt.now = time.Now()
 	rt.seedRunning(ContainerName("web", "img:v1", ""), "", rt.now.Add(-time.Hour))
-	desired := gateDesired()
+	desired := gateDesiredTolerant()
 	rt.setExitState(ContainerName("web", desired.Image, ""), &docker.ExitState{Running: true})
 	applied := &fakeApplied{}
 	opts := append(gateOptions(&fakeGateRecorder{}, 1, 0, time.Hour),
@@ -289,7 +291,7 @@ func TestDrain_DelayExtendsWindowButNeverShortensIt(t *testing.T) {
 			cur := ContainerName("web", "img:v2", "")
 			rt.seed(old, true)
 			rt.seed(cur, true)
-			desired := gateDesired()
+			desired := gateDesiredTolerant()
 			start := time.Now()
 			rt.containers[old].Created = start.Add(-time.Hour)
 			rt.containers[cur].Created = start

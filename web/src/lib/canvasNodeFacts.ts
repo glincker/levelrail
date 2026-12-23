@@ -2,9 +2,12 @@ import type { AppKind, AppListEntry } from '../types/appDetail'
 import type { AppMetricsSummary } from '../types/appsMetrics'
 import type { DatabaseListEntry } from '../types/databaseDetail'
 import type { DeployAttempt, DeployAttemptSource } from '../types/deployAttempt'
+import type { Tone } from '@/components/kit/tone'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyNode,
+  ProjectTopologyNodeFacts,
+  ProjectTopologyNodeKind,
 } from '../types/projectTopology'
 
 // Everything a node card shows beyond its label, read from existing list endpoints only.
@@ -130,6 +133,42 @@ export function railTraffic(
   const f = facts.get(edge.to)
   if (f?.ratePerSec === undefined || f.ratePerSec <= 0) return null
   return { rate: f.ratePerSec, errorRate: f.errorRate ?? 0 }
+}
+export interface TopologyStatus {
+  tone: Tone
+  text: string
+}
+
+const OK_RESULT = /^(success|succeeded|ok|passed|healthy)$/i
+const BAD_RESULT = /(fail|error|expired)/i
+
+// Status line for kinds without a reconciler health: certificate or last run state.
+export function topologyStatus(
+  kind: ProjectTopologyNodeKind,
+  f: ProjectTopologyNodeFacts | undefined,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): TopologyStatus | null {
+  if (!f) return null
+  if (kind === 'ingress' || kind === 'domain') {
+    const state = kind === 'ingress' ? f.state : f.cert_status
+    if (!state) return null
+    const tone: Tone =
+      state === 'healthy'
+        ? 'success'
+        : state === 'expired'
+          ? 'danger'
+          : 'warning'
+    return { tone, text: t(`status.cert.${state}`) }
+  }
+  if ((kind === 'cron' || kind === 'pipeline') && f.last_result) {
+    const tone: Tone = OK_RESULT.test(f.last_result)
+      ? 'success'
+      : BAD_RESULT.test(f.last_result)
+        ? 'danger'
+        : 'neutral'
+    return { tone, text: t('status.lastRun', { result: f.last_result }) }
+  }
+  return null
 }
 
 // ref: a6d49a18b62c

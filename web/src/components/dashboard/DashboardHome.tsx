@@ -1,9 +1,5 @@
-import { DiskChip } from './DiskChip'
-import { Suspense, lazy, useState, type ReactNode } from 'react'
-import {
-  ChevronDownGlassIcon,
-  SlidersHorizontalGlassIcon,
-} from '@thesvg/ui-react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { AppListEntry } from '../../types/appDetail'
@@ -15,24 +11,29 @@ import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import { HALF_WIDTH, type WidgetId } from '../../lib/dashboardLayout'
 import { useRefocus } from '../../hooks/useRefocus'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
-import { FleetTiles } from './FleetTiles'
+import { FleetKpis } from './FleetKpis'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
 import { AppsPanel } from './AppsPanel'
 import { PhoneStatusList } from './PhoneStatusList'
 import { CopyRetryDialog } from './CopyRetryDialog'
-import { StatusStrip } from './StatusStrip'
+import { UpdateCard } from './UpdateCard'
 import { WidgetFrame } from './WidgetFrame'
 import { ResourcesSection } from './ResourcesSection'
 import { RecommendationsLine } from './RecommendationsLine'
 import { ResourceAdvisorTile } from '../resourceAdvisor/ResourceAdvisorTile'
 import { DashboardViews } from './DashboardViews'
-import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
 const QuickstartCard = lazy(() => import('./QuickstartCard'))
@@ -65,30 +66,67 @@ const RecentAlertsCard = lazy(() =>
   import('../RecentAlertsCard').then((m) => ({ default: m.RecentAlertsCard })),
 )
 
+// Moves the second half-width id right after the first so both land in one row.
+function pairHalves(ids: readonly WidgetId[]): WidgetId[] {
+  const [first, second] = ids.filter((id) => HALF_WIDTH.includes(id))
+  if (first === undefined || second === undefined) return [...ids]
+  const rest = ids.filter((id) => id !== second)
+  rest.splice(rest.indexOf(first) + 1, 0, second)
+  return rest
+}
+
+// Cards that may share a balanced two column run on wide boards. Resources stays full width: as one
+// tall block it left a blank column under it and squeezed its server cards.
+const PACKABLE: readonly WidgetId[] = [
+  'attention',
+  'activity',
+  'sleep',
+  'advisor',
+  'alerts',
+  'apps',
+]
+
+type Segment = { packed: boolean; ids: WidgetId[] }
+
+// Consecutive packable cards form one run so the browser balances columns by height.
+function segments(ids: readonly WidgetId[]): Segment[] {
+  const out: Segment[] = []
+  for (const id of ids) {
+    const packed = PACKABLE.includes(id)
+    const last = out[out.length - 1]
+    if (packed && last?.packed) last.ids.push(id)
+    else out.push({ packed, ids: [id] })
+  }
+  return out
+}
+
 function UsageDetails() {
   const { t } = useTranslation('dashboard')
   const [open, setOpen] = useState(false)
+  // The body opens in a dialog so expanding never pushes the board down.
   return (
-    <section aria-label={t('usageDetails.title')} className="space-y-3">
+    <section aria-label={t('usageDetails.title')}>
       <button
         type="button"
-        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => {
-          setOpen((v) => !v)
+          setOpen(true)
         }}
-        className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
+        className="flex items-center gap-1.5 text-sm font-semibold text-foreground max-sm:-my-1.5 max-sm:min-h-8"
       >
         {t('usageDetails.title')}
-        <ChevronDownGlassIcon
-          aria-hidden="true"
-          className={`size-5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-        />
+        <ChevronRightGlassIcon aria-hidden="true" className="size-5" />
       </button>
-      {open ? (
-        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-          <UsageDetailsBody />
-        </Suspense>
-      ) : null}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{t('usageDetails.title')}</DialogTitle>
+          </DialogHeader>
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <UsageDetailsBody />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }
@@ -117,10 +155,12 @@ function SectionPending({
   return (
     <div aria-busy="true" className={className}>
       {shape === 'tiles' ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <SkeletonTile key={i} />
-          ))}
+        <div className="@container">
+          <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-15 rounded-xl" />
+            ))}
+          </div>
         </div>
       ) : (
         <div className="space-y-2">
@@ -133,27 +173,31 @@ function SectionPending({
 }
 
 function StartView({
-  summary,
   sample,
+  editing,
+  onEditingDone,
+  onShown,
 }: {
-  summary?: AppsSummary
   sample?: AppListEntry[]
+  editing: boolean
+  onEditingDone: () => void
+  /** Tells the hero whether the cards it can rearrange are on screen. */
+  onShown: (shown: boolean) => void
 }) {
   const { t } = useTranslation('dashboard')
+  useEffect(() => {
+    onShown(true)
+    return () => {
+      onShown(false)
+    }
+  }, [onShown])
   const { cards, move, place, reset } = useDashboardLayout()
   const refocus = useRefocus()
   const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
-  const isRoot = useIsRoot()
-  const [editing, setEditing] = useState(false)
 
   const widgets: Record<WidgetId, ReactNode> = {
-    attention:
-      summary && sample ? (
-        <NextSteps summary={summary} sample={sample} />
-      ) : (
-        <SectionPending shape="list" />
-      ),
+    attention: <NextSteps />,
     apps: (
       <>
         <PhoneStatusList />
@@ -167,12 +211,11 @@ function StartView({
     ) : (
       <SectionPending shape="list" />
     ),
-    fleet:
-      summary && sample ? (
-        <FleetTiles summary={summary} sample={sample} />
-      ) : (
-        <SectionPending shape="tiles" />
-      ),
+    fleet: sample ? (
+      <FleetKpis sample={sample} />
+    ) : (
+      <SectionPending shape="tiles" />
+    ),
     sleep: (
       <Suspense fallback={null}>
         <SleepSummaryCard />
@@ -192,77 +235,120 @@ function StartView({
     if (to === 'more') setMoreOpen(true)
     refocus(`[data-place="${id}"]`)
   }
-  const grid = (ids: readonly WidgetId[], movable: boolean) => (
-    <div className="@container">
-      <div className="group/board grid gap-4 @4xl:grid-cols-2">
-        {ids.map((id, index) => (
-          <div
-            key={id}
-            className={cn(
-              'min-w-0 space-y-2 empty:hidden',
-              HALF_WIDTH.includes(id)
-                ? '@4xl:*:h-full @4xl:group-has-[[data-quiet]]/board:col-span-2'
-                : '@4xl:col-span-2',
-            )}
-          >
-            <WidgetFrame
-              id={id}
-              index={index}
-              total={ids.length}
-              editing={editing}
-              onMove={movable ? move : undefined}
-              onPlace={placeCard}
-            >
-              {widgets[id]}
-            </WidgetFrame>
+  const grid = (source: readonly WidgetId[], movable: boolean, offset = 0) => {
+    // Outside edit mode the second half card moves next to the first so they share a row;
+    // editing keeps stored order so indexes match what move() acts on.
+    const ids = editing ? source : pairHalves(source)
+    const frame = (id: WidgetId, index: number) => (
+      <WidgetFrame
+        id={id}
+        index={index + offset}
+        total={offset + ids.length}
+        editing={editing}
+        onMove={movable ? move : undefined}
+        onPlace={placeCard}
+      >
+        {widgets[id]}
+      </WidgetFrame>
+    )
+    if (editing) {
+      return (
+        <div className="@container">
+          <div className="grid items-start gap-4 @4xl:grid-cols-2">
+            {ids.map((id, index) => (
+              <div
+                key={id}
+                className={cn(
+                  'min-w-0 space-y-2 empty:hidden',
+                  HALF_WIDTH.includes(id) ? '' : '@4xl:col-span-2',
+                )}
+              >
+                {frame(id, index)}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+      )
+    }
+    let cursor = 0
+    return (
+      <div className="@container flex flex-col gap-4">
+        {segments(ids).map((seg) => {
+          const start = cursor
+          cursor += seg.ids.length
+          return (
+            <div
+              key={seg.ids.join('-')}
+              data-segment={seg.packed ? 'packed' : 'single'}
+              className={cn(
+                'not-has-[>*:not(:empty)]:hidden',
+                // Card padding with a negative lead: column breaks drop margins, and hidden cards add no gap.
+                seg.packed &&
+                  'flex flex-col gap-4 @4xl:-mt-4 @4xl:block @4xl:gap-x-4',
+                seg.packed &&
+                  seg.ids.length > 1 &&
+                  '@4xl:columns-2 @4xl:has-[[data-quiet]]:columns-1',
+              )}
+            >
+              {seg.ids.map((id, i) => (
+                <div
+                  key={id}
+                  className={cn(
+                    'min-w-0 space-y-2 empty:hidden',
+                    seg.packed && '@4xl:break-inside-avoid @4xl:pt-4',
+                    // Full width, so balancing leaves no hole under the shorter first column.
+                    seg.packed && id === 'apps' && '@4xl:[column-span:all]',
+                  )}
+                >
+                  {frame(id, start + i)}
+                </div>
+              ))}
+            </div>
+          )
+        })}
       </div>
-    </div>
-  )
+    )
+  }
+
+  // KPIs sit first when the fleet card leads, so numbers show before any notice.
+  const lead = cards.primary[0] === 'fleet' ? (['fleet'] as const) : []
+  const rest = cards.primary.slice(lead.length)
 
   return (
     <div className="flex flex-col gap-(--glinr-page-gap)">
-      <StatusStrip
-        apps={summary?.total}
-        trailing={
-          <span className="flex items-center gap-1">
-            <ScopeIndicator />
-            {editing ? (
-              <Button size="sm" variant="ghost" onClick={reset}>
-                {t('customize.reset')}
-              </Button>
-            ) : null}
+      {editing ? (
+        <div className="flex items-center justify-end gap-2">
+          <Button size="sm" variant="ghost" onClick={reset}>
+            {t('customize.reset')}
+          </Button>
+          <Button size="sm" onClick={onEditingDone}>
+            {t('customize.done')}
+          </Button>
+        </div>
+      ) : null}
+      {lead.length > 0 ? grid(lead, true) : null}
+      <div className="flex flex-col gap-2 empty:hidden">
+        <UpdateCard />
+      </div>
+      {grid(rest, true, lead.length)}
+      <RecommendationsLine showSetup={false} />
+      {editing && cards.hidden.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {cards.hidden.map((id) => (
             <Button
+              key={id}
               size="sm"
-              variant={editing ? 'default' : 'ghost'}
-              aria-pressed={editing}
-              aria-label={editing ? t('customize.done') : t('customize.edit')}
+              variant="outline"
+              data-place={id}
               onClick={() => {
-                setEditing((v) => !v)
+                placeCard(id, 'primary')
               }}
             >
-              <SlidersHorizontalGlassIcon size="1.4em" />
-              {editing ? (
-                t('customize.done')
-              ) : (
-                <span aria-hidden="true" className="max-sm:hidden">
-                  {t('customize.edit')}
-                </span>
-              )}
+              {t('customize.show', { name: t(`widgets.${id}`) })}
             </Button>
-          </span>
-        }
-      />
-      {isRoot ? (
-        <Suspense fallback={null}>
-          <QuickstartCard />
-        </Suspense>
+          ))}
+        </div>
       ) : null}
-      <Suspense fallback={null}>
-        <RecoveryCard />
-      </Suspense>
-      {grid(cards.primary, true)}
       {cards.more.length > 0 ? (
         <section className="space-y-3">
           <button
@@ -285,24 +371,6 @@ function StartView({
           {moreOpen ? grid(cards.more, false) : null}
         </section>
       ) : null}
-      {editing && cards.hidden.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {cards.hidden.map((id) => (
-            <Button
-              key={id}
-              size="sm"
-              variant="outline"
-              data-place={id}
-              onClick={() => {
-                placeCard(id, 'primary')
-              }}
-            >
-              {t('customize.show', { name: t(`widgets.${id}`) })}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      <RecommendationsLine showSetup={false} />
       <CopyRetryDialog />
     </div>
   )
@@ -312,15 +380,19 @@ export function DashboardHome({
   summary,
   sample,
   board,
+  onTabChange,
 }: {
   summary?: AppsSummary
   sample?: AppListEntry[]
   board?: string
+  onTabChange?: (next: string, previous: string) => void
 }) {
   const isRoot = useIsRoot()
   const anyApps = useQuery(anyAppsQueryOptions())
   const [deployStarted, setDeployStarted] = useState(false)
   const [firstRunDone, setFirstRunDone] = useState(false)
+  const [startShown, setStartShown] = useState(false)
+  const [editing, setEditing] = useState(false)
   const total = summary?.total ?? 0
   const hasApps = total > 0 || anyApps.data === true
 
@@ -330,8 +402,8 @@ export function DashboardHome({
 
   if (!unknown && (!hasApps || (deployStarted && !firstRunDone))) {
     const firstRun = (
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-6">
           <FirstRunRecovery />
           <Suspense fallback={null}>
             <FirstRunStripLive
@@ -366,22 +438,36 @@ export function DashboardHome({
         hasApps={hasApps}
         appCount={total}
         board={board}
+        onTabChange={onTabChange}
       />
     )
   }
 
   return (
-    <DashboardHero>
-      <Suspense fallback={null}>
-        <DashboardNotices />
-      </Suspense>
-      <DiskChip />
-      <ModeCard />
+    <DashboardHero
+      onCustomize={
+        startShown
+          ? () => {
+              setEditing(true)
+            }
+          : undefined
+      }
+    >
       <DashboardViews
-        start={<StartView summary={summary} sample={sample} />}
+        start={
+          <StartView
+            sample={sample}
+            editing={editing}
+            onEditingDone={() => {
+              setEditing(false)
+            }}
+            onShown={setStartShown}
+          />
+        }
         hasApps
         appCount={total}
         board={board}
+        onTabChange={onTabChange}
       />
     </DashboardHero>
   )

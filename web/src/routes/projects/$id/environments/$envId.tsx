@@ -31,6 +31,7 @@ import { AppRow, RowSkeleton } from '../../../../components/AppRow'
 import { routeErrorMessage } from '../../../../lib/apiError'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -187,10 +188,7 @@ function EnvironmentDetailPage() {
           description="Tag an app with this environment from the app's own Overview page."
         />
       ) : (
-        <div
-          ref={parentRef}
-          className="h-[70vh] overflow-auto rounded-lg border border-border bg-card"
-        >
+        <Card ref={parentRef} className="h-[70vh] gap-0 overflow-auto py-0">
           <div
             style={{
               height: virtualizer.getTotalSize(),
@@ -220,7 +218,7 @@ function EnvironmentDetailPage() {
               )
             })}
           </div>
-        </div>
+        </Card>
       )}
     </PageTemplate>
   )
@@ -234,11 +232,11 @@ function EnvironmentDetailPending() {
   return (
     <div className="space-y-6">
       <div className="h-6 w-48 animate-pulse motion-reduce:animate-none rounded bg-muted" />
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <Card className="gap-0 py-0">
         {Array.from({ length: 4 }, (_, i) => (
           <RowSkeleton key={i} />
         ))}
-      </div>
+      </Card>
     </div>
   )
 }

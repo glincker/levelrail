@@ -3,6 +3,8 @@ package api
 import (
 	"log/slog"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -130,7 +132,7 @@ func (rt *Router) handleFleetResourceUsage(w http.ResponseWriter, r *http.Reques
 		byID[n.ID] = &nodeResourceUsageResource{
 			NodeID:  n.ID,
 			Name:    n.Name,
-			IsLocal: n.ID == rt.localNodeID,
+			IsLocal: n.ID == rt.usageLocalID(),
 		}
 	}
 
@@ -151,7 +153,7 @@ func (rt *Router) handleFleetResourceUsage(w http.ResponseWriter, r *http.Reques
 	for _, svc := range services {
 		nodeID := svc.NodeID
 		if nodeID == "" {
-			nodeID = rt.localNodeID
+			nodeID = rt.usageLocalID()
 		}
 		nodeForService[svc.Name] = nodeID
 	}
@@ -196,6 +198,9 @@ func (rt *Router) handleFleetResourceUsage(w http.ResponseWriter, r *http.Reques
 			if !ok {
 				continue
 			}
+			if nodeID == telemetry.LocalNodeID {
+				nodeID = rt.usageLocalID() // mesh-off host series are recorded as "local"
+			}
 			usage, onFleet := byID[nodeID]
 			if !onFleet {
 				continue
@@ -219,7 +224,7 @@ func (rt *Router) handleFleetResourceUsage(w http.ResponseWriter, r *http.Reques
 	}
 
 	for id, usage := range byID {
-		if id == rt.localNodeID {
+		if id == rt.usageLocalID() {
 			rt.applyMemoryAttribution(r.Context(), usage)
 			continue
 		}
@@ -314,15 +319,32 @@ func rollupFleetResourceUsage(nodes []nodeResourceUsageResource) fleetResourceUs
 // exists for it, which is the normal single-node state, so its capacity and
 // the services placed on it are not dropped from the fleet view.
 func (rt *Router) ensureLocalUsageRow(byID map[string]*nodeResourceUsageResource) {
-	if rt.localNodeID == "" {
-		return
-	}
-	if _, ok := byID[rt.localNodeID]; ok {
+	id := rt.usageLocalID()
+	if _, ok := byID[id]; ok {
 		return
 	}
 	name := rt.hostname()
 	if name == "" {
-		name = rt.localNodeID
+		name = id
 	}
-	byID[rt.localNodeID] = &nodeResourceUsageResource{NodeID: rt.localNodeID, Name: name, IsLocal: true}
+	byID[id] = &nodeResourceUsageResource{NodeID: id, Name: name, IsLocal: true}
 }
+
+// usageLocalID is the host's id in the usage feed. With mesh off it reuses the
+// id mesh persisted earlier, so the host's stored row is not counted twice
+// next to a second "local" row.
+func (rt *Router) usageLocalID() string {
+	if rt.localNodeID != "" {
+		return rt.localNodeID
+	}
+	if rt.dataDir != "" {
+		raw, err := os.ReadFile(filepath.Join(rt.dataDir, meshNodeIDFile)) //nolint:gosec // operator-controlled data dir, fixed filename
+		if id := strings.TrimSpace(string(raw)); err == nil && id != "" {
+			return id
+		}
+	}
+	return telemetry.LocalNodeID
+}
+
+// meshNodeIDFile is where cmd/levelrail persists the mesh node id.
+const meshNodeIDFile = "mesh-node.id"

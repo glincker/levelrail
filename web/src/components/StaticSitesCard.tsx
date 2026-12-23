@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, LayoutTemplateGlassIcon } from '@thesvg/ui-react'
+import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useQuery } from '@tanstack/react-query'
 import { staticSitesQueryOptions } from '../queries/staticSites'
@@ -27,7 +28,7 @@ export function StaticSitesCard() {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card">
+    <Card className="gap-0 py-0">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <LayoutTemplateGlassIcon
           className="size-5 text-muted-foreground"
@@ -79,6 +80,6 @@ export function StaticSitesCard() {
           </li>
         ))}
       </ul>
-    </div>
+    </Card>
   )
 }

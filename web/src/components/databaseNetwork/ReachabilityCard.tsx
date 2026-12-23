@@ -9,7 +9,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import {
   Dialog,
   DialogContent,
@@ -97,6 +97,7 @@ function ClientsTable({ clients }: { clients: DatabaseNetwork['clients'] }) {
   )
   return (
     <ResponsiveTable
+      flush
       rows={clients}
       columns={columns}
       getRowId={(c) => c.app}
@@ -135,73 +136,80 @@ export function ReachabilityCard({
   }
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="flex items-center gap-1.5 text-sm">
-          <Share2GlassIcon className="size-5" aria-hidden="true" />
-          {t('reach.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Alert variant={exposed ? 'destructive' : 'default'}>
-          {exposed ? (
-            <GlobeGlassIcon size="1.4em" aria-hidden="true" />
-          ) : (
-            <LockGlassIcon size="1.4em" aria-hidden="true" />
-          )}
-          <AlertTitle>{verdictText(t, network)}</AlertTitle>
-          {network.published ? (
-            <AlertDescription className="flex flex-wrap items-center gap-2">
-              <span>
-                {t('reach.bind', { bind: network.published.bind.join(', ') })}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setConfirming(true)}
-              >
-                {t('reach.makePrivate')}
-              </Button>
-            </AlertDescription>
-          ) : null}
-        </Alert>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs font-medium text-muted-foreground">
-              {t('reach.internal')}
-            </dt>
-            <dd className="font-mono text-xs">
-              {network.internal.host}:{network.internal.port}
-              {network.internal.address ? ` (${network.internal.address})` : ''}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium text-muted-foreground">
-              {t('reach.published')}
-            </dt>
-            <dd className="text-xs">
-              {network.published
-                ? `${network.published.host_port} -> ${network.published.container_port}`
-                : t('reach.notPublished')}
-            </dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-xs font-medium text-muted-foreground">
-              {t('reach.networks')}
-            </dt>
-            <dd className="mt-1 flex flex-wrap gap-1.5">
-              {network.networks.map((n) => (
-                <Badge key={n.name} variant="muted">
-                  {n.name} ({t(`reach.networkKind.${n.kind}`)})
-                </Badge>
-              ))}
-            </dd>
-          </div>
-        </dl>
-        <div className="space-y-2">
-          <h3 className="text-xs font-medium">{t('reach.clients')}</h3>
+    <>
+      <DataTableCard
+        title={
+          <span className="flex items-center gap-1.5">
+            <Share2GlassIcon className="size-5" aria-hidden="true" />
+            {t('reach.title')}
+          </span>
+        }
+      >
+        <div className="@container space-y-4 p-(--card-spacing)">
+          <Alert variant={exposed ? 'destructive' : 'default'}>
+            {exposed ? (
+              <GlobeGlassIcon size="1.4em" aria-hidden="true" />
+            ) : (
+              <LockGlassIcon size="1.4em" aria-hidden="true" />
+            )}
+            <AlertTitle>{verdictText(t, network)}</AlertTitle>
+            {network.published ? (
+              <AlertDescription className="flex flex-wrap items-center gap-2">
+                <span>
+                  {t('reach.bind', { bind: network.published.bind.join(', ') })}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setConfirming(true)}
+                >
+                  {t('reach.makePrivate')}
+                </Button>
+              </AlertDescription>
+            ) : null}
+          </Alert>
+          <dl className="grid gap-3 text-sm @md:grid-cols-2">
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">
+                {t('reach.internal')}
+              </dt>
+              <dd className="font-mono text-xs">
+                {network.internal.host}:{network.internal.port}
+                {network.internal.address
+                  ? ` (${network.internal.address})`
+                  : ''}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">
+                {t('reach.published')}
+              </dt>
+              <dd className="text-xs">
+                {network.published
+                  ? `${network.published.host_port} -> ${network.published.container_port}`
+                  : t('reach.notPublished')}
+              </dd>
+            </div>
+            <div className="@md:col-span-2">
+              <dt className="text-xs font-medium text-muted-foreground">
+                {t('reach.networks')}
+              </dt>
+              <dd className="mt-1 flex flex-wrap gap-1.5">
+                {network.networks.map((n) => (
+                  <Badge key={n.name} variant="muted">
+                    {n.name} ({t(`reach.networkKind.${n.kind}`)})
+                  </Badge>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div className="border-t border-border">
+          <h3 className="px-(--card-spacing) pt-(--card-spacing) pb-2 text-xs font-medium">
+            {t('reach.clients')}
+          </h3>
           {network.clients.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="px-(--card-spacing) pb-(--card-spacing) text-xs text-muted-foreground">
               {t('reach.noClients')}
             </p>
           ) : (
@@ -209,11 +217,11 @@ export function ReachabilityCard({
           )}
         </div>
         {network.caveats.includes('bridge_reachable') ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="border-t border-border p-(--card-spacing) text-xs text-muted-foreground">
             {t('reach.bridgeCaveat')}
           </p>
         ) : null}
-      </CardContent>
+      </DataTableCard>
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>
           <DialogHeader>
@@ -230,6 +238,6 @@ export function ReachabilityCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </>
   )
 }

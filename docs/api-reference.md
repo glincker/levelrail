@@ -399,6 +399,9 @@ Endpoints for:
 | POST | /api/v1/auth/login-links/redeem | Public | handleRedeemLoginLink |
 | GET | /api/v1/settings/object-storage | AbilityRead | handleGetObjectStorageSettings |
 | PUT | /api/v1/settings/object-storage | AbilityWriteSensitive | handleUpdateObjectStorageSettings |
+| GET | /api/v1/auth/recovery-status | Public | handleAccountRecoveryStatus |
+| POST | /api/v1/auth/recovery-status/test-email | AbilityRoot | handleAccountRecoveryTestEmail |
+| POST | /api/v1/settings/dashboard-tunnel | AbilityRoot | handleDashboardTunnel |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -997,6 +1000,9 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesDelete |
 | GET | /api/v1/apps/{name}/auto-promote | AbilityRead | handleGetAutoPromote |
 | PUT | /api/v1/apps/{name}/auto-promote | AbilityDeploy | handlePutAutoPromote |
+| POST | /api/v1/apps/{name}/preview-policy/reveal-gate-password | AbilityReadSensitive | handleRevealPreviewGatePassword |
+| POST | /api/v1/apps/{name}/preview-policy/rotate-gate-password | AbilityWriteSensitive | handleRotatePreviewGatePassword |
+| GET | /api/v1/apps/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1271,6 +1277,7 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/extensions | AbilityRead | handleListDatabaseExtensions |
 | PUT | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleEnableDatabaseExtension |
 | DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
+| GET | /api/v1/databases/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -1419,6 +1426,21 @@ Endpoints for:
 | POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/hold | AbilityDeploy | handleDecidePipelineRunHold |
 | GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts | AbilityRead | handleListPipelineRunArtifacts |
 | GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRead | handleDownloadPipelineArtifact |
+| GET | /api/v1/projects/{id}/groups | AbilityRead | handleListProjectGroups |
+| POST | /api/v1/projects/{id}/groups | AbilityWrite | handleCreateProjectGroup |
+| PATCH | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleUpdateProjectGroup |
+| DELETE | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleDeleteProjectGroup |
+| PUT | /api/v1/projects/{id}/groups/{groupId}/members | AbilityWrite | handleSetProjectGroupMembers |
+| GET | /api/v1/projects/{id}/canvas-layout | AbilityRead | handleGetCanvasLayout |
+| PATCH | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handlePatchCanvasLayout |
+| DELETE | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handleDeleteCanvasLayout |
+| POST | /api/v1/projects/{id}/save-as-template | AbilityWrite | handleSaveProjectAsTemplate |
+| GET | /api/v1/projects/{id}/canvas-views | AbilityRead | handleListCanvasViews |
+| POST | /api/v1/projects/{id}/canvas-views | AbilityWrite | handleCreateCanvasView |
+| PATCH | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handlePatchCanvasView |
+| DELETE | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handleDeleteCanvasView |
+| GET | /api/v1/projects/{id}/move/preview | AbilityRoot | handlePreviewProjectMove |
+| POST | /api/v1/projects/{id}/move | AbilityRoot | handleStartProjectMove |
 
 ## Nodes
 
@@ -1515,6 +1537,7 @@ Endpoints for:
 | POST | /api/v1/nodes/{id}/ssh-guard/unblock | AbilityRoot | handleSSHGuardUnblock |
 | POST | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardAllow |
 | DELETE | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardDisallow |
+| GET | /api/v1/nodes/{id}/drain-plan | AbilityRoot | handleGetDrainPlan |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -1667,6 +1690,8 @@ Endpoints for:
 | GET | /api/v1/settings/ingress/lan | AbilityRead | handleGetLANDomain |
 | POST | /api/v1/settings/ingress/lan/setup | AbilityRoot | handleSetupLANDomain |
 | DELETE | /api/v1/settings/ingress/lan | AbilityRoot | handleDisableLANDomain |
+| POST | /api/v1/settings/cloudflare-tunnel/check | AbilityRoot | handleCheckCloudflareTunnelHostname |
+| GET | /api/v1/settings/cloudflare-tunnel/routes | AbilityRoot | handleCloudflareTunnelRoutes |
 
 </Accordion>
 
@@ -1783,6 +1808,9 @@ Endpoints for:
 | POST | /api/v1/domains/attach | AbilityWrite | handleAttachDomain |
 | POST | /api/v1/domains/detach | AbilityWrite | handleDetachDomain |
 | GET | /api/v1/domains/{hostname} | AbilityRead | handleGetDomainDetail |
+| POST | /api/v1/domains/publish | AbilityWrite | handlePublishThroughTunnel |
+| POST | /api/v1/domains/unpublish | AbilityWrite | handleUnpublishFromTunnel |
+| GET | /api/v1/domains/published | AbilityWrite | handleListPublished |
 
 ## Built-in Container Registry
 
@@ -1924,9 +1952,10 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinVolumeBackup |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
-| POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 | GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
 | GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
+| POST | /api/v1/apps/{name}/volumes/{volume}/wipe | AbilityWriteSensitive | handleVolumeWipe |
+| POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 
 ## App Storage / Database Attach
 
@@ -3362,6 +3391,49 @@ Routes that do not fit an existing group.
 | POST | /api/v1/tls/trust | AbilityRoot | handleAddTLSTrust |
 | DELETE | /api/v1/tls/trust/{id} | AbilityRoot | handleDeleteTLSTrust |
 | GET | /api/v1/tls/trust/bundle.pem | AbilityReadSensitive | handleTLSTrustBundle |
+| GET | /api/v1/spend-budgets | AbilityRead | handleListSpendBudgets |
+| PUT | /api/v1/spend-budgets | AbilityRoot | handlePutSpendBudget |
+| GET | /api/v1/spend-budgets/summary | AbilityRead | handleSpendBudgetSummary |
+| DELETE | /api/v1/spend-budgets/{id} | AbilityRoot | handleDeleteSpendBudget |
+| POST | /api/v1/node-provisions/{id}/confirm-gone | AbilityRoot | handleConfirmNodeProvisionGone |
+| POST | /api/v1/plugins/install-jobs | AbilityRoot | handleStartInstallJob |
+| GET | /api/v1/plugins/install-jobs | AbilityRoot | handleListInstallJobs |
+| GET | /api/v1/plugins/install-jobs/{id} | AbilityRoot | handleGetInstallJob |
+| DELETE | /api/v1/plugins/{name}/orphans | AbilityRoot | handleCleanPluginOrphans |
+| GET | /api/v1/node-providers/{provider}/hub | AbilityRead | handleNodeProviderHub |
+| GET | /api/v1/node-providers/{provider}/readiness | AbilityRead | handleGetNodeProviderReadiness |
+| POST | /api/v1/node-providers/{provider}/readiness/prepare | AbilityWriteSensitive | handlePrepareNodeProviderReadiness |
+| GET | /api/v1/connections/compatible | AbilityWriteSensitive | handleCompatibleConnections |
+| POST | /api/v1/node-moves/{id}/cancel | AbilityRoot | handleCancelNodeMove |
+| GET | /api/v1/fleet/summary | AbilityRead | handleFleetSummary |
+| GET | /api/v1/nas/snmp | AbilityRead | handleListNASSNMP |
+| PUT | /api/v1/nas/snmp | AbilityRoot | handleSaveNASSNMP |
+| DELETE | /api/v1/nas/snmp | AbilityRoot | handleDeleteNASSNMP |
+| GET | /api/v1/nas/snmp/health | AbilityRead | handleNASHealth |
+| GET | /api/v1/server-links | AbilityReadSensitive | handleListServerLinks |
+| GET | /api/v1/server-links/{id} | AbilityReadSensitive | handleGetServerLink |
+| GET | /api/v1/server-links/{id}/pairing | AbilityRoot | handleGetServerLinkPairing |
+| POST | /api/v1/server-links/invitations | AbilityRoot | handleInviteServerLink |
+| POST | /api/v1/server-links/accept | AbilityRoot | handleAcceptServerLink |
+| POST | /api/v1/server-links/{id}/confirm | AbilityRoot | handleConfirmServerLink |
+| PUT | /api/v1/server-links/{id}/grants | AbilityRoot | handleSetServerLinkGrants |
+| POST | /api/v1/server-links/{id}/suspend | AbilityRoot | handleSuspendServerLink |
+| POST | /api/v1/server-links/{id}/resume | AbilityRoot | handleResumeServerLink |
+| DELETE | /api/v1/server-links/{id} | AbilityRoot | handleRevokeServerLink |
+| GET | /api/v1/server-links/{id}/status | AbilityReadSensitive | handleGetServerLinkStatus |
+| GET | /api/v1/network-devices | AbilityRead | handleListNetworkDevices |
+| POST | /api/v1/network-devices | AbilityRoot | handleCreateNetworkDevice |
+| PUT | /api/v1/network-devices/{id} | AbilityRoot | handleUpdateNetworkDevice |
+| DELETE | /api/v1/network-devices/{id} | AbilityRoot | handleDeleteNetworkDevice |
+| GET | /api/v1/nas/snmp/history | AbilityRead | handleNASHistory |
+| PUT | /api/v1/cloudflare/local-connector | AbilityRoot | handleRunCloudflareTunnelHere |
+| GET | /api/v1/external-apps | AbilityRoot | handleListExternalApps |
+| GET | /api/v1/external-apps/{name} | AbilityRoot | handleGetExternalApp |
+| GET | /api/v1/external-apps/{name}/logs | AbilityRoot | handleExternalAppLogs |
+| POST | /api/v1/external-apps/{name}/start | AbilityRoot | handleStartExternalApp |
+| POST | /api/v1/external-apps/{name}/stop | AbilityRoot | handleStopExternalApp |
+| PUT | /api/v1/external-apps/{name}/project | AbilityRoot | handleSetExternalAppProject |
+| DELETE | /api/v1/external-apps/{name} | AbilityRoot | handleReleaseExternalApp |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

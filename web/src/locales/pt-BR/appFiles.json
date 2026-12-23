@@ -7,7 +7,6 @@
   "edit": "Editar {{path}}",
   "delete": "Excluir {{path}}",
   "redacted": "Oculto",
-  "secretBadge": "Segredo",
   "size": "{{count}} bytes",
   "loadError": "Não foi possível carregar os arquivos.",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "Nenhum volume",
     "empty": "Os dados gravados dentro do contêiner são perdidos ao reimplantar.",
-    "add": "Adicionar volume"
+    "add": "Adicionar volume",
+    "gauge": {
+      "barLabel": "Ocupação de {{name}}",
+      "used": "{{size}} usados",
+      "ofBudget": "{{percent}}% do orçamento",
+      "ofDisk": "{{percent}}% do disco do nó",
+      "warn": "Ficando cheio",
+      "critical": "Quase cheio",
+      "stale": "A última leitura é antiga",
+      "unmeasured": "Ainda não medido"
+    },
+    "actions": {
+      "wipe": "Apagar",
+      "wipeTitle": "Apagar {{name}}",
+      "wipeDescription": "Exclui todos os arquivos deste volume. O app precisa estar parado e os dados não podem ser recuperados sem um backup.",
+      "wipeOtherNodes": "Somente a cópia no nó onde este app roda é apagada. As cópias que sobraram em outros nós onde o app rodou antes não são removidas.",
+      "wiping": "Apagando...",
+      "wiped": "{{name}} foi apagado",
+      "stepUp": "Confirme sua senha para apagar este volume.",
+      "noLimit": "Volumes locais não têm limite de tamanho. Para mais espaço, confira o disco livre do nó (growth-check) ou mova os dados para um disco maior."
+    }
   }
 }

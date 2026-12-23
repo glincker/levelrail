@@ -43,16 +43,34 @@ func TestHTTPSRedirectLocationKeepsCustomPort(t *testing.T) {
 	}
 }
 
-func TestRoutesRedirectServerUsesListenPort(t *testing.T) {
-	cfg, err := BuildRoutesConfig(RoutesOptions{
-		ServerName: "edge", TLS: true, HTTPRedirect: true, ListenAddr: ":18703", HTTPPort: 18702,
-		Routes: []ProxyRoute{{Hosts: []string{"app.example.com"}, BackendDial: "127.0.0.1:9"}},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw, _ := json.Marshal(cfg.Apps.HTTP.Servers["edge-http"])
-	if !strings.Contains(string(raw), "{http.request.host}:18703{http.request.uri}") {
+func TestInheritedRedirectDefaultsToItsHTTPSPort(t *testing.T) {
+	srv := (&InheritedSockets{HTTP: 3, HTTPSPort: 8443}).redirectServer(true, []string{"a.example.com"}, 0, nil)
+	raw, _ := json.Marshal(srv)
+	if !strings.Contains(string(raw), "{http.request.host}:8443{http.request.uri}") {
 		t.Errorf("redirect drops the https port: %s", raw)
+	}
+}
+
+func TestRoutesRedirectServerUsesPublicPort(t *testing.T) {
+	for _, tc := range []struct {
+		public int
+		want   string
+	}{
+		{0, "https://{http.request.host}:18443{http.request.uri}"},
+		{443, "https://{http.request.host}{http.request.uri}"},
+		{8443, "https://{http.request.host}:8443{http.request.uri}"},
+	} {
+		cfg, err := BuildRoutesConfig(RoutesOptions{
+			ServerName: "edge", TLS: true, HTTPRedirect: true, ListenAddr: ":18443", HTTPPort: 18080,
+			PublicHTTPSPort: tc.public,
+			Routes:          []ProxyRoute{{Hosts: []string{"app.example.com"}, BackendDial: "127.0.0.1:9"}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := json.Marshal(cfg.Apps.HTTP.Servers["edge-http"])
+		if !strings.Contains(string(raw), tc.want) {
+			t.Errorf("public port %d: want %q in %s", tc.public, tc.want, raw)
+		}
 	}
 }

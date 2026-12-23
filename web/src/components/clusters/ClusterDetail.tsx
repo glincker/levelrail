@@ -10,6 +10,7 @@ import {
 } from '../../queries/clusters'
 import { AgentStatus } from './AgentStatus'
 import { OtherWorkloadsCard } from './OtherWorkloadsCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function ClusterDetail({
   name,
@@ -92,7 +93,11 @@ export function ClusterDetail({
                 key={n.name}
                 className="flex flex-wrap items-center gap-2 text-sm"
               >
-                <span className="min-w-0 truncate font-medium">{n.name}</span>
+                <TruncatedText
+                  as="span"
+                  text={n.name}
+                  className="min-w-0 truncate font-medium"
+                />
                 <Badge variant={n.ready ? 'success' : 'warning'}>
                   {n.ready ? t('detail.ready') : t('detail.notReady')}
                 </Badge>

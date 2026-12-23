@@ -19,7 +19,8 @@
     "sections": {
       "index": "Jump to a section",
       "health": {
-        "title": "Health"
+        "title": "Health",
+        "empty": "No checks reported."
       },
       "platform": {
         "title": "Platform"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "Disk usage",
-        "summary": "{{used}} of {{total}} used"
+        "summary": "{{used}} of {{total}} used",
+        "dataDir": "Data directory",
+        "dataDirHint": "Where apps, databases and control plane state live.",
+        "usedPercent": "{{used}} used of {{total}} ({{percent}}%), {{free}} free",
+        "unavailable": "Disk usage is not reported by this instance."
       },
       "docker": {
         "title": "Docker storage",
@@ -54,7 +59,13 @@
         "summary": "{{total}} used, {{reclaimable}} reclaimable",
         "keywords": "docker images containers volumes build cache cleanup prune disk",
         "fallback": "Usage details are unavailable, but cleanup still works.",
-        "cleanup": "Clean up Docker"
+        "cleanup": "Clean up Docker",
+        "images": "Images",
+        "containers": "Containers",
+        "volumes": "Volumes",
+        "buildCache": "Build cache",
+        "reclaimable": "{{size}} reclaimable",
+        "note": "Reclaimable counts everything Docker considers unused. Clean up now is more careful: it keeps tagged images and named volumes, so it may free less."
       },
       "branding": {
         "title": "Branding",
@@ -69,20 +80,104 @@
       "volumes": {
         "title": "Orphaned volumes",
         "summary": "Volumes no container uses",
-        "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here."
+        "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here.",
+        "none": "No orphaned volumes.",
+        "loadError": "Could not load orphaned volumes."
       },
       "certificates": {
         "title": "Certificates",
         "none": "No certificates issued yet",
         "summary": "{{healthy}} of {{total}} healthy",
-        "attention": "{{count}} expiring or expired"
+        "attention": "{{count}} expiring or expired",
+        "manage": "Manage",
+        "healthy": "Healthy",
+        "expiringSoon": "Expiring soon",
+        "expired": "Expired",
+        "expiresOn": "Expires {{date}}",
+        "expiredOn": "Expired {{date}}"
       },
       "secrets": {
         "title": "Secrets and keys",
         "summary": "Master key, encryption keys and secret bindings",
-        "keywords": "secrets master key rotate encryption keys bindings"
+        "keywords": "secrets master key rotate encryption keys bindings",
+        "masterKey": "Master key",
+        "masterKeyHint": "Rotate the key that encrypts every stored secret.",
+        "masterKeyGuide": "Master key rotation guide",
+        "binding": "Secret slot binding",
+        "bindingHint": "Bound values only decrypt for the app and key they were set on.",
+        "bindNow": "Bind now",
+        "binding_busy": "Binding...",
+        "legacy": "{{total}} legacy",
+        "allBound": "All bound",
+        "boundOf": "{{bound}} of {{total}} secret values bound",
+        "bound": "Bound {{rebound}} value(s).",
+        "boundPartial": "Bound {{rebound}} value(s), {{failed}} could not be bound."
+      },
+      "multiServer": {
+        "title": "Multi-server",
+        "description": "The settings that matter once you run more than one server.",
+        "summary_one": "{{count}} added server",
+        "summary_other": "{{count}} added servers",
+        "keywords": "multi server nodes agent address private network mesh failure policy move copies",
+        "saved": "Saved",
+        "fromEnv": "Set by {{envVar}}",
+        "address": {
+          "title": "Address servers dial",
+          "description": "Host new agents connect to. Saving it empty returns to {{envVar}}."
+        },
+        "network": {
+          "title": "Private network",
+          "description": "Encrypted links between your servers.",
+          "on": "On",
+          "off": "Off",
+          "checks": "Readiness checks",
+          "blocked": "This server cannot run it yet. See the readiness checks.",
+          "restart": "Restart the control plane to apply.",
+          "enableTitle": "Turn on the private network?",
+          "disableTitle": "Turn off the private network?",
+          "enableBody": "It starts after the control plane restarts.",
+          "disableBody_one": "{{count}} added server may lose its connection.",
+          "disableBody_other": "{{count}} added servers may lose their connection.",
+          "enable": "Turn on",
+          "disable": "Turn off"
+        },
+        "failure": {
+          "title": "When a server fails",
+          "description": "What happens to apps and databases on a server that stops answering.",
+          "server": "Server",
+          "mode": "Failure policy",
+          "default": "Use the server default",
+          "defaultNow": "Currently: {{mode}}. The default comes from {{envVar}} or the built-in value.",
+          "noServers": "Add a server first",
+          "modes": {
+            "off": "Do nothing",
+            "notify": "Notify me",
+            "auto": "Move automatically"
+          }
+        }
       }
-    }
+    },
+    "tabs": {
+      "label": "Settings groups",
+      "overview": "Overview",
+      "preferences": "Preferences",
+      "branding": "Branding",
+      "storage": "Storage",
+      "security": "Security",
+      "attention": "needs attention",
+      "unsaved": "unsaved changes"
+    },
+    "instance": {
+      "version": "Version",
+      "releases": "Updates",
+      "dashboardUrl": "Dashboard URL",
+      "dashboardUrlHint": "The public address of this dashboard.",
+      "unset": "Not set",
+      "change": "Change",
+      "setUrl": "Set URL",
+      "help": "Help"
+    },
+    "loadError": "Could not load these settings."
   },
   "notificationsPage": {
     "sections": {

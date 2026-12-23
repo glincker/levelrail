@@ -56,13 +56,24 @@ export function DatabaseParamsCard({ database }: { database: string }) {
           {t('params.description')}
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table
+            aria-label={t('a11y.tables.databaseParams', { ns: 'common' })}
+            className="w-full text-sm"
+          >
             <thead className="text-left text-xs text-muted-foreground">
               <tr>
-                <th className="py-1 pr-3 font-medium">{t('params.name')}</th>
-                <th className="py-1 pr-3 font-medium">{t('params.default')}</th>
-                <th className="py-1 pr-3 font-medium">{t('params.current')}</th>
-                <th className="py-1 font-medium">{t('params.next')}</th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t('params.name')}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t('params.default')}
+                </th>
+                <th scope="col" className="py-1 pr-3 font-medium">
+                  {t('params.current')}
+                </th>
+                <th scope="col" className="py-1 font-medium">
+                  {t('params.next')}
+                </th>
               </tr>
             </thead>
             <tbody>

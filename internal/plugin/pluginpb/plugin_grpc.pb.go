@@ -686,3 +686,551 @@ var DnsProviderService_ServiceDesc = grpc.ServiceDesc{
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "proto/plugin/v1/plugin.proto",
 }
+
+const (
+	CloudProviderService_DescribeProvider_FullMethodName   = "/levelrail.plugin.v1.CloudProviderService/DescribeProvider"
+	CloudProviderService_ValidateCredential_FullMethodName = "/levelrail.plugin.v1.CloudProviderService/ValidateCredential"
+	CloudProviderService_ListRegions_FullMethodName        = "/levelrail.plugin.v1.CloudProviderService/ListRegions"
+	CloudProviderService_ListSizes_FullMethodName          = "/levelrail.plugin.v1.CloudProviderService/ListSizes"
+	CloudProviderService_ListImages_FullMethodName         = "/levelrail.plugin.v1.CloudProviderService/ListImages"
+	CloudProviderService_CreateServer_FullMethodName       = "/levelrail.plugin.v1.CloudProviderService/CreateServer"
+	CloudProviderService_GetServer_FullMethodName          = "/levelrail.plugin.v1.CloudProviderService/GetServer"
+	CloudProviderService_DeleteServer_FullMethodName       = "/levelrail.plugin.v1.CloudProviderService/DeleteServer"
+	CloudProviderService_ListServersByTag_FullMethodName   = "/levelrail.plugin.v1.CloudProviderService/ListServersByTag"
+	CloudProviderService_EnsureFirewall_FullMethodName     = "/levelrail.plugin.v1.CloudProviderService/EnsureFirewall"
+	CloudProviderService_DescribeReadiness_FullMethodName  = "/levelrail.plugin.v1.CloudProviderService/DescribeReadiness"
+	CloudProviderService_PrepareAccount_FullMethodName     = "/levelrail.plugin.v1.CloudProviderService/PrepareAccount"
+)
+
+// CloudProviderServiceClient is the client API for CloudProviderService service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+//
+// CloudProviderService is served by plugins whose kind is cloud_provider.
+// Every request carries the credential for that one call in credential, which
+// the plugin must not persist or log. The host renders cloud-init and mints the
+// join token; the plugin only creates, reads and deletes servers.
+type CloudProviderServiceClient interface {
+	DescribeProvider(ctx context.Context, in *DescribeProviderRequest, opts ...grpc.CallOption) (*DescribeProviderResponse, error)
+	ValidateCredential(ctx context.Context, in *ValidateCredentialRequest, opts ...grpc.CallOption) (*ValidateCredentialResponse, error)
+	ListRegions(ctx context.Context, in *ListCloudRegionsRequest, opts ...grpc.CallOption) (*ListCloudRegionsResponse, error)
+	ListSizes(ctx context.Context, in *ListCloudSizesRequest, opts ...grpc.CallOption) (*ListCloudSizesResponse, error)
+	ListImages(ctx context.Context, in *ListCloudImagesRequest, opts ...grpc.CallOption) (*ListCloudImagesResponse, error)
+	CreateServer(ctx context.Context, in *CreateCloudServerRequest, opts ...grpc.CallOption) (*CreateCloudServerResponse, error)
+	GetServer(ctx context.Context, in *GetCloudServerRequest, opts ...grpc.CallOption) (*GetCloudServerResponse, error)
+	// DeleteServer treats a server that is already gone as success.
+	DeleteServer(ctx context.Context, in *DeleteCloudServerRequest, opts ...grpc.CallOption) (*DeleteCloudServerResponse, error)
+	ListServersByTag(ctx context.Context, in *ListCloudServersByTagRequest, opts ...grpc.CallOption) (*ListCloudServersByTagResponse, error)
+	// EnsureFirewall is only called when DescribeProvider reports firewall.
+	EnsureFirewall(ctx context.Context, in *EnsureCloudFirewallRequest, opts ...grpc.CallOption) (*EnsureCloudFirewallResponse, error)
+	// DescribeReadiness (contract 2, optional) lists what the account still needs
+	// before a server can be created. A plugin that does not serve it answers
+	// Unimplemented and the host reads that as readiness not supported.
+	DescribeReadiness(ctx context.Context, in *DescribeReadinessRequest, opts ...grpc.CallOption) (*DescribeReadinessResponse, error)
+	// PrepareAccount (contract 2, optional) creates the missing resources for the
+	// given check ids. It is idempotent, never deletes, and MUST NOT create
+	// anything that bills: only free, tagged resources such as a network or a
+	// security group. The host refuses it unless the manifest declares it.
+	PrepareAccount(ctx context.Context, in *PrepareAccountRequest, opts ...grpc.CallOption) (*PrepareAccountResponse, error)
+}
+
+type cloudProviderServiceClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewCloudProviderServiceClient(cc grpc.ClientConnInterface) CloudProviderServiceClient {
+	return &cloudProviderServiceClient{cc}
+}
+
+func (c *cloudProviderServiceClient) DescribeProvider(ctx context.Context, in *DescribeProviderRequest, opts ...grpc.CallOption) (*DescribeProviderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DescribeProviderResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_DescribeProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) ValidateCredential(ctx context.Context, in *ValidateCredentialRequest, opts ...grpc.CallOption) (*ValidateCredentialResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateCredentialResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_ValidateCredential_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) ListRegions(ctx context.Context, in *ListCloudRegionsRequest, opts ...grpc.CallOption) (*ListCloudRegionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCloudRegionsResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_ListRegions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) ListSizes(ctx context.Context, in *ListCloudSizesRequest, opts ...grpc.CallOption) (*ListCloudSizesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCloudSizesResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_ListSizes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) ListImages(ctx context.Context, in *ListCloudImagesRequest, opts ...grpc.CallOption) (*ListCloudImagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCloudImagesResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_ListImages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) CreateServer(ctx context.Context, in *CreateCloudServerRequest, opts ...grpc.CallOption) (*CreateCloudServerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateCloudServerResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_CreateServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) GetServer(ctx context.Context, in *GetCloudServerRequest, opts ...grpc.CallOption) (*GetCloudServerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCloudServerResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_GetServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) DeleteServer(ctx context.Context, in *DeleteCloudServerRequest, opts ...grpc.CallOption) (*DeleteCloudServerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteCloudServerResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_DeleteServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) ListServersByTag(ctx context.Context, in *ListCloudServersByTagRequest, opts ...grpc.CallOption) (*ListCloudServersByTagResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCloudServersByTagResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_ListServersByTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) EnsureFirewall(ctx context.Context, in *EnsureCloudFirewallRequest, opts ...grpc.CallOption) (*EnsureCloudFirewallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EnsureCloudFirewallResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_EnsureFirewall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) DescribeReadiness(ctx context.Context, in *DescribeReadinessRequest, opts ...grpc.CallOption) (*DescribeReadinessResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DescribeReadinessResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_DescribeReadiness_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudProviderServiceClient) PrepareAccount(ctx context.Context, in *PrepareAccountRequest, opts ...grpc.CallOption) (*PrepareAccountResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrepareAccountResponse)
+	err := c.cc.Invoke(ctx, CloudProviderService_PrepareAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// CloudProviderServiceServer is the server API for CloudProviderService service.
+// All implementations must embed UnimplementedCloudProviderServiceServer
+// for forward compatibility.
+//
+// CloudProviderService is served by plugins whose kind is cloud_provider.
+// Every request carries the credential for that one call in credential, which
+// the plugin must not persist or log. The host renders cloud-init and mints the
+// join token; the plugin only creates, reads and deletes servers.
+type CloudProviderServiceServer interface {
+	DescribeProvider(context.Context, *DescribeProviderRequest) (*DescribeProviderResponse, error)
+	ValidateCredential(context.Context, *ValidateCredentialRequest) (*ValidateCredentialResponse, error)
+	ListRegions(context.Context, *ListCloudRegionsRequest) (*ListCloudRegionsResponse, error)
+	ListSizes(context.Context, *ListCloudSizesRequest) (*ListCloudSizesResponse, error)
+	ListImages(context.Context, *ListCloudImagesRequest) (*ListCloudImagesResponse, error)
+	CreateServer(context.Context, *CreateCloudServerRequest) (*CreateCloudServerResponse, error)
+	GetServer(context.Context, *GetCloudServerRequest) (*GetCloudServerResponse, error)
+	// DeleteServer treats a server that is already gone as success.
+	DeleteServer(context.Context, *DeleteCloudServerRequest) (*DeleteCloudServerResponse, error)
+	ListServersByTag(context.Context, *ListCloudServersByTagRequest) (*ListCloudServersByTagResponse, error)
+	// EnsureFirewall is only called when DescribeProvider reports firewall.
+	EnsureFirewall(context.Context, *EnsureCloudFirewallRequest) (*EnsureCloudFirewallResponse, error)
+	// DescribeReadiness (contract 2, optional) lists what the account still needs
+	// before a server can be created. A plugin that does not serve it answers
+	// Unimplemented and the host reads that as readiness not supported.
+	DescribeReadiness(context.Context, *DescribeReadinessRequest) (*DescribeReadinessResponse, error)
+	// PrepareAccount (contract 2, optional) creates the missing resources for the
+	// given check ids. It is idempotent, never deletes, and MUST NOT create
+	// anything that bills: only free, tagged resources such as a network or a
+	// security group. The host refuses it unless the manifest declares it.
+	PrepareAccount(context.Context, *PrepareAccountRequest) (*PrepareAccountResponse, error)
+	mustEmbedUnimplementedCloudProviderServiceServer()
+}
+
+// UnimplementedCloudProviderServiceServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedCloudProviderServiceServer struct{}
+
+func (UnimplementedCloudProviderServiceServer) DescribeProvider(context.Context, *DescribeProviderRequest) (*DescribeProviderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DescribeProvider not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) ValidateCredential(context.Context, *ValidateCredentialRequest) (*ValidateCredentialResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateCredential not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) ListRegions(context.Context, *ListCloudRegionsRequest) (*ListCloudRegionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRegions not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) ListSizes(context.Context, *ListCloudSizesRequest) (*ListCloudSizesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSizes not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) ListImages(context.Context, *ListCloudImagesRequest) (*ListCloudImagesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListImages not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) CreateServer(context.Context, *CreateCloudServerRequest) (*CreateCloudServerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateServer not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) GetServer(context.Context, *GetCloudServerRequest) (*GetCloudServerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetServer not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) DeleteServer(context.Context, *DeleteCloudServerRequest) (*DeleteCloudServerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteServer not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) ListServersByTag(context.Context, *ListCloudServersByTagRequest) (*ListCloudServersByTagResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListServersByTag not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) EnsureFirewall(context.Context, *EnsureCloudFirewallRequest) (*EnsureCloudFirewallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EnsureFirewall not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) DescribeReadiness(context.Context, *DescribeReadinessRequest) (*DescribeReadinessResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DescribeReadiness not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) PrepareAccount(context.Context, *PrepareAccountRequest) (*PrepareAccountResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PrepareAccount not implemented")
+}
+func (UnimplementedCloudProviderServiceServer) mustEmbedUnimplementedCloudProviderServiceServer() {}
+func (UnimplementedCloudProviderServiceServer) testEmbeddedByValue()                              {}
+
+// UnsafeCloudProviderServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to CloudProviderServiceServer will
+// result in compilation errors.
+type UnsafeCloudProviderServiceServer interface {
+	mustEmbedUnimplementedCloudProviderServiceServer()
+}
+
+func RegisterCloudProviderServiceServer(s grpc.ServiceRegistrar, srv CloudProviderServiceServer) {
+	// If the following call panics, it indicates UnimplementedCloudProviderServiceServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&CloudProviderService_ServiceDesc, srv)
+}
+
+func _CloudProviderService_DescribeProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DescribeProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).DescribeProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_DescribeProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).DescribeProvider(ctx, req.(*DescribeProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_ValidateCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateCredentialRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).ValidateCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_ValidateCredential_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).ValidateCredential(ctx, req.(*ValidateCredentialRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_ListRegions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCloudRegionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).ListRegions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_ListRegions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).ListRegions(ctx, req.(*ListCloudRegionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_ListSizes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCloudSizesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).ListSizes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_ListSizes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).ListSizes(ctx, req.(*ListCloudSizesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_ListImages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCloudImagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).ListImages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_ListImages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).ListImages(ctx, req.(*ListCloudImagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_CreateServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCloudServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).CreateServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_CreateServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).CreateServer(ctx, req.(*CreateCloudServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_GetServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCloudServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).GetServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_GetServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).GetServer(ctx, req.(*GetCloudServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_DeleteServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCloudServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).DeleteServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_DeleteServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).DeleteServer(ctx, req.(*DeleteCloudServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_ListServersByTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCloudServersByTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).ListServersByTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_ListServersByTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).ListServersByTag(ctx, req.(*ListCloudServersByTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_EnsureFirewall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnsureCloudFirewallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).EnsureFirewall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_EnsureFirewall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).EnsureFirewall(ctx, req.(*EnsureCloudFirewallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_DescribeReadiness_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DescribeReadinessRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).DescribeReadiness(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_DescribeReadiness_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).DescribeReadiness(ctx, req.(*DescribeReadinessRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudProviderService_PrepareAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrepareAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudProviderServiceServer).PrepareAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudProviderService_PrepareAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudProviderServiceServer).PrepareAccount(ctx, req.(*PrepareAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// CloudProviderService_ServiceDesc is the grpc.ServiceDesc for CloudProviderService service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var CloudProviderService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "levelrail.plugin.v1.CloudProviderService",
+	HandlerType: (*CloudProviderServiceServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "DescribeProvider",
+			Handler:    _CloudProviderService_DescribeProvider_Handler,
+		},
+		{
+			MethodName: "ValidateCredential",
+			Handler:    _CloudProviderService_ValidateCredential_Handler,
+		},
+		{
+			MethodName: "ListRegions",
+			Handler:    _CloudProviderService_ListRegions_Handler,
+		},
+		{
+			MethodName: "ListSizes",
+			Handler:    _CloudProviderService_ListSizes_Handler,
+		},
+		{
+			MethodName: "ListImages",
+			Handler:    _CloudProviderService_ListImages_Handler,
+		},
+		{
+			MethodName: "CreateServer",
+			Handler:    _CloudProviderService_CreateServer_Handler,
+		},
+		{
+			MethodName: "GetServer",
+			Handler:    _CloudProviderService_GetServer_Handler,
+		},
+		{
+			MethodName: "DeleteServer",
+			Handler:    _CloudProviderService_DeleteServer_Handler,
+		},
+		{
+			MethodName: "ListServersByTag",
+			Handler:    _CloudProviderService_ListServersByTag_Handler,
+		},
+		{
+			MethodName: "EnsureFirewall",
+			Handler:    _CloudProviderService_EnsureFirewall_Handler,
+		},
+		{
+			MethodName: "DescribeReadiness",
+			Handler:    _CloudProviderService_DescribeReadiness_Handler,
+		},
+		{
+			MethodName: "PrepareAccount",
+			Handler:    _CloudProviderService_PrepareAccount_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "proto/plugin/v1/plugin.proto",
+}

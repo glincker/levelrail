@@ -7,6 +7,7 @@ const useDockerHealthPoll = vi.fn()
 vi.mock('../queries/systemStatus', () => ({
   useDockerHealthPoll: () => useDockerHealthPoll() as unknown,
 }))
+vi.mock('../queries/diskFloors', () => ({ useDiskFloors: () => ({}) }))
 vi.mock('../queries/fixit', () => ({
   useFixForCheck: () => undefined,
 }))

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ROW_LINK_OVERLAY, ResponsiveTable } from './responsive-table'
+import { stubLayoutSize } from '../../test/layoutSize'
 
 interface Row {
   id: string
@@ -86,5 +87,57 @@ describe('ResponsiveTable row links', () => {
     for (const a of screen.getAllByRole('link')) {
       expect(a.className).not.toMatch(/(^|\s)after:absolute/)
     }
+  })
+})
+
+describe('ResponsiveTable windowing', () => {
+  it('keeps the rendered rows bounded for 5000 rows and exposes the full count', () => {
+    const restore = stubLayoutSize(1000, 600)
+    const many: Row[] = Array.from({ length: 5000 }, (_, i) => ({
+      id: `r${i}`,
+      name: `row ${i}`,
+    }))
+    const { container } = render(
+      <ResponsiveTable
+        rows={many}
+        getRowId={(r) => r.id}
+        ariaLabel="things"
+        columns={[
+          { id: 'name', header: 'Name', primary: true, cell: (r) => r.name },
+        ]}
+      />,
+    )
+    const rendered = container.querySelectorAll('[data-row-id]').length
+    restore()
+    expect(rendered).toBeGreaterThan(0)
+    expect(rendered).toBeLessThan(30)
+    expect(
+      container.querySelector('[aria-rowcount]')?.getAttribute('aria-rowcount'),
+    ).toBe('5001')
+  })
+})
+
+describe('ResponsiveTable edge', () => {
+  const mount = (flush: boolean) =>
+    render(
+      <ResponsiveTable
+        rows={rows}
+        getRowId={(r) => r.id}
+        ariaLabel="edge"
+        columns={[{ id: 'n', header: 'Name', cell: (r) => r.name }]}
+        flush={flush}
+      />,
+    )
+
+  it('flush drops the ring and card background, default keeps them', () => {
+    const flush = mount(true)
+    const flushBox = flush.container.firstElementChild
+    expect(flushBox?.className).not.toContain('ring-1')
+    expect(flushBox?.className).not.toContain('bg-card')
+    flush.unmount()
+    const boxed = mount(false)
+    const box = boxed.container.firstElementChild
+    expect(box?.className).toContain('ring-1')
+    expect(box?.className).toContain('bg-card')
   })
 })

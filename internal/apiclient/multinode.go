@@ -62,6 +62,20 @@ type NodeMoveResource struct {
 	StartedAt  string         `json:"started_at"`
 	UpdatedAt  string         `json:"updated_at"`
 	FinishedAt string         `json:"finished_at,omitempty"`
+	Method     string         `json:"method,omitempty"`
+	// CancelRequested stays true once someone asked to cancel the move.
+	CancelRequested bool `json:"cancel_requested,omitempty"`
+	// SafetyCopy is a volume still on the target node with the data that was there before the move.
+	SafetyCopy string `json:"safety_copy,omitempty"`
+	// Progress is present only while volume data is being copied.
+	Progress *NodeMoveProgress `json:"progress,omitempty"`
+}
+
+// NodeMoveProgress is how far a volume copy has got. Unknown totals are omitted.
+type NodeMoveProgress struct {
+	BytesCopied int64 `json:"bytes_copied"`
+	TotalBytes  int64 `json:"total_bytes,omitempty"`
+	SecondsLeft int64 `json:"seconds_left,omitempty"`
 }
 
 // statusRunning is the in-flight status of a node move or drain.
@@ -102,6 +116,32 @@ func (c *Client) StartMove(ctx context.Context, kind, name, nodeID string) (Node
 	return out, err
 }
 
+// MovePreview mirrors internal/api's movePreviewResource.
+type MovePreview struct {
+	Kind          string   `json:"kind"`
+	Resource      string   `json:"resource"`
+	FromNodeID    string   `json:"from_node_id"`
+	ToNodeID      string   `json:"to_node_id"`
+	Stateful      bool     `json:"stateful"`
+	Volumes       []string `json:"volumes"`
+	Method        string   `json:"method,omitempty"`
+	ImageTransfer string   `json:"image_transfer,omitempty"`
+	Downtime      bool     `json:"downtime"`
+	DataSizeBytes *int64   `json:"data_size_bytes,omitempty"`
+	Allowed       bool     `json:"allowed"`
+	Refusal       string   `json:"refusal,omitempty"`
+	Retryable     bool     `json:"retryable,omitempty"`
+}
+
+// PreviewMove calls GET /api/v1/{apps|databases}/{name}/move/preview, which changes nothing.
+func (c *Client) PreviewMove(ctx context.Context, kind, name, nodeID string) (MovePreview, error) {
+	path := movePath(kind, name) + "/move/preview"
+	if nodeID != "" {
+		path += "?" + url.Values{"node_id": {nodeID}}.Encode()
+	}
+	return getJSON[MovePreview](ctx, c, path)
+}
+
 func movePath(kind, name string) string {
 	if kind == "database" {
 		return "/api/v1/databases/" + PathEscape(name)
@@ -140,19 +180,33 @@ func (c *Client) StartNodeDrain(ctx context.Context, id, targetNodeID string) (N
 	return out, err
 }
 
-// NodeDrainPreview is the dry run of a drain: what would move, nothing changed.
-type NodeDrainPreview struct {
-	DryRun    bool     `json:"dry_run"`
-	NodeID    string   `json:"node_id"`
-	Services  []string `json:"services"`
-	Databases []string `json:"databases"`
+// NodeDrainPlanItem is one app, database, read copy or model on a node and where a drain would send it.
+type NodeDrainPlanItem struct {
+	Kind       string `json:"kind"`
+	Name       string `json:"name"`
+	TargetNode *struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"target_node"`
+	Reason string `json:"reason,omitempty"`
+	Method string `json:"method,omitempty"`
 }
 
-// PreviewNodeDrain calls POST /api/v1/nodes/{id}/drain?dry_run=true.
-func (c *Client) PreviewNodeDrain(ctx context.Context, id string) (NodeDrainPreview, error) {
-	var out NodeDrainPreview
-	err := c.do(ctx, http.MethodPost, nodePath(id)+"/drain?dry_run=true", nil, &out)
-	return out, err
+// NodeDrainPlan is the read only preview of a drain: nothing changed.
+type NodeDrainPlan struct {
+	NodeID string              `json:"node_id"`
+	Items  []NodeDrainPlanItem `json:"items"`
+	Moves  int                 `json:"moves"`
+	Stays  int                 `json:"stays"`
+}
+
+// GetNodeDrainPlan calls GET /api/v1/nodes/{id}/drain-plan.
+func (c *Client) GetNodeDrainPlan(ctx context.Context, id, targetNodeID string) (NodeDrainPlan, error) {
+	path := nodePath(id) + "/drain-plan"
+	if targetNodeID != "" {
+		path += "?" + url.Values{"target_node_id": {targetNodeID}}.Encode()
+	}
+	return getJSON[NodeDrainPlan](ctx, c, path)
 }
 
 // NodePlacedResource is one app or database placed on a node.
@@ -303,6 +357,8 @@ type MeshConnectivityNode struct {
 	Name        string `json:"name"`
 	MeshAddress string `json:"mesh_address"`
 	ViewError   string `json:"view_error,omitempty"`
+	// ControlRTTMS is the control plane to server round trip, nil when unknown.
+	ControlRTTMS *float64 `json:"control_rtt_ms,omitempty"`
 }
 
 // MeshConnectivity mirrors GET /api/v1/mesh/connectivity.

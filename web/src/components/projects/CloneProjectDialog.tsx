@@ -47,7 +47,7 @@ function PlanView({ plan }: { plan: ProjectClonePlan }) {
   const { t } = useTranslation('projectClone')
   return (
     <div
-      className="max-h-64 space-y-3 overflow-auto rounded-lg border border-border px-3 py-2 text-sm"
+      className="max-h-64 space-y-3 overflow-auto rounded-lg bg-muted/40 px-3 py-2 text-sm"
       aria-live="polite"
     >
       <div>
@@ -211,7 +211,7 @@ export function CloneProjectDialog({
           />
           <p className="text-xs text-muted-foreground">{t('nameHint')}</p>
         </div>
-        <div className="space-y-2 rounded-lg border border-border px-3 py-2">
+        <div className="space-y-2 rounded-lg bg-muted/40 px-3 py-2">
           <Option
             id="project-clone-env"
             label={t('options.envVars')}

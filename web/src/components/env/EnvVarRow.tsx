@@ -26,9 +26,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export const ENV_ROW_GRID =
-  'grid gap-2 px-3 py-3 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem_9rem_2.5rem] sm:items-center'
+  'grid gap-2 px-3 py-3 @xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem_9rem_2.5rem] @xl:items-center'
 
 export interface EnvVarRowProps {
   row: EnvRow
@@ -91,6 +92,9 @@ export function EnvVarRow(props: EnvVarRowProps) {
         {inherited ? (
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate font-mono text-sm text-muted-foreground">
+              <ClipReveal
+                text={row.value === MASKED_VALUE ? MASKED_VALUE : row.value}
+              />
               {row.value === MASKED_VALUE ? MASKED_VALUE : row.value}
             </span>
             <Button
@@ -153,6 +157,7 @@ export function EnvVarRow(props: EnvVarRowProps) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={t('actions.rowMenu', { key: row.key })}
+                  className="max-sm:size-10"
                 />
               }
             >

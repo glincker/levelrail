@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -65,9 +66,7 @@ export function PingPanel({
           variant="outline"
           aria-label={t('form.copy')}
           onClick={() => {
-            void navigator.clipboard.writeText(line).then(() => {
-              toast.add({ title: t('form.copied'), type: 'success' })
-            })
+            void copyText(line, undefined, { title: t('form.copied') })
           }}
         >
           <CopyGlassIcon className="size-5" aria-hidden="true" />

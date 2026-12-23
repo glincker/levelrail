@@ -56,6 +56,7 @@ func (rt *Router) handleGetApp(w http.ResponseWriter, r *http.Request) {
 		FallbackURL:              rt.fallbackURLFor(r.Context(), *svc),
 		StrategyReason:           notes.strategyReason,
 		MemoryFromTemplate:       notes.memoryFromTemplate,
+		ReplicaSpread:            rt.replicaSpreadNoteFor(r.Context(), *svc),
 	})
 }
 
@@ -96,6 +97,8 @@ type appWithRequests struct {
 	StrategyReason string `json:"strategy_reason,omitempty"`
 	// MemoryFromTemplate is true while the memory limit is the one the template recommended.
 	MemoryFromTemplate bool `json:"memory_from_template,omitempty"`
+	// ReplicaSpread says why several replicas share one server and what to change.
+	ReplicaSpread *replicaSpreadNote `json:"replica_spread,omitempty"`
 }
 
 // fallbackURLFor returns the automatic https URL for svc, or "" when it has

@@ -7,23 +7,21 @@ import (
 	"strings"
 )
 
+const composeScheduleBase = "/api/v1/apps/{name}/compose/services/{service}/schedules"
+
 // registerComposeScheduleRoutes serves schedules that run a command inside one
 // member service of a compose stack, through that member's job and exec path.
 func (rt *Router) registerComposeScheduleRoutes(mux *http.ServeMux) {
-	base := "/api/v1/apps/{name}/compose/services/{service}/schedules"
-	route := func(pattern, ability string, h http.HandlerFunc) {
-		mux.HandleFunc(pattern, rt.requireAbilityForResource(ability, appResourceFromPath, rt.composeScheduleTarget(ability, h)))
-	}
 	mux.HandleFunc("GET /api/v1/apps/{name}/compose/schedules", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListComposeSchedules))
-	route("POST "+base, AbilityRoot, rt.handleCreateScheduledTask)
-	route("GET "+base, AbilityRead, rt.handleListScheduledTasks)
-	route("GET "+base+"/{id}", AbilityRead, rt.handleGetScheduledTask)
-	route("DELETE "+base+"/{id}", AbilityWrite, rt.handleDeleteScheduledTask)
-	route("POST "+base+"/{id}/run", AbilityRoot, rt.handleRunScheduledTaskNow)
-	route("POST "+base+"/{id}/enable", AbilityRoot, rt.handleSetScheduledTaskEnabled(true))
-	route("POST "+base+"/{id}/disable", AbilityWrite, rt.handleSetScheduledTaskEnabled(false))
-	route("GET "+base+"/{id}/runs", AbilityRead, rt.handleListScheduledTaskRuns)
-	route("GET "+base+"/{id}/runs/{run}", AbilityRead, rt.handleGetScheduledTaskRun)
+	mux.HandleFunc("POST "+composeScheduleBase, rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.composeScheduleTarget(AbilityRoot, rt.handleCreateScheduledTask)))
+	mux.HandleFunc("GET "+composeScheduleBase, rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.composeScheduleTarget(AbilityRead, rt.handleListScheduledTasks)))
+	mux.HandleFunc("GET "+composeScheduleBase+"/{id}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.composeScheduleTarget(AbilityRead, rt.handleGetScheduledTask)))
+	mux.HandleFunc("DELETE "+composeScheduleBase+"/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.composeScheduleTarget(AbilityWrite, rt.handleDeleteScheduledTask)))
+	mux.HandleFunc("POST "+composeScheduleBase+"/{id}/run", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.composeScheduleTarget(AbilityRoot, rt.handleRunScheduledTaskNow)))
+	mux.HandleFunc("POST "+composeScheduleBase+"/{id}/enable", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.composeScheduleTarget(AbilityRoot, rt.handleSetScheduledTaskEnabled(true))))
+	mux.HandleFunc("POST "+composeScheduleBase+"/{id}/disable", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.composeScheduleTarget(AbilityWrite, rt.handleSetScheduledTaskEnabled(false))))
+	mux.HandleFunc("GET "+composeScheduleBase+"/{id}/runs", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.composeScheduleTarget(AbilityRead, rt.handleListScheduledTaskRuns)))
+	mux.HandleFunc("GET "+composeScheduleBase+"/{id}/runs/{run}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.composeScheduleTarget(AbilityRead, rt.handleGetScheduledTaskRun)))
 }
 
 // composeScheduleCtxKey marks a request routed through composeScheduleTarget.

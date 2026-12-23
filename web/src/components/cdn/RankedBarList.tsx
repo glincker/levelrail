@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface RankedBarItem {
   id: string
@@ -31,7 +32,8 @@ export function RankedBarList({
         return (
           <li key={item.id} className="space-y-1.5 py-3 first:pt-0 last:pb-0">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-sm" title={item.label}>
+              <span className="min-w-0 truncate text-sm">
+                <ClipReveal text={item.label} />
                 {item.label}
                 {item.detail ? (
                   <span className="ml-2 text-xs text-muted-foreground">

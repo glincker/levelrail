@@ -18,6 +18,7 @@ import {
   useRemoveImage,
   type ImageEntry,
 } from '@/queries/imageInventory'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function imageLabel(image: ImageEntry, untagged: string): string {
   return image.tags.length > 0 ? image.tags.join(', ') : untagged
@@ -82,7 +83,8 @@ export function ImagesPanel() {
       cell: (i) => {
         const label = imageLabel(i, t('images.untagged'))
         return (
-          <span className="block truncate font-mono font-medium" title={label}>
+          <span className="block truncate font-mono font-medium">
+            <ClipReveal text={label} />
             {label}
           </span>
         )

@@ -16,7 +16,7 @@ export function SetupChipView({
 }) {
   const { t } = useTranslation('getStarted')
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card py-0.5 pr-1 pl-2.5 text-xs">
+    <span className="inline-flex items-center gap-1 rounded-full bg-muted/50 py-0.5 pr-1 pl-2.5 text-xs">
       <span className="tabular-nums text-muted-foreground">
         {progress ? t('chip.firstApp', progress) : t('chip.label', { percent })}
       </span>

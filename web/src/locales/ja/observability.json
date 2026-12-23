@@ -131,7 +131,6 @@
     "title": "障害のコンテキスト",
     "crashloopTitle": "このアプリはクラッシュループしています",
     "deployFailedTitle": "最新のデプロイが失敗しました",
-    "crashloopSummary": "直近 {{minutes}} 分間に {{count}} 回再起動しました。コンテナが最後に書き込んだ行を表示しています。",
     "deploySummary": "{{image}} のデプロイが完了しませんでした。その出力の最後の行を表示しています。",
     "copy": "行をコピー",
     "openDeployLogs": "デプロイログを開く",
@@ -189,10 +188,7 @@
       "database_connections_high": "開いている接続数が上限のこの割合以上の間、発火します。デフォルト(80)にするには0のままにしてください。",
       "database_down": "データベースが接続を受け付けていない間、発火します。",
       "database_backup_stale": "最新の成功したバックアップがこれより古い場合に発火します。デフォルト(26時間)にするには0のままにしてください。"
-    },
-    "pickDatabase": "監視するデータベースを選択してください",
-    "badPercent": "0から100の間で指定してください",
-    "badHours": "0から8760の間で指定してください"
+    }
   },
   "alertKinds": {
     "whatToDo": "対処方法",
@@ -250,6 +246,11 @@
       "label": "メール配信の失敗",
       "description": "送信メールの送信失敗が続いている間、発火します。",
       "action": "メールプロバイダーの設定と最近の配信エラーを確認し、テストメールを送信してください。"
+    },
+    "mesh_link_down": {
+      "label": "プライベートリンクの停止",
+      "description": "2 台のサーバー間のプライベートリンクが停止したままのときに発生します。",
+      "action": "2 台のサーバー間で UDP 51820 が開いていることを確認し、ネットワークで停止中のリンクを確認してください。"
     },
     "ups_on_battery": {
       "label": "UPS がバッテリー駆動中",
@@ -388,6 +389,9 @@
     "clearSignature": "すべての行を表示",
     "newErrorTypes_other": "このデプロイ以降、新しい種類のエラーが {{count}} 件あります",
     "tabErrors": "エラー",
+    "tabLive": "ライブ",
+    "tabSearch": "検索",
+    "tabArchive": "アーカイブ",
     "conditionPattern": "{{what}} に一致する行が {{minutes}} 分以内に {{count}} 行以上",
     "conditionRate": "{{minutes}} 分間にわたり、{{level}} 以上の行が毎分 {{rate}} 行を超える",
     "searchPlaceholder": "ログメッセージを検索...",

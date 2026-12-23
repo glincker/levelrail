@@ -142,12 +142,6 @@
       }
     }
   },
-  "emailBranding": {
-    "description": "The logo, accent colour and footer every rich email shares: password resets, invites, alerts and announcements.",
-    "color": "Accent colour",
-    "colorHint": "A six digit hex value such as #107292. Leave empty to use the brand colour.",
-    "invalidColor": "Use a six digit hex colour such as #107292."
-  },
   "appearancePage": {
     "theme": {
       "title": "Colour mode"
@@ -283,18 +277,12 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     },
     "profile": {
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     }
   },
   "avatarPicker": {

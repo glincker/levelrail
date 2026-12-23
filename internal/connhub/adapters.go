@@ -29,6 +29,10 @@ func (s *Service) adapters() []adapter {
 		{KindDNS, s.listDNS},
 		{KindCloud, s.listCloud},
 		{KindWebhook, s.listWebhooks},
+		{KindNodeProvider, s.listNodeProviders},
+		{KindCloudAccount, s.listCloudAccounts},
+		{KindBackup, s.listBackupTargets},
+		{KindCloudflareHub, s.listCloudflareHub},
 	}
 }
 

@@ -37,7 +37,7 @@ export function AbilitiesField({
             // Boxed checkbox-card pattern: FieldLabel wrapping a Field is
             // what field.tsx's own classes are built for
             // (has-[>[data-slot=field]]:border,
-            // has-data-checked:border-primary/30), so each ability gets a
+            // has-data-checked:border-state-accent), so each ability gets a
             // bordered row that highlights on selection instead of a bare
             // checkbox + text line.
             <FieldLabel

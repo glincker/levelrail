@@ -13,6 +13,7 @@ import {
   type AgentRisk,
   type AgentTimelineEntry,
 } from '../../queries/agentTimeline'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RISK_VARIANT: Record<AgentRisk, 'info' | 'warning' | 'destructive'> = {
   deploy: 'info',
@@ -38,7 +39,8 @@ function TimelineRow({ entry }: Readonly<{ entry: AgentTimelineEntry }>) {
       >
         {formatDateTime(new Date(entry.created_at))}
       </time>
-      <span className="min-w-0 flex-1 truncate" title={entry.path}>
+      <span className="min-w-0 flex-1 truncate">
+        <ClipReveal text={entry.path} />
         {action}
       </span>
       {entry.risk ? (

@@ -1,0 +1,6 @@
+{
+  "servers_one": "{{count}} Server",
+  "servers_other": "{{count}} Server",
+  "cost": "{{amount}} im {{month}}",
+  "cloud": "Läuft auf {{cloud}}"
+}

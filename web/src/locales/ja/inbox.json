@@ -72,6 +72,7 @@
     "unread_other": "未読のアラート{{count}}件"
   },
   "page": {
+    "stepUpReason": "{{app}} のデプロイを承認するには、本人確認が必要です。",
     "title": "受信トレイ",
     "description": "対応が必要なアラート、承認リクエスト、失敗が、1件につき1つの操作とともに表示されます。",
     "kindFilter": "種類で絞り込み",
@@ -131,8 +132,34 @@
       "redeployLastGood": "直近の正常版を再デプロイ",
       "confirmRedeploy": "再デプロイを確定",
       "confirmRetry": "再試行を確定",
-      "pendingApproval": "{{app}} の再デプロイは承認待ちです。"
-    }
+      "pendingApproval": "{{app}} の再デプロイは承認待ちです。",
+      "ack": "確認",
+      "ackedShort": "確認済み",
+      "acked": "アラートを確認しました。",
+      "ackFailed": "確認できませんでした。変更はありません。",
+      "snooze": "1時間サイレンス",
+      "snoozedShort": "サイレンス済み",
+      "snoozed": "アラートを1時間サイレンスしました。",
+      "snoozeFailed": "サイレンスできませんでした。変更はありません。",
+      "snoozeReason": "受信トレイからサイレンス",
+      "openApp": "アプリを開く",
+      "fixRestart": "アプリを再起動",
+      "fixDeploy": "デプロイを確認",
+      "fixCert": "証明書を開く",
+      "fixNode": "サーバーを開く",
+      "fixAlerts": "アラートを開く",
+      "fixConfirmTitle": "{{app}} を再起動しますか?",
+      "fixConfirmBody": "{{app}} は再起動し、短時間利用できなくなります。",
+      "fixConfirmLabel": "再起動",
+      "fixRestarted": "{{app}} を再起動しています。",
+      "fixFailed": "{{app}} を再起動できませんでした。変更はありません。",
+      "causeAfterDeploy": "デプロイ {{ref}} の後に開始、{{age}}",
+      "actions": "操作: {{title}}"
+    },
+    "appFilter": "アプリ: {{name}}",
+    "clearAppFilter": "{{name}} のフィルターを解除",
+    "filteredLoadMore": "さらに読み込む",
+    "filteredMoreBody": "読み込み済みのアラートにこのアプリのものはありません。古いアラートに該当する場合があります。"
   },
   "certCard": {
     "domain": "ドメイン",

@@ -458,7 +458,7 @@ func (rt *Router) handleTestNotificationChannel(w http.ResponseWriter, r *http.R
 		ctx = alerting.WithPushAudience(ctx, alerting.PushAudience{UserID: id})
 	}
 	if err := rt.notificationChannelTester.SendTest(ctx, kind, req.NotifyURL); err != nil {
-		writeError(w, http.StatusBadGateway, fmt.Sprintf("test notification failed: %s", err.Error()))
+		writeError(w, http.StatusBadGateway, fmt.Sprintf("test notification failed: %s", alerting.RedactDeliveryError(err.Error())))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -489,7 +489,7 @@ func (rt *Router) handleTestExistingNotificationChannel(w http.ResponseWriter, r
 	sendErr := rt.notificationChannelTester.SendChannelTest(ctx, *channel)
 	rt.recordNotificationDelivery(r.Context(), id, "test", sendErr)
 	if sendErr != nil {
-		writeError(w, http.StatusBadGateway, fmt.Sprintf("test notification failed: %s", sendErr.Error()))
+		writeError(w, http.StatusBadGateway, fmt.Sprintf("test notification failed: %s", alerting.RedactDeliveryError(sendErr.Error())))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -535,7 +535,7 @@ type notificationDeliveryResource struct {
 func toNotificationDeliveryResource(d alerting.NotificationDelivery) notificationDeliveryResource {
 	return notificationDeliveryResource{
 		ID: d.ID, ChannelID: d.ChannelID, Trigger: d.Trigger,
-		Success: d.Success, Error: d.Error, CreatedAt: d.CreatedAt,
+		Success: d.Success, Error: alerting.RedactDeliveryError(d.Error), CreatedAt: d.CreatedAt,
 	}
 }
 

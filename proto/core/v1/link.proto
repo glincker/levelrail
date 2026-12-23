@@ -1,0 +1,197 @@
+// Wire contract for the optional link role. Unlike the decider messages this file carries secret
+// material: LinkState.state holds link keys and an invitation is a one-time secret. Never log them.
+// The peer to peer format is not part of this contract. Code-like values are strings on purpose.
+syntax = "proto3";
+
+package levelrail.core.v1;
+
+option go_package = "github.com/glincker/levelrail/coreapi/corev1;corev1";
+
+// LinkService is served only by a process started in the link role. Failures carry a LinkError
+// in the status details.
+service LinkService {
+  // Attach must be open, and its ready message sent, before Start is accepted. When it ends every
+  // session must be closed. Request ids are strictly increasing within one stream.
+  rpc Attach(stream LinkHostReply) returns (stream LinkHostRequest);
+  // Start carries the state of every link, so the link role must accept messages up to 16 MiB here.
+  rpc Start(LinkStartRequest) returns (LinkStartResponse);
+  rpc CreateInvitation(LinkCreateInvitationRequest) returns (LinkInvitation);
+  rpc AcceptInvitation(LinkAcceptInvitationRequest) returns (LinkPairing);
+  rpc ConfirmPairing(LinkConfirmPairingRequest) returns (LinkConfirmPairingResponse);
+  rpc CancelPairing(LinkCancelPairingRequest) returns (LinkCancelPairingResponse);
+  rpc QueryStatus(LinkQueryStatusRequest) returns (LinkStatus);
+  rpc RequestDeploy(LinkDeployRequest) returns (LinkDeployResult);
+  rpc CloseLink(LinkCloseRequest) returns (LinkCloseResponse);
+}
+
+message LinkError {
+  string code = 1;
+  string message = 2;
+}
+
+message LinkLimits {
+  int64 max_message_bytes = 1;
+  int64 max_state_bytes = 2;
+  int64 max_inflight = 3;
+}
+
+// LinkState is one link's opaque blob. The server encrypts and stores it but never reads it.
+message LinkState {
+  string link_id = 1;
+  bytes state = 2;
+  int64 version = 3;
+  string phase = 4;
+}
+
+message LinkStartRequest {
+  repeated string listen_addresses = 1;
+  LinkLimits limits = 2;
+  repeated LinkState links = 3;
+}
+
+message LinkStartResponse {
+  repeated string listening = 1;
+}
+
+message LinkCreateInvitationRequest {
+  string link_id = 1;
+  string address = 2;
+  string local_name = 3;
+  int64 ttl_secs = 4;
+}
+
+message LinkInvitation {
+  string invitation = 1;
+  int64 expires_at_unix = 2;
+}
+
+message LinkAcceptInvitationRequest {
+  string link_id = 1;
+  string invitation = 2;
+  string local_name = 3;
+  bool allow_private_address = 4;
+}
+
+// LinkPairing is what an admin compares. The peer fields are claims made by the other side.
+message LinkPairing {
+  string phrase = 1;
+  string peer_name = 2;
+  string peer_address = 3;
+  string peer_key_hash = 4;
+  int64 expires_at_unix = 5;
+}
+
+// The key hash binds the confirmation to the pairing the admin was shown.
+message LinkConfirmPairingRequest {
+  string link_id = 1;
+  string peer_key_hash = 2;
+}
+
+message LinkConfirmPairingResponse {
+  bool active = 1;
+}
+
+message LinkCancelPairingRequest {
+  string link_id = 1;
+}
+
+message LinkCancelPairingResponse {}
+
+message LinkQueryStatusRequest {
+  string link_id = 1;
+}
+
+message LinkAppStatus {
+  string project = 1;
+  string name = 2;
+  string health = 3;
+  string version = 4;
+  int64 last_deploy_at_unix = 5;
+  string last_deploy_result = 6;
+}
+
+message LinkNodeStatus {
+  string name = 1;
+  bool online = 2;
+}
+
+message LinkStatus {
+  string server_version = 1;
+  int64 observed_at_unix = 2;
+  repeated LinkAppStatus apps = 3;
+  repeated LinkNodeStatus nodes = 4;
+  bool truncated = 5;
+}
+
+// LinkDeployRequest is an intent for an existing app, never a spec. Exactly one of git_ref and
+// image_digest is set. deploy_id is stored by the receiver so a repeat is refused.
+message LinkDeployRequest {
+  string link_id = 1;
+  string deploy_id = 2;
+  string project = 3;
+  string app = 4;
+  string git_ref = 5;
+  string image_digest = 6;
+  int64 expires_at_unix = 7;
+  string user_label = 8;
+}
+
+message LinkDeployResult {
+  string outcome = 1;
+  string attempt_id = 2;
+  string reason = 3;
+}
+
+message LinkCloseRequest {
+  string link_id = 1;
+  string reason = 2;
+}
+
+message LinkCloseResponse {}
+
+// LinkHostRequest is the complete list of things the link role may ask the server for.
+message LinkHostRequest {
+  uint64 request_id = 1;
+  string link_id = 2;
+  oneof body {
+    LinkReady ready = 3;
+    LinkSaveState save_state = 4;
+    LinkReadStatus read_status = 5;
+    LinkDeployRequest request_deploy = 6;
+    LinkEvent report_event = 7;
+  }
+}
+
+// LinkReady is the first message on the stream; it has request id 0 and gets no reply.
+message LinkReady {}
+
+// LinkSaveState replaces the blob only when expected_version is still the stored one; 0 creates it.
+message LinkSaveState {
+  bytes state = 1;
+  int64 expected_version = 2;
+}
+
+message LinkReadStatus {}
+
+message LinkEvent {
+  string kind = 1;
+  string detail = 2;
+  LinkPairing pairing = 3;
+}
+
+message LinkHostReply {
+  uint64 request_id = 1;
+  LinkError error = 2;
+  oneof body {
+    LinkStateSaved state_saved = 3;
+    LinkStatus status = 4;
+    LinkDeployResult deploy = 5;
+    LinkEventAccepted event_accepted = 6;
+  }
+}
+
+message LinkStateSaved {
+  int64 version = 1;
+}
+
+message LinkEventAccepted {}

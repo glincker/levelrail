@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -13,12 +14,13 @@ import {
   useSetDatabasePooler,
 } from '../queries/databasePooler'
 import type { DatabaseResource } from '../types/databaseDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('databases')
   const [copied, setCopied] = useState(false)
   function copy() {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     })
@@ -28,9 +30,11 @@ function CopyRow({ label, value }: { label: string; value: string }) {
       <span className="w-16 shrink-0 text-xs text-muted-foreground">
         {label}
       </span>
-      <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 font-mono text-xs">
-        {value}
-      </code>
+      <TruncatedText
+        as="code"
+        text={value}
+        className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 font-mono text-xs"
+      />
       <Button
         type="button"
         variant="ghost"

@@ -58,10 +58,10 @@ func (s *bootState) buildRunners() error {
 	// manual verify trigger (api.WithBackupVerifier) and the scheduler's
 	// automatic post-backup check below.
 	var backupVerifyRunner *backup.VerifyRunner
-	if secretsManager != nil {
+	if creds := backupCreds(db, secretsManager); creds != nil {
 		volumeRestic = &backup.Restic{
 			Runtime:     client,
-			Secrets:     secretsManager,
+			Secrets:     creds,
 			LocalRootFn: backup.ResolvedLocalRoot,
 			Shares:      db,
 			Image: func(ctx context.Context) string {
@@ -74,8 +74,8 @@ func (s *bootState) buildRunners() error {
 		backupRunner = &backup.Runner{
 			Restic:  volumeRestic,
 			Store:   db,
-			Secrets: secretsManager,
-			Dumper:  &backup.ContainerDumper{Runtime: client},
+			Secrets: creds,
+			Dumper:  &backup.ContainerDumper{Runtime: databaseRuntime(db, client, agentRegistry)},
 			// Shared by database and service volume backups, so both use one upload, history, and scheduling pipeline.
 			VolumeArchiver:    &backup.ContainerVolumeArchiver{Runtime: client},
 			ArchiveExcludes:   mailKeyBackupExcludes(db),
@@ -85,7 +85,7 @@ func (s *bootState) buildRunners() error {
 		backupRunner.Nodes = appVolumeNodes(db, client, agentRegistry)
 		backupVerifyRunner = &backup.VerifyRunner{
 			Store:      db,
-			Secrets:    secretsManager,
+			Secrets:    creds,
 			Downloader: routedStorage(agentRegistry),
 		}
 		volumeBackupOpts, err := newVolumeBackupOptions(db, client, agentRegistry, logger, func() *runtimesettings.Service {
@@ -298,14 +298,21 @@ func (s *bootState) wireRouter() {
 	startKeyLifecycle(ctx, logger, db, secretsManager, alertingDB, deployDispatcher, apiRouter)
 	setupCleanup(ctx, logger, db, alertingDB, deployDispatcher, apiRouter)
 	startDiskGuard(ctx, logger, agentDataDir, alertingDB, deployDispatcher, apiRouter, db)
+	go apiRouter.RunNASHealthWatcher(ctx, channelNotice(alertingDB, deployDispatcher))
 	setupCompliance(ctx, logger, db, secretsManager, agentDataDir, apiRouter)
 	startHeldDeployReleaser(ctx, logger, db, apiRouter)
 	startCanaryReconciler(ctx, logger, db, apiRouter)
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
-	apiRouter.StartIaCDriftCheck(ctx)
+	// Both default to off, so they cost nothing until the operator turns them on.
+	lazySettings := apiRouter.RuntimeSettings()
+	// The shared service sees API and CLI writes at once; the boot copy would not.
+	lazyWakeSettings.Store(lazySettings)
+	startWhenUsed(ctx, logger, "iac drift check", settingPositive(lazySettings, runtimesettings.KeyIaCDriftIntervalSecs), func() { apiRouter.StartIaCDriftCheck(ctx) })
+	startLinking(ctx, logger, db, secretsManager, lazySettings, apiRouter.SetServerLinks)
 	apiRouter.StartTLSServedCheck(ctx)
-	apiRouter.StartTLSDigest(ctx)
+	startWhenUsed(ctx, logger, "network device checks", anyRows(db.ListNetworkDevices), func() { apiRouter.StartNetworkDeviceChecks(ctx) })
+	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })
 	apiRouter.StartTLSLibraryRequestExpiry(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
@@ -376,6 +383,9 @@ func (s *bootState) startMesh() error {
 	if meshCfg != nil {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
+	} else if err == nil {
+		// Only when the mesh is off, never when it failed to start.
+		clearAgentMeshes(ctx, db, agentRegistry, agent.NewGRPCSink(agentRegistry, agent.WithApplyPolicy(meshApplyPolicy(apiRouter.RuntimeSettings()))), logger)
 	}
 	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
 	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))
@@ -421,6 +431,9 @@ func (s *bootState) startMesh() error {
 	}
 	if meshDNSAddr != "" && meshCfg != nil && meshCfg.resolver != nil {
 		apiRouter.SetMeshZone(meshCfg.resolver.Zone())
+	}
+	if meshCfg != nil && meshCfg.resolver != nil {
+		apiRouter.SetMeshDatabaseZone(meshCfg.resolver.Zone())
 	}
 
 	previewLocalNodeID := ""
@@ -577,6 +590,7 @@ func (s *bootState) startReconciler() {
 			domain, confirmed, keep, hosts := s.apiRouter.PreviewWildcardState(c)
 			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep, Hosts: hosts}
 		},
+		previewGateRequired: s.apiRouter.PreviewGateRequiredServices,
 		lanDomain: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressLANDomain)
 		},

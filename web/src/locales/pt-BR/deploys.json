@@ -53,7 +53,10 @@
     "takenAt": "Feito",
     "warning": "Cada banco de dados vinculado é restaurado em um novo banco de dados e os vínculos do app são trocados para as cópias. Os bancos de dados originais não são alterados, mas as escritas feitas desde este deploy ficam neles.",
     "loading": "Procurando snapshots...",
+    "previewLoading": "Verificando quais gravações ficariam para trás...",
+    "previewFailed": "Não foi possível pré-visualizar quais gravações ficariam para trás. O rollback ainda mantém os bancos de dados originais.",
     "reasonNoSnapshot": "Nenhum snapshot utilizável foi feito antes deste deploy.",
+    "noTarget": "Nenhuma versão anterior para reverter",
     "reasonProtected": "Este app está em um ambiente protegido. Use o rollback simples e restaure os dados manualmente.",
     "reasonLoadFailed": "Não foi possível carregar os snapshots deste app.",
     "cancel": "Cancelar",
@@ -352,7 +355,6 @@
     "holdLabel": "Reter requisições durante o despertar (modo função)",
     "holdHelp": "Uma requisição que chega enquanto o app hiberna espera ele iniciar e depois é reexecutada. Use isto para chamadores de API; também se aplicam os limites de função.",
     "holdAriaLabel": "Reter requisições durante o despertar",
-    "badgeAsleep": "Hibernando",
     "fleetTitle": "Apps em hibernação",
     "fleetSummary": "{{sleeping}} de {{enabled}} apps hibernando",
     "fleetEmpty": "Nenhum app hiberna quando inativo ainda. Ative pela aba Hibernação de um app para liberar a memória dele enquanto ninguém visita.",
@@ -787,7 +789,19 @@
     "decided": "Esta solicitação já foi decidida ou expirou.",
     "body": "Solicitado por {{name}}. Nada muda até você escolher.",
     "later": "Mais tarde",
-    "close": "Fechar"
+    "close": "Fechar",
+    "app": "App",
+    "environment": "Ambiente",
+    "askedBy": "Solicitado por",
+    "changes": "Alterações",
+    "done": "Concluído",
+    "stepUpReason": "Aprovar um deploy de {{app}} exige uma verificação rápida de que é você.",
+    "change": {
+      "deploy": "Fazer deploy de {{image}}",
+      "promote": "Promover {{image}}",
+      "delete_app": "Excluir o app",
+      "restore_app": "Restaurar o app"
+    }
   },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",
@@ -940,7 +954,6 @@
     "title": "Runner de build",
     "description": "Escolha onde este app é compilado. Deixe vazio para seguir a estratégia global.",
     "node": "Nó de build",
-    "anyNode": "Qualquer nó de build",
     "labels": "Rótulos",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "Fixar neste nó",
@@ -1027,6 +1040,8 @@
     "config": "Configuração",
     "env": "Ambiente",
     "unchanged": "Sem alterações.",
+    "noChanges": "Sem alterações",
+    "copyValue": "Copiar valor {{value}}",
     "none": "(nenhum)",
     "hidden": "valor não exibido",
     "status": {
@@ -1118,6 +1133,7 @@
     "failed": "Não foi possível verificar o desvio"
   },
   "promoteAll": {
+    "stepUpReason": "Aprovar a promoção para {{app}} exige uma verificação rápida de que é você.",
     "button": "Promover todos",
     "title": "Promover de {{from}} para {{to}}",
     "description": "Faz o deploy das images de todos os apps do ambiente de origem no equivalente do ambiente de destino.",
@@ -1135,6 +1151,15 @@
     "pending_other": "{{count}} aguardando aprovação",
     "batch": "Lote {{id}}",
     "approve": "Aprovar lote",
-    "approved": "Lote aprovado"
+    "approved": "Lote aprovado",
+    "contractWarning": "Aviso do contrato de env: {{keys}}"
+  },
+  "lane": {
+    "title": "Compilando agora",
+    "none": "Nenhum deploy em andamento",
+    "count_one": "{{count}} deploy em andamento",
+    "count_other": "{{count}} deploys em andamento",
+    "progress": "Progresso da etapa",
+    "cancel": "Cancelar"
   }
 }

@@ -126,7 +126,6 @@
     "rollbackConfirm": "Fazer rollback",
     "rollbackPending": "Fazendo rollback",
     "rollbackToast": "Rollback iniciado.",
-    "rollbackError": "Não foi possível fazer o rollback.",
     "noTarget": "Ainda não há uma versão anterior retida para o rollback."
   },
   "targets": {
@@ -210,5 +209,19 @@
     "regenerate": "Resumir novamente",
     "generating": "Resumindo",
     "requestFailed": "A solicitação de resumo falhou. Tente novamente."
+  },
+  "rollbackOffer": {
+    "button": "Voltar para {{ref}}",
+    "title": "Reverter este app?",
+    "description": "A saúde ficou vermelha após o último deploy. Volta à última versão boa.",
+    "consequence": "O app reimplanta {{ref}}. A versão com falha continua no histórico de deploys.",
+    "confirm": "Reverter",
+    "pending": "Revertendo"
+  },
+  "rollbackConfirm": {
+    "title": "Reverter para {{ref}}?",
+    "description": "O app reimplanta esta versão anterior.",
+    "consequence": "O app reimplanta {{ref}}. As versões posteriores continuam no histórico de deploys.",
+    "confirm": "Reverter"
   }
 }

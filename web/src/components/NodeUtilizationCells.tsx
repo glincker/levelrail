@@ -3,6 +3,7 @@ import { formatCpuPercent } from '../lib/cpuAlerts'
 import type { NodeResourceUsage } from '../types/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
 import { Progress } from '@/components/ui/progress'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Three small cells the node list's grid renders side by side (CPU,
 // Memory, Disk), all reading one shared NodeResourceUsage row so
@@ -23,18 +24,28 @@ function UsageBar({ value }: { value: number }) {
 
 // CPUPercent sums every placed container's cpu_percent, not a read against
 // core count, so the bar is a plain proportion capped at 100.
-function HostCPULine({ usage }: { usage?: NodeResourceUsage }) {
+export function HostCPULine({
+  usage,
+  stealOnly = false,
+}: {
+  usage?: NodeResourceUsage
+  stealOnly?: boolean
+}) {
   const { t } = useTranslation('nodes')
   const show = (v?: number) => formatCpuPercent(v) ?? t('cpu.unknown')
+  // Some platforms never report steal, so a lone "Unknown" would be noise.
+  if (stealOnly && usage?.host_cpu_steal_percent === undefined) return null
   return (
     <span
-      className="block truncate text-xs text-muted-foreground tabular-nums"
+      className="block text-xs text-pretty text-muted-foreground tabular-nums"
       title={t('cpu.stealExplain')}
     >
-      {t('cpu.hostLine', {
-        busy: show(usage?.host_cpu_busy_percent),
-        steal: show(usage?.host_cpu_steal_percent),
-      })}
+      {stealOnly
+        ? t('cpu.stealLine', { steal: show(usage?.host_cpu_steal_percent) })
+        : t('cpu.hostLine', {
+            busy: show(usage?.host_cpu_busy_percent),
+            steal: show(usage?.host_cpu_steal_percent),
+          })}
     </span>
   )
 }
@@ -60,9 +71,11 @@ export function NodeMemoryCell({ usage }: { usage?: NodeResourceUsage }) {
   }
   if (usage.memory_total_bytes === undefined || usage.memory_total_bytes <= 0) {
     return (
-      <span className="truncate text-xs text-muted-foreground tabular-nums">
-        {formatBytes(usage.memory_usage_bytes)}
-      </span>
+      <TruncatedText
+        as="span"
+        text={formatBytes(usage.memory_usage_bytes)}
+        className="truncate text-xs text-muted-foreground tabular-nums"
+      />
     )
   }
   const pct = (usage.memory_usage_bytes / usage.memory_total_bytes) * 100

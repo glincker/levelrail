@@ -15,9 +15,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupCoverage } from '../../queries/backupCoverage'
 import { CoverageList } from '../../components/backups/CoverageList'
 import { restorableApps } from '../../components/backups/coverageHelpers'
-import { RestoreToNewServerWizard } from '../../components/backups/RestoreToNewServerWizard'
 import { CoverageSummary } from '../../components/backups/CoverageSummary'
 import { PostureCard } from '../../components/backups/PostureCard'
+import { RestoreProofStrip } from '../../components/backups/RestoreProofStrip'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
@@ -25,6 +25,11 @@ import { RecentActivity } from '../../components/backups/RecentActivity'
 import { SameDiskBanner } from '../../components/backups/SameDiskBanner'
 import { StorageSafetyCard } from '../../components/backups/StorageSafetyCard'
 
+const RestoreToNewServerWizard = lazy(() =>
+  import('../../components/backups/RestoreToNewServerWizard').then((m) => ({
+    default: m.RestoreToNewServerWizard,
+  })),
+)
 const ProtectAllDialog = lazy(() =>
   import('../../components/backups/ProtectAllDialog').then((m) => ({
     default: m.ProtectAllDialog,
@@ -33,6 +38,11 @@ const ProtectAllDialog = lazy(() =>
 const ReadinessSection = lazy(() =>
   import('../../components/backups/ReadinessSection').then((m) => ({
     default: m.ReadinessSection,
+  })),
+)
+const CopyPlacesSection = lazy(() =>
+  import('../../components/backups/CopyPlacesSection').then((m) => ({
+    default: m.CopyPlacesSection,
   })),
 )
 
@@ -49,13 +59,15 @@ export function shouldPromptForBackupTarget(
 }
 
 function BackupsPage() {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation(['backups', 'backupOffServer'])
   const coverage = useBackupCoverage()
   const [protectOpen, setProtectOpen] = useState(false)
   // Stays mounted once opened so the close animation runs.
   const [protectSeen, setProtectSeen] = useState(false)
   if (protectOpen && !protectSeen) setProtectSeen(true)
   const [restoreOpen, setRestoreOpen] = useState(false)
+  const [restoreSeen, setRestoreSeen] = useState(false)
+  if (restoreOpen && !restoreSeen) setRestoreSeen(true)
   const data = coverage.data
   const hasTargets = (data?.targets.length ?? 0) > 0
   const isEmpty =
@@ -153,10 +165,16 @@ function BackupsPage() {
           {data.resources.length === 0 ? (
             <BackupsEmptyState total={data.resources.length} />
           ) : null}
+          {isEmpty ? null : <RestoreProofStrip rows={data.resources} />}
           {isEmpty ? null : (
             <CoverageSummary summary={data.summary} showAction={false} />
           )}
           {isEmpty ? null : <PostureCard />}
+          {isEmpty ? null : (
+            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+              <CopyPlacesSection rows={data.resources} targets={data.targets} />
+            </Suspense>
+          )}
           {isEmpty ? null : (
             <Suspense fallback={<Skeleton className="h-24 w-full" />}>
               <ReadinessSection />
@@ -181,12 +199,14 @@ function BackupsPage() {
       <OrphanedDataPanel />
       {data && data.targets.length > 0 ? <RecentActivity /> : null}
 
-      {data ? (
-        <RestoreToNewServerWizard
-          apps={restorableApps(data.resources)}
-          open={restoreOpen}
-          onOpenChange={setRestoreOpen}
-        />
+      {data && restoreSeen ? (
+        <Suspense fallback={null}>
+          <RestoreToNewServerWizard
+            apps={restorableApps(data.resources)}
+            open={restoreOpen}
+            onOpenChange={setRestoreOpen}
+          />
+        </Suspense>
       ) : null}
 
       {data && protectSeen ? (

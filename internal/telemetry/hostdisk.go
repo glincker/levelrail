@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // MetricDiskUsedBytes and MetricDiskTotalBytes are the sample metric
@@ -70,19 +72,12 @@ func (c *HostDiskCollector) CollectOnce(ctx context.Context) error {
 
 // Run calls CollectOnce every interval until ctx is done, the same "log
 // and keep going, one bad tick must not stop the collector" shape
-// Collector.Run above already establishes.
+// Collector.Run above already establishes. It schedules ticks on a timer and returns at once.
 func (c *HostDiskCollector) Run(ctx context.Context) error {
-	ticker := time.NewTicker(c.interval)
-	defer ticker.Stop()
-
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			if err := c.CollectOnce(ctx); err != nil {
-				c.logger.Warn("telemetry: host disk collection tick failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, c.interval, c.interval, func(ctx context.Context) {
+		if err := c.CollectOnce(ctx); err != nil {
+			c.logger.Warn("telemetry: host disk collection tick failed", slog.String("error", err.Error()))
 		}
-	}
+	})
+	return nil
 }

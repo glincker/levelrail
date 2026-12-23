@@ -14,7 +14,6 @@
     "timezoneDefault": "Predeterminada del navegador ({{zone}})",
     "timezoneHint": "Las fechas de todo el panel usan esta zona.",
     "language": "Idioma",
-    "languageDefault": "Predeterminado del navegador",
     "theme": "Tema",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
@@ -37,7 +36,6 @@
     "zoneEmpty": "Ninguna zona coincide.",
     "languageHint": "El idioma del panel, con el nombre nativo primero.",
     "languageSearch": "Buscar idiomas",
-    "languageEmpty": "Ningún idioma coincide.",
     "themeHint": "Se aplica en cuanto lo eliges.",
     "themeBrowser": "Predeterminado del navegador",
     "landingHint": "La página que se abre al iniciar sesión.",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "Despliegues recientes y en curso",
     "landingAlertsHint": "Alertas abiertas",
     "landingAccountHint": "Esta página",
-    "gravatarShort": "Desactivado por defecto.",
-    "gravatarMore": "Qué hace esto",
     "reset": "Restablecer los valores por defecto"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "Dirección de correo",
     "description": "Cambia la dirección con la que inicias sesión. Primero se envía un enlace de confirmación a la dirección nueva.",
-    "current": "Dirección actual",
     "newEmail": "Nueva dirección de correo",
     "password": "Contraseña actual",
     "code": "Código del autenticador",
@@ -180,7 +175,6 @@
     "consequenceTokens": "Se revocan todos los tokens de API que creaste.",
     "consequenceSessions": "Se cierra tu sesión en todas partes.",
     "consequenceExport": "Exporta antes tus datos si quieres una copia.",
-    "typeEmail": "Escribe tu dirección de correo para confirmar",
     "confirm": "Eliminar la cuenta",
     "pending": "Eliminando",
     "mismatch": "Esa no es tu dirección de correo.",

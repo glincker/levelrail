@@ -1,0 +1,29 @@
+{
+  "variables": {
+    "search": "変数やプロジェクトを検索",
+    "gapsOnly": "不足のみ",
+    "gaps_other": "不足 {{count}} 件",
+    "unavailable": "取得できません",
+    "noMatch": "一致するものはありません。",
+    "linkTo": "{{key}} へのリンク",
+    "secret": "シークレット",
+    "fromOrg": "組織",
+    "fromProject": "プロジェクト",
+    "missing": "{{env}}: 未設定",
+    "set": "{{env}}: 設定済み",
+    "inherited": "{{env}}: 継承",
+    "addTo": "{{env}} に {{key}} を追加",
+    "value": "{{env}} の {{key}} の値",
+    "save": "保存",
+    "saving": "保存中",
+    "cancel": "キャンセル"
+  },
+  "sources": {
+    "search": "プロバイダーを検索",
+    "attentionOnly": "要対応",
+    "attention_other": "要対応 {{count}} 件",
+    "noMatch": "一致するものはありません。",
+    "connect": "接続",
+    "reconnect": "再接続"
+  }
+}

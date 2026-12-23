@@ -52,7 +52,10 @@ export function alertRuleListQueryOptions(appName: string) {
 }
 
 export function useAlertRules(appName: string) {
-  return useQuery(alertRuleListQueryOptions(appName))
+  return useQuery({
+    ...alertRuleListQueryOptions(appName),
+    enabled: appName !== '',
+  })
 }
 
 // POST /api/v1/apps/{name}/alerts (internal/api/alerts.go's

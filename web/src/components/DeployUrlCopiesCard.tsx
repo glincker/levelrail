@@ -4,6 +4,7 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { SaveStatus, type SaveState } from '@/components/ui/save-status'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import {
@@ -14,10 +15,21 @@ import {
 } from '../queries/deployUrlCopies'
 import { SettingsSection } from './settingsKit/SettingsSection'
 import { SettingsFormAlerts } from './SettingsCard'
+import { PendingSection } from './settings/general/PendingSection'
 
 export function DeployUrlCopiesCard() {
-  const { data } = useDeployUrlCopies()
-  if (!data) return null
+  const { data, isError } = useDeployUrlCopies()
+  const { t } = useTranslation('settingsSections')
+  if (!data) {
+    return (
+      <PendingSection
+        id="deploy"
+        icon={<GlobeGlassIcon size="1.4em" />}
+        title={t('general.sections.deploy.title')}
+        failed={isError}
+      />
+    )
+  }
   return <DeployUrlCopiesForm settings={data} />
 }
 
@@ -25,6 +37,14 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
   const { t } = useTranslation(['settings', 'settingsSections'])
   const update = useUpdateDeployUrlCopies()
   const [confirmPublic, setConfirmPublic] = useState(false)
+
+  const saveState: SaveState = update.isPending
+    ? 'saving'
+    : update.isError
+      ? 'error'
+      : update.isSuccess
+        ? 'saved'
+        : 'idle'
 
   function apply(next: DeployUrlCopiesMode | '') {
     update.mutate(next, {
@@ -56,16 +76,19 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
         ns: 'settingsSections',
       })}
       status={
-        <Badge variant="outline">
-          {t(`deployUrlCopies.source.${settings.source}`)}
-        </Badge>
+        <>
+          <SaveStatus state={saveState} />
+          <Badge variant="outline">
+            {t(`deployUrlCopies.source.${settings.source}`)}
+          </Badge>
+        </>
       }
     >
       <div className="space-y-4 px-4 py-3">
         <div
           role="radiogroup"
           aria-label={t('deployUrlCopies.modeLabel')}
-          className="grid gap-1"
+          className="grid gap-1 sm:grid-cols-3"
         >
           {settings.modes.map((m) => (
             <label

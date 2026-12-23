@@ -15,8 +15,7 @@
     "body": "Conecta Cloudflare, Route53 o Google Cloud DNS en Dominios, Proveedor de DNS, y luego administra aquí las zonas y los registros con las mismas credenciales.",
     "action": "Abrir Dominios",
     "noZonesTitle": "Aún no hay zonas",
-    "noZonesBody": "Crea una zona para un dominio que poseas y luego apunta tu registrador a sus servidores de nombres.",
-    "noZonesAction": "Añadir zona"
+    "noZonesBody": "Crea una zona para un dominio que poseas y luego apunta tu registrador a sus servidores de nombres."
   },
   "zones": {
     "col": {

@@ -7,7 +7,6 @@
   "edit": "{{path}} bearbeiten",
   "delete": "{{path}} löschen",
   "redacted": "Verborgen",
-  "secretBadge": "Secret",
   "size": "{{count}} Bytes",
   "loadError": "Dateien konnten nicht geladen werden.",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "Keine Volumes",
     "empty": "Daten, die im Container geschrieben werden, gehen beim erneuten Deployment verloren.",
-    "add": "Volume hinzufügen"
+    "add": "Volume hinzufügen",
+    "gauge": {
+      "barLabel": "Füllstand von {{name}}",
+      "used": "{{size}} belegt",
+      "ofBudget": "{{percent}} % des Budgets",
+      "ofDisk": "{{percent}} % des Node-Datenträgers",
+      "warn": "Wird voll",
+      "critical": "Fast voll",
+      "stale": "Letzte Messung ist alt",
+      "unmeasured": "Noch nicht gemessen"
+    },
+    "actions": {
+      "wipe": "Leeren",
+      "wipeTitle": "{{name}} leeren",
+      "wipeDescription": "Löscht alle Dateien in diesem Volume. Die App muss gestoppt sein, und die Daten sind ohne Backup nicht wiederherstellbar.",
+      "wipeOtherNodes": "Nur die Kopie auf dem Knoten, auf dem diese App läuft, wird gelöscht. Kopien, die auf anderen Knoten zurückbleiben, auf denen die App früher lief, werden nicht entfernt.",
+      "wiping": "Wird geleert...",
+      "wiped": "{{name}} wurde geleert",
+      "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren.",
+      "noLimit": "Lokale Volumes haben kein Größenlimit. Für mehr Platz den freien Speicher des Knotens prüfen (growth-check) oder die Daten auf einen größeren Datenträger verschieben."
+    }
   }
 }

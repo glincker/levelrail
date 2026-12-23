@@ -103,6 +103,7 @@ func TestRiskyApprovals_RestoreWaitsAndReplaysOnce(t *testing.T) {
 	}
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	cookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, cookie, "web")
 	path := "/api/v1/deploy-approvals/" + res.PendingApproval.ID + "/approve"
 	rec = httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, path, ""))
@@ -145,8 +146,10 @@ func TestRiskyApprovals_DeleteWaitsForSecondAdmin(t *testing.T) {
 		t.Fatalf("app must survive until approved: %v", err)
 	}
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
+	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, sessionCookieForTest(t, rt, approver.ID), http.MethodPost, "/api/v1/deploy-approvals/"+res.PendingApproval.ID+"/approve", ""))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, approverCookie, http.MethodPost, "/api/v1/deploy-approvals/"+res.PendingApproval.ID+"/approve", ""))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("approve = %d %s", rec.Code, rec.Body.String())
 	}

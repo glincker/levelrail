@@ -65,6 +65,38 @@
         "label": "Admin",
         "caption": "Todo, incluidos usuarios y tokens"
       }
+    },
+    "trigger": "Invitar miembro",
+    "subtitle": "Envía un enlace de invitación para una cuenta nueva con el rol que elijas abajo.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "p. ej. teammate@example.com",
+    "send": "Enviar invitación",
+    "sending": "Enviando invitación...",
+    "created": {
+      "title": "Invitación creada",
+      "copy": "Copiar enlace",
+      "done": "Listo",
+      "showFull": "Mostrar enlace completo",
+      "hideFull": "Ocultar enlace completo",
+      "email": "Enviar por correo",
+      "share": "Compartir",
+      "shareSubject": "Tu invitación",
+      "shareText": "Usa este enlace para aceptar tu invitación:",
+      "expires": "Caduca {{when}}",
+      "expiresExact": "Caduca el {{date}}",
+      "localOnly": "{{host}} es una dirección de red privada. Solo quien esté en esa red puede abrir este enlace.",
+      "plainHttp": "Este enlace usa HTTP sin cifrar.",
+      "setDomain": "Configurar el dominio del panel",
+      "mail": {
+        "checking": "Comprobando si se puede enviar un correo...",
+        "unknown": "No se pudo comprobar el envío. Comparte el enlace tú mismo.",
+        "notConfigured": "No se envió ningún correo: el correo no está configurado. Comparte el enlace tú mismo.",
+        "queued": "El correo está configurado. La invitación a {{email}} se ha entregado al servicio; aún sin confirmar.",
+        "sent": "Correo de invitación enviado a {{email}}.",
+        "failed": "Falló el correo de invitación a {{email}}. Comparte el enlace tú mismo.",
+        "setup": "Configurar correo",
+        "log": "Abrir registro de correo"
+      }
     }
   },
   "moveNode": {

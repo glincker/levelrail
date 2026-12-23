@@ -113,7 +113,7 @@ func (d *Driver) BuildRailpack(context.Context, build.RailpackRequest, func(buil
 
 // Build compiles the Go main package of the context and delivers the image to the registry or the local Docker daemon.
 func (d *Driver) Build(ctx context.Context, req build.Request, progress func(build.ProgressEvent)) (*build.Result, error) {
-	return d.run(ctx, req, "", nil, progress)
+	return d.run(ctx, req, req.Platform, nil, progress)
 }
 
 // defaultPlatform is the host architecture when ko may target it, else the first allowed platform.

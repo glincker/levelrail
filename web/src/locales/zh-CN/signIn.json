@@ -18,7 +18,6 @@
     "where": "可在你已登录的任何仪表盘的横幅中、通过 {{cli}}，或在你的邮箱中找到它。",
     "expiresIn": "验证码将在 {{time}} 后过期",
     "expiredHint": "此验证码已过期。请发送新的验证码以继续。",
-    "wrongFormat": "请输入仪表盘或邮件中的完整验证码。空格和连字符都可以。",
     "noCodeHint": "没有收到验证码？部分账户可能已关闭验证码。请使用密码、终端，或点击“被锁在外面了？”"
   },
   "approval": {
@@ -61,8 +60,6 @@
     "notRevealable": "该验证码在此处已不可用。请从登录页面重新请求一个。",
     "approve": "批准",
     "deny": "拒绝",
-    "approved": "登录已批准",
-    "denied": "登录已拒绝",
     "actionFailed": "无法更新登录请求",
     "empty": "没有等待你处理的登录。",
     "matchGroup": "两位数字",
@@ -275,6 +272,8 @@
     "details": "详情",
     "copyId": "复制请求 ID",
     "copied": "请求 ID 已复制",
+    "confirmApproved": "已批准",
+    "confirmDenied": "已拒绝",
     "approvedTitle": "已在 {{device}} 上登录",
     "approvedBody": "你可以关闭此标签页。",
     "deniedTitle": "登录已拒绝",
@@ -311,7 +310,10 @@
     "tooMany": "尝试次数过多",
     "tryAgain": "请在 {{wait}} 后重试。",
     "signIn": "登录",
-    "signingIn": "登录中..."
+    "signingIn": "登录中...",
+    "continue": "继续",
+    "signingInAs": "以 <name>{{name}}</name> 登录",
+    "notYou": "不是你?"
   },
   "otherWays": {
     "label": "其他登录方式",
@@ -336,7 +338,11 @@
     "stay": "保持登录"
   },
   "setup": {
-    "tokenHint": "安装结束时会显示。如需再次查看，请在服务器上运行："
+    "tokenHint": "安装结束时会显示。如需再次查看，请在服务器上运行以下命令，并打开 \"open:\" 后面的链接：",
+    "logHint": "请打开容器日志中的设置链接（Synology Container Manager：容器、你的容器、日志）。或运行以下命令：",
+    "containerName": "将 CONTAINER_NAME 替换为你的容器名称。可用 sudo docker ps 查看。",
+    "synology": "在 Synology 上请通过 SSH 运行（控制面板、终端机和 SNMP）。",
+    "presetAdmin": "如果在首次登录前已在 compose 文件中设置 APP_ADMIN_USERNAME 和 APP_ADMIN_PASSWORD，则无需使用终端。"
   },
   "register": {
     "token": "设置令牌",
@@ -354,20 +360,30 @@
     "submitting": "正在创建账户..."
   },
   "invite": {
-    "title": "接受邀请",
-    "description": "设置密码以完成账户创建。",
-    "missingToken": "此链接缺少邀请令牌。请让邀请你的人重新发送。",
-    "back": "返回登录",
-    "invalid": "此邀请已失效。请让邀请你的人重新发送。",
-    "account": "账户",
-    "role": "角色",
-    "expires": "过期时间",
+    "title": "邀请你加入 {{name}}",
+    "description": "设置密码即可加入。",
+    "account": "你的账户",
+    "role": "角色：{{role}}",
+    "expires": "{{when}}过期",
     "password": "密码",
     "confirm": "确认密码",
-    "minLength": "至少 {{min}} 个字符。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "match": "两次密码一致",
+    "noMatch": "两次密码尚不一致",
     "tooShort": "密码至少需要 {{min}} 个字符",
     "mismatch": "两次输入的密码不一致",
     "submit": "接受邀请",
-    "submitting": "正在创建账户..."
+    "submitting": "正在创建账户...",
+    "back": "返回登录",
+    "missingToken": "此链接缺少邀请令牌。请让邀请你的人重新发送。",
+    "invalidTitle": "此邀请无法使用",
+    "invalid": "它可能已过期、已被使用或已撤回。请让邀请人重新发送。",
+    "expiredTitle": "此邀请已过期",
+    "expired": "请让邀请人重新发送。",
+    "usedTitle": "此邀请已被使用",
+    "used": "它已被接受或撤回。如果你已设置过密码，请直接登录。",
+    "existsTitle": "你已有账户",
+    "exists": "此邮箱已有账户，请直接登录。"
   }
 }

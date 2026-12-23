@@ -60,9 +60,24 @@ export function DeleteDatabaseDialog({
         deleteDatabase.mutate(
           { name, force: inUse, deleteData },
           {
-            onSuccess: () => {
+            onSuccess: ({ dataKept, detached, detachFailed }) => {
               onOpenChange(false)
-              toast.add({ title: t('delete.toast', { name }), type: 'success' })
+              const description = [
+                detached.length > 0
+                  ? t('delete.detached', { apps: detached.join(', ') })
+                  : '',
+                detachFailed
+                  ? t('delete.detachFailed', { failed: detachFailed })
+                  : '',
+                dataKept,
+              ]
+                .filter(Boolean)
+                .join(' ')
+              toast.add({
+                title: t('delete.toast', { name }),
+                description: description || undefined,
+                type: dataKept || detachFailed ? 'warning' : 'success',
+              })
               void navigate({ to: '/databases' })
             },
           },

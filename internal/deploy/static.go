@@ -148,10 +148,15 @@ func (p *Pipeline) deployStatic(ctx context.Context, req Request, progress func(
 	if err := commitPoint(req); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
+	domains, err := canonicalStaticDomains(req.Service.Domains)
+	if err != nil {
+		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+	}
 	held, err := p.saveStaticSite(ctx, req, store.StaticSite{
-		Name:    req.ServiceName,
-		Domains: req.Service.Domains,
-		RootDir: destDir,
+		Name:           req.ServiceName,
+		Domains:        domains,
+		RootDir:        destDir,
+		KeepAppDomains: true,
 	})
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: save static site: %w", req.ServiceName, err)

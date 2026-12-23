@@ -14,6 +14,12 @@ const live = {
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  useNavigate: () => vi.fn(),
+  useSearch: () => ({}),
+}))
+vi.mock('../../hooks/useCanDeploy', () => ({ useCanDeploy: () => true }))
+vi.mock('../../hooks/useViewMode', () => ({
+  useShellMode: () => ({ mode: 'classic', available: false, setMode: vi.fn() }),
 }))
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({ children }: { children: React.ReactNode }) => (
@@ -40,6 +46,9 @@ vi.mock('../../hooks/useCanvasReview', () => ({
     close: vi.fn(),
     stepUp: { scope: null, onVerified: vi.fn(), cancel: vi.fn() },
   }),
+}))
+vi.mock('@/queries/databases', () => ({
+  useDatabases: () => ({ data: [] }),
 }))
 vi.mock('../../queries/projects', () => ({
   useProject: () => ({ data: { name: 'demo' } }),

@@ -49,6 +49,7 @@ export function SampleTemplateCard({
         {exists ? (
           <Button
             size="sm"
+            variant="outline"
             render={
               sample ? (
                 <Link to="/apps/$name" params={{ name: sample.name }} />
@@ -64,6 +65,7 @@ export function SampleTemplateCard({
           <>
             <Button
               size="sm"
+              variant="outline"
               disabled={install.isPending}
               onClick={() => {
                 install.mutate({})

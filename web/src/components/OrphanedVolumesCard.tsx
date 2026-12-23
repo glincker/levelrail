@@ -19,6 +19,7 @@ import {
   useCleanupOrphanedVolumes,
   useOrphanedVolumes,
 } from '../queries/orphanedVolumes'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // OrphanedVolumesCard is the System Prune page's companion for a gap
 // POST /system/prune deliberately never closes: a named Docker volume
@@ -32,7 +33,7 @@ import {
 // pick which ones, confirm, then delete exactly those.
 export function OrphanedVolumesCard() {
   const { t } = useTranslation()
-  const { data: volumes, isLoading } = useOrphanedVolumes()
+  const { data: volumes, isLoading, isError } = useOrphanedVolumes()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [confirmOpen, setConfirmOpen] = useState(false)
   const cleanup = useCleanupOrphanedVolumes()
@@ -40,8 +41,19 @@ export function OrphanedVolumesCard() {
   if (isLoading) {
     return null
   }
+  if (isError) {
+    return (
+      <p role="alert" className="px-4 py-3 text-sm text-destructive">
+        {t('general.sections.volumes.loadError', { ns: 'settingsSections' })}
+      </p>
+    )
+  }
   if (!volumes || volumes.length === 0) {
-    return null
+    return (
+      <p className="px-4 py-3 text-sm text-muted-foreground">
+        {t('general.sections.volumes.none', { ns: 'settingsSections' })}
+      </p>
+    )
   }
 
   function toggle(name: string) {
@@ -68,7 +80,7 @@ export function OrphanedVolumesCard() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 px-4 py-3">
       <p className="text-xs text-muted-foreground">
         {t('general.sections.volumes.description', { ns: 'settingsSections' })}
       </p>
@@ -85,9 +97,11 @@ export function OrphanedVolumesCard() {
                   toggle(v.name)
                 }}
               />
-              <span className="truncate font-mono text-sm text-foreground">
-                {v.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={v.name}
+                className="truncate font-mono text-sm text-foreground"
+              />
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">
               {formatBytes(v.size_bytes)}

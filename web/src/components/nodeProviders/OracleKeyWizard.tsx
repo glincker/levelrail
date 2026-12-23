@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -47,7 +48,7 @@ export function OracleKeyWizard({
   connected: boolean
   onUseKey: (privateKeyPem: string, fingerprint: string) => void
 }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeOracle'])
   const [open, setOpen] = useState(false)
   const [generated, setGenerated] = useState<Generated | null>(null)
   const [privatePem, setPrivatePem] = useState('')
@@ -84,7 +85,7 @@ export function OracleKeyWizard({
   }
 
   function copy(id: string, text: string) {
-    void navigator.clipboard.writeText(text).then(() => {
+    void copyText(text, () => {
       setCopied(id)
       window.setTimeout(() => setCopied(''), 1500)
     })
@@ -103,7 +104,9 @@ export function OracleKeyWizard({
       onClick={() => copy(id, text)}
     >
       <CopyGlassIcon size="1.4em" aria-hidden="true" />
-      {copied === id ? t('oracle.wizard.copied') : t('oracle.wizard.copy')}
+      {copied === id
+        ? t('nodeOracle:wizard.copied')
+        : t('nodeOracle:wizard.copy')}
     </Button>
   )
 
@@ -123,15 +126,20 @@ export function OracleKeyWizard({
               : 'transition-transform motion-reduce:transition-none'
           }
         />
-        {t('oracle.wizard.title')}
+        {t('nodeOracle:wizard.title')}
       </CollapsibleTrigger>
       <CollapsiblePanel className="space-y-4 pt-3">
         <p className="text-xs text-muted-foreground">
-          {t('oracle.wizard.intro')}
+          {t('nodeOracle:wizard.intro')}
         </p>
 
-        <section aria-label={t('oracle.wizard.keyTitle')} className="space-y-2">
-          <h4 className="text-sm font-medium">{t('oracle.wizard.keyTitle')}</h4>
+        <section
+          aria-label={t('nodeOracle:wizard.keyTitle')}
+          className="space-y-2"
+        >
+          <h4 className="text-sm font-medium">
+            {t('nodeOracle:wizard.keyTitle')}
+          </h4>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -141,14 +149,16 @@ export function OracleKeyWizard({
               onClick={() => void generate()}
             >
               {busy
-                ? t('oracle.wizard.generating')
+                ? t('nodeOracle:wizard.generating')
                 : generated
-                  ? t('oracle.wizard.regenerate')
-                  : t('oracle.wizard.generate')}
+                  ? t('nodeOracle:wizard.regenerate')
+                  : t('nodeOracle:wizard.generate')}
             </Button>
             {generated ? (
               <Button type="button" size="sm" disabled={used} onClick={useKey}>
-                {used ? t('oracle.wizard.used') : t('oracle.wizard.use')}
+                {used
+                  ? t('nodeOracle:wizard.used')
+                  : t('nodeOracle:wizard.use')}
               </Button>
             ) : null}
           </div>
@@ -158,17 +168,19 @@ export function OracleKeyWizard({
                 className="text-tone-warning"
                 size="1.7em"
               />
-              <AlertDescription>{t('oracle.wizard.failed')}</AlertDescription>
+              <AlertDescription>
+                {t('nodeOracle:wizard.failed')}
+              </AlertDescription>
             </Alert>
           ) : null}
           {generated ? (
             <div className="space-y-2">
               <p className="text-xs text-muted-foreground">
-                {t('oracle.wizard.consoleSteps')}
+                {t('nodeOracle:wizard.consoleSteps')}
               </p>
               <div className="flex items-start gap-2">
                 <pre
-                  aria-label={t('oracle.wizard.publicKey')}
+                  aria-label={t('nodeOracle:wizard.publicKey')}
                   className="min-w-0 flex-1 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs"
                 >
                   {generated.publicKeyPem}
@@ -177,26 +189,26 @@ export function OracleKeyWizard({
               </div>
               <p className="text-xs">
                 <span className="text-muted-foreground">
-                  {t('oracle.wizard.fingerprint')}{' '}
+                  {t('nodeOracle:wizard.fingerprint')}{' '}
                 </span>
                 <code className="font-mono">{generated.fingerprint}</code>
               </p>
               <p className="text-xs text-muted-foreground">
-                {t('oracle.wizard.privateNote')}
+                {t('nodeOracle:wizard.privateNote')}
               </p>
             </div>
           ) : null}
         </section>
 
         <section
-          aria-label={t('oracle.wizard.policyTitle')}
+          aria-label={t('nodeOracle:wizard.policyTitle')}
           className="space-y-2"
         >
           <h4 className="text-sm font-medium">
-            {t('oracle.wizard.policyTitle')}
+            {t('nodeOracle:wizard.policyTitle')}
           </h4>
           <p className="text-xs text-muted-foreground">
-            {t('oracle.wizard.policyNote')}
+            {t('nodeOracle:wizard.policyNote')}
           </p>
           <div className="flex items-start gap-2">
             <pre className="min-w-0 flex-1 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs">
@@ -205,7 +217,7 @@ export function OracleKeyWizard({
             {copyButton('policy', POLICY)}
           </div>
           <p className="text-xs text-muted-foreground">
-            {t('oracle.wizard.cliNote')}
+            {t('nodeOracle:wizard.cliNote')}
           </p>
           <div className="flex items-start gap-2">
             <pre className="min-w-0 flex-1 overflow-x-auto rounded-md bg-background p-2 font-mono text-xs">
@@ -216,7 +228,7 @@ export function OracleKeyWizard({
         </section>
 
         <section
-          aria-label={t('oracle.wizard.checkTitle')}
+          aria-label={t('nodeOracle:wizard.checkTitle')}
           className="space-y-2"
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -229,12 +241,12 @@ export function OracleKeyWizard({
             >
               <PlugGlassIcon size="1.4em" aria-hidden="true" />
               {regions.isFetching
-                ? t('oracle.wizard.checking')
-                : t('oracle.wizard.check')}
+                ? t('nodeOracle:wizard.checking')
+                : t('nodeOracle:wizard.check')}
             </Button>
             {!connected ? (
               <span className="text-xs text-muted-foreground">
-                {t('oracle.wizard.checkNeedsSave')}
+                {t('nodeOracle:wizard.checkNeedsSave')}
               </span>
             ) : null}
           </div>
@@ -245,7 +257,7 @@ export function OracleKeyWizard({
                 size="1.4em"
               />
               <AlertDescription>
-                {t('oracle.wizard.checkOk', { total: regions.data.length })}
+                {t('nodeOracle:wizard.checkOk', { total: regions.data.length })}
                 {regions.data.length > 0
                   ? ` ${regions.data.map((r) => r.id).join(', ')}`
                   : ''}

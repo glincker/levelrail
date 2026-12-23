@@ -16,6 +16,7 @@ import {
   useSaveConsoleView,
   type ConsoleQuery,
 } from '@/queries/resources'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function SavedViews({
   current,
@@ -71,7 +72,10 @@ export function SavedViews({
                   aria-label={t('views.apply', { name: v.name })}
                   onClick={() => onApply(parseView(v.query))}
                 >
-                  <span className="truncate">{v.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={v.name} />
+                    {v.name}
+                  </span>
                 </Button>
                 <Button
                   type="button"

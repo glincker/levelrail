@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,7 @@ import {
 import { StatusPill } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import { useCertificates } from '../../queries/certificates'
+import { useOptionalCertificates } from '../../queries/certificates'
 import { useGitSource } from '../../queries/gitSources'
 import type { AppDetail } from '../../types/appDetail'
 import type { ReconcileCondition } from '../../types/deploy'
@@ -75,7 +76,7 @@ function key(name: string, group: string): string {
 
 function Domains({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('appOverview')
-  const certs = useCertificates().data ?? []
+  const certs = useOptionalCertificates().data ?? []
   const domains = app.domains ?? []
   const tones = domains.map((d) =>
     tlsTone(certs.find((c) => c.domain === d)?.status),
@@ -104,15 +105,16 @@ function Domains({ app }: Readonly<{ app: AppDetail }>) {
                   aria-hidden="true"
                   className={`size-1.5 shrink-0 rounded-full ${cert ? (TLS_DOT[cert.status] ?? DOT.warn) : DOT.warn}`}
                 />
-                <a
-                  href={`https://${d}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={d}
-                  className="min-w-0 flex-1 truncate font-mono underline-offset-2 hover:underline focus-visible:underline"
-                >
-                  {d}
-                </a>
+                <TruncatedText
+                  as="a"
+                  tagProps={{
+                    href: `https://${d}`,
+                    target: '_blank',
+                    rel: 'noreferrer',
+                  }}
+                  text={d}
+                  className="flex-1 font-mono underline-offset-2 hover:underline focus-visible:underline"
+                />
                 <ToneChip tone={tones[i] ?? 'warn'}>
                   {t(`wiring.tls.${cert?.status ?? 'unknown'}`, {
                     defaultValue: t('wiring.tls.unknown'),
@@ -162,13 +164,12 @@ function Storage({ app }: Readonly<{ app: AppDetail }>) {
               <span className="shrink-0 text-muted-foreground">
                 {t('wiring.databases')}
               </span>
-              <Link
-                to="/databases/$name"
-                params={{ name: d }}
-                className="min-w-0 truncate underline underline-offset-2"
-              >
-                {d}
-              </Link>
+              <TruncatedText
+                as={Link}
+                tagProps={{ to: '/databases/$name', params: { name: d } }}
+                text={d}
+                className="underline underline-offset-2"
+              />
             </li>
           ))}
           {volumes.map((v) => (
@@ -176,7 +177,7 @@ function Storage({ app }: Readonly<{ app: AppDetail }>) {
               <span className="shrink-0 text-muted-foreground">
                 {t('wiring.volumes')}
               </span>
-              <span className="min-w-0 truncate font-mono">{v.name}</span>
+              <TruncatedText text={v.name} className="font-mono" />
             </li>
           ))}
         </ul>
@@ -247,7 +248,11 @@ function Center({
   return (
     <div className="relative min-w-0 space-y-2 rounded-lg border border-border bg-muted/30 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="truncate text-sm font-semibold">{app.name}</h3>
+        <TruncatedText
+          as="h3"
+          text={app.name}
+          className="text-sm font-semibold"
+        />
         <StatusPill
           tone={status.tone}
           label={

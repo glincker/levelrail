@@ -54,7 +54,12 @@ func withPreviewSecrets(t *testing.T, rt *Router) {
 	if err != nil {
 		t.Fatalf("GenerateMasterKey() error = %v", err)
 	}
-	rt.secrets = secrets.NewManager(previewDB(t, rt), mk)
+	mgr := secrets.NewManager(previewDB(t, rt), mk)
+	rt.secrets = mgr
+	// Production wires one manager for both.
+	if rt.domainBasicAuthSecrets != nil {
+		rt.domainBasicAuthSecrets = mgr
+	}
 }
 
 func prEnvRequest(t *testing.T, rt *Router, method, path, body string) *httptest.ResponseRecorder {

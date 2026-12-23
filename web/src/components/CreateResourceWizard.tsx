@@ -1,6 +1,6 @@
 // tag: 70ff6af62ac8
 
-import { useState } from 'react'
+import { useState, useRef, cloneElement } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { SectionTitle } from '@/components/ui/typography'
 import { useTranslation } from 'react-i18next'
@@ -11,22 +11,18 @@ import {
   PackageGlassIcon,
   PlugGlassIcon,
   SearchGlassIcon,
+  ArrowLeftGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandIcon, BRAND_ICON_NAMES } from './BrandIcon'
 import { DatabasePicker } from './DatabasePicker'
 import { buildPickerEntries, type PostgresFlavor } from '@/lib/databaseCatalog'
 import { engineAccent } from '@/lib/engineAccents'
-import { StepHero } from './createResource/StepHero'
 import { BrowseTemplatesFields } from './BrowseTemplatesFields'
 import { CreateAppFields } from './CreateAppFields'
 import { CreateGoalAppFields } from './CreateGoalAppFields'
@@ -119,7 +115,7 @@ function OptionCard({
       onClick={() => {
         onSelect(option.value)
       }}
-      className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {option.icon}
       <span className="text-sm font-medium text-foreground">
@@ -149,7 +145,7 @@ export function CreateResourceWizard({
   open: controlledOpen,
   onOpenChange,
 }: {
-  trigger?: React.ReactElement
+  trigger?: React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>
   /** Lets a caller open the wizard from its own control (a menu item) instead of a trigger. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -188,6 +184,7 @@ export function CreateResourceWizard({
     'all' | 'applications' | 'databases'
   >('all')
   const activeCategory = scope ?? category
+  const searchRef = useRef<HTMLInputElement>(null)
   // Optional convenience, see useDatabaseEnginesOptional's own doc
   // comment: a slow/failed fetch just means step 1 shows the fixed
   // options without any database cards yet, never a blocked dialog.
@@ -297,7 +294,7 @@ export function CreateResourceWizard({
     ) : selected !== null && isFixedOption(selected) ? (
       <LayersGlassIcon aria-hidden="true" className="size-9" />
     ) : heroEntry?.brand ? (
-      <BrandIcon name={heroEntry.brand} className="size-8" />
+      <BrandIcon name={heroEntry.brand} onLight className="size-8" />
     ) : heroEntry?.flavor ? (
       <span className="text-sm font-semibold" aria-hidden="true">
         {heroEntry.label.slice(0, 2)}
@@ -331,21 +328,50 @@ export function CreateResourceWizard({
     (selected === 'browse-templates' && templateView === 'grid')
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger ? <DialogTrigger render={trigger} /> : null}
-      <DialogContent
-        // sm:max-w-* overrides the default variant's sm:max-w-sm; the
-        // base variant already caps height at 85vh and scrolls inside.
-        className={wide ? 'sm:max-w-5xl' : 'sm:max-w-2xl'}
+    <>
+      {trigger
+        ? cloneElement(trigger, {
+            'aria-haspopup': 'dialog',
+            onClick: () => {
+              handleOpenChange(true)
+            },
+          })
+        : null}
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size={wide ? 'xl' : 'lg'}
+        initialFocus={selected === null ? searchRef : undefined}
+        title={
+          importState !== null
+            ? t('wizard.planTitle')
+            : selected === null
+              ? pickerTitle
+              : selectedTitle
+        }
+        subtitle={
+          importState !== null
+            ? t('wizard.planDescription')
+            : selected === null
+              ? pickerDescription
+              : selectedDescription
+        }
+        logo={
+          importState === null && selected !== null ? (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-12 items-center justify-center rounded-xl bg-white text-neutral-900 shadow-sm ring-1',
+                engineAccent(isFixedOption(selected) ? null : selectedKey).ring,
+              )}
+            >
+              {heroMark}
+            </span>
+          ) : undefined
+        }
       >
         {importState !== null ? (
           <div className="contents">
-            <DialogHeader>
-              <DialogTitle>{t('wizard.planTitle')}</DialogTitle>
-              <DialogDescription>
-                {t('wizard.planDescription')}
-              </DialogDescription>
-            </DialogHeader>
             <ImportPlanPreview
               plan={importState.plan}
               request={importState.request}
@@ -357,19 +383,14 @@ export function CreateResourceWizard({
           </div>
         ) : selected === null ? (
           <div className="contents">
-            {/* Pinned while the card grid scrolls; negative margins make
-                it span the dialog's own padding. */}
-            <div className="sticky -top-4 z-10 -mx-4 -mt-4 space-y-3 border-b border-border bg-popover px-4 pt-4 pb-3">
-              <DialogHeader>
-                <DialogTitle>{pickerTitle}</DialogTitle>
-                <DialogDescription>{pickerDescription}</DialogDescription>
-              </DialogHeader>
+            <div className="sticky top-0 z-10 -mx-4 -mt-4 space-y-3 border-b border-border bg-(--menu-solid) px-4 py-3">
               <div className="relative">
                 <SearchGlassIcon
                   className="pointer-events-none absolute top-1/2 left-2.5 size-5 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
+                  ref={searchRef}
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value)
@@ -483,7 +504,7 @@ export function CreateResourceWizard({
                     search: { view: 'catalog' },
                   })
                 }}
-                className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left text-sm transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left text-sm transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
                   <PlugGlassIcon
@@ -516,21 +537,28 @@ export function CreateResourceWizard({
                 : 'mx-auto flex w-full max-w-2xl flex-col gap-4 py-2'
             }
           >
-            <StepHero
-              mark={heroMark}
-              title={selectedTitle}
-              description={selectedDescription}
-              chips={heroChips}
-              accent={engineAccent(
-                selected !== null && isFixedOption(selected)
-                  ? null
-                  : selectedKey,
-              )}
-              onBack={() => {
-                setSelected(null)
-                setGoal(null)
-              }}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="-ml-2 text-muted-foreground"
+                onClick={() => {
+                  setSelected(null)
+                  setGoal(null)
+                  // The Back button unmounts, so hand focus to the search box again.
+                  requestAnimationFrame(() => searchRef.current?.focus())
+                }}
+              >
+                <ArrowLeftGlassIcon size="1.4em" aria-hidden="true" />
+                {t('wizard.back')}
+              </Button>
+              {heroChips.map((chip) => (
+                <Badge key={chip} variant="muted" className="font-normal">
+                  {chip}
+                </Badge>
+              ))}
+            </div>
             {/* key forces a fresh mount (and so a blank form) whenever the
                 picked option or flavor changes. */}
             {selected === 'docker-image' ? (
@@ -587,7 +615,7 @@ export function CreateResourceWizard({
             ) : null}
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

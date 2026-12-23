@@ -62,6 +62,20 @@ func (rt *Router) handleOrphanedContainerAction(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
+	if rt.externalApps != nil {
+		apps, err := rt.externalApps.ListExternalApps(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: "+verb+" container: load external apps failed", err)
+			return
+		}
+		if app := externalAppOf(apps, c); app != "" {
+			writeError(w, http.StatusConflict, "container belongs to the external app "+app+"; use its page, or release it first")
+			return
+		}
+	}
+	if rt.refuseOwnStack(w, r, []docker.ContainerState{c}) {
+		return
+	}
 	if err := do(r.Context(), c.ID); err != nil {
 		rt.internalError(w, "api: "+verb+" orphaned container failed", err, slog.String("container", name))
 		return
@@ -103,6 +117,35 @@ func containerClaimPort(c docker.ContainerState) int {
 
 type claimOrphanedContainerRequest struct {
 	Name string `json:"name"`
+	// AcceptLosses confirms that the copy gets none of the container's mounts.
+	AcceptLosses bool `json:"accept_losses,omitempty"`
+}
+
+// createStoppedKey marks a create request whose app must not be started yet.
+type createStoppedKey struct{}
+
+// claimLostMounts lists the container paths a new copy would not get. A runtime that
+// cannot inspect the host reports none.
+func (rt *Router) claimLostMounts(ctx context.Context, c docker.ContainerState) ([]string, error) {
+	runtime, ok := rt.localDockerRuntime()
+	inspector, can := runtime.(docker.HostContainerInspector)
+	if !ok || !can {
+		return nil, nil
+	}
+	hosts, err := inspector.InspectHostContainers(ctx, adoptEnvSecret)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, h := range hosts {
+		if h.ID != c.ID && strings.TrimPrefix(h.Name, "/") != c.Name {
+			continue
+		}
+		for _, m := range h.Mounts {
+			out = append(out, m.Target)
+		}
+	}
+	return out, nil
 }
 
 // Creates a real app (build.type: image) from the container's own image,
@@ -132,16 +175,37 @@ func (rt *Router) handleClaimOrphanedContainer(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	lost, err := rt.claimLostMounts(r.Context(), c)
+	if err != nil {
+		rt.internalError(w, "api: claim container: read mounts failed", err, slog.String("container", name))
+		return
+	}
+	if len(lost) > 0 && !req.AcceptLosses {
+		// Host mounts are root only and never shown to agents; others learn only that some exist.
+		where := "this container has mounted"
+		if _, restricted := rt.restrictedAgent(r); !restricted && !rt.callerIsAgent(r) && rt.callerHasAbility(r, AbilityRoot) {
+			where = "mounted at " + strings.Join(lost, ", ")
+		}
+		writeError(w, http.StatusConflict, "a copy would not get the data "+where+"; manage the container where it is, or send accept_losses to create a stopped copy")
+		return
+	}
+	ctx := r.Context()
+	if len(lost) > 0 {
+		ctx = context.WithValue(ctx, createStoppedKey{}, true)
+	}
+
 	createBody, err := json.Marshal(appResource{Name: appName, Image: c.Image, Port: containerClaimPort(c)})
 	if err != nil {
 		rt.internalError(w, "api: claim container: build create app request failed", err, slog.String("container", name))
 		return
 	}
-	createReq, err := http.NewRequestWithContext(r.Context(), http.MethodPost, "/api/v1/apps", bytes.NewReader(createBody))
+	createReq, err := http.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps", bytes.NewReader(createBody))
 	if err != nil {
 		rt.internalError(w, "api: claim container: build create app request failed", err, slog.String("container", name))
 		return
 	}
+	createReq.Header = r.Header.Clone()
+	createReq.Header.Del("Content-Length")
 	createReq.Header.Set("Content-Type", "application/json")
 
 	rec := httptest.NewRecorder()

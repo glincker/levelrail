@@ -6,18 +6,8 @@ import { BrandIcon } from '@/components/BrandIcon'
 import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { HelpLink } from '@/components/HelpLink'
 import type { useDockerDegraded } from './useDockerDegraded'
-
-// Shared shell warning: a compact floating card, severity carried by ring and icon.
-export function FloatingBar({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      role="alert"
-      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-wrap items-center gap-2 self-center rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
-    >
-      {children}
-    </div>
-  )
-}
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { FloatingBar } from './ShellBanner'
 
 export function DockerDegradedBanner({
   state,
@@ -30,20 +20,29 @@ export function DockerDegradedBanner({
     <FloatingBar>
       <BrandIcon name="docker" className="size-5 shrink-0" />
       <TelemetryLed state="fault" />
-      <span className="min-w-0 truncate">{t('dockerDegraded.message')}</span>
+      <TruncatedText
+        text={t('dockerDegraded.message')}
+        className="min-w-0 md:whitespace-normal"
+      />
       <HelpLink
         path="/troubleshooting"
         label={t('dockerDegraded.guide')}
         variant="inline"
-        className="shrink-0 text-xs"
+        className="hidden shrink-0 text-xs md:inline-flex"
       />
-      <Button size="sm" variant="ghost" render={<Link to="/images" />}>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="shrink-0"
+        render={<Link to="/images" />}
+      >
         {t('dockerDegraded.details')}
       </Button>
       <Button
         type="button"
         size="sm"
         variant="outline"
+        className="hidden md:inline-flex"
         disabled={state.checking}
         onClick={state.recheck}
       >
@@ -55,6 +54,7 @@ export function DockerDegradedBanner({
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="shrink-0"
         aria-label={t('dockerDegraded.dismiss')}
         title={t('dockerDegraded.dismiss')}
         onClick={state.dismiss}

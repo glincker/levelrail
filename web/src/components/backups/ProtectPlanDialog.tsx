@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupCoverage } from '../../queries/backupCoverage'
 import { useApplyProtect, useProtectPlan } from '../../queries/backupReadiness'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function resourceLabel(r: { app_name?: string; name?: string }): string {
   return r.app_name ? `${r.app_name}/${r.name ?? ''}` : (r.name ?? '')
@@ -85,9 +86,11 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
                     key={`${item.action}/${item.kind}/${resourceLabel(item)}`}
                     className="flex flex-wrap items-baseline gap-x-3 py-2 text-sm"
                   >
-                    <span className="min-w-0 truncate font-medium">
-                      {resourceLabel(item)}
-                    </span>
+                    <TruncatedText
+                      as="span"
+                      text={resourceLabel(item)}
+                      className="min-w-0 truncate font-medium"
+                    />
                     <span>{t(`readiness.protect.action.${item.action}`)}</span>
                     <span className="ml-auto text-xs">
                       {t(`readiness.protect.status.${item.status}`)}

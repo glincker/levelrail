@@ -16,7 +16,10 @@
     "volume": "Volume",
     "domain": "Domínio",
     "load_balancer": "Load balancer",
-    "node": "Node"
+    "node": "Node",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
     "database_binding": "Conexão com banco de dados",
@@ -25,7 +28,8 @@
     "egress_allow": "Regra de saída permitida",
     "routing": "Roteamento",
     "load_balances": "Distribui tráfego para",
-    "placed_on": "Executa em"
+    "placed_on": "Executa em",
+    "runs_for": "Executa para"
   },
   "status": {
     "healthy": "Saudável",
@@ -33,7 +37,15 @@
     "failed": "Falhou",
     "idle": "Sem status",
     "asleep": "Em repouso",
-    "draft": "Rascunho, ainda não aplicado"
+    "draft": "Rascunho, ainda não aplicado",
+    "cert": {
+      "healthy": "Certificado válido",
+      "expiring_soon": "Certificado prestes a expirar",
+      "expired": "Certificado expirado",
+      "no_certificate": "Sem certificado"
+    },
+    "lastRun": "Última execução: {{result}}",
+    "ghost": "Ainda não criado"
   },
   "toolbar": {
     "label": "Controles do canvas",
@@ -42,17 +54,39 @@
     "fit": "Ajustar à tela",
     "resetLayout": "Redefinir layout",
     "infra": "Infra",
-    "zoomLevel": "Zoom de {{percent}} por cento",
-    "hidden": "{{count}} recursos estão fora da tela e não são desenhados até você navegar até eles.",
+    "hidden_one": "{{count}} a mais fora da vista",
+    "hidden_other": "{{count}} a mais fora da vista",
     "zoomBar": "Zoom",
     "zoomReset": "Voltar o zoom para 100 por cento",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "Tela cheia",
-    "exitFullscreen": "Sair da tela cheia"
+    "exitFullscreen": "Sair da tela cheia",
+    "layoutLocalOnly": "Layouts salvos estão desativados para esta conta. As posições ficam neste navegador.",
+    "layoutSaveFailed": "Layout não salvo na conta. Redefina o layout e tente de novo."
   },
   "tray": {
     "label": "Volumes montados por {{name}}",
     "more": "+{{count}} mais"
+  },
+  "copy": {
+    "url": "Copiar URL de {{name}}",
+    "done": "URL de {{name}} copiada"
+  },
+  "badge": {
+    "list": "Domínios deste serviço",
+    "label": "{{name}}, certificado: {{cert}}{{port}}. Abrir detalhes",
+    "cert": {
+      "valid": "Válido",
+      "expiring": "Expira em breve",
+      "failed": "Expirado ou com falha",
+      "none": "Sem certificado"
+    },
+    "more": "+{{count}} mais",
+    "popOut": "Separar",
+    "dockBack": "Acoplar de volta"
+  },
+  "dock": {
+    "label": "{{name}}, banco de dados acoplado sob {{app}}, {{status}}"
   },
   "panel": {
     "label": "Detalhes de {{name}}",
@@ -79,7 +113,7 @@
   },
   "connectHandle": "Arraste até um banco de dados para conectar {{name}}",
   "band": {
-    "edge": "Domínios",
+    "edge": "Borda",
     "service": "Serviços",
     "data": "Dados",
     "host": "Hosts"
@@ -101,7 +135,17 @@
     "routesTo": "Encaminha para {{name}}",
     "rate": "{{rate}} req/s",
     "backupsDaily": "Backups diários {{time}}",
-    "backupsDays": "Backups {{days}} {{time}}"
+    "backupsDays": "Backups {{days}} {{time}}",
+    "certSource": {
+      "own": "Certificado próprio",
+      "acme": "ACME",
+      "internal": "CA interna",
+      "proxy": "Proxy"
+    },
+    "daysLeft_one": "Resta {{count}} dia",
+    "daysLeft_other": "Restam {{count}} dias",
+    "nextRun": "Próxima {{time}}",
+    "lastRunAt": "Última execução {{time}}"
   },
   "menu": {
     "label": "Ações para {{name}}",
@@ -111,7 +155,10 @@
     "restart": "Reiniciar",
     "settings": "Configurações",
     "restarted": "Reiniciando {{name}}",
-    "restartFailed": "Falha ao reiniciar"
+    "restartFailed": "Falha ao reiniciar",
+    "logsAtFailure": "Abrir logs da falha",
+    "peekLogs": "Espiar logs",
+    "quick": "Ações rápidas"
   },
   "minimap": {
     "label": "Visão geral do canvas",
@@ -127,7 +174,10 @@
   },
   "create": {
     "button": "Criar",
-    "add": "Adicionar ao canvas"
+    "add": "Adicionar ao canvas",
+    "domain": "Rotear um domínio",
+    "domainDrag": "Arraste para um app",
+    "domainFor": "Ou escolha um app"
   },
   "mini": {
     "label": "Navegação rápida",
@@ -136,5 +186,259 @@
     "apps": "Apps",
     "databases": "Bancos de dados"
   },
-  "hint": "Clique em uma caixa para ver detalhes. Clique direito para ações. Segure Ctrl ou Cmd e role para dar zoom."
+  "hint": "Clique em uma caixa para ver detalhes. Clique direito para ações. Segure Ctrl ou Cmd e role para dar zoom.",
+  "stages": {
+    "label": "Etapas do deploy",
+    "build": "Build",
+    "health": "Verificação",
+    "live": "No ar",
+    "status": {
+      "pending": "aguardando",
+      "running": "em andamento",
+      "done": "concluído",
+      "failed": "falhou",
+      "skipped": "ignorado"
+    },
+    "failed": "O último deploy falhou",
+    "rollback": "Reverter",
+    "confirmRollback": "Confirmar reversão",
+    "rolledBack": "Revertendo {{name}}",
+    "rollbackFailed": "A reversão falhou",
+    "pendingApproval": "Aprovação pendente",
+    "viewApproval": "Ver aprovação",
+    "noPermission": "Você não tem permissão para fazer deploy",
+    "rollingBack": "Revertendo",
+    "retryRollback": "Tentar reverter novamente",
+    "lastGood": "Último deploy bem-sucedido {{time}}"
+  },
+  "flows": {
+    "cancel": "Cancelar",
+    "connectTitle": "Conectar {{app}} a {{target}}",
+    "envAdded": "Variável adicionada a {{app}}",
+    "masked": "Valor oculto",
+    "envInvalid": "Use letras, números e sublinhados, sem começar com número.",
+    "connectReview": "Aplicar abre a revisão com o plano.",
+    "connectDraft": "Adiciona a conexão ao rascunho.",
+    "apply": "Aplicar",
+    "addToDraft": "Adicionar ao rascunho",
+    "domainTitle": "Rotear um domínio para {{app}}",
+    "moveDomainTitle": "Mover domínio para {{app}}",
+    "host": "Nome do host",
+    "hostInvalid": "Digite um nome de host completo, como app.example.com.",
+    "moveHint": "Remove de {{from}} e roteia para {{to}}.",
+    "route": "Rotear",
+    "domainAdded": "{{host}} agora aponta para {{app}}",
+    "domainFailed": "Não foi possível rotear o domínio"
+  },
+  "mapMode": {
+    "label": "Modo do mapa",
+    "edit": "Editar",
+    "locked": "Bloqueado",
+    "wall": "Painel",
+    "editHint": "Editar: alterar o mapa",
+    "lockedHint": "Bloqueado: somente leitura",
+    "wallHint": "Painel: exibição em tela cheia",
+    "readOnly": "Seu papel não pode editar este mapa"
+  },
+  "wall": {
+    "healthy": "{{healthy}} de {{total}} saudáveis",
+    "failing": "Com falha: {{names}}",
+    "exit": "Sair do painel"
+  },
+  "group": {
+    "members_one": "{{count}} membro",
+    "members_many": "{{count}} membros",
+    "members_other": "{{count}} membros",
+    "collapse": "Recolher o grupo {{name}}",
+    "expand": "Expandir o grupo {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Abrir",
+    "panel": "{{name}} em foco",
+    "popover": "Visão rápida de {{name}}"
+  },
+  "usage": {
+    "title": "Colorir por",
+    "mode": {
+      "off": "Desligado",
+      "cpu": "CPU",
+      "memory": "Memória",
+      "cost": "Custo",
+      "errors": "Erros",
+      "backups": "Backups"
+    },
+    "legend": {
+      "warn": "{{percent}}% ou mais",
+      "critical": "{{percent}}% ou mais, crítico"
+    },
+    "level": {
+      "warn": "uso alto",
+      "critical": "uso crítico"
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "custo alto",
+        "critical": "custo muito alto"
+      },
+      "errors": {
+        "warn": "alguns erros de servidor",
+        "critical": "muitos erros de servidor"
+      },
+      "backups": {
+        "ok": "backup em dia",
+        "warn": "backup ausente ou atrasado",
+        "critical": "o backup falhou"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}}% ou mais do gasto deste mês",
+        "critical": "{{percent}}% ou mais do gasto deste mês"
+      },
+      "errors": {
+        "warn": "{{percent}}% ou mais das requisições falham",
+        "critical": "{{percent}}% ou mais das requisições falham"
+      },
+      "backups": {
+        "ok": "Backup em dia",
+        "warn": "Backup ausente ou atrasado",
+        "critical": "O backup falhou"
+      }
+    },
+    "untinted": "Sem cor: abaixo do limite ou sem dados"
+  },
+  "layers": {
+    "title": "Camadas",
+    "kind": {
+      "data": "Bancos de dados e volumes",
+      "domains": "Domínios e certificados",
+      "network": "Rede",
+      "jobs": "Tarefas",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Mostrar vazios",
+    "latency": "Latência de requisições",
+    "chip_one": "{{count}} oculto",
+    "chip_other": "{{count}} ocultos",
+    "chipFailing_one": "{{count}} oculto, {{failing}} com falha",
+    "chipFailing_other": "{{count}} ocultos, {{failing}} com falha",
+    "chipAction": "{{label}}. Mostrar",
+    "buttonHidden": "Camadas, {{hidden}} ocultos",
+    "buttonHiddenFailing": "Camadas, {{hidden}} ocultos, {{failing}} com falha",
+    "showAll": "Mostrar tudo"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% de erros",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% de erros",
+    "level": {
+      "warn": "lento",
+      "critical": "muito lento"
+    }
+  },
+  "announce": {
+    "failed": "Com falha: {{names}}",
+    "recovered": "Recuperado: {{names}}",
+    "more_one": "{{names}} e mais {{count}}",
+    "more_other": "{{names}} e mais {{count}}"
+  },
+  "find": {
+    "label": "Buscar um nó",
+    "placeholder": "Buscar um nó",
+    "count": "{{current}} de {{total}}",
+    "none": "Nenhum resultado"
+  },
+  "alerts": {
+    "firing_one": "{{count}} alerta ativo em {{name}}, abrir alertas",
+    "firing_other": "{{count}} alertas ativos em {{name}}, abrir alertas"
+  },
+  "pressure": {
+    "label": "Pressão de recursos em {{name}}",
+    "disk": "Disco {{value}}",
+    "memory": "Memória {{value}}",
+    "heartbeat": "Visto {{value}}",
+    "diskTip": "O disco está {{value}} cheio.",
+    "memoryTip": "A memória está {{value}} em uso.",
+    "heartbeatTip": "Sem heartbeat desde {{at}} ({{age}}).",
+    "setup": "{{label}}, configurar um alerta",
+    "setupHint": "Selecione para configurar um alerta."
+  },
+  "backup": {
+    "age": "Backup {{age}}",
+    "none": "Sem backups",
+    "failed": "Backup falhou",
+    "open": "{{name}}: {{detail}}, abrir backups",
+    "tipLast": "Último backup {{time}}",
+    "tipSchedule": "Agenda {{schedule}}",
+    "tipNoSchedule": "Sem agenda",
+    "tipResult": "Último resultado: {{result}}",
+    "resultOk": "concluído",
+    "resultFailed": "falhou",
+    "tipVerified": "Restauração verificada {{time}}",
+    "tipNotVerified": "Restauração não verificada"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Logs ao vivo de {{name}}",
+    "follow": "Acompanhar",
+    "close": "Fechar prévia de logs",
+    "lines": "Últimas linhas de log",
+    "waiting": "Aguardando saída",
+    "openFull": "Abrir logs completos",
+    "failed": "Não foi possível abrir o fluxo de logs"
+  },
+  "saveTemplate": {
+    "trigger": "Salvar como modelo",
+    "title": "Salvar este projeto como modelo",
+    "description": "Apps, imagens, portas, nomes de volumes e variáveis de ambiente em texto simples são mantidos. Valores secretos, domínios e dados nunca são copiados.",
+    "name": "Nome do modelo",
+    "nameRequired": "Digite um nome",
+    "submit": "Salvar modelo",
+    "saving": "Salvando...",
+    "cancel": "Cancelar",
+    "saved": "\"{{name}}\" salvo como modelo.",
+    "view": "Abrir modelos"
+  },
+  "views": {
+    "title": "Visões",
+    "list": "Visões salvas",
+    "empty": "Nenhuma visão salva ainda. Salve a câmera e as camadas atuais para voltar a elas.",
+    "emptyReadOnly": "Nenhuma visão salva ainda.",
+    "nameLabel": "Nome da visão",
+    "save": "Salvar visão",
+    "defaultName": "Visão {{n}}",
+    "switchTo": "Alternar para a visão {{name}}",
+    "rename": "Renomear a visão {{name}}",
+    "delete": "Excluir a visão {{name}}",
+    "renameLabel": "Novo nome da visão {{name}}",
+    "renameSave": "Salvar nome",
+    "applied": "Alternou para a visão {{name}}",
+    "failed": "Não foi possível atualizar as visões salvas."
+  },
+  "quick": {
+    "title": "Ações rápidas de {{name}}",
+    "description": "Logs, reiniciar, reverter ou copiar a URL.",
+    "logs": "Logs",
+    "scale": "Escalar",
+    "restart": "Reiniciar",
+    "rollback": "Reverter",
+    "noRollback": "Nenhuma versão anterior para reverter",
+    "copyUrl": "Copiar URL",
+    "copied": "URL copiada",
+    "copyFailed": "Não foi possível copiar a URL",
+    "restartTitle": "Reiniciar {{name}}?",
+    "restartDescription": "O app reinicia com a versão atual.",
+    "restartPending": "Reiniciando",
+    "restartConsequence": "O app fica indisponível por instantes durante a reinicialização.",
+    "redeploy": "Reimplantar",
+    "queueRestart": "Reiniciar (entra no rascunho para revisão)",
+    "queueRedeploy": "Reimplantar (entra no rascunho para revisão)",
+    "queued": "{{action}}: na fila do rascunho"
+  },
+  "incident": {
+    "open_one": "{{count}} incidente aberto em {{name}}, abrir incidente",
+    "open_other": "{{count}} incidentes abertos em {{name}}, abrir o mais recente"
+  }
 }

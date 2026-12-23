@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -87,16 +88,7 @@ func (m *Monitor) Run(ctx context.Context, interval time.Duration) {
 	if interval <= 0 {
 		return
 	}
-	t := time.NewTicker(interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			m.Sweep(ctx)
-		}
-	}
+	footprint.After(ctx, interval, interval, m.Sweep)
 }
 
 // Sweep probes every record once.

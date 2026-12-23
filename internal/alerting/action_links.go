@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/url"
 	"strings"
 	"sync"
@@ -34,6 +35,8 @@ var (
 	ErrActionLinkExpired = errors.New("alerting: action link has expired")
 	ErrActionLinkUsed    = errors.New("alerting: action link was already used")
 	ErrActionLinkOff     = errors.New("alerting: action links are turned off")
+	// ErrActionLinkUnavailable means the spent store failed, so the caller may retry.
+	ErrActionLinkUnavailable = errors.New("alerting: action link store unavailable")
 )
 
 const actionLinkMACPrefix = "action-link:v1:"
@@ -48,8 +51,15 @@ type ActionLinkClaims struct {
 	Exp     int64     `json:"exp"`
 }
 
-// ActionLinks signs and verifies expiring dashboard links. Used link ids are remembered in memory only, so after a restart the lifetime setting alone bounds replay.
+// SpentLinkStore persists used link ids so a restart cannot reopen a spent link.
+type SpentLinkStore interface {
+	SpendActionLink(ctx context.Context, id string, expires, now time.Time) (bool, error)
+	ActionLinkSpent(ctx context.Context, id string) (bool, error)
+}
+
+// ActionLinks signs and verifies expiring dashboard links. Used ids live in the store when one is set, with a memory set as a fast path.
 type ActionLinks struct {
+	spent   SpentLinkStore
 	key     []byte
 	baseURL string
 	enabled func(context.Context) bool
@@ -67,6 +77,12 @@ func NewActionLinks(key []byte, baseURL string, enabled func(context.Context) bo
 		key: key, baseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"),
 		enabled: enabled, ttl: ttl, now: time.Now, used: map[string]time.Time{},
 	}
+}
+
+// WithSpentStore makes used link ids survive a restart. Without it only memory remembers them.
+func (a *ActionLinks) WithSpentStore(s SpentLinkStore) *ActionLinks {
+	a.spent = s
+	return a
 }
 
 // Active reports whether links may be minted and redeemed right now.
@@ -149,6 +165,28 @@ func (a *ActionLinks) check(ctx context.Context, token string, spend bool) (Acti
 	}
 	if _, seen := a.used[c.ID]; seen {
 		return ActionLinkClaims{}, ErrActionLinkUsed
+	}
+	if a.spent != nil {
+		// Fail closed: an unreadable store must not let a link through.
+		if spend {
+			fresh, err := a.spent.SpendActionLink(ctx, c.ID, c.Expires, now)
+			if err != nil {
+				return ActionLinkClaims{}, fmt.Errorf("%w: %w", ErrActionLinkUnavailable, err)
+			}
+			if !fresh {
+				a.used[c.ID] = c.Expires
+				return ActionLinkClaims{}, ErrActionLinkUsed
+			}
+		} else {
+			seen, err := a.spent.ActionLinkSpent(ctx, c.ID)
+			if err != nil {
+				return ActionLinkClaims{}, fmt.Errorf("%w: %w", ErrActionLinkUnavailable, err)
+			}
+			if seen {
+				a.used[c.ID] = c.Expires
+				return ActionLinkClaims{}, ErrActionLinkUsed
+			}
+		}
 	}
 	if spend {
 		a.used[c.ID] = c.Expires

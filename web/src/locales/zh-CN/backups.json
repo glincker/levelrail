@@ -61,8 +61,6 @@
     "title": "恢复 {{app}}/{{volume}}",
     "description": "恢复始终写入一个新卷。现有的卷绝不会被覆盖。",
     "stepBackup": "选择备份",
-    "stepDestination": "选择位置",
-    "stepConfirm": "确认",
     "backup": "备份",
     "noBackups": "此卷没有可恢复的成功备份。",
     "destination": "目标位置",
@@ -83,7 +81,6 @@
     "started": "正在恢复到 {{name}}",
     "startedDescription": "请在此卷的恢复历史中查看进度。",
     "failed": "无法开始恢复",
-    "stepCheck": "检查应用",
     "checkTitle": "恢复已开始。现在请检查你的应用。",
     "checkOpen": "打开应用，确认它仍能正常加载。",
     "checkData": "恢复完成后，确认数据已回到 {{name}}。",
@@ -288,7 +285,14 @@
     "placeholder": {
       "name": "例如 offsite-backups"
     },
-    "missing": "{{field}}为必填项。"
+    "missing": "{{field}}为必填项。",
+    "savedKey": {
+      "label": "已保存的密钥",
+      "newKey": "输入新密钥",
+      "fullAccount": "这是完整的账户密钥。它可以访问所有存储桶，而不仅是此存储桶。",
+      "backupOnly": "这里只能复用已随备份目标保存的密钥。",
+      "createKey": "创建存储密钥"
+    }
   },
   "protectAll": {
     "title": "保护所有资源",
@@ -682,8 +686,6 @@
     "open": "恢复到新服务器",
     "title": "恢复到新服务器",
     "description": "根据最新备份，在另一个节点上恢复应用、其卷和数据库。不会覆盖任何现有内容。",
-    "stepChoose": "选择应用和节点",
-    "stepReview": "检查",
     "stepProgress": "进度",
     "app": "应用",
     "appPlaceholder": "选择应用",
@@ -849,7 +851,8 @@
         "two": "为专用用户授予读写权限。",
         "three": "将其注册为网络共享，然后测试。"
       }
-    }
+    },
+    "shareMounted": "共享已挂载：路径和登录均正常。"
   },
   "sqliteCopies": {
     "title": "SQLite 数据库",

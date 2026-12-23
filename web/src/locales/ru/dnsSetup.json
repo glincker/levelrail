@@ -14,7 +14,6 @@
   "connectAction": "Подключить {{provider}}",
   "openIn": "Открыть в {{provider}}",
   "foundValue": "Найдено: {{value}}",
-  "expectedValue": "Ожидалось: {{value}}",
   "keepMine": "Оставить мою",
   "replace": "Заменить",
   "group": {
@@ -108,7 +107,6 @@
     "whereUnknown": "Вставьте их там, где управляется DNS вашего домена.",
     "dashboard": "Панель DNS",
     "copyAll": "Копировать все",
-    "copyTable": "Копировать как таблицу",
     "copyValue": "Копировать значение {{name}}",
     "ttl": "TTL {{ttl}}",
     "priority": "приоритет {{priority}}"

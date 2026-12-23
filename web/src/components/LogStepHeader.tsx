@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { formatStepDuration } from '../lib/buildLogPhases'
 import type { LogStepGroup } from '../lib/logSteps'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** One foldable step row inside the virtualized terminal. */
 export function LogStepHeader({
@@ -47,7 +48,10 @@ export function LogStepHeader({
         }`}
       >
         <Caret className="size-4 shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{group.label}</span>
+        <span className="min-w-0 flex-1 truncate">
+          <ClipReveal text={group.label ?? ''} />
+          {group.label ?? ''}
+        </span>
         {hits !== undefined ? (
           <span className="shrink-0 text-glinr-code-muted">
             {t('logs.step.matches', { count: hits })}

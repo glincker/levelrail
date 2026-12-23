@@ -154,9 +154,11 @@ func start(ctx context.Context, cfg BootConfig, lookup func(string) (string, boo
 
 // RunningInContainer reports whether this process sees a container's
 // filesystem rather than the host's, where host path checks cannot resolve.
-func RunningInContainer() bool {
-	_, err := os.Stat("/.dockerenv")
-	return err == nil
+func RunningInContainer() bool { return hasContainerMarker(fileExists) }
+
+// hasContainerMarker checks the Docker and Podman marker files.
+func hasContainerMarker(exists func(string) bool) bool {
+	return exists("/.dockerenv") || exists("/run/.containerenv")
 }
 
 const (

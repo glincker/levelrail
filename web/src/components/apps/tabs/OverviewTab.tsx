@@ -12,6 +12,7 @@ import { ManagedByStackPanel } from '../../apps/ManagedByStackPanel'
 import { AppHelpersCard } from '../../apps/AppHelpersCard'
 import { OomHintCard } from '../../apps/OomHintCard'
 import { LaunchSuccessCard } from '../../apps/LaunchSuccessCard'
+import { NextStepsRow } from '../../apps/NextStepsRow'
 import { PendingChangesNotice } from '../../apps/PendingChangesNotice'
 import { AppDriftBadge } from '../../apps/AppDriftBadge'
 import { TemplateUpgradeBadge } from '../../apps/TemplateUpgradeBadge'
@@ -19,6 +20,7 @@ import { AppLinksPanel } from '../../apps/links/AppLinksPanel'
 import { OfficeHoursPanel } from '../../apps/officehours/OfficeHoursPanel'
 import { PanelHost } from '../../plugins/PanelHost'
 import { AppIconPicker } from '../AppIconPicker'
+import { UpstreamHttpsNotice } from '../../UpstreamHttpsNotice'
 
 // These sections render nothing in many setups, so they load as their own
 // chunks and run their queries only once the chunk arrives.
@@ -55,20 +57,23 @@ export function OverviewTab({ name }: { name: string }) {
   const { data: app } = useApp(name)
   const { attempts, conditions } = useDeployProgress(name)
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <BuildQueueBanner />
       <ManagedByStackPanel stack={app.managed_by_stack} />
       <PendingChangesNotice appName={name} />
       <TemplateUpgradeBadge appName={name} />
-      <AppDriftBadge appName={name} />
+      <UpstreamHttpsNotice appName={name} />
       <OomHintCard appName={name} />
       <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
-      <SleepOverviewRow appName={name} />
+      <NextStepsRow app={app} attempts={attempts} />
+      {/* Identity and Restart lead on phones: the drift check and sleep promo follow the body. */}
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />
+      <AppDriftBadge appName={name} />
       <AppEdgeCard appName={name} />
       <RestoreProofCard appName={name} />
+      <SleepOverviewRow appName={name} />
       <Suspense fallback={null}>
         <AppResourceTree app={app} conditions={conditions} />
         <NextStatusCard app={app} />
@@ -82,7 +87,7 @@ export function OverviewTab({ name }: { name: string }) {
           <KafkaViewPanel appName={name} />
         </Suspense>
       ) : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
         <AppLinksPanel appName={name} />
         <OfficeHoursPanel appName={name} />
       </div>

@@ -202,7 +202,7 @@ func exitCodeOf(err error) int {
 
 // runRelease runs the release command once in a fresh container of the new image.
 func (c *Controller) runRelease(ctx context.Context, desired *store.DesiredService, release appspec.Process) (string, error) {
-	timeout := c.hookTimeout
+	timeout := c.hookLimit(ctx)
 	if d, err := time.ParseDuration(release.Timeout); err == nil && d > 0 {
 		timeout = d
 	}

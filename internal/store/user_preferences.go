@@ -45,3 +45,13 @@ func (db *DB) DeleteUserPreference(ctx context.Context, userID, key string) erro
 	}
 	return nil
 }
+
+// DeleteProjectCanvasPreferences removes every user's saved canvas draft and views for one project.
+// Exact keys only, so project "1" never touches "12". Layouts go by their project foreign key cascade.
+func (db *DB) DeleteProjectCanvasPreferences(ctx context.Context, projectID string) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM user_preference_docs WHERE key IN (?, ?)`,
+		"canvas_draft:"+projectID, "canvas_views:"+projectID); err != nil {
+		return fmt.Errorf("store: delete canvas preferences for project %q: %w", projectID, err)
+	}
+	return nil
+}

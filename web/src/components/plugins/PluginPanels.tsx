@@ -30,7 +30,7 @@ export function PluginPanels({ plugins }: Readonly<{ plugins: Plugin[] }>) {
         {panels.map(({ plugin: p, panel }) => (
           <article
             key={`${p.name}/${panel.id}`}
-            className="rounded-lg border bg-card p-4 text-card-foreground"
+            className="rounded-(--glinr-radius-element) bg-muted/40 p-4"
           >
             <h3 className="font-medium">{panel.title}</h3>
             <p className="text-xs text-muted-foreground">

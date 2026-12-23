@@ -10,6 +10,8 @@ import { KindBadge, RestartChip } from './AppKindCard'
 import { BrandIcon, isBrandIconName } from '../BrandIcon'
 import { isBackendKind } from '../../lib/appKind'
 import type { AppListEntry } from '../../types/appDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function AppLogo({ image, icon }: { image: string; icon?: string }) {
   return (
@@ -62,15 +64,13 @@ export function AppMetaChips({
           className="max-w-44 gap-1 px-1.5 py-0 text-muted-foreground"
         >
           <GlobeGlassIcon className="size-4.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{domain}</span>
+          <TruncatedText as="span" text={domain} className="truncate" />
           {extra > 0 ? <span>+{extra}</span> : null}
         </Badge>
       ) : null}
       {isStatic ? null : (
-        <span
-          title={app.image}
-          className="max-w-48 truncate font-mono text-xs text-muted-foreground"
-        >
+        <span className="max-w-48 truncate font-mono text-xs text-muted-foreground">
+          <ClipReveal text={app.image} />
           {app.image}
         </span>
       )}

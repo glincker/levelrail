@@ -20,6 +20,8 @@ import {
 } from '../../lib/signInRequest'
 import type { SignInApprovalRequest } from '../../queries/signIn'
 import { deviceTitle } from './signInRequestHooks'
+import { PlatformMark } from '../PlatformMark'
+import { platformFromLabel } from '../../lib/clientPlatform'
 
 const DEVICE_ICONS = {
   browser: GlobeGlassIcon,
@@ -40,8 +42,19 @@ function Fact({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-2">
-      <span aria-hidden="true" className="mt-0.5 text-muted-foreground">
+    <div
+      className={cn(
+        'flex min-w-0 gap-2',
+        inline ? 'items-center' : 'items-start',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex shrink-0 text-muted-foreground',
+          inline ? '' : 'mt-0.5',
+        )}
+      >
         {icon}
       </span>
       <div className="min-w-0">
@@ -51,7 +64,7 @@ function Fact({
         <dd
           className={cn(
             'flex flex-wrap items-center gap-x-2 gap-y-1 font-medium wrap-anywhere',
-            inline ? 'text-xs' : 'text-sm',
+            inline ? 'min-h-6 text-sm' : 'text-sm',
           )}
         >
           {children}
@@ -73,6 +86,7 @@ export function SignInRequestFacts({
   const { t } = useTranslation('signIn', { useSuspense: false })
   const info = parseDeviceLabel(request.user_agent)
   const DeviceIcon = DEVICE_ICONS[info.kind]
+  const platform = platformFromLabel(request.user_agent)
   const scope = ipScope(request.requester_ip)
   const left = secondsLeft(request.expires_at, now)
   return (
@@ -85,7 +99,13 @@ export function SignInRequestFacts({
     >
       <Fact
         inline={compact}
-        icon={<DeviceIcon className="size-5" />}
+        icon={
+          platform.os === 'unknown' ? (
+            <DeviceIcon className="size-5" />
+          ) : (
+            <PlatformMark os={platform.os} />
+          )
+        }
         label={t('request.factDevice')}
       >
         {deviceTitle(request.user_agent, t)}

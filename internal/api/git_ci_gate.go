@@ -598,7 +598,19 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 		name: name, gs: gs, gateSHA: sha, sha: sha, label: webhookShortSHA(sha), source: source, ref: gateRef(gs.Branch),
 		run: func(c context.Context) {
 			hr := gatedBranchHeldRequest(c, gs, sha)
-			if held, _ := rt.holdIfFrozen(c, name, hr, name+":"+sha); held {
+			if held, msg := rt.holdIfFrozen(c, name, hr, name+":"+sha, source); held {
+				if strings.HasPrefix(msg, "refused:") {
+					// Nothing noted a head for this trigger, so a visible failed attempt is the retry cue.
+					rt.logger.Warn("api: ci gate: gated branch deploy refused", slog.String("name", name), slog.String("message", strings.TrimSpace(msg)))
+					rt.recordCIGateSkip(c, name, sha, gatedRefusalReason(msg), source)
+				}
+				return
+			}
+			if held, _, herr := rt.holdGitProtected(c, name, hr, sha, source); held {
+				if herr != nil {
+					rt.logger.Warn("api: ci gate: gated branch deploy not filed for approval", slog.String("name", name), slog.String("error", herr.Error()))
+					rt.recordCIGateSkip(c, name, sha, "the deploy approval could not be filed", source)
+				}
 				return
 			}
 			queued, _, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)
@@ -640,7 +652,7 @@ func (rt *Router) startGatedPush(ctx context.Context, name string, gs store.GitS
 		name: name, gs: gs, gateSHA: gateSHA, tag: tag,
 		sha: ev.After, before: ev.Before, commitAt: ev.HeadCommitAt, label: ev.After, ref: gateRef(ev.Ref),
 		onShutdown: rt.headRollback(name, gs, ev.Ref, ev.After, prevHead),
-		run:        func(c context.Context) { rt.deployGatedPush(c, name, gs, ev) },
+		run:        func(c context.Context) { rt.deployGatedPush(c, name, gs, ev, prevHead) },
 	})
 }
 
@@ -661,7 +673,7 @@ func (rt *Router) startGatedTagResolve(ctx context.Context, name string, gs stor
 	return rt.startGatedJob(ctx, ciGateJob{
 		name: name, gs: gs, tag: tag, sha: "tag:" + tag, label: tag, ref: ev.Ref,
 		resolve: rt.tagPinner(name, gs, tag, &pinned),
-		run:     func(c context.Context) { rt.deployGatedPush(c, name, gs, gatedPushEvent(ev, pinned)) },
+		run:     func(c context.Context) { rt.deployGatedPush(c, name, gs, gatedPushEvent(ev, pinned), "") },
 	})
 }
 
@@ -683,8 +695,15 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 
 // deployGatedPush runs the hold-and-enqueue half of admission after the gate
 // passed, so a freeze or approval requirement that began during the wait applies.
-func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent) {
+func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
+			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
+			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
+				undo()
+			}
+		}
 		if status >= http.StatusBadRequest {
 			rt.logger.Warn("api: ci gate: gated push not admitted", slog.String("name", name), slog.Int("status", status), slog.String("message", msg))
 		}
@@ -712,4 +731,12 @@ func gateRef(ref string) string {
 		b = webhook.DefaultBranch
 	}
 	return "refs/heads/" + b
+}
+
+// gatedRefusalReason names why a gated deploy was refused after CI passed, so the skip record explains it.
+func gatedRefusalReason(msg string) string {
+	if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+		return "the deploy freeze could not be checked"
+	}
+	return "deploys are locked by an emergency lock"
 }

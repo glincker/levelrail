@@ -15,7 +15,12 @@ import {
   type ApprovalPollStatus,
 } from '../queries/signIn'
 import { useBrand } from '../hooks/useBrand'
-import { clientLongName, hostCommand } from '../lib/cliCommand'
+import {
+  clientLongName,
+  isContainerInstall,
+  recoveryCommand,
+} from '../lib/cliCommand'
+import { ContainerNameHint } from './ContainerNameHint'
 import { Button } from './ui/button'
 import { TwoFactorVerifyForm } from './TwoFactorVerifyForm'
 import { CopyLine } from './LockedOutDialog'
@@ -46,10 +51,12 @@ export function NewDeviceApprovalWait({
   }, [finish])
   const options = useQuery(loginOptionsQueryOptions())
   const localVM = options.data?.local_vm === true
-  const command = hostCommand(
+  const installKind = options.data?.install_kind
+  const command = recoveryCommand(
     brand,
     `approve-signin ${approvalId} --match ${matchNumber}`,
     localVM,
+    installKind,
   )
   const [status, setStatus] = useState<ApprovalPollStatus>('pending')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
@@ -191,6 +198,7 @@ export function NewDeviceApprovalWait({
             {t('approval.serverTitle')}
           </h3>
           <CopyLine value={command} />
+          {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
           <p className="text-xs text-muted-foreground">
             {localVM
               ? t('approval.vmNote', {

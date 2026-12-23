@@ -4,6 +4,7 @@
     "newApp": "New app",
     "newDatabase": "New database",
     "template": "Deploy a template",
+    "moreOptions": "More ways to create",
     "emptyTitle": "This project is empty",
     "emptyDescription": "Create an app or database here. The project is already selected."
   },

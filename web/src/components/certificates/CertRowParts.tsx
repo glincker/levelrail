@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { TONE_TEXT, type ExpiryTone } from './certHealth'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const RING_ICON = {
   ok: CircleCheckGlassIcon,
@@ -101,13 +102,17 @@ export function ExpiryRing({
         />
       </span>
       <span className="flex w-20 min-w-0 flex-col leading-tight sm:w-24">
-        <span className={cn('truncate text-xs font-medium', TONE_TEXT[tone])}>
-          {shown}
-        </span>
+        <TruncatedText
+          as="span"
+          text={shown}
+          className={cn('truncate text-xs font-medium', TONE_TEXT[tone])}
+        />
         {date ? (
-          <span className="truncate text-xs text-muted-foreground tabular-nums">
-            {date}
-          </span>
+          <TruncatedText
+            as="span"
+            text={date}
+            className="truncate text-xs text-muted-foreground tabular-nums"
+          />
         ) : null}
       </span>
     </span>

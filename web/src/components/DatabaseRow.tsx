@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
@@ -7,6 +8,7 @@ import { StatusLabel } from './AppRow'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
 import { PlacementLabel } from './PlacementLabel'
 import { EngineMark } from './EngineMark'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Same anatomy as APP_LIST_GRID: avatar, name with status beneath, then
 // lg-only columns, trailing chevron. Shared by the sticky header and rows.
@@ -40,13 +42,12 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
       <EngineLogo engine={database.engine} />
 
       <span className="flex min-w-0 flex-col justify-center gap-1">
-        <Link
-          to="/databases/$name"
-          params={{ name: database.name }}
-          className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
-        >
-          {database.name}
-        </Link>
+        <TruncatedText
+          as={Link}
+          tagProps={{ to: '/databases/$name', params: { name: database.name } }}
+          text={database.name}
+          className="text-sm font-medium text-foreground after:absolute after:inset-0"
+        />
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {database.provision_state ? (
             <span
@@ -75,9 +76,11 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
             </Badge>
           ) : null}
           <ManagedByStackTag stack={database.managed_by_stack} />
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground lg:hidden">
-            {engineLabel(database)}
-          </span>
+          <TruncatedText
+            as="span"
+            text={engineLabel(database)}
+            className="min-w-0 truncate font-mono text-xs text-muted-foreground lg:hidden"
+          />
         </span>
       </span>
 
@@ -85,11 +88,14 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
         <span className="text-xs font-medium text-foreground capitalize">
           {database.engine}
         </span>
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {database.external
-            ? `${database.external.host}:${database.external.port}`
-            : database.version}
-        </span>
+        <TruncatedText
+          text={
+            database.external
+              ? `${database.external.host}:${database.external.port}`
+              : database.version
+          }
+          className="font-mono text-xs text-muted-foreground"
+        />
       </span>
 
       <span className="hidden min-w-0 items-center gap-1.5 text-xs lg:flex">
@@ -101,8 +107,8 @@ export function DatabaseRow({ database }: { database: DatabaseListEntry }) {
           className={
             backupsOn ? 'truncate text-foreground' : 'text-muted-foreground/60'
           }
-          title={database.backup_schedule}
         >
+          <ClipReveal text={database.backup_schedule} />
           {backupsOn ? t('list.backupsOn') : t('list.backupsOff')}
         </span>
       </span>

@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import { SettingRow, SettingRows } from '@/components/ui/setting-row'
@@ -179,9 +180,11 @@ function LoginLinkControls() {
             <p className="text-sm text-destructive">{links.error.message}</p>
           ) : null}
           {links.data?.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t('settings.none')}
-            </p>
+            <EmptyState
+              compact
+              icon={<LinkGlassIcon className="size-5" />}
+              title={t('settings.none')}
+            />
           ) : null}
           <ul className="divide-y divide-border">
             {links.data?.map((link) => (

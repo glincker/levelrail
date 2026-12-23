@@ -89,8 +89,9 @@ export function useDashboardTabs(
     show: (id: string) => {
       updatePrefs(showTab(prefs, id))
     },
-    move: (id: string, to: number) => {
-      updatePrefs(moveTab(prefs, id, to))
+    // Saved boards are not in the stored order until moved, so reorder the resolved list.
+    move: (id: string, overId: string) => {
+      updatePrefs(moveTab({ ...prefs, order: all }, id, all.indexOf(overId)))
     },
   }
 }

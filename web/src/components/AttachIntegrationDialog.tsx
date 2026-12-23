@@ -253,7 +253,7 @@ export function AttachIntegrationDialog({
                     onClick={() => {
                       handleSelect(entry)
                     }}
-                    className="flex flex-col items-start gap-1 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="flex flex-col items-start gap-1 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                       <BrandLogoBadge

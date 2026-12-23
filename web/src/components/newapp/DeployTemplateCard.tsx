@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useServiceTemplate } from '../../queries/serviceTemplates'
 import { TemplateLogoTile } from '../TemplateLogoTile'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const TIER_VARIANT = {
   review: 'warning',
@@ -42,10 +43,16 @@ export default function DeployTemplateCard({ id }: { id: string }) {
       <div className="flex items-center gap-3">
         <TemplateLogoTile id={data.id} name={data.name} size="sm" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">{data.name}</h2>
-          <p className="truncate text-xs text-muted-foreground">
-            {data.slogan}
-          </p>
+          <TruncatedText
+            as="h2"
+            text={data.name}
+            className="truncate text-sm font-semibold"
+          />
+          <TruncatedText
+            as="p"
+            text={data.slogan}
+            className="truncate text-xs text-muted-foreground"
+          />
         </div>
         <Link
           to="/templates/$id"

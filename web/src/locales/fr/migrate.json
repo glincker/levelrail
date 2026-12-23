@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, image {{image}}, port {{port}}, {{env}} variables d'environnement, {{secrets}} secrets, {{volumes}} volumes",
     "previewDomains": "Domaines : {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, créée vide",
-    "dropped": "Non repris : {{keys}}",
-    "unselectable": "Cet élément ne peut pas être importé ici"
+    "dropped": "Non repris : {{keys}}"
   },
   "fix": {
     "title": "Corriger",
@@ -102,7 +101,6 @@
     "checkingDns": "Vérification",
     "dnsResult": "Vérification DNS : {{verdict}}",
     "confirm": "Confirmer quand même",
-    "stepNote": "Note (facultatif)",
     "undoAgent": "Annuler la vérification de l'agent"
   },
   "steps": {
@@ -344,5 +342,25 @@
       "databases": "Bases de données seules"
     },
     "docs": "Lire le guide {{name}}"
+  },
+  "inPlace": {
+    "keep": "Laisser tel quel",
+    "recorded": "Enregistré, fonctionne comme avant",
+    "dialogTitle": "Revendiquer {{name}}",
+    "choiceKeep": "Laisser tel quel (recommandé)",
+    "choiceCopy": "Créer une nouvelle application en copie",
+    "copyExplain": "Crée une seconde application à partir de l’image seule. Ce conteneur continue de fonctionner et ses données ne sont pas déplacées.",
+    "lostTitle": "La copie n’aura pas",
+    "lostMounts": "Données montées : {{list}}",
+    "lostEnv": "Variables : {{list}}",
+    "lostUnknown": "Les montages et variables de ce conteneur n’ont pas pu être lus. Considérez qu’aucun n’est repris.",
+    "lostNone": "Aucun montage ni variable trouvé.",
+    "accept": "Je comprends que la copie démarre sans ces éléments",
+    "appName": "Nom de l’application",
+    "cancel": "Annuler",
+    "record": "Laisser tel quel",
+    "create": "Créer la copie",
+    "done": "{{name}} enregistré. Rien n’a été modifié.",
+    "created": "Application {{name}} créée."
   }
 }

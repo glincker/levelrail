@@ -204,6 +204,13 @@ func Restore(ctx context.Context, src Source, opts RestoreOptions) (RestoreRepor
 	if err := store.KeepRestoredAppExpiries(ctx, restored); err != nil {
 		return rep, err
 	}
+	suspended, err := store.SuspendRestoredLinks(ctx, restored)
+	if err != nil {
+		return rep, err
+	}
+	if suspended > 0 {
+		rep.Checks = append(rep.Checks, Check{Name: "links", OK: true, Detail: fmt.Sprintf("%d links to other servers suspended until an admin confirms them again", suspended)})
+	}
 	if opts.BeforeInstall != nil {
 		if err := opts.BeforeInstall(); err != nil {
 			return rep, err

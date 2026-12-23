@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import type { ActionMenuItem } from '@/components/kit'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { toast } from '@/components/ui/toast'
 import { defaultConnectUser } from '@/lib/databaseConnect'
 import { buildSnippets } from '@/lib/databaseSnippets'
@@ -29,6 +31,7 @@ import { BrandTile } from './BrandLogoBadge'
 import { DatabaseLocationBadge } from './DatabaseLocationBadge'
 import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MIB = 1024 * 1024
 const GIB = 1024 * MIB
@@ -127,19 +130,14 @@ function useRowActions() {
                 tls: net.tls.enabled,
                 revealPlaceholder: true,
               }).uri
-              return navigator.clipboard.writeText(uri)
+              return copyText(uri, undefined, { title: t('rowActions.copied') })
             })
-            .then(
-              () => {
-                toast.add({ title: t('rowActions.copied'), type: 'success' })
-              },
-              (err: unknown) => {
-                toast.add({
-                  title: err instanceof Error ? err.message : String(err),
-                  type: 'error',
-                })
-              },
-            )
+            .catch((err: unknown) => {
+              toast.add({
+                title: err instanceof Error ? err.message : String(err),
+                type: 'error',
+              })
+            })
         },
       },
     ]
@@ -199,11 +197,15 @@ export function DatabasesTable({
             <span className="text-xs font-medium text-foreground capitalize">
               {db.engine}
             </span>
-            <span className="truncate font-mono text-xs text-muted-foreground">
-              {db.external
-                ? `${db.external.host}:${db.external.port}`
-                : db.version}
-            </span>
+            <TruncatedText
+              as="span"
+              text={
+                db.external
+                  ? `${db.external.host}:${db.external.port}`
+                  : db.version
+              }
+              className="truncate font-mono text-xs text-muted-foreground"
+            />
           </span>
         ),
       },
@@ -267,8 +269,9 @@ export function DatabasesTable({
   )
   const visible = databases.slice(0, shown)
   return (
-    <div className="space-y-3">
+    <DataTableCard title={t('list.cardTitle')}>
       <ResponsiveTable
+        flush
         rows={visible}
         columns={columns}
         getRowId={(db) => db.name}
@@ -295,7 +298,7 @@ export function DatabasesTable({
         actionsLabel={(db) => t('rowActions.label', { name: db.name })}
       />
       {visible.length < databases.length ? (
-        <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 border-t border-border p-(--card-spacing) text-sm text-muted-foreground">
           <span>
             {t('list.showing', {
               shown: visible.length,
@@ -313,6 +316,6 @@ export function DatabasesTable({
           </Button>
         </div>
       ) : null}
-    </div>
+    </DataTableCard>
   )
 }

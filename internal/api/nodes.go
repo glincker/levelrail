@@ -641,7 +641,7 @@ func (rt *Router) handleDrainNode(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.PathValue("id")
 	targetSpecified := r.URL.Query().Has("target_node_id")
-	targetNodeID := r.URL.Query().Get("target_node_id")
+	targetNodeID := rt.pinnedNodeID(r.URL.Query().Get("target_node_id"))
 
 	if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")

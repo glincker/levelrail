@@ -35,6 +35,7 @@ import type {
   TokenGroup,
   TokenSort,
 } from '../../types/tokenList'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface ListShared {
   selection: TokenSelection
@@ -227,7 +228,10 @@ export function TokenGroupSection({
               !open && '-rotate-90',
             )}
           />
-          <span className="truncate">{group.name}</span>
+          <span className="truncate">
+            <ClipReveal text={group.name} />
+            {group.name}
+          </span>
           <span className="shrink-0 text-xs font-normal text-muted-foreground">
             {t('group.count', { count: group.count })}
           </span>

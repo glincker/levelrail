@@ -387,3 +387,24 @@ func TestDeleteCertificateForDomain_MatchesSAN(t *testing.T) {
 		t.Error("found = false, want true: domain match must be case-insensitive")
 	}
 }
+
+func TestCertInfoIssuedAtPrefersStorageTime(t *testing.T) {
+	nb := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	na := nb.Add(90 * 24 * time.Hour)
+	stored := nb.Add(time.Hour)
+	cases := []struct {
+		name   string
+		stored time.Time
+		want   time.Time
+	}{
+		{"stored after backdated start", stored, stored},
+		{"no storage time", time.Time{}, nb},
+		{"storage time older than the certificate", nb.Add(-time.Hour), nb},
+	}
+	for _, tc := range cases {
+		got := CertInfo{NotBefore: nb, NotAfter: na, StoredAt: tc.stored}.IssuedAt()
+		if !got.Equal(tc.want) {
+			t.Errorf("%s: IssuedAt = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

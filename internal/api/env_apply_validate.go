@@ -8,6 +8,9 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+// envApplyEmptyMsg points to the route that restarts an app onto its saved env.
+const envApplyEmptyMsg = "send at least one change; to apply saved changes use POST /api/v1/apps/{name}/apply-pending"
+
 // envApplyRequest is the body of POST /api/v1/apps/{name}/env/apply.
 type envApplyRequest struct {
 	ExpectedVersion *int                             `json:"expected_version"`
@@ -36,7 +39,7 @@ func (p envApplyRequest) empty() bool {
 // empty string when the plan is acceptable, else the reason.
 func validateEnvPlan(p envApplyRequest) string {
 	if p.empty() {
-		return "send at least one change"
+		return envApplyEmptyMsg
 	}
 	home := map[string]string{}
 	claim := func(k, kind string) string {

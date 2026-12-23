@@ -57,8 +57,9 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
-	var req envApplyRequest
-	if !decodeReq(w, r, &req) {
+	// An empty body decodes to an empty plan, which validation answers with the apply-pending hint.
+	req, ok := decodeJSON[envApplyRequest](w, r, maxDecodeBodyBytes, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	if msg := validateEnvPlan(req); msg != "" {

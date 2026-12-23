@@ -33,13 +33,13 @@ Level: **Standard**.
 
 What this template needs:
 
+- No health check, so a deploy is judged by the process starting (`chroma`).
 - Stores data in named volumes (`chroma`): chroma_data.
 
 What Levelrail adds around it:
 
 - Automatic HTTPS and an ingress shield in front of every domain.
 - Named volumes can be backed up and restored.
-- Deploys are gated on the health check before traffic switches.
 - One-step rollback to the previous revision.
 - Exposure report shows what is reachable from outside.
 - Host firewall rules managed for published ports.

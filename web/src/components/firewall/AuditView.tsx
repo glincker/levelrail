@@ -8,6 +8,7 @@ import { useFirewallAudit, type FwAuditEntry } from '../../queries/firewallEdge'
 import { LoadError } from './LoadError'
 import { useFirewallLabels } from './useFirewallLabels'
 import { VirtualRows } from './VirtualRows'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN_DETAILS = [
   'name',
@@ -65,10 +66,8 @@ export function AuditView() {
                   {labels.auditAction[e.action] ?? e.action}
                 </span>
                 <span className="text-muted-foreground">{e.actor_name}</span>
-                <span
-                  className="min-w-0 flex-1 basis-56 truncate font-mono text-xs text-muted-foreground"
-                  title={detailText(e.detail)}
-                >
+                <span className="min-w-0 flex-1 basis-56 truncate font-mono text-xs text-muted-foreground">
+                  <ClipReveal text={detailText(e.detail)} />
                   {detailText(e.detail)}
                 </span>
               </div>

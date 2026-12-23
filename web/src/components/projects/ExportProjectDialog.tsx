@@ -142,7 +142,7 @@ export function ExportProjectDialog({
             <p>{t('includes')}</p>
             <p>{t('gaps')}</p>
           </div>
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-border px-3 py-2">
+          <div className="flex items-start justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2">
             <div className="min-w-0">
               <label
                 htmlFor="project-export-secrets"

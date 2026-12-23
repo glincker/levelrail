@@ -15,6 +15,7 @@ import {
   usePipelineCacheVolumes,
   usePruneCacheVolumes,
 } from './usePipelineCacheVolumes'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Job cache volumes keep builds fast; pruning evicts old unused ones down to the server's cap.
 export function PipelineCacheVolumesCard() {
@@ -83,10 +84,8 @@ export function PipelineCacheVolumesCard() {
                 key={v.name}
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm"
               >
-                <span
-                  className="min-w-0 flex-1 truncate font-mono text-xs"
-                  title={v.name}
-                >
+                <span className="min-w-0 flex-1 truncate font-mono text-xs">
+                  <ClipReveal text={v.name} />
                   {v.name}
                 </span>
                 <span className="text-xs text-muted-foreground">

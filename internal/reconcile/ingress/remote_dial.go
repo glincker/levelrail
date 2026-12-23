@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/loadbalancer"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
@@ -93,6 +95,7 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 type RemoteDials struct {
 	m      sync.Map
 	local  sync.Map
+	pools  sync.Map
 	maxAge func() time.Duration
 }
 
@@ -106,6 +109,7 @@ type remoteDial struct {
 	node, target, addr string
 	port               int
 	at                 time.Time
+	pool               []loadbalancer.UpstreamObservation
 }
 
 func containerTarget(svc store.DesiredService) string {
@@ -129,7 +133,7 @@ func (d *RemoteDials) keep(services []store.DesiredService) {
 			nodes[svc.Name] = svc.NodeID
 		}
 	}
-	for _, m := range []*sync.Map{&d.m, &d.local} {
+	for _, m := range []*sync.Map{&d.m, &d.local, &d.pools} {
 		m.Range(func(k, v any) bool {
 			name, _ := k.(string)
 			// A local app's node is empty, so a missing name must not read as a match.
@@ -165,15 +169,37 @@ func (c *Controller) lastLocalDial(svc store.DesiredService) (string, bool) {
 
 // saved returns svc's address only while it still belongs to the same container, node and port.
 func (d *RemoteDials) saved(m *sync.Map, svc store.DesiredService) (string, bool) {
+	got, ok := d.entry(m, svc)
+	return got.addr, ok
+}
+
+func (d *RemoteDials) entry(m *sync.Map, svc store.DesiredService) (remoteDial, bool) {
 	v, _ := m.Load(svc.Name)
 	got, found := v.(remoteDial)
 	if !found || got.node != svc.NodeID || got.target != containerTarget(svc) || got.port != svc.Port {
-		return "", false
+		return remoteDial{}, false
 	}
 	if age := d.maxAge; age != nil && time.Since(got.at) > age() {
-		return "", false
+		return remoteDial{}, false
 	}
-	return got.addr, true
+	return got, true
+}
+
+func (c *Controller) rememberPool(svc store.DesiredService, ups []loadbalancer.UpstreamObservation) {
+	c.remoteDials.pools.Store(svc.Name, remoteDial{node: svc.NodeID, target: containerTarget(svc), port: svc.Port, at: time.Now(), pool: slices.Clone(ups)})
+}
+
+// lastPool keeps a balanced app serving while its node's agent cannot be asked; traffic does not need the agent.
+func (c *Controller) lastPool(svc store.DesiredService) []loadbalancer.UpstreamObservation {
+	got, ok := c.remoteDials.entry(&c.remoteDials.pools, svc)
+	if !ok {
+		return nil
+	}
+	out := slices.Clone(got.pool)
+	for i := range out {
+		out[i].Note = "node agent is not answering, using the last known address"
+	}
+	return out
 }
 
 // meshDial returns host:port on the node's mesh address, or a reason when

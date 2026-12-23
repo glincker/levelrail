@@ -13,6 +13,7 @@ import {
 } from '../../queries/functionControls'
 import { usePublishLockActions } from '../../queries/publishLock'
 import { RelativeTime } from '../kit'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function versionLabel(v: FunctionVersion): string {
   return v.commit_sha ? v.commit_sha.slice(0, 7) : v.image
@@ -62,7 +63,11 @@ export function FunctionVersionsTab({ name }: Readonly<{ name: string }>) {
             >
               <div className="min-w-0 space-y-0.5">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                  <span className="truncate">{versionLabel(v)}</span>
+                  <TruncatedText
+                    as="span"
+                    text={versionLabel(v)}
+                    className="truncate"
+                  />
                   {v.live ? <Badge>{t('detail.versions.live')}</Badge> : null}
                   {v.status === 'succeeded' ? null : (
                     <Badge variant="muted">{v.status}</Badge>

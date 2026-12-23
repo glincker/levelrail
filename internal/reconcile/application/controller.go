@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -296,11 +297,13 @@ type Controller struct {
 	probeAttempts          ProbeAttemptRecorder                                         // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
 	preDeployCheck         func(ctx context.Context, command string) (string, error)    // nil runs every hook unchecked
 	initTimeout            func(ctx context.Context) time.Duration                      // nil uses hookTimeout
+	hookTimeoutSource      func(ctx context.Context) time.Duration                      // nil or zero uses hookTimeout, see WithHookTimeoutSource
 	hookTimeout            time.Duration                                                // defaults to defaultHookTimeout, see WithHookTimeout
 	wakeWindow             WakeWindowReader                                             // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
+	homeNode               *string                                                   // nil means unchecked, see WithHomeNode
 	spreadNodes            *SpreadNodeState                                          // set only on teardown controllers
 	instanceID             string                                                    // empty means no instance-ownership check, see WithInstanceID
 	// egressReadyBudget/egressReadyPollInterval override
@@ -656,11 +659,22 @@ func WithRestartBackoff(b *RestartBackoff) Option {
 	return func(ctrl *Controller) { ctrl.restartBackoff = b }
 }
 
+// WithHookTimeoutSource reads the hook bound at run time, so a changed runtime setting
+// applies to the next deploy without a restart.
+func WithHookTimeoutSource(f func(ctx context.Context) time.Duration) Option {
+	return func(ctrl *Controller) { ctrl.hookTimeoutSource = f }
+}
+
 // WithHookTimeout overrides how long a single pre/post-deploy hook
 // command may run before it's treated as failed. Defaults to
 // defaultHookTimeout.
 func WithHookTimeout(d time.Duration) Option {
-	return func(ctrl *Controller) { ctrl.hookTimeout = d }
+	return func(ctrl *Controller) {
+		// A zero or negative limit would fail every hook at once, so it keeps the default.
+		if d > 0 {
+			ctrl.hookTimeout = d
+		}
+	}
 }
 
 // WithEgressReadyBudget overrides how long waitEgressReady (egress.go)
@@ -728,6 +742,10 @@ const ReasonMaintenanceHold = "MaintenanceHold"
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	ctx = c.fenced(ctx)
 	started, err := c.store.GetDesiredService(ctx, c.serviceName)
+	if err == nil && c.builtForOtherHome(started) {
+		// The move owns the containers left here, and the pass its nudge queued runs on the new node.
+		return reconcile.Result{}, nil
+	}
 	c.deviceSkips = nil
 	c.mountNote = ""
 	result, rerr := c.reconcileDesired(ctx, started, err)
@@ -1403,6 +1421,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonSidecarFailed}, c.abortHandoff(ctx, target, released, err)
 		}
 		if err := c.createAndStart(ctx, target, desired, released); err != nil {
+			if errors.Is(err, errSuperseded) {
+				return replicaOutcome{reason: reasonSuperseded}, c.abortSuperseded(ctx, target, released)
+			}
 			reason, err := c.createFailure(err)
 			c.traceAbort(ctx, desired, target, reason, err)
 			// Without this a blocked create leaves the optimistic "succeeded" attempt in place.
@@ -1812,6 +1833,12 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err != nil {
 		return fmt.Errorf("container spec: %w", err)
 	}
+	if err := c.fillPromptedArgs(ctx, &spec); err != nil {
+		argSpan := tr.Begin(ctx, deploytrace.StepConfigValidate, "filling prompted command values")
+		err = fmt.Errorf("%w: redeploy and fill the install prompt again", err)
+		argSpan.Fail(ctx, "PromptedValueMissing", err)
+		return err
+	}
 	spec.Volumes = append(spec.Volumes, shareMounts...)
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)
@@ -1889,6 +1916,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		spec.OnPull = ct.onPull
 	}
 	waitPrePull()
+	if !c.mayCreate(ctx, desired) {
+		return fmt.Errorf("create %q: %w", name, errSuperseded)
+	}
 	stopWatch := c.watchLifecycle(ctx, tr, name, c.effectiveReadyBudget(desired))
 	id, err := c.createContainer(ctx, spec)
 	ct.created(id, err)
@@ -1900,6 +1930,14 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		stopWatch()
 		_ = c.removeContainer(ctx, id)
 		return fmt.Errorf("create %q: %w", name, err)
+	}
+	// Create pulls the image, so a move or a stop may have landed since the check above.
+	if !c.mayCreate(ctx, desired) {
+		stopWatch()
+		if rerr := c.removeContainer(ctx, id); rerr != nil {
+			slog.Warn("application: superseded container not removed", slog.String("container", name), slog.String("error", rerr.Error()))
+		}
+		return fmt.Errorf("start %q after create: %w", name, errSuperseded)
 	}
 	c.holdApplied(name, c.appliedSnapshot(ctx, name, desired))
 	startSpan := tr.Begin(ctx, deploytrace.StepContainerStart, "starting "+name)
@@ -2697,6 +2735,10 @@ func (c *Controller) registryAuthForService(ctx context.Context, desired *store.
 		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
+		lookup, _ := c.registryCreds.(store.ProjectOrgLookup)
+		if !store.RegistryHostMatchAllowed(ctx, lookup, desired.ProjectID) {
+			return nil, nil
+		}
 		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
 		if errors.Is(err, store.ErrRegistryCredentialNotFound) {
 			return nil, nil
@@ -2767,6 +2809,9 @@ func (c *Controller) resolveStorageEnv(ctx context.Context, targetID string) (ma
 	secretAccessKey, err := c.secretResolver.Resolve(ctx, secretsKey, "secret_access_key")
 	if err != nil {
 		return nil, fmt.Errorf("resolve storage target secret key: %w", err)
+	}
+	if accessKeyID == "" || secretAccessKey == "" {
+		return nil, fmt.Errorf("storage target %q holds no key of its own", targetID)
 	}
 
 	env := map[string]string{
@@ -2845,6 +2890,16 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy, "")
 }
 
+// hookLimit is the live deploy.hook_timeout, falling back to the static default when unset.
+func (c *Controller) hookLimit(ctx context.Context) time.Duration {
+	if c.hookTimeoutSource != nil {
+		if d := c.hookTimeoutSource(ctx); d > 0 {
+			return d
+		}
+	}
+	return c.hookTimeout
+}
+
 // runHook execs command inside containerID via a shell ("sh", "-c",
 // command), so an app.yaml hook string can use ordinary shell syntax
 // (&&, pipes, env expansion) the same way execRequest's own doc comment
@@ -2856,7 +2911,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 // for why a persistence failure never changes the outcome this method
 // itself reports.
 func (c *Controller) runHook(ctx context.Context, containerID, hookType, command, notice string) error {
-	hookCtx, cancel := context.WithTimeout(ctx, c.hookTimeout)
+	hookCtx, cancel := context.WithTimeout(ctx, c.hookLimit(ctx))
 	defer cancel()
 
 	rc, err := c.runtime.Exec(hookCtx, containerID, []string{"sh", "-c", command})
@@ -3031,13 +3086,35 @@ func (c *Controller) waitReady(ctx context.Context, state *docker.ContainerState
 		go watchPortMismatch(probeCtx, c.runtime, state.ID, desired.Port, cfg.Interval, crashErr)
 	}
 	inspector, ok := c.runtime.(docker.ExitStateInspector)
-	if !ok {
-		return c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+	if ok {
+		go watchForCrash(probeCtx, inspector, state.Name, cfg.Interval, crashErr)
 	}
 
-	go watchForCrash(probeCtx, inspector, state.Name, cfg.Interval, crashErr)
+	err = c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+	return c.withPortHint(ctx, err, state, desired, cfg)
+}
 
-	return c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+// withPortHint adds the probed port and the real listeners to a plain
+// readiness timeout. Crashes, superseded waits and confirmed mismatches
+// already carry their own cause.
+func (c *Controller) withPortHint(ctx context.Context, err error, state *docker.ContainerState, desired *store.DesiredService, cfg probe.Config) error {
+	var crash *readinessCrashError
+	var mismatch *portMismatchError
+	if err == nil || desired.Port <= 0 || cfg.IsExec() || errors.Is(err, errSuperseded) || errors.As(err, &crash) || errors.As(err, &mismatch) {
+		return err
+	}
+	// The hint execs into the container after the budget ran out, so it gets the
+	// app's own per-check timeout: a frozen container must not stall the pass.
+	limit := cfg.Timeout
+	if limit <= 0 {
+		limit = probe.LimitsFromEnv(os.LookupEnv).DefaultTimeout
+	}
+	hctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	if hint := portFailureHint(hctx, c.runtime, state.ID, desired.Port); hint != "" {
+		return fmt.Errorf("%w: %s", err, hint)
+	}
+	return err
 }
 
 // awaitReady waits for the readiness or crash verdict. On an unpinned port it
@@ -3071,9 +3148,9 @@ func (c *Controller) awaitReady(ctx context.Context, desired *store.DesiredServi
 	}
 }
 
-// errSuperseded ends a readiness wait whose desired state changed under it.
+// errSuperseded ends a create or a readiness wait whose desired state changed under it.
 // It is not a failure of the old release: nothing is recorded against it.
-var errSuperseded = errors.New("desired state changed during the readiness wait")
+var errSuperseded = errors.New("desired state changed during this pass")
 
 // desiredSuperseded reports whether the stored desired state now differs from
 // what this pass began with in a way that makes the pass's work moot. A store
@@ -3087,7 +3164,7 @@ func (c *Controller) desiredSuperseded(ctx context.Context, began *store.Desired
 }
 
 func desiredChanged(a, b *store.DesiredService) bool {
-	return a.Image != b.Image || a.RestartNonce != b.RestartNonce || a.Replicas != b.Replicas || a.Suspended != b.Suspended || a.MaintenanceHold != b.MaintenanceHold
+	return a.Image != b.Image || a.RestartNonce != b.RestartNonce || a.Replicas != b.Replicas || a.Suspended != b.Suspended || a.MaintenanceHold != b.MaintenanceHold || a.NodeID != b.NodeID
 }
 
 // abortSuperseded stops the candidate without recording a failure or arming

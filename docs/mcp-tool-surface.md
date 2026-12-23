@@ -12,18 +12,18 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | Toolset | Tools | Est. tokens |
 | --- | ---: | ---: |
 | account | 5 | 315 |
-| alerts | 12 | 1150 |
-| apps | 23 | 2781 |
-| audit | 3 | 502 |
-| backups | 16 | 1150 |
+| alerts | 12 | 1141 |
+| apps | 24 | 2826 |
+| audit | 3 | 486 |
+| backups | 16 | 1137 |
 | builds | 5 | 454 |
-| canary | 4 | 450 |
+| canary | 4 | 440 |
 | dashboards | 2 | 133 |
 | databases | 11 | 743 |
-| deploys | 26 | 2995 |
-| diagnostics | 5 | 470 |
-| domains | 14 | 965 |
-| environments | 3 | 351 |
+| deploys | 26 | 2968 |
+| diagnostics | 5 | 438 |
+| domains | 14 | 956 |
+| environments | 3 | 350 |
 | flags | 2 | 139 |
 | functions | 1 | 92 |
 | git | 1 | 88 |
@@ -32,14 +32,14 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | iam | 8 | 515 |
 | identity | 3 | 104 |
 | images | 3 | 347 |
-| imports | 1 | 183 |
+| imports | 1 | 171 |
 | inbox | 1 | 50 |
-| loadbalancer | 9 | 1110 |
-| logs | 14 | 1700 |
-| metrics | 11 | 836 |
+| loadbalancer | 9 | 1076 |
+| logs | 14 | 1687 |
+| metrics | 11 | 829 |
 | migrate | 8 | 489 |
-| models | 16 | 1858 |
-| nodes | 7 | 540 |
+| models | 16 | 1828 |
+| nodes | 9 | 649 |
 | notifications | 3 | 213 |
 | orgs | 2 | 81 |
 | pipelines | 4 | 432 |
@@ -47,22 +47,22 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | previews | 2 | 114 |
 | registry | 3 | 206 |
 | scheduled | 4 | 279 |
-| search | 2 | 233 |
+| search | 2 | 222 |
 | security | 3 | 142 |
-| settings | 3 | 140 |
+| settings | 3 | 129 |
 | stacks | 4 | 438 |
 | storage | 5 | 549 |
-| system | 15 | 745 |
+| system | 15 | 727 |
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **276** | **25404** |
+| **total** | **279** | **25305** |
 
 ## Default session (progressive disclosure)
 
 `levelrail-mcp` lists only a small core plus `list_toolsets`, `enable_toolset` and `disable_toolset`. Enabling a toolset adds its tools for the rest of the session and sends `tools/list_changed`; the table above is what each toolset costs. `--all` (or `APP_MCP_ALL=1`), `--toolsets` and `--tool-profile` keep the static listing for clients without `list_changed` support. The mode and the token's abilities bound every call either way.
 
-21 tools, 1999 estimated tokens (ratchet 3150, ceiling per toolset 4000).
+21 tools, 1985 estimated tokens (ratchet 3150, ceiling per toolset 4000).
 
 - `cancel_deploy`
 - `deploy_app`
@@ -90,7 +90,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 
 Select with `--tool-profile agent-core` or `APP_MCP_TOOL_PROFILE=agent-core`. It is an allowlist independent of the read-only, standard and full modes; the API token's abilities still apply.
 
-15 tools, 1652 estimated tokens (cap 4000).
+15 tools, 1638 estimated tokens (cap 4000).
 
 - `cancel_deploy`
 - `deploy_app`

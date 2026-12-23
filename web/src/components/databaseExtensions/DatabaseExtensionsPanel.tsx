@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PuzzleGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,6 +19,8 @@ import {
   useEnableDatabaseExtension,
   type DatabaseExtension,
 } from '../../queries/databaseExtensions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function DisableControls({
   database,
@@ -177,7 +181,11 @@ export function DatabaseExtensionsPanel({
             {list.error.message}
           </p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <EmptyState
+            compact
+            icon={<PuzzleGlassIcon size="1.4em" />}
+            title={t('empty')}
+          />
         ) : (
           <ul className="divide-y rounded-md border">
             {rows.map((e) => (
@@ -185,9 +193,11 @@ export function DatabaseExtensionsPanel({
                 key={e.name}
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm"
               >
-                <span className="w-40 shrink-0 truncate font-mono font-medium">
-                  {e.name}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={e.name}
+                  className="w-40 shrink-0 truncate font-mono font-medium"
+                />
                 <span className="w-28 shrink-0 text-xs text-muted-foreground">
                   {e.installed
                     ? t('versionInstalled', {
@@ -195,10 +205,8 @@ export function DatabaseExtensionsPanel({
                       })
                     : t('versionDefault', { version: e.default_version })}
                 </span>
-                <span
-                  className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                  title={e.comment}
-                >
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                  <ClipReveal text={e.comment} />
                   {e.comment}
                 </span>
                 {e.installed ? (

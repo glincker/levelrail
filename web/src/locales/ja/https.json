@@ -70,7 +70,8 @@
       "ok": "このサーバーに解決されます",
       "wrong_ip": "別のアドレスに解決されます",
       "not_resolving": "解決されません",
-      "unavailable": "テストできません"
+      "unavailable": "テストできません",
+      "proxied": "Cloudflare 経由 (想定どおり)"
     },
     "fixHeading": "対処:",
     "fixSwitch": "{{provider}}に切り替える",
@@ -80,7 +81,16 @@
     "confirmBody": "このアプリは、{{host}}で到達できます。",
     "confirmOldStops": "新しいホスト名がルーティングされると、古いホスト名はすぐに使えなくなります。",
     "confirmNoDowntime": "ルートはその場で更新され、ダウンタイムはありません。古いホスト名を使っているブックマークやWebhookは、更新が必要です。",
-    "confirmAction": "ホスト名を変更"
+    "confirmAction": "ホスト名を変更",
+    "tunnel": {
+      "enabled": "Cloudflare トンネルが有効です。公開ホスト名には次の値を使ってください:",
+      "disabled": "この名前を Cloudflare トンネルで公開する場合は、次の値を使ってください:",
+      "publicHostname": "公開ホスト名",
+      "service": "サービス URL",
+      "hostHeader": "HTTP Host Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "2 階層のワイルドカードは Cloudflare の無料証明書の対象外です。有料の証明書が必要です。"
+    }
   },
   "domain": {
     "automatic": "自動"
@@ -116,12 +126,8 @@
   "certTable": {
     "internalBadge": "内部CA",
     "internalHint": "このサーバー自身の短期間有効なCAによって署名され、自動で更新されます。HTTPSを有効にするまで、ブラウザーには警告が表示されます。",
-    "internalRenews": "自動で更新されます",
-    "acmeBadge": "Let's Encrypt",
     "custom": "カスタム",
     "proxyBadge": "お使いのプロキシ",
-    "proxyRenews": "お使いのプロキシが管理し、自動で更新されます。",
-    "proxyUnknown": "お使いのプロキシが管理しています。まだ確認できていません。プロキシのページでルートを確認してください。",
     "proxyLink": "プロキシのページを開く",
     "getTrusted": "信頼される証明書を取得",
     "useOwn": "独自の証明書を使う",
@@ -134,7 +140,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "自動で更新されます",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "お使いのプロキシが管理し、自動で更新されます。",
+    "proxyUnknown": "お使いのプロキシが管理しています。まだ確認できていません。プロキシのページでルートを確認してください。"
   },
   "domainCert": {
     "action": "本物の証明書を取得",
@@ -406,7 +416,24 @@
         "unused": "未使用"
       }
     },
-    "yearsLeft_other": "残り {{count}} 年"
+    "yearsLeft_other": "残り {{count}} 年",
+    "renew": {
+      "now": "今すぐ更新",
+      "pending": "リクエスト中...",
+      "waiting": "更新をリクエストしました。認証局の応答を待っています。",
+      "done": "{{date}} まで更新済み",
+      "failed": "更新に失敗しました: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "このドメインはまだこのサーバーを指していません。AまたはAAAAレコードをこのサーバーに向け、DNSの反映を待ってから再試行してください。",
+      "no_response": "認証局がポート80でこのサーバーに接続できませんでした。ファイアウォールでポート80を開けてから再試行してください。",
+      "rate_limit": "認証局がこのドメインのリクエストを制限しています。しばらく待ってから再試行してください。",
+      "rate_limit_at": "認証局がこのドメインのリクエストを制限しています。{{time}}以降に再試行してください。",
+      "unauthorized": "ポート80のチャレンジに別のサービスが応答しました。このサーバーがこのドメインのポート80に応答することを確認して再試行してください。",
+      "caa": "CAAレコードがこの認証局を禁止しています。CAAレコードを編集して許可してから再試行してください。",
+      "unknown": "証明書のリクエストに失敗しました。下の詳細を確認して再試行してください。",
+      "details": "詳細"
+    }
   },
   "served": {
     "title": "配信中の証明書",
@@ -462,5 +489,22 @@
     "sent": "テストイベントを送信しました。",
     "cooldown": "テストを送信したばかりです。1 分後に再試行してください。",
     "channels": "イベント Webhook"
+  },
+  "createCert": {
+    "label": "HTTPS 用の正式な証明書をリクエストする",
+    "help": "アプリの作成後に Let’s Encrypt へ申請します。DNS がこのサーバーを指している必要があります。このサーバーのすべてのドメインで公開証明書が有効になります。",
+    "requested": "{{domain}} の証明書をリクエストしました",
+    "failed": "{{domain}} の証明書はまだありません"
+  },
+  "upstreamHttps": {
+    "title": "このアプリは自身で HTTPS を提供していますが、HTTP で接続されています",
+    "trusted": "証明書は {{name}} に対して有効です。",
+    "untrusted": "証明書は {{name}} に対して無効です。検証を省略するとどの証明書も受け入れます。",
+    "legend": "証明書の検証",
+    "verify": "証明書を検証する",
+    "skip": "検証を省略する (自己署名証明書)",
+    "connect": "HTTPS でアプリに接続する",
+    "saved": "アプリには HTTPS で接続するようになりました。",
+    "saveFailed": "アプリを HTTPS に切り替えられませんでした。"
   }
 }

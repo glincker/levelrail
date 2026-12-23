@@ -13,6 +13,8 @@ Every release is built by one GitHub Actions workflow, `.github/workflows/releas
 | `checksums.txt` | Lists the SHA-256 of every CLI, agent and control plane binary and the install scripts. Signed with cosign (keyless), bundle published as `checksums.txt.sigstore.json`. | `cosign verify-blob`, then `sha256sum --check` |
 | Release binaries | A GitHub build provenance attestation is created for every file listed in `checksums.txt`. | `gh attestation verify` |
 | Container images `levelrail` and `levelrail-agent` | The manifest list digest is signed with cosign (keyless). | `cosign verify` |
+| `images.json` | A signed index of the agent and build service image ids for the release, built by `scripts/release-images-index`. Signed with cosign (keyless), bundle published as `images.json.sigstore.json`. Offline bundles check pulled images against it. | `cosign verify-blob` |
+| npm packages | Published with npm provenance (`npm publish --provenance`). | `npm audit signatures` |
 | Image SBOM and provenance | BuildKit attaches an SPDX SBOM and SLSA provenance (`mode=max`) to each image. | `docker buildx imagetools inspect` |
 
 Signing is keyless. There is no long-lived key to rotate or lose. The signature proves the file was produced by a run of this repository's release workflow on GitHub.
@@ -58,12 +60,12 @@ Stop at the first step that fails and do not run the binary.
 ## Verify an image
 
 ```bash
-cosign verify ghcr.io/glincker/levelrail:beta \
+cosign verify ghcr.io/glincker/levelrail:latest \
   --certificate-identity-regexp '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, so the same signature verifies there too. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:X.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
+Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, and the release workflow signs that copy as well, so the same identity verifies there too. The optional Quay.io mirror is signed the same way when it is configured. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:X.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
 
 | Release | Image tags, the same on every registry |
 | --- | --- |
@@ -78,8 +80,8 @@ Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6
 SBOM (SPDX) and provenance (SLSA) are BuildKit attestations inside the image. `cosign download sbom` does not find them. Read them with:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .SBOM }}'
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .Provenance }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .Provenance }}'
 ```
 
 ## What the server checks for you
@@ -89,6 +91,16 @@ docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ js
 ### The CLI installer
 
 `install-cli.sh` and `install-cli.ps1` always check the SHA-256 checksum and refuse to install when it is missing or wrong. Without `cosign` they say so and verify the checksum only. When a release should carry a signature but the bundle cannot be fetched, the install stops. `install-cli.ps1` installs per user, refuses to replace a `levelrail-cli.exe` that does not answer `version` like Levelrail, and leaves an existing `lrail.exe` it did not create untouched. There is no supported way to skip verification.
+
+## Pinned images
+
+Levelrail pulls the images it starts itself by digest, so a tag that moves later cannot change what runs.
+
+- **Node agent image.** The release workflow builds the agent image first and bakes its digest into the control plane image. A release build refuses to publish when that digest is empty. The Docker and SSH join commands then name the agent as `ghcr.io/glincker/levelrail-agent:<tag>@sha256:...`. Only the default agent image is pinned; an image you set yourself is left as you wrote it.
+- **Helper images.** The short lived helpers the control plane runs (Alpine for volume and certificate chores, the registry image, and the network diagnosis image) are pinned to a multi-arch index digest, with the tag kept for reading.
+- **See it.** Open **Add node** and read the image in the Docker command. The digest after `@` is the one the control plane will pull. Compare it with the digest `cosign verify` accepts for the release.
+- **Binary builds.** A control plane built without a digest pulls the agent by tag and logs a warning. Set `LEVELRAIL_AGENT_IMAGE_DIGEST` on the control plane to a full `sha256:` digest to pin it; the variable wins over a built-in value.
+- **Rotate.** The digests change only with a new release, so upgrading the control plane moves the pin. To move one node to a new agent, run its new join or re-enroll command, which carries the new digest.
 
 ## Using a mirror
 

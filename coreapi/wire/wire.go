@@ -916,6 +916,7 @@ func ToCandidate(x api.Candidate) *corev1.Candidate {
 		Taints:      mapSlice(x.Taints, ToPlaceTaint),
 		Workloads:   mapSlice(x.Workloads, ToLabelSet),
 		Unreachable: x.Unreachable,
+		Arch:        x.Arch,
 	}
 }
 
@@ -937,6 +938,7 @@ func FromCandidate(p *corev1.Candidate) api.Candidate {
 		Taints:      mapSlice(p.Taints, FromPlaceTaint),
 		Workloads:   mapSlice(p.Workloads, FromLabelSet),
 		Unreachable: p.Unreachable,
+		Arch:        p.Arch,
 	}
 }
 
@@ -1189,6 +1191,7 @@ func ToPlaceRequest(x api.PlaceRequest) *corev1.PlaceRequest {
 		Peers:       x.Peers,
 		Tolerations: mapSlice(x.Tolerations, ToPlaceToleration),
 		Affinity:    ToPlaceAffinity(x.Affinity),
+		ImageArchs:  x.ImageArchs,
 	}
 }
 
@@ -1207,6 +1210,7 @@ func FromPlaceRequest(p *corev1.PlaceRequest) api.PlaceRequest {
 		Peers:       p.Peers,
 		Tolerations: mapSlice(p.Tolerations, FromPlaceToleration),
 		Affinity:    FromPlaceAffinity(p.Affinity),
+		ImageArchs:  p.ImageArchs,
 	}
 }
 

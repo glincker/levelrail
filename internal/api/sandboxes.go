@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/previewnames"
@@ -205,7 +206,26 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
-	if msg := rt.sandboxCapReached(ctx, st, pt, ownerID); msg != "" {
+	// A failed freeze or cap lookup refuses the create: nothing may be built on an unreadable gate.
+	for _, svc := range sources {
+		frozen, why, ferr := rt.freezeCheck(ctx, svc.Name)
+		if ferr != nil {
+			rt.logger.Warn("api: sandbox: freeze check failed", slog.String("name", svc.Name), slog.String("error", ferr.Error()))
+			writeError(w, http.StatusServiceUnavailable, "the deploy freeze could not be checked")
+			return
+		}
+		if frozen {
+			writeError(w, http.StatusLocked, "deploy freeze: "+why)
+			return
+		}
+	}
+	msg, cerr := rt.sandboxCapReached(ctx, st, pt, ownerID)
+	if cerr != nil {
+		rt.logger.Warn("api: sandbox: cap check failed", slog.String("error", cerr.Error()))
+		writeError(w, http.StatusServiceUnavailable, "the sandbox limit could not be checked")
+		return
+	}
+	if msg != "" {
 		writeError(w, http.StatusTooManyRequests, msg)
 		return
 	}
@@ -216,13 +236,20 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		n := previewnames.Label(previewnames.Input{App: svc.Name, Branch: name, Style: previewnames.StyleBranch})
 		newNames[svc.Name] = n
 		c := cloneDesiredService(svc, n, nil)
+		stripCloneVaultRefs(&c)
 		c.ProjectID = projectID
 		gate = append(gate, c)
+	}
+	for _, n := range newNames {
+		if !rt.refuseDeniedNewName(w, r, n) {
+			return
+		}
 	}
 	if !rt.policyGateNewApps(w, r, gate) {
 		return
 	}
-	defer lockCloneNames(newNames, map[string]clonedStack{})()
+	unlockNames := lockCloneNames(newNames, map[string]clonedStack{})
+	defer unlockNames()
 
 	id, err := store.NewSandboxID()
 	if err != nil {
@@ -249,6 +276,8 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fail := func(status int, msg string, cause error) {
+		// Teardown takes the same app name locks, so release ours first (unlock is idempotent).
+		unlockNames()
 		if terr := rt.teardownSandbox(context.WithoutCancel(ctx), sb); terr != nil {
 			rt.logger.Warn("api: sandbox: rollback incomplete", slog.String("id", id), slog.String("error", terr.Error()))
 		}
@@ -283,9 +312,11 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 			domains = []string{host}
 			urls = append(urls, "https://"+host)
 		}
-		if _, cerr := rt.cloneOneApp(ctx, svc, newName, clonedStack{}, envID, domains, false); cerr != nil {
-			// Recorded first so rollback removes a half built clone as well.
-			sb.Apps = append(sb.Apps, newName)
+		if _, cerr := rt.cloneOneAppScoped(ctx, svc, newName, clonedStack{}, envID, domains, false, true); cerr != nil {
+			// A taken name belongs to someone else's app, so only other failures record the half built clone for rollback.
+			if !errors.Is(cerr, errAppNameTaken) {
+				sb.Apps = append(sb.Apps, newName)
+			}
 			status := http.StatusInternalServerError
 			var taken *store.ErrDomainTaken
 			if errors.Is(cerr, errAppNameTaken) || errors.Is(cerr, errCloneVolumeHeld) || errors.As(cerr, &taken) {
@@ -373,10 +404,10 @@ func (rt *Router) resolveSandboxSource(w http.ResponseWriter, r *http.Request, r
 	return []store.DesiredService{*svc}, svc.ProjectID, true
 }
 
-func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerType, ownerID string) string {
+func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerType, ownerID string) (string, error) {
 	all, err := st.ListSandboxes(ctx)
 	if err != nil {
-		return ""
+		return "", fmt.Errorf("list sandboxes: %w", err)
 	}
 	now := time.Now().Unix()
 	total, mine := 0, 0
@@ -390,12 +421,12 @@ func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerT
 		}
 	}
 	if limit := rt.runtimeSettings.Int(ctx, runtimesettings.KeySandboxesMaxActiveTotal); limit > 0 && total >= limit {
-		return "the control plane already runs the maximum number of sandboxes"
+		return "the control plane already runs the maximum number of sandboxes", nil
 	}
 	if limit := rt.runtimeSettings.Int(ctx, runtimesettings.KeySandboxesMaxActivePerUser); limit > 0 && mine >= limit {
-		return "you already own the maximum number of sandboxes"
+		return "you already own the maximum number of sandboxes", nil
 	}
-	return ""
+	return "", nil
 }
 
 func sandboxName(req sandboxCreateRequest) (string, error) {
@@ -430,6 +461,8 @@ func (rt *Router) applySandboxOverrides(ctx context.Context, source store.Desire
 		case err == nil && gs != nil:
 			c := *gs
 			c.ServiceName, c.Branch = newName, req.Ref
+			// A copy never inherits the root approval for host bind mounts.
+			c.BindMountsApproved = false
 			if err := rt.gitSources.SaveGitSource(ctx, c); err != nil {
 				return false, fmt.Errorf("point git source at ref: %w", err)
 			}
@@ -538,28 +571,75 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 	return nil
 }
 
+// errSandboxKept marks a teardown that left protected pieces in place; the row stays so a later pass finishes once they are unprotected.
+var errSandboxKept = errors.New("sandbox kept")
+
+// sandboxKeptLogged remembers sandboxes the sweeper already warned about.
+var sandboxKeptLogged sync.Map
+
+// sandboxBlock says why a sandbox app may not be removed, or "" when it may go. It needs no
+// request (the TTL sweeper has none) and a failed lookup blocks, so it never fails open.
+func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService, envID string) string {
+	// An app moved out of the sandbox environment, or a new app that reused the name, is not the sandbox's to remove.
+	if svc.EnvironmentID != envID {
+		return "app is no longer in the sandbox environment"
+	}
+	if st, ok := rt.apps.(appProtectionStore); ok {
+		p, err := st.GetAppProtection(ctx, svc.Name)
+		if err != nil {
+			return "could not check app protection: " + err.Error()
+		}
+		if p != nil {
+			return "app is protected: " + p.Reason
+		}
+	}
+	return ""
+}
+
 // teardownSandbox removes every app and the environment the sandbox created, then its row.
-// Missing pieces are skipped, so a repeat after a partial failure finishes the job.
+// Protected apps or a protected environment are kept and reported; missing pieces are skipped, so a repeat finishes the job.
 func (rt *Router) teardownSandbox(ctx context.Context, sb store.Sandbox) error {
 	st := rt.sandboxes()
 	if st == nil {
 		return errors.New("sandbox store unavailable")
 	}
-	var errs []error
+	var errs, kept []error
 	for _, app := range sb.Apps {
-		if _, err := rt.deleteApp(ctx, app); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		_, err := rt.deleteAppGuarded(ctx, app, func(cur store.DesiredService) error {
+			if reason := rt.sandboxBlock(ctx, cur, sb.EnvironmentID); reason != "" {
+				return fmt.Errorf("%w: app %q: %s", errSandboxKept, app, reason)
+			}
+			return nil
+		})
+		switch {
+		case err == nil, errors.Is(err, store.ErrServiceNotFound):
+		case errors.Is(err, errSandboxKept):
+			kept = append(kept, err)
+		default:
 			errs = append(errs, err)
 		}
 	}
-	if len(errs) == 0 && sb.EnvironmentID != "" {
-		if err := rt.environments.DeleteEnvironment(ctx, sb.EnvironmentID); err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
-			errs = append(errs, err)
+	if len(errs) == 0 && len(kept) == 0 && sb.EnvironmentID != "" {
+		env, err := rt.environments.GetEnvironment(ctx, sb.EnvironmentID)
+		switch {
+		case errors.Is(err, store.ErrEnvironmentNotFound):
+		case err != nil:
+			errs = append(errs, fmt.Errorf("check environment protection: %w", err))
+		case env.Protected:
+			kept = append(kept, fmt.Errorf("%w: environment is protected: %s", errSandboxKept, hintDeleteProtected))
+		default:
+			if err := rt.environments.DeleteEnvironment(ctx, sb.EnvironmentID); err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
+				errs = append(errs, err)
+			}
 		}
 	}
 	if len(errs) > 0 {
-		return errors.Join(errs...)
+		return errors.Join(append(errs, kept...)...)
 	}
 	rt.nudgeReconciler()
+	if len(kept) > 0 {
+		return errors.Join(kept...)
+	}
 	return st.DeleteSandbox(ctx, sb.ID)
 }
 
@@ -635,6 +715,10 @@ func (rt *Router) handleDeleteSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := rt.teardownSandbox(r.Context(), sb); err != nil {
+		if errors.Is(err, errSandboxKept) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		rt.internalError(w, "api: sandbox: teardown failed", err, slog.String("id", sb.ID))
 		return
 	}
@@ -658,9 +742,13 @@ func (rt *Router) SweepSandboxes(ctx context.Context, now time.Time) (int, error
 			continue
 		}
 		if err := rt.teardownSandbox(ctx, sb); err != nil {
-			rt.logger.Warn("api: sandbox expiry teardown failed", slog.String("id", sb.ID), slog.String("error", err.Error()))
+			// A kept sandbox is retried every pass; warn only the first time.
+			if _, seen := sandboxKeptLogged.LoadOrStore(sb.ID, true); !seen || !errors.Is(err, errSandboxKept) {
+				rt.logger.Warn("api: sandbox expiry teardown failed", slog.String("id", sb.ID), slog.String("error", err.Error()))
+			}
 			continue
 		}
+		sandboxKeptLogged.Delete(sb.ID)
 		reaped++
 		rt.auditSandboxExpiry(ctx, sb, now)
 	}

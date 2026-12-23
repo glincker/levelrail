@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
   ResponsiveTable,
@@ -16,7 +16,7 @@ import { GrantDialog } from './GrantDialog'
 /** WhoCanAccessCard shows the platform users and tokens with abilities on this database and offers a scoped grant. */
 export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databaseAccess')
-  const { data, isLoading } = useDatabaseWho(databaseName)
+  const { data, isLoading, error } = useDatabaseWho(databaseName)
   const [granting, setGranting] = useState(false)
   const principals = data?.principals ?? []
   const policies = data?.policies ?? []
@@ -56,42 +56,60 @@ export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
   ]
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-1.5 text-sm">
+    <>
+      <DataTableCard
+        title={
+          <span className="flex items-center gap-1.5">
             <ShieldCheckGlassIcon
               className="size-5 text-tone-success"
               aria-hidden="true"
             />
             {t('who.title')}
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            {t('who.description')}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            render={<Link to="/settings/iam-policies" />}
+          </span>
+        }
+        description={t('who.description')}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link to="/settings/iam-policies" />}
+            >
+              {t('who.policies')}
+            </Button>
+            <Button size="sm" onClick={() => setGranting(true)}>
+              {t('who.grant')}
+            </Button>
+          </>
+        }
+      >
+        {isLoading ? (
+          <p
+            className="p-(--card-spacing) text-sm text-muted-foreground"
+            aria-live="polite"
           >
-            {t('who.policies')}
-          </Button>
-          <Button size="sm" onClick={() => setGranting(true)}>
-            {t('who.grant')}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {isLoading ? null : principals.length === 0 ? (
-          <EmptyState
-            icon={<ShieldCheckGlassIcon className="size-6 text-tone-success" />}
-            title={t('who.emptyTitle')}
-            description={t('who.emptyBody')}
-          />
+            ...
+          </p>
+        ) : error ? (
+          <p
+            className="p-(--card-spacing) text-sm text-destructive"
+            role="alert"
+          >
+            {t('who.loadFailed', { error: error.message })}
+          </p>
+        ) : principals.length === 0 ? (
+          <div className="p-(--card-spacing)">
+            <EmptyState
+              icon={
+                <ShieldCheckGlassIcon className="size-6 text-tone-success" />
+              }
+              title={t('who.emptyTitle')}
+              description={t('who.emptyBody')}
+            />
+          </div>
         ) : (
           <ResponsiveTable
+            flush
             rows={principals}
             columns={columns}
             getRowId={(p) => `${p.type}:${p.id}`}
@@ -99,7 +117,7 @@ export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
           />
         )}
         {policies.length > 0 ? (
-          <div className="space-y-1">
+          <div className="space-y-1 border-t border-border p-(--card-spacing)">
             <h3 className="text-xs font-medium">{t('who.policiesTitle')}</h3>
             <ul className="space-y-1 text-xs">
               {policies.map((p) => (
@@ -118,13 +136,13 @@ export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
             </ul>
           </div>
         ) : null}
-      </CardContent>
+      </DataTableCard>
       <GrantDialog
         databaseName={databaseName}
         open={granting}
         onOpenChange={setGranting}
         templates={data?.grant_templates ?? []}
       />
-    </Card>
+    </>
   )
 }

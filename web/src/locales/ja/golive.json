@@ -8,7 +8,6 @@
   "loadFailed": "チェックリストを読み込めませんでした: {{message}}",
   "retry": "再試行",
   "recheck": "再確認",
-  "liveBanner": "公開中: {{url}}",
   "openSite": "{{url}}を開く",
   "state": {
     "not_live": "未公開",

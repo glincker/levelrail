@@ -18,7 +18,6 @@
     "redeploy": "再デプロイ",
     "branch": "ブランチ",
     "branchOther": "接続されているブランチではありません。pushによるデプロイは引き続き {{branch}} に従います。",
-    "byAuthor": "{{author}}、{{age}}",
     "noMessage": "コミットメッセージなし",
     "refresh": "コミットを更新",
     "noCommits": "このブランチにはまだコミットがありません。",

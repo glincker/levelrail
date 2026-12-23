@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -58,7 +59,7 @@ export function GitSshKeySection({ appName }: { appName: string }) {
 
   function copyKey() {
     if (!data) return
-    void navigator.clipboard.writeText(data.public_key).then(() => {
+    void copyText(data.public_key, () => {
       setCopied(true)
     })
   }

@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EmailProvidersCard } from './EmailProvidersCard'
 import settingsEn from '../../locales/en/settings.json'
+import settingsEmailEn from '../../locales/en/settingsEmail.json'
 import commonEn from '../../locales/en/common.json'
 import envEditorEn from '../../locales/en/envEditor.json'
 import type { EmailProvider } from '../../queries/emailProviders'
@@ -18,7 +19,12 @@ void testI18n.use(initReactI18next).init({
   ns: ['settings', 'common', 'envEditor'],
   defaultNS: 'settings',
   resources: {
-    en: { settings: settingsEn, common: commonEn, envEditor: envEditorEn },
+    en: {
+      settings: settingsEn,
+      settingsEmail: settingsEmailEn,
+      common: commonEn,
+      envEditor: envEditorEn,
+    },
   },
   interpolation: { escapeValue: false },
 })

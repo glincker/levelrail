@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import settingsEn from '../locales/en/settings.json'
+import settingsIacEn from '../locales/en/settingsIac.json'
 import { IacPlanView, IacResultView } from './IacPlanView'
 import type { IacPlan } from '../queries/iac'
 
@@ -11,7 +12,7 @@ void i18next.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['settings'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn } },
+  resources: { en: { settings: settingsEn, settingsIac: settingsIacEn } },
   interpolation: { escapeValue: false },
 })
 

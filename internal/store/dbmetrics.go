@@ -301,20 +301,13 @@ func (db *DB) RunOptimize(ctx context.Context, interval func() time.Duration) {
 
 // RunWALMaintenance passively checkpoints on an interval so a long reader never lets the log grow unbounded.
 func (db *DB) RunWALMaintenance(ctx context.Context) {
-	t := time.NewTicker(checkpointEvery)
-	defer t.Stop()
 	loop := footprint.Track("wal checkpoint", checkpointEvery)
-	defer loop.Active()()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			start := time.Now()
-			err := db.CheckpointWAL(ctx, false)
-			loop.Observe(start, err)
-			db.ApplyReadConnsSource()
-			db.ApplyTuningSource(ctx)
-		}
-	}
+	context.AfterFunc(ctx, loop.Active())
+	footprint.After(ctx, checkpointEvery, checkpointEvery, func(ctx context.Context) {
+		start := time.Now()
+		err := db.CheckpointWAL(ctx, false)
+		loop.Observe(start, err)
+		db.ApplyReadConnsSource()
+		db.ApplyTuningSource(ctx)
+	})
 }

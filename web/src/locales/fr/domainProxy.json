@@ -1,0 +1,279 @@
+{
+  "proxyManaged": {
+    "badge": "Géré par votre proxy",
+    "line": "Certificat géré par votre proxy (émis par {{issuer}}, expire le {{date}}, se renouvelle automatiquement)",
+    "lineNoIssuer": "Certificat géré par votre proxy (expire le {{date}}, se renouvelle automatiquement)",
+    "unknown": "Certificat géré par votre proxy. Ce serveur ne l'a pas encore vu : vérifiez la route sur la page du proxy.",
+    "link": "Ouvrir la page du proxy"
+  },
+  "proxyPicker": {
+    "title": "Proxy",
+    "description": "Choisissez le proxy qui répond sur les ports 80 et 443. Les fournisseurs gérés voient leurs fichiers de route écrits et rechargés pour vous. Les fournisseurs manuels affichent la configuration à ajouter vous-même.",
+    "choose": "Fournisseur de proxy",
+    "loadFailed": "Impossible de lire le statut du proxy.",
+    "retry": "Vérifier à nouveau",
+    "detected": "Détecté",
+    "provider": {
+      "embedded": "Caddy intégré",
+      "traefik": "Traefik",
+      "nginx": "nginx",
+      "caddy": "Caddy (externe)",
+      "haproxy": "HAProxy"
+    },
+    "mode": {
+      "builtin": "Intégré",
+      "managed": "Géré",
+      "manual": "Manuel"
+    },
+    "embeddedBody": "L'entrée propre à Levelrail sert les ports 80 et 443 et gère les certificats. Rien n'est écrit dans un autre proxy.",
+    "useEmbedded": "Utiliser l'entrée intégrée",
+    "usingEmbedded": "Entrée intégrée en cours d'utilisation",
+    "embeddedDone": "Le routage utilise désormais l'entrée intégrée. Les fichiers de route écrits dans votre proxy ont été supprimés.",
+    "embeddedFailed": "Impossible de passer à l'entrée intégrée.",
+    "notDetected": "Ce proxy n'a pas été trouvé sur ce serveur. Démarrez-le avec les ports 80 et 443 publiés, puis vérifiez à nouveau.",
+    "manualBody": "Levelrail ne modifie pas {{proxy}}. L'essai à blanc affiche la configuration de vos domaines, que vous ajoutez à la main, puis vous vérifiez à nouveau.",
+    "managedBody": "Levelrail écrit un fichier de route par domaine dans {{proxy}}, le vérifie, recharge le proxy et contrôle chaque domaine en HTTPS.",
+    "dryRun": "Essai à blanc",
+    "dryRunning": "Vérification...",
+    "apply": "Appliquer et vérifier",
+    "applying": "Application...",
+    "recheck": "Vérifier à nouveau",
+    "applyDone": "Routes appliquées. En attente de la prise en compte par votre proxy.",
+    "applyFailed": "Impossible d'appliquer les routes.",
+    "dryRunFailed": "L'essai à blanc a détecté un problème.",
+    "manualNoApply": "Les fournisseurs manuels ne sont jamais appliqués automatiquement.",
+    "changes": {
+      "title": "Ce qui serait modifié",
+      "none": "Rien à modifier. Les routes sont déjà en place.",
+      "manualTitle": "Ajoutez ceci à votre proxy"
+    },
+    "inputs": {
+      "dir": "Répertoire des routes sur ce serveur",
+      "dirHint": "Le dossier dans lequel votre proxy lit les fichiers de route. Il n'a pas pu être détecté.",
+      "certDir": "Répertoire des certificats dans le conteneur du proxy",
+      "certDirHint": "Par exemple /etc/letsencrypt/live. Il n'a pas pu être détecté."
+    },
+    "rejected": {
+      "title": "Le proxy a refusé les nouvelles routes",
+      "body": "Rien n'a été conservé : les fichiers ont été restaurés et votre proxy continue de servir ce qu'il avait. Corrigez le problème ci-dessous, puis réessayez."
+    },
+    "rootOnly": "La modification du proxy nécessite un compte root ou un jeton.",
+    "applyWaiting": "Appliquer et vérifier s'active dès que {{proxy}} est détecté sur ce serveur. Installez-le ci-dessus, ou vérifiez à nouveau une fois qu'il tourne.",
+    "fixViaCli": "Corriger via la CLI"
+  },
+  "proxyMissing": {
+    "title": "{{proxy}} ne tourne pas encore sur ce serveur",
+    "looked": "Levelrail a cherché un conteneur en cours d'exécution qui publie le port 80 ou 443 et utilise une image {{proxy}}. Il n'en a trouvé aucun.",
+    "foundOther": "Levelrail a cherché un conteneur {{proxy}} sur les ports 80 et 443 et a trouvé {{other}} à la place.",
+    "refusedTitle": "Rien n'a été modifié",
+    "installed": "Proxy démarré. Vérification de ce qui a été détecté.",
+    "installFailed": "Impossible de démarrer le proxy.",
+    "install": {
+      "title": "Installer et démarrer {{proxy}} pour moi",
+      "body": "Levelrail démarre pour vous un conteneur {{proxy}} officiel, avec les ports 80 et 443 publiés. Vous voyez d'abord le plan exact.",
+      "unsupported": "L'installation automatique n'est disponible que pour Traefik. {{proxy}} nécessite des certificats que vous fournissez, démarrez-le vous-même ou choisissez une autre option.",
+      "action": "Installer et démarrer {{proxy}} pour moi"
+    },
+    "builtin": {
+      "title": "Revenir au Caddy intégré",
+      "body": "Repassez à l'entrée fournie avec ce plan de contrôle. Vos domaines et paramètres sont conservés.",
+      "action": "Utiliser le Caddy intégré"
+    },
+    "elsewhere": {
+      "title": "Il tourne ailleurs",
+      "body": "Votre proxy tourne sur un autre hôte ou sous un autre nom. Saisissez comment l'atteindre, puis vérifiez à nouveau.",
+      "action": "Le saisir à la main",
+      "hide": "Masquer les champs"
+    },
+    "plan": {
+      "title": "Ce qui va exactement se passer",
+      "image": "Image",
+      "container": "Conteneur",
+      "ports": "Ports",
+      "restart": "Politique de redémarrage",
+      "mount": "Montage",
+      "file": "Écrit dans {{path}}",
+      "safety": "Seul ce conteneur est créé. Les conteneurs que vous exécutez déjà ne sont jamais arrêtés ni supprimés, et lancer cette action deux fois ne crée pas de second conteneur.",
+      "confirm": "Confirmer et démarrer",
+      "installing": "Démarrage...",
+      "cancel": "Annuler"
+    },
+    "manual": {
+      "body": "Ces valeurs par défaut correspondent à une installation standard. Modifiez ce qui diffère sur votre serveur.",
+      "save": "Enregistrer ces valeurs",
+      "saved": "Valeurs du proxy enregistrées. Vérifiez à nouveau pour le rechercher.",
+      "saveFailed": "Impossible d'enregistrer les valeurs du proxy.",
+      "fields": {
+        "container": "Nom du conteneur",
+        "dynamic_dir": "Répertoire des routes sur ce serveur",
+        "entrypoint_http": "Point d'entrée HTTP",
+        "entrypoint_https": "Point d'entrée HTTPS",
+        "cert_resolver": "Résolveur de certificats",
+        "upstream_host": "Hôte amont"
+      },
+      "hints": {
+        "container": "Le nom du conteneur du proxy.",
+        "dynamic_dir": "Le dossier dans lequel votre proxy lit les fichiers de route.",
+        "entrypoint_http": "Le point d'entrée qui écoute sur le port 80.",
+        "entrypoint_https": "Le point d'entrée qui écoute sur le port 443.",
+        "cert_resolver": "Laissez vide si le proxy n'émet pas de certificats.",
+        "upstream_host": "Comment le proxy atteint ce serveur, par exemple host.docker.internal."
+      },
+      "errors": {
+        "name": "Utilisez des lettres, des chiffres, des points, des tirets ou des tirets bas.",
+        "absolute": "Saisissez un chemin absolu qui commence par /.",
+        "path": "Aucun espace ni .. dans le chemin.",
+        "host": "Saisissez un nom ou une adresse d'hôte sans http://."
+      }
+    }
+  },
+  "proxySetup": {
+    "title": "Mettre ce domaine en ligne",
+    "description": "Votre proxy occupe déjà les ports 80 et 443. Levelrail écrit les routes dont il a besoin, puis vérifie que le trafic et un certificat arrivent.",
+    "unavailable": "L'intégration de proxy n'est pas disponible sur cette version du serveur.",
+    "loadFailed": "Impossible de lire le statut du proxy. Une nouvelle tentative aura lieu lors du prochain rafraîchissement.",
+    "steps": {
+      "detect": "Trouver votre proxy",
+      "tls_upstream": "Laisser le proxy gérer HTTPS",
+      "routes": "Écrire les routes",
+      "dns": "Pointer le DNS vers ce serveur",
+      "verify": "Vérifier le trafic et le certificat"
+    },
+    "stepState": {
+      "done": "Terminé",
+      "todo": "À faire",
+      "blocked": "Bloqué",
+      "error": "Erreur",
+      "waiting": "En attente"
+    },
+    "waitingDetail": "en attente que votre proxy soit trouvé",
+    "setup": "Configurer le routage",
+    "settingUp": "Configuration...",
+    "setupDone": "Routes écrites. En attente de la prise en compte par votre proxy.",
+    "setupFailed": "Impossible de configurer le routage.",
+    "confirm": {
+      "title": "Écrire les routes dans votre proxy ?",
+      "directory": "Levelrail écrira un fichier de route par domaine dans {{dir}}. Votre proxy lit ce répertoire tout seul, rien d'autre n'est modifié.",
+      "directoryUnknown": "Aucun répertoire n'a été détecté. Corrigez d'abord les éléments manquants.",
+      "domainsLabel": "Domaines qui reçoivent une route",
+      "noDomains": "Aucun domaine pour le moment. Seule la route du tableau de bord est écrite lorsqu'il a un domaine.",
+      "submit": "Écrire les routes",
+      "cancel": "Annuler"
+    },
+    "domains": {
+      "title": "Domaines",
+      "target": {
+        "app": "Application {{app}}",
+        "dashboard": "Tableau de bord"
+      },
+      "state": {
+        "todo": "Pas encore configuré",
+        "handled": "Géré par votre proxy",
+        "waiting": "En attente du certificat",
+        "live": "En ligne",
+        "error": "Erreur"
+      },
+      "certificate": {
+        "expired": "{{issuer}}, expiré le {{date}}",
+        "pending": "Certificat par défaut du proxy, en attente d'émission",
+        "valid": "{{issuer}}, valide jusqu'au {{date}}",
+        "untrusted": "{{issuer}}, non approuvé, valide jusqu'au {{date}}"
+      },
+      "checked": "Vérifié {{time}}",
+      "neverChecked": "Pas encore vérifié",
+      "verify": "Vérifier",
+      "verifying": "Vérification...",
+      "verifyLive": "{{domain}} est en ligne.",
+      "verifyNotLive": "{{domain}} n'est pas encore en ligne.",
+      "verifyFailed": "Impossible de vérifier {{domain}}.",
+      "lastError": "Dernier problème : {{error}}",
+      "makeLive": "Mettre ce domaine en ligne",
+      "summary": {
+        "ready": "Certificat prêt",
+        "waiting": "En attente de l'obtention d'un certificat par le proxy",
+        "waitingSince": "En attente de l'obtention d'un certificat par le proxy (depuis {{time}})",
+        "default": "Le proxy sert son certificat par défaut : il n'a pas pu en obtenir un",
+        "unwired": "Route non branchée",
+        "unreachable": "Route sans réponse"
+      },
+      "retry": "Relancer la demande de certificat",
+      "retrying": "Nouvelle tentative...",
+      "retryFailed": "Impossible de relancer {{domain}}.",
+      "copy": "Copier",
+      "copied": "Copié"
+    },
+    "facts": {
+      "title": "Ce que Levelrail a détecté",
+      "detectedBadge": "détecté",
+      "proxy": "Proxy",
+      "container": "Conteneur",
+      "image": "Image",
+      "ports": "Ports publiés",
+      "directory": "Répertoire des routes",
+      "entrypointHttp": "Point d'entrée HTTP",
+      "entrypointHttps": "Point d'entrée HTTPS",
+      "resolver": "Résolveur de certificats",
+      "upstream": "Hôte amont",
+      "notFound": "introuvable",
+      "missingTitle": "La configuration ne peut pas encore continuer",
+      "missingBody": "Levelrail n'a pas pu lire ces éléments depuis votre proxy. Ajoutez-les au proxy, ou saisissez-les dans les paramètres du proxy, puis actualisez.",
+      "kind": {
+        "traefik": "Traefik",
+        "nginx": "nginx",
+        "caddy": "Caddy",
+        "haproxy": "HAProxy",
+        "none": "Aucun"
+      }
+    },
+    "none": {
+      "title": "Aucun proxy existant détecté",
+      "body": "Si un proxy tourne à un endroit que Levelrail ne peut pas voir, configurez-le à la main avec le guide manuel.",
+      "guide": "Ouvrir le guide manuel"
+    },
+    "handledByProxy": "Géré par votre proxy",
+    "byo": {
+      "disclosure": "J'ai mon propre certificat",
+      "hint": "Nécessaire uniquement si vous avez acheté un certificat. Sinon, les certificats sont émis automatiquement.",
+      "uploaded": "Certificat BYO",
+      "applied": "En cours d'utilisation",
+      "pending": "En attente",
+      "applyIssue": "Le certificat importé est enregistré mais non utilisé : {{issue}}",
+      "masterKeyFix": "Vérifiez les paramètres de chiffrement",
+      "expires": "expire le {{date}}",
+      "certLabel": "Certificat (PEM)",
+      "keyLabel": "Clé privée (PEM)",
+      "replaceHint": "Remplace entièrement le certificat importé. Il n'existe pas de mise à jour partielle.",
+      "newHint": "Utilisé à la place de l'émission automatique pour ce domaine, à partir du prochain passage de réconciliation.",
+      "bothRequired": "Un certificat et une clé privée sont tous deux requis.",
+      "uploadedToast": "Certificat importé pour {{domain}}.",
+      "uploadFailed": "Échec de l'import du certificat.",
+      "upload": "Importer",
+      "uploading": "Import en cours...",
+      "revert": "Revenir au TLS automatique",
+      "revertTitle": "Revenir au TLS automatique pour {{domain}} ?",
+      "revertBody": "Le certificat importé est supprimé immédiatement. Si l'émission automatique ne peut pas atteindre ce domaine, HTTPS sera interrompu jusqu'à l'import ou l'émission d'un nouveau certificat.",
+      "cancel": "Annuler",
+      "revertConfirm": "Revenir en arrière",
+      "reverting": "Retour en cours...",
+      "revertedToast": "{{domain}} est revenu au TLS automatique.",
+      "revertFailed": "Impossible de revenir au TLS automatique.",
+      "automatic": "TLS automatique",
+      "add": "Ajouter un certificat",
+      "replace": "Remplacer",
+      "close": "Fermer",
+      "warnings": "Importé avec des avertissements"
+    }
+  },
+  "servingPath": {
+    "label": "Chemin d’Internet vers l’application",
+    "internet": "Internet",
+    "answers": "répond",
+    "answersRuns": "répond et exécute l’application",
+    "runs": "exécute l’application",
+    "app": "application",
+    "controlServer": "Serveur de contrôle",
+    "unknownServer": "Serveur inconnu",
+    "offline": "Hors ligne",
+    "remoteNote": "{{answering}} répond sur les ports 80 et 443 et transmet les requêtes à {{server}}."
+  }
+}

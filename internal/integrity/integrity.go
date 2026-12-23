@@ -101,12 +101,12 @@ func (c *Checker) Check(ctx context.Context, mode string) Status {
 	return c.status
 }
 
-// Run checks on every interval until ctx ends, upgrading to a full check once fullEvery has passed since the last one.
+// Run checks on every interval until ctx ends, upgrading to a full check once fullEvery has passed since the last one. It schedules ticks on a timer and returns at once.
 func (c *Checker) Run(ctx context.Context, interval, fullEvery time.Duration) {
 	if interval <= 0 {
 		return
 	}
-	_ = footprint.Every(ctx, loopName, interval, c.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, loopName, interval, c.logger, func(ctx context.Context) error {
 		mode := ModeQuick
 		if last := c.Status().LastFullAt; fullEvery > 0 && c.now().Sub(last) >= fullEvery {
 			mode = ModeFull

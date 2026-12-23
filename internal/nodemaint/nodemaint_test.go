@@ -2,6 +2,7 @@ package nodemaint
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -60,9 +61,15 @@ func (f *fakeAlerts) Unmute(_ context.Context, id string) error {
 	return nil
 }
 
-type fakeDrainer struct{ calls int }
+type fakeDrainer struct {
+	calls int
+	err   error
+}
 
-func (f *fakeDrainer) StartNodeDrain(context.Context, string) error { f.calls++; return nil }
+func (f *fakeDrainer) StartNodeDrain(context.Context, store.NodeMaintenance) error {
+	f.calls++
+	return f.err
+}
 
 func setup(schedulable, weekly, drain bool) (*Manager, *fakeStore, *fakeNodes, *fakeAlerts, *fakeDrainer, *time.Time) {
 	t0 := time.Date(2030, 1, 7, 10, 0, 0, 0, time.UTC)
@@ -131,5 +138,20 @@ func TestCancelActiveWindowLifts(t *testing.T) {
 	_ = m.Tick(ctx)
 	if err := m.Cancel(ctx, "w1"); err != nil || !nodes.schedulable || len(al.windows) != 0 || len(st.rows) != 0 {
 		t.Fatalf("cancel: %v", err)
+	}
+}
+
+func TestRefusedDrainIsNotRetried(t *testing.T) {
+	m, st, _, _, dr, now := setup(true, false, true)
+	dr.err = fmt.Errorf("%w: creator lost access", ErrDrainDenied)
+	*now = now.Add(90 * time.Minute)
+	ctx := t.Context()
+	for range 2 {
+		if err := m.Tick(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if dr.calls != 1 || !st.rows["w1"].DrainStarted {
+		t.Fatalf("calls=%d row=%+v", dr.calls, st.rows["w1"])
 	}
 }

@@ -11,6 +11,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { readCfError } from './cloudflareApi'
 
 export const cloudflareTunnelKeys = {
   all: ['cloudflare-tunnel'] as const,
@@ -35,6 +36,15 @@ export interface CloudflareTunnelSettings {
   // Set only while degraded.
   subnet?: string
   commands?: string[]
+  problem?: 'firewall' | 'origin'
+  // Built from the real listen addresses and ports.
+  services?: TunnelServices
+  dsm?: boolean
+}
+
+export interface TunnelServices {
+  dashboard?: string
+  apps: string
 }
 
 export type TunnelState =
@@ -210,6 +220,115 @@ export function useDisconnectCloudflareTunnel() {
     mutationFn: disconnectCloudflareTunnel,
     onSuccess: (updated) => {
       queryClient.setQueryData(cloudflareTunnelKeys.all, updated)
+    },
+  })
+}
+
+export interface LoggedRoute {
+  hostname: string
+  service: string
+  path?: string
+  error?: 'refused' | 'timeout' | 'tls' | 'dns' | 'failed'
+  suggested?: string
+  warnings?: ('wildcard_depth' | 'https_ip')[]
+}
+
+// Root only; anyone else gets 403 and the list stays hidden.
+export function useTunnelRoutes(enabled: boolean) {
+  return useQuery({
+    queryKey: [...cloudflareTunnelKeys.all, 'routes'],
+    queryFn: async ({ signal }) => {
+      const res = await fetch('/api/v1/settings/cloudflare-tunnel/routes', {
+        signal,
+      })
+      if (!res.ok) throw new ApiError(res.status, 'could not read the routes')
+      return (await res.json()) as { routes?: LoggedRoute[] }
+    },
+    enabled,
+    retry: false,
+    refetchInterval: STEADY_POLL_MS,
+  })
+}
+
+export type TunnelCheckResult =
+  | 'ok'
+  | 'origin_unreachable'
+  | 'connector_down'
+  | 'no_route'
+  | 'dns_missing'
+  | 'not_public'
+  | 'not_cloudflare'
+  | 'unreachable'
+  | 'other'
+
+export interface TunnelCheck {
+  hostname: string
+  result: TunnelCheckResult
+  status_code?: number
+  service?: string
+}
+
+async function postJSON<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `request failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as T
+}
+
+export function useCheckTunnelHostname() {
+  return useMutation<TunnelCheck, ApiError, string>({
+    mutationFn: (hostname) =>
+      postJSON<TunnelCheck>('/api/v1/settings/cloudflare-tunnel/check', {
+        hostname,
+      }),
+  })
+}
+
+export interface DashboardTunnelInput {
+  hostname: string
+  tunnel_id?: string
+  dry_run: boolean
+  overwrite: boolean
+  replace_connector: boolean
+  accept_passkey_reset?: boolean
+}
+
+export interface DashboardTunnelPlan {
+  hostname: string
+  service: string
+  tunnel_name: string
+  changes: {
+    id: 'tunnel' | 'route' | 'dns_record' | 'connector' | 'dashboard_url'
+    action: 'create' | 'keep' | 'replace' | 'start'
+    detail?: string
+  }[]
+  needs_confirm?: (
+    'dns_record' | 'route' | 'connector' | 'dashboard_url' | 'passkey_reset'
+  )[]
+  passkey_warning?: string
+  url_set?: boolean
+  check_result?: TunnelCheckResult | 'other_server' | 'not_https'
+}
+
+export function useDashboardTunnel() {
+  return useMutation<DashboardTunnelPlan, ApiError, DashboardTunnelInput>({
+    mutationFn: async (input) => {
+      const res = await fetch('/api/v1/settings/dashboard-tunnel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      })
+      // The step-up dialog needs the error code, so keep the Cloudflare error shape.
+      if (!res.ok) throw await readCfError(res, 'could not set up the tunnel')
+      return (await res.json()) as DashboardTunnelPlan
     },
   })
 }

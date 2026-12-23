@@ -1,0 +1,35 @@
+{
+  "move": {
+    "copied": "{{copied}} copiados",
+    "copiedOfTotal": "{{copied}} de {{total}} copiados",
+    "timeLeft": "restam cerca de {{time}}",
+    "trigger": "Mover",
+    "title": "Mover \"{{name}}\" para outro node",
+    "descriptionApp": "A movimentação é verificada a cada etapa e revertida automaticamente se o destino não conseguir executar o app. O tráfego fica retido enquanto o destino sobe.",
+    "descriptionDatabase": "O banco de dados e seu volume de dados são copiados para o destino e verificados antes de a cópia antiga ser parada. Os apps que o usam são reiniciados depois.",
+    "targetLabel": "Mover para",
+    "automatic": "Automático (node elegível com menos carga)",
+    "controlPlane": "plano de controle",
+    "cordoned": "isolado (cordoned)",
+    "offline": "offline",
+    "noTargets": "Não há outros nodes para onde mover. Adicione um node primeiro.",
+    "statefulWarning": "{{name}} tem volumes de dados ({{volumes}}), então é parado enquanto eles são copiados. Espere uma indisponibilidade que cresce com o tamanho do volume.",
+    "statelessNote": "{{name}} é preparado no destino e verificado antes de a cópia antiga parar, então não deve haver indisponibilidade.",
+    "start": "Mover",
+    "starting": "Iniciando...",
+    "moving": "Movendo...",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "done": "Concluir",
+    "toastSucceeded": "\"{{name}}\" movido.",
+    "status": {
+      "running": "Movendo",
+      "succeeded": "Movimentação concluída",
+      "failed": "A movimentação falhou",
+      "rolled_back": "Movimentação revertida"
+    },
+    "failedFallback": "A movimentação falhou no meio do caminho. Veja as etapas acima para identificar a fase que falhou.",
+    "rolledBackHint": "{{name}} ainda está no node original. Corrija o erro acima e tente mover novamente.",
+    "failedHint": "A movimentação parou na fase marcada como falha. Corrija a causa e inicie a movimentação novamente."
+  }
+}

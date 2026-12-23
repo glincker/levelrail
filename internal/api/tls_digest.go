@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -177,18 +178,9 @@ func tlsDigestDue(now, lastSent time.Time, weekday, hour int) bool {
 
 // StartTLSDigest sends the weekly certificate digest; it stays off until the setting is on.
 func (rt *Router) StartTLSDigest(ctx context.Context) {
-	go func() {
-		t := time.NewTicker(tlsDigestTick)
-		defer t.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-			}
-			rt.runTLSDigestTick(ctx, time.Now())
-		}
-	}()
+	footprint.After(ctx, tlsDigestTick, tlsDigestTick, func(ctx context.Context) {
+		rt.runTLSDigestTick(ctx, time.Now())
+	})
 }
 
 func (rt *Router) runTLSDigestTick(ctx context.Context, now time.Time) {

@@ -1,10 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useState,
-  type HTMLAttributes,
-  type ReactNode,
-} from 'react'
+import { Suspense, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -16,20 +10,22 @@ import type {
 } from '../../types/projectTopology'
 import { InfraCanvasActions } from './InfraCanvasActions'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
+import {
+  InfraCanvasQuickActions,
+  type QueueAppAction,
+} from './InfraCanvasQuickActions'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
-import { NodeInspectorStrip } from '../canvas/inspector/NodeInspector'
+import {
+  NodeInspectorBody,
+  NodeInspectorStrip,
+} from '../canvas/inspector/NodeInspector'
 import {
   inspectorTabFromContext,
   type InspectorTab,
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
-
-// The tab bodies pull in large trees, so they load only once a tab opens.
-const NodeInspectorBody = lazy(() =>
-  import('../canvas/inspector/NodeInspector').then((m) => ({
-    default: m.NodeInspectorBody,
-  })),
-)
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface Props {
   node: ProjectTopologyNode
@@ -39,6 +35,8 @@ interface Props {
   onClose: () => void
   onSelect: (id: string) => void
   actions?: ReactNode
+  onQueueAction?: (node: ProjectTopologyNode, action: QueueAppAction) => void
+  queuedActions?: readonly QueueAppAction[]
   /** Controlled inspector tab (registry slug); local state when omitted. */
   inspectorTab?: InspectorTab | null
   /** Opens the tab named by ?tab= when no controlled tab is given. */
@@ -58,6 +56,8 @@ export function InfraCanvasPanel({
   onClose,
   onSelect,
   actions,
+  onQueueAction,
+  queuedActions,
   inspectorTab,
   viewContext,
   onInspectorTabChange,
@@ -98,12 +98,16 @@ export function InfraCanvasPanel({
       <div
         {...headerProps}
         className={cn(
-          'flex items-start justify-between gap-2',
+          'flex flex-wrap items-start justify-between gap-2',
           headerProps?.className,
         )}
       >
-        <div className="min-w-0">
-          <p className="truncate font-medium text-foreground">{node.label}</p>
+        <div className="min-w-0 flex-1 basis-32">
+          <TruncatedText
+            as="p"
+            text={node.label}
+            className="truncate font-medium text-foreground"
+          />
           <p className="text-xs text-muted-foreground">
             {t(`kind.${node.kind}`)}
             {node.status && health !== 'asleep'
@@ -112,16 +116,25 @@ export function InfraCanvasPanel({
           </p>
           {health === 'asleep' ? <AsleepStatus /> : null}
         </div>
-        {chrome}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={onClose}
-          aria-label={t('panel.close')}
-        >
-          <XGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <InfraCanvasQuickActions
+            node={node}
+            onOpenTab={setTab}
+            onQueueAction={onQueueAction}
+            queued={queuedActions}
+          />
+          {chrome}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-8"
+            onClick={onClose}
+            aria-label={t('panel.close')}
+            title={t('panel.close')}
+          >
+            <XGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
 
       {isApp ? <NodeInspectorStrip tab={tab} onTabChange={setTab} /> : null}
@@ -159,6 +172,7 @@ export function InfraCanvasPanel({
                     className="flex w-full flex-col rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="truncate text-sm text-foreground">
+                      <ClipReveal text={other.label} />
                       {other.label}
                     </span>
                     <span className="text-xs text-muted-foreground">

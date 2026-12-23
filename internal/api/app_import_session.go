@@ -205,7 +205,12 @@ func (rt *Router) currentView(ctx context.Context, sess store.AppImportSession, 
 }
 
 func (rt *Router) writeAppImportView(w http.ResponseWriter, r *http.Request, status int, sess store.AppImportSession, items []store.AppImportItem) {
-	view, err := rt.currentView(r.Context(), sess, items)
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	view, err := rt.currentView(sctx, sess, items)
 	if err != nil {
 		rt.internalError(w, "api: app import: evaluate session failed", err, slog.String("session_id", sess.ID))
 		return
@@ -243,8 +248,23 @@ func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return req, nil, false
 	}
+	if !rt.authorizeImportProject(w, r, req.Project) {
+		req.wipeSecrets()
+		return req, nil, false
+	}
 	src, ok := rt.openImportSource(w, req.platformImportRequest)
 	return req, src, ok
+}
+
+// authorizeImportProject checks write access to an existing compose target
+// project; a name that matches no project is created at apply, as before.
+func (rt *Router) authorizeImportProject(w http.ResponseWriter, r *http.Request, project string) bool {
+	id, _, err := rt.importScope(r.Context(), strings.TrimSpace(project), "")
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve target project failed", err)
+		return false
+	}
+	return rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "project not found"), projectRef(id))
 }
 
 func (rt *Router) discoverForImport(ctx context.Context, src platformimport.Source, token string) (*platformimport.Discovery, error) {
@@ -294,7 +314,12 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 	for _, m := range req.Mappings {
 		sess.Mappings = append(sess.Mappings, store.AppImportMapping{From: m.From, To: m.To})
 	}
-	ictx, _, err := rt.appImportContext(r.Context())
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	ictx, _, err := rt.appImportContext(sctx)
 	if err != nil {
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
@@ -317,7 +342,7 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	calc, err := rt.calcAppImport(r.Context(), sess, items, live)
+	calc, err := rt.calcAppImport(sctx, sess, items, live)
 	if err != nil {
 		rt.internalError(w, "api: app import: plan failed", err)
 		return
@@ -363,7 +388,12 @@ func (rt *Router) handleCreateAppImportSession(w http.ResponseWriter, r *http.Re
 	for _, m := range req.Mappings {
 		sess.Mappings = append(sess.Mappings, store.AppImportMapping{From: m.From, To: m.To})
 	}
-	ictx, _, err := rt.appImportContext(r.Context())
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	ictx, _, err := rt.appImportContext(sctx)
 	if err != nil {
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
@@ -463,7 +493,12 @@ func (rt *Router) handleConnectAppImportSession(w http.ResponseWriter, r *http.R
 	rt.appImportLive.set(sess.ID, req.platformImportRequest, disc)
 	rt.appImportLive.chooseDatabases(sess.ID, req.Databases)
 	kept = true
-	ictx, _, err := rt.appImportContext(r.Context())
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	ictx, _, err := rt.appImportContext(sctx)
 	if err != nil {
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return

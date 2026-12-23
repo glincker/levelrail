@@ -27,6 +27,7 @@ import {
   repoLinkHtml,
   repoLinkMarkdown,
 } from '../../lib/deployRepoLink'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function OutputRow({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('newApp')
@@ -39,8 +40,8 @@ function OutputRow({ label, value }: { label: string; value: string }) {
       <pre
         aria-label={label}
         className="min-w-0 flex-1 truncate rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs text-foreground"
-        title={value}
       >
+        <ClipReveal text={value} />
         {value}
       </pre>
       <Button

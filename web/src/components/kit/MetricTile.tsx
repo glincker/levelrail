@@ -2,6 +2,11 @@ import { Display } from '@/components/ui/typography'
 import { formatDeltaPercent } from '@/lib/deltaPercent'
 import type { ReactNode } from 'react'
 import { ArrowDownGlassIcon, ArrowUpGlassIcon } from '@thesvg/ui-react'
+import {
+  Card,
+  CARD_SURFACE,
+  CARD_SURFACE_INTERACTIVE,
+} from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { AnimatedNumber } from './AnimatedNumber'
 import { InfoTip } from './InfoTip'
@@ -9,6 +14,7 @@ import { SkeletonTile } from './Skeleton'
 import { Sparkline } from './Sparkline'
 import { deltaTone, type MetricDelta } from './metricDelta'
 import { TONE, type Tone } from './tone'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface MetricTileProps {
   label: string
@@ -71,7 +77,7 @@ export function MetricTile({
     <>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon && <span className="[&_svg]:size-5">{icon}</span>}
-        <span className="truncate">{label}</span>
+        <TruncatedText as="span" text={label} className="truncate" />
       </div>
       <div className="flex items-baseline gap-1.5">
         <Display as="span" size="page" className="tabular-nums">
@@ -99,8 +105,8 @@ export function MetricTile({
     </>
   )
 
-  const card =
-    'relative flex h-full flex-col gap-2 rounded-[var(--glinui-radius-md)] border border-border bg-card p-4 text-left shadow-raised transition-shadow duration-150'
+  const inner = 'relative h-full gap-2 px-4 text-left'
+  // A button cannot be a Card div, so it shares Card's surface constants.
 
   return (
     <div className="relative h-full" data-testid="metric-tile">
@@ -109,14 +115,16 @@ export function MetricTile({
           type="button"
           onClick={onClick}
           className={cn(
-            card,
-            'w-full cursor-pointer outline-none transition-colors duration-150 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60',
+            inner,
+            CARD_SURFACE,
+            CARD_SURFACE_INTERACTIVE,
+            'flex w-full cursor-pointer flex-col py-3 outline-none focus-visible:ring-2 focus-visible:ring-state-accent',
           )}
         >
           {body}
         </button>
       ) : (
-        <div className={card}>
+        <Card size="sm" className={inner}>
           {body}
           {cta ? (
             <button
@@ -127,7 +135,7 @@ export function MetricTile({
               {cta.label}
             </button>
           ) : null}
-        </div>
+        </Card>
       )}
       {info && (
         <span className="absolute top-3 right-3">

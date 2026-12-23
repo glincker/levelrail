@@ -10,7 +10,7 @@ import {
 import { chartPalette } from '../lib/chartPalette'
 import type { Comparator } from '../types/alerts'
 import type { MetricName } from '../types/metrics'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { METRIC_NAME_LABEL, METRIC_NAME_OPTIONS } from './metricName'
 
 const UNITS: Partial<Record<MetricName, ChartUnit>> = {

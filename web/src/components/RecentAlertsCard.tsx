@@ -12,6 +12,7 @@ import type { AlertHistoryEntry } from '../types/alertNoise'
 import { RecentChanges } from './RecentChanges'
 import { SilenceRuleMenu } from './SilenceRuleMenu'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_CAP = 5
 
@@ -29,7 +30,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
               onClick={() => {
                 setOpen((v) => !v)
               }}
-              className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="mt-0.5 inline-flex size-5 shrink-0 max-sm:-m-1.5 max-sm:size-8 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               {open ? (
                 <ChevronDownGlassIcon className="size-5" aria-hidden="true" />
@@ -39,9 +40,11 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
             </button>
           ) : null}
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">
-              {entry.rule_name}
-            </p>
+            <TruncatedText
+              as="p"
+              text={entry.rule_name}
+              className="truncate text-sm font-medium text-foreground"
+            />
             <p className="text-xs text-muted-foreground">
               {entry.app ?? 'platform'} &middot;{' '}
               {formatDateTime(new Date(entry.at))}
@@ -105,7 +108,7 @@ export function RecentAlertsCard() {
           Recent alerts
           <Link
             to="/alerts"
-            className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground"
+            className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
           >
             History
           </Link>

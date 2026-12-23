@@ -159,9 +159,5 @@
     "sectionLabel": "サイレンス",
     "emptyTitle": "有効なサイレンスはありません",
     "emptyDescription": "アラートの行からサイレンスするか、計画的な変更のためにここでサイレンスを作成してください。"
-  },
-  "effects": {
-    "alertsSilenced": "ダウン、DNS、証明書、リクエストのアラートをミュート",
-    "statusOngoing": "ステータスページ: 進行中"
   }
 }

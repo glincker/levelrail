@@ -37,7 +37,7 @@ func TestWake_ProvenReleaseSkipsStabilityWindow(t *testing.T) {
 
 	run := func(image string, env map[string]string, woke bool) time.Duration {
 		t.Helper()
-		desired := gateDesired()
+		desired := gateDesiredTolerant()
 		desired.Image, desired.Env = image, env
 		rt := newFakeRuntime(serverPort(t, srv))
 		rt.setExitState(ContainerName("web", image, ""), &docker.ExitState{Running: true})
@@ -71,8 +71,8 @@ func TestWake_ProvenReleaseSkipsStabilityWindow(t *testing.T) {
 
 func TestWake_CrashAfterWakeDistrustsRelease(t *testing.T) {
 	rec := &provenRecorder{proven: "x"}
-	c := New("web", &fakeStore{svc: gateDesired()}, newFakeRuntime(0), WithGateRecorder(rec), WithWakeProbe(wokeAt{time.Now()}, time.Millisecond))
-	c.forgetOnRestart(context.Background(), gateDesired())
+	c := New("web", &fakeStore{svc: gateDesiredTolerant()}, newFakeRuntime(0), WithGateRecorder(rec), WithWakeProbe(wokeAt{time.Now()}, time.Millisecond))
+	c.forgetOnRestart(context.Background(), gateDesiredTolerant())
 	if rec.proven != "" {
 		t.Fatalf("proven = %q, want trust withdrawn after a crash inside the wake window", rec.proven)
 	}
@@ -97,7 +97,7 @@ func TestWake_ReleasedImageRunsNoDeploySteps(t *testing.T) {
 
 	run := func(image string, woke bool) (execs, events int) {
 		t.Helper()
-		desired := gateDesired()
+		desired := gateDesiredTolerant()
 		desired.Image = image
 		desired.Hooks = &store.ServiceHooks{PreDeploy: "migrate", PostDeploy: "notify"}
 		rt := newFakeRuntime(serverPort(t, srv))
@@ -139,7 +139,7 @@ func TestWake_OnlyAnUnchangedReleaseIsTrusted(t *testing.T) {
 
 	run := func() int {
 		t.Helper()
-		desired := gateDesired()
+		desired := gateDesiredTolerant()
 		desired.ProjectID, desired.Rev = "p1", rev
 		desired.Hooks = &store.ServiceHooks{PreDeploy: "migrate", PostDeploy: "notify"}
 		rt := newFakeRuntime(serverPort(t, srv))

@@ -1,8 +1,8 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GlobeGlassIcon } from '@thesvg/ui-react'
+import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { appListQueryOptions } from '../../queries/apps'
 import { certificatesQueryOptions } from '../../queries/certificates'
@@ -18,6 +18,8 @@ import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
 import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
+import { DashboardDomainCard } from '../../components/domains/DashboardDomainCard'
+import { DashboardTunnelCard } from '../../components/domains/DashboardTunnelCard'
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
@@ -25,7 +27,7 @@ import { DomainAttachButton } from '../../components/domainAttach/DomainAttachAc
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
-import { DASHBOARD_URL_ANCHOR } from '../../components/DashboardUrlCard'
+import { DASHBOARD_URL_ANCHOR } from '../../queries/dashboardUrl'
 import { HelpLink } from '../../components/HelpLink'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'
@@ -149,43 +151,121 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
-  const bannerSize = noDomains ? 'hero' : 'compact'
+  const [attachOpen, setAttachOpen] = useState(false)
+  // With no domain yet, every link opens the banner's dialog.
+  const openAdd = () => {
+    if (noDomains) setAttachOpen(true)
+    else setAddOpen(true)
+  }
+  // With domains, the table comes first and setup guidance follows it.
+  const access = (
+    <Fragment key="access">
+      <AccessSuggestionBanner />
+      <AccessPanel onAdd={openAdd} hideAdd={noDomains} />
+    </Fragment>
+  )
+  const table = (
+    <Fragment key="table">
+      <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+      <div ref={setListContainer} className="contents">
+        <DomainsTable
+          domains={domains}
+          certByDomain={certByDomain}
+          appCount={apps.length}
+          query={query}
+          onQueryChange={setQuery}
+          toolbar={
+            <>
+              <CopyListView resource="domains" partial={query !== ''} />
+              <DomainTools domains={domains} apps={appChoices} />
+              <Suspense fallback={null}>
+                <SavedViewsMenu
+                  list="domains"
+                  current={{ q: query }}
+                  onApply={(f) => {
+                    setQuery(f.q ?? '')
+                  }}
+                />
+              </Suspense>
+            </>
+          }
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      </div>
+    </Fragment>
+  )
+  const emptyStates = (
+    <Fragment key="empty">
+      {noDomains && apps.length > 0 ? (
+        <DomainsEmptyState total={domains.length} onAdd={openAdd} />
+      ) : null}
+
+      {noDomains && apps.length === 0 ? (
+        <DomainsFirstRun
+          appCount={apps.length}
+          domainCount={domains.length}
+          httpsOff={httpsOff}
+          onAdd={openAdd}
+        />
+      ) : null}
+    </Fragment>
+  )
   return (
     <PageTemplate
       title={t('page.title')}
       description={t('page.description')}
+      helpPath={noDomains ? undefined : '/domains-and-ingress'}
+      helpLabel={noDomains ? undefined : t('page.helpLabel')}
+      actions={
+        noDomains ? undefined : (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setAddOpen(true)
+            }}
+          >
+            <PlusGlassIcon size="1.4em" />
+            {t('page.add')}
+          </Button>
+        )
+      }
       banner={
-        <PageBanner
-          icon={<GlobeGlassIcon size="1.4em" />}
-          titleKey="domains:page.title"
-          descriptionKey={
-            noDomains
-              ? 'domains:banner.description'
-              : 'domains:page.description'
-          }
-          action={
-            <>
-              {noDomains && apps.length === 0 ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  render={<Link to="/apps/new" />}
-                  nativeButton={false}
-                >
-                  {t('banner.noAppsAction')}
-                </Button>
-              ) : null}
-              <DomainAttachButton />
-              <HelpLink
-                path="/domains-and-ingress"
-                label={t('page.helpLabel')}
-                labelOnMobile
-              />
-            </>
-          }
-          illustration={<LazyDomainsDiagram size={bannerSize} />}
-          size={bannerSize}
-        />
+        noDomains ? (
+          <PageBanner
+            icon={<GlobeGlassIcon size="1.4em" />}
+            titleKey="domains:page.title"
+            descriptionKey="domains:banner.description"
+            action={
+              <>
+                {apps.length === 0 ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    render={<Link to="/apps/new" />}
+                    nativeButton={false}
+                  >
+                    {t('banner.noAppsAction')}
+                  </Button>
+                ) : null}
+                <DomainAttachButton
+                  variant="default"
+                  open={attachOpen}
+                  onOpenChange={setAttachOpen}
+                />
+                <HelpLink
+                  path="/domains-and-ingress"
+                  label={t('page.helpLabel')}
+                  labelOnMobile
+                />
+              </>
+            }
+            illustration={<LazyDomainsDiagram size="hero" />}
+            size="hero"
+          />
+        ) : undefined
       }
     >
       <LazySourceFilterBar
@@ -195,65 +275,9 @@ function DomainsPage() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
-      <AccessSuggestionBanner />
-      <AccessPanel
-        onAdd={() => {
-          setAddOpen(true)
-        }}
-      />
-
-      {noDomains && apps.length > 0 ? (
-        <DomainsEmptyState
-          total={domains.length}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
-      ) : null}
-
-      {noDomains && apps.length === 0 ? (
-        <DomainsFirstRun
-          appCount={apps.length}
-          domainCount={domains.length}
-          httpsOff={httpsOff}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
-      ) : null}
-
-      {noDomains ? null : (
-        <>
-          <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-          <div ref={setListContainer} className="contents">
-            <DomainsTable
-              domains={domains}
-              certByDomain={certByDomain}
-              appCount={apps.length}
-              query={query}
-              onQueryChange={setQuery}
-              toolbar={
-                <>
-                  <CopyListView resource="domains" partial={query !== ''} />
-                  <DomainTools domains={domains} apps={appChoices} />
-                  <Suspense fallback={null}>
-                    <SavedViewsMenu
-                      list="domains"
-                      current={{ q: query }}
-                      onApply={(f) => {
-                        setQuery(f.q ?? '')
-                      }}
-                    />
-                  </Suspense>
-                </>
-              }
-              onAdd={() => {
-                setAddOpen(true)
-              }}
-            />
-          </div>
-        </>
-      )}
+      <DashboardDomainCard />
+      <DashboardTunnelCard />
+      {noDomains ? [access, emptyStates] : [table, access]}
 
       <ParkedDomainsGroup />
 

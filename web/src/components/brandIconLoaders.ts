@@ -117,6 +117,10 @@ export const BRAND_ICON_LOADERS: Record<
   azure: () => import('@thesvg/react/microsoft-azure'),
   'google-cloud': () => import('@thesvg/react/google-cloud'),
   oracle: () => import('@thesvg/react/oracle'),
+  'oracle-badge': () => import('@thesvg/react/oracle-badge'),
+  alibaba: () => import('@thesvg/react/alibaba'),
+  'alibaba-cloud': () => import('@thesvg/react/alibaba-cloud'),
+  tencent: () => import('@thesvg/react/tencent'),
   backblaze: () => import('@thesvg/react/backblaze'),
   minio: () => import('@thesvg/react/minio'),
   harbor: () => import('@thesvg/react/harbor'),
@@ -207,6 +211,10 @@ export const BRAND_ICON_LOADERS: Record<
   glinr: () => import('@thesvg/react/glinr'),
   tailscale: () => import('@thesvg/react/tailscale'),
   wireguard: () => import('@thesvg/react/wireguard'),
+  debian: () => import('@thesvg/react/debian'),
+  'raspberry-pi': () => import('@thesvg/react/raspberry-pi'),
+  k3s: () => import('@thesvg/react/k3s'),
+  proxmox: () => import('@thesvg/react/proxmox'),
 }
 
 // ref: 85d50ebbf5d3

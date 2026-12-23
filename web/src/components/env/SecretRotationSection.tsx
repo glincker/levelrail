@@ -34,6 +34,7 @@ import { useCanWriteSensitive } from '../../hooks/useCanWriteSensitive'
 import { SecretBuildTimeToggle } from './SecretBuildTimeToggle'
 import { RotateValueDialog } from './RotateValueDialog'
 import { RotationPolicyDialog } from './RotationPolicyDialog'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const PREVIOUS_SUFFIX = '_PREVIOUS'
 const EXPIRY_WARN_KEY = 'secrets.expiry_warn_days'
@@ -204,7 +205,11 @@ export function SecretRotationSection({ appName }: { appName: string }) {
                   className="flex flex-wrap items-center justify-between gap-3 px-3 py-2"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <p className="truncate font-mono text-sm">{key}</p>
+                    <TruncatedText
+                      as="p"
+                      text={key}
+                      className="truncate font-mono text-sm"
+                    />
                     <p className="text-xs text-muted-foreground">
                       {policy
                         ? `${t('policySummary', { days: policy.interval_days })} · ${

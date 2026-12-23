@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityGlassIcon } from '@thesvg/ui-react'
 import { RequestMetricsSection } from './RequestMetricsSection'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ViewInGrafanaLink } from './ViewInGrafanaLink'
 import { CustomRangePicker } from './CustomRangePicker'
@@ -398,7 +398,7 @@ export function MetricsDashboard({
         />
       ) : null}
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 @2xl:grid-cols-2">
         {CHART_GROUPS.map((group) => (
           <ChartCard
             key={group.titleKey}

@@ -400,7 +400,7 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 - OTLP ingest. See [OTLP ingest](docs/otlp-ingest.md).
 - Public status page. See [Status page](docs/status-page.md).
 - Deploy traces and traffic export. See [Deploy trace](docs/deploy-trace.md) and [Traffic export](docs/traffic-export.md).
-- Alerts to 18 notification channel kinds. See [Alerts](docs/alerts.md).
+- Alerts to 20 notification channel kinds. See [Alerts](docs/alerts.md).
 - HTTP, TCP, heartbeat and TLS uptime monitors. See [Monitors](docs/monitors.md).
 </details>
 <details>

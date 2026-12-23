@@ -1,11 +1,8 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  CalendarClockGlassIcon,
-  CopyGlassIcon,
-  TrashGlassIcon,
-} from '@thesvg/ui-react'
+import { CalendarClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -27,6 +24,7 @@ import {
   type CreatedCalendarToken,
 } from '../../queries/tlsCalendar'
 import { RuntimeNumberSettings } from './RuntimeNumberSettings'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ALARM_KEY = 'tls.calendar.alarm_days'
 const ENABLED_KEY = 'tls.digest.enabled'
@@ -125,17 +123,7 @@ function NewFeed() {
                 e.target.select()
               }}
             />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard.writeText(feedUrl(made.path))
-              }}
-            >
-              <CopyGlassIcon size="1em" />
-              {t('feed.copy')}
-            </Button>
+            <CopyButton value={feedUrl(made.path)}>{t('feed.copy')}</CopyButton>
           </div>
         </div>
       ) : null}
@@ -155,9 +143,11 @@ function TokenList() {
     <ul className="divide-y divide-border rounded-md border border-border">
       {tokens.map((tok) => (
         <li key={tok.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-          <span className="min-w-0 flex-1 truncate font-medium">
-            {tok.name}
-          </span>
+          <TruncatedText
+            as="span"
+            text={tok.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <Badge variant="outline">{t(`feed.scopes.${tok.scope}`)}</Badge>
           <span className="hidden text-xs text-muted-foreground sm:inline">
             {tok.last_used_at

@@ -154,3 +154,14 @@ describe('RollbackWithDataDialog', () => {
     )
   })
 })
+
+describe('RollbackWithDataDialog without a target', () => {
+  it('shows the empty state and no destructive warning', async () => {
+    renderDialog([snap({ deploy_id: 'other' })])
+    expect(
+      await screen.findByText('No earlier release to roll back to'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/restored into a new database/)).toBeNull()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+})

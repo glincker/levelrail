@@ -8,6 +8,7 @@ export type NavTabId =
   | 'approvals'
   | 'apps'
   | 'assets'
+  | 'nas'
   | 'auditLog'
   | 'backups'
   | 'bootstrapScripts'
@@ -23,6 +24,8 @@ export type NavTabId =
   | 'domains'
   | 'firewall'
   | 'gitWriteback'
+  | 'homelab'
+  | 'serverLinks'
   | 'iam'
   | 'images'
   | 'imageScanning'
@@ -105,6 +108,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
       { id: 'storage', to: '/storage' },
       { id: 'assets', to: '/assets' },
       { id: 'networkShares', to: '/settings/network-shares' },
+      { id: 'nas', to: '/storage/nas' },
     ],
   },
   {
@@ -138,6 +142,8 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     id: 'servers',
     tabs: [
       { id: 'nodes', to: '/nodes' },
+      { id: 'homelab', to: '/homelab' },
+      { id: 'serverLinks', to: '/server-links' },
       { id: 'clusters', to: '/clusters' },
       { id: 'providers', to: '/settings/node-providers' },
       { id: 'bootstrapScripts', to: '/nodes/bootstrap-scripts' },

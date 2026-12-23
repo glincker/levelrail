@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,7 +35,7 @@ interface IacExportViewProps {
 
 // Presentational export output: text, copy, download, warnings and schema help.
 export function IacExportView({ result, fileName }: IacExportViewProps) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const [schema, setSchema] = useState<SchemaRoot | null>(null)
   const [help, setHelp] = useState<(FieldHelp & { key: string }) | null>(null)
   const [copied, setCopied] = useState(false)
@@ -45,7 +46,7 @@ export function IacExportView({ result, fileName }: IacExportViewProps) {
   useEffect(() => {
     if (schema) return
     void import('../../../docs/schemas/resources.schema.json').then((m) =>
-      setSchema(m.default as SchemaRoot),
+      setSchema(m.default),
     )
   }, [schema])
 
@@ -59,13 +60,9 @@ export function IacExportView({ result, fileName }: IacExportViewProps) {
   }
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setCopied(false)
-    }
+    if (!(await copyText(text))) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
   }
 
   return (

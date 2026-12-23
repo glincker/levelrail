@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/collapsible'
 import type { OpenAPIRoute } from '@/queries/openapi'
 import { CodeBlock } from '@/components/ui/code-block'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const methodBadgeVariant: Record<
   string,
@@ -118,9 +119,11 @@ export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
         >
           {route.method}
         </Badge>
-        <code className="min-w-0 flex-1 truncate text-left text-sm">
-          {route.path}
-        </code>
+        <TruncatedText
+          as="code"
+          text={route.path}
+          className="min-w-0 flex-1 truncate text-left text-sm"
+        />
         <Badge variant="outline" className="shrink-0 font-mono text-xs">
           {route.ability}
         </Badge>

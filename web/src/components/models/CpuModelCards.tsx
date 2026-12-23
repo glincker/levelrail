@@ -13,6 +13,7 @@ import {
   verdictTone,
 } from '../../lib/modelsCpu'
 import type { LocalModelCard } from '../../types/modelsCpu'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function VendorMark({ card }: { card: LocalModelCard }) {
   const logo = vendorLogoId(card.vendor)
@@ -79,6 +80,7 @@ export function CpuModelCards({
                 <VendorMark card={card} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-foreground">
+                    <ClipReveal text={card.label} />
                     {card.label}
                   </span>
                   <span className="block text-xs text-muted-foreground">

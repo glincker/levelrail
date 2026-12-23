@@ -34,8 +34,7 @@
     "warning_one": "{{count}} предупреждение",
     "warning_few": "{{count}} предупреждения",
     "warning_many": "{{count}} предупреждений",
-    "warning_other": "{{count}} предупреждений",
-    "allPassing": "Все проверки пройдены"
+    "warning_other": "{{count}} предупреждений"
   },
   "health": {
     "summary": "Сводка по состоянию",

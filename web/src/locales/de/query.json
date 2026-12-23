@@ -1,0 +1,133 @@
+{
+  "title": "Abfrage",
+  "description": "Durchsuche Logs, Zugriffsanfragen und DNS-Abfragen über alle Apps.",
+  "source": "Quelle",
+  "run": "Abfrage ausführen",
+  "loading": "Suche läuft...",
+  "error": "Die Abfrage ist fehlgeschlagen. Versuche es erneut.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Zugriff",
+    "dns": "DNS",
+    "metrics": "Metriken",
+    "traces": "Traces",
+    "changes": "Änderungen"
+  },
+  "filter": {
+    "text": "Suchtext",
+    "app": "App",
+    "anyApp": "Beliebige App",
+    "pickApp": "App wählen",
+    "level": "Mindeststufe",
+    "anyLevel": "Jede Stufe",
+    "status": "Status",
+    "rcode": "Ergebniscode",
+    "anyRcode": "Beliebiges Ergebnis",
+    "since": "Zeitraum",
+    "metric": "Metrik"
+  },
+  "placeholder": {
+    "logs": "Logs aller Apps durchsuchen",
+    "access": "Anfragepfade durchsuchen",
+    "dns": "Namen suchen, z. B. api.internal"
+  },
+  "level": {
+    "warn": "Warnungen und höher",
+    "error": "Nur Fehler"
+  },
+  "since": {
+    "15m": "Letzte 15 Minuten",
+    "1h": "Letzte Stunde",
+    "24h": "Letzte 24 Stunden"
+  },
+  "empty": {
+    "title": "Keine Treffer",
+    "body": "Erweitere den Zeitraum oder lockere die Filter."
+  },
+  "idle": {
+    "title": "Abfrage ausführen",
+    "body": "Quelle wählen, Filter setzen und Abfrage ausführen drücken."
+  },
+  "needApp": {
+    "title": "App zum Suchen auswählen",
+    "body": "Zugriffe, Metriken, Traces und Änderungen gelten pro App. Wähle oben eine App, um die Abfrage auszuführen."
+  },
+  "off": {
+    "dns": {
+      "title": "DNS-Abfragelog ist aus",
+      "body": "Aktiviere es, um zu erfassen, welche Namen deine Apps auflösen. Datenschutzeinstellungen gelten weiterhin.",
+      "action": "DNS-Abfragelog aktivieren"
+    },
+    "enabling": "Wird aktiviert...",
+    "error": "Aktivieren fehlgeschlagen. Prüfe deine Berechtigungen und versuche es erneut.",
+    "traces": {
+      "title": "Tracing ist für {{app}} aus",
+      "body": "Aktiviere OTLP-Tracing, um Request-Traces dieser App zu sehen.",
+      "action": "Tracing aktivieren"
+    }
+  },
+  "results": {
+    "logs": "Log-Ergebnisse",
+    "access": "Zugriffsergebnisse",
+    "dns": "DNS-Ergebnisse"
+  },
+  "col": {
+    "time": "Zeit",
+    "app": "App",
+    "level": "Stufe",
+    "message": "Nachricht",
+    "method": "Methode",
+    "path": "Pfad",
+    "status": "Status",
+    "duration": "Dauer",
+    "name": "Name",
+    "type": "Typ",
+    "rcode": "Ergebnis"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Arbeitsspeicher",
+    "network_rx_bytes": "Netzwerk eingehend",
+    "network_tx_bytes": "Netzwerk ausgehend"
+  },
+  "alert": {
+    "create": "Alarm erstellen",
+    "noMetric": "In diesem Zeitraum gibt es keine Daten als Grundlage für einen Alarm.",
+    "noLogApp": "Log-Alarme gelten pro App. Grenze die Ergebnisse auf eine App ein, um einen zu erstellen.",
+    "logName": "Fehler in {{app}}"
+  },
+  "blocks": {
+    "pin": "Zum Dashboard hinzufügen",
+    "metrics": "Metriken für {{app}}",
+    "traces": "Traces für {{app}}",
+    "changes": "Änderungen für {{app}}",
+    "changesShort": "Änderungen",
+    "noChanges": "Keine Änderungen in diesem Zeitraum.",
+    "spans_one": "{{count}} Span",
+    "spans_other": "{{count}} Spans",
+    "errors_one": "{{count}} Fehler",
+    "errors_other": "{{count}} Fehler"
+  },
+  "tray": {
+    "title": "Dashboard-Blöcke",
+    "defaultName": "Abfrage-Blöcke",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Block entfernen",
+    "saveTo": "Speichern in",
+    "newDashboard": "Neues Dashboard",
+    "name": "Dashboard-Name",
+    "save": "Dashboard speichern",
+    "saved": "In deinen Dashboards gespeichert.",
+    "error": "Das Dashboard konnte nicht gespeichert werden. Versuche es erneut.",
+    "view": "Dashboard ansehen"
+  },
+  "saved": {
+    "title": "Gespeicherte Abfragen",
+    "none": "Keine gespeicherte Abfrage",
+    "name": "Abfragename",
+    "save": "Abfrage speichern",
+    "delete": "Gespeicherte Abfrage löschen",
+    "error": "Gespeicherte Abfragen sind fehlgeschlagen. Versuche es erneut."
+  }
+}

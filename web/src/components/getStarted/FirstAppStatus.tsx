@@ -6,7 +6,6 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   ExternalLinkGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DomainStepper } from '../domains/DomainStepper'
@@ -24,6 +23,7 @@ import {
 import { deployAttemptsQueryOptions } from '../../queries/deployAttempts'
 import { useTriggerDeploy } from '../../queries/deploys'
 import type { AppPhase } from '../../lib/firstApp'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 /** FirstAppStatus renders the tracked app's deploy progress, its live URL, or its diagnosis. */
 export function FirstAppStatus({
@@ -238,7 +238,7 @@ export function FirstAppStatus({
   return (
     <div className="space-y-3 rounded-lg border border-border p-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <LoaderCircleGlassIcon className="size-6 animate-spin text-primary motion-reduce:animate-none" />
+        <LevelrailLoader size="row" className="text-primary" decorative />
         {t('first.status.deploying', { name: app.name })}
       </p>
       <p className="text-sm text-muted-foreground">

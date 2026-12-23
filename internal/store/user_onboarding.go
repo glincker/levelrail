@@ -59,6 +59,8 @@ type UserOnboarding struct {
 	CompletedAt *time.Time
 	DismissedAt *time.Time
 	UpdatedAt   time.Time
+	// AutoOpen is false for accounts that predate the flow opening by itself.
+	AutoOpen bool
 }
 
 // UserOnboardingTransitionAllowed reports whether from may move to to (same state counts as allowed).
@@ -84,12 +86,12 @@ type userOnboardingQuerier interface {
 }
 
 func getUserOnboarding(ctx context.Context, q userOnboardingQuerier, userID string) (UserOnboarding, error) {
-	o := UserOnboarding{UserID: userID, State: UserOnboardingNotStarted, CurrentStep: "welcome", Version: UserOnboardingFlowVersion}
+	o := UserOnboarding{UserID: userID, State: UserOnboardingNotStarted, CurrentStep: "welcome", Version: UserOnboardingFlowVersion, AutoOpen: true}
 	var started, completed, dismissed, updated string
 	err := q.QueryRowContext(ctx, `
-		SELECT state, current_step, flow_version, started_at, completed_at, dismissed_at, updated_at
+		SELECT state, current_step, flow_version, started_at, completed_at, dismissed_at, updated_at, auto_open
 		FROM user_onboarding WHERE user_id = ?`, userID).
-		Scan(&o.State, &o.CurrentStep, &o.Version, &started, &completed, &dismissed, &updated)
+		Scan(&o.State, &o.CurrentStep, &o.Version, &started, &completed, &dismissed, &updated, &o.AutoOpen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return o, nil
 	}

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRedisInfo, useRedisSlowlog } from '../../queries/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Allow listed INFO sections and a slowlog table. Slowlog arguments are
 // never sent by the server, only the command name and sizes.
@@ -30,10 +31,16 @@ export function RedisInfoPanel({ databaseName }: { databaseName: string }) {
                 <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-0.5 font-mono text-xs">
                   {s.fields.map((f) => (
                     <div key={f.key} className="contents">
-                      <dt className="truncate text-muted-foreground">
-                        {f.key}
-                      </dt>
-                      <dd className="truncate">{f.value}</dd>
+                      <TruncatedText
+                        as="dt"
+                        text={f.key}
+                        className="truncate text-muted-foreground"
+                      />
+                      <TruncatedText
+                        as="dd"
+                        text={f.value}
+                        className="truncate"
+                      />
                     </div>
                   ))}
                 </dl>

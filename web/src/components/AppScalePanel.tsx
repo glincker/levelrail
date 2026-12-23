@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { InfoTip } from '@/components/kit'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { AppReplicaStepper } from './AppReplicaStepper'
+import { PlacementLabel } from './PlacementLabel'
+import { useNodeListOptional } from '../queries/nodes'
 import { autoscaleQueryOptions } from '../queries/autoscale'
 import {
   useAppLoadBalancer,
@@ -41,6 +43,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function AppScalePanel({ app }: { app: AppDetail }) {
   const { t } = useTranslation('resources', { keyPrefix: 'scale' })
   const { t: tc } = useTranslation('common')
+  const { t: ta } = useTranslation('appReplicas')
+  const nodes = useNodeListOptional().data
   const metrics = useAppMetricsRow(app.name)
   const autoscale = useQuery(autoscaleQueryOptions(app.name))
   const lb = useAppLoadBalancer(app.name)
@@ -52,6 +56,10 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
   const policy = autoscale.data
   const limit = app.resources?.memory_bytes
   const upstreams = configured ? (status.data?.upstreams ?? []) : []
+  // An empty node_id is the control plane's own server.
+  const servers = new Set(upstreams.map((u) => u.node_id ?? ''))
+  // Per-copy placement needs a load balancer; without it keep the generic notice.
+  const placed = upstreams.length > 1
 
   return (
     <Card>
@@ -89,7 +97,13 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
 
         <AppReplicaStepper app={app} autoscaled={Boolean(policy)} />
 
-        {app.replicas > 1 ? (
+        {placed && servers.size === 1 ? (
+          <Alert variant="warning" role="status">
+            <AlertDescription>
+              {ta('allOnOne', { n: upstreams.length })}
+            </AlertDescription>
+          </Alert>
+        ) : !placed && app.replicas > 1 ? (
           <Alert role="status">
             <AlertDescription>
               {tc('replicaNotice.sameServer', { replicas: app.replicas })}
@@ -134,7 +148,16 @@ export function AppScalePanel({ app }: { app: AppDetail }) {
                   key={u.id}
                   className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
                 >
-                  <span>{t('replicaRow', { n: u.replica + 1 })}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0">
+                      {t('replicaRow', { n: u.replica + 1 })}
+                    </span>
+                    <PlacementLabel
+                      nodeId={u.node_id}
+                      nodeName={nodes?.length ? undefined : u.node_id}
+                      nodes={nodes}
+                    />
+                  </span>
                   <Badge variant={u.healthy ? 'success' : 'warning'}>
                     {t(
                       `state.${STATES.includes(u.state) ? u.state : 'unknown'}`,

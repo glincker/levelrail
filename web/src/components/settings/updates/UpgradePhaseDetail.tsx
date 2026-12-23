@@ -12,6 +12,8 @@ import type { PhaseView, StepView } from '../../../lib/upgradePhases'
 import { formatElapsed } from '../../../lib/upgradeTime'
 import { scaleClass } from './progressScale'
 import { formatTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 function StepIcon({
   state,
@@ -23,13 +25,10 @@ function StepIcon({
   const cls = 'size-4 shrink-0'
   if (state === 'running') {
     return (
-      <LoaderCircleGlassIcon
+      <SpinIcon
+        icon={LoaderCircleGlassIcon}
         size="1.4em"
-        className={cn(
-          cls,
-          'text-primary',
-          motion && 'animate-spin motion-reduce:animate-none',
-        )}
+        className={cn(cls, 'text-primary', motion && 'lr-spin')}
         aria-hidden
       />
     )
@@ -150,9 +149,11 @@ export function UpgradePhaseDetail({
               </span>
             ) : null}
             {s.detail ? (
-              <span className="min-w-0 basis-full truncate pl-6 text-xs text-muted-foreground sm:flex-1 sm:basis-auto sm:pl-0">
-                {s.detail}
-              </span>
+              <TruncatedText
+                as="span"
+                text={s.detail}
+                className="min-w-0 basis-full truncate pl-6 text-xs text-muted-foreground sm:flex-1 sm:basis-auto sm:pl-0"
+              />
             ) : null}
           </li>
         ))}

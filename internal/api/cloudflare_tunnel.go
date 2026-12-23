@@ -49,10 +49,17 @@ type cloudflareTunnelResource struct {
 	// Subnet and Commands are set only while degraded; the commands are never run here.
 	Subnet   string   `json:"subnet,omitempty"`
 	Commands []string `json:"commands,omitempty"`
+	// Services are the URLs to use for public hostnames on this install.
+	Services tunnelServices `json:"services"`
+	// Problem is "firewall" or "origin" while degraded.
+	Problem string `json:"problem,omitempty"`
+	// DSM means firewall rules are set in the Synology control panel, so no commands are given.
+	DSM bool `json:"dsm,omitempty"`
 }
 
 func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.CloudflareTunnelSettings) cloudflareTunnelResource {
-	res := cloudflareTunnelResource{Enabled: s.Enabled, Network: cloudflaretunnel.NetworkName(rt.brand.ShortName)}
+	res := cloudflareTunnelResource{Enabled: s.Enabled, Network: cloudflaretunnel.NetworkName(rt.brand.ShortName),
+		Services: rt.tunnelServiceURLs(), DSM: hostIsSynology()}
 
 	if rt.cloudflareTunnelSecrets != nil {
 		exists, err := rt.cloudflareTunnelSecrets.Exists(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey)
@@ -77,11 +84,29 @@ func (rt *Router) toCloudflareTunnelResource(ctx context.Context, s store.Cloudf
 	res.Status, res.Message = cloudflareTunnelStatus(conditions)
 	if res.Status == tunnelStatusDegraded {
 		res.Message, res.Subnet, res.Commands = splitFirewallNotice(res.Message)
+		res.Problem = tunnelProblem(conditions)
+		if res.DSM && res.Problem == tunnelProblemFirewall {
+			res.Message, res.Commands = dsmFirewallNotice, nil
+		}
 	}
 	return res
 }
 
 const tunnelStatusDegraded = "degraded"
+
+const (
+	tunnelProblemFirewall = "firewall"
+	tunnelProblemOrigin   = "origin"
+)
+
+func tunnelProblem(conditions []reconcile.Condition) string {
+	for _, c := range conditions {
+		if c.Type == reconcile.ConditionTypeReady && c.Reason == cloudflaretunnel.ReasonOriginUnreachable {
+			return tunnelProblemOrigin
+		}
+	}
+	return tunnelProblemFirewall
+}
 
 // splitFirewallNotice separates the blocked origin message into text, subnet and commands.
 func splitFirewallNotice(notice string) (message, subnet string, commands []string) {
@@ -109,7 +134,7 @@ func cloudflareTunnelStatus(conditions []reconcile.Condition) (status, message s
 		case reconcile.ConditionTrue:
 			return "connected", c.Message
 		case reconcile.ConditionFalse:
-			if c.Reason == cloudflaretunnel.ReasonOriginBlocked {
+			if c.Reason == cloudflaretunnel.ReasonOriginBlocked || c.Reason == cloudflaretunnel.ReasonOriginUnreachable {
 				return tunnelStatusDegraded, c.Message
 			}
 			return "error", c.Message

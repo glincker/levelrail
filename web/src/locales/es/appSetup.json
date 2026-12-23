@@ -41,5 +41,14 @@
     "dismiss": "Cerrar",
     "qrLabel": "Código QR de la URL en vivo",
     "qrLoading": "Cargando código QR"
+  },
+  "nextSteps": {
+    "title": "Siguientes pasos",
+    "openUrl": "Abrir URL",
+    "addDomain": "Añadir dominio",
+    "turnOnAlert": "Activar alerta",
+    "setBackup": "Configurar copia",
+    "dismiss": "Descartar siguientes pasos",
+    "alertName": "Reinicios de {{name}}"
   }
 }

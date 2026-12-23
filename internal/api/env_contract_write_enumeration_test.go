@@ -40,6 +40,19 @@ func isEnvWriteCall(name string, args []ast.Expr) bool {
 	return false
 }
 
+// isWrappedSaveCall catches insertedSaver(store, suspended, save)(...), where the save is only an argument.
+func isWrappedSaveCall(call *ast.CallExpr) bool {
+	wrapper, ok := call.Fun.(*ast.CallExpr)
+	if !ok || len(wrapper.Args) != 3 {
+		return false
+	}
+	if id, ok := wrapper.Fun.(*ast.Ident); !ok || id.Name != "insertedSaver" {
+		return false
+	}
+	save, ok := wrapper.Args[2].(*ast.SelectorExpr)
+	return ok && envWriteCalls[save.Sel.Name]
+}
+
 var envContractGuardCalls = map[string]bool{
 	"envContractWriteGuardService": true, "envContractDryRunGuard": true, "envContractSkipReason": true, "envContractRefusal": true,
 }
@@ -50,7 +63,6 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"trace_switch.go:traceSwitchCall.rollback":                    "reviewed safe: undoes only the switch's own untouched env change after a refused redeploy",
 	"apps_clone.go:Router.handleCloneApp":                         "creates a new app, no contract exists yet",
 	"apps_k8s_target.go:Router.createK8sTargetApp":                "creates a new cluster app, no contract exists yet; its env goes to the cluster deploy path",
-	"apps_create.go:Router.handleCreateApp":                       "creates a new app, no contract exists yet",
 	"app_import_stage.go:importApplier.finishStaging":             "reviewed safe: writes the staged row of an app being imported, which has no contract yet",
 	"apps_models.go:Router.deleteAttachedSecret":                  "removes only the key an attachment injected, which the contract does not cover",
 	"apps_connections.go:Router.createAppConnection":              "adds or repoints a database link, never removes a key",
@@ -59,8 +71,8 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"cloud_do_oauth.go:Router.doOAuthAccessToken":                 "cloud account token slot, not an app env key",
 	"cloud_do_oauth.go:Router.revokeDOOAuthAccount":               "cloud account token slot, not an app env key",
 	"database_password_rotation.go:dbRotationSecrets.DeleteValue": "UNREVIEWED: empties a database rotation secret slot, not an app env key as far as seen",
-	"database_ref_dangling.go:Router.dangleAppDatabaseRefs":       "UNREVIEWED: marks database refs dangling when a database goes away; the dangling ref then counts as missing",
-	"environment_clone.go:Router.cloneOneApp":                     "creates a new app, no contract exists yet",
+	"database_ref_dangling.go:Router.detachAppDatabaseRefs":       "UNREVIEWED: removes database refs on a forced delete; the key then counts as missing, as a dead ref did",
+	"environment_clone.go:Router.cloneOneAppScoped":               "creates a new app (clone or sandbox), no contract exists yet",
 	"git_webhook_secret_grace.go:Router.clearOldWebhookSecret":    "reviewed safe: empties only the previous webhook secret and its deadline in the git source's own secret namespace, never an app env key",
 	"platform_import.go:importApplier.CreateApp":                  "creates a new app, no contract exists yet",
 	"recently_deleted.go:Router.restoreDeletedApp":                "re-creates a deleted app whose contract was removed with it",
@@ -100,6 +112,7 @@ func TestEveryEnvWritingFunctionIsGuardedOrExempt(t *testing.T) {
 				if !ok {
 					return true
 				}
+				writes = writes || isWrappedSaveCall(call)
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
 					writes = writes || isEnvWriteCall(sel.Sel.Name, call.Args)
 					guarded = guarded || envContractGuardCalls[sel.Sel.Name]

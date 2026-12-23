@@ -11,6 +11,7 @@ import { RedisValuePanel } from './RedisValuePanel'
 import { cn } from '@/lib/utils'
 import { useRedisKey, useRedisKeys } from '../../queries/databaseViewer'
 import type { RedisKey } from '../../types/databaseViewer'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Read-only key browser for Redis-compatible engines. Pages through SCAN
 // server-side; nothing here can write.
@@ -159,7 +160,10 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
                       setSelected(k.key)
                     }}
                   >
-                    <span className="truncate font-mono text-xs">{k.key}</span>
+                    <span className="truncate font-mono text-xs">
+                      <ClipReveal text={k.key} />
+                      {k.key}
+                    </span>
                     <Badge variant="muted">{k.type}</Badge>
                   </button>
                 </li>

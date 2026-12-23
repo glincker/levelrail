@@ -57,7 +57,7 @@ export function AgentTokenStep({
           {AGENT_PRESETS.map((p) => (
             <label
               key={p.id}
-              className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-state-accent has-checked:bg-state-selected has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input
                 type="radio"

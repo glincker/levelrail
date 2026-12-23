@@ -6,6 +6,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DomainsTable } from './DomainsTable'
 import domainsEn from '../locales/en/domains.json'
+import domainProxyEn from '../locales/en/domainProxy.json'
 import httpsEn from '../locales/en/https.json'
 import type { Domain } from '../queries/domains'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -35,7 +36,9 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['domains', 'https'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn, https: httpsEn } },
+  resources: {
+    en: { domains: domainsEn, domainProxy: domainProxyEn, https: httpsEn },
+  },
   interpolation: { escapeValue: false },
 })
 

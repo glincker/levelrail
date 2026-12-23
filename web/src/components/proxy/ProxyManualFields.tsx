@@ -27,7 +27,7 @@ function Field({
   error: ManualErrorKey | undefined
   onChange: (name: ManualFieldName, v: string) => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const id = useId()
   const hintId = `${id}-hint`
   return (
@@ -70,7 +70,7 @@ export function ProxyManualFields({
   onSave: (settings: ProxySettings) => void
   onRecheck: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const defaults = manualDefaults(kind)
   const [fields, setFields] = useState<ManualFields>({
     container: base.container || defaults.container,

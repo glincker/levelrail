@@ -122,7 +122,7 @@ export function ExplorerLoading({
   }
   return (
     <div className="space-y-2" role="status" aria-live="polite">
-      <Skeleton className="h-64 w-full" />
+      <Skeleton className="h-24 w-full @md:h-40" />
       <p className="text-xs text-muted-foreground">
         {t('viewer.states.loading')}
       </p>

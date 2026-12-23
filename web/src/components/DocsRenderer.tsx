@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import {
   useEffect,
   useMemo,
@@ -136,17 +137,14 @@ export function DocsRenderer({
       pre.classList.add('group')
       btn.addEventListener('click', () => {
         const code = pre.querySelector('code')?.textContent ?? pre.textContent
-        void navigator.clipboard
-          .writeText((code ?? '').trim())
-          .then(() => {
-            btn.textContent = copiedLabel
-            timers.push(
-              window.setTimeout(() => {
-                btn.textContent = copyLabel
-              }, 1500),
-            )
-          })
-          .catch(() => undefined)
+        void copyText((code ?? '').trim(), () => {
+          btn.textContent = copiedLabel
+          timers.push(
+            window.setTimeout(() => {
+              btn.textContent = copyLabel
+            }, 1500),
+          )
+        })
       })
       pre.appendChild(btn)
     }

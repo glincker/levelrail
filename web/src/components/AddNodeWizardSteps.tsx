@@ -1,15 +1,15 @@
-import {
-  ArrowLeftGlassIcon,
-  CircleCheckGlassIcon,
-  CircleXGlassIcon,
-} from '@thesvg/ui-react'
-import { DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
+import { ModalFooter } from '@/components/ui/modal-shell'
+import { StepHeader } from './addNode/WizardShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { StatusPill } from './kit/StatusPill'
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import type { NodeProvisionStatus } from '../types/nodeProvision'
 import type { SSHNodeProvisionStatus } from '../types/nodeSSHProvision'
+import { useTranslation } from 'react-i18next'
+import { CodeBlock } from '@/components/ui/code-block'
+import { sshFailureHint, type SSHTarget } from '../lib/sshFailureHint'
 
 // Shared step chrome for AddNodeWizard.tsx's own region/size/details/
 // confirm steps: a back arrow in the title, scrollable body, one
@@ -21,7 +21,7 @@ export function StepShell({
   onContinue,
   continueDisabled,
   continueReason,
-  continueLabel = 'Continue',
+  continueLabel,
   children,
 }: {
   title: string
@@ -33,41 +33,38 @@ export function StepShell({
   continueLabel?: string
   children: React.ReactNode
 }) {
+  const { t } = useTranslation('nodes')
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onBack}
-            aria-label="Back"
-          >
-            <ArrowLeftGlassIcon size="1.4em" />
-          </Button>
-          {title}
-        </DialogTitle>
-      </DialogHeader>
+      <StepHeader title={title} />
       <div className="space-y-4">{children}</div>
-      <DialogFooter>
+      <ModalFooter
+        status={
+          <Button type="button" variant="ghost" onClick={onBack}>
+            {t('wizard.cloud.back')}
+          </Button>
+        }
+      >
         <WizardStepFooter
           canContinue={!continueDisabled}
           reason={continueDisabled ? continueReason : undefined}
           onContinue={onContinue}
-          continueLabel={continueLabel}
+          continueLabel={continueLabel ?? t('wizard.cloud.continue')}
           reasonId="add-node-continue-reason"
         />
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }
 
-const PROGRESS_STAGES: { status: NodeProvisionStatus; label: string }[] = [
-  { status: 'creating', label: 'Creating server' },
-  { status: 'booting', label: 'Booting' },
-  { status: 'enrolling', label: 'Enrolling' },
-  { status: 'ready', label: 'Ready' },
+const PROGRESS_STAGES: {
+  status: NodeProvisionStatus
+  stage: 'creating' | 'booting' | 'enrolling' | 'ready'
+}[] = [
+  { status: 'creating', stage: 'creating' },
+  { status: 'booting', stage: 'booting' },
+  { status: 'enrolling', stage: 'enrolling' },
+  { status: 'ready', stage: 'ready' },
 ]
 
 export function ProvisionProgress({
@@ -77,12 +74,13 @@ export function ProvisionProgress({
   status: NodeProvisionStatus | undefined
   failureReason: string | undefined
 }) {
+  const { t } = useTranslation('nodes')
   if (status === 'failed') {
     return (
       <Alert variant="destructive">
         <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
         <AlertDescription>
-          {failureReason ?? 'The provision failed.'}
+          {failureReason ?? t('wizard.cloud.provisionFailed')}
         </AlertDescription>
       </Alert>
     )
@@ -99,7 +97,7 @@ export function ProvisionProgress({
               <CircleCheckGlassIcon className="size-5 text-tone-success" />
             ) : (
               <span
-                className={`size-4 rounded-full border ${active ? 'border-primary' : 'border-border'}`}
+                className={`size-4 rounded-full ring-1 ring-inset ${active ? 'ring-state-accent/60' : 'ring-foreground/15'}`}
               />
             )}
             <span
@@ -107,10 +105,15 @@ export function ProvisionProgress({
                 done || active ? 'text-foreground' : 'text-muted-foreground'
               }
             >
-              {stage.label}
+              {t(`wizard.cloud.stage.${stage.stage}`)}
             </span>
             {active ? (
-              <StatusPill tone="info" label="in progress" live size="sm" />
+              <StatusPill
+                tone="info"
+                label={t('wizard.cloud.inProgress')}
+                live
+                size="sm"
+              />
             ) : null}
           </li>
         )
@@ -119,14 +122,16 @@ export function ProvisionProgress({
   )
 }
 
-const SSH_PROGRESS_STAGES: { status: SSHNodeProvisionStatus; label: string }[] =
-  [
-    { status: 'connecting', label: 'Connecting' },
-    { status: 'detecting', label: 'Detecting the host' },
-    { status: 'installing', label: 'Installing the agent' },
-    { status: 'enrolling', label: 'Enrolling' },
-    { status: 'ready', label: 'Ready' },
-  ]
+const SSH_PROGRESS_STAGES: {
+  status: SSHNodeProvisionStatus
+  stage: 'connecting' | 'detecting' | 'installing' | 'enrolling' | 'ready'
+}[] = [
+  { status: 'connecting', stage: 'connecting' },
+  { status: 'detecting', stage: 'detecting' },
+  { status: 'installing', stage: 'installing' },
+  { status: 'enrolling', stage: 'enrolling' },
+  { status: 'ready', stage: 'ready' },
+]
 
 // SSHProvisionProgress is ProvisionProgress's SSH-path counterpart: a
 // different status vocabulary (SSHNodeProvisionStatus has no cloud
@@ -141,22 +146,20 @@ export function SSHProvisionProgress({
   detectedArch,
   log,
   failureReason,
+  target,
 }: {
   status: SSHNodeProvisionStatus | undefined
   detectedOS: string | undefined
   detectedArch: string | undefined
   log: string | undefined
   failureReason: string | undefined
+  target?: SSHTarget
 }) {
+  const { t } = useTranslation('nodes')
   if (status === 'failed') {
     return (
       <div className="space-y-3">
-        <Alert variant="destructive">
-          <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
-          <AlertDescription>
-            {failureReason ?? 'The provision failed.'}
-          </AlertDescription>
-        </Alert>
+        <SSHFailureNotice reason={failureReason} target={target} />
         {log ? <SSHProvisionLog log={log} /> : null}
       </div>
     )
@@ -174,7 +177,7 @@ export function SSHProvisionProgress({
                 <CircleCheckGlassIcon className="size-5 text-tone-success" />
               ) : (
                 <span
-                  className={`size-4 rounded-full border ${active ? 'border-primary' : 'border-border'}`}
+                  className={`size-4 rounded-full ring-1 ring-inset ${active ? 'ring-state-accent/60' : 'ring-foreground/15'}`}
                 />
               )}
               <span
@@ -182,10 +185,15 @@ export function SSHProvisionProgress({
                   done || active ? 'text-foreground' : 'text-muted-foreground'
                 }
               >
-                {stage.label}
+                {t(`wizard.ssh.stage.${stage.stage}`)}
               </span>
               {active ? (
-                <StatusPill tone="info" label="in progress" live size="sm" />
+                <StatusPill
+                  tone="info"
+                  label={t('wizard.ssh.inProgress')}
+                  live
+                  size="sm"
+                />
               ) : null}
             </li>
           )
@@ -193,7 +201,7 @@ export function SSHProvisionProgress({
       </ol>
       {detectedOS ? (
         <p className="text-xs text-muted-foreground">
-          Detected{' '}
+          {t('wizard.ssh.detected')}{' '}
           <span className="font-mono text-foreground">{detectedOS}</span>
           {detectedArch ? ` (${detectedArch})` : null}
         </p>
@@ -205,8 +213,43 @@ export function SSHProvisionProgress({
 
 function SSHProvisionLog({ log }: { log: string }) {
   return (
-    <pre className="max-h-40 overflow-y-auto rounded-lg border border-border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
+    <pre className="max-h-40 overflow-y-auto rounded-lg bg-muted/40 p-2 ring-1 ring-foreground/10 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
       {log}
     </pre>
+  )
+}
+
+// Plain words first, the raw reason underneath, and one command to check it.
+function SSHFailureNotice({
+  reason,
+  target,
+}: {
+  reason: string | undefined
+  target?: SSHTarget
+}) {
+  const { t } = useTranslation('nodes')
+  const hint = sshFailureHint(reason, target)
+  return (
+    <Alert variant="destructive">
+      <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
+      <AlertDescription className="space-y-2">
+        <p>
+          {hint
+            ? t(`sshFailure.${hint.kind}`)
+            : (reason ?? t('sshFailure.fallback'))}
+        </p>
+        {hint && reason ? (
+          <p className="break-words font-mono text-xs text-muted-foreground">
+            {reason}
+          </p>
+        ) : null}
+        {hint?.command ? (
+          <>
+            <p className="text-xs">{t('sshFailure.tryCommand')}</p>
+            <CodeBlock code={hint.command} wrap wrapToggle={false} />
+          </>
+        ) : null}
+      </AlertDescription>
+    </Alert>
   )
 }

@@ -32,6 +32,7 @@ const (
 	RetentionDeployAttempts  RetentionTable = "deploy_attempts"
 	RetentionNodeStatus      RetentionTable = "node_status_events"
 	RetentionNodeSecurity    RetentionTable = "node_security_events"
+	RetentionSpendEvents     RetentionTable = "spend_budget_events"
 
 	RetentionMCPOAuthRequests RetentionTable = "mcp_oauth_requests"
 	RetentionMCPOAuthRefresh  RetentionTable = "mcp_oauth_refresh"
@@ -271,6 +272,12 @@ var retentionTables = map[RetentionTable]retentionSpec{
 		stats:       `SELECT COUNT(*), COALESCE(CAST(MIN(last_at) AS TEXT), '') FROM node_security_events`,
 		countOlder:  `SELECT COUNT(*) FROM node_security_events WHERE last_at < ?`,
 		deleteOlder: `DELETE FROM node_security_events WHERE id IN (SELECT id FROM node_security_events WHERE last_at < ? LIMIT ?)`,
+	},
+	RetentionSpendEvents: {
+		arg: argRFC3339Nano, parse: parseDriverTime,
+		stats:       `SELECT COUNT(*), COALESCE(MIN(created_at), '') FROM spend_budget_events`,
+		countOlder:  `SELECT COUNT(*) FROM spend_budget_events WHERE created_at < ?`,
+		deleteOlder: `DELETE FROM spend_budget_events WHERE id IN (SELECT id FROM spend_budget_events WHERE created_at < ? LIMIT ?)`,
 	},
 	RetentionStatusIncidents: {
 		arg: argRFC3339Nano, parse: parseDriverTime,

@@ -7,6 +7,7 @@ import {
 import type { DeployStage } from '../lib/deployStages'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { cn } from '@/lib/utils'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 export interface StageTab {
   id: string
@@ -34,12 +35,10 @@ function StageIcon({ stage }: { stage?: DeployStage }) {
       )
     case 'running':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={cn(
-            cls,
-            'animate-spin text-info motion-reduce:animate-none',
-          )}
+          className={cn(cls, 'lr-spin text-info motion-reduce:animate-none')}
         />
       )
     default:

@@ -2,6 +2,7 @@ package sshprovision
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
@@ -215,10 +217,7 @@ func (p *Provisioner) installAgent(ctx context.Context, client *ssh.Client, para
 	}
 	onLine("wrote agent environment file")
 
-	agentImage := params.AgentImage
-	if agentImage == "" {
-		agentImage = n.defaultImage()
-	}
+	agentImage := n.agentImage(params.AgentImage)
 	unit := renderAgentUnit(n, agentImage, meshRunFlags(params.MeshEnabled), params.MirrorFallbacks)
 	if err := p.writeRemoteFile(ctx, client, n.unitPath(), unit, "644"); err != nil {
 		return fmt.Errorf("write agent systemd unit: %w", err)
@@ -272,6 +271,12 @@ func (n agentNames) unitPath() string {
 // defaultImage is the fallback for a caller that leaves InstallParams.AgentImage empty.
 func (n agentNames) defaultImage() string { return "ghcr.io/glincker/" + n.name + ":edge" }
 
+// agentImage pins the chosen image, since the API always passes the mirrored default as the override.
+// PinAgent leaves foreign or already pinned refs alone, so an operator's own pin survives.
+func (n agentNames) agentImage(override string) string {
+	return registrypin.PinAgent(cmp.Or(override, n.defaultImage()), n.name)
+}
+
 // dataDirCmd creates the identity directory root-owned: the agent container runs as root.
 func (n agentNames) dataDirCmd() string {
 	d := n.dataDir()
@@ -279,7 +284,7 @@ func (n agentNames) dataDirCmd() string {
 }
 
 func renderAgentUnit(n agentNames, image, meshFlags string, fallbacks []string) string {
-	return fmt.Sprintf(agentUnitTemplate, image, meshFlags, n.name, n.envPath(), n.dataDir(), n.display, registrymirror.PullLine(image, fallbacks))
+	return fmt.Sprintf(agentUnitTemplate, registrymirror.RunRef(image), meshFlags, n.name, n.envPath(), n.dataDir(), n.display, registrymirror.PullLine(image, fallbacks))
 }
 
 const agentUnitTemplate = `[Unit]

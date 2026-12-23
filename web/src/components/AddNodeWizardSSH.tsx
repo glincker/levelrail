@@ -1,18 +1,17 @@
+import { WizardStepFooter } from './kit/WizardStepFooter'
+import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { AddNodeDone } from './addNode/AddNodeDone'
+import { MapReturnContext } from './addNode/mapReturn'
+import { StepHeader, useFocusStepTitle } from './addNode/WizardShell'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeftGlassIcon,
   KeyGlassIcon,
   ShieldCheckGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -54,6 +53,7 @@ export function SSHEnrollFields({
 }) {
   const { t } = useTranslation('nodes')
   const [phase, setPhase] = useState<Phase>('target')
+  useFocusStepTitle(phase)
   const [host, setHost] = useState(initialHost)
   const [port, setPort] = useState('22')
   const [hostKeys, setHostKeys] = useState<SSHHostKey[]>([])
@@ -70,6 +70,8 @@ export function SSHEnrollFields({
     () => `${window.location.hostname}:9443`,
   )
   const [provisionId, setProvisionId] = useState<string | null>(null)
+
+  const map = useContext(MapReturnContext)
 
   const preflight = usePreflightSSHNodeProvision()
   const createProvision = useCreateSSHNodeProvision()
@@ -89,58 +91,42 @@ export function SSHEnrollFields({
     const status = provision.data?.status
     return (
       <>
-        <DialogHeader>
-          <DialogTitle>Connecting over SSH</DialogTitle>
-          <DialogDescription>
-            This can take a few minutes: connecting, detecting the remote host,
-            installing Docker if needed, then enrolling with this control plane.
-          </DialogDescription>
-        </DialogHeader>
+        <StepHeader
+          title={t('wizard.ssh.title')}
+          description={t('wizard.ssh.progressBody')}
+        />
         <SSHProvisionProgress
           status={status}
           detectedOS={provision.data?.detected_os}
           detectedArch={provision.data?.detected_arch}
           log={provision.data?.log}
           failureReason={provision.data?.failure_reason}
+          target={{ host: host.trim(), user: username.trim(), port }}
         />
-        <DialogFooter>
+        <ModalFooter>
           {status === 'ready' ? (
-            <Button type="button" onClick={onDone}>
-              Done
-            </Button>
+            <AddNodeDone nodeId={provision.data?.node_id} onClose={onDone} />
           ) : status === 'failed' ? (
             <Button type="button" variant="outline" onClick={backToTarget}>
-              Try again
+              {t('wizard.ssh.tryAgain')}
             </Button>
           ) : (
             <Button type="button" variant="outline" onClick={onDone}>
-              Close (keeps provisioning)
+              {t('wizard.ssh.closeKeepsProvisioning')}
             </Button>
           )}
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
 
   const header = (
-    <DialogHeader>
-      <DialogTitle className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={phase === 'target' ? onBack : backToTarget}
-          aria-label="Back"
-        >
-          <ArrowLeftGlassIcon size="1.4em" />
-        </Button>
-        {phase === 'verify' ? t('sshVerify.title') : 'Connect over SSH'}
-      </DialogTitle>
-      <DialogDescription>
-        Adopts a machine you already have by installing the node agent over SSH.
-        The credential is used once for this install and never stored.
-      </DialogDescription>
-    </DialogHeader>
+    <StepHeader
+      title={
+        phase === 'verify' ? t('sshVerify.title') : t('wizard.ssh.connectTitle')
+      }
+      description={t('wizard.ssh.header')}
+    />
   )
 
   if (phase === 'target') {
@@ -150,7 +136,7 @@ export function SSHEnrollFields({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="ssh-host">Host</FieldLabel>
+              <FieldLabel htmlFor="ssh-host">{t('wizard.ssh.host')}</FieldLabel>
               <Input
                 id="ssh-host"
                 value={host}
@@ -160,7 +146,7 @@ export function SSHEnrollFields({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="ssh-port">Port</FieldLabel>
+              <FieldLabel htmlFor="ssh-port">{t('wizard.ssh.port')}</FieldLabel>
               <Input
                 id="ssh-port"
                 value={port}
@@ -172,16 +158,23 @@ export function SSHEnrollFields({
           {preflight.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
-                className="text-tone-warning"
+                className="text-destructive"
                 size="1.7em"
               />
               <AlertDescription>{preflight.error.message}</AlertDescription>
             </Alert>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter
+          status={
+            <Button type="button" variant="ghost" onClick={onBack}>
+              {t('wizard.ssh.back')}
+            </Button>
+          }
+        >
           <Button
             type="button"
+
             disabled={host.trim() === '' || preflight.isPending}
             onClick={() => {
               preflight.mutate(
@@ -201,7 +194,7 @@ export function SSHEnrollFields({
               ? t('sshVerify.verifying')
               : t('sshVerify.verifyButton')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -210,7 +203,7 @@ export function SSHEnrollFields({
     return (
       <>
         {header}
-        <div className="max-h-[60vh] overflow-y-auto pr-1">
+        <div>
           <SSHHostKeyVerify
             host={host.trim()}
             port={portNumber}
@@ -221,15 +214,22 @@ export function SSHEnrollFields({
             onConfirmedChange={setConfirmed}
           />
         </div>
-        <DialogFooter>
+        <ModalFooter
+          status={
+            <Button type="button" variant="ghost" onClick={backToTarget}>
+              {t('wizard.ssh.back')}
+            </Button>
+          }
+        >
           <Button
             type="button"
+
             disabled={!confirmed || fingerprint === ''}
             onClick={() => setPhase('form')}
           >
             {t('sshVerify.continue')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -249,8 +249,8 @@ export function SSHEnrollFields({
   return (
     <>
       {header}
-      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-        <div className="flex items-center gap-2 rounded-lg border border-border p-2 text-xs">
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 rounded-lg bg-muted/40 p-2 text-xs ring-1 ring-foreground/10">
           <ShieldCheckGlassIcon className="size-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1 font-mono break-all">
             {host.trim()}:{portNumber}{' '}
@@ -269,7 +269,9 @@ export function SSHEnrollFields({
           </Button>
         </div>
         <Field>
-          <FieldLabel htmlFor="ssh-username">Username</FieldLabel>
+          <FieldLabel htmlFor="ssh-username">
+            {t('wizard.ssh.username')}
+          </FieldLabel>
           <Input
             id="ssh-username"
             value={username}
@@ -284,10 +286,13 @@ export function SSHEnrollFields({
             onClick={() => setAuthMethod('key')}
             aria-pressed={authMethod === 'key'}
             data-selected={authMethod === 'key'}
-            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
+            className={optionCardClass(
+              authMethod === 'key',
+              'flex flex-1 items-center justify-center gap-2 p-2 text-sm',
+            )}
           >
             <KeyGlassIcon className="size-5" />
-            Private key
+            {t('wizard.ssh.privateKey')}
             {authMethod === 'key' ? (
               <LiftCheck className="top-1.5 right-1.5" />
             ) : null}
@@ -297,10 +302,13 @@ export function SSHEnrollFields({
             onClick={() => setAuthMethod('password')}
             aria-pressed={authMethod === 'password'}
             data-selected={authMethod === 'password'}
-            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
+            className={optionCardClass(
+              authMethod === 'password',
+              'flex flex-1 items-center justify-center gap-2 p-2 text-sm',
+            )}
           >
             <KeyGlassIcon className="size-5" />
-            Password
+            {t('wizard.ssh.password')}
             {authMethod === 'password' ? (
               <LiftCheck className="top-1.5 right-1.5" />
             ) : null}
@@ -309,7 +317,9 @@ export function SSHEnrollFields({
         {authMethod === 'key' ? (
           <>
             <Field>
-              <FieldLabel htmlFor="ssh-key">Private key</FieldLabel>
+              <FieldLabel htmlFor="ssh-key">
+                {t('wizard.ssh.privateKey')}
+              </FieldLabel>
               <Textarea
                 id="ssh-key"
                 value={privateKey}
@@ -318,13 +328,12 @@ export function SSHEnrollFields({
                 className="min-h-28 font-mono text-xs"
               />
               <FieldDescription>
-                Sent once over this same authenticated connection and never
-                stored.
+                {t('wizard.ssh.credentialHint')}
               </FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="ssh-passphrase">
-                Passphrase (optional)
+                {t('wizard.ssh.passphrase')}
               </FieldLabel>
               <Input
                 id="ssh-passphrase"
@@ -336,7 +345,9 @@ export function SSHEnrollFields({
           </>
         ) : (
           <Field>
-            <FieldLabel htmlFor="ssh-password">Password</FieldLabel>
+            <FieldLabel htmlFor="ssh-password">
+              {t('wizard.ssh.password')}
+            </FieldLabel>
             <Input
               id="ssh-password"
               type="password"
@@ -344,13 +355,12 @@ export function SSHEnrollFields({
               onChange={(e) => setPassword(e.target.value)}
             />
             <FieldDescription>
-              Sent once over this same authenticated connection and never
-              stored.
+              {t('wizard.ssh.credentialHint')}
             </FieldDescription>
           </Field>
         )}
         <Field>
-          <FieldLabel htmlFor="ssh-name">Name</FieldLabel>
+          <FieldLabel htmlFor="ssh-name">{t('wizard.ssh.name')}</FieldLabel>
           <Input
             id="ssh-name"
             value={name}
@@ -358,12 +368,10 @@ export function SSHEnrollFields({
             placeholder="home-server"
             className="font-mono text-xs"
           />
-          <FieldDescription>
-            Lowercase letters, digits and hyphens only.
-          </FieldDescription>
+          <FieldDescription>{t('wizard.ssh.nameHint')}</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="ssh-role">Role</FieldLabel>
+          <FieldLabel htmlFor="ssh-role">{t('wizard.ssh.role')}</FieldLabel>
           <Select
             value={role}
             onValueChange={(v) =>
@@ -374,13 +382,17 @@ export function SSHEnrollFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="general">General</SelectItem>
-              <SelectItem value="build">Build</SelectItem>
+              <SelectItem value="general">
+                {t('wizard.ssh.roleGeneral')}
+              </SelectItem>
+              <SelectItem value="build">{t('wizard.ssh.roleBuild')}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
         <Field>
-          <FieldLabel htmlFor="ssh-cp-addr">Control plane address</FieldLabel>
+          <FieldLabel htmlFor="ssh-cp-addr">
+            {t('wizard.ssh.controlPlane')}
+          </FieldLabel>
           <Input
             id="ssh-cp-addr"
             value={controlPlaneAddr}
@@ -388,56 +400,71 @@ export function SSHEnrollFields({
             className="font-mono text-xs"
           />
           <FieldDescription>
-            Host and port the adopted machine dials to reach this control plane,
-            port 9443 by default.
+            {t('wizard.ssh.controlPlaneHint')}
           </FieldDescription>
         </Field>
         {createProvision.isError ? (
           <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
+            <TriangleAlertGlassIcon className="text-destructive" size="1.7em" />
             <AlertDescription>{createProvision.error.message}</AlertDescription>
           </Alert>
         ) : null}
       </div>
-      <DialogFooter>
-        <Button
-          type="button"
-          disabled={!formValid || createProvision.isPending}
-          onClick={() => {
-            const auth =
-              authMethod === 'key'
-                ? {
-                    type: 'key' as const,
-                    private_key: privateKey,
-                    ...(passphrase ? { passphrase } : {}),
-                  }
-                : { type: 'password' as const, password }
-            createProvision.mutate(
-              {
-                host: host.trim(),
-                port: portNumber,
-                username,
-                auth,
-                name,
-                role,
-                control_plane_addr: controlPlaneAddr,
-                host_key_fingerprint: fingerprint,
-              },
-              {
-                onSuccess: (created) => {
-                  setProvisionId(created.id)
-                  setPhase('progress')
+      <ModalFooter
+        status={
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setPhase('verify')}
+          >
+            {t('wizard.ssh.back')}
+          </Button>
+        }
+      >
+        <div className="min-w-0">
+          <WizardStepFooter
+            canContinue={formValid}
+            pending={createProvision.isPending}
+            reason={t('wizard.ssh.fillIn')}
+            reasonId="ssh-connect-reason"
+            continueLabel={
+              createProvision.isPending
+                ? t('wizard.ssh.connecting')
+                : t('wizard.ssh.connectAction')
+            }
+            onContinue={() => {
+              const auth =
+                authMethod === 'key'
+                  ? {
+                      type: 'key' as const,
+                      private_key: privateKey,
+                      ...(passphrase ? { passphrase } : {}),
+                    }
+                  : { type: 'password' as const, password }
+              createProvision.mutate(
+                {
+                  host: host.trim(),
+                  port: portNumber,
+                  username,
+                  auth,
+                  name,
+                  role,
+                  control_plane_addr: controlPlaneAddr,
+                  host_key_fingerprint: fingerprint,
                 },
-              },
-            )
-          }}
-        >
-          {createProvision.isPending ? 'Connecting...' : 'Connect'}
-        </Button>
-      </DialogFooter>
+                {
+                  onSuccess: (created) => {
+                    setProvisionId(created.id)
+                    // Closing mid provisioning still marks it on the map.
+                    map?.arrive(name)
+                    setPhase('progress')
+                  },
+                },
+              )
+            }}
+          />
+        </div>
+      </ModalFooter>
     </>
   )
 }

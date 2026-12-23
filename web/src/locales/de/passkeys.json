@@ -4,18 +4,12 @@
     "description": "Melden Sie sich mit Touch ID, Windows Hello, Ihrem Smartphone oder einem Sicherheitsschlüssel statt mit einem Passwort an.",
     "statusEnabled_one": "Die Anmeldung per Passkey ist aktiv, {{count}} Passkey registriert",
     "statusEnabled_other": "Die Anmeldung per Passkey ist aktiv, {{count}} Passkeys registriert",
-    "statusOff": "Die Anmeldung per Passkey ist aus, bis Sie einen Passkey hinzufügen",
     "retry": "Erneut versuchen",
     "add": "Passkey hinzufügen",
     "test": "Anmeldung testen",
     "testing": "Warten auf Ihren Passkey...",
     "testOk": "Passkey verifiziert. Sonst hat sich nichts geändert.",
     "testFailedTitle": "Der Passkey-Test wurde nicht bestanden"
-  },
-  "empty": {
-    "title": "Noch keine Passkeys",
-    "body": "Passkeys sind resistent gegen Phishing, schneller als ein Passwort und bleiben auf Ihrem Gerät oder in Ihrem Passwortmanager. Fügen Sie einen hinzu, um sich per Berührung oder Blick anzumelden.",
-    "action": "Ersten Passkey hinzufügen"
   },
   "nudge": {
     "backupTitle": "Einen zweiten Passkey als Backup hinzufügen",
@@ -98,5 +92,21 @@
     "lastMethod": "Dies ist Ihre einzige Möglichkeit zur Anmeldung. Fügen Sie zuerst einen weiteren Passkey, ein Passwort oder Zwei-Faktor hinzu.",
     "network": "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "unknown": "Die Passkey-Anfrage ist fehlgeschlagen. Versuchen Sie es erneut."
+  },
+  "blocked": {
+    "title": "Passkeys funktionieren hier noch nicht",
+    "no_url": "Es ist keine Dashboard-URL festgelegt. Passkeys sind an diese Adresse gebunden.",
+    "ip_address": "Die Dashboard-URL ist eine IP-Adresse. Passkeys brauchen einen Domainnamen.",
+    "invalid": "Die Dashboard-URL kann nicht für Passkeys verwendet werden. Prüfe die Adresse.",
+    "other_host": "Passkeys sind an {{rpId}} gebunden, diese Seite ist aber auf {{host}} geöffnet. Öffne das Dashboard auf {{rpId}}.",
+    "insecure": "Diese Seite läuft nicht über https. Öffne das Dashboard über https, um Passkeys zu nutzen.",
+    "link": "Einstellungen zur Dashboard-URL"
+  },
+  "urlChange": {
+    "title": "Registrierte Passkeys funktionieren dann nicht mehr",
+    "body": "Alle Passkeys auf diesem Server bleiben an die alte Adresse gebunden. Nach der Änderung müssen sie unter der neuen erneut hinzugefügt werden.",
+    "fallback": "Stelle sicher, dass sich jedes Konto anders anmelden kann, zum Beispiel mit einem Passwort.",
+    "confirm": "Trotzdem speichern",
+    "cancel": "Abbrechen"
   }
 }

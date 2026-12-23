@@ -30,5 +30,15 @@
   "moved": "项目“{{name}}”已移动。",
   "noTeams": "还没有团队。请先在设置中创建。",
   "teamLabel": "团队：",
-  "teamNone": "无"
+  "teamNone": "无",
+  "activityTitle": "项目动态",
+  "activityEmpty": "此项目最近没有变更。",
+  "activityEmptyAction": "打开应用",
+  "activityFilter": "筛选动态",
+  "activityAll": "全部",
+  "activityDeploys": "部署",
+  "activityConfig": "配置",
+  "activityMore": "加载更多",
+  "activityError": "无法加载动态。",
+  "activityLoading": "正在加载动态"
 }

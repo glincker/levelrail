@@ -58,6 +58,9 @@ type Entry struct {
 	Changelog         string   `json:"changelog"`
 	MinVersion        string   `json:"min_version"`
 	Screenshots       []string `json:"screenshots"`
+	// Links and Scopes are optional provider dialog data, mirrored from the manifest.
+	Links  ProviderLinks `json:"links"`
+	Scopes []string      `json:"scopes,omitempty"`
 }
 
 // Index is the signed catalog payload. Sequence only ever grows.
@@ -258,6 +261,9 @@ func (e *Entry) validateLists() error {
 			return fmt.Errorf("screenshot: %w", err)
 		}
 	}
+	if err := validateProviderDisplay("", e.Links, e.Scopes, e.OutboundHosts); err != nil {
+		return err
+	}
 	if e.Categories == nil {
 		e.Categories = []string{}
 	}
@@ -292,6 +298,7 @@ func BuildEntry(manifestRaw []byte, manifestURL, signature string, pub ed25519.P
 	}
 	meta.ID, meta.Version, meta.Publisher = man.Name, man.Version, man.Publisher
 	meta.PublisherKeyID, meta.Abilities, meta.OutboundHosts = keyID, man.Abilities, man.OutboundHosts
+	meta.Links, meta.Scopes = man.Links, man.Scopes
 	meta.Digest, meta.ManifestURL, meta.ManifestSignature = man.Digest(), manifestURL, strings.TrimSpace(signature)
 	if meta.Name == "" {
 		meta.Name = man.Name

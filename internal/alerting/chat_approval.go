@@ -177,7 +177,7 @@ func (d *DeployDispatcher) SendApprovalRequest(ctx context.Context, c Notificati
 	recordTimedDelivery(ctx, d.db, d.logger, c.ID, "deploy-approval-requested", sendErr, time.Since(started))
 	if sendErr != nil {
 		d.logger.Error("alerting: send deploy approval request failed",
-			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", sendErr.Error()))
+			slog.String("channel_id", c.ID), slog.String("approval_id", info.ApprovalID), slog.String("error", RedactDeliveryError(sendErr.Error())))
 	}
 	return sendErr
 }

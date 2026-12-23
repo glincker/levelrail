@@ -1,0 +1,27 @@
+{
+  "badge": "Plugin",
+  "install": "Install",
+  "enable": "Enable",
+  "hint": {
+    "available": "Install this provider plugin to use it here.",
+    "installed": "Installed but turned off. Enable it to use it here.",
+    "enabled": "Provider plugin, ready to use."
+  },
+  "done": {
+    "title": "Server ready",
+    "online": "Online",
+    "connecting": "Connecting",
+    "offline": "Offline",
+    "readyLine": "It can run apps now.",
+    "connectingLine": "Waiting for it to connect. This updates on its own.",
+    "back": "Back to map",
+    "open": "Open server",
+    "deploy": "Deploy to this server",
+    "deployWaiting": "Available once it is online.",
+    "deployingTo": "Deploying to {{name}}"
+  },
+  "picker": {
+    "more": "More providers",
+    "fewer": "Show fewer"
+  }
+}

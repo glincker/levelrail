@@ -74,6 +74,7 @@
     "unread_other": "{{count}} ungelesene Alarme"
   },
   "page": {
+    "stepUpReason": "Das Genehmigen eines Deploys für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
     "title": "Posteingang",
     "description": "Alarme, Freigabeanfragen und Fehler, die Sie betreffen, jeweils mit einer Aktion.",
     "kindFilter": "Nach Art filtern",
@@ -138,8 +139,34 @@
       "redeployLastGood": "Letzten guten Stand deployen",
       "confirmRedeploy": "Deployment bestätigen",
       "confirmRetry": "Wiederholen bestätigen",
-      "pendingApproval": "Das erneute Deployment von {{app}} wartet auf Freigabe."
-    }
+      "pendingApproval": "Das erneute Deployment von {{app}} wartet auf Freigabe.",
+      "ack": "Bestätigen",
+      "ackedShort": "Bestätigt",
+      "acked": "Alarm bestätigt.",
+      "ackFailed": "Bestätigen fehlgeschlagen. Nichts wurde geändert.",
+      "snooze": "1 Std. stummschalten",
+      "snoozedShort": "Stummgeschaltet",
+      "snoozed": "Alarm für 1 Stunde stummgeschaltet.",
+      "snoozeFailed": "Stummschalten fehlgeschlagen. Nichts wurde geändert.",
+      "snoozeReason": "Aus dem Posteingang stummgeschaltet",
+      "openApp": "App öffnen",
+      "fixRestart": "App neu starten",
+      "fixDeploy": "Deploy prüfen",
+      "fixCert": "Zertifikate öffnen",
+      "fixNode": "Server öffnen",
+      "fixAlerts": "Warnungen öffnen",
+      "fixConfirmTitle": "{{app}} neu starten?",
+      "fixConfirmBody": "{{app}} startet neu und ist kurz nicht erreichbar.",
+      "fixConfirmLabel": "Neu starten",
+      "fixRestarted": "{{app}} wird neu gestartet.",
+      "fixFailed": "{{app}} konnte nicht neu gestartet werden. Nichts wurde geändert.",
+      "causeAfterDeploy": "Gestartet nach Deploy {{ref}}, {{age}}",
+      "actions": "Aktionen: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Filter für {{name}} entfernen",
+    "filteredLoadMore": "Mehr laden",
+    "filteredMoreBody": "Bisher geladene Alarme enthalten nichts von dieser App. Ältere könnten passen."
   },
   "certCard": {
     "domain": "Domain",

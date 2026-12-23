@@ -27,6 +27,11 @@ describe('canvas draft storage', () => {
     expect(loadDraft('p1')).toBeNull()
   })
 
+  it('round trips the deploy note', () => {
+    saveDraft('p1', { ops, placements: {}, note: 'ship it' })
+    expect(loadDraft('p1')?.note).toBe('ship it')
+  })
+
   it('keeps a database draft with a blank version', () => {
     const db: DraftOp[] = [
       {

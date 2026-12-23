@@ -128,6 +128,10 @@ func TestBranchDeployPreviewDomainHost(t *testing.T) {
 	ctx := context.Background()
 	rt.runtimeSettings = runtimesettings.New(db, func(string) (string, bool) { return "", false })
 	setBranchDeployPolicy(t, rt, db, `{"mode":"all"}`)
+	// This test is about hosts; the default gate needs a master key this fixture does not have.
+	if err := db.SavePreviewAppSettings(ctx, store.PreviewAppSettings{AppName: "web", GateBasicAuth: false}); err != nil {
+		t.Fatal(err)
+	}
 
 	if rec := sendBranchPush(rt, secret, "refs/heads/pr-12", "sha1"); rec.Code != http.StatusOK {
 		t.Fatalf("off: %d", rec.Code)

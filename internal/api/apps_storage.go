@@ -24,6 +24,27 @@ type setAppStorageRequest struct {
 	StorageTargetID string `json:"storage_target_id"`
 }
 
+const borrowedKeyAppMessage = "this destination uses a saved connection, so the app would receive that account's own key; give the destination its own access key first"
+
+// refuseBorrowedKeyForApp stops an app from being handed a key borrowed from a connection: that key
+// can reach the whole account, and it would sit in the container's env.
+func (rt *Router) refuseBorrowedKeyForApp(w http.ResponseWriter, r *http.Request, targetID string) bool {
+	creds := rt.storageCreds()
+	if creds == nil {
+		return false
+	}
+	ref, err := creds.ConnectionRef(r.Context(), targetID)
+	if err != nil {
+		rt.internalError(w, "api: app storage: read destination connection failed", err, slog.String("id", targetID))
+		return true
+	}
+	if ref == "" {
+		return false
+	}
+	writeError(w, http.StatusBadRequest, borrowedKeyAppMessage)
+	return true
+}
+
 // handleSetAppStorage handles PUT /api/v1/apps/{name}/storage: attaches an
 // already-connected backup target (the same S3-compatible bucket
 // connection an operator may already use for a database's scheduled
@@ -59,11 +80,17 @@ func (rt *Router) handleSetAppStorage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
 		return
 	}
-	if _, err := rt.userBackupTarget(r.Context(), req.StorageTargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.callerBackupTarget(r, req.StorageTargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
 		return
 	} else if err != nil {
 		rt.internalError(w, "api: set app storage: look up backup target failed", err, slog.String("storage_target_id", req.StorageTargetID))
+		return
+	}
+	// Held through the attach, so the target cannot switch to a borrowed key after the check.
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
+	if rt.refuseBorrowedKeyForApp(w, r, req.StorageTargetID) {
 		return
 	}
 

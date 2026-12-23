@@ -111,7 +111,7 @@ function HistoryRow({
     <li
       className={cn(
         'border-l-2 py-2 pl-3',
-        item.acknowledged ? 'border-transparent' : 'border-primary',
+        item.acknowledged ? 'border-transparent' : 'border-state-accent',
       )}
     >
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">

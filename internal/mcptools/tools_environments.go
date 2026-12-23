@@ -33,7 +33,7 @@ func registerEnvironmentTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "clone_environment",
-		Description: "Clone an environment into the same project with a copy of every app. Domains and host ports are not copied; secrets stay empty unless copy_secret_values. Async.",
+		Description: "Clone an environment in its project with a copy of every app. Domains and host ports are not copied; secrets stay empty unless copy_secret_values. Async.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneEnvironmentInput) (*mcp.CallToolResult, apiclient.EnvironmentCloneResultResource, error) {
 		result, err := client.CloneEnvironment(ctx, in.EnvironmentID, apiclient.EnvironmentCloneRequest{
 			NewEnvironmentName: in.NewEnvironmentName,

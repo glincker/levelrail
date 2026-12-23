@@ -90,10 +90,7 @@
       "engine": "Ollama",
       "placement": "Este host",
       "status": "Pronto",
-      "gpuName": "GPU NVIDIA",
       "vram": "24 GiB de VRAM",
-      "gpuLabel": "Node com GPU",
-      "modelLabel": "Modelo",
       "cacheLabel": "Pesos em cache"
     }
   },
@@ -375,5 +372,36 @@
     "detachDescription": "O app deixa de receber as variáveis de {{model}} na próxima inicialização do contêiner e a chave é revogada.",
     "detached": "Modelo desconectado.",
     "detachFailed": "Não foi possível desconectar o modelo."
+  },
+  "keyReveal": {
+    "title": "Chave de API de “{{name}}”",
+    "description": "Copie esta chave agora. Ela não será exibida novamente; você pode rotacioná-la depois para obter uma nova.",
+    "copy": "Copiar",
+    "keyCopied": "Chave de API copiada.",
+    "baseUrlCopied": "URL base copiada.",
+    "tryIt": "Experimente",
+    "baseUrl": "URL base compatível com OpenAI:",
+    "noHostname": "Este modelo ainda não tem um nome de host público. Defina um domínio ao implantar, ou aponte APP_PUBLIC_HOST para um IP público para obter um sem configuração.",
+    "saved": "Salvei a chave"
+  },
+  "overview": {
+    "engine": "Engine",
+    "model": "Modelo",
+    "node": "Nó",
+    "compute": "Computação",
+    "gpu": "GPU",
+    "contextLength": "Tamanho do contexto",
+    "engineDefault": "padrão da engine",
+    "quantization": "Quantização",
+    "fromModel": "do modelo",
+    "endpoint": "Endpoint",
+    "copy": "Copiar",
+    "copyEndpoint": "Copiar URL do endpoint",
+    "endpointCopied": "URL do endpoint copiada.",
+    "copyCurl": "Copiar exemplo de curl",
+    "curlCopied": "Exemplo de curl copiado.",
+    "apiKeyHint": "Defina API_KEY com uma das chaves deste modelo (aba Chaves).",
+    "pending": "O endpoint aparece quando a engine estiver acessível.",
+    "deployed": "Implantado"
   }
 }

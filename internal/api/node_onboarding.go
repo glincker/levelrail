@@ -69,6 +69,9 @@ type nodeOnboardingResponse struct {
 	Domain     detectedDomain        `json:"domain"`
 	Checks     []nodepreflight.Check `json:"checks"`
 	Summary    nodepreflight.Summary `json:"summary"`
+	// Both are self-reported by the node: for wording and defaults only.
+	HostPlatform       *nodepreflight.HostPlatform       `json:"host_platform,omitempty"`
+	DockerCapabilities *nodepreflight.DockerCapabilities `json:"docker_capabilities,omitempty"`
 }
 
 // handleGetNodeOnboarding handles GET /api/v1/nodes/{id}/onboarding: the
@@ -105,6 +108,10 @@ func (rt *Router) handleGetNodeOnboarding(w http.ResponseWriter, r *http.Request
 		out.Stale = st.Stale(rt.nodeOnb.now())
 		c := st.Report.Cloud
 		out.Detected = &detectedDomain{Provider: c.Provider, Region: c.Region, Zone: c.Zone, InstanceID: c.InstanceID, Source: c.Source, MetadataDisabled: st.Report.Disabled}
+		if pf := st.Report.Facts.Platform; pf.Kind != "" {
+			out.HostPlatform = &pf
+		}
+		out.DockerCapabilities = st.Report.Facts.Docker
 		out.Checks = nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.nodeOnb.cfg)
 		out.Summary = nodepreflight.Summarize(out.Checks)
 		out.Stage = OnboardingStageReady
@@ -118,13 +125,13 @@ func (rt *Router) handleGetNodeOnboarding(w http.ResponseWriter, r *http.Request
 // RunNodeOnboarding applies each node's detected provider, region and zone
 // until ctx is done. It only fills values the operator has not set, so a
 // manual label always wins, and it re-checks every tick so a node that
-// enrolled before its first report is still labeled.
+// enrolled before its first report is still labeled. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunNodeOnboarding(ctx context.Context) {
 	if rt.nodeOnb == nil {
 		return
 	}
 	rt.syncDetectedDomains(ctx)
-	_ = footprint.Every(ctx, "node onboarding sync", envDurationOr(envOnboardingSyncInterval, defaultOnboardingSyncInterval), rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "node onboarding sync", envDurationOr(envOnboardingSyncInterval, defaultOnboardingSyncInterval), rt.logger, func(ctx context.Context) error {
 		rt.syncDetectedDomains(ctx)
 		return nil
 	})

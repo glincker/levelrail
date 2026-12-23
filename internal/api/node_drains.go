@@ -42,7 +42,7 @@ func (rt *Router) drainResource(r *http.Request, d store.NodeDrain) (nodeDrainRe
 		out.Blocked = []store.NodeDrainBlocked{}
 	}
 	for i := len(moves) - 1; i >= 0; i-- {
-		out.Moves = append(out.Moves, toNodeMoveResource(moves[i]))
+		out.Moves = append(out.Moves, rt.moveResource(moves[i]))
 	}
 	in := nodeinsight.DrainInput{Status: d.Status, Blocked: len(d.Blocked), StartedAt: d.StartedAt, UpdatedAt: d.UpdatedAt, StallAfter: rt.drainStallAfter(r.Context())}
 	for _, m := range moves {
@@ -57,7 +57,7 @@ func (rt *Router) drainResource(r *http.Request, d store.NodeDrain) (nodeDrainRe
 // each through a verified move. Returns 202 with the drain to poll.
 func (rt *Router) handleStartDrain(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	target := r.URL.Query().Get("target_node_id")
+	target := rt.pinnedNodeID(r.URL.Query().Get("target_node_id"))
 	if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
 		return
@@ -92,6 +92,9 @@ func (rt *Router) handleStartDrain(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "unknown target_node_id")
 			return
 		}
+	}
+	if rt.refuseDrainDenied(w, r, id) {
+		return
 	}
 	d, err := rt.multiNode.runner.StartDrain(r.Context(), id, target)
 	if errors.Is(err, store.ErrNodeMoveInProgress) {

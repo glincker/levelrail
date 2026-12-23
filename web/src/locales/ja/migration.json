@@ -405,7 +405,15 @@
       "interrupted": "再起動により中断されました。もう一度検証してください。",
       "progressTitle": "リアルタイムの進捗",
       "progress": "{{total}}件中{{done}}件完了、{{failed}}件失敗",
-      "failedHelp": "失敗した項目が他をブロックすることはありません。単独で再試行するか、原因を修正してからこの手順を再実行してください。"
+      "failedHelp": "失敗した項目が他をブロックすることはありません。単独で再試行するか、原因を修正してからこの手順を再実行してください。",
+      "summary": {
+        "title": "インポートの概要",
+        "created_other": "{{count}}個のアプリを作成しました",
+        "failed_other": "{{count}}個がスキップまたは失敗しました",
+        "carried": "ボリューム{{volumes}}個と環境変数{{env}}個を引き継ぎました",
+        "openMap": "マップで開く",
+        "groupFallback": "インポート {{date}}"
+      }
     },
     "volumes": {
       "title": "永続ボリューム",

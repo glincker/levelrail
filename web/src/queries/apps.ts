@@ -3,6 +3,7 @@
 // action can target the right keys precisely. Every route that needs app
 // data imports these instead of writing its own fetch call or query key.
 
+import type { PublishedPort } from '../types/publishedPort'
 import { toast } from '@/components/ui/toast'
 import { inlineErrorMeta, type InlineErrorOptions } from '@/lib/inlineError'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +15,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
+import { projectTopologyKeys } from './projectTopology'
 import type {
   AppDetail,
   AppListEntry,
@@ -39,6 +41,8 @@ export const appKeys = {
 // Narrow invalidation helpers so mutations share one key shape.
 function invalidateAppList(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+  // Canvas cards draw the app's icon and name from the project map.
+  void queryClient.invalidateQueries({ queryKey: projectTopologyKeys.all })
 }
 
 function invalidateAppDetail(queryClient: QueryClient, name: string) {
@@ -224,6 +228,8 @@ export interface CreateAppRequest {
   name: string
   image: string
   port: number
+  host_port?: number
+  published_ports?: PublishedPort[]
   strategy?: DeployStrategy
   replicas?: number
   project_id?: string
@@ -907,6 +913,8 @@ export interface DeleteAppResult {
   // gone (HTTP 202); the control plane keeps retrying the teardown.
   teardownPending: boolean
   error: string
+  /** Server message naming data that was not removed, empty when all of it was. */
+  dataKept: string
 }
 
 export interface DeleteAppInput {
@@ -932,11 +940,20 @@ export async function deleteApp(
       await readErrorMessage(res, `delete app failed: ${res.status}`),
     )
   }
-  if (res.status === 202) {
-    const body = (await res.json()) as { error?: string }
-    return { teardownPending: true, error: body.error ?? '' }
+  if (res.status === 204) {
+    return { teardownPending: false, error: '', dataKept: '' }
   }
-  return { teardownPending: false, error: '' }
+  const body = (await res.json()) as {
+    error?: string
+    message?: string
+    volumes_kept?: unknown[] | null
+  }
+  const dataKept = body.volumes_kept?.length ? (body.message ?? '') : ''
+  return {
+    teardownPending: res.status === 202,
+    error: body.error ?? '',
+    dataKept,
+  }
 }
 
 // Mirrors useDeleteDatabase's cache-invalidation shape exactly: the

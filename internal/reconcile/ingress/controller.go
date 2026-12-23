@@ -6,6 +6,7 @@ package ingress
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"log/slog"
@@ -184,17 +185,9 @@ const (
 	// challenge off port 80 on the second one.
 	defaultHTTPListenAddr = ":80"
 
-	// defaultAdminListen pins Caddy's admin API to loopback only. Caddy's
-	// own default is already localhost:2019 (see internal/ingress's
-	// AdminConfig doc comment), so this doesn't change behavior; it makes
-	// the choice explicit in code rather than relying on an upstream
-	// default that could change. The admin listener itself is left
-	// enabled (not Disabled: true): local introspection into a running
-	// Caddy instance is genuinely useful for debugging a stuck ingress
-	// reconcile, and binding it to loopback only means it is never
-	// reachable off the machine the control plane runs on, so there is
-	// no real exposure to accept in exchange for that.
-	defaultAdminListen = "localhost:2019"
+	// defaultAdminListen keeps Caddy's unauthenticated admin API off unless the
+	// caller names an address: any local process could replace the config over TCP.
+	defaultAdminListen = ingress.AdminOff
 
 	// dashboardRouteOwner is the pseudo-owner name the platform primary
 	// domain's route claims in claimedHosts (firstDuplicateHost's
@@ -324,6 +317,10 @@ type Controller struct {
 	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
+	// previewGateRequired names the preview services that must not be routed before their gate row exists.
+	previewGateRequired func(context.Context) ([]string, error)
+	// previewFallbackGates maps a gated preview's fallback host to its app, rebuilt every pass.
+	previewFallbackGates map[string]string
 	// lanDomain is read every pass; nil or empty means off.
 	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
@@ -485,9 +482,8 @@ func WithHTTPListenAddr(addr string) Option {
 	return func(c *Controller) { c.httpListenAddr = addr }
 }
 
-// WithAdminListen overrides Caddy's admin API bind address. Defaults to
-// "localhost:2019"; see defaultAdminListen's doc comment for why that
-// default is loopback-only rather than disabled outright.
+// WithAdminListen sets Caddy's admin API bind address. It is off by default,
+// see defaultAdminListen.
 func WithAdminListen(addr string) Option {
 	return func(c *Controller) { c.adminListen = addr }
 }
@@ -675,6 +671,28 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
 	return ingress.PreviewWildcard{}
+}
+
+// noteMissingDNS01 records, per domain, why DNS-01 is skipped with no usable provider.
+func (c *Controller) noteMissingDNS01(ctx context.Context, claimed map[string]string, acmeOn bool) {
+	allHosts := acmeOn && c.dns01AllHostsOn(ctx)
+	for host := range claimed {
+		switch {
+		case acmeOn && ingress.IsWildcardDomain(host):
+			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+				"wildcard certificate needs a DNS provider for DNS-01 and none is enabled, so only HTTP-01 is attempted and will fail for the wildcard")
+		case allHosts:
+			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+				"DNS-01 for all hosts is on but no DNS provider is usable, so it is skipped and HTTP-01 is used; connect a provider or turn the setting off")
+		}
+	}
+	if allHosts {
+		return
+	}
+	for _, host := range c.perHostDNS01(ctx, claimed) {
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"this domain asked for a DNS-01 certificate but no DNS provider is enabled, so HTTP-01 is used")
+	}
 }
 
 // WithLANDomain supplies the live ingress.lan_domain value, resolved on each pass.
@@ -875,7 +893,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain basic auth: %w", err)
 	}
-	c.basicAuthHashes.retain(authByDomain)
+	gateRequired, err := c.previewGateSet(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list gated previews: %w", err)
+	}
 	maintenanceByDomain, err := c.domainMaintenanceSet(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain maintenance: %w", err)
@@ -962,6 +983,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: apply spend caps: %w", err)
 	}
+	c.ensurePreviewGates(ctx, gateRequired, previewGateTargets(services, staticSites, siteGates, envDomainSets), authByDomain, func(name string) (string, bool) {
+		if settings.FallbackDomainsDisabled {
+			return "", false
+		}
+		return fallbackResolver.Domain(name)
+	})
+	c.basicAuthHashes.retain(authByDomain)
 	derived, primaryHosts := splitDerivedServices(services, envDomainSets)
 	c.remoteDials.keep(services)
 	for _, svc := range services {
@@ -969,6 +997,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 		configuredHosts := routedDomains(svc, envDomainSets)
+		if len(configuredHosts) > 0 && gateRequired.covers(svc.Name) {
+			// Fail closed: a gated preview host without its gate row stays unrouted until the row exists.
+			if configuredHosts = gatedHostsOnly(configuredHosts, authByDomain); len(configuredHosts) == 0 {
+				continue
+			}
+		}
 		if derived[svc.Name] {
 			// A per-deploy preview service must never claim a host its
 			// primary app owns, whatever the service list order is.
@@ -996,6 +1030,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			fallback, ok := fallbackResolver.Domain(svc.Name)
 			if !ok {
+				continue
+			}
+			if _, gated := authByDomain[fallback]; !gated && gateRequired.covers(svc.Name) {
 				continue
 			}
 			hosts = []string{fallback}
@@ -1246,6 +1283,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if !settings.FallbackDomainsDisabled {
 			deployHost, _ = fallbackResolver.Domain(site.Name)
 		}
+		if len(site.Domains) > 0 && gateRequired.covers(site.Name) {
+			if site.Domains = gatedHostsOnly(site.Domains, authByDomain); len(site.Domains) == 0 {
+				continue
+			}
+		}
 		if len(site.Domains) == 0 {
 			// Same zero-config hostname a container service gets, derived each
 			// pass and never persisted, so a published site is reachable at once.
@@ -1254,6 +1296,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			fallback, ok := fallbackResolver.Domain(site.Name)
 			if !ok {
+				continue
+			}
+			if _, gated := authByDomain[fallback]; !gated && siteGates[site.Name] == nil && gateRequired.covers(site.Name) {
 				continue
 			}
 			site.Domains = []string{fallback}
@@ -1369,19 +1414,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 
 	dnsProvider := c.resolveDNSProvider(ctx)
-	if dnsProvider == nil && !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled() {
-		for host := range claimedHosts {
-			if ingress.IsWildcardDomain(host) {
-				c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-					"wildcard certificate needs a DNS provider for DNS-01 and none is enabled, so only HTTP-01 is attempted and will fail for the wildcard")
-			}
-		}
-	}
 	if dnsProvider == nil {
-		for _, host := range c.perHostDNS01(ctx, claimedHosts) {
-			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-				"this domain asked for a DNS-01 certificate but no DNS provider is enabled, so HTTP-01 is used")
-		}
+		c.noteMissingDNS01(ctx, claimedHosts, !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled())
 	}
 	for host, why := range standalonePlan.unrouted {
 		if !c.issues.has(host, store.DomainConditionDropped) {
@@ -1394,6 +1428,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		ListenAddr:           c.listenAddr,
 		HTTPPort:             httpPortFromAddr(c.httpListenAddr),
 		HTTPRedirect:         c.httpRedirect && !settings.TLSTerminatedUpstream,
+		PublicHTTPSPort:      settings.PublicHTTPSPort,
 		FallbackCertLifetime: fallbackLifetimeString(c.fallbackCertLifetime),
 		LazyCertHosts:        lazyCertHosts,
 		PlainHTTP:            settings.TLSTerminatedUpstream,
@@ -1426,7 +1461,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
 	}
-	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
+	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
 	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
@@ -2163,7 +2198,11 @@ func (c *Controller) resolveBasicAuthAccount(ctx context.Context, domain string,
 		c.issues.note(domain, store.DomainCondBasicAuthUnresolved, store.DomainConditionDropped, "basic auth is configured but no master key is set, so the domain is not routed rather than served unprotected")
 		return nil, false
 	}
-	password, err := c.basicAuthSecrets.Resolve(ctx, store.DomainBasicAuthSecretsKey(domain), store.DomainBasicAuthPasswordEnvKey)
+	secretService, secretKey := store.DomainBasicAuthSecretsKey(domain), store.DomainBasicAuthPasswordEnvKey
+	if app, ok := c.previewFallbackGates[domain]; ok {
+		secretService, secretKey = store.PreviewGateSecretsKey(app), store.PreviewGatePasswordEnvKey
+	}
+	password, err := c.basicAuthSecrets.Resolve(ctx, secretService, secretKey)
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: resolve domain basic auth password failed, domain will not be routed this pass",
 			slog.String("domain", domain), slog.String("error", err.Error()))
@@ -2408,6 +2447,37 @@ type upstreamTLSReader interface {
 // WithTunnelRoutes reports the hostnames an enabled tunnel currently routes to this server.
 func WithTunnelRoutes(fn func(context.Context) []string) Option {
 	return func(c *Controller) { c.tunnelRoutes = fn }
+}
+
+// publishedTunnelHosts are app hostnames published through our own connector, which gets an internal certificate.
+func (c *Controller) publishedTunnelHosts(ctx context.Context, services []store.DesiredService) []string {
+	st, ok := c.store.(upstreamTLSReader)
+	if !ok {
+		return nil
+	}
+	raw, found, err := st.GetFixitSetting(ctx, store.TunnelPublishedSettingKey)
+	if err != nil || !found || raw == "" {
+		if err != nil {
+			c.logger.WarnContext(ctx, "ingress: read published tunnel hosts", slog.String("error", err.Error()))
+		}
+		return nil
+	}
+	var entries []store.TunnelPublished
+	if err := json.Unmarshal([]byte(raw), &entries); err != nil {
+		c.logger.WarnContext(ctx, "ingress: decode published tunnel hosts", slog.String("error", err.Error()))
+		return nil
+	}
+	var hosts []string
+	for _, e := range entries {
+		// A domain moved or removed since publishing must get its normal certificate again.
+		owns := slices.ContainsFunc(services, func(s store.DesiredService) bool {
+			return s.Name == e.AppID && slices.ContainsFunc(s.Domains, func(d string) bool { return strings.EqualFold(d, e.Hostname) })
+		})
+		if e.InternalCert && owns {
+			hosts = append(hosts, e.Hostname)
+		}
+	}
+	return hosts
 }
 
 // upstreamTLSHosts is the primary domain when applied as terminated upstream and the tunnel still routes it.

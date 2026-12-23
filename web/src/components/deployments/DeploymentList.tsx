@@ -7,6 +7,7 @@ import {
   UndoGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { RelativeTime, SkeletonLine } from '@/components/kit'
 import {
   ResponsiveTable,
@@ -24,21 +25,23 @@ import {
   subtitle,
 } from '../../lib/deploymentPresentation'
 import { Author, EnvPill, RowThumb, StatusCell } from './DeploymentRow'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export const VIRTUALIZE_AFTER = 50
 
 export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div
+    <Card
       role="status"
       aria-label="Loading deployments"
-      className="overflow-hidden rounded-xl border border-border bg-card"
+      className="gap-0 divide-y divide-border py-0"
     >
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
           data-testid="deployment-skeleton-row"
-          className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-3.5 last:border-b-0"
+          className="flex min-w-0 items-center gap-3 p-3"
         >
           <SkeletonLine width="38%" />
           <div className="ml-auto flex items-center gap-4">
@@ -48,7 +51,7 @@ export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
           </div>
         </div>
       ))}
-    </div>
+    </Card>
   )
 }
 
@@ -78,7 +81,8 @@ function TitleCell({ d }: { d: Deployment }) {
             aria-hidden="true"
           />
         ) : null}
-        <span className="truncate" title={headline(d)}>
+        <span className="truncate">
+          <ClipReveal text={headline(d)} />
           {headline(d)}
         </span>
       </span>
@@ -90,8 +94,8 @@ function TitleCell({ d }: { d: Deployment }) {
               ? 'text-tone-danger'
               : 'text-muted-foreground',
           )}
-          title={sub}
         >
+          <ClipReveal text={sub} />
           {sub}
         </span>
       ) : null}
@@ -132,7 +136,8 @@ export function DeploymentList({
         cell: (d) => (
           <span className="flex min-w-0 items-center gap-2">
             <AppLogo image={d.image} />
-            <span className="truncate text-sm text-foreground" title={d.app}>
+            <span className="truncate text-sm text-foreground">
+              <ClipReveal text={d.app} />
               {d.app}
             </span>
           </span>
@@ -140,6 +145,7 @@ export function DeploymentList({
       },
       {
         id: 'env',
+        hideInCard: true,
         header: t('table.environment'),
         priority: 3,
         width: 'w-28',
@@ -147,6 +153,7 @@ export function DeploymentList({
       },
       {
         id: 'commit',
+        hideInCard: true,
         header: t('table.commit'),
         priority: 3,
         width: 'w-28',
@@ -160,6 +167,7 @@ export function DeploymentList({
       },
       {
         id: 'branch',
+        hideInCard: true,
         header: t('table.branch'),
         priority: 3,
         width: 'w-32',
@@ -170,7 +178,7 @@ export function DeploymentList({
                 className="size-5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="truncate">{d.branch}</span>
+              <TruncatedText as="span" text={d.branch} className="truncate" />
             </span>
           ) : null,
       },
@@ -212,29 +220,33 @@ export function DeploymentList({
     return columns.filter((c) => filled[c.id] !== false)
   }, [columns, rows])
   return (
-    <ResponsiveTable
-      rows={rows}
-      columns={visibleColumns}
-      getRowId={(d) => d.id}
-      ariaLabel={t('table.label')}
-      virtualizeOver={VIRTUALIZE_AFTER}
-      scrollHeightClass="h-[70vh]"
-      scrollRef={scrollRef}
-      focusRowId={focusId}
-      onRowClick={(d) => {
-        onOpen(d.id)
-      }}
-      getRowProps={(d) => ({
-        'data-kind': rowKind(d),
-        'aria-current': d.id === openId ? 'true' : undefined,
-        className: cn(
-          d.id === openId && 'bg-muted/60',
-          d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
-          (rowKind(d) === 'superseded' || d.status === 'canceled') &&
-            'opacity-70',
-        ),
-      })}
-    />
+    <Card className="gap-0 py-0">
+      <ResponsiveTable
+        flush
+        rows={rows}
+        columns={visibleColumns}
+        getRowId={(d) => d.id}
+        ariaLabel={t('table.label')}
+        virtualizeOver={VIRTUALIZE_AFTER}
+        scrollHeightClass="h-[70vh]"
+        scrollRef={scrollRef}
+        focusRowId={focusId}
+        onRowClick={(d) => {
+          onOpen(d.id)
+        }}
+        getRowProps={(d) => ({
+          'data-kind': rowKind(d),
+          'aria-current': d.id === openId ? 'true' : undefined,
+          className: cn(
+            d.id === openId &&
+              'bg-state-selected hover:bg-state-selected [ul>&]:shadow-[inset_2px_0_0_var(--state-accent)] [&>td:first-child]:shadow-[inset_2px_0_0_var(--state-accent)] hover:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-accent)]',
+            d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
+            (rowKind(d) === 'superseded' || d.status === 'canceled') &&
+              'opacity-70',
+          ),
+        })}
+      />
+    </Card>
   )
 }
 

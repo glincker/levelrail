@@ -18,6 +18,7 @@ import {
   type ViewFilter,
 } from '../lib/savedViews'
 import { migrateLocalAppViews } from '../lib/migrateLocalAppViews'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 async function viewsRequest<T>(
   url: string,
@@ -172,7 +173,10 @@ export function SavedViewsMenu({
                   aria-label={t('savedViews.apply', { name: v.name })}
                   onClick={() => onApply(sanitizeViewFilter(list, v.filter))}
                 >
-                  <span className="truncate">{v.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={v.name} />
+                    {v.name}
+                  </span>
                   {v.shared === 'team' ? (
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                       {t('savedViews.teamBadge')}

@@ -1,0 +1,18 @@
+version: 1
+name: Capacity
+description: CPU, memory and disk headroom and the apps using the most.
+time_range: 24h
+refresh_seconds: 60
+pack:
+  id: capacity
+  version: "1"
+widgets:
+  - id: capacity
+    type: fleet_capacity
+    size: L
+  - id: top-apps
+    type: top_apps
+    size: M
+  - id: counts
+    type: resource_counts
+    size: M

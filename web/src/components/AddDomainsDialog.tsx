@@ -3,15 +3,17 @@ import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  ChevronDownGlassIcon,
-  ChevronRightGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
-  LoaderCircleGlassIcon,
+  EllipsisGlassIcon,
+  ExternalLinkGlassIcon,
+  FileSearchGlassIcon,
+  LockGlassIcon,
   RefreshCwGlassIcon,
+  StethoscopeGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -20,6 +22,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import {
   Select,
@@ -31,6 +40,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { addDomainsIndependently, type BulkAddOutcome } from '../lib/domainBulk'
+import { domainNextStep } from '../lib/domainNextStep'
 import {
   analyzeDomainList,
   createDomainListSchema,
@@ -54,6 +64,8 @@ import { DomainConnectButton } from './platform/DomainConnectButton'
 import { ServerAddressLine } from './domains/ServerAddressCard'
 import { AddDomainWizard } from './domains/AddDomainWizard'
 import { StandaloneAddBody } from './domains/StandaloneAddBody'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const DomainDiagnosePanel = lazy(() =>
   import('./domains/DomainDiagnosePanel').then((m) => ({
@@ -81,6 +93,8 @@ function ResultRow({
     ...domainCheckQueryOptions(appName, outcome.domain),
     enabled: outcome.ok,
   })
+  const [certOpen, setCertOpen] = useState(false)
+  const next = domainNextStep(check.data)
   if (!outcome.ok) {
     return (
       <li className="flex items-start gap-2 py-2 text-sm">
@@ -89,12 +103,40 @@ function ResultRow({
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="truncate font-mono">{outcome.domain}</p>
+          <TruncatedText
+            as="p"
+            text={outcome.domain}
+            className="truncate font-mono"
+          />
           <FieldError className="text-xs">{outcome.error}</FieldError>
         </div>
       </li>
     )
   }
+  const primaryAction =
+    next === 'diagnose' ? (
+      <Button
+        type="button"
+        size="sm"
+        variant="default"
+        aria-expanded={diagnoseOpen}
+        onClick={() => {
+          setDiagnoseOpen((v) => !v)
+        }}
+      >
+        {t('page.row.diagnose')}
+      </Button>
+    ) : next === 'open_site' ? (
+      <a
+        href={`https://${outcome.domain}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonVariants({ size: 'sm' })}
+      >
+        <ExternalLinkGlassIcon size="1.4em" />
+        {t('goLive.openLive')}
+      </a>
+    ) : null
   return (
     <li className="py-2 text-sm">
       <div className="flex items-center gap-2">
@@ -102,40 +144,66 @@ function ResultRow({
           className="size-5 shrink-0 text-emerald-600"
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate font-mono">
-          {outcome.domain}
-        </span>
+        <TruncatedText
+          as="span"
+          text={outcome.domain}
+          className="min-w-0 flex-1 truncate font-mono"
+        />
         <DomainDnsStatusBadge status={check.data?.status} />
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen((v) => !v)
-          }}
-        >
-          {open ? (
-            <ChevronDownGlassIcon size="1.4em" />
-          ) : (
-            <ChevronRightGlassIcon size="1.4em" />
-          )}
-          {open
-            ? t('page.addDialog.hideRecord')
-            : t('page.addDialog.showRecord')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          aria-expanded={diagnoseOpen}
-          onClick={() => {
-            setDiagnoseOpen((v) => !v)
-          }}
-        >
-          {t('page.row.diagnose')}
-        </Button>
-        <GetCertificateButton domain={outcome.domain} variant="ghost" />
+        {primaryAction}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('page.row.actions', { domain: outcome.domain })}
+              />
+            }
+          >
+            <EllipsisGlassIcon size="1.4em" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={() => {
+                setOpen((v) => !v)
+              }}
+            >
+              <FileSearchGlassIcon size="1.4em" />
+              {open
+                ? t('page.addDialog.hideRecord')
+                : t('page.addDialog.showRecord')}
+            </DropdownMenuItem>
+            {next !== 'diagnose' ? (
+              <DropdownMenuItem
+                onClick={() => {
+                  setDiagnoseOpen((v) => !v)
+                }}
+              >
+                <StethoscopeGlassIcon size="1.4em" />
+                {t('page.row.diagnose')}
+              </DropdownMenuItem>
+            ) : null}
+            {next !== 'get_certificate' ? (
+              <DropdownMenuItem
+                onClick={() => {
+                  setCertOpen(true)
+                }}
+              >
+                <LockGlassIcon size="1.4em" />
+                {t('domainCert.action', { ns: 'https' })}
+              </DropdownMenuItem>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <GetCertificateButton
+          domain={outcome.domain}
+          variant="default"
+          open={certOpen}
+          onOpenChange={setCertOpen}
+          hideTrigger={next !== 'get_certificate'}
+        />
       </div>
       <div className="mt-2 pl-6">
         <GoLivePanel
@@ -143,6 +211,7 @@ function ResultRow({
           domain={outcome.domain}
           initial={outcome.result.go_live?.[0]}
           dns={outcome.result.dns_results?.[0]}
+          hideOpenLink={next === 'open_site'}
         />
       </div>
       <div className="mt-2 pl-6 empty:hidden">
@@ -454,13 +523,7 @@ function AddDomainsBody({
 
       <DialogFooter>
         <Button type="submit" disabled={!canSubmit}>
-          {isSubmitting ? (
-            <LoaderCircleGlassIcon
-              size="1.4em"
-              className="animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          ) : null}
+          {isSubmitting ? <LevelrailLoader size="row" decorative /> : null}
           {isSubmitting
             ? t('page.addDialog.submitting')
             : t('page.addDialog.submit', { count: analysis.domains.length })}
@@ -481,27 +544,16 @@ function ModeSwitch({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <div
-      role="radiogroup"
+    <SegmentedControl
+      value={mode}
+      onValueChange={onMode}
       aria-label={t('standalone.modeLabel')}
-      className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
-    >
-      {(['app', 'proxy'] as const).map((m) => (
-        <Button
-          key={m}
-          type="button"
-          size="sm"
-          role="radio"
-          aria-checked={mode === m}
-          variant={mode === m ? 'outline' : 'ghost'}
-          onClick={() => {
-            onMode(m)
-          }}
-        >
-          {m === 'app' ? t('standalone.modeApp') : t('standalone.modeProxy')}
-        </Button>
-      ))}
-    </div>
+      className="grid w-full pe-12"
+      options={[
+        { value: 'app', label: t('standalone.modeApp') },
+        { value: 'proxy', label: t('standalone.modeProxy') },
+      ]}
+    />
   )
 }
 

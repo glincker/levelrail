@@ -1,13 +1,24 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
-import type { CloudflareTunnelSettings } from '@/queries/cloudflareTunnel'
+import type {
+  CloudflareTunnelSettings,
+  TunnelServices,
+} from '@/queries/cloudflareTunnel'
 import { Summary } from '@/components/ui/summary'
+import { ConnectorGuide } from './ConnectorGuide'
+import { ServiceUrl } from './ServiceUrl'
 
 const DASHBOARD_URL = 'https://dash.cloudflare.com/?to=/:account/tunnels'
-const INGRESS_SERVICE_URL = 'https://host.docker.internal:443'
-const DASHBOARD_SERVICE_URL = 'http://host.docker.internal:8080'
-const FIREWALL_PORTS = [443, 8080] as const
+
+// The ports the service URLs really use.
+function firewallPorts(services?: TunnelServices): number[] {
+  const ports = [services?.apps, services?.dashboard].flatMap((url) => {
+    const port = url ? /:(\d+)$/.exec(url)?.[1] : undefined
+    return port ? [Number(port)] : []
+  })
+  return [...new Set(ports)]
+}
 
 function firewallCommand(network: string, port: number): string {
   const subnet = `$(docker network inspect ${network} -f '{{(index .IPAM.Config 0).Subnet}}')`
@@ -17,7 +28,10 @@ function firewallCommand(network: string, port: number): string {
 export function TunnelBlockedNotice({
   settings,
 }: Readonly<{
-  settings: Pick<CloudflareTunnelSettings, 'network' | 'subnet' | 'commands'>
+  settings: Pick<
+    CloudflareTunnelSettings,
+    'network' | 'subnet' | 'commands' | 'dsm'
+  >
 }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
@@ -27,7 +41,7 @@ export function TunnelBlockedNotice({
     >
       <p className="font-medium text-foreground">{t('blocked.title')}</p>
       <p className="break-words text-foreground">
-        {t('blocked.body', {
+        {t(settings.dsm ? 'blocked.dsm' : 'blocked.body', {
           network: settings.network,
           subnet: settings.subnet,
         })}
@@ -58,7 +72,8 @@ function Disclosure({
 
 export function TunnelSetupSteps({
   defaultOpen,
-}: Readonly<{ defaultOpen: boolean }>) {
+  services,
+}: Readonly<{ defaultOpen: boolean; services?: TunnelServices }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
     <Disclosure title={t('steps.title')} defaultOpen={defaultOpen}>
@@ -78,16 +93,17 @@ export function TunnelSetupSteps({
         <li>{t('steps.paste')}</li>
         <li className="space-y-2">
           <p>{t('steps.route')}</p>
-          <dl className="grid gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr]">
-            <dt>{t('steps.appsLabel')}</dt>
-            <dd className="font-mono text-xs break-all text-foreground">
-              {INGRESS_SERVICE_URL}
-            </dd>
-            <dt>{t('steps.dashboardLabel')}</dt>
-            <dd className="font-mono text-xs break-all text-foreground">
-              {DASHBOARD_SERVICE_URL}
-            </dd>
-          </dl>
+          {services ? (
+            <>
+              <ServiceUrl url={services.apps} label={t('steps.appsLabel')} />
+              {services.dashboard ? (
+                <ServiceUrl
+                  url={services.dashboard}
+                  label={t('steps.dashboardLabel')}
+                />
+              ) : null}
+            </>
+          ) : null}
           <p>{t('steps.originNote')}</p>
         </li>
       </ol>
@@ -95,16 +111,36 @@ export function TunnelSetupSteps({
   )
 }
 
+export function TunnelElsewhere() {
+  const { t } = useTranslation('cloudflareTunnel')
+  return (
+    <Disclosure title={t('guide.elsewhere')} defaultOpen={false}>
+      <ConnectorGuide />
+    </Disclosure>
+  )
+}
+
 export function TunnelFirewallHelp({
   network,
+  services,
+  dsm,
   defaultOpen,
-}: Readonly<{ network?: string; defaultOpen: boolean }>) {
+}: Readonly<{
+  network?: string
+  services?: TunnelServices
+  dsm?: boolean
+  defaultOpen: boolean
+}>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
     <Disclosure title={t('firewall.title')} defaultOpen={defaultOpen}>
-      <p>{t('firewall.body')}</p>
-      {network
-        ? FIREWALL_PORTS.map((port) => (
+      <p>
+        {dsm
+          ? t('firewall.dsm', { ports: firewallPorts(services).join(', ') })
+          : t('firewall.body')}
+      </p>
+      {network && !dsm
+        ? firewallPorts(services).map((port) => (
             <CommandBlock
               key={port}
               code={firewallCommand(network, port)}

@@ -328,3 +328,56 @@ describe('ImportPlanEditor', () => {
     expect(screen.getAllByText('Created')).toHaveLength(2)
   })
 })
+
+describe('ImportPlanEditor environment choice', () => {
+  function mountWithEnvs(envs: { id: string; name: string }[]) {
+    const calls: Call[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        const body =
+          typeof init?.body === 'string'
+            ? (JSON.parse(init.body) as ImportApplyRequest)
+            : null
+        calls.push({ url, body })
+        if (url.includes('/imports/repo/apply') && body) {
+          return Promise.resolve(Response.json(response({ dry_run: true }, [])))
+        }
+        if (url.includes('/environments')) {
+          return Promise.resolve(
+            Response.json(
+              envs.map((e) => ({ ...e, project_id: 'p1', protected: false })),
+            ),
+          )
+        }
+        if (url.includes('/projects')) {
+          return Promise.resolve(Response.json([{ id: 'p1', name: 'Shop' }]))
+        }
+        return Promise.resolve(Response.json([]))
+      }),
+    )
+    mount()
+    return calls
+  }
+
+  it('shows a read-only line and submits the only environment', async () => {
+    const calls = mountWithEnvs([{ id: 'e1', name: 'production' }])
+    expect(await screen.findByText('Deploys to production')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Environment')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /check 2 apps/i }))
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.body?.dry_run)?.body?.packages[0],
+      ).toMatchObject({ environment_id: 'e1' }),
+    )
+  })
+
+  it('keeps the picker for two environments', async () => {
+    mountWithEnvs([
+      { id: 'e1', name: 'production' },
+      { id: 'e2', name: 'staging' },
+    ])
+    expect(await screen.findByLabelText('Environment')).toBeInTheDocument()
+    expect(screen.queryByText(/Deploys to/)).not.toBeInTheDocument()
+  })
+})

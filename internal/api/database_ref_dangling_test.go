@@ -6,12 +6,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/glincker/levelrail/internal/store"
 )
 
-// A connection records the database instance, and a force delete leaves a dangling marker a same-name database cannot satisfy.
-func TestForceDeleteDatabaseInvalidatesRefs(t *testing.T) {
+// A connection records the database instance, and a force delete detaches it, so a same-name database is never bound.
+func TestForceDeleteDatabaseDetachesApps(t *testing.T) {
 	fake := &fakeExecAppRuntime{inspectByNameCalls: make(chan struct{}, 4)}
 	rt, db := newTestRouterWithExecRuntime(t, fake)
 	cookie := loginTestSession(t, rt, db)
@@ -45,8 +43,8 @@ func TestForceDeleteDatabaseInvalidatesRefs(t *testing.T) {
 	}
 	rec = httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/databases/main?force=true", ""))
-	if rec.Code != http.StatusNoContent || rec.Header().Get(dangledAppsHeader) != "web" {
-		t.Fatalf("force status = %d, header = %q, want 204 and web", rec.Code, rec.Header().Get(dangledAppsHeader))
+	if rec.Code != http.StatusNoContent || rec.Header().Get(detachedAppsHeader) != "web" {
+		t.Fatalf("force status = %d, header = %q, want 204 and web", rec.Code, rec.Header().Get(detachedAppsHeader))
 	}
 
 	mustCreateDatabase(t, rt, cookie, `{"name":"main","engine":"redis","version":"7"}`)
@@ -54,12 +52,7 @@ func TestForceDeleteDatabaseInvalidatesRefs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("get service: %v", err)
 	}
-	if len(svc.DatabaseEnv) == 0 {
-		t.Fatal("refs were removed, want them kept as dangling")
-	}
-	for _, ref := range svc.DatabaseEnv {
-		if ref.Instance != store.DanglingDatabaseInstance {
-			t.Fatalf("ref instance = %q, want dangling", ref.Instance)
-		}
+	if len(svc.DatabaseEnv) != 0 || svc.DatabaseAttachment != nil {
+		t.Fatalf("refs = %v, attachment = %v, want both removed", svc.DatabaseEnv, svc.DatabaseAttachment)
 	}
 }

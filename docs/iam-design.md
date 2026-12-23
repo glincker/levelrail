@@ -16,7 +16,9 @@ simulator and analyzer layer on top. The evaluator itself is unchanged.
 - Abilities are a flat list on every user and token: `read`, `read:sensitive`,
   `write`, `write:sensitive`, `deploy`, `root`. `root` implies all of them.
 - Resources are `app:NAME`, `database:NAME`, `environment:ID` and
-  `environment-kind:KIND`. A trailing `*` is a prefix match. An app or
+  `environment-kind:KIND`. A registry credential is `registry-credential:ID`:
+  using one on an app or in a deploy spec needs `read:sensitive` there, and
+  team scoped members need an explicit Allow for it. A trailing `*` is a prefix match. An app or
   database also carries the environment resources of the environment it is
   tagged with.
 - Evaluation (`authorizeResource` in `internal/api/iam.go`): an explicit Deny

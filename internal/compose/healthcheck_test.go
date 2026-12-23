@@ -259,3 +259,39 @@ func TestHealthcheckDisableTurnsOffReadinessAndLiveness(t *testing.T) {
 		t.Fatalf("resolveHealthcheck() = %v, %v, want nil", got, err)
 	}
 }
+
+func TestResolveServiceHealth_DevTCPWithStartPeriodBecomesTCPProbe(t *testing.T) {
+	hc := &Healthcheck{Test: healthcheckTest{"CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/6060' || exit 1"}, Interval: "30s", Retries: 3, StartPeriod: "300s"}
+	got, warning, err := resolveServiceHealth("svc", hc, nil, 6060)
+	if err != nil || warning != "" || got == nil {
+		t.Fatalf("got %+v, warning %q, err %v", got, warning, err)
+	}
+	if !got.TCP || got.ReadyTimeout != 300*time.Second+90*time.Second {
+		t.Errorf("tcp=%v ready=%v, want tcp with 390s budget", got.TCP, got.ReadyTimeout)
+	}
+	hc.StartPeriod = ""
+	if got, warning, _ := resolveServiceHealth("svc", hc, nil, 6060); got != nil || warning == "" {
+		t.Errorf("without start_period want dropped with warning, got %+v %q", got, warning)
+	}
+}
+
+func TestTCPHealthFromDroppedCheck_PortMismatchKeepsWarning(t *testing.T) {
+	hc := &Healthcheck{Test: healthcheckTest{"CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/9999' || exit 1"}, StartPeriod: "60s"}
+	if got, warning, _ := resolveServiceHealth("svc", hc, nil, 6060); got != nil || warning == "" {
+		t.Errorf("mismatched port want dropped with warning, got %+v %q", got, warning)
+	}
+}
+
+func TestTCPHealth_ToSpecHealthKeepsReadyBudget(t *testing.T) {
+	hc := &Healthcheck{Test: healthcheckTest{"CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/6060' || exit 1"}, StartPeriod: "300s", Retries: 3}
+	got, _, _ := resolveServiceHealth("svc", hc, nil, 6060)
+	if got == nil {
+		t.Fatal("want tcp health")
+	}
+	if got.Interval != composeDefaultInterval {
+		t.Errorf("interval = %v, want default", got.Interval)
+	}
+	if sh := got.toSpecHealth(); sh == nil || sh.ReadyTimeout == "" {
+		t.Errorf("spec health lost the ready budget: %+v", sh)
+	}
+}

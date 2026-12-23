@@ -53,7 +53,10 @@
     "takenAt": "创建于",
     "warning": "每个关联的数据库都会被恢复为一个新数据库,应用的关联会切换到这些副本。原始数据库不会被更改,但自此次部署以来写入的数据会留在其中。",
     "loading": "正在查找快照...",
+    "previewLoading": "正在检查哪些写入会被留下...",
+    "previewFailed": "无法预览会被留下的写入。回滚仍会保留原始数据库。",
     "reasonNoSnapshot": "此次部署之前没有创建可用的快照。",
+    "noTarget": "没有可回滚的早期版本",
     "reasonProtected": "此应用位于受保护的环境中。请使用普通回滚,并手动恢复数据。",
     "reasonLoadFailed": "无法加载此应用的快照。",
     "cancel": "取消",
@@ -348,7 +351,6 @@
     "holdLabel": "唤醒期间暂存请求(函数模式)",
     "holdHelp": "应用休眠时到达的请求会等待其启动，然后被重放。适用于 API 调用方，同时也适用函数限制。",
     "holdAriaLabel": "唤醒期间暂存请求",
-    "badgeAsleep": "休眠中",
     "fleetTitle": "休眠的应用",
     "fleetSummary": "{{enabled}} 个应用中有 {{sleeping}} 个休眠",
     "fleetEmpty": "暂无应用在空闲时休眠。可在应用的休眠标签页中开启,以便在无人访问时释放内存。",
@@ -775,7 +777,19 @@
     "decided": "此请求已处理或已过期。",
     "body": "由 {{name}} 发起。在你选择之前不会有任何变更。",
     "later": "稍后",
-    "close": "关闭"
+    "close": "关闭",
+    "app": "应用",
+    "environment": "环境",
+    "askedBy": "请求人",
+    "changes": "变更内容",
+    "done": "完成",
+    "stepUpReason": "批准 {{app}} 的部署前需要快速验证是你本人。",
+    "change": {
+      "deploy": "部署 {{image}}",
+      "promote": "提升 {{image}}",
+      "delete_app": "删除应用",
+      "restore_app": "恢复应用"
+    }
   },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",
@@ -925,7 +939,6 @@
     "title": "构建运行器",
     "description": "选择此应用的构建位置。留空则遵循全局策略。",
     "node": "构建节点",
-    "anyNode": "任意构建节点",
     "labels": "标签",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "固定到此节点",
@@ -1010,6 +1023,8 @@
     "config": "配置",
     "env": "环境变量",
     "unchanged": "无变化。",
+    "noChanges": "无变化",
+    "copyValue": "复制值 {{value}}",
     "none": "(无)",
     "hidden": "不显示值",
     "status": {
@@ -1100,6 +1115,7 @@
     "failed": "无法检查配置漂移"
   },
   "promoteAll": {
+    "stepUpReason": "批准提升到 {{app}} 前需要快速验证是你本人。",
     "button": "全部提升",
     "title": "将 {{from}} 提升到 {{to}}",
     "description": "将源环境中每个应用的镜像部署到目标环境中对应的应用。",
@@ -1115,6 +1131,14 @@
     "pending_other": "{{count}} 个等待审批",
     "batch": "批次 {{id}}",
     "approve": "批准批次",
-    "approved": "批次已批准"
+    "approved": "批次已批准",
+    "contractWarning": "环境变量契约警告:{{keys}}"
+  },
+  "lane": {
+    "title": "正在构建",
+    "none": "没有进行中的部署",
+    "count_other": "{{count}} 个部署进行中",
+    "progress": "步骤进度",
+    "cancel": "取消"
   }
 }

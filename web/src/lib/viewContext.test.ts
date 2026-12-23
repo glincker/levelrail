@@ -11,6 +11,8 @@ describe('viewContext', () => {
   it('parses nodes and drops unknown shapes', () => {
     expect(parseNode('app:web')).toEqual({ kind: 'app', name: 'web' })
     expect(parseNode('database:pg')).toEqual({ kind: 'database', name: 'pg' })
+    expect(parseNode('group:g1')).toEqual({ kind: 'group', name: 'g1' })
+    expect(parseNode('group:')).toBeUndefined()
     expect(parseNode('volume:x')).toBeUndefined()
     expect(parseNode(7)).toBeUndefined()
   })

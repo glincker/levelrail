@@ -1,0 +1,28 @@
+# The full Levelrail server for Synology Container Manager. See docs/synology.md.
+name: levelrail-server
+
+services:
+  levelrail:
+    image: ${LEVELRAIL_IMAGE:-ghcr.io/glincker/levelrail:latest}
+    restart: unless-stopped
+    # Required: the ingress dials apps on the NAS loopback address.
+    network_mode: host
+    # DSM owns the Docker socket as root:root, and the image user is not root.
+    group_add:
+      - "${DOCKER_GID:-0}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/var/lib/levelrail-data
+    environment:
+      APP_DATA_DIR: /var/lib/levelrail-data
+      # No port mapping limits a host network, so each listener is chosen here.
+      APP_HTTP_ADDR: ${LEVELRAIL_DASHBOARD_ADDR:-127.0.0.1:18081}
+      APP_INGRESS_HTTP_ADDR: ${LEVELRAIL_INGRESS_HTTP_ADDR:-:18080}
+      APP_INGRESS_HTTPS_ADDR: ${LEVELRAIL_INGRESS_HTTPS_ADDR:-:18443}
+      # Set to :9443 only if other servers will join as nodes.
+      APP_AGENT_ADDR: ${LEVELRAIL_AGENT_ADDR:-127.0.0.1:9443}
+    # CPU shares, not a CPU limit: many DSM kernels have no CFS quota.
+    cpu_shares: ${LEVELRAIL_CPU_SHARES:-1024}
+
+volumes:
+  data:

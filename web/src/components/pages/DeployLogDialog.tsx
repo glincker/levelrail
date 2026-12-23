@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -60,7 +61,7 @@ export default function DeployLogDialog({
             aria-label={copied ? t('logs.copied') : t('logs.copy')}
             title={copied ? t('logs.copied') : t('logs.copy')}
             onClick={() => {
-              void navigator.clipboard.writeText(text).then(() => {
+              void copyText(text, () => {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)
               })

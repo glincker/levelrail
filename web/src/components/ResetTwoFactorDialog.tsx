@@ -2,14 +2,7 @@ import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -43,47 +36,43 @@ export function ResetTwoFactorDialog({
 
   return (
     <>
-      <Dialog
+      <ModalShell
         open={controlled.open}
         onOpenChange={(open) => {
           setFailure('')
           controlled.onOpenChange(open)
         }}
+        size="sm"
+        logo={<TriangleAlertGlassIcon className="size-6 text-destructive" />}
+        title={t('usersPage.twoFactorReset.title')}
+        subtitle={t('usersPage.twoFactorReset.body', { email: user.email })}
       >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t('usersPage.twoFactorReset.title')}</DialogTitle>
-            <DialogDescription>
-              {t('usersPage.twoFactorReset.body', { email: user.email })}
-            </DialogDescription>
-          </DialogHeader>
-          {failure ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
-              />
-              <AlertDescription>{failure}</AlertDescription>
-            </Alert>
-          ) : null}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={reset.isPending}
-              onClick={() => {
-                setFailure('')
-                void gate.guard(
-                  { action: 'manage', app: `user-2fa-reset:${user.id}` },
-                  run,
-                )
-              }}
-            >
-              {t('usersPage.twoFactorReset.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        {failure ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={reset.isPending}
+            onClick={() => {
+              setFailure('')
+              void gate.guard(
+                { action: 'manage', app: `user-2fa-reset:${user.id}` },
+                run,
+              )
+            }}
+          >
+            {t('usersPage.twoFactorReset.confirm')}
+          </Button>
+        </ModalFooter>
+      </ModalShell>
       <StepUpDialog
         scope={gate.pending?.scope ?? null}
         description={t('usersPage.twoFactorReset.stepUp')}

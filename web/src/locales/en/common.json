@@ -67,7 +67,6 @@
     "rerunOf": "Retry of {{id}}",
     "rerunOfLabel": "Open the logs of {{id}}, the deploy this one re-ran",
     "current": "Current",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Not serving",
     "rollBack": "Roll back",
     "selectToCompare": "Select to compare",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "Previous container instance ended",
-    "copyLineAria": "Copy this log line",
     "copyLine": "Copy line",
     "copied": "Copied",
     "lineCopied": "Line copied",
@@ -279,6 +277,7 @@
     "noMatchTitle": "No apps match",
     "noMatchBody": "No app fits the current status and search. Clear the filters to see all {{total}}.",
     "clearFilters": "Clear filters",
+    "moreActions": "More actions",
     "errorBody": "The app list could not be loaded. {{message}}",
     "retry": "Retry",
     "banner": {
@@ -367,7 +366,6 @@
     "restartConfirm": "Restart",
     "stopTitle": "Stop {{name}}?",
     "stopDescription": "The app stops serving traffic until you start it again.",
-    "stopConsequence": "Config, env and domains are kept.",
     "stopConfirm": "Stop",
     "rollbackTitle": "Roll back {{name}}?",
     "rollbackDescription": "Redeploys the previous release: {{image}}.",
@@ -520,6 +518,9 @@
         "storage": "Overview",
         "assets": "Assets",
         "networkShares": "Network shares",
+        "homelab": "Homelab",
+        "serverLinks": "Server links",
+        "nas": "NAS",
         "domains": "Domains",
         "dns": "DNS",
         "mail": "Mail",
@@ -651,6 +652,7 @@
       "deployments": "Deployments",
       "schedules": "Schedules",
       "fleet": "Fleet",
+      "fleet-map": "Fleet map",
       "oncall": "On-call",
       "projects": "Projects",
       "templates": "Templates",
@@ -673,6 +675,9 @@
       "registry": "Registry",
       "registry-credentials": "Credentials",
       "network-shares": "Network shares",
+      "homelab": "Homelab",
+      "server-links": "Server links",
+      "nas": "NAS",
       "node-providers": "Cloud providers",
       "iam-policies": "IAM policies",
       "models": "AI models",
@@ -682,6 +687,7 @@
       "approvals": "Deploy approvals",
       "inbox": "Inbox",
       "alerts": "Alerts",
+      "query": "Query",
       "assistant": "AI assistant",
       "settings": "Settings",
       "help": "Help",
@@ -745,7 +751,10 @@
       "dockerDown": "Docker is unreachable. Deploys and restarts will fail.",
       "viewNode": "View node",
       "diskFull": "Disk almost full.",
-      "diskFullDetail": "Disk almost full, {{detail}}."
+      "diskFullDetail": "Disk almost full, {{detail}}.",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "fewer": "Show less"
     },
     "notifications": {
       "title": "Notifications",
@@ -937,9 +946,7 @@
     "signInTitle": "Sign in",
     "signInHint": "Enter your credentials to continue.",
     "setupTitle": "Set up the admin account",
-    "setupHint": "Create the first account for this instance. Registration is for the first account only.",
-    "signInTab": "Sign in",
-    "setupTab": "Set up admin account"
+    "setupHint": "Create the first account for this instance. Registration is for the first account only."
   },
   "localMode": {
     "title": "Running on this computer",
@@ -977,7 +984,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Sign in",
       "eyebrowSetup": "First run",
       "titleSignIn": "Sign in",
       "titleSetup": "Set up the admin account",
@@ -1011,7 +1017,6 @@
       "ssoContinue": "Continue with SSO",
       "ssoCheck": "Continue",
       "ssoContinueWith": "Continue with SSO ({{name}})",
-      "ssoRouted": "Your organization signs in through {{provider}}.",
       "ssoNoRoute": "No single sign-on is set up for that email. Sign in with your password or another option."
     },
     "banner": {
@@ -1283,6 +1288,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "New project",
+      "title": "New project",
+      "description": "A name to group related apps and databases under. Purely organizational, nothing about how they run changes.",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. my-saas",
+      "submit": "Create project",
+      "pending": "Creating...",
+      "created": "Project \"{{name}}\" created."
+    },
     "list": {
       "name": "Name",
       "created": "Created",
@@ -1723,6 +1738,8 @@
       "agentConnect": "Agent connections",
       "aiUsage": "AI usage",
       "appAnalysis": "App analysis",
+      "databaseParams": "Database parameters",
+      "databaseServices": "Database services",
       "vitalsRoutes": "Web vitals by route",
       "cleanupHistory": "Cleanup history",
       "engineStats": "Database engine stats",
@@ -1913,5 +1930,46 @@
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."
+  },
+  "loader": {
+    "label": "Loading"
+  },
+  "forceAction": {
+    "disconnect": "Disconnect anyway",
+    "delete": "Delete anyway",
+    "disconnectTitle": "{{name}} is still in use"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone or iPad",
+      "android": "Android",
+      "unknown": "Unknown device"
+    },
+    "arch": {
+      "appleSilicon": "Apple silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Choose your computer"
+  },
+  "spendBudgetDelete": {
+    "action": "Delete limit",
+    "title": "Delete this budget?",
+    "description": "{{budget}}: the {{amount}} monthly limit is removed. Existing servers keep running.",
+    "confirm": "Delete budget",
+    "pending": "Deleting",
+    "done": "Budget deleted."
+  },
+  "clipboard": {
+    "copied": "Copied",
+    "failed": "Could not copy. Select the text below."
   }
 }

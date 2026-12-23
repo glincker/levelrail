@@ -2,6 +2,7 @@ import { LockGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
 import type { NormalizedRepoOption } from '../lib/gitRepoOptions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function GitSelectedRepoBar({
   option,
@@ -28,7 +29,11 @@ export function GitSelectedRepoBar({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-state-selected-border bg-state-selected p-3">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium text-foreground">
-          <span className="truncate">{option.displayPath}</span>
+          <TruncatedText
+            as="span"
+            text={option.displayPath}
+            className="truncate"
+          />
           {option.private ? (
             <LockGlassIcon
               className="size-5 shrink-0 text-muted-foreground"

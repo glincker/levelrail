@@ -28,6 +28,7 @@ type PlacementStore interface {
 	SetPlacementSelector(ctx context.Context, kind, resource string, selector map[string]string) error
 	UpdateServicePlacementRules(ctx context.Context, name string, tolerations, affinity json.RawMessage) error
 	EnsureDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) (int, error)
+	CheckDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) error
 }
 
 // NodeMeshStatusSource reads a remote node's own WireGuard view over its agent session.
@@ -53,7 +54,7 @@ func WithMultiNode(s PlacementStore, cfg nodemove.Config, meshPortMin, meshPortM
 		}
 		rt.multiNode = &multiNodeState{
 			store:   s,
-			runner:  nodemove.NewRunner(s, exec, cfg, rt.logger, nodemove.WithDrainPlanner(exec)),
+			runner:  nodemove.NewRunner(s, exec, cfg, rt.logger, nodemove.WithDrainPlanner(exec), nodemove.WithNotify(exec.notify)),
 			portMin: meshPortMin,
 			portMax: meshPortMax,
 		}
@@ -136,6 +137,9 @@ func (rt *Router) placementInput(ctx context.Context, kind, name, exclude string
 // known, schedulable, online node whose labels satisfy the selector. ""
 // (the local node without mesh) is always allowed.
 func (rt *Router) checkPlacement(ctx context.Context, kind, name, nodeID string) error {
+	if err := rt.checkImageArch(ctx, kind, name, nodeID); err != nil {
+		return err
+	}
 	if nodeID == "" {
 		return nil
 	}

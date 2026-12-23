@@ -28,7 +28,25 @@
     "restored": "保存されていない下書きを復元しました",
     "details": "詳細",
     "conflict": "この下書きは別の場所で変更されました。最新版を表示しています。",
-    "saveFailed": "保存されませんでした: {{reason}}。変更はこのデバイスに保持されています。"
+    "saveFailed": "保存されませんでした: {{reason}}。変更はこのデバイスに保持されています。",
+    "noteLabel": "デプロイのメモ",
+    "notePlaceholder": "このデプロイのメモ(任意)",
+    "becomes": "変更後",
+    "state": {
+      "absent": "なし",
+      "added": "追加",
+      "running": "稼働中",
+      "removed": "削除",
+      "connected": "接続済み",
+      "disconnected": "未接続",
+      "unlinked": "未リンク",
+      "linked": "リンク済み",
+      "unrouted": "ルートなし",
+      "routedElsewhere": "別のアプリへルーティング",
+      "routed": "ここへルーティング",
+      "restarted": "再起動済み",
+      "redeployed": "再デプロイ済み"
+    }
   },
   "appForm": {
     "title": "アプリを追加",
@@ -84,7 +102,10 @@
     "removeApp": "アプリ {{name}} を削除",
     "removeDatabase": "データベース {{name}} を削除",
     "addTemplate": "テンプレート {{template}} から {{name}} を追加",
-    "addServiceRef": "{{app}} を {{target}} に接続"
+    "addServiceRef": "{{app}} を {{target}} に接続",
+    "routeDomain": "{{host}} を {{app}} にルーティング",
+    "restartApp": "アプリ {{name}} を再起動",
+    "redeployApp": "アプリ {{name}} を再デプロイ"
   },
   "review": {
     "title": "変更を確認",
@@ -107,7 +128,12 @@
       "unsupported": "{{app}}は、接続ではなくapp.yamlを通して{{database}}に到達しているため、キャンバスでは削除できません。代わりにapp.yamlを編集してください。",
       "loading": "現在の接続を確認中...",
       "template": "テンプレート {{templateId}} を {{name}} としてインストール",
-      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定"
+      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定",
+      "domain": "{{host}} を {{app}} にルーティング",
+      "domainMove": "{{host}} を {{fromApp}} から {{app}} に移動",
+      "restart": "{{app}} を再起動します。再起動中は一時的に利用できません。",
+      "redeploy": "{{app}} を現在のイメージで再デプロイします。保護された環境では承認が必要な場合があります。",
+      "noAbility": "このアカウントにはこの操作の権限がありません。"
     },
     "nothing": "適用するものはありません。",
     "apply": "適用",
@@ -122,7 +148,8 @@
     "stepStatus": {
       "applied": "適用済み",
       "failed": "失敗: {{error}}",
-      "skipped": "スキップ"
+      "skipped": "スキップ",
+      "pending": "承認待ち"
     },
     "removals": {
       "title": "削除",
@@ -157,7 +184,8 @@
       "redis": "Redis データベースを追加",
       "mysql": "MySQL データベースを追加"
     },
-    "fromTemplate": "テンプレートから"
+    "fromTemplate": "テンプレートから",
+    "projectsInGroup": "グループのプロジェクト"
   },
   "removed": {
     "status": "削除予定",
@@ -166,7 +194,6 @@
     "removeLabel": "{{name}} の削除を予約",
     "undoLabel": "{{name}} の削除を取り消す"
   },
-  "mobileNote": "Canvas はスマートフォンでは利用できないため、ダッシュボードを表示しています。",
   "focus": {
     "selected": "{{kind}} {{name}} を選択中",
     "openTab": "{{tab}} を開く",
@@ -189,5 +216,509 @@
     "empty": "一致するテンプレートはありません。",
     "name": "名前",
     "submit": "下書きに追加"
+  },
+  "shell": {
+    "switchToCanvas": "Canvasモードに切り替え",
+    "switchToClassic": "クラシックモードに切り替え",
+    "dock": {
+      "label": "クイックナビゲーション",
+      "projects": "プロジェクト",
+      "servers": "サーバー",
+      "domains": "ドメイン",
+      "account": "アカウント",
+      "classic": "クラシックモード",
+      "dashboards": "ダッシュボード"
+    },
+    "top": {
+      "projects": "プロジェクト",
+      "home": "ホーム",
+      "search": "検索",
+      "switchProject": "プロジェクトを切り替え",
+      "tabs": "プロジェクトのセクション"
+    },
+    "tabs": {
+      "architecture": "アーキテクチャ",
+      "observability": "オブザーバビリティ",
+      "logs": "ログ",
+      "settings": "設定"
+    },
+    "offer": {
+      "title": "Canvasモードを試す",
+      "body": "サイドバーの代わりに、プロジェクト一覧とライブマップを表示します。いつでもドックから戻せます。",
+      "try": "Canvasを試す",
+      "later": "今はしない",
+      "dismiss": "閉じる"
+    },
+    "panel": {
+      "app": "アプリ",
+      "noApps": "このプロジェクトにはまだアプリがありません",
+      "noAppsBody": "アーキテクチャタブでアプリを追加すると、ログとメトリクスがここに表示されます。",
+      "team": "チーム:",
+      "noTeam": "なし",
+      "appSettings": "アプリの設定"
+    },
+    "hud": {
+      "menu": "キャンバスメニュー"
+    }
+  },
+  "wall": {
+    "title": "プロジェクト",
+    "search": "プロジェクトを検索",
+    "sort": "プロジェクトを並べ替え",
+    "sorts": {
+      "name": "名前",
+      "newest": "新しい順",
+      "oldest": "古い順"
+    },
+    "layoutGrid": "グリッド",
+    "layoutList": "リスト",
+    "mapLabel": "レベル別のプロジェクトマップ: エッジ、サービス、データ",
+    "mapError": "マップを表示できません",
+    "loading": "読み込み中",
+    "online": "{{total}} 件中 {{online}} 件オンライン",
+    "empty": {
+      "title": "プロジェクトがありません",
+      "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。",
+      "templates": "テンプレートから始める"
+    },
+    "noMatch": {
+      "title": "一致するプロジェクトがありません",
+      "description": "別の名前を試してください。",
+      "clear": "検索をクリア"
+    },
+    "lastDeploy": "最終デプロイ {{when}}",
+    "noDeploys": "デプロイはまだありません",
+    "groups": {
+      "title": "{{name}} のグループ",
+      "description": "このプロジェクトのアプリとデータベースをまとめるフォルダです。グループを削除しても中身は残ります。",
+      "manage": "{{name}} のグループを管理",
+      "nameLabel": "グループ名",
+      "namePlaceholder": "新しいグループ名",
+      "create": "グループを追加",
+      "save": "保存",
+      "rename": "{{name}} の名前を変更",
+      "delete": "{{name}} を削除",
+      "deleteTitle": "グループ {{name}} を削除しますか?",
+      "deleteBody": "中のアプリとデータベースは残り、グループなしになります。",
+      "deleteConfirm": "グループを削除",
+      "assign": "{{name}} のグループ",
+      "ungrouped": "グループなし",
+      "filter": "グループで絞り込む",
+      "all": "すべてのグループ",
+      "listLabel": "グループ",
+      "resourcesLabel": "アプリとデータベース",
+      "empty": {
+        "title": "グループはまだありません",
+        "description": "上でグループを追加し、アプリとデータベースを振り分けます。"
+      },
+      "kind": {
+        "app": "アプリ",
+        "database": "データベース"
+      },
+      "count_other": "{{count}} 件",
+      "more_other": "ほか {{count}} 件"
+    }
+  },
+  "sheet": {
+    "label": "{{name}} の詳細",
+    "resize": "パネルのサイズを変更",
+    "pin": "パネルを固定",
+    "unpin": "パネルの固定を解除",
+    "pinFull": "固定できる数の上限に達しました",
+    "close": "パネルを閉じる",
+    "closeTab": "{{name}} のタブを閉じる",
+    "stack": "固定したパネル",
+    "tabsLabel": "リソースのタブ",
+    "openClassic": "クラシックページで開く",
+    "tab": {
+      "overview": "概要",
+      "deployments": "デプロイ",
+      "variables": "変数",
+      "domains": "ドメイン",
+      "metrics": "メトリクス",
+      "console": "コンソール",
+      "settings": "設定",
+      "data": "データ",
+      "credentials": "認証情報",
+      "backups": "バックアップ",
+      "extensions": "拡張機能",
+      "apps": "アプリ"
+    },
+    "reason": {
+      "database": {
+        "data": "データエクスプローラーはまだシートにありません。クラシックページで開いてください。",
+        "credentials": "認証情報はまだシートにありません。クラシックページで開いてください。",
+        "backups": "バックアップはデータベース設定にあります。クラシックページで開いてください。",
+        "metrics": "データベースのメトリクスはまだシートにありません。クラシックページで開いてください。",
+        "settings": "データベース設定はまだシートにありません。クラシックページで開いてください。"
+      }
+    },
+    "allTabs": "すべてのタブ",
+    "server": {
+      "noApps": "このサーバーで動いているアプリはありません。",
+      "settingsHint": "サーバーの設定、ラベル、メンテナンスはサーバーのページにあります。",
+      "openSettings": "サーバー設定を開く",
+      "notFound": "このサーバーはノード一覧にありません。"
+    }
+  },
+  "snapshot": {
+    "svg": "マップを SVG で保存",
+    "png": "マップを PNG で保存",
+    "failed": "マップを書き出せませんでした。"
+  },
+  "health": {
+    "title": "ヘルス(過去24時間)",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "稼働率 {{percent}}%",
+    "noData": "プローブデータはまだありません",
+    "summary_other": "過去24時間の稼働率は {{percent}} パーセント、インシデント {{count}} 件",
+    "summaryDown_other": "インシデント {{count}} 件、24時間で {{minutes}} 分停止",
+    "noIncidents": "過去24時間のインシデントはありません",
+    "summaryNone": "過去24時間のヘルスデータはありません",
+    "state": {
+      "up": "稼働中",
+      "degraded": "低下",
+      "down": "停止",
+      "deploying": "デプロイ中",
+      "unknown": "不明"
+    }
+  },
+  "compose": {
+    "open": "composeを貼り付け",
+    "title": "composeファイルを貼り付け",
+    "description": "まず地図上の各サービスを確認してください。作成ボタンを押すまで何も作成されません。",
+    "name": "スタック名",
+    "yaml": "Composeファイル",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Composeファイルのアップロード",
+    "chooseFile": "ファイルを選択",
+    "dropHint": "または .yml / .yaml ファイルをこの枠にドロップ",
+    "fileType": ".yml と .yaml のファイルのみ受け付けます。",
+    "fileTooLarge": "そのファイルは {{kb}} KB を超えています。Compose ファイルだけを貼り付けてください。",
+    "noServices": "このファイルには作成するサービスがありません。",
+    "preview": "地図でプレビュー",
+    "previewing": "読み込み中...",
+    "cancel": "キャンセル",
+    "reviewLabel": "Compose の確認",
+    "reviewTitle_other": "composeファイルの {{count}} 件のサービス",
+    "notCreated": "まだ作成されていません",
+    "create": "作成",
+    "creating": "作成中...",
+    "build": "ソースからビルド",
+    "port": "ポート {{port}}",
+    "dependsOn": "{{list}} の後",
+    "created": "スタックを作成しました",
+    "nameTaken": "{{name}} という名前のスタックが既にあります。別の名前を選んでください。",
+    "newName": "新しいスタック名",
+    "fileFailed": "作成しましたが、一部のサービスをこのプロジェクトに整理できませんでした。"
+  },
+  "template": {
+    "open": "テンプレートから",
+    "title": "テンプレートから始める",
+    "description": "まずマップ上でサービスを確認します。確認してデプロイを押すまで何もデプロイされません。",
+    "pick": "テンプレート",
+    "placeholder": "テンプレートを選択",
+    "noServices": "このテンプレートには配置するサービスがありません。",
+    "failed": "テンプレートを読み取れませんでした。",
+    "reviewLabel": "テンプレートの確認",
+    "reviewTitle_one": "{{name}}: {{count}} 件のサービス",
+    "reviewTitle_other": "{{name}}: {{count}} 件のサービス"
+  },
+  "zones": {
+    "meshLines": {
+      "group": "プライベートネットワークの接続",
+      "label": "{{a}} から {{b}}: {{status}}",
+      "status": {
+        "ok": "接続中",
+        "degraded": "低下",
+        "down": "切断",
+        "unknown": "不明"
+      }
+    },
+    "viewLabel": "キャンバス表示",
+    "viewMap": "マップ",
+    "viewServers": "サーバー",
+    "thisServer": "このサーバー",
+    "controlPlane": "コントロールプレーン",
+    "gpus": "GPU: {{total}}",
+    "health": {
+      "healthy": "正常",
+      "attention": "要確認",
+      "cordoned": "隔離中",
+      "offline": "オフライン",
+      "pending": "保留中",
+      "unknown": "不明"
+    },
+    "reserved": {
+      "cpu": "予約済み CPU",
+      "memory": "予約済みメモリ"
+    },
+    "dropHere": "アプリまたはデータベースをここにドロップ",
+    "empty": "このプロジェクトのものはここで動いていません",
+    "moveNamed": "{{name}} を別のサーバーに移動",
+    "moveToServer": "サーバーに移動",
+    "otherProjects": "他のプロジェクト: {{total}}",
+    "links": "メッシュ接続",
+    "link": {
+      "ok": "{{name}}: 接続中",
+      "degraded": "{{name}}: 低下",
+      "down": "{{name}}: 切断",
+      "unknown": "{{name}}: 不明"
+    },
+    "whatIf": "停止したらどうなる?",
+    "loading": "サーバーを読み込み中...",
+    "loadError": "サーバー表示を読み込めませんでした: {{reason}}",
+    "stats": {
+      "servers": "サーバー",
+      "clouds": "クラウド",
+      "regions": "リージョン",
+      "workloads": "ワークロード"
+    },
+    "risk": {
+      "replicas_one_zone": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのゾーンにあります。",
+      "replicas_one_provider": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのプロバイダーにあります。",
+      "noBackups": "{{name}} にバックアップがありません",
+      "backupFailing": "{{name}} のバックアップが失敗しています",
+      "workload": "{{name}} は対応が必要です",
+      "server": "{{name}} は正常ではありません",
+      "disk": "{{name}}: ディスク使用率 {{percent}}%",
+      "memory": "{{name}}: メモリ使用率 {{percent}}%",
+      "deployFailed": "{{name}} の直近のデプロイに失敗しました",
+      "volumeNoBackups": "{{name}} にバックアップがありません",
+      "volumeBackupFailing": "{{name}} のバックアップが失敗しています",
+      "domain": "ドメイン {{name}} の対応が必要です"
+    },
+    "unlabeledCloud": "自己管理",
+    "singleServer": "すべて1台のサーバーで動作しています。2台目を追加すると、アプリやデータベースを移動できます。",
+    "addServer": "サーバーを追加",
+    "move": {
+      "from": "移動元: {{name}}。",
+      "checking": "移動できるか確認しています...",
+      "noCheck": "移動を確認できませんでした: {{reason}}",
+      "cannot": "そこには移動できません。",
+      "retryable": "自然に解消する場合があります。少ししてから再確認してください。",
+      "again": "再確認",
+      "offline": "データの移動中はオフラインになります。",
+      "online": "オンラインのままです。古いコピーを停止する前に新しいコピーを確認します。",
+      "data": {
+        "volume_copy": "保存データを新しいサーバーにコピーします。",
+        "logical_dump_restore": "データをエクスポートし、新しいサーバーの新しいコピーに読み込みます。"
+      },
+      "image_stream": {
+        "app": "このアプリはここでビルドされたため、新しいサーバーへ送ります。",
+        "database": "データベースソフトウェアを新しいサーバーへ送ります。"
+      },
+      "image_pull": {
+        "app": "新しいサーバーが先にアプリをダウンロードします。",
+        "database": "新しいサーバーが先にデータベースソフトウェアをダウンロードします。"
+      },
+      "size": "コピーするデータ: 約{{size}}。",
+      "sizeUnknown": "データ量はまだ分かりません。"
+    },
+    "failure": {
+      "title": "{{name}} が停止したら?",
+      "subtitle": "試行のみです。何も移動しません。",
+      "running": "シミュレーション中...",
+      "summary": "影響を受ける数: {{displaced}}。行き先がない数: {{unplaced}}。",
+      "stays": "移動できません: {{reason}}",
+      "movesTo": "{{name}} に移動します",
+      "close": "閉じる"
+    },
+    "headline": {
+      "ok": "すべて正常です",
+      "attention": "リスクのある項目: {{total}}",
+      "risks": "対応が必要な項目"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "of": "{{total}} 中 {{used}}"
+    },
+    "serverCount": "サーバー: {{total}}",
+    "addHint": "アプリをより多くのクラウドとリージョンに分散できます。",
+    "stage": "サーバーキャンバス。ドラッグで移動します。",
+    "zoom": {
+      "in": "拡大",
+      "out": "縮小",
+      "fit": "画面に合わせる"
+    },
+    "drag": {
+      "checking": "確認中...",
+      "accepts": "ここに移動できます",
+      "refuses": "ここには移動できません",
+      "unknown": "確認できません"
+    },
+    "openNamed": "{{name}}を開く",
+    "moveShort": "移動",
+    "action": {
+      "setUpBackups": "バックアップを設定",
+      "fixBackups": "バックアップを修正",
+      "freeSpace": "空き容量を増やす",
+      "open": "表示",
+      "seeDeploy": "デプロイを見る"
+    },
+    "viewOverview": "概要",
+    "follow": {
+      "cancel": "移動をキャンセル",
+      "cancelNamed": "{{name}} の移動をキャンセル",
+      "cancelling": "キャンセル中...",
+      "cancelNote": "新しいコピーが引き継ぎを始めるまでキャンセルできます。",
+      "cancelled": "移動をキャンセルしました",
+      "cancelledHint": "{{name}} は元のサーバーに残っています。",
+      "steps": "手順",
+      "history": "移動履歴",
+      "historyTitle": "移動履歴",
+      "historyHint": "サーバー間の最近の移動を新しい順に表示します。",
+      "historyLoading": "移動を読み込み中...",
+      "historyEmpty": "まだ何も移動していません。",
+      "route": "{{from}} から {{to}}",
+      "toastCancelled": "{{name}} の移動をキャンセルしました。",
+      "toast": {
+        "rolled_back": "{{name}} の移動はロールバックされました。",
+        "failed": "{{name}} の移動に失敗しました。"
+      }
+    },
+    "arrived": "追加されたばかり",
+    "area": {
+      "ask": "停止した場合は？ {{name}}",
+      "lost": "失われるサーバー: {{names}}",
+      "controlPlane": "コントロールプレーンがここで動作しています。停止中は自動で移動されません。",
+      "summary": "停止したまま: {{down}}。移動できる: {{moves}}。",
+      "nothing": "これらのサーバーでは何も実行されていません。",
+      "goesToo": "移動先は {{name}} のみですが、そこも失われます",
+      "approximate": "サーバーは個別にシミュレーションされるため、他のサーバーの空き容量が重複して数えられる場合があります。"
+    },
+    "trend": {
+      "cpu": "コンテナ CPU",
+      "memory": "コンテナメモリ",
+      "label": "{{name}} の推移、現在 {{value}}"
+    },
+    "rtt": "コントロールプレーンからの往復時間: {{ms}} ms",
+    "drain": "ドレイン",
+    "saving": "保存中...",
+    "pause": {
+      "trigger": "一時停止",
+      "title": "{{name}} への新規配置を停止しますか？",
+      "preview": "ここで稼働を続けるアプリとデータベース: {{total}}。何も移動せず、新規配置もされません。"
+    },
+    "resume": {
+      "trigger": "再開",
+      "title": "{{name}} への配置を再開しますか？",
+      "preview": "現在ここにあるアプリとデータベース: {{total}}。新規配置が再び可能になります。元に戻す移動はありません。"
+    },
+    "many": {
+      "select": "{{name}} をまとめて移動の対象にする",
+      "selected": "選択中: {{total}}",
+      "move": "まとめて移動",
+      "clear": "選択を解除",
+      "view": "まとめての移動を表示",
+      "title": "複数をまとめて移動",
+      "subtitle": "データベースを先に、1 件ずつ移動します。最初に拒否された時点で残りは中止します。",
+      "target": "移動先",
+      "already": "すでに移動先にあります",
+      "blocked": "移動しません: 前の項目が拒否されています。",
+      "queued": "順番待ち",
+      "moving": "移動中...",
+      "moved": "移動しました",
+      "stopped": "ここで停止しました: {{reason}}",
+      "cancelled": "キャンセルされたため、残りは開始していません。",
+      "notMoved": "未移動",
+      "start": "{{total}} 件を移動",
+      "keepOpen": "このウィンドウは閉じてもかまいません。サーバー表示を離れると、待機中の項目は開始されません。"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_other": "{{count}} 件のプロジェクト",
+      "today_other": "今日のデプロイ {{shown}} 件"
+    },
+    "chart_other": "過去 {{days}} 日間のデプロイ {{count}} 件、失敗 {{failed}} 件",
+    "chartDay_other": "{{date}}: デプロイ {{count}} 件、失敗 {{failed}} 件",
+    "chartSummary_other": "{{days}} 日間のデプロイ {{count}} 件",
+    "openMap": "マップを開く",
+    "mapEmpty": "アプリはまだありません",
+    "view": {
+      "label": "表示をカスタマイズ",
+      "summary": "サマリー行",
+      "maps": "カードのマップ",
+      "unassigned": "プロジェクト未所属",
+      "newTile": "新規プロジェクトのタイル",
+      "activity": "最近のアクティビティ"
+    },
+    "unassigned": {
+      "title_other": "プロジェクト未所属のリソース {{count}} 件",
+      "more_other": "他 {{count}} 件"
+    },
+    "tile": {
+      "text": "別のアプリとデータをまとめる",
+      "repo": "リポジトリからデプロイ",
+      "template": "テンプレートから始める"
+    },
+    "recent": {
+      "title": "最近のアクティビティ"
+    },
+    "status": {
+      "building": "ビルド中",
+      "queued": "待機中",
+      "ready": "公開中",
+      "failed": "失敗",
+      "canceled": "キャンセル",
+      "held": "保留中",
+      "awaiting_approval": "承認待ち",
+      "rolled_back": "ロールバック済み",
+      "superseded": "置き換え済み",
+      "refused": "拒否"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "まだ何もデプロイされていません",
+      "ok": "すべて正常です",
+      "attention": "対応が必要な項目: {{total}}"
+    },
+    "running": "稼働中: アプリとデータベース {{total}} 件のうち {{running}} 件",
+    "loading": "概要を読み込んでいます...",
+    "loadError": "一部の情報を読み込めませんでした: {{reason}}",
+    "present": "発表表示",
+    "exitPresent": "発表表示を終了",
+    "attention": "対応が必要",
+    "seeMap": "マップで見る",
+    "seeServers": "サーバーを見る",
+    "backups": {
+      "title": "バックアップ",
+      "open": "バックアップを開く",
+      "nothing": "バックアップ対象のデータはありません。",
+      "summary": "バックアップ済み: {{total}} 件中 {{covered}} 件",
+      "verified": "復元テスト済み",
+      "unverified": "復元テスト未実施",
+      "failing": "失敗",
+      "missing": "未バックアップ"
+    },
+    "deploys": {
+      "title": "デプロイ",
+      "none": "直近 {{days}} 日間のデプロイはありません。",
+      "summary": "直近 {{days}} 日間のデプロイ {{total}} 件、失敗 {{failed}} 件。",
+      "status": {
+        "building": "ビルド中",
+        "queued": "待機中",
+        "ready": "公開中",
+        "failed": "失敗",
+        "canceled": "キャンセル済み",
+        "held": "保留",
+        "awaiting_approval": "承認待ち",
+        "rolled_back": "ロールバック済み",
+        "superseded": "置き換え済み",
+        "refused": "拒否"
+      }
+    },
+    "places": {
+      "title": "稼働場所",
+      "counts": "サーバー: {{servers}}。ここのアプリとデータベース: {{workloads}}。",
+      "cpu": "予約済み CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "hint": "割合は各場所で最も使用率の高いサーバーの値です。"
+    }
   }
 }

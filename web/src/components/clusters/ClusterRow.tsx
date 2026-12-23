@@ -7,7 +7,9 @@ import {
   TrashGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { BrandIcon } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import { formatRelativeTime } from '../../lib/relativeTime'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -16,6 +18,7 @@ import { toast } from '@/components/ui/toast'
 import { useDisconnectCluster, useTestCluster } from '../../queries/clusters'
 import type { Cluster } from '../../types/clusters'
 import { ClusterDetail } from './ClusterDetail'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const KNOWN_CLASSES = [
   'ok',
@@ -30,6 +33,12 @@ function knownClass(c: string): KnownClass | null {
   return KNOWN_CLASSES.find((k) => k === c) ?? null
 }
 
+const RING: Record<'ok' | 'bad' | 'none', string> = {
+  ok: 'ring-tone-success-border bg-tone-success-soft',
+  bad: 'ring-tone-danger-border bg-tone-danger-soft',
+  none: 'ring-border bg-muted',
+}
+
 export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
   const { t } = useTranslation('clusters')
   const [open, setOpen] = useState(false)
@@ -42,8 +51,8 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
   const statusKey = known ?? 'untested'
 
   return (
-    <li>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 text-sm">
+    <li className="rounded-(--glinr-radius-card) bg-card shadow-(--glinr-elev-1)">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-sm">
         <button
           type="button"
           aria-expanded={open}
@@ -53,19 +62,36 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
           }}
           className="flex min-w-0 flex-1 basis-56 items-center gap-2 rounded text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <ChevronRightGlassIcon
-            aria-hidden="true"
+          <span
+            role="img"
+            aria-label={t('list.healthLabel', {
+              name: cluster.name,
+              status: t(`status.${statusKey}`),
+            })}
             className={cn(
-              'size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
-              open && 'rotate-90',
+              'grid size-9 shrink-0 place-items-center rounded-full ring-2 ring-inset',
+              RING[checkClass === 'ok' ? 'ok' : known ? 'bad' : 'none'],
             )}
-          />
+          >
+            <BrandIcon name="kubernetes" className="size-5" />
+          </span>
           <span className="min-w-0">
-            <span className="block truncate font-medium">{cluster.name}</span>
+            <span className="block truncate font-medium">
+              <ClipReveal text={cluster.name} />
+              {cluster.name}
+            </span>
             <span className="block truncate text-xs text-muted-foreground">
+              <ClipReveal text={cluster.server} />
               {cluster.server}
             </span>
           </span>
+          <ChevronRightGlassIcon
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+              open && 'rotate-90',
+            )}
+          />
         </button>
         <Badge variant="muted">{t(`auth.${cluster.auth_mode}`)}</Badge>
         <Badge variant={cluster.kind === 'local' ? 'warning' : 'muted'}>
@@ -78,6 +104,13 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
         >
           {t(`status.${statusKey}`)}
         </Badge>
+        <span className="text-xs text-muted-foreground">
+          {cluster.last_checked_at
+            ? t('list.checked', {
+                when: formatRelativeTime(cluster.last_checked_at),
+              })
+            : t('list.neverChecked')}
+        </span>
         <div className="ml-auto flex items-center gap-2">
           <Button
             size="sm"

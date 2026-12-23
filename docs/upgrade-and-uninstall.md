@@ -86,7 +86,7 @@ Re-running the installer without arguments also works: it repairs the installati
 Pull the new tag and recreate the container:
 
 ```bash
-docker pull ghcr.io/glincker/levelrail:beta
+docker pull ghcr.io/glincker/levelrail:latest
 docker compose up -d
 ```
 
@@ -140,10 +140,12 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/checksums.txt
 grep ' install.sh$' checksums.txt | sha256sum -c -  # macOS: shasum -a 256 -c -
 
-# removes the service, unit file, and binary; keeps /var/lib/levelrail-data
+# removes the service, unit file, binaries (server, CLI, lrail, levelrail-mcp)
+# and installer drop-ins; keeps /var/lib/levelrail-data and your own drop-ins
 sudo sh install.sh uninstall
 
-# also deletes the data directory (database, master key, certificates)
+# also deletes the data directory (database, master key, certificates) and all of
+# /etc/systemd/system/levelrail.service.d, hand-written drop-ins included
 sudo sh install.sh uninstall --purge
 ```
 
@@ -165,6 +167,8 @@ docker volume rm levelrail-data
 ```
 </Tab>
 </Tabs>
+
+`install.sh uninstall` removes only the [second-server firewall rules](/installing#second-server-ports) the installer added.
 
 Uninstalling does not touch Docker itself or any containers, images, or volumes Levelrail created for your deployed apps, and `install.sh uninstall` also removes `levelrail-cli` from `/usr/local/bin`. Remove the apps' containers separately if needed.
 

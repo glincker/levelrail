@@ -124,7 +124,11 @@ func (db *DB) ListBackupTargets(ctx context.Context) ([]BackupTarget, error) {
 // BackupTargetSecretsKey(id) this row's ID has always used.
 // Returns ErrBackupTargetNotFound if id doesn't exist.
 func (db *DB) UpdateBackupTarget(ctx context.Context, id, name, provider, endpoint, region, bucket string) error {
-	res, err := db.ExecContext(ctx, `
+	return updateBackupTarget(ctx, db, id, name, provider, endpoint, region, bucket)
+}
+
+func updateBackupTarget(ctx context.Context, q execer, id, name, provider, endpoint, region, bucket string) error {
+	res, err := q.ExecContext(ctx, `
 		UPDATE backup_targets
 		SET name = ?, provider = ?, endpoint = ?, region = ?, bucket = ?
 		WHERE id = ? AND deleted_at = ''
@@ -133,6 +137,42 @@ func (db *DB) UpdateBackupTarget(ctx context.Context, id, name, provider, endpoi
 		return fmt.Errorf("store: update backup target %q: %w", id, err)
 	}
 	return rowsAffectedOrNotFound(res, ErrBackupTargetNotFound, "update backup target %q", id)
+}
+
+// SwitchBackupTargetToConnection updates the row, stores the sealed connection reference under refKey
+// and drops the target's own credentials in one transaction, so a failure keeps the old key working.
+// It returns BackupTargetInUseError while an app or a storage bucket needs the target's own key.
+func (db *DB) SwitchBackupTargetToConnection(ctx context.Context, t BackupTarget, refKey string, sealedRef []byte) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: switch backup target %q: %w", t.ID, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// The write comes first, so nobody can attach the target between the check and the commit.
+	if err := updateBackupTarget(ctx, tx, t.ID, t.Name, t.Provider, t.Endpoint, t.Region, t.Bucket); err != nil {
+		return err
+	}
+	blockers, err := runTargetChecks(ctx, tx, t.ID, []targetCheck{appStorageCheck, storageBucketCheck})
+	if err != nil {
+		return err
+	}
+	if len(blockers) > 0 {
+		return &BackupTargetInUseError{Blockers: blockers}
+	}
+	key := BackupTargetSecretsKey(t.ID)
+	if err := saveSecretValue(ctx, tx, key, refKey, sealedRef); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `
+		DELETE FROM service_secret_values
+		WHERE service_name = ? AND env_key IN ('access_key_id', 'secret_access_key', 'private_key', 'key_passphrase', 'ca_bundle')`, key); err != nil {
+		return fmt.Errorf("store: drop own credentials of backup target %q: %w", t.ID, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: switch backup target %q: %w", t.ID, err)
+	}
+	return nil
 }
 
 // DeleteBackupTarget removes a backup target row. It does not touch
@@ -175,6 +215,9 @@ func (db *DB) DeleteBackupTarget(ctx context.Context, id string) error {
 		return ErrBackupTargetNotFound
 	}
 	if err := deleteServiceSecretsTx(ctx, tx, BackupTargetSecretsKey(id)); err != nil {
+		return err
+	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefBackupTarget+id); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {

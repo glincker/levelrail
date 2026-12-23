@@ -11,6 +11,7 @@ import {
   useDatabaseLinks,
 } from '../../queries/databaseLinks'
 import { AppLogo } from '../apps/AppMetaChips'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const COLLAPSED_CANDIDATES = 6
 
@@ -74,10 +75,8 @@ export function DatabaseLinkChips({ database }: { database: string }) {
                 >
                   {l.app}
                 </Link>
-                <code
-                  title={t('links.envVar')}
-                  className="truncate font-mono text-xs text-muted-foreground"
-                >
+                <code className="truncate font-mono text-xs text-muted-foreground">
+                  <ClipReveal text={t('links.envVar')} />
                   {l.env_var}
                 </code>
               </span>
@@ -106,7 +105,10 @@ export function DatabaseLinkChips({ database }: { database: string }) {
               onClick={() => link(a.name)}
             >
               <AppLogo image={a.image} />
-              <span className="max-w-40 truncate">{a.name}</span>
+              <span className="max-w-40 truncate">
+                <ClipReveal text={a.name} />
+                {a.name}
+              </span>
               <PlusGlassIcon className="size-4" aria-hidden="true" />
             </Button>
           ))}

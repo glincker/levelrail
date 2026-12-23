@@ -1,6 +1,8 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChartLineGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import {
   useSaveScrapeTarget,
   useScrapeTarget,
@@ -78,9 +80,12 @@ export function AppScrapedMetricsCard({ appName }: { appName: string }) {
       />
 
       {configured && list.length === 0 && !names.isLoading && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t('appScrape.empty')}
-        </p>
+        <EmptyState
+          compact
+          className="mt-3"
+          icon={<ChartLineGlassIcon size="1.4em" />}
+          title={t('appScrape.empty')}
+        />
       )}
       {series.error && (
         <p role="alert" className="mt-3 text-sm text-destructive">

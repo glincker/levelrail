@@ -71,13 +71,18 @@ export function UpdateChanges({
         </>
       ) : null}
       <LazySection title={t('quick.rows.plan')}>
-        <UpgradeNow
-          externalActions
-          skipBackup={skipBackup}
-          onSkipBackupChange={onSkipBackupChange}
-          onRequestUpgrade={onRequestUpgrade}
-          stalled={stalled}
-        />
+        <div className="peer empty:hidden">
+          <UpgradeNow
+            externalActions
+            skipBackup={skipBackup}
+            onSkipBackupChange={onSkipBackupChange}
+            onRequestUpgrade={onRequestUpgrade}
+            stalled={stalled}
+          />
+        </div>
+        <p className="hidden text-sm text-muted-foreground peer-empty:block">
+          {t('quick.rows.planEmpty')}
+        </p>
       </LazySection>
     </div>
   )

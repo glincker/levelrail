@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestWriteJSONValue(t *testing.T) {
@@ -228,5 +230,15 @@ func TestPrintAppHumanReplicasShareServer(t *testing.T) {
 	}
 	if !strings.Contains(many.String(), "replicas: 3, all on the same server") {
 		t.Fatalf("missing notice: %q", many.String())
+	}
+}
+
+func TestPrintAppHumanReplicaSpreadNote(t *testing.T) {
+	var out bytes.Buffer
+	printAppHuman(&out, appResource{Name: "web", Replicas: 2, ReplicaSpread: &apiclient.ReplicaSpreadNote{Reason: "why it stays", Fix: "what to do"}})
+	for _, want := range []string{"why:    why it stays", "fix:    what to do"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("missing %q: %q", want, out.String())
+		}
 	}
 }

@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type SVGProps,
-} from 'react'
+import type { ComponentType, SVGProps } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -26,7 +19,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { BetaBadge } from '../BetaBadge'
+import {
+  MORE_CLASS,
+  TAB_CLASS,
+  TabOverflowMenu,
+} from '../shell/TabOverflowMenu'
+import { useOverflowTabs } from '../shell/useOverflowTabs'
 import { useAppTabs } from './useAppTabs'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type GroupIcon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 
@@ -39,33 +39,6 @@ const GROUP_ICONS: Record<AppTabGroupId, GroupIcon> = {
 
 const FOCUS =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0'
-const HIDE_SCROLLBAR = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-
-// Edge fades appear only on the side that has more tabs to scroll to.
-function useScrollEdges() {
-  const ref = useRef<HTMLElement>(null)
-  const [edges, setEdges] = useState({ start: false, end: false })
-  const measure = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    const start = el.scrollLeft > 1
-    const end = Math.ceil(el.scrollLeft + el.clientWidth) < el.scrollWidth - 1
-    setEdges((prev) =>
-      prev.start === start && prev.end === end ? prev : { start, end },
-    )
-  }, [])
-  useEffect(() => {
-    measure()
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => {
-      ro.disconnect()
-    }
-  }, [measure])
-  return { ref, edges, measure }
-}
 
 /** One row: a section menu, then the pages of that section as tabs. */
 export function AppTabStrip({ name }: { name: string }) {
@@ -74,7 +47,25 @@ export function AppTabStrip({ name }: { name: string }) {
   const current = tabs.groups.find((g) => g.id === tabs.activeGroup)
   const label = (id: AppTabGroupId) => t(`appTabs.groups.${id}`)
   const CurrentIcon = current ? GROUP_ICONS[current.id] : null
-  const { ref: navRef, edges, measure } = useScrollEdges()
+  const items = current?.items ?? []
+  const tabBody = (item: (typeof items)[number]) => (
+    <>
+      <span aria-hidden="true" className="inline-flex shrink-0 [&_svg]:size-4">
+        {item.icon}
+      </span>
+      <TruncatedText
+        as="span"
+        text={t(`appTabs.items.${item.slug}`, { defaultValue: item.label })}
+        className="truncate"
+      />
+      {item.beta ? <BetaBadge /> : null}
+    </>
+  )
+  const { hostRef, measureRef, visible } = useOverflowTabs(
+    `${current?.id ?? ''}|${items.map((i) => t(`appTabs.items.${i.slug}`, { defaultValue: i.label })).join('|')}`,
+    items.findIndex((i) => i.slug === tabs.activeSlug),
+  )
+  const shown = items.map((_, i) => visible === null || visible.has(i))
 
   return (
     <div className="min-w-0" data-slot="app-tab-strip">
@@ -128,17 +119,17 @@ export function AppTabStrip({ name }: { name: string }) {
           </DropdownMenuContent>
         </DropdownMenu>
         {current ? (
-          <div data-slot="app-tab-scroller" className="relative min-w-0 flex-1">
+          <div
+            ref={hostRef}
+            data-slot="app-tab-scroller"
+            className="relative min-w-0 flex-1"
+          >
             <nav
-              ref={navRef}
-              onScroll={measure}
               aria-label={t('appTabs.pages', { section: label(current.id) })}
-              className={cn(
-                'flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-px',
-                HIDE_SCROLLBAR,
-              )}
+              className="flex min-w-0 gap-1 overflow-hidden pb-px"
             >
-              {current.items.map((item) => {
+              {items.map((item, i) => {
+                if (!shown[i]) return null
                 const active = item.slug === tabs.activeSlug
                 return (
                   <Link
@@ -147,43 +138,51 @@ export function AppTabStrip({ name }: { name: string }) {
                     params={{ name }}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      '-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      TAB_CLASS,
+                      active && 'min-w-0 shrink',
+                      '-mb-px transition-colors',
                       FOCUS,
                       active
-                        ? 'border-primary text-foreground'
+                        ? 'border-state-accent text-foreground'
                         : 'border-transparent text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex shrink-0 [&_svg]:size-4"
-                    >
-                      {item.icon}
-                    </span>
-                    {t(`appTabs.items.${item.slug}`, {
-                      defaultValue: item.label,
-                    })}
-                    {item.beta ? <BetaBadge /> : null}
+                    {tabBody(item)}
                   </Link>
                 )
               })}
+              <TabOverflowMenu
+                focusClass={FOCUS}
+                entries={items.flatMap((item, i) =>
+                  shown[i]
+                    ? []
+                    : [
+                        {
+                          key: item.id,
+                          label: t(`appTabs.items.${item.slug}`, {
+                            defaultValue: item.label,
+                          }),
+                          render: <Link to={item.to} params={{ name }} />,
+                        },
+                      ],
+                )}
+              />
             </nav>
-            <span
+            <div
+              ref={measureRef}
               aria-hidden="true"
-              data-edge="start"
-              className={cn(
-                'pointer-events-none absolute inset-y-0 left-0 w-8 bg-linear-to-r from-background to-transparent transition-opacity duration-150 motion-reduce:transition-none',
-                edges.start ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-            <span
-              aria-hidden="true"
-              data-edge="end"
-              className={cn(
-                'pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-background to-transparent transition-opacity duration-150 motion-reduce:transition-none',
-                edges.end ? 'opacity-100' : 'opacity-0',
-              )}
-            />
+              className="pointer-events-none invisible absolute top-0 left-0 flex h-0 gap-1 overflow-hidden"
+            >
+              {items.map((item) => (
+                <span key={item.id} className={TAB_CLASS}>
+                  {tabBody(item)}
+                </span>
+              ))}
+              <span className={MORE_CLASS}>
+                {t('appTabs.more')}
+                <ChevronDownIcon size={14} />
+              </span>
+            </div>
           </div>
         ) : null}
       </div>

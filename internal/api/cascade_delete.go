@@ -122,19 +122,28 @@ func (s cascadeScope) deduped() cascadeScope {
 // tearDownScope deletes every app and database in scope. Apps go first so a
 // database in scope that only they used is free to go. A database an app
 // outside the scope still uses is kept and reported, never broken.
-func (rt *Router) tearDownScope(ctx context.Context, scope cascadeScope) cascadeResponse {
+func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResponse {
+	ctx := r.Context()
 	resp := cascadeResponse{DeletedApps: []string{}, DeletedDatabases: []string{}}
 	inScope := make(map[string]bool, len(scope.services))
 	for _, svc := range scope.services {
 		inScope[svc.Name] = true
 	}
 	for _, svc := range scope.services {
-		teardownErr, err := rt.deleteApp(ctx, svc.Name)
+		// The gate runs under the app lock with the same checks a direct delete needs; a blocked app is skipped, so the parent stays.
+		teardownErr, err := rt.deleteAppGuarded(ctx, svc.Name, func(cur store.DesiredService) error {
+			if reason := rt.cascadeAppBlock(r, cur); reason != "" {
+				return errors.New(reason)
+			}
+			return nil
+		})
 		switch {
 		case errors.Is(err, store.ErrServiceNotFound):
 			continue
 		case err != nil:
 			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "app", Name: svc.Name, Error: err.Error()})
+			// A kept app still uses its databases, so they must survive too.
+			delete(inScope, svc.Name)
 			continue
 		}
 		resp.DeletedApps = append(resp.DeletedApps, svc.Name)
@@ -147,7 +156,7 @@ func (rt *Router) tearDownScope(ctx context.Context, scope cascadeScope) cascade
 			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "database", Name: d.Name, Error: "still used by apps outside this scope: " + strings.Join(outside, ", ")})
 			continue
 		}
-		if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+		if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && (!errors.Is(err, store.ErrDatabaseNotFound) || rt.databaseStillExists(ctx, d.Name)) {
 			msg := err.Error()
 			if isBranchBlock(err) {
 				msg = branchBlockMessage(err)
@@ -164,6 +173,75 @@ func (rt *Router) tearDownScope(ctx context.Context, scope cascadeScope) cascade
 		resp.Status = cascadeStatusPartial
 	}
 	return resp
+}
+
+// cascadeAppBlock returns why a direct delete of svc would be refused (app
+// protection, protected environment, approval hold), or "" when it may go.
+// A failed lookup blocks, so a store hiccup never lets a delete through.
+func (rt *Router) cascadeAppBlock(r *http.Request, svc store.DesiredService) string {
+	ctx := r.Context()
+	if denied, err := rt.firstDeniedRef(r, AbilityWrite, []resourceRef{appRef(svc.Name)}); err != nil {
+		return "could not check access to the app: " + err.Error()
+	} else if denied != nil {
+		return "you may not delete this app"
+	}
+	if st, ok := rt.apps.(appProtectionStore); ok {
+		p, err := st.GetAppProtection(ctx, svc.Name)
+		if err != nil {
+			return "could not check app protection: " + err.Error()
+		}
+		if p != nil {
+			return "app is protected: " + p.Reason + "; unprotect it first"
+		}
+	}
+	if svc.EnvironmentID == "" || rt.environments == nil || ctx.Value(riskyApprovedKey{}) != nil {
+		return ""
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return ""
+	}
+	if err != nil {
+		return "could not check environment protection: " + err.Error()
+	}
+	if env.Protected {
+		return "app is in a protected environment: " + hintDeleteProtected
+	}
+	if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
+		return "deleting this app needs approval: delete it directly with DELETE /api/v1/apps/{name} so it is held for approval"
+	}
+	return ""
+}
+
+// refuseGatedScopeDelete stops a container delete that would drop a protected
+// environment without write:sensitive, or a project under the approval hold.
+// A failed lookup refuses. true means a response was written.
+func (rt *Router) refuseGatedScopeDelete(w http.ResponseWriter, r *http.Request, sc cascadeScope) bool {
+	for _, pid := range sc.projects {
+		if rt.riskyProject(r.Context(), pid) {
+			writeError(w, http.StatusConflict, "this project holds deletes for approval: delete its apps and environments one by one so each is held")
+			return true
+		}
+	}
+	for _, id := range sc.environments {
+		env, err := rt.environments.GetEnvironment(r.Context(), id)
+		if errors.Is(err, store.ErrEnvironmentNotFound) {
+			continue
+		}
+		if err != nil {
+			rt.internalError(w, "api: delete: check environment protection failed", err, slog.String("id", id))
+			return true
+		}
+		if env.Protected && !rt.callerHasAbility(r, AbilityWriteSensitive) {
+			writeError(w, http.StatusForbidden, "removing a protected environment needs "+AbilityWriteSensitive)
+			return true
+		}
+		if env.Protected && rt.teamRoleDeniesProtected(r, id) {
+			writeError(w, http.StatusForbidden, msgProtectedEnv)
+			return true
+		}
+	}
+	return false
 }
 
 func (rt *Router) databaseUsersOutside(ctx context.Context, dbName string, inScope map[string]bool) []string {
@@ -185,16 +263,20 @@ func (rt *Router) databaseUsersOutside(ctx context.Context, dbName string, inSco
 func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind string, scope func(context.Context) (cascadeScope, error), remove func(context.Context, cascadeScope) error) {
 	ctx := r.Context()
 	cascade := r.URL.Query().Get("cascade") == "true"
+	// The scope is resolved even without cascade: removing the container drops its environments, so their gates apply either way.
+	full, err := scope(ctx)
+	if err != nil {
+		rt.internalError(w, "api: delete "+kind+": resolve members failed", err)
+		return
+	}
+	if rt.refuseGatedScopeDelete(w, r, full) {
+		return
+	}
 	var sc cascadeScope
 	if cascade {
-		var err error
-		if sc, err = scope(ctx); err != nil {
-			rt.internalError(w, "api: delete "+kind+": resolve members failed", err)
-			return
-		}
-		sc = sc.deduped()
+		sc = full.deduped()
 	}
-	resp := rt.tearDownScope(ctx, sc)
+	resp := rt.tearDownScope(r, sc)
 	if resp.Status == cascadeStatusPartial {
 		rt.logger.Warn("api: cascading delete incomplete", slog.String("kind", kind), slog.Int("failed", len(resp.Failed)))
 		writeJSON(w, http.StatusMultiStatus, resp)
@@ -213,4 +295,10 @@ func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// databaseStillExists tells a delete that lost a race from one that failed.
+func (rt *Router) databaseStillExists(ctx context.Context, name string) bool {
+	_, err := rt.databases.GetDesiredDatabase(ctx, name)
+	return err == nil
 }

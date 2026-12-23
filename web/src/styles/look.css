@@ -105,3 +105,49 @@ html[data-look='restrained'] {
   --glinr-radius-group: 0.75rem;
   --glinr-radius-card: 0.75rem;
 }
+
+/* Interactive cards rise 2px on hover; static cards never move. Skipped for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='on']) [data-slot='card'][data-interactive]:hover {
+    transform: translateY(-2px);
+  }
+  :root:not([data-motion='on']) [data-slot='card'][data-interactive]:active {
+    transform: translateY(0);
+  }
+}
+
+/* Live halo for healthy servers; pulses outward, off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='on']) [data-live]::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 1px var(--tone-success-solid);
+    opacity: 0;
+    pointer-events: none;
+    animation: lr-live-halo 3.2s ease-out infinite;
+  }
+}
+@keyframes lr-live-halo {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+:root[data-motion='off'] [data-live]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px var(--tone-success-solid);
+  opacity: 0;
+  pointer-events: none;
+  animation: lr-live-halo 3.2s ease-out infinite;
+}

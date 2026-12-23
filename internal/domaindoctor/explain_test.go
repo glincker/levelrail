@@ -186,3 +186,12 @@ func TestRunAddsExplanation(t *testing.T) {
 		t.Errorf("first check = %+v", c)
 	}
 }
+
+func TestRecordTextUsesCorrectArticle(t *testing.T) {
+	for typ, want := range map[string]string{"A": "an A record", "CNAME": "a CNAME record", "AAAA": "an AAAA record"} {
+		got := guideCtx{rec: &Record{Name: "x.example.com", Type: typ, Value: "v"}}.recordText()
+		if !strings.HasPrefix(got, want) {
+			t.Fatalf("%s: got %q, want prefix %q", typ, got, want)
+		}
+	}
+}

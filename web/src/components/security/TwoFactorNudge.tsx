@@ -190,7 +190,7 @@ function NudgeBody() {
   const layer =
     'col-start-1 row-start-1 motion-safe:transition-opacity motion-safe:duration-500'
   return (
-    <div className="grid h-40 overflow-hidden rounded-lg border-0">
+    <div className="grid shrink-0 rounded-lg">
       <div className={cn(layer, showCodes && 'invisible opacity-0')}>
         <InfoRows />
       </div>

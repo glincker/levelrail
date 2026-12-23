@@ -6,11 +6,7 @@
     "passwordNote": "Les mots de passe ne sont jamais affichés ici. Remplacez <password> par un identifiant de la page Accès.",
     "internal": "Depuis les apps de ce serveur",
     "public": "Depuis internet",
-    "copyUri": "Copier la chaîne de connexion",
-    "copyCommand": "Copier la commande",
-    "tunnelTitle": "Pas de port public ? Utilisez un tunnel",
-    "tunnelBody": "La CLI ouvre un port local qui relaie vers cette base de données via le plan de contrôle. Rien n'est exposé à internet.",
-    "tunnelAfter": "La commande affiche une chaîne de connexion pour le port local. Ajoutez --launch pour démarrer psql, mysql ou redis-cli automatiquement (définissez d'abord LEVELRAIL_DB_PASSWORD)."
+    "copyCommand": "Copier la commande"
   },
   "connect": {
     "title": "Se connecter à {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// ou rediss://. Le mot de passe est stocké chiffré et n'est plus jamais affiché.",
       "pasteParsed": "Champs remplis depuis la chaîne de connexion. Le mot de passe provient de la chaîne.",
       "orFields": "Ou renseignez les champs vous-même",
-      "hostLooksLike": "Ressemble à : {{hint}}",
       "docs": "Documentation de connexion {{provider}}",
       "caLink": "Télécharger le bundle CA de {{provider}}",
       "verifyNote": "Les certificats sont vérifiés avec les racines du système.",
@@ -233,7 +228,9 @@
     "title": "Supprimer \"{{name}}\" ?",
     "description": "Cela arrête la base de données et la retire de Levelrail. Son volume de données et ses sauvegardes dans votre destination de stockage sont conservés, donc les données peuvent encore être récupérées par un opérateur. Les apps qui s'y connectent perdront la connexion.",
     "inUseTitle": "Des apps utilisent encore cette base de données",
-    "inUseDescription": "Ne supprimez quand même que si vous avez déjà déplacé ou détaché ces apps.",
+    "inUseDescription": "Supprimer quand même détache ces applications de la base de données. Redémarrez-les ou redéployez-les ensuite.",
+    "detached": "Détachée de : {{apps}}.",
+    "detachFailed": "Applications non détachées : {{failed}}. Vérifiez leurs variables d’environnement.",
     "cancel": "Annuler",
     "confirm": "Supprimer la base de données",
     "confirmAnyway": "Supprimer quand même",
@@ -328,10 +325,8 @@
     "started": "Mise à niveau majeure de \"{{name}}\" démarrée.",
     "history": "Historique des mises à niveau",
     "empty": "Aucune mise à niveau majeure pour l'instant.",
-    "colFrom": "De",
     "colTo": "Vers",
     "colStatus": "Statut",
-    "colPhase": "Phase",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",
@@ -472,13 +467,7 @@
       "writesOn": "Écritures activées",
       "writeToggle": "Autoriser les écritures",
       "writeToggleHint": "Admin uniquement. Exécute une instruction dans une transaction validée et est enregistré dans le journal d'audit.",
-      "writeConfirmTitle": "Autoriser les instructions d'écriture ?",
-      "writeConfirmDescription": "Les instructions exécutées dans cette console modifieront les données de \"{{name}}\" et sont validées immédiatement. Chacune est enregistrée dans le journal d'audit. Saisissez le nom de la base de données pour continuer.",
-      "writeConfirmLabel": "Nom de la base de données",
-      "writeConfirmAction": "Activer les écritures",
-      "writeDisable": "Retour en lecture seule",
       "cancel": "Annuler",
-      "tabResults": "Résultats",
       "tabHistory": "Historique",
       "tabSaved": "Enregistrées",
       "noResultsYet": "Exécutez une instruction pour voir les résultats ici.",
@@ -915,6 +904,7 @@
   "list": {
     "title": "Bases de données",
     "tableLabel": "Bases de données",
+    "cardTitle": "Bases de données",
     "count_one": "{{count}} base de données",
     "count_many": "{{count}} bases de données",
     "count_other": "{{count}} bases de données",
@@ -970,7 +960,6 @@
     "delete": "Supprimer...",
     "stopToast": "Arrêt de \"{{name}}\".",
     "startToast": "Démarrage de \"{{name}}\".",
-    "backToList": "Retour aux bases de données",
     "branch": "Branche"
   },
   "connection": {
@@ -1230,79 +1219,7 @@
     "submit": "Créer la base de données",
     "submitting": "Création...",
     "created": "La base de données \"{{name}}\" est en cours de création.",
-    "createdPartial": "Base de données \"{{name}}\" créée, mais la taille ou les sauvegardes n'ont pas pu être appliquées. Vérifiez ses réglages.",
     "dockerDown": "Docker ne répond pas sur ce serveur. Les bases de données ne peuvent pas être créées tant qu'il n'est pas revenu.",
-    "placement": {
-      "title": "Où elle s'exécute",
-      "kinds": {
-        "local": {
-          "title": "Ce serveur",
-          "note": "À côté de Levelrail"
-        },
-        "node": {
-          "title": "Nœud existant",
-          "note": "Déjà connecté"
-        },
-        "cloud": {
-          "title": "Nouveau nœud cloud",
-          "note": "Créer un serveur dans un cloud"
-        },
-        "host": {
-          "title": "Tout hôte Linux",
-          "note": "Centre de données ou votre propre machine"
-        }
-      },
-      "local": "S'exécute sur {{name}}, {{free}} de disque libre.",
-      "localNoDisk": "S'exécute sur {{name}}. Le disque libre n'est pas communiqué.",
-      "auto": "Choix automatique",
-      "autoPick": "Utiliserait {{name}}",
-      "autoNone": "Aucun nœud éligible pour l'instant.",
-      "diskFree": "{{free}} libres",
-      "diskUnknown": "disque non communiqué",
-      "load": "{{percent}} % de charge",
-      "workloads": "Charges {{count}}",
-      "noNodes": "Aucun autre nœud n'est encore connecté.",
-      "addNode": "Ajouter un nœud",
-      "noCloud": "Aucun compte cloud n'est connecté.",
-      "connectCloud": "Connecter un compte cloud",
-      "comingSoon": "Bientôt disponible",
-      "connected": "Connecté",
-      "notConnected": "Connecter",
-      "region": "Région",
-      "size": "Taille",
-      "pick": "Choisir",
-      "estimate": "Environ {{price}} {{currency}} par mois",
-      "noEstimate": "Aucun prix communiqué pour cette taille.",
-      "spendNote": "Créer un nœud cloud coûte de l'argent. Vous confirmez la taille et l'estimation mensuelle avant toute création.",
-      "combinedPending": "Créer le nœud et la base de données en un seul flux arrive dans la prochaine mise à jour. Ajoutez le nœud maintenant, puis créez la base dessus.",
-      "addCloudNode": "Ajouter un nœud cloud",
-      "hostNote": "Exécutez la commande d'installation sur tout hôte Linux avec Docker. Dès que le nœud apparaît, créez la base de données dessus.",
-      "hostCommand": "Afficher la commande d'installation",
-      "reasons": {
-        "offline": "Hors ligne",
-        "cordoned": "Isolé, n'accepte plus de travail",
-        "outdated": "L'agent est obsolète",
-        "failing": "Le nœud est en panne",
-        "noDocker": "Docker indisponible",
-        "lowDisk": "Peu d'espace disque libre"
-      },
-      "providers": {
-        "aws": "AWS",
-        "azure": "Azure",
-        "gcp": "Google Cloud",
-        "oracle": "Oracle Cloud",
-        "hetzner": "Hetzner",
-        "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
-      },
-      "summary": {
-        "local": "S'exécutera sur ce serveur ({{name}}).",
-        "node": "S'exécutera sur {{name}}.",
-        "auto": "Automatique : s'exécutera sur {{name}}.",
-        "cloud": "Il faut d'abord un nouveau nœud cloud. Ajoutez-le, puis créez la base de données dessus.",
-        "host": "Il faut d'abord un nœud sur votre hôte. Ajoutez-le, puis créez la base de données dessus."
-      }
-    },
     "commonEngines": "Moteurs courants",
     "moreEngines": {
       "label": "Plus",

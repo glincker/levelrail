@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/domaindoctor"
 )
 
@@ -167,5 +168,26 @@ func TestWWWSiblingWithoutRecordIsHint(t *testing.T) {
 	d, ok := f.rt.wwwApexDiagnosis(context.Background(), "nodns.test", nil)
 	if !ok || !d.OK || d.Hint == "" {
 		t.Fatalf("www row = %+v ok=%v", d, ok)
+	}
+}
+
+func TestStaticSiteDomainAttachRegistersWatch(t *testing.T) {
+	f := newGoLiveFixture(t, "203.0.113.5")
+	f.setPolicy(t, `{"auto_dns":true}`)
+	seedAppWithDomains(t, f.db)
+	f.rt.dnsWatcher = dnsstatus.NewWatcher(dnsstatus.WatchConfig{
+		Store: dnsWatchStore{db: f.db},
+		Check: func(context.Context, string, string) (dnsstatus.WatchState, error) {
+			return dnsstatus.WatchWaitingDNS, nil
+		},
+		Settings: f.rt.dnsWatchSettings,
+	})
+
+	rec := f.do(t, http.MethodPost, "/api/v1/static-sites/web/domains", `{"domain":"site.example.com"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if e, ok := f.rt.dnsWatcher.Get("site.example.com"); !ok || e.App != "web" {
+		t.Fatalf("watch entry = %+v ok=%v, want registered for web", e, ok)
 	}
 }

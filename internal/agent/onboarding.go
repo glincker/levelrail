@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"net"
+	"os"
 	"runtime"
 	"strconv"
 	"sync"
@@ -76,6 +77,11 @@ func NewOnboardingProbe(rt docker.Runtime, diskPath string, meshEnabled bool, cl
 			WireGuardKernel: network.SystemProbe{}.KernelModuleLoaded(),
 		}
 		probeDocker(ctx, rt, &f)
+		var root string
+		if f.Docker != nil {
+			root = f.Docker.RootDir
+		}
+		f.Platform = nodepreflight.DetectHostPlatform(os.ReadFile, root)
 		if !meshEnabled {
 			f.MeshPortBindable = udpPortFree(network.DefaultListenPort)
 		}
@@ -104,6 +110,16 @@ func probeDocker(ctx context.Context, rt docker.Runtime, f *nodepreflight.Facts)
 		ServerVersion(context.Context) (string, error)
 	}); ok {
 		f.DockerVersion, _ = v.ServerVersion(ctx)
+	}
+	if h, ok := rt.(interface {
+		HostCapabilities(context.Context) (docker.HostCapabilities, error)
+	}); ok {
+		if c, err := h.HostCapabilities(ctx); err == nil {
+			f.Docker = &nodepreflight.DockerCapabilities{
+				CPUQuota: c.CPUQuota, PidsLimit: c.PidsLimit, CgroupVersion: c.CgroupVersion,
+				StorageDriver: c.StorageDriver, RootDir: c.RootDir,
+			}
+		}
 	}
 }
 
@@ -158,7 +174,7 @@ func (s *lockedStream) Recv() (*agentpb.ControlMessage, error) { return s.inner.
 
 func onboardingToPB(r OnboardingReport) *agentpb.OnboardingReport {
 	f := r.Facts
-	return &agentpb.OnboardingReport{
+	out := &agentpb.OnboardingReport{
 		CloudProvider: r.Cloud.Provider, CloudRegion: r.Cloud.Region, CloudZone: r.Cloud.Zone,
 		CloudInstanceId: r.Cloud.InstanceID, CloudSource: r.Cloud.Source,
 		Os: f.OS, Arch: f.Arch,
@@ -169,7 +185,14 @@ func onboardingToPB(r OnboardingReport) *agentpb.OnboardingReport {
 		DiskTotalBytes:   f.DiskTotalBytes, DiskFreeBytes: f.DiskFreeBytes,
 		AgentUnixNano:    f.AgentTime.UnixNano(),
 		MetadataDisabled: r.Disabled,
+		HostPlatform:     f.Platform.Kind, HostPlatformVersion: f.Platform.Version,
+		HostPlatformConfidence: f.Platform.Confidence, HostPlatformSource: f.Platform.Source,
 	}
+	if c := f.Docker; c != nil {
+		out.DockerInfoOk, out.DockerCpuQuota, out.DockerPidsLimit = true, c.CPUQuota, c.PidsLimit
+		out.DockerCgroupVersion, out.DockerStorageDriver, out.DockerRootDir = c.CgroupVersion, c.StorageDriver, c.RootDir
+	}
+	return out
 }
 
 func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
@@ -181,6 +204,18 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 		Provider: p.GetCloudProvider(), Region: p.GetCloudRegion(), Zone: p.GetCloudZone(),
 		InstanceID: p.GetCloudInstanceId(), Source: p.GetCloudSource(),
 	}
+	var caps *nodepreflight.DockerCapabilities
+	if p.GetDockerInfoOk() {
+		c := nodepreflight.DockerCapabilities{
+			CPUQuota: p.GetDockerCpuQuota(), PidsLimit: p.GetDockerPidsLimit(), CgroupVersion: p.GetDockerCgroupVersion(),
+			StorageDriver: p.GetDockerStorageDriver(), RootDir: p.GetDockerRootDir(),
+		}.Sanitized()
+		caps = &c
+	}
+	platform := nodepreflight.HostPlatform{
+		Kind: p.GetHostPlatform(), Version: p.GetHostPlatformVersion(),
+		Confidence: p.GetHostPlatformConfidence(), Source: p.GetHostPlatformSource(),
+	}.Sanitized()
 	return OnboardingReport{
 		Cloud: cloud, Disabled: p.GetMetadataDisabled(),
 		Facts: nodepreflight.Facts{
@@ -189,7 +224,7 @@ func onboardingFromPB(p *agentpb.OnboardingReport) OnboardingReport {
 			WireGuardKernel: p.GetWireguardKernel(), MeshEnabled: p.GetMeshEnabled(),
 			MeshPort: int(p.GetMeshPort()), MeshPortBindable: p.GetMeshPortBindable(),
 			DiskTotalBytes: p.GetDiskTotalBytes(), DiskFreeBytes: p.GetDiskFreeBytes(),
-			AgentTime: at, Provider: cloud.Provider,
+			AgentTime: at, Provider: cloud.Provider, Platform: platform, Docker: caps,
 		},
 	}
 }

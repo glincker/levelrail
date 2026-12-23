@@ -8,6 +8,7 @@ import { STATUS_LABEL, STATUS_VARIANT } from '../lib/pipelineStatus'
 import type { PipelineRunRow } from '../types/pipelineOverview'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Below md a row is a wrapped card with the run name first; from md it is a grid line.
 const GRID =
@@ -45,12 +46,17 @@ function RunRow({ row }: { row: PipelineRunRow }) {
         {row.number}
       </span>
       <span className="truncate text-xs text-muted-foreground">
+        <ClipReveal text={row.trigger} />
         {row.trigger}
       </span>
       <span className="truncate font-mono text-xs text-muted-foreground">
+        <ClipReveal
+          text={[row.ref, row.short_sha].filter(Boolean).join(' @ ')}
+        />
         {[row.ref, row.short_sha].filter(Boolean).join(' @ ')}
       </span>
       <span className="truncate text-xs text-muted-foreground">
+        <ClipReveal text={formatDateTime(new Date(row.created_at))} />
         {formatDateTime(new Date(row.created_at))}
       </span>
       <span className="text-xs tabular-nums text-muted-foreground">

@@ -88,7 +88,13 @@ describe('PreviewLifecycleCard', () => {
               JSON.parse(init.body as string) as Record<string, unknown>,
             )
           }
-          return Promise.resolve(jsonResponse(basePolicy))
+          return Promise.resolve(
+            jsonResponse(
+              init?.method === 'PUT'
+                ? { ...basePolicy, gate_kept_domains: ['own.dev'] }
+                : basePolicy,
+            ),
+          )
         }
         return Promise.resolve(jsonResponse({ error: 'unexpected' }, 500))
       }),
@@ -136,6 +142,9 @@ describe('PreviewLifecycleCard', () => {
       gate_basic_auth: false,
     })
     expect(puts[0]).not.toHaveProperty('gate_password')
+    expect(
+      await screen.findByText(/were not changed: own\.dev/),
+    ).toBeInTheDocument()
   })
 
   it('needs a username and password before the gate can be saved', async () => {

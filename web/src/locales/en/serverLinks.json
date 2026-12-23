@@ -1,0 +1,124 @@
+{
+  "title": "Server links",
+  "description": "Connect this server to another Levelrail server and choose what it may see.",
+  "loading": "Loading",
+  "cancel": "Cancel",
+  "close": "Close",
+  "compare": "Compare phrase",
+  "unknownPeer": "the other server",
+  "lastSeen": "Last seen {{at}}",
+  "stepUp": "Confirm it is you to change what a linked server can do.",
+  "field": {
+    "name": "Name on this server"
+  },
+  "state": {
+    "pending": "Waiting for confirmation",
+    "active": "Linked",
+    "suspended": "Suspended",
+    "revoked": "Revoked"
+  },
+  "role": {
+    "dial": "You connect to {{peer}}",
+    "listen": "{{peer}} connects to you"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "You confirmed",
+      "no": "You have not confirmed"
+    },
+    "there": {
+      "yes": "Other server confirmed",
+      "no": "Other server has not confirmed"
+    }
+  },
+  "action": {
+    "compare": "Compare phrase",
+    "access": "Access",
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "revoke": "Revoke",
+    "cancelInvite": "Cancel invitation"
+  },
+  "actionFor": {
+    "compare": "Compare phrase for {{name}}",
+    "access": "Change access for {{name}}",
+    "suspend": "Suspend {{name}}",
+    "resume": "Resume {{name}}",
+    "revoke": "Revoke {{name}}"
+  },
+  "grants": {
+    "legend": "Projects it can see",
+    "hint": "Read only. Nothing is shared until you pick a project.",
+    "none": "No projects yet.",
+    "loadError": "Projects could not be loaded.",
+    "nothing": "No projects shared",
+    "chip": "{{project}}: read only"
+  },
+  "invite": {
+    "open": "Create invitation",
+    "title": "Create invitation",
+    "subtitle": "Make a one-time code for the other server.",
+    "copyNow": "Copy it now. It is shown only once.",
+    "defaultName": "Second server",
+    "address": "Address the other server uses to reach this one",
+    "addressHint": "Host and port, for example home.example.com:7443.",
+    "submit": "Create",
+    "code": "One-time invitation",
+    "expires": "Valid until {{at}}."
+  },
+  "accept": {
+    "open": "Accept invitation",
+    "title": "Accept invitation",
+    "subtitle": "Paste the code made on the other server.",
+    "defaultName": "Other server",
+    "code": "Invitation code",
+    "submit": "Accept"
+  },
+  "pairing": {
+    "title": "Compare the phrase",
+    "subtitle": "Both servers must show the same words.",
+    "phrase": "Pairing phrase",
+    "peer": "Calls itself {{name}}, key",
+    "matches": "The other server shows the same words",
+    "mismatch": "If the words differ, close and revoke.",
+    "waiting": "Waiting for the other server to use the invitation.",
+    "confirm": "Confirm"
+  },
+  "access": {
+    "title": "What {{name}} can see",
+    "save": "Save access"
+  },
+  "revoke": {
+    "title": "Revoke {{name}}?",
+    "body": "The connection closes for good. To link again, create a new invitation."
+  },
+  "withdraw": {
+    "title": "Cancel the invitation for {{name}}?",
+    "body": "The invitation code stops working. Create a new one to link again.",
+    "keep": "Keep it"
+  },
+  "blocked": {
+    "locked": {
+      "title": "Emergency lock is on",
+      "body": "Links can still be reduced, suspended and revoked. Nothing new can be added."
+    },
+    "off": {
+      "title": "Linking is turned off",
+      "body": "Turn it on to create or accept invitations.",
+      "action": "Open the setting"
+    },
+    "missing": {
+      "title": "Linking is not available",
+      "body": "The linking component is off or not installed on this server."
+    },
+    "other": {
+      "title": "Linking is unavailable"
+    }
+  },
+  "empty": {
+    "title": "Link two servers in three steps",
+    "one": "Create an invitation on one server.",
+    "two": "Accept it on the other.",
+    "three": "Check the phrase matches and confirm on both."
+  }
+}

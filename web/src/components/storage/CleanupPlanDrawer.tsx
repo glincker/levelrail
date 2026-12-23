@@ -37,6 +37,7 @@ import {
   type PlanRow,
 } from './cleanupPlan'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface Props {
   open: boolean
@@ -151,7 +152,7 @@ export function CleanupPlanDrawer({ open, onOpenChange }: Props) {
             <HistoryList enabled={open} />
           </TabsContent>
         </Tabs>
-        <SheetFooter className="sticky bottom-0 gap-2 border-t bg-popover">
+        <SheetFooter className="gap-2">
           {confirming ? (
             <div
               role="alertdialog"
@@ -308,7 +309,8 @@ function PlanRowItem({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-sm" title={row.name}>
+        <p className="truncate font-mono text-sm">
+          <ClipReveal text={row.name} />
           {row.name}
         </p>
         {reason && <p className="text-xs text-muted-foreground">{reason}</p>}

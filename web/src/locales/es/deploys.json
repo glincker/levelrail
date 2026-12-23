@@ -53,7 +53,10 @@
     "takenAt": "Tomado",
     "warning": "Cada base de datos vinculada se restaura en una base de datos nueva y los enlaces de la aplicación se cambian a las copias. Las bases de datos originales no se modifican, pero las escrituras hechas desde este despliegue se quedan en ellas.",
     "loading": "Buscando snapshots...",
+    "previewLoading": "Comprobando qué escrituras quedarían atrás...",
+    "previewFailed": "No se pudo previsualizar qué escrituras quedarían atrás. La reversión sigue conservando las bases de datos originales.",
     "reasonNoSnapshot": "No se tomó ningún snapshot utilizable antes de este despliegue.",
+    "noTarget": "No hay una versión anterior a la que volver",
     "reasonProtected": "Esta aplicación está en un entorno protegido. Usa la reversión simple y restaura los datos a mano.",
     "reasonLoadFailed": "No se pudieron cargar los snapshots de esta aplicación.",
     "cancel": "Cancelar",
@@ -350,7 +353,6 @@
     "holdLabel": "Retener solicitudes mientras se reactiva (modo función)",
     "holdHelp": "Una solicitud que llega mientras la aplicación está suspendida espera a que arranque y luego se reproduce. Útil para llamadas de API; también aplica los límites de función.",
     "holdAriaLabel": "Retener solicitudes mientras se reactiva",
-    "badgeAsleep": "Suspendida",
     "fleetTitle": "Aplicaciones suspendidas",
     "fleetSummary": "{{sleeping}} de {{enabled}} aplicaciones suspendidas",
     "fleetEmpty": "Ninguna aplicación se suspende por inactividad todavía. Actívalo desde la pestaña Suspensión de una aplicación para liberar su memoria mientras nadie la visita.",
@@ -781,7 +783,19 @@
     "decided": "Esta solicitud ya se resolvió o ha caducado.",
     "body": "Solicitado por {{name}}. Nada cambia hasta que elijas.",
     "later": "Más tarde",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "app": "App",
+    "environment": "Entorno",
+    "askedBy": "Solicitado por",
+    "changes": "Cambios",
+    "done": "Listo",
+    "stepUpReason": "Aprobar un despliegue de {{app}} requiere una comprobación rápida de que eres tú.",
+    "change": {
+      "deploy": "Desplegar {{image}}",
+      "promote": "Promover {{image}}",
+      "delete_app": "Eliminar la app",
+      "restore_app": "Restaurar la app"
+    }
   },
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",
@@ -934,7 +948,6 @@
     "title": "Runner de build",
     "description": "Elige dónde se compila esta app. Déjalo vacío para seguir la estrategia global.",
     "node": "Nodo de build",
-    "anyNode": "Cualquier nodo de build",
     "labels": "Etiquetas",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "Fijar a este nodo",
@@ -1021,6 +1034,8 @@
     "config": "Configuración",
     "env": "Entorno",
     "unchanged": "Sin cambios.",
+    "noChanges": "Sin cambios",
+    "copyValue": "Copiar valor {{value}}",
     "none": "(ninguno)",
     "hidden": "valor no mostrado",
     "status": {
@@ -1112,6 +1127,7 @@
     "failed": "No se pudo comprobar la desviación"
   },
   "promoteAll": {
+    "stepUpReason": "Aprobar la promoción a {{app}} requiere una comprobación rápida de que eres tú.",
     "button": "Promover todo",
     "title": "Promover de {{from}} a {{to}}",
     "description": "Despliega las imágenes de cada aplicación del entorno de origen en su equivalente del destino.",
@@ -1129,6 +1145,15 @@
     "pending_other": "{{count}} pendientes de aprobación",
     "batch": "Lote {{id}}",
     "approve": "Aprobar lote",
-    "approved": "Lote aprobado"
+    "approved": "Lote aprobado",
+    "contractWarning": "Aviso del contrato de env: {{keys}}"
+  },
+  "lane": {
+    "title": "Compilando ahora",
+    "none": "Sin despliegues en curso",
+    "count_one": "{{count}} despliegue en curso",
+    "count_other": "{{count}} despliegues en curso",
+    "progress": "Progreso del paso",
+    "cancel": "Cancelar"
   }
 }

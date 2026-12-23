@@ -4,18 +4,12 @@
     "description": "Sign in with Touch ID, Windows Hello, your phone or a security key instead of a password.",
     "statusEnabled_one": "Passkey sign-in is on, {{count}} passkey registered",
     "statusEnabled_other": "Passkey sign-in is on, {{count}} passkeys registered",
-    "statusOff": "Passkey sign-in is off until you add a passkey",
     "retry": "Retry",
     "add": "Add a passkey",
     "test": "Test sign-in",
     "testing": "Waiting for your passkey...",
     "testOk": "Passkey verified. Nothing else changed.",
     "testFailedTitle": "The passkey test did not pass"
-  },
-  "empty": {
-    "title": "No passkeys yet",
-    "body": "Passkeys are phishing resistant, faster than a password and stay on your device or password manager. Add one to sign in with a touch or a glance.",
-    "action": "Add your first passkey"
   },
   "nudge": {
     "backupTitle": "Add a second passkey as a backup",
@@ -98,5 +92,21 @@
     "lastMethod": "This is your only way to sign in. Add another passkey, a password or two-factor first.",
     "network": "Could not reach the server. Check your connection and try again.",
     "unknown": "The passkey request failed. Try again."
+  },
+  "blocked": {
+    "title": "Passkeys cannot work here yet",
+    "no_url": "No dashboard URL is set. Passkeys are tied to that address.",
+    "ip_address": "The dashboard URL is an IP address. Passkeys need a domain name.",
+    "invalid": "The dashboard URL cannot be used for passkeys. Check the address.",
+    "other_host": "Passkeys are tied to {{rpId}}, but this page is open on {{host}}. Open the dashboard on {{rpId}}.",
+    "insecure": "This page is not on https. Open the dashboard over https to use passkeys.",
+    "link": "Dashboard URL settings"
+  },
+  "urlChange": {
+    "title": "Registered passkeys will stop working",
+    "body": "Every passkey on this server stays tied to the old address. After this change they must be added again at the new one.",
+    "fallback": "Make sure every account can sign in another way, such as a password.",
+    "confirm": "Save anyway",
+    "cancel": "Cancel"
   }
 }

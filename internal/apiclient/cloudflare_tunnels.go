@@ -141,6 +141,19 @@ func (c *Client) CloudflareTunnelRunCommands(ctx context.Context, id string) (Cl
 	return out.Run, err
 }
 
+// CloudflareLocalConnector is the answer of PUT /api/v1/cloudflare/local-connector.
+type CloudflareLocalConnector struct {
+	TunnelID string `json:"tunnel_id"`
+	Enabled  bool   `json:"enabled"`
+}
+
+// RunCloudflareTunnelHere starts a tunnel on this server's connector; it needs step-up, and replace over another tunnel.
+func (c *Client) RunCloudflareTunnelHere(ctx context.Context, id string, replace bool) (CloudflareLocalConnector, error) {
+	var out CloudflareLocalConnector
+	err := c.do(ctx, http.MethodPut, "/api/v1/cloudflare/local-connector", map[string]any{"tunnel_id": id, "replace": replace}, &out)
+	return out, err
+}
+
 // DeleteCloudflareTunnel calls DELETE /api/v1/cloudflare/tunnels/{id}; force drops live connectors, dry only plans.
 func (c *Client) DeleteCloudflareTunnel(ctx context.Context, id string, force, dry bool) (CloudflareTunnelDeleteResult, error) {
 	q := url.Values{}

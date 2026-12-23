@@ -13,7 +13,8 @@
     "customValue": "IP 或主机名",
     "tunnelPick": "隧道",
     "noTunnels": "未找到隧道",
-    "service": "服务(可选)"
+    "service": "服务(可选)",
+    "tunnelPage": "隧道状态和路由"
   },
   "proxied": "经由 Cloudflare 代理",
   "proxiedTag": "已代理",

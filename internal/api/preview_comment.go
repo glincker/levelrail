@@ -72,6 +72,8 @@ type previewCommentExtras struct {
 	EnvOverrides int
 	// DeployURL links the deploy page the preview was built from.
 	DeployURL string
+	// Protected means the preview sits behind the basic auth gate; the comment says where the credentials are, never what they are.
+	Protected bool
 }
 
 func renderPreviewCommentWith(p store.PreviewEnvironment, state, detail string, now time.Time, x previewCommentExtras) string {
@@ -89,6 +91,9 @@ func renderPreviewCommentWith(p store.PreviewEnvironment, state, detail string, 
 	}
 	if x.DeployTook > 0 && (state == previewCommentReady || state == previewCommentFailed) {
 		fmt.Fprintf(&sb, "\n- **Deploy time:** %s", x.DeployTook.Round(time.Second))
+	}
+	if x.Protected && state == previewCommentReady {
+		sb.WriteString("\n- **Access:** protected by a username and password, found in this app's preview settings in Levelrail")
 	}
 	if x.EnvOverrides > 0 && state != previewCommentRemoved {
 		fmt.Fprintf(&sb, "\n- **Env overrides:** %d for this pull request", x.EnvOverrides)
@@ -189,7 +194,9 @@ func (rt *Router) previewCommentExtras(ctx context.Context, p store.PreviewEnvir
 	if overrides, err := rt.previewEnvironments.ListPRPreviewEnvOverrides(ctx, p.AppName, p.PRNumber); err == nil {
 		x.EnvOverrides = len(overrides)
 	}
-	if expires, ok := previewExpiry(p, rt.previewTTLFor(rt.previewSettings(ctx, p.AppName))); ok {
+	settings := rt.previewSettings(ctx, p.AppName)
+	x.Protected = settings.GateBasicAuth
+	if expires, ok := previewExpiry(p, rt.previewTTLFor(settings)); ok {
 		x.ExpiresAt = expires
 	}
 	return x

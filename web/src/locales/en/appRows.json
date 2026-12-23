@@ -62,6 +62,7 @@
   },
   "description": "Description: {{text}}",
   "card": {
+    "showMore": "Show more ({{count}} left)",
     "noPreviewYet": "No preview yet",
     "previewQueued": "Preview queued",
     "previewRendering": "Rendering preview",
@@ -125,5 +126,34 @@
     "choose": "Choose the {{name}} icon",
     "label": "App icon"
   },
-  "imageUnverified": "Image not verified"
+  "imageUnverified": "Image not verified",
+  "statusChips": {
+    "filter": "Filter by status",
+    "running": "Running",
+    "deploying": "Deploying",
+    "failing": "Failing",
+    "stopped": "Stopped"
+  },
+  "viewToggle": {
+    "label": "View mode",
+    "table": "Table view",
+    "card": "Card view"
+  },
+  "rowActions": {
+    "trigger": "Actions for {{name}}",
+    "restart": "Restart",
+    "start": "Start",
+    "stop": "Stop",
+    "redeploy": "Redeploy",
+    "viewLogs": "View logs",
+    "viewDeploys": "View deploys",
+    "openDomain": "Open domain",
+    "restarting": "Restarting “{{name}}”.",
+    "starting": "Starting “{{name}}”.",
+    "stopping": "Stopping “{{name}}”.",
+    "stopTitle": "Stop “{{name}}”?",
+    "stopDescription": "Running containers are removed until you start the app again. Its config, env, and domains are kept.",
+    "cancel": "Cancel",
+    "stopApp": "Stop app"
+  }
 }

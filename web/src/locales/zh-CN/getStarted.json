@@ -231,7 +231,8 @@
       "git": "连接 GitHub，每次推送都部署"
     },
     "url": {
-      "preview": "未设置域名时，应用会获得类似 {{url}} 的地址。"
+      "preview": "未设置域名时，应用会获得类似 {{url}} 的地址。",
+      "previewLan": "未设置域名时,在你的网络中用 {{host}} 和分配的端口打开应用。"
     },
     "status": {
       "liveDetail": "{{name}} 已通过健康检查并正在提供服务。",
@@ -255,6 +256,12 @@
     "help": "这些措施可让服务器对真实用户更安全。它们都不会阻碍你的首次部署。",
     "finished": "已完成的步骤 ({{count}})"
   },
+  "nextRun": {
+    "title": "应用的后续步骤",
+    "domain": "添加域名",
+    "backup": "添加备份目标",
+    "alert": "添加告警规则"
+  },
   "strip": {
     "title": "让你的第一个应用上线",
     "live": "你的应用已上线",
@@ -273,7 +280,9 @@
         "done": "所有检查均通过",
         "attention": "需要关注",
         "failed": "有检查失败",
-        "working": "检查中..."
+        "working": "检查中...",
+        "error": "服务器检查未响应",
+        "adminOnly": "由管理员检查服务器"
       },
       "domain": {
         "title": "地址",
@@ -324,7 +333,7 @@
   "quickstart": {
     "title": "首次部署",
     "progress": "已完成 {{done}} / {{total}}",
-    "dismiss": "关闭快速入门",
+    "dismiss": "不再显示",
     "skip": "跳过",
     "unskip": "撤销",
     "optional": "可选",

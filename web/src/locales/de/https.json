@@ -70,7 +70,8 @@
       "ok": "Wird zu diesem Server aufgelöst",
       "wrong_ip": "Wird zu einer anderen Adresse aufgelöst",
       "not_resolving": "Wird nicht aufgelöst",
-      "unavailable": "Kann nicht getestet werden"
+      "unavailable": "Kann nicht getestet werden",
+      "proxied": "Über Cloudflare geleitet (erwartet)"
     },
     "fixHeading": "Behebung:",
     "fixSwitch": "Zu {{provider}} wechseln",
@@ -80,7 +81,16 @@
     "confirmBody": "Diese App ist unter {{host}} erreichbar.",
     "confirmOldStops": "Der alte Hostname funktioniert nicht mehr, sobald der neue geroutet wird.",
     "confirmNoDowntime": "Die Route wird ohne Ausfallzeit an Ort und Stelle aktualisiert. Lesezeichen und Webhooks, die den alten Hostnamen verwenden, müssen aktualisiert werden.",
-    "confirmAction": "Hostnamen ändern"
+    "confirmAction": "Hostnamen ändern",
+    "tunnel": {
+      "enabled": "Ein Cloudflare-Tunnel ist aktiv. Nutze diese Werte für den öffentlichen Hostnamen:",
+      "disabled": "Wenn du diesen Namen über einen Cloudflare-Tunnel leitest, nutze diese Werte:",
+      "publicHostname": "Öffentlicher Hostname",
+      "service": "Service-URL",
+      "hostHeader": "HTTP-Host-Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "Ein zweistufiger Wildcard ist nicht im kostenlosen Cloudflare-Zertifikat enthalten. Er braucht ein kostenpflichtiges Zertifikat."
+    }
   },
   "domain": {
     "automatic": "Automatisch"
@@ -116,12 +126,8 @@
   "certTable": {
     "internalBadge": "Interne CA",
     "internalHint": "Von der eigenen, kurzlebigen CA dieses Servers signiert und automatisch erneuert. Browser zeigen eine Warnung, bis Sie HTTPS aktivieren.",
-    "internalRenews": "Wird automatisch erneuert",
-    "acmeBadge": "Let's Encrypt",
     "custom": "Benutzerdefiniert",
     "proxyBadge": "Ihr Proxy",
-    "proxyRenews": "Von Ihrem Proxy verwaltet, wird automatisch erneuert.",
-    "proxyUnknown": "Von Ihrem Proxy verwaltet. Noch nicht gesehen: Prüfen Sie die Route auf der Proxy-Seite.",
     "proxyLink": "Die Proxy-Seite öffnen",
     "getTrusted": "Ein vertrauenswürdiges Zertifikat abrufen",
     "useOwn": "Mein eigenes Zertifikat verwenden",
@@ -134,7 +140,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "Wird automatisch erneuert",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "Von Ihrem Proxy verwaltet, wird automatisch erneuert.",
+    "proxyUnknown": "Von Ihrem Proxy verwaltet. Noch nicht gesehen: Prüfen Sie die Route auf der Proxy-Seite."
   },
   "domainCert": {
     "action": "Ein echtes Zertifikat abrufen",
@@ -412,7 +422,24 @@
       }
     },
     "yearsLeft_one": "Noch {{count}} Jahr",
-    "yearsLeft_other": "Noch {{count}} Jahre"
+    "yearsLeft_other": "Noch {{count}} Jahre",
+    "renew": {
+      "now": "Jetzt erneuern",
+      "pending": "Wird angefordert...",
+      "waiting": "Erneuerung angefordert. Warte auf die Zertifizierungsstelle.",
+      "done": "Erneuert bis {{date}}",
+      "failed": "Erneuerung fehlgeschlagen: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "Diese Domain zeigt noch nicht auf diesen Server. Setzen Sie den A- oder AAAA-Eintrag auf diesen Server, warten Sie auf DNS und versuchen Sie es erneut.",
+      "no_response": "Die Zertifizierungsstelle konnte diesen Server nicht auf Port 80 erreichen. Öffnen Sie Port 80 in Ihrer Firewall und versuchen Sie es erneut.",
+      "rate_limit": "Die Zertifizierungsstelle begrenzt Anfragen für diese Domain. Warten Sie, bevor Sie es erneut versuchen.",
+      "rate_limit_at": "Die Zertifizierungsstelle begrenzt Anfragen für diese Domain. Versuchen Sie es nach {{time}} erneut.",
+      "unauthorized": "Die Prüfung auf Port 80 wurde von etwas anderem beantwortet. Stellen Sie sicher, dass dieser Server Port 80 für diese Domain bedient, und versuchen Sie es erneut.",
+      "caa": "Ein CAA-Eintrag verbietet diese Zertifizierungsstelle. Passen Sie den CAA-Eintrag an und versuchen Sie es erneut.",
+      "unknown": "Die Zertifikatsanforderung ist fehlgeschlagen. Prüfen Sie die Details unten und versuchen Sie es erneut.",
+      "details": "Details"
+    }
   },
   "served": {
     "title": "Ausgelieferte Zertifikate",
@@ -468,5 +495,22 @@
     "sent": "Testereignis gesendet.",
     "cooldown": "Gerade wurde ein Test gesendet. Versuchen Sie es in einer Minute erneut.",
     "channels": "Ereignis-Webhooks"
+  },
+  "createCert": {
+    "label": "Echtes Zertifikat für HTTPS anfordern",
+    "help": "Fragt Let’s Encrypt an, sobald die App existiert. DNS muss bereits hierher zeigen. Dadurch werden öffentliche Zertifikate für alle Domains dieses Servers aktiviert.",
+    "requested": "Zertifikat für {{domain}} angefordert",
+    "failed": "Noch kein Zertifikat für {{domain}}"
+  },
+  "upstreamHttps": {
+    "title": "Diese App liefert selbst HTTPS, wird aber über HTTP angesprochen",
+    "trusted": "Ihr Zertifikat ist für {{name}} gültig.",
+    "untrusted": "Ihr Zertifikat ist für {{name}} nicht gültig. Ohne Prüfung wird jedes Zertifikat akzeptiert.",
+    "legend": "Zertifikatsprüfung",
+    "verify": "Zertifikat prüfen",
+    "skip": "Prüfung überspringen (selbstsigniertes Zertifikat)",
+    "connect": "Per HTTPS mit der App verbinden",
+    "saved": "Die App wird jetzt über HTTPS angesprochen.",
+    "saveFailed": "Umstellung der App auf HTTPS fehlgeschlagen."
   }
 }

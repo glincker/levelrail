@@ -27,7 +27,8 @@ import { useDiagnosisShown } from './useDiagnosisShown'
 import { RecommendedNextCard } from './RecommendedNextCard'
 import { AppHealthScorePanel } from '../AppHealthScorePanel'
 import { ActivityTimeline } from './ActivityTimeline'
-import { DeploySheet, type DeployTab } from './DeploySheet'
+import type { DeployTab } from './DeploySheet'
+import { LazyDeploySheet } from './LazyDeploySheet'
 import { DetailsSection } from './DetailsSection'
 import { UploadSourceCard } from './UploadSourceCard'
 import { latestUpload } from './uploadSource'
@@ -51,6 +52,7 @@ import { TrafficTiles } from './TrafficTiles'
 import { StaticStatStrip } from './StaticStatStrip'
 import { RecentDeploys } from './RecentDeploys'
 import { AppDeploys } from './AppDeploys'
+import { appIsDown } from './heroStatus'
 import { AppStatusStrip } from './AppStatusStrip'
 import { pickFix } from './pickFix'
 import { AppWiring } from './AppWiring'
@@ -97,7 +99,8 @@ export function OverviewPage({
     latest,
     conditions,
   )
-  const diagnosisShown = useDiagnosisShown(app.name)
+  // Stopped on purpose is not a failure to diagnose.
+  const diagnosisShown = useDiagnosisShown(app.name) && !app.suspended
   // The Diagnosis card already states the failure, so its twin suggestions are dropped.
   const suggestions = diagnosisShown
     ? {
@@ -215,7 +218,9 @@ export function OverviewPage({
         ) : null}
       </div>
     ),
-    diagnosis: <DiagnosisCard appName={app.name} latest={latest} />,
+    diagnosis: app.suspended ? null : (
+      <DiagnosisCard appName={app.name} latest={latest} />
+    ),
     health: <AppHealthScorePanel appName={app.name} />,
     activity: (
       <div className="space-y-6">
@@ -227,7 +232,7 @@ export function OverviewPage({
             isStatic={isStatic}
           />
         ) : null}
-        <div className="grid grid-cols-1 gap-6 *:min-w-0 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 *:min-w-0">
           <ActivityTimeline
             app={app}
             attempts={attempts}
@@ -331,7 +336,7 @@ export function OverviewPage({
     />
   )
   const sheet = (
-    <DeploySheet
+    <LazyDeploySheet
       appName={app.name}
       tab={deployTab}
       onClose={() => setDeployTab(null)}
@@ -358,7 +363,7 @@ export function OverviewPage({
       {top.map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-3">
           <AppWiring
             app={app}
@@ -366,12 +371,17 @@ export function OverviewPage({
             latest={latest}
             serverOutcome={serverOutcome}
           />
-          <AppDeploys name={app.name} attempts={attempts} />
+          <AppDeploys
+            name={app.name}
+            attempts={attempts}
+            appDown={appIsDown(conditions, serverOutcome)}
+          />
+          {/* In the column, not below the grid, so the tall side column leaves no gap. */}
           {main.map((id) => (
             <Fragment key={id}>{sections[id]}</Fragment>
           ))}
         </div>
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4 @2xl:max-h-[calc(100dvh-2rem)] @2xl:overflow-y-auto">
           {preview}
           {sections.access}
           <Suspense fallback={null}>

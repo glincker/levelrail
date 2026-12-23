@@ -5,7 +5,7 @@ const ERRORS_DOC = 'https://docs.levelrail.com/iac/errors'
 
 // The error reference lists every code in one table, so there is no per-code anchor.
 export function IacCodeBadge({ code }: Readonly<{ code: string }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   return (
     <a
       href={ERRORS_DOC}
@@ -22,6 +22,6 @@ export function IacCodeBadge({ code }: Readonly<{ code: string }>) {
 }
 
 export function IacBetaBadge() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   return <Badge variant="warning">{t('iacStudio.beta')}</Badge>
 }

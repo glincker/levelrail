@@ -119,25 +119,25 @@ func NewTunnelGateway(dir string, dialer TunnelDialer, logger *slog.Logger) (*Tu
 // is not a real directory (no symlink) owned by this user, then forces mode 0700.
 func prepareSocketDir(dir string) error {
 	if err := os.MkdirAll(filepath.Dir(dir), 0o700); err != nil {
-		return fmt.Errorf("ingress: create tunnel socket dir: %w", err)
+		return fmt.Errorf("ingress: create socket dir: %w", err)
 	}
 	if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
-		return fmt.Errorf("ingress: create tunnel socket dir: %w", err)
+		return fmt.Errorf("ingress: create socket dir: %w", err)
 	}
 	fi, err := os.Lstat(dir)
 	if err != nil {
-		return fmt.Errorf("ingress: inspect tunnel socket dir: %w", err)
+		return fmt.Errorf("ingress: inspect socket dir: %w", err)
 	}
 	if !fi.IsDir() || fi.Mode()&os.ModeSymlink != 0 {
-		return errors.New("ingress: tunnel socket dir must be a real directory, not a symlink")
+		return errors.New("ingress: socket dir must be a real directory, not a symlink")
 	}
 	if !ownedByCurrentUser(fi) {
-		return errors.New("ingress: tunnel socket dir is not owned by the current user")
+		return errors.New("ingress: socket dir is not owned by the current user")
 	}
 	if fi.Mode().Perm() != 0o700 {
 		// Only a real directory we own gets here, so tightening it cannot follow a link or touch another user's.
 		if err := os.Chmod(dir, 0o700); err != nil { //nolint:gosec // 0700 is the intended owner-only mode
-			return fmt.Errorf("ingress: secure tunnel socket dir: %w", err)
+			return fmt.Errorf("ingress: secure socket dir: %w", err)
 		}
 	}
 	return nil

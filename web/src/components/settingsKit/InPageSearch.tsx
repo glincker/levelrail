@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { filterSettings } from '../../lib/appSettingsIndex'
 import { Kbd } from '../kit/Kbd'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface SearchableSetting {
   id: string
@@ -103,6 +104,7 @@ export function InPageSearch({
                   {item.title}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
+                  <ClipReveal text={item.description} />
                   {item.description}
                 </span>
               </button>

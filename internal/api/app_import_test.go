@@ -411,3 +411,67 @@ func TestAppImportRedactedSecretsNeedAttention(t *testing.T) {
 		t.Errorf("web: %+v", web.Entry)
 	}
 }
+
+// A project created after the session started is still checked at stage, so
+// a caller without write on it cannot place apps there.
+func TestAppImportStageDeniesProjectCreatedAfterSession(t *testing.T) {
+	h := newAppImportHarness(t)
+	ctx := context.Background()
+	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", h.connectBody("")))
+	rec := h.call(http.MethodPut, appImportBase+"/sessions/"+v.ID+"/plan", `{"selected":["`+v.item("searxng").SourceID+`"]}`)
+	if rec.Code != http.StatusOK || !h.view(rec).Preflight.CanStage {
+		t.Fatalf("put plan: %d %s", rec.Code, rec.Body.String())
+	}
+	if err := h.db.SaveProject(ctx, store.Project{ID: "proj_late", Name: "Shop", CreatedAt: "2026-12-18T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	denied, allowed := stageImportTokens(t, h, "proj_late")
+	if rec := stageAs(h, v.ID, denied); rec.Code != http.StatusNotFound {
+		t.Fatalf("stage into a denied project = %d, want 404: %s", rec.Code, rec.Body.String())
+	}
+	if svcs, _ := h.db.ListDesiredServices(ctx); len(svcs) != 0 {
+		t.Fatalf("a denied stage created %d apps", len(svcs))
+	}
+	if rec := stageAs(h, v.ID, allowed); rec.Code != http.StatusOK {
+		t.Fatalf("stage without the deny = %d, want 200: %s", rec.Code, rec.Body.String())
+	}
+	if svcs, _ := h.db.ListDesiredServices(ctx); len(svcs) == 0 {
+		t.Fatal("the allowed stage created no apps")
+	}
+}
+
+func TestAppImportStageDeniesDatabaseProject(t *testing.T) {
+	h := newAppImportHarness(t)
+	ctx := context.Background()
+	v := h.view(h.call(http.MethodPost, appImportBase+"/sessions", composeImportBody(t, "managed")))
+	if len(v.Databases) == 0 || !v.Databases[0].Create {
+		t.Fatalf("databases = %+v", v.Databases)
+	}
+	if err := h.db.SaveProject(ctx, store.Project{ID: "proj_shop", Name: "shop", CreatedAt: "2026-12-18T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	denied, _ := stageImportTokens(t, h, "proj_shop")
+	if rec := stageAs(h, v.ID, denied); rec.Code != http.StatusNotFound {
+		t.Fatalf("stage into a denied project = %d, want 404: %s", rec.Code, rec.Body.String())
+	}
+	if dbs, _ := h.db.ListDesiredDatabases(ctx); len(dbs) != 0 {
+		t.Fatalf("a denied stage created %d databases", len(dbs))
+	}
+}
+
+// stageImportTokens returns two tokens with the same abilities, the first
+// denied write on the project.
+func stageImportTokens(t *testing.T, h *appImportHarness, projectID string) (string, string) {
+	t.Helper()
+	abilities := []string{AbilityRead, AbilityWrite, AbilityWriteSensitive}
+	denied := seedMatrixToken(t, h.db, "stage-denied", abilities)
+	attachDoc(t, h.db, stmtDoc("Deny", `"write"`, `"project:`+projectID+`"`), store.PrincipalTypeToken, "stage-denied")
+	return denied, seedMatrixToken(t, h.db, "stage-allowed", abilities)
+}
+
+func stageAs(h *appImportHarness, sessionID, token string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPost, appImportBase+"/sessions/"+sessionID+"/stage", strings.NewReader(`{}`))
+	req.Header.Set("Content-Type", "application/json")
+	bearer(token)(req)
+	return serve(h.rt, req)
+}

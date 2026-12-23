@@ -98,7 +98,7 @@ export function OverviewHero({
     <div
       className={
         preview
-          ? 'grid items-start gap-4 min-[800px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
+          ? 'grid items-start gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
           : undefined
       }
     >
@@ -192,7 +192,7 @@ export function OverviewHero({
         {recent}
       </div>
       {preview ? (
-        <div className="min-w-0 max-w-sm min-[800px]:max-w-none">{preview}</div>
+        <div className="min-w-0 max-w-sm @2xl:max-w-none">{preview}</div>
       ) : null}
     </div>
   )

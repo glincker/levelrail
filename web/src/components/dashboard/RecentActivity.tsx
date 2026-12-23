@@ -7,7 +7,6 @@ import {
   CirclePauseGlassIcon,
   CircleXGlassIcon,
   HandGlassIcon,
-  LoaderCircleGlassIcon,
   RocketGlassIcon,
   ShieldAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -19,9 +18,11 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { deployRows, type DeployRow } from '../../lib/dashboardHome'
 import { pickSampleApps } from '../../lib/fleetStats'
 import { useFleetDeploys } from '../../queries/fleetTraffic'
-import { BrandTile } from '../BrandLogoBadge'
+import { AppLogo } from '../apps/AppMetaChips'
 import { FLOATING_CARD } from './cardStyle'
 import { useScopeName } from './useScopeName'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ACTIVITY_APP_CAP = 6
 const ROWS_SHOWN = 6
@@ -40,12 +41,7 @@ const STATUS_VIEW: Record<
   },
   running: {
     tone: 'info',
-    icon: (
-      <LoaderCircleGlassIcon
-        size="1.4em"
-        className="animate-spin motion-reduce:animate-none"
-      />
-    ),
+    icon: <LevelrailLoader size="row" decorative />,
   },
   held: { tone: 'warning', icon: <CirclePauseGlassIcon size="1.4em" /> },
   awaiting_approval: {
@@ -65,7 +61,15 @@ const STATUS_VIEW: Record<
   pending: { tone: 'warning', icon: <CirclePauseGlassIcon size="1.4em" /> },
 }
 
-function Row({ row, last }: { row: DeployRow; last: boolean }) {
+function Row({
+  row,
+  icon,
+  last,
+}: {
+  row: DeployRow
+  icon?: string
+  last: boolean
+}) {
   const { t } = useTranslation('dashboard')
   const view = STATUS_VIEW[row.status]
   return (
@@ -76,7 +80,7 @@ function Row({ row, last }: { row: DeployRow; last: boolean }) {
           className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-border"
         />
       )}
-      <BrandTile name={row.brand.name} label={row.brand.label} size="sm" />
+      <AppLogo image={row.image} icon={icon} />
       <Link
         to="/apps/$name/deploys"
         params={{ name: row.app }}
@@ -84,24 +88,26 @@ function Row({ row, last }: { row: DeployRow; last: boolean }) {
       >
         <span className="min-w-0 flex-1 basis-40">
           <span className="block truncate text-sm font-medium text-foreground">
+            <ClipReveal text={row.app} />
             {row.app}
           </span>
           {row.detail ? (
             <span className="block truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={row.detail} />
               {row.detail}
             </span>
           ) : null}
         </span>
         <span
           className={cn(
-            'inline-flex items-center gap-1 text-xs font-medium [&_svg]:size-5',
+            'inline-flex shrink-0 items-center gap-1 text-xs font-medium [&_svg]:size-5',
             TONE[view.tone].text,
           )}
         >
           <span aria-hidden="true">{view.icon}</span>
           {t(`deploys.status.${row.status}`)}
         </span>
-        <span className="text-xs text-muted-foreground">
+        <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
           <RelativeTime at={row.at} live />
         </span>
       </Link>
@@ -139,7 +145,12 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
       ) : (
         <ol className="flex flex-col">
           {rows.map((row, i) => (
-            <Row key={row.id} row={row} last={i === rows.length - 1} />
+            <Row
+              key={row.id}
+              row={row}
+              icon={sample.find((a) => a.name === row.app)?.icon}
+              last={i === rows.length - 1}
+            />
           ))}
         </ol>
       )}

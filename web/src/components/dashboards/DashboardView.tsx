@@ -20,7 +20,7 @@ import { DashboardGrid } from './DashboardGrid'
 import { DashboardToolbar, type Placement } from './DashboardToolbar'
 import { WidgetBody } from './WidgetBody'
 
-/** One saved dashboard: range and refresh controls, widget grid and add dialog, with local edits until saved. Edit mode is driven by the Manage menu. */
+/** One saved dashboard: range and refresh controls, widget grid and add dialog, with local edits until saved. Edit mode is driven by the tab menu. */
 export function DashboardView({
   current,
   editing,

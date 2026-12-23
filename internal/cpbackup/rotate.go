@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/kit/diskspace"
 	"github.com/glincker/levelrail/kit/ticker"
 )
@@ -86,19 +87,11 @@ func (m *Manager) dbSize() int64 {
 	return 0
 }
 
-// RunLive snapshots on the live interval, skips when disk is low, and rotates.
-// It re-reads tune every minute so setting changes apply without a restart.
+// RunLive schedules snapshots on the live interval (skipped when disk is low) plus rotation, then returns.
+// It re-reads tune every minute on the timer so setting changes apply without a restart.
 func (m *Manager) RunLive(ctx context.Context, tune func(context.Context) Tuning, logger *slog.Logger) {
-	t := time.NewTicker(ticker.Safe(time.Minute, ticker.DefaultInterval))
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			m.tick(ctx, tune(ctx), logger)
-		}
-	}
+	every := ticker.Safe(time.Minute, ticker.DefaultInterval)
+	footprint.After(ctx, every, every, func(ctx context.Context) { m.tick(ctx, tune(ctx), logger) })
 }
 
 // rotateAutomatic runs on every tick, so it also applies when scheduled snapshots are off.

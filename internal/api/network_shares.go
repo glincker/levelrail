@@ -12,14 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/sharemount"
 	"github.com/glincker/levelrail/internal/store"
 )
-
-// networkShareTestTimeout bounds handleTestNetworkShare's synchronous
-// dial, the same shape registryCredentialTestTimeout bounds its own
-// synchronous auth check.
-const networkShareTestTimeout = 10 * time.Second
 
 // NetworkShareStore is the store surface the network share handlers need.
 type NetworkShareStore interface {
@@ -346,39 +340,6 @@ func (rt *Router) handleDeleteNetworkShare(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
-}
-
-// handleTestNetworkShare handles POST /api/v1/network-shares/{id}/test:
-// dials the share's host on its protocol's standard port to confirm it
-// is reachable before anyone attaches it to an app, the same "verify by
-// actually reaching the real endpoint, on demand" shape
-// handleTestRegistryCredential establishes. This is a reachability
-// check, not an authentication check: it never resolves a CIFS
-// password, since a closed port makes any later mount fail regardless
-// of whether the credential is correct.
-func (rt *Router) handleTestNetworkShare(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	share, err := rt.networkShares.GetNetworkShare(r.Context(), id)
-	if errors.Is(err, store.ErrNetworkShareNotFound) {
-		writeError(w, http.StatusNotFound, "network share not found")
-		return
-	}
-	if err != nil {
-		rt.internalError(w, "api: test network share: load failed", err, slog.String("id", id))
-		return
-	}
-
-	addr := sharemount.Address(share)
-
-	ctx, cancel := context.WithTimeout(r.Context(), networkShareTestTimeout)
-	defer cancel()
-	conn, err := rt.doctorDialContextOrDefault()(ctx, "tcp", addr)
-	if err != nil {
-		writeError(w, http.StatusBadGateway, fmt.Sprintf("could not reach %s: %s", addr, err))
-		return
-	}
-	_ = conn.Close()
 	w.WriteHeader(http.StatusNoContent)
 }
 

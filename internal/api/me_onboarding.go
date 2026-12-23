@@ -36,6 +36,7 @@ type meOnboardingResource struct {
 	Milestone     string     `json:"milestone"`
 	NextMilestone string     `json:"next_milestone"`
 	RestoreDue    bool       `json:"restore_due"`
+	AutoOpen      bool       `json:"auto_open"`
 }
 
 type meOnboardingRequest struct {
@@ -65,6 +66,9 @@ func (rt *Router) meOnboardingBody(r *http.Request, o store.UserOnboarding) meOn
 		State: string(o.State), CurrentStep: o.CurrentStep, FlowVersion: o.Version, Enabled: rt.onboardingEnabled(r),
 		StartedAt: o.StartedAt, CompletedAt: o.CompletedAt, DismissedAt: o.DismissedAt,
 	}
+	// Snoozed or finished flows never reopen on their own.
+	out.AutoOpen = out.Enabled && o.AutoOpen &&
+		(o.State == store.UserOnboardingNotStarted || o.State == store.UserOnboardingInProgress)
 	if rt.setupGuide == nil {
 		return out
 	}

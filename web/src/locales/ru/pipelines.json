@@ -466,5 +466,10 @@
     "changes_few": "{{count}} изменения",
     "changes_many": "{{count}} изменений",
     "changes_other": "{{count}} изменения"
+  },
+  "stepList": {
+    "copied": "Ссылка скопирована",
+    "finally": "всегда",
+    "copyLink": "Скопировать ссылку на шаг {{name}}"
   }
 }

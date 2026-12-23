@@ -4,6 +4,8 @@
   "port": "ポート",
   "memoryLimit": "メモリ上限",
   "cpuLimit": "CPU上限",
+  "inUse": "使用中: {{value}}",
+  "inUseOfLimit": "使用中: {{value}} (上限の{{percent}}%)",
   "swapLimit": "スワップ上限",
   "cpuPinning": "CPUピン留め",
   "notSet": "未設定",
@@ -104,7 +106,8 @@
     "pending": "保留",
     "refused": "拒否",
     "awaiting_approval": "承認待ち",
-    "unknown": "不明"
+    "unknown": "不明",
+    "deployedDown": "デプロイ済み、停止中"
   },
   "duration": "{{minutes}}分{{seconds}}秒",
   "wiring": {
@@ -171,6 +174,9 @@
   },
   "detailsTrigger": "設定と診断",
   "activityLabel": "アクティビティ",
+  "activityTitle": "アクティビティ",
+  "activityViewAll": "すべてのアクティビティを表示",
+  "activityEmpty": "まだありません。最初のデプロイがここに表示されます。",
   "liveLogsLabel": "ライブログ",
   "appSummaryLabel": "アプリの概要",
   "suggestedFixes": "推奨される修正",

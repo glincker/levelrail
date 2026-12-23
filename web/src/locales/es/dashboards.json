@@ -27,6 +27,7 @@
       "top_apps": "Apps principales",
       "deploy_activity": "Actividad de despliegues",
       "fleet_capacity": "Capacidad de la flota",
+      "fleet_map": "Mapa de la flota",
       "attention": "Requiere atención",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -124,7 +125,6 @@
   },
   "template": {
     "label": "Paneles iniciales",
-    "use": "Usar este panel inicial",
     "pickApp": "App para {{name}}",
     "app-health": {
       "name": "Salud de la app",
@@ -173,7 +173,21 @@
     "gcp": {
       "name": "Google Cloud",
       "description": "Tus cuentas de Google Cloud, su estado y los recursos que contienen."
-    }
+    },
+    "operations": {
+      "name": "Operaciones",
+      "description": "Estado, lo que requiere atención, tráfico y las apps más activas."
+    },
+    "leadership": {
+      "name": "Dirección",
+      "description": "Resumen claro de estado, servidores, despliegues, copias y riesgo de capacidad."
+    },
+    "capacity": {
+      "name": "Capacidad",
+      "description": "Margen de CPU, memoria y disco y las apps que más consumen."
+    },
+    "contents": "Widgets en {{name}}",
+    "copyView": "Copia de esta vista"
   },
   "empty": {
     "widgetsTitle": "Este panel está vacío",
@@ -191,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Servidores en línea: {{online}} de {{total}}",
+      "workloads": "Aplicaciones y bases de datos: {{total}}",
+      "more": "Más servidores: {{total}}",
+      "open": "Abrir el mapa de la flota",
+      "empty": "Todavía no hay servidores.",
+      "noAccess": "Su rol no permite ver los servidores.",
+      "server": "Servidor {{index}}"
+    },
     "loadFailed": "No se pudieron cargar estos datos.",
     "health": {
       "empty": "Aún no hay apps.",
@@ -207,7 +230,9 @@
       "errors": "Errores 5xx",
       "tooFew": "Muy pocas peticiones",
       "p95": "Latencia p95",
-      "spark": "Peticiones por segundo en todas las apps"
+      "spark": "Peticiones por segundo en todas las apps",
+      "emptyHint": "El tráfico aparece cuando una app tiene un dominio y recibe peticiones.",
+      "emptyAction": "Gestionar dominios"
     },
     "top": {
       "sortBy": "Ordenar por",
@@ -236,7 +261,18 @@
       "warning": "Advertencia",
       "info": "Aviso",
       "viewAll": "Abrir el estado",
-      "more": "{{count}} más en Estado"
+      "more": "{{count}} más en Estado",
+      "plain": {
+        "refused": "No se pudo conectar.",
+        "timeout": "Tardó demasiado en responder.",
+        "image": "No se pudo descargar la imagen.",
+        "memory": "Se quedó sin memoria.",
+        "permission": "No tenía permiso para hacerlo.",
+        "disk": "El disco está lleno.",
+        "exit": "Se detuvo con un error.",
+        "nameTaken": "Otro contenedor ya tiene su nombre.",
+        "portTaken": "El puerto ya está en uso."
+      }
     }
   },
   "k8s": {
@@ -356,5 +392,9 @@
         "fault": "Fallida"
       }
     }
+  },
+  "markers": {
+    "deploy": "Despliegue: {{title}} a las {{time}}",
+    "change": "Cambio: {{title}} a las {{time}}"
   }
 }

@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "Par défaut : {{value}}",
+    "envClamped": "Défini sur {{raw}} par {{env}}, ajusté à la plage autorisée : {{value}}",
     "updatedBy": "Enregistré par {{actor}}",
     "on": "Activé",
     "off": "Désactivé",
@@ -297,6 +298,12 @@
     "error": "Impossible de redémarrer : {{message}}"
   },
   "confirm": {
+    "turnOn": {
+      "title": "Activer {{title}} ?",
+      "body": "{{title}} est désactivé par défaut car il ouvre davantage cette installation. L'activation est inscrite au journal d'audit avec votre nom.",
+      "consequence": "Cela reste ouvert jusqu'à ce que vous le désactiviez.",
+      "action": "Activer"
+    },
     "title": "Abaisser cette protection ?",
     "body": "{{title}} protège cette installation. La modification est enregistrée dans le journal d'audit avec votre nom.",
     "consequence": "Tout ce qui s'appuyait dessus est exposé tant que vous ne la réactivez pas.",

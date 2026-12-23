@@ -42,5 +42,16 @@
     "kib": "{{n}} KiB",
     "mib": "{{n}} MiB",
     "gib": "{{n}} GiB"
-  }
+  },
+  "lineUsage": "Logs belegen {{used}} von {{budget}}",
+  "lineUnlimited": "Logs belegen {{used}}, kein Budget gesetzt",
+  "lineGauge": "Log-Budget von {{app}} belegt",
+  "keptDays": "{{days}} Tage aufbewahrt",
+  "keptHours": "{{hours}} Stunden aufbewahrt",
+  "changeRetention": "Aufbewahrung ändern",
+  "trimConfirmTitle": "Logs von {{app}} kürzen?",
+  "trimConfirmBody": "Löscht die ältesten gespeicherten Logzeilen dieser App, bis sie wieder im Budget liegt. Neuere Zeilen und andere Apps bleiben erhalten. Das lässt sich nicht rückgängig machen.",
+  "trimConfirm": "Logs kürzen",
+  "trimPending": "Wird gekürzt",
+  "trimFreed": "{{size}} freigegeben"
 }

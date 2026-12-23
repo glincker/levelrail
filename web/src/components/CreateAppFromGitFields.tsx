@@ -1,12 +1,12 @@
 // build: b34c59f110b7
 
 import { absoluteUrl } from '@/lib/utils'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -46,6 +46,8 @@ import {
   type GitRepoSourceValue,
 } from './GitRepoSourcePicker'
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
+import { CreateHttpsOption } from './CreateHttpsOption'
+import { useRequestHttps } from '../hooks/useRequestHttps'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
@@ -133,6 +135,7 @@ export function CreateAppFromGitFields({
    *  submit button retries rather than dead-ending. */
   onCreated: () => void
 }) {
+  const formId = useId()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const createApp = useCreateApp()
@@ -152,6 +155,8 @@ export function CreateAppFromGitFields({
   // a pick) gets detected and ignored.
   const [source, setSource] = useState<GitRepoSourceValue | null>(null)
   const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
+  const [wantsHttps, setWantsHttps] = useState(false)
+  const requestHttps = useRequestHttps()
   // Required env names the repo documents, filled in before the first deploy.
   const [envRows, setEnvRows] = useState<EnvHintRow[]>([])
   // The latest POST /api/v1/build/detect result for whatever repo/ref is
@@ -232,6 +237,7 @@ export function CreateAppFromGitFields({
       connectSourceMutation.reset()
       buildMutation.reset()
       setSource(null)
+      setWantsHttps(false)
       setEnvRows([])
       setDetectedFramework(undefined)
     }
@@ -358,6 +364,7 @@ export function CreateAppFromGitFields({
       },
       {
         onSuccess: (created) => {
+          if (wantsHttps) requestHttps(values.domain)
           proceedAfterCreate(created.name, values)
         },
       },
@@ -385,6 +392,7 @@ export function CreateAppFromGitFields({
 
   return (
     <form
+      id={formId}
       onSubmit={(e) => {
         void onSubmit(e)
       }}
@@ -485,6 +493,14 @@ export function CreateAppFromGitFields({
         locked={locked}
         portSource={detectedPort ? (detectedPort.source ?? '') : null}
         onPortEdit={releasePort}
+        httpsOption={
+          <CreateHttpsOption
+            domain={watch('domain')}
+            checked={wantsHttps}
+            onCheckedChange={setWantsHttps}
+            disabled={locked}
+          />
+        }
       />
 
       {/* The target is immutable once the app record exists. */}
@@ -525,8 +541,8 @@ export function CreateAppFromGitFields({
         />
       ) : null}
 
-      <DialogFooter>
-        <Button type="submit" disabled={busy || envBlocked}>
+      <ModalFooter>
+        <Button type="submit" form={formId} disabled={busy || envBlocked}>
           {createApp.isPending
             ? 'Creating...'
             : connectSourceMutation.isPending
@@ -537,7 +553,7 @@ export function CreateAppFromGitFields({
                   ? 'Retry build'
                   : 'Build and deploy'}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

@@ -48,7 +48,6 @@
       "disabled": "Deaktiviert",
       "expired": "Abgelaufen"
     },
-    "connectionLimit": "Limit {{count}}",
     "unlimited": "kein Limit",
     "never": "Nie",
     "protectedNote": "Plattformrolle, kann hier nicht geändert werden",
@@ -127,6 +126,7 @@
     "expiredWaiting": "abgelaufen, wird entfernt"
   },
   "who": {
+    "loadFailed": "Wer auf diese Datenbank zugreifen darf, konnte nicht gelesen werden: {{error}}",
     "tableLabel": "Wer zugreifen kann",
     "title": "Wer diese Datenbank verwalten kann",
     "description": "Personen und Tokens dieser Plattform mit Berechtigungen für diese Datenbank, aus ihren eigenen Berechtigungen und aus IAM-Richtlinien.",

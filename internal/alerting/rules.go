@@ -40,6 +40,9 @@ const (
 	KindControlPlaneBackupStale Kind = "control_plane_backup_stale"
 	KindNodeOffline             Kind = "node_offline"
 
+	// KindMeshLinkDown is platform-wide: it fires while the private link between two servers stays down (mesh_link.go).
+	KindMeshLinkDown Kind = "mesh_link_down"
+
 	// KindNodeCertExpiring is platform-wide: it fires while any node's agent
 	// certificate is close to expiry or expired (node_cert_expiring.go).
 	KindNodeCertExpiring Kind = "node_cert_expiring"

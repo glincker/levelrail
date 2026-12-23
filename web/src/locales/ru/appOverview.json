@@ -4,6 +4,8 @@
   "port": "Порт",
   "memoryLimit": "Лимит памяти",
   "cpuLimit": "Лимит CPU",
+  "inUse": "Используется: {{value}}",
+  "inUseOfLimit": "Используется: {{value}} ({{percent}}% от лимита)",
   "swapLimit": "Лимит swap",
   "cpuPinning": "Привязка к CPU",
   "notSet": "не задано",
@@ -106,7 +108,8 @@
     "pending": "Ожидает",
     "refused": "Отклонён",
     "awaiting_approval": "Ждёт одобрения",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "deployedDown": "Развернуто, не работает"
   },
   "duration": "{{minutes}} мин {{seconds}} с",
   "wiring": {
@@ -176,6 +179,9 @@
   },
   "detailsTrigger": "Конфигурация и диагностика",
   "activityLabel": "Активность",
+  "activityTitle": "Активность",
+  "activityViewAll": "Показать всю активность",
+  "activityEmpty": "Пока ничего. Здесь появится ваш первый деплой.",
   "liveLogsLabel": "Логи в реальном времени",
   "appSummaryLabel": "Сводка приложения",
   "suggestedFixes": "Предлагаемые исправления",

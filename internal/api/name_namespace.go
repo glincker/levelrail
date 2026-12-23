@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -56,4 +57,28 @@ func (rt *Router) nameTakenByOtherKind(ctx context.Context, name string, own sto
 		return true, nil
 	}
 	return false, nil
+}
+
+// databaseCanSee is the caller's database visibility; it fails closed, so an unresolved scope sees nothing.
+func (rt *Router) databaseCanSee(r *http.Request) func(string) bool {
+	canSee, err := rt.databaseVisibilityFilter(r)
+	if err != nil {
+		return func(string) bool { return false }
+	}
+	return canSee
+}
+
+// visibleOrGeneric keeps a helpful message only when canSee shows the database it names; a nil
+// canSee sees nothing, so an unset filter fails closed.
+func visibleOrGeneric(canSee func(string) bool, msg, name string) string {
+	if canSee == nil || !canSee(name) {
+		return msgNameUnavailable
+	}
+	return msg
+}
+
+// writeDatabaseNameTaken answers 409 for a taken database name. The helpful text is only for a
+// caller who can see that database; anyone else gets the generic one, so status and body match.
+func (rt *Router) writeDatabaseNameTaken(w http.ResponseWriter, r *http.Request, msg, name string) {
+	writeError(w, http.StatusConflict, visibleOrGeneric(rt.databaseCanSee(r), msg, name))
 }

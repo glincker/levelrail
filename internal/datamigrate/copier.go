@@ -88,7 +88,8 @@ func (c *Copier) copy(ctx context.Context, t Target, src Source) (Verification, 
 	}()
 
 	log.Info("datamigrate: streaming dump into target", slog.String("source_host", src.Host))
-	rc, err := c.Runtime.Exec(ctx, helper, dump)
+	// The dump feeds a restore that is not cut on ctx, so cutting the dump early would commit a partial target.
+	rc, err := c.Runtime.Exec(context.WithoutCancel(ctx), helper, dump)
 	if err != nil {
 		return Verification{}, fmt.Errorf("start dump of the source: %w", err)
 	}

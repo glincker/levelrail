@@ -63,6 +63,9 @@ func TestMoveDatabaseApprovalOwners(t *testing.T) {
 			if got := f.code(t, http.MethodGet, path, "", tc.allowed); got != http.StatusOK {
 				t.Errorf("allowed GET = %d, want 200", got)
 			}
+			if ap, aerr := f.db.GetDeployApproval(context.Background(), id); aerr == nil {
+				grantApprovalStepUp(t, f.rt, tc.allowed, ap.ServiceName)
+			}
 			if got := f.code(t, http.MethodPost, path+"/reject", `{"reason":"no"}`, tc.allowed); got != http.StatusOK {
 				t.Errorf("allowed reject = %d, want 200", got)
 			}

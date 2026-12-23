@@ -10,6 +10,7 @@ import {
   usePipelineArtifacts,
 } from '../queries/pipelineExtras'
 import { formatDate } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function PipelineArtifactsPanel({
   app,
@@ -61,10 +62,8 @@ export function PipelineArtifactsPanel({
               <span className="tabular-nums text-muted-foreground">
                 {formatSize(a.size_bytes)}
               </span>
-              <code
-                className="max-w-40 truncate text-xs text-muted-foreground"
-                title={a.sha256}
-              >
+              <code className="max-w-40 truncate text-xs text-muted-foreground">
+                <ClipReveal text={a.sha256} />
                 {t('artifacts.sha')} {a.sha256.slice(0, 12)}
               </code>
               <span className="text-xs text-muted-foreground">

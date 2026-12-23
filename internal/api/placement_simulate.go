@@ -128,13 +128,15 @@ func (rt *Router) displaceableWorkloads(r *http.Request) ([]placement.Workload, 
 		}
 		return id
 	}
+	mixed := rt.mixedFleet(ctx)
 	var out []placement.Workload
 	for _, s := range services {
 		sel, err := rt.selectorFor(ctx, store.NodeMoveKindApp, s.Name)
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, placement.Workload{Name: s.Name, NodeID: home(s.NodeID), Needs: serviceRequests(s.Resources, s.Replicas), Selector: sel})
+		out = append(out, placement.Workload{Name: s.Name, NodeID: home(s.NodeID), Needs: serviceRequests(s.Resources, s.Replicas), Selector: sel,
+			ImageArchs: rt.serviceImageArchs(ctx, s, mixed)})
 	}
 	for _, d := range databases {
 		sel, err := rt.selectorFor(ctx, store.NodeMoveKindDatabase, d.Name)

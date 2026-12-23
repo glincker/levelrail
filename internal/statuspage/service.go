@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -120,20 +121,14 @@ func (s *Service) Invalidate() {
 	s.mu.Unlock()
 }
 
-// Run samples every component on the configured interval until ctx ends.
+// Run samples every component on the configured interval until ctx ends. It schedules ticks on a timer and returns at once.
 func (s *Service) Run(ctx context.Context) error {
-	ticker := time.NewTicker(s.cfg.SampleInterval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			if err := s.Sample(ctx); err != nil {
-				s.logger.Warn("statuspage: sample failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, s.cfg.SampleInterval, s.cfg.SampleInterval, func(ctx context.Context) {
+		if err := s.Sample(ctx); err != nil {
+			s.logger.Warn("statuspage: sample failed", slog.String("error", err.Error()))
 		}
-	}
+	})
+	return nil
 }
 
 // Sample probes every component once and records the result. It does

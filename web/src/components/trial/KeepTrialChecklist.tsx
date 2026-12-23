@@ -18,6 +18,7 @@ import {
   type KeepItemId,
   type KeepItemState,
 } from './keepChecklist'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const TARGET: Record<
   KeepItemId,
@@ -85,7 +86,7 @@ const STATE_ICON: Record<KeepItemState, typeof CircleGlassIcon> = {
 const STATE_CLASS: Record<KeepItemState, string> = {
   done: 'text-tone-success',
   todo: 'text-muted-foreground',
-  loading: 'animate-spin text-muted-foreground motion-reduce:animate-none',
+  loading: 'lr-spin text-muted-foreground motion-reduce:animate-none',
   none: 'text-muted-foreground',
 }
 
@@ -145,7 +146,8 @@ export function KeepTrialChecklist({
               className="flex items-start justify-between gap-3 px-3 py-2"
             >
               <div className="flex min-w-0 items-start gap-2">
-                <Icon
+                <SpinIcon
+                  icon={Icon}
                   className={`mt-0.5 size-5 shrink-0 ${STATE_CLASS[item.state]}`}
                   aria-label={t(
                     item.state === 'done' ? 'dialog.done' : 'dialog.todo',

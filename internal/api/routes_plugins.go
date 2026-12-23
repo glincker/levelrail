@@ -8,6 +8,14 @@ func (rt *Router) registerPluginRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/plugins", rt.requireAbility(AbilityRoot, rt.handleListPlugins))
 	mux.HandleFunc("GET /api/v1/plugins/{name}", rt.requireAbility(AbilityRoot, rt.handleGetPlugin))
 	mux.HandleFunc("POST /api/v1/plugins", rt.requireAbility(AbilityRoot, rt.handleInstallPlugin))
+	// Starts a signed plugin install in the background and returns a job id to poll.
+	mux.HandleFunc("POST /api/v1/plugins/install-jobs", rt.requireAbility(AbilityRoot, rt.handleStartInstallJob))
+	// Lists recent plugin install jobs, newest first.
+	mux.HandleFunc("GET /api/v1/plugins/install-jobs", rt.requireAbility(AbilityRoot, rt.handleListInstallJobs))
+	// Shows one plugin install job with its steps and any rollback outcome.
+	mux.HandleFunc("GET /api/v1/plugins/install-jobs/{id}", rt.requireAbility(AbilityRoot, rt.handleGetInstallJob))
+	// Removes leftover files and containers of a plugin id that has no installed record.
+	mux.HandleFunc("DELETE /api/v1/plugins/{name}/orphans", rt.requireAbility(AbilityRoot, rt.handleCleanPluginOrphans))
 	mux.HandleFunc("POST /api/v1/plugins/inspect", rt.requireAbility(AbilityRoot, rt.handleInspectPlugin))
 	mux.HandleFunc("POST /api/v1/plugins/{name}/upgrade", rt.requireAbility(AbilityRoot, rt.handleUpgradePlugin))
 	mux.HandleFunc("POST /api/v1/plugins/{name}/restart", rt.requireAbility(AbilityRoot, rt.handleRestartPlugin))

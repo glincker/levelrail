@@ -21,7 +21,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useNodes } from '../queries/nodes'
-import { useNodeDrain, useStartNodeDrain } from '../queries/nodeMoves'
+import {
+  useNodeDrain,
+  useNodeDrainPlan,
+  useStartNodeDrain,
+} from '../queries/nodeMoves'
 import type { NodeResource } from '../types/nodeDetail'
 import { DrainStatusBadge, NodeDrainProgress } from './nodes/NodeDrainProgress'
 
@@ -55,6 +59,12 @@ export function DrainNodeDialog({
   const { data: nodes } = useNodes()
   const start = useStartNodeDrain()
   const drain = useNodeDrain(drainId)
+  const planTarget = targetNodeId === AUTOMATIC_VALUE ? '' : targetNodeId
+  const plan = useNodeDrainPlan(
+    node.id,
+    planTarget,
+    open && scope === 'node' && drainId === null,
+  )
 
   const otherNodes = nodes.filter((n) => n.id !== node.id)
 
@@ -197,6 +207,77 @@ export function DrainNodeDialog({
               {t('drain.zone.switch')}
             </Button>
 
+            <section aria-labelledby="drain-plan-title" className="space-y-2">
+              <h3
+                id="drain-plan-title"
+                className="text-sm font-medium text-foreground"
+              >
+                {t('drain.plan.title')}
+              </h3>
+              {plan.isPending ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t('drain.plan.loading')}
+                </p>
+              ) : plan.isError ? (
+                <p role="alert" className="text-sm text-tone-warning">
+                  {t('drain.plan.failed')}
+                </p>
+              ) : plan.data.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t('drain.plan.empty')}
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    {t('drain.plan.summary', {
+                      moves: plan.data.moves,
+                      stays: plan.data.stays,
+                    })}
+                  </p>
+                  <div className="max-h-56 overflow-y-auto rounded-md border">
+                    <table className="w-full text-left text-sm">
+                      <thead className="text-xs text-muted-foreground">
+                        <tr>
+                          <th scope="col" className="px-3 py-1.5 font-medium">
+                            {t('drain.plan.colItem')}
+                          </th>
+                          <th scope="col" className="px-3 py-1.5 font-medium">
+                            {t('drain.plan.colTo')}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {plan.data.items.map((it) => (
+                          <tr key={`${it.kind}/${it.name}`}>
+                            <td className="px-3 py-1.5">
+                              <span className="text-xs text-muted-foreground">
+                                {it.kind}
+                              </span>{' '}
+                              {it.name}
+                            </td>
+                            <td
+                              className={
+                                it.target_node
+                                  ? 'px-3 py-1.5'
+                                  : 'px-3 py-1.5 text-tone-warning'
+                              }
+                            >
+                              {it.target_node?.name ?? it.reason}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {plan.data.stays > 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      {t('drain.plan.staysHint')}
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </section>
+
             {start.isError ? (
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
@@ -217,7 +298,7 @@ export function DrainNodeDialog({
               </Button>
               <Button
                 type="button"
-                disabled={start.isPending}
+                disabled={start.isPending || plan.isPending}
                 onClick={handleDrain}
               >
                 {start.isPending ? t('drain.starting') : t('drain.start')}

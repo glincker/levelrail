@@ -15,7 +15,7 @@ Plugins run third-party code on your server, next to a control plane that holds 
 
 - It runs in a container with a read-only root filesystem, every Linux capability dropped, no new privileges, a process limit and memory and CPU limits. It runs as an unprivileged user and never gets the Docker socket.
 - Its only mount is a private socket directory. It has no access to the control plane database, the master key, your apps' files or other plugins.
-- With no declared outbound hosts it has no network at all. With declared hosts it joins a dedicated network that is separate from your apps, with container to container traffic switched off on a newly created network. By default the declared hosts are enforced per host (setting `plugins.egress_mode`, default `proxy`). Only an explicit `open` (the setting, or `APP_PLUGIN_EGRESS_MODE=open` as the starting value) shows the hosts at approval without enforcing them, and then the dashboard says so and the plugin can reach the internet. In proxy mode the network has no gateway and the plugin can only reach its declared hosts through an allowlisting proxy sidecar; see [Restricting plugin egress](#restricting-plugin-egress).
+- With no declared outbound hosts it has no network at all. With declared hosts it joins a dedicated network that is separate from your apps, with container to container traffic switched off on a network created in open mode (proxy mode keeps it on because the proxy sidecar shares the network; per-plugin proxy credentials keep plugins apart). By default the declared hosts are enforced per host (setting `plugins.egress_mode`, default `proxy`). Only an explicit `open` (the setting, or `APP_PLUGIN_EGRESS_MODE=open` as the starting value) shows the hosts at approval without enforcing them, and then the dashboard says so and the plugin can reach the internet. In proxy mode the network has no gateway and the plugin can only reach its declared hosts through an allowlisting proxy sidecar; see [Restricting plugin egress](#restricting-plugin-egress).
 - It receives only the event being delivered, its own non-secret config, and the credential for that one call. The control plane sends the credential with each call and never stores it in the plugin. A plugin must not persist or log it.
 - It receives alert text under the `read` ability. Log excerpts reach it only if you also approved `read:sensitive`.
 - A broken plugin cannot block alerting: calls have a timeout, a concurrency limit and a circuit breaker, and a failing plugin is restarted with backoff.
@@ -157,7 +157,7 @@ Each panel shows its own loading, error and Retry state, so one failing plugin n
 
 ### Commands
 
-`commands` add CLI subcommands run through the same checks: `levelrail-cli plugins run <plugin> <command> [--app NAME]` prints the panel data (needs `read`) or presses the button named by `action` (needs `write:sensitive`). Add `--json` for machine output.
+`commands` add CLI subcommands run through the same checks: `levelrail-cli plugins run <plugin> <command> [--app NAME]` prints the panel data (the caller's token needs `read`) or presses the button named by `action` (the caller's token needs `write:sensitive`; these are API token abilities, separate from the `read` and `read:sensitive` abilities a plugin requests). Add `--json` for machine output.
 
 ## Use it as an alert channel
 
@@ -165,7 +165,121 @@ Once a plugin is enabled, add a notification channel whose kind is `plugin:<name
 
 ## Write a plugin
 
-The contract is `proto/plugin/v1/plugin.proto`: `Describe` (name, version, kind, requested abilities, config schema, with contract version negotiation), `Health`, for notification channels `Send`, for panel providers `PanelService` (`PanelData`, `PanelAction`), and for DNS providers `DnsProviderService` (`ListZones`, `ListRecords`, `UpsertRecord`, `DeleteRecord`, `VerifyRecord`, each carrying the credential for that call only). The plugin listens on the unix socket path in the `PLUGIN_SOCKET` environment variable. A complete example lives in `test/fixtures/plugin-notify`, including a small signer that creates a key and signs a manifest.
+This is the author contract. The wire format is `proto/plugin/v1/plugin.proto`. Start from `test/fixtures/plugin-notify` (a small channel plus a signer) or from `plugins/zulip`, which uses the helper package `plugins/internal/pluginkit`.
+
+### Kinds and services
+
+Every plugin serves `PluginService`, whatever its kind:
+
+- `Describe` runs first. The host sends the contract versions it speaks (version 1 today). The plugin replies with its contract version, name, version, kind, requested abilities and a JSON Schema for its own config. The host refuses a contract version it does not speak. The host also refuses a Describe whose name or kind differs from the manifest, or that asks for an ability the signed manifest does not declare.
+- `Health` is checked on a schedule. Three failed checks in a row (or a stopped container) remove the container, record the error, and restart it with exponential backoff up to `APP_PLUGIN_BACKOFF_MAX`.
+
+Then one service for its kind:
+
+| `kind` in the manifest | Service | Methods |
+| --- | --- | --- |
+| `notification_channel` | `NotificationChannelService` | `Send` (one alert event) |
+| `dns_provider` | `DnsProviderService` | `ListZones`, `ListRecords`, `UpsertRecord`, `DeleteRecord`, `VerifyRecord` |
+| `panel_provider` | `PanelService` | `PanelData`, `PanelAction` (see [Contributed panels](#contributed-panels)) |
+
+### Runtime contract
+
+- The plugin serves gRPC on the unix socket at the path in `PLUGIN_SOCKET` (`/run/plugin/plugin.sock` in the container). The host dials the plugin. The plugin has no control plane token and never calls the control plane.
+- The socket directory is the only mount. The root filesystem is read only, `/tmp` is a 16 MiB tmpfs (noexec, nosuid, nodev), and nothing else is writable.
+- All Linux capabilities are dropped and no-new-privileges is set. The process runs as a non-root user: the control plane's own uid, or 65532 when the control plane runs as root.
+- Per container: 128 MiB memory, 0.5 CPU and 128 processes by default.
+- Message caps: 64 KiB per event, 16 KiB of config, 4 KiB of credential, 128 KiB per panel response.
+
+The operator sets these limits on the control plane:
+
+| Variable | Default | Limit |
+| --- | --- | --- |
+| `APP_PLUGIN_MEMORY_MB` | 128 | memory per plugin container |
+| `APP_PLUGIN_CPUS` | 0.5 | CPUs per plugin container |
+| `APP_PLUGIN_START_TIMEOUT` | 20s | time to start and answer `Describe` |
+| `APP_PLUGIN_CALL_TIMEOUT` | 10s | one call |
+| `APP_PLUGIN_MAX_CONCURRENT` | 4 | calls in flight at once |
+| `APP_PLUGIN_BREAKER_FAILURES` | 5 | failures before the circuit breaker opens |
+| `APP_PLUGIN_BACKOFF_MAX` | 5m | longest wait between restarts |
+| `APP_PLUGIN_MAX_PAYLOAD_KB` | 64 | KiB per event |
+
+### Credentials
+
+- A channel or DNS credential reaches the plugin in the request of the call that needs it (`secret` in `SendRequest` and in each DNS request). It is never in the environment, the image or a file on disk.
+- Config (`config_json`) is not secret. It is stored at install with `--config`.
+- Do not log, store or echo the credential, including in the `detail` field or in error text. The host removes the credential from the details and errors it receives, but a plugin that writes it to its own logs still leaks it.
+
+### Network
+
+| Manifest setting | Meaning |
+| --- | --- |
+| no outbound hosts | no network at all |
+| `outbound_hosts` | bare hostnames the plugin may reach on port 443 (up to 16). A port cannot be given here. |
+| `outbound_hosts_from_config` | names of config fields whose values each give one host, such as `base_url` in the zulip plugin (up to 8). Empty values are skipped, malformed ones fail the install. Each value may be a hostname or an http or https URL. A port in it is kept, otherwise 443. |
+
+In proxy mode, the default (`plugins.egress_mode` set to `proxy`), the plugin gets `HTTPS_PROXY` and `HTTP_PROXY` (and lowercase copies) pointing at an allowlisting sidecar, with a per-plugin proxy credential in the URL. Use your HTTP client's default proxy handling, including proxy authentication, and do not log these variables. Raw sockets and clients that ignore those variables cannot connect.
+
+The sidecar refuses any host that is not declared, any name that resolves to an internal, loopback, link-local or metadata address, and any request outside the allowed ports. Refusals are logged without payloads and counted.
+
+Open mode is an explicit opt out. Declared hosts are shown at approval but not enforced, so the plugin can reach the internet. Do not rely on the allowlist in open mode.
+
+### Manifest fields
+
+The manifest is validated against `internal/plugin/manifest.schema.json`. Unknown fields are refused.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `api_version` | yes | Must be `1`. |
+| `name` | yes | 2 to 40 characters: lowercase letters, digits and dashes, starting with a letter. |
+| `version` | yes | Version string, up to 40 characters. |
+| `kind` | yes | `notification_channel`, `panel_provider` or `dns_provider`. |
+| `publisher` | yes | Shown at install, up to 80 characters. |
+| `description` | no | Up to 400 characters. |
+| `image` | yes | Registry reference pinned by digest (`name@sha256:<64 hex>`). Tags are refused. |
+| `abilities` | yes | `read` and/or `read:sensitive`. Notification and DNS plugins must request `read`. Root and write abilities are refused. |
+| `outbound_hosts` | no | See [Network](#network). |
+| `outbound_hosts_from_config` | no | See [Network](#network). |
+| `contributes.panels` | no | Up to 8 panels, each with `id`, `title` and optional `description`, `slot`, `source`, `widgets` and `rows`. |
+| `contributes.commands` | no | Up to 16 commands, each with `id`, `panel` and optional `description` and `action`. |
+
+A minimal notification channel manifest, copied from `plugins/zulip/plugin.yaml`:
+
+```yaml
+api_version: 1
+name: zulip
+version: 0.1.0
+kind: notification_channel
+publisher: GLINCKER
+description: Posts alerts to a Zulip stream topic as a bot.
+image: ghcr.io/glincker/levelrail-plugin-zulip@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+outbound_hosts_from_config: [base_url]
+contributes:
+  panels:
+    - id: delivery
+      title: Delivery
+      description: Where this plugin sends alerts and what it needs.
+      rows:
+        - { label: Destination, value: Zulip stream }
+        - { label: Channel target, value: "Bot email and API key, joined by a colon" }
+```
+
+### Build, sign and install locally
+
+`scripts/plugins-build.sh` builds the image and writes a manifest with the digest pinned, plus a detached signature, into `dist/plugins/<name>/`:
+
+```bash
+scripts/plugins-build.sh all zulip
+levelrail-cli plugins trust add --name "Example Org" --public-key <base64 public key>
+levelrail-cli plugins inspect --manifest dist/plugins/zulip/plugin.yaml --signature dist/plugins/zulip/plugin.sig
+levelrail-cli plugins install --manifest dist/plugins/zulip/plugin.yaml --signature dist/plugins/zulip/plugin.sig --config zulip-config.json --approve read
+levelrail-cli plugins enable zulip
+```
+
+- With `PLUGINS_KEY` unset, the script signs with a throwaway test key. Use it only against a test control plane. For your own key and image, follow [publishing plugins](/plugin-publishing).
+- `inspect` verifies the package and shows the abilities and hosts. It installs nothing.
+- `install` records the plugin in the installed state. `--approve` must list exactly the abilities the manifest requests, and `enable` starts it.
+- Test a channel by adding an alert channel of kind `plugin:zulip` (see [Use it as an alert channel](#use-it-as-an-alert-channel)). For a DNS plugin, run `levelrail-cli plugins test <name>`.
 
 ## Marketplace
 
@@ -207,6 +321,12 @@ Declared hosts are enforced by default (`plugins.egress_mode` is `proxy`; change
 - Switching between modes replaces the plugin network once, so plugins with declared hosts restart.
 - Plugins must use their HTTP client's default proxy handling. A plugin that opens raw sockets, or ignores `HTTPS_PROXY`, cannot reach the network in proxy mode.
 - Refused requests are logged by the proxy (plugin, host, port, reason, no payload) and counted per plugin and reason.
+
+### Developing plugins locally on macOS
+
+Docker Desktop cannot carry a unix socket through a bind mount, so a sidecar started the production way cannot be reached from the host. `scripts/dev-local.sh` builds a sidecar image from your checkout, sets `APP_PLUGIN_EGRESS_IMAGE` to it and, on macOS only, sets `APP_PLUGIN_EGRESS_CONTROL=exec`. The control plane then pushes the policy and reads denial counts with `docker exec` into the sidecar, whose socket lives on its own in-container tmpfs. Nothing new listens on any address, enforcement and deny by default are unchanged, and production images never use this path (the default is the bind mounted socket).
+
+The plugin RPC channel has the same problem and the same fix. With `APP_PLUGIN_RPC_CONTROL=exec` (exactly that value, set by `scripts/dev-local.sh` on macOS only) the plugin's socket lives on its own container tmpfs, with no host bind mount, and the control plane reaches it through `docker exec -i <plugin> /plugin rpc-bridge`, a stdio relay built into every first-party plugin. No listener and no host port exist, and a Docker client that cannot exec makes the plugin fail to start instead of falling back. Production keeps the bind mounted socket. Because the registry digests pinned in the manifests are not pullable on a laptop, `scripts/dev-plugins-local.sh` builds the provider plugins from your checkout, signs them with a throwaway key kept outside the repo and reinstalls them into the local control plane.
 
 ### What each mode enforces
 

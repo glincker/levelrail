@@ -1,15 +1,16 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { COPY_FEEDBACK_MS } from '../../lib/copyFeedback'
 import {
   useNextAdvisor,
   type AdvisorFinding,
   type AdvisorSeverity,
 } from '../../queries/nextReport'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEVERITY_VARIANT: Record<
   AdvisorSeverity,
@@ -25,23 +26,20 @@ function CopyableCommand({ command }: { command: string }) {
   const { t } = useTranslation('resources', { keyPrefix: 'nextStatus' })
   const [copied, setCopied] = useState(false)
   const copy = () => {
-    void navigator.clipboard
-      .writeText(command)
-      .then(() => {
-        setCopied(true)
-        window.setTimeout(() => {
-          setCopied(false)
-        }, COPY_FEEDBACK_MS)
-      })
-      .catch(() => {
-        toast.add({ title: t('advisor.copyFailed'), type: 'error' })
-      })
+    void copyText(command, () => {
+      setCopied(true)
+      window.setTimeout(() => {
+        setCopied(false)
+      }, COPY_FEEDBACK_MS)
+    })
   }
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <code className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
-        {command}
-      </code>
+      <TruncatedText
+        as="code"
+        text={command}
+        className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs"
+      />
       <Button
         type="button"
         variant="ghost"

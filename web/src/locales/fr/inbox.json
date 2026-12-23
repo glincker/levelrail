@@ -76,6 +76,7 @@
     "unread_many": "{{count}} alertes non lues"
   },
   "page": {
+    "stepUpReason": "Approuver un déploiement de {{app}} demande une vérification rapide de votre identité.",
     "title": "Boîte de réception",
     "description": "Alertes, demandes d'approbation et échecs qui vous concernent, avec une action pour chacun.",
     "kindFilter": "Filtrer par type",
@@ -145,8 +146,34 @@
       "redeployLastGood": "Redéployer la dernière version saine",
       "confirmRedeploy": "Confirmer le redéploiement",
       "confirmRetry": "Confirmer la relance",
-      "pendingApproval": "Le redéploiement de {{app}} attend une approbation."
-    }
+      "pendingApproval": "Le redéploiement de {{app}} attend une approbation.",
+      "ack": "Acquitter",
+      "ackedShort": "Acquittée",
+      "acked": "Alerte acquittée.",
+      "ackFailed": "Échec de l'acquittement. Rien n'a changé.",
+      "snooze": "Silence 1 h",
+      "snoozedShort": "En silence",
+      "snoozed": "Alerte mise en silence pour 1 heure.",
+      "snoozeFailed": "Échec de la mise en silence. Rien n'a changé.",
+      "snoozeReason": "Mise en silence depuis la boîte de réception",
+      "openApp": "Ouvrir l'app",
+      "fixRestart": "Redémarrer l'app",
+      "fixDeploy": "Examiner le déploiement",
+      "fixCert": "Ouvrir les certificats",
+      "fixNode": "Ouvrir le serveur",
+      "fixAlerts": "Ouvrir les alertes",
+      "fixConfirmTitle": "Redémarrer {{app}} ?",
+      "fixConfirmBody": "{{app}} redémarre et sera brièvement indisponible.",
+      "fixConfirmLabel": "Redémarrer",
+      "fixRestarted": "Redémarrage de {{app}}.",
+      "fixFailed": "Impossible de redémarrer {{app}}. Rien n'a changé.",
+      "causeAfterDeploy": "Démarrée après le déploiement {{ref}}, {{age}}",
+      "actions": "Actions : {{title}}"
+    },
+    "appFilter": "App : {{name}}",
+    "clearAppFilter": "Retirer le filtre pour {{name}}",
+    "filteredLoadMore": "Charger plus",
+    "filteredMoreBody": "Rien pour cette app dans les alertes chargées. Des alertes plus anciennes peuvent correspondre."
   },
   "certCard": {
     "domain": "Domaine",

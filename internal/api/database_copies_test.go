@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -18,6 +19,7 @@ func TestDatabaseCopiesAPI(t *testing.T) {
 	rt, db, cookie := newMultiNodeRouter(t)
 	rt.secrets = secrets.NewManager(db, mk)
 	rt.localNodeID = "n1"
+	rt.dockerPinger = archPinger{arch: "x86_64"}
 	seedMNNode(t, db, "n1", map[string]string{"zone": "a"})
 	seedMNNode(t, db, "n2", map[string]string{"zone": "a"})
 	ctx := context.Background()
@@ -49,6 +51,16 @@ func TestDatabaseCopiesAPI(t *testing.T) {
 	if port, err := db.GetDatabaseMeshPort(ctx, "orders"); err != nil || port != 0 {
 		t.Fatalf("a refused add reserved mesh port %d, %v", port, err)
 	}
+	setArch := func(arch string) {
+		t.Helper()
+		if err := db.UpdateNodeAgentInfo(ctx, "n3", store.NodeAgentInfo{Arch: arch}, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check(http.MethodPost, base, `{}`, http.StatusConflict, "CPU type of the primary's node")
+	setArch("riscv64")
+	check(http.MethodPost, base, `{}`, http.StatusConflict, "needs the same CPU type")
+	setArch("amd64")
 	check(http.MethodPost, base, `{}`, http.StatusAccepted, `"node_id":"n3"`)
 	check(http.MethodGet, base, "", http.StatusOK, `"state":"pending"`)
 	if port, err := db.GetDatabaseMeshPort(ctx, "orders"); err != nil || port == 0 {

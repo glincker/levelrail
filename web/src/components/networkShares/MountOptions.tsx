@@ -71,7 +71,7 @@ export function MountOptions({
                   }}
                   className={cn(
                     'rounded-full border border-input px-2.5 py-1 text-xs transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                    on && 'border-primary bg-muted font-medium',
+                    on && 'border-state-accent bg-state-selected font-medium',
                   )}
                 >
                   {t(`networkSharesPage.dialog.chips.${key}`)}

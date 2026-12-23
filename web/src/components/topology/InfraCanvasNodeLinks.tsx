@@ -1,9 +1,35 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import type { ComponentType, SVGProps } from 'react'
+import {
+  ActivityGlassIcon,
+  FileTextGlassIcon,
+  GlobeGlassIcon,
+  LayersGlassIcon,
+  RocketGlassIcon,
+} from '@thesvg/ui-react'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 
 const LINK_CLASS =
-  'rounded-md px-2 py-1.5 max-sm:py-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'flex items-center gap-2 rounded-md px-2 py-1.5 max-sm:py-3 text-sm font-medium text-foreground hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--glinr-accent-solid)'
+
+function Row({
+  icon: Icon,
+  label,
+}: {
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  label: string
+}) {
+  return (
+    <>
+      <Icon
+        className="size-4 shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
+      {label}
+    </>
+  )
+}
 
 // A draft has no page yet, so it gets no links.
 export function InfraCanvasNodeLinks({
@@ -24,28 +50,28 @@ export function InfraCanvasNodeLinks({
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.overview')}
+            <Row icon={LayersGlassIcon} label={t('panel.overview')} />
           </Link>
           <Link
             to="/apps/$name/logs"
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.logs')}
+            <Row icon={FileTextGlassIcon} label={t('panel.logs')} />
           </Link>
           <Link
             to="/apps/$name/deploys"
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.deploys')}
+            <Row icon={RocketGlassIcon} label={t('panel.deploys')} />
           </Link>
           <Link
             to="/apps/$name/domains"
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.domains')}
+            <Row icon={GlobeGlassIcon} label={t('panel.domains')} />
           </Link>
         </>
       ) : null}
@@ -56,21 +82,21 @@ export function InfraCanvasNodeLinks({
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.overview')}
+            <Row icon={LayersGlassIcon} label={t('panel.overview')} />
           </Link>
           <Link
             to="/databases/$name/logs"
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.logs')}
+            <Row icon={FileTextGlassIcon} label={t('panel.logs')} />
           </Link>
           <Link
             to="/databases/$name/metrics"
             params={{ name: node.label }}
             className={LINK_CLASS}
           >
-            {t('panel.metrics')}
+            <Row icon={ActivityGlassIcon} label={t('panel.metrics')} />
           </Link>
         </>
       ) : null}
@@ -80,7 +106,7 @@ export function InfraCanvasNodeLinks({
           params={{ name: ownerApp.label }}
           className={LINK_CLASS}
         >
-          {t('panel.domains')}
+          <Row icon={GlobeGlassIcon} label={t('panel.domains')} />
         </Link>
       ) : null}
     </section>

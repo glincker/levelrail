@@ -5,6 +5,7 @@ import {
   type ComponentType,
   type SVGProps,
 } from 'react'
+import { DARK_MARK_CLASS } from './brandDarkMarks'
 
 // Brand/service marks sourced from @thesvg/react, each its own lazy chunk so
 // a page only downloads the marks it renders. Distinct from the UI icons in @thesvg/ui-react
@@ -119,6 +120,10 @@ const BRAND_ICON_NAME_LIST = [
   'azure',
   'google-cloud',
   'oracle',
+  'oracle-badge',
+  'alibaba',
+  'alibaba-cloud',
+  'tencent',
   'backblaze',
   'minio',
   'harbor',
@@ -206,6 +211,10 @@ const BRAND_ICON_NAME_LIST = [
   'glinr',
   'tailscale',
   'wireguard',
+  'debian',
+  'raspberry-pi',
+  'k3s',
+  'proxmox',
   'synology',
   'truenas',
   'unraid',
@@ -223,6 +232,8 @@ type VariantLogo = ComponentType<SVGProps<SVGSVGElement> & { variant?: string }>
 
 // Default variants that don't work on a light tile (white-only or wordmark lockups).
 const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
+  // Default apple is a white fill, invisible on a light tile; light follows currentColor.
+  apple: 'light',
   mysql: 'light',
   go: 'mono',
   cargo: 'light',
@@ -230,6 +241,7 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
   openrouter: 'light',
   // White fill by default; the mono mark follows the theme's text colour.
   godaddy: 'mono',
+  onepassword: 'mono',
 }
 
 // Brands with a single-colour variant that follows currentColor.
@@ -257,6 +269,7 @@ const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
   'codex',
   'windsurf',
   'glinr',
+  'synology',
 ])
 
 const NAME_SET: ReadonlySet<string> = new Set<string>(BRAND_ICON_NAMES)
@@ -293,6 +306,8 @@ export interface BrandIconProps extends SVGProps<SVGSVGElement> {
   name: BrandIconName
   /** Single-colour mark that follows currentColor, when the brand has one. */
   mono?: boolean
+  /** The mark sits on a white tile, so it must not be lightened in dark mode. */
+  onLight?: boolean
 }
 
 // Renders a single brand/service logo. Size via a Tailwind `size-*`
@@ -301,10 +316,19 @@ export interface BrandIconProps extends SVGProps<SVGSVGElement> {
 export function BrandIcon({
   name,
   mono = false,
+  onLight = false,
   'aria-hidden': ariaHidden,
   ...props
 }: BrandIconProps) {
-  const Logo = (mono ? MONO_LOGOS[name] : undefined) ?? DEFAULT_LOGOS[name]
+  const monoLogo = mono ? MONO_LOGOS[name] : undefined
+  const Logo = monoLogo ?? DEFAULT_LOGOS[name]
+  // A mono mark already follows the text colour.
+  const className = [
+    props.className,
+    monoLogo || onLight ? '' : DARK_MARK_CLASS[name],
+  ]
+    .filter(Boolean)
+    .join(' ')
   // A name from the wire that this build has no mark for renders blank, not a crash.
   if (!Logo) {
     return (
@@ -323,7 +347,11 @@ export function BrandIcon({
         />
       }
     >
-      <Logo aria-hidden={ariaHidden ?? 'true'} {...props} />
+      <Logo
+        aria-hidden={ariaHidden ?? 'true'}
+        {...props}
+        className={className}
+      />
     </Suspense>
   )
 }

@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -30,11 +37,24 @@ const STATE_VARIANT: Record<
 }
 
 // Hidden for a fleet with no remote nodes and no CA row to show.
-export function NodeCertificatesCard() {
+export function NodeCertificatesCard({
+  hasRemote = false,
+}: Readonly<{ hasRemote?: boolean }>) {
   const { t } = useTranslation('nodes')
-  const { data } = useNodeCertFleet()
+  const { data, isPending } = useNodeCertFleet()
   const renew = useBulkRenewNodeCerts()
   const [preview, setPreview] = useState<NodeCertBulkRenew | null>(null)
+  // Reserve the slot while loading so the row beside it does not reflow.
+  if (isPending) {
+    // A single server fleet has no certificates, so it gets no placeholder flash.
+    if (!hasRemote) return null
+    return (
+      <div
+        aria-hidden="true"
+        className="min-h-44 self-stretch rounded-(--glinr-radius-card) bg-muted/30 motion-safe:animate-pulse"
+      />
+    )
+  }
   if (!data || data.certificates.length === 0) return null
 
   const due = data.certificates.filter(
@@ -48,22 +68,24 @@ export function NodeCertificatesCard() {
 
   return (
     <Card id="node-certificates">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+      <CardHeader>
         <CardTitle>{t('certs.title')}</CardTitle>
         {due > 0 && !preview && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={renew.isPending}
-            onClick={() => renew.mutate(true, { onSuccess: setPreview })}
-          >
-            {t('certs.renewExpiring', { n: due })}
-          </Button>
+          <CardAction>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={renew.isPending}
+              onClick={() => renew.mutate(true, { onSuccess: setPreview })}
+            >
+              {t('certs.renewExpiring', { n: due })}
+            </Button>
+          </CardAction>
         )}
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {preview && (
-          <div className="space-y-2 rounded-md border p-3">
+          <Alert variant="info" role="status" className="gap-2">
             <p>
               {preview.dry_run
                 ? t('certs.previewIntro', { n: planned.length })
@@ -95,7 +117,7 @@ export function NodeCertificatesCard() {
                 {t('certs.close')}
               </Button>
             </div>
-          </div>
+          </Alert>
         )}
         <Table aria-label={t('certs.title')}>
           <TableHeader>

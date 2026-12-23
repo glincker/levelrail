@@ -67,7 +67,6 @@
     "rerunOf": "Wiederholung von {{id}}",
     "rerunOfLabel": "Logs von {{id}} öffnen, dem Deployment, das dieses wiederholt hat",
     "current": "Aktuell",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Wird nicht ausgeliefert",
     "rollBack": "Zurückrollen",
     "selectToCompare": "Zum Vergleich auswählen",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "Vorherige Container-Instanz beendet",
-    "copyLineAria": "Diese Logzeile kopieren",
     "copyLine": "Zeile kopieren",
     "copied": "Kopiert",
     "lineCopied": "Zeile kopiert",
@@ -290,7 +288,8 @@
         "browser": "Browser"
       }
     },
-    "noTraffic": "Kein Traffic"
+    "noTraffic": "Kein Traffic",
+    "moreActions": "Weitere Aktionen"
   },
   "appAnalysis": {
     "confidence": "{{level}} Zuverlässigkeit",
@@ -367,7 +366,6 @@
     "restartConfirm": "Neu starten",
     "stopTitle": "{{name}} stoppen?",
     "stopDescription": "Die App nimmt keinen Datenverkehr mehr an, bis Sie sie wieder starten.",
-    "stopConsequence": "Konfiguration, Env-Variablen und Domains bleiben erhalten.",
     "stopConfirm": "Stoppen",
     "rollbackTitle": "{{name}} zurückrollen?",
     "rollbackDescription": "Stellt das vorherige Release erneut bereit: {{image}}.",
@@ -520,6 +518,9 @@
         "storage": "Übersicht",
         "assets": "Assets",
         "networkShares": "Netzwerkfreigaben",
+        "homelab": "Homelab",
+        "serverLinks": "Serververknüpfungen",
+        "nas": "NAS",
         "domains": "Domains",
         "dns": "DNS",
         "mail": "E-Mail",
@@ -651,6 +652,7 @@
       "deployments": "Deployments",
       "schedules": "Zeitpläne",
       "fleet": "Flotte",
+      "fleet-map": "Flottenkarte",
       "oncall": "Bereitschaft",
       "projects": "Projekte",
       "templates": "Vorlagen",
@@ -673,6 +675,9 @@
       "registry": "Registry",
       "registry-credentials": "Zugangsdaten",
       "network-shares": "Netzwerkfreigaben",
+      "homelab": "Homelab",
+      "server-links": "Serververknüpfungen",
+      "nas": "NAS",
       "node-providers": "Cloud-Anbieter",
       "iam-policies": "IAM-Richtlinien",
       "models": "KI-Modelle",
@@ -682,6 +687,7 @@
       "approvals": "Deploy-Freigaben",
       "inbox": "Posteingang",
       "alerts": "Alarme",
+      "query": "Abfrage",
       "assistant": "KI-Assistent",
       "settings": "Einstellungen",
       "help": "Hilfe",
@@ -745,7 +751,10 @@
       "dockerDown": "Docker ist nicht erreichbar. Deployments und Neustarts schlagen fehl.",
       "viewNode": "Knoten ansehen",
       "diskFull": "Datenträger fast voll.",
-      "diskFullDetail": "Datenträger fast voll, {{detail}}."
+      "diskFullDetail": "Datenträger fast voll, {{detail}}.",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere",
+      "fewer": "Weniger anzeigen"
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -937,9 +946,7 @@
     "signInTitle": "Anmelden",
     "signInHint": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
     "setupTitle": "Administratorkonto einrichten",
-    "setupHint": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto.",
-    "signInTab": "Anmelden",
-    "setupTab": "Administratorkonto einrichten"
+    "setupHint": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto."
   },
   "localMode": {
     "title": "Läuft auf diesem Computer",
@@ -977,7 +984,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Anmelden",
       "eyebrowSetup": "Erster Start",
       "titleSignIn": "Anmelden",
       "titleSetup": "Administratorkonto einrichten",
@@ -1011,7 +1017,6 @@
       "ssoContinue": "Mit SSO fortfahren",
       "ssoCheck": "Weiter",
       "ssoContinueWith": "Mit SSO fortfahren ({{name}})",
-      "ssoRouted": "Ihre Organisation meldet sich über {{provider}} an.",
       "ssoNoRoute": "Für diese E-Mail-Adresse ist kein Single Sign-on eingerichtet. Melden Sie sich mit Ihrem Passwort oder einer anderen Option an."
     },
     "banner": {
@@ -1311,6 +1316,16 @@
       "clone": "Klonen",
       "delete": "Löschen",
       "created": "Erstellt {{when}}"
+    },
+    "create": {
+      "trigger": "Neues Projekt",
+      "title": "Neues Projekt",
+      "description": "Ein Name, um zusammengehörige Apps und Datenbanken zu bündeln. Rein organisatorisch, am Betrieb ändert sich nichts.",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. mein-saas",
+      "submit": "Projekt erstellen",
+      "pending": "Wird erstellt...",
+      "created": "Projekt \"{{name}}\" erstellt."
     }
   },
   "apiError": {
@@ -1723,6 +1738,8 @@
       "agentConnect": "Agentenverbindungen",
       "aiUsage": "KI-Nutzung",
       "appAnalysis": "App-Analyse",
+      "databaseParams": "Datenbankparameter",
+      "databaseServices": "Datenbankdienste",
       "vitalsRoutes": "Web-Vitals nach Route",
       "cleanupHistory": "Bereinigungsverlauf",
       "engineStats": "Statistiken der Datenbank-Engine",
@@ -1913,5 +1930,46 @@
       "drift": "Offene Abweichungen: {{count}}"
     },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  },
+  "loader": {
+    "label": "Wird geladen"
+  },
+  "forceAction": {
+    "disconnect": "Trotzdem trennen",
+    "delete": "Trotzdem löschen",
+    "disconnectTitle": "{{name}} wird noch verwendet"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone oder iPad",
+      "android": "Android",
+      "unknown": "Unbekanntes Gerät"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Computer auswählen"
+  },
+  "spendBudgetDelete": {
+    "action": "Limit löschen",
+    "title": "Dieses Budget löschen?",
+    "description": "{{budget}}: Das monatliche Limit von {{amount}} wird entfernt. Vorhandene Server laufen weiter.",
+    "confirm": "Budget löschen",
+    "pending": "Wird gelöscht",
+    "done": "Budget gelöscht."
+  },
+  "clipboard": {
+    "copied": "Kopiert",
+    "failed": "Kopieren fehlgeschlagen. Markiere den Text unten."
   }
 }

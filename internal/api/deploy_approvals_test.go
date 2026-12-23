@@ -64,6 +64,7 @@ func TestHandleApproveDeployApproval(t *testing.T) {
 
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 
 	id := requestPendingApproval(t, rt, requester)
 
@@ -153,6 +154,7 @@ func TestHandleRejectDeployApproval(t *testing.T) {
 
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 
 	id := requestPendingApproval(t, rt, requester)
 
@@ -193,6 +195,7 @@ func TestHandleApproveDeployApproval_Expired(t *testing.T) {
 
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 
 	id := requestPendingApproval(t, rt, requester)
 	time.Sleep(5 * time.Millisecond)

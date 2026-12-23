@@ -1,17 +1,20 @@
 import { useMemo, type ReactNode } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MetricChartCard } from '@/components/MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from '@/components/LazyMetricChartCard'
 import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { isDashboardMetric, isHttpUrl } from '@/lib/dashboardGrid'
 import { chartPalette } from '@/lib/chartPalette'
+import { changeMarkers } from '@/lib/changeMarkers'
 import { formatMoney } from '@/lib/usageFormat'
 import { mergeMetricSeries, type ChartUnit } from '@/lib/metricChart'
 import type { ResolvedTimeRange } from '@/lib/timeRange'
 import { getProjectScope } from '@/lib/projectScope'
 import { useEnvironmentScope } from '@/lib/environmentScope'
 import { useAlertRules } from '@/queries/alerts'
+import { useAppChanges } from '@/queries/appChanges'
 import { appsSummaryQueryOptions } from '@/queries/appPages'
 import { fetchTimeline } from '@/queries/appTimeline'
 import { useAppTraffic } from '@/queries/appTraffic'
@@ -28,6 +31,7 @@ import { AttentionWidget } from './widgets/AttentionWidget'
 import { DeployActivityWidget } from './widgets/DeployActivityWidget'
 import { FleetCapacityWidget } from './widgets/FleetCapacityWidget'
 import { FleetHealthWidget } from './widgets/FleetHealthWidget'
+import { FleetMapWidget } from './widgets/FleetMapWidget'
 import { FleetTrafficWidget } from './widgets/FleetTrafficWidget'
 import {
   AppsOnClustersWidget,
@@ -51,6 +55,8 @@ import type { DashboardWidget } from '@/types/dashboards'
 import type { MetricName } from '@/types/metrics'
 import type { NodeMetricName } from '@/types/nodeMetrics'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LOG_LINES = 50
 const TIMELINE_ROWS = 8
@@ -90,9 +96,11 @@ function Stat({
 function MetricWidget({
   w,
   range,
+  withChanges,
 }: {
   w: DashboardWidget
   range: ResolvedTimeRange
+  withChanges: boolean
 }) {
   const { t } = useTranslation('dashboards')
   const kind = w.target?.kind
@@ -114,6 +122,22 @@ function MetricWidget({
   })
   const q = kind === 'node' ? node : kind === 'database' ? db : app
   const rows = useMemo(() => mergeMetricSeries(q.data, undefined), [q.data])
+  const changes = useAppChanges(name, '', withChanges && kind === 'app')
+  const navigate = useNavigate()
+  const markers = useMemo(
+    () =>
+      changeMarkers(
+        changes.data?.changes ?? [],
+        range.from.getTime(),
+        range.to.getTime(),
+        (c, isDeploy, at) =>
+          t(isDeploy ? 'markers.deploy' : 'markers.change', {
+            title: c.title,
+            time: formatDateTime(new Date(at)),
+          }),
+      ),
+    [changes.data, range, t],
+  )
   const label = isDashboardMetric(metric) ? t(`metric.${metric}`) : metric
   return (
     <MetricChartCard
@@ -125,6 +149,15 @@ function MetricWidget({
       range={range}
       isLoading={q.isLoading}
       error={q.error}
+      markers={markers}
+      onMarkerClick={(m) => {
+        if (m.kind === 'deploy') {
+          void navigate({
+            to: '/apps/$name/deploys/$deployId/logs',
+            params: { name, deployId: m.key },
+          })
+        }
+      }}
     />
   )
 }
@@ -199,6 +232,7 @@ function DeployWidget({ app }: { app: string }) {
     queryKey: ['custom-dashboards', 'timeline', app],
     queryFn: () => fetchTimeline(app),
     retry: false,
+    enabled: app !== '',
   })
   if (q.isLoading) return <Skeleton className="h-24 w-full" />
   const rows = (q.data ?? []).slice(0, TIMELINE_ROWS)
@@ -207,7 +241,7 @@ function DeployWidget({ app }: { app: string }) {
     <ul className="space-y-1.5 text-sm">
       {rows.map((r) => (
         <li key={r.id} className="flex items-baseline justify-between gap-3">
-          <span className="truncate">{r.title}</span>
+          <TruncatedText as="span" text={r.title} className="truncate" />
           <span className="shrink-0 text-xs text-muted-foreground">
             {r.status} {formatDateTime(new Date(r.at))}
           </span>
@@ -271,9 +305,11 @@ function CostWidget() {
     <ul className="space-y-1.5 text-sm">
       {rows.map((r) => (
         <li key={r.key} className="flex justify-between gap-3">
-          <span className="truncate">
-            {r.key === 'untagged' ? t('widget.untagged') : r.key}
-          </span>
+          <TruncatedText
+            as="span"
+            text={r.key === 'untagged' ? t('widget.untagged') : r.key}
+            className="truncate"
+          />
           <span className="tabular-nums">
             {formatMoney(r.total, q.data.currency)}
           </span>
@@ -340,9 +376,11 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
     >
       <span className="min-w-0">
         <span className="block truncate font-medium text-foreground">
-          {w.title}
+          <ClipReveal text={w.title ?? ''} />
+          {w.title ?? ''}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
+          <ClipReveal text={new URL(url).host} />
           {new URL(url).host}
         </span>
       </span>
@@ -355,14 +393,17 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
 export function WidgetBody({
   w,
   range,
+  withChanges = false,
 }: {
   w: DashboardWidget
   range: ResolvedTimeRange
+  /** Overlay deploy and config change markers (Query blocks only). */
+  withChanges?: boolean
 }) {
   const target = w.target?.name ?? ''
   switch (w.type) {
     case 'metric_chart':
-      return <MetricWidget w={w} range={range} />
+      return <MetricWidget w={w} range={range} withChanges={withChanges} />
     case 'request_percentiles':
       return <TrafficWidget app={target} field="p95" />
     case 'error_rate':
@@ -391,6 +432,8 @@ export function WidgetBody({
       return <DeployActivityWidget />
     case 'fleet_capacity':
       return <FleetCapacityWidget />
+    case 'fleet_map':
+      return <FleetMapWidget />
     case 'attention':
       return <AttentionWidget />
     case 'cluster_health':

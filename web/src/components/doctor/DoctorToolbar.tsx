@@ -1,8 +1,8 @@
+import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import type { SeverityCounts } from '../../lib/doctorModel'
 import type { DoctorFilter } from '../../lib/doctorDiagnostics'
 
@@ -29,10 +29,7 @@ export function DoctorToolbar({
   const { t } = useTranslation('settings')
 
   function copy() {
-    navigator.clipboard.writeText(diagnostics()).then(
-      () => toast.add({ title: t('doctorPage.copyDone'), type: 'success' }),
-      () => toast.add({ title: t('doctorPage.copyFailed'), type: 'error' }),
-    )
+    void copyText(diagnostics(), undefined, { title: t('doctorPage.copyDone') })
   }
 
   const countFor: Record<DoctorFilter, number> = {

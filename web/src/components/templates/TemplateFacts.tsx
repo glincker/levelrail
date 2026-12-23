@@ -4,6 +4,7 @@ import { formatBytes } from '../../lib/format'
 import { registryLinkForImage } from '../../lib/imageRegistry'
 import type { ComposePreviewService } from '../../types/compose'
 import { FieldLabel } from '@/components/ui/typography'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function uniq(values: string[]): string[] {
   return Array.from(new Set(values))
@@ -62,9 +63,11 @@ export function TemplateFacts({
                 const link = registryLinkForImage(image)
                 return (
                   <li key={image} className="min-w-0">
-                    <span className="block truncate font-mono text-xs">
-                      {image}
-                    </span>
+                    <TruncatedText
+                      as="span"
+                      text={image}
+                      className="block truncate font-mono text-xs"
+                    />
                     {link ? (
                       <a
                         href={link.url}

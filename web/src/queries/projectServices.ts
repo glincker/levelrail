@@ -31,6 +31,21 @@ export interface ProjectPlanStep {
   name: string
   level: number
   action: string
+  changes?: ProjectStepChanges
+}
+
+export interface ProjectValueChange {
+  from: string
+  to: string
+}
+
+// Key names only, never values.
+export interface ProjectStepChanges {
+  image?: ProjectValueChange
+  ports?: ProjectValueChange
+  env_added?: string[]
+  env_removed?: string[]
+  env_changed?: string[]
 }
 
 export interface ProjectRunOutcome {

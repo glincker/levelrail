@@ -61,8 +61,6 @@
     "title": "Restaurar {{app}}/{{volume}}",
     "description": "As restaurações sempre vão para um novo volume. O volume existente nunca é sobrescrito.",
     "stepBackup": "Escolha um backup",
-    "stepDestination": "Escolha o local",
-    "stepConfirm": "Confirmar",
     "backup": "Backup",
     "noBackups": "Não há nenhum backup bem-sucedido deste volume para restaurar.",
     "destination": "Destino",
@@ -83,7 +81,6 @@
     "started": "Restaurando em {{name}}",
     "startedDescription": "Acompanhe o progresso no histórico de restaurações deste volume.",
     "failed": "Não foi possível iniciar a restauração",
-    "stepCheck": "Verifique seu app",
     "checkTitle": "Restauração iniciada. Agora verifique seu app.",
     "checkOpen": "Abra seu app e confirme que ele ainda carrega.",
     "checkData": "Quando a restauração terminar, confirme que seus dados voltaram em {{name}}.",
@@ -290,7 +287,14 @@
     "placeholder": {
       "name": "ex.: backups-externos"
     },
-    "missing": "{{field}} é obrigatório."
+    "missing": "{{field}} é obrigatório.",
+    "savedKey": {
+      "label": "Chave salva",
+      "newKey": "Inserir uma nova chave",
+      "fullAccount": "Esta é uma chave completa da conta. Ela acessa todos os buckets, não apenas este.",
+      "backupOnly": "Aqui só é possível reutilizar chaves já salvas em um destino de backup.",
+      "createKey": "Criar uma chave de armazenamento"
+    }
   },
   "protectAll": {
     "title": "Proteger tudo",
@@ -700,8 +704,6 @@
     "open": "Restaurar em um novo servidor",
     "title": "Restaurar em um novo servidor",
     "description": "Traz um app, seus volumes e bancos de dados de volta em outro nó a partir dos backups mais recentes. Nada existente é sobrescrito.",
-    "stepChoose": "Escolher app e nó",
-    "stepReview": "Revisar",
     "stepProgress": "Progresso",
     "app": "App",
     "appPlaceholder": "Selecione um app",
@@ -869,7 +871,8 @@
         "two": "Dê leitura e escrita a um usuário dedicado.",
         "three": "Registre como compartilhamento de rede e teste."
       }
-    }
+    },
+    "shareMounted": "O compartilhamento foi montado: caminho e login funcionam."
   },
   "sqliteCopies": {
     "title": "Banco de dados SQLite",

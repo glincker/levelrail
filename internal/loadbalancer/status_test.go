@@ -2,8 +2,11 @@ package loadbalancer
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -92,6 +95,23 @@ func TestCaddyAdminStats(t *testing.T) {
 	got, err := c.UpstreamStats(context.Background())
 	if err != nil || got["a:1"] != (Stats{NumRequests: 3, Fails: 1}) {
 		t.Fatalf("UpstreamStats = %v, %v", got, err)
+	}
+
+	dir, err := os.MkdirTemp("/tmp", "lr-stats-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	ln, err := net.Listen("unix", filepath.Join(dir, "a.sock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sockSrv := &http.Server{Handler: srv.Config.Handler, ReadHeaderTimeout: time.Second}
+	go func() { _ = sockSrv.Serve(ln) }()
+	defer func() { _ = sockSrv.Close() }()
+	c = CaddyAdminStats{Addr: "unix/" + ln.Addr().String() + "|0600"}
+	if got, err := c.UpstreamStats(context.Background()); err != nil || got["a:1"].NumRequests != 3 {
+		t.Fatalf("UpstreamStats over a socket = %v, %v", got, err)
 	}
 
 	bad := CaddyAdminStats{Addr: "127.0.0.1:1"}

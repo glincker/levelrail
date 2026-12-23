@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useAppListOptional } from '../queries/apps'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MAX_VISIBLE_APPS = 50
 
@@ -111,7 +112,10 @@ export function ConfigureLoadBalancerDialog({
                     className="size-5 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  <span className="truncate">{app.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={app.name} />
+                    {app.name}
+                  </span>
                 </button>
               </li>
             ))}

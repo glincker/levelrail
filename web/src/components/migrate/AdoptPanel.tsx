@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   useAdoptDiscovery,
+  useRecordInPlace,
   type AdoptCandidate,
   type AdoptContainer,
   type AdoptNote,
@@ -100,6 +101,8 @@ function Notes({
 
 function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
   const { t } = useTranslation('migrate')
+  const { t: tx } = useTranslation('externalApps')
+  const record = useRecordInPlace()
   const creates = candidate.would_create.map(
     (r) => `${t(`adopt.resource.${r.type}`)} ${r.name}`,
   )
@@ -110,7 +113,29 @@ function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
         <Badge variant={candidate.kind === 'unknown' ? 'warning' : 'info'}>
           {t(`adopt.kind.${candidate.kind}`)}
         </Badge>
+        {candidate.adopted ? (
+          <Badge variant="info">{t('inPlace.recorded')}</Badge>
+        ) : (
+          candidate.kind !== 'unknown' && (
+            <Button
+              size="sm"
+              className="ms-auto"
+              disabled={record.isPending}
+              onClick={() => {
+                record.mutate(candidate.id)
+              }}
+            >
+              {t('inPlace.keep')}
+            </Button>
+          )
+        )}
       </div>
+      {candidate.kind !== 'unknown' && !candidate.adopted && (
+        <p className="text-muted-foreground text-sm">{tx('explain')}</p>
+      )}
+      {record.isError && (
+        <Banner variant="critical" title={record.error.message} />
+      )}
       <ul className="grid gap-2 lg:grid-cols-2">
         {candidate.containers.map((c) => (
           <ContainerRow key={c.id} container={c} />

@@ -47,15 +47,21 @@ func (rt *Router) platformPreflightOn(ctx context.Context, tpl catalog.Template,
 // so a darwin or windows control plane (Docker Desktop) maps to linux plus the daemon
 // arch when the pinger reports one, else the process arch.
 func (rt *Router) containerPlatform(ctx context.Context) string {
-	arch := runtime.GOARCH
-	if src, ok := rt.dockerPinger.(interface {
-		DaemonArch(ctx context.Context) string
-	}); ok {
-		if a := normalizeDaemonArch(src.DaemonArch(ctx)); a != "" {
-			arch = a
-		}
+	if a := rt.daemonArch(ctx); a != "" {
+		return "linux/" + a
 	}
-	return "linux/" + arch
+	return "linux/" + runtime.GOARCH
+}
+
+// daemonArch is the CPU type the local Docker daemon reports in GOARCH form, empty when it cannot tell.
+func (rt *Router) daemonArch(ctx context.Context) string {
+	src, ok := rt.dockerPinger.(interface {
+		DaemonArch(ctx context.Context) string
+	})
+	if !ok {
+		return ""
+	}
+	return normalizeDaemonArch(src.DaemonArch(ctx))
 }
 
 // nodeContainerPlatform is the platform a remote node's agent reported, or ""

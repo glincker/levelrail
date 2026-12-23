@@ -239,7 +239,7 @@ func (rt *Router) applyBaseBackupSchedule(w http.ResponseWriter, r *http.Request
 			writeError(w, http.StatusBadRequest, "base_backup_target_id is required when the database has no backup target")
 			return false
 		}
-		if !rt.loadBackupTarget(w, r, targetID, "api: set base backup schedule: load backup target failed") {
+		if !rt.loadBackupTarget(w, r, targetID, "api: set base backup schedule: load backup target failed", db.BackupTargetID, db.BaseBackupTargetID) {
 			return false
 		}
 	} else {
@@ -405,7 +405,7 @@ func (rt *Router) handleTriggerBaseBackup(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger base backup")
+	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger base backup", db.BackupTargetID, db.BaseBackupTargetID)
 	if !ok {
 		return
 	}

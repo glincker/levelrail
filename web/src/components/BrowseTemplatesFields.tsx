@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ import {
   ExternalLinkGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,10 +27,13 @@ import { TemplateRequirementsCard } from './templates/TemplateRequirementsCard'
 import { needsAcknowledgement } from '../lib/templateRequirements'
 import { useDeployTemplateNow } from '../hooks/useDeployTemplateNow'
 import { useDeployCompose } from '../queries/compose'
+import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
+import { TemplateComposeVariables } from './templates/TemplateComposeVariables'
 import {
   useServiceTemplate,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Same app-name shape CreateComposeFields validates against
 // (validateAppResource, internal/api/apps.go).
@@ -50,6 +53,15 @@ const deployTemplateSchema = z.object({
 
 type FormInput = z.input<typeof deployTemplateSchema>
 type FormOutput = z.output<typeof deployTemplateSchema>
+
+// A 400 naming unset variables reads as a prompt to fill, not a raw server line.
+function composeErrorText(
+  error: Error,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string {
+  const m = /required variable\(s\) not set: (.+)$/.exec(error.message)
+  return m ? t('wizard.variables.missing', { keys: m[1] ?? '' }) : error.message
+}
 
 const DEFAULT_VALUES: FormInput = { name: '', compose: '' }
 
@@ -106,12 +118,14 @@ export function BrowseTemplatesFields({
   const templateDetail = useServiceTemplate(templateId ?? '')
   const { t } = useTranslation('templates')
   const [acknowledged, setAcknowledged] = useState(false)
+  const [promptValues, setPromptValues] = useState<Record<string, string>>({})
+  const formId = useId()
   const deployCompose = useDeployCompose()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
   })
 
-  const { register, handleSubmit, formState, reset, setValue } = useForm<
+  const { register, handleSubmit, formState, reset, setValue, watch } = useForm<
     FormInput,
     unknown,
     FormOutput
@@ -150,14 +164,29 @@ export function BrowseTemplatesFields({
   }, [templateDetail.data])
 
   const onSubmit = handleSubmit((values) => {
+    const prompts = findSecretPrompts(values.compose)
+    const env: Record<string, string> = {}
+    for (const p of prompts) env[p.key] = promptValues[p.key] ?? ''
     deployCompose.mutate({
       name: values.name.trim(),
       composeYaml: values.compose,
+      env: prompts.length > 0 ? env : undefined,
     })
   })
 
+  const composeText = watch('compose')
+  const composePrompts = useMemo(
+    () => findSecretPrompts(composeText),
+    [composeText],
+  )
+  const composeGenerated = useMemo(
+    () => findGeneratedNames(composeText),
+    [composeText],
+  )
+
   function backToGrid() {
     setAcknowledged(false)
+    setPromptValues({})
     setTemplateId(null)
     deployCompose.reset()
   }
@@ -200,21 +229,29 @@ export function BrowseTemplatesFields({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {service.name}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={service.name}
+                    className="truncate text-sm font-medium text-foreground"
+                  />
                   <Badge variant="success">{t('wizard.created')}</Badge>
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
-                  {service.image}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={service.image}
+                  className="truncate text-xs text-muted-foreground"
+                />
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 render={
-                  <Link to="/apps/$name" params={{ name: service.name }} />
+                  <Link
+                    to="/apps/$name"
+                    params={{ name: service.name }}
+                    onClick={onCreated}
+                  />
                 }
                 nativeButton={false}
               >
@@ -223,11 +260,11 @@ export function BrowseTemplatesFields({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" onClick={onCreated}>
             {t('wizard.done')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
@@ -254,6 +291,7 @@ export function BrowseTemplatesFields({
           </Alert>
         ) : templateDetail.data ? (
           <form
+            id={formId}
             onSubmit={(e) => {
               void onSubmit(e)
             }}
@@ -324,6 +362,15 @@ export function BrowseTemplatesFields({
               <FieldError errors={[formState.errors.name]} />
             </Field>
 
+            <TemplateComposeVariables
+              prompts={composePrompts}
+              generated={composeGenerated}
+              values={promptValues}
+              onChange={(key, value) =>
+                setPromptValues((prev) => ({ ...prev, [key]: value }))
+              }
+            />
+
             <Field>
               <FieldLabel htmlFor="template-compose">compose.yaml</FieldLabel>
               <Textarea
@@ -343,16 +390,18 @@ export function BrowseTemplatesFields({
                   size="1.7em"
                 />
                 <AlertDescription>
-                  {deployCompose.error.message}
+                  {composeErrorText(deployCompose.error, t)}
                 </AlertDescription>
               </Alert>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="submit"
+                form={formId}
                 disabled={
                   deployCompose.isPending ||
+                  composePrompts.some((p) => !promptValues[p.key]) ||
                   (needsAcknowledgement(templateDetail.data.requirements) &&
                     !acknowledged)
                 }
@@ -361,7 +410,7 @@ export function BrowseTemplatesFields({
                   ? t('wizard.deploying')
                   : t('wizard.deploy')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         ) : null}
       </div>

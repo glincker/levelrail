@@ -40,7 +40,7 @@ const brand: Brand = {
   RepoURL: '',
 }
 
-function mockFetch(needsSetup: boolean) {
+function mockFetch(needsSetup: boolean, installKind?: string) {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL) => {
@@ -49,7 +49,7 @@ function mockFetch(needsSetup: boolean) {
         ? { needs_setup: needsSetup }
         : url.includes('/oauth/providers')
           ? []
-          : { enabled: false }
+          : { enabled: false, install_kind: installKind }
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,
@@ -148,6 +148,18 @@ describe('LoginScreen', () => {
     expect(
       screen.getByText('sudo /usr/local/bin/testbin setup-token'),
     ).toBeInTheDocument()
+  })
+
+  it('points a container install at the log link and docker exec', async () => {
+    mockFetch(false, 'container')
+    renderScreen('tok-from-installer')
+    expect(
+      await screen.findByText(
+        'sudo docker exec CONTAINER_NAME /app/testbin setup-token',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/container log/)).toBeInTheDocument()
+    expect(screen.getByText(/APP_ADMIN_USERNAME/)).toBeInTheDocument()
   })
 
   it('tells a locked-out user how to recover from the server', async () => {

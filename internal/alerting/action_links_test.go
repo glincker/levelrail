@@ -3,9 +3,12 @@ package alerting
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func testActionLinks(on *bool, now *time.Time) *ActionLinks {
@@ -84,5 +87,56 @@ func TestActionLinksMintedPerCall(t *testing.T) {
 	first, second := a.MuteLine(ctx, "web", "r1"), a.MuteLine(ctx, "web", "r1")
 	if first == second {
 		t.Fatal("each channel needs its own single-use link")
+	}
+}
+
+func TestActionLinksSpentSurvivesRestart(t *testing.T) {
+	ctx := context.Background()
+	st, err := store.Open(ctx, filepath.Join(t.TempDir(), "levelrail.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	on, now := true, time.Unix(1_700_000_000, 0)
+	a := testActionLinks(&on, &now).WithSpentStore(st)
+	tok, err := a.Sign(ctx, ActionLinkMute, "web", "rule_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Consume(ctx, tok); err != nil {
+		t.Fatalf("first consume: %v", err)
+	}
+	b := testActionLinks(&on, &now).WithSpentStore(st)
+	if _, err := b.Consume(ctx, tok); !errors.Is(err, ErrActionLinkUsed) {
+		t.Fatalf("consume after restart: %v", err)
+	}
+	if _, err := b.Verify(ctx, tok); !errors.Is(err, ErrActionLinkUsed) {
+		t.Fatalf("verify after restart: %v", err)
+	}
+}
+
+type failingSpentStore struct{}
+
+func (failingSpentStore) SpendActionLink(context.Context, string, time.Time, time.Time) (bool, error) {
+	return false, errors.New("db busy")
+}
+
+func (failingSpentStore) ActionLinkSpent(context.Context, string) (bool, error) {
+	return false, errors.New("db busy")
+}
+
+func TestActionLinksStoreErrorIsRetryable(t *testing.T) {
+	ctx := context.Background()
+	on, now := true, time.Unix(1_700_000_000, 0)
+	a := testActionLinks(&on, &now).WithSpentStore(failingSpentStore{})
+	tok, err := a.Sign(ctx, ActionLinkMute, "web", "rule_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Consume(ctx, tok); !errors.Is(err, ErrActionLinkUnavailable) {
+		t.Fatalf("consume: %v", err)
+	}
+	if _, err := a.Verify(ctx, tok); !errors.Is(err, ErrActionLinkUnavailable) {
+		t.Fatalf("verify: %v", err)
 	}
 }

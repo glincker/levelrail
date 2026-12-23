@@ -1,0 +1,27 @@
+{
+  "badge": "Plugin",
+  "install": "Installieren",
+  "enable": "Aktivieren",
+  "hint": {
+    "available": "Installiere dieses Anbieter-Plugin, um es hier zu nutzen.",
+    "installed": "Installiert, aber ausgeschaltet. Aktiviere es, um es hier zu nutzen.",
+    "enabled": "Anbieter-Plugin, einsatzbereit."
+  },
+  "done": {
+    "title": "Server bereit",
+    "online": "Online",
+    "connecting": "Verbindet",
+    "offline": "Offline",
+    "readyLine": "Er kann jetzt Apps ausführen.",
+    "connectingLine": "Warten auf die Verbindung. Das aktualisiert sich selbst.",
+    "back": "Zurück zur Karte",
+    "open": "Server öffnen",
+    "deploy": "Auf diesem Server bereitstellen",
+    "deployWaiting": "Verfügbar, sobald er online ist.",
+    "deployingTo": "Bereitstellung auf {{name}}"
+  },
+  "picker": {
+    "more": "Weitere Anbieter",
+    "fewer": "Weniger anzeigen"
+  }
+}

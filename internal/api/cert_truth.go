@@ -98,7 +98,7 @@ func (rt *Router) certBadgeFor(c certTruthRow) certflow.Badge {
 	if c.Failure != nil {
 		at, msg = c.Failure.At, c.Failure.Error
 	}
-	b.LastRenewal = certflow.BuildRenewal(c.Kind, c.Info.NotBefore, at, msg, c.RenewalFailed())
+	b.LastRenewal = certflow.BuildRenewal(c.Kind, c.Info.IssuedAt(), at, msg, c.RenewalFailed())
 	if rt.certWatchdog != nil {
 		if s, ok := rt.certWatchdog.State(c.Info.Domain); ok && !s.NextAt.IsZero() {
 			next := s.NextAt

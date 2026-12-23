@@ -172,6 +172,7 @@
       "failing": "故障",
       "degraded": "降级",
       "healthy": "健康",
+      "deploying": "部署中",
       "nodeOffline": "节点离线",
       "notDeployed": "未部署",
       "reconciling": "协调中",

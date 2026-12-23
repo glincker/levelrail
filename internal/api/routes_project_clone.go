@@ -118,6 +118,15 @@ func (rt *Router) handleCloneProject(w http.ResponseWriter, r *http.Request) {
 	if !rt.policyGateNewApps(w, r, plan.services) {
 		return
 	}
+	// Refuse the whole apply on any denied name so nothing is created halfway.
+	for i := range plan.services {
+		if store.IsCanaryService(plan.services[i].Name) {
+			continue
+		}
+		if !rt.refuseDeniedNewName(w, r, plan.services[i].Name) {
+			return
+		}
+	}
 	if err := rt.applyProjectClone(r, plan); err != nil {
 		if errors.Is(err, errAppNameTaken) {
 			writeError(w, http.StatusConflict, err.Error())
@@ -186,6 +195,17 @@ func (rt *Router) buildProjectClonePlan(r *http.Request, src store.Project, req 
 	suffix := rt.clonePlaceholderSuffix(ctx)
 	for i := range svcs {
 		app, clone := cloneService(svcs[i], rename, req.Include, suffix, plan)
+		// Registry credentials and vault refs resolve to secrets: only a sensitive reader of the source keeps them.
+		if req.Include.Settings {
+			deniedSecret, derr := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(svcs[i].Name)})
+			if derr != nil {
+				rt.logger.Warn("api: clone project: secret read check failed", slog.String("error", derr.Error()))
+				return nil, http.StatusInternalServerError, "internal error"
+			}
+			if deniedSecret != nil {
+				stripCloneSecretRefs(&clone)
+			}
+		}
 		plan.Apps = append(plan.Apps, app)
 		plan.services = append(plan.services, clone)
 	}
@@ -289,7 +309,8 @@ func firstFreeName(want, sep string, used func(string) bool) string {
 // every secret key that needs a value and every item left behind.
 func cloneService(src store.DesiredService, rename map[string]string, inc projectCloneInclude, suffix string, plan *projectClonePlan) (projectCloneApp, store.DesiredService) {
 	name := rename[src.Name]
-	out := store.DesiredService{Name: name, Image: src.Image, Port: src.Port}
+	// Kind marks a build-only repository and must survive both clone paths.
+	out := store.DesiredService{Name: name, Image: src.Image, Port: src.Port, Kind: src.Kind}
 	if inc.Settings {
 		out = src
 		out.Name = name
@@ -302,6 +323,12 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		out.AppID, out.Incarnation, out.MaintenanceHold = "", "", ""
 		out.IsTrial = false
 		out.DependsOn, out.DependsOnHealthy = remapNames(src.DependsOn, rename), remapNames(src.DependsOnHealthy, rename)
+		// Same as an app clone: host grants need a fresh review, and sidecar env is not redacted.
+		out.GrantedCaps, out.AdminDevices = reviewCapsOnly(src.GrantedCaps), nil
+		out.Sidecars, out.InitContainers = nil, nil
+		// DNS aliases skip the uniqueness check on apply, and placement belongs to the source.
+		out.InternalDNSNames, out.ReplicaNodes = nil, nil
+		out.Workload, out.PerNodeDrain = "", ""
 	}
 	skip := func(item, reason string) {
 		plan.Skipped = append(plan.Skipped, projectCloneSkip{Scope: "app/" + src.Name, Item: item, Reason: reason})
@@ -321,6 +348,9 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 			}
 		}
 		out.Volumes, out.BindMounts, out.Files, out.LogDrain = nil, nil, nil, nil
+		if len(src.Sidecars) > 0 || len(src.InitContainers) > 0 {
+			skip("sidecars and init containers", "their env may hold credentials, add them on the new app")
+		}
 	}
 	out.DatabaseEnv, out.VaultEnv, out.DatabaseAttachment, out.StorageTargetID = nil, nil, nil, ""
 	if len(src.DatabaseEnv) > 0 || len(src.VaultEnv) > 0 || src.DatabaseAttachment != nil {

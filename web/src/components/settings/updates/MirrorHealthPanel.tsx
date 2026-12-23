@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMirrorHealth, type MirrorHealth } from './useMirrorHealth'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function statusOf(m: MirrorHealth): 'ok' | 'behind' | 'down' {
   if (!m.ok) return 'down'
@@ -55,10 +57,8 @@ export function MirrorHealthPanel() {
                 key={m.entry}
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm"
               >
-                <code
-                  title={m.entry}
-                  className="min-w-0 flex-1 truncate font-mono text-xs"
-                >
+                <code className="min-w-0 flex-1 truncate font-mono text-xs">
+                  <ClipReveal text={m.entry} />
                   {m.entry}
                 </code>
                 {m.tag ? (
@@ -71,9 +71,11 @@ export function MirrorHealthPanel() {
                   {t(`status.${status}`)}
                 </Badge>
                 {m.error ? (
-                  <span className="w-full truncate text-xs text-destructive">
-                    {m.error}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={m.error}
+                    className="w-full truncate text-xs text-destructive"
+                  />
                 ) : null}
               </li>
             )

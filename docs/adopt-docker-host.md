@@ -1,11 +1,11 @@
 ---
-title: "Preview adopting an existing Docker host"
-description: "List the containers already running on this server that Levelrail does not manage, and see what adopting them would involve. Read only."
+title: "Existing containers and external apps"
+description: "List the containers on this server that Levelrail does not manage, and show a stack as an external app without copying or restarting it."
 sidebarTitle: "Existing Docker host"
 og:url: "https://docs.levelrail.com/adopt-docker-host"
 ---
 
-If you install Levelrail on a server that already runs containers, discovery shows what is there before you move anything. It only lists and inspects containers. It never stops, changes or runs a command in one, and there is no apply step yet.
+If you install Levelrail on a server that already runs containers, discovery shows what is there before you move anything. It only lists and inspects containers. It never stops, changes or runs a command in one. To see a stack next to your other apps, [keep it as an external app](#external-apps).
 
 ## Run it
 
@@ -30,6 +30,35 @@ For each container: name, image, state, ports, volumes and bind mounts, networks
 Environment variable values are never returned, only names. Names that look secret, judged by the name or the value, are marked. Commands and other label values are not returned either. Host paths of bind mounts and Compose files are shown.
 
 Containers carrying Levelrail labels, from this instance or another one, are counted and left out.
+
+## External apps
+
+An external app is a Compose stack or a single container that another tool runs, for example a project in a NAS container manager. Claiming it shows the same containers in **Apps**, with status, logs, start and stop. Nothing is copied, restarted or recreated, and a stopped stack can be claimed too.
+
+In the dashboard, choose **Keep it as it is** under **Migrate**, **Adopt this host**, or **Claim as app** on a container. From the CLI:
+
+```bash
+levelrail-cli external-apps claim blog
+levelrail-cli external-apps list
+levelrail-cli external-apps logs blog --container blog-web-1 --lines 100
+levelrail-cli external-apps stop blog
+levelrail-cli external-apps start blog
+levelrail-cli external-apps set-project blog --project <project id>
+levelrail-cli external-apps release blog
+```
+
+`claim` takes a stack name or a container name. If the name fits more than one stack, the error lists the IDs to use instead, such as `compose:blog`.
+
+- **The other tool stays in charge.** Levelrail never creates, recreates or removes these containers. Deploys, domains, backups and settings stay where they are today.
+- **Cleanup leaves them alone.** Prune, app deletion and automatic repair skip the containers of an external app, running or stopped.
+- **Recreating is fine.** A Compose stack is followed by its project name, so containers that the other tool recreates show up again. If none are left, the app is shown as gone.
+- **Start and stop cover the whole stack.** Databases start first and stop last. Start also runs one-time containers of the stack again.
+- **Levelrail never claims itself.** Its own stack is left out of the list and cannot be claimed or stopped here. If Levelrail runs in a container and cannot tell which one, it refuses every stack that has the Docker socket mounted.
+- **Releasing or deleting it removes only the entry in Levelrail.** The containers keep running. Deleting its project keeps the external app.
+
+External apps need the root ability and an instance admin. Agent tokens are refused. Logs are masked for values that look like secrets. The log length is set with `APP_EXTERNAL_APP_LOG_LINES` (default 200) and `APP_EXTERNAL_APP_LOG_MAX_LINES` (default 2000).
+
+The API is under `/api/v1/external-apps`. A stack is claimed with `POST /api/v1/migration/adopt/in-place`.
 
 ## How containers are classified
 

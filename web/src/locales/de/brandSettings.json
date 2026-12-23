@@ -16,5 +16,9 @@
   "save": "Marke speichern",
   "saving": "Wird gespeichert...",
   "reset": "Auf Markendatei zurücksetzen",
-  "saved": "Marke gespeichert."
+  "saved": "Marke gespeichert.",
+  "resetConfirm": {
+    "title": "Branding zurücksetzen?",
+    "description": "Alle eigenen Namen, Farben, Logos und Links werden entfernt."
+  }
 }

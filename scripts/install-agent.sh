@@ -95,6 +95,8 @@ Usage: install-agent.sh --server HOST:PORT --token-stdin|--token-file FILE [opti
   --version vX.Y.Z       release to install (default: newest published)
   --wait SECONDS         how long to wait for the agent to enroll (default 60)
   --dry-run              print every action and change nothing
+                         (with --mesh, 51820/udp is opened in an active ufw or firewalld;
+                         LEVELRAIL_OPEN_NODE_PORTS=0 skips it)
   --uninstall            remove the unit, binary and env file; Docker data is never touched
 USAGE
 }
@@ -129,6 +131,7 @@ CONF_DIR="${LEVELRAIL_AGENT_CONF_DIR:-/etc/${UNIT_NAME}}"
 ENV_FILE="${CONF_DIR}/agent.env"
 UNIT_PATH="${LEVELRAIL_AGENT_UNIT:-/etc/systemd/system/${UNIT_NAME}.service}"
 STATE_DIR="${LEVELRAIL_AGENT_STATE_DIR:-/var/lib/${UNIT_NAME}}"
+FIREWALL_RECORD="${CONF_DIR}/firewall-rules"
 
 case "$WAIT" in
 '' | *[!0-9]*) fatal "--wait must be a number of seconds" ;;
@@ -185,6 +188,85 @@ if [ "$PRINT_UNIT" -eq 1 ]; then
 	unit_text
 	exit 0
 fi
+
+# firewall:begin
+# Same block in install.sh and install-agent.sh (tested). Never enables a firewall.
+firewall_kind() {
+	if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+		echo ufw
+	elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+		echo firewalld
+	fi
+}
+
+# Returns 0 only when this call created the rule, 1 when it was already there.
+firewall_add() {
+	case "$1" in
+	ufw)
+		if ufw show added 2>/dev/null | grep -Eq "^ufw allow (${2}|${2%/*})( comment .*)?\$"; then return 1; fi
+		ufw allow "$2" >/dev/null 2>&1 || return 2
+		;;
+	firewalld)
+		if firewall-cmd --permanent --query-port="$2" >/dev/null 2>&1; then return 1; fi
+		firewall-cmd --permanent --add-port="$2" >/dev/null 2>&1 || return 2
+		# No reload: it would drop other runtime-only rules.
+		firewall-cmd --add-port="$2" >/dev/null 2>&1 || warn "${2} applies after: firewall-cmd --reload"
+		;;
+	esac
+}
+
+# open_ports RECORD PORT/PROTO... records only the rules it added, for uninstall.
+open_ports() {
+	record="$1"
+	shift
+	if [ "${LEVELRAIL_OPEN_NODE_PORTS:-1}" = "0" ]; then
+		log "LEVELRAIL_OPEN_NODE_PORTS=0: host firewall left alone."
+	else
+		kind="$(firewall_kind)"
+		[ -n "$kind" ] || log "No active ufw or firewalld: no host firewall rule added."
+		for spec in "$@"; do
+			[ -n "$kind" ] || break
+			rc=0
+			firewall_add "$kind" "$spec" || rc=$?
+			case "$rc" in
+			0)
+				log "Opened ${spec} in ${kind}."
+				{ mkdir -p "${record%/*}" && printf '%s %s\n' "$kind" "$spec" >>"$record"; } ||
+					warn "could not record the ${spec} rule, uninstall will leave it"
+				;;
+			1) log "${spec} is already allowed in ${kind}." ;;
+			*) warn "could not open ${spec} in ${kind}, open it by hand" ;;
+			esac
+		done
+	fi
+	log "Note: cloud firewalls and security lists cannot be changed from this host. Allow inbound $* there too."
+}
+
+close_ports() {
+	[ -f "$1" ] || return 0
+	while read -r kind spec; do
+		case "$spec" in '' | *[!0-9a-z/]*) continue ;; esac
+		case "$kind" in
+		ufw)
+			if ufw delete allow "$spec" >/dev/null 2>&1 </dev/null; then
+				log "Removed the ${spec} rule from ufw."
+			else
+				warn "could not remove ${spec} from ufw"
+			fi
+			;;
+		firewalld)
+			if firewall-cmd --permanent --remove-port="$spec" >/dev/null 2>&1; then
+				firewall-cmd --remove-port="$spec" >/dev/null 2>&1 || true
+				log "Removed the ${spec} rule from firewalld."
+			else
+				warn "could not remove ${spec} from firewalld"
+			fi
+			;;
+		esac
+	done <"$1"
+	rm -f "$1"
+}
+# firewall:end
 
 preflight_host() {
 	[ "$DRY" -eq 0 ] || return 0
@@ -368,6 +450,7 @@ do_uninstall() {
 	fi
 	act systemctl disable --now "$UNIT_NAME" || true
 	act rm -f "$UNIT_PATH" "$BIN_PATH" "$ENV_FILE"
+	act close_ports "$FIREWALL_RECORD"
 	act rmdir "$CONF_DIR" || true
 	act systemctl daemon-reload || true
 	log "The node identity in ${STATE_DIR} was kept so a reinstall rejoins as the same node. Delete the node in the control plane, then remove that directory to forget it."
@@ -396,6 +479,14 @@ do_install() {
 		install -m 0755 "$tmpbin" "$BIN_PATH"
 	fi
 	write_env
+	# The agent only listens when the mesh is on; 51820 is the fixed WireGuard port.
+	if [ "$MESH" -eq 1 ]; then
+		if [ "$DRY" -eq 1 ]; then
+			log "[dry-run] open 51820/udp if ufw or firewalld is already active (LEVELRAIL_OPEN_NODE_PORTS=0 skips)"
+		else
+			open_ports "$FIREWALL_RECORD" 51820/udp
+		fi
+	fi
 	if [ "$DRY" -eq 1 ]; then
 		log "[dry-run] write ${UNIT_PATH}:"
 		unit_text

@@ -11,7 +11,7 @@ import (
 func registerDeployApprovalTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_deploy_approvals",
-		Description: "List pending (status 'all': every) two-person approvals for deploys or promotes into protected environments. service filters by app.",
+		Description: "Pending (status 'all': every) two-person approvals for deploys or promotes into protected environments. service filters by app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listDeployApprovalsInput) (*mcp.CallToolResult, []apiclient.DeployApprovalResource, error) {
 		approvals, err := client.ListDeployApprovals(ctx, in.Status, in.Service)
 		if err != nil {

@@ -6,7 +6,6 @@ import {
   ArrowRightGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
-  LoaderCircleGlassIcon,
   RefreshCwGlassIcon,
 } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '../ApiErrorAlert'
@@ -35,6 +34,8 @@ import { DomainDnsStatusBadge } from '../DomainDnsStatusBadge'
 import { DnsRecordsTable } from './ServerAddressCard'
 import { StepBody, StepperNav } from './DomainStepperParts'
 import { PortStep } from './DomainStepperPort'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 function list(values?: string[]): string {
   return values && values.length > 0 ? values.join(', ') : ''
@@ -77,10 +78,7 @@ function DomainStep({
         </Field>
         <Button type="button" disabled={!valid || pending} onClick={onSubmit}>
           {pending ? (
-            <LoaderCircleGlassIcon
-              size="1.4em"
-              className="animate-spin motion-reduce:animate-none"
-            />
+            <LevelrailLoader size="row" decorative />
           ) : (
             <ArrowRightGlassIcon size="1.4em" />
           )}
@@ -148,12 +146,14 @@ function RecordsStep({
             key={p}
             type="button"
             size="sm"
-            variant={provider === p ? 'secondary' : 'outline'}
+            variant="outline"
+            className={provider === p ? SELECTED_CHOICE : undefined}
             aria-pressed={provider === p}
             onClick={() => {
               setPicked(p)
             }}
           >
+            <SelectedMark on={provider === p} />
             {t(`stepper.provider.${p}`)}
           </Button>
         ))}
@@ -267,10 +267,7 @@ function CertificateStep({
             aria-hidden="true"
           />
         ) : (
-          <LoaderCircleGlassIcon
-            className="size-5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="row" decorative />
         )}
         {t(`stepper.cert.${state}`)}
       </p>

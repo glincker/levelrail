@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Suggested for you",
       "subtitle": "Based on how you use Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Memory",
+      "any": "Any memory",
+      "small": "Up to {{small}} RAM",
+      "medium": "Up to {{medium}} RAM",
+      "large": "More than {{medium}} RAM"
+    },
+    "clearAll": "Clear filters ({{count}})"
   },
   "requirements": {
     "title": "What this needs and what Levelrail adds",
@@ -134,7 +142,6 @@
     "services": "Services: {{services}}",
     "elevatedWarning": "This template asks for elevated access to the host. Levelrail never grants it automatically.",
     "acknowledge": "I understand and accept the elevated access listed above",
-    "acknowledgeRequired": "Acknowledge the elevated access to deploy.",
     "finding": {
       "privileged": "Runs in privileged mode, which gives the container near-root access to the host",
       "docker_socket": "Mounts the Docker socket, which is equivalent to root on the host",
@@ -332,7 +339,14 @@
     "nameHint": "Groups every service this template defines under one app name.",
     "composeHint": "Prefilled from the template. Edit it before deploying if you need to.",
     "deploying": "Deploying...",
-    "deploy": "Deploy"
+    "deploy": "Deploy",
+    "variables": {
+      "title": "Values for this install",
+      "commandSecret": "Secret used in the {{service}} start command",
+      "entrypointSecret": "Secret used in the {{service}} entrypoint",
+      "generated": "Generated on install: {{names}}",
+      "missing": "Fill in the required values before deploying: {{keys}}"
+    }
   },
   "facts": {
     "license": {

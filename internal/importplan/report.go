@@ -117,8 +117,8 @@ func composeFieldFindings(f *compose.File, text string) []importreport.Finding {
 		for _, pt := range s.Ports {
 			if pt.HostPort == 0 {
 				out = append(out, importreport.Finding{Kind: kind, Path: svcPath(n, fmt.Sprintf("ports.%d", pt.ContainerPort)), Severity: importreport.SeverityIgnoredSafe,
-					Reason: "no host port is set, so the port is reachable through ingress and the app network only",
-					Fix:    "add HOST:CONTAINER if it must be published on the node"})
+					Reason: "no host port is set, so nothing is published on the server; only the routed web port is reachable, through ingress",
+					Fix:    "to publish it on the node, give it a host port and list it in x-levelrail-published-ports"})
 			}
 		}
 		if hc := s.Healthcheck; hc != nil && len(hc.Test) > 0 && hc.Test[0] == "CMD-SHELL" {
@@ -202,15 +202,17 @@ var dockerFlagSeverity = map[string]bool{
 }
 
 var dockerFlagFix = map[string]string{
-	"--privileged":   "remove it, or grant only the specific capability the app needs in its manifest",
-	"--cap-add":      "declare the capability as a grant in the manifest; ungranted capabilities are dropped",
-	"--device":       "run on a node that exposes the device, then attach it after creating the app",
-	"--network host": "publish the needed ports with -p; host networking needs a host_network grant",
-	"--pid":          "remove it; host PID sharing is refused",
-	"--gpus":         "set the GPU request on the app after creating it",
-	"--health-cmd":   "add an HTTP health check after creating the app",
-	"--platform":     "pin the platform on the app after creating it",
-	"--mount":        "rewrite it as -v name:/path",
+	"--privileged":     "remove it, or grant only the specific capability the app needs in its manifest",
+	"--cap-add":        "declare the capability as a grant in the manifest; ungranted capabilities are dropped",
+	"--device":         "run on a node that exposes the device, then attach it after creating the app",
+	"--network host":   "publish the needed ports with -p; host networking needs a host_network grant",
+	"--pid":            "remove it; host PID sharing is refused",
+	"--gpus":           "set the GPU request on the app after creating it",
+	"--health-cmd":     "add an HTTP health check after creating the app",
+	"--platform":       "pin the platform on the app after creating it",
+	"--mount":          "rewrite it as -v name:/path",
+	"-p (host port)":   "add a published port on the app after creating it if you need it on the node",
+	"-p (extra ports)": "add a published port on the app after creating it, or use a Compose app",
 }
 
 func dockerRunReport(p *DeploymentPlan) []importreport.Finding {
@@ -241,6 +243,8 @@ func dockerRunReport(p *DeploymentPlan) []importreport.Finding {
 			path = "-p"
 		case "extra_ports":
 			path = "-p (extra ports)"
+		case "host_port":
+			path = "-p (host port)"
 		default:
 			continue
 		}
@@ -262,7 +266,7 @@ func dockerRunReport(p *DeploymentPlan) []importreport.Finding {
 		for _, pt := range s.Ports {
 			if pt.Host == 0 {
 				out = append(out, importreport.Finding{Kind: kind, Path: fmt.Sprintf("-p %d", pt.Container), Severity: importreport.SeverityIgnoredSafe,
-					Reason: "no host port is set, so the port is reachable through ingress and the app network only",
+					Reason: "no host port is set, so nothing is published on the server; only the routed web port is reachable, through ingress",
 					Fix:    "use -p HOST:CONTAINER if it must be published on the node"})
 			}
 		}

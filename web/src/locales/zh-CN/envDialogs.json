@@ -11,6 +11,7 @@
     "cardSecrets": "包含密钥值",
     "cardSecretsCaption": "同时复制真实的密钥值。不含数据。",
     "cardSecretsNone": "此处尚未声明密钥。",
+    "secretsConsequence": "新环境会获得每个密钥值的真实副本，因此任何能读取它的人都能读到这些值。",
     "nameLabel": "新环境名称",
     "namePlaceholder": "例如 staging-eu",
     "loading": "正在加载预览...",

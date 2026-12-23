@@ -275,6 +275,17 @@ func TestRequiredApprovers_WriteOnlyCannotLower(t *testing.T) {
 	rt, db, _, _, _, _ := multiFixture(t)
 	w := storeUserWithAbilitiesForTest(t, db, "w@example.com", []string{AbilityRead, AbilityWrite})
 	wc := sessionCookieForTest(t, rt, w.ID)
+	// A protected environment is closed to developers; the rest checks a team admin with write-only abilities.
+	if got := requireApprovers(t, rt, wc, "3"); got != http.StatusForbidden {
+		t.Fatalf("developer raising = %d, want 403", got)
+	}
+	if err := db.SetTeamMemberRole(context.Background(), store.DefaultTeamID, w.ID, store.TeamRoleAdmin); err != nil {
+		t.Fatal(err)
+	}
+	// The role change grants the admin set, so narrow the abilities again.
+	if err := db.UpdateUserAbilities(context.Background(), w.ID, []string{AbilityRead, AbilityWrite}); err != nil {
+		t.Fatal(err)
+	}
 	if got := requireApprovers(t, rt, wc, "1"); got != http.StatusForbidden {
 		t.Fatalf("write-only lowering = %d, want 403", got)
 	}

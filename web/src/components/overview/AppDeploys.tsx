@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { RelativeTime } from '@/components/kit'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -19,7 +20,9 @@ import {
   SHORT_SHA,
   splitDuration,
 } from '../pages/overviewHelpers'
-import { dotClass, stateKey } from './deployState'
+import { rowView } from './deployState'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN = 5
 
@@ -46,17 +49,21 @@ function CopySha({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
   )
 }
 
-function StateCell({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
+function StateCell({
+  attempt,
+  appDown,
+}: Readonly<{ attempt: DeployAttempt; appDown: boolean }>) {
   const { t } = useTranslation('appOverview')
+  const view = rowView(attempt, appDown)
   const secs = buildSeconds(attempt.started_at, attempt.finished_at)
   const dur = secs === null ? null : splitDuration(secs)
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
       <span
         aria-hidden="true"
-        className={`size-2 shrink-0 rounded-full ${dotClass(attempt.status)}`}
+        className={`size-2 shrink-0 rounded-full ${view.dot}`}
       />
-      <span>{t(`state.${stateKey(attempt.status)}`)}</span>
+      <span>{t(`state.${view.state}`)}</span>
       {dur ? (
         <span className="text-muted-foreground tabular-nums">
           {t('duration', dur)}
@@ -70,7 +77,12 @@ function StateCell({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
 export function AppDeploys({
   name,
   attempts,
-}: Readonly<{ name: string; attempts: DeployAttempt[] }>) {
+  appDown = false,
+}: Readonly<{
+  name: string
+  attempts: DeployAttempt[]
+  appDown?: boolean
+}>) {
   const { t } = useTranslation('appOverview')
   const navigate = useNavigate()
   const rows = attempts.slice(0, SHOWN)
@@ -102,16 +114,18 @@ export function AppDeploys({
         <Table density="compact">
           <TableHeader>
             <TableRow>
-              <TableHead>{t('deploys.col.commit')}</TableHead>
+              <TableHead className="hidden @md:table-cell">
+                {t('deploys.col.commit')}
+              </TableHead>
               <TableHead>{t('deploys.col.message')}</TableHead>
               <TableHead>{t('deploys.col.state')}</TableHead>
-              <TableHead>
+              <TableHead className="hidden @md:table-cell">
                 <span className="sr-only">{t('deploys.logs')}</span>
               </TableHead>
-              <TableHead className="hidden sm:table-cell">
+              <TableHead className="hidden @md:table-cell">
                 {t('deploys.col.branch')}
               </TableHead>
-              <TableHead className="hidden xl:table-cell">
+              <TableHead className="hidden @4xl:table-cell">
                 {t('deploys.col.author')}
               </TableHead>
               <TableHead>{t('deploys.col.when')}</TableHead>
@@ -132,15 +146,13 @@ export function AppDeploys({
                   open(a.id)
                 }}
               >
-                <TableCell>
+                <TableCell className="hidden @md:table-cell">
                   <CopySha attempt={a} />
                 </TableCell>
                 <TableCell>
-                  <span
-                    className="block max-w-56 truncate text-xs"
-                    title={a.commit_message?.split('\n')[0]}
-                  >
-                    {a.live ? (
+                  <span className="block max-w-20 truncate text-xs @md:max-w-56">
+                    <ClipReveal text={a.commit_message?.split('\n')[0]} />
+                    {rowView(a, appDown).showLive ? (
                       <Badge className="mr-1.5">{t('deploys.live')}</Badge>
                     ) : null}
                     {a.commit_message?.split('\n')[0] ?? (
@@ -151,9 +163,9 @@ export function AppDeploys({
                   </span>
                 </TableCell>
                 <TableCell>
-                  <StateCell attempt={a} />
+                  <StateCell attempt={a} appDown={appDown} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden @md:table-cell">
                   <Link
                     to="/apps/$name/deploys/$deployId/logs"
                     params={{ name, deployId: a.id }}
@@ -162,20 +174,34 @@ export function AppDeploys({
                     {t('deploys.logs')}
                   </Link>
                 </TableCell>
-                <TableCell className="hidden sm:table-cell">
+                <TableCell className="hidden @md:table-cell">
                   {a.branch ? (
                     <Badge variant="outline" className="max-w-32">
-                      <span className="truncate">{a.branch}</span>
+                      <TruncatedText
+                        as="span"
+                        text={a.branch}
+                        className="truncate"
+                      />
                     </Badge>
                   ) : null}
                 </TableCell>
-                <TableCell className="hidden text-xs text-muted-foreground xl:table-cell">
+                <TableCell className="hidden text-xs text-muted-foreground @4xl:table-cell">
                   {a.author ?? a.source ?? ''}
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground tabular-nums">
                   <RelativeTime at={a.finished_at ?? a.started_at} live />
                 </TableCell>
                 <TableCell>
+                  <Link
+                    to="/apps/$name/deploys/$deployId/logs"
+                    params={{ name, deployId: a.id }}
+                    className={cn(
+                      buttonVariants({ variant: 'ghost', size: 'xs' }),
+                      '@md:hidden',
+                    )}
+                  >
+                    {t('deploys.logs')}
+                  </Link>
                   {a.status === 'succeeded' && i > 0 && !a.live ? (
                     <Link
                       to="/apps/$name/deploys"

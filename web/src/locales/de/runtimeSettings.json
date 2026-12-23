@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "Standard: {{value}}",
+    "envClamped": "Auf {{raw}} durch {{env}} gesetzt, an den erlaubten Bereich angepasst: {{value}}",
     "updatedBy": "Gespeichert von {{actor}}",
     "on": "An",
     "off": "Aus",
@@ -296,6 +297,12 @@
     "error": "Neustart nicht möglich: {{message}}"
   },
   "confirm": {
+    "turnOn": {
+      "title": "{{title}} aktivieren?",
+      "body": "{{title}} ist standardmäßig aus, weil es diese Installation weiter öffnet. Das Aktivieren wird mit Ihrem Namen im Audit-Protokoll festgehalten.",
+      "consequence": "Es bleibt offen, bis Sie es wieder ausschalten.",
+      "action": "Aktivieren"
+    },
     "title": "Diesen Schutz absenken?",
     "body": "{{title}} schützt diese Installation. Die Änderung wird mit Ihrem Namen im Audit-Log festgehalten.",
     "consequence": "Alles, was sich darauf verließ, ist exponiert, bis Sie es wieder einschalten.",

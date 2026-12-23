@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -50,7 +51,7 @@ function CopyButton({ value }: { value: string }) {
       size="icon-sm"
       aria-label={copied ? t('www.copied') : t('www.copy', { value })}
       onClick={() => {
-        void navigator.clipboard.writeText(value).then(() => setCopied(true))
+        void copyText(value, () => setCopied(true))
       }}
     >
       {copied ? (
@@ -65,7 +66,7 @@ function CopyButton({ value }: { value: string }) {
 function RecordRows({ records }: { records: WwwPlanRecord[] }) {
   const { t } = useTranslation('domains')
   return (
-    <ul className="divide-y divide-border rounded-md border text-sm">
+    <ul className="divide-y divide-border rounded-md bg-muted/40 text-sm">
       {records.map((r) => {
         const current = r.replaces.find((x) => x.value !== r.value)
         return (
@@ -119,7 +120,7 @@ function ConnectRecommendation({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <div className="space-y-2 rounded-md border border-primary/40 bg-muted/40 p-3">
+    <div className="space-y-2 rounded-md bg-muted/40 p-3">
       <p className="text-sm">
         {pointsHere
           ? t('www.connectPointsHere', { domain })

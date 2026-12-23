@@ -42,10 +42,14 @@ type composeDeployOpts struct {
 	profiles   []string
 	source     string
 	templateID string
+	// createOnly refuses a name that already has services, so a paste never replaces a stack.
+	createOnly bool
 	// projectID scopes the policy gate for services a first deploy adds.
 	projectID string
 	// interpEnv is the install form's env, counted as the app env on a first deploy.
 	interpEnv map[string]string
+	// promptedArgs are install-form values for command placeholders; sealed per app, never interpolated.
+	promptedArgs map[string]string
 	// suspended saves every service stopped, so an import never runs until asked.
 	suspended bool
 	// actor names a deploy with no request caller, such as git:<sha> for a push.
@@ -364,6 +368,47 @@ func (rt *Router) refuseIfServiceProtected(w http.ResponseWriter, r *http.Reques
 	return false
 }
 
+// refuseIfServiceProtectedEnvironment applies the protected environment gate to every member of a compose app.
+func (rt *Router) refuseIfServiceProtectedEnvironment(w http.ResponseWriter, r *http.Request, appID string) bool {
+	if rt.appGroups == nil {
+		return false
+	}
+	services, err := rt.appGroups.ListServicesByApp(r.Context(), appID)
+	if err != nil {
+		rt.internalError(w, "api: compose: list services failed", err, slog.String("app", appID))
+		return true
+	}
+	for _, s := range services {
+		if rt.refuseIfProtectedEnvironment(w, r, s.Name, hintDeleteProtected) {
+			return true
+		}
+	}
+	return false
+}
+
+// refuseComposeDownHeld applies the delete approval hold to a stack. A stack has no
+// single approval to replay, so a held stack is refused and its members go through the held delete.
+func (rt *Router) refuseComposeDownHeld(w http.ResponseWriter, r *http.Request, appID string) bool {
+	if r.Context().Value(riskyApprovedKey{}) != nil {
+		return false
+	}
+	members, err := rt.composeMembers(r.Context(), appID)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return false
+	}
+	if err != nil {
+		rt.internalError(w, "api: compose: down: list members failed", err, slog.String("app", appID))
+		return true
+	}
+	for _, m := range members {
+		if _, held := rt.riskyAppGate(r.Context(), m.EnvironmentID); held {
+			writeError(w, http.StatusConflict, "this stack is in a project that holds deletes for approval: delete its apps with DELETE /api/v1/apps/{name} so each is held for approval")
+			return true
+		}
+	}
+	return false
+}
+
 // handleComposeDown handles DELETE /api/v1/apps/{name}/compose: removes
 // every member, its containers and history. Named volumes are kept unless
 // ?volumes=true, which additionally needs AbilityWriteSensitive.
@@ -373,7 +418,13 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, appID) || rt.refuseIfServiceProtected(w, r, appID) {
 		return
 	}
+	if rt.refuseComposeDownHeld(w, r, appID) {
+		return
+	}
 	removeVolumes := r.URL.Query().Get("volumes") == "true"
+	if rt.refuseIfServiceProtectedEnvironment(w, r, appID) {
+		return
+	}
 	if removeVolumes && !rt.callerHasAbility(r, AbilityWriteSensitive) {
 		writeError(w, http.StatusForbidden, "removing volumes deletes data and requires the write-sensitive ability")
 		return

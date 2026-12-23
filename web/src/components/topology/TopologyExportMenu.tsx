@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { toast } from '@/components/ui/toast'
+import {
+  buildSnapshotSvg,
+  snapshotFileName,
+  svgToPngBlob,
+} from '../../lib/canvasSnapshot'
 import { saveBlobAs } from '../../lib/visitorsExport'
 import {
   fetchTopologyText,
@@ -22,10 +28,30 @@ const FORMATS: { id: TopologyTextFormat; label: string; ext: string }[] = [
 
 export default function TopologyExportMenu({
   projectId,
+  getMapElement,
 }: {
   projectId: string
+  // The visible map layer, so the file shows what is on screen.
+  getMapElement?: () => HTMLElement | null
 }) {
   const { t } = useTranslation('infraCanvas')
+  const { t: tc } = useTranslation('canvas')
+
+  const snapshot = async (ext: 'svg' | 'png') => {
+    const el = getMapElement?.()
+    if (!el) return
+    try {
+      const size = { width: el.clientWidth, height: el.clientHeight }
+      const svg = await buildSnapshotSvg(el, size)
+      const blob =
+        ext === 'svg'
+          ? new Blob([svg], { type: 'image/svg+xml' })
+          : await svgToPngBlob(svg, size)
+      saveBlobAs(blob, snapshotFileName(projectId, ext))
+    } catch {
+      toast.add({ title: tc('snapshot.failed'), type: 'error' })
+    }
+  }
 
   const run = async (
     action: 'copy' | 'download',
@@ -35,8 +61,7 @@ export default function TopologyExportMenu({
     try {
       const text = await fetchTopologyText(format.id, scope)
       if (action === 'copy') {
-        await navigator.clipboard.writeText(text)
-        toast.add({ title: t('export.copied'), type: 'success' })
+        await copyText(text, undefined, { title: t('export.copied') })
       } else {
         saveBlobAs(
           new Blob([text], { type: 'text/plain' }),
@@ -78,6 +103,17 @@ export default function TopologyExportMenu({
         {items(projectId)}
         <DropdownMenuSeparator />
         {items()}
+        {getMapElement ? (
+          <>
+            <DropdownMenuSeparator />
+            {(['svg', 'png'] as const).map((ext) => (
+              <DropdownMenuItem key={ext} onClick={() => void snapshot(ext)}>
+                <DownloadGlassIcon aria-hidden="true" />
+                {tc(`snapshot.${ext}`)}
+              </DropdownMenuItem>
+            ))}
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

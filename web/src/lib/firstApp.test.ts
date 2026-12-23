@@ -4,6 +4,7 @@ import {
   liveUrl,
   pickTrackedApp,
   pollInterval,
+  firstAppAddress,
 } from './firstApp'
 import type { AppListEntry } from '../types/appDetail'
 
@@ -99,5 +100,33 @@ describe('first app state machine', () => {
         '203.0.113.7',
       ),
     ).toBeUndefined()
+  })
+})
+
+describe('firstAppAddress on a home network', () => {
+  const lan = (host: string) => ({
+    kind: 'lan' as const,
+    host,
+    url: `http://${host}:3000`,
+    reachable_hint: 'reachable' as const,
+  })
+  const urls = {
+    app: 'web',
+    container_port: 80,
+    bind_address: 'public',
+    running: true,
+    local_node: true,
+    addresses: [
+      lan('172.17.0.1'),
+      lan('192.168.1.5'),
+      { ...lan('203.0.113.9'), kind: 'public' as const },
+    ],
+  }
+
+  it('picks the LAN address the browser uses, else keeps the direct one', () => {
+    const open = (host: string) =>
+      firstAppAddress(app({}), undefined, urls, host, false)?.url
+    expect(open('192.168.1.5')).toBe('http://192.168.1.5:3000')
+    expect(open('192.168.1.99')).toBe('http://203.0.113.9:3000')
   })
 })

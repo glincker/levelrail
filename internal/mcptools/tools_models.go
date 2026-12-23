@@ -115,7 +115,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_model",
-		Description: "Deploy a model container on a GPU node. Async: watch get_model until ModelLoaded. Returns the OpenAI-compatible base URL and a one-time API key.",
+		Description: "Deploy a model container on a GPU node. Async: watch get_model until ModelLoaded. Returns base URL and a one-time API key.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployModelInput) (*mcp.CallToolResult, apiclient.CreateModelResponse, error) {
 		out, err := client.CreateModel(ctx, apiclient.CreateModelRequest{
 			Name: in.Name, Engine: in.Engine, Model: in.Model, NodeID: in.NodeID, GPUCount: in.GPUCount,
@@ -183,7 +183,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_model_usage",
-		Description: "Gateway usage of a model over a window: requests, status classes, rate limits, tokens, latency, hourly series, per-key breakdown.",
+		Description: "A model's gateway usage: requests, rate limits, tokens, latency, hourly and per-key.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelUsageInput) (*mcp.CallToolResult, apiclient.ModelUsageReport, error) {
 		var since time.Duration
 		if in.Since != "" {
@@ -215,7 +215,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_model_cache",
-		Description: "Cached model weights per node: volume, owning model, size, last use, in use or prunable. Only the control plane's host is inspected.",
+		Description: "Cached model weights per node: volume, owning model, size, last use, in use or prunable.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.ModelCacheReport, error) {
 		out, err := client.ListModelCache(ctx)
 		if err != nil {

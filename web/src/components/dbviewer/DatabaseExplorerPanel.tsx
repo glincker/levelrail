@@ -36,7 +36,7 @@ export function DatabaseExplorerPanel({
   const engine = database.engine
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <h1 className="flex items-center gap-2 text-(length:--glinr-type-size-page) leading-(--glinr-type-leading-page) font-(weight:--glinr-type-heading-weight)">
         {KV_ENGINES.has(engine)
           ? t('viewer.keys.title')

@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -41,35 +42,39 @@ function PreviewPlaceholder({
   return (
     <div
       data-testid="card-preview-placeholder"
-      className="flex size-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-muted/60 to-muted/20 px-3 text-center"
+      className="flex size-full items-center justify-center gap-2 bg-gradient-to-br from-muted/60 to-muted/20 px-3 text-center"
     >
       <AppLogo image={app.image} />
       <span className="text-xs text-muted-foreground">{label}</span>
       {reason ? (
-        <span
-          className="max-w-full truncate text-xs text-muted-foreground/80"
-          title={reason}
-        >
-          {reason}
-        </span>
+        <TruncatedText
+          text={reason}
+          className="text-xs text-muted-foreground/80"
+        />
       ) : null}
     </div>
   )
 }
 
-function Thumb({ app }: Readonly<{ app: AppListEntry }>) {
+function Thumb({
+  app,
+  hasUrl,
+}: Readonly<{ app: AppListEntry; hasUrl: boolean }>) {
   const kind = app.app_kind
   if (isBackendKind(kind)) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border">
+      <div className="relative aspect-[16/7] w-full border-b border-border">
         <AppKindCard app={app} kind={kind} />
       </div>
     )
   }
-  return <WebThumb app={app} />
+  return <WebThumb app={app} hasUrl={hasUrl} />
 }
 
-function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
+function WebThumb({
+  app,
+  hasUrl,
+}: Readonly<{ app: AppListEntry; hasUrl: boolean }>) {
   const { ref, seen } = useInView<HTMLDivElement>()
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
@@ -87,11 +92,18 @@ function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
     !showImage &&
     !!card &&
     (failed || !imageUrl || failedUrl === imageUrl)
-  const showPlaceholder = !showImage && !showCard
+  const showPlaceholder =
+    !showImage && !showCard && (hasUrl || rendering || failed)
+  // A card with nothing to show keeps a slim strip instead of a 160 px box.
+  const slim = showPlaceholder && !imageUrl && !rendering && !failed
+  if (!hasUrl && !showImage && !showCard && !rendering && !failed) return null
   return (
     <div
       ref={ref}
-      className="relative aspect-video w-full overflow-hidden border-b border-border bg-muted/40"
+      className={cn(
+        'relative w-full overflow-hidden border-b border-border bg-muted/40',
+        slim ? 'h-12' : 'aspect-[16/7]',
+      )}
     >
       {showImage ? (
         <>
@@ -145,29 +157,36 @@ export function AppPreviewCard({
   const address = domain ?? autoHost.data?.hostname
   const failing = app.status.variant === 'destructive'
   const linkClass =
-    "truncate text-sm font-semibold after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+    "truncate text-sm font-semibold max-sm:min-w-8 max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
   return (
-    <li className={cn(CARD_CLASS, failing && 'border-destructive/40')}>
-      <Thumb app={app} />
+    <li
+      className={cn(
+        CARD_CLASS,
+        '[contain-intrinsic-size:auto_18rem] [content-visibility:auto]',
+        failing && 'border-destructive/40',
+      )}
+    >
+      <Thumb
+        app={app}
+        hasUrl={!!(app.domains?.[0] ?? autoHost.data?.hostname)}
+      />
       <div className="flex flex-col gap-1.5 p-3">
         <div className="flex items-center gap-2">
           <StatusDot status={app.status} />
           {isStatic ? (
-            <Link
-              to="/pages/$name"
-              params={{ name: app.name }}
+            <TruncatedText
+              as={Link}
+              tagProps={{ to: '/pages/$name', params: { name: app.name } }}
+              text={app.name}
               className={linkClass}
-            >
-              {app.name}
-            </Link>
+            />
           ) : (
-            <Link
-              to="/apps/$name"
-              params={{ name: app.name }}
+            <TruncatedText
+              as={Link}
+              tagProps={{ to: '/apps/$name', params: { name: app.name } }}
+              text={app.name}
               className={linkClass}
-            >
-              {app.name}
-            </Link>
+            />
           )}
           <span className="relative z-10 ml-auto flex items-center gap-1">
             <Checkbox
@@ -180,9 +199,9 @@ export function AppPreviewCard({
             <AppRowActions app={app} />
           </span>
         </div>
-        <p className="flex items-center gap-1 truncate font-mono text-xs text-muted-foreground">
+        <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
           <GlobeGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{address ?? t('card.noDomain')}</span>
+          <TruncatedText text={address ?? t('card.noDomain')} />
         </p>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           {failing ? (
@@ -194,11 +213,14 @@ export function AppPreviewCard({
           ) : isAsleepStatus(app.status) ? (
             <AsleepStatus since={app.sleep?.since} />
           ) : (
-            <span className="truncate text-xs text-muted-foreground">
-              {isStatic
-                ? `${app.status.label} · ${t('card.staticSite')}`
-                : app.status.label}
-            </span>
+            <TruncatedText
+              text={
+                isStatic
+                  ? `${app.status.label} · ${t('card.staticSite')}`
+                  : app.status.label
+              }
+              className="text-xs text-muted-foreground"
+            />
           )}
           <RolloutPill rollout={app.summary?.rollout} />
         </div>

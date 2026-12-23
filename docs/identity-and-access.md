@@ -160,6 +160,8 @@ The session cookie's `Secure` flag follows the request: it is set when the reque
 
 Once you set an `https://` **dashboard URL** (Domains page, `levelrail-cli settings dashboard-url set --url https://...`, or `PUT /api/v1/settings/dashboard-url`), sign-in over plain HTTP is refused with a `403` pointing at that URL. This covers password login, 2FA verification, and invite acceptance. An `https://` URL can only be saved from a request that already arrived over HTTPS (or from the server itself), so saving it cannot lock you out.
 
+Passkeys are bound to the host of the dashboard URL. A saved URL applies to passkeys at once, with no restart. `APP_AUTH_ENGINE_WEBAUTHN_RP_ID` and `APP_AUTH_ENGINE_WEBAUTHN_ORIGINS` still override it. Moving the URL to another host stops passkeys registered on the old one, so the API answers `409` with code `passkeys_would_stop` until you confirm with `accept_passkey_reset` (CLI: `--accept-passkey-reset`, dashboard: a confirmation). Passkeys need a hostname, not an IP address.
+
 <Warning>
 If the https URL breaks later, set `APP_ALLOW_INSECURE_LOGIN=true` on the control plane and restart it to recover.
 </Warning>
@@ -240,7 +242,7 @@ Without those env vars and with no user yet, the control plane generates a one-t
 
 - `GET /api/v1/auth/setup-status` (public) returns `{"needs_setup": true}` until the first admin exists, and the login page switches to its setup form on its own.
 - `POST /api/v1/auth/register` requires the token in `setup_token` (constant-time compare) and deletes the file on success, so whoever reaches the dashboard first can't claim the instance without shell access to the server.
-- `install.sh` prints the token and a `http://<ip>:8080/login#setup=<token>` link; `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` prints it again (`docker compose exec levelrail levelrail setup-token` for a compose install).
+- `install.sh` prints the token and a `http://<ip>:8080/login#setup=<token>` link; `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` prints it again (`docker compose exec levelrail /app/levelrail setup-token` for a compose install).
 
 `POST /api/v1/auth/register` is gated at the database layer to succeed exactly once (a unique constraint, not an application check), so concurrent first-registration attempts cannot create two "first" admins. Either path grants `AbilityRoot` because no one else exists yet.
 

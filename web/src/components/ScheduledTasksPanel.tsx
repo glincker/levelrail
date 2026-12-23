@@ -31,6 +31,7 @@ import {
 } from '../queries/scheduledTasks'
 import type { ScheduledTask } from '../types/scheduledTasks'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Spark section loads on demand to stay inside the route chunk budget.
 const SparkJobsPanel = lazy(() => import('./SparkJobsPanel'))
@@ -185,6 +186,7 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               ) : null}
             </span>
             <span className="truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={jobTarget(task)} />
               {jobTarget(task)}
             </span>
           </div>

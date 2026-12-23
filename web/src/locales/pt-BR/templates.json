@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Sugeridos para você",
       "subtitle": "Com base no seu uso do Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Memória",
+      "any": "Qualquer memória",
+      "small": "Até {{small}} de RAM",
+      "medium": "Até {{medium}} de RAM",
+      "large": "Mais de {{medium}} de RAM"
+    },
+    "clearAll": "Limpar filtros ({{count}})"
   },
   "requirements": {
     "title": "O que isto precisa e o que o Levelrail adiciona",
@@ -134,7 +142,6 @@
     "services": "Serviços: {{services}}",
     "elevatedWarning": "Este template pede acesso elevado ao host. O Levelrail nunca o concede automaticamente.",
     "acknowledge": "Entendo e aceito o acesso elevado listado acima",
-    "acknowledgeRequired": "Confirme o acesso elevado para fazer o deploy.",
     "finding": {
       "privileged": "Roda em modo privilegiado, o que dá ao container acesso quase root ao host",
       "docker_socket": "Monta o socket do Docker, o que equivale a root no host",
@@ -342,7 +349,14 @@
     "nameHint": "Agrupa todos os serviços que este template define sob um único nome de app.",
     "composeHint": "Preenchido a partir do template. Edite antes do deploy se precisar.",
     "deploying": "Fazendo deploy...",
-    "deploy": "Fazer deploy"
+    "deploy": "Fazer deploy",
+    "variables": {
+      "title": "Valores desta instalação",
+      "commandSecret": "Segredo usado no comando de início de {{service}}",
+      "entrypointSecret": "Segredo usado no entrypoint de {{service}}",
+      "generated": "Gerado na instalação: {{names}}",
+      "missing": "Preencha os valores obrigatórios antes de implantar: {{keys}}"
+    }
   },
   "facts": {
     "license": {

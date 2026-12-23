@@ -206,7 +206,8 @@ func (rt *Router) handleDatabaseImport(w http.ResponseWriter, r *http.Request) {
 	}
 	replaced = holds
 
-	ctx, cancel := context.WithTimeout(lockedCtx, copyTimeout())
+	// The body is spooled before the engine is touched, so a client that leaves mid restore must not cut the restore short.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(lockedCtx), copyTimeout())
 	defer cancel()
 	// Spool first: a cut-off or oversized upload must fail before the engine drops anything.
 	spool, n, err := spoolImportBody(http.MaxBytesReader(w, r.Body, maxBytes))

@@ -17,6 +17,7 @@ import type { OrganizationResource } from '../types/organization'
 import type { ProjectResource } from '../types/projectDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { projectKeys } from './projects'
+import { SLOW_STALE_MS } from '../lib/queryStale'
 
 export const organizationKeys = {
   all: ['organizations'] as const,
@@ -38,6 +39,7 @@ export async function fetchOrganizations(): Promise<OrganizationResource[]> {
 export function organizationListQueryOptions() {
   return queryOptions({
     queryKey: organizationKeys.list(),
+    staleTime: SLOW_STALE_MS,
     queryFn: fetchOrganizations,
   })
 }
@@ -75,6 +77,7 @@ export async function fetchOrganization(
 export function organizationDetailQueryOptions(id: string) {
   return queryOptions({
     queryKey: organizationKeys.detail(id),
+    staleTime: SLOW_STALE_MS,
     queryFn: () => fetchOrganization(id),
   })
 }

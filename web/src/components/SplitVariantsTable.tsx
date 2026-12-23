@@ -1,9 +1,9 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, TrophyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import {
   productionShare,
   weightsDirty,
@@ -39,12 +39,7 @@ export function SplitVariantsTable({
   const dirty = weightsDirty(test.variants, edits)
 
   async function copy(link: string) {
-    try {
-      await navigator.clipboard.writeText(link)
-      toast.add({ title: t('table.qaCopied'), type: 'success' })
-    } catch {
-      toast.add({ title: link, type: 'info' })
-    }
+    await copyText(link, undefined, { title: t('table.qaCopied') })
   }
 
   return (

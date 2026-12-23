@@ -35,7 +35,7 @@ export function NodeGuardrailSettings({
   nodeId,
   capacity,
 }: Readonly<{ nodeId: string; capacity: NodeCapacity }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const save = useSaveGuardrails(nodeId)
   const [text, setText] = useState<Record<NumericKey, string>>(
     () =>
@@ -53,14 +53,14 @@ export function NodeGuardrailSettings({
     }
     save.mutate(body, {
       onSuccess: () =>
-        toast.add({ title: t('capacity.saved'), type: 'success' }),
+        toast.add({ title: t('nodeCapacity:saved'), type: 'success' }),
     })
   }
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {t('capacity.settingsHint')}
+        {t('nodeCapacity:settingsHint')}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {FIELDS.map((f) => (
@@ -72,7 +72,7 @@ export function NodeGuardrailSettings({
               min={0}
               max={100}
               inputMode="decimal"
-              placeholder={t('capacity.useDefault')}
+              placeholder={t('nodeCapacity:useDefault')}
               value={text[f.key]}
               onChange={(e) =>
                 setText((prev) => ({ ...prev, [f.key]: e.target.value }))
@@ -89,11 +89,13 @@ export function NodeGuardrailSettings({
           onCheckedChange={setAutoClean}
         />
         <div>
-          <Label htmlFor="guard-auto-clean">{t('capacity.autoClean')}</Label>
+          <Label htmlFor="guard-auto-clean">
+            {t('nodeCapacity:autoClean')}
+          </Label>
           <p className="text-xs text-muted-foreground">
             {capacity.cleanup_supported
-              ? t('capacity.autoCleanHint')
-              : t('capacity.cleanupUnsupported')}
+              ? t('nodeCapacity:autoCleanHint')
+              : t('nodeCapacity:cleanupUnsupported')}
           </p>
         </div>
       </div>
@@ -103,7 +105,7 @@ export function NodeGuardrailSettings({
         </Alert>
       ) : null}
       <Button onClick={submit} disabled={save.isPending}>
-        {save.isPending ? t('capacity.saving') : t('capacity.save')}
+        {save.isPending ? t('nodeCapacity:saving') : t('nodeCapacity:save')}
       </Button>
     </div>
   )

@@ -4,6 +4,7 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
+import { asSlim } from '../lib/shellLive'
 
 export type DoctorCheckStatus = 'ok' | 'warn' | 'fail' | 'unknown'
 
@@ -14,6 +15,8 @@ export interface DoctorCheck {
   message: string
   /** A copy-pasteable shell command that resolves this check, when there is one. */
   fix?: string
+  /** Names of the resources the check is about. */
+  resources?: string[]
   /** Path relative to this instance's docs root (brand.DocsURL), paired with fix. */
   docs_path?: string
   /** Set on a check that is not ok: a broken thing or hardening advice. */
@@ -47,12 +50,31 @@ export interface DoctorReport {
   checks: DoctorCheck[]
 }
 
+/** The check fields the shell slim body carries; fix and evidence are absent. */
+export type DoctorAttentionCheck = Pick<
+  DoctorCheck,
+  'code' | 'name' | 'status' | 'message' | 'class'
+>
+
+/** Shell slim doctor body: fail and warn checks only. */
+export interface DoctorAttentionReport {
+  ok: boolean
+  checks: DoctorAttentionCheck[]
+  silenced?: number
+}
+
+// A slow or hung check must end in an error the page can retry.
+const SERVER_CHECK_TIMEOUT_MS =
+  Number(import.meta.env.VITE_SERVER_CHECK_TIMEOUT_MS) || 20_000
+
 export const systemDoctorKeys = {
   all: ['system-doctor'] as const,
 }
 
 export async function fetchSystemDoctor(): Promise<DoctorReport> {
-  const res = await fetch('/api/v1/system/doctor')
+  const res = await fetch('/api/v1/system/doctor', {
+    signal: AbortSignal.timeout(SERVER_CHECK_TIMEOUT_MS),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -66,6 +88,26 @@ export function systemDoctorQueryOptions() {
   return queryOptions({
     queryKey: systemDoctorKeys.all,
     queryFn: fetchSystemDoctor,
+    staleTime: DEDUPE_STALE_MS,
+  })
+}
+
+/** The failing and warning checks only, which is all the shell banners read. */
+export async function fetchSystemDoctorAttention(): Promise<DoctorAttentionReport> {
+  const res = await asSlim(() => fetch('/api/v1/system/doctor'))
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch system doctor failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DoctorAttentionReport
+}
+
+export function systemDoctorAttentionQueryOptions() {
+  return queryOptions({
+    queryKey: [...systemDoctorKeys.all, 'attention'] as const,
+    queryFn: fetchSystemDoctorAttention,
     staleTime: DEDUPE_STALE_MS,
   })
 }

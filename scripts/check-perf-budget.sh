@@ -56,6 +56,11 @@ if [ -f "$baseline" ] && command -v jq >/dev/null 2>&1; then
 	done
 fi
 
+# Opt in with PERF_VITALS=1 and PERF_VITALS_URL (a running server); also run by regen, so both are required.
+if [ "${PERF_VITALS:-}" = 1 ] && [ -n "${PERF_VITALS_URL:-}" ]; then
+	node scripts/perf-vitals.mjs "$PERF_VITALS_URL" || fail=1
+fi
+
 [ "$fail" -eq 0 ] && echo "perf budget: ok"
 [ "$fail" -eq 0 ] || echo "see which file to edit and the exact line: go run ./scripts/regen -explain-budget"
 exit "$fail"

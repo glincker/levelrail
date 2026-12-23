@@ -88,14 +88,10 @@ func (rt *Router) applyPreviewGateFields(ctx context.Context, appName string, s 
 	if req.GateUsername != nil {
 		s.GateUsername = strings.TrimSpace(*req.GateUsername)
 	}
-	if req.GatePassword != nil && *req.GatePassword != "" {
-		if rt.secrets == nil {
-			return "the basic auth gate needs a master key on this control plane"
-		}
-		if err := rt.secrets.SetValueGuarded(ctx, previewGateSecretPrefix+appName, previewGateSecretKey, *req.GatePassword, true); err != nil {
-			rt.logger.Error("api: save preview gate password failed", slog.String("error", err.Error()), slog.String("name", appName))
-			return "could not store the gate password"
-		}
+	// The password itself is stored and pushed only after the whole policy is valid and saved.
+	hasPassword := req.GatePassword != nil && *req.GatePassword != ""
+	if hasPassword && rt.secrets == nil {
+		return "the basic auth gate needs a master key on this control plane"
 	}
 	if req.GateBasicAuth == nil {
 		return ""
@@ -104,12 +100,15 @@ func (rt *Router) applyPreviewGateFields(ctx context.Context, appName string, s 
 		if s.GateUsername == "" {
 			return "gate_username is required to turn the basic auth gate on"
 		}
-		exists := false
-		if rt.secrets != nil {
-			exists, _ = rt.secrets.Exists(ctx, previewGateSecretPrefix+appName, previewGateSecretKey)
+		if rt.secrets == nil {
+			return "the basic auth gate needs a master key on this control plane"
 		}
-		if !exists {
-			return "gate_password is required the first time the basic auth gate is turned on"
+		// No password yet: generate one, the owner reveals it later through the audited action.
+		if !hasPassword {
+			if _, err := rt.ensurePreviewGatePassword(ctx, appName); err != nil {
+				rt.logger.Error("api: ensure preview gate password failed", slog.String("error", err.Error()), slog.String("name", appName))
+				return "could not prepare the gate password"
+			}
 		}
 	}
 	s.GateBasicAuth = *req.GateBasicAuth

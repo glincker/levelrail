@@ -28,7 +28,7 @@ export function ProxyDomainStatus({
   domain: string
   appName?: string
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const { data } = useQuery(proxyIntegrationQueryOptions())
   const setup = useSetupProxyIntegration()
   const [confirming, setConfirming] = useState(false)
@@ -90,7 +90,7 @@ function ProxyDomainAction({
   makeLiveDisabled: boolean
   onMakeLive: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   useAutoRecheck(row)
   const kind = tlsSummary(row)
   if (kind === 'unwired') {
@@ -123,7 +123,7 @@ export function ProxyHandledTlsBadge({
   domain: string
   fallback: React.ReactNode
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const { data } = useQuery(proxyIntegrationQueryOptions())
   if (!data?.ingress.tls_terminated_upstream) return <>{fallback}</>
   const row = findProxyDomain(data, domain)

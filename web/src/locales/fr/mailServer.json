@@ -55,7 +55,6 @@
     "colName": "Nom",
     "colType": "Type",
     "colValue": "Valeur",
-    "colLive": "Actif",
     "tableLabel": "Enregistrements DNS de messagerie prévus",
     "action": {
       "add": "Ajouter",
@@ -159,9 +158,6 @@
     "resume": "Reprendre",
     "reset": "Réinitialiser le mot de passe",
     "delete": "Supprimer",
-    "suspendFor": "Suspendre {{address}}",
-    "resumeFor": "Reprendre {{address}}",
-    "resetFor": "Réinitialiser le mot de passe de {{address}}",
     "deleteFor": "Supprimer {{address}}",
     "deleteTitle": "Supprimer {{address}} ?",
     "deleteBody": "Saisissez l'adresse pour confirmer. La suspension est généralement le meilleur choix.",
@@ -355,7 +351,6 @@
     "replaceHelp": "Désactive le fournisseur que vous utilisez aujourd'hui. Désactiver le remet en place.",
     "pinNote": "Épinglé : si les paramètres d'e-mail changent plus tard, cela apparaît comme modifié et Désactiver rétablit le fournisseur précédent.",
     "noLast": "Pas encore testé",
-    "testShort": "Test",
     "dnsReady": "Disponibilité du DNS",
     "dnsRow": "{{name}} : {{value}}"
   },
@@ -431,7 +426,6 @@
     "created": "Créée {{date}}",
     "team": "Équipe {{team}}",
     "user": "Lié : {{user}}",
-    "claimedDomains": "Domaines réclamés",
     "noDomains": "Aucun domaine n'est encore réclamé. Il est réclamé quand vous ajoutez la première boîte aux lettres.",
     "loading": "Chargement des boîtes aux lettres",
     "notUp": "Disponible une fois le serveur de messagerie en marche.",

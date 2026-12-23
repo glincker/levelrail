@@ -24,6 +24,7 @@ import {
   useRollbackDataPreview,
   useRollbackWithData,
 } from '../queries/predeploySnapshot'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Mirrors the server's usable-snapshot filter so the button is disabled before the 409.
 function usableSnapshots<
@@ -82,6 +83,12 @@ export function RollbackWithDataDialog({
   else if (usable.length === 0)
     blockedReason = t('rollbackWithData.reasonNoSnapshot')
 
+  const noTarget =
+    !protectedEnv &&
+    !snapshots.isPending &&
+    !snapshots.isError &&
+    usable.length === 0
+
   function handleOpenChange(next: boolean) {
     onOpenChange(next)
     if (!next) {
@@ -112,9 +119,11 @@ export function RollbackWithDataDialog({
                 key={p.id}
                 className="flex items-center justify-between gap-3 px-3 py-2"
               >
-                <span className="min-w-0 truncate font-medium text-foreground">
-                  {p.database_name}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={p.database_name}
+                  className="min-w-0 truncate font-medium text-foreground"
+                />
                 <span className="shrink-0 text-muted-foreground">
                   {t('rollbackWithData.takenAt')}{' '}
                   <RelativeTime at={p.created_at} />
@@ -123,15 +132,22 @@ export function RollbackWithDataDialog({
             ))}
           </ul>
         ) : null}
-        <RollbackImpactPanel
-          appName={appName}
-          targetDeployId={targetId}
-          enabled={open && usable.length > 0}
-        />
-        <Alert variant="destructive">
-          <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>{t('rollbackWithData.warning')}</AlertDescription>
-        </Alert>
+        {usable.length > 0 ? (
+          <RollbackImpactPanel
+            appName={appName}
+            targetDeployId={targetId}
+            enabled={open}
+          />
+        ) : null}
+        {blockedReason === null ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{t('rollbackWithData.warning')}</AlertDescription>
+          </Alert>
+        ) : null}
         {preview.data?.preview?.length ? (
           <ul
             aria-label={t('rollbackWithData.lostLabel')}
@@ -147,8 +163,18 @@ export function RollbackWithDataDialog({
             ))}
           </ul>
         ) : null}
+        {preview.isPending && preview.fetchStatus === 'fetching' ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('rollbackWithData.previewLoading')}
+          </p>
+        ) : null}
+        {preview.isError ? (
+          <p role="alert" className="text-sm text-muted-foreground">
+            {t('rollbackWithData.previewFailed')}
+          </p>
+        ) : null}
         {blockedReason === null ? (
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex min-w-0 flex-col gap-1 text-sm">
             <span>
               {t('rollbackWithData.typeToConfirm', { name: appName })}
             </span>
@@ -156,8 +182,14 @@ export function RollbackWithDataDialog({
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
+              className="w-full min-w-0"
             />
           </label>
+        ) : null}
+        {noTarget ? (
+          <p className="text-sm font-medium text-foreground">
+            {t('rollbackWithData.noTarget')}
+          </p>
         ) : null}
         {blockedReason ? (
           <p role="status" className="text-sm text-muted-foreground">
@@ -173,7 +205,7 @@ export function RollbackWithDataDialog({
             <AlertDescription>{rollback.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <DialogFooter className="flex-wrap">
           <Button
             type="button"
             variant="outline"

@@ -22,6 +22,14 @@ type fakeExec struct {
 	permanent map[string]bool
 	readyAt   map[string]int
 	readyN    map[string]int
+	// onTarget are container IDs on the target, missing the volumes it lacks.
+	onTarget []string
+	missing  []string
+	// sourceDown counts the checks before the source is seen running again.
+	sourceDown int
+	stale      []string
+	// late appears on the target once the source is placed again, like an unfinished reconcile pass.
+	late []string
 }
 
 func newFakeExec() *fakeExec {
@@ -82,7 +90,27 @@ func (f *fakeExec) Place(_ context.Context, kind, name, node string) error {
 		return err
 	}
 	f.placement[key(kind, name)] = node
+	if node == "a" {
+		f.onTarget, f.late = append(f.onTarget, f.late...), nil
+	}
 	return nil
+}
+
+func (f *fakeExec) TargetContainers(context.Context, store.NodeMove) ([]string, error) {
+	return append([]string(nil), f.onTarget...), nil
+}
+
+func (f *fakeExec) MissingVolumes(context.Context, store.NodeMove) ([]string, error) {
+	return f.missing, nil
+}
+
+func (f *fakeExec) RemoveCreatedVolumes(_ context.Context, m store.NodeMove, v []string) error {
+	return f.call("rmvol " + strings.Join(v, ",") + "@" + m.ToNodeID)
+}
+
+func (f *fakeExec) RunningOn(context.Context, string, string, string) (bool, error) {
+	f.sourceDown--
+	return f.sourceDown < 0, nil
 }
 
 func (f *fakeExec) Resume(_ context.Context, _, name string) error {
@@ -91,9 +119,10 @@ func (f *fakeExec) Resume(_ context.Context, _, name string) error {
 	return f.call("resume " + name)
 }
 
-func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time) (bool, string, error) {
+func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time, stale []string) (bool, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.stale = stale
 	if err := f.call("ready " + name + "@" + node); err != nil {
 		return false, "", err
 	}
@@ -108,7 +137,13 @@ func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time
 func (f *fakeExec) RemoveFrom(_ context.Context, _, name, node string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.call("remove " + name + "@" + node)
+	if err := f.call("remove " + name + "@" + node); err != nil {
+		return err
+	}
+	if node == "b" {
+		f.onTarget = nil
+	}
+	return nil
 }
 
 func (f *fakeExec) Finalize(_ context.Context, m store.NodeMove) error {
@@ -388,5 +423,69 @@ func TestMove_PrePullRunsBeforeStopAndNeverFailsTheMove(t *testing.T) {
 		if step == nil || step.Outcome != wantOutcome {
 			t.Fatalf("failPull=%v: prepull step %+v, want outcome %s", failPull, step, wantOutcome)
 		}
+	}
+}
+
+// undeliveredExec cannot get a built image to the target.
+type undeliveredExec struct{ *fakeExec }
+
+func (u undeliveredExec) PrePull(context.Context, store.NodeMove) (string, error) {
+	return "", fmt.Errorf("%w: agent too old", ErrImageUndelivered)
+}
+
+func TestMove_UndeliveredImageFailsBeforeTheSourceStops(t *testing.T) {
+	s := openStore(t)
+	c := &clock{t: time.Unix(1_700_000_000, 0)}
+	f := newFakeExec()
+	r := newRunner(s, undeliveredExec{f}, c)
+	m, err := r.Start(context.Background(), Request{Kind: "app", Resource: "api", FromNodeID: "a", ToNodeID: "b"})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	m = runUntilDone(t, r, s, m.ID, c)
+	if m.Status != store.NodeMoveStatusFailed || !strings.Contains(m.Error, "agent too old") {
+		t.Fatalf("status %q error %q, want failed with the reason", m.Status, m.Error)
+	}
+	if calls := strings.Join(f.calls, ","); calls != "preflight api" {
+		t.Fatalf("calls = %s, want nothing after preflight", calls)
+	}
+}
+
+func TestMove_ResultNamesTheKeptSourceCopy(t *testing.T) {
+	s, c := openStore(t), &clock{t: time.Unix(0, 0)}
+	f := newFakeExec()
+	r := newRunner(s, f, c)
+	m, err := r.Start(context.Background(), Request{Kind: "app", Resource: "api", FromNodeID: "a", ToNodeID: "b", Volumes: []string{"data"}})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	got := runUntilDone(t, r, s, m.ID, c)
+	last := got.Steps[len(got.Steps)-1]
+	if want := SourceCopyNote("a", []string{"data"}); last.Message != want || !strings.Contains(want, "node a") {
+		t.Fatalf("finalize message = %q", last.Message)
+	}
+}
+
+type guardedExec struct{ *fakeExec }
+
+func (g guardedExec) BeforeStop(_ context.Context, m store.NodeMove) error {
+	return g.call("guard " + m.Resource)
+}
+
+func TestMoveRefusedBeforeStopTouchesNothing(t *testing.T) {
+	s, f := openStore(t), newFakeExec()
+	f.fail["guard"], f.permanent["guard"] = 1, true
+	r := newRunner(s, f, &clock{t: time.Date(2026, 10, 10, 0, 0, 0, 0, time.UTC)})
+	r.exec = guardedExec{f}
+	m, err := r.Start(context.Background(), Request{Kind: "database", Resource: "main", FromNodeID: "a", ToNodeID: "b", Volumes: []string{"v"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.Advance(context.Background(), m.ID)
+	if err != nil || got.Status != store.NodeMoveStatusFailed {
+		t.Fatalf("move = %s, %v, want failed", got.Status, err)
+	}
+	if ops := strings.Join(f.calls, "|"); strings.Contains(ops, "stop") || strings.Contains(ops, "resume") {
+		t.Fatalf("a refused move touched the source: %s", ops)
 	}
 }

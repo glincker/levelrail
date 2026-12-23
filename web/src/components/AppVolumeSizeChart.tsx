@@ -7,7 +7,7 @@ import {
   useVolumeSizeHistory,
   type SizeRange,
 } from '../queries/volumeSizeHistory'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { SegmentedControl } from './ui/segmented-control'
 
 export default function AppVolumeSizeChart({

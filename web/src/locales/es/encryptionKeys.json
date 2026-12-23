@@ -16,8 +16,7 @@
     "current": "Vigente",
     "rotate": "Rotar clave",
     "rotateAll": "Rotar todas las claves",
-    "neverRotated": "Creada el {{date}}",
-    "rotatedOn": "Rotada el {{date}}"
+    "neverRotated": "Creada el {{date}}"
   },
   "lastRun": {
     "title": "Última ejecución de rotar todas",

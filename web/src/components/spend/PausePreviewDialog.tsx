@@ -12,6 +12,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatMoney } from '../../lib/usageFormat'
 import type { PausePreview } from '../../queries/spendCap'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** PausePreviewDialog shows what a pause would stop and save. It never applies anything. */
 export function PausePreviewDialog({
@@ -57,9 +58,11 @@ export function PausePreviewDialog({
                     key={a.name}
                     className="flex items-center justify-between gap-3 px-3 py-2"
                   >
-                    <span className="min-w-0 truncate font-medium">
-                      {a.name}
-                    </span>
+                    <TruncatedText
+                      as="span"
+                      text={a.name}
+                      className="min-w-0 truncate font-medium"
+                    />
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {t('preview.replicas', { count: a.replicas })}
                       {' · '}

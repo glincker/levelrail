@@ -18,7 +18,6 @@
     "where": "Find it in the banner of any dashboard you are signed in to, with {{cli}}, or in your email.",
     "expiresIn": "Code expires in {{time}}",
     "expiredHint": "This code has expired. Send a new one to continue.",
-    "wrongFormat": "Enter the full code from your dashboard or email. Spaces and hyphens are fine.",
     "noCodeHint": "No code? Codes can be off for some accounts. Use your password, your terminal, or Locked out?"
   },
   "approval": {
@@ -62,8 +61,6 @@
     "notRevealable": "The code is no longer available here. Request a new one from the sign-in page.",
     "approve": "Approve",
     "deny": "Deny",
-    "approved": "Sign-in approved",
-    "denied": "Sign-in denied",
     "actionFailed": "Could not update the sign-in request",
     "empty": "No sign-in is waiting for you.",
     "matchGroup": "Two digit number",
@@ -281,6 +278,8 @@
     "details": "Details",
     "copyId": "Copy request id",
     "copied": "Request id copied",
+    "confirmApproved": "Approved",
+    "confirmDenied": "Denied",
     "approvedTitle": "Signed in on {{device}}",
     "approvedBody": "You can close this tab.",
     "deniedTitle": "Sign-in denied",
@@ -317,7 +316,10 @@
     "tooMany": "Too many attempts",
     "tryAgain": "Try again in {{wait}}.",
     "signIn": "Sign in",
-    "signingIn": "Signing in..."
+    "signingIn": "Signing in...",
+    "continue": "Continue",
+    "signingInAs": "Signing in as <name>{{name}}</name>",
+    "notYou": "Not you?"
   },
   "otherWays": {
     "label": "Other ways to sign in",
@@ -342,7 +344,11 @@
     "stay": "Stay signed in"
   },
   "setup": {
-    "tokenHint": "Printed at the end of the install. To see it again, run this on the server:"
+    "tokenHint": "Printed at the end of the install. To see it again, run this on the server and open the link after \"open:\":",
+    "logHint": "Open the setup link in the container log (Synology Container Manager: Container, your container, Log). Or run this:",
+    "containerName": "Replace CONTAINER_NAME with your container's name. sudo docker ps lists it.",
+    "synology": "On Synology, run it over SSH (Control Panel, Terminal & SNMP).",
+    "presetAdmin": "No terminal needed if APP_ADMIN_USERNAME and APP_ADMIN_PASSWORD are set in the compose file before first sign-in."
   },
   "register": {
     "token": "Setup token",
@@ -360,20 +366,30 @@
     "submitting": "Creating account..."
   },
   "invite": {
-    "title": "Accept your invite",
-    "description": "Choose a password to finish creating your account.",
-    "missingToken": "This link is missing its invite token. Ask whoever invited you to send a new one.",
-    "back": "Back to sign in",
-    "invalid": "This invite is no longer valid. Ask whoever invited you to send a new one.",
-    "account": "Account",
-    "role": "Role",
-    "expires": "Expires",
+    "title": "You're invited to {{name}}",
+    "description": "Set a password to join.",
+    "account": "Your account",
+    "role": "Role: {{role}}",
+    "expires": "Expires {{when}}",
     "password": "Password",
     "confirm": "Confirm password",
-    "minLength": "At least {{min}} characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "match": "Passwords match",
+    "noMatch": "Passwords do not match yet",
     "tooShort": "Password must be at least {{min}} characters",
     "mismatch": "Passwords do not match",
     "submit": "Accept invite",
-    "submitting": "Creating account..."
+    "submitting": "Creating account...",
+    "back": "Back to sign in",
+    "missingToken": "This link is missing its invite token. Ask whoever invited you to send a new one.",
+    "invalidTitle": "This invite can't be used",
+    "invalid": "It may have expired, been used already or been withdrawn. Ask whoever invited you to send a new one.",
+    "expiredTitle": "This invite has expired",
+    "expired": "Ask whoever invited you to send a new one.",
+    "usedTitle": "This invite was already used",
+    "used": "It has been accepted or withdrawn. If you already set a password, sign in.",
+    "existsTitle": "You already have an account",
+    "exists": "An account with this email already exists. Sign in instead."
   }
 }

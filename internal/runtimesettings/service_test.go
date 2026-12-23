@@ -354,3 +354,16 @@ func TestDatabasesPoolerDefaultIsOffAndEnvSeeds(t *testing.T) {
 		t.Fatalf("env seed = %q, want on", got)
 	}
 }
+
+func TestEnvSeedClampedIsReported(t *testing.T) {
+	svc := New(newFakeStore(), envOf(map[string]string{"APP_STACK_OIDC_TTL": "30s"}))
+	got, _ := svc.Get(t.Context(), KeyStackOIDCTTL)
+	if got.EnvSeedClamped != "30s" || string(got.Value) != `"1m0s"` {
+		t.Fatalf("clamped seed not reported: %+v", got)
+	}
+	svc = New(newFakeStore(), envOf(map[string]string{"APP_STACK_OIDC_TTL": "5m"}))
+	got, _ = svc.Get(t.Context(), KeyStackOIDCTTL)
+	if got.EnvSeedClamped != "" {
+		t.Fatalf("in-range seed reported as clamped: %+v", got)
+	}
+}

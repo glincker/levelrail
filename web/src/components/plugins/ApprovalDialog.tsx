@@ -92,7 +92,11 @@ function ApprovalForm({
           </Detail>
           {plugin.outbound_hosts.length > 0 ? (
             <p className="text-sm text-muted-foreground">
-              {t('approve.networkNote')}
+              {t(
+                plugin.egress_mode === 'open'
+                  ? 'approve.networkNoteOpen'
+                  : 'approve.networkNoteProxy',
+              )}
             </p>
           ) : null}
           <Detail label={t('approve.image')}>{plugin.image}</Detail>

@@ -15,6 +15,7 @@ import { BrandIcon } from '../BrandIcon'
 import { deviceMarks, lastSeenTone } from '../../lib/deviceMarks'
 import { cn } from '@/lib/utils'
 import type { SessionEntry } from '../../queries/securityCenter'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const TONE_DOT = {
   live: 'bg-emerald-500',
@@ -61,7 +62,11 @@ export function SessionDeviceRow({
       </span>
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-          <span className="truncate">{session.browser}</span>
+          <TruncatedText
+            as="span"
+            text={session.browser}
+            className="truncate"
+          />
           {session.device_class ? (
             <Badge variant="muted">
               {t(`accountPage.sessions.deviceClass.${session.device_class}`)}

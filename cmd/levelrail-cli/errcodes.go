@@ -19,6 +19,7 @@ const (
 	errCodeInvalid     = "invalid_request"
 	errCodeServer      = "server_error"
 	errCodeAPI         = "api_error"
+	errCodePartial     = "partial_failure"
 )
 
 // jsonError is --json mode's error shape. Error is the original field;
@@ -39,6 +40,8 @@ type jsonError struct {
 	Next []string `json:"next,omitempty"`
 	// FixCommand is Fix as argv so an agent can run the remedy without parsing prose.
 	FixCommand []string `json:"fix_command,omitempty"`
+	// Result is the per item outcome of a partly done bulk action, for scripts that resume it.
+	Result any `json:"result,omitempty"`
 }
 
 // pendingSignInFix is set when a client is built with no saved login; a 401 then carries it as fix_command.
@@ -69,7 +72,11 @@ func newJSONError(err error) jsonError {
 	out := jsonError{Error: err.Error(), ExitCode: exitCodeForError(err)}
 	var apiErr *apiError
 	var valErr *validationError
+	var partial *cascadePartialError
 	switch {
+	case errors.As(err, &partial):
+		out.Code, out.Result = errCodePartial, partial.Result
+		out.Hint = "some members were not removed: run the same command again to resume"
 	case errors.As(err, &apiErr):
 		out.HTTPStatus = apiErr.StatusCode
 		out.APICode, out.RequestID, out.Fix = apiErr.Code, apiErr.RequestID, apiErr.Fix

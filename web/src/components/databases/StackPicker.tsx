@@ -56,7 +56,7 @@ export function StackPicker({
               {items.map((id) => (
                 <label
                   key={id}
-                  className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground hover:text-foreground has-checked:border-primary has-checked:bg-primary/10 has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring"
+                  className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-sm text-muted-foreground hover:text-foreground has-checked:border-state-accent has-checked:bg-state-selected has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring"
                 >
                   <input
                     type="radio"

@@ -7,6 +7,7 @@ import { Sparkline, StatusPill } from '@/components/kit'
 import type { FwRule } from '../../queries/firewallEdge'
 import { ACTION_TONE, formatCount } from './firewallFormat'
 import { useFirewallLabels } from './useFirewallLabels'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MAX_ROWS = 6
 
@@ -27,7 +28,7 @@ export function TopRulesCard({
     .slice(0, MAX_ROWS)
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('rules.title')}</CardTitle>
         <div data-slot="card-action">
           <Button type="button" size="xs" variant="ghost" onClick={onOpenRules}>
@@ -55,7 +56,8 @@ export function TopRulesCard({
                 key={r.id}
                 className="flex items-center gap-3 px-2 py-1.5 text-sm"
               >
-                <span className="min-w-0 flex-1 truncate" title={r.name}>
+                <span className="min-w-0 flex-1 truncate">
+                  <ClipReveal text={r.name} />
                   {r.name}
                 </span>
                 <StatusPill

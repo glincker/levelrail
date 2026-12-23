@@ -61,8 +61,6 @@
     "title": "{{app}}/{{volume}} wiederherstellen",
     "description": "Wiederherstellungen landen immer in einem neuen Volume. Das bestehende Volume wird nie überschrieben.",
     "stepBackup": "Backup wählen",
-    "stepDestination": "Ziel wählen",
-    "stepConfirm": "Bestätigen",
     "backup": "Backup",
     "noBackups": "Es gibt kein erfolgreiches Backup dieses Volumes, das sich wiederherstellen ließe.",
     "destination": "Ziel",
@@ -83,7 +81,6 @@
     "started": "Wiederherstellung in {{name}} läuft",
     "startedDescription": "Verfolgen Sie den Fortschritt im Wiederherstellungsverlauf dieses Volumes.",
     "failed": "Die Wiederherstellung konnte nicht gestartet werden",
-    "stepCheck": "App prüfen",
     "checkTitle": "Wiederherstellung gestartet. Jetzt Ihre App prüfen.",
     "checkOpen": "Öffnen Sie Ihre App und prüfen Sie, ob sie noch lädt.",
     "checkData": "Sobald die Wiederherstellung abgeschlossen ist, prüfen Sie, ob Ihre Daten wieder in {{name}} sind.",
@@ -289,7 +286,14 @@
     "placeholder": {
       "name": "z. B. offsite-backups"
     },
-    "missing": "{{field}} ist erforderlich."
+    "missing": "{{field}} ist erforderlich.",
+    "savedKey": {
+      "label": "Gespeicherter Schlüssel",
+      "newKey": "Neuen Schlüssel eingeben",
+      "fullAccount": "Dies ist ein vollständiger Kontoschlüssel. Er gilt für alle Buckets, nicht nur für diesen.",
+      "backupOnly": "Hier können nur Schlüssel wiederverwendet werden, die bereits mit einem Sicherungsziel gespeichert sind.",
+      "createKey": "Speicherschlüssel erstellen"
+    }
   },
   "protectAll": {
     "title": "Alles schützen",
@@ -691,8 +695,6 @@
     "open": "Auf neuem Server wiederherstellen",
     "title": "Auf neuem Server wiederherstellen",
     "description": "Stellt eine App, ihre Volumes und Datenbanken aus den neuesten Backups auf einem anderen Node wieder her. Vorhandenes wird nicht überschrieben.",
-    "stepChoose": "App und Node wählen",
-    "stepReview": "Prüfen",
     "stepProgress": "Fortschritt",
     "app": "App",
     "appPlaceholder": "App auswählen",
@@ -845,7 +847,8 @@
         "two": "Einem eigenen Benutzer Lese- und Schreibzugriff geben.",
         "three": "Als Netzwerkfreigabe registrieren und dann testen."
       }
-    }
+    },
+    "shareMounted": "Die Freigabe wurde eingebunden: Pfad und Anmeldung funktionieren."
   },
   "sqliteCopies": {
     "title": "SQLite-Datenbank",

@@ -15,6 +15,7 @@ import { BrandTile } from '../BrandLogoBadge'
 import type { NormalizedRepoOption } from '../../lib/gitRepoOptions'
 import { filterRepos } from '../../lib/repoFilter'
 import { hostBrand } from '../../lib/repoImport'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW_HEIGHT = 48
 
@@ -134,7 +135,7 @@ export function RepoList({
           onClick={() => {
             onUseUrl(urlCandidate)
           }}
-          className="flex w-full items-center gap-3 rounded-lg border border-primary/40 bg-muted/40 px-3 py-2 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex w-full items-center gap-3 rounded-lg border border-state-selected-border bg-muted/40 px-3 py-2 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <BrandTile
             name={hostBrand(hostOf(urlCandidate))}
@@ -147,6 +148,7 @@ export function RepoList({
               {t('source.find.useUrl')}
             </span>
             <span className="block truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={urlCandidate} />
               {urlCandidate}
             </span>
           </span>
@@ -191,7 +193,10 @@ export function RepoList({
                   >
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                        <span className="truncate">{repo.displayPath}</span>
+                        <span className="truncate">
+                          <ClipReveal text={repo.displayPath} />
+                          {repo.displayPath}
+                        </span>
                         {repo.private ? (
                           <LockGlassIcon
                             className="size-5 shrink-0 text-muted-foreground"
@@ -205,6 +210,7 @@ export function RepoList({
                           aria-hidden="true"
                         />
                         <span className="truncate font-mono">
+                          <ClipReveal text={repo.defaultBranch} />
                           {repo.defaultBranch}
                         </span>
                         {pushed ? (

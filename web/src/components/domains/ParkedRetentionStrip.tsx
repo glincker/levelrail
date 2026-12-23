@@ -29,6 +29,8 @@ import {
 import type { ParkedDomain } from '../../queries/parkedDomains'
 import { formatDateTime } from '../../lib/formatDate'
 import { useSetRuntimeSetting } from '../../queries/runtimeSettings'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DEFAULT_DAYS = 30
 
@@ -71,12 +73,14 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
             size="sm"
             role="radio"
             aria-checked={!custom && days === n}
-            variant={!custom && days === n ? 'default' : 'outline'}
+            variant="outline"
+            className={!custom && days === n ? SELECTED_CHOICE : undefined}
             onClick={() => {
               setCustom(false)
               onDays(n)
             }}
           >
+            <SelectedMark on={!custom && days === n} />
             {t('retention.days', { count: n })}
           </Button>
         ))}
@@ -85,11 +89,13 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
           size="sm"
           role="radio"
           aria-checked={custom}
-          variant={custom ? 'default' : 'outline'}
+          variant="outline"
+          className={custom ? SELECTED_CHOICE : undefined}
           onClick={() => {
             setCustom(true)
           }}
         >
+          <SelectedMark on={custom} />
           {t('retention.custom')}
         </Button>
         {custom ? (
@@ -121,12 +127,14 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
         {t('retention.dueNow', { count: total })}
       </p>
       {list.length > 0 ? (
-        <ul className="max-h-40 divide-y divide-border overflow-auto rounded-md border border-border text-sm">
+        <ul className="max-h-40 divide-y divide-border overflow-auto rounded-md bg-muted/40 text-sm">
           {list.map((c) => (
             <li key={c.domain} className="flex items-center gap-2 px-2 py-1">
-              <span className="min-w-0 flex-1 truncate font-mono">
-                {c.domain}
-              </span>
+              <TruncatedText
+                as="span"
+                text={c.domain}
+                className="min-w-0 flex-1 truncate font-mono"
+              />
               <span className="text-xs text-muted-foreground">
                 {t('retention.age', { count: c.age_days })}
               </span>
@@ -197,7 +205,7 @@ export function ParkedRetentionStrip({
   const firstRun = Math.min(dueCount, retention.batch_limit)
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm">
       <span className="font-medium">{t('retention.title')}</span>
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
         {on

@@ -407,7 +407,17 @@
       "interrupted": "Durch einen Neustart unterbrochen. Verifizieren Sie sie erneut.",
       "progressTitle": "Live-Fortschritt",
       "progress": "{{done}} von {{total}} fertig, {{failed}} fehlgeschlagen",
-      "failedHelp": "Ein fehlgeschlagener Eintrag blockiert nie die anderen. Wiederholen Sie ihn allein oder beheben Sie den Grund und führen Sie den Schritt erneut aus."
+      "failedHelp": "Ein fehlgeschlagener Eintrag blockiert nie die anderen. Wiederholen Sie ihn allein oder beheben Sie den Grund und führen Sie den Schritt erneut aus.",
+      "summary": {
+        "title": "Importzusammenfassung",
+        "created_one": "{{count}} App erstellt",
+        "created_other": "{{count}} Apps erstellt",
+        "failed_one": "{{count}} übersprungen oder fehlgeschlagen",
+        "failed_other": "{{count}} übersprungen oder fehlgeschlagen",
+        "carried": "{{volumes}} Volumes und {{env}} Umgebungsvariablen übernommen",
+        "openMap": "Auf der Karte öffnen",
+        "groupFallback": "Importiert {{date}}"
+      }
     },
     "volumes": {
       "title": "Persistente Volumes",

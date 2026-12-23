@@ -22,6 +22,7 @@ import { ONCALL_PRESETS, matchOnCallPreset } from '@/lib/oncallPresets'
 import { PresetCards } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
 const WEEKDAY_KEYS = [
@@ -251,9 +252,11 @@ export function ScheduleDialog({
                         <span className="w-5 tabular-nums text-muted-foreground">
                           {i + 1}
                         </span>
-                        <span className="min-w-0 flex-1 truncate">
-                          {nameOf(id)}
-                        </span>
+                        <TruncatedText
+                          as="span"
+                          text={nameOf(id)}
+                          className="min-w-0 flex-1 truncate"
+                        />
                         <Button
                           type="button"
                           size="sm"

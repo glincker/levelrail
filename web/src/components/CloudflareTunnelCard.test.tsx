@@ -58,15 +58,15 @@ describe('CloudflareTunnelCard', () => {
     })
 
     await user.click(await screen.findByRole('button', { name: 'Disconnect' }))
-    expect(fetchMock).not.toHaveBeenCalled()
+    const deleted = () =>
+      fetchMock.mock.calls.filter((c) => c[1]?.method === 'DELETE')
+    expect(deleted()).toHaveLength(0)
     const buttons = await screen.findAllByRole('button', {
       name: 'Disconnect',
     })
     await user.click(buttons[buttons.length - 1] as HTMLElement)
 
-    await waitFor(() =>
-      expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE'),
-    )
+    await waitFor(() => expect(deleted()).toHaveLength(1))
   })
 
   it('shows the error reason and connector logs on request', async () => {

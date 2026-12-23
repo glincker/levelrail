@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -457,6 +458,24 @@ func TestElasticWorkerModuleOffKeepsBusyRunnerAndSkipsNonElastic(t *testing.T) {
 	}
 }
 
+func TestElasticWorkerDryRunResumesUnlabelledDestroyingRow(t *testing.T) {
+	ctx := context.Background()
+	h := newElasticHarness(t, map[string]string{"APP_BUILD_RUNNERS_ELASTIC_DRY_RUN": "true"})
+	h.rt.elasticDemand = fakeElasticDemand{}
+	now := time.Now()
+	row := store.NodeProvision{ID: "half", Provider: "hetzner", Region: "fsn1", Size: "cx22", Name: "half-1", Role: "build", Elastic: true,
+		Arch: "linux/arm64", Status: store.NodeProvisionStatusDestroying, ProviderServerID: "srv-half", NodeID: "node-half", AccountID: "acct-build", CreatedAt: now, UpdatedAt: now}
+	if err := h.db.SaveElasticNodeProvision(ctx, row); err != nil {
+		t.Fatal(err)
+	}
+	h.enroll(row)
+	h.w.tick(ctx, now.Add(2*time.Hour))
+	got, err := h.db.GetNodeProvision(ctx, "half")
+	if err != nil || got.Status != store.NodeProvisionStatusDestroyed || len(h.fake.deletedIDs) != 1 {
+		t.Fatalf("row %s deleted %v err %v, want the unfinished destroy completed", got.Status, h.fake.deletedIDs, err)
+	}
+}
+
 func TestElasticPreviewShowsRowRunnersAndPrices(t *testing.T) {
 	h := newElasticHarness(t, nil)
 	h.readyRunner(time.Now())
@@ -467,5 +486,47 @@ func TestElasticPreviewShowsRowRunnersAndPrices(t *testing.T) {
 	}
 	if src.ElasticPrices(context.Background())["cx22"] <= 0 {
 		t.Fatal("no price for the allowed size")
+	}
+}
+
+func TestElasticWorkerOrphanKeepsLiveOrLoadedServer(t *testing.T) {
+	ctx := context.Background()
+	now := time.Now()
+	for name, setup := range map[string]func(h *elasticHarness){
+		"node enrolled again": func(h *elasticHarness) {
+			seen := time.Now()
+			n := store.Node{ID: "again", Name: "ghost-1", Status: store.NodeStatusOnline, LastSeenAt: &seen, CreatedAt: now.Add(time.Minute), UpdatedAt: now}
+			if err := h.db.SaveNode(ctx, n); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"replica on the node": func(h *elasticHarness) {
+			if err := h.db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := h.db.UpdateServiceReplicaNodes(ctx, "web", []string{"gone"}); err != nil {
+				t.Fatal(err)
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newElasticHarness(t, nil)
+			h.rt.elasticDemand = fakeElasticDemand{}
+			ghost := store.NodeProvision{ID: "ghost", Provider: "hetzner", Region: "fsn1", Size: "cx22", Name: "ghost-1", Role: "build", Elastic: true,
+				Arch: "linux/amd64", Status: store.NodeProvisionStatusDestroying, ProviderServerID: "srv-ghost", NodeID: "gone", AccountID: "acct-build", CreatedAt: now, UpdatedAt: now}
+			if err := h.db.SaveElasticNodeProvision(ctx, ghost); err != nil {
+				t.Fatal(err)
+			}
+			setup(h)
+			h.w.tick(ctx, now.Add(2*time.Hour))
+			h.w.tick(ctx, now.Add(3*time.Hour))
+			got, err := h.db.GetNodeProvision(ctx, "ghost")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(h.fake.deletedIDs) != 0 || !strings.Contains(got.FailureReason, serverKeptMarker) {
+				t.Fatalf("deleted %v reason %q, want the server kept with a reason", h.fake.deletedIDs, got.FailureReason)
+			}
+		})
 	}
 }

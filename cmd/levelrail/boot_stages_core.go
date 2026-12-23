@@ -109,6 +109,7 @@ func (s *bootState) openDocker() error {
 			logger.Error("closing docker client", slog.String("error", cerr.Error()))
 		}
 	})
+	client.SetExternalApps(externalAppSource(db))
 	dockerguard.LogPrivilege(ctx, logger, client)
 
 	// Must run before anything below can create a new deploy attempt:
@@ -130,6 +131,9 @@ func (s *bootState) bootIdentity() error {
 		return err
 	}
 
+	// Counted first: on the boot that creates the admin, the password is not a leftover.
+	usersBefore, _ := db.CountUsers(ctx)
+
 	if err := bootstrapAdmin(ctx, db); err != nil {
 		logger.Warn("admin account not bootstrapped", slog.String("error", err.Error()))
 	}
@@ -144,7 +148,7 @@ func (s *bootState) bootIdentity() error {
 	}
 
 	ensureSetupToken(ctx, logger, db)
-	warnLeftoverAdminPassword(ctx, logger, db)
+	warnLeftoverAdminPassword(logger, usersBefore)
 
 	// A missing dev-fixtures file is fine: it is an opt-in layer on dev mode.
 	if err := api.MaybeSeedDevFixturesFromFile(ctx, db, logger, devFixturesFile()); err != nil {
@@ -201,7 +205,8 @@ func (s *bootState) startAgentServer() error {
 	if agentDataDir == "" {
 		agentDataDir = defaultDataDir
 	}
-	agentCA, err := loadOrGenerateAgentCA(agentDataDir)
+	s.openSecretsManager(agentDataDir)
+	agentCA, err := loadOrGenerateAgentCA(ctx, logger, agentDataDir, s.secretsManager, db)
 	if err != nil {
 		return fmt.Errorf("load or generate agent CA: %w", err)
 	}
@@ -240,7 +245,7 @@ func (s *bootState) startAgentServer() error {
 	meshEndpoints := newMeshEndpointBook(logger)
 	hostReports := agent.NewHostReportStore()
 	onboardingReports := agent.NewOnboardingStore()
-	agentServer := agent.NewServer(agentCA, db, agentRegistry, logger, append(agentCertServerOptions(db), agent.WithGPUSink(db), agent.WithHostReportSink(hostReports), agent.WithOnboardingSink(onboardingReports), agent.WithSessionObserver(meshEndpoints.Observe), agentFenceOption(db, logger))...)
+	agentServer := agent.NewServer(agentCA, db, agentRegistry, logger, append(agentCertServerOptions(db), agent.WithGPUSink(db), agent.WithHostReportSink(hostReports), agent.WithOnboardingSink(onboardingReports), agent.WithSessionObserver(meshEndpoints.Observe), agentFenceOption(db, logger), imageDeliveryOption(db, s.client))...)
 	agentServerRef.Store(agentServer)
 	agentpb.RegisterAgentServiceServer(agentGRPCServer, agentServer)
 	migrationAgent := migrateagent.NewService(db, agentCA, migrateagent.ConfigFromEnv(), logger, nil)
@@ -271,16 +276,11 @@ func (s *bootState) startAgentServer() error {
 // loadSecretsAndNotifiers loads secrets and builds the notification senders.
 func (s *bootState) loadSecretsAndNotifiers() {
 	ctx, logger := s.ctx, s.logger
-	agentDataDir := s.agentDataDir
 	alertingDB := s.alertingDB
 	b := s.b
 	db := s.db
 	telemetryDB := s.telemetryDB
-	secretsManager, masterKeyFilePath, err := loadSecretsManager(db, agentDataDir, secretsManagerOptions(logger)...)
-	if err != nil {
-		// Non-fatal, like bootstrapAdmin: secrets-dependent routes fail specifically instead of refusing startup.
-		logger.Warn("secrets not configured", slog.String("error", err.Error()))
-	}
+	secretsManager := s.secretsManager
 	installAuditChainKey(ctx, logger, secretsManager)
 	setupNotificationChannelSecrets(ctx, logger, alertingDB, secretsManager)
 
@@ -325,15 +325,13 @@ func (s *bootState) loadSecretsAndNotifiers() {
 		},
 		func(ctx context.Context) time.Duration {
 			return failSettings.Duration(ctx, runtimesettings.KeyAlertsActionLinkTTL)
-		})
+		}).WithSpentStore(db)
 	deployDispatcher.WithActionLinks(actionLinks)
 	if summaries := setupFailureSummaries(db, secretsManager, failSettings, b.Name, logger); summaries != nil {
 		deployDispatcher.WithFailureSummarizer(failureSummaryHook(summaries, logger))
 		s.failureSummaries = summaries
 	}
 	s.actionLinks = actionLinks
-	s.secretsManager = secretsManager
-	s.masterKeyFilePath = masterKeyFilePath
 	s.emailSender = emailSender
 	s.notifyClient = notifyClient
 	s.pushSender = pushSender

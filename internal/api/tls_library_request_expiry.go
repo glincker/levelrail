@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -48,20 +49,11 @@ func (rt *Router) sweepTLSLibraryRequests(ctx context.Context, now time.Time) er
 
 // StartTLSLibraryRequestExpiry sweeps old certificate requests at start and then hourly.
 func (rt *Router) StartTLSLibraryRequestExpiry(ctx context.Context) {
-	go func() {
-		t := time.NewTicker(tlsRequestSweepEvery)
-		defer t.Stop()
-		for {
-			if err := rt.sweepTLSLibraryRequests(ctx, time.Now()); err != nil {
-				rt.logger.Warn("api: certificate request expiry failed", slog.String("error", err.Error()))
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-			}
+	footprint.After(ctx, 0, tlsRequestSweepEvery, func(ctx context.Context) {
+		if err := rt.sweepTLSLibraryRequests(ctx, time.Now()); err != nil {
+			rt.logger.Warn("api: certificate request expiry failed", slog.String("error", err.Error()))
 		}
-	}()
+	})
 }
 
 // handleDeleteTLSLibraryRequest removes a cancelled or expired request from the list.

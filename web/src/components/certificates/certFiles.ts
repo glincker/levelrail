@@ -7,6 +7,18 @@ const PEM_BLOCK =
 const isCertPem = (text: string) =>
   /-----BEGIN (?:TRUSTED )?CERTIFICATE-----/.test(text)
 
+const CERT_PEM =
+  /-----BEGIN ((?:TRUSTED )?CERTIFICATE)-----[\s\S]*?-----END \1-----/g
+const KEY_PEM = /-----BEGIN ([A-Z ]*PRIVATE KEY)-----[\s\S]*?-----END \1-----/g
+
+// One file may hold the certificate and its key; each goes to its own slot.
+function partsOf(text: string): string[] {
+  const certs = text.match(CERT_PEM)
+  const keys = text.match(KEY_PEM)
+  if (!certs || !keys) return [text]
+  return [certs, keys].map((blocks) => `${blocks.join('\n')}\n`)
+}
+
 // Anything that is not PEM (DER, PFX) goes to the certificate slot so the
 // server check returns its convert message.
 function slotOf(text: string, taken: CertValues): CertSlot {
@@ -29,17 +41,18 @@ export async function sortCertFiles(
   const values: CertValues = {}
   const names: CertValues = {}
   for (const file of files) {
-    const text = await file.text()
-    const slot = slotOf(text, taken)
-    if (slot === 'cert' && !isCertPem(text) && isCertPem(taken.cert ?? '')) {
-      continue
+    for (const text of partsOf(await file.text())) {
+      const slot = slotOf(text, taken)
+      if (slot === 'cert' && !isCertPem(text) && isCertPem(taken.cert ?? '')) {
+        continue
+      }
+      // Extra intermediates append to the chain instead of replacing it.
+      const append = slot === 'chain' && values.chain !== undefined
+      const value = append ? `${values.chain ?? ''}\n${text}` : text
+      values[slot] = value
+      taken[slot] = value
+      names[slot] = append ? `${names[slot] ?? ''}, ${file.name}` : file.name
     }
-    // Extra intermediates append to the chain instead of replacing it.
-    const append = slot === 'chain' && values.chain !== undefined
-    const value = append ? `${values.chain ?? ''}\n${text}` : text
-    values[slot] = value
-    taken[slot] = value
-    names[slot] = append ? `${names[slot] ?? ''}, ${file.name}` : file.name
   }
   return { values, names }
 }

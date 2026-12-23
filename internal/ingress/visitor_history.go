@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/trafficclass"
 )
@@ -334,18 +335,12 @@ func (l *AccessLog) RunVisitorHistory(ctx context.Context) {
 	if cfg == nil {
 		return
 	}
-	t := time.NewTicker(flushInterval())
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			if err := l.FlushVisitorHistory(ctx); err != nil && ctx.Err() == nil {
-				cfg.logger.Warn("visitor history flush failed", slog.String("error", err.Error()))
-			}
+	every := flushInterval()
+	footprint.After(ctx, every, every, func(ctx context.Context) {
+		if err := l.FlushVisitorHistory(ctx); err != nil && ctx.Err() == nil {
+			cfg.logger.Warn("visitor history flush failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // FlushVisitorHistoryFinal flushes with its own short deadline for the shutdown path.

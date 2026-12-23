@@ -49,8 +49,7 @@
     "previewApp": "{{name}}、イメージ {{image}}、ポート {{port}}、環境変数{{env}}件、シークレット{{secrets}}件、ボリューム{{volumes}}件",
     "previewDomains": "ドメイン: {{domains}}",
     "previewDatabase": "{{name}}、{{engine}} {{version}}、空の状態で作成",
-    "dropped": "引き継がれないもの: {{keys}}",
-    "unselectable": "この項目は、ここではインポートできません"
+    "dropped": "引き継がれないもの: {{keys}}"
   },
   "fix": {
     "title": "修正",
@@ -102,7 +101,6 @@
     "checkingDns": "確認中",
     "dnsResult": "DNSチェック: {{verdict}}",
     "confirm": "それでも確定する",
-    "stepNote": "メモ(任意)",
     "undoAgent": "エージェントの検証を取り消す"
   },
   "steps": {
@@ -344,5 +342,25 @@
       "databases": "データベースのみ"
     },
     "docs": "{{name}} のガイドを読む"
+  },
+  "inPlace": {
+    "keep": "そのまま残す",
+    "recorded": "記録済み、以前のまま稼働",
+    "dialogTitle": "{{name}} を引き継ぐ",
+    "choiceKeep": "そのまま残す (推奨)",
+    "choiceCopy": "コピーとして新しいアプリを作成",
+    "copyExplain": "イメージだけから 2 つ目のアプリを作成します。このコンテナは稼働を続け、データは移動されません。",
+    "lostTitle": "コピーに引き継がれないもの",
+    "lostMounts": "マウントされたデータ: {{list}}",
+    "lostEnv": "変数: {{list}}",
+    "lostUnknown": "このコンテナのマウントと変数を読み取れませんでした。何も引き継がれないと考えてください。",
+    "lostNone": "マウントや変数は見つかりませんでした。",
+    "accept": "これらなしでコピーが開始されることを理解しました",
+    "appName": "アプリ名",
+    "cancel": "キャンセル",
+    "record": "そのまま残す",
+    "create": "コピーを作成",
+    "done": "{{name}} を記録しました。何も変更されていません。",
+    "created": "アプリ {{name}} を作成しました。"
   }
 }

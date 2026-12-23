@@ -57,6 +57,19 @@ func harnessTags(t *testing.T) []string {
 	return tags
 }
 
+func nextPatch(t *testing.T, v string) string {
+	t.Helper()
+	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
+	if len(parts) != 3 {
+		t.Fatalf("target version %q is not vX.Y.Z", v)
+	}
+	var patch int
+	if _, err := fmt.Sscanf(parts[2], "%d", &patch); err != nil {
+		t.Fatalf("target version %q: %v", v, err)
+	}
+	return fmt.Sprintf("v%s.%s.%d", parts[0], parts[1], patch+1)
+}
+
 func harnessTarget() string {
 	if v := strings.TrimSpace(os.Getenv(envHarnessTarget)); v != "" {
 		return v
@@ -404,10 +417,12 @@ func runReleaseHarness(t *testing.T, tag string) {
 	t.Run("failed verification restores automatically", func(t *testing.T) {
 		schema := h.schema()
 		installed := readFile(t, h.bin)
+		// Must sort above the installed target, else this tests downgrade refusal.
+		unhealthy := nextPatch(t, to)
 		broken := filepath.Join(h.dir, "brokenbuild")
-		buildGo(t, "./cmd/levelrail/testdata/brokenbuild", broken, fmt.Sprintf("-X main.baseSchema=%d -X main.reportedVersion=v0.8.98", schema))
-		h.publish("v0.8.98", readFile(t, broken), "")
-		out, err := h.selfUpgrade("v0.8.98", "--timeout", "6s")
+		buildGo(t, "./cmd/levelrail/testdata/brokenbuild", broken, fmt.Sprintf("-X main.baseSchema=%d -X main.reportedVersion=%s", schema, unhealthy))
+		h.publish(unhealthy, readFile(t, broken), "")
+		out, err := h.selfUpgrade(unhealthy, "--timeout", "6s")
 		if err == nil || !strings.Contains(out, "rolled_back") {
 			t.Fatalf("a release that never became healthy was not rolled back: %v\n%s", err, out)
 		}

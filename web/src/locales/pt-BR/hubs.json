@@ -63,5 +63,161 @@
     "accounts_many": "{{count}} contas",
     "accounts_other": "{{count}} contas",
     "manage": "Gerenciar"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "Números do provedor",
+      "active": "{{servers}} ativos",
+      "burn": "Gasto por hora",
+      "committed": "Comprometido no período",
+      "budget": "Orçamento usado",
+      "noBudget": "Sem orçamento",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Orçamento {{state}}"
+    },
+    "budget": {
+      "ok": "dentro do limite",
+      "warning": "perto do limite",
+      "blocked": "bloqueado"
+    },
+    "serverState": {
+      "active": "Ativo",
+      "deleted": "Excluído",
+      "unknown_outcome": "Resultado desconhecido",
+      "running": "Em execução",
+      "creating": "Criando",
+      "failed": "Falhou",
+      "released": "Liberado"
+    },
+    "row": {
+      "meta": "{{actor}}, {{when}}",
+      "system": "sistema",
+      "counts": "Conta no orçamento",
+      "unknownOutcome": "O provedor não confirmou {{server}}. Confira o console dele, pode continuar cobrando."
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "Ainda não há {{servers}}",
+      "emptyBody": "Adicione {{server}} e ele aparece aqui com preço e impacto no orçamento.",
+      "more": "Carregar mais"
+    },
+    "activity": {
+      "title": "Atividade",
+      "empty": "Nada aconteceu ainda.",
+      "unknown": "desconhecido"
+    },
+    "conn": {
+      "notConnected": "Não conectado",
+      "invalid": "Credencial inválida",
+      "ok": "Conectado",
+      "unknown": "Ainda não verificado"
+    },
+    "menu": {
+      "label": "Ações do provedor",
+      "rotate": "Rotacionar credencial",
+      "update": "Atualizar plugin",
+      "disconnect": "Desconectar",
+      "uninstall": "Desinstalar plugin"
+    },
+    "header": {
+      "label": "Visão geral de {{name}}",
+      "version": "v{{v}}",
+      "signed": "Assinado",
+      "update": "Atualização disponível",
+      "docs": "Docs",
+      "console": "Console"
+    },
+    "credential": {
+      "stored": "Credencial verificada {{when}}",
+      "none": "Conecte uma credencial para adicionar {{server}}.",
+      "never": "nunca"
+    },
+    "readOnly": "Seu papel é somente leitura para esta ação.",
+    "add": "Adicionar {{server}}",
+    "connect": "Conectar",
+    "unavailable": {
+      "title": "Hub indisponível",
+      "body": "Este provedor não tem dados de hub neste servidor. Verifique a conexão e tente de novo.",
+      "back": "Voltar aos hubs"
+    },
+    "index": {
+      "title": "Hubs de provedores",
+      "spend": "{{price}}/h",
+      "noSpend": "Sem gasto",
+      "open": "Abrir"
+    },
+    "budgetCard": {
+      "label": "Orçamento de gastos",
+      "title": "Orçamento de gastos",
+      "edit": "Editar orçamento de gastos",
+      "state": {
+        "ok": "Dentro do limite",
+        "warning": "Perto do limite",
+        "blocked": "Bloqueado",
+        "none": "Sem orçamento"
+      },
+      "counted_one": "{{count}} servidor contado",
+      "counted_other": "{{count}} servidor contado",
+      "unknown_one": "({{count}} com resultado desconhecido)",
+      "unknown_other": "({{count}} com resultado desconhecido)",
+      "bar": "Orçamento usado em {{used}} por cento",
+      "usage": "{{used}} de {{limit}}, avisa em {{warn}} por cento",
+      "none": "Nenhum limite definido para este provedor. Os servidores não têm teto.",
+      "scope": "Escopo",
+      "scopeId": "ID da equipe ou do usuário",
+      "scopes": {
+        "instance": "Instância",
+        "team": "Equipe",
+        "user": "Usuário"
+      },
+      "limit": "Limite mensal",
+      "currency": "Moeda",
+      "save": "Salvar limite",
+      "saving": "Salvando",
+      "saved": "Orçamento salvo.",
+      "viewerReason": "Somente um administrador pode alterar um orçamento.",
+      "errors": {
+        "amount": "Informe um valor positivo. ",
+        "currency": "Use um código de moeda de 3 letras. ",
+        "scopeId": "Informe o ID da equipe ou do usuário."
+      },
+      "appliesTo": "Aplica-se a",
+      "targets": {
+        "provider": "Este provedor",
+        "all": "Todos os provedores"
+      },
+      "enforcement": "No limite",
+      "enforcements": {
+        "lock": "Bloquear novos servidores",
+        "warn": "Apenas avisar"
+      },
+      "shown": "Exibindo: {{budget}}",
+      "blocking": "Bloqueando novos servidores: {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "Estimado {{hourly}}/h, cerca de {{monthly}} por mês",
+      "headroom": "Folga do orçamento: restam {{remaining}}",
+      "exceeds": "Este tamanho excederia o orçamento (restam {{remaining}}). Escolha um menor ou aumente o limite.",
+      "warnOver": "Este tamanho ultrapassa o orçamento (restam {{remaining}}). O orçamento apenas avisa, então você ainda pode criar.",
+      "refusedTitle": "Um orçamento de gastos recusou este servidor",
+      "openBudget": "Abrir o orçamento do provedor",
+      "otherScope": "Este tamanho ultrapassa um orçamento que não conta seus servidores (restam {{remaining}}), então você ainda pode criá-lo."
+    },
+    "rowActions": {
+      "confirmGone": "Confirmar remoção",
+      "confirmTitle": "Confirmar que \"{{name}}\" não existe mais?",
+      "confirmBody": "O provedor é consultado sobre a existência deste servidor. O orçamento só é liberado se ele não existir.",
+      "consoleChecked": "Conferi o console do provedor e esse servidor não existe",
+      "released": "\"{{name}}\" foi liberado do orçamento.",
+      "stillExists": "O servidor \"{{name}}\" ainda existe e continua contando. Destrua-o para liberar o orçamento.",
+      "destroy": "Destruir",
+      "destroyTitle": "Destruir \"{{name}}\"?",
+      "destroyBody": "Isso exclui o servidor no provedor de forma permanente e libera o orçamento. Não é possível desfazer.",
+      "destroyConfirm": "Destruir servidor",
+      "destroying": "Destruindo...",
+      "destroyed": "Servidor \"{{name}}\" destruído.",
+      "force": "Destruir mesmo assim, ainda que o nó esteja executando cargas de trabalho",
+      "checking": "Verificando..."
+    }
   }
 }

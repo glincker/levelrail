@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -28,6 +29,9 @@ type StaticSite struct {
 	RootDir string
 	// UpdatedAt is when the row was last written; zero if unparseable.
 	UpdatedAt time.Time
+	// KeepAppDomains unions the app's stored domains into Domains inside the
+	// save transaction, so a redeploy keeps domains added through the API.
+	KeepAppDomains bool
 }
 
 // SaveStaticSite creates or fully replaces a static site's desired
@@ -45,11 +49,6 @@ type StaticSite struct {
 // the caller's entire write is rejected in that case, matching
 // SaveDesiredService's own domain-conflict behavior.
 func (db *DB) SaveStaticSite(ctx context.Context, site StaticSite) error {
-	domainsJSON, err := json.Marshal(nonNilSlice(site.Domains))
-	if err != nil {
-		return fmt.Errorf("store: marshal domains for static site %q: %w", site.Name, err)
-	}
-
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: save static site %q: begin transaction: %w", site.Name, err)
@@ -57,6 +56,27 @@ func (db *DB) SaveStaticSite(ctx context.Context, site StaticSite) error {
 	defer func() {
 		_ = tx.Rollback() // no-op if Commit already succeeded
 	}()
+
+	if site.KeepAppDomains {
+		// Read in this tx so a domain removed meanwhile is not re-claimed.
+		var raw string
+		err := tx.QueryRowContext(ctx, `SELECT domains FROM desired_services WHERE name = ?`, site.Name).Scan(&raw)
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+		case err != nil:
+			return fmt.Errorf("store: save static site %q: read app domains: %w", site.Name, err)
+		default:
+			stored, derr := decodeDomainList(raw)
+			if derr != nil {
+				return fmt.Errorf("store: save static site %q: decode app domains: %w", site.Name, derr)
+			}
+			site.Domains = unionDomains(site.Domains, stored)
+		}
+	}
+	domainsJSON, err := json.Marshal(nonNilSlice(site.Domains))
+	if err != nil {
+		return fmt.Errorf("store: marshal domains for static site %q: %w", site.Name, err)
+	}
 
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO static_sites (name, domains, root_dir, updated_at)
@@ -78,6 +98,21 @@ func (db *DB) SaveStaticSite(ctx context.Context, site StaticSite) error {
 		return fmt.Errorf("store: save static site %q: commit: %w", site.Name, err)
 	}
 	return nil
+}
+
+// unionDomains appends extra's names missing from base, lowercased and in stable order.
+func unionDomains(base, extra []string) []string {
+	seen := make(map[string]bool, len(base)+len(extra))
+	out := make([]string, 0, len(base)+len(extra))
+	for _, d := range append(append([]string{}, base...), extra...) {
+		d = strings.ToLower(strings.TrimSpace(d))
+		if d == "" || seen[d] {
+			continue
+		}
+		seen[d] = true
+		out = append(out, d)
+	}
+	return out
 }
 
 // claimStaticSiteDomains is claimServiceDomains's (service.go)

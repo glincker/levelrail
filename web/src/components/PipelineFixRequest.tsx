@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -18,12 +19,9 @@ export function PipelineFixRequest({
     return null
   }
   const copy = async (req: unknown) => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(req, null, 2))
-      toast.add({ title: t('fixes.request.copied'), type: 'success' })
-    } catch {
-      toast.add({ title: t('fixes.request.copyFailed'), type: 'error' })
-    }
+    await copyText(JSON.stringify(req, null, 2), undefined, {
+      title: t('fixes.request.copied'),
+    })
   }
   const onClick = () =>
     propose.mutate(undefined, {

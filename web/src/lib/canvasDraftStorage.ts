@@ -9,6 +9,8 @@ export const draftStorageKey = (projectId: string) =>
 export interface StoredDraft {
   ops: DraftOp[]
   placements: CanvasPositions
+  // Optional one line note shown with the deploy.
+  note?: string
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -35,6 +37,13 @@ export function isOp(v: unknown): v is DraftOp {
       return str(v.templateId) && str(v.name)
     case 'add-service-ref':
       return str(v.app) && str(v.target) && str(v.envVar)
+    case 'route-domain':
+      return (
+        str(v.app) && str(v.host) && (v.fromApp === undefined || str(v.fromApp))
+      )
+    case 'restart-app':
+    case 'redeploy-app':
+      return str(v.app)
     case 'remove-app':
     case 'remove-database':
       return str(v.name)
@@ -62,6 +71,10 @@ export function pruneDraft(
     if (op.type === 'add-app' || op.type === 'add-template') apps.add(op.name)
     else if (op.type === 'add-service-ref') {
       if (!apps.has(op.app) || !apps.has(op.target)) continue
+    } else if (op.type === 'restart-app' || op.type === 'redeploy-app') {
+      if (!apps.has(op.app)) continue
+    } else if (op.type === 'route-domain') {
+      if (!apps.has(op.app) || (op.fromApp && !apps.has(op.fromApp))) continue
     } else if (op.type === 'add-database') dbs.add(op.name)
     else if (op.type === 'remove-app') {
       if (!apps.has(op.name)) continue
@@ -83,7 +96,7 @@ export function pruneDraft(
   for (const [id, at] of Object.entries(draft.placements)) {
     if (added.has(id)) placements[id] = at
   }
-  return { ops, placements }
+  return { ops, placements, ...(draft.note ? { note: draft.note } : {}) }
 }
 
 export function loadDraft(projectId: string): StoredDraft | null {
@@ -105,6 +118,9 @@ export function loadDraft(projectId: string): StoredDraft | null {
     return {
       ops: parsed.ops,
       placements: parsed.placements as CanvasPositions,
+      ...(typeof parsed.note === 'string' && parsed.note
+        ? { note: parsed.note }
+        : {}),
     }
   } catch {
     clearDraft(projectId)

@@ -145,6 +145,16 @@ type RequestOverview struct {
 // app over [now-window, now] from one batched sample read when q supports
 // it, falling back to the per app functions otherwise.
 func RequestOverviews(ctx context.Context, q MetricsQuerier, apps []string, window, step time.Duration, now time.Time) (map[string]RequestOverview, error) {
+	return requestOverviews(ctx, q, apps, window, step, now, requestMetricNames())
+}
+
+// RequestOverviewsLean is RequestOverviews without the waking counter
+// (Waking stays zero), one query fewer per app on the per app fallback.
+func RequestOverviewsLean(ctx context.Context, q MetricsQuerier, apps []string, window, step time.Duration, now time.Time) (map[string]RequestOverview, error) {
+	return requestOverviews(ctx, q, apps, window, step, now, requestMetricNamesLean())
+}
+
+func requestOverviews(ctx context.Context, q MetricsQuerier, apps []string, window, step time.Duration, now time.Time, metrics []string) (map[string]RequestOverview, error) {
 	out := make(map[string]RequestOverview, len(apps))
 	from := now.Add(-window)
 	if step < MinRequestStep {
@@ -154,11 +164,11 @@ func RequestOverviews(ctx context.Context, q MetricsQuerier, apps []string, wind
 	if !ok {
 		var firstErr error
 		for _, app := range apps {
-			sum, err := SummarizeRequests(ctx, q, app, window, now)
+			sum, err := summarizeRequests(ctx, q, app, window, now, metrics)
 			if err != nil && !sum.HasTraffic && firstErr == nil {
 				firstErr = err
 			}
-			pts, _ := QueryRequests(ctx, q, app, from, now, step)
+			pts, _ := queryRequests(ctx, q, app, from, now, step, metrics)
 			out[app] = RequestOverview{Summary: sum, Points: pts}
 		}
 		return out, firstErr
@@ -168,7 +178,7 @@ func RequestOverviews(ctx context.Context, q MetricsQuerier, apps []string, wind
 	for i, a := range apps {
 		ids[i] = "service:" + a
 	}
-	samples, err := many.QueryMetricsMany(ctx, ids, requestMetricNames(), from, now)
+	samples, err := many.QueryMetricsMany(ctx, ids, metrics, from, now)
 	if len(samples) == 0 && err != nil {
 		return out, fmt.Errorf("telemetry: request overviews: %w", err)
 	}
@@ -190,7 +200,7 @@ func RequestOverviews(ctx context.Context, q MetricsQuerier, apps []string, wind
 		ov := RequestOverview{Summary: RequestSummary{WindowSeconds: window.Seconds()}}
 		whole := make(map[string]map[int64]float64)
 		series := make(map[string]map[int64]float64)
-		for _, m := range requestMetricNames() {
+		for _, m := range metrics {
 			k := key{ids[i], m}
 			whole[m] = map[int64]float64{0: winSums[k]}
 			series[m] = stepSums[k]

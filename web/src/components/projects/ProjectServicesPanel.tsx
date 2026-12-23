@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { useQuery } from '@tanstack/react-query'
+import { projectTopologyQueryOptions } from '../../queries/projectTopology'
 import { InfraCanvas } from '../topology/InfraCanvas'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
 import {
@@ -16,13 +18,21 @@ import {
 } from '../../queries/projectServices'
 
 // Maps the services payload onto the canvas graph so health colours come for free.
-function toGraph(s: ProjectServices): ProjectTopologyGraph {
+function toGraph(
+  s: ProjectServices,
+  topology?: ProjectTopologyGraph,
+): ProjectTopologyGraph {
+  // Only the topology payload carries the chosen icon and image for card logos.
+  const facts = new Map(
+    topology?.nodes.map((n) => [`${n.kind}:${n.label}`, n.facts]),
+  )
   return {
     nodes: (s.nodes ?? []).map((n) => ({
       id: n.ref,
       kind: n.kind,
       label: n.name,
       status: n.health,
+      facts: facts.get(`${n.kind}:${n.name}`),
     })),
     edges: (s.edges ?? []).map((e) => ({
       from: e.from,
@@ -38,6 +48,7 @@ export function ProjectServicesPanel({
   const t = useUntypedNamespaceT('projectServices')
   const services = useProjectServices(projectId)
   const run = useProjectRun(projectId)
+  const topology = useQuery(projectTopologyQueryOptions(projectId))
   const [action, setAction] = useState<ProjectRunAction | null>(null)
   const [plan, setPlan] = useState<ProjectRunResponse | null>(null)
   const [outcome, setOutcome] = useState<ProjectRunResponse | null>(null)
@@ -117,7 +128,10 @@ export function ProjectServicesPanel({
           </Alert>
         ) : null}
         {services.data ? (
-          <InfraCanvas projectId={projectId} graph={toGraph(services.data)} />
+          <InfraCanvas
+            projectId={projectId}
+            graph={toGraph(services.data, topology.data)}
+          />
         ) : null}
       </CardContent>
       <ConfirmDialog

@@ -41,6 +41,7 @@ import {
 import { parseCertBytes, type ParsedFile } from './certImportParse'
 import { ExpiryRing } from './CertRowParts'
 import { formatDay } from './trustedCaDates'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type RowState = 'idle' | 'checking' | 'saving' | 'done' | 'failed'
 
@@ -98,7 +99,7 @@ function Picker({ onFiles }: { onFiles: (files: File[]) => void }) {
       onDrop={drop}
       className={cn(
         'flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors motion-reduce:transition-none',
-        over ? 'border-primary bg-primary/5' : 'border-border',
+        over ? 'border-state-accent bg-state-selected' : 'border-border',
       )}
     >
       <UploadGlassIcon
@@ -274,10 +275,8 @@ function Review({
                     </p>
                   ))}
                 </TableCell>
-                <TableCell
-                  className="max-w-48 truncate text-xs"
-                  title={p.names.join(', ')}
-                >
+                <TableCell className="max-w-48 truncate text-xs">
+                  <ClipReveal text={p.names.join(', ')} />
                   {p.names.slice(0, 3).join(', ')}
                   {p.names.length > 3 ? ` +${String(p.names.length - 3)}` : ''}
                 </TableCell>

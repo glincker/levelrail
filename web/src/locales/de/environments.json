@@ -151,7 +151,8 @@
       "action": {
         "add": "Hinzufuegen",
         "overwrite": "Ueberschreiben",
-        "skip": "Ueberspringen"
+        "skip": "Ueberspringen",
+        "declared": "Angelegt, ohne Wert"
       },
       "secretKept": "Geheimnis, bleibt versiegelt",
       "overwrite": "Vorhandene Schluessel ueberschreiben",
@@ -161,7 +162,16 @@
       "done": "{{count}} Schluessel nach {{name}} kopiert."
     },
     "selectRow": "{{key}} auswaehlen",
-    "copySelected": "{{count}} ausgewaehlte nach {{name}} kopieren"
+    "copySelected": "{{count}} ausgewaehlte nach {{name}} kopieren",
+    "services": {
+      "title": "Dienste",
+      "none": "Keine Dienste in beiden Umgebungen.",
+      "onlyIn": "Nur in {{name}}",
+      "image": "Image",
+      "replicas": "Replikate",
+      "envKeys": "{{count}} Env-Schlüssel",
+      "inSync": "Synchron"
+    }
   },
   "promoteSbom": {
     "link": "SBOM dieses Images herunterladen"

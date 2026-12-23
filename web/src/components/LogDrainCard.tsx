@@ -28,6 +28,7 @@ import { toast } from '@/components/ui/toast'
 import { useClearLogDrain, useSetLogDrain } from '../queries/apps'
 import { useLogDrainFields } from '../queries/useBackupTargetFields'
 import type { AppDetail, LogDrainInput, LogDrainType } from '../types/appDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Configure/remove card for PUT/DELETE /api/v1/apps/{name}/log-drain
 // (internal/api/apps_log_drain.go): forwards this app's container logs
@@ -162,9 +163,11 @@ export function LogDrainCard({ app }: { app: AppDetail }) {
                         ? tp('logDrain.typeElasticsearch')
                         : 'Syslog'}
                 </p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {existing.target || 'local syslog daemon'}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={existing.target || 'local syslog daemon'}
+                  className="truncate text-sm text-muted-foreground"
+                />
               </div>
             </div>
             <Switch

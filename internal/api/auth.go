@@ -106,7 +106,12 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 // session has no user row, so it reads as "not signed in" here; getPinned
 // resolves that kind instead.
 func (s *sessionStore) lookup(token string) (string, bool) {
-	info, ok := s.lib.Lookup(context.Background(), token)
+	return s.lookupCtx(context.Background(), token)
+}
+
+// lookupCtx is lookup bound to a request, so its statements count toward that request.
+func (s *sessionStore) lookupCtx(ctx context.Context, token string) (string, bool) {
+	info, ok := s.lib.Lookup(ctx, token)
 	return info.LegacyUserID, ok
 }
 
@@ -138,25 +143,34 @@ func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
 // getPinned is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
 func (s *sessionStore) getPinned(token string) (session, bool) {
+	sess, ok, _ := s.getPinnedCtx(context.Background(), token)
+	return sess, ok
+}
+
+// getPinnedCtx also returns a read error (not "not found"), so a caller never memoizes a failed read as a miss.
+func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool, error) {
 	key := hashToken(token)
 	if s.db != nil {
-		rec, err := s.db.GetPinnedSession(context.Background(), key)
+		rec, err := s.db.GetPinnedSession(ctx, key)
 		if err != nil {
-			return session{}, false
+			if errors.Is(err, store.ErrPinnedSessionNotFound) {
+				return session{}, false, nil
+			}
+			return session{}, false, err
 		}
-		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true
+		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.sessions[key]
 	if !ok {
-		return session{}, false
+		return session{}, false, nil
 	}
 	if time.Now().After(sess.expiresAt) {
 		delete(s.sessions, key)
-		return session{}, false
+		return session{}, false, nil
 	}
-	return sess, true
+	return sess, true, nil
 }
 
 func (s *sessionStore) revoke(token string) {
@@ -324,6 +338,7 @@ func (rt *Router) requireAbility(required string, next http.HandlerFunc) http.Ha
 // attached IAM policies behaves exactly like requireAbility, unchanged.
 func (rt *Router) requireAbilityForResource(required string, resourceFn func(*http.Request) string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		rt.aliasLocalNodePath(r)
 		resource := resourceFn(r)
 		// Owner keys of project and instance pipelines are not apps.
 		if name, ok := strings.CutPrefix(resource, "app:"); ok && store.IsReservedPipelineOwner(name) {
@@ -372,6 +387,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 	direct := next
 	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
+		rt.aliasLocalNodePath(r)
 		// A worker's in-process principal never falls through to header based sign-in.
 		if sc, ok := systemCallerFrom(r.Context()); ok {
 			rt.serveSystemCaller(w, r, sc, required, direct)
@@ -392,6 +408,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 				if rt.aiControlRejectsPinned(w, r, pinned.userID, required) {
 					return
 				}
+				r = rt.withPinnedAgent(r, pinned.userID)
 				var stackOK bool
 				if r, stackOK = rt.gateStackToken(w, r, pinned.userID); !stackOK {
 					return
@@ -626,7 +643,7 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 	}
 
 	actorName := rt.auditActorName(r.Context(), actorType, actorID, tokenName)
-	rt.recordAudit(r.Context(), r, required, actorType, actorID, actorName, rec.status)
+	rt.recordAuditDetail(r.Context(), r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditDetail)
 }
 
 // callerHasAbility reports whether r's caller holds ability, the same
@@ -675,7 +692,9 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if pinned, ok := rt.currentPinnedSession(r); ok {
 		abilities := pinned.pinnedAbilities
-		if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+		if rec, hit := rt.pinnedTokenFor(r); hit {
+			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
+		} else if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
 			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
 		}
 		return store.PrincipalTypeToken, pinned.userID, abilities, nil
@@ -727,7 +746,15 @@ func (rt *Router) currentSessionUserID(r *http.Request) (userID string, ok bool)
 	if err != nil {
 		return "", false
 	}
-	userID, ok = rt.sessions.lookup(c.Value)
+	memo := authMemoFrom(r.Context())
+	if v, hit := memo.userFor(c.Value); hit {
+		return v.id, v.ok
+	}
+	userID, ok = rt.sessions.lookupCtx(r.Context(), c.Value)
+	// A miss caused by a cancelled request is not an answer worth keeping.
+	if ok || r.Context().Err() == nil {
+		memo.storeUser(c.Value, userMemo{id: userID, ok: ok})
+	}
 	return userID, ok
 }
 
@@ -746,23 +773,51 @@ func (rt *Router) pinnedSessionFor(r *http.Request) (pinned session, found, usab
 	if err != nil {
 		return session{}, false, false
 	}
-	pinned, ok := rt.sessions.getPinned(c.Value)
+	memo := authMemoFrom(r.Context())
+	if v, hit := memo.pinnedFor(c.Value); hit {
+		return v.sess, v.found, v.usable
+	}
+	v, cacheable := rt.resolvePinned(r, c.Value)
+	if cacheable {
+		memo.storePinned(c.Value, v)
+	}
+	return v.sess, v.found, v.usable
+}
+
+// pinnedTokenFor returns the origin token pinnedSessionFor already loaded for this request, if any.
+func (rt *Router) pinnedTokenFor(r *http.Request) (*store.APIToken, bool) {
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		return nil, false
+	}
+	v, hit := authMemoFrom(r.Context()).pinnedFor(c.Value)
+	if !hit || !v.usable || v.rec == nil {
+		return nil, false
+	}
+	return v.rec, true
+}
+
+func (rt *Router) resolvePinned(r *http.Request, cookie string) (pinnedMemo, bool) {
+	pinned, ok, err := rt.sessions.getPinnedCtx(r.Context(), cookie)
+	if err != nil {
+		return pinnedMemo{}, false
+	}
 	if !ok {
-		return session{}, false, false
+		return pinnedMemo{}, r.Context().Err() == nil
 	}
 	rec, usable, ended := rt.pinnedOrigin(r.Context(), pinned.userID)
 	if !usable {
 		if ended {
 			rt.sessions.revokeAll(pinned.userID)
 		}
-		return session{}, true, false
+		return pinnedMemo{found: true}, r.Context().Err() == nil
 	}
 	if !rt.pinnedInstanceOK(r, pinned.userID) {
-		return session{}, true, false
+		return pinnedMemo{found: true}, r.Context().Err() == nil
 	}
 	// Abilities follow the owner on every use, so an ended grant removes them at once.
 	pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
-	return pinned, true, true
+	return pinnedMemo{sess: pinned, rec: rec, found: true, usable: true}, true
 }
 
 // callerAbilities resolves the requesting principal's own resolved

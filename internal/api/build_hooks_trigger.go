@@ -245,12 +245,16 @@ func (rt *Router) executeBuildHook(ctx context.Context, h store.BuildHook, p bui
 			return "held: " + strings.TrimSpace(hmsg)
 		}
 	}
+	if rt.deploySafety != nil {
+		// A freeze hold released later must stay filed under the hook, not system.
+		ctx = withGitDeployActor(ctx, ApprovalActor{Type: "build_hook", ID: h.ID, Name: h.ServiceName + "/" + h.Name})
+	}
 	msg, err := rt.triggerGitDeploy(withExtraBuildArgs(ctx, args), h.ServiceName, branch, store.DeployAttemptSourceWebhook)
 	if err != nil {
 		rt.logger.Warn("api: build hook: deploy failed", slog.String("hook_id", h.ID), slog.String("name", h.ServiceName), slog.String("error", err.Error()))
 		return "failed: " + err.Error()
 	}
-	if strings.HasPrefix(msg, gatedAcceptedPrefix) || strings.HasPrefix(msg, "ignored: ") {
+	if strings.HasPrefix(msg, gatedAcceptedPrefix) || strings.HasPrefix(msg, "ignored: ") || strings.HasPrefix(msg, "held:") {
 		return msg
 	}
 	if msg == "" {

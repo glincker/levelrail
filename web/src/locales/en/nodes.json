@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Run the command on the new machine. Progress appears below as soon as the agent contacts this control plane."
   },
-  "move": {
-    "trigger": "Move",
-    "title": "Move \"{{name}}\" to another node",
-    "descriptionApp": "The move is verified at each step and rolled back automatically if the target can't run the app. Traffic is held while the target comes up.",
-    "descriptionDatabase": "The database and its data volume are copied to the target and verified before the old copy is stopped. Apps that use it are restarted afterwards.",
-    "targetLabel": "Move to",
-    "automatic": "Automatic (least loaded eligible node)",
-    "controlPlane": "control plane",
-    "cordoned": "cordoned",
-    "offline": "offline",
-    "noTargets": "There are no other nodes to move this to. Add a node first.",
-    "statefulWarning": "{{name}} has data volumes ({{volumes}}), so it is stopped while they are copied. Expect downtime that grows with volume size.",
-    "statelessNote": "{{name}} is staged on the target and verified before the old copy stops, so there should be no downtime.",
-    "start": "Move",
-    "starting": "Starting...",
-    "moving": "Moving...",
-    "cancel": "Cancel",
-    "close": "Close",
-    "done": "Done",
-    "toastSucceeded": "\"{{name}}\" moved.",
-    "status": {
-      "running": "Moving",
-      "succeeded": "Move complete",
-      "failed": "Move failed",
-      "rolled_back": "Move rolled back"
-    },
-    "failedFallback": "The move failed partway through. Check the steps above for the phase that failed.",
-    "rolledBackHint": "{{name}} is still on its original node. Fix the error above, then try the move again.",
-    "failedHint": "The move stopped at the phase marked failed. Fix the cause, then start the move again."
-  },
   "phase": {
     "preflight": "Preflight checks",
     "prepull": "Pre-pulling the image on the target",
@@ -177,6 +147,16 @@
         "failed": "Failed"
       },
       "back": "Back to node drain"
+    },
+    "plan": {
+      "title": "Where everything goes",
+      "loading": "Working out where each item goes...",
+      "summary": "{{moves}} move, {{stays}} stays",
+      "colItem": "Item",
+      "colTo": "Moves to",
+      "staysHint": "Items that stay keep running on this node, which stays cordoned.",
+      "empty": "Nothing is placed on this node.",
+      "failed": "Could not load the plan. You can still drain."
     }
   },
   "drains": {
@@ -366,8 +346,10 @@
     "empty": "{{metric}}: no history yet"
   },
   "list": {
+    "icon": "Server",
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Servers",
     "description": "Servers this control plane places apps and databases on.",
     "help": "Multi-node guide",
     "count_one": "{{count}} node",
@@ -384,7 +366,11 @@
     "resourceCount_one": "{{count}} resource",
     "resourceCount_other": "{{count}} resources",
     "emptyTitle": "You have one server",
-    "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one."
+    "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one.",
+    "addServer": "Add server",
+    "addAnother": "Add another server",
+    "thisMachine": "This machine",
+    "agentBuiltIn": "Built in"
   },
   "status": {
     "pending": "Pending",
@@ -398,7 +384,10 @@
     "gpuFree": "GPU {{free}}/{{total}} free",
     "outdated": "Agent outdated",
     "outdatedHint": "Minimum supported agent version is {{min}}",
-    "actions": "Actions for {{name}}"
+    "actions": "Actions for {{name}}",
+    "healthLabel": "{{name}} status: {{status}}",
+    "healthPressure": "Under load",
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Cordon",
@@ -607,81 +596,6 @@
     "revoked_one": "Revoked {{count}} join token",
     "revoked_other": "Revoked {{count}} join tokens"
   },
-  "capacity": {
-    "title": "Capacity",
-    "freeSpace": "Free space",
-    "waiting": "Waiting for the first host reading from this node.",
-    "noReading": "No reading",
-    "freePct": "{{pct}}% free",
-    "usedPct": "{{pct}}% used",
-    "metrics": {
-      "disk": "Disk",
-      "inodes": "Inodes",
-      "memory": "Memory",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "Low",
-      "critical": "Critical"
-    },
-    "blocked": "New builds and deploys on this node are blocked: {{reason}}. The running version keeps serving. Free up space to unblock.",
-    "cleanupUnsupported": "Cleanup runs on the control plane node only for now. Free up space on this node directly.",
-    "dialogTitle": "Free space",
-    "dialogBody": "Review what would be removed. Rollback images and volumes are never deleted.",
-    "scanning": "Scanning the node...",
-    "neverRemoved": "Never removed",
-    "more": "and {{count}} more",
-    "cancel": "Cancel",
-    "confirm": "Free {{size}}",
-    "freeing": "Freeing...",
-    "freed": "Freed {{size}}",
-    "classes": {
-      "dangling_images": {
-        "title": "Dangling images",
-        "hint": "Untagged image layers no container uses."
-      },
-      "build_cache": {
-        "title": "Build cache",
-        "hint": "Idle build cache past its age limit or over budget."
-      },
-      "stopped_containers": {
-        "title": "Stopped containers",
-        "hint": "Exited containers no app still wants."
-      },
-      "rollback_images": {
-        "title": "Images kept for rollback",
-        "hint": "Tagged images that a rollback may need."
-      },
-      "orphaned_volumes": {
-        "title": "Orphaned volumes",
-        "hint": "Shown for review only. Volumes are never deleted from here."
-      }
-    },
-    "settings": "Thresholds and auto-clean",
-    "settingsHint": "Leave a field empty to use the control plane default. Disk, inode and memory values are percent free, swap is percent used.",
-    "useDefault": "Default",
-    "fields": {
-      "diskWarn": "Disk warn (free %)",
-      "diskCrit": "Disk critical (free %)",
-      "inodeWarn": "Inodes warn (free %)",
-      "inodeCrit": "Inodes critical (free %)",
-      "memWarn": "Memory warn (available %)",
-      "memCrit": "Memory critical (available %)",
-      "swapWarn": "Swap warn (used %)",
-      "swapCrit": "Swap critical (used %)"
-    },
-    "autoClean": "Auto-clean",
-    "autoCleanHint": "When this node is low on space, remove dangling images, idle build cache and stopped containers automatically. Off by default.",
-    "save": "Save",
-    "saving": "Saving...",
-    "saved": "Capacity settings saved",
-    "history": "Cleanup history",
-    "noRuns": "No cleanups yet.",
-    "triggers": {
-      "manual": "manual",
-      "auto": "auto"
-    }
-  },
   "failure": {
     "title": "Failure handling",
     "description": "What happens when this node stays unreachable. Stateless apps can move to healthy nodes. Apps and databases with node-local data never move on their own.",
@@ -720,6 +634,8 @@
       "wait": "Waiting for the node to return",
       "restore": "Placed on another node. Restore its data from a backup there."
     },
+    "manualWarning": "If this server dies, nothing moves by itself.",
+    "enableAuto": "Move stateless apps automatically",
     "markLost": "Mark node lost",
     "lostTitle": "Mark this node lost?",
     "lostDescription": "Stateless apps move to healthy nodes now. Anything with node-local data stays put until you decide. If the node returns, stale copies are stopped.",
@@ -1025,85 +941,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "API signing key, region, compartment and subnet.",
-    "form": {
-      "intro": "An API signing key for a user that can manage instances in one compartment. It is used only to create and inspect servers.",
-      "tenancy": "Tenancy OCID",
-      "user": "User OCID",
-      "fingerprint": "Key fingerprint",
-      "region": "Region",
-      "compartment": "Compartment OCID",
-      "compartmentHelp": "Defaults to the tenancy (root compartment).",
-      "subnet": "Subnet OCID",
-      "key": "Private key (PEM)",
-      "keyFile": "Load from file",
-      "keyHelp": "Not stored in the browser and never shown again once saved.",
-      "keyStored": "A key is stored. Paste a new one to replace it.",
-      "keyStoredHelp": "The saved key is never shown. Paste a new one to replace it.",
-      "permissionsTitle": "Least privilege",
-      "permissions": "Manage instance-family and use virtual-network-family in the compartment, plus read access to images and compartments. Use a dedicated user and key.",
-      "testAndConnect": "Test and connect",
-      "test": "Test connection",
-      "testing": "Testing...",
-      "testStored": "Test stored connection",
-      "saving": "Saving...",
-      "saved": "{{provider}} credential saved.",
-      "disconnect": "Disconnect",
-      "confirmDisconnect": "Confirm disconnect",
-      "disconnected": "{{provider}} disconnected.",
-      "howTitle": "How to get these",
-      "how1": "In the Oracle console open your profile, then API keys, then Add API key.",
-      "how2": "Download the private key and copy the config snippet shown at the end.",
-      "how3": "Paste the snippet below and load the key. Use a dedicated user.",
-      "configTitle": "Paste your OCI config",
-      "configFile": "Load config file",
-      "configHelp": "Paste the [DEFAULT] block of ~/.oci/config. It is read in this browser only.",
-      "detected": "Detected: tenancy {{tenancy}}, region {{region}}",
-      "edit": "Edit",
-      "done": "Done",
-      "missing": "Not found in the config: {{fields}}",
-      "manualHelp": "Enter the values below.",
-      "keyFromConfig": "Your config points at {{path}}. Load that file here.",
-      "advanced": "Advanced",
-      "advancedHint": "Compartment, optional",
-      "advancedHintServers": "Compartment and subnet (subnet needed for servers)",
-      "subnetHelp": "Needed to create servers. Use a subnet in the compartment.",
-      "subnetOptional": "Optional. Only needed to create servers.",
-      "subnetNeeded": "Add the subnet under Advanced to create servers.",
-      "errors": {
-        "tenancy": "Expected an ID starting with ocid1.tenancy.",
-        "user": "Expected an ID starting with ocid1.user.",
-        "fingerprint": "Expected 16 hex pairs like aa:bb:cc:...",
-        "region": "Expected a region like us-phoenix-1.",
-        "compartment": "Expected an ID starting with ocid1.compartment.",
-        "subnet": "Expected an ID starting with ocid1.subnet.",
-        "key": "Expected a PEM private key."
-      }
-    },
-    "wizard": {
-      "title": "Guided API key setup",
-      "intro": "Oracle does not offer sign-in for the Compute API, so connect with a narrow API key. The key pair is created in this browser and the private key is never sent anywhere except the credential save below.",
-      "keyTitle": "1. Create the key pair",
-      "generate": "Generate key pair",
-      "regenerate": "Generate a new pair",
-      "generating": "Generating...",
-      "use": "Use key in the form",
-      "used": "Key placed in the form",
-      "failed": "This browser could not generate the key. Use a current browser over HTTPS or localhost.",
-      "consoleSteps": "In the Oracle console open My profile, API keys, Add API key, choose Paste a public key and paste this.",
-      "publicKey": "Public key",
-      "fingerprint": "Fingerprint",
-      "privateNote": "The private key is not shown. It fills the form below and is cleared from this helper once used. Save the credential to keep it.",
-      "policyTitle": "2. Create the narrow policy",
-      "policyNote": "A dedicated user in its own group, with only these statements on one compartment. Nothing at tenancy level.",
-      "cliNote": "The same setup with the OCI CLI:",
-      "copy": "Copy",
-      "copied": "Copied",
-      "checkTitle": "3. Check the connection",
-      "check": "Check connection",
-      "checking": "Checking...",
-      "checkNeedsSave": "Save the credential first, then check.",
-      "checkOk": "Connected. Regions available: {{total}}."
-    },
     "sizes": {
       "flex": "Flexible shape",
       "preset": "{{ocpus}} OCPU, {{memory}} GB",
@@ -1118,23 +955,6 @@
       "micro": "The micro shape limit would be exceeded. Raise {{setting}} to allow another.",
       "paidShape": "This shape is not covered by the allowance limits and may bill. Turn on {{setting}} to use it.",
       "unknownPrice": "Oracle lists no price for this shape, so the price cap cannot be checked. Turn on {{setting}} (or provision.allow_unknown_price) to allow it."
-    },
-    "session": {
-      "modeLabel": "Credential type",
-      "modeKey": "API key",
-      "modeSession": "Browser session (testing, expires in hours)",
-      "intro": "Log in with your browser instead of creating an API key. The session lasts a few hours, so use it for testing only.",
-      "command": "Run this command on your computer",
-      "commandHelp": "It opens a browser login and writes a security token file and a private key file under ~/.oci.",
-      "profile": "Profile config (optional)",
-      "profileHelp": "Paste the tenancy and region lines from ~/.oci/config. Nothing else is read.",
-      "token": "Security token file contents",
-      "key": "Session private key file contents",
-      "keyHelp": "Sent once, stored encrypted and never shown again.",
-      "check": "Check session",
-      "connect": "Connect",
-      "expires": "Session expires {{when}}",
-      "saved": "{{provider}} connected with a browser session"
     }
   },
   "builderTrust": {
@@ -1174,7 +994,6 @@
     "tipLabel": "About builders",
     "tip": "A builder runs image builds for this server so deploys stay light. Pick which builder each app uses in its build settings.",
     "addButton": "Add builder",
-    "empty": "No builders yet. Add a laptop or spare machine to build off this server.",
     "col": {
       "name": "Builder",
       "status": "Status",
@@ -1183,7 +1002,8 @@
       "lastSeen": "Last seen",
       "builds": "Builds",
       "avg": "Average build",
-      "pressure": "Pressure"
+      "pressure": "Pressure",
+      "lastBuild": "Last build"
     },
     "buildsNow": "{{used}} of {{total}}",
     "never": "Never",
@@ -1206,13 +1026,31 @@
       "once": "Shown once. Copy it now.",
       "done": "Done",
       "waiting": "Waiting for your builder to connect...",
-      "joined": "{{name}} connected. It is ready to build."
+      "joined": "{{name}} connected. It is ready to build.",
+      "explainer": "Single use and shown once. A personal builder stays off production unless an environment allows it.",
+      "back": "Back",
+      "continue": "Continue",
+      "open": "Open builder",
+      "expiresIn": "Expires in {{time}}",
+      "expired": "Token expired. Go back and create a new one.",
+      "sceneLabel": "Your machine connecting to this server",
+      "steps": {
+        "choose": "Choose the machine",
+        "prereq": "Check the prerequisites",
+        "token": "Create a join token",
+        "run": "Run it on your machine"
+      },
+      "prereq": {
+        "intro": "The dashboard cannot see your machine yet. Run each line there and fix anything that fails.",
+        "cli": "{{cli}} CLI installed",
+        "lima": "Lima installed",
+        "docker": "Docker installed",
+        "runCheck": "Check command for {{name}}"
+      },
+      "newCommand": "Create a new command"
     },
     "tierFor": "Tier of {{name}}",
     "activeBuilds": "{{active}} building",
-    "slotsTotal": "{{total}} slots",
-    "emptyTipLabel": "About adding a builder",
-    "emptyTip": "Run one command on the machine that should build. This page updates when it connects, and the token works once.",
     "avg": "avg {{value}}",
     "load": "{{used}} of {{total}} build slots in use",
     "status": {
@@ -1256,6 +1094,28 @@
       "failed": "Failed",
       "agent": "Agent {{value}}",
       "acceptsApps": "This node also runs apps, so it cannot be paused here."
+    },
+    "countLabel_one": "{{count}} builder",
+    "countLabel_other": "{{count}} builders",
+    "emptyHeadline": "Build off this server",
+    "emptyHelper": "Add a laptop or spare machine",
+    "addAnother": "Add another builder",
+    "noBuildYet": "No builds yet",
+    "loadFailed": "Could not load builders.",
+    "addMachine": "Add a build machine",
+    "addMachineHint": "Builds move off this server, so deploys stay fast.",
+    "local": {
+      "cores_one": "{{count}} core",
+      "cores_other": "{{count}} cores",
+      "lastBuild": "Last build {{when}}: {{app}}",
+      "noBuild": "No builds yet",
+      "status": {
+        "ready": "Ready",
+        "busy": "Busy",
+        "pressure": "Under pressure",
+        "draining": "Draining",
+        "offline": "Offline"
+      }
     }
   },
   "installAgent": {
@@ -1409,6 +1269,7 @@
     "topError": "Could not load app CPU readings.",
     "topEmpty": "No app on this node has reported CPU yet.",
     "hostLine": "Host {{busy}} busy, {{steal}} steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU alerts",
     "alertsHint": "Built-in alerts cover every server and app. Switch one off to disable it.",
     "alertsError": "Could not load the built-in alerts.",
@@ -1481,5 +1342,157 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Last woken {{at}}",
     "target": "Will wake {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "The server refused the SSH key or password. Check the username and that the key is in its authorized_keys.",
+    "unreachable": "The control plane could not reach the server on its SSH port. Check the address, port and firewall.",
+    "hostKey": "The server's host key changed since it was verified. Confirm the new key with the server owner before trying again.",
+    "os": "This server is not running Linux. Only Linux servers can join.",
+    "arch": "This server's CPU is not supported. Use an amd64 or arm64 server.",
+    "systemd": "This Linux distribution has no systemd. Use a systemd based distribution such as Ubuntu or Debian.",
+    "docker": "Docker could not be installed or started on the server. The Docker service log usually says why.",
+    "sudo": "The SSH user cannot run sudo without a password. Use root or allow passwordless sudo for this user.",
+    "enrollTimeout": "The server was set up but its agent never checked in. Check that it can reach this control plane's address.",
+    "tryCommand": "Run this from your computer to check:",
+    "fallback": "The provision failed."
+  },
+  "empty": {
+    "title": "Connect your first server",
+    "body": "Link a machine, a cloud account or a cluster and place apps on it.",
+    "connect": "Connect",
+    "riderLabel": "Connect {{brand}}",
+    "sceneLabel": "Orbit of server types you can connect",
+    "add": "Add server",
+    "cloudLink": "Connect a cloud",
+    "tilesLabel": "Ways to connect a server",
+    "tile": {
+      "ssh": "Linux over SSH",
+      "command": "Paste a command",
+      "cloud": "Cloud VM",
+      "build": "Build machine",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "wizard": {
+    "title": "Add server",
+    "step1Title": "What are you connecting?",
+    "step1Description": "Pick where the server lives. Nothing is created until you confirm.",
+    "stepsLabel": "Add server steps",
+    "stepOf": "Step {{current}} of {{total}}",
+    "steps": {
+      "choose": "Choose",
+      "prepare": "Prepare",
+      "review": "Review",
+      "connect": "Connect"
+    },
+    "groups": {
+      "linux": "Your Linux server",
+      "cloud": "Cloud VM",
+      "build": "Build machine",
+      "kubernetes": "Kubernetes cluster"
+    },
+    "buildTitle": "Add a build machine",
+    "buildHint": "Compile images on a separate machine. Opens the builder setup.",
+    "k8sTitle": "Connect a Kubernetes cluster",
+    "k8sHint": "Bring an existing cluster under management.",
+    "cloud": {
+      "back": "Back",
+      "continue": "Continue",
+      "chooseRegion": "Choose a region",
+      "selectRegion": "Select a region",
+      "regionRequired": "Select a region to continue.",
+      "chooseSize": "Choose a size",
+      "sizeRequired": "Select a size to continue.",
+      "pricingVaries": "pricing varies, see provider console",
+      "perMonth": "/mo",
+      "nameAndRole": "Name and role",
+      "nameRule": "Name must start with a lowercase letter and use only lowercase letters, digits, and hyphens.",
+      "name": "Name",
+      "nameHint": "Lowercase letters, digits and hyphens only.",
+      "role": "Role",
+      "roleGeneral": "General",
+      "roleBuild": "Build",
+      "controlPlane": "Control plane address",
+      "controlPlaneHint": "Host and port the new server dials to reach this control plane, port 9443 by default.",
+      "allowSshInbound": "Allow SSH inbound (opt-in; off matches this platform's default of no inbound ports)",
+      "confirm": "Confirm",
+      "creating": "Creating...",
+      "create": "Create",
+      "summaryProvider": "Provider",
+      "summaryRegion": "Region",
+      "summarySize": "Size",
+      "summaryName": "Name",
+      "summaryRole": "Role",
+      "sshInbound": "SSH inbound",
+      "sshAllowed": "Allowed",
+      "sshOff": "Off (default)",
+      "creatingNode": "Creating node",
+      "creatingNodeBody": "This can take a few minutes: the server boots, installs Docker if needed, then enrolls with this control plane.",
+      "viewNode": "View node",
+      "startOver": "Start over",
+      "reviewRetry": "Review and retry",
+      "closeKeepsProvisioning": "Close (keeps provisioning)",
+      "provisionFailed": "The provision failed.",
+      "inProgress": "in progress",
+      "stage": {
+        "creating": "Creating server",
+        "booting": "Booting",
+        "enrolling": "Enrolling",
+        "ready": "Ready"
+      }
+    },
+    "ssh": {
+      "title": "Connecting over SSH",
+      "progressBody": "This can take a few minutes: connecting, detecting the remote host, installing Docker if needed, then enrolling with this control plane.",
+      "done": "Done",
+      "tryAgain": "Try again",
+      "closeKeepsProvisioning": "Close (keeps provisioning)",
+      "connectTitle": "Connect over SSH",
+      "header": "Adopts a machine you already have by installing the node agent over SSH. The credential is used once for this install and never stored.",
+      "host": "Host",
+      "port": "Port",
+      "username": "Username",
+      "privateKey": "Private key",
+      "passphrase": "Passphrase (optional)",
+      "password": "Password",
+      "credentialHint": "Sent once over this same authenticated connection and never stored.",
+      "name": "Name",
+      "nameHint": "Lowercase letters, digits and hyphens only.",
+      "role": "Role",
+      "roleGeneral": "General",
+      "roleBuild": "Build",
+      "controlPlane": "Control plane address",
+      "controlPlaneHint": "Host and port the adopted machine dials to reach this control plane, port 9443 by default.",
+      "back": "Back",
+      "connecting": "Connecting...",
+      "connectAction": "Connect",
+      "fillIn": "Fill in the user, a lowercase name, the credential and the control plane address.",
+      "detected": "Detected",
+      "inProgress": "in progress",
+      "stage": {
+        "connecting": "Connecting",
+        "detecting": "Detecting the host",
+        "installing": "Installing the agent",
+        "enrolling": "Enrolling",
+        "ready": "Ready"
+      }
+    },
+    "stepSkipped": "Not needed for this path"
+  },
+  "companion": {
+    "title": "Connect more servers",
+    "label": "Ways to connect more servers"
+  },
+  "localHost": {
+    "description": "The server Levelrail itself runs on.",
+    "online": "Online",
+    "usage": "Usage right now",
+    "manage": "Manage this server",
+    "updates": "Updates",
+    "cleanup": "Disk cleanup",
+    "status": "System status",
+    "amount": "{{used}} of {{total}}",
+    "memory": "Memory",
+    "disk": "Disk"
   }
 }

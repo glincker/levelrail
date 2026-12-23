@@ -264,6 +264,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if subnet.IsValid() && !hostNetworked(state) && connected(res) {
 		res = c.checkOrigin(ctx, state, subnet, res)
 	}
+	if connected(res) {
+		res = c.checkOriginErrors(ctx, state, res)
+	}
 	return res, nil
 }
 

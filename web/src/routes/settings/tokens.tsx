@@ -42,6 +42,8 @@ function TokensPage() {
   const counts = useQuery(tokenCountsQueryOptions({})).data?.counts
   const longLivedRoot = useQuery(rootTokensQueryOptions()).data ?? 0
   const active = counts?.active ?? 0
+  // The empty state carries the create action when no token exists at all.
+  const noTokens = useQuery(tokenCountsQueryOptions({})).data?.total === 0
 
   return (
     <PageTemplate
@@ -74,7 +76,7 @@ function TokensPage() {
           ) : null}
         </span>
       }
-      actions={<CreateTokenDialog />}
+      actions={noTokens ? undefined : <CreateTokenDialog />}
       banners={
         <TokensNotices
           expiringSoon={counts?.expiring ?? 0}

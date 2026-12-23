@@ -88,5 +88,6 @@
     "daily": "Every day at {{time}}",
     "days": "Every {{days}} at {{time}}",
     "custom": "Custom schedule"
-  }
+  },
+  "enableFailed": "Could not turn sleep on"
 }

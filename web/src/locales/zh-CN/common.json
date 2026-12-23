@@ -67,7 +67,6 @@
     "rerunOf": "{{id}} 的重试",
     "rerunOfLabel": "打开 {{id}} 的日志，即本次重新运行的部署",
     "current": "当前",
-    "rollbackBadge": "回滚",
     "outcomeFailed": "未提供服务",
     "rollBack": "回滚",
     "selectToCompare": "选择以比较",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "上一个容器实例已结束",
-    "copyLineAria": "复制此日志行",
     "copyLine": "复制行",
     "copied": "已复制",
     "lineCopied": "已复制该行",
@@ -290,7 +288,8 @@
         "browser": "浏览器"
       }
     },
-    "noTraffic": "无流量"
+    "noTraffic": "无流量",
+    "moreActions": "更多操作"
   },
   "appAnalysis": {
     "confidence": "{{level}}置信度",
@@ -367,7 +366,6 @@
     "restartConfirm": "重启",
     "stopTitle": "停止 {{name}}？",
     "stopDescription": "在你再次启动之前，应用将停止提供流量服务。",
-    "stopConsequence": "配置、环境变量和域名会保留。",
     "stopConfirm": "停止",
     "rollbackTitle": "回滚 {{name}}？",
     "rollbackDescription": "重新部署上一个版本：{{image}}。",
@@ -520,6 +518,9 @@
         "storage": "概览",
         "assets": "资产",
         "networkShares": "网络共享",
+        "homelab": "Homelab",
+        "serverLinks": "服务器互联",
+        "nas": "NAS",
         "domains": "域名",
         "dns": "DNS",
         "mail": "邮件",
@@ -674,6 +675,9 @@
       "registry": "镜像仓库",
       "registry-credentials": "凭据",
       "network-shares": "网络共享",
+      "homelab": "Homelab",
+      "server-links": "服务器互联",
+      "nas": "NAS",
       "node-providers": "云提供商",
       "iam-policies": "IAM 策略",
       "models": "AI 模型",
@@ -681,6 +685,7 @@
       "approvals": "部署审批",
       "inbox": "收件箱",
       "alerts": "告警",
+      "query": "查询",
       "assistant": "AI 助手",
       "settings": "设置",
       "help": "帮助",
@@ -693,6 +698,7 @@
       "usage": "用量与成本",
       "resources": "资源",
       "fleet": "机群",
+      "fleet-map": "集群地图",
       "oncall": "值班",
       "security": "安全",
       "console": "控制台",
@@ -745,7 +751,9 @@
       "dockerDown": "无法访问 Docker。部署和重启将会失败。",
       "viewNode": "查看节点",
       "diskFull": "磁盘即将写满。",
-      "diskFullDetail": "磁盘即将写满，{{detail}}。"
+      "diskFullDetail": "磁盘即将写满，{{detail}}。",
+      "more_other": "另外 {{count}} 条",
+      "fewer": "收起"
     },
     "notifications": {
       "title": "通知",
@@ -937,9 +945,7 @@
     "signInTitle": "登录",
     "signInHint": "输入你的凭据以继续。",
     "setupTitle": "设置管理员账户",
-    "setupHint": "为此实例创建第一个账户。仅限第一个账户注册。",
-    "signInTab": "登录",
-    "setupTab": "设置管理员账户"
+    "setupHint": "为此实例创建第一个账户。仅限第一个账户注册。"
   },
   "localMode": {
     "title": "正在本机上运行",
@@ -977,7 +983,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "登录",
       "eyebrowSetup": "首次运行",
       "titleSignIn": "登录",
       "titleSetup": "设置管理员账户",
@@ -1011,7 +1016,6 @@
       "ssoContinue": "使用 SSO 继续",
       "ssoCheck": "继续",
       "ssoContinueWith": "使用 SSO 继续（{{name}}）",
-      "ssoRouted": "你的组织通过 {{provider}} 登录。",
       "ssoNoRoute": "该邮箱未设置单点登录。请使用密码或其他方式登录。"
     },
     "banner": {
@@ -1311,6 +1315,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "新建项目",
+      "title": "新建项目",
+      "description": "用于归类相关应用和数据库的名称。仅用于整理，不影响运行方式。",
+      "nameLabel": "名称",
+      "namePlaceholder": "例如 my-saas",
+      "submit": "创建项目",
+      "pending": "正在创建...",
+      "created": "项目“{{name}}”已创建。"
     }
   },
   "apiError": {
@@ -1723,6 +1737,8 @@
       "agentConnect": "Agent 连接",
       "aiUsage": "AI 用量",
       "appAnalysis": "应用分析",
+      "databaseParams": "数据库参数",
+      "databaseServices": "数据库服务",
       "vitalsRoutes": "按路由统计的 Web Vitals",
       "cleanupHistory": "清理历史",
       "engineStats": "数据库引擎统计",
@@ -1913,5 +1929,46 @@
       "drift": "未解决的漂移:{{count}}"
     },
     "loadError": "无法加载服务中心状态,仅显示列表。"
+  },
+  "loader": {
+    "label": "加载中"
+  },
+  "forceAction": {
+    "disconnect": "仍然断开",
+    "delete": "仍然删除",
+    "disconnectTitle": "{{name}} 仍在使用中"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone 或 iPad",
+      "android": "Android",
+      "unknown": "未知设备"
+    },
+    "arch": {
+      "appleSilicon": "Apple 芯片",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}，{{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "选择您的电脑"
+  },
+  "spendBudgetDelete": {
+    "action": "删除限额",
+    "title": "删除此预算?",
+    "description": "{{budget}}:每月 {{amount}} 的限额将被移除。现有服务器继续运行。",
+    "confirm": "删除预算",
+    "pending": "正在删除",
+    "done": "预算已删除。"
+  },
+  "clipboard": {
+    "copied": "已复制",
+    "failed": "无法复制，请选择下面的文本。"
   }
 }

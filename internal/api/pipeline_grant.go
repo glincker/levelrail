@@ -59,6 +59,9 @@ func (rt *Router) stampPipelineGrant(w http.ResponseWriter, r *http.Request, def
 		rt.internalError(w, "api: pipeline grant: resolve caller", err)
 		return false
 	}
+	if !rt.authorizePipelineTargets(w, r, def) {
+		return false
+	}
 	pins := map[string]string{}
 	for _, ref := range refs {
 		id, err := rt.pipelineRefIdentity(r.Context(), ref)

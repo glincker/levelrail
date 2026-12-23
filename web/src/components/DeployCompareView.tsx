@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // DeployCompareView renders GET .../deploys/compare's before/after diff:
 // two side cards (each with its own "Roll back to this" CTA, distinct
@@ -126,9 +127,11 @@ function DeployCompareSideCard({
         ) : null}
       </CardHeader>
       <CardContent className="space-y-2">
-        <p className="truncate font-mono text-sm font-medium text-foreground">
-          {side.image}
-        </p>
+        <TruncatedText
+          as="p"
+          text={side.image}
+          className="truncate font-mono text-sm font-medium text-foreground"
+        />
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {side.commit_sha ? (
             <span className="rounded bg-muted px-1.5 py-0.5 font-mono">

@@ -34,7 +34,8 @@
     "Ask": "No lo encuentras",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Requiere atención"
+    "Problems": "Requiere atención",
+    "Best": "Páginas y ajustes"
   },
   "kind": {
     "app": "Apps",
@@ -135,6 +136,9 @@
       "nav-backups": "Programaciones de copias de seguridad y puntos de restauración de tus datos.",
       "nav-launch": "Abre tus apps con un toque.",
       "nav-assets": "Sube archivos a tu propio bucket, copia las URLs y mira cuánto cuesta.",
+      "nav-homelab": "Servidores, NAS, red y copias de casa, los problemas primero.",
+      "nav-server-links": "Enlaza dos servidores, confirma la frase y elige qué puede ver cada uno.",
+      "nav-nas": "Estado de discos del NAS, recursos y copias.",
       "nav-pages": "Publica sitios estáticos: suelta una carpeta, vuelve atrás, define dominios y rutas.",
       "nav-domains": "Dominios, certificados y enrutamiento de tus apps.",
       "nav-dns": "Zonas y registros DNS.",
@@ -154,6 +158,7 @@
       "nav-usage": "Uso de recursos y coste por app.",
       "nav-costs": "Explora el gasto a lo largo del tiempo.",
       "nav-approvals": "Despliegues a la espera de aprobación.",
+      "nav-query": "Busca registros, solicitudes de acceso y consultas DNS.",
       "nav-help": "Documentación, atajos y soporte.",
       "nav-templates": "Catálogo de servicios ya preparados que puedes desplegar en unos clics.",
       "nav-variables": "Dónde viven las variables compartidas: organizaciones, proyectos y apps, con recuentos.",
@@ -166,6 +171,7 @@
       "nav-storage": "Uso de disco de tus nodos: imágenes, contenedores, volúmenes y caché de compilación, con limpieza.",
       "nav-resources": "Todos los recursos de tu instancia en una sola lista.",
       "nav-fleet": "Audita las apps en busca de ajustes de riesgo y consulta el orden de arranque.",
+      "nav-fleet-map": "Las apps y bases de datos de todos los proyectos en todos los servidores y nubes, en un solo mapa.",
       "nav-sandboxes": "Copias efímeras de una app o entorno en una ref de git.",
       "nav-oncall": "Quién está de guardia ahora, rotaciones y reemplazos.",
       "nav-resource-advisor": "Sugerencias de ajuste de CPU y memoria.",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "Abre esta pestaña del hub de Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Abre esta pestaña del hub de Cloudflare.",
       "settings-trusted-cas": "Administre los certificados de CA raíz en los que confía este servidor.",
-      "settings-own-certificates": "Sube tus certificados comodín o de CA interna."
+      "settings-own-certificates": "Sube tus certificados comodín o de CA interna.",
+      "action-account-recovery": "Revisa y arregla tus vías de vuelta si alguna vez te quedas fuera."
     },
     "logs": "Registros",
     "deploys": "Despliegues",
@@ -358,8 +365,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Mapa de lienzo"
+    },
+    "canvasPan": "Desplazar el mapa",
+    "canvasZoom": "Acercar o alejar",
+    "canvasOpen": "Abrir la tarjeta enfocada",
+    "canvasClose": "Cerrar el panel abierto",
+    "canvasLock": "Bloquear o desbloquear la edición",
+    "canvasNudge": "Mover la tarjeta enfocada (Shift para más)",
+    "canvasFind": "Buscar un nodo",
+    "keyArrows": "Flechas"
   },
   "viewMode": {
     "canvas": "Ver en modo canvas",
@@ -368,6 +384,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "Revertir {{name}}",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -382,5 +399,85 @@
     "open": "Abrir",
     "restart": "Reiniciar la app",
     "keywords": "problema error alerta arreglar"
+  },
+  "nodeActions": {
+    "restart": "Reiniciar {{name}}",
+    "redeploy": "Redesplegar {{name}}",
+    "logs": "Abrir los registros de {{name}}",
+    "copyUrl": "Copiar la URL de {{name}}",
+    "classic": "Abrir {{name}} en Classic",
+    "copied": "URL copiada."
+  },
+  "cloud": {
+    "keywords": "nube proveedor cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Conectar un proveedor de nube",
+    "addServer": "Añadir servidor",
+    "addServerKeywords": "nuevo nodo crear vps",
+    "budget": "Presupuesto de gasto",
+    "budgetKeywords": "coste límite dinero gasto",
+    "installPlugin": "Instalar un plugin",
+    "pluginKeywords": "marketplace extensión añadir",
+    "pluginLocked": "Activa Plugins en las funciones beta",
+    "builtin": "Proveedor de nube",
+    "installed": "Plugin de proveedor de nube, instalado",
+    "installable": "Plugin de proveedor de nube, instalar desde el marketplace",
+    "providerKeywords": "nube proveedor cloud servidor vps"
+  },
+  "crumb": {
+    "root": "Ajustes",
+    "area": "Ajustes › {{area}}"
+  },
+  "fallback": {
+    "docs": "Buscar \"{{term}}\" en la documentación",
+    "settings": "Ver todos los ajustes"
+  },
+  "fields": {
+    "password": {
+      "label": "Contraseña",
+      "keywords": "cambiar restablecer acceso clave"
+    },
+    "passkeys": {
+      "label": "Claves de acceso",
+      "keywords": "passkey webauthn llave de seguridad"
+    },
+    "two-factor": {
+      "label": "Inicio en dos pasos",
+      "keywords": "2fa mfa otp totp autenticador"
+    },
+    "sessions": {
+      "label": "Sesiones abiertas",
+      "keywords": "dispositivos cerrar sesión"
+    },
+    "theme": {
+      "label": "Tema y colores",
+      "keywords": "oscuro claro modo color"
+    },
+    "text-size": {
+      "label": "Tamaño de texto y fuente",
+      "keywords": "letra más grande pequeña"
+    },
+    "invite": {
+      "label": "Invitar a un usuario",
+      "keywords": "añadir miembro"
+    },
+    "auto-updates": {
+      "label": "Actualizaciones automáticas",
+      "keywords": "actualizar versión"
+    },
+    "volumes": {
+      "label": "Volúmenes sin usar",
+      "keywords": "volúmenes huérfanos limpiar disco"
+    },
+    "secrets": {
+      "label": "Claves de cifrado",
+      "keywords": "secretos clave maestra"
+    },
+    "areas": {
+      "account": "Cuenta",
+      "appearance": "Apariencia",
+      "users": "Usuarios",
+      "updates": "Actualizaciones",
+      "general": "General"
+    }
   }
 }

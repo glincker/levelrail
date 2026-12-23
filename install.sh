@@ -65,6 +65,10 @@
 #              LEVELRAIL_LOW_RAM_MB (default 2048) are shown a minimal
 #              recommendation, never switched. See docs/profiles.md.
 #
+# If ufw or firewalld is already active, install and upgrade open the agent port
+# (APP_AGENT_ADDR, default 9443/tcp) and 51820/udp for a second server, and
+# uninstall removes the rules they added. LEVELRAIL_OPEN_NODE_PORTS=0 skips it.
+#
 # Chosen ports and addresses are written to a systemd drop-in,
 # /etc/systemd/system/levelrail.service.d/10-install.conf, which `upgrade`
 # reads back and never resets.
@@ -77,6 +81,8 @@
 #   LEVELRAIL_INSTALL_DIR    where the binary goes (default: /usr/local/bin)
 #   LEVELRAIL_DATA_DIR       control plane data dir (default: /var/lib/levelrail-data)
 #   LEVELRAIL_BINARY_FILE    install this local binary instead of downloading
+#   LEVELRAIL_CLI_BINARY_FILE  install this local levelrail-cli, for a CLI from the
+#                            same build as LEVELRAIL_BINARY_FILE or _URL
 #   LEVELRAIL_BINARY_URL     download the binary from this URL instead of a
 #                            GitHub release (no checksum verification)
 #   LEVELRAIL_SKIP_CHECKSUM=1  install even when checksums.txt is missing or
@@ -230,6 +236,7 @@ MIN_DOCKER_MAJOR="${LEVELRAIL_MIN_DOCKER_MAJOR:-24}"
 HEALTH_WAIT="${LEVELRAIL_HEALTH_WAIT:-60}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
+FIREWALL_RECORD="${DATA_DIR}/installer-firewall-rules"
 PIN_ESCAPE="Install cosign and retry, override once with APP_INSTALL_VERIFY=off, or clear the pin with: sudo ${BINARY_NAME} self-upgrade --unpin-signature"
 
 # Defined early: the offline bundle check runs before the rest of the script.
@@ -337,7 +344,9 @@ Environment (full list in the header of this file):
   LEVELRAIL_VERSION=vX.Y.Z   install this release instead of the newest
   LEVELRAIL_CHANNEL=beta     follow pre-releases
   LEVELRAIL_BINARY_FILE=P    install a local binary (not signature or checksum verified)
+  LEVELRAIL_CLI_BINARY_FILE=P    install a local levelrail-cli from the same build
   LEVELRAIL_DASHBOARD_PORT / LEVELRAIL_HTTP_PORT / LEVELRAIL_HTTPS_PORT
+  LEVELRAIL_OPEN_NODE_PORTS=0     do not open the second-server ports in ufw or firewalld
   LEVELRAIL_SKIP_REACHABILITY=1   skip the inbound port 80/443 probe
 EOF
 }
@@ -1758,7 +1767,35 @@ install_binary() {
 	fi
 	install -m 0755 "$tmp_dir/$BINARY_NAME" "$BIN_PATH"
 	install_engine
+	ensure_link_user
 	retain_releases "$previous"
+}
+
+# The network-facing link process runs as this account, never as root. Without it
+# the server keeps linking off, so a failure here only warns.
+LINK_USER="levelrail-link"
+LINK_USER_NOTE="Levelrail server links"
+ensure_link_user() {
+	! id "$LINK_USER" >/dev/null 2>&1 || return 0
+	nologin="$(command -v nologin 2>/dev/null)" || nologin=/bin/false
+	if command -v useradd >/dev/null 2>&1; then
+		useradd --system --user-group --no-create-home --home-dir /nonexistent --shell "$nologin" --comment "$LINK_USER_NOTE" "$LINK_USER" >/dev/null 2>&1 && return 0
+	elif command -v addgroup >/dev/null 2>&1 && command -v adduser >/dev/null 2>&1; then
+		addgroup -S "$LINK_USER" >/dev/null 2>&1 || true
+		adduser -S -D -H -h /nonexistent -s "$nologin" -g "$LINK_USER_NOTE" -G "$LINK_USER" "$LINK_USER" >/dev/null 2>&1 && return 0
+	fi
+	warn "could not create the system user ${LINK_USER}, so linking to other servers stays unavailable"
+}
+
+# remove_link_user only deletes the account this installer made.
+remove_link_user() {
+	grep -q "^${LINK_USER}:.*:${LINK_USER_NOTE}:" /etc/passwd 2>/dev/null || return 0
+	if command -v userdel >/dev/null 2>&1; then
+		userdel "$LINK_USER" >/dev/null 2>&1 || return 0
+	else
+		deluser "$LINK_USER" >/dev/null 2>&1 || return 0
+	fi
+	log "Removed the system user ${LINK_USER}."
 }
 
 write_brand() {
@@ -2027,6 +2064,112 @@ configure_ufw() {
 		ufw --force enable >/dev/null 2>&1
 		log "ufw enabled: SSH, ${HTTP_PORT}/tcp, ${HTTPS_PORT}/tcp, and ${HTTPS_PORT}/udp (HTTP/3) are allowed, everything else denied by default."
 	fi
+}
+
+# firewall:begin
+# Same block in install.sh and install-agent.sh (tested). Never enables a firewall.
+firewall_kind() {
+	if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+		echo ufw
+	elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+		echo firewalld
+	fi
+}
+
+# Returns 0 only when this call created the rule, 1 when it was already there.
+firewall_add() {
+	case "$1" in
+	ufw)
+		if ufw show added 2>/dev/null | grep -Eq "^ufw allow (${2}|${2%/*})( comment .*)?\$"; then return 1; fi
+		ufw allow "$2" >/dev/null 2>&1 || return 2
+		;;
+	firewalld)
+		if firewall-cmd --permanent --query-port="$2" >/dev/null 2>&1; then return 1; fi
+		firewall-cmd --permanent --add-port="$2" >/dev/null 2>&1 || return 2
+		# No reload: it would drop other runtime-only rules.
+		firewall-cmd --add-port="$2" >/dev/null 2>&1 || warn "${2} applies after: firewall-cmd --reload"
+		;;
+	esac
+}
+
+# open_ports RECORD PORT/PROTO... records only the rules it added, for uninstall.
+open_ports() {
+	record="$1"
+	shift
+	if [ "${LEVELRAIL_OPEN_NODE_PORTS:-1}" = "0" ]; then
+		log "LEVELRAIL_OPEN_NODE_PORTS=0: host firewall left alone."
+	else
+		kind="$(firewall_kind)"
+		[ -n "$kind" ] || log "No active ufw or firewalld: no host firewall rule added."
+		for spec in "$@"; do
+			[ -n "$kind" ] || break
+			rc=0
+			firewall_add "$kind" "$spec" || rc=$?
+			case "$rc" in
+			0)
+				log "Opened ${spec} in ${kind}."
+				{ mkdir -p "${record%/*}" && printf '%s %s\n' "$kind" "$spec" >>"$record"; } ||
+					warn "could not record the ${spec} rule, uninstall will leave it"
+				;;
+			1) log "${spec} is already allowed in ${kind}." ;;
+			*) warn "could not open ${spec} in ${kind}, open it by hand" ;;
+			esac
+		done
+	fi
+	log "Note: cloud firewalls and security lists cannot be changed from this host. Allow inbound $* there too."
+}
+
+close_ports() {
+	[ -f "$1" ] || return 0
+	while read -r kind spec; do
+		case "$spec" in '' | *[!0-9a-z/]*) continue ;; esac
+		case "$kind" in
+		ufw)
+			if ufw delete allow "$spec" >/dev/null 2>&1 </dev/null; then
+				log "Removed the ${spec} rule from ufw."
+			else
+				warn "could not remove ${spec} from ufw"
+			fi
+			;;
+		firewalld)
+			if firewall-cmd --permanent --remove-port="$spec" >/dev/null 2>&1; then
+				firewall-cmd --remove-port="$spec" >/dev/null 2>&1 || true
+				log "Removed the ${spec} rule from firewalld."
+			else
+				warn "could not remove ${spec} from firewalld"
+			fi
+			;;
+		esac
+	done <"$1"
+	rm -f "$1"
+}
+# firewall:end
+
+# agent_port prints the agent listener port, or nothing when it is loopback only.
+agent_port() {
+	addr="${APP_AGENT_ADDR:-}"
+	if [ -z "$addr" ]; then
+		for f in "$UNIT_PATH" "$DROPIN_DIR"/*.conf; do
+			v="$(unit_env "$f" APP_AGENT_ADDR)"
+			[ -z "$v" ] || addr="$v"
+		done
+	fi
+	case "$addr" in 127.* | localhost:* | "[::1]:"*) return 0 ;; esac
+	port="${addr##*:}"
+	valid_port "$port" || port=9443
+	printf '%s' "$port"
+}
+
+# node_port_specs: 51820 is the fixed WireGuard mesh port (network.DefaultListenPort).
+node_port_specs() {
+	port="$(agent_port)"
+	[ -z "$port" ] || printf '%s/tcp ' "$port"
+	printf '51820/udp'
+}
+
+open_node_ports() {
+	# shellcheck disable=SC2046
+	open_ports "$FIREWALL_RECORD" $(node_port_specs)
 }
 
 wait_healthy() {
@@ -2317,7 +2460,7 @@ Open the dashboard through an SSH tunnel from your own machine:
 
 Next, wire your domain through the existing proxy and check it end to end:
   levelrail-cli proxy --domain ${domain} --verify
-(CLI install: download install-cli.sh from the latest GitHub release, verify it against checksums.txt, then run sh install-cli.sh. Guide: ${PROXY_DOCS_URL})
+(CLI install: $(cli_get_hint). Guide: ${PROXY_DOCS_URL})
 
 IMPORTANT: back up ${DATA_DIR}/master.key somewhere safe. Every stored
 secret is encrypted with it, and it cannot be recovered if lost.
@@ -2441,7 +2584,7 @@ Connect the CLI after you create the admin account. In the dashboard open
 "Connect your CLI" and copy the pairing code, then run:
 EOF
 	if [ "$CLI_PRESENT" -ne 1 ]; then
-		log "  download install-cli.sh from the latest GitHub release, verify it against checksums.txt, then: sudo sh install-cli.sh"
+		log "  $(cli_get_hint)"
 	fi
 	cat <<EOF
   levelrail-cli login --api-url ${DASHBOARD_SCHEME}://${PUBLIC_IP:-<server-ip>}:${DASHBOARD_PORT} --code <XXXX-XXXX>
@@ -2604,22 +2747,49 @@ fetch_cli_script() {
 	curl -fsSL --proto "$HTTPS_ONLY" --tlsv1.2 --connect-timeout 10 --max-time 30 -o "$dest" "$CLI_SITE_URL" 2>/dev/null
 }
 
+local_server_binary() { [ -n "${LEVELRAIL_BINARY_FILE:-}${LEVELRAIL_BINARY_URL:-}" ]; }
+
+# A released CLI can differ from a locally built server, so never point there for one.
+cli_get_hint() {
+	if local_server_binary; then
+		printf 'take levelrail-cli from the same build as the server and re-run with LEVELRAIL_CLI_BINARY_FILE=PATH'
+	else
+		printf 'download install-cli.sh from the latest GitHub release, verify it against checksums.txt, then run sudo sh install-cli.sh'
+	fi
+}
+
+install_local_cli() {
+	cli_dir="${LEVELRAIL_CLI_INSTALL_DIR:-/usr/local/bin}"
+	if [ ! -f "$LEVELRAIL_CLI_BINARY_FILE" ] || ! mkdir -p "$cli_dir" ||
+		! install -m 0755 "$LEVELRAIL_CLI_BINARY_FILE" "${cli_dir}/levelrail-cli"; then
+		warn "levelrail-cli was not installed from ${LEVELRAIL_CLI_BINARY_FILE}"
+		return 0
+	fi
+	CLI_PRESENT=1
+	[ -e "${cli_dir}/lrail" ] || [ -L "${cli_dir}/lrail" ] || ln -s levelrail-cli "${cli_dir}/lrail"
+	log "Installed levelrail-cli from ${LEVELRAIL_CLI_BINARY_FILE} (not signature or checksum verified)."
+}
+
 # install_cli reuses install-cli.sh so the CLI gets the same checksum and
 # signature checks as the server binary. Never fatal: the server is already up.
 install_cli() {
 	cli_hint="download ${CLI_INSTALLER_URL}, verify it against checksums.txt, then run sudo sh install-cli.sh"
 	[ "${LEVELRAIL_INSTALL_CLI:-1}" != "0" ] || return 0
+	if [ -n "${LEVELRAIL_CLI_BINARY_FILE:-}" ]; then
+		install_local_cli
+		return 0
+	fi
 	if [ "$OFFLINE" -eq 1 ]; then
 		log "Offline install: levelrail-cli is not downloaded. Install it from a connected machine."
 		return 0
 	fi
-	if [ -n "${LEVELRAIL_BINARY_FILE:-}${LEVELRAIL_BINARY_URL:-}" ]; then
+	if local_server_binary; then
 		# A local-binary install skips the CLI download; say so only when none is present.
 		if command -v levelrail-cli >/dev/null 2>&1; then
 			CLI_PRESENT=1
 			log "levelrail-cli already present at $(command -v levelrail-cli), left unchanged."
 		else
-			log "Local-binary install: levelrail-cli not installed. To add it: ${cli_hint}"
+			log "Local-binary install: levelrail-cli not installed. To add it, $(cli_get_hint)."
 		fi
 		return 0
 	fi
@@ -2722,6 +2892,7 @@ do_install() {
 	write_unit
 	[ "$SOCKET_ACTIVATION" != "1" ] || write_socket_units
 	configure_ufw
+	open_node_ports
 	systemctl daemon-reload
 	systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
 	if [ "$SOCKET_ACTIVATION" = "1" ]; then
@@ -2748,6 +2919,7 @@ do_upgrade() {
 	[ "$COEXIST" -eq 0 ] || apply_coexist
 	warn_taken_ports
 	warn_unit_drift
+	open_node_ports
 	pre_upgrade_bin="${BIN_PATH}.pre-upgrade"
 	cp -p "$BIN_PATH" "$pre_upgrade_bin"
 	install_binary
@@ -2825,10 +2997,11 @@ do_install_cosign() {
 
 do_uninstall() {
 	cli_path="${LEVELRAIL_CLI_INSTALL_DIR:-/usr/local/bin}/levelrail-cli"
-	if [ ! -f "$UNIT_PATH" ] && [ ! -e "$BIN_PATH" ] && [ ! -d "$RELEASES_DIR" ] && [ ! -e "$cli_path" ] && { [ "$PURGE" -eq 0 ] || [ ! -d "$DATA_DIR" ]; }; then
+	if [ ! -f "$UNIT_PATH" ] && [ ! -e "$BIN_PATH" ] && [ ! -d "$RELEASES_DIR" ] && [ ! -e "$cli_path" ] && { [ "$PURGE" -eq 0 ] || { [ ! -d "$DATA_DIR" ] && [ ! -d "$DROPIN_DIR" ]; }; }; then
 		log "Nothing to remove: no ${SERVICE_NAME} installation found on this host."
 		return 0
 	fi
+	close_ports "$FIREWALL_RECORD"
 	if [ -f "$UNIT_PATH" ]; then
 		systemctl disable --now "$SERVICE_NAME" >/dev/null 2>&1 || true
 		remove_socket_units
@@ -2836,7 +3009,12 @@ do_uninstall() {
 		rmdir "$DROPIN_DIR" 2>/dev/null || true
 		systemctl daemon-reload
 	fi
-	rm -f "$BIN_PATH" "${BIN_PATH}.pre-upgrade" "$cli_path"
+	cli_dir="${cli_path%/*}"
+	# lrail is ours only when it links to the CLI.
+	case "$(readlink "${cli_dir}/lrail" 2>/dev/null || true)" in
+	levelrail-cli | "$cli_path") rm -f "${cli_dir}/lrail" ;;
+	esac
+	rm -f "$BIN_PATH" "${BIN_PATH}.pre-upgrade" "$cli_path" "${cli_dir}/levelrail-mcp"
 	for f in levelrail-core levelrail-core.sig levelrail-core.version levelrail-core.error; do
 		rm -f "${INSTALL_DIR:?}/${f:?}" "${INSTALL_DIR:?}/${f:?}.prev"
 	done
@@ -2851,12 +3029,20 @@ do_uninstall() {
 		esac
 		rm -rf "$DATA_DIR"
 		log "Deleted ${DATA_DIR}."
+		remove_link_user
+		# Left over drop-ins would silently apply to the next install.
+		if [ -d "$DROPIN_DIR" ]; then
+			rm -rf "$DROPIN_DIR"
+			systemctl daemon-reload >/dev/null 2>&1 || true
+			log "Deleted ${DROPIN_DIR}, including hand-written drop-ins."
+		fi
 		if [ -e "$COSIGN_MARK" ]; then
 			rm -f "$COSIGN_BIN" "$COSIGN_MARK"
 			log "Removed ${COSIGN_BIN}, which this installer installed."
 		fi
 	else
 		log "Kept ${DATA_DIR} (database, master key, certificates). Re-run with --purge to delete it."
+		[ ! -d "$DROPIN_DIR" ] || log "Kept your own drop-ins in ${DROPIN_DIR}, they apply to the next install. --purge deletes them."
 	fi
 	log "Docker and any app containers it runs were left untouched."
 }
@@ -2896,9 +3082,16 @@ plan_install_like() {
 	log "Profile:          ${SERVER_PROFILE:-standard}"
 	log "Container runtime: ${RUNTIME_CHOICE}$(command -v docker >/dev/null 2>&1 || printf ' (Docker is installed if missing)')"
 	[ "$MODE" != "install" ] || [ "$NO_COSIGN" -eq 1 ] || log "Cosign:           ${COSIGN_BIN} is installed if missing"
-	[ "$MODE" != "install" ] || log "CLI:              levelrail-cli is installed next to the binary"
+	if [ "$MODE" = "install" ]; then
+		if local_server_binary && [ -z "${LEVELRAIL_CLI_BINARY_FILE:-}" ]; then
+			log "CLI:              not installed with a local server binary (set LEVELRAIL_CLI_BINARY_FILE)"
+		else
+			log "CLI:              levelrail-cli is installed next to the binary"
+		fi
+	fi
 	[ "$MODE" != "upgrade" ] || log "Rollback copies:  previous binaries are kept in ${RELEASES_DIR} (last 3)"
 	[ -z "$TEMPLATE_ID" ] || log "Template:         ${TEMPLATE_ID} (only changes the final message)"
+	log "Host firewall:    opens $(node_port_specs) only if ufw or firewalld is already active (LEVELRAIL_OPEN_NODE_PORTS=0 skips)"
 	log ""
 	log "Files that would be written:"
 	log "  ${UNIT_PATH}"
@@ -2920,17 +3113,20 @@ plan_uninstall() {
 	log "Dry run: uninstall. Nothing is removed, and no root is needed."
 	log ""
 	log "Would stop and disable ${SERVICE_NAME}, then remove:"
-	log "  ${UNIT_PATH}, the socket units, and the drop-ins in ${DROPIN_DIR}"
+	log "  ${UNIT_PATH}, the socket units, and the installer's drop-ins in ${DROPIN_DIR}"
 	log "  ${BIN_PATH} and ${BIN_PATH}.pre-upgrade"
-	log "  ${cli_path}"
+	log "  ${cli_path}, its lrail link, and ${cli_path%/*}/levelrail-mcp"
 	log "  ${RELEASES_DIR} (retained releases)"
+	log "  the firewall rules listed in ${FIREWALL_RECORD}, if any"
 	log ""
 	log "Would keep: Docker and every app container it runs."
 	if [ "$PURGE" -eq 1 ]; then
 		log "--purge would also delete ${DATA_DIR} (database, master key, certificates, all app and deploy state)."
+		log "--purge would also delete all of ${DROPIN_DIR}, including hand-written drop-ins."
 		[ ! -e "$COSIGN_MARK" ] || log "--purge would also remove ${COSIGN_BIN}, which this installer installed."
 	else
 		log "Would keep: ${DATA_DIR} (database, master key, certificates). --purge would delete it."
+		log "Would keep: your own drop-ins in ${DROPIN_DIR}. --purge would delete them."
 	fi
 }
 

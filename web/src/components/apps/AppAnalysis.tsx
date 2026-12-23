@@ -18,6 +18,7 @@ import type {
   AnalysisReportBody,
   AnalysisReportSummary,
 } from '../../types/analysisReport'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const CHIP = 'rounded-full px-2 py-0.5 text-xs'
 
@@ -262,7 +263,8 @@ function ReportRow({ report }: { report: AnalysisReportSummary }) {
         >
           {t(`appAnalysis.status.${report.status}`)}
         </span>
-        <span className="min-w-0 flex-1 truncate" title={report.summary}>
+        <span className="min-w-0 flex-1 truncate">
+          <ClipReveal text={report.summary} />
           {report.summary}
         </span>
         <span

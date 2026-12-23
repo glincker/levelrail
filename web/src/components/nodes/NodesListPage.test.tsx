@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
@@ -15,8 +15,14 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+const wizardProps = vi.hoisted(() => ({
+  open: undefined as boolean | undefined,
+}))
 vi.mock('../AddNodeWizard', () => ({
-  AddNodeWizard: () => <button type="button">Add node</button>,
+  AddNodeWizard: (props: { open?: boolean }) => {
+    wizardProps.open = props.open
+    return null
+  },
 }))
 vi.mock('../HelpLink', () => ({ HelpLink: () => null }))
 vi.mock('../builders/BuildersSection', () => ({ BuildersSection: () => null }))
@@ -42,7 +48,7 @@ function node(over: Partial<NodeResource>): NodeResource {
 const none = new Map()
 
 describe('NodeListView', () => {
-  it('shows the hero banner with one Add node action when this server is the only node', () => {
+  it('shows the slim header, the server table and the connect companion for a lone local server', () => {
     render(
       <NodeListView
         nodes={[node({ is_local: true })]}
@@ -51,9 +57,22 @@ describe('NodeListView', () => {
         counts={none}
       />,
     )
-    expect(screen.getByTestId('page-banner-full')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Add node' })).toHaveLength(1)
-    expect(screen.getByText(/Everything runs on the machine/)).toBeTruthy()
+    expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
+    expect(screen.getByTestId('nodes-table')).toBeTruthy()
+    expect(screen.getAllByText('Connect more servers').length).toBeGreaterThan(
+      0,
+    )
+    expect(wizardProps.open).toBe(false)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add server' })[0]!)
+    expect(wizardProps.open).toBe(true)
+  })
+
+  it('shows the full connect scene only when there is no server at all', () => {
+    render(
+      <NodeListView nodes={[]} total={0} usageByNodeId={none} counts={none} />,
+    )
+    expect(screen.getByText('Connect your first server')).toBeTruthy()
+    expect(screen.queryByTestId('nodes-table')).toBeNull()
   })
 
   it('switches to the compact banner once a remote node exists', () => {
@@ -70,5 +89,6 @@ describe('NodeListView', () => {
     )
     expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
     expect(screen.getByTestId('nodes-table')).toBeTruthy()
+    expect(screen.queryByText('Connect more servers')).toBeNull()
   })
 })

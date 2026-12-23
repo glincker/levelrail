@@ -27,6 +27,7 @@
       "top_apps": "热门应用",
       "deploy_activity": "部署活动",
       "fleet_capacity": "集群容量",
+      "fleet_map": "集群地图",
       "attention": "需要处理",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -124,7 +125,6 @@
   },
   "template": {
     "label": "入门仪表盘",
-    "use": "使用此入门模板",
     "pickApp": "{{name}} 的应用",
     "app-health": {
       "name": "应用健康",
@@ -173,7 +173,21 @@
     "gcp": {
       "name": "Google Cloud",
       "description": "你的 Google Cloud 账号、状态以及其中的资源。"
-    }
+    },
+    "operations": {
+      "name": "运维",
+      "description": "健康状况、待处理事项、流量和最繁忙的应用。"
+    },
+    "leadership": {
+      "name": "管理层",
+      "description": "用平实语言概括健康、服务器、部署、备份和容量风险。"
+    },
+    "capacity": {
+      "name": "容量",
+      "description": "CPU、内存和磁盘余量，以及占用最多的应用。"
+    },
+    "contents": "{{name}} 中的小组件",
+    "copyView": "此视图的副本"
   },
   "empty": {
     "widgetsTitle": "此仪表盘是空的",
@@ -191,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "在线服务器：{{online}}/{{total}}",
+      "workloads": "应用和数据库：{{total}}",
+      "more": "其他服务器：{{total}}",
+      "open": "打开集群地图",
+      "empty": "暂无可显示的服务器。",
+      "noAccess": "您的角色无权查看服务器。",
+      "server": "服务器 {{index}}"
+    },
     "loadFailed": "无法加载此数据。",
     "health": {
       "empty": "暂无应用。",
@@ -207,7 +230,9 @@
       "errors": "5xx 错误",
       "tooFew": "请求太少",
       "p95": "p95 延迟",
-      "spark": "所有应用每秒请求数"
+      "spark": "所有应用每秒请求数",
+      "emptyHint": "应用绑定域名并收到请求后，这里会显示流量。",
+      "emptyAction": "管理域名"
     },
     "top": {
       "sortBy": "排序依据",
@@ -236,7 +261,18 @@
       "warning": "警告",
       "info": "提示",
       "viewAll": "打开状态",
-      "more": "状态页还有 {{count}} 项"
+      "more": "状态页还有 {{count}} 项",
+      "plain": {
+        "refused": "无法连接。",
+        "timeout": "响应时间过长。",
+        "image": "无法下载镜像。",
+        "memory": "内存不足。",
+        "permission": "没有执行该操作的权限。",
+        "disk": "磁盘已满。",
+        "exit": "因错误而停止。",
+        "nameTaken": "另一个容器已使用该名称。",
+        "portTaken": "端口已被占用。"
+      }
     }
   },
   "k8s": {
@@ -356,5 +392,9 @@
         "fault": "失败"
       }
     }
+  },
+  "markers": {
+    "deploy": "部署：{{title}}，{{time}}",
+    "change": "变更：{{title}}，{{time}}"
   }
 }

@@ -8,6 +8,7 @@ import { CLIENT_KIND_LABELS, type AuditLogEntry } from '../queries/auditLog'
 import { auditFriendlyLabel } from '../lib/auditLabels'
 import { auditActionIcon, auditActorIcon } from '../lib/auditIcons'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // domainApp resolves a domain tag to its owning app, for a link to that
 // app's own domains page (domains/certificates.tsx and
@@ -191,7 +192,8 @@ export function AuditLogTable({
         header: t('table.path'),
         priority: 3,
         cell: (e) => (
-          <span className="block truncate font-mono text-xs" title={e.path}>
+          <span className="block truncate font-mono text-xs">
+            <ClipReveal text={e.path} />
             {e.path}
           </span>
         ),

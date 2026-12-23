@@ -46,7 +46,7 @@ const EMPTY: EmailBranding = {
 
 /** EmailBrandingCard edits the logo, accent color and footer shared by every rich email, with a scriptless live preview. */
 export function EmailBrandingCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const { data: saved } = useEmailBranding()
   const [edits, setEdits] = useState<EmailBranding | null>(null)
   const [html, setHtml] = useState('')

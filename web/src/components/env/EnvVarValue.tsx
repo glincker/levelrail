@@ -10,6 +10,7 @@ import {
 import { MASKED_VALUE, type EnvRow } from '../../lib/envRows'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface EnvVarValueProps {
   row: EnvRow
@@ -146,9 +147,11 @@ export function EnvVarValue({
   if (revealed !== undefined) {
     return (
       <div className="flex min-w-0 flex-wrap items-center gap-1">
-        <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-2 py-1 font-mono text-sm">
-          {revealed}
-        </code>
+        <TruncatedText
+          as="code"
+          text={revealed}
+          className="min-w-0 flex-1 truncate rounded-md bg-muted px-2 py-1 font-mono text-sm"
+        />
         <Button
           type="button"
           variant="ghost"
@@ -179,9 +182,11 @@ export function EnvVarValue({
       {storedHidden ? (
         <Masked label={t('value.masked')} />
       ) : (
-        <span className="truncate font-mono text-sm text-muted-foreground">
-          {t('value.empty')}
-        </span>
+        <TruncatedText
+          as="span"
+          text={t('value.empty')}
+          className="truncate font-mono text-sm text-muted-foreground"
+        />
       )}
       {storedHidden && canReveal ? (
         <Button type="button" variant="ghost" size="sm" onClick={onReveal}>

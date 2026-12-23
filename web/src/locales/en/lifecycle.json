@@ -17,6 +17,7 @@
     "purgeTitle": "Purge {{name}} now?",
     "purgeBody": "This ends the undo window. The saved config, parked secret values and kept history are erased and the name is free again. It cannot be restored afterwards.",
     "withBackup": "Last backup kept",
+    "showAll": "Show all {{count}}",
     "tableLabel": "Recently deleted apps and databases",
     "columns": {
       "name": "Name",

@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { formatSize } from '../../../lib/format'
 import type { MongoCollectionsResponse } from '../../../types/databaseMongo'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface MongoSelection {
   database: string
@@ -113,7 +114,10 @@ export function MongoTree({
                   <ChevronDownGlassIcon className="size-4" aria-hidden="true" />
                 )}
                 <DatabaseGlassIcon className="size-4" aria-hidden="true" />
-                <span className="truncate">{db.name}</span>
+                <span className="truncate">
+                  <ClipReveal text={db.name} />
+                  {db.name}
+                </span>
                 <span className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
                   {formatSize(db.sizeOnDisk)}
                 </span>
@@ -143,7 +147,10 @@ export function MongoTree({
                           )}
                         >
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate">{c.name}</span>
+                            <span className="block truncate">
+                              <ClipReveal text={c.name} />
+                              {c.name}
+                            </span>
                             <span className="block truncate text-xs font-normal text-muted-foreground">
                               {t('viewer.mongo.tree.meta', {
                                 size: formatSize(c.size),

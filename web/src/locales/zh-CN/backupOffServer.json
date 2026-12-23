@@ -1,0 +1,20 @@
+{
+  "restoreProof": {
+    "title": "最近一次恢复验证",
+    "headline": "{{total}} 项中有 {{count}} 项缺少最新的恢复验证",
+    "never": "从未测试",
+    "failed": "失败 {{when}}",
+    "tested": "已测试 {{when}}",
+    "run": "运行恢复测试",
+    "running": "恢复测试正在运行",
+    "seeAll": "查看全部",
+    "allFresh": "所有恢复测试都是最新的"
+  },
+  "offServer": {
+    "title": "恢复测试需要异地副本",
+    "body_other": "{{count}} 个备份仅保存在本服务器上。请添加异地目标，然后备份到该目标。",
+    "add": "添加异地目标",
+    "subtitle": "恢复测试会从本服务器之外的存储读回备份。",
+    "needed": "需要异地目标"
+  }
+}

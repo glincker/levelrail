@@ -1,20 +1,40 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { useBackupHistory } from '../../queries/backupHistory'
 import { useBackupDrills } from '../../queries/backupProtection'
 import { useStartDatabaseRestoreTest } from '../../queries/databaseRestoreTest'
+import { useDrillRefusedTargetIds } from './drillRefusal'
 import { restoreTestSummary } from './restoreTestSummary'
+
+const OffServerStep = lazy(() =>
+  import('./OffServerStep').then((m) => ({ default: m.OffServerStep })),
+)
 
 // Restores the newest backup into a throwaway container; never the live database.
 export function RestoreTestRow({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('backups')
   const drills = useBackupDrills({ database: databaseName, limit: 1 })
   const start = useStartDatabaseRestoreTest(databaseName)
+  const history = useBackupHistory(databaseName)
+  const refused = useDrillRefusedTargetIds()
   const latest = drills.data?.[0]
   const running = latest?.status === 'running' || start.isPending
 
   if (drills.isLoading) return <Skeleton className="h-9 w-full" />
+
+  // The server tests the newest succeeded backup, so only its target decides.
+  const stored = (history.data ?? []).filter((b) => b.status === 'succeeded')
+  if (stored[0] && refused.has(stored[0].target_id)) {
+    const count = stored.filter((b) => refused.has(b.target_id)).length
+    return (
+      <Suspense fallback={<Skeleton className="h-9 w-full" />}>
+        <OffServerStep count={count} />
+      </Suspense>
+    )
+  }
 
   function handleStart() {
     start.mutate(undefined, {

@@ -22,7 +22,7 @@ func registerDiagnosticTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "preflight_app",
-		Description: "Pre-deploy checks of an app's config (DNS, port, disk, memory, image pull, repo, env, mounts) with fixes. required_env verifies names.",
+		Description: "Pre-deploy checks of an app's config with fixes. required_env verifies names.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in preflightAppInput) (*mcp.CallToolResult, apiclient.PreflightReport, error) {
 		report, err := client.PreflightApp(ctx, in.Name, in.RequiredEnv)
 		if err != nil {

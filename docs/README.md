@@ -69,7 +69,8 @@ Four main types, plus two Levelrail-specific categories:
 | Doc | Covers |
 | --- | --- |
 | [cleanup-center.md](/cleanup-center) | Retention per data type, scheduled cleanup with preview mode, floors for security data, run history and export, and how to add a target |
-| [previews.md](/previews) | Preview environments per pull request: domain and DNS, resources, idle sleep, database strategy, TTL and cap, fork policy, basic auth gate |
+| [previews.md](/previews) | Pull request preview defaults and safety: domain and DNS, resources, idle sleep, database strategy, TTL and cap, fork policy, basic auth gate |
+| [preview-environments.md](/preview-environments) | Preview environments: setup, limits, fork pull requests, branch deploys and comment commands |
 | [deploy-previews.md](/deploy-previews) | Opt-in thumbnails of each deploy, captured by a short-lived browser container: cost, privacy, retention and every `APP_PREVIEW_*` setting |
 | [supply-chain.md](/supply-chain) | SBOM per Dockerfile build, an optional vulnerability scan in a short-lived container and a release gate: cost, coverage, retention and every `APP_BUILD_ATTEST` and `APP_SCAN_*` setting |
 
@@ -116,6 +117,7 @@ Four main types, plus two Levelrail-specific categories:
 | [service-topology-graph.md](/service-topology-graph) | A project's apps, databases, and shared volumes drawn as a diagram, with real derived edges |
 | [service-map.md](/service-map) | App to app calls, error share and p95 latency from stored traces |
 | [canvas.md](/canvas) | The beta Canvas editor: add apps and databases, connect them, review the plan, then apply; what it cannot do yet |
+| [fleet-map.md](/fleet-map) | The fleet map, leadership view, moves, private network lines, fleet summary, present mode and the time scrubber |
 | [identity-and-access.md](/identity-and-access) | Users, roles, abilities, IAM policies, invites, tokens, 2FA, OAuth, and audit logging |
 | [tags.md](/tags) | Label and organize apps with arbitrary tags for filtering and grouping |
 

@@ -36,6 +36,12 @@ GUARDS_FILE=scripts/ci-guards.txt
 # Too common to map a change to the Go files that mention them by name.
 GENERIC_NAMES='^(README\.md|index\.md|Dockerfile|package\.json|package-lock\.json|LICENSE|Makefile|\.gitignore|\.dockerignore)$'
 
+# AFFECTED_FULL=1 is the escape hatch: select everything.
+if [ "${AFFECTED_FULL:-}" = 1 ]; then
+	echo ALL
+	exit 0
+fi
+
 for f in "${CHANGED_FILES[@]}"; do
 	if [[ "$f" =~ $UNSCOPABLE_PATTERN ]]; then
 		echo "ALL"
@@ -195,11 +201,45 @@ fi
 
 CHANGED_JSON="$(printf '%s\n' "${CHANGED_IMPORT_PATHS[@]}" | jq -R . | jq -s .)"
 
+# The import graph is cached per source state: go.mod, go.sum and the git
+# blob ids of every tracked .go file, plus the content hash of each modified
+# or untracked one, so a stale graph can never under-select.
+# AFFECTED_GRAPH_CACHE=off skips the cache.
+graph_json() {
+	go list -e -json ./... | jq -c '{ImportPath, Deps, TestImports, XTestImports}'
+}
+
+cache_dir="${AFFECTED_GRAPH_CACHE_DIR:-${TMPDIR:-/tmp}/levelrail-affected-graph}"
+cache_file=""
+if [ "${AFFECTED_GRAPH_CACHE:-on}" != off ]; then
+	key="$({
+		cat go.mod go.sum 2>/dev/null
+		git ls-files -s -- '*.go'
+		git ls-files -m -o --exclude-standard -- '*.go' | while IFS= read -r f; do [ -f "$f" ] && git hash-object "$f"; done
+		go version
+		go env GOOS GOARCH GOFLAGS CGO_ENABLED
+	} | shasum | awk '{print $1}')"
+	cache_file="$cache_dir/$key.jsonl"
+fi
+
+if [ -n "$cache_file" ] && [ -s "$cache_file" ]; then
+	GRAPH="$(cat "$cache_file")"
+else
+	GRAPH="$(graph_json)"
+	if [ -n "$cache_file" ] && [ -n "$GRAPH" ]; then
+		mkdir -p "$cache_dir"
+		printf '%s\n' "$GRAPH" >"$cache_file.$$" && mv "$cache_file.$$" "$cache_file"
+		# Keep the newest few graphs only.
+		# shellcheck disable=SC2012
+		ls -t "$cache_dir"/*.jsonl 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null || true
+	fi
+fi
+
 # Deps is already transitive for the package itself; test imports are
 # direct only, so their own Deps are folded in to catch a test that
 # imports a helper which imports the changed package.
 {
-	go list -e -json ./... | jq -r --argjson changed "$CHANGED_JSON" -s '
+	printf '%s\n' "$GRAPH" | jq -r --argjson changed "$CHANGED_JSON" -s '
 	  def arr: if type == "array" then . else [] end;
 	  ($changed | map({key: ., value: true}) | from_entries) as $set
 	  | (map({key: .ImportPath, value: (.Deps | arr)}) | from_entries) as $deps

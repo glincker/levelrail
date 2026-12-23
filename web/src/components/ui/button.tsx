@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils'
 import { isLinkRender, nativeButtonFromRender } from '@/lib/nativeButton'
 import { useIsDemo } from '@/hooks/useDemo'
 import { DemoBlockedTip } from '@/components/ui/demo-blocked-tip'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center relative rounded-(--glinr-radius-control) border border-transparent bg-clip-padding look-glass:rounded-(--glinr-radius-pill) text-sm font-medium whitespace-nowrap transition-transform duration-(--glinr-dur-press) ease-(--glinr-ease-out) outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--glinr-accent-ring) focus-visible:ring-offset-(--glinr-surface-bg) active:not-aria-[haspopup]:not-disabled:not-aria-busy:scale-(--glinr-press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 items-center justify-center relative rounded-(--glinr-radius-control) border border-transparent bg-clip-padding look-glass:rounded-(--glinr-radius-pill) text-sm font-medium whitespace-nowrap transition-transform duration-(--glinr-dur-press) ease-(--glinr-ease-out) outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--glinr-accent-ring) focus-visible:ring-offset-(--glinr-surface-bg) active:not-aria-[haspopup]:not-disabled:not-aria-busy:scale-(--glinr-press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:opacity-55 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -41,14 +42,14 @@ const buttonVariants = cva(
       size: {
         default:
           'h-(--glinr-control-h) gap-1.5 px-2.5 pointer-coarse:min-h-11 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-7 pointer-coarse:min-h-11 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-4.5",
+        xs: "h-6 max-sm:h-8 pointer-coarse:min-h-11 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-7 max-sm:h-9 pointer-coarse:min-h-11 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-4.5",
         lg: 'h-(--glinr-capsule-h-lg) pointer-coarse:min-h-11 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        icon: 'size-(--glinr-control-h) pointer-coarse:size-11',
+        icon: 'size-(--glinr-control-h) max-sm:size-9 pointer-coarse:size-11',
         'icon-xs':
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
+          "size-6 max-sm:size-8 pointer-coarse:size-11 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3.5",
         'icon-sm':
-          'size-7 pointer-coarse:size-11 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
+          'size-7 max-sm:size-9 pointer-coarse:size-11 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
         'icon-lg': 'size-9 pointer-coarse:size-11',
       },
     },
@@ -97,13 +98,7 @@ function Button({
           <span className="invisible inline-flex items-center gap-[inherit]">
             {children}
           </span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className="absolute size-4 animate-spin fill-none stroke-current stroke-2 motion-reduce:animate-none"
-          >
-            <path d="M8 2a6 6 0 1 0 6 6" strokeLinecap="round" />
-          </svg>
+          <LevelrailLoader size="inline" decorative className="absolute" />
         </>
       ) : (
         children

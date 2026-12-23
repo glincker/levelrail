@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { barWidthClass, formatMs } from '../../lib/deployEvents'
 import type { DeployEventPhase } from '../../types/deployEvents'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function PhaseSummary({ phases }: { phases: DeployEventPhase[] }) {
   const { t } = useTranslation('deployEvents')
@@ -15,11 +16,13 @@ export function PhaseSummary({ phases }: { phases: DeployEventPhase[] }) {
             key={p.phase}
             className="grid grid-cols-[6rem_1fr_4.5rem] items-center gap-3 text-sm"
           >
-            <span className="truncate text-muted-foreground">
-              {t(`phases.${p.phase}` as 'phases.build', {
+            <TruncatedText
+              as="span"
+              text={t(`phases.${p.phase}` as 'phases.build', {
                 defaultValue: p.phase,
               })}
-            </span>
+              className="truncate text-muted-foreground"
+            />
             <span aria-hidden="true" className="h-2 rounded-full bg-muted">
               <span
                 className={`block h-2 rounded-full bg-tone-info-solid ${barWidthClass(p.duration_ms, max)}`}

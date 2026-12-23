@@ -189,18 +189,18 @@ func TestEscrowMaterialReader(t *testing.T) {
 		t.Fatal(err)
 	}
 	none := func(string) string { return "" }
-	got, err := escrowMaterialReader(file, dir, none, nil)()
+	got, err := escrowMaterialReader(file, dir, none, nil, nil)()
 	if err != nil || got.MasterKey != "AGE-SECRET-KEY-PQ-1FAKE" || got.Files[agentCAKeyFilename] != "ca key pem" {
 		t.Fatalf("file source = %+v, %v", got, err)
 	}
 	if _, ok := got.Files[agentCACertFilename]; ok {
 		t.Fatal("a missing CA certificate must simply be left out")
 	}
-	got, err = escrowMaterialReader("", t.TempDir(), func(string) string { return " from-env " }, nil)()
+	got, err = escrowMaterialReader("", t.TempDir(), func(string) string { return " from-env " }, nil, nil)()
 	if err != nil || got.MasterKey != "from-env" || len(got.Files) != 0 {
 		t.Fatalf("env source = %+v, %v", got, err)
 	}
-	if _, err := escrowMaterialReader("", dir, none, nil)(); err == nil {
+	if _, err := escrowMaterialReader("", dir, none, nil, nil)(); err == nil {
 		t.Fatal("no source must error")
 	}
 }

@@ -178,11 +178,24 @@ func (p *Pipeline) saveRebasedFromSpec(ctx context.Context, req Request, desired
 	if err != nil {
 		return err
 	}
-	desired = store.RebaseEnvColumns(base, desired, *cur)
+	rebase := func(mine, fresh store.DesiredService) store.DesiredService {
+		return rebaseBuiltEnv(base, mine, fresh)
+	}
+	desired = rebase(desired, *cur)
 	_, err = store.SaveRebased(ctx, desired, g.GetDesiredService, save, func(fresh store.DesiredService) store.DesiredService {
-		return store.RebaseEnvColumns(base, desired, fresh)
+		return rebase(desired, fresh)
 	})
 	return err
+}
+
+// rebaseBuiltEnv rebases env onto fresh. A new image gets new containers that read
+// every saved value, so only a same-image save can leave env pending a restart.
+func rebaseBuiltEnv(base, mine, fresh store.DesiredService) store.DesiredService {
+	out := store.RebaseEnvColumns(base, mine, fresh)
+	if out.Image != fresh.Image {
+		out.EnvDirty = false
+	}
+	return out
 }
 
 func (p *Pipeline) recordDigest(ctx context.Context, req Request, res ImageResolution) {

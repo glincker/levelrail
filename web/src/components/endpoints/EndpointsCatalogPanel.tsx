@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, CheckGlassIcon } from '@thesvg/ui-react'
@@ -7,20 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { COPY_FEEDBACK_MS } from '@/lib/copyFeedback'
 import { useEndpointsCatalog } from './useEndpointsCatalog'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function CopyUrl({ name, url }: { name: string; url: string }) {
   const { t } = useTranslation('endpointsCatalog')
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      window.setTimeout(() => {
-        setCopied(false)
-      }, COPY_FEEDBACK_MS)
-    } catch {
+    if (!(await copyText(url))) return
+    setCopied(true)
+    window.setTimeout(() => {
       setCopied(false)
-    }
+    }, COPY_FEEDBACK_MS)
   }
   return (
     <Button
@@ -69,10 +67,8 @@ export function EndpointsCatalogPanel({
             >
               <span className="w-20 font-medium">{e.name}</span>
               <Badge variant="outline">{e.method}</Badge>
-              <code
-                title={e.url}
-                className="order-last min-w-0 basis-full truncate font-mono text-xs sm:order-none sm:flex-1 sm:basis-0"
-              >
+              <code className="order-last min-w-0 basis-full truncate font-mono text-xs sm:order-none sm:flex-1 sm:basis-0">
+                <ClipReveal text={e.url} />
                 {e.url}
               </code>
               <Badge variant={e.auth === 'none' ? 'muted' : 'outline'}>

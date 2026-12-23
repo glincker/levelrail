@@ -247,8 +247,11 @@ func freezeOverrideNoteFrom(ctx context.Context) string {
 	return note
 }
 
-// holdIfFrozen parks an automatic git deploy during a freeze window.
-func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image string) (bool, string) {
+const freezeCheckFailedPrefix = "refused: the deploy freeze could not be checked,"
+
+// holdIfFrozen parks an automatic git deploy during a freeze window. origin is required: it and the
+// caller's actor are stored so the release after the window knows who started the deploy.
+func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image, origin string) (bool, string) {
 	// A lock refuses the push instead of holding it, so an unlock never replays it; a saved override does not apply.
 	if rt.emergencyLockedNow(ctx) {
 		return true, "refused: deploys are locked by an emergency lock, push again after it is lifted\n"
@@ -260,16 +263,22 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 	if err == nil && !status.Frozen {
 		status = rt.composeMemberFreeze(ctx, name, status)
 	}
-	if err != nil || !status.Frozen {
-		if err != nil {
-			rt.logger.Error("api: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", name))
-		}
+	if err != nil {
+		// An unreadable freeze must not let an unattended deploy through; the caller refuses it.
+		rt.logger.Error("api: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", name))
+		return true, freezeCheckFailedPrefix + " the deploy was not started\n"
+	}
+	if !status.Frozen {
 		return false, ""
+	}
+	req.Origin = origin
+	if actor, ok := gitDeployActorFrom(ctx); ok {
+		req.RequestedByType, req.RequestedBy, req.RequestedByName = actor.Type, actor.ID, actor.Name
 	}
 	id, err := deploy.HoldDeploy(ctx, rt.deploySafety, name, image, store.DeployAttemptSourceWebhook, req, status)
 	if err != nil {
 		rt.logger.Error("api: hold frozen deploy failed", slog.String("error", err.Error()), slog.String("name", name))
-		return false, ""
+		return true, freezeCheckFailedPrefix + " the frozen deploy could not be held\n"
 	}
 	return true, fmt.Sprintf("held: %s, deploy %s will run when the window ends\n", (&deploy.FrozenError{Status: status}).Error(), id)
 }
@@ -324,11 +333,92 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 	return nil
 }
 
+// isSystemDeployOrigin is true for paths nobody personally starts.
+func isSystemDeployOrigin(origin string) bool {
+	return origin == store.DeployAttemptSourceSchedule || origin == store.DeployAttemptSourceWebhook || origin == store.DeployAttemptSourcePoll
+}
+
+// parkFreezeReleaseIfProtected files a freeze-held git deploy for approval under whoever started it.
+// It returns nil to go on deploying, or a deploy sentinel that ends or defers the held attempt.
+func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+	env, protected, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+	if err != nil {
+		return fmt.Errorf("%w: environment protection could not be checked", deploy.ErrDeferred)
+	}
+	// Protected parks under the requester and approval rechecks strictly; unprotected has no later check, so a gone requester stops here.
+	// A removed token can never get an approval filed, so it is refused now instead of retrying every tick.
+	strict := !protected || req.RequestedByType == store.PrincipalTypeToken
+	ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, req.RequestedByType, req.RequestedBy, strict, false)
+	if err != nil {
+		return fmt.Errorf("%w: requester access could not be checked", deploy.ErrDeferred)
+	}
+	if !ok {
+		return errors.New(requesterLostDeployReason)
+	}
+	if !protected {
+		return nil
+	}
+	actor := ApprovalActor{Type: req.RequestedByType, ID: req.RequestedBy, Name: req.RequestedByName}
+	if actor.ID == "" {
+		// A row held before origins were recorded cannot say who started it, whatever its source column holds.
+		if req.Origin == "" {
+			return errors.New("held before upgrade; trigger the deploy again so the approval knows who started it")
+		}
+		if !isSystemDeployOrigin(req.Origin) {
+			return errors.New("deploy approval needs to know who started this deploy")
+		}
+		actor = SystemApprovalActor
+	}
+	newer, err := rt.newerPendingHold(ctx, a.ServiceName, a.StartedAt)
+	if err != nil {
+		return fmt.Errorf("%w: pending approvals could not be listed", deploy.ErrDeferred)
+	}
+	if newer {
+		return deploy.ErrReleaseSuperseded
+	}
+	if tag, isTag := strings.CutPrefix(req.CheckoutRef, "refs/tags/"); isTag && req.CommitSHA == "" {
+		// An approval must name a fixed commit, never a tag that can move; failing to pin refuses.
+		gs, gerr := rt.gitSources.GetGitSource(ctx, a.ServiceName)
+		if gerr != nil {
+			return fmt.Errorf("%w: git source could not be loaded to pin the release tag", deploy.ErrDeferred)
+		}
+		token, perr := rt.resolveGitSourceDeployToken(ctx, a.ServiceName)
+		var sha string
+		if perr == nil {
+			sha, perr = resolveReleaseTagSHA(rt.gitAuthCtx(ctx, a.ServiceName, gs.RepoURL), gs.RepoURL, tag, token)
+		}
+		if errors.Is(perr, errReleaseTagNotFound) {
+			// A deleted tag never comes back, so deferring would retry it forever.
+			return fmt.Errorf("the release tag %q no longer exists, so the deploy cannot be approved", tag)
+		}
+		if perr != nil || !gitSHAPattern.MatchString(sha) {
+			return fmt.Errorf("%w: the release tag could not be pinned to a commit for approval", deploy.ErrDeferred)
+		}
+		req.CheckoutRef, req.CommitSHA = sha, sha
+	}
+	id, handled, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
+	switch {
+	case !handled:
+		return nil
+	case status == http.StatusAccepted:
+		return &deploy.ParkedError{ApprovalID: id}
+	case status == http.StatusServiceUnavailable:
+		return fmt.Errorf("%w: %s", deploy.ErrDeferred, strings.TrimSpace(msg))
+	}
+	return errors.New(strings.TrimSpace(msg))
+}
+
 // ReleaseHandlers replays held deploys; cmd/levelrail wires them into a
 // deploy.Releaser.
 func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 	return rt.ownedHandlers(map[string]deploy.ReleaseHandler{
 		deploy.HeldKindGit: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			// A freeze release (status held) skipped the protection gate, so it needs approval now.
+			if a.Status == store.DeployAttemptStatusHeld {
+				if err := rt.parkFreezeReleaseIfProtected(ctx, a, req); err != nil {
+					return err
+				}
+			}
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
 			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
 				ctx = withAdoptedAttempt(ctx, a.ID)

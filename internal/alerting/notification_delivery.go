@@ -46,7 +46,7 @@ func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDeli
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO notification_deliveries (id, channel_id, trigger_reason, success, error, created_at)
 		VALUES (?, ?, ?, ?, ?, ?)
-	`, d.ID, d.ChannelID, d.Trigger, boolToInt(d.Success), secretmask.Mask(d.Error), now)
+	`, d.ID, d.ChannelID, d.Trigger, boolToInt(d.Success), RedactDeliveryError(secretmask.Mask(d.Error)), now)
 	if err != nil {
 		return fmt.Errorf("alerting: record notification delivery %q: %w", d.ID, err)
 	}
@@ -122,6 +122,21 @@ func (db *DB) ListNotificationDeliveries(ctx context.Context, channelID string, 
 		return nil, fmt.Errorf("alerting: iterate notification delivery rows: %w", err)
 	}
 	return out, nil
+}
+
+// maxDeliveryErrorRunes bounds a stored error so one noisy sender cannot bloat history.
+const maxDeliveryErrorRunes = 300
+
+// RedactDeliveryError strips secrets and every URL (webhook addresses carry tokens in path or query) from a send error.
+func RedactDeliveryError(msg string) string {
+	if msg == "" {
+		return ""
+	}
+	msg = urlInText.ReplaceAllString(secretmask.Mask(msg), "[url]")
+	if r := []rune(msg); len(r) > maxDeliveryErrorRunes {
+		msg = string(r[:maxDeliveryErrorRunes])
+	}
+	return msg
 }
 
 // DeliveryRecorder is the narrow surface Engine and DeployDispatcher need

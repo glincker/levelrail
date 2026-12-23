@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
 )
 
@@ -62,12 +64,16 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	return exitOK
 }
 
-// runNodesMove implements "nodes move <app|database> <name> [--to NODE] [--wait]".
+// runNodesMove implements "nodes move <app|database> <name> [--to NODE] [--wait] [--dry-run]".
 func runNodesMove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "project" {
+		return runNodesMoveProject(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes move", "print the move as JSON", stderr)
 	var to string
-	var wait bool
+	var wait, dryRun bool
 	var timeout, interval time.Duration
+	fs.BoolVar(&dryRun, "dry-run", false, "show what the move would do and whether it would be refused, changing nothing")
 	fs.StringVar(&to, "to", "", "target node id (default: the scheduler picks the least loaded eligible node)")
 	fs.BoolVar(&wait, "wait", false, "wait until the move finishes")
 	fs.DurationVar(&timeout, "timeout", 15*time.Minute, "how long --wait waits")
@@ -87,6 +93,9 @@ func runNodesMove(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+	if dryRun {
+		return previewMove(ctx, client, kind, pos[1], to, of, jsonOut, stdout, stderr)
+	}
 	m, err := client.StartMove(ctx, kind, pos[1], to)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("move %s %q: %w", kind, pos[1], err))
@@ -109,6 +118,44 @@ func runNodesMove(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	return exitOK
 }
 
+// previewMove prints the dry run; a refused move exits non-zero.
+func previewMove(ctx context.Context, client *apiclient.Client, kind, name, to string, of outputFlags, jsonOut bool, stdout, stderr io.Writer) int {
+	p, err := client.PreviewMove(ctx, kind, name, to)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview move of %s %q: %w", kind, name, err))
+	}
+	if err := renderResult(stdout, of.Format, of.Query, p, func() { printMovePreview(stdout, p) }); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	if !p.Allowed {
+		return exitAPIError
+	}
+	return exitOK
+}
+
+func printMovePreview(out io.Writer, p apiclient.MovePreview) {
+	_, _ = fmt.Fprintf(out, "dry run: %s %s from %s to %s (nothing changed)\n", p.Kind, p.Resource, nodeLabel(p.FromNodeID), nodeLabel(p.ToNodeID))
+	if !p.Allowed {
+		_, _ = fmt.Fprintf(out, "refused: %s\n", p.Refusal)
+		if p.Retryable {
+			_, _ = fmt.Fprintln(out, "this may clear on its own, for example when the node reconnects")
+		}
+		return
+	}
+	downtime := "no"
+	if p.Downtime {
+		downtime = "yes, stopped while the data is moved"
+	}
+	_, _ = fmt.Fprintf(out, "method: %s\ndowntime: %s\n", strings.ReplaceAll(p.Method, "_", " "), downtime)
+	if len(p.Volumes) > 0 {
+		_, _ = fmt.Fprintf(out, "volumes: %s\n", strings.Join(p.Volumes, ", "))
+	}
+	if p.DataSizeBytes != nil {
+		_, _ = fmt.Fprintf(out, "data size: about %d bytes\n", *p.DataSizeBytes)
+	}
+}
+
 func parseMoveKind(s string, stderr io.Writer, prog string) (string, bool) {
 	switch s {
 	case "app", "apps":
@@ -122,7 +169,9 @@ func parseMoveKind(s string, stderr io.Writer, prog string) (string, bool) {
 
 func printMoveHuman(out io.Writer, m apiclient.NodeMoveResource) {
 	_, _ = fmt.Fprintf(out, "move %s: %s %s from %s to %s: %s (phase %s)\n", m.ID, m.Kind, m.Resource, nodeLabel(m.FromNodeID), nodeLabel(m.ToNodeID), m.Status, m.Phase)
-	if m.Stateful {
+	if m.Method == nodemove.MethodLogical {
+		_, _ = fmt.Fprintf(out, "stateful: the CPU architectures differ, so %s is dumped on the source and restored on the target\n", m.Resource)
+	} else if m.Stateful {
 		_, _ = fmt.Fprintf(out, "stateful: stops on the source, copies %s, then starts on the target\n", strings.Join(m.Volumes, ", "))
 	}
 	for _, s := range m.Steps {
@@ -132,13 +181,42 @@ func printMoveHuman(out io.Writer, m apiclient.NodeMoveResource) {
 		}
 		_, _ = fmt.Fprintln(out, line)
 	}
+	printMoveProgress(out, m)
 	if m.Error != "" {
 		_, _ = fmt.Fprintf(out, "error: %s\n", m.Error)
+	}
+	printSafetyCopies(out, []apiclient.NodeMoveResource{m})
+}
+
+func printMoveProgress(out io.Writer, m apiclient.NodeMoveResource) {
+	p := m.Progress
+	if p == nil {
+		return
+	}
+	line := "copied " + humanBytes(p.BytesCopied)
+	if p.TotalBytes > 0 {
+		line += " of " + humanBytes(p.TotalBytes)
+	}
+	if p.SecondsLeft > 0 {
+		line += ", about " + (time.Duration(p.SecondsLeft) * time.Second).String() + " left"
+	}
+	_, _ = fmt.Fprintf(out, "  %s\n", line)
+}
+
+// printSafetyCopies lists volumes that moves left on purpose, so nobody has to find them by hand.
+func printSafetyCopies(out io.Writer, moves []apiclient.NodeMoveResource) {
+	for _, m := range moves {
+		if m.SafetyCopy != "" {
+			_, _ = fmt.Fprintf(out, "safety copy: volume %s on %s holds the data %s %s had there before move %s\n", m.SafetyCopy, nodeLabel(m.ToNodeID), m.Kind, m.Resource, m.ID)
+		}
 	}
 }
 
 // runNodesMoves implements "nodes moves [--kind K] [--resource NAME] [--status S]".
 func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "cancel" {
+		return runNodesMovesCancel(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes moves", "print moves as JSON", stderr)
 	var kind, resource, status string
 	fs.StringVar(&kind, "kind", "", "app or database")
@@ -163,6 +241,13 @@ func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", m.ID, m.Kind, m.Resource, nodeLabel(m.FromNodeID), nodeLabel(m.ToNodeID), m.Status, m.Phase, m.StartedAt)
 		}
 		_ = tw.Flush()
+		for _, m := range moves {
+			if m.Progress != nil {
+				_, _ = fmt.Fprintf(stdout, "move %s:\n", m.ID)
+				printMoveProgress(stdout, m)
+			}
+		}
+		printSafetyCopies(stdout, moves)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -388,7 +473,7 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 func runNodesConnectivity(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes connectivity", "print the pair matrix as JSON", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "connectivity", "Shows the WireGuard handshake state of every node pair, as each node sees it."))
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "connectivity", "Shows the WireGuard handshake state of every node pair, as each node sees it.\nRTT is the control plane to server round trip, not the latency between two servers."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -402,9 +487,16 @@ func runNodesConnectivity(prog string, args []string, stdout, stderr io.Writer, 
 	bad := false
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "A\tB\tSTATUS\tA->B\tB->A\tHINT")
+		rtt := map[string]string{}
+		for _, n := range res.Nodes {
+			if n.ControlRTTMS != nil {
+				rtt[n.ID] = fmt.Sprintf("%.1fms", *n.ControlRTTMS)
+			}
+		}
+		_, _ = fmt.Fprintln(tw, "A\tB\tSTATUS\tA->B\tB->A\tRTT A\tRTT B\tHINT")
 		for _, p := range res.Pairs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", p.A, p.B, p.Status, p.AToB.State, p.BToA.State, p.Hint)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.A, p.B, p.Status, p.AToB.State, p.BToA.State,
+				cmp.Or(rtt[p.A], "-"), cmp.Or(rtt[p.B], "-"), p.Hint)
 		}
 		_ = tw.Flush()
 		for _, n := range res.Nodes {
@@ -446,8 +538,8 @@ func nodesAddUsage(prog string) string {
 }
 
 func nodesMoveUsage(prog string) string {
-	return nodesSimpleUsage(prog, "move <app|database> <name> [--to NODE-ID] [--wait]",
-		"Moves an app or database to another node. A stateless app starts on the target, is\nverified ready, then stops on the source. An app with volumes, or a database, stops,\nhas its volumes copied, then starts on the target. A target that never becomes ready\nrolls the move back. --wait exits non-zero when the move fails or rolls back.\n--timeout DURATION bounds how long --wait waits (default 15m); --poll-interval DURATION sets how often it polls (default 2s).")
+	return nodesSimpleUsage(prog, "move <app|database> <name> [--to NODE-ID] [--wait] [--dry-run]",
+		"Moves an app or database to another node. A stateless app starts on the target, is\nverified ready, then stops on the source. An app with volumes, or a database, stops,\nhas its volumes copied, then starts on the target. A target that never becomes ready\nrolls the move back. --dry-run only reports the method, downtime, data size and any\nrefusal, and exits non-zero when the move would be refused. --wait exits non-zero when the move fails or rolls back.\n--timeout DURATION bounds how long --wait waits (default 15m); --poll-interval DURATION sets how often it polls (default 2s).\nA whole project moves with \"nodes move project <id> --to NODE-ID\".")
 }
 
 func nodesSimpleUsage(prog, synopsis, about string) string {

@@ -34,7 +34,9 @@ const (
 // MFAConfig is the TOTP and passkey policy applied when AreaMFA is active.
 type MFAConfig struct {
 	// DashboardURL is the canonical public URL the RP ID and origin derive from.
-	DashboardURL            string
+	DashboardURL string
+	// LiveDashboardURL, when set, replaces DashboardURL for passkeys and is read per ceremony.
+	LiveDashboardURL        func(ctx context.Context) (string, error)
 	RPID                    string
 	RPOrigins               []string
 	RPDisplayName           string
@@ -132,21 +134,10 @@ func appendUnique(list []string, v string) []string {
 	return append(list, v)
 }
 
-// applyMFA mutates tcfg for MFA: WebAuthn relying party and MFA lockout policy.
+// applyMFA sets the MFA lockout policy on tcfg. Passkeys run on passkeyHost, so the
+// main instance never holds a relying party that could go stale.
 func applyMFA(tcfg *theauth.Config, cfg Config) {
 	m := MFAConfigFromEnv(cfg.MFA)
-	if m.RPDisplayName == "" {
-		m.RPDisplayName = cfg.TOTPIssuer
-	}
-	if m.RPID != "" && len(m.RPOrigins) > 0 {
-		tcfg.WebAuthn = &theauth.WebAuthnConfig{
-			RPID:                    m.RPID,
-			RPDisplayName:           m.RPDisplayName,
-			RPOrigins:               m.RPOrigins,
-			RequireUserVerification: m.RequireUserVerification,
-			CloneWarning:            m.CloneWarning,
-		}
-	}
 	// The sessions config usually builds LoginThrottle first, so set the MFA fields on it too.
 	if tcfg.LoginThrottle == nil {
 		tcfg.LoginThrottle = &theauth.LoginThrottleConfig{}

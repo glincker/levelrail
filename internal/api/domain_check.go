@@ -265,19 +265,26 @@ type resolverResult struct {
 // the local stub and its negative cache.
 func queryPublicResolvers(ctx context.Context, host string) []resolverResult {
 	servers := dnsinspect.PublicResolvers()
-	out := make([]resolverResult, 0, len(servers))
-	for _, server := range servers {
-		got, err := lookupVia(ctx, server, host)
-		rr := resolverResult{Name: strings.TrimSuffix(server, ":53"), Addresses: got}
-		if err != nil {
-			rr.Error = "no answer"
-			var dnsErr *net.DNSError
-			if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
-				rr.Error = "not found"
+	out := make([]resolverResult, len(servers))
+	// Parallel: one slow resolver must not add its timeout to every other answer.
+	var wg sync.WaitGroup
+	for i, server := range servers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			got, err := lookupVia(ctx, server, host)
+			rr := resolverResult{Name: strings.TrimSuffix(server, ":53"), Addresses: got}
+			if err != nil {
+				rr.Error = "no answer"
+				var dnsErr *net.DNSError
+				if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
+					rr.Error = "not found"
+				}
 			}
-		}
-		out = append(out, rr)
+			out[i] = rr
+		}()
 	}
+	wg.Wait()
 	return out
 }
 
@@ -293,9 +300,13 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 
 	result, cached := rt.domainChecks.get(domain)
 	if !cached || refresh {
-		lookupCtx, cancel := context.WithTimeout(ctx, domainCheckLookupTimeout)
-		hosts, err := rt.lookupHost(lookupCtx, wildcardProbeHost(domain))
-		cancel()
+		var hosts []string
+		err := errors.New("reserved test domain")
+		if !reservedTestDomain(domain) {
+			lookupCtx, cancel := context.WithTimeout(ctx, domainCheckLookupTimeout)
+			hosts, err = rt.lookupHost(lookupCtx, wildcardProbeHost(domain))
+			cancel()
+		}
 		result = domainCheckResult{resolvedHosts: hosts, resolved: err == nil && len(hosts) > 0, at: time.Now()}
 		rt.domainChecks.set(domain, result)
 	}
@@ -349,7 +360,12 @@ func (rt *Router) runDomainCheckOpts(ctx context.Context, domain, expectedHost s
 	}
 	pubCtx, cancel := context.WithTimeout(ctx, 2*domainCheckLookupTimeout)
 	defer cancel()
-	for _, rr := range lookup(pubCtx, wildcardProbeHost(domain)) {
+	var public []resolverResult
+	// Reserved test names never exist in public DNS, so asking resolvers only costs time.
+	if !reservedTestDomain(domain) {
+		public = lookup(pubCtx, wildcardProbeHost(domain))
+	}
+	for _, rr := range public {
 		resp.Resolvers = append(resp.Resolvers, rr)
 		if hostsOverlap(rr.Addresses, expected) {
 			resp.Status = domainCheckStatusPropagating
@@ -401,4 +417,15 @@ func (rt *Router) handleDomainDNSCheck(w http.ResponseWriter, r *http.Request) {
 	resp := rt.runDomainCheckOpts(r.Context(), domain, expectedHost, inferred, refresh)
 	rt.enrichDomainCheck(r.Context(), &resp)
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// reservedTestDomain reports RFC 6761 names that no public resolver can answer.
+func reservedTestDomain(domain string) bool {
+	d := strings.TrimSuffix(strings.ToLower(domain), ".")
+	for _, tld := range []string{"invalid", "test", "example", "localhost"} {
+		if d == tld || strings.HasSuffix(d, "."+tld) {
+			return true
+		}
+	}
+	return false
 }

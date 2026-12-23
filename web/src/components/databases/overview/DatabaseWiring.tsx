@@ -30,6 +30,7 @@ import { useBackupHistory } from '../../../queries/backupHistory'
 import type { DatabaseResource } from '../../../types/databaseDetail'
 import type { ReconcileCondition } from '../../../types/deploy'
 import { Edge, Spine, StatusDot, WireCard } from './WiringRow'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ConnectDialog = lazy(() =>
   import('../ConnectDialog').then((m) => ({ default: m.ConnectDialog })),
@@ -170,6 +171,7 @@ export function DatabaseWiring({
                         {l.app}
                       </Link>
                       <span className="truncate font-mono text-muted-foreground">
+                        <ClipReveal text={l.env_var} />
                         {l.env_var}
                       </span>
                     </li>
@@ -185,7 +187,10 @@ export function DatabaseWiring({
             <div className="flex items-center gap-2">
               <EngineMark engine={database.engine} className="size-6" />
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-sm font-semibold">{name}</h3>
+                <h3 className="truncate text-sm font-semibold">
+                  <ClipReveal text={name} />
+                  {name}
+                </h3>
                 <p className="truncate text-xs text-muted-foreground">
                   {database.engine} {database.version}
                 </p>

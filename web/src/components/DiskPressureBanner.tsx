@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { assessDiskPressure } from '../lib/diskPressure'
 import { formatBytes } from '../lib/format'
+import { useDiskFloors } from '../queries/diskFloors'
 import { useDockerHealthPoll } from '../queries/systemStatus'
 import { useFixForCheck } from '../queries/fixit'
 import { FixAction } from './fixit/FixAction'
@@ -21,9 +22,10 @@ const CleanUpDockerDialog = lazy(() =>
 
 export function DiskPressureBanner() {
   const { data } = useDockerHealthPoll()
+  const floors = useDiskFloors()
   const diskFix = useFixForCheck('disk_space')
   const [dismissedLevel, setDismissedLevel] = useState<string>()
-  const pressure = data ? assessDiskPressure(data) : undefined
+  const pressure = data ? assessDiskPressure(data, floors) : undefined
 
   if (!pressure || pressure.level === 'ok') {
     return null

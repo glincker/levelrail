@@ -5,7 +5,7 @@ import {
   presetById,
 } from './emailProviderPresets'
 import { defaultProviderValues, emailProviderSchema } from './emailProviderForm'
-import settingsEn from '../../locales/en/settings.json'
+import settingsEn from '../../locales/en/settingsEmail.json'
 
 describe('email provider presets', () => {
   it('maps every preset to a backend the API accepts', () => {

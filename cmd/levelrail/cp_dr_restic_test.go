@@ -9,7 +9,7 @@ import (
 
 func TestEscrowCarriesRepositoryPasswords(t *testing.T) {
 	read := escrowMaterialReader("", t.TempDir(), func(string) string { return "mk" },
-		func() ([]byte, error) { return []byte(`[{"password":"pw"}]`), nil })
+		func() ([]byte, error) { return []byte(`[{"password":"pw"}]`), nil }, nil)
 	got, err := read()
 	if err != nil {
 		t.Fatal(err)

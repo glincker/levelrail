@@ -10,6 +10,7 @@ import {
   useMailSuppressions,
   useRemoveMailSuppression,
 } from '../../queries/mail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const VISIBLE = 50
 
@@ -80,7 +81,11 @@ export function SuppressionCard() {
                 className="flex items-center justify-between gap-2 px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm">{s.email}</p>
+                  <TruncatedText
+                    as="p"
+                    text={s.email}
+                    className="truncate text-sm"
+                  />
                   <p className="text-xs text-muted-foreground">{s.reason}</p>
                 </div>
                 <Button

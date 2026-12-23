@@ -54,5 +54,13 @@
   "error": {
     "title": "无法加载更新",
     "retry": "重试"
+  },
+  "checkNow": "刷新",
+  "checking": "刷新中",
+  "learnMore": "了解更多",
+  "upToDate": {
+    "title": "全部已是最新",
+    "description": "没有待更新的项目。",
+    "checked": "全部已是最新。上次检查 {{when}}。"
   }
 }

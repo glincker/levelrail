@@ -123,9 +123,16 @@ func (c *Client) ProbeExternalDatabase(ctx context.Context, name string) (Extern
 // DeleteExternalDatabase calls DELETE /api/v1/external-databases/{name}. It
 // removes only the local record; the remote database is untouched.
 func (c *Client) DeleteExternalDatabase(ctx context.Context, name string, force bool) error {
+	_, err := c.DeleteExternalDatabaseDetaching(ctx, name, force)
+	return err
+}
+
+// DeleteExternalDatabaseDetaching also returns what a forced delete detached.
+func (c *Client) DeleteExternalDatabaseDetaching(ctx context.Context, name string, force bool) (DatabaseDetach, error) {
 	path := externalDatabasesPath + "/" + PathEscape(name)
 	if force {
 		path += "?force=true"
 	}
-	return c.del(ctx, path)
+	h, err := c.doHeaders(ctx, http.MethodDelete, path, nil, nil)
+	return databaseDetach(h), err
 }

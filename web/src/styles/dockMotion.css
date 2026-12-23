@@ -1,0 +1,90 @@
+/* Icon-only motion for the dashboard action dock; the buttons themselves never move. */
+@media (prefers-reduced-motion: no-preference) {
+  .action-dock [data-motion]:is(:hover, :focus-visible) > svg {
+    transform-origin: 50% 50%;
+  }
+
+  .action-dock
+    [data-motion='git']:is(:hover, :focus-visible)
+    > svg
+    > path[stroke='currentColor'] {
+    stroke-dasharray: 20;
+    animation: dock-draw 0.6s ease-out;
+  }
+
+  .action-dock [data-motion='template']:is(:hover, :focus-visible) > svg {
+    animation: dock-tilt 0.6s ease-in-out;
+  }
+
+  .action-dock [data-motion='compose']:is(:hover, :focus-visible) > svg > g {
+    animation: dock-lift 0.6s ease-in-out;
+  }
+
+  .action-dock [data-motion='compose']:is(:hover, :focus-visible) > svg > path {
+    animation: dock-drop 0.6s ease-in-out;
+  }
+
+  .action-dock [data-motion='bell']:is(:hover, :focus-visible) > svg {
+    transform-origin: 50% 12%;
+    animation: dock-swing 0.8s ease-in-out;
+  }
+
+  .action-dock
+    [data-motion='arc']:is(:hover, :focus-visible)
+    [role='progressbar']
+    circle
+    + circle {
+    animation: dock-arc 0.7s ease-out;
+  }
+}
+
+@keyframes dock-draw {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dock-tilt {
+  35% {
+    transform: rotate(-14deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes dock-lift {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes dock-drop {
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes dock-swing {
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes dock-arc {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}

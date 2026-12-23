@@ -30,8 +30,7 @@
     "failing_one": "{{count}} failing check",
     "failing_other": "{{count}} failing checks",
     "warning_one": "{{count}} warning",
-    "warning_other": "{{count}} warnings",
-    "allPassing": "All checks pass"
+    "warning_other": "{{count}} warnings"
   },
   "health": {
     "summary": "Health summary",

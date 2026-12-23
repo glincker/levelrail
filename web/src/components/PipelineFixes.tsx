@@ -10,6 +10,7 @@ import {
   type PipelineFix,
 } from '../queries/pipelineUx'
 import type { PipelineRun } from '../types/pipelines'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const AUTO_KINDS = ['add_retries', 'raise_timeout', 'raise_memory']
 
@@ -115,10 +116,8 @@ export function PipelineFixes({ app, run }: { app: string; run: PipelineRun }) {
                 <p className="text-foreground">
                   {t(`fixes.code.${fix.code}`, { defaultValue: fix.hint })}
                 </p>
-                <p
-                  className="truncate text-xs text-muted-foreground"
-                  title={fix.match}
-                >
+                <p className="truncate text-xs text-muted-foreground">
+                  <ClipReveal text={fix.match} />
                   {t('fixes.job', { job: fix.job })}: {fix.match}
                 </p>
               </div>

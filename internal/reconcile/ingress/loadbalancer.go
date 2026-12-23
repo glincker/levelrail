@@ -37,10 +37,6 @@ type NodeUpstreamResolver interface {
 
 const localUpstreamHost = "127.0.0.1"
 
-// DefaultAdminListen is where this controller binds Caddy's admin API unless
-// WithAdminListen overrides it.
-const DefaultAdminListen = defaultAdminListen
-
 // WithLoadBalancers turns on per-service load balancing. reg receives every
 // applied observation and may be shared with the API.
 func WithLoadBalancers(src LoadBalancerSource, reg *loadbalancer.Registry) Option {
@@ -202,7 +198,7 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 		remote, h, err := c.nodeUpstreams.UpstreamHost(ctx, svc.NodeID)
 		if err != nil {
 			c.logger.WarnContext(ctx, "ingress: resolving node for load balancer upstreams failed", slog.String("service", svc.Name), slog.String("node", svc.NodeID), slog.String("error", err.Error()))
-			return nil
+			return c.lastPool(svc)
 		}
 		rt, host = remote, h
 	}
@@ -213,6 +209,7 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 	}
 	current := make(map[string]bool, replicas)
 	var out []loadbalancer.UpstreamObservation
+	unanswered := false
 	for i := 0; i < replicas; i++ {
 		name := application.ReplicaContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce, i)
 		current[name] = true
@@ -232,6 +229,7 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 		case err != nil:
 			c.logger.WarnContext(ctx, "ingress: inspecting replica for load balancer failed", slog.String("service", svc.Name), slog.String("container", name), slog.String("error", err.Error()))
 			u.Note = "inspect failed"
+			unanswered = true
 		case state == nil:
 			u.Note = "not created yet"
 		default:
@@ -244,10 +242,22 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 		out = append(out, u)
 	}
 
-	if anyRunning(out) {
-		return out
+	if !anyRunning(out) {
+		out = append(out, c.previousReleaseUpstreams(ctx, rt, host, svc, current, len(out))...)
 	}
-	return append(out, c.previousReleaseUpstreams(ctx, rt, host, svc, current, len(out))...)
+	switch {
+	case svc.NodeID == "":
+	case anyRunning(out):
+		c.rememberPool(svc, out)
+	case unanswered:
+		if last := c.lastPool(svc); last != nil {
+			return last
+		}
+	default:
+		// The node answered and nothing runs, so the old ports may now be another app's.
+		c.remoteDials.pools.Delete(svc.Name)
+	}
+	return out
 }
 
 // replicaNode is the node that runs replica i. A service without a spread plan keeps every replica on NodeID.

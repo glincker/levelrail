@@ -64,5 +64,5 @@ func (s *bootState) startDBGrowth() {
 			c := rs.DBGrowth(context.Background())
 			return dbgrowth.Config{Interval: c.Interval, Retention: c.Retention, MaxObjects: c.MaxObjects, MaxDatabases: c.MaxDatabases, Timeout: c.Timeout}
 		}, s.logger)
-	go sm.Run(s.ctx)
+	startWhenUsed(s.ctx, s.logger, "db growth", anyRows(s.db.ListDesiredDatabases), func() { go sm.Run(s.ctx) })
 }

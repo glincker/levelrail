@@ -5,6 +5,7 @@ import { RelativeTime } from '../kit/RelativeTime'
 import { providerAccounts } from '../../lib/providerConnectionState'
 import { ProviderAccountsList } from './ProviderAccountsList'
 import type { SectionProps } from './sections'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Rail summary shown once a credential exists. Status itself lives in the
 // header pill, so this card only says who connected it and how to change it.
@@ -36,17 +37,21 @@ export function ProviderConnectionSection({
           {resource.label ? (
             <div className="flex gap-1.5">
               <dt>{t('connection.credential')}</dt>
-              <dd className="min-w-0 truncate font-medium text-foreground">
-                {resource.label}
-              </dd>
+              <TruncatedText
+                as="dd"
+                text={resource.label}
+                className="min-w-0 truncate font-medium text-foreground"
+              />
             </div>
           ) : null}
           {resource.connected_by ? (
             <div className="flex gap-1.5">
               <dt>{t('connection.by')}</dt>
-              <dd className="min-w-0 truncate text-foreground">
-                {resource.connected_by}
-              </dd>
+              <TruncatedText
+                as="dd"
+                text={resource.connected_by}
+                className="min-w-0 truncate text-foreground"
+              />
             </div>
           ) : null}
           {resource.last_tested_at ? (

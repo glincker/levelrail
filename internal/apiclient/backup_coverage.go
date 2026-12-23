@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 )
@@ -138,11 +139,29 @@ type ReclaimOrphanResponse struct {
 // delete_data=true: the data volumes are destroyed with the database. The
 // server requires confirm to equal name.
 func (c *Client) DeleteDatabaseAndData(ctx context.Context, name string, force bool) error {
+	_, err := c.DeleteDatabaseAndDataDetaching(ctx, name, force)
+	return err
+}
+
+// DeleteDatabaseAndDataDetaching also returns what a forced delete detached.
+func (c *Client) DeleteDatabaseAndDataDetaching(ctx context.Context, name string, force bool) (DatabaseDetach, error) {
 	q := url.Values{"delete_data": {"true"}, "confirm": {name}}
 	if force {
 		q.Set("force", "true")
 	}
-	return c.del(ctx, "/api/v1/databases/"+PathEscape(name)+"?"+q.Encode())
+	var body struct {
+		Status  string `json:"status"`
+		Message string `json:"message"`
+	}
+	h, err := c.doHeaders(ctx, http.MethodDelete, "/api/v1/databases/"+PathEscape(name)+"?"+q.Encode(), nil, &body)
+	if err != nil {
+		return DatabaseDetach{}, err
+	}
+	// The record is gone but the data is not, which a caller must not read as success.
+	if body.Status == "data_kept" || body.Status == "teardown_pending" {
+		return databaseDetach(h), errors.New(body.Message)
+	}
+	return databaseDetach(h), nil
 }
 
 // DeleteAppAndData is DeleteAppResult with delete_data=true: the app's
@@ -166,7 +185,8 @@ func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppO
 		Message string `json:"message"`
 		Error   string `json:"error"`
 
-		WillNotRestore []string `json:"will_not_restore"`
+		WillNotRestore []string     `json:"will_not_restore"`
+		VolumesKept    []KeptVolume `json:"volumes_kept"`
 	}
 	q := url.Values{}
 	if opts.DeleteData {
@@ -183,7 +203,7 @@ func (c *Client) DeleteAppWith(ctx context.Context, name string, opts DeleteAppO
 	if err := c.do(ctx, http.MethodDelete, path, nil, &body); err != nil {
 		return DeleteAppResult{}, err
 	}
-	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore}, nil
+	return DeleteAppResult{Pending: body.Status == "teardown_pending", Message: body.Message, Error: body.Error, WillNotRestore: body.WillNotRestore, VolumesKept: body.VolumesKept}, nil
 }
 
 // BackupCoverage calls GET /api/v1/backups/coverage.

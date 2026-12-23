@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -65,7 +66,7 @@ export function RevealCredentialCard({
 
   const copy = () => {
     if (!password) return
-    void navigator.clipboard.writeText(password).then(() => {
+    void copyText(password, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     })
@@ -92,7 +93,7 @@ export function RevealCredentialCard({
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 pb-3">
         {password ? (
           <>
             <div className="flex items-start gap-2">

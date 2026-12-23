@@ -181,6 +181,7 @@
     },
     "missingTitle": "必填变量为空",
     "missingBody": "请返回并填写：{{keys}}",
+    "fix": "修复",
     "deploy": "部署",
     "deploying": "正在创建并部署...",
     "failed": {
@@ -332,6 +333,7 @@
       "noProject": "无项目",
       "environment": "环境",
       "noEnvironment": "无环境",
+      "deploysTo": "部署到 {{name}}",
       "protectedEnv": "{{name}}（受保护，此处不可用）",
       "deploy": "开始每个应用的首次构建",
       "columns": {

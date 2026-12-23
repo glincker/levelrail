@@ -83,7 +83,8 @@
     "requests": "Anfragen",
     "errorRate": "Fehlgeschlagene Anfragen",
     "noTraffic": "Noch keine Besucher",
-    "deploys24h": "Updates in den letzten 24 Stunden",
+    "deploys24h": "Updates, 24 Std.",
+    "gpus": "GPUs",
     "nodesOnline": "Server online",
     "lastHour": "Letzte Stunde, alle Apps.",
     "addDomain": "Domain hinzufügen",
@@ -133,7 +134,9 @@
     "viewAll_other": "Alle {{count}} anzeigen",
     "showLess": "Weniger anzeigen",
     "databasesLine_one": "{{count}} Datenbank",
-    "databasesLine_other": "{{count}} Datenbanken"
+    "databasesLine_other": "{{count}} Datenbanken",
+    "serversLine_one": "{{count}} Server",
+    "serversLine_other": "{{count}} Server"
   },
   "recommendations": {
     "line_one": "{{count}} Empfehlung",
@@ -162,16 +165,7 @@
     "title": "Empfohlene nächste Schritte",
     "seeAll": "Statusseite",
     "continue": "Fortfahren",
-    "setupProgress": "Einrichtung zu {{percent}}% bereit",
-    "quiet": "Nichts braucht Ihre Aufmerksamkeit. {{running}} von {{total}} Apps laufen, {{deploys}} Updates in den letzten 24 Stunden.",
-    "group": {
-      "copy_one": "Datenkopie bei {{count}} Datenbank fehlgeschlagen",
-      "copy_other": "Datenkopie bei {{count}} Datenbanken fehlgeschlagen",
-      "show_one": "{{count}} anzeigen",
-      "show_other": "Alle {{count}} anzeigen",
-      "hide": "Ausblenden"
-    },
-    "review": "Prüfen"
+    "setupProgress": "Einrichtung zu {{percent}}% bereit"
   },
   "deploys": {
     "title": "Letzte Deploys",
@@ -194,8 +188,8 @@
     "unchecked": "Nicht alles konnte geprüft werden, Zustand unbekannt",
     "nodeOffline_one": "Node {{names}} ist offline",
     "nodeOffline_other": "{{count}} Nodes offline: {{names}}",
-    "nodeOfflineSince": "seit",
-    "nodeOfflineView": "Node anzeigen",
+    "nodeOfflineMoreLabel_one": "{{count}} weiterer Node offline, Nodes öffnen",
+    "nodeOfflineMoreLabel_other": "{{count}} weitere Nodes offline, Nodes öffnen",
     "ok_one": "Alle {{count}} App in Ordnung",
     "ok_other": "Alle {{count}} Apps in Ordnung",
     "issues_one": "{{count}} Sache erfordert Aufmerksamkeit",
@@ -232,7 +226,7 @@
     "open": "{{domain}} öffnen"
   },
   "widgets": {
-    "attention": "Braucht Sie",
+    "attention": "Empfohlene nächste Schritte",
     "apps": "Apps",
     "activity": "Letzte Deploys",
     "fleet": "Flotte",
@@ -302,18 +296,21 @@
     "hiddenSuffix": "{{name}} (ausgeblendet)",
     "addTitle": "Neues Dashboard",
     "addDescription": "Beginnen Sie mit einem fertigen Dashboard oder einem leeren.",
-    "empty": "Leeres Dashboard",
+    "empty": "Leer",
     "metricsNote": "Flottenweite Summen. Passen Sie es an, um eine eigene Kopie zu erstellen.",
     "customize": "Anpassen",
     "emptyName": "Unbenanntes Dashboard",
     "metricsEmptyTitle": "Noch keine Metriken",
     "metricsEmptyBody": "Metriken erscheinen, sobald Ihre erste App läuft. Deployen Sie eine, um hier CPU, Speicher und Traffic zu sehen.",
-    "metricsEmptyAction": "Ihre erste App deployen"
+    "metricsEmptyAction": "Ihre erste App deployen",
+    "actions": "Aktionen für {{name}}",
+    "add": "Neues Board",
+    "moveLeft": "Nach links verschieben",
+    "moveRight": "Nach rechts verschieben",
+    "hide": "Tab ausblenden",
+    "emptyHint": "Leer beginnen und Widgets hinzufügen."
   },
   "manage": {
-    "label": "Verwalten",
-    "new": "Neues Board",
-    "starter": "Neu aus einer Vorlage",
     "import": "YAML oder JSON importieren",
     "importFile": "Dashboard-JSON-Datei",
     "edit": "Board bearbeiten",
@@ -336,7 +333,8 @@
     "importSubmit": "Import",
     "importUrl": "Oder von einer https-Adresse laden",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "Laden"
+    "importFetch": "Laden",
+    "importHint": "Einfügen, Datei wählen oder Link laden."
   },
   "updateStrip": {
     "label": "Update verfügbar",
@@ -471,5 +469,129 @@
     "view": "Schlafende Apps ansehen",
     "suggestions_one": "{{count}} inaktive App prüfen",
     "suggestions_other": "{{count}} inaktive Apps prüfen"
+  },
+  "updateCard": {
+    "label": "Update verfügbar",
+    "checking": "Prüfung läuft",
+    "ready": "Bereit zum Upgrade",
+    "warnings": "Warnungen: {{count}}",
+    "blocked": "Blockiert: {{reason}}",
+    "blockedGeneric": "Blockiert: Die Update-Prüfung hat ein Problem gefunden",
+    "backupAge": "Letztes Backup {{age}}",
+    "noBackup": "Noch kein Backup",
+    "disabledReason": "Zuerst die Blockade beheben",
+    "upgrade": "Upgrade"
+  },
+  "greeting": {
+    "morning": "Guten Morgen, {{name}}",
+    "afternoon": "Guten Tag, {{name}}",
+    "evening": "Guten Abend, {{name}}",
+    "late": "Noch spät am Werk, {{name}}",
+    "morningPlain": "Guten Morgen",
+    "afternoonPlain": "Guten Tag",
+    "eveningPlain": "Guten Abend",
+    "latePlain": "Noch spät am Werk",
+    "failing_one": "{{count}} App schlägt fehl",
+    "failing_other": "{{count}} Apps schlagen fehl",
+    "disk": "Datenträger zu {{percent}} % belegt",
+    "backups_one": "{{count}} Ressource braucht eine Backup-Prüfung",
+    "backups_other": "{{count}} Ressourcen brauchen eine Backup-Prüfung",
+    "more_one": "und {{count}} weiteres",
+    "more_other": "und {{count}} weitere",
+    "running_one": "{{running}} von {{count}} App läuft",
+    "running_other": "{{running}} von {{count}} Apps laufen",
+    "deploys_one": "{{count}} Deployment heute",
+    "deploys_other": "{{count}} Deployments heute",
+    "updatedNow": "Gerade aktualisiert",
+    "updatedAgo_one": "Vor {{count}} Minute aktualisiert",
+    "updatedAgo_other": "Vor {{count}} Minuten aktualisiert",
+    "namePrompt": "Wie sollen wir dich nennen?",
+    "nameSave": "Speichern",
+    "nameDismiss": "Nicht jetzt"
+  },
+  "problems": {
+    "critical": "Kritisch",
+    "warning": "Warnung",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "Protokolle von {{name}} öffnen",
+    "details": "Details: {{title}}",
+    "output": "Serverausgabe",
+    "headline": {
+      "appStart": "{{name}} kann nicht starten",
+      "appFailing": "{{name}} schlägt fehl",
+      "updateFailed": "Die letzte Aktualisierung von {{name}} ist fehlgeschlagen",
+      "copy_one": "Eine Datenkopie ist fehlgeschlagen",
+      "copy_other": "Datenkopien sind bei {{count}} Datenbanken fehlgeschlagen",
+      "portTaken": "Port {{port}} ist belegt",
+      "runtime": "Container-Laufzeit nur eingeschränkt unterstützt",
+      "diskFull": "Speicherplatz fast voll",
+      "diskLow": "Wenig Speicherplatz",
+      "check": "{{name}} sollte geprüft werden",
+      "backup_one": "{{count}} Ressource ist nicht gesichert",
+      "backup_other": "{{count}} Ressourcen sind nicht gesichert",
+      "tokens": "Abgelaufene API-Tokens werden noch verwendet",
+      "capacity": "{{name}} wird knapp an Platz",
+      "plain": "{{name}}",
+      "generic": "{{name}} braucht Aufmerksamkeit"
+    },
+    "why": {
+      "nameTaken": "Ein älterer Container verwendet bereits seinen Namen.",
+      "portTaken": "Ein anderes Programm belegt den benötigten Port.",
+      "disk": "Die Festplatte ist voll.",
+      "memory": "Der Arbeitsspeicher ging aus.",
+      "image": "Das Image konnte nicht heruntergeladen werden.",
+      "permission": "Ein benötigter Zugriff wurde nicht erlaubt.",
+      "refused": "Eine benötigte Verbindung kam nicht zustande.",
+      "timeout": "Die Antwort hat zu lange gedauert.",
+      "exit": "Es wurde mit einem Fehler beendet.",
+      "unknown": "Es wurde ein Problem gemeldet. Die vollständige Ausgabe steht in den Details.",
+      "copy": "Die Daten wurden nicht übertragen.",
+      "port": "Ein anderes Programm nutzt ihn, sichere Seiten laden womöglich nicht.",
+      "runtime": "Gut für die Entwicklung, nicht für Produktivserver.",
+      "check": "Eine Einrichtungsprüfung ist nicht bestanden.",
+      "backup": "Bei einem Serverausfall ließe sich nichts wiederherstellen.",
+      "tokens": "Ein Client kann ausfallen, bis Sie sie ersetzen.",
+      "capacity": "Freier Speicher oder Arbeitsspeicher ist knapp.",
+      "node": "Der Server meldet sich nicht mehr.",
+      "cert": "Besucher sehen womöglich eine Sicherheitswarnung.",
+      "generic": "Die Meldung des Servers steht in den Details."
+    },
+    "action": {
+      "recreate": "Mit neuem Container neu starten",
+      "restart": "Neu starten",
+      "rollback": "Zurücksetzen",
+      "redeploy": "Neu bereitstellen",
+      "cleanup": "Speicher freigeben",
+      "seeCheck": "Prüfung ansehen",
+      "backup": "Backups einrichten",
+      "review": "Prüfen",
+      "retryCopy": "Kopie wiederholen"
+    }
+  },
+  "rail": {
+    "allRunning_one": "{{count}} App läuft",
+    "allRunning_other": "Alle {{count}} Apps laufen",
+    "problems": "Braucht Sie"
+  },
+  "dock": {
+    "label": "Aktionen der Übersicht",
+    "git": "Git",
+    "template": "Vorlage",
+    "compose": "Compose",
+    "more": "Weitere Optionen",
+    "showGuide": "Einrichtungshilfe anzeigen",
+    "hideTrack": "Übersicht ausblenden",
+    "showTrack": "Übersicht anzeigen",
+    "hideHero": "Begrüßung ausblenden",
+    "showHero": "Begrüßung anzeigen"
+  },
+  "runningSummary": {
+    "label": "Läuft gerade",
+    "apps_one": "{{count}} App läuft",
+    "apps_other": "{{count}} Apps laufen",
+    "databases_one": "{{count}} Datenbank in Ordnung",
+    "databases_other": "{{count}} Datenbanken in Ordnung",
+    "servers_one": "{{count}} Server online",
+    "servers_other": "{{count}} Server online"
   }
 }

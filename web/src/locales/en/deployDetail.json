@@ -417,7 +417,6 @@
   "runActions": {
     "cancel": "Cancel build",
     "cancelWhy": "Stops the build in progress.",
-    "cancelOff": "Only a running or queued deploy can be canceled.",
     "redeploy": "Redeploy",
     "retry": "Retry",
     "redeployWhy": "Starts a new deploy of this image.",

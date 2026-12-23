@@ -261,8 +261,8 @@ volumes:
 			DocumentationURL:       "https://docs.nodebb.org/",
 			RecommendedMemoryBytes: 536870912, // 512Mi
 			// No curl/wget in this image; a raw /dev/tcp connect is the
-			// documented check, so it has no HTTP-probe translation here
-			// (see catalog_test.go's tcpOnlyTemplates). The setup.json this
+			// documented check, which the engine turns into a TCP probe
+			// on the published port. The setup.json this
 			// writes at container start is NodeBB's own documented
 			// non-interactive config path; $POSTGRES_PASSWORD is this
 			// service's own real env var (set below), expanded by the

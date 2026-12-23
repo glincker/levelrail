@@ -61,5 +61,161 @@
     "accounts_one": "{{count}} Konto",
     "accounts_other": "{{count}} Konten",
     "manage": "Verwalten"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "Kennzahlen des Anbieters",
+      "active": "Aktive {{servers}}",
+      "burn": "Kosten pro Stunde",
+      "committed": "In diesem Zeitraum gebunden",
+      "budget": "Budget genutzt",
+      "noBudget": "Kein Budget",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Budget {{state}}"
+    },
+    "budget": {
+      "ok": "im Limit",
+      "warning": "nahe am Limit",
+      "blocked": "gesperrt"
+    },
+    "serverState": {
+      "active": "Aktiv",
+      "deleted": "Gelöscht",
+      "unknown_outcome": "Ergebnis unbekannt",
+      "running": "Läuft",
+      "creating": "Wird erstellt",
+      "failed": "Fehlgeschlagen",
+      "released": "Freigegeben"
+    },
+    "row": {
+      "meta": "{{actor}}, {{when}}",
+      "system": "System",
+      "counts": "Zählt im Budget",
+      "unknownOutcome": "Der Anbieter hat {{server}} nicht bestätigt. Prüfe die Anbieter-Konsole, es könnte noch abgerechnet werden."
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "Noch keine {{servers}}",
+      "emptyBody": "Füge {{server}} hinzu, dann erscheint er hier mit Preis und Budgetwirkung.",
+      "more": "Mehr laden"
+    },
+    "activity": {
+      "title": "Aktivität",
+      "empty": "Noch nichts passiert.",
+      "unknown": "unbekannt"
+    },
+    "conn": {
+      "notConnected": "Nicht verbunden",
+      "invalid": "Zugangsdaten ungültig",
+      "ok": "Verbunden",
+      "unknown": "Noch nicht geprüft"
+    },
+    "menu": {
+      "label": "Anbieteraktionen",
+      "rotate": "Zugangsdaten rotieren",
+      "update": "Plugin aktualisieren",
+      "disconnect": "Trennen",
+      "uninstall": "Plugin deinstallieren"
+    },
+    "header": {
+      "label": "Überblick {{name}}",
+      "version": "v{{v}}",
+      "signed": "Signiert",
+      "update": "Update verfügbar",
+      "docs": "Doku",
+      "console": "Konsole"
+    },
+    "credential": {
+      "stored": "Zugangsdaten geprüft {{when}}",
+      "none": "Verbinde Zugangsdaten, um {{server}} hinzuzufügen.",
+      "never": "nie"
+    },
+    "readOnly": "Deine Rolle ist für diese Aktion schreibgeschützt.",
+    "add": "{{server}} hinzufügen",
+    "connect": "Verbinden",
+    "unavailable": {
+      "title": "Hub nicht verfügbar",
+      "body": "Dieser Anbieter hat auf diesem Server keine Hub-Daten. Prüfe die Verbindung und versuche es erneut.",
+      "back": "Zurück zu den Hubs"
+    },
+    "index": {
+      "title": "Anbieter-Hubs",
+      "spend": "{{price}}/h",
+      "noSpend": "Keine Kosten",
+      "open": "Öffnen"
+    },
+    "budgetCard": {
+      "label": "Ausgabenbudget",
+      "title": "Ausgabenbudget",
+      "edit": "Ausgabenbudget bearbeiten",
+      "state": {
+        "ok": "Im Limit",
+        "warning": "Nahe am Limit",
+        "blocked": "Gesperrt",
+        "none": "Kein Budget"
+      },
+      "counted_one": "{{count}} Server gezählt",
+      "counted_other": "{{count}} Server gezählt",
+      "unknown_one": "({{count}} mit unbekanntem Ergebnis)",
+      "unknown_other": "({{count}} mit unbekanntem Ergebnis)",
+      "bar": "Budget zu {{used}} Prozent genutzt",
+      "usage": "{{used}} von {{limit}}, Warnung ab {{warn}} Prozent",
+      "none": "Für diesen Anbieter ist kein Limit gesetzt. Server sind nicht begrenzt.",
+      "scope": "Geltungsbereich",
+      "scopeId": "Team- oder Benutzer-ID",
+      "scopes": {
+        "instance": "Instanz",
+        "team": "Team",
+        "user": "Benutzer"
+      },
+      "limit": "Monatslimit",
+      "currency": "Währung",
+      "save": "Limit speichern",
+      "saving": "Speichert",
+      "saved": "Budget gespeichert.",
+      "viewerReason": "Nur Admins können ein Budget ändern.",
+      "errors": {
+        "amount": "Gib einen positiven Betrag ein. ",
+        "currency": "Nutze einen 3-stelligen Währungscode. ",
+        "scopeId": "Gib die Team- oder Benutzer-ID ein."
+      },
+      "appliesTo": "Gilt für",
+      "targets": {
+        "provider": "Diesen Anbieter",
+        "all": "Alle Anbieter"
+      },
+      "enforcement": "Bei Erreichen",
+      "enforcements": {
+        "lock": "Neue Server sperren",
+        "warn": "Nur warnen"
+      },
+      "shown": "Angezeigt: {{budget}}",
+      "blocking": "Blockiert neue Server: {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "Geschätzt {{hourly}}/h, etwa {{monthly}} im Monat",
+      "headroom": "Budgetreserve: noch {{remaining}}",
+      "exceeds": "Diese Größe würde das Budget überschreiten (noch {{remaining}}). Wähle eine kleinere Größe oder erhöhe das Limit.",
+      "warnOver": "Diese Größe überschreitet das Budget ({{remaining}} übrig). Das Budget warnt nur, du kannst den Server trotzdem erstellen.",
+      "refusedTitle": "Ein Ausgabenbudget hat diesen Server abgelehnt",
+      "openBudget": "Anbieterbudget öffnen",
+      "otherScope": "Diese Größe überschreitet ein Budget, das Ihre Server nicht mitzählt ({{remaining}} übrig). Sie können sie trotzdem erstellen."
+    },
+    "rowActions": {
+      "confirmGone": "Entfernung bestätigen",
+      "confirmTitle": "Ist \"{{name}}\" wirklich weg?",
+      "confirmBody": "Der Anbieter wird gefragt, ob dieser Server existiert. Das Budget wird nur freigegeben, wenn er weg ist.",
+      "consoleChecked": "Ich habe die Anbieter-Konsole geprüft, dort gibt es keinen solchen Server",
+      "released": "\"{{name}}\" wurde aus dem Budget freigegeben.",
+      "stillExists": "Der Server \"{{name}}\" existiert noch und zählt weiter. Zerstöre ihn, um das Budget freizugeben.",
+      "destroy": "Zerstören",
+      "destroyTitle": "Server \"{{name}}\" zerstören?",
+      "destroyBody": "Dies löscht den Server beim Anbieter dauerhaft und gibt sein Budget frei. Das lässt sich nicht rückgängig machen.",
+      "destroyConfirm": "Server zerstören",
+      "destroying": "Wird zerstört...",
+      "destroyed": "Server \"{{name}}\" zerstört.",
+      "force": "Trotzdem zerstören, auch wenn der Knoten noch Workloads ausführt",
+      "checking": "Wird geprüft..."
+    }
   }
 }

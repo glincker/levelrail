@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"slices"
 	"testing"
 	"time"
 
@@ -64,6 +65,9 @@ type fakeExec struct {
 	token    map[string]uint64 // placement token, bumped by Place like UpdateServiceNode
 	fenceTok map[string]uint64 // token read when Fence ran
 	audits   int
+	// onPlace replaces Place when set.
+	onPlace func(name, node string) error
+	onFence func()
 }
 
 func (e *fakeExec) IsLocal(string) bool { return false }
@@ -77,12 +81,19 @@ func (e *fakeExec) Resources(_ context.Context, nodeID string) ([]Resource, erro
 	return out, nil
 }
 func (e *fakeExec) NodeOf(_ context.Context, _, name string) (string, error) {
-	return e.placed[name], nil
+	node, ok := e.placed[name]
+	if !ok {
+		return "", store.ErrServiceNotFound
+	}
+	return node, nil
 }
 func (e *fakeExec) PickTarget(context.Context, Resource, string, bool) (string, error) {
 	return "n2", nil
 }
 func (e *fakeExec) Place(_ context.Context, _, name, node string) error {
+	if e.onPlace != nil {
+		return e.onPlace(name, node)
+	}
 	if e.failNext {
 		e.failNext = false
 		return errors.New("boom")
@@ -92,6 +103,9 @@ func (e *fakeExec) Place(_ context.Context, _, name, node string) error {
 	return nil
 }
 func (e *fakeExec) Fence(_ context.Context, _, name, node string) error {
+	if e.onFence != nil {
+		e.onFence()
+	}
 	e.fenced = append(e.fenced, name+"@"+node)
 	e.fenceTok[name] = e.token[name]
 	return nil
@@ -251,5 +265,259 @@ func TestUndecidedActionIsJudgedAgain(t *testing.T) {
 	c.Tick(context.Background())
 	if fe.placed["web"] != "n2" {
 		t.Fatalf("web should move once room appears, got %q", fe.placed["web"])
+	}
+}
+
+func TestControlPlaneDowntimeIsNotANodeOutage(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	c.started = seen.Add(time.Hour)
+	*now = c.started
+	c.Tick(context.Background())
+	if fs.state["n1"] != nil || fe.placed["web"] != "n1" {
+		t.Fatal("a control plane that just started must give nodes a full grace period to report")
+	}
+	*now = c.started.Add(2 * time.Minute)
+	c.Tick(context.Background())
+	if fe.placed["web"] != "n2" {
+		t.Fatal("a node still silent after the grace period must be handled")
+	}
+}
+
+func TestRestartBetweenPlaceAndSaveStillFences(t *testing.T) {
+	for _, tt := range []struct {
+		name          string
+		tickWhileDown bool
+		placed        string
+		fenced        int
+	}{
+		{"node stays down first", true, "n2", 1},
+		{"node returns first", false, "n2", 1},
+		{"never placed", false, "n1", 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			seen := time.Unix(1000, 0)
+			c, fs, fe, now := setup(seen)
+			fe.placed["web"] = tt.placed
+			fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseUnreachable, Actions: []store.NodeFailureAction{
+				{Kind: store.NodeMoveKindApp, Name: "web", Class: store.NodeFailureClassReschedule, Status: store.NodeFailureActionMoving, Target: "n2"},
+			}}
+			*now = seen.Add(2 * time.Minute)
+			if tt.tickWhileDown {
+				c.Tick(context.Background())
+			}
+			back := *now
+			fs.nodes["n1"].LastSeenAt = &back
+			c.Tick(context.Background())
+			if len(fe.fenced) != tt.fenced || fe.placed["web"] != tt.placed {
+				t.Fatalf("fenced %v, web on %s", fe.fenced, fe.placed["web"])
+			}
+		})
+	}
+}
+
+func TestAppPutBackIsMovedWhenTheNodeFailsAgain(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseRecovering, Actions: []store.NodeFailureAction{
+		{Kind: store.NodeMoveKindApp, Name: "web", Class: store.NodeFailureClassReschedule, Status: store.NodeFailureActionFenced},
+	}}
+	*now = seen.Add(2 * time.Minute)
+	c.Tick(context.Background())
+	if fe.placed["web"] != "n2" {
+		t.Fatalf("web on %s, want it moved off the node that failed again", fe.placed["web"])
+	}
+}
+
+// A move record is what fences the old copy later, so no decision or placing error may erase it.
+func TestResolveNeverLosesAMoveRecord(t *testing.T) {
+	boom := errors.New("has copies")
+	for _, tt := range []struct {
+		name     string
+		status   string
+		placed   string
+		commits  bool // the first Place takes effect although it reports an error
+		action   string
+		wantErr  error
+		wantNode string
+	}{
+		{"restore after a move", store.NodeFailureActionMoved, "n2", false, ResolveRestore, ErrAlreadyMoved, "n2"},
+		{"wait after a move", store.NodeFailureActionMoved, "n2", false, ResolveWait, ErrAlreadyMoved, "n2"},
+		{"restore after fencing", store.NodeFailureActionFenced, "n2", false, ResolveRestore, ErrAlreadyMoved, "n2"},
+		{"wait on an unsaved move", store.NodeFailureActionMoving, "n2", false, ResolveWait, ErrAlreadyMoved, "n2"},
+		{"placing failed but took effect", store.NodeFailureActionPending, "n1", true, ResolveRestore, nil, "n3"},
+		{"placing failed", store.NodeFailureActionPending, "n1", false, ResolveRestore, boom, "n1"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			seen := time.Unix(1000, 0)
+			c, fs, fe, now := setup(seen)
+			ctx := context.Background()
+			fe.placed["db-app"] = tt.placed
+			fe.onPlace = func(name, node string) error {
+				if tt.commits {
+					fe.placed[name] = node
+				}
+				return boom
+			}
+			fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseLost, Actions: []store.NodeFailureAction{
+				{Kind: store.NodeMoveKindApp, Name: "db-app", Class: store.NodeFailureClassDecision, Status: tt.status, Target: "n2"},
+			}}
+			*now = seen.Add(2 * time.Minute)
+			fs.nodes["n1"].Status = store.NodeStatusOffline
+			if _, err := c.Resolve(ctx, "n1", store.NodeMoveKindApp, "db-app", tt.action, "n3"); !errors.Is(err, tt.wantErr) {
+				t.Fatalf("err = %v, want %v", err, tt.wantErr)
+			}
+			if fe.placed["db-app"] != tt.wantNode {
+				t.Fatalf("placed on %s, want %s", fe.placed["db-app"], tt.wantNode)
+			}
+			c.Tick(ctx)
+			back := *now
+			fs.nodes["n1"].LastSeenAt = &back
+			c.Tick(ctx)
+			fenced := slices.Contains(fe.fenced, "db-app@n1") || tt.status == store.NodeFailureActionFenced
+			if fenced != (tt.wantNode != "n1") {
+				t.Fatalf("fenced %v with the resource on %s", fe.fenced, tt.wantNode)
+			}
+		})
+	}
+}
+
+func TestStateChangesAreSerialized(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	*now = seen.Add(2 * time.Minute)
+	placing, release, done := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	fe.onPlace = func(name, node string) error {
+		close(placing)
+		<-release
+		fe.placed[name] = node
+		return nil
+	}
+	go func() {
+		defer close(done)
+		c.Tick(context.Background())
+	}()
+	<-placing
+	// Tick is in the middle of a move: both requests must wait, and give up with their own context.
+	gone, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, resolveErr := c.Resolve(gone, "n1", store.NodeMoveKindApp, "db-app", ResolveWait, "")
+	_, lostErr := c.MarkLost(gone, "n1", false)
+	close(release)
+	<-done
+	if !errors.Is(resolveErr, context.Canceled) || !errors.Is(lostErr, context.Canceled) {
+		t.Fatalf("resolve = %v, lost = %v, want both to wait for the running tick", resolveErr, lostErr)
+	}
+	if _, err := c.Resolve(context.Background(), "n1", store.NodeMoveKindApp, "db-app", ResolveWait, ""); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, a := range fs.state["n1"].Actions {
+		got[a.Name] = a.Status
+	}
+	if got["web"] != store.NodeFailureActionMoved || got["db-app"] != store.NodeFailureActionWaiting {
+		t.Fatalf("actions = %v, want the move and the decision both kept", got)
+	}
+}
+
+func TestStartupGraceHoldsNodesMarkedBeforeTheRestart(t *testing.T) {
+	for _, phase := range []string{store.NodeFailurePhaseUnreachable, store.NodeFailurePhaseLost, store.NodeFailurePhaseRecovering} {
+		t.Run(phase, func(t *testing.T) {
+			seen := time.Unix(1000, 0)
+			c, fs, fe, now := setup(seen)
+			fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: phase, UnreachableAt: seen}
+			c.started = seen.Add(time.Hour)
+			*now = c.started.Add(30 * time.Second)
+			c.Tick(context.Background())
+			if fe.placed["web"] != "n1" {
+				t.Fatal("nothing may move before the node had time to reconnect")
+			}
+			*now = c.started.Add(2 * time.Minute)
+			c.Tick(context.Background())
+			if fe.placed["web"] != "n2" {
+				t.Fatal("a node still silent after the grace period must be handled")
+			}
+		})
+	}
+}
+
+func TestRestoreIsRefusedOnceTheNodeIsBack(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		status store.NodeStatus
+		silent time.Duration
+	}{
+		{"heartbeat before the next tick", store.NodeStatusOffline, time.Second},
+		{"connected, last seen not written yet", store.NodeStatusOnline, 2 * time.Minute},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			seen := time.Unix(1000, 0)
+			c, fs, fe, now := setup(seen)
+			fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseLost, Actions: []store.NodeFailureAction{
+				{Kind: store.NodeMoveKindApp, Name: "db-app", Class: store.NodeFailureClassDecision, Status: store.NodeFailureActionPending},
+			}}
+			fs.nodes["n1"].Status = tt.status
+			*now = seen.Add(tt.silent)
+			_, err := c.Resolve(context.Background(), "n1", store.NodeMoveKindApp, "db-app", ResolveRestore, "n2")
+			if !errors.Is(err, ErrNodeHealthy) || fe.placed["db-app"] != "n1" {
+				t.Fatalf("err = %v, placed on %s", err, fe.placed["db-app"])
+			}
+		})
+	}
+}
+
+// Stopping a stale copy can take many minutes, so other nodes stay operable meanwhile, but nothing
+// may be placed where it is being stopped.
+func TestSlowFenceDoesNotBlockOperators(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	ctx := context.Background()
+	*now = seen.Add(2 * time.Minute)
+	back := *now
+	fs.nodes["n1"].LastSeenAt = &back
+	fs.nodes["n2"] = &store.Node{ID: "n2", Status: store.NodeStatusOffline, LastSeenAt: &seen}
+	fe.placed = map[string]string{"web": "n2", "other": "n2"}
+	fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseUnreachable, Actions: []store.NodeFailureAction{
+		{Kind: store.NodeMoveKindApp, Name: "web", Class: store.NodeFailureClassReschedule, Status: store.NodeFailureActionMoved, Target: "n2"},
+	}}
+	fs.state["n2"] = &store.NodeFailureState{NodeID: "n2", Phase: store.NodeFailurePhaseUnreachable, Actions: []store.NodeFailureAction{
+		{Kind: store.NodeMoveKindApp, Name: "web", Class: store.NodeFailureClassDecision, Status: store.NodeFailureActionPending},
+		{Kind: store.NodeMoveKindApp, Name: "other", Class: store.NodeFailureClassDecision, Status: store.NodeFailureActionPending},
+	}}
+	fe.onFence = func() {
+		wait, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+		if _, err := c.Resolve(wait, "n2", store.NodeMoveKindApp, "other", ResolveRestore, "n1"); err != nil {
+			t.Errorf("restore of another app = %v, want it to go through", err)
+		}
+		if _, err := c.Resolve(wait, "n2", store.NodeMoveKindApp, "web", ResolveRestore, "n1"); !errors.Is(err, ErrStillStopping) {
+			t.Errorf("restore onto the node being fenced = %v, want ErrStillStopping", err)
+		}
+	}
+	if err := c.tickNode(ctx, "n1"); err != nil {
+		t.Fatal(err)
+	}
+	if got := fs.state["n1"].Actions[0].Status; got != store.NodeFailureActionFenced || fe.placed["web"] != "n2" || fe.placed["other"] != "n1" {
+		t.Fatalf("web is %s, placed %v", got, fe.placed)
+	}
+	if _, err := c.Resolve(ctx, "n2", store.NodeMoveKindApp, "web", ResolveRestore, "n1"); err != nil {
+		t.Fatalf("restore after the stop finished = %v", err)
+	}
+}
+
+func TestDeletedAppDoesNotKeepTheNodeCordoned(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, fe, now := setup(seen)
+	delete(fe.placed, "web")
+	fs.nodes["n1"].Schedulable = false
+	fs.state["n1"] = &store.NodeFailureState{NodeID: "n1", Phase: store.NodeFailurePhaseUnreachable, CordonedByUs: true, Actions: []store.NodeFailureAction{
+		{Kind: store.NodeMoveKindApp, Name: "web", Class: store.NodeFailureClassReschedule, Status: store.NodeFailureActionMoving, Target: "n2"},
+	}}
+	c.Tick(context.Background())
+	*now = seen.Add(2 * time.Minute)
+	fs.nodes["n1"].LastSeenAt = &[]time.Time{*now}[0]
+	c.Tick(context.Background())
+	if fs.state["n1"] != nil || !fs.nodes["n1"].Schedulable || !slices.Contains(fe.fenced, "web@n1") {
+		t.Fatalf("state %+v, fenced %v, want the leftover stopped and the node cleared", fs.state["n1"], fe.fenced)
 	}
 }

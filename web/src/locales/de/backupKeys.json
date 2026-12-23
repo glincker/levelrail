@@ -1,0 +1,29 @@
+{
+  "useSavedKey": {
+    "action": "Gespeicherten Schlüssel nutzen",
+    "title": "Gespeicherter Schlüssel für „{{name}}“",
+    "description": "Dieses Ziel verwendet für den Bucket {{bucket}} den gespeicherten Schlüssel und verwirft seinen eigenen.",
+    "loading": "Gespeicherte Schlüssel werden geladen...",
+    "none": "Kein anderer gespeicherter Schlüssel passt zu diesem Ziel.",
+    "save": "Diesen Schlüssel verwenden",
+    "saved": "„{{name}}“ verwendet jetzt den gespeicherten Schlüssel."
+  },
+  "ownKeys": {
+    "action": "Eigene Schlüssel setzen",
+    "title": "Eigene Schlüssel für „{{name}}“",
+    "description": "Dieses Ziel verwendet für den Bucket {{bucket}} dann dieses Schlüsselpaar statt der gespeicherten Verbindung.",
+    "accessKeyId": "Zugriffsschlüssel-ID",
+    "secretAccessKey": "Geheimer Zugriffsschlüssel",
+    "writeOnly": "Schlüssel werden verschlüsselt gespeichert und nie wieder angezeigt.",
+    "cancel": "Abbrechen",
+    "save": "Schlüssel speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "„{{name}}“ verwendet jetzt eigene Schlüssel.",
+    "source": {
+      "cloudAccount": "Schlüssel aus Cloud-Konto {{name}}",
+      "nodeProvider": "Schlüssel vom Node-Anbieter {{name}}",
+      "backupTarget": "Schlüssel aus Backup-Ziel {{name}}",
+      "saved": "Nutzt einen gespeicherten Schlüssel"
+    }
+  }
+}

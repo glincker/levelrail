@@ -482,6 +482,12 @@ jobs:
           # ever runs. Attach the built binaries to that existing release
           # instead of trying to create a second one for the same tag; fall
           # back to a fresh create for a tag pushed some other way.
+          # Installers pick the newest release without this flag, so set it before any upload.
+          pre=()
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            pre=(--prerelease)
+            gh release edit "$RELEASE_TAG" --repo "${{ github.repository }}" --prerelease --latest=false || true
+          fi
           if gh release view "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "${{ env.RELEASE_TAG }}" dist/* \
               --repo "${{ github.repository }}" \
@@ -489,13 +495,13 @@ jobs:
           else
             gh release create "${{ env.RELEASE_TAG }}" dist/* \
               --repo "${{ github.repository }}" \
-              --generate-notes
+              --generate-notes "${pre[@]}"
           fi
 
   publish-homebrew:
     name: Publish CLI and agent to Homebrew
     needs: release
-    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !contains(github.event.inputs.tag || github.ref_name, '-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -613,7 +619,7 @@ jobs:
     name: Attach AUR and Nix files
     needs: release
     # Off until AUR_NIX_ENABLED is set. Output is release assets only.
-    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && vars.AUR_NIX_ENABLED == 'true'
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && vars.AUR_NIX_ENABLED == 'true' && !contains(github.event.inputs.tag || github.ref_name, '-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -786,8 +792,9 @@ jobs:
 
   build-image-levelrail:
     name: Build levelrail image (${{ matrix.platform }})
-    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-    needs: release-gate
+    # The agent image digest is baked into the control plane; a dry run skips the merge job, so it builds without one.
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !cancelled() && needs.release-gate.result == 'success' && (inputs.dry_run || needs.merge-image-levelrail-agent.result == 'success')
+    needs: [release-gate, merge-image-levelrail-agent]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
@@ -855,6 +862,16 @@ jobs:
             echo 'EOF_LABELS'
           } >> "$GITHUB_OUTPUT"
 
+      - name: Require agent image digest
+        if: ${{ !inputs.dry_run }}
+        env:
+          AGENT_DIGEST: ${{ needs.merge-image-levelrail-agent.outputs.digest }}
+        run: |
+          if [ -z "$AGENT_DIGEST" ]; then
+            echo "::error::the agent image digest is empty, refusing to build a control plane without its pin"
+            exit 1
+          fi
+
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -864,7 +881,9 @@ jobs:
           labels: ${{ steps.labels.outputs.labels }}
           platforms: ${{ matrix.platform }}
           outputs: type=image,name=ghcr.io/glincker/levelrail,push-by-digest=true,name-canonical=true,push=${{ !inputs.dry_run }}
-          build-args: VERSION=${{ env.IMAGE_VERSION }}
+          build-args: |
+            VERSION=${{ env.IMAGE_VERSION }}
+            AGENT_IMAGE_DIGEST=${{ needs.merge-image-levelrail-agent.outputs.digest }}
           provenance: mode=max
           sbom: true
           cache-from: type=gha,scope=levelrail-${{ matrix.artifact }}

@@ -43,5 +43,16 @@
     "kib": "{{n}} Kio",
     "mib": "{{n}} Mio",
     "gib": "{{n}} Gio"
-  }
+  },
+  "lineUsage": "Les logs utilisent {{used}} sur {{budget}}",
+  "lineUnlimited": "Les logs utilisent {{used}}, sans budget défini",
+  "lineGauge": "Budget de logs utilisé par {{app}}",
+  "keptDays": "conservés {{days}} jours",
+  "keptHours": "conservés {{hours}} heures",
+  "changeRetention": "Modifier la rétention",
+  "trimConfirmTitle": "Réduire les logs de {{app}} ?",
+  "trimConfirmBody": "Supprime les lignes de log les plus anciennes de cette app jusqu'à revenir sous son budget. Les lignes récentes et les autres apps sont conservées. Action irréversible.",
+  "trimConfirm": "Réduire les logs",
+  "trimPending": "Réduction en cours",
+  "trimFreed": "{{size}} libérés"
 }

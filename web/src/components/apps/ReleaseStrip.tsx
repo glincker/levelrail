@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { formatTime } from '@/lib/formatDate'
 import type { JudgedRelease, ReleaseVerdict } from '../../types/badRelease'
 import { releaseLabel } from '../../lib/releaseLabel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TONE: Record<ReleaseVerdict, string> = {
   good: 'border-tone-success-border bg-tone-success-soft text-tone-success',
@@ -37,11 +38,12 @@ export function ReleaseStrip({
               onSelect(r.deploy_id)
             }}
             className={cn(
-              'flex h-full w-full flex-col items-center gap-0.5 rounded-md border px-2 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground/50',
+              'flex h-full w-full flex-col items-center gap-0.5 rounded-md border px-2 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-state-accent aria-pressed:bg-state-selected',
               TONE[r.verdict],
             )}
           >
             <span className="max-w-full truncate font-mono font-medium text-foreground">
+              <ClipReveal text={releaseLabel(r)} />
               {releaseLabel(r)}
             </span>
             <span>{t(`verdict.${r.verdict}`)}</span>

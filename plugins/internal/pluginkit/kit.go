@@ -103,6 +103,7 @@ func NewServer(p Plugin) *grpc.Server {
 
 // Main serves p on the unix socket named by PLUGIN_SOCKET until SIGTERM.
 func Main(p Plugin) {
+	BridgeIfRequested()
 	path := os.Getenv("PLUGIN_SOCKET")
 	if path == "" {
 		log.Fatal("PLUGIN_SOCKET is not set")

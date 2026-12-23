@@ -70,7 +70,10 @@ export function ServiceSummary({ database }: { database: DatabaseResource }) {
         <CardTitle>{t('home.overview.services')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <table className="w-full text-sm">
+        <table
+          aria-label={t('a11y.tables.databaseServices', { ns: 'common' })}
+          className="w-full text-sm"
+        >
           <tbody>
             {rows.map((r) => (
               <tr

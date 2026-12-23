@@ -9,11 +9,6 @@
     "done": "完了"
   },
   "steps": {
-    "welcome": {
-      "label": "ようこそ",
-      "title": "Levelrailへようこそ",
-      "description": "このサーバーでアプリを実行します。Levelrailがそれらを管理します。"
-    },
     "usage": {
       "label": "使い方",
       "title": "Levelrail をどう使いますか？",
@@ -34,28 +29,43 @@
       "title": "セットアップが完了しました",
       "description": "選択内容を保存しました。次におすすめの2つの場所です。"
     },
-    "language": {
-      "description": "ダッシュボードの言語を選択します。選択に合わせて画面が切り替わります。",
-      "label": "言語",
-      "title": "言語を選択"
+    "server": {
+      "label": "サーバー",
+      "title": "サーバーの確認",
+      "description": "最初のアプリの前にサーバーに必要なもの。"
+    },
+    "address": {
+      "label": "アドレス",
+      "title": "アドレスと HTTPS",
+      "description": "アプリへのアクセス方法。"
+    },
+    "signin": {
+      "label": "サインイン",
+      "title": "サインインプロバイダー",
+      "description": "チームが ID プロバイダーでサインインできるようにします。"
+    },
+    "email": {
+      "label": "メール",
+      "title": "送信メール",
+      "description": "招待、再設定、アラートに使います。"
+    },
+    "backups": {
+      "label": "バックアップ",
+      "title": "バックアップとアラート",
+      "description": "バックアップの保存先と問題の通知先。"
+    },
+    "tour": {
+      "label": "ツアー",
+      "title": "かんたんツアー",
+      "description": "どこに何があるか。"
     }
   },
   "footer": {
     "back": "戻る",
     "skip": "今はスキップ",
     "continue": "続ける",
-    "start": "開始",
-    "finish": "完了"
-  },
-  "welcome": {
-    "deploy": "リポジトリ、イメージ、テンプレートからアプリをデプロイします。",
-    "protect": "LevelrailがHTTPSを設定し、バックアップを取り、問題が発生したときに通知します。",
-    "time": "セットアップには約5分かかります。どの手順もスキップできます。",
-    "tunnelHint": "このダッシュボードは公開されていません。手元のノートPCからトンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
-    "tunnelLabel": "SSHトンネルコマンド",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
-    "dismiss": "今後は表示しない"
+    "finish": "完了",
+    "dismiss": "今後表示しない"
   },
   "profile": {
     "section": "プロフィール",
@@ -70,7 +80,6 @@
     "section": "環境設定"
   },
   "finish": {
-    "deploy": "最初のアプリをデプロイ",
     "guide": "HTTPS、バックアップ、アラートのセットアップガイドに従う",
     "open": "開く",
     "starter": {
@@ -81,7 +90,8 @@
     "starterLabel": "クイックスタート",
     "actionsLabel": "次のいずれかを試す",
     "database": "データベースを作成",
-    "agent": "AI ツールを接続"
+    "agent": "AI ツールを接続",
+    "source": "ソースを接続"
   },
   "card": {
     "title": "ダッシュボードをセットアップ",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "進行状況を保存できませんでした。もう一度お試しください。",
-    "transition": "現在、その移動は許可されていません。ページを再読み込みして、もう一度お試しください。"
-  },
-  "language": {
-    "hint": "Enter キーで続行します。これはヘッダーまたは設定からいつでも変更できます。",
-    "label": "言語"
+    "transition": "現在、その移動は許可されていません。ページを再読み込みして、もう一度お試しください。",
+    "step": "このステップを読み込めませんでした。スキップして後で設定から行ってください。",
+    "role": "アカウントの権限を確認できませんでした。",
+    "retry": "再試行"
   },
   "usage": {
     "later": "あとで設定から変更できます。"
@@ -120,5 +129,73 @@
     "deploying": "デプロイ中...",
     "other": "Gitリポジトリ、イメージ、インポート",
     "error": "サンプルアプリをデプロイできませんでした: {{message}}"
+  },
+  "first": {
+    "title": "最初のアプリをデプロイ",
+    "next": "次へ",
+    "back": "戻る",
+    "copy": "アドレスをコピー",
+    "copied": "アドレスをコピーしました",
+    "unknownError": "問題が発生しました",
+    "steps": {
+      "source": "ソース",
+      "domain": "ドメイン",
+      "deploy": "デプロイ"
+    },
+    "source": {
+      "title": "アプリはどこから来ますか?",
+      "kind": "ソースの種類",
+      "template": "スターター",
+      "image": "Dockerイメージ",
+      "git": "Gitリポジトリ",
+      "templateHint": "約1分で起動する小さなWebサーバーです。いつでも置き換えられます。",
+      "imageLabel": "イメージ",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "公開リポジトリのURL",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "ポート",
+      "name": "アプリ名"
+    },
+    "domain": {
+      "title": "どこで公開しますか?",
+      "label": "ドメイン(任意)",
+      "placeholder": "空欄のままにするとポートのURLになります",
+      "invalid": "有効なドメインを入力してください(例: app.example.com)",
+      "generated": "このサーバーのアプリ用ドメインから生成されました。編集または削除できます。",
+      "plain": "アプリ用ドメインが設定されていないため、このサーバーのポートで開きます。",
+      "templateHint": "スターターはこのサーバーのアドレスで開きます。ドメインはアプリから後で追加できます。"
+    },
+    "deploy": {
+      "title": "デプロイの準備完了",
+      "summary": "{{name}} は {{where}} で開きます。",
+      "portUrl": "このサーバーのポートURL",
+      "cta": "デプロイ",
+      "running": "デプロイ中...",
+      "retry": "再試行",
+      "failed": "デプロイを開始できませんでした: {{message}}"
+    }
+  },
+  "optional": "(任意)",
+  "server": {
+    "checking": "サーバーを確認中...",
+    "failed": "確認が時間内に応答しませんでした。もう一度お試しください。",
+    "allGood": "すべての確認に合格しました。",
+    "recheck": "再確認"
+  },
+  "address": {
+    "lan": "ホームネットワークです。ドメインなしでも {{host}} でアプリにアクセスできます。",
+    "tunnelHint": "このダッシュボードは公開されていません。手元のノートPCからトンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
+    "tunnelLabel": "SSHトンネルコマンド",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "バックアップ先を保存しました。",
+    "notify": "障害を知るためのチャンネルを追加します。"
+  },
+  "tour": {
+    "apps": "アプリとデータベースはサイドバーにあります。",
+    "search": "Cmd または Ctrl と K で検索や移動ができます。",
+    "help": "ヘルプとドキュメントはサイドバー下部にあります。"
   }
 }

@@ -80,7 +80,6 @@
     "dropped": "Descartados",
     "queued": "En cola",
     "lastError": "Último error",
-    "lastErrorAt": "a las {{time}}",
     "signingKey": "Signing key fingerprint",
     "keyId": "Key id {{id}}"
   },

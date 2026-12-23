@@ -76,6 +76,14 @@ describe('ApprovalDialog', () => {
     }
   })
 
+  it('says only the listed hosts are reachable in proxy mode', () => {
+    renderDialog(
+      plugin({ outbound_hosts: ['hooks.example.com'], egress_mode: 'proxy' }),
+    )
+    expect(screen.getByText(/Only the listed hosts are reachable/)).toBeTruthy()
+    expect(screen.queryByText(/general network access/)).toBeNull()
+  })
+
   it('sends only the ticked abilities', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify(plugin()), {

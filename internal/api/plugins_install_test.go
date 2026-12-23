@@ -15,9 +15,9 @@ import (
 
 const pluginTestDigest2 = "sha256:0000000000000000000000000000000000000000000000000000000000000002"
 
-func pluginManifestV(name, version, digest, abilities string) string {
-	return "api_version: 1\nname: " + name + "\nversion: " + version + "\nkind: notification_channel\npublisher: Example Org\n" +
-		"image: registry.example.com/team/" + name + "@" + digest + "\nabilities: " + abilities + "\noutbound_hosts: []\n" +
+func pluginManifestV(version, digest, abilities string) string {
+	return "api_version: 1\nname: example-notify" + "\nversion: " + version + "\nkind: notification_channel\npublisher: Example Org\n" +
+		"image: registry.example.com/team/example-notify@" + digest + "\nabilities: " + abilities + "\noutbound_hosts: []\n" +
 		"contributes:\n  panels:\n    - id: info\n      title: Delivery\n      rows:\n        - {label: Target, value: Example chat}\n"
 }
 
@@ -33,7 +33,7 @@ func TestPluginInspectInstallFromURLAndUpgrade(t *testing.T) {
 		t.Fatalf("trust key = %d %s", code, body)
 	}
 
-	v1 := pluginManifestV("example-notify", "1.0.0", pluginTestDigest, "[read]")
+	v1 := pluginManifestV("1.0.0", pluginTestDigest, "[read]")
 	files := map[string]string{
 		"https://plugins.example.com/p/plugin.yaml":     v1,
 		"https://plugins.example.com/p/plugin.yaml.sig": plugin.Sign(priv, []byte(v1), pluginTestDigest) + "\n",
@@ -84,7 +84,7 @@ func TestPluginInspectInstallFromURLAndUpgrade(t *testing.T) {
 		t.Fatalf("install with approval = %d %s", code, body)
 	}
 
-	v2 := pluginManifestV("example-notify", "2.0.0", pluginTestDigest2, "[read, read:sensitive]")
+	v2 := pluginManifestV("2.0.0", pluginTestDigest2, "[read, read:sensitive]")
 	upgrade := map[string]string{"manifest": v2, "signature": plugin.Sign(priv, []byte(v2), pluginTestDigest2)}
 	code, body = req(http.MethodPost, "/api/v1/plugins/inspect", js(upgrade))
 	if err := json.Unmarshal([]byte(body), &pv); err != nil || code != http.StatusOK || pv.Action != "upgrade" || !pv.ReapprovalRequired || len(pv.AddedAbilities) != 1 {

@@ -1,0 +1,12 @@
+/* Keyframes for the dashboard sky mark. Callers gate them with motion-safe. */
+@keyframes sky-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}

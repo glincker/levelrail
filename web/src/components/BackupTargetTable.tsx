@@ -18,6 +18,11 @@ import { DeleteBackupTargetDialog } from './DeleteBackupTargetDialog'
 import { PROVIDER_LABEL } from './backupTargetProvider'
 import { BackupProviderTile } from './BackupProviderTile'
 import {
+  BorrowedKeyBadge,
+  SetOwnKeysButton,
+  UseSavedKeyButton,
+} from './BackupTargetOwnKeys'
+import {
   DumpEncryptionBadge,
   EnableDumpEncryptionButton,
 } from './BackupTargetEncryption'
@@ -173,7 +178,10 @@ export function BackupTargetTable({
       primary: true,
       header: t('backupTargetsPage.table.name'),
       cell: (target) => (
-        <span className="font-medium text-foreground">{target.name}</span>
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <span className="font-medium text-foreground">{target.name}</span>
+          <BorrowedKeyBadge target={target} targets={targets} />
+        </div>
       ),
     },
     {
@@ -250,6 +258,8 @@ export function BackupTargetTable({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <EnableDumpEncryptionButton target={target} />
           <IncrementalToggleButton target={target} />
+          <SetOwnKeysButton target={target} />
+          <UseSavedKeyButton target={target} />
           <TestButton target={target} />
           <DrillButton
             target={target}

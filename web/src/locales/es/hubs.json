@@ -61,5 +61,161 @@
     "accounts_one": "{{count}} cuenta",
     "accounts_other": "{{count}} cuentas",
     "manage": "Gestionar"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "Cifras del proveedor",
+      "active": "{{servers}} activos",
+      "burn": "Gasto por hora",
+      "committed": "Comprometido este periodo",
+      "budget": "Presupuesto usado",
+      "noBudget": "Sin presupuesto",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Presupuesto {{state}}"
+    },
+    "budget": {
+      "ok": "dentro del límite",
+      "warning": "cerca del límite",
+      "blocked": "bloqueado"
+    },
+    "serverState": {
+      "active": "Activo",
+      "deleted": "Eliminado",
+      "unknown_outcome": "Resultado desconocido",
+      "running": "En marcha",
+      "creating": "Creando",
+      "failed": "Fallido",
+      "released": "Liberado"
+    },
+    "row": {
+      "meta": "{{actor}}, {{when}}",
+      "system": "sistema",
+      "counts": "Cuenta en el presupuesto",
+      "unknownOutcome": "El proveedor no confirmó {{server}}. Revisa su consola, puede seguir facturándose."
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "Aún no hay {{servers}}",
+      "emptyBody": "Añade {{server}} y aparecerá aquí con su precio e impacto en el presupuesto.",
+      "more": "Cargar más"
+    },
+    "activity": {
+      "title": "Actividad",
+      "empty": "Aún no ha pasado nada.",
+      "unknown": "desconocido"
+    },
+    "conn": {
+      "notConnected": "No conectado",
+      "invalid": "Credencial no válida",
+      "ok": "Conectado",
+      "unknown": "Sin verificar aún"
+    },
+    "menu": {
+      "label": "Acciones del proveedor",
+      "rotate": "Rotar credencial",
+      "update": "Actualizar plugin",
+      "disconnect": "Desconectar",
+      "uninstall": "Desinstalar plugin"
+    },
+    "header": {
+      "label": "Resumen de {{name}}",
+      "version": "v{{v}}",
+      "signed": "Firmado",
+      "update": "Actualización disponible",
+      "docs": "Docs",
+      "console": "Consola"
+    },
+    "credential": {
+      "stored": "Credencial verificada {{when}}",
+      "none": "Conecta una credencial para añadir {{server}}.",
+      "never": "nunca"
+    },
+    "readOnly": "Tu rol es de solo lectura para esta acción.",
+    "add": "Añadir {{server}}",
+    "connect": "Conectar",
+    "unavailable": {
+      "title": "Hub no disponible",
+      "body": "Este proveedor no tiene datos de hub en este servidor. Revisa la conexión e inténtalo de nuevo.",
+      "back": "Volver a los hubs"
+    },
+    "index": {
+      "title": "Hubs de proveedores",
+      "spend": "{{price}}/h",
+      "noSpend": "Sin gasto",
+      "open": "Abrir"
+    },
+    "budgetCard": {
+      "label": "Presupuesto de gasto",
+      "title": "Presupuesto de gasto",
+      "edit": "Editar presupuesto de gasto",
+      "state": {
+        "ok": "Dentro del límite",
+        "warning": "Cerca del límite",
+        "blocked": "Bloqueado",
+        "none": "Sin presupuesto"
+      },
+      "counted_one": "{{count}} servidor contado",
+      "counted_other": "{{count}} servidor contado",
+      "unknown_one": "({{count}} con resultado desconocido)",
+      "unknown_other": "({{count}} con resultado desconocido)",
+      "bar": "Presupuesto usado al {{used}} por ciento",
+      "usage": "{{used}} de {{limit}}, avisa al {{warn}} por ciento",
+      "none": "No hay límite para este proveedor. Los servidores no tienen tope.",
+      "scope": "Ámbito",
+      "scopeId": "ID de equipo o usuario",
+      "scopes": {
+        "instance": "Instancia",
+        "team": "Equipo",
+        "user": "Usuario"
+      },
+      "limit": "Límite mensual",
+      "currency": "Moneda",
+      "save": "Guardar límite",
+      "saving": "Guardando",
+      "saved": "Presupuesto guardado.",
+      "viewerReason": "Solo un administrador puede cambiar un presupuesto.",
+      "errors": {
+        "amount": "Introduce un importe positivo. ",
+        "currency": "Usa un código de moneda de 3 letras. ",
+        "scopeId": "Introduce el ID del equipo o usuario."
+      },
+      "appliesTo": "Se aplica a",
+      "targets": {
+        "provider": "Este proveedor",
+        "all": "Todos los proveedores"
+      },
+      "enforcement": "Al llegar al límite",
+      "enforcements": {
+        "lock": "Bloquear servidores nuevos",
+        "warn": "Solo avisar"
+      },
+      "shown": "Mostrando: {{budget}}",
+      "blocking": "Bloquea servidores nuevos: {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "Estimado {{hourly}}/h, unos {{monthly}} al mes",
+      "headroom": "Margen del presupuesto: quedan {{remaining}}",
+      "exceeds": "Este tamaño superaría el presupuesto (quedan {{remaining}}). Elige uno menor o sube el límite.",
+      "warnOver": "Este tamaño supera el presupuesto (quedan {{remaining}}). El presupuesto solo avisa, así que puedes crearlo igualmente.",
+      "refusedTitle": "Un presupuesto de gasto rechazó este servidor",
+      "openBudget": "Abrir el presupuesto del proveedor",
+      "otherScope": "Este tamaño supera un presupuesto que no cuenta tus servidores (quedan {{remaining}}), así que aún puedes crearlo."
+    },
+    "rowActions": {
+      "confirmGone": "Confirmar que no existe",
+      "confirmTitle": "¿Confirmar que \"{{name}}\" ya no existe?",
+      "confirmBody": "Se pregunta al proveedor si este servidor existe. El presupuesto solo se libera si ya no está.",
+      "consoleChecked": "Revisé la consola del proveedor y ese servidor no existe",
+      "released": "\"{{name}}\" se liberó del presupuesto.",
+      "stillExists": "El servidor \"{{name}}\" aún existe, así que sigue contando. Destrúyelo para liberar el presupuesto.",
+      "destroy": "Destruir",
+      "destroyTitle": "¿Destruir \"{{name}}\"?",
+      "destroyBody": "Esto elimina el servidor en el proveedor de forma permanente y libera su presupuesto. No se puede deshacer.",
+      "destroyConfirm": "Destruir servidor",
+      "destroying": "Destruyendo...",
+      "destroyed": "Servidor \"{{name}}\" destruido.",
+      "force": "Destruir de todos modos, aunque el nodo aún ejecute cargas de trabajo",
+      "checking": "Comprobando..."
+    }
   }
 }

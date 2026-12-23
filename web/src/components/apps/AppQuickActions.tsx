@@ -7,12 +7,14 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useRedeployApp } from '../../hooks/useRedeployApp'
+import { useDomainUrl } from '../overview/useAppUrl'
 import type { AppListEntry } from '../../types/appDetail'
 
 export function AppQuickActions({ app }: { app: AppListEntry }) {
   const { redeploy, isPending } = useRedeployApp(app.name, app.image)
   const { t } = useTranslation('common')
   const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
   return (
     <span className="relative z-10 flex items-center gap-0.5 max-lg:hidden opacity-60 transition-opacity duration-150 group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(pointer:coarse)]:[&>*]:size-10 motion-reduce:transition-none">
       {domain ? (
@@ -21,7 +23,7 @@ export function AppQuickActions({ app }: { app: AppListEntry }) {
           variant="ghost"
           aria-label={t('appsList.quick.open', { domain })}
           render={
-            <a href={`https://${domain}`} target="_blank" rel="noreferrer" />
+            <a href={domainUrl(domain)} target="_blank" rel="noreferrer" />
           }
           nativeButton={false}
         >

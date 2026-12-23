@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PromoteSbomLink } from './PromoteSbomLink'
@@ -20,8 +20,34 @@ import {
   promotePreviewQueryOptions,
   useApproveBatch,
   usePromoteEnvironment,
-  type PromoteResult,
 } from '../queries/environmentPromote'
+import type { PromoteAppPlan, PromoteResult } from '../queries/promote'
+import { isStepUpRequired } from '../queries/envProtection'
+import { useStepUpGate } from '../hooks/useStepUpGate'
+import { StepUpDialog } from './env/StepUpDialog'
+
+// Warnings are env contract key names only, never values.
+export function PromoteAllRow({ plan: a }: { plan: PromoteAppPlan }) {
+  const { t } = useTranslation('deploys')
+  return (
+    <li className="flex flex-wrap items-center gap-2">
+      <span className="font-mono text-xs">{a.source_app}</span>
+      <Badge variant="outline">{a.status}</Badge>
+      <span className="truncate font-mono text-xs text-muted-foreground">
+        {a.from_image || '(none)'} to {a.to_image || '(none)'}
+      </span>
+      {a.reason ? (
+        <span className="text-xs text-muted-foreground">{a.reason}</span>
+      ) : null}
+      {a.warnings && a.warnings.length > 0 ? (
+        <Badge variant="warning" className="font-mono">
+          {t('promoteAll.contractWarning', { keys: a.warnings.join(', ') })}
+        </Badge>
+      ) : null}
+      <PromoteSbomLink href={a.sbom_url} />
+    </li>
+  )
+}
 
 // Promotes every app of environment `from` into `to`. The preview is only
 // fetched while the dialog is open.
@@ -48,10 +74,37 @@ export function PromoteAllDialog({
   )
   const promote = usePromoteEnvironment(projectId)
   const approve = useApproveBatch()
+  const verifiedApps = useRef<string[]>([])
+  // Every pending app needs its own step-up, so the gate walks them one by one.
+  const gate = useStepUpGate((err) => {
+    // Other failures already show through approve.isError below.
+    if (!isStepUpRequired(err) || !result) return
+    const next = nextUnverifiedApp(result)
+    if (next)
+      void gate.guard({ action: 'manage', app: next }, runApprove(result))
+  })
   const data = preview.data
   const needsConfirm = data?.needs_confirmation === true
   const canRun =
     data?.changed === true && (!needsConfirm || confirm) && !promote.isPending
+
+  function nextUnverifiedApp(r: PromoteResult): string | undefined {
+    return r.apps
+      .filter((a) => a.status === 'pending_approval')
+      .map((a) => a.target_app)
+      .find((app) => !verifiedApps.current.includes(app))
+  }
+
+  function runApprove(r: PromoteResult) {
+    return async () => {
+      await approve.mutateAsync(r.batch_id)
+    }
+  }
+
+  function startApprove(r: PromoteResult) {
+    const first = nextUnverifiedApp(r)
+    void gate.guard({ action: 'manage', app: first ?? '' }, runApprove(r))
+  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -61,6 +114,7 @@ export function PromoteAllDialog({
       setResult(null)
       promote.reset()
       approve.reset()
+      verifiedApps.current = []
     }
   }
 
@@ -94,7 +148,7 @@ export function PromoteAllDialog({
                   variant="outline"
                   disabled={approve.isPending || approve.isSuccess}
                   onClick={() => {
-                    approve.mutate(result.batch_id)
+                    startApprove(result)
                   }}
                 >
                   {approve.isSuccess
@@ -122,22 +176,10 @@ export function PromoteAllDialog({
             ) : (
               <ul className="max-h-60 space-y-1 overflow-auto text-sm">
                 {data.apps.map((a) => (
-                  <li
+                  <PromoteAllRow
                     key={`${a.source_app}-${a.target_app}`}
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    <span className="font-mono text-xs">{a.source_app}</span>
-                    <Badge variant="outline">{a.status}</Badge>
-                    <span className="truncate font-mono text-xs text-muted-foreground">
-                      {a.from_image || '(none)'} to {a.to_image || '(none)'}
-                    </span>
-                    {a.reason ? (
-                      <span className="text-xs text-muted-foreground">
-                        {a.reason}
-                      </span>
-                    ) : null}
-                    <PromoteSbomLink href={a.sbom_url} />
-                  </li>
+                    plan={a}
+                  />
                 ))}
               </ul>
             )}
@@ -182,6 +224,17 @@ export function PromoteAllDialog({
           </div>
         )}
 
+        <StepUpDialog
+          scope={gate.pending?.scope ?? null}
+          description={t('promoteAll.stepUpReason', {
+            app: gate.pending?.scope.app ?? '',
+          })}
+          onVerified={() => {
+            if (gate.pending) verifiedApps.current.push(gate.pending.scope.app)
+            void gate.onVerified()
+          }}
+          onCancel={gate.cancel}
+        />
         <DialogFooter>
           <Button
             type="button"

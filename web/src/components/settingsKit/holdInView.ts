@@ -9,8 +9,12 @@ export function holdInView(el: Element): () => void {
   }
   el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
   const observer = new ResizeObserver(align)
-  // The app scrolls inside main, not body, so watch every ancestor: content loading above el grows them.
-  for (let node = el.parentElement; node; node = node.parentElement) observer.observe(node)
+  // The app scrolls inside a fixed-height main, so its own box never resizes: watch every ancestor and
+  // their children, since content loading above el grows a sibling, not the container.
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    observer.observe(node)
+    for (const child of Array.from(node.children)) observer.observe(child)
+  }
   let timer = 0
   const stop = () => {
     observer.disconnect()

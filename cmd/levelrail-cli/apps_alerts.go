@@ -153,6 +153,8 @@ func alertRuleCondition(r alertRuleResource) string {
 		return "any node over its pending security-patch threshold (platform-wide)"
 	case "node_offline":
 		return "any node offline (platform-wide)"
+	case "mesh_link_down":
+		return "the private link between two servers down for the alerts.mesh_link_hold setting (platform-wide)"
 	case "node_cert_expiring":
 		return "any node's agent certificate close to expiry or expired (platform-wide)"
 	case "node_disk_space":
@@ -240,7 +242,7 @@ func validateAppsAlertsCreateKind(kind, metric, comparator string, restartCountT
 		if restartWindow == "" {
 			return newValidationError("--restart-window is required for --kind %s", kind)
 		}
-	case "cert_expiry", "patch_status", "node_disk_space", "node_resource_usage", "node_cpu", "node_memory", "node_offline", "node_cert_expiring":
+	case "cert_expiry", "patch_status", "node_disk_space", "node_resource_usage", "node_cpu", "node_memory", "node_offline", "mesh_link_down", "node_cert_expiring":
 		// These kinds watch platform-wide resources, so no app-specific flags apply.
 	case "scheduled_task_failure":
 		if scheduledTaskID == "" {
@@ -281,9 +283,9 @@ func validateAppsAlertsCreateKind(kind, metric, comparator string, restartCountT
 			return newValidationError("--backup-resource-kind must be \"database\" or \"volume\" for --kind backup_missing")
 		}
 	case "":
-		return newValidationError("--kind is required (threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn)")
+		return newValidationError("--kind is required (threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn)")
 	default:
-		return newValidationError("--kind %q is not valid: must be threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn", kind)
+		return newValidationError("--kind %q is not valid: must be threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn", kind)
 	}
 	return nil
 }
@@ -330,7 +332,7 @@ func runAppsAlertsCreate(prog string, args []string, stdout, stderr io.Writer, l
 		disabled                                    bool
 	)
 	fs.StringVar(&name, "name", "", "display name for the rule (required)")
-	fs.StringVar(&kind, "kind", "", "rule kind: threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, slo_burn (required)")
+	fs.StringVar(&kind, "kind", "", "rule kind: threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, slo_burn (required)")
 	fs.StringVar(&metric, "metric", "", "metric name (--kind threshold only, required for that kind)")
 	fs.StringVar(&comparator, "comparator", "", "one of >, <, >=, <= (--kind threshold only, required for that kind)")
 	fs.Float64Var(&threshold, "threshold", 0, "threshold value (--kind threshold), or days for --kind cert_expiring (default 14)")
@@ -437,7 +439,7 @@ backup trails that schedule's own expected interval by more than
 
 Flags:
   --name string                        display name for the rule (required)
-  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn (required)
+  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn (required)
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)
   --threshold float                    threshold value (--kind threshold only)
@@ -476,7 +478,7 @@ Accepts the same flags as "apps alerts create".
 
 Flags:
   --name string                        display name for the rule
-  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn
+  --kind string                        threshold, crashloop, cert_expiry, cert_expiring, cert_renewal_stalled, patch_status, scheduled_task_failure, node_disk_space, node_resource_usage, domain_health, domain_not_resolving, domain_traffic_drop, parked_domain_cert_expiry, domain_registration_expiry, backup_missing, node_offline, mesh_link_down, node_cert_expiring, control_plane_backup_stale, log_archive_stale, export_behind, backup_copy_behind, audit_chain_broken, backup_size_anomaly, backup_unprotected, deploy_duration_regression, or slo_burn
   --metric string                      metric name (--kind threshold only)
   --comparator string                  >, <, >=, or <= (--kind threshold only)
   --threshold float                    threshold value (--kind threshold only)

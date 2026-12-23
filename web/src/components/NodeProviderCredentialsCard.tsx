@@ -1,32 +1,69 @@
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { SettingsCardSkeleton } from '@/components/settings/SettingsSkeletons'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeProviders } from '../queries/nodeProvision'
-import { NodeProviderRow } from './nodeProviders/NodeProviderRow'
+import { useProviderCatalog } from '../queries/providerCatalog'
+import { isProviderConnected } from '../lib/providerConnectionState'
+import { ProviderCard } from './nodeProviders/ProviderCard'
+import { ProviderEmptyState } from './nodeProviders/ProviderEmptyState'
+
+const GRID = 'grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3'
 
 // Instance-level cloud provider credentials for "nodes provision" and the
-// Add node wizard: GET/POST /api/v1/node-providers. One row per provider,
-// with its credential fields in a sheet, the same shape as the OAuth page.
-export function NodeProviderCredentialsCard() {
+// Add node wizard: GET/POST /api/v1/node-providers. Cards first, then the
+// empty invitation only when nothing is connected.
+export function NodeProviderCredentialsCard({
+  onConnect,
+}: {
+  onConnect?: (provider: string) => void
+}) {
   const { t } = useTranslation('settings')
   const providers = useNodeProviders()
+  const catalog = useProviderCatalog().data
 
   if (providers.isLoading) {
-    return <SettingsCardSkeleton description={false} rows={3} />
+    return (
+      <ul className={GRID} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <li key={i}>
+            <Skeleton className="h-36 w-full rounded-(--glinr-radius-card)" />
+          </li>
+        ))}
+      </ul>
+    )
   }
 
   if (providers.isError) {
     return (
       <Alert variant="destructive">
         <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-        <AlertDescription>{providers.error.message}</AlertDescription>
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {t('nodeProviders.loadFailed')} {providers.error.message}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void providers.refetch()
+            }}
+          >
+            {t('nodeProviders.retry')}
+          </Button>
+        </AlertDescription>
       </Alert>
     )
   }
 
-  const data = providers.data ?? []
+  // Plugin providers are listed once, in their own section with the catalog trust badges.
+  const data = (providers.data ?? []).filter(
+    (p) =>
+      !p.plugin &&
+      !catalog?.some((e) => e.id === p.provider && e.source === 'plugin'),
+  )
   if (data.length === 0) {
     return (
       <Card>
@@ -37,15 +74,17 @@ export function NodeProviderCredentialsCard() {
     )
   }
 
+  const noneConnected = !data.some(isProviderConnected)
   return (
-    <Card>
-      <CardContent>
-        <ul className="divide-y divide-border">
-          {data.map((p) => (
-            <NodeProviderRow key={p.provider} provider={p} />
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <div className="@container flex flex-col gap-(--glinr-page-gap)">
+      {noneConnected && onConnect ? (
+        <ProviderEmptyState providers={data} onConnect={onConnect} />
+      ) : null}
+      <ul aria-label={t('nodeProviders.listLabel')} className={GRID}>
+        {data.map((p) => (
+          <ProviderCard key={p.provider} provider={p} />
+        ))}
+      </ul>
+    </div>
   )
 }

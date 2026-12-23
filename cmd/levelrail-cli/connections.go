@@ -29,6 +29,8 @@ func runConnections(prog string, args []string, stdout, stderr io.Writer, lookup
 		return runConnectionsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "show":
 		return runConnectionsShow(prog, args[1:], stdout, stderr, lookupEnv)
+	case "compatible":
+		return runConnectionsCompatible(prog, args[1:], stdout, stderr, lookupEnv)
 	case "catalog":
 		return runConnectionsCatalog(prog, args[1:], stdout, stderr, lookupEnv)
 	case "bind":
@@ -49,6 +51,7 @@ func connectionsUsage(prog string) string {
   %[1]s connections list [--kind KIND] [--scope SCOPE] [--health HEALTH] [flags]   list every connected integration
   %[1]s connections show <ref> [flags]                                              show one connection
   %[1]s connections catalog [flags]                                                 list the providers that can be connected
+  %[1]s connections compatible --for backup_target --provider PROVIDER [flags]      list saved keys that can be reused
   %[1]s connections bind <ref> --app NAME|--org ID --role ROLE [--rules JSON]       use a connection for a role on an app or org
   %[1]s connections unbind <id> --app NAME|--org ID                                 remove a binding
   %[1]s connections bindings --app NAME|--org ID [flags]                            list bindings, with org defaults an app inherits

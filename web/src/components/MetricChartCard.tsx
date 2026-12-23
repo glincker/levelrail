@@ -24,6 +24,7 @@ import {
 import {
   computeNiceYDomain,
   formatPercentWithAdaptivePrecision,
+  distinctTicks,
   generateUniqueTicks,
 } from '../lib/chartScale'
 import { chartPalette } from '../lib/chartPalette'
@@ -166,9 +167,11 @@ export function MetricChartCard({
 
   // Compute Y ticks with unique labels for percent charts.
   const yTicks = useMemo(() => {
-    if ((unit !== 'percent' && unit !== 'cpu') || !yDomain) {
-      return undefined
+    if (!yDomain) return undefined
+    if (unit === 'bytes') {
+      return distinctTicks(yDomain, (v) => formatMetricValue('bytes', v))
     }
+    if (unit !== 'percent' && unit !== 'cpu') return undefined
     return generateUniqueTicks(yDomain, yDomain[1], unit)
   }, [unit, yDomain])
 

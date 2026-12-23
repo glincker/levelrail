@@ -81,7 +81,6 @@
     "dropped": "Abandonné",
     "queued": "En file",
     "lastError": "Dernière erreur",
-    "lastErrorAt": "à {{time}}",
     "signingKey": "Signing key fingerprint",
     "keyId": "Key id {{id}}"
   },

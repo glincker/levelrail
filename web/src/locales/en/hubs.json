@@ -61,5 +61,161 @@
     "accounts_one": "{{count}} account",
     "accounts_other": "{{count}} accounts",
     "manage": "Manage"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "Provider figures",
+      "active": "Active {{servers}}",
+      "burn": "Hourly burn",
+      "committed": "Committed this period",
+      "budget": "Budget used",
+      "noBudget": "No budget",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Budget {{state}}"
+    },
+    "budget": {
+      "ok": "within limit",
+      "warning": "near limit",
+      "blocked": "blocked"
+    },
+    "serverState": {
+      "active": "Active",
+      "deleted": "Deleted",
+      "unknown_outcome": "Outcome unknown",
+      "running": "Running",
+      "creating": "Creating",
+      "failed": "Failed",
+      "released": "Released"
+    },
+    "row": {
+      "meta": "{{actor}}, {{when}}",
+      "system": "system",
+      "counts": "Counts in budget",
+      "unknownOutcome": "The provider did not confirm this {{server}}. Check the provider console, it may still be billed."
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "No {{servers}} yet",
+      "emptyBody": "Add a {{server}} and it shows up here with its price and budget impact.",
+      "more": "Load more"
+    },
+    "activity": {
+      "title": "Activity",
+      "empty": "Nothing has happened yet.",
+      "unknown": "unknown"
+    },
+    "conn": {
+      "notConnected": "Not connected",
+      "invalid": "Credential invalid",
+      "ok": "Connected",
+      "unknown": "Not verified yet"
+    },
+    "menu": {
+      "label": "Provider actions",
+      "rotate": "Rotate credential",
+      "update": "Update plugin",
+      "disconnect": "Disconnect",
+      "uninstall": "Uninstall plugin"
+    },
+    "header": {
+      "label": "{{name}} overview",
+      "version": "v{{v}}",
+      "signed": "Signed",
+      "update": "Update available",
+      "docs": "Docs",
+      "console": "Console"
+    },
+    "credential": {
+      "stored": "Credential verified {{when}}",
+      "none": "Connect a credential to add a {{server}}.",
+      "never": "never"
+    },
+    "readOnly": "Your role is read only for this action.",
+    "add": "Add {{server}}",
+    "connect": "Connect",
+    "unavailable": {
+      "title": "Hub unavailable",
+      "body": "This provider has no hub data on this server. Check the connection and try again.",
+      "back": "Back to hubs"
+    },
+    "index": {
+      "title": "Provider hubs",
+      "spend": "{{price}}/h",
+      "noSpend": "No spend",
+      "open": "Open"
+    },
+    "budgetCard": {
+      "label": "Spend budget",
+      "title": "Spend budget",
+      "edit": "Edit spend budget",
+      "state": {
+        "ok": "Within limit",
+        "warning": "Near limit",
+        "blocked": "Locked",
+        "none": "No budget"
+      },
+      "counted_one": "{{count}} server counted",
+      "counted_other": "{{count}} servers counted",
+      "unknown_one": "({{count}} with unknown outcome)",
+      "unknown_other": "({{count}} with unknown outcome)",
+      "bar": "Budget {{used}} percent used",
+      "usage": "{{used}} of {{limit}}, warns at {{warn}} percent",
+      "none": "No limit is set for this provider. Servers are not capped.",
+      "scope": "Scope",
+      "scopeId": "Team or user id",
+      "scopes": {
+        "instance": "Instance",
+        "team": "Team",
+        "user": "User"
+      },
+      "limit": "Monthly limit",
+      "currency": "Currency",
+      "save": "Save limit",
+      "saving": "Saving",
+      "saved": "Budget saved.",
+      "viewerReason": "Only an admin can change a budget.",
+      "errors": {
+        "amount": "Enter a positive amount. ",
+        "currency": "Use a 3 letter currency code. ",
+        "scopeId": "Enter the team or user id."
+      },
+      "appliesTo": "Applies to",
+      "targets": {
+        "provider": "This provider",
+        "all": "All providers"
+      },
+      "enforcement": "At limit",
+      "enforcements": {
+        "lock": "Lock new servers",
+        "warn": "Warn only"
+      },
+      "shown": "Showing: {{budget}}",
+      "blocking": "Blocking new servers: {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "Estimated {{hourly}}/h, about {{monthly}} a month",
+      "headroom": "Budget headroom: {{remaining}} left",
+      "exceeds": "This size would exceed the budget ({{remaining}} left). Pick a smaller size or raise the limit.",
+      "warnOver": "This size goes over the budget ({{remaining}} left). The budget only warns, so you can still create it.",
+      "refusedTitle": "A spend budget refused this server",
+      "openBudget": "Open the provider budget",
+      "otherScope": "This size goes over a budget that does not count your servers ({{remaining}} left), so you can still create it."
+    },
+    "rowActions": {
+      "confirmGone": "Confirm gone",
+      "confirmTitle": "Confirm \"{{name}}\" is gone?",
+      "confirmBody": "The provider is asked whether this server exists. The budget is released only if it is gone.",
+      "consoleChecked": "I checked the provider console and no such server exists",
+      "released": "Released \"{{name}}\" from the budget.",
+      "stillExists": "The server \"{{name}}\" still exists, so it keeps counting. Destroy it to release the budget.",
+      "destroy": "Destroy",
+      "destroyTitle": "Destroy \"{{name}}\"?",
+      "destroyBody": "This permanently deletes the server at the provider and releases its budget. It cannot be undone.",
+      "destroyConfirm": "Destroy server",
+      "destroying": "Destroying...",
+      "destroyed": "Server \"{{name}}\" destroyed.",
+      "force": "Destroy anyway, even if the node still runs workloads",
+      "checking": "Checking..."
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { Card, CardContent } from '@/components/ui/card'
 import { Display } from '@/components/ui/typography'
 import { CpuGlassIcon, MemoryStickGlassIcon } from '@thesvg/ui-react'
 import { InfoTip, SkeletonTile, Sparkline } from '@/components/kit'
@@ -42,27 +43,29 @@ export function ResourceTile({
   info: string
 }) {
   return (
-    <div className="rounded-[var(--glinui-radius-md)] border border-border bg-card p-3">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        {icon}
-        <span>{label}</span>
-        <InfoTip label={`About ${label}`}>{info}</InfoTip>
-      </div>
-      <Display as="p" size="page" className="mt-1 tabular-nums">
-        {value}
-      </Display>
-      <p className="text-xs text-muted-foreground">{context}</p>
-      {series.length > 1 ? (
-        <Sparkline
-          values={series}
-          tone="neutral"
-          width="fill"
-          height={20}
-          ariaLabel={`${label} trend`}
-        />
-      ) : null}
-      <Bar ratio={ratio} label={`${label} usage`} />
-    </div>
+    <Card size="sm">
+      <CardContent className="px-4">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {icon}
+          <span>{label}</span>
+          <InfoTip label={`About ${label}`}>{info}</InfoTip>
+        </div>
+        <Display as="p" size="page" className="mt-1 tabular-nums">
+          {value}
+        </Display>
+        <p className="text-xs text-muted-foreground">{context}</p>
+        {series.length > 1 ? (
+          <Sparkline
+            values={series}
+            tone="neutral"
+            width="fill"
+            height={20}
+            ariaLabel={`${label} trend`}
+          />
+        ) : null}
+        <Bar ratio={ratio} label={`${label} usage`} />
+      </CardContent>
+    </Card>
   )
 }
 

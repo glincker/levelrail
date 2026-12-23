@@ -14,7 +14,6 @@
   "connectAction": "连接 {{provider}}",
   "openIn": "在 {{provider}} 中打开",
   "foundValue": "找到:{{value}}",
-  "expectedValue": "期望:{{value}}",
   "keepMine": "保留我的",
   "replace": "替换",
   "group": {
@@ -96,7 +95,6 @@
     "whereUnknown": "将这些粘贴到管理你域名 DNS 的位置。",
     "dashboard": "DNS 控制台",
     "copyAll": "全部复制",
-    "copyTable": "复制为表格",
     "copyValue": "复制 {{name}} 的值",
     "ttl": "TTL {{ttl}}",
     "priority": "优先级 {{priority}}"

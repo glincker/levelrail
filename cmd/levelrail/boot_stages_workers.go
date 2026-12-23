@@ -99,25 +99,24 @@ func (s *bootState) startTelemetry() {
 
 	s.startCPUTelemetry(telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg)), telemetryDB, metricsCollectionInterval)
 
-	// Needs the local node row from setupMesh; with mesh off there is no node to attribute samples to.
+	// Host disk and memory run with mesh off too, under the same id the usage feed reads for the local row.
+	hostResourceID := telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg))
+	diskCollector := telemetry.NewHostDiskCollector(agentDataDir, hostResourceID, telemetryDB, metricsCollectionInterval, logger)
+	go func() {
+		if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("telemetry host disk collector stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	memoryCollector := telemetry.NewHostMemoryCollector(hostResourceID, telemetryDB, metricsCollectionInterval, logger)
+	go func() {
+		if err := memoryCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("telemetry host memory collector stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	// OS patch counters need the mesh node row.
 	if meshCfg != nil {
-		// "node:" + id matches internal/api/node_metrics.go's own
-		// nodeResourceID exactly: that's the key handleQueryNodeMetrics
-		// reads nodeHostMetrics samples back from.
-		diskCollector := telemetry.NewHostDiskCollector(agentDataDir, "node:"+meshCfg.localNodeID, telemetryDB, metricsCollectionInterval, logger)
-		go func() {
-			if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				logger.Error("telemetry host disk collector stopped", slog.String("error", err.Error()))
-			}
-		}()
-
-		memoryCollector := telemetry.NewHostMemoryCollector("node:"+meshCfg.localNodeID, telemetryDB, metricsCollectionInterval, logger)
-		go func() {
-			if err := memoryCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				logger.Error("telemetry host memory collector stopped", slog.String("error", err.Error()))
-			}
-		}()
-
 		patchCollector := telemetry.NewHostPatchCollector(nil, "node:"+meshCfg.localNodeID, telemetryDB, osPatchCheckInterval(), logger)
 		go func() {
 			if err := patchCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
@@ -292,6 +291,9 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
 	alertingEngine.SetUPSPower(apiRouter)
+	alertingEngine.SetMeshLinks(apiRouter, func(c context.Context) time.Duration {
+		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAlertsMeshLinkHold)
+	})
 	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)
@@ -413,7 +415,9 @@ func (s *bootState) startSchedulers() {
 	meshCfg := s.meshCfg
 	scheduledTaskRunner := s.scheduledTaskRunner
 	secretsManager := s.secretsManager
+	creds := backupCreds(db, secretsManager)
 	telemetryDB := s.telemetryDB
+	rtSettings := apiRouter.RuntimeSettings()
 	// Gated on backupRunner: a scheduled backup needs the same master-key-backed credentials as a manual one.
 	if backupRunner != nil {
 		scheduler := backup.NewScheduler(db, backupRunner, routedStorage(agentRegistry), logger)
@@ -440,14 +444,12 @@ func (s *bootState) startSchedulers() {
 			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupUploadKBPerSec)
 		})
 		scheduler.ComposeServices = newComposeServiceBackupRunner(db, client, agentRegistry, backupRunner)
-		scheduler.BaseBackups = newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)
-		walShip := newWALShipScheduler(db, client, backupRunner, func(nodeID string) bool {
-			return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID)
-		}, logger)
+		scheduler.BaseBackups = newBaseBackupRunner(db, creds, databaseRuntime(db, client, agentRegistry), backupRunner, logger)
+		walShip := newWALShipScheduler(db, databaseRuntime(db, client, agentRegistry), backupRunner, logger)
 		apiRouter.SetWALShipStatus(walShip)
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
-			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
-			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
+			startBackupDrills(ctx, logger, db, newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
+			startBackupCopies(ctx, logger, db, creds, routedStorage(agentRegistry))
 			startSqliteCopies(ctx, logger, &backup.SqliteContinuous{
 				Store: db, Runner: backupRunner, Local: client,
 				Deleter: routedStorage(agentRegistry), Tombstones: db, Logger: logger,
@@ -498,21 +500,28 @@ func (s *bootState) startSchedulers() {
 	// Fires through the same git-source deploy path a webhook push uses.
 	appScheduleScheduler := scheduledeploy.NewScheduler(db, db, apiRouter, logger)
 	appScheduleScheduler.OneShotCatchUp = appScheduleOneShotCatchUp(logger)
-	go func() {
-		if err := appScheduleScheduler.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("scheduled deploy scheduler stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(ctx, logger, "scheduled deploys", anyRows(db.ListEnabledAppSchedules), func() {
+		go func() {
+			if err := appScheduleScheduler.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("scheduled deploy scheduler stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	oneShotRunner := &scheduledeploy.OneShotRunner{
 		Store: db, Freeze: db, Exec: apiRouter, Notify: apiRouter, Logger: logger,
 		Grace: scheduledDeployGrace(logger), StaleRun: scheduledDeployStaleRun(logger),
 	}
-	go func() {
-		if err := oneShotRunner.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("one-shot scheduled deploy runner stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(ctx, logger, "one-shot deploys", func(c context.Context) (bool, error) {
+		rows, err := db.ListScheduledDeploys(c, "", nil, 1)
+		return len(rows) > 0, err
+	}, func() {
+		go func() {
+			if err := oneShotRunner.Run(ctx, appScheduleSchedulerInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("one-shot scheduled deploy runner stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	sleepCfg := appsleep.ConfigFromEnv(os.Getenv)
 	portWake := &appsleep.PortWakeManager{
@@ -588,14 +597,16 @@ func (s *bootState) startSchedulers() {
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
-	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
+	startDatabaseUpgrades(ctx, logger, db, creds, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
-	go func() {
-		if err := apiRouter.RunDatabasePasswordRotation(ctx, databasePasswordRotationInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("database password rotation stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(ctx, logger, "database password rotation", anyRows(db.ListDesiredDatabases), func() {
+		go func() {
+			if err := apiRouter.RunDatabasePasswordRotation(ctx, databasePasswordRotationInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("database password rotation stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	imageUpdateScheduler := &imageupdate.Scheduler{Store: db, Checker: apiRouter, Logger: logger}
 	footprint.Schedule(ctx, "image update check", imageupdate.IntervalFromEnv(logger), logger, imageUpdateScheduler.Tick)
@@ -678,11 +689,13 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Certificate Transparency look-ups for managed domains; idle until ct_watch.enabled is on.
-	go func() {
-		if err := apiRouter.RunCTWatch(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("ct watch stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(ctx, logger, "ct watch", settingOn(rtSettings, runtimesettings.KeyCTWatchEnabled), func() {
+		go func() {
+			if err := apiRouter.RunCTWatch(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("ct watch stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	anchorSigner := loadAnchorSigner(ctx, logger, s.secretsManager, s.apiRouter)
 	// Publishes the signed audit chain head off the box; does nothing unless APP_AUDIT_ANCHOR_* is set.
@@ -695,9 +708,10 @@ func (s *bootState) startSchedulers() {
 	anchorExp := auditanchor.NewExporter(auditanchor.ExportConfigFromEnv(os.LookupEnv), auditanchor.ConfigFromEnv(os.LookupEnv).Interval, db, apiRouter.RuntimeSettings(), logger)
 	anchorExp.SetSigner(anchorSigner)
 	apiRouter.SetAnchorStatus(anchorExp.Status)
-	go anchorExp.Run(ctx)
+	startWhenUsed(ctx, logger, "audit anchor export", settingNonEmpty(rtSettings, runtimesettings.KeyAuditAnchorWebhookURL), func() { go anchorExp.Run(ctx) })
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.
-	go selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), apiRouter.RuntimeSettings(), logger).Run(ctx)
+	heartbeat := selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), rtSettings, logger)
+	startWhenUsed(ctx, logger, "self heartbeat", settingNonEmpty(rtSettings, runtimesettings.KeyAlertingSelfHeartbeatURL), func() { go heartbeat.Run(ctx) })
 
 	go apiRouter.RunSSHGuard(ctx)
 
@@ -709,11 +723,13 @@ func (s *bootState) startSchedulers() {
 	}()
 
 	// Signed data pack updates; does nothing unless addons.enabled and addons.auto_update_data_packs are on.
-	go func() {
-		if err := apiRouter.RunAddonsAutoUpdater(ctx); err != nil && !errors.Is(err, context.Canceled) {
-			logger.Error("add-on auto updater stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(ctx, logger, "add-on auto update", settingOn(rtSettings, runtimesettings.KeyAddonsAutoUpdate), func() {
+		go func() {
+			if err := apiRouter.RunAddonsAutoUpdater(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error("add-on auto updater stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 
 	// Device login expiry sweep (api.Router.StartDeviceLoginExpirySweeper):
 	// audits each lapsed CLI login exactly once, even when no CLI polls.
@@ -733,7 +749,8 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartSandboxSweeper(ctx)
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
-	apiRouter.StartSummaryWarmer(ctx)
+	// Only a cache warmer: with no apps the first page computes cold and cheaply.
+	startWhenUsed(ctx, logger, "summary warmer", func(c context.Context) (bool, error) { return db.CountApps(c) > 0, nil }, func() { apiRouter.StartSummaryWarmer(ctx) })
 
 	// Drops undo entries for deleted apps and databases once their window passes.
 	apiRouter.StartRecentlyDeletedSweeper(ctx)

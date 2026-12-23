@@ -9,6 +9,7 @@ import {
   type SloPreview,
 } from '../queries/sloPreview'
 import type { AlertRule, SloConfig } from '../types/alerts'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DEFAULT_SLO: SloConfig = {
   objective: 'availability',
@@ -62,9 +63,11 @@ function SloRuleRow({ appName, rule }: { appName: string; rule: AlertRule }) {
     <li className="rounded-md border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">
-            {rule.name}
-          </p>
+          <TruncatedText
+            as="p"
+            text={rule.name}
+            className="truncate text-sm font-medium text-foreground"
+          />
           <p className="text-xs text-muted-foreground">{objective}</p>
         </div>
         {preview.data ? <SloStatusBadge preview={preview.data} /> : null}

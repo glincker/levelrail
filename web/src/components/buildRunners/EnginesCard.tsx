@@ -7,6 +7,7 @@ import type {
   BuildRunnersView,
   DriverCapabilities,
 } from '../../queries/buildRunners'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const FLAGS = [
   ['stage_events', 'stageEvents'],
@@ -47,7 +48,11 @@ function EngineRow({ runner }: Readonly<{ runner: BuildRunner }>) {
           className="size-4 text-muted-foreground"
           aria-hidden="true"
         />
-        <span className="truncate text-sm font-medium">{runner.name}</span>
+        <TruncatedText
+          as="span"
+          text={runner.name}
+          className="truncate text-sm font-medium"
+        />
         {runner.elastic ? (
           <Badge variant="muted">{t('runners.engines.elastic')}</Badge>
         ) : null}

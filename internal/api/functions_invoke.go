@@ -33,6 +33,41 @@ type functionInputs struct {
 	once  sync.Once
 	store *functions.InputStore
 	lim   functions.InvokeLimits
+
+	obsMu    sync.Mutex
+	obsOrder []string
+	obs      map[string]invokeObservation
+}
+
+// invokeObservation is what a test call measured end to end, kept so the history can show the wake it waited through.
+type invokeObservation struct {
+	cold bool
+	ms   float64
+}
+
+func (rt *Router) observeInvoke(fn, id string, cold bool, ms float64) {
+	_, lim := rt.functionInputStore()
+	fi := &rt.fnInputs
+	fi.obsMu.Lock()
+	defer fi.obsMu.Unlock()
+	if fi.obs == nil {
+		fi.obs = map[string]invokeObservation{}
+	}
+	id = fn + "/" + id
+	fi.obs[id] = invokeObservation{cold: cold, ms: ms}
+	fi.obsOrder = append(fi.obsOrder, id)
+	for len(fi.obsOrder) > lim.InputEntries {
+		delete(fi.obs, fi.obsOrder[0])
+		fi.obsOrder = fi.obsOrder[1:]
+	}
+}
+
+func (rt *Router) invokeObserved(fn, id string) (invokeObservation, bool) {
+	fi := &rt.fnInputs
+	fi.obsMu.Lock()
+	defer fi.obsMu.Unlock()
+	o, ok := fi.obs[fn+"/"+id]
+	return o, ok
 }
 
 func (rt *Router) functionInputStore() (*functions.InputStore, functions.InvokeLimits) {
@@ -99,7 +134,8 @@ func (rt *Router) captureEnabled(ctx context.Context, name string) bool {
 	return on
 }
 
-// functionRouteTransport dials the platform's own route: public, private, loopback or the configured public host.
+// functionRouteTransport always dials this host's own ingress (public host or loopback) on the URL's port,
+// whatever the app domain resolves to, so skipping certificate checks only ever applies to the local path.
 func (rt *Router) functionRouteTransport() *http.Transport {
 	dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
 		ap, err := netip.ParseAddrPort(address)
@@ -111,9 +147,19 @@ func (rt *Router) functionRouteTransport() *http.Transport {
 		}
 		return nil
 	}}
+	local := rt.publicHost
+	if local == "" {
+		local = "127.0.0.1"
+	}
 	return &http.Transport{
-		DialContext: dialer.DialContext,
-		// The platform's own route may still carry the default self-signed certificate.
+		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+			_, port, err := net.SplitHostPort(address)
+			if err != nil {
+				return nil, fmt.Errorf("split dial address %q: %w", address, err)
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(local, port))
+		},
+		// The local ingress may still carry the default self-signed certificate.
 		TLSClientConfig:   &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // calls the platform's own route
 		DisableKeepAlives: true,
 	}
@@ -185,6 +231,7 @@ func (rt *Router) runFunctionInvoke(ctx context.Context, name, base string, in F
 		raw, res.BodyTruncated = raw[:lim.ResponseBytes], true
 	}
 	res.Body = strings.ToValidUTF8(string(raw), "�")
+	rt.observeInvoke(name, id, cold, res.DurationMs)
 	if rt.captureEnabled(ctx, name) {
 		inputs.Put(id, functions.Input{Function: name, Method: method, Path: path, Headers: sent, Body: in.Body, At: start})
 		res.Stored = true
@@ -308,6 +355,7 @@ type FunctionInvocation struct {
 }
 
 // mergeColdRecords folds the wake hook's held 307 into the replayed call that shares its request id.
+// A 307 whose replay carries another id is paired by client, method and path when the replay starts within the hold.
 func mergeColdRecords(recs []ingress.AccessRecord) []ingress.AccessRecord {
 	cold := map[string]ingress.AccessRecord{}
 	for _, rec := range recs {
@@ -315,17 +363,66 @@ func mergeColdRecords(recs []ingress.AccessRecord) []ingress.AccessRecord {
 			cold[rec.RequestID] = rec
 		}
 	}
-	out := make([]ingress.AccessRecord, 0, len(recs))
+	// Ids of 307 rows that found no same-id replay; each may claim one later call.
+	loose := map[string]bool{}
+	for id := range cold {
+		loose[id] = true
+	}
 	for _, rec := range recs {
-		if c, ok := cold[rec.RequestID]; ok {
-			if rec.Cold {
+		if !rec.Cold {
+			delete(loose, rec.RequestID)
+		}
+	}
+	claimed := map[int]ingress.AccessRecord{}
+	dropped := map[string]bool{}
+	for id := range loose {
+		c := cold[id]
+		if !c.Client.IsValid() {
+			continue
+		}
+		best, bestAt := -1, time.Time{}
+		for i, rec := range recs {
+			if rec.Cold || rec.Client != c.Client || rec.Host != c.Host || rec.Method != c.Method || rec.Path != c.Path {
 				continue
 			}
+			// A replay with its own same-id hold is already paired.
+			if _, own := cold[rec.RequestID]; own {
+				continue
+			}
+			if _, taken := claimed[i]; taken || rec.Time.Before(c.Time) || rec.Time.After(c.Time.Add(coldPairSpan(c))) {
+				continue
+			}
+			if best < 0 || rec.Time.Before(bestAt) {
+				best, bestAt = i, rec.Time
+			}
+		}
+		if best >= 0 {
+			claimed[best] = c
+			dropped[id] = true
+		}
+	}
+	out := make([]ingress.AccessRecord, 0, len(recs))
+	for i, rec := range recs {
+		if c, ok := claimed[i]; ok {
 			rec.Cold, rec.Time, rec.Millis = true, c.Time, rec.Millis+c.Millis
+		} else if c, ok := cold[rec.RequestID]; ok {
+			if rec.Cold {
+				// A 307 nobody replayed stays visible as its own cold call.
+				if dropped[rec.RequestID] || !loose[rec.RequestID] {
+					continue
+				}
+			} else {
+				rec.Cold, rec.Time, rec.Millis = true, c.Time, rec.Millis+c.Millis
+			}
 		}
 		out = append(out, rec)
 	}
 	return out
+}
+
+// coldPairSpan is how long after a held 307 its replay can still start: the hold plus the ingress settle.
+func coldPairSpan(c ingress.AccessRecord) time.Duration {
+	return time.Duration(c.Millis*float64(time.Millisecond)) + wakeIngressSettle
 }
 
 // handleListFunctionInvocations handles GET /api/v1/functions/{name}/invocations: recent edge calls, newest first.
@@ -347,6 +444,10 @@ func (rt *Router) handleListFunctionInvocations(w http.ResponseWriter, r *http.R
 	out := make([]FunctionInvocation, 0, len(recs))
 	for _, rec := range recs {
 		_, stored := inputs.Get(rec.RequestID)
+		if o, seen := rt.invokeObserved(name, rec.RequestID); seen {
+			rec.Cold = rec.Cold || o.cold
+			rec.Millis = max(rec.Millis, o.ms)
+		}
 		dur := time.Duration(rec.Millis * float64(time.Millisecond))
 		out = append(out, FunctionInvocation{
 			ID: rec.RequestID, Time: rec.Time, Method: rec.Method, Path: rec.Path, Status: rec.Status, DurationMs: rec.Millis,

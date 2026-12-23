@@ -18,6 +18,11 @@ func hungLogEngine(t *testing.T, first string, headers bool) (*Client, <-chan st
 	t.Helper()
 	gone := make(chan struct{}, 8)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/json") {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"Config":{}}`))
+			return
+		}
 		if !strings.HasSuffix(r.URL.Path, "/logs") {
 			w.WriteHeader(http.StatusNotFound)
 			return
@@ -114,5 +119,49 @@ func TestLogsFollowOutlivesIdleAndEndsWithConsumer(t *testing.T) {
 	drain(t, lines)
 	if err := <-errs; err != nil {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func ttyLogEngine(t *testing.T, body string) *Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/json") {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"Config":{"Tty":true}}`))
+			return
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	cli, err := client.NewClientWithOpts(client.WithHost("tcp://"+strings.TrimPrefix(srv.URL, "http://")), client.WithVersion("1.45"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &Client{cli: cli}
+}
+
+func TestLogsReadsRawTerminalOutput(t *testing.T) {
+	lines, errs := ttyLogEngine(t, "2026-01-02T03:04:05.000000006Z [I] ready\r\n2026-01-02T03:04:06Z two\r\n").Logs(context.Background(), "x", false, time.Time{})
+	var got []string
+	for l := range lines {
+		if l.Timestamp.IsZero() {
+			t.Errorf("no timestamp on %+v", l)
+		}
+		got = append(got, l.Stream+":"+l.Message)
+	}
+	if err := <-errs; err != nil || strings.Join(got, "|") != "stdout:[I] ready|stdout:two" {
+		t.Fatalf("got %q, err = %v", got, err)
+	}
+}
+
+func TestTailLogsReadsRawTerminalOutput(t *testing.T) {
+	line := "[I 2026] server ready\n"
+	for name, body := range map[string]string{"short": line, "over the cap": strings.Repeat(line, maxTailBytes/len(line)+10)} {
+		t.Run(name, func(t *testing.T) {
+			out, err := ttyLogEngine(t, body).TailLogs(context.Background(), "x", 5)
+			if want := body[:min(len(body), maxTailBytes)]; err != nil || out != want {
+				t.Fatalf("got %d bytes, want %d, err = %v", len(out), len(want), err)
+			}
+		})
 	}
 }

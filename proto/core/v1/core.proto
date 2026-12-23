@@ -53,6 +53,8 @@ message HelloResponse {
   repeated string services = 2;
   int32 protocol_major = 3;
   int32 protocol_minor = 4;
+  // Role this process was started in: empty or "decider" for plans only, "link" for the link role.
+  string role = 5;
 }
 
 message NodeSnapshot {
@@ -346,6 +348,8 @@ message Candidate {
   repeated LabelSet workloads = 11;
   // unreachable marks a node the control plane cannot route traffic to; older engines ignore it.
   bool unreachable = 12;
+  // arch is the node's CPU type (amd64, arm64), empty when unknown; older engines ignore it.
+  string arch = 13;
 }
 
 message LabelSet {
@@ -428,6 +432,8 @@ message PlaceRequest {
   repeated string peers = 7;
   repeated PlaceToleration tolerations = 8;
   PlaceAffinity affinity = 9;
+  // image_archs are the CPU types the image runs on, empty when unknown; older engines ignore it.
+  repeated string image_archs = 10;
 }
 
 message PlaceDimension {

@@ -128,12 +128,12 @@ func (rt *Router) remoteJanitorPass(ctx context.Context, id string, autoClean bo
 	}
 }
 
-// RunRemoteNodeJanitor runs the per-node schedule until ctx ends. The interval is re-read each tick.
+// RunRemoteNodeJanitor runs the per-node schedule until ctx ends. The interval is re-read each tick. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunRemoteNodeJanitor(ctx context.Context) {
 	if rt.nodeGuard == nil {
 		return
 	}
-	_ = footprint.Every(ctx, "node janitor", nodeJanitorTick, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "node janitor", nodeJanitorTick, rt.logger, func(ctx context.Context) error {
 		rt.nodeJanitorTick(ctx, time.Now())
 		return nil
 	})

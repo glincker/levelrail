@@ -10,7 +10,15 @@
 // app in the same project.
 
 export type ProjectTopologyNodeKind =
-  'app' | 'database' | 'volume' | 'domain' | 'load_balancer' | 'node'
+  | 'app'
+  | 'database'
+  | 'volume'
+  | 'domain'
+  | 'load_balancer'
+  | 'node'
+  | 'ingress'
+  | 'cron'
+  | 'pipeline'
 
 export type ProjectTopologyEdgeKind =
   | 'database_binding'
@@ -20,6 +28,7 @@ export type ProjectTopologyEdgeKind =
   | 'routing'
   | 'load_balances'
   | 'placed_on'
+  | 'runs_for'
 
 // Mirrors internal/api/app_status.go's appStatusSummary exactly, the
 // same wire shape GET /api/v1/apps and GET /api/v1/databases already
@@ -30,13 +39,42 @@ export interface ProjectTopologyStatus {
   variant: 'muted' | 'destructive' | 'success'
 }
 
+// Mirrors topologyFacts in internal/api/topology_facts.go; every field is optional.
+export interface ProjectTopologyNodeFacts {
+  icon?: string
+  state?: string
+  cert_source?: string
+  cert_status?: string
+  days_left?: number
+  dns_ok?: boolean
+  dns_records?: number
+  // Domain nodes: public CA name, wildcard coverage and how many visible domains share the certificate.
+  cert_issuer?: string
+  cert_wildcard?: boolean
+  cert_shared_count?: number
+  schedule?: string
+  last_result?: string
+  last_run_at?: string
+  next_run_at?: string
+  branch?: string
+  // App nodes: last repository segment of the image, for the brand logo.
+  image?: string
+  // App nodes: deploy history facts, absent when history is unavailable.
+  deployed?: boolean
+  last_deploy_at?: string
+  replicas_desired?: number
+}
+
 export interface ProjectTopologyNode {
   id: string
   kind: ProjectTopologyNodeKind
   label: string
   status?: ProjectTopologyStatus
+  facts?: ProjectTopologyNodeFacts
   // Client-only: set by the Canvas beta on nodes that exist only in the draft.
   draft?: boolean
+  // Client-only: a service from a pasted compose file that is not created yet.
+  ghost?: boolean
   // Client-only: set by the Canvas beta on applied nodes queued for removal.
   removed?: boolean
   // Client-only: engine of a draft database, for its brand logo.
@@ -47,6 +85,9 @@ export interface ProjectTopologyEdge {
   from: string
   to: string
   kind: ProjectTopologyEdgeKind
+  // Routing edges only: the app's saved port and its protocol.
+  port?: number
+  protocol?: string
 }
 
 export interface ProjectTopologyGraph {

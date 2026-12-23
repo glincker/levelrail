@@ -80,6 +80,15 @@ export function pageActionSpecs(
           confirm: true,
         },
         {
+          // The deploys tab opens its own confirm with the impact view.
+          id: 'rollback',
+          kind: 'navigate',
+          labelKey: 'rollback',
+          cli: 'lrail apps rollback {name}',
+          to: '/apps/$name/deploys',
+          search: { action: 'rollback' },
+        },
+        {
           id: 'add-domain',
           kind: 'navigate',
           labelKey: 'addDomain',

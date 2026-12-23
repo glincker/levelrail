@@ -1,4 +1,4 @@
-export type ColumnPriority = 1 | 2 | 3
+export type ColumnPriority = 1 | 2 | 3 | 4
 
 export const DEFAULT_VIRTUALIZE_OVER = 50
 
@@ -8,6 +8,7 @@ const PRIORITY_CLASS: Record<ColumnPriority, string> = {
   1: '',
   2: 'hidden @2xl/rtable:table-cell',
   3: 'hidden @4xl/rtable:table-cell',
+  4: 'hidden @5xl/rtable:table-cell',
 }
 
 export function priorityClass(priority: ColumnPriority | undefined): string {

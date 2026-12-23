@@ -67,7 +67,6 @@
     "rerunOf": "Повтор {{id}}",
     "rerunOfLabel": "Открыть логи {{id}}, деплоя, который этот повторяет",
     "current": "Текущий",
-    "rollbackBadge": "Откат",
     "outcomeFailed": "Не обслуживает",
     "rollBack": "Откатить",
     "selectToCompare": "Выбрать для сравнения",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "Предыдущий экземпляр контейнера завершился",
-    "copyLineAria": "Копировать эту строку лога",
     "copyLine": "Копировать строку",
     "copied": "Скопировано",
     "lineCopied": "Строка скопирована",
@@ -296,7 +294,8 @@
         "browser": "браузер"
       }
     },
-    "noTraffic": "Нет трафика"
+    "noTraffic": "Нет трафика",
+    "moreActions": "Другие действия"
   },
   "appAnalysis": {
     "confidence": "Уверенность: {{level}}",
@@ -377,7 +376,6 @@
     "restartConfirm": "Перезапустить",
     "stopTitle": "Остановить {{name}}?",
     "stopDescription": "Приложение перестанет обрабатывать трафик, пока вы не запустите его снова.",
-    "stopConsequence": "Конфигурация, переменные окружения и домены сохраняются.",
     "stopConfirm": "Остановить",
     "rollbackTitle": "Откатить {{name}}?",
     "rollbackDescription": "Повторно развертывает предыдущий релиз: {{image}}.",
@@ -536,6 +534,9 @@
         "storage": "Обзор",
         "assets": "Ресурсы",
         "networkShares": "Сетевые ресурсы",
+        "homelab": "Homelab",
+        "serverLinks": "Связи серверов",
+        "nas": "NAS",
         "domains": "Домены",
         "dns": "DNS",
         "mail": "Почта",
@@ -692,6 +693,9 @@
       "registry": "Реестр",
       "registry-credentials": "Учетные данные",
       "network-shares": "Сетевые ресурсы",
+      "homelab": "Homelab",
+      "server-links": "Связи серверов",
+      "nas": "NAS",
       "node-providers": "Облачные провайдеры",
       "iam-policies": "Политики IAM",
       "models": "Модели ИИ",
@@ -699,6 +703,7 @@
       "approvals": "Подтверждения деплоя",
       "inbox": "Входящие",
       "alerts": "Оповещения",
+      "query": "Запросы",
       "assistant": "ИИ-ассистент",
       "settings": "Настройки",
       "help": "Справка",
@@ -711,6 +716,7 @@
       "usage": "Использование и затраты",
       "resources": "Ресурсы",
       "fleet": "Парк",
+      "fleet-map": "Карта флота",
       "oncall": "Дежурства",
       "security": "Безопасность",
       "console": "Консоль",
@@ -765,7 +771,12 @@
       "dockerDown": "Docker недоступен. Деплои и перезапуски будут завершаться ошибкой.",
       "viewNode": "Показать узел",
       "diskFull": "Диск почти заполнен.",
-      "diskFullDetail": "Диск почти заполнен, {{detail}}."
+      "diskFullDetail": "Диск почти заполнен, {{detail}}.",
+      "more_one": "Ещё {{count}}",
+      "more_few": "Ещё {{count}}",
+      "more_many": "Ещё {{count}}",
+      "more_other": "Ещё {{count}}",
+      "fewer": "Свернуть"
     },
     "notifications": {
       "title": "Уведомления",
@@ -957,9 +968,7 @@
     "signInTitle": "Вход",
     "signInHint": "Введите учетные данные, чтобы продолжить.",
     "setupTitle": "Настройка аккаунта администратора",
-    "setupHint": "Создайте первый аккаунт для этого экземпляра. Регистрация доступна только для первого аккаунта.",
-    "signInTab": "Вход",
-    "setupTab": "Настроить аккаунт администратора"
+    "setupHint": "Создайте первый аккаунт для этого экземпляра. Регистрация доступна только для первого аккаунта."
   },
   "localMode": {
     "title": "Работает на этом компьютере",
@@ -997,7 +1006,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Вход",
       "eyebrowSetup": "Первый запуск",
       "titleSignIn": "Вход",
       "titleSetup": "Настройка аккаунта администратора",
@@ -1031,7 +1039,6 @@
       "ssoContinue": "Продолжить через SSO",
       "ssoCheck": "Продолжить",
       "ssoContinueWith": "Продолжить через SSO ({{name}})",
-      "ssoRouted": "Ваша организация входит через {{provider}}.",
       "ssoNoRoute": "Для этого адреса единый вход не настроен. Войдите с паролем или другим способом."
     },
     "banner": {
@@ -1335,6 +1342,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "Новый проект",
+      "title": "Новый проект",
+      "description": "Имя для группировки связанных приложений и баз данных. Только для организации, работа не меняется.",
+      "nameLabel": "Имя",
+      "namePlaceholder": "напр. my-saas",
+      "submit": "Создать проект",
+      "pending": "Создание...",
+      "created": "Проект «{{name}}» создан."
     }
   },
   "apiError": {
@@ -1749,6 +1766,8 @@
       "agentConnect": "Подключения агентов",
       "aiUsage": "Использование ИИ",
       "appAnalysis": "Анализ приложения",
+      "databaseParams": "Параметры базы данных",
+      "databaseServices": "Службы базы данных",
       "vitalsRoutes": "Web vitals по маршрутам",
       "cleanupHistory": "История очистки",
       "engineStats": "Статистика движка базы данных",
@@ -1941,5 +1960,46 @@
       "drift": "Открытые расхождения: {{count}}"
     },
     "loadError": "Не удалось загрузить состояние хабов. Показан только список."
+  },
+  "loader": {
+    "label": "Загрузка"
+  },
+  "forceAction": {
+    "disconnect": "Всё равно отключить",
+    "delete": "Всё равно удалить",
+    "disconnectTitle": "{{name}} всё ещё используется"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone или iPad",
+      "android": "Android",
+      "unknown": "Неизвестное устройство"
+    },
+    "arch": {
+      "appleSilicon": "Apple silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Выберите свой компьютер"
+  },
+  "spendBudgetDelete": {
+    "action": "Удалить лимит",
+    "title": "Удалить этот бюджет?",
+    "description": "{{budget}}: месячный лимит {{amount}} будет снят. Существующие серверы продолжат работать.",
+    "confirm": "Удалить бюджет",
+    "pending": "Удаление",
+    "done": "Бюджет удалён."
+  },
+  "clipboard": {
+    "copied": "Скопировано",
+    "failed": "Не удалось скопировать. Выделите текст ниже."
   }
 }

@@ -62,6 +62,7 @@
   },
   "description": "描述：{{text}}",
   "card": {
+    "showMore": "显示更多（剩余 {{count}}）",
     "noPreviewYet": "暂无预览",
     "previewQueued": "预览已排队",
     "previewRendering": "正在生成预览",
@@ -122,5 +123,34 @@
     "choose": "选择 {{name}} 的图标",
     "label": "应用图标"
   },
-  "imageUnverified": "镜像未验证"
+  "imageUnverified": "镜像未验证",
+  "statusChips": {
+    "filter": "按状态筛选",
+    "running": "运行中",
+    "deploying": "部署中",
+    "failing": "故障",
+    "stopped": "已停止"
+  },
+  "viewToggle": {
+    "label": "视图模式",
+    "table": "表格视图",
+    "card": "卡片视图"
+  },
+  "rowActions": {
+    "trigger": "{{name}} 的操作",
+    "restart": "重启",
+    "start": "启动",
+    "stop": "停止",
+    "redeploy": "重新部署",
+    "viewLogs": "查看日志",
+    "viewDeploys": "查看部署",
+    "openDomain": "打开域名",
+    "restarting": "正在重启“{{name}}”。",
+    "starting": "正在启动“{{name}}”。",
+    "stopping": "正在停止“{{name}}”。",
+    "stopTitle": "停止“{{name}}”?",
+    "stopDescription": "运行中的容器会被移除,直到你再次启动应用。其配置、环境变量和域名会保留。",
+    "cancel": "取消",
+    "stopApp": "停止应用"
+  }
 }

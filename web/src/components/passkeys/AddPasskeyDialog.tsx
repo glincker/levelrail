@@ -1,10 +1,9 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
   CircleGlassIcon,
   FingerprintPatternGlassIcon,
-  LoaderCircleGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -22,15 +21,9 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { PasskeyProviderIcon } from './PasskeyProviderIcon'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type Stage = 'name' | RegisterPhase | 'done'
 
@@ -62,6 +55,7 @@ export function AddPasskeyDialog({
 }) {
   const { t } = useTranslation('passkeys')
   const register = useRegisterPasskey()
+  const formId = useId()
   const [label, setLabel] = useState('')
   const [stage, setStage] = useState<Stage>('name')
   const [errorKind, setErrorKind] = useState<PasskeyErrorKind | null>(null)
@@ -108,129 +102,127 @@ export function AddPasskeyDialog({
   const working = stage === 'prompt' || stage === 'saving'
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={start} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('addDialog.title')}</DialogTitle>
-            <DialogDescription>{t('addDialog.description')}</DialogDescription>
-          </DialogHeader>
-          <ol
-            className="flex items-center gap-2 text-xs"
-            aria-label={t('addDialog.title')}
-          >
-            {STEPS.map(({ stage: step, labelKey }) => {
-              const state = stepState(stage, step)
-              return (
-                <li
-                  key={step}
-                  aria-current={state === 'active' ? 'step' : undefined}
-                  className={
-                    state === 'pending'
-                      ? 'flex items-center gap-1 text-muted-foreground'
-                      : 'flex items-center gap-1 text-foreground'
-                  }
-                >
-                  {state === 'done' ? (
-                    <CircleCheckGlassIcon className="size-5 text-tone-success" />
-                  ) : state === 'active' && working ? (
-                    <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
-                  ) : (
-                    <CircleGlassIcon className="size-5" />
-                  )}
-                  {t(labelKey)}
-                </li>
-              )
-            })}
-          </ol>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      logo={<FingerprintPatternGlassIcon className="size-6" />}
+      title={t('addDialog.title')}
+      subtitle={t('addDialog.description')}
+    >
+      <form id={formId} onSubmit={start} className="space-y-4">
+        <ol
+          className="flex items-center gap-2 text-xs"
+          aria-label={t('addDialog.title')}
+        >
+          {STEPS.map(({ stage: step, labelKey }) => {
+            const state = stepState(stage, step)
+            return (
+              <li
+                key={step}
+                aria-current={state === 'active' ? 'step' : undefined}
+                className={
+                  state === 'pending'
+                    ? 'flex items-center gap-1 text-muted-foreground'
+                    : 'flex items-center gap-1 text-foreground'
+                }
+              >
+                {state === 'done' ? (
+                  <CircleCheckGlassIcon className="size-5 text-tone-success" />
+                ) : state === 'active' && working ? (
+                  <LevelrailLoader size="row" decorative />
+                ) : (
+                  <CircleGlassIcon className="size-5" />
+                )}
+                {t(labelKey)}
+              </li>
+            )
+          })}
+        </ol>
 
-          {stage === 'done' && created ? (
-            <Alert>
-              <CircleCheckGlassIcon
-                className="text-tone-success"
-                size="1.4em"
-              />
-              <AlertTitle>{t('addDialog.savedTitle')}</AlertTitle>
-              <AlertDescription>
-                <p>{t('addDialog.savedBody', { name: created.label })}</p>
-                <p className="mt-1 flex items-center gap-2">
-                  <PasskeyProviderIcon providerKey={created.provider_key} />
-                  {created.provider_name
-                    ? t('addDialog.savedProvider', {
-                        provider: created.provider_name,
-                      })
-                    : t('row.provider')}
-                </p>
-              </AlertDescription>
-            </Alert>
+        {stage === 'done' && created ? (
+          <Alert>
+            <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
+            <AlertTitle>{t('addDialog.savedTitle')}</AlertTitle>
+            <AlertDescription>
+              <p>{t('addDialog.savedBody', { name: created.label })}</p>
+              <p className="mt-1 flex items-center gap-2">
+                <PasskeyProviderIcon providerKey={created.provider_key} />
+                {created.provider_name
+                  ? t('addDialog.savedProvider', {
+                      provider: created.provider_name,
+                    })
+                  : t('row.provider')}
+              </p>
+            </AlertDescription>
+          </Alert>
+        ) : (
+          <Field>
+            <FieldLabel htmlFor="passkey-label">
+              {t('addDialog.nameLabel')}
+            </FieldLabel>
+            <Input
+              id="passkey-label"
+              value={label}
+              disabled={working}
+              maxLength={64}
+              onChange={(e) => {
+                setLabel(e.target.value)
+              }}
+              autoFocus
+            />
+          </Field>
+        )}
+
+        {working ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {stage === 'saving'
+              ? t('addDialog.saving')
+              : t('addDialog.waiting')}
+          </p>
+        ) : null}
+
+        {errorKind ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{t(`errors.${errorKind}`)}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <ModalFooter>
+          {stage === 'done' ? (
+            <Button
+              type="button"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              {t('addDialog.done')}
+            </Button>
           ) : (
-            <Field>
-              <FieldLabel htmlFor="passkey-label">
-                {t('addDialog.nameLabel')}
-              </FieldLabel>
-              <Input
-                id="passkey-label"
-                value={label}
-                disabled={working}
-                maxLength={64}
-                onChange={(e) => {
-                  setLabel(e.target.value)
-                }}
-                autoFocus
-              />
-            </Field>
-          )}
-
-          {working ? (
-            <p className="text-sm text-muted-foreground" role="status">
-              {stage === 'saving'
-                ? t('addDialog.saving')
-                : t('addDialog.waiting')}
-            </p>
-          ) : null}
-
-          {errorKind ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
-              />
-              <AlertDescription>{t(`errors.${errorKind}`)}</AlertDescription>
-            </Alert>
-          ) : null}
-
-          <DialogFooter>
-            {stage === 'done' ? (
+            <>
               <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   handleOpenChange(false)
                 }}
               >
-                {t('addDialog.done')}
+                {t('addDialog.cancel')}
               </Button>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    handleOpenChange(false)
-                  }}
-                >
-                  {t('addDialog.cancel')}
-                </Button>
-                <Button type="submit" disabled={working}>
-                  <FingerprintPatternGlassIcon size="1.4em" />
-                  {errorKind && isRetryablePasskeyError(errorKind)
-                    ? t('addDialog.retry')
-                    : t('addDialog.continue')}
-                </Button>
-              </>
-            )}
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+              <Button type="submit" form={formId} disabled={working}>
+                <FingerprintPatternGlassIcon size="1.4em" />
+                {errorKind && isRetryablePasskeyError(errorKind)
+                  ? t('addDialog.retry')
+                  : t('addDialog.continue')}
+              </Button>
+            </>
+          )}
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }

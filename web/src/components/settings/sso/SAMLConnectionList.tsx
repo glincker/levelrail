@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/sheet'
 import { SAMLConnectionForm } from './SAMLConnectionForm'
 import { SAMLTestResult } from './SAMLTestResult'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const TEST_PARAM = 'sso_test'
 const TEST_PREFIX = 'saml:'
@@ -135,9 +136,11 @@ export function SAMLConnectionList({
                   key={c.id}
                   className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
                 >
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                    {c.name}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={c.name}
+                    className="min-w-0 flex-1 truncate text-sm font-medium"
+                  />
                   <Badge variant={STATE_BADGE[state]}>
                     {t(`list.state.${state}`)}
                   </Badge>

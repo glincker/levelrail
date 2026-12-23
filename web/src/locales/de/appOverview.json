@@ -4,6 +4,8 @@
   "port": "Port",
   "memoryLimit": "Speicherlimit",
   "cpuLimit": "CPU-Limit",
+  "inUse": "Belegt: {{value}}",
+  "inUseOfLimit": "Belegt: {{value}} ({{percent}} % des Limits)",
   "swapLimit": "Swap-Limit",
   "cpuPinning": "CPU-Pinning",
   "notSet": "nicht gesetzt",
@@ -104,7 +106,8 @@
     "pending": "Ausstehend",
     "refused": "Abgelehnt",
     "awaiting_approval": "Wartet auf Freigabe",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "deployedDown": "Bereitgestellt, läuft nicht"
   },
   "duration": "{{minutes}} Min. {{seconds}} Sek.",
   "wiring": {
@@ -172,6 +175,9 @@
   },
   "detailsTrigger": "Konfiguration und Diagnose",
   "activityLabel": "Aktivität",
+  "activityTitle": "Aktivität",
+  "activityViewAll": "Alle Aktivitäten anzeigen",
+  "activityEmpty": "Noch nichts. Dein erstes Deployment erscheint hier.",
   "liveLogsLabel": "Live-Logs",
   "appSummaryLabel": "App-Zusammenfassung",
   "suggestedFixes": "Vorgeschlagene Korrekturen",

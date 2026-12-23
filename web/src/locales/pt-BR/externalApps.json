@@ -1,0 +1,31 @@
+{
+  "title": "Apps externos",
+  "hint": "Executados por outra ferramenta neste servidor. O Levelrail os mostra, inicia e para, e nunca cria nem remove os contêineres.",
+  "running": "{{running}} de {{total}} em execução",
+  "start": "Iniciar",
+  "stop": "Parar",
+  "startLabel": "Iniciar {{name}}",
+  "stopLabel": "Parar {{name}}",
+  "stopTitle": "Parar {{name}}?",
+  "stopBody": "Os contêineres são parados. Eles não são removidos e os dados permanecem.",
+  "containers": "Contêineres",
+  "container": "Contêiner",
+  "logs": "Logs",
+  "loading": "Carregando",
+  "noLogs": "Nenhuma saída ainda.",
+  "release": "Liberar",
+  "releaseTitle": "Liberar {{name}}?",
+  "releaseBody": "Somente o registro no Levelrail é removido. Os contêineres continuam em execução e os dados não são alterados.",
+  "missingTitle": "Os contêineres não existem mais",
+  "missingBody": "Outra ferramenta os removeu. Crie-os novamente nela e eles aparecerão aqui, ou libere este app.",
+  "duplicate": "Um app usa a mesma imagem: {{name}}. Se for uma cópia vazia anterior, exclua-a pela página dela. Este contêiner e os dados não são alterados.",
+  "badge": "Externo: {{name}}",
+  "status": {
+    "running": "Em execução",
+    "partial": "Em execução parcial",
+    "paused": "Pausado",
+    "stopped": "Parado",
+    "missing": "Não existe mais"
+  },
+  "explain": "Mostra esta stack como app externo com estado, logs, iniciar e parar. Nada é reiniciado, copiado ou recriado."
+}

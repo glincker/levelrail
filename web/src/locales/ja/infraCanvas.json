@@ -16,7 +16,10 @@
     "volume": "ボリューム",
     "domain": "ドメイン",
     "load_balancer": "ロードバランサー",
-    "node": "ノード"
+    "node": "ノード",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "パイプライン"
   },
   "edge": {
     "database_binding": "データベース接続",
@@ -25,7 +28,8 @@
     "egress_allow": "エグレス許可ルール",
     "routing": "ルーティング",
     "load_balances": "トラフィックの振り分け先",
-    "placed_on": "実行先"
+    "placed_on": "実行先",
+    "runs_for": "実行対象"
   },
   "status": {
     "healthy": "正常",
@@ -33,7 +37,15 @@
     "failed": "失敗",
     "idle": "状態なし",
     "asleep": "スリープ中",
-    "draft": "下書き(未適用)"
+    "draft": "下書き(未適用)",
+    "cert": {
+      "healthy": "証明書は有効",
+      "expiring_soon": "証明書の期限が近い",
+      "expired": "証明書の期限切れ",
+      "no_certificate": "証明書なし"
+    },
+    "lastRun": "前回の実行: {{result}}",
+    "ghost": "まだ作成されていません"
   },
   "toolbar": {
     "label": "キャンバスの操作",
@@ -42,17 +54,38 @@
     "fit": "全体を表示",
     "resetLayout": "レイアウトをリセット",
     "infra": "インフラ",
-    "zoomLevel": "ズーム {{percent}}パーセント",
-    "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。",
+    "hidden_other": "画面外にさらに{{count}}件",
     "zoomBar": "ズーム",
     "zoomReset": "ズームを100%に戻す",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "全画面",
-    "exitFullscreen": "全画面を終了"
+    "exitFullscreen": "全画面を終了",
+    "layoutLocalOnly": "このアカウントではレイアウトを保存できません。位置はこのブラウザーに残ります。",
+    "layoutSaveFailed": "レイアウトをアカウントに保存できませんでした。レイアウトをリセットして再試行してください。"
   },
   "tray": {
     "label": "{{name}} がマウントしているボリューム",
     "more": "+{{count}} 件"
+  },
+  "copy": {
+    "url": "{{name}} のURLをコピー",
+    "done": "{{name}} のURLをコピーしました"
+  },
+  "badge": {
+    "list": "このサービスのドメイン",
+    "label": "{{name}}、証明書: {{cert}}{{port}}。詳細を開く",
+    "cert": {
+      "valid": "有効",
+      "expiring": "まもなく期限切れ",
+      "failed": "期限切れまたは失敗",
+      "none": "証明書なし"
+    },
+    "more": "+{{count}} 件",
+    "popOut": "切り離す",
+    "dockBack": "戻す"
+  },
+  "dock": {
+    "label": "{{name}}、{{app}} に接続されたデータベース、{{status}}"
   },
   "panel": {
     "label": "{{name}}の詳細",
@@ -79,7 +112,7 @@
   },
   "connectHandle": "データベースにドラッグして {{name}} を接続",
   "band": {
-    "edge": "ドメイン",
+    "edge": "エッジ",
     "service": "サービス",
     "data": "データ",
     "host": "ホスト"
@@ -101,7 +134,17 @@
     "routesTo": "{{name}} へルーティング",
     "rate": "{{rate}} req/s",
     "backupsDaily": "毎日 {{time}} にバックアップ",
-    "backupsDays": "{{days}} {{time}} にバックアップ"
+    "backupsDays": "{{days}} {{time}} にバックアップ",
+    "certSource": {
+      "own": "独自の証明書",
+      "acme": "ACME",
+      "internal": "内部CA",
+      "proxy": "プロキシ"
+    },
+    "daysLeft_one": "残り{{count}}日",
+    "daysLeft_other": "残り{{count}}日",
+    "nextRun": "次回 {{time}}",
+    "lastRunAt": "前回 {{time}}"
   },
   "menu": {
     "label": "{{name}} の操作",
@@ -111,7 +154,10 @@
     "restart": "再起動",
     "settings": "設定",
     "restarted": "{{name}} を再起動中",
-    "restartFailed": "再起動に失敗しました"
+    "restartFailed": "再起動に失敗しました",
+    "logsAtFailure": "失敗時のログを開く",
+    "peekLogs": "ログをのぞく",
+    "quick": "クイック操作"
   },
   "minimap": {
     "label": "キャンバスの全体図",
@@ -127,7 +173,10 @@
   },
   "create": {
     "button": "作成",
-    "add": "キャンバスに追加"
+    "add": "キャンバスに追加",
+    "domain": "ドメインをルーティング",
+    "domainDrag": "アプリにドラッグ",
+    "domainFor": "またはアプリを選択"
   },
   "mini": {
     "label": "クイックナビゲーション",
@@ -136,5 +185,254 @@
     "apps": "アプリ",
     "databases": "データベース"
   },
-  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。"
+  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。",
+  "stages": {
+    "label": "デプロイの手順",
+    "build": "ビルド",
+    "health": "ヘルスチェック",
+    "live": "公開",
+    "status": {
+      "pending": "待機中",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    },
+    "failed": "前回のデプロイに失敗",
+    "rollback": "ロールバック",
+    "confirmRollback": "ロールバックを確定",
+    "rolledBack": "{{name}} をロールバック中",
+    "rollbackFailed": "ロールバックに失敗しました",
+    "pendingApproval": "承認待ち",
+    "viewApproval": "承認を表示",
+    "noPermission": "デプロイの権限がありません",
+    "rollingBack": "ロールバック中",
+    "retryRollback": "ロールバックを再試行",
+    "lastGood": "最後に成功したデプロイ {{time}}"
+  },
+  "flows": {
+    "cancel": "キャンセル",
+    "connectTitle": "{{app}} を {{target}} に接続",
+    "envAdded": "{{app}} に追加する変数",
+    "masked": "値は非表示",
+    "envInvalid": "英字、数字、アンダースコアを使い、数字で始めないでください。",
+    "connectReview": "適用するとプランの確認が開きます。",
+    "connectDraft": "接続を下書きに追加します。",
+    "apply": "適用",
+    "addToDraft": "下書きに追加",
+    "domainTitle": "ドメインを {{app}} にルーティング",
+    "moveDomainTitle": "ドメインを {{app}} に移動",
+    "host": "ホスト名",
+    "hostInvalid": "app.example.com のような完全なホスト名を入力してください。",
+    "moveHint": "{{from}} から外し、{{to}} にルーティングします。",
+    "route": "ルーティング",
+    "domainAdded": "{{host}} は {{app}} にルーティングされます",
+    "domainFailed": "ドメインをルーティングできませんでした"
+  },
+  "mapMode": {
+    "label": "マップモード",
+    "edit": "編集",
+    "locked": "ロック",
+    "wall": "ウォール",
+    "editHint": "編集: マップを変更",
+    "lockedHint": "ロック: 閲覧のみ",
+    "wallHint": "ウォール: 全画面表示",
+    "readOnly": "あなたのロールではこのマップを編集できません"
+  },
+  "wall": {
+    "healthy": "{{total}} 件中 {{healthy}} 件が正常",
+    "failing": "障害: {{names}}",
+    "exit": "ウォールを終了"
+  },
+  "group": {
+    "members_other": "{{count}} 件",
+    "collapse": "グループ {{name}} を折りたたむ",
+    "expand": "グループ {{name}} を展開、{{members}}、{{status}}"
+  },
+  "focus": {
+    "open": "開く",
+    "panel": "{{name}} にフォーカス",
+    "popover": "{{name}} のクイックビュー"
+  },
+  "usage": {
+    "title": "色分け",
+    "mode": {
+      "off": "オフ",
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "cost": "コスト",
+      "errors": "エラー",
+      "backups": "バックアップ"
+    },
+    "legend": {
+      "warn": "{{percent}}% 以上",
+      "critical": "{{percent}}% 以上(重大)"
+    },
+    "level": {
+      "warn": "使用率が高い",
+      "critical": "使用率が重大"
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "コストが高い",
+        "critical": "コストが非常に高い"
+      },
+      "errors": {
+        "warn": "サーバーエラーが発生",
+        "critical": "サーバーエラーが多発"
+      },
+      "backups": {
+        "ok": "バックアップは最新",
+        "warn": "バックアップがないか遅れています",
+        "critical": "バックアップに失敗"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "今月の支出の{{percent}}%以上",
+        "critical": "今月の支出の{{percent}}%以上"
+      },
+      "errors": {
+        "warn": "リクエストの{{percent}}%以上が失敗",
+        "critical": "リクエストの{{percent}}%以上が失敗"
+      },
+      "backups": {
+        "ok": "バックアップは最新",
+        "warn": "バックアップがないか遅れています",
+        "critical": "バックアップに失敗"
+      }
+    },
+    "untinted": "色なし: しきい値未満、またはデータなし"
+  },
+  "layers": {
+    "title": "レイヤー",
+    "kind": {
+      "data": "データベースとボリューム",
+      "domains": "ドメインと証明書",
+      "network": "ネットワーク",
+      "jobs": "ジョブ",
+      "pipelines": "パイプライン",
+      "hosts": "ホスト"
+    },
+    "showEmpty": "空を表示",
+    "latency": "リクエストの遅延",
+    "chip_other": "{{count}} 件非表示",
+    "chipFailing_other": "{{count}} 件非表示、{{failing}} 件に障害",
+    "chipAction": "{{label}}。表示する",
+    "buttonHidden": "レイヤー、{{hidden}} 件非表示",
+    "buttonHiddenFailing": "レイヤー、{{hidden}} 件非表示、{{failing}} 件障害",
+    "showAll": "すべて表示"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms、エラー {{percent}}%",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms、エラー {{percent}}%",
+    "level": {
+      "warn": "低速",
+      "critical": "非常に低速"
+    }
+  },
+  "announce": {
+    "failed": "失敗: {{names}}",
+    "recovered": "復旧: {{names}}",
+    "more_other": "{{names}} ほか{{count}}件"
+  },
+  "find": {
+    "label": "ノードを検索",
+    "placeholder": "ノードを検索",
+    "count": "{{current}} / {{total}}",
+    "none": "一致なし"
+  },
+  "alerts": {
+    "firing_one": "{{name}} で発生中のアラート {{count}} 件、アラートを開く",
+    "firing_other": "{{name}} で発生中のアラート {{count}} 件、アラートを開く"
+  },
+  "pressure": {
+    "label": "{{name}} のリソース逼迫",
+    "disk": "ディスク {{value}}",
+    "memory": "メモリ {{value}}",
+    "heartbeat": "最終確認 {{value}}",
+    "diskTip": "ディスク使用率は {{value}} です。",
+    "memoryTip": "メモリ使用率は {{value}} です。",
+    "heartbeatTip": "{{at}} からハートビートがありません ({{age}})。",
+    "setup": "{{label}}、アラートを設定",
+    "setupHint": "選択するとアラートを設定できます。"
+  },
+  "backup": {
+    "age": "バックアップ {{age}}",
+    "none": "バックアップなし",
+    "failed": "バックアップ失敗",
+    "open": "{{name}}: {{detail}}、バックアップを開く",
+    "tipLast": "最終バックアップ {{time}}",
+    "tipSchedule": "スケジュール {{schedule}}",
+    "tipNoSchedule": "スケジュールなし",
+    "tipResult": "最終結果: {{result}}",
+    "resultOk": "成功",
+    "resultFailed": "失敗",
+    "tipVerified": "リストア検証済み {{time}}",
+    "tipNotVerified": "リストア未検証"
+  },
+  "peek": {
+    "title": "ログ: {{name}}",
+    "label": "{{name}} のライブログ",
+    "follow": "追従",
+    "close": "ログプレビューを閉じる",
+    "lines": "最新のログ行",
+    "waiting": "出力を待っています",
+    "openFull": "ログ全体を開く",
+    "failed": "ログストリームを開けませんでした"
+  },
+  "saveTemplate": {
+    "trigger": "テンプレートとして保存",
+    "title": "このプロジェクトをテンプレートとして保存",
+    "description": "アプリ、イメージ、ポート、ボリューム名、通常の環境変数は保持されます。シークレットの値、ドメイン、データはコピーされません。",
+    "name": "テンプレート名",
+    "nameRequired": "名前を入力してください",
+    "submit": "テンプレートを保存",
+    "saving": "保存中...",
+    "cancel": "キャンセル",
+    "saved": "\"{{name}}\" をテンプレートとして保存しました。",
+    "view": "テンプレートを開く"
+  },
+  "views": {
+    "title": "ビュー",
+    "list": "保存済みビュー",
+    "empty": "保存済みビューはまだありません。現在のカメラとレイヤーを保存すると、いつでも戻れます。",
+    "emptyReadOnly": "保存済みビューはまだありません。",
+    "nameLabel": "ビュー名",
+    "save": "ビューを保存",
+    "defaultName": "ビュー {{n}}",
+    "switchTo": "ビュー {{name}} に切り替え",
+    "rename": "ビュー {{name}} の名前を変更",
+    "delete": "ビュー {{name}} を削除",
+    "renameLabel": "ビュー {{name}} の新しい名前",
+    "renameSave": "名前を保存",
+    "applied": "ビュー {{name}} に切り替えました",
+    "failed": "保存済みビューを更新できませんでした。"
+  },
+  "quick": {
+    "title": "{{name}} のクイック操作",
+    "description": "ログ、再起動、ロールバック、URL のコピー。",
+    "logs": "ログ",
+    "scale": "スケール",
+    "restart": "再起動",
+    "rollback": "ロールバック",
+    "noRollback": "戻れる以前のリリースがありません",
+    "copyUrl": "URL をコピー",
+    "copied": "URL をコピーしました",
+    "copyFailed": "URL をコピーできませんでした",
+    "restartTitle": "{{name}} を再起動しますか？",
+    "restartDescription": "現在のリリースでアプリを再起動します。",
+    "restartPending": "再起動中",
+    "restartConsequence": "再起動の間、アプリは一時的に利用できません。",
+    "redeploy": "再デプロイ",
+    "queueRestart": "再起動(レビュー用に下書きへ追加)",
+    "queueRedeploy": "再デプロイ(レビュー用に下書きへ追加)",
+    "queued": "{{action}}: 下書きに追加済み"
+  },
+  "incident": {
+    "open_one": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く",
+    "open_other": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く"
+  }
 }

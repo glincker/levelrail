@@ -19,7 +19,7 @@ func TestRestart_OneReplicaNeverExceedsTwoContainers(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	cfg := deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: 15 * time.Second}
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: cfg, hold: 3 * time.Minute}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	desired.Image = "img:v1"
 	nonces := []string{"", "n1", "n2", "n3"}
 	for _, n := range nonces {

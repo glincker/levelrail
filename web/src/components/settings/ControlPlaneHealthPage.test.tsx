@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { ApiError } from '../../lib/apiError'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +28,11 @@ vi.mock('../../queries/controlPlaneHealth', () => ({
     refetch: vi.fn(),
     isFetching: false,
   }),
-  useApplyControlPlaneFix: () => ({ mutate, isPending: false }),
+  useApplyControlPlaneFix: () => ({ mutateAsync: mutate, isPending: false }),
+}))
+vi.mock('../env/StepUpDialog', () => ({
+  StepUpDialog: ({ scope }: { scope: unknown }) =>
+    scope ? <div data-testid="step-up-dialog" /> : null,
 }))
 vi.mock('@/components/settings/IntegrityCard', () => ({
   IntegrityCard: () => null,
@@ -196,7 +201,7 @@ describe('ControlPlaneHealthPage', () => {
     expect(screen.getByText('Footprint')).toBeTruthy()
   })
 
-  it('uses the hero banner and a fix button when a finding needs attention', () => {
+  it('uses the hero banner and a fix button when a finding needs attention', async () => {
     state.health = health([
       {
         id: 'wal_size',
@@ -209,6 +214,26 @@ describe('ControlPlaneHealthPage', () => {
     render(<ControlPlaneHealthPage />)
     expect(screen.getByTestId('page-banner-full')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Checkpoint now/ }))
-    expect(mutate).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1))
+  })
+
+  it('opens the step-up dialog when a restore fix asks for it', async () => {
+    state.health = health([
+      {
+        id: 'db_integrity',
+        severity: 'warn',
+        value: 1,
+        threshold: 0,
+        fix: 'integrity_restore',
+      },
+    ])
+    mutate.mockRejectedValueOnce(
+      new ApiError(403, 'confirm it is you', { code: 'step_up_required' }),
+    )
+    render(<ControlPlaneHealthPage />)
+    fireEvent.click(screen.getByRole('button', { name: /restore/i }))
+    await waitFor(() =>
+      expect(screen.getByTestId('step-up-dialog')).toBeTruthy(),
+    )
   })
 })

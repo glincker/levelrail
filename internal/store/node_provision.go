@@ -47,12 +47,26 @@ type NodeProvision struct {
 	CreatedBy string
 	TeamID    string
 	// Elastic marks a runner the build worker owns; Arch is its os/arch, LeaseGen guards destroy races.
-	Elastic   bool
-	Arch      string
-	LeaseGen  int
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	Elastic  bool
+	Arch     string
+	LeaseGen int
+	// PriceMonthlyMicros snapshots the listed monthly price in millionths of PriceCurrency at create time, 0 when unlisted.
+	PriceMonthlyMicros int64
+	PriceCurrency      string
+	// ActorType and ActorID are the stable identity that asked for the server, never a display name.
+	ActorType string
+	ActorID   string
+	// ReleasedAt is set once the server is gone, so spend counts it only while it holds a server.
+	ReleasedAt time.Time
+	// PluginVersion and PluginDigest name the plugin build that made the server, empty for built in providers.
+	PluginVersion string
+	PluginDigest  string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
+
+// NodeProvisionOutcomeUnknownNote ends the failure text of a create whose result the control plane could not confirm, so the row keeps counting as spend.
+const NodeProvisionOutcomeUnknownNote = "; the outcome is unknown"
 
 // ErrNodeProvisionNotFound is returned by GetNodeProvision when id
 // doesn't match any row.
@@ -76,9 +90,9 @@ const NodeProviderTokenEnvKey = "token"
 // pattern BackupTarget/RegistryCredential use.
 func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, boolToInt(p.Elastic), p.LeaseGen, p.Arch, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
+		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, boolToInt(p.Elastic), p.LeaseGen, p.Arch, p.PriceMonthlyMicros, p.PriceCurrency, p.ActorType, p.ActorID, formatOptionalTime(p.ReleasedAt), p.PluginVersion, p.PluginDigest, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
 	if err != nil {
 		return fmt.Errorf("store: save node provision %q: %w", p.ID, err)
 	}
@@ -89,7 +103,7 @@ func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 // ErrNodeProvisionNotFound.
 func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at
 		FROM node_provisions WHERE id = ?
 	`, id)
 	p, err := scanNodeProvision(row.Scan)
@@ -105,7 +119,7 @@ func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, e
 // ListNodeProvisions returns every node provision, newest first.
 func (db *DB) ListNodeProvisions(ctx context.Context) ([]NodeProvision, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at
 		FROM node_provisions ORDER BY created_at DESC
 	`)
 	if err != nil {
@@ -139,27 +153,47 @@ func (db *DB) UpdateNodeProvisionStatus(ctx context.Context, id, status, provide
 		UPDATE node_provisions
 		SET status = ?,
 		    provider_server_id = CASE WHEN ? != '' THEN ? ELSE provider_server_id END,
-		    ip_address = ?, node_id = ?, failure_reason = ?, updated_at = ?
+		    ip_address = ?, node_id = ?, failure_reason = ?, updated_at = ?,
+		    released_at = CASE
+		        WHEN released_at != '' THEN released_at
+		        WHEN ? = 'destroyed' THEN ?
+		        WHEN ? = 'failed' AND ? NOT LIKE '%; the outcome is unknown' AND ((CASE WHEN ? != '' THEN ? ELSE provider_server_id END) = '' OR ? LIKE '%; the server was deleted') THEN ?
+		        ELSE '' END
 		WHERE id = ?
-	`, status, providerServerID, providerServerID, ipAddress, nodeID, failureReason, formatTime(updatedAt), id)
+	`, status, providerServerID, providerServerID, ipAddress, nodeID, failureReason, formatTime(updatedAt),
+		status, formatTime(updatedAt), status, failureReason, providerServerID, providerServerID, failureReason, formatTime(updatedAt), id)
 	if err != nil {
 		return fmt.Errorf("store: update node provision %q: %w", id, err)
 	}
 	return rowsAffectedOrNotFound(res, ErrNodeProvisionNotFound, "update node provision %q", id)
 }
 
+// SetNodeProvisionPrice fills the price snapshot of a row that has none, so servers from before pricing count toward a budget.
+func (db *DB) SetNodeProvisionPrice(ctx context.Context, id string, micros int64, currency string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE node_provisions SET price_monthly_micros = ?, price_currency = ? WHERE id = ? AND price_monthly_micros <= 0`, micros, currency, id); err != nil {
+		return fmt.Errorf("store: set node provision price %q: %w", id, err)
+	}
+	return nil
+}
+
 func scanNodeProvision(scan func(dest ...any) error) (NodeProvision, error) {
 	var (
 		p                    NodeProvision
 		createdAt, updatedAt string
+		releasedAt           string
 		elastic              int
 	)
 	if err := scan(&p.ID, &p.Provider, &p.Region, &p.Size, &p.Name, &p.Role, &p.Status,
-		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &elastic, &p.LeaseGen, &p.Arch, &createdAt, &updatedAt); err != nil {
+		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &elastic, &p.LeaseGen, &p.Arch, &p.PriceMonthlyMicros, &p.PriceCurrency, &p.ActorType, &p.ActorID, &releasedAt, &p.PluginVersion, &p.PluginDigest, &createdAt, &updatedAt); err != nil {
 		return NodeProvision{}, err
 	}
 	p.Elastic = elastic != 0
 	var err error
+	if releasedAt != "" {
+		if p.ReleasedAt, err = time.Parse(time.RFC3339Nano, releasedAt); err != nil {
+			return NodeProvision{}, fmt.Errorf("parse released_at: %w", err)
+		}
+	}
 	if p.CreatedAt, err = time.Parse(time.RFC3339Nano, createdAt); err != nil {
 		return NodeProvision{}, fmt.Errorf("parse created_at: %w", err)
 	}

@@ -348,6 +348,14 @@ func (db *DB) CheckDatabaseDeletable(ctx context.Context, name string) error {
 	if replicas > 0 {
 		return ErrDatabaseHasCopies
 	}
+	var active int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM db_upgrade_runs WHERE database_name = ? AND state NOT IN (?, ?, ?)`,
+		name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed).Scan(&active); err != nil {
+		return fmt.Errorf("store: count upgrade runs of %q: %w", name, err)
+	}
+	if active > 0 {
+		return ErrDatabaseUpgradeActive
+	}
 	return nil
 }
 

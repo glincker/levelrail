@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,6 +12,7 @@ import { healthCheckFrom } from '../lib/healthCheckDefaults'
 import {
   buildCreateResourceSuccessHandler,
   resolveSubmittedProjectId,
+  useOpenCreatedApp,
 } from '../lib/createResourcePlacement'
 import type { GoalDef } from '../lib/createGoals'
 import { NO_PROJECT_VALUE } from './PlacementFields'
@@ -55,7 +55,7 @@ export function CreateGoalAppFields({
   onAdvanced: () => void
 }) {
   const { t } = useTranslation('databases')
-  const navigate = useNavigate()
+  const openCreatedApp = useOpenCreatedApp()
   const createApp = useCreateApp()
   const defaults: FormInput = {
     image: '',
@@ -92,9 +92,7 @@ export function CreateGoalAppFields({
           resourceLabel: 'App',
           clearDraft: () => undefined,
           onCreated,
-          onNavigate: (name) => {
-            void navigate({ to: '/apps/$name', params: { name } })
-          },
+          onNavigate: openCreatedApp,
         }),
       },
     )

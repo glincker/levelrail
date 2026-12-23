@@ -64,7 +64,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 	// ref: d36c9929d807
 	addTool(server, &mcp.Tool{
 		Name:        "list_project_restore_points",
-		Description: "List a project's restore points, newest first, with the apps, databases and volumes each one captured and their status. Untrusted labels and errors.",
+		Description: "A project's restore points, newest first: apps, databases, volumes captured and status. Untrusted labels and errors.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in projectInput) (*mcp.CallToolResult, projectRestorePointList, error) {
 		points, err := client.ListProjectRestorePoints(ctx, in.Project)
 		if err != nil {
@@ -90,7 +90,7 @@ func registerSurface174Tools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_update_center",
-		Description: "Everything with a pending update in one view: per class the pending count, risk, how to undo and a link, plus totals. Untrusted names and notes.",
+		Description: "Everything with a pending update: per class count, risk, undo and link, plus totals. Untrusted names.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, updateCenterSummary, error) {
 		res, err := client.GetUpdateCenter(ctx)
 		if err != nil {

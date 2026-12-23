@@ -28,7 +28,9 @@ certificate is issued and https://<domain> serves the app. Each step shows
 its status, why, and the one thing to do next. The domain defaults to the
 app's only domain. Without --wait the exit code is 0 whatever the state.
 With --wait the command polls and exits 7 until the domain is live or
---timeout passes. Applying fixes happens in the dashboard or with
+--timeout passes. With --follow the server streams a fresh checklist as it
+changes and the command exits 0 once the domain is live, 7 if the stream ends
+first; Ctrl-C stops it cleanly. Applying fixes happens in the dashboard or with
 "fixes apply", "domains cert" and "apps domains dns".
 
 Flags:
@@ -37,8 +39,9 @@ Flags:
 
 func runGoLiveChecklist(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "go-live", "print the checklist as JSON to stdout and nothing else", stderr)
-	var wait bool
+	var wait, follow bool
 	var timeout time.Duration
+	fs.BoolVar(&follow, "follow", false, "stream a fresh checklist every few seconds until the domain is live; --json prints one event per line")
 	fs.BoolVar(&wait, "wait", false, "poll until the domain is live; exit 7 when it is not within --timeout")
 	fs.DurationVar(&timeout, "timeout", defaultChecklistTimeout, "how long --wait polls")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, goLiveChecklistUsage(prog)) }
@@ -57,6 +60,18 @@ func runGoLiveChecklist(prog string, args []string, stdout, stderr io.Writer, lo
 		domain = strings.ToLower(rest[1])
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if follow {
+		ctx, stop := interruptContext()
+		defer stop()
+		live, err := followGoLive(ctx, client, rest[0], domain, jsonOut, stdout)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if !live && ctx.Err() == nil {
+			return exitNotLive
+		}
+		return exitOK
+	}
 	ctx := context.Background()
 	deadline := time.Now().Add(timeout)
 	for {

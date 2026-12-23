@@ -1,0 +1,387 @@
+{
+  "iacPage": {
+    "title": "Infrastructure as code",
+    "description": "Décrivez projets, environnements, applications, domaines et bases de données en YAML, examinez le plan, puis appliquez-le.",
+    "filesTitle": "Fichiers de ressources",
+    "filesDescription": "Un ou plusieurs documents YAML séparés par ---. Les documents ne contiennent jamais de valeurs secrètes : référencez-les avec secretRef.",
+    "yamlLabel": "YAML",
+    "upload": "Importer des fichiers",
+    "sourceLabel": "Source",
+    "sourcePlaceholder": "infra-repo",
+    "sourceHint": "Étiquette les applications créées par cette application pour que prune puisse les retrouver plus tard.",
+    "projectLabel": "Projet uniquement",
+    "projectPlaceholder": "shop",
+    "prune": "Prune : supprimer les applications créées par cette source que les fichiers ne déclarent plus",
+    "pruneNeedsSource": "Prune nécessite un nom de source.",
+    "noDeploy": "Ne pas redémarrer les applications en cours pour appliquer les changements d'environnement",
+    "planning": "Planification...",
+    "plan": "Planifier",
+    "apply": "Appliquer",
+    "confirmTitle": "Appliquer ces changements ?",
+    "confirmSummary": "{{create}} à créer, {{update}} à mettre à jour, {{delete}} à supprimer.",
+    "confirmNote": "L'application ne se poursuit que si l'état réel correspond toujours au plan que vous avez examiné.",
+    "confirmDeletes": "Cela supprime {{count}} ressource(s).",
+    "cancel": "Annuler",
+    "planTitle": "Plan",
+    "resultTitle": "Résultat",
+    "resultCounts": "{{applied}} appliquées, {{failed}} en échec, {{skipped}} ignorées",
+    "banner": {
+      "description": "Décrivez projets, applications, domaines et bases de données en YAML, examinez le plan, puis appliquez-le.",
+      "diagram": {
+        "host": "hôte",
+        "docker": "Docker",
+        "ingress": "entrée"
+      }
+    },
+    "optionsTitle": "Options",
+    "optionsDescription": "Contrôlez la façon dont l'application traite les applications déjà connues.",
+    "filesChosen_one": "{{count}} fichier prêt",
+    "filesChosen_other": "{{count}} fichiers prêts",
+    "noFiles": "Collez du YAML ci-dessous ou importez des fichiers pour planifier.",
+    "planAgain": "Replanifier",
+    "planFailed": "Le plan n'a pas pu être créé. Corrigez les fichiers et replanifiez.",
+    "applyFailed": "L'application ne s'est pas terminée. Replanifiez pour examiner l'état actuel."
+  },
+  "iacExport": {
+    "title": "Exporter",
+    "description": "Écrit l'état actuel sous forme de fichiers de ressources. Laissez les deux champs vides pour tout ce que vous pouvez lire.",
+    "project": "Projet",
+    "projectPlaceholder": "shop",
+    "app": "Application",
+    "appPlaceholder": "web",
+    "includeValues": "Inclure les valeurs d'environnement en clair",
+    "run": "Exporter",
+    "running": "Export en cours...",
+    "download": "Télécharger",
+    "copy": "Copier",
+    "copied": "Copié",
+    "warning": "avertissement : {{message}}",
+    "textLabel": "Fichiers de ressources exportés",
+    "button": "Exporter en code",
+    "dialogTitle": "Exporter {{name}} en code",
+    "dialogDescription": "Le fichier de ressource de cette seule ressource. Les valeurs secrètes ne sont jamais incluses.",
+    "loading": "Export en cours...",
+    "empty": "Rien à exporter.",
+    "studioButton": "Exporter l'actuel comme modèle"
+  },
+  "iacPlan": {
+    "summary": "{{create}} à créer, {{update}} à mettre à jour, {{delete}} à supprimer, {{noop}} inchangés",
+    "summaryErrors": "{{create}} à créer, {{update}} à mettre à jour, {{delete}} à supprimer, {{noop}} inchangés, {{error}} en erreur",
+    "keptNote": "conservé, absent des fichiers",
+    "denied": "refusé",
+    "warning": "avertissement : {{message}}",
+    "matches": "L'état actuel correspond déjà aux fichiers.",
+    "status": {
+      "applied": "appliqué",
+      "failed": "échec",
+      "denied": "refusé",
+      "skipped": "ignoré",
+      "noop": "inchangé"
+    },
+    "fix": "Correction : {{hint}}",
+    "codes": {
+      "item_failed": {
+        "message": "L'élément a échoué.",
+        "fix": "Lisez le message sur la ligne du plan."
+      },
+      "permission_denied": {
+        "message": "Le jeton ne peut pas modifier cette ressource.",
+        "fix": "Utilisez un jeton avec la capacité nécessaire, ou retirez la ressource des fichiers."
+      },
+      "protected_resource": {
+        "message": "La ressource est protégée contre cette modification.",
+        "fix": "Retirez la protection, ou déclarez-la dans les fichiers."
+      },
+      "immutable_field": {
+        "message": "Un champ ne peut pas être modifié sur place.",
+        "fix": "Recréez la ressource volontairement, ou remettez le champ à sa valeur actuelle."
+      },
+      "synced_externally": {
+        "message": "Une source externe possède cette ressource.",
+        "fix": "Modifiez-la à sa source."
+      },
+      "ref_project_missing": {
+        "message": "Le projet n'existe pas et n'est pas déclaré.",
+        "fix": "Ajoutez un document Project ou corrigez le nom."
+      },
+      "ref_environment_missing": {
+        "message": "L'environnement n'existe pas et n'est pas déclaré.",
+        "fix": "Ajoutez un document Environment ou corrigez le nom."
+      },
+      "ref_app_missing": {
+        "message": "L'application n'existe pas et n'est pas déclarée.",
+        "fix": "Ajoutez le document App ou corrigez le nom."
+      },
+      "ref_secret_missing": {
+        "message": "Le secret visé par la référence est absent.",
+        "fix": "Créez d'abord le secret, ou supprimez existing: true."
+      },
+      "schema_unknown_field": {
+        "message": "Un champ ne fait pas partie du schéma de ce type.",
+        "fix": "Vérifiez l'orthographe dans la référence, ou retirez le champ."
+      },
+      "plan_stale": {
+        "message": "L'état actuel a changé après la création du plan.",
+        "fix": "Relancez le plan et appliquez le nouveau."
+      },
+      "stack_locked": {
+        "message": "La stack est verrouillée contre les modifications manuelles.",
+        "fix": "Modifiez le manifeste et appliquez-le, ou demandez à un administrateur."
+      },
+      "prune_guard": {
+        "message": "Prune supprimerait plus que ce que la garde autorise.",
+        "fix": "Vérifiez le plan, puis confirmez la suppression massive si elle est voulue."
+      },
+      "invalid_document": {
+        "message": "Le document n'a pas passé la validation.",
+        "fix": "Lisez les lignes de problème pour le fichier, la ligne et le champ."
+      },
+      "invalid_name": {
+        "message": "Le nom de la ressource ne respecte pas la règle de nommage.",
+        "fix": "Utilisez des lettres minuscules, des chiffres et des tirets dans metadata.name."
+      },
+      "cron_schedule_invalid": {
+        "message": "La planification cron n'est pas valide.",
+        "fix": "Corrigez spec.schedule, par exemple 0 3 * * *."
+      },
+      "cron_job_invalid": {
+        "message": "La tâche cron a un nom, une commande, un fuseau horaire ou une limite invalide.",
+        "fix": "Lisez la ligne de problème pour le champ et corrigez-le."
+      },
+      "cron_http_invalid": {
+        "message": "L'appel http de la tâche cron est invalide.",
+        "fix": "Gardez le chemin sur l'application, et donnez à chaque en-tête une valeur ou un secretRef."
+      },
+      "alert_rule_invalid": {
+        "message": "La règle d'alerte n'a pas de métrique, de comparateur ou de seuil.",
+        "fix": "Définissez les trois, avec un comparateur parmi >, <, >= ou <=."
+      },
+      "dns_name_invalid": {
+        "message": "Un nom DNS d'application n'est pas un nom simple, est un joker, ou dépasse une limite.",
+        "fix": "Utilisez des lettres minuscules, des chiffres et des tirets, comme shop, dans les limites dns.internal_*."
+      },
+      "dns_name_reserved": {
+        "message": "Le nom DNS de l'application figure sur la liste réservée.",
+        "fix": "Choisissez un autre nom."
+      },
+      "dns_name_conflict": {
+        "message": "Une autre application utilise déjà ce nom DNS.",
+        "fix": "Choisissez un nom qu'aucune autre application n'utilise."
+      },
+      "registry_credential_not_found": {
+        "message": "Un build désigne un identifiant de registre absent du plan de contrôle.",
+        "fix": "Créez d'abord l'identifiant avec registry-credentials create, ou corrigez le nom."
+      },
+      "environment_protected": {
+        "message": "Une application serait liée à un environnement protégé.",
+        "fix": "Retirez la protection de l'environnement, ou déployez par le circuit d'approbation normal."
+      },
+      "unavailable": {
+        "message": "Le plan de contrôle ne fournit pas ce type de ressource.",
+        "fix": "Vérifiez que le plan de contrôle exécute une version qui connaît ce type."
+      },
+      "read_failed": {
+        "message": "L'état actuel de la ressource n'a pas pu être lu, la comparaison est donc impossible.",
+        "fix": "Réessayez. Si cela se répète, consultez les journaux du plan de contrôle."
+      },
+      "schema_version_unsupported": {
+        "message": "La version du document n'est pas lue par ce plan de contrôle.",
+        "fix": "Définissez version: 1."
+      },
+      "ownership_conflict": {
+        "message": "La ressource appartient déjà à une autre stack ou source.",
+        "fix": "Appliquez-la depuis la stack ou la source qui la possède, ou libérez-la d'abord là-bas."
+      },
+      "plan_hash_version": {
+        "message": "L'empreinte du plan envoyée a l'ancien format non signé, que ce plan de contrôle n'accepte plus.",
+        "fix": "Relancez le plan pour obtenir une empreinte à jour."
+      },
+      "stack_source_sync": {
+        "message": "La stack est synchronisée depuis une source, donc une application directe est refusée.",
+        "fix": "Modifiez la source, pas la stack."
+      },
+      "apply_disabled": {
+        "message": "L'application est désactivée pour ce plan de contrôle ou cette stack.",
+        "fix": "Demandez à un administrateur de l'activer."
+      },
+      "invalid_request": {
+        "message": "La requête elle-même est mal formée, par exemple un champ manquant ou illisible.",
+        "fix": "Corrigez la requête et renvoyez-la."
+      },
+      "approval_pending": {
+        "message": "Un plan cloud remplacerait le plan moteur enregistré d'une révision en attente d'approbation.",
+        "fix": "Approuvez ou rejetez d'abord la révision nommée, ou planifiez avec supersede=true pour la retirer."
+      },
+      "plan_superseded": {
+        "message": "Un plan ultérieur a remplacé le plan moteur enregistré nommé par cette approbation.",
+        "fix": "Replanifiez et demandez une nouvelle approbation."
+      },
+      "interrupted": {
+        "message": "Le plan de contrôle s'est arrêté pendant l'exécution de la tâche de plan.",
+        "fix": "Replanifiez."
+      },
+      "plan_job_not_found": {
+        "message": "Aucune tâche de plan avec cet identifiant n'existe pour la stack, ou elle a été supprimée après la période de conservation.",
+        "fix": "Vérifiez l'identifiant de la tâche, ou replanifiez."
+      },
+      "plan_timeout": {
+        "message": "La tâche de plan a dépassé cloud.engine_timeout_seconds.",
+        "fix": "Replanifiez, ou augmentez cloud.engine_timeout_seconds."
+      },
+      "sync_repo_unreachable": {
+        "message": "Le dépôt Git d'une stack synchronisée n'a pas pu être récupéré, ou son identifiant n'a pas pu être utilisé.",
+        "fix": "Vérifiez l'URL du dépôt, la branche et credential_ref, puis lancez une actualisation de synchronisation."
+      },
+      "sync_path_invalid": {
+        "message": "Le chemin de synchronisation sort de la copie de travail, pointe dans .git, ou contient un lien symbolique.",
+        "fix": "Utilisez un chemin relatif sans .. ni liens symboliques."
+      },
+      "sync_limits_exceeded": {
+        "message": "Le dépôt ou les fichiers sous le chemin de synchronisation ont dépassé une limite de taille ou de nombre de fichiers.",
+        "fix": "Réduisez le chemin, ou augmentez stacks.sync_max_repo_mb, stacks.sync_max_files ou stacks.sync_max_file_kb."
+      },
+      "sync_plan_failed": {
+        "message": "Les documents sous le chemin de synchronisation n'ont pas été validés ou n'ont pas pu être planifiés.",
+        "fix": "Lancez le plan CLI sur le même commit pour voir chaque problème."
+      },
+      "compose_path_invalid": {
+        "message": "spec.compose.path est absolu, contient .., une barre oblique inverse ou un octet NUL, ou passe par un lien symbolique.",
+        "fix": "Utilisez un chemin relatif dans le dossier appliqué, comme compose/shop.yaml."
+      },
+      "compose_ref_missing": {
+        "message": "Une application référence un fichier compose qui n'a pas été envoyé avec la requête.",
+        "fix": "Appliquez depuis le dossier qui contient le fichier avec une CLI à jour, et vérifiez le chemin."
+      },
+      "compose_too_large": {
+        "message": "Un fichier compose, ou l'ensemble des fichiers compose, dépasse la limite de taille.",
+        "fix": "Découpez le projet, ou augmentez iac.compose_max_file_kb ou iac.compose_max_total_kb."
+      },
+      "compose_too_many_files": {
+        "message": "La requête contient plus de fichiers compose que la limite.",
+        "fix": "Appliquez moins d'applications compose à la fois, ou augmentez iac.compose_max_files."
+      },
+      "compose_mode_conflict": {
+        "message": "Une application définit à la fois spec.compose et spec.service.",
+        "fix": "Gardez-en un : spec.compose pour un projet compose, spec.service pour un service unique."
+      },
+      "compose_unsupported_key": {
+        "message": "Un fichier compose référencé utilise une clé que le mode strict refuse, comme build, env_file, include, extends.file ou une clé racine inconnue.",
+        "fix": "Retirez la clé ; mettez les valeurs dans spec.compose.env et construisez les images avant d'appliquer."
+      },
+      "compose_rejected": {
+        "message": "Un fichier compose référencé enfreint une règle de la garde, comme privileged, le réseau de l'hôte, un montage bind, un montage de socket ou une entrée extra_hosts risquée. Le message nomme la règle.",
+        "fix": "Retirez le réglage nommé par la règle ; les applications compose IaC n'ont jamais d'accès à l'hôte."
+      },
+      "compose_secret_literal": {
+        "message": "Un fichier compose référencé contient ce qui ressemble à un secret en clair. Le message nomme le service et la clé, jamais la valeur.",
+        "fix": "Remplacez la valeur par ${NAME} et déclarez NAME dans spec.compose.env avec un secretRef."
+      },
+      "compose_var_missing": {
+        "message": "Un ${VAR} dans un fichier compose référencé n'est pas déclaré dans spec.compose.env. L'environnement de l'hôte n'est jamais lu.",
+        "fix": "Déclarez la variable dans spec.compose.env, ou donnez-lui une valeur par défaut avec ${VAR:-valeur}."
+      },
+      "compose_no_deploy_unsupported": {
+        "message": "no_deploy a été demandé pour un plan contenant une application compose, et le point de terminaison compose déploie à chaque enregistrement.",
+        "fix": "Appliquez sans no_deploy, ou retirez l'application compose de cette application."
+      },
+      "compose_apply_failed": {
+        "message": "Une application compose a été déployée, puis la définition de son projet, de son environnement ou de ses étiquettes, ou son enregistrement dans le registre de la stack, a échoué. Un premier déploiement est retiré via le chemin de suppression compose (les volumes nommés sont conservés) ; un redéploiement reste en cours.",
+        "fix": "Corrigez la cause nommée dans l'erreur, puis planifiez et appliquez à nouveau ; après un redéploiement en échec, le prochain plan montre l'écart."
+      },
+      "sync_secret_in_repo": {
+        "message": "Un document synchronisé contient une valeur secrète en clair. Le statut nomme le fichier et la ligne, jamais la valeur.",
+        "fix": "Remplacez la valeur par un secretRef, définissez la valeur avec l'API des secrets, puis faites tourner l'identifiant exposé."
+      },
+      "sync_disk_low": {
+        "message": "L'espace disque libre était inférieur à stacks.sync_min_free_mb, la synchronisation n'a donc rien récupéré.",
+        "fix": "Libérez de l'espace sur le volume de données du plan de contrôle, ou abaissez ce réglage."
+      },
+      "sync_apply_failed": {
+        "message": "Une application de synchronisation a été refusée ou a échoué, et la stack est restée inchangée.",
+        "fix": "Lancez le plan de la stack sur le même commit ; vérifiez le verrou de la stack, les applications protégées et le réglage d'application."
+      }
+    }
+  },
+  "iacImport": {
+    "button": "Importer du YAML",
+    "dialogTitle": "Importer du YAML pour {{name}}",
+    "dialogDescription": "Collez ou importez du YAML de ressources pour prévisualiser ce qui changerait. Rien n'est appliqué ici.",
+    "textLabel": "YAML à prévisualiser",
+    "placeholder": "kind: App",
+    "preview": "Aperçu",
+    "previewing": "Planification...",
+    "upload": "Importer un fichier",
+    "uploadLabel": "Importer un fichier YAML",
+    "cliNote": "Pour appliquer, lancez :"
+  },
+  "iacHelp": {
+    "hint": "Cliquez sur une clé pour voir ce qu'elle fait.",
+    "default": "Par défaut : {{value}}."
+  },
+  "iacStudio": {
+    "tabFiles": "Fichiers",
+    "tabStudio": "Studio",
+    "templates": "Modèles",
+    "use": "Utiliser",
+    "copy": "Copier",
+    "useNamed": "Utiliser le modèle {{name}}",
+    "copyNamed": "Copier le modèle {{name}}",
+    "editor": "YAML de la ressource",
+    "placeholder": "version: 1\nkind: App\nmetadata:\n  name: web",
+    "cloudNote": "Les types cloud sont refusés sauf si la fonction cloud est activée. Aucun identifiant cloud n'est saisi ici.",
+    "planHash": "Plan",
+    "beta": "Bêta",
+    "codeDoc": "Code d'erreur {{code}}, ouvrir la référence",
+    "applyDisabled": "L'application est désactivée sur cette instance. Les plans fonctionnent toujours.",
+    "replan": "Replanifier",
+    "viewLabel": "Affichage de l'éditeur",
+    "resultLabel": "Résultat du plan",
+    "copyFailed": "Impossible de copier dans le presse-papiers",
+    "viewYaml": "YAML",
+    "viewForm": "Formulaire",
+    "formLoading": "Chargement du formulaire",
+    "stack": {
+      "title": "Historique de la stack",
+      "pick": "Stack",
+      "none": "Aucune stack pour l'instant. Les révisions apparaissent ici une fois une stack appliquée.",
+      "timeline": "Chronologie des révisions",
+      "noRevisions": "Aucune révision pour l'instant.",
+      "loadFailed": "Impossible de charger les révisions.",
+      "driftNone": "Aucun écart avec la dernière révision appliquée.",
+      "diffLive": "Comparer avec l'état actuel"
+    },
+    "planAction": {
+      "create": "Créer",
+      "update": "Mettre à jour",
+      "delete": "Supprimer",
+      "noop": "Inchangé",
+      "error": "Erreur"
+    },
+    "multiDoc": "Ce texte contient plus d'un document. Le formulaire n'affiche que le premier, en lecture seule. Modifiez en YAML pour changer l'un d'eux.",
+    "parseLine": "Ce document ne se lit pas (ligne {{line}}).",
+    "editAsYaml": "Modifier en YAML",
+    "exportedNote": "Exporté depuis l'état actuel. Les secrets ne sont jamais inclus : ils sont exportés sous forme de références.",
+    "copyYaml": "Copier le YAML",
+    "copied": "Copié",
+    "localTemplates": {
+      "cron-job": {
+        "title": "Tâche cron",
+        "description": "Lancer une commande ou appeler un chemin d'une application selon une planification."
+      }
+    }
+  },
+  "iacEstimate": {
+    "title": "Estimation",
+    "verdict": {
+      "fits": "Tient",
+      "does_not_fit": "Ne tient pas",
+      "unknown": "Capacité inconnue"
+    },
+    "added": "Ajout : {{cpu}}m de CPU, {{memory}} de mémoire",
+    "nodes": "Placé sur : {{names}}",
+    "perMonth": "{{amount}} par mois",
+    "fromTo": "De {{before}} à {{after}}",
+    "unsized": "Non dimensionné (sans limites CPU et mémoire) : {{names}}",
+    "note": "Estimation seulement, pas une facture. Limites déclarées aux tarifs de référence et vérification simple de capacité."
+  }
+}

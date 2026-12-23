@@ -1,5 +1,6 @@
 api_version: 1
 name: mailgun
+display_name: Mailgun
 version: 0.1.0
 kind: notification_channel
 publisher: GLINCKER

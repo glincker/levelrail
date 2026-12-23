@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -30,7 +31,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { CommandBlock } from '@/components/ui/code-block'
-import { toast } from '@/components/ui/toast'
 import {
   ProjectTemplateValidationError,
   useProjectTemplates,
@@ -79,11 +79,8 @@ export function StarterTemplatesDialog({
   }
 
   function copy(file: ProjectTemplateFile) {
-    void navigator.clipboard.writeText(file.content).then(() => {
-      toast.add({
-        title: t('starter.copied', { path: file.path }),
-        type: 'success',
-      })
+    void copyText(file.content, undefined, {
+      title: t('starter.copied', { path: file.path }),
     })
   }
 

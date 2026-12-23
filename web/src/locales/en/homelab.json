@@ -1,0 +1,176 @@
+{
+  "title": "Homelab",
+  "description": "Your servers, NAS, network and backups.",
+  "checking": "Checking...",
+  "partial": "Some data did not load.",
+  "verdict": {
+    "critical": "Act now",
+    "warning": "Needs a look",
+    "unknown": "Not enough data",
+    "ok": "All good"
+  },
+  "counts": {
+    "critical_one": "{{count}} critical",
+    "critical_other": "{{count}} critical",
+    "warning_one": "{{count}} warning",
+    "warning_other": "{{count}} warnings"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Servers",
+    "network": "Network"
+  },
+  "level": {
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "add": {
+    "open": "Add",
+    "server": "Add server",
+    "nas": "Add NAS",
+    "share": "Add share",
+    "target": "Add backup target",
+    "device": "Add network device"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: system partition failed",
+      "hint": "Back up now, then repair or replace the drive",
+      "fix": "Repair NAS"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "The drive reports a fault",
+      "fix": "Check drive"
+    },
+    "volume": {
+      "title": "{{volume}} is {{percent}}% full",
+      "hint": "Free up space or add capacity",
+      "fix": "Open NAS"
+    },
+    "noRedundancy": {
+      "title": "One drive, no redundancy",
+      "hint": "A drive failure loses the data",
+      "fix": "Add backup target"
+    },
+    "nasReported": {
+      "title": "The NAS reports a fault",
+      "hint": "Reported by the NAS",
+      "fix": "Open NAS"
+    },
+    "unreachable": {
+      "title": "NAS health could not be read",
+      "hint": "Check power, network and SNMP",
+      "fix": "Check connection"
+    },
+    "notMonitored": {
+      "title": "NAS is not monitored",
+      "hint": "Its health is unknown",
+      "fix": "Connect SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Server is offline",
+      "hint": "Check power and network",
+      "fix": "Open server"
+    },
+    "serverCordoned": {
+      "title": "Server takes no new apps",
+      "hint": "It is cordoned",
+      "fix": "Open server"
+    },
+    "serverPending": {
+      "title": "Server has not finished joining",
+      "hint": "Finish the setup",
+      "fix": "Finish setup"
+    },
+    "deviceOffline": {
+      "title": "Device is offline",
+      "hint": "Check power and cabling",
+      "fix": "Open admin page"
+    },
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "The volume needs repair",
+      "fix": "Open NAS"
+    }
+  },
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Cordoned",
+    "pending": "Pending"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk"
+  },
+  "noData": "No data",
+  "notLoaded": "Could not load this.",
+  "online": "Online",
+  "offline": "Offline",
+  "kind": {
+    "router": "Router",
+    "switch": "Switch",
+    "access_point": "Access point",
+    "iot": "IoT",
+    "other": "Other"
+  },
+  "noNas": "No NAS yet.",
+  "noServers": "No servers yet.",
+  "allServers": "All servers",
+  "lastSeen": "Last seen",
+  "map": {
+    "title": "What backs up where",
+    "sources": "Backed up data",
+    "nowhere": "Not backed up",
+    "protected": "{{protected}} of {{total}} protected",
+    "last": "Last backup",
+    "empty": "Nothing to back up yet.",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "protect_one": "Protect {{count}}",
+    "protect_other": "Protect {{count}}",
+    "state": {
+      "verified": "Restore tested",
+      "unverified": "Restore not tested",
+      "never_ran": "Never ran",
+      "failing": "Last backup failed",
+      "unprotected": "Not backed up"
+    },
+    "issue": {
+      "failing": "The last backup failed",
+      "failingNas": "These copies sit on a failing NAS",
+      "neverRan": "Some backups never ran",
+      "sameDisk": "Same disk as the server, not a real copy",
+      "unprotected": "No backup schedule, a failure loses this",
+      "unused": "Nothing is copied here yet"
+    },
+    "fix": {
+      "failing": "Fix backups",
+      "failingNas": "Add second target",
+      "neverRan": "Run backups",
+      "sameDisk": "Add another target"
+    }
+  },
+  "noDevices": "No network devices yet.",
+  "unknown": "Not checked yet",
+  "device": {
+    "addTitle": "Add network device",
+    "editTitle": "Edit network device",
+    "subtitle": "Levelrail checks that it answers. Nothing is scanned.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "IP address or host name, with an optional :port.",
+    "kind": "Type",
+    "admin_url": "Admin page URL (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "It is no longer checked. The device itself is not touched.",
+    "edit": "Edit device"
+  }
+}

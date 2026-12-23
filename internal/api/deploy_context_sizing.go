@@ -122,7 +122,7 @@ func (rt *Router) admitPreviewSizing(ctx context.Context, appName string, servic
 func (rt *Router) capEffectiveSizing(ctx context.Context, appName string, eff *deploycontext.Effective) {
 	policy := store.DefaultPreviewAppSettings(appName)
 	if rt.previewEnvironments != nil {
-		policy = rt.previewSettings(ctx, appName)
+		policy = rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	}
 	cpu, _ := strconv.ParseFloat(eff.CPU.Value, 64)
 	svc := spec.Service{Resources: &spec.Resources{Memory: eff.Memory.Value, CPU: cpu}}

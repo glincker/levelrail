@@ -14,7 +14,6 @@
     "timezoneDefault": "Padrão do navegador ({{zone}})",
     "timezoneHint": "As datas em todo o dashboard usam este fuso.",
     "language": "Idioma",
-    "languageDefault": "Padrão do navegador",
     "theme": "Tema",
     "themeLight": "Claro",
     "themeDark": "Escuro",
@@ -37,7 +36,6 @@
     "zoneEmpty": "Nenhum fuso correspondente.",
     "languageHint": "O idioma do dashboard, com o nome nativo primeiro.",
     "languageSearch": "Pesquisar idiomas",
-    "languageEmpty": "Nenhum idioma correspondente.",
     "themeHint": "Aplicado assim que você escolhe.",
     "themeBrowser": "Padrão do navegador",
     "landingHint": "A página que abre quando você entra.",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "Deploys recentes e em andamento",
     "landingAlertsHint": "Alertas abertos",
     "landingAccountHint": "Esta página",
-    "gravatarShort": "Desativado por padrão.",
-    "gravatarMore": "O que isto faz",
     "reset": "Restaurar padrões"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "Endereço de e-mail",
     "description": "Altere o endereço com que você entra. Um link de confirmação é enviado primeiro ao novo endereço.",
-    "current": "Endereço atual",
     "newEmail": "Novo endereço de e-mail",
     "password": "Senha atual",
     "code": "Código do autenticador",
@@ -180,7 +175,6 @@
     "consequenceTokens": "Todo token de API que você criou é revogado.",
     "consequenceSessions": "Você é desconectado de todos os lugares.",
     "consequenceExport": "Exporte seus dados primeiro se quiser uma cópia.",
-    "typeEmail": "Digite seu endereço de e-mail para confirmar",
     "confirm": "Excluir conta",
     "pending": "Excluindo",
     "mismatch": "Esse não é o seu endereço de e-mail.",

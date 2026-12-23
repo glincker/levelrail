@@ -24,6 +24,7 @@ import { defaultEnvironmentFor, environmentsFor } from '../../lib/scopeChoices'
 import { setProjectScope, useProjectScope } from '../../lib/projectScope'
 import { useGlobalEnvironments } from '../../queries/globalEnvironments'
 import { projectListQueryOptions } from '../../queries/projects'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Row({
   active,
@@ -103,7 +104,7 @@ export function ScopePicker() {
         }
       >
         <FolderGlassIcon size="1.4em" aria-hidden="true" />
-        <span className="max-w-48 truncate">{label}</span>
+        <TruncatedText as="span" text={label} className="max-w-48 truncate" />
         <ChevronDownGlassIcon aria-hidden="true" className="ml-auto size-4.5" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(32rem,90vw)] p-2">

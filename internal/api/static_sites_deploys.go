@@ -142,6 +142,9 @@ func (rt *Router) handlePromoteStaticSiteDeploy(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusConflict, "this deploy has no published files to promote")
 		return
 	}
+	if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
+		return
+	}
 	if _, ok := rt.freezeGate(w, r, target.ServiceName, freezeOverride{}); !ok {
 		return
 	}

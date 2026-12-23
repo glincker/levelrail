@@ -9,7 +9,7 @@ export function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
   // and the effect below is left to do only what an effect should,
   // subscribe to the media query's own change events.
   const [isMobile, setIsMobile] = React.useState<boolean>(
-    () => window.innerWidth < MOBILE_BREAKPOINT,
+    () => window.innerWidth < breakpoint,
   )
 
   React.useEffect(() => {

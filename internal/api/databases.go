@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"sort"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/quota"
@@ -175,7 +176,7 @@ type databaseListResource struct {
 // Engines are checked against the embedded registry, so adding an engine needs no change here.
 // validDatabaseName keeps a database name safe to embed in container names, DNS labels and engine tooling.
 func validDatabaseName(name string) bool {
-	return len(name) <= 63 && gitSourceDatabaseNamePattern.MatchString(name) && store.ServiceNameNamespaceProblem(name) == ""
+	return len(name) <= 63 && !strings.HasSuffix(name, spec.CanaryNameSuffix) && gitSourceDatabaseNamePattern.MatchString(name) && store.ServiceNameNamespaceProblem(name) == ""
 }
 
 func validateDatabaseResource(d databaseResource) error {
@@ -350,7 +351,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 
 	_, err := rt.databases.GetDesiredDatabase(r.Context(), req.Name)
 	if err == nil {
-		writeError(w, http.StatusConflict, "a database with this name already exists")
+		rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 		return false
 	}
 	if !errors.Is(err, store.ErrDatabaseNotFound) {
@@ -409,7 +410,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 	desired.Suspended = req.startSuspended
 	if err := rt.insertDesiredDatabase(r.Context(), desired); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
-			writeError(w, http.StatusConflict, "a database with this name already exists")
+			rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 			return false
 		}
 		rt.logger.Error("api: create database failed", slog.String("error", err.Error()), slog.String("name", req.Name))
@@ -507,7 +508,7 @@ func (rt *Router) handleCreateDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if base, reserved := rt.reservedBranchName(r.Context(), req.Name); reserved {
-		writeError(w, http.StatusConflict, "name is reserved for pull request branches of database "+base+", choose another name")
+		rt.writeDatabaseNameTaken(w, r, "name is reserved for pull request branches of database "+base+", choose another name", base)
 		return
 	}
 	// Databases carry no domains, so placement never prefers the local
@@ -595,9 +596,16 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	if err := rt.checkDatabaseDeletable(r.Context(), name); writeBranchBlock(w, err) {
 		return
 	}
-	purge, ok := rt.requireDeleteDataConfirm(w, r, name, existing.NodeID, true)
+	purge, ok := rt.requireDeleteDataConfirm(w, r, name)
 	if !ok {
 		return
+	}
+	var movedCopies []volumeTarget
+	if purge {
+		if movedCopies, err = rt.databaseMovedCopies(r.Context(), *existing); err != nil {
+			rt.internalError(w, "api: delete database: plan data removal failed", err, slog.String("name", name))
+			return
+		}
 	}
 
 	// An undo keeps the credentials parked, so a reused name sees nothing; a final delete erases them below.
@@ -637,7 +645,8 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rowGone = true
-	rt.invalidateDatabaseRefs(r.Context(), w, r, name)
+	kept := rt.removeDataVolumes(context.WithoutCancel(r.Context()), "database/"+name, movedCopies)
+	rt.detachDatabaseRefs(r.Context(), w, r, name)
 	// Under the name lock, right after the row went: a same-name create cannot write what this erase removes.
 	var credErr error
 	if !undoKept || parked {
@@ -660,10 +669,15 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if terr := rt.runDatabaseTeardown(r.Context(), name, existing.NodeID, purge); terr != nil {
-		writeJSON(w, http.StatusAccepted, map[string]string{
-			"status":  "teardown_pending",
-			"message": "database removed from desired state, but its container could not be stopped yet and will be retried: " + terr.Error(),
+		writeJSON(w, http.StatusAccepted, map[string]any{
+			"status":       "teardown_pending",
+			"message":      "database removed from desired state, but its container or data could not be removed yet and will be retried: " + terr.Error(),
+			"volumes_kept": kept,
 		})
+		return
+	}
+	if len(kept) > 0 {
+		writeJSON(w, http.StatusOK, dataKeptBody(kept))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -727,6 +741,7 @@ func (rt *Router) handleSetDatabaseNode(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(req.NodeID)) {
 		return
 	}

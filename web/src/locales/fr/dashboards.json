@@ -27,6 +27,7 @@
       "top_apps": "Apps principales",
       "deploy_activity": "Activité de deploy",
       "fleet_capacity": "Capacité de la flotte",
+      "fleet_map": "Carte de la flotte",
       "attention": "Nécessite votre attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -124,7 +125,6 @@
   },
   "template": {
     "label": "Tableaux de bord de départ",
-    "use": "Utiliser ce modèle",
     "pickApp": "App pour {{name}}",
     "app-health": {
       "name": "Santé de l'app",
@@ -173,7 +173,21 @@
     "gcp": {
       "name": "Google Cloud",
       "description": "Vos comptes Google Cloud, leur état et les ressources qu'ils contiennent."
-    }
+    },
+    "operations": {
+      "name": "Exploitation",
+      "description": "Santé, points à traiter, trafic et applications les plus actives."
+    },
+    "leadership": {
+      "name": "Direction",
+      "description": "Résumé clair de la santé, des serveurs, des déploiements, des sauvegardes et du risque de capacité."
+    },
+    "capacity": {
+      "name": "Capacité",
+      "description": "Marge CPU, mémoire et disque et applications les plus gourmandes."
+    },
+    "contents": "Widgets de {{name}}",
+    "copyView": "Copie de cette vue"
   },
   "empty": {
     "widgetsTitle": "Ce tableau de bord est vide",
@@ -191,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Serveurs en ligne : {{online}} sur {{total}}",
+      "workloads": "Applications et bases de données : {{total}}",
+      "more": "Autres serveurs : {{total}}",
+      "open": "Ouvrir la carte de la flotte",
+      "empty": "Aucun serveur à afficher pour le moment.",
+      "noAccess": "Votre rôle ne permet pas de voir les serveurs.",
+      "server": "Serveur {{index}}"
+    },
     "loadFailed": "Impossible de charger ces données.",
     "health": {
       "empty": "Aucune app pour l'instant.",
@@ -207,7 +230,9 @@
       "errors": "Erreurs 5xx",
       "tooFew": "Trop peu de requêtes",
       "p95": "latence p95",
-      "spark": "Requêtes par seconde sur toutes les apps"
+      "spark": "Requêtes par seconde sur toutes les apps",
+      "emptyHint": "Le trafic apparaît dès qu'une application a un domaine et reçoit des requêtes.",
+      "emptyAction": "Gérer les domaines"
     },
     "top": {
       "sortBy": "Trier par",
@@ -236,7 +261,18 @@
       "warning": "Avertissement",
       "info": "Avis",
       "viewAll": "Ouvrir le statut",
-      "more": "{{count}} de plus dans Statut"
+      "more": "{{count}} de plus dans Statut",
+      "plain": {
+        "refused": "Connexion impossible.",
+        "timeout": "La réponse a pris trop de temps.",
+        "image": "Impossible de télécharger l'image.",
+        "memory": "La mémoire a été épuisée.",
+        "permission": "L'action n'était pas autorisée.",
+        "disk": "Le disque est plein.",
+        "exit": "Arrêt sur une erreur.",
+        "nameTaken": "Un autre conteneur porte déjà son nom.",
+        "portTaken": "Le port est déjà utilisé."
+      }
     }
   },
   "k8s": {
@@ -356,5 +392,9 @@
         "fault": "Échouée"
       }
     }
+  },
+  "markers": {
+    "deploy": "Déploiement : {{title}} à {{time}}",
+    "change": "Modification : {{title}} à {{time}}"
   }
 }

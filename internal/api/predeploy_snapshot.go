@@ -149,8 +149,15 @@ func (rt *Router) handlePutPredeploySnapshotSettings(w http.ResponseWriter, r *h
 		rt.internalError(w, "api: set predeploy snapshot settings: load app failed", err, slog.String("name", name))
 		return
 	}
-	if req.TargetID != "" && !rt.loadBackupTarget(w, r, req.TargetID, "api: set predeploy snapshot settings: load backup target failed") {
-		return
+	if req.TargetID != "" {
+		current, err := rt.predeploySnapshots.GetPredeploySnapshotSettings(r.Context(), name)
+		if err != nil {
+			rt.internalError(w, "api: set predeploy snapshot settings: load settings failed", err, slog.String("name", name))
+			return
+		}
+		if !rt.loadBackupTarget(w, r, req.TargetID, "api: set predeploy snapshot settings: load backup target failed", current.TargetID) {
+			return
+		}
 	}
 	if req.Mode == store.PredeployModeRequire && rt.backupTargets != nil {
 		if _, err := rt.snapshotTargetID(r.Context(), req.TargetID); err != nil {

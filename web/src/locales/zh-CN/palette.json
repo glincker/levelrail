@@ -34,7 +34,8 @@
     "Ask": "没有找到？",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "需要处理"
+    "Problems": "需要处理",
+    "Best": "页面和设置"
   },
   "kind": {
     "app": "应用",
@@ -135,6 +136,9 @@
       "nav-backups": "备份计划和数据的恢复点。",
       "nav-launch": "一键打开你的应用。",
       "nav-assets": "将文件上传到你自己的存储桶，复制 URL 并查看成本。",
+      "nav-homelab": "家中的服务器、NAS、网络和备份，问题优先显示。",
+      "nav-server-links": "连接两台服务器,确认短语并选择可见内容。",
+      "nav-nas": "NAS 硬盘健康、共享和备份。",
       "nav-pages": "发布静态站点：拖入文件夹、回滚、设置域名和路由。",
       "nav-domains": "你的应用的域名、证书和路由。",
       "nav-dns": "DNS 区域和记录。",
@@ -154,6 +158,7 @@
       "nav-usage": "每个应用的资源用量和成本。",
       "nav-costs": "查看支出随时间的变化。",
       "nav-approvals": "等待批准的部署。",
+      "nav-query": "搜索日志、访问请求和 DNS 查询。",
       "nav-help": "文档、快捷键和支持。",
       "nav-templates": "可以几下点击即可部署的现成服务目录。",
       "nav-variables": "共享变量所在之处：组织、项目和应用，附带数量。",
@@ -166,6 +171,7 @@
       "nav-storage": "你的节点上的磁盘用量：镜像、容器、卷和构建缓存，并可清理。",
       "nav-resources": "整个实例中的所有资源汇总在一个列表中。",
       "nav-fleet": "检查应用的风险设置，并查看启动顺序。",
+      "nav-fleet-map": "在一张地图上查看所有项目在全部服务器和云上的应用与数据库。",
       "nav-sandboxes": "基于 git ref 的应用或环境的短期副本。",
       "nav-oncall": "当前值班人员、轮换和替班。",
       "nav-resource-advisor": "针对 CPU 和内存的规格调整建议。",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。",
       "settings-trusted-cas": "管理本服务器信任的根 CA 证书。",
-      "settings-own-certificates": "上传自己的通配符证书或内部 CA 证书。"
+      "settings-own-certificates": "上传自己的通配符证书或内部 CA 证书。",
+      "action-account-recovery": "检查并修复你被锁在外面时的回退途径。"
     },
     "logs": "日志",
     "deploys": "部署",
@@ -357,8 +364,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "画布地图"
+    },
+    "canvasPan": "平移地图",
+    "canvasZoom": "放大或缩小",
+    "canvasOpen": "打开聚焦的卡片",
+    "canvasClose": "关闭打开的面板",
+    "canvasLock": "锁定或解锁编辑",
+    "canvasNudge": "移动聚焦的卡片 (Shift 移动更多)",
+    "canvasFind": "查找节点",
+    "keyArrows": "方向键"
   },
   "viewMode": {
     "canvas": "以画布模式查看",
@@ -367,6 +383,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "回滚 {{name}}",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -381,5 +398,85 @@
     "open": "打开",
     "restart": "重启应用",
     "keywords": "问题 错误 告警 修复"
+  },
+  "nodeActions": {
+    "restart": "重启 {{name}}",
+    "redeploy": "重新部署 {{name}}",
+    "logs": "打开 {{name}} 的日志",
+    "copyUrl": "复制 {{name}} 的 URL",
+    "classic": "在 Classic 中打开 {{name}}",
+    "copied": "URL 已复制。"
+  },
+  "cloud": {
+    "keywords": "云 提供商 cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "连接云提供商",
+    "addServer": "添加服务器",
+    "addServerKeywords": "新建 节点 创建 vps",
+    "budget": "支出预算",
+    "budgetKeywords": "成本 上限 限额 金钱 支出",
+    "installPlugin": "安装插件",
+    "pluginKeywords": "市场 扩展 添加",
+    "pluginLocked": "请在测试版功能中开启插件",
+    "builtin": "云提供商",
+    "installed": "云提供商插件，已安装",
+    "installable": "云提供商插件，从市场安装",
+    "providerKeywords": "云 提供商 cloud 服务器 vps"
+  },
+  "crumb": {
+    "root": "设置",
+    "area": "设置 › {{area}}"
+  },
+  "fallback": {
+    "docs": "在文档中搜索“{{term}}”",
+    "settings": "浏览所有设置"
+  },
+  "fields": {
+    "password": {
+      "label": "密码",
+      "keywords": "修改 重置 登录"
+    },
+    "passkeys": {
+      "label": "通行密钥",
+      "keywords": "passkey webauthn 安全密钥"
+    },
+    "two-factor": {
+      "label": "双重验证",
+      "keywords": "2fa mfa otp totp 验证器"
+    },
+    "sessions": {
+      "label": "已登录会话",
+      "keywords": "设备 退出登录"
+    },
+    "theme": {
+      "label": "主题和颜色",
+      "keywords": "深色 浅色 模式 颜色"
+    },
+    "text-size": {
+      "label": "文字大小和字体",
+      "keywords": "字体 放大 缩小"
+    },
+    "invite": {
+      "label": "邀请用户",
+      "keywords": "添加成员"
+    },
+    "auto-updates": {
+      "label": "自动更新",
+      "keywords": "升级 版本"
+    },
+    "volumes": {
+      "label": "未使用的卷",
+      "keywords": "孤立卷 清理 磁盘"
+    },
+    "secrets": {
+      "label": "加密密钥",
+      "keywords": "机密 主密钥"
+    },
+    "areas": {
+      "account": "账户",
+      "appearance": "外观",
+      "users": "用户",
+      "updates": "更新",
+      "general": "通用"
+    }
   }
 }

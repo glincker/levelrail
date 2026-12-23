@@ -1,0 +1,133 @@
+{
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
+  "source": "Source",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Access",
+    "dns": "DNS",
+    "metrics": "Metrics",
+    "traces": "Traces",
+    "changes": "Changes"
+  },
+  "filter": {
+    "text": "Search text",
+    "app": "App",
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
+    "status": "Status",
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range",
+    "metric": "Metric"
+  },
+  "placeholder": {
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
+  },
+  "level": {
+    "warn": "Warnings and above",
+    "error": "Errors only"
+  },
+  "since": {
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
+  },
+  "empty": {
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
+  },
+  "idle": {
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
+  },
+  "needApp": {
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
+  },
+  "off": {
+    "dns": {
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
+    },
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again.",
+    "traces": {
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
+    }
+  },
+  "results": {
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
+  },
+  "col": {
+    "time": "Time",
+    "app": "App",
+    "level": "Level",
+    "message": "Message",
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "name": "Name",
+    "type": "Type",
+    "rcode": "Result"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
+  },
+  "alert": {
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
+  },
+  "blocks": {
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors"
+  },
+  "tray": {
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
+  },
+  "saved": {
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
+  }
+}

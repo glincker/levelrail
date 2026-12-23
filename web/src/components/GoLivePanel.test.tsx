@@ -162,6 +162,28 @@ describe('GoLivePanel', () => {
     ).toHaveAttribute('href', 'https://app.example.com')
   })
 
+  it('hides its live link when the caller shows the primary open action', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          res(
+            result({
+              state: 'live',
+              url: 'https://app.example.com',
+              steps: [{ id: 'certificate', state: 'done', issuer: 'LE' }],
+            }),
+          ),
+        ),
+      ),
+    )
+    renderWith(<GoLivePanel app="web" domain="app.example.com" hideOpenLink />)
+    await waitFor(() => {
+      expect(screen.getByText(/Certificate issued by LE/)).toBeInTheDocument()
+    })
+    expect(screen.queryByText('Open live site')).not.toBeInTheDocument()
+  })
+
   it('prompts to connect Cloudflare only when no provider is configured', async () => {
     vi.stubGlobal(
       'fetch',

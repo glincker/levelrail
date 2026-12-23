@@ -105,7 +105,7 @@ export function CertTimeline({
                 className={cn(
                   'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none',
                   pressed
-                    ? 'border-foreground bg-foreground text-background'
+                    ? 'border-state-accent bg-state-selected font-semibold text-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground',
                 )}
               >

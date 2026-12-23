@@ -8,7 +8,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploysafety"
-	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/test/e2e/testenv"
 )
@@ -123,7 +122,7 @@ func TestDeployWatch_Live_HealthyStaysCrashloopRollsBack(t *testing.T) {
 	})
 
 	waitFor(t, 10*time.Second, "the audit entry", func() bool { return s.autoRollbackAudits(ctx, t) == 1 })
-	entries, err := s.db.ListAuditEntries(ctx, 20, nil, store.AuditEntryFilter{Action: deploywatch.AuditActionAutoRollback})
+	entries, err := s.db.ListAuditEntries(ctx, 20, nil, store.AuditEntryFilter{Action: store.AuditActionAutoRollback})
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("audit entries = %+v (err %v), want exactly one", entries, err)
 	}
@@ -137,7 +136,7 @@ func TestDeployWatch_Live_HealthyStaysCrashloopRollsBack(t *testing.T) {
 
 func (s *safetyStack) autoRollbackAudits(ctx context.Context, t *testing.T) int {
 	t.Helper()
-	entries, err := s.db.ListAuditEntries(ctx, 50, nil, store.AuditEntryFilter{Action: deploywatch.AuditActionAutoRollback})
+	entries, err := s.db.ListAuditEntries(ctx, 50, nil, store.AuditEntryFilter{Action: store.AuditActionAutoRollback})
 	if err != nil {
 		t.Fatalf("ListAuditEntries() error = %v", err)
 	}

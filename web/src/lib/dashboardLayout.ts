@@ -22,6 +22,18 @@ export const HALF_WIDTH: readonly WidgetId[] = ['attention', 'activity']
 // Hiding the attention list would hide incidents, so it can only move.
 export const PINNED_VISIBLE: readonly WidgetId[] = ['attention']
 
+/** Page header parts a user can hide; kept in the same hidden list as the cards. */
+export type HeroPart = 'hero' | 'track'
+
+export function setHeroHidden(
+  layout: DashboardLayout,
+  part: HeroPart,
+  hide: boolean,
+): DashboardLayout {
+  const rest = (layout.hidden ?? []).filter((id) => id !== part)
+  return { ...layout, hidden: hide ? [...rest, part] : rest }
+}
+
 /** Only the user's own changes; an empty layout follows the mode. */
 export type DashboardLayout = Delta
 

@@ -21,6 +21,7 @@ RUN npm run build && test -s dist/index.html && node scripts/pack-embed.mjs dist
 
 FROM golang:1.27-alpine AS build
 ARG VERSION
+ARG AGENT_IMAGE_DIGEST=
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY kit/go.mod ./kit/
@@ -29,7 +30,7 @@ RUN go mod download
 COPY . .
 COPY --from=web /src/web/dist ./web/dist
 RUN CGO_ENABLED=0 go build -tags embedweb \
-    -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${VERSION}" \
+    -ldflags "-X github.com/glincker/levelrail/internal/version.Version=${VERSION} -X github.com/glincker/levelrail/internal/registrypin.agentImageDigest=${AGENT_IMAGE_DIGEST}" \
     -o /levelrail ./cmd/levelrail
 # A fresh named volume mounted here would otherwise be root-owned (no
 # VOLUME/directory exists in this image for Docker to copy ownership

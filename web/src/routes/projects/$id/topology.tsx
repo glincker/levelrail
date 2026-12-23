@@ -72,10 +72,15 @@ function ProjectTopologyPage() {
             </Link>
           }
         />
-      ) : view.mode === 'dashboard' || view.isMobile ? (
+      ) : view.mode === 'dashboard' ? (
         <CanvasMobileList graph={graph} />
       ) : (
-        <InfraCanvas projectId={id} graph={graph} />
+        <InfraCanvas
+          projectId={id}
+          graph={graph}
+          mapMode={view.isMobile ? 'locked' : 'edit'}
+          mapReadOnly={view.isMobile}
+        />
       )}
     </PageTemplate>
   )

@@ -12,12 +12,13 @@ import (
 // DefaultInterval is how often Run evaluates schedules.
 const DefaultInterval = 30 * time.Second
 
-// Run evaluates the schedule on every interval until ctx is done.
+// Run evaluates the schedule on every interval until ctx is done. It schedules ticks on a timer and returns at once.
 func (s *Scheduler) Run(ctx context.Context, interval time.Duration) error {
 	if interval <= 0 {
 		interval = DefaultInterval
 	}
-	return footprint.Every(ctx, "upgradesched", interval, s.log(), s.Tick)
+	footprint.Schedule(ctx, "upgradesched", interval, s.log(), s.Tick)
+	return nil
 }
 
 // NewScheduleID returns a random schedule id.

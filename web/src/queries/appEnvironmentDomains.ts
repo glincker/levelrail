@@ -81,7 +81,7 @@ export interface EditDomainsResult {
   go_live?: GoLiveResult[]
 }
 
-async function editAppDomains(
+export async function editAppDomains(
   appName: string,
   input: EditDomainsInput,
 ): Promise<EditDomainsResult> {

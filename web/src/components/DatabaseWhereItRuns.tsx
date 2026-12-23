@@ -6,7 +6,7 @@ import { useNodeListOptional } from '../queries/nodes'
 import { ConnectHostedDialog } from './ConnectHostedDialog'
 
 const OPTION =
-  'glinr-lift flex min-h-14 flex-1 flex-col items-start justify-center gap-0.5 px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60'
+  'glinr-lift flex min-h-14 min-w-0 flex-1 flex-col items-start justify-center gap-0.5 px-3 py-2 text-left text-sm text-pretty disabled:cursor-not-allowed disabled:opacity-60'
 
 // First step of the create flow: where the database runs. Only real choices
 // are enabled; cloud stays disabled until a cloud connection can provision.

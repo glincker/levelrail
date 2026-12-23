@@ -14,7 +14,6 @@
     "timezoneDefault": "ブラウザーの既定値({{zone}})",
     "timezoneHint": "ダッシュボード全体の日時は、このタイムゾーンで表示されます。",
     "language": "言語",
-    "languageDefault": "ブラウザーの既定値",
     "theme": "テーマ",
     "themeLight": "ライト",
     "themeDark": "ダーク",
@@ -37,7 +36,6 @@
     "zoneEmpty": "一致するタイムゾーンはありません。",
     "languageHint": "ダッシュボードの言語です。各言語の自国語表記が先頭に並びます。",
     "languageSearch": "言語を検索",
-    "languageEmpty": "一致する言語はありません。",
     "themeHint": "選ぶとすぐに適用されます。",
     "themeBrowser": "ブラウザーの既定値",
     "landingHint": "サインインしたときに開くページです。",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "最近のデプロイと実行中のデプロイ",
     "landingAlertsHint": "未対応のアラート",
     "landingAccountHint": "このページ",
-    "gravatarShort": "既定ではオフです。",
-    "gravatarMore": "この設定について",
     "reset": "既定値に戻す"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "メールアドレス",
     "description": "サインインに使うメールアドレスを変更します。確認リンクが、まず新しいアドレスに送信されます。",
-    "current": "現在のアドレス",
     "newEmail": "新しいメールアドレス",
     "password": "現在のパスワード",
     "code": "認証アプリのコード",
@@ -180,7 +175,6 @@
     "consequenceTokens": "あなたが作成したすべてのAPIトークンが取り消されます。",
     "consequenceSessions": "すべての場所からサインアウトされます。",
     "consequenceExport": "コピーが必要な場合は、先にデータをエクスポートしてください。",
-    "typeEmail": "確認のため、メールアドレスを入力してください",
     "confirm": "アカウントを削除",
     "pending": "削除中",
     "mismatch": "メールアドレスが一致しません。",

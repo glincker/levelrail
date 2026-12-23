@@ -49,8 +49,8 @@ describe('SectionTabs', () => {
     )
   })
 
-  it('scrolls horizontally on narrow screens', () => {
+  it('hides overflow instead of clipping tabs mid word', () => {
     render(<SectionTabs ariaLabel="Sections" items={items} />)
-    expect(screen.getByRole('navigation')).toHaveClass('overflow-x-auto')
+    expect(screen.getByRole('navigation')).toHaveClass('overflow-hidden')
   })
 })

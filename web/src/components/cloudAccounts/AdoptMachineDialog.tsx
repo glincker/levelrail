@@ -22,6 +22,7 @@ import type {
   AdoptJobItem,
   ProviderMachine,
 } from '../../types/providerPool'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SETTLED = new Set(['done', 'cancelled'])
 
@@ -86,9 +87,11 @@ function ProgressRows({
         return (
           <li key={item.machine_id} className="space-y-1 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-medium">
-                {m?.name ?? item.machine_id}
-              </span>
+              <TruncatedText
+                as="span"
+                text={m?.name ?? item.machine_id}
+                className="truncate font-medium"
+              />
               <span
                 className={
                   status === 'failed'

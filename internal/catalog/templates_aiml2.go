@@ -20,7 +20,11 @@ func aiml2Templates() []Template {
     volumes:
       - chroma_data:/data
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
+      test: ["NONE"]
+    x-levelrail-healthcheck:
+      kind: http
+      path: /api/v2/heartbeat
+      port: 8000
       interval: 30s
       timeout: 5s
       retries: 3

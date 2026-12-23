@@ -17,7 +17,7 @@ export function createResources(op: Bind) {
       copyEnvironmentEnv: op("handleCopyEnvironmentEnv"),
       /** Create Global Environment Requires `write`. POST /api/v1/environments */
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
-      /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */
+      /** Delete Environment. Requires `write`. DELETE /api/v1/environments/{id} */
       deleteEnvironment: op("handleDeleteEnvironment"),
       /** Delete Environment Defaults Requires `write`. DELETE /api/v1/environments/{id}/defaults */
       deleteEnvironmentDefaults: op("handleDeleteEnvironmentDefaults"),
@@ -57,7 +57,7 @@ export function createResources(op: Bind) {
       setQuota: op("handleSetQuota"),
       /** Restores each app's previous image from one recorded promotion, with dry_run returning the per-app plan. Requires `deploy`. POST /api/v1/environments/{id}/promotions/{promotionId}/undo */
       undoEnvironmentPromotion: op("handleUndoEnvironmentPromotion"),
-      /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
+      /** Update Environment. Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },
     deploys: {
@@ -1109,6 +1109,8 @@ export function createResources(op: Bind) {
       previewImageRetention: op("handlePreviewImageRetention"),
       /** Preview Log Pipeline Requires `read`. POST /api/v1/apps/{name}/log-pipeline/preview */
       previewLogPipeline: op("handlePreviewLogPipeline"),
+      /** Dry run of the move: method, downtime, data size and any refusal, changing nothing. Requires `root`. GET /api/v1/apps/{name}/move/preview */
+      previewMove: op("handlePreviewMove"),
       /** Promote App Requires `deploy`. POST /api/v1/apps/{name}/promote */
       promoteApp: op("handlePromoteApp"),
       /** Deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable... Requires `deploy`. POST /api/v1/apps/{name}/canary/promote */
@@ -1243,6 +1245,8 @@ export function createResources(op: Bind) {
       retryPipelineJob: op("handleRetryPipelineJob"),
       /** Reveal and full export need read:sensitive plus a step-up (or the allow policy); the handlers enforce the r... Requires `read:sensitive`. POST /api/v1/apps/{name}/env/reveal */
       revealEnv: op("handleRevealEnv"),
+      /** Reveal needs read:sensitive plus a step-up and is audited; rotate needs write:sensitive plus a step-up. Requires `read:sensitive`. POST /api/v1/apps/{name}/preview-policy/reveal-gate-password */
+      revealPreviewGatePassword: op("handleRevealPreviewGatePassword"),
       /** Reveal Secret Requires `read:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/reveal */
       revealSecret: op("handleRevealSecret"),
       /** Revert App Requires `write`. POST /api/v1/apps/{name}/revert */
@@ -1269,6 +1273,8 @@ export function createResources(op: Bind) {
       rotateImageUpdateWebhook: op("handleRotateImageUpdateWebhook"),
       /** Handles POST .../webhook/rotate. Requires `write:sensitive`. POST /api/v1/apps/{name}/pipelines/{pname}/webhook/rotate */
       rotatePipelineWebhook: op("handleRotatePipelineWebhook"),
+      /** Replaces the generated preview gate password and pushes it to every gated preview and branch deploy of the... Requires `write:sensitive`. POST /api/v1/apps/{name}/preview-policy/rotate-gate-password */
+      rotatePreviewGatePassword: op("handleRotatePreviewGatePassword"),
       /** Rotate Secret Now Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/rotation/rotate */
       rotateSecretNow: op("handleRotateSecretNow"),
       /** Rotate Secret Value Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/rotate */
@@ -1599,6 +1605,8 @@ export function createResources(op: Bind) {
       volumeRestoreTo: op("handleVolumeRestoreTo"),
       /** Volume Size History Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/size-history */
       volumeSizeHistory: op("handleVolumeSizeHistory"),
+      /** Deletes a stopped app's volume data after the exact volume name and a fresh step-up. Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/wipe */
+      volumeWipe: op("handleVolumeWipe"),
       /** Starts a sleeping app now. Requires `deploy`. POST /api/v1/apps/{name}/sleep/wake */
       wakeApp: op("handleWakeApp"),
       /** Starts the services of a stopped preview again. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/wake */
@@ -1697,6 +1705,8 @@ export function createResources(op: Bind) {
       failureSimulation: op("handleFailureSimulation"),
       /** Fleet-wide latest CPU/memory/disk snapshot plus rollup (node_resource_usage.go), the node-scoped counterpar... Requires `root`. GET /api/v1/nodes/resource-usage */
       fleetResourceUsage: op("handleFleetResourceUsage"),
+      /** Previews a drain: where each app and database would move and what cannot. Requires `root`. GET /api/v1/nodes/{id}/drain-plan */
+      getDrainPlan: op("handleGetDrainPlan"),
       /** Returns one node's details, capacity and health. Requires `root`. GET /api/v1/nodes/{id} */
       getNode: op("handleGetNode"),
       /** Get Node Capacity Requires `root`. GET /api/v1/nodes/{id}/capacity */
@@ -1925,6 +1935,8 @@ export function createResources(op: Bind) {
       listDomains: op("handleListDomains"),
       /** List Parked Domains Requires `read`. GET /api/v1/domains/parked */
       listParkedDomains: op("handleListParkedDomains"),
+      /** Lists the hostnames published through the tunnel for one app. Requires `write`. GET /api/v1/domains/published */
+      listPublished: op("handleListPublished"),
       /** List Standalone Domains Requires `read`. GET /api/v1/domains/standalone */
       listStandaloneDomains: op("handleListStandaloneDomains"),
       /** Move Domain Requires `write:sensitive`. POST /api/v1/domains/move */
@@ -1933,12 +1945,16 @@ export function createResources(op: Bind) {
       parkDomain: op("handleParkDomain"),
       /** Parked Retention Requires `read`. GET /api/v1/domains/parked/retention */
       parkedRetention: op("handleParkedRetention"),
+      /** Publishes an app through the tunnel: route, DNS record, app domain; dry run shows the path and changes. Requires `write`. POST /api/v1/domains/publish */
+      publishThroughTunnel: op("handlePublishThroughTunnel"),
       /** Rollback Domain Change Requires `root`. POST /api/v1/domains/{domain}/changes/{id}/rollback */
       rollbackDomainChange: op("handleRollbackDomainChange"),
       /** Standalone Candidates Requires `write:sensitive`. GET /api/v1/domains/standalone/candidates */
       standaloneCandidates: op("handleStandaloneCandidates"),
       /** Undo Automation Run Requires `root`. POST /api/v1/domains/automation/runs/{id}/undo */
       undoAutomationRun: op("handleUndoAutomationRun"),
+      /** Removes only what publishing that hostname created. Requires `write`. POST /api/v1/domains/unpublish */
+      unpublishFromTunnel: op("handleUnpublishFromTunnel"),
       /** Update Standalone Domain Requires `write:sensitive`. PUT /api/v1/domains/standalone/{domain} */
       updateStandaloneDomain: op("handleUpdateStandaloneDomain"),
       /** Validate Standalone Domain Requires `write:sensitive`. POST /api/v1/domains/standalone/validate */

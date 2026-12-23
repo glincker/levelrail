@@ -29,6 +29,7 @@ import {
 import { DatabasesBulkBar } from '../../components/DatabasesBulkBar'
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 import {
+  DATABASES_CARDS_KEY,
   EMPTY_DB_FILTERS,
   countByLocation,
   countByStatus,
@@ -73,7 +74,7 @@ function DatabaseListPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const filters = useMemo(() => filtersFromSearch(search), [search])
   const [labelSelector, setLabelSelector] = useState('')
-  const [cards, setCards] = usePersistedFlag('levelrail.databases.cards', false)
+  const [cards, setCards] = usePersistedFlag(DATABASES_CARDS_KEY, false)
   const [selected, setSelected] = useState<string[]>([])
   const labelMatches = useLabelMatches('databases', labelSelector)
   const { t: tf } = useTranslation('uiShared')

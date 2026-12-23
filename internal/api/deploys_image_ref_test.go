@@ -39,3 +39,21 @@ func TestHandleTriggerDeploy_InvalidImageReferenceNamesTheField(t *testing.T) {
 		t.Errorf("a rejected image must not change desired state: %+v, %v", svc, err)
 	}
 }
+
+func TestHandleUpdateApp_InvalidImageReferenceIsRejected(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web", `{"image":"Bad Image","port":3000}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400; body = %s", rec.Code, rec.Body.String())
+	}
+	var got codedError
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || got.Code != errCodeInvalidImageRef {
+		t.Errorf("body = %s, want code %s", rec.Body.String(), errCodeInvalidImageRef)
+	}
+}

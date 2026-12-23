@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -124,7 +125,18 @@ func Render(r Release) string {
 		w("\n")
 	}
 
-	if br := Breaking(r.Changes); len(br) > 0 {
+	var declared []UpgradeEntry
+	for _, c := range r.Changes {
+		declared = append(declared, c.Upgrade...)
+	}
+	// Servers read only the first comment, so every PR's entries are merged.
+	if len(declared) > 0 {
+		if raw, err := json.Marshal(upgradeMeta{Breaking: declared}); err == nil {
+			w("<!-- levelrail-upgrade: %s -->\n\n", raw)
+		}
+	}
+
+	if br := Breaking(r.Changes); len(br) > 0 || len(declared) > 0 {
 		w("## Upgrade notes\n\n> [!WARNING]\n> This release contains breaking changes. Read these before upgrading.\n\n")
 		for _, c := range br {
 			note := c.BreakingNote
@@ -136,6 +148,9 @@ func Render(r Release) string {
 				w(" (%s)", r.prLink(c.PR))
 			}
 			w("\n")
+		}
+		for _, e := range declared {
+			w("- %s\n", e.Summary)
 		}
 		w("\n")
 	}

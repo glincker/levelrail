@@ -10,7 +10,7 @@ export const Route = createFileRoute('/settings/email-log')({
 })
 
 function EmailLogPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <PageTemplate
       icon={<FileSearchGlassIcon size="1.4em" />}

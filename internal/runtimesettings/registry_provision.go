@@ -15,7 +15,12 @@ const (
 	KeyProvisionAllowUnknownPrice = "provision.allow_unknown_price"
 	KeyProvisionEURToUSDRate      = "provision.eur_to_usd_rate"
 	KeyProvisionEnrollTimeout     = "provision.enroll_timeout"
+	KeyProvisionBudgetWarnPercent = "provision.budget_warn_percent"
+	KeyProvisionMaxCreatesPerHour = "provision.max_creates_per_hour"
+	KeyProvisionBudgetMaxValue    = "provision.budget_max_value"
+	KeyProvisionIdempotencyHours  = "provision.idempotency_retention_hours"
 	provisionMaxServersCeil       = 1000
+	provisionMaxCreatesCeil       = 10000
 )
 
 // decimalCheck accepts a non-negative decimal, or empty when allowEmpty.
@@ -63,5 +68,26 @@ func init() {
 		CheckValue:  durationRangeCheck(time.Minute, 24*time.Hour),
 		Title:       "Cloud servers: enroll timeout",
 		Description: "How long a provisioned server may take to enroll before it is failed and deleted, from 1m to 24h.",
+	})
+	registerLimit(Definition{
+		Key: KeyProvisionBudgetWarnPercent, Category: cat, Default: "80", Env: "APP_PROVISION_BUDGET_WARN_PERCENT", Apply: ApplyLive,
+		Title:       "Spend budgets: default warning percent",
+		Description: "Share of a spend budget that marks it as warning when the budget sets no threshold of its own, from 1 to 100.",
+	}, 1, 100)
+	registerLimit(Definition{
+		Key: KeyProvisionMaxCreatesPerHour, Category: cat, Default: "10", Env: "APP_PROVISION_MAX_CREATES_PER_HOUR", Apply: ApplyLive,
+		Title:       "Cloud servers: most creates per hour",
+		Description: "Most cloud server creates across all providers in the last hour once a spend budget applies. Refuses further creates so a loop cannot burst.",
+	}, 1, provisionMaxCreatesCeil)
+	registerLimit(Definition{
+		Key: KeyProvisionIdempotencyHours, Category: cat, Default: "24", Env: "APP_PROVISION_IDEMPOTENCY_RETENTION_HOURS", Apply: ApplyLive,
+		Title:       "Idempotency keys: retention in hours",
+		Description: "How long a retried request with the same Idempotency-Key replays the first answer or is held as in progress, from 1 to 720 hours.",
+	}, 1, 720)
+	Register(Definition{
+		Key: KeyProvisionBudgetMaxValue, Category: cat, Kind: KindString, Default: "100000", Env: "APP_PROVISION_BUDGET_MAX_VALUE", Apply: ApplyLive,
+		CheckValue:  decimalCheck(false),
+		Title:       "Spend budgets: highest allowed amount",
+		Description: "Upper bound for any spend budget amount or per server price, a sanity check against typos.",
 	})
 }

@@ -1,16 +1,11 @@
+import { copyText } from '@/lib/clipboard'
 import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { RestartControlPlaneButton } from '@/components/RestartControlPlaneButton'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useBrand } from '@/hooks/useBrand'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { cliCommand } from '@/lib/cliCommand'
@@ -24,13 +19,10 @@ function CopyLine({ line, label }: { line: string; label: string }) {
   const [copied, setCopied] = useState(false)
 
   function copy() {
-    void navigator.clipboard.writeText(line).then(
-      () => {
-        setCopied(true)
-        window.setTimeout(() => setCopied(false), 1500)
-      },
-      () => undefined,
-    )
+    void copyText(line, () => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1500)
+    })
   }
 
   return (
@@ -92,64 +84,62 @@ export function BetaFeatureServerOptions({
   )
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t('options.title', { name: feature.name })}
-          </DialogTitle>
-          <DialogDescription>{t('options.description')}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
-          <section className="space-y-2">
-            <h3 className="text-sm font-medium">{t('options.cli')}</h3>
-            <CopyLine line={cliSet} label={t('options.cliLine')} />
-            {feature.requires_restart ? (
-              <CopyLine
-                line={`${cliSet} --restart`}
-                label={t('options.cliRestartLine')}
-              />
-            ) : null}
-          </section>
-          <section className="space-y-2">
-            <h3 className="text-sm font-medium">{t('options.server')}</h3>
-            <ServerStep
-              title={t('env.systemd')}
-              lines={[
-                { label: t('env.line'), line: `Environment=${setting}` },
-                { label: t('options.reload'), line: 'systemctl daemon-reload' },
-                {
-                  label: t('options.restartUnit'),
-                  line: `systemctl restart ${brand.ShortName}`,
-                },
-              ]}
-            />
-            <ServerStep
-              title={t('env.docker')}
-              lines={[
-                { label: t('env.line'), line: `-e ${setting}` },
-                {
-                  label: t('options.recreate'),
-                  line: 'docker compose up -d --force-recreate',
-                },
-              ]}
-            />
-          </section>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('options.title', { name: feature.name })}
+      subtitle={t('options.description')}
+    >
+      <div className="space-y-4">
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">{t('options.cli')}</h3>
+          <CopyLine line={cliSet} label={t('options.cliLine')} />
           {feature.requires_restart ? (
-            <section className="space-y-2">
-              <p className="text-sm text-muted-foreground">
-                {t('options.restartNote')}
-              </p>
-              {isRoot && info?.supported ? (
-                <RestartControlPlaneButton
-                  variant="default"
-                  label={t('restart.now')}
-                />
-              ) : null}
-            </section>
+            <CopyLine
+              line={`${cliSet} --restart`}
+              label={t('options.cliRestartLine')}
+            />
           ) : null}
-        </div>
-      </DialogContent>
-    </Dialog>
+        </section>
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">{t('options.server')}</h3>
+          <ServerStep
+            title={t('env.systemd')}
+            lines={[
+              { label: t('env.line'), line: `Environment=${setting}` },
+              { label: t('options.reload'), line: 'systemctl daemon-reload' },
+              {
+                label: t('options.restartUnit'),
+                line: `systemctl restart ${brand.ShortName}`,
+              },
+            ]}
+          />
+          <ServerStep
+            title={t('env.docker')}
+            lines={[
+              { label: t('env.line'), line: `-e ${setting}` },
+              {
+                label: t('options.recreate'),
+                line: 'docker compose up -d --force-recreate',
+              },
+            ]}
+          />
+        </section>
+        {feature.requires_restart ? (
+          <p className="text-sm text-muted-foreground">
+            {t('options.restartNote')}
+          </p>
+        ) : null}
+      </div>
+      {feature.requires_restart && isRoot && info?.supported ? (
+        <ModalFooter>
+          <RestartControlPlaneButton
+            variant="default"
+            label={t('restart.now')}
+          />
+        </ModalFooter>
+      ) : null}
+    </ModalShell>
   )
 }

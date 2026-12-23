@@ -13,7 +13,6 @@ import (
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/exposure"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
-	ingressreconcile "github.com/glincker/levelrail/internal/reconcile/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
@@ -184,33 +183,19 @@ func ingressHTTPSAddr() string {
 }
 
 // ingressAdminAddr reads APP_INGRESS_ADMIN_ADDR: an address, "off" or
-// "disabled". Empty keeps the embedded edge default (localhost:2019).
+// "disabled". Empty selects the managed socket, see ingressAdminListen.
 func ingressAdminAddr() string {
 	return strings.TrimSpace(os.Getenv("APP_INGRESS_ADMIN_ADDR"))
-}
-
-// ingressAdminOption passes the configured admin address to the edge, and
-// is a no-op when unset so the default stays in one place.
-func ingressAdminOption() ingressreconcile.Option {
-	raw := ingressAdminAddr()
-	return func(c *ingressreconcile.Controller) {
-		if raw != "" {
-			ingressreconcile.WithAdminListen(raw)(c)
-		}
-	}
 }
 
 // ingressAdminDialAddr is the admin address in-process callers may dial,
 // or empty when it is off or ephemeral.
 func ingressAdminDialAddr() string {
-	raw := ingressAdminAddr()
-	if !ingressdriver.AdminAddrKnown(raw) {
+	listen := ingressAdminListen()
+	if !ingressdriver.AdminAddrKnown(listen) {
 		return ""
 	}
-	if raw == "" {
-		return ingressreconcile.DefaultAdminListen
-	}
-	return raw
+	return listen
 }
 
 // ingressHTTPAddr reads APP_INGRESS_HTTP_ADDR, defaulting to

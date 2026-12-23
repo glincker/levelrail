@@ -50,7 +50,6 @@
   "disconnectTitle": "Déconnecter Cloudflare ?",
   "disconnectConsequence": "Le jeton stocké est supprimé. DNS, tunnels et les autres fonctions qui l'utilisent s'arrêtent jusqu'à la reconnexion.",
   "addScope": "Ajouter",
-  "editToken": "Modifier le jeton",
   "state": {
     "ready": "Prêt",
     "missing": "Permission manquante",
@@ -86,8 +85,6 @@
     "workers": "Exécuter des fonctions edge",
     "access": "Protéger les apps derrière une connexion"
   },
-  "noActionReady": "Rien à modifier",
-  "noActionUnknown": "Aucun lien de modification disponible",
   "tabs": {
     "grants": "Accès",
     "overview": "Aperçu",
@@ -132,7 +129,6 @@
     "missing": "Manquante",
     "unchecked": "Non vérifiée"
   },
-  "dnsZone": "Zone",
   "dnsNoZones": "Aucune zone Cloudflare trouvée",
   "dnsNoZonesBody": "Le jeton ne peut lister aucune zone. Ajoutez la portée Zone: Read, puis revérifiez.",
   "dnsLoadError": "Impossible de charger les enregistrements DNS",
@@ -212,8 +208,7 @@
       "adopt": "Adopté comme nouvelle référence",
       "ignore": "Ignoré",
       "revert": "Rétabli"
-    },
-    "openCount": "{{count}} écarts ouverts"
+    }
   },
   "stepUp": {
     "description": "Ce changement demande une nouvelle confirmation.",
@@ -426,7 +421,7 @@
     "empty": "Aucun tunnel pour le moment",
     "emptyBody": "Créez-en un pour publier un service sans ouvrir de port.",
     "createTitle": "Créer un tunnel",
-    "createBody": "Donnez-lui le nom de cet hôte. La commande du connecteur s'affiche une seule fois après la création.",
+    "createBody": "Nommez-le d’après cet hôte. Ensuite, lancez-le sur ce serveur en un clic ou copiez une commande pour une autre machine.",
     "name": "Nom",
     "create": "Créer",
     "readOnly": "Lecture seule",
@@ -472,9 +467,33 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copier",
-      "done": "Terminé"
+      "done": "Terminé",
+      "where": "Où doit-il s’exécuter ?",
+      "here": "Ce serveur",
+      "other": "Autre machine",
+      "hereBody": "Ou manuellement : dans un terminal où la CLI est connectée à ce serveur, exécutez :",
+      "hereSettings": "Ou copiez le jeton, collez-le dans Paramètres, Cloudflare Tunnel, puis enregistrez.",
+      "copyToken": "Copier le jeton",
+      "openSettings": "Ouvrir les réglages du tunnel",
+      "runHere": "Exécuter sur ce serveur",
+      "needsRoot": "Seul un utilisateur root peut changer le tunnel exécuté par ce serveur.",
+      "started": "Le tunnel s’exécute maintenant sur ce serveur.",
+      "replaceTitle": "Remplacer le tunnel en cours ?",
+      "replaceBody": "Ce serveur exécute déjà un autre tunnel. Les noms d’hôte qui y passent n’atteindront plus ce serveur.",
+      "replaceConfirm": "Remplacer le tunnel"
     },
-    "criticalNote": "Ce plan redirige un enregistrement existant, l’application demande donc une nouvelle confirmation."
+    "criticalNote": "Ce plan redirige un enregistrement existant, l’application demande donc une nouvelle confirmation.",
+    "serviceHint": "L’URL du service est vue depuis le connecteur. Pour ce tableau de bord, utilisez {{url}}.",
+    "steps": {
+      "label": "Étapes du tunnel",
+      "created": "Tunnel créé",
+      "connector": "Connecteur connecté",
+      "connectorNext": "Voir comment le lancer",
+      "hostname": "Nom d’hôte ajouté",
+      "hostnameNext": "Définir un nom d’hôte",
+      "dns": "Enregistrements DNS corrects",
+      "dnsNext": "Corriger les enregistrements DNS"
+    }
   },
   "activity": {
     "area": "Zone",

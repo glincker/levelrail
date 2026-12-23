@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DEPLOYS_SHOWN = 3
 const CHANGES_SHOWN = 5
@@ -61,10 +62,8 @@ function DeployLine({ d }: Readonly<{ d: Deployment }>) {
         {t('actions.logs')}
       </Link>
       {why ? (
-        <p
-          className="w-full truncate text-xs text-muted-foreground"
-          title={why}
-        >
+        <p className="w-full truncate text-xs text-muted-foreground">
+          <ClipReveal text={why} />
           {why}
         </p>
       ) : null}
@@ -156,7 +155,8 @@ export function AppActionsCard({ appName }: Readonly<{ appName: string }>) {
               <ul className="divide-y divide-border">
                 {changes.map((e) => (
                   <li key={e.id} className="py-2 text-sm">
-                    <p className="truncate font-mono text-xs" title={e.path}>
+                    <p className="truncate font-mono text-xs">
+                      <ClipReveal text={e.path} />
                       {e.method} {e.path}
                     </p>
                     <p className="text-xs text-muted-foreground">

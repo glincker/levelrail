@@ -89,7 +89,11 @@ func (rt *Router) handleSaveAppAsTemplate(w http.ResponseWriter, r *http.Request
 	if appID != "" {
 		appName = appID
 	}
-	composeBody, err := compose.FromDesiredServices(appName, services)
+	safe := make([]store.DesiredService, 0, len(services))
+	for _, svc := range services {
+		safe = append(safe, templateSafeService(svc))
+	}
+	composeBody, err := compose.FromDesiredServices(appName, safe)
 	if err != nil {
 		rt.internalError(w, "api: save app as template: derive compose failed", err, slog.String("name", name))
 		return
@@ -106,16 +110,23 @@ func (rt *Router) handleSaveAppAsTemplate(w http.ResponseWriter, r *http.Request
 		principalID = ""
 	}
 
+	owner, err := rt.appTemplateOwner(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: save app as template: resolve team failed", err, slog.String("name", name))
+		return
+	}
 	now := time.Now().UTC().Format(time.RFC3339)
 	tpl := store.CustomTemplate{
-		ID:          id,
-		Name:        req.Name,
-		Description: req.Description,
-		Compose:     composeBody,
-		SourceApp:   name,
-		CreatedBy:   principalID,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		ID:              id,
+		Name:            req.Name,
+		Description:     req.Description,
+		Compose:         composeBody,
+		SourceApp:       name,
+		CreatedBy:       principalID,
+		TeamID:          owner.TeamID,
+		SourceProjectID: owner.ProjectID,
+		CreatedAt:       now,
+		UpdatedAt:       now,
 	}
 	if err := rt.customTemplates.SaveCustomTemplate(r.Context(), tpl); err != nil {
 		rt.internalError(w, "api: save app as template: save failed", err, slog.String("name", name))
@@ -146,6 +157,9 @@ func (rt *Router) handleListCustomTemplates(w http.ResponseWriter, r *http.Reque
 	}
 	out := make([]customTemplateListItem, 0, len(templates))
 	for _, t := range templates {
+		if !customTemplateVisible(r.Context(), t) {
+			continue
+		}
 		out = append(out, customTemplateListItem{
 			ID:                    t.ID,
 			Name:                  t.Name,
@@ -161,7 +175,31 @@ func (rt *Router) handleListCustomTemplates(w http.ResponseWriter, r *http.Reque
 // handleDeleteCustomTemplate handles DELETE /api/v1/templates/custom/{id}.
 func (rt *Router) handleDeleteCustomTemplate(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if err := rt.customTemplates.DeleteCustomTemplate(r.Context(), id); err != nil {
+	// Another team's template answers 404, same as a missing one.
+	ct, err := rt.customTemplates.GetCustomTemplate(r.Context(), id)
+	role := customTemplateRole(r.Context(), ct)
+	if err == nil && role == "" {
+		err = store.ErrCustomTemplateNotFound
+	}
+	if err == nil {
+		_, _, abilities, perr := rt.callerPrincipal(r)
+		if perr != nil {
+			rt.internalError(w, "api: delete custom template: principal failed", perr, slog.String("id", id))
+			return
+		}
+		team := ct.TeamID
+		if team == "" {
+			team = store.DefaultTeamID
+		}
+		if !hasAbility(capAbilities(abilities, team, role), AbilityWrite) {
+			writeError(w, http.StatusForbidden, msgTeamRoleTooLow)
+			return
+		}
+	}
+	if err == nil {
+		err = rt.customTemplates.DeleteCustomTemplate(r.Context(), id)
+	}
+	if err != nil {
 		if errors.Is(err, store.ErrCustomTemplateNotFound) {
 			writeError(w, http.StatusNotFound, "custom template not found")
 			return

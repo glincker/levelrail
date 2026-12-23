@@ -34,7 +34,8 @@
     "Languages": "Idiomas",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Precisa de atenção"
+    "Problems": "Precisa de atenção",
+    "Best": "Páginas e configurações"
   },
   "kind": {
     "app": "Apps",
@@ -135,6 +136,9 @@
       "nav-backups": "Agendamentos de backup e pontos de restauração dos seus dados.",
       "nav-launch": "Abra seus apps com um toque.",
       "nav-assets": "Envie arquivos para o seu próprio bucket, copie URLs e veja quanto custa.",
+      "nav-homelab": "Servidores, NAS, rede e backups de casa, problemas primeiro.",
+      "nav-server-links": "Vincule dois servidores, confirme a frase e escolha o que cada um vê.",
+      "nav-nas": "Saúde dos discos do NAS, compartilhamentos e backups.",
       "nav-pages": "Publique sites estáticos: solte uma pasta, reverta, defina domínios e rotas.",
       "nav-domains": "Domínios, certificados e roteamento dos seus apps.",
       "nav-dns": "Zonas e registros DNS.",
@@ -154,6 +158,7 @@
       "nav-usage": "Uso de recursos e custo por app.",
       "nav-costs": "Explore os gastos ao longo do tempo.",
       "nav-approvals": "Deploys aguardando aprovação.",
+      "nav-query": "Pesquise logs, requisições de acesso e consultas DNS.",
       "nav-help": "Docs, atalhos e suporte.",
       "nav-templates": "Catálogo de serviços prontos que você pode implantar em poucos cliques.",
       "nav-variables": "Onde ficam as variáveis compartilhadas: organizações, projetos e apps, com contagens.",
@@ -166,6 +171,7 @@
       "nav-storage": "Uso de disco nos seus nodes: imagens, containers, volumes e cache de build, com limpeza.",
       "nav-resources": "Todos os recursos da sua instância em uma única lista.",
       "nav-fleet": "Audite apps com configurações de risco e veja a ordem de inicialização.",
+      "nav-fleet-map": "Apps e bancos de dados de todos os projetos em todos os servidores e nuvens, em um só mapa.",
       "nav-sandboxes": "Cópias de curta duração de um app ou ambiente em uma ref do git.",
       "nav-oncall": "Quem está de plantão agora, rotações e substituições.",
       "nav-resource-advisor": "Sugestões de dimensionamento de CPU e memória.",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "Abre esta aba do hub do Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Abre esta aba do hub do Cloudflare.",
       "settings-trusted-cas": "Gerencie os certificados de CA raiz em que este servidor confia.",
-      "settings-own-certificates": "Envie seus certificados curinga ou de CA interna."
+      "settings-own-certificates": "Envie seus certificados curinga ou de CA interna.",
+      "action-account-recovery": "Verifique e corrija seus caminhos de volta caso fique trancado para fora."
     },
     "deploys": "Deploys",
     "image": "Imagem",
@@ -358,8 +365,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Mapa em canvas"
+    },
+    "canvasPan": "Mover o mapa",
+    "canvasZoom": "Aumentar ou diminuir o zoom",
+    "canvasOpen": "Abrir o cartão em foco",
+    "canvasClose": "Fechar o painel aberto",
+    "canvasLock": "Bloquear ou desbloquear a edição",
+    "canvasNudge": "Mover o cartão em foco (Shift para mais)",
+    "canvasFind": "Encontrar um nó",
+    "keyArrows": "Setas"
   },
   "viewMode": {
     "canvas": "Ver no modo canvas",
@@ -368,6 +384,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "Reverter {{name}}",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -382,5 +399,85 @@
     "open": "Abrir",
     "restart": "Reiniciar o app",
     "keywords": "problema erro alerta corrigir"
+  },
+  "nodeActions": {
+    "restart": "Reiniciar {{name}}",
+    "redeploy": "Reimplantar {{name}}",
+    "logs": "Abrir os logs de {{name}}",
+    "copyUrl": "Copiar a URL de {{name}}",
+    "classic": "Abrir {{name}} no Classic",
+    "copied": "URL copiada."
+  },
+  "cloud": {
+    "keywords": "nuvem provedor cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Conectar um provedor de nuvem",
+    "addServer": "Adicionar servidor",
+    "addServerKeywords": "novo nó criar vps",
+    "budget": "Orçamento de gastos",
+    "budgetKeywords": "custo limite dinheiro gasto",
+    "installPlugin": "Instalar um plugin",
+    "pluginKeywords": "marketplace extensão adicionar",
+    "pluginLocked": "Ative Plugins nos recursos beta",
+    "builtin": "Provedor de nuvem",
+    "installed": "Plugin de provedor de nuvem, instalado",
+    "installable": "Plugin de provedor de nuvem, instalar pelo marketplace",
+    "providerKeywords": "nuvem provedor cloud servidor vps"
+  },
+  "crumb": {
+    "root": "Configurações",
+    "area": "Configurações › {{area}}"
+  },
+  "fallback": {
+    "docs": "Buscar \"{{term}}\" na documentação",
+    "settings": "Ver todas as configurações"
+  },
+  "fields": {
+    "password": {
+      "label": "Senha",
+      "keywords": "alterar redefinir login"
+    },
+    "passkeys": {
+      "label": "Chaves de acesso",
+      "keywords": "passkey webauthn chave de segurança"
+    },
+    "two-factor": {
+      "label": "Login em duas etapas",
+      "keywords": "2fa mfa otp totp autenticador"
+    },
+    "sessions": {
+      "label": "Sessões abertas",
+      "keywords": "dispositivos sair"
+    },
+    "theme": {
+      "label": "Tema e cores",
+      "keywords": "escuro claro modo cor"
+    },
+    "text-size": {
+      "label": "Tamanho do texto e fonte",
+      "keywords": "fonte maior menor"
+    },
+    "invite": {
+      "label": "Convidar um usuário",
+      "keywords": "adicionar membro"
+    },
+    "auto-updates": {
+      "label": "Atualizações automáticas",
+      "keywords": "atualizar versão"
+    },
+    "volumes": {
+      "label": "Volumes sem uso",
+      "keywords": "volumes órfãos limpar disco"
+    },
+    "secrets": {
+      "label": "Chaves de criptografia",
+      "keywords": "segredos chave mestra"
+    },
+    "areas": {
+      "account": "Conta",
+      "appearance": "Aparência",
+      "users": "Usuários",
+      "updates": "Atualizações",
+      "general": "Geral"
+    }
   }
 }

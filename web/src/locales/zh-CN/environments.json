@@ -150,7 +150,8 @@
       "action": {
         "add": "新增",
         "overwrite": "覆盖",
-        "skip": "跳过"
+        "skip": "跳过",
+        "declared": "已声明,无值"
       },
       "secretKept": "机密,保持密封",
       "overwrite": "覆盖已存在的键",
@@ -160,7 +161,16 @@
       "done": "已将 {{count}} 个键复制到 {{name}}。"
     },
     "selectRow": "选择 {{key}}",
-    "copySelected": "将已选 {{count}} 项复制到 {{name}}"
+    "copySelected": "将已选 {{count}} 项复制到 {{name}}",
+    "services": {
+      "title": "服务",
+      "none": "两个环境中都没有服务。",
+      "onlyIn": "仅在 {{name}} 中",
+      "image": "镜像",
+      "replicas": "副本",
+      "envKeys": "{{count}} 个环境变量键",
+      "inSync": "已同步"
+    }
   },
   "promoteSbom": {
     "link": "下载此镜像的 SBOM"

@@ -7,7 +7,7 @@ export default function InfrastructureDiagram({
 }: {
   size?: 'hero' | 'compact'
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const hero = size === 'hero'
   return (
     <svg

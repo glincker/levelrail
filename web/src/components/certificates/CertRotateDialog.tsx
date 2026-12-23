@@ -30,6 +30,9 @@ import {
   type RotateItemStatus,
   type RotateSelection,
 } from '../../queries/tlsRotate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const GROUP_ORDER: readonly RotateAction[] = [
   'reissue_acme',
@@ -64,8 +67,9 @@ function StatusIcon({ status }: { status: RotateItemStatus }) {
       )
     case 'running':
       return (
-        <LoaderCircleGlassIcon
-          className={`${cls} animate-spin text-muted-foreground motion-reduce:animate-none`}
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
+          className={`${cls} lr-spin text-muted-foreground motion-reduce:animate-none`}
           aria-hidden="true"
         />
       )
@@ -119,10 +123,8 @@ function PlanItem({
   return (
     <li className="space-y-1.5 px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className="min-w-0 flex-1 truncate font-mono text-sm"
-          title={item.name}
-        >
+        <span className="min-w-0 flex-1 truncate font-mono text-sm">
+          <ClipReveal text={item.name} />
           {item.name}
         </span>
         <Badge variant={item.risk === 'medium' ? 'warning' : 'default'}>
@@ -142,10 +144,8 @@ function PlanItem({
         ) : null}
       </div>
       {item.hosts.length > 0 ? (
-        <p
-          className="truncate text-xs text-muted-foreground"
-          title={item.hosts.join(', ')}
-        >
+        <p className="truncate text-xs text-muted-foreground">
+          <ClipReveal text={item.hosts.join(', ')} />
           {item.hosts.join(', ')}
         </p>
       ) : null}
@@ -183,7 +183,11 @@ function Progress({ jobId }: { jobId: string }) {
           <li key={`${it.kind}:${it.id}`} className="flex gap-2 px-3 py-2">
             <StatusIcon status={it.status} />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-sm">{it.name}</p>
+              <TruncatedText
+                as="p"
+                text={it.name}
+                className="truncate font-mono text-sm"
+              />
               <p className="text-xs text-muted-foreground">
                 {t(`status.${it.status}`)}
                 {it.rolled_back ? ` · ${t('rolledBack')}` : ''}

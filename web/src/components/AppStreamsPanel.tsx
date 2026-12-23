@@ -12,13 +12,7 @@ import {
   useDeleteAppStream,
 } from '../queries/appStreams'
 import type { AppStream } from '../types/appStream'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -45,34 +39,37 @@ export function AppStreamsPanel({ appName }: { appName: string }) {
   const { data: streams } = useAppStreams(appName)
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+    <DataTableCard
+      title={
+        <span className="flex items-center gap-2">
           <PlugGlassIcon
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
           {t('page.title')}
-        </CardTitle>
-        <CardDescription>{t('page.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </span>
+      }
+      description={t('page.description')}
+    >
+      <div className="p-(--glinr-card-pad)">
         <AddStreamForm appName={appName} />
-
-        {streams.length === 0 ? (
-          <EmptyState
-            className="py-8"
-            icon={<PlugGlassIcon className="size-6" />}
-            title={t('empty.title')}
-            description={t('empty.description')}
-          />
-        ) : (
+      </div>
+      {streams.length === 0 ? (
+        <EmptyState
+          className="py-8"
+          icon={<PlugGlassIcon className="size-6" />}
+          title={t('empty.title')}
+          description={t('empty.description')}
+        />
+      ) : (
+        <div className="border-t border-border">
           <StreamsTable appName={appName} streams={streams} />
-        )}
-
-        <p className="text-xs text-muted-foreground">{t('page.pendingNote')}</p>
-      </CardContent>
-    </Card>
+        </div>
+      )}
+      <p className="border-t border-border p-(--glinr-card-pad) text-xs text-muted-foreground">
+        {t('page.pendingNote')}
+      </p>
+    </DataTableCard>
   )
 }
 
@@ -141,6 +138,7 @@ function StreamsTable({
 
   return (
     <ResponsiveTable
+      flush
       rows={streams}
       columns={columns}
       getRowId={(s) => s.id}

@@ -60,12 +60,11 @@ function setup() {
 }
 
 describe('ProfileCard', () => {
-  it('shows name, email, unverified chip and the password method', () => {
+  it('shows name, email and the unverified chip', () => {
     setup()
     expect(screen.getByText('Ann Lee')).toBeTruthy()
     expect(screen.getByText('ann@example.com')).toBeTruthy()
     expect(screen.getByText('Unverified')).toBeTruthy()
-    expect(screen.getByText('Password')).toBeTruthy()
   })
 
   it('edits the display name inline', () => {

@@ -266,6 +266,24 @@ func (rt *Router) latestReleaseForCurrentChannel(ctx context.Context) (*upgrade.
 	return release, true
 }
 
+// cachedReleaseForCurrentChannel is latestReleaseForCurrentChannel without the network:
+// a doctor run must not wait on a release lookup that /updates already warms.
+func (rt *Router) cachedReleaseForCurrentChannel(ctx context.Context) (*upgrade.Release, bool) {
+	channel := rt.currentUpdateChannel(ctx)
+	if channel != upgrade.ChannelStable {
+		return rt.channelUpdatesCache.Stale(channel)
+	}
+	release, ok := rt.updatesCache.stale()
+	if !ok || release == nil {
+		return nil, false
+	}
+	names := make([]string, 0, len(release.Assets))
+	for _, a := range release.Assets {
+		names = append(names, a.Name)
+	}
+	return &upgrade.Release{Tag: release.TagName, URL: release.HTMLURL, PublishedAt: release.PublishedAt, Body: release.Body, AssetNames: names}, true
+}
+
 func (rt *Router) dockerEngineVersion() func(context.Context) (string, error) {
 	v, ok := rt.dockerPinger.(engineVersioner)
 	if !ok {

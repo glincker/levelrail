@@ -1,0 +1,21 @@
+{
+  "pressure": {
+    "cpu": "CPU",
+    "disk": "Disco",
+    "memory": "Memoria",
+    "heartbeat": "Latido",
+    "never": "nunca",
+    "unknown": "desconocido",
+    "secondsAgo_one": "hace {{count}} s",
+    "secondsAgo_other": "hace {{count}} s",
+    "minutesAgo_one": "hace {{count}} min",
+    "minutesAgo_other": "hace {{count}} min",
+    "hoursAgo_one": "hace {{count}} h",
+    "hoursAgo_other": "hace {{count}} h",
+    "alertMe": "Avisarme",
+    "alertOn": "Alerta de disco activa",
+    "alertEnabled": "Alerta de disco activada",
+    "alertBannerNoPct": "Avisarme cuando un disco de nodo esté casi lleno",
+    "alertError": "No se pudo activar la alerta de disco"
+  }
+}

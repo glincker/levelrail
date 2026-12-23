@@ -32,6 +32,7 @@ import {
   type FormState,
   type Step,
 } from './connectDatabaseForm'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Guided dialog for connecting a database that already runs somewhere:
 // adopt a local container, or enter an address. A connection test runs
@@ -200,9 +201,11 @@ export function ConnectDatabaseDialog({
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">
+                    <ClipReveal text={c.container} />
                     {c.container}
                   </span>
                   <span className="block truncate font-mono text-xs text-muted-foreground">
+                    <ClipReveal text={c.image} />
                     {c.image}
                   </span>
                   {c.note ? (

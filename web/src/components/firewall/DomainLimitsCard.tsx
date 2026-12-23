@@ -24,7 +24,7 @@ export function DomainLimitsCard({ domain }: { domain: string }) {
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('limits.title', { domain })}</CardTitle>
         <CardDescription>{t('limits.description')}</CardDescription>
       </CardHeader>

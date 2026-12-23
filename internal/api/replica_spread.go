@@ -72,6 +72,8 @@ func init() {
 type ReplicaSpreadPlan struct {
 	Nodes   []string
 	Refusal string
+	// Fix says what the operator can change; empty when there is nothing to change.
+	Fix string
 }
 
 // PlanReplicaSpread picks the node of every replica of svc. Node ids use the
@@ -83,8 +85,11 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 	if rt.runtimeSettings == nil || !rt.runtimeSettings.Bool(ctx, KeyPlacementReplicaSpread) || svc.Replicas <= 1 {
 		return ReplicaSpreadPlan{}
 	}
-	if why := spreadRefusal(svc); why != "" {
-		return ReplicaSpreadPlan{Refusal: why}
+	if why, fix := spreadBlocker(svc); why != "" {
+		if why == loopbackSpreadReason {
+			why += ". " + fix
+		}
+		return ReplicaSpreadPlan{Refusal: why, Fix: fix}
 	}
 	cands, err := rt.placementCandidates(ctx)
 	if err != nil {
@@ -116,7 +121,7 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 	plan, err := placement.PlanReplicas(cands, req, svc.Replicas, current)
 	if err != nil {
 		if errors.Is(err, placement.ErrNoEligibleNode) {
-			return ReplicaSpreadPlan{Refusal: fmt.Sprintf("no node can take a replica: %v", err) + fenceNote(noFence)}
+			return ReplicaSpreadPlan{Refusal: fmt.Sprintf("no node can take a replica: %v", err) + fenceNote(noFence), Fix: spreadNodeFix}
 		}
 		return ReplicaSpreadPlan{Refusal: err.Error()}
 	}
@@ -128,7 +133,7 @@ func (rt *Router) PlanReplicaSpread(ctx context.Context, svc store.DesiredServic
 		nodes[i] = id
 	}
 	if placement.SpreadsNodes(nodes) < 2 {
-		return ReplicaSpreadPlan{Refusal: "only one node is eligible, so the replicas cannot spread" + fenceNote(noFence)}
+		return ReplicaSpreadPlan{Refusal: "only one node is eligible, so the replicas cannot spread" + fenceNote(noFence), Fix: spreadNodeFix}
 	}
 	return ReplicaSpreadPlan{Nodes: nodes}
 }
@@ -141,20 +146,54 @@ func (rt *Router) placementID(nodeID string) string {
 	return nodeID
 }
 
-// spreadRefusal names why svc must stay on one node, or returns "".
-func spreadRefusal(svc store.DesiredService) string {
+const (
+	loopbackSpreadReason = "the app binds to a loopback address, so replicas on other nodes would get no traffic"
+	spreadNodeFix        = "Connect another server, or loosen the node taints, affinity, platform and capacity limits that exclude it"
+)
+
+// spreadBlocker names why svc must stay on one node and how to change that.
+func spreadBlocker(svc store.DesiredService) (reason, fix string) {
 	if why := placement.SpreadBlock(len(svc.Volumes), len(svc.BindMounts)); why != "" {
-		return why
+		return why, "Remove the volumes and bind mounts, keeping state in a managed database or object storage"
 	}
 	if msg := remoteGrantRefusal(svc, "another node"); msg != "" {
-		return msg
+		return msg, "Remove the grant from the app to spread it"
 	}
 	// A replica bound to loopback on another node cannot be dialed, so it would get no traffic.
 	ip, err := bindaddr.Resolve(svc.BindAddress)
 	if err != nil || net.ParseIP(ip).IsLoopback() {
-		return "the app binds to a loopback address, so replicas on other nodes would get no traffic. Set bind_address to public or a mesh address"
+		return loopbackSpreadReason, "Set bind_address to public or a mesh address"
 	}
-	return ""
+	return "", ""
+}
+
+// replicaSpreadNote explains why an app's replicas share one server.
+type replicaSpreadNote struct {
+	Reason string `json:"reason"`
+	Fix    string `json:"fix,omitempty"`
+}
+
+// replicaSpreadNoteFor is nil when svc has one replica or already spans servers.
+func (rt *Router) replicaSpreadNoteFor(ctx context.Context, svc store.DesiredService) *replicaSpreadNote {
+	if rt.runtimeSettings == nil || svc.Replicas <= 1 || isPerNode(svc) || placement.SpreadsNodes(svc.ReplicaNodes) > 1 {
+		return nil
+	}
+	if !rt.runtimeSettings.Bool(ctx, KeyPlacementReplicaSpread) {
+		enable := "Turn spreading on: settings runtime set " + KeyPlacementReplicaSpread + " true"
+		if why, fix := spreadBlocker(svc); why != "" {
+			return &replicaSpreadNote{Reason: why + ". Replica spreading is also off", Fix: fix + ". " + enable}
+		}
+		return &replicaSpreadNote{Reason: "replica spreading is turned off", Fix: enable}
+	}
+	p := rt.PlanReplicaSpread(ctx, svc)
+	if p.Refusal == "" {
+		return &replicaSpreadNote{Reason: "the replicas are planned to spread but have not moved yet"}
+	}
+	reason := p.Refusal
+	if strings.HasPrefix(reason, loopbackSpreadReason) {
+		reason = loopbackSpreadReason
+	}
+	return &replicaSpreadNote{Reason: reason, Fix: p.Fix}
 }
 
 // dropWithoutFence removes remote nodes whose agent lacks fence token support while agent.fence_required is on.

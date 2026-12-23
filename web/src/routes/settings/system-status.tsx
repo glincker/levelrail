@@ -110,7 +110,7 @@ function DoctorPage() {
     <SettingsPage pageKey="settings-system-status">
       <div className="space-y-6">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-(--glinr-radius-element) bg-muted/50 text-muted-foreground ring-1 ring-foreground/10">
             <ActivityGlassIcon className="size-5" />
           </div>
           <div className="min-w-0 flex-1">

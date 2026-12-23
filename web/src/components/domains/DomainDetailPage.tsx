@@ -3,6 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
+import { cn } from '@/lib/utils'
+import { CARD_SURFACE } from '@/components/ui/card'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { VariantProps } from 'class-variance-authority'
@@ -36,8 +38,10 @@ import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainRollbackStrip } from './DomainRollbackStrip'
 import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
 import { CompactSettingsProvider } from './compactSettings'
+import { DomainServingPath } from './DomainServingPath'
 import { useDomainCheckState } from './useDomainCheckState'
 import { useRecheckCountdown } from './useRecheckCountdown'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATE_VARIANT: Record<
   PageState,
@@ -116,10 +120,7 @@ export function DomainDetailPage({
       </nav>
 
       {slowUpstream ? (
-        <p
-          role="status"
-          className="rounded-lg border border-border bg-card px-4 py-2 text-sm"
-        >
+        <p role="status" className={cn(CARD_SURFACE, 'px-4 py-2 text-sm')}>
           {t('detail.slowUpstream', { ms: Math.round(slowUpstream.p95_ms) })}{' '}
           <Link
             to="/apps/$name/traffic"
@@ -131,9 +132,15 @@ export function DomainDetailPage({
         </p>
       ) : null}
 
-      <header className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+      <header
+        className={cn(
+          CARD_SURFACE,
+          'sticky top-2 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3',
+        )}
+      >
         <div className="min-w-0">
           <h1 className="truncate font-mono text-base font-semibold">
+            <ClipReveal text={domain} />
             {domain}
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -186,6 +193,8 @@ export function DomainDetailPage({
       {role !== null && !canDeploy ? (
         <p className="text-sm text-muted-foreground">{t('readOnlyNotice')}</p>
       ) : null}
+
+      <DomainServingPath appName={appName} />
 
       {data && input ? (
         <DetailCard title={t('readiness.title')}>

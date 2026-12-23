@@ -3,6 +3,7 @@ package compose
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -55,7 +56,10 @@ func resolveMagicVars(
 		if len(svc.Command) > 0 {
 			newCommand := make(Command, len(svc.Command))
 			for i, entry := range svc.Command {
-				resolved, entryUnresolved := resolveCommandEntry(f, svcKey, i, entry)
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("command[%d]", i), entry, false, persist)
+				if perr != nil {
+					return nil, nil, perr
+				}
 				newCommand[i] = resolved
 				unresolved = append(unresolved, entryUnresolved...)
 			}
@@ -64,7 +68,20 @@ func resolveMagicVars(
 		}
 
 		if len(svc.Entrypoint) > 0 {
-			svc.Entrypoint = unescapeEntries(svc.Entrypoint)
+			newEntry := make(Command, len(svc.Entrypoint))
+			for i, entry := range svc.Entrypoint {
+				if !hasSavedSecret(entry) {
+					newEntry[i] = unescapeEntries([]string{entry})[0]
+					continue
+				}
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("entrypoint[%d]", i), entry, true, persist)
+				if perr != nil {
+					return nil, nil, perr
+				}
+				newEntry[i] = resolved
+				unresolved = append(unresolved, entryUnresolved...)
+			}
+			svc.Entrypoint = newEntry
 			changed = true
 		}
 		if svc.Healthcheck != nil && len(svc.Healthcheck.Test) > 0 {
@@ -213,19 +230,38 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 // token: Command has no secret-storage indirection to land a generated
 // value in (see ResolveMagicVars), so it's reported as unresolved
 // instead of generated.
-func resolveCommandEntry(f *File, svcKey string, index int, entry string) (string, []UnresolvedVar) {
+func resolveCommandEntry(f *File, svcKey, location, entry string, promptedOnly bool, persist func(serviceKey, envKey, value string) error) (string, []UnresolvedVar, error) {
 	// "$$" is held as a sentinel while tokens resolve, so "$$SERVICE_X" stays
 	// a literal for the container shell and is never read as a magic var.
 	entry = strings.ReplaceAll(strings.ReplaceAll(entry, "\x00", ""), "$$", dollarSentinel)
 	vars := FindMagicVars(entry)
 	if len(vars) == 0 {
-		return unescapeDollar(entry), nil
+		return unescapeDollar(entry), nil, nil
 	}
 
-	location := fmt.Sprintf("command[%d]", index)
 	resolved := entry
 	var unresolved []UnresolvedVar
 	for _, v := range vars {
+		// A saved template's prompted secret keeps its placeholder in desired
+		// state; the value is sealed per app and filled in at container create.
+		if isSavedSecretVar(v) {
+			val := f.PromptedValues[v.Key]
+			switch {
+			case val != "":
+				if err := persist(svcKey, PromptedArgSecretKey(v.Key), val); err != nil {
+					return "", nil, fmt.Errorf("service %q: %s: persist prompted value: %w", svcKey, location, err)
+				}
+			case f.PromptedSealed != nil && f.PromptedSealed(svcKey, v.Key):
+			case v.HasDefault:
+				resolved = strings.Replace(resolved, v.Token, v.Default, 1)
+			default:
+				unresolved = append(unresolved, UnresolvedVar{Service: svcKey, EnvKey: v.Key, Token: v.Token})
+			}
+			continue
+		}
+		if promptedOnly {
+			continue
+		}
 		if val, ok := resolveDomainVar(f, svcKey, v); ok {
 			resolved = strings.Replace(resolved, v.Token, val, 1)
 			continue
@@ -240,7 +276,24 @@ func resolveCommandEntry(f *File, svcKey string, index int, entry string) (strin
 		}
 		unresolved = append(unresolved, UnresolvedVar{Service: svcKey, EnvKey: location, Token: v.Token})
 	}
-	return unescapeDollar(resolved), unresolved
+	return unescapeDollar(resolved), unresolved, nil
+}
+
+// savedSecretKeyRe is the key shape a saved template gives a prompted
+// command argument, so a user's own ${SERVICE_SECRET_X} is left alone.
+var savedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
+
+func isSavedSecretVar(v MagicVar) bool {
+	return v.Kind == secretPlaceholderKind && savedSecretKeyRe.MatchString(v.Key)
+}
+
+func hasSavedSecret(entry string) bool {
+	for _, v := range FindMagicVars(entry) {
+		if isSavedSecretVar(v) {
+			return true
+		}
+	}
+	return false
 }
 
 // unescapeEntries turns Compose's "$$" escape into a literal "$" in argv

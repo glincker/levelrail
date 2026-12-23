@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { summarizeAppStatus } from './appStatus'
+import {
+  APP_STATUS_WORDS,
+  appStatusWord,
+  summarizeAppStatus,
+} from './appStatus'
+import settingsKit from '../locales/en/settingsKit.json'
 import type { ReconcileCondition } from '../types/deploy'
 
 function condition(overrides: Partial<ReconcileCondition>): ReconcileCondition {
@@ -95,5 +100,21 @@ describe('summarizeAppStatus', () => {
       condition({ Type: 'EgressPolicyReady', Status: 'False' }),
     ])
     expect(result).toEqual({ label: 'Stopped', variant: 'muted' })
+  })
+})
+
+describe('app status vocabulary', () => {
+  it('maps the summary rollup onto the shared words', () => {
+    expect(appStatusWord('Attention needed')).toBe('degraded')
+    expect(appStatusWord('Healthy')).toBe('healthy')
+    expect(appStatusWord('Node offline')).toBe('nodeOffline')
+    expect(appStatusWord('Healthy', true)).toBe('deploying')
+  })
+
+  it('gives every word an English label', () => {
+    const states: Record<string, string> = settingsKit.healthPage.state
+    for (const { labelKey } of Object.values(APP_STATUS_WORDS)) {
+      expect(states[labelKey.split('.').pop() ?? '']).toBeTruthy()
+    }
   })
 })

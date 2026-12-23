@@ -61,7 +61,7 @@ func registerDeploymentTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deployments_summary",
-		Description: "Deployments across readable apps per day: counts by status, in-progress and attention, 24h failure rate, median and p95 duration.",
+		Description: "Deployments per day: counts by status, attention, 24h failure rate, median and p95 duration.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deploymentsSummaryInput) (*mcp.CallToolResult, apiclient.DeploymentSummary, error) {
 		s, err := client.GetDeploymentsSummary(ctx, in.Window)
 		if err != nil {

@@ -21,6 +21,7 @@ export const WIDGET_TYPES: WidgetType[] = [
   'top_apps',
   'deploy_activity',
   'fleet_capacity',
+  'fleet_map',
   'attention',
   'cluster_health',
   'cluster_nodes',
@@ -149,6 +150,9 @@ export function isDashboardMetric(m: string): m is DashboardMetric {
 }
 
 export const TEMPLATE_KEYS = [
+  'operations',
+  'leadership',
+  'capacity',
   'app-health',
   'fleet-overview',
   'cost',

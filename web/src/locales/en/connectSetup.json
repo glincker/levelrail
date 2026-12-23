@@ -65,6 +65,38 @@
         "label": "Admin",
         "caption": "Everything, including users and tokens"
       }
+    },
+    "trigger": "Invite member",
+    "subtitle": "Send an invite link for a new account with the role you choose below.",
+    "email": "Email",
+    "emailPlaceholder": "e.g. teammate@example.com",
+    "send": "Send invite",
+    "sending": "Sending invite...",
+    "created": {
+      "title": "Invite created",
+      "copy": "Copy link",
+      "done": "Done",
+      "showFull": "Show full link",
+      "hideFull": "Hide full link",
+      "email": "Email it",
+      "share": "Share",
+      "shareSubject": "Your invite",
+      "shareText": "Use this link to accept your invite:",
+      "expires": "Expires {{when}}",
+      "expiresExact": "Expires {{date}}",
+      "localOnly": "{{host}} is a private network address. Only people on that network can open this link.",
+      "plainHttp": "This link uses plain HTTP, so it is not encrypted in transit.",
+      "setDomain": "Set dashboard domain",
+      "mail": {
+        "checking": "Checking whether an email can be sent...",
+        "unknown": "Could not check email delivery. Share the link yourself.",
+        "notConfigured": "No email was sent: email is not set up. Share the link yourself.",
+        "queued": "Email is set up. An invite email to {{email}} was handed off; delivery is not confirmed yet.",
+        "sent": "Invite email sent to {{email}}.",
+        "failed": "The invite email to {{email}} failed. Share the link yourself.",
+        "setup": "Set up email",
+        "log": "Open email log"
+      }
     }
   },
   "moveNode": {

@@ -461,5 +461,10 @@
     "changes_one": "{{count}} modification",
     "changes_many": "{{count}} de modifications",
     "changes_other": "{{count}} modifications"
+  },
+  "stepList": {
+    "copied": "Lien copié",
+    "finally": "toujours",
+    "copyLink": "Copier le lien vers l’étape {{name}}"
   }
 }

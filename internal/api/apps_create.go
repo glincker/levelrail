@@ -88,7 +88,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.enforceSecretPolicy(r.Context(), w, req.EnvironmentID, createLiteralSecretKeys(req)) {
 		return
 	}
-	credentialID, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
+	credentialID, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential, "")
 	if !credOK {
 		return
 	}
@@ -137,7 +137,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// true when that pick actually lands somewhere other than local. A
 	// domain-bearing app prefers the control plane's own node, since
 	// ingress has no mesh path to a worker node yet (CrossNodeIngress).
-	cp := &createPlacement{Kind: store.NodeMoveKindApp, Name: req.Name, Needs: serviceRequests(req.Resources, req.Replicas), Rules: placementRules{Tolerations: req.Tolerations, Affinity: normalizeAffinity(req.Affinity)}}
+	cp := &createPlacement{Kind: store.NodeMoveKindApp, Name: req.Name, Needs: serviceRequests(req.Resources, req.Replicas), Rules: placementRules{Tolerations: req.Tolerations, Affinity: normalizeAffinity(req.Affinity), ImageArchs: rt.createImageArchs(r.Context(), req.Image)}}
 	if !rt.resolveCreateNodePlacement(w, r, body, &req.NodeID, &req.AutoPlaced, len(req.Domains) > 0, cp, "api: create app") {
 		return
 	}
@@ -164,6 +164,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if taken {
 		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
+		return
+	}
+	if !rt.refuseDeniedNewName(w, r, req.Name) {
 		return
 	}
 
@@ -273,7 +276,12 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := rt.apps.SaveDesiredService(r.Context(), desired); err != nil {
+	save := rt.apps.SaveDesiredService
+	if stopped, _ := r.Context().Value(createStoppedKey{}).(bool); stopped {
+		// Insert-only: a stopped adoption must never overwrite a row or fall back to a running save.
+		save = insertedSaver(rt.appCompose, true, noStoppedInsert)
+	}
+	if err := save(r.Context(), desired); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
@@ -327,8 +335,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// Skip the git-build path's ":pending" placeholder (cmd/levelrail-cli's
 	// pendingImageTag): its own POST .../builds call records the real
 	// history entry once a build actually succeeds.
+	req.DeployAttemptID = ""
 	if !spec.IsPendingImage(req.Image) {
-		rt.recordResolvedDeployAttempt(r.Context(), desired, desired.Image, store.DeployAttemptSourceImage, resolution, createTrace)
+		req.DeployAttemptID = rt.recordResolvedDeployAttempt(r.Context(), desired, desired.Image, store.DeployAttemptSourceImage, resolution, createTrace)
 	}
 	req.Volumes = toAppVolumeResources(desired)
 	req.Image = desired.Image
@@ -395,9 +404,14 @@ func (rt *Router) resolveCreateImage(ctx context.Context, desired *store.Desired
 }
 
 // resolveCreateRegistryCredential maps the credential name to its id; an unknown name fails instead of pulling anonymously.
-func (rt *Router) resolveCreateRegistryCredential(w http.ResponseWriter, r *http.Request, name string) (string, bool) {
+// keepID is the credential the app already holds: keeping it needs no new grant.
+func (rt *Router) resolveCreateRegistryCredential(w http.ResponseWriter, r *http.Request, name, keepID string) (string, bool) {
 	if name == "" {
 		return "", true
+	}
+	if rt.registryCredentials == nil {
+		writeCodedError(w, http.StatusBadRequest, "registry_credential_not_found", fmt.Sprintf("registry credential %q does not exist; create it with registry-credentials create first", name))
+		return "", false
 	}
 	cred, err := rt.registryCredentials.GetRegistryCredentialByName(r.Context(), name)
 	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
@@ -408,5 +422,50 @@ func (rt *Router) resolveCreateRegistryCredential(w http.ResponseWriter, r *http
 		rt.internalError(w, "api: create app: look up registry credential failed", err, slog.String("registry_credential", name))
 		return "", false
 	}
+	if cred.ID == keepID {
+		return cred.ID, true
+	}
+	// Same coded answer as an unknown name, so a refusal is no existence oracle.
+	denied, err := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{registryCredentialRef(cred.ID)})
+	if err != nil {
+		rt.internalError(w, "api: create app: authorize registry credential failed", err, slog.String("registry_credential", name))
+		return "", false
+	}
+	if denied != nil {
+		writeCodedError(w, http.StatusBadRequest, "registry_credential_not_found", fmt.Sprintf("registry credential %q does not exist; create it with registry-credentials create first", name))
+		return "", false
+	}
 	return cred.ID, true
+}
+
+// authorizeSpecRegistryCredentials refuses a spec that names a registry credential the caller may not use.
+// A credential an existing service of the app already holds is kept, not a new grant.
+func (rt *Router) authorizeSpecRegistryCredentials(w http.ResponseWriter, r *http.Request, services map[string]spec.Service, existing []store.DesiredService) bool {
+	held := map[string]bool{}
+	for _, svc := range existing {
+		if svc.RegistryCredentialID != "" {
+			held[svc.RegistryCredentialID] = true
+		}
+	}
+	for _, svc := range services {
+		name := svc.Build.RegistryCredential
+		if name == "" {
+			continue
+		}
+		keep := ""
+		// A nil store keeps nothing; the resolve below answers not found.
+		if rt.registryCredentials != nil {
+			if cred, err := rt.registryCredentials.GetRegistryCredentialByName(r.Context(), name); err == nil && held[cred.ID] {
+				keep = cred.ID
+			}
+		}
+		if _, ok := rt.resolveCreateRegistryCredential(w, r, name, keep); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func noStoppedInsert(context.Context, store.DesiredService) error {
+	return errors.New("this store cannot create an app in the stopped state")
 }

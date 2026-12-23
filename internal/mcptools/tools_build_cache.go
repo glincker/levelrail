@@ -28,7 +28,7 @@ type setBuildCacheInput struct {
 func registerBuildCacheTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_build_cache",
-		Description: "BuildKit remote cache settings per app or default: destination, export mode, last outcome, fallback warning. stats adds bucket size.",
+		Description: "BuildKit remote cache settings per app or default: destination, export mode, last outcome, warning. stats adds bucket size.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getBuildCacheInput) (*mcp.CallToolResult, getBuildCacheOutput, error) {
 		settings, err := client.ListBuildCache(ctx)
 		if err != nil {

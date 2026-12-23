@@ -21,6 +21,8 @@ export interface StuckCause {
   confidence: 'high' | 'medium'
   evidence: string[]
   actions: StuckAction[]
+  // Set when the server classified why a database container stopped.
+  cause_kind?: string
 }
 
 export interface StuckCondition {

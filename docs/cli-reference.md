@@ -89,6 +89,8 @@ Exit codes are stable and shared by every command:
 | 7 | `apps deploys wait` ended on a deploy that failed, was canceled, superseded or blocked; `go-live --wait` ended with the domain not live |
 | 10 | `update --check --exit-code` found a newer CLI release (the check itself worked) |
 
+A partial cascade delete (`--cascade`) exits 4 with `code` `partial_failure` and a `result` object listing deleted and failed members; run it again to resume.
+
 Codes 3 and 4 are broad on purpose so existing scripts keep working; the JSON error object carries the finer distinction.
 
 ## CI mode
@@ -415,10 +417,10 @@ Deploys across every app you can read: a filterable newest first list (page size
 ```
 levelrail-cli deploy-approvals list [--status pending|all|approved|rejected|expired] [--service NAME] [flags]
 levelrail-cli deploy-approvals get <id> [flags]
-levelrail-cli deploy-approvals approve <id> [flags]
-levelrail-cli deploy-approvals reject <id> [--reason TEXT] [flags]
+levelrail-cli deploy-approvals approve <id> [--step-up] [flags]
+levelrail-cli deploy-approvals reject <id> [--reason TEXT] [--step-up] [flags]
 ```
-A deploy or promote into an environment tagged protected becomes a pending approval that a different, sufficiently privileged user must approve first; the same user or token that requested it cannot decide it. `list` defaults to pending. `approve` runs the gated deploy or promote now; `reject` leaves the app's desired state untouched.
+A deploy or promote into an environment tagged protected becomes a pending approval that a different, sufficiently privileged user must approve first; the same user or token that requested it cannot decide it. `list` defaults to pending. `approve` runs the gated deploy or promote now; `reject` leaves the app's desired state untouched. A dashboard session needs a fresh sign in check to decide. A token without a proof is accepted as before. With `--step-up` the CLI asks for the token owner's password (and the authenticator code if the account has one) and sends it as the proof, which the server checks. If the server answers `step_up_required`, rerun with `--step-up`. A token with no owning user answers 403 `step_up_session_only` when it sends a proof. A batch approval checks the proof once per request.
 
 ```
 levelrail-cli apps deploy-notify-targets list <app> [flags]
@@ -675,6 +677,9 @@ levelrail-cli apps connections suggest <app> [flags]
 levelrail-cli apps database set <name> --database-name NAME [--env-var VAR] [--field FIELD] [flags]
 levelrail-cli apps database clear <name> [flags]
 levelrail-cli apps save-as-template <name> [--template-name NAME] [--description TEXT] [flags]
+levelrail-cli projects save-as-template <project-id> [--template-name NAME] [--description TEXT] [flags]
+levelrail-cli apps container-files-download <name> <container-path> --out FILE [--force] [flags]
+levelrail-cli apps badge-svg <name> [flags]
 levelrail-cli apps tag <name> <tag> [flags]
 levelrail-cli apps untag <name> <tag> [flags]
 ```
@@ -699,6 +704,13 @@ levelrail-cli apps projects env-set <id> --var KEY=VALUE [--var KEY=VALUE ...] [
 levelrail-cli apps projects topology <id> [flags]
 levelrail-cli apps projects apps <id> [flags]
 levelrail-cli apps projects databases <id> [flags]
+levelrail-cli apps projects groups list <project> [flags]
+levelrail-cli apps projects groups create <project> <name> [flags]
+levelrail-cli apps projects groups rename <project> <group> <new-name> [flags]
+levelrail-cli apps projects groups move <project> <group> <position> [flags]
+levelrail-cli apps projects groups delete <project> <group> [flags]
+levelrail-cli apps projects groups assign <project> <group> <app|database> <name> [flags]
+levelrail-cli apps projects groups unassign <project> <group> <app|database> <name> [flags]
 levelrail-cli apps environments ladder <project-id> [flags]
 levelrail-cli apps environments create <project-id> --name NAME [--protected] [flags]
 levelrail-cli apps environments list <project-id> [flags]
@@ -727,6 +739,7 @@ levelrail-cli apps clear-environment <name> [flags]
 - Shared env vars layer in this order: organization, then project, then environment, then the app's own env, each overriding the one before. `env-set` replaces that scope's shared env vars. For per scope secrets see [Shared env](#shared-env).
 - A protected environment requires `--confirm` (or an interactive yes) on `apps deploy`, `apps rollback` and `apps promote` targeting an app tagged with it, and routes the deploy through [deploy approvals](#deploy-history-approvals-and-automation).
 - `apps environments clone-preview` shows what cloning would create without applying it; `env-diff` diffs two environments' resolved effective env vars.
+- `apps projects groups` manages folders for apps and databases inside one project, used by [Canvas mode](/canvas-mode). `<group>` is a name or an id; a name that matches more than one group is refused, so use the id. Deleting a group keeps its apps and databases.
 - `apps projects topology` prints a diagram ready graph of a project's apps, databases and volumes. See [Projects and organizations](/projects-and-organizations).
 
 ## Tags
@@ -827,6 +840,7 @@ levelrail-cli databases list [flags]
 levelrail-cli databases get <name> [flags]
 levelrail-cli databases notes <name> [--description TEXT] [--notes-file F|-] [flags]
 levelrail-cli databases status <name> [flags]
+levelrail-cli databases provision-stream <name> [--json]
 levelrail-cli databases delete <name> [--force] [flags]
 levelrail-cli databases start <name> [flags]
 levelrail-cli databases stop <name> [flags]
@@ -881,7 +895,7 @@ levelrail-cli databases params apply <name> --yes [flags]
 - `status` shows a database's current reconcile conditions (useful when it exists but is not running yet).
 - `import` also accepts an export made by `databases export` when that backup target is encrypted. The control plane decrypts it with its own instance key, so this works only on the instance that made the export. A file sealed with another instance's key is refused with a clear message and nothing is restored. There is no plain text export option.
 - `import-hosted` copies a hosted Postgres (such as Heroku) into an existing managed Postgres database. The source URL is read from the environment variable named by `--from-env` or from the first line of stdin, never from an argument. `--dry-run` runs the preflight only and prints blockers, warnings and info with the fix for each. Without `--writes-frozen` a real run refuses. Exit code 1 means the preflight is blocked or the move failed. See [Migration reference](/migration-reference#move-a-hosted-postgres-heroku).
-- `delete` stops and removes a database but keeps its data volume; `--force` is needed if apps use it.
+- `delete` stops and removes a database but keeps its data volume; `--force` is needed if apps use it: it detaches those apps from the database and names them (the API lists them in the `X-Detached-Apps` header).
 - `slow-queries` lists a Postgres or MySQL database's slow query log.
 - `schema` lists a SQL database's tables with row estimates and sizes; `query` runs one statement through the control plane, read-only by default. See [Database viewer](/database-viewer). `db` is a short alias for `databases`.
 - `set-resources` applies memory and CPU limits to an already created database, replacing whatever was set before (a full replace, not a patch).
@@ -929,6 +943,7 @@ levelrail-cli models cache prune [--dry-run] [volume...] [flags]
 ## Auth
 
 ```
+levelrail-cli auth step-up-status [flags]
 levelrail-cli auth login [--device] [--profile NAME] [flags]
 levelrail-cli auth login --reauth [--device] [flags]
 levelrail-cli auth login [--force] [flags]
@@ -1010,7 +1025,7 @@ levelrail-cli domains list [flags]
 levelrail-cli domains check <app> <domain> [flags]
 levelrail-cli domains check --cutover <domain>... [--expect-ip <ip>]... [--json]
 levelrail-cli domains doctor <app> <domain> [--json]
-levelrail-cli domains diagnose <domain> [--fix] [--json]
+levelrail-cli domains diagnose <domain> [--fix | --follow] [--json]
 levelrail-cli domains cutover <domain> [--get-certificate] [--revert-challenge] [--json]
 levelrail-cli domains add <app> <domain>... [--dns auto|off|preview] [--json]
 levelrail-cli domains summary [--json]
@@ -1714,7 +1729,7 @@ levelrail-cli nodes failure-policy get|set <id> [--mode off|notify|auto] [--grac
 levelrail-cli nodes failure-timeline <id> [--limit N] [flags]
 levelrail-cli nodes lost <id> [--dry-run] [--yes] [flags]
 levelrail-cli nodes failure-resolve <id> app|database NAME --wait|--restore [--target NODE-ID] [flags]
-levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [flags]
+levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [--dry-run] [flags]
 levelrail-cli nodes labels <id> [key=value ...] [flags]
 levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ... [flags]
 levelrail-cli nodes taint <id> [key[=value]:Effect ...] [flags]
@@ -2022,10 +2037,10 @@ Opens an interactive terminal UI over the same API: live apps, databases, deploy
 ## Go live
 
 ```
-levelrail-cli go-live <app> [domain] [--wait] [--timeout 5m] [flags]
+levelrail-cli go-live <app> [domain] [--wait | --follow] [--timeout 5m] [flags]
 ```
 
-Prints the [go live checklist](/go-live) for an app and domain (default: the app's only domain): app health, port, host firewall, DNS, certificate and the final HTTPS check, each with its status and next action. With `--wait` it polls and exits 7 until the domain is live or `--timeout` passes. Supports `--json`.
+Prints the [go live checklist](/go-live) for an app and domain (default: the app's only domain): app health, port, host firewall, DNS, certificate and the final HTTPS check, each with its status and next action. With `--wait` it polls and exits 7 until the domain is live or `--timeout` passes. With `--follow` the server streams a fresh checklist as it changes (`--json` prints one event per line); it exits 0 once the domain is live and 7 if the stream ends first. Supports `--json`.
 
 ## Doctor
 
@@ -2147,7 +2162,7 @@ levelrail-cli volumes-orphaned [flags]
 levelrail-cli volumes-orphaned-cleanup --names name1,name2 [flags]
 ```
 
-Named Docker volumes (an app's storage attachment, a database's data volume) survive `system-prune` even after the app or database that created them is deleted, since Docker never removes a named volume on its own. `volumes-orphaned` lists every one this instance created that no current app, database or storage attachment references any more. `volumes-orphaned-cleanup` removes exactly the volumes named with `--names` (comma separated), after the control plane re-confirms each one is still genuinely orphaned. There is no flag that deletes every orphaned volume unseen; review the list first.
+Named Docker volumes (an app's storage attachment, a database's data volume) survive `system-prune` even after the app or database that created them is deleted, since Docker never removes a named volume on its own. `volumes-orphaned` lists every one this instance created that no current app, database or storage attachment references any more. `volumes-orphaned-cleanup` removes exactly the volumes named with `--names` (comma separated), after the control plane re-confirms each one is still genuinely orphaned. There is no flag that deletes every orphaned volume unseen; review the list first. Every server is checked, including copies a move left on its source server; pass `--node <node id>` to remove volumes from another server. A volume on another server with no move history is listed as unverified and is not removed. Database volumes (`db-*`) are not removed here: they are removed by deleting the database with `delete_data`.
 
 ## Users
 
@@ -2330,7 +2345,7 @@ levelrail-cli settings edge get [flags]
 levelrail-cli settings edge set [--trusted-proxies LIST] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]
 levelrail-cli settings edge fix [flags]
 levelrail-cli settings dashboard-url get [flags]
-levelrail-cli settings dashboard-url set --url URL [flags]
+levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [flags]
 levelrail-cli settings dashboard-url fix [flags]
 levelrail-cli settings runtime list [flags]
 levelrail-cli settings runtime get KEY [flags]

@@ -43,6 +43,7 @@ import {
   type ActivityView,
 } from '../activity/activityModel'
 import type { CloudflareTabProps } from '../tabRegistry'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RANGES = ACTIVITY_RANGES
 
@@ -69,7 +70,10 @@ function Row({
             aria-label={t(`activity.status.${item.status}`)}
             className={`size-2 shrink-0 rounded-full bg-current sm:order-1 ${failed ? 'text-tone-danger' : item.status === 'partial' ? 'text-tone-warning' : 'text-tone-success'}`}
           />
-          <span className="min-w-0 flex-1 break-words text-sm sm:order-3 sm:truncate">
+          <span
+            className="min-w-0 flex-1 break-words text-sm sm:order-3 sm:truncate"
+            title={key ? t(`activity.action.${key}`) : item.action}
+          >
             {key ? t(`activity.action.${key}`) : item.action}
           </span>
           <Badge
@@ -89,6 +93,7 @@ function Row({
             </Badge>
           ) : null}
           <span className="min-w-0 truncate text-xs text-muted-foreground sm:order-6 sm:w-28">
+            <ClipReveal text={actorLabel(item.actor.name)} />
             {actorLabel(item.actor.name)}
           </span>
         </span>

@@ -1,8 +1,11 @@
+import { copyText } from '@/lib/clipboard'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  FolderGlassIcon,
+  LayoutDashboardGlassIcon,
   LockGlassIcon,
   LockOpenGlassIcon,
   ZapGlassIcon,
@@ -21,8 +24,16 @@ import { domainKeys, type Domain } from '../queries/domains'
 import type { AppDetail } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import { usePaletteAppActions } from './usePaletteAppActions'
+import { useCanDeploy } from './useCanDeploy'
+import { dashboardPathFor, normalizeViewContext } from '../lib/viewContext'
 import { useExperimentalFeatures } from './useExperimental'
+import { useShellMode } from './useViewMode'
+import { recordRecentNode } from '../lib/paletteRecents'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { putViewMode } from '../queries/viewMode'
+import { projectListQueryOptions } from '../queries/projects'
+import { projectGroupKeys, type ProjectGroup } from '../queries/projectGroups'
+import { groupJumps } from '../lib/paletteProjects'
 import {
   surfaceOfPath,
   VIEW_PARAM,
@@ -34,10 +45,109 @@ import {
 export function usePalettePageActions(): PaletteItem[] {
   const viewItems = useViewModeItems()
   const pageItems = usePageResourceActions()
-  return React.useMemo(
-    () => [...viewItems, ...pageItems],
-    [viewItems, pageItems],
-  )
+  const shellItems = useShellModeItems()
+  const boardItems = useCanvasBoardItems()
+  const projectItems = useProjectItems()
+  const nodeItems = useCanvasNodeActions()
+  return React.useMemo(() => {
+    const all = [
+      ...shellItems,
+      ...boardItems,
+      ...projectItems,
+      ...viewItems,
+      ...pageItems,
+      ...nodeItems,
+    ]
+    // The same verb on the same command must appear once, keeping the first (gated) row.
+    const seen = new Set<string>()
+    return all.filter((i) => {
+      if (!i.subtitle) return true
+      const sig = `${i.label}|${i.subtitle}`
+      if (seen.has(sig)) return false
+      seen.add(sig)
+      return true
+    })
+  }, [shellItems, boardItems, projectItems, viewItems, pageItems, nodeItems])
+}
+
+// Whole-site switch between Classic and Canvas, shown on every page.
+function useShellModeItems(): PaletteItem[] {
+  const t = useUntypedNamespaceT('canvas')
+  const { mode, setMode, available } = useShellMode()
+  return React.useMemo<PaletteItem[]>(() => {
+    if (!available) return []
+    const next = mode === 'canvas' ? 'classic' : 'canvas'
+    return [
+      {
+        key: `page-action-shell-${next}`,
+        label: t(
+          next === 'canvas' ? 'shell.switchToCanvas' : 'shell.switchToClassic',
+        ),
+        group: 'Page actions',
+        icon: <ZapGlassIcon size="1.4em" />,
+        noHistory: true,
+        run: () => {
+          setMode(next)
+        },
+      },
+    ]
+  }, [available, mode, setMode, t])
+}
+
+// Filter the wall to a group from anywhere. Groups come from the cache only,
+// so opening the palette never fetches.
+function useProjectItems(): PaletteItem[] {
+  const t = useUntypedNamespaceT('canvas')
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  // Cache only: the palette must not fetch just by opening.
+  const projects = useQuery({
+    ...projectListQueryOptions(),
+    enabled: false,
+  }).data
+  return React.useMemo<PaletteItem[]>(() => {
+    if (!projects) return []
+    const byProject: Record<string, ProjectGroup[]> = {}
+    for (const p of projects) {
+      byProject[p.id] =
+        queryClient.getQueryData<ProjectGroup[]>(projectGroupKeys.list(p.id)) ??
+        []
+    }
+    return groupJumps(byProject, t('palette.projectsInGroup')).map((j) => ({
+      key: j.key,
+      label: j.label,
+      keywords: j.keywords,
+      group: 'Navigate',
+      icon: <FolderGlassIcon size="1.4em" />,
+      run: () => {
+        void navigate({
+          to: '/projects',
+          search: { group: j.group } as never,
+        })
+      },
+    }))
+  }, [projects, queryClient, navigate, t])
+}
+
+// Canvas has no sidebar, so the dashboards page is reachable from here.
+function useCanvasBoardItems(): PaletteItem[] {
+  const { t } = useTranslation()
+  const { mode } = useShellMode()
+  const navigate = useNavigate()
+  return React.useMemo<PaletteItem[]>(() => {
+    if (mode !== 'canvas') return []
+    return [
+      {
+        key: 'page-action-dashboards',
+        label: t('shell.nav.dashboard'),
+        group: 'Page actions',
+        icon: <LayoutDashboardGlassIcon size="1.4em" />,
+        run: () => {
+          void navigate({ to: '/dashboards' })
+        },
+      },
+    ]
+  }, [mode, navigate, t])
 }
 
 // "See in canvas mode" and "See in dashboard mode" on project and topology pages.
@@ -72,6 +182,150 @@ function useViewModeItems(): PaletteItem[] {
       run: to(mode),
     }))
   }, [surface, canvasOn, navigate, t])
+}
+
+// The palette input steals focus on open, so remember the last focused map card.
+let focusedCanvasNode: string | null = null
+const focusListeners = new Set<() => void>()
+function onDocFocusIn(e: FocusEvent) {
+  const el = e.target instanceof Element ? e.target : null
+  const id = el?.closest('[data-node-id]')?.getAttribute('data-node-id') ?? null
+  if (
+    id === null &&
+    el?.closest('[role="dialog"],[role="combobox"],[role="listbox"]')
+  )
+    return
+  if (id === focusedCanvasNode) return
+  focusedCanvasNode = id
+  if (id) recordRecentNode(id)
+  focusListeners.forEach((l) => l())
+}
+function subscribeFocusedNode(l: () => void) {
+  if (focusListeners.size === 0) {
+    document.addEventListener('focusin', onDocFocusIn)
+  }
+  focusListeners.add(l)
+  return () => {
+    focusListeners.delete(l)
+    if (focusListeners.size === 0) {
+      document.removeEventListener('focusin', onDocFocusIn)
+    }
+  }
+}
+const getFocusedNode = () => focusedCanvasNode
+
+// Actions for the Canvas node in the `node` search param, else the focused map card.
+function useCanvasNodeActions(): PaletteItem[] {
+  const { t } = useTranslation('palette')
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { restartApp, redeployApp } = usePaletteAppActions()
+  const canDeploy = useCanDeploy()
+  const search = useRouterState({ select: (s) => s.location.search })
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const focusedNode = React.useSyncExternalStore(
+    subscribeFocusedNode,
+    getFocusedNode,
+    () => null,
+  )
+  const nodeParam = (search as Record<string, unknown>).node ?? focusedNode
+  const onResourcePage = pageResource(pathname) !== null
+  React.useEffect(() => {
+    const ctx = normalizeViewContext({ node: nodeParam })
+    if (ctx.node) recordRecentNode(ctx.node)
+  }, [nodeParam])
+
+  return React.useMemo<PaletteItem[]>(() => {
+    const ctx = normalizeViewContext({ node: nodeParam })
+    const base = dashboardPathFor({ node: ctx.node })
+    const [kind, ...rest] = (ctx.node ?? '').split(':')
+    const name = rest.join(':')
+    if (!base || !name || onResourcePage) return []
+    const isApp = kind === 'app'
+    const app = isApp
+      ? queryClient.getQueryData<AppDetail>(appKeys.detail(name))
+      : undefined
+    const domain = app?.domains?.[0]
+    const group = 'Page actions'
+    const icon = <ZapGlassIcon size="1.4em" />
+    const item = (
+      id: string,
+      cli: string,
+      run: () => void,
+      confirm?: boolean,
+    ): PaletteItem => ({
+      key: `node-action-${id}`,
+      label: t(`nodeActions.${id}` as 'nodeActions.logs', { name }),
+      subtitle: cli,
+      group,
+      icon,
+      confirm,
+      noHistory: true,
+      run,
+    })
+    const out: PaletteItem[] = []
+    if (isApp && canDeploy) {
+      out.push(
+        item(
+          'restart',
+          `lrail apps restart ${name}`,
+          () => {
+            restartApp(name)
+          },
+          true,
+        ),
+      )
+      if (app?.image) {
+        const image = app.image
+        out.push(
+          item(
+            'redeploy',
+            `lrail apps deploy ${name}`,
+            () => {
+              redeployApp(name, image)
+            },
+            true,
+          ),
+        )
+      }
+    }
+    // A server has no logs route, only its node page.
+    if (kind !== 'server') {
+      out.push(
+        item(
+          'logs',
+          `lrail ${isApp ? 'apps' : 'databases'} logs ${name}`,
+          () => {
+            void navigate({ to: `${base}/logs` as never })
+          },
+        ),
+      )
+    }
+    if (domain) {
+      out.push(
+        item('copyUrl', domain, () => {
+          void copyText(`https://${domain}`, undefined, {
+            title: t('nodeActions.copied'),
+          })
+        }),
+      )
+    }
+    out.push(
+      item('classic', base, () => {
+        void navigate({ to: base as never })
+      }),
+    )
+    return out
+  }, [
+    nodeParam,
+    onResourcePage,
+    queryClient,
+    canDeploy,
+    t,
+    navigate,
+    restartApp,
+    redeployApp,
+  ])
 }
 
 function usePageResourceActions(): PaletteItem[] {

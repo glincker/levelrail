@@ -32,15 +32,9 @@ export function SettingsSection({
   children,
 }: SettingsSectionProps) {
   return (
-    <Card
-      id={id}
-      className={cn(
-        'scroll-mt-20 look-glass:rounded-(--glinr-radius-group)',
-        className,
-      )}
-    >
+    <Card id={id} className={cn('scroll-mt-20', className)}>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="glinr-panel-header">{title}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
         {actions ? (
           <CardAction className="flex items-center gap-2">{actions}</CardAction>

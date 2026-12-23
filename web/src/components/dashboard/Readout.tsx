@@ -16,7 +16,7 @@ export function Readout({
   tone?: Tone
 }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-card p-3">
+    <div className="relative overflow-hidden rounded-lg bg-muted/40 p-3">
       <span
         className={cn('absolute inset-x-0 top-0 h-0.5', TONE[tone].solid)}
         aria-hidden="true"

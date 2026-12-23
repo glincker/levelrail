@@ -6,6 +6,7 @@ package importplan
 import (
 	"github.com/glincker/levelrail/internal/envrules"
 	"github.com/glincker/levelrail/internal/importreport"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // SourceKind is what Classify decided the input is.
@@ -62,6 +63,8 @@ type EnvVar struct {
 type PortMapping struct {
 	Host      int `json:"host,omitempty"`
 	Container int `json:"container"`
+	// Protocol is "udp" for UDP, empty for TCP.
+	Protocol string `json:"protocol,omitempty"`
 }
 
 // VolumeMount is one volume or bind mount.
@@ -89,14 +92,19 @@ type ServicePlan struct {
 	BuildReason string        `json:"build_reason,omitempty"`
 	Port        int           `json:"port,omitempty"`
 	Ports       []PortMapping `json:"ports,omitempty"`
-	Command     []string      `json:"command,omitempty"`
-	Entrypoint  []string      `json:"entrypoint,omitempty"`
-	HealthPath  string        `json:"health_path,omitempty"`
-	Env         []EnvVar      `json:"env,omitempty"`
-	Volumes     []VolumeMount `json:"volumes,omitempty"`
-	Restart     string        `json:"restart,omitempty"`
-	MemoryBytes int64         `json:"memory_bytes,omitempty"`
-	NanoCPUs    int64         `json:"nano_cpus,omitempty"`
+	// HostPort and PublishedPorts are what a single app create must send to honour Ports.
+	HostPort       int                  `json:"host_port,omitempty"`
+	PublishedPorts []spec.PublishedPort `json:"published_ports,omitempty"`
+	// publishedTCP is x-levelrail-published-ports for the Compose path.
+	publishedTCP []int
+	Command      []string      `json:"command,omitempty"`
+	Entrypoint   []string      `json:"entrypoint,omitempty"`
+	HealthPath   string        `json:"health_path,omitempty"`
+	Env          []EnvVar      `json:"env,omitempty"`
+	Volumes      []VolumeMount `json:"volumes,omitempty"`
+	Restart      string        `json:"restart,omitempty"`
+	MemoryBytes  int64         `json:"memory_bytes,omitempty"`
+	NanoCPUs     int64         `json:"nano_cpus,omitempty"`
 	// runtime holds compose keys for supported docker run tuning flags.
 	runtime map[string]any
 }

@@ -18,6 +18,7 @@ import { LazySourceFilterBar } from '../../cloudflareSource/lazy'
 import { useDnsZoneRecords } from '@/queries/dns'
 import type { DnsRecordSet } from '@/types/dns'
 import { RECORD_SEARCH_DEBOUNCE_MS } from './providers'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const GRID =
   'grid grid-cols-[minmax(0,2fr)_3.5rem_minmax(0,3fr)_auto] items-center gap-3 px-3 sm:grid-cols-[minmax(0,2fr)_3.5rem_4rem_minmax(0,3fr)_auto]'
@@ -114,7 +115,8 @@ export function ZoneRecords({
               key={`${r.name}|${r.type}|${r.set_identifier ?? ''}`}
               className={`${GRID} min-h-11 border-b border-border py-2 last:border-b-0`}
             >
-              <span className="truncate font-mono" title={r.name}>
+              <span className="truncate font-mono">
+                <ClipReveal text={r.name} />
                 {r.name}
               </span>
               <span className="font-mono">{r.type}</span>
@@ -126,7 +128,8 @@ export function ZoneRecords({
                   ? [t('records.alias', { target: r.alias.dns_name })]
                   : r.values
                 ).map((v) => (
-                  <span key={v} className="block truncate" title={v}>
+                  <span key={v} className="block truncate">
+                    <ClipReveal text={v} />
                     {v}
                   </span>
                 ))}

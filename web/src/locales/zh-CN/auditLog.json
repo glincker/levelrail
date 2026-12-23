@@ -79,7 +79,6 @@
     "dropped": "已丢弃",
     "queued": "已排队",
     "lastError": "最近错误",
-    "lastErrorAt": "于 {{time}}",
     "signingKey": "Signing key fingerprint",
     "keyId": "Key id {{id}}"
   },

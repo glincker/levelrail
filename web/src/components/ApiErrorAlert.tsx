@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { useTranslation } from 'react-i18next'
@@ -46,21 +47,15 @@ export function ApiErrorAlert({
   }
 
   function copyId(id: string) {
-    void navigator.clipboard
-      .writeText(id)
-      .then(() => {
-        setCopied(true)
-      })
-      .catch(() => undefined)
+    void copyText(id, () => {
+      setCopied(true)
+    })
   }
 
   function copyDetails() {
-    void navigator.clipboard
-      .writeText(errorReport(error, t('routeError.detailsHeader')))
-      .then(() => {
-        setDetailsCopied(true)
-      })
-      .catch(() => undefined)
+    void copyText(errorReport(error, t('routeError.detailsHeader')), () => {
+      setDetailsCopied(true)
+    })
   }
 
   if (isDemoFinalError(error)) return <DemoInstallState />

@@ -32,7 +32,7 @@ var openAPIExamples = map[string]openAPIExample{
 	},
 	"POST /api/v1/apps": {
 		RequestBody:  json.RawMessage(`{"name":"web","image":"ghcr.io/acme/web:latest","port":3000,"domains":["app.example.com"],"env":{"NODE_ENV":"production"},"replicas":1,"strategy":"rolling"}`),
-		ResponseBody: json.RawMessage(`{"name":"web","image":"ghcr.io/acme/web:latest","port":3000,"domains":["app.example.com"],"replicas":1,"strategy":"rolling"}`),
+		ResponseBody: json.RawMessage(`{"name":"web","image":"ghcr.io/acme/web:latest","port":3000,"domains":["app.example.com"],"replicas":1,"strategy":"rolling","deploy_attempt_id":"dep_abc123"}`),
 	},
 	"GET /api/v1/apps/{name}": {
 		ResponseBody: json.RawMessage(`{"name":"web","image":"ghcr.io/acme/web:latest","port":3000,"domains":["app.example.com"],"replicas":1,"strategy":"rolling"}`),

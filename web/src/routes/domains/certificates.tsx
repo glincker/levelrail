@@ -146,7 +146,7 @@ function HubTabs({
               className={cn(
                 'inline-flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 v === view
-                  ? 'border-primary text-foreground'
+                  ? 'border-state-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
@@ -289,7 +289,9 @@ function CertificatesHub() {
   const search = Route.useSearch()
   const view = search.view ?? 'domains'
   const navigate = Route.useNavigate()
-  const [dialog, setDialog] = useState<'upload' | 'import' | 'addCa' | null>(null)
+  const [dialog, setDialog] = useState<'upload' | 'import' | 'addCa' | null>(
+    null,
+  )
   const canDownload = useAbilities().can('read:sensitive')
   const setHealth = (h: HealthFilter | null) => {
     void navigate({

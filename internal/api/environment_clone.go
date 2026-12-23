@@ -56,7 +56,7 @@ import (
 // the POST request. See internal/api/promote.go's own
 // promotePreviewUnsnapshottedFields doc comment for the precedent this
 // follows: being careful about what crosses a tier boundary unprompted.
-const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Database attachments, app.yaml database env references, git build source, and node placement are not cloned either. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it."
+const environmentClonePreviewNote = "Domains are not copied by default: a domain can only ever belong to one service, so every cloned app starts with none unless you assign new ones, or set copy_domains with a domain_rewrite to copy every domain set under new hostnames. Host port pins are cleared for the same reason. Database attachments, app.yaml database env references, git build source, and node placement are not cloned either. Vault references and the registry credential follow the same rule. Secret values (per-app and environment-wide alike) are declared on the clone with no value set unless you opt in with copy_secret_values: true on the actual clone request; every declared secret otherwise behaves like a brand-new required secret until you set it."
 
 // environmentCloneUnclonedFields lists what a clone never carries over
 // regardless of flags, the read-only-preview counterpart to
@@ -284,7 +284,8 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		for _, svc := range source {
 			names = append(names, svc.Name)
 		}
-		if !rt.authorizeRefs(w, r, AbilityReadSensitive, notFoundAs(http.StatusForbidden, "copy_secret_values needs read:sensitive on every app in the environment"), appRefs(names)...) {
+		refs := append(appRefs(names), environmentRef(id))
+		if !rt.authorizeRefs(w, r, AbilityReadSensitive, notFoundAs(http.StatusForbidden, "copy_secret_values needs read:sensitive on the environment and every app in it"), refs...) {
 			return
 		}
 	}
@@ -325,10 +326,24 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "compose app name conflicts: "+strings.Join(stackConflicts, "; ")+"; choose another environment name")
 		return
 	}
+	// Deny rules on new names are checked before any write, for member and stack names alike.
+	for _, n := range newNames {
+		if !rt.refuseDeniedNewName(w, r, n) {
+			return
+		}
+	}
+	for _, cs := range stacks {
+		if !rt.refuseDeniedNewName(w, r, cs.appID) {
+			return
+		}
+	}
 	// Checked before anything is created so a refusal leaves no partial environment.
 	gate := make([]store.DesiredService, 0, len(source))
 	for _, svc := range source {
 		c := cloneDesiredService(svc, newNames[svc.Name], nil)
+		if !req.CopySecretValues {
+			stripCloneSecretRefs(&c)
+		}
 		c.ProjectID, c.EnvironmentID = env.ProjectID, ""
 		gate = append(gate, c)
 	}
@@ -424,7 +439,8 @@ func (rt *Router) appsInEnvironment(ctx context.Context, env store.Environment) 
 	}
 	out := make([]store.DesiredService, 0, len(all))
 	for _, s := range all {
-		if s.ProjectID == env.ProjectID {
+		// A canary clone is transient and its name is reserved, so it is never cloned.
+		if s.ProjectID == env.ProjectID && !store.IsCanaryService(s.Name) {
 			out = append(out, s)
 		}
 	}
@@ -531,11 +547,23 @@ func (rt *Router) cloneEnvironmentSharedEnv(ctx context.Context, sourceEnvID, ne
 // is called once by the caller after every app in the batch is done, not
 // once per app).
 func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, newName string, stack clonedStack, newEnvID string, domains []string, copySecretValues bool) (store.DesiredService, error) {
+	return rt.cloneOneAppScoped(ctx, source, newName, stack, newEnvID, domains, copySecretValues, false)
+}
+
+// cloneOneAppScoped is cloneOneApp; sameScope keeps the registry credential (sandboxes stay on the source's scope).
+func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredService, newName string, stack clonedStack, newEnvID string, domains []string, copySecretValues, sameScope bool) (store.DesiredService, error) {
 	// The caller holds lockAppName(newName), so a same-name delete cannot wipe the secrets copied below.
 	if err := rt.appNameFree(ctx, newName); err != nil {
 		return store.DesiredService{}, err
 	}
 	desired := cloneDesiredService(source, newName, domains)
+	if !copySecretValues {
+		if sameScope {
+			stripCloneVaultRefs(&desired)
+		} else {
+			stripCloneSecretRefs(&desired)
+		}
+	}
 	siblings := stack.siblings
 	if siblings == nil {
 		siblings = map[string]string{}
@@ -558,7 +586,11 @@ func (rt *Router) cloneOneApp(ctx context.Context, source store.DesiredService, 
 	}
 	// The project is assigned after the save; the hint checks the first claim against its team.
 	desired.ProjectID = source.ProjectID
-	if err := rt.apps.SaveDesiredService(ctx, desired); err != nil {
+	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, desired); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The name belongs to someone else's app now, so its repo claim is not ours to release.
+			return store.DesiredService{}, fmt.Errorf("save desired service: %w", errAppNameTaken)
+		}
 		rt.releaseImageRepoClaim(ctx, newName)
 		return store.DesiredService{}, fmt.Errorf("save desired service: %w", err)
 	}
@@ -660,6 +692,23 @@ func (rt *Router) copyScheduledTasks(ctx context.Context, sourceApp, newApp stri
 		}
 	}
 	return nil
+}
+
+// stripCloneSecretRefs drops what resolves to a secret without a value copy:
+// vault refs become declared-but-empty secrets and the registry credential is cleared.
+func stripCloneSecretRefs(d *store.DesiredService) {
+	stripCloneVaultRefs(d)
+	d.RegistryCredentialID = ""
+}
+
+// stripCloneVaultRefs is the vault half alone, for same-scope copies that must still pull private images.
+func stripCloneVaultRefs(d *store.DesiredService) {
+	for k := range d.VaultEnv {
+		if !slices.ContainsFunc(d.SecretEnv, func(r store.SecretEnvRef) bool { return r.Name == k }) {
+			d.SecretEnv = append(d.SecretEnv, store.SecretEnvRef{Name: k, Required: true})
+		}
+	}
+	d.VaultEnv = map[string]store.VaultEnvRef{}
 }
 
 // cloneDesiredService builds newName's own desired state from source:

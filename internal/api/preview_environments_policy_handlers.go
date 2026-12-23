@@ -59,8 +59,9 @@ func (rt *Router) handleListAllPreviews(w http.ResponseWriter, r *http.Request) 
 	}
 
 	liveTotal, livePerApp := countLivePreviews(all)
+	caps := rt.previewLimitsLive(ctx, store.PreviewAppSettings{})
 	out := previewsOverviewResource{
-		Limits:   previewLimitsResource{MaxPerApp: rt.previewLimits.MaxPerApp, MaxTotal: rt.previewLimits.MaxTotal, LiveTotal: liveTotal},
+		Limits:   previewLimitsResource{MaxPerApp: caps.MaxPerApp, MaxTotal: caps.MaxTotal, LiveTotal: liveTotal},
 		PerApp:   map[string]int{},
 		Previews: []previewEnvironmentResource{},
 	}
@@ -107,8 +108,10 @@ type previewPolicyResource struct {
 	GateBasicAuth    bool   `json:"gate_basic_auth"`
 	GateUsername     string `json:"gate_username"`
 	GatePasswordSet  bool   `json:"gate_password_set"`
-	AllowIndexing    bool   `json:"allow_indexing"`
-	MigrateCommand   string `json:"migrate_command"`
+	// GateGenerated says the password is the system generated one, so it can be revealed on request.
+	GateGenerated  bool   `json:"gate_generated"`
+	AllowIndexing  bool   `json:"allow_indexing"`
+	MigrateCommand string `json:"migrate_command"`
 	// MigrateTimeoutSeconds is the app's own bound (0 uses the platform default).
 	MigrateTimeoutSeconds          int    `json:"migrate_timeout_seconds"`
 	EffectiveMigrateTimeoutSeconds int    `json:"effective_migrate_timeout_seconds"`
@@ -124,6 +127,8 @@ type previewPolicyResource struct {
 	HeadInclude    []string `json:"head_include"`
 	HeadExclude    []string `json:"head_exclude"`
 	RequireLabels  []string `json:"require_labels"`
+	// GateKeptDomains lists preview hosts a change left alone because they have their own password.
+	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
 
 func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (previewPolicyResource, error) {
@@ -133,11 +138,12 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		return previewPolicyResource{}, err
 	}
 	liveTotal, perApp := countLivePreviews(all)
-	limits := rt.previewLimitsFor(s)
-	memory, cpu := previewResourceLimits(s)
-	gateSet := false
+	limits := rt.previewLimitsLive(ctx, s)
+	memory, cpu := previewResourceLimits(rt.withPreviewSizeProfile(ctx, s))
+	gateSet, gateGenerated := false, false
 	if rt.secrets != nil {
 		gateSet, _ = rt.secrets.Exists(ctx, previewGateSecretPrefix+appName, previewGateSecretKey)
+		gateGenerated = gateSet && rt.previewGatePasswordIsGenerated(ctx, appName)
 	}
 	return previewPolicyResource{
 		OnLimit: s.OnLimit, AllowForkPreviews: s.AllowForkPreviews, TTLHours: s.TTLHours,
@@ -149,7 +155,7 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		IdleSleepMinutes: s.IdleSleepMinutes, EffectiveIdleSleepMinutes: previewIdleSleepMinutes(s),
 		DatabaseStrategy: s.DatabaseStrategy, SeedDatabase: s.SeedDatabase, SeedMaskProfile: s.SeedMaskProfile,
 		SeedUnmasked: s.DatabaseStrategy == store.PreviewDatabaseStrategySeed && s.SeedMaskProfile == "", AllowForkSecrets: s.AllowForkSecrets,
-		GateBasicAuth: s.GateBasicAuth, GateUsername: s.GateUsername, GatePasswordSet: gateSet, AllowIndexing: s.AllowIndexing,
+		GateBasicAuth: s.GateBasicAuth, GateUsername: s.GateUsername, GatePasswordSet: gateSet, GateGenerated: gateGenerated, AllowIndexing: s.AllowIndexing,
 		MigrateCommand: s.MigrateCommand, MigrateTimeoutSeconds: s.MigrateTimeoutSeconds,
 		EffectiveMigrateTimeoutSeconds: int(previewMigrateTimeoutOr(s, rt.previewMigratePlatformTimeout(ctx)) / time.Second), ImageTagTemplate: s.ImageTagTemplate,
 		HostTemplate: s.HostTemplate, WildcardDomain: s.WildcardDomain,
@@ -161,7 +167,8 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 
 // handleGetPreviewPolicy handles GET /api/v1/apps/{name}/preview-policy.
 func (rt *Router) handleGetPreviewPolicy(w http.ResponseWriter, r *http.Request) {
-	res, err := rt.previewPolicyFor(r.Context(), r.PathValue("name"))
+	name := r.PathValue("name")
+	res, err := rt.previewPolicyFor(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: get preview policy", err)
 		return
@@ -275,6 +282,11 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: set preview policy: save", err)
 		return
 	}
+	kept, gerr := rt.applyPreviewGateHosts(ctx, name, req)
+	if gerr != nil {
+		rt.internalError(w, "api: set preview policy: update preview gates", gerr, slog.String("name", name))
+		return
+	}
 	rt.logger.Info("api: preview policy updated", slog.String("name", name), slog.String("on_limit", s.OnLimit),
 		slog.Bool("allow_fork_previews", s.AllowForkPreviews), slog.Int("ttl_hours", s.TTLHours))
 
@@ -283,7 +295,28 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: set preview policy: reload", err)
 		return
 	}
+	res.GateKeptDomains = kept
 	writeJSON(w, http.StatusOK, res)
+}
+
+// applyPreviewGateHosts brings preview hosts in line with the saved policy and returns those left alone
+// because they have their own password.
+func (rt *Router) applyPreviewGateHosts(ctx context.Context, name string, req setPreviewPolicyRequest) ([]string, error) {
+	var res gateResync
+	var err error
+	switch {
+	case req.GatePassword != nil && *req.GatePassword != "":
+		res, err = rt.setOperatorPreviewGatePassword(ctx, name, *req.GatePassword)
+	case req.GateUsername != nil && rt.secrets != nil:
+		res, err = rt.resyncPreviewGateUsername(ctx, name)
+	}
+	// Off runs on every explicit request, so a repeat retries what an earlier one could not remove.
+	if err != nil || req.GateBasicAuth == nil || *req.GateBasicAuth {
+		return res.kept, err
+	}
+	removed, kept, err := rt.removePreviewPasswordGates(ctx, name)
+	rt.applyAccessChange(ctx, removed...)
+	return kept, err
 }
 
 type approvePreviewRequest struct {
@@ -387,4 +420,10 @@ func (rt *Router) claimApprovedPreview(ctx context.Context, name string, prNumbe
 		return nil, http.StatusInternalServerError, "internal error"
 	}
 	return preview, 0, ""
+}
+
+// previewGatePasswordIsGenerated reports the marker only, never the value.
+func (rt *Router) previewGatePasswordIsGenerated(ctx context.Context, appName string) bool {
+	flag, err := rt.secrets.Resolve(ctx, previewGateSecretPrefix+appName, previewGateGeneratedKey)
+	return err == nil && flag == "1"
 }

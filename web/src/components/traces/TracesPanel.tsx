@@ -28,6 +28,7 @@ import {
   parseTracesSearch,
   type TracesSearch,
 } from '../../lib/tracesSearch'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SETUP_ID = 'tracing-setup'
 
@@ -191,6 +192,7 @@ export function TracesPanel({
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-foreground">
+                        <ClipReveal text={tr.root_name} />
                         {tr.root_name}
                       </span>
                       <span className="block text-xs text-muted-foreground">

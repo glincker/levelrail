@@ -90,6 +90,7 @@ import (
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
+	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/nodemaint"
@@ -120,6 +121,7 @@ import (
 	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/janitor"
+	"github.com/glincker/levelrail/internal/link"
 	"github.com/glincker/levelrail/internal/meshpath"
 	meshnet "github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/orphans"
@@ -186,6 +188,7 @@ type Router struct {
 
 	statusBuckets statusBucketCache
 	summaries     fleetSummaryCache
+	imageArchs    imageArchCache
 
 	logger                 *slog.Logger
 	brand                  *brand.Brand
@@ -212,6 +215,7 @@ type Router struct {
 	nodeProviderConns      NodeProviderConnectionStore // always set, connection metadata for node providers
 	nodeProvisions         NodeProvisionStore          // always set, same "core Store interface" shape as cloudflareDNS above
 	nodeProviderSecrets    NodeProviderSecrets         // nil is valid: POST /api/v1/node-providers and every node-providers/{provider}/... route return 501, same shape as cloudflareDNSSecrets above
+	readinessSummary       readinessSummaryCache       // last account readiness counts per provider, in memory only
 	nodeProviderCatalog    *providerCatalogCache       // always set (NewRouter constructs one unconditionally); purely in-memory, brief cache, see its own doc comment
 	providerCaps           providerCapCache            // zero value usable; in-memory permission probe cache and learned write results
 	oracleTestBase         string                      // plain HTTP fake endpoint for tests, empty in production
@@ -227,6 +231,7 @@ type Router struct {
 	envProtect             envProtection
 	egressDenials          EgressDenialReader
 	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
+	cloudPlugins           cloudPluginHost     // overrides plugins for provider lookups in tests
 	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
 	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go
 	cliConsole             *cliConsoleState    // web CLI console limits and config, see cli_console.go
@@ -320,6 +325,7 @@ type Router struct {
 	replicaPromoteDriver    ReplicaPromoteDriver  // nil answers a typed not-implemented error
 	localNodeID             string                // "" means "not mesh-enabled", set via WithLocalNodeID; the one node HostDiskCollector/HostMemoryCollector's readings are real for
 	meshZone                string                // "" means mesh DNS resolution is off, set via SetMeshZone; mirrors application.Controller's own meshZone, see GET /api/v1/apps/{name}/connections' own doc comment
+	meshDatabaseZone        string                // "" means cross-node database connections are off
 	readiness               ReadinessProbes
 	pendingStages           func() []string
 	meshSettings            meshSettingsState     // see mesh_settings.go
@@ -679,6 +685,7 @@ type Router struct {
 	backupTargets                BackupTargetStore               // always set, same "core Store interface" shape as certs/staticSites above: listing/getting/deleting a backup target needs no secrets configuration, only creating one does
 	storage                      *StorageDeps                    // nil is valid: /api/v1/storage and /api/v1/log-archive routes return 501
 	backupSecrets                BackupSecretsSetter             // nil is valid: POST /api/v1/backup-targets returns 501, same shape as secrets above
+	backupTargetKeyMu            sync.Mutex                      // orders borrowing, switching and retiring backup target keys
 	dataExport                   DataExportService               // nil is valid: export routes and GET /metrics return 501
 	cleanup                      *cleanup.Center                 // nil is valid: /api/v1/cleanup returns 501
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501
@@ -700,9 +707,14 @@ type Router struct {
 	hostFirewallSSHPorts         []int
 	exposure                     *exposure.Manager // nil is valid: /api/v1/firewall/exposure returns 501, see WithExposure
 	exposureStore                ExposureStore
-	exposureMu                   sync.Mutex            // orders trial, keep, confirm and remove on stored restrictions
-	lanProbes                    lanProbeCache         // recent open-network preview probes
-	nasScanBusy                  atomic.Bool           // one network scan at a time
+	exposureMu                   sync.Mutex    // orders trial, keep, confirm and remove on stored restrictions
+	lanProbes                    lanProbeCache // recent open-network preview probes
+	nasScanBusy                  atomic.Bool   // one network scan at a time
+	nasSNMP                      NASSNMPStore
+	networkDevices               NetworkDeviceStore
+	externalApps                 ExternalAppStore
+	networkDeviceDial            func(context.Context, string, string) (net.Conn, error)
+	nasDial                      synology.Dialer       // nil means a real SNMPv3 session
 	privateNetworks              *PrivateNetworkConfig // nil is valid: /api/v1/private-networks returns 501, see WithPrivateNetworks
 	dbAccess                     DatabaseAccessStore   // nil is valid: database users, temporary credentials and network controls return 501, see WithDatabaseAccess
 	dbRotationStore              dbrotate.Store        // nil is valid: database password rotation routes return 501, see WithDatabasePasswordRotation
@@ -803,6 +815,7 @@ type Router struct {
 	migrationProber              *datamigrate.Prober                                   // nil means the real network, set in tests
 	sleepPortWake                appsleep.PortWaker                                    // nil disables port wake in the sleep routes
 	napReclaimCheck              func() string                                         // nil reports nothing about nap reclaim
+	serverLinks                  *link.Connector                                       // nil answers that linking is unavailable
 	sleepActivity                SleepActivity                                         // nil falls back to the stored idle baseline
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases
@@ -969,6 +982,7 @@ type Router struct {
 	doctorDiskWarningBytes       int64                            // 0 means "use defaultDoctorDiskWarningBytes", set via WithDoctorDiskWarningBytes
 	ingressPortOwner             IngressPortOwner                 // nil is valid: GET /system/doctor's port checks can't tell this control plane's own ingress apart from another process, same "can't check further, don't guess" shape as dbPinger above
 	doctorHTTPPort               int                              // 0 means "use defaultDoctorHTTPPort (80)", set via WithDoctorIngressPorts
+	ingressHTTPSListenAddr       string                           // set via WithIngressListenAddr
 	ingressBoundPorts            func() (httpPort, httpsPort int) // live bound ports, set via WithIngressBoundPorts
 	certCacheReset               func(ctx context.Context) error  // set via WithCertCacheReset
 	certReset                    certResetGate
@@ -1181,7 +1195,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		deployAttempts:              s,
 		probeAttempts:               s,
 		databases:                   s,
-		auth:                        s,
+		auth:                        &memoAuthStore{AuthStore: s},
 		tokens:                      s,
 		nodes:                       s,
 		projects:                    s,
@@ -1213,6 +1227,9 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		backupTargets:               s,
 		registryCredentials:         s,
 		networkShares:               s,
+		nasSNMP:                     s,
+		networkDevices:              s,
+		externalApps:                s,
 		firewallRules:               s,
 		appStreams:                  s,
 		firewallRequiredPorts:       firewall.DefaultRequiredPorts,
@@ -1336,7 +1353,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		appVolumeMoves:              s,
 		policies:                    s,
 		invites:                     s,
-		roles:                       s,
+		roles:                       &memoRolesStore{RoleStore: s},
 		aiChat:                      s,
 		aiControl:                   s,
 		agents:                      s,

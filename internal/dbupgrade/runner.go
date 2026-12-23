@@ -2,6 +2,7 @@ package dbupgrade
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -101,6 +102,10 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 		if store.DBUpgradeTerminal(run.State) {
 			return nil
 		}
+		if reason := r.databaseChanged(ctx, run); reason != "" {
+			r.dropSnapshot(context.WithoutCancel(ctx), &run)
+			return r.finish(ctx, &run, store.DBUpgradeStateFailed, reason)
+		}
 		// A resumed health wait gets a full timeout: the reconciler may not
 		// have restarted the container yet after a control plane restart.
 		if first && run.State == store.DBUpgradeStateVerifying {
@@ -115,6 +120,24 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 			return err
 		}
 	}
+}
+
+// databaseChanged explains why a run must stop: its database is gone, or the
+// name now belongs to a database created after the run started.
+func (r *Runner) databaseChanged(ctx context.Context, run store.DBUpgradeRun) string {
+	db, err := r.Store.GetDesiredDatabase(ctx, run.DatabaseName)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		return "the database was deleted after this run started"
+	}
+	if err != nil || db == nil {
+		return ""
+	}
+	created, err1 := time.Parse(time.RFC3339, db.CreatedAt)
+	started, err2 := time.Parse(time.RFC3339, run.CreatedAt)
+	if err1 == nil && err2 == nil && started.Before(created) {
+		return "the database was deleted and created again after this run started"
+	}
+	return ""
 }
 
 func (r *Runner) step(ctx context.Context, run *store.DBUpgradeRun) error {

@@ -73,6 +73,7 @@ func (rt *Router) handlePreflightNew(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	body.NodeID = rt.canonicalNodeID(body.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(body.NodeID)) {
 		return
 	}

@@ -4,6 +4,16 @@ package eventtypes
 
 import "sort"
 
+// Node move and drain events.
+const (
+	MoveStarted    = "moves.started"
+	MoveFinished   = "moves.finished"
+	MoveRolledBack = "moves.rolled_back"
+	MoveCanceled   = "moves.canceled"
+	DrainStarted   = "drains.started"
+	DrainFinished  = "drains.finished"
+)
+
 // knownEventTypes seeds the UI picker; subscriptions also accept any
 // "family.*" prefix or exact type the platform emits.
 var knownEventTypes = []string{
@@ -21,6 +31,8 @@ var knownEventTypes = []string{
 	"iac.drift_detected", "iac.drift_cleared",
 	"cloudflare.drift",
 	"cert.renewed",
+	MoveStarted, MoveFinished, MoveRolledBack, MoveCanceled,
+	DrainStarted, DrainFinished,
 }
 
 // All lists the event types the platform emits today, sorted.

@@ -23,6 +23,11 @@ func TestChooseSetupLink(t *testing.T) {
 		{"ports not ours", func(i *SetupLinkInput) { i.IngressOwns = false }, "http://203.0.113.7:8080/login#setup=tok", false, "ufw allow 80,443"},
 		{"coexist", func(i *SetupLinkInput) { i.Coexist = true; i.IngressOwns = false }, "http://127.0.0.1:8080/login#setup=tok", false, "another proxy owns ports 80 and 443"},
 		{"no public ip", func(i *SetupLinkInput) { i.PublicIP = "" }, "http://127.0.0.1:8080/login#setup=tok", false, "no public IPv4"},
+		{"private bind", func(i *SetupLinkInput) { i.ListenHost, i.Cert = "192.168.1.20", CertReady }, "http://192.168.1.20:8080/login#setup=tok", false, ""},
+		{"public bind", func(i *SetupLinkInput) { i.ListenHost = "203.0.113.9" }, "http://203.0.113.9:8080/login#setup=tok", false, ""},
+		{"hostname bind", func(i *SetupLinkInput) { i.ListenHost = "nas.local" }, "http://nas.local:8080/login#setup=tok", false, ""},
+		{"loopback bind", func(i *SetupLinkInput) { i.ListenHost = "127.0.0.1" }, "http://127.0.0.1:8080/login#setup=tok", false, "ssh -L"},
+		{"container, address unknown", func(i *SetupLinkInput) { i.ListenHost, i.LANHost = "0.0.0.0", serverAddressPlaceholder }, "http://<server-address>:8080/login#setup=tok", false, ""},
 		{"no cert yet", func(*SetupLinkInput) {}, "http://203.0.113.7:8080/login#setup=tok", false, "https enable"},
 	}
 	for _, c := range cases {

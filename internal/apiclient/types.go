@@ -88,6 +88,12 @@ type AppTarget struct {
 	Namespace string `json:"namespace,omitempty"`
 }
 
+// ReplicaSpreadNote is why an app's replicas share one server, and the fix.
+type ReplicaSpreadNote struct {
+	Reason string `json:"reason"`
+	Fix    string `json:"fix,omitempty"`
+}
+
 // AppResource mirrors internal/api's appResource (apps.go). Field order
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
@@ -175,6 +181,8 @@ type AppResource struct {
 	// response-only, true when create left node_id unset and the server
 	// picked a non-local node for it via simple spread scheduling.
 	AutoPlaced bool `json:"auto_placed,omitempty"`
+	// DeployAttemptID is set by CreateApp only: the recorded first deploy.
+	DeployAttemptID string `json:"deploy_attempt_id,omitempty"`
 	// ProjectID mirrors internal/api's appResource.ProjectID:
 	// response-only, set via PUT /api/v1/apps/{name}/project.
 	ProjectID string `json:"project_id,omitempty"`
@@ -203,6 +211,8 @@ type AppResource struct {
 	// StrategyReason and MemoryFromTemplate mirror the GET app payload: why a template pinned the strategy, and whether the memory limit is the template's recommendation.
 	StrategyReason     string `json:"strategy_reason,omitempty"`
 	MemoryFromTemplate bool   `json:"memory_from_template,omitempty"`
+	// ReplicaSpread says why several replicas share one server (GET only).
+	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).
@@ -533,7 +543,13 @@ type DeployApprovalListResult struct {
 // RejectDeployApprovalRequest mirrors internal/api's
 // rejectDeployApprovalRequest (POST .../deploy-approvals/{id}/reject).
 type RejectDeployApprovalRequest struct {
-	Reason string `json:"reason,omitempty"`
+	Reason string       `json:"reason,omitempty"`
+	StepUp *StepUpProof `json:"step_up,omitempty"`
+}
+
+// ApproveDeployApprovalRequest is the optional body of POST .../approve.
+type ApproveDeployApprovalRequest struct {
+	StepUp *StepUpProof `json:"step_up,omitempty"`
 }
 
 // DeployApprovalDecisionResult mirrors internal/api's
@@ -773,6 +789,107 @@ type CloudflareTunnelResource struct {
 	// Subnet and Commands are set only while status is "degraded".
 	Subnet   string   `json:"subnet,omitempty"`
 	Commands []string `json:"commands,omitempty"`
+	// Services are the URLs to use for public hostnames on this install.
+	Services CloudflareTunnelServices `json:"services"`
+	// Problem is "firewall" or "origin" while degraded.
+	Problem string `json:"problem,omitempty"`
+	// DSM means firewall rules are set in the Synology control panel.
+	DSM bool `json:"dsm,omitempty"`
+}
+
+// CloudflareTunnelServices are the service URLs built from the real listeners.
+type CloudflareTunnelServices struct {
+	Dashboard string `json:"dashboard,omitempty"`
+	Apps      string `json:"apps"`
+}
+
+// CloudflareTunnelCheck is the answer of POST /api/v1/settings/cloudflare-tunnel/check.
+type CloudflareTunnelCheck struct {
+	Hostname   string `json:"hostname"`
+	Result     string `json:"result"`
+	StatusCode int    `json:"status_code,omitempty"`
+	Message    string `json:"message"`
+	// Service is the value to paste into the public hostname.
+	Service string `json:"service,omitempty"`
+}
+
+// CloudflareTunnelLoggedRoute is one route read from the connector log.
+type CloudflareTunnelLoggedRoute struct {
+	Hostname  string   `json:"hostname"`
+	Service   string   `json:"service"`
+	Path      string   `json:"path,omitempty"`
+	Error     string   `json:"error,omitempty"`
+	Suggested string   `json:"suggested,omitempty"`
+	Warnings  []string `json:"warnings,omitempty"`
+}
+
+// PublishAppRequest is the body of POST /api/v1/domains/publish.
+type PublishAppRequest struct {
+	AppID            string `json:"app_id"`
+	Hostname         string `json:"hostname"`
+	TunnelID         string `json:"tunnel_id,omitempty"`
+	DryRun           bool   `json:"dry_run"`
+	Overwrite        bool   `json:"overwrite"`
+	ReplaceConnector bool   `json:"replace_connector"`
+}
+
+// PublishAdvice is the suggested way to make an app public.
+type PublishAdvice struct {
+	Recommended string `json:"recommended"`
+	Reason      string `json:"reason"`
+}
+
+// PublishedHost is one hostname publishing set up for an app.
+type PublishedHost struct {
+	Hostname string `json:"hostname"`
+	AppID    string `json:"app_id"`
+	TunnelID string `json:"tunnel_id"`
+	Service  string `json:"service"`
+}
+
+// PublishApp is the answer of the publish and unpublish routes.
+type PublishApp struct {
+	Hostname     string                  `json:"hostname,omitempty"`
+	AppID        string                  `json:"app_id"`
+	Advice       PublishAdvice           `json:"advice"`
+	Manual       bool                    `json:"manual,omitempty"`
+	Service      string                  `json:"service"`
+	TunnelName   string                  `json:"tunnel_name,omitempty"`
+	DryRun       bool                    `json:"dry_run"`
+	Changes      []DashboardTunnelChange `json:"changes"`
+	NeedsConfirm []string                `json:"needs_confirm,omitempty"`
+	CheckResult  string                  `json:"check_result,omitempty"`
+}
+
+// DashboardTunnelRequest is the body of POST /api/v1/settings/dashboard-tunnel.
+type DashboardTunnelRequest struct {
+	Hostname           string `json:"hostname"`
+	TunnelID           string `json:"tunnel_id,omitempty"`
+	DryRun             bool   `json:"dry_run"`
+	Overwrite          bool   `json:"overwrite"`
+	ReplaceConnector   bool   `json:"replace_connector"`
+	AcceptPasskeyReset bool   `json:"accept_passkey_reset,omitempty"`
+}
+
+// DashboardTunnelChange is one planned or applied change.
+type DashboardTunnelChange struct {
+	ID     string `json:"id"`
+	Action string `json:"action"`
+	Detail string `json:"detail,omitempty"`
+}
+
+// DashboardTunnel is the answer of POST /api/v1/settings/dashboard-tunnel.
+type DashboardTunnel struct {
+	Hostname       string                  `json:"hostname"`
+	Service        string                  `json:"service"`
+	TunnelID       string                  `json:"tunnel_id,omitempty"`
+	TunnelName     string                  `json:"tunnel_name"`
+	DryRun         bool                    `json:"dry_run"`
+	Changes        []DashboardTunnelChange `json:"changes"`
+	NeedsConfirm   []string                `json:"needs_confirm,omitempty"`
+	URLSet         bool                    `json:"url_set,omitempty"`
+	CheckResult    string                  `json:"check_result,omitempty"`
+	PasskeyWarning string                  `json:"passkey_warning,omitempty"`
 }
 
 // CloudflareTunnelLogsResource is GET /api/v1/settings/cloudflare-tunnel/logs.
@@ -3942,6 +4059,12 @@ type OrphanedVolumeResource struct {
 	Name      string `json:"name"`
 	SizeBytes *int64 `json:"size_bytes,omitempty"`
 	CreatedAt string `json:"created_at,omitempty"`
+	// NodeID and NodeName are empty for the control plane's own server.
+	NodeID      string `json:"node_id,omitempty"`
+	NodeName    string `json:"node_name,omitempty"`
+	MovedFrom   string `json:"moved_from,omitempty"`
+	Unreachable bool   `json:"unreachable,omitempty"`
+	Unverified  bool   `json:"unverified,omitempty"`
 }
 
 // SystemVolumeResource mirrors internal/api's systemVolumeResource.
@@ -3972,6 +4095,8 @@ type DockerEventResource struct {
 // volume names to remove.
 type CleanupOrphanedVolumesRequest struct {
 	Names []string `json:"names"`
+	// NodeID is the server holding the names, empty for the control plane's own.
+	NodeID string `json:"node_id,omitempty"`
 }
 
 // CleanupOrphanedVolumesResult mirrors internal/api's
@@ -4404,16 +4529,17 @@ type NodeMetricsResource struct {
 // zero usage.
 type NodeResourceUsageResource struct {
 	// HostCPUBusyPercent and HostCPUStealPercent are nil when unknown.
-	HostCPUBusyPercent  *float64 `json:"host_cpu_busy_percent,omitempty"`
-	HostCPUStealPercent *float64 `json:"host_cpu_steal_percent,omitempty"`
-	NodeID              string   `json:"node_id"`
-	Name                string   `json:"name"`
-	IsLocal             bool     `json:"is_local"`
-	CPUPercent          *float64 `json:"cpu_percent,omitempty"`
-	MemoryUsageBytes    *float64 `json:"memory_usage_bytes,omitempty"`
-	MemoryTotalBytes    *float64 `json:"memory_total_bytes,omitempty"`
-	DiskUsedBytes       *float64 `json:"disk_used_bytes,omitempty"`
-	DiskTotalBytes      *float64 `json:"disk_total_bytes,omitempty"`
+	HostCPUBusyPercent   *float64 `json:"host_cpu_busy_percent,omitempty"`
+	HostCPUStealPercent  *float64 `json:"host_cpu_steal_percent,omitempty"`
+	NodeID               string   `json:"node_id"`
+	Name                 string   `json:"name"`
+	IsLocal              bool     `json:"is_local"`
+	CPUPercent           *float64 `json:"cpu_percent,omitempty"`
+	MemoryUsageBytes     *float64 `json:"memory_usage_bytes,omitempty"`
+	MemoryTotalBytes     *float64 `json:"memory_total_bytes,omitempty"`
+	MemoryAvailableBytes *float64 `json:"memory_available_bytes,omitempty"`
+	DiskUsedBytes        *float64 `json:"disk_used_bytes,omitempty"`
+	DiskTotalBytes       *float64 `json:"disk_total_bytes,omitempty"`
 
 	LevelrailMemoryBytes       *float64                `json:"levelrail_memory_bytes,omitempty"`
 	OtherContainersMemoryBytes *float64                `json:"other_containers_memory_bytes,omitempty"`

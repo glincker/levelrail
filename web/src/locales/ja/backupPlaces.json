@@ -1,0 +1,28 @@
+{
+  "title": "コピーの保存場所",
+  "hint": "データがあるサーバーと、最新のバックアップがあるすべての場所です。",
+  "dataOn": "データの場所",
+  "copiesLabel": "バックアップコピー",
+  "unknownServer": "サーバー不明",
+  "unknownTarget": "不明な保存先",
+  "noCopyYet": "バックアップコピーはまだありません",
+  "showAll": "{{total}} 件すべて表示",
+  "showLess": "表示を減らす",
+  "site": {
+    "same": "同じサーバー",
+    "otherServer": "別のサーバー",
+    "offsite": "オフサイト",
+    "unknown": "場所は不明"
+  },
+  "status": {
+    "pending": "待機中",
+    "copying": "コピー中",
+    "failed": "失敗"
+  },
+  "exposure": {
+    "noCopy": "コピーなし",
+    "onlyHere": "このサーバーのみ",
+    "onlyOne": "コピーは 1 つのみ",
+    "several": "2 か所以上"
+  }
+}

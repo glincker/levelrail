@@ -73,7 +73,18 @@ func (db *DB) SaveCloudflareHub(ctx context.Context, h CloudflareHub) error {
 
 // DeleteCloudflareHub removes the connection row; it is a no-op when none exists.
 func (db *DB) DeleteCloudflareHub(ctx context.Context) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM cloudflare_hub WHERE id = 1`); err != nil {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete cloudflare hub: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM cloudflare_hub WHERE id = 1`); err != nil {
+		return fmt.Errorf("store: delete cloudflare hub: %w", err)
+	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefCloudflareHub); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete cloudflare hub: %w", err)
 	}
 	return nil

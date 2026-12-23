@@ -8,13 +8,15 @@ import (
 	"os"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fielddesc"
 )
 
 // Unlike update, the access key and secret are required here.
 func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets create", "print the created backup target as JSON to stdout and nothing else", stderr)
-	var targetType string
+	var targetType, useConnection string
+	fs.StringVar(&useConnection, "use-connection", "", "take the key from this saved connection (its ref) instead of --access-key-id and --secret-access-key")
 	var trustNewHostKey, incremental bool
 	fs.BoolVar(&incremental, "incremental-volumes", false, "back up volumes as encrypted, deduplicated restic snapshots (S3, local, sftp with a key)")
 	fs.StringVar(&targetType, "type", "", "alias of --provider")
@@ -44,6 +46,11 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 		}
 		bucket = localPath
 	}
+	if useConnection != "" {
+		if msg := useConnectionProblem(provider, accessKeyID, secretAccessKey, privateKeyFile, passphrase, caBundleFile); msg != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("%s", msg))
+		}
+	}
 	if msg := backupTargetProviderProblem(provider, endpoint, region); msg != "" && name != "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", msg))
 	}
@@ -55,15 +62,25 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 			return reportError(stdout, stderr, jsonOut, newValidationError("sftp needs exactly one of --host-key (verified) or --trust-new-host-key (pin what the server shows now)"))
 		}
 	}
+	var skip []string
+	if useConnection != "" {
+		skip = []string{"access_key_id", "secret_access_key", "private_key"}
+	}
 	if msg := backupTargetDescriptorProblem(map[string]string{
 		"name": name, "provider": provider, "endpoint": endpoint, "region": region, "bucket": bucket,
 		"access_key_id": accessKeyID, "secret_access_key": secretAccessKey, "private_key": privateKeyFile,
 		"host_key": hostKey, "share_id": val("share"),
-	}, trustNewHostKey); msg != "" {
+	}, trustNewHostKey, skip...); msg != "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", msg))
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if useConnection != "" {
+		return createBackupTargetFromConnection(client, apiclient.ConnectionBackupTargetRequest{
+			Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket,
+			IncrementalVolumes: incremental, UseConnection: useConnection,
+		}, stdout, stderr, jsonOut, of)
+	}
 
 	caBundle := ""
 	if caBundleFile != "" {
@@ -109,6 +126,39 @@ func runBackupTargetsCreate(prog string, args []string, stdout, stderr io.Writer
 	return exitOK
 }
 
+// useConnectionProblem refuses mixing a saved connection with a key, or with a target that takes no S3 key.
+func useConnectionProblem(provider string, keyFlags ...string) string {
+	for _, v := range keyFlags {
+		if v != "" {
+			return "--use-connection cannot be combined with key flags: the key comes from the connection"
+		}
+	}
+	switch provider {
+	case "local", "webdav", "sftp", "share":
+		return "--use-connection works with the aws, r2 and custom providers only"
+	}
+	return ""
+}
+
+func createBackupTargetFromConnection(client *apiclient.Client, req apiclient.ConnectionBackupTargetRequest, stdout, stderr io.Writer, jsonOut bool, of outputFlags) int {
+	created, err := client.CreateBackupTargetFromConnection(context.Background(), req)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create backup target %q: %w", req.Name, err))
+	}
+	for _, warning := range created.Warnings {
+		if warning == "full_account_key" {
+			_, _ = fmt.Fprintln(stderr, "warning: this connection's key reaches every bucket in the account, not only this one")
+		}
+	}
+	if err := renderResult(stdout, of.Format, of.Query, created, func() {
+		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s, provider %s) connected with the key of %s\n", created.Name, created.ID, created.Provider, req.UseConnection)
+	}); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
+}
+
 // backupTargetProviderProblem mirrors the API's per-provider required fields
 // so a bad create fails before a request is sent.
 func backupTargetProviderProblem(provider, endpoint, region string) string {
@@ -139,6 +189,7 @@ func backupTargetProviderProblem(provider, endpoint, region string) string {
 func backupTargetsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]
+  %[1]s backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --use-connection REF [flags]
 
 Connects a new backup target.
 
@@ -151,6 +202,8 @@ Flags:
   --bucket string                 bucket name (required)
   --access-key-id string          access key id (required)
   --secret-access-key string      secret access key (required)
+  --use-connection string         take the key from this saved connection (its ref) instead of the two key flags
+                                  (aws, r2, custom; the target stores a reference, never a copy of the key)
   --ca-bundle-file string         PEM file of extra CA certificates to trust (webdav only)
   --host-key string               pinned SSH host key from scan-host-key (sftp; or use --trust-new-host-key)
   --trust-new-host-key            sftp: pin the key the server shows now and print it (explicit trust on first use)
@@ -223,7 +276,7 @@ func (j joinedFlag) Set(v string) error {
 
 // backupTargetDescriptorProblem runs the shared field registry and words the first problem
 // with the CLI flag name, so required and select errors match the API apart from the dashes.
-func backupTargetDescriptorProblem(values map[string]string, hostKeyTrusted bool) string {
+func backupTargetDescriptorProblem(values map[string]string, hostKeyTrusted bool, skip ...string) string {
 	res, ok := fielddesc.Get(fielddesc.BackupTarget)
 	if !ok {
 		return ""
@@ -236,7 +289,7 @@ func backupTargetDescriptorProblem(values map[string]string, hostKeyTrusted bool
 	if hostKeyTrusted && values["host_key"] == "" {
 		values["host_key"] = "pending"
 	}
-	problems := res.Validate(values)
+	problems := res.ValidateExcept(values, skip...)
 	if len(problems) == 0 {
 		return ""
 	}

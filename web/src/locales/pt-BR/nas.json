@@ -1,0 +1,96 @@
+{
+  "title": "NAS",
+  "description": "Saúde, compartilhamentos e backups.",
+  "connectNas": "Conectar NAS",
+  "hosts": "Hosts NAS",
+  "empty": "Nenhum NAS ainda. Conecte um ou adicione um compartilhamento de rede.",
+  "notConnected": "Saúde desconhecida. Conecte o SNMPv3 para ler.",
+  "notLoaded": "Não foi possível carregar.",
+  "checking": "Lendo o NAS...",
+  "checkedAt": "Lido às {{time}}",
+  "refresh": "Atualizar",
+  "edit": "Editar",
+  "readHealth": "Ler saúde",
+  "openDsm": "Abrir DSM",
+  "cancel": "Cancelar",
+  "level": {
+    "ok": "Saudável",
+    "unknown": "Desconhecido",
+    "warning": "Atenção",
+    "critical": "Crítico"
+  },
+  "verdict": {
+    "ok": "Tudo o que foi informado está normal.",
+    "unknown": "A saúde é desconhecida. Não presuma que está tudo bem.",
+    "warning": "Algo precisa de atenção.",
+    "critical": "Aja agora: os dados estão em risco."
+  },
+  "volumes": {
+    "title": "Volumes",
+    "none": "O NAS não retornou dados de volume.",
+    "free": "{{free}} livres de {{total}}",
+    "sizeUnknown": "tamanho desconhecido",
+    "used": "{{name}} com {{percent}}% de uso"
+  },
+  "shares": {
+    "title": "Compartilhamentos no Levelrail",
+    "none": "Nenhum compartilhamento registrado para este host.",
+    "manage": "Gerenciar"
+  },
+  "backups": {
+    "title": "Backups neste NAS"
+  },
+  "connect": {
+    "title": "Ler a saúde do NAS",
+    "subtitle": "SNMPv3, somente leitura. Não precisa entrar no DSM.",
+    "host": "Host",
+    "port": "Porta UDP",
+    "username": "Usuário SNMP",
+    "auth_password": "Senha de autenticação",
+    "auth_protocol": "Protocolo de autenticação",
+    "priv_password": "Senha de privacidade",
+    "priv_protocol": "Protocolo de privacidade",
+    "steps": "No DSM: Painel de controle, Terminal e SNMP, SNMP, ative o SNMPv3.",
+    "save": "Salvar",
+    "saving": "Salvando..."
+  },
+  "remove": {
+    "action": "Desconectar",
+    "title": "Parar de ler este NAS?",
+    "body": "As senhas SNMP salvas são apagadas. Compartilhamentos e backups permanecem."
+  },
+  "state": {
+    "normal": "Normal",
+    "initialized": "Inicializado",
+    "not_initialized": "Não inicializado",
+    "system_partition_failed": "Partição de sistema falhou",
+    "crashed": "Travado",
+    "warning": "Atenção",
+    "critical": "Crítico",
+    "failing": "Falhando",
+    "unknown": "Desconhecido",
+    "repairing": "Reparando",
+    "migrating": "Migrando",
+    "expanding": "Expandindo",
+    "deleting": "Excluindo",
+    "creating": "Criando",
+    "syncing": "Sincronizando",
+    "parity_checking": "Verificando paridade",
+    "assembling": "Montando conjunto",
+    "canceling": "Cancelando",
+    "degraded": "Degradado",
+    "data_scrubbing": "Limpando dados",
+    "deploying": "Implantando",
+    "undeploying": "Removendo",
+    "mounting_cache": "Montando cache",
+    "unmounting_cache": "Desmontando cache",
+    "expanding_unfinished_shr": "Expansão incompleta",
+    "converting_shr_to_pool": "Convertendo em pool",
+    "migrating_shr": "Migrando"
+  },
+  "bays": "Baias de disco",
+  "noReading": "Sem leitura",
+  "moreActions": "Mais ações",
+  "repairDsm": "Reparar no DSM",
+  "checkSettings": "Verificar configurações"
+}

@@ -1,0 +1,28 @@
+{
+  "open": "Просмотреть последние сутки",
+  "title": "История карты",
+  "live": "Сейчас",
+  "now": "Текущий момент",
+  "close": "Закрыть историю",
+  "slider": "Время за последние {{hours}} ч",
+  "loading": "Загрузка истории",
+  "error": "Не удалось загрузить историю",
+  "partial": "Более ранние события не показаны.",
+  "event": {
+    "deploy": "Развертывание {{app}}: {{detail}}",
+    "failed": "Сбой развертывания {{app}}: {{detail}}",
+    "alert": "Оповещение {{app}}: {{detail}}"
+  },
+  "inWindow_one": "{{count}} событие за период",
+  "inWindow_few": "{{count}} события за период",
+  "inWindow_many": "{{count}} событий за период",
+  "inWindow_other": "{{count}} события за период",
+  "deploys_one": "{{count}} развертывание",
+  "deploys_few": "{{count}} развертывания",
+  "deploys_many": "{{count}} развертываний",
+  "deploys_other": "{{count}} развертывания",
+  "failures_one": "{{count}} сбой",
+  "failures_few": "{{count}} сбоя",
+  "failures_many": "{{count}} сбоев",
+  "failures_other": "{{count}} сбоя"
+}

@@ -88,10 +88,7 @@
       "engine": "Ollama",
       "placement": "此主机",
       "status": "就绪",
-      "gpuName": "NVIDIA GPU",
       "vram": "24 GiB 显存",
-      "gpuLabel": "GPU 节点",
-      "modelLabel": "模型",
       "cacheLabel": "缓存的权重"
     }
   },
@@ -369,5 +366,36 @@
     "detachDescription": "应用在下次容器启动时将不再获得 {{model}} 的环境变量，其密钥会被吊销。",
     "detached": "模型已断开连接。",
     "detachFailed": "无法断开模型。"
+  },
+  "keyReveal": {
+    "title": "“{{name}}”的 API 密钥",
+    "description": "请立即复制此密钥。它不会再次显示；之后可以轮换以获取新密钥。",
+    "copy": "复制",
+    "keyCopied": "API 密钥已复制。",
+    "baseUrlCopied": "基础 URL 已复制。",
+    "tryIt": "试一试",
+    "baseUrl": "兼容 OpenAI 的基础 URL：",
+    "noHostname": "此模型还没有公共主机名。部署时设置域名，或将 APP_PUBLIC_HOST 设为公网 IP 即可免配置获得一个。",
+    "saved": "我已保存密钥"
+  },
+  "overview": {
+    "engine": "引擎",
+    "model": "模型",
+    "node": "节点",
+    "compute": "计算资源",
+    "gpu": "GPU",
+    "contextLength": "上下文长度",
+    "engineDefault": "引擎默认值",
+    "quantization": "量化",
+    "fromModel": "取自模型",
+    "endpoint": "端点",
+    "copy": "复制",
+    "copyEndpoint": "复制端点 URL",
+    "endpointCopied": "端点 URL 已复制。",
+    "copyCurl": "复制 curl 示例",
+    "curlCopied": "curl 示例已复制。",
+    "apiKeyHint": "将 API_KEY 设为此模型的某个密钥（“密钥”标签页）。",
+    "pending": "引擎可访问后将显示端点。",
+    "deployed": "部署于"
   }
 }

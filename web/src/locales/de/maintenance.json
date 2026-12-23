@@ -161,9 +161,5 @@
     "sectionLabel": "Stummschaltungen",
     "emptyTitle": "Keine aktiven Stummschaltungen",
     "emptyDescription": "Schalten Sie einen Alarm in seiner Zeile stumm oder erstellen Sie hier eine Stummschaltung für eine geplante Änderung."
-  },
-  "effects": {
-    "alertsSilenced": "Alarme zu Ausfall, DNS, Zertifikat und Anfragen stummgeschaltet",
-    "statusOngoing": "Statusseite: laufend"
   }
 }

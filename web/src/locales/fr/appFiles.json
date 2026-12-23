@@ -7,7 +7,6 @@
   "edit": "Modifier {{path}}",
   "delete": "Supprimer {{path}}",
   "redacted": "Masqué",
-  "secretBadge": "Secret",
   "size": "{{count}} octets",
   "loadError": "Impossible de charger les fichiers.",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "Aucun volume",
     "empty": "Les données écrites dans le conteneur sont perdues au redéploiement.",
-    "add": "Ajouter un volume"
+    "add": "Ajouter un volume",
+    "gauge": {
+      "barLabel": "Remplissage de {{name}}",
+      "used": "{{size}} utilisés",
+      "ofBudget": "{{percent}} % du budget",
+      "ofDisk": "{{percent}} % du disque du nœud",
+      "warn": "Se remplit",
+      "critical": "Presque plein",
+      "stale": "La dernière mesure est ancienne",
+      "unmeasured": "Pas encore mesuré"
+    },
+    "actions": {
+      "wipe": "Vider",
+      "wipeTitle": "Vider {{name}}",
+      "wipeDescription": "Supprime tous les fichiers de ce volume. L'app doit être arrêtée et les données sont irrécupérables sans sauvegarde.",
+      "wipeOtherNodes": "Seule la copie du nœud sur lequel cette app s'exécute est supprimée. Les copies restées sur d'autres nœuds où l'app a tourné auparavant ne sont pas supprimées.",
+      "wiping": "Suppression...",
+      "wiped": "{{name}} a été vidé",
+      "stepUp": "Confirmez votre mot de passe pour vider ce volume.",
+      "noLimit": "Les volumes locaux n'ont pas de limite de taille. Pour plus de place, vérifiez le disque libre du nœud (growth-check) ou déplacez les données vers un disque plus grand."
+    }
   }
 }

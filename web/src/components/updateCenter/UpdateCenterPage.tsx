@@ -1,9 +1,18 @@
 import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
-import { CircleAlertGlassIcon, RestoreGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleAlertGlassIcon,
+  CircleCheckGlassIcon,
+  RefreshCwGlassIcon,
+  RestoreGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
-import { SkeletonList } from '@/components/kit'
+import { Skeleton } from '@/components/ui/skeleton'
+import { TabPageHeader } from '@/components/ui/tab-page-header'
+import { HelpLink } from '@/components/HelpLink'
+import { formatRelative } from '@/components/kit/formatRelative'
 import { PageTemplate } from '../shell/PageTemplate'
 import {
   UPDATE_CLASSES,
@@ -88,72 +97,158 @@ function Filters({
   )
 }
 
+// Oldest class timestamp: the honest "last checked" for the whole page.
+function oldestCheck(data: UpdateCenter): string | undefined {
+  const stamps = data.classes.flatMap((c) =>
+    c.checked_at ? [c.checked_at] : [],
+  )
+  return stamps.length > 0
+    ? stamps.reduce((a, b) => (a < b ? a : b))
+    : undefined
+}
+
+// Mirrors the loaded filter row plus three class sections so nothing jumps.
+function UpdateCenterSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-hidden="true">
+      <Skeleton className="h-12 w-full max-w-md" />
+      <Card className="gap-0 py-0">
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="space-y-3 border-b p-4 last:border-b-0">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ))}
+      </Card>
+    </div>
+  )
+}
+
 export function UpdateCenterPage({ search, onSearchChange }: Props) {
   const { t } = useTranslation('updateCenter')
   const query = useUpdateCenter()
   const classes = query.data ? filterClasses(query.data.classes, search) : []
+  const filtered = Boolean(search.class ?? search.risk)
+  const checkedAt = query.data ? oldestCheck(query.data) : undefined
+  const allClear =
+    !filtered && query.data !== undefined && query.data.unknown_total === 0
+  // aria-disabled keeps keyboard focus on the button while it refreshes.
+  const checkNow = () => {
+    if (query.isFetching) return
+    void query.refetch()
+  }
 
   return (
-    <PageTemplate title={t('title')} description={t('subtitle')} width="wide">
-      {query.isPending ? (
-        <SkeletonList rows={6} />
-      ) : query.isError ? (
-        <EmptyState
-          icon={
-            <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-          }
-          title={t('error.title')}
-          description={query.error.message}
-          action={
+    <PageTemplate
+      title={t('title')}
+      banner={
+        <TabPageHeader
+          icon={<RestoreGlassIcon size="1.4em" />}
+          title={t('title')}
+          description={t('subtitle')}
+          actions={
             <Button
-              variant="outline"
               size="sm"
-              onClick={() => {
-                void query.refetch()
-              }}
+              aria-disabled={query.isFetching}
+              aria-busy={query.isFetching}
+              onClick={checkNow}
             >
-              {t('error.retry')}
+              <RefreshCwGlassIcon
+                size="1.4em"
+                aria-hidden="true"
+                className="motion-safe:data-[busy=true]:animate-spin"
+                data-busy={query.isFetching}
+              />
+              {query.isFetching ? t('checking') : t('checkNow')}
             </Button>
           }
         />
-      ) : (
-        <div className="flex flex-col gap-4">
-          <Filters
-            data={query.data}
-            search={search}
-            onSearchChange={onSearchChange}
+      }
+    >
+      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+        {query.isPending ? (
+          <UpdateCenterSkeleton />
+        ) : query.isError ? (
+          <EmptyState
+            kind="error"
+            icon={<CircleAlertGlassIcon size="1.4em" />}
+            title={t('error.title')}
+            description={query.error.message}
+            action={
+              <Button variant="outline" size="sm" onClick={checkNow}>
+                {t('error.retry')}
+              </Button>
+            }
           />
-          {classes.length === 0 ? (
-            <EmptyState
-              compact
-              icon={<RestoreGlassIcon className="size-6" />}
-              title={t('empty.title')}
-              description={
-                query.data.unknown_total > 0
-                  ? t('empty.unchecked')
-                  : t('empty.description')
-              }
-              action={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    onSearchChange({})
-                  }}
-                >
-                  {t('empty.clear')}
-                </Button>
-              }
+        ) : (
+          <div className="flex flex-col gap-4">
+            <Filters
+              data={query.data}
+              search={search}
+              onSearchChange={onSearchChange}
             />
-          ) : (
-            <div className="overflow-hidden rounded-lg border bg-card">
-              {classes.map((c) => (
-                <UpdateClassSection key={c.class} data={c} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+            {classes.length === 0 ? (
+              <EmptyState
+                compact
+                icon={
+                  allClear ? (
+                    <CircleCheckGlassIcon className="size-6 text-tone-success" />
+                  ) : (
+                    <RestoreGlassIcon className="size-6" />
+                  )
+                }
+                title={allClear ? t('upToDate.title') : t('empty.title')}
+                description={
+                  allClear
+                    ? checkedAt
+                      ? t('upToDate.checked', {
+                          when: formatRelative(checkedAt),
+                        })
+                      : t('upToDate.description')
+                    : query.data.unknown_total > 0
+                      ? t('empty.unchecked')
+                      : t('empty.description')
+                }
+                action={
+                  filtered ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        onSearchChange({})
+                      }}
+                    >
+                      {t('empty.clear')}
+                    </Button>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-disabled={query.isFetching}
+                        onClick={checkNow}
+                      >
+                        {t('checkNow')}
+                      </Button>
+                      <HelpLink
+                        path="/update-center"
+                        label={t('learnMore')}
+                        variant="inline"
+                      />
+                    </div>
+                  )
+                }
+              />
+            ) : (
+              <Card className="gap-0 py-0">
+                {classes.map((c) => (
+                  <UpdateClassSection key={c.class} data={c} />
+                ))}
+              </Card>
+            )}
+          </div>
+        )}
+      </div>
     </PageTemplate>
   )
 }

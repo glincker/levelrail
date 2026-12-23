@@ -74,7 +74,7 @@ A database's Overview tab shows its connection details, resource usage, and the 
 
 ### Placement
 
-Omit `node_id` at creation to let the control plane pick a node, or pass it to choose one. To move an existing database, use `levelrail-cli databases set-node <name> <node-id>` (or `PUT /api/v1/databases/{name}/node`), and `databases clear-node <name>` to move it back to the local node. Placement is fleet-level infrastructure, so it needs the `root` ability.
+Omit `node_id` at creation to let the control plane pick a node, or pass it to choose one. To move an existing database, use `levelrail-cli databases set-node <name> <node-id>` (or `PUT /api/v1/databases/{name}/node`), and `databases clear-node <name>` to move it back to the local node. Placement is fleet-level infrastructure, so it needs the `root` ability. A restore waits up to `APP_RESTORE_READY_TIMEOUT` (default `3m`) for the server to answer. A move between CPU architectures uses a dump and restore: logins Levelrail made itself (the query console and read copy logins) do not block it and are recreated, while databases, users and roles you made do.
 
 ### What happens when you create a database
 

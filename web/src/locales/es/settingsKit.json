@@ -176,6 +176,7 @@
       "failing": "Fallando",
       "degraded": "Degradada",
       "healthy": "En buen estado",
+      "deploying": "Desplegando",
       "nodeOffline": "Nodo sin conexión",
       "notDeployed": "Sin desplegar",
       "reconciling": "Reconciliando",

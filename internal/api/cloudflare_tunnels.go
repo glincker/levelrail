@@ -237,6 +237,7 @@ func (rt *Router) handlePutCloudflareTunnelHostnames(w http.ResponseWriter, r *h
 		rt.cloudflareTunnelError(w, "api: cloudflare tunnel hostnames", err)
 		return
 	}
+	defer lockTunnelWrites()()
 	plan, err := tc.PlanHostnames(r.Context(), r.PathValue("id"), want, auto)
 	if err != nil {
 		rt.cloudflareTunnelError(w, "api: plan cloudflare tunnel hostnames", err)

@@ -19,6 +19,7 @@ import {
   type GoLiveStep,
 } from '../queries/goLive'
 import { formatDate } from '@/lib/formatDate'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 function StepIcon({ state }: { state: GoLiveStep['state'] }) {
   const cls = 'mt-0.5 size-4 shrink-0'
@@ -33,9 +34,10 @@ function StepIcon({ state }: { state: GoLiveStep['state'] }) {
       )
     case 'pending':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={`${cls} text-muted-foreground motion-safe:animate-spin`}
+          className={`${cls} text-muted-foreground lr-spin`}
           aria-hidden="true"
         />
       )
@@ -110,9 +112,12 @@ function ConnectProviderPrompt() {
 export function GoLiveSteps({
   result,
   dns,
+  hideOpenLink = false,
 }: {
   result: GoLiveResult
   dns?: DomainDnsResult
+  /** The caller already shows a primary open-site action for this domain. */
+  hideOpenLink?: boolean
 }) {
   const { t } = useTranslation('domains')
   const stepText = useStepText()
@@ -153,7 +158,7 @@ export function GoLiveSteps({
         <p className="text-xs text-destructive">{t('goLive.conflictHint')}</p>
       ) : null}
       {noProvider ? <ConnectProviderPrompt /> : null}
-      {result.state === 'live' && liveUrl ? (
+      {result.state === 'live' && liveUrl && !hideOpenLink ? (
         <a
           href={liveUrl}
           target="_blank"
@@ -174,11 +179,13 @@ export function GoLivePanel({
   domain,
   initial,
   dns,
+  hideOpenLink,
 }: {
   app: string
   domain: string
   initial?: GoLiveResult
   dns?: DomainDnsResult
+  hideOpenLink?: boolean
 }): ReactNode {
   const { t } = useTranslation('domains')
   const status = useGoLiveStatus(app, domain)
@@ -188,5 +195,5 @@ export function GoLivePanel({
       <p className="text-xs text-muted-foreground">{t('goLive.loading')}</p>
     )
   }
-  return <GoLiveSteps result={result} dns={dns} />
+  return <GoLiveSteps result={result} dns={dns} hideOpenLink={hideOpenLink} />
 }

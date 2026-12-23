@@ -163,6 +163,13 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Rollback {
+		if why := rt.rollbackNamedArch(r.Context(), name, req.Image); why != "" {
+			writeError(w, http.StatusConflict, why)
+			return
+		}
+	}
+
 	target := *existing
 	if req.Rollback {
 		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)
@@ -674,14 +681,14 @@ func (rt *Router) recordInstantDeployAttempt(ctx context.Context, svc store.Desi
 // image, a short reason so history never shows an unexplained blank. pre
 // holds trace steps measured before the attempt had an id (nil for none);
 // they are written to the new attempt together with its config step.
-func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.DesiredService, image, source string, res deploy.ImageResolution, pre *deploytrace.Tracer) {
+func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.DesiredService, image, source string, res deploy.ImageResolution, pre *deploytrace.Tracer) string {
 	// A client that disconnects must not leave the row running.
 	ctx = context.WithoutCancel(ctx)
 	serviceName := svc.Name
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		rt.logger.Error("api: record deploy attempt: mint id failed", slog.String("error", err.Error()), slog.String("name", serviceName))
-		return
+		return ""
 	}
 	digestReason, reason := describeResolution(res)
 	if reason == "" && source == store.DeployAttemptSourceImage {
@@ -696,14 +703,15 @@ func (rt *Router) recordResolvedDeployAttempt(ctx context.Context, svc store.Des
 		ImageDigest: res.Digest, DigestReason: digestReason, Reason: reason,
 	}); err != nil {
 		rt.logger.Error("api: record deploy attempt: save failed", slog.String("error", err.Error()), slog.String("attempt_id", id))
-		return
+		return ""
 	}
 	rt.traceInstantDeploy(ctx, id, svc, image, source, res, pre)
 	if err := rt.deployAttempts.FinishDeployAttempt(ctx, id, store.DeployAttemptStatusSucceeded, time.Now(), ""); err != nil {
 		rt.logger.Error("api: record deploy attempt: finish failed", slog.String("error", err.Error()), slog.String("attempt_id", id))
-		return
+		return id
 	}
 	rt.attestFinishedAttempt(ctx, id)
+	return id
 }
 
 // imageUpdateReviewLine summarises an automatic image update for review: the digest

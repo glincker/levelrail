@@ -4,6 +4,8 @@ import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import type { CloudflareHub } from '../../../queries/cloudflareHub'
 import TunnelsTab from './TunnelsTab'
 
+vi.mock('../../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const hub: CloudflareHub = {
@@ -97,16 +99,39 @@ describe('TunnelsTab', () => {
     renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
     fireEvent.click(await screen.findByText('Add tunnel'))
     fireEvent.click(await screen.findByText('Create'))
-    expect(
-      await screen.findByText('docker run cloudflared --token SECRET'),
-    ).toBeTruthy()
-    expect(screen.getByText(/Shown once/)).toBeTruthy()
+    expect(await screen.findByText(/Shown once/)).toBeTruthy()
+    expect(screen.queryByText(/levelrail SECRET/)).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Another machine' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Docker' }))
+    fireEvent.click(await screen.findByText('Reveal'))
+    expect(document.body.textContent).toContain('run --token SECRET')
     fireEvent.click(screen.getByText('Done'))
     await waitFor(() =>
-      expect(
-        screen.queryByText('docker run cloudflared --token SECRET'),
-      ).toBeNull(),
+      expect(screen.queryByRole('tab', { name: 'Another machine' })).toBeNull(),
     )
+  })
+
+  it('runs a tunnel on this server and confirms a replacement', async () => {
+    const bodies: string[] = []
+    stub((url, init) => {
+      if (url.endsWith('/t1/run'))
+        return json({
+          run: { docker: 'd', systemd: 's', levelrail: 'l' },
+        })
+      if (!url.endsWith('/local-connector')) return undefined
+      bodies.push(init?.body as string)
+      return bodies.length === 1
+        ? json({ error: 'connector_in_use', message: 'in use' }, 409)
+        : json({ tunnel_id: 't1', enabled: true })
+    })
+    renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Run command'))
+    fireEvent.click(await screen.findByText('Run on this server'))
+    fireEvent.click(await screen.findByText('Replace tunnel'))
+    expect(await screen.findByText(/now runs on this server/)).toBeTruthy()
+    expect(
+      bodies.map((b) => (JSON.parse(b) as { replace: boolean }).replace),
+    ).toEqual([false, true])
   })
 
   it('blocks delete while a connector is up, then forces through step-up', async () => {

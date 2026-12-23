@@ -19,7 +19,8 @@
     "sections": {
       "index": "Ir a una sección",
       "health": {
-        "title": "Estado"
+        "title": "Estado",
+        "empty": "No se informaron comprobaciones."
       },
       "platform": {
         "title": "Plataforma"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "Uso de disco",
-        "summary": "{{used}} de {{total}} usados"
+        "summary": "{{used}} de {{total}} usados",
+        "dataDir": "Directorio de datos",
+        "dataDirHint": "Donde residen las apps, las bases de datos y el estado del plano de control.",
+        "usedPercent": "{{used}} usados de {{total}} ({{percent}}%), {{free}} libres",
+        "unavailable": "Esta instancia no informa el uso de disco."
       },
       "docker": {
         "title": "Almacenamiento de Docker",
@@ -54,7 +59,13 @@
         "summary": "{{total}} usados, {{reclaimable}} recuperables",
         "keywords": "docker imágenes contenedores volúmenes caché compilación limpiar disco",
         "fallback": "Los detalles de uso no están disponibles, pero la limpieza sigue funcionando.",
-        "cleanup": "Limpiar Docker"
+        "cleanup": "Limpiar Docker",
+        "images": "Imágenes",
+        "containers": "Contenedores",
+        "volumes": "Volúmenes",
+        "buildCache": "Caché de compilación",
+        "reclaimable": "{{size}} recuperables",
+        "note": "Recuperable cuenta todo lo que Docker considera sin usar. Limpiar ahora es más prudente: conserva imágenes etiquetadas y volúmenes con nombre, así que puede liberar menos."
       },
       "branding": {
         "title": "Marca",
@@ -69,20 +80,104 @@
       "volumes": {
         "title": "Volúmenes huérfanos",
         "summary": "Volúmenes que ningún contenedor usa",
-        "description": "Volúmenes con nombre cuya aplicación o base de datos fue eliminada. \"Limpiar ahora\" de arriba nunca los toca; revíselos y elimínelos aquí."
+        "description": "Volúmenes con nombre cuya aplicación o base de datos fue eliminada. \"Limpiar ahora\" de arriba nunca los toca; revíselos y elimínelos aquí.",
+        "none": "No hay volúmenes huérfanos.",
+        "loadError": "No se pudieron cargar los volúmenes huérfanos."
       },
       "certificates": {
         "title": "Certificados",
         "none": "Aún no se han emitido certificados",
         "summary": "{{healthy}} de {{total}} en buen estado",
-        "attention": "{{count}} por caducar o caducados"
+        "attention": "{{count}} por caducar o caducados",
+        "manage": "Administrar",
+        "healthy": "En buen estado",
+        "expiringSoon": "Caduca pronto",
+        "expired": "Caducado",
+        "expiresOn": "Caduca el {{date}}",
+        "expiredOn": "Caducó el {{date}}"
       },
       "secrets": {
         "title": "Secretos y claves",
         "summary": "Clave maestra, claves de cifrado y vínculos de secretos",
-        "keywords": "secretos clave maestra rotar cifrado claves vínculos"
+        "keywords": "secretos clave maestra rotar cifrado claves vínculos",
+        "masterKey": "Clave maestra",
+        "masterKeyHint": "Rota la clave que cifra todos los secretos guardados.",
+        "masterKeyGuide": "Guía de rotación de la clave maestra",
+        "binding": "Vinculación de secretos",
+        "bindingHint": "Los valores vinculados solo se descifran para la app y la clave donde se definieron.",
+        "bindNow": "Vincular ahora",
+        "binding_busy": "Vinculando...",
+        "legacy": "{{total}} sin vincular",
+        "allBound": "Todos vinculados",
+        "boundOf": "{{bound}} de {{total}} valores secretos vinculados",
+        "bound": "Valores vinculados: {{rebound}}.",
+        "boundPartial": "Valores vinculados: {{rebound}}; sin poder vincular: {{failed}}."
+      },
+      "multiServer": {
+        "title": "Varios servidores",
+        "description": "Los ajustes que importan cuando usas más de un servidor.",
+        "summary_one": "{{count}} servidor añadido",
+        "summary_other": "{{count}} servidores añadidos",
+        "keywords": "varios servidores nodos agente dirección red privada malla fallo política mover copias",
+        "saved": "Guardado",
+        "fromEnv": "Definido por {{envVar}}",
+        "address": {
+          "title": "Dirección a la que llaman los servidores",
+          "description": "Host al que se conectan los agentes nuevos. Guardarlo vacío vuelve a {{envVar}}."
+        },
+        "network": {
+          "title": "Red privada",
+          "description": "Enlaces cifrados entre tus servidores.",
+          "on": "Activada",
+          "off": "Desactivada",
+          "checks": "Comprobaciones previas",
+          "blocked": "Este servidor aún no puede ejecutarla. Revisa las comprobaciones previas.",
+          "restart": "Reinicia el plano de control para aplicar.",
+          "enableTitle": "¿Activar la red privada?",
+          "disableTitle": "¿Desactivar la red privada?",
+          "enableBody": "Se inicia tras reiniciar el plano de control.",
+          "disableBody_one": "{{count}} servidor añadido puede perder la conexión.",
+          "disableBody_other": "{{count}} servidores añadidos pueden perder la conexión.",
+          "enable": "Activar",
+          "disable": "Desactivar"
+        },
+        "failure": {
+          "title": "Cuando falla un servidor",
+          "description": "Qué pasa con las apps y bases de datos de un servidor que deja de responder.",
+          "server": "Servidor",
+          "mode": "Política de fallos",
+          "default": "Usar el valor predeterminado",
+          "defaultNow": "Ahora: {{mode}}. El valor predeterminado viene de {{envVar}} o del valor integrado.",
+          "noServers": "Añade primero un servidor",
+          "modes": {
+            "off": "No hacer nada",
+            "notify": "Avisarme",
+            "auto": "Mover automáticamente"
+          }
+        }
       }
-    }
+    },
+    "tabs": {
+      "label": "Grupos de ajustes",
+      "overview": "Resumen",
+      "preferences": "Preferencias",
+      "branding": "Marca",
+      "storage": "Almacenamiento",
+      "security": "Seguridad",
+      "attention": "requiere atención",
+      "unsaved": "cambios sin guardar"
+    },
+    "instance": {
+      "version": "Versión",
+      "releases": "Actualizaciones",
+      "dashboardUrl": "URL del panel",
+      "dashboardUrlHint": "La dirección pública de este panel.",
+      "unset": "Sin definir",
+      "change": "Cambiar",
+      "setUrl": "Definir URL",
+      "help": "Ayuda"
+    },
+    "loadError": "No se pudieron cargar estos ajustes."
   },
   "notificationsPage": {
     "sections": {

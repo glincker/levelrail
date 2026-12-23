@@ -34,7 +34,8 @@
     "Ask": "Not found?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Needs attention"
+    "Problems": "Needs attention",
+    "Best": "Pages and settings"
   },
   "kind": {
     "app": "Apps",
@@ -135,6 +136,9 @@
       "nav-backups": "Backup schedules and restore points for your data.",
       "nav-launch": "Open your apps with one tap.",
       "nav-assets": "Upload files to your own bucket, copy URLs and see what it costs.",
+      "nav-homelab": "Servers, NAS, network and backups of your home setup, problems first.",
+      "nav-server-links": "Link two servers, confirm the phrase, choose what each may see.",
+      "nav-nas": "NAS disk health, shares and backups.",
       "nav-pages": "Publish static sites: drop a folder, roll back, set domains and routes.",
       "nav-domains": "Domains, certificates and routing for your apps.",
       "nav-dns": "DNS zones and records.",
@@ -154,6 +158,7 @@
       "nav-usage": "Resource usage and cost per app.",
       "nav-costs": "Explore spend over time.",
       "nav-approvals": "Deploys waiting for sign-off.",
+      "nav-query": "Search logs, access requests and DNS lookups.",
       "nav-help": "Docs, shortcuts and support.",
       "nav-templates": "Catalog of ready-made services you can deploy in a few clicks.",
       "nav-variables": "Where shared variables live: organizations, projects and apps, with counts.",
@@ -166,6 +171,7 @@
       "nav-storage": "Disk use on your nodes: images, containers, volumes and build cache, with cleanup.",
       "nav-resources": "Every resource across your instance in one list.",
       "nav-fleet": "Audit apps for risky settings and see the start order.",
+      "nav-fleet-map": "Every project's apps and databases on all servers and clouds, on one map.",
       "nav-sandboxes": "Short-lived copies of an app or environment on a git ref.",
       "nav-oncall": "Who is on call now, rotations and overrides.",
       "nav-resource-advisor": "Right-sizing suggestions for CPU and memory.",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "Opens this tab of the Cloudflare hub.",
       "nav-hubs-cloudflare-registrar": "Opens this tab of the Cloudflare hub.",
       "settings-trusted-cas": "Manage the root CA certificates this server trusts.",
-      "settings-own-certificates": "Upload your own wildcard or internal CA certificates."
+      "settings-own-certificates": "Upload your own wildcard or internal CA certificates.",
+      "action-account-recovery": "Check and fix your ways back in if you are ever locked out."
     },
     "logs": "Logs",
     "deploys": "Deploys",
@@ -358,8 +365,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Canvas map"
+    },
+    "canvasPan": "Pan the map",
+    "canvasZoom": "Zoom in or out",
+    "canvasOpen": "Open the focused card",
+    "canvasClose": "Close the open panel",
+    "canvasLock": "Lock or unlock editing",
+    "canvasNudge": "Nudge the focused card (Shift for more)",
+    "canvasFind": "Find a node",
+    "keyArrows": "Arrows"
   },
   "viewMode": {
     "canvas": "See in canvas mode",
@@ -368,6 +384,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "Roll back {{name}}",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -382,5 +399,85 @@
     "open": "Open",
     "restart": "Restart app",
     "keywords": "problem issue alert error fix"
+  },
+  "nodeActions": {
+    "restart": "Restart {{name}}",
+    "redeploy": "Redeploy {{name}}",
+    "logs": "Open logs of {{name}}",
+    "copyUrl": "Copy the URL of {{name}}",
+    "classic": "Open {{name}} in Classic",
+    "copied": "URL copied."
+  },
+  "cloud": {
+    "keywords": "cloud provider hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Connect a cloud provider",
+    "addServer": "Add server",
+    "addServerKeywords": "new node create vps",
+    "budget": "Spend budget",
+    "budgetKeywords": "cost cap limit money spending",
+    "installPlugin": "Install a plugin",
+    "pluginKeywords": "marketplace extension add",
+    "pluginLocked": "Turn on Plugins in Beta features",
+    "builtin": "Cloud provider",
+    "installed": "Cloud provider plugin, installed",
+    "installable": "Cloud provider plugin, install from the marketplace",
+    "providerKeywords": "cloud provider server vps"
+  },
+  "crumb": {
+    "root": "Settings",
+    "area": "Settings › {{area}}"
+  },
+  "fallback": {
+    "docs": "Search the docs for \"{{term}}\"",
+    "settings": "Browse all settings"
+  },
+  "fields": {
+    "password": {
+      "label": "Password",
+      "keywords": "change reset login sign in"
+    },
+    "passkeys": {
+      "label": "Passkeys",
+      "keywords": "passkey webauthn touch id face id security key"
+    },
+    "two-factor": {
+      "label": "Two-factor sign-in",
+      "keywords": "2fa mfa otp totp authenticator"
+    },
+    "sessions": {
+      "label": "Signed-in sessions",
+      "keywords": "devices logout sign out"
+    },
+    "theme": {
+      "label": "Theme and colors",
+      "keywords": "dark light mode color accent"
+    },
+    "text-size": {
+      "label": "Text size and font",
+      "keywords": "font size larger smaller"
+    },
+    "invite": {
+      "label": "Invite a user",
+      "keywords": "add member teammate"
+    },
+    "auto-updates": {
+      "label": "Automatic updates",
+      "keywords": "upgrade auto update"
+    },
+    "volumes": {
+      "label": "Unused volumes",
+      "keywords": "orphaned volume cleanup disk"
+    },
+    "secrets": {
+      "label": "Encryption keys",
+      "keywords": "secrets master key"
+    },
+    "areas": {
+      "account": "Account",
+      "appearance": "Appearance",
+      "users": "Users",
+      "updates": "Updates",
+      "general": "General"
+    }
   }
 }

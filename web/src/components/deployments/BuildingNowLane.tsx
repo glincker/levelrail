@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
@@ -6,6 +8,7 @@ import { headline, stepPercent } from '../../lib/deploymentPresentation'
 import { cancelReason } from '../../lib/deploymentReasons'
 import { DeploymentNote } from './DeploymentNote'
 import { StatusCell } from './DeploymentRow'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface BuildingNowLaneProps {
   rows: Deployment[]
@@ -20,50 +23,54 @@ export function BuildingNowLane({
   onOpen,
   onCancel,
 }: BuildingNowLaneProps) {
+  const { t } = useTranslation('deploys')
   return (
-    <section
-      aria-label="Building now"
-      className={cn('flex flex-col gap-2', rows.length === 0 && 'sr-only')}
+    <Card
+      role="region"
+      aria-label={t('lane.title')}
+      className={cn(
+        '@container gap-2 px-(--card-spacing)',
+        rows.length === 0 && 'sr-only',
+      )}
     >
       <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
-        Building now
+        {t('lane.title')}
       </h2>
       <div aria-live="polite" aria-atomic="false">
         <p className="sr-only">
           {rows.length === 0
-            ? 'No deployments in progress'
-            : `${String(rows.length)} deployments in progress`}
+            ? t('lane.none')
+            : t('lane.count', { count: rows.length })}
         </p>
         {rows.length > 0 && (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {rows.map((d) => {
               const pct = stepPercent(d)
               return (
                 <li
                   key={d.id}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-raised"
+                  className="flex min-w-0 flex-col gap-2 rounded-lg bg-muted/40 p-3"
                 >
                   <button
                     type="button"
                     onClick={() => {
                       onOpen(d.id)
                     }}
-                    className="flex min-w-0 flex-col gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    className="flex w-full min-w-0 flex-col gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-medium">
+                        <ClipReveal text={d.app} />
                         {d.app}
                       </span>
                       <StatusCell d={d} now={now} />
                     </span>
-                    <span
-                      className="truncate text-xs text-muted-foreground"
-                      title={headline(d)}
-                    >
+                    <span className="truncate text-xs text-muted-foreground">
+                      <ClipReveal text={headline(d)} />
                       {headline(d)}
                     </span>
                     {d.status === 'building' && pct !== null && (
-                      <Progress value={pct} aria-label="Step progress" />
+                      <Progress value={pct} aria-label={t('lane.progress')} />
                     )}
                   </button>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -81,7 +88,7 @@ export function BuildingNowLane({
                         onCancel(d)
                       }}
                     >
-                      Cancel
+                      {t('lane.cancel')}
                     </Button>
                   </div>
                 </li>
@@ -90,6 +97,6 @@ export function BuildingNowLane({
           </ul>
         )}
       </div>
-    </section>
+    </Card>
   )
 }

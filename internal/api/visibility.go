@@ -57,7 +57,7 @@ func (rt *Router) principalVisibility(ctx context.Context, principalType, princi
 		}
 		userID = rec.OwnerUserID
 	}
-	vis, err := db.UserVisibility(ctx, userID)
+	vis, err := cachedUserVisibility(ctx, db, userID)
 	if err != nil {
 		return store.Visibility{}, fmt.Errorf("api: visibility: %w", err)
 	}
@@ -241,14 +241,11 @@ func (rt *Router) loadOwners(ctx context.Context, s *resourceScope) error {
 
 // callerScope resolves the request's abilities, policies and scope once.
 func (rt *Router) callerScope(r *http.Request) (abilities []string, policies []store.Policy, scope *resourceScope, err error) {
-	principalType, principalID, abilities, err := rt.callerPrincipal(r)
+	c, err := rt.newRefCaller(r)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("resolve caller: %w", err)
+		return nil, nil, nil, err
 	}
-	policies, err = rt.policies.ListPoliciesForPrincipal(r.Context(), principalType, principalID)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("list caller policies: %w", err)
-	}
+	principalType, principalID, abilities, policies := c.principalType, c.principalID, c.abilities, c.policies
 	scope, err = rt.newResourceScope(r.Context(), principalType, principalID, policies)
 	if err != nil {
 		return nil, nil, nil, err

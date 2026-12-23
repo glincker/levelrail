@@ -122,6 +122,7 @@ function RulesTable({ rules }: Readonly<{ rules: StaticRule[] }>) {
       columns={columns}
       getRowId={(r) => r.source}
       ariaLabel={t('rules.label')}
+      flush
     />
   )
 }
@@ -175,6 +176,7 @@ function HeadersTable({ blocks }: Readonly<{ blocks: StaticHeaderBlock[] }>) {
       columns={columns}
       getRowId={(b) => b.source}
       ariaLabel={t('headers.label')}
+      flush
     />
   )
 }
@@ -227,14 +229,15 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
         </Alert>
       ) : null}
       <OptionsCard options={d.options} />
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle>{t('rules.title')}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
           {d.rules.length === 0 ? (
             <EmptyState
               compact
+              className="mx-(--card-spacing) mb-(--card-spacing)"
               icon={<SignpostGlassIcon className="size-6" />}
               title={t('rules.empty.title')}
               description={t('rules.empty.description')}
@@ -244,14 +247,15 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
           )}
         </CardContent>
       </Card>
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle>{t('headers.title')}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
           {d.headers.length === 0 ? (
             <EmptyState
               compact
+              className="mx-(--card-spacing) mb-(--card-spacing)"
               icon={<SignpostGlassIcon className="size-6" />}
               title={t('headers.empty.title')}
               description={t('headers.empty.description')}

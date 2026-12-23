@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +43,9 @@ import {
   type MobilePairingCode,
 } from '../../queries/mobileDevices'
 import { formatDateTime } from '@/lib/formatDate'
+import { PlatformMark } from '../../components/PlatformMark'
+import { usePlatformText } from '../../components/usePlatformText'
+import { platformFromParts } from '../../lib/clientPlatform'
 
 export const Route = createFileRoute('/settings/mobile-devices')({
   beforeLoad: ({ context: { queryClient }, location }) =>
@@ -65,7 +69,7 @@ function CopyRow({ value, label }: { value: string; label: string }) {
           size="sm"
           variant="outline"
           onClick={() => {
-            void navigator.clipboard.writeText(value).then(() => {
+            void copyText(value, () => {
               setCopied(true)
               setTimeout(() => setCopied(false), 2000)
             })
@@ -91,6 +95,7 @@ function MobileDevicesPage() {
   const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: devices = [], isLoading } = useMobileDevices()
   const revoke = useRevokeMobileDevice()
+  const platformText = usePlatformText()
   const [pairing, setPairing] = useState<MobilePairingCode | null>(null)
   const [target, setTarget] = useState<MobileDevice | null>(null)
   const onError = useCallback(
@@ -212,10 +217,12 @@ function MobileDevicesPage() {
                     {devices.map((d) => (
                       <DataListRow
                         key={d.id}
-                        leading={<SmartphoneGlassIcon className="size-5" />}
+                        leading={
+                          <PlatformMark os={platformFromParts(d.platform).os} />
+                        }
                         title={d.name}
                         subtitle={[
-                          d.platform,
+                          platformText(platformFromParts(d.platform)),
                           `${t('mobileDevices.colLastSeen')}: ${
                             d.last_seen_at
                               ? formatTime(d.last_seen_at)

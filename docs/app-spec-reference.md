@@ -404,14 +404,15 @@ Shell commands the reconciler runs inside the service's own container via the Do
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `preDeploy` | string | no | none | Runs once per deploy, before the new container's readiness probe and before any old container is removed. A nonzero exit blocks the deploy: the new container is rolled back and whatever was previously running keeps serving. |
-| `postDeploy` | string | no | none | Runs once per deploy, after the full replica set has cut over and any stale container has been removed. A nonzero exit is reported (`PostDeployHookFailed` reconcile condition) but never rolls back an already-successful cutover. |
+| `preDeploy` | string | no | none | Runs once per deploy, before the readiness probe and before any old container is removed. A nonzero exit blocks the deploy: the new container is rolled back and whatever was previously running keeps serving. |
+| `postDeploy` | string | no | none | Runs once per deploy, after the replica set has cut over and stale containers are removed. A nonzero exit is reported (`PostDeployHookFailed` reconcile condition) but never rolls back an already-successful cutover. |
 
 **Rules**
 
 - At least one of `preDeploy`/`postDeploy` must be set; an empty `hooks: {}` block is rejected.
-- With more than one replica, each hook runs once per deploy, against the first replica, not once per replica. A migration run per replica would be wrong.
-- The most recent outcome of each hook (exit code, captured output) is queryable via `GET /api/v1/apps/{name}/hook-runs`.
+- With more than one replica, each hook runs once per deploy, against the first replica, not once per replica.
+- The latest outcome of each hook (exit code, output) is queryable via `GET /api/v1/apps/{name}/hook-runs`.
+- A hook past the `deploy.hook_timeout` runtime setting (default 5m, 10s to 6h) counts as a nonzero exit.
 
 ### `Job` (an entry under `jobs`)
 
@@ -477,7 +478,7 @@ If Vault is unreachable, not configured, or the secret/field doesn't exist, the 
 | `engine` | string | yes | none | One of `postgres`, `redis`, `mysql`, `mongodb`, `mariadb`, `keydb`, `clickhouse`, `dragonfly`, `valkey`. |
 | `version` | string | no | none | For example `"16"`. |
 | `backup` | `Backup` | no | none | Backup schedule. |
-| `ephemeralInPreviews` | boolean | no | `false` | Provision a full, disposable database of its own for every pull-request preview, destroyed with the preview and with no restore path. Only meaningful once the app's git source has preview environments enabled; see [Git integrations](/git-integrations) and [Deploy previews](/deploy-previews). |
+| `ephemeralInPreviews` | boolean | no | `false` | Provision a full, disposable database of its own for every pull-request preview, destroyed with the preview and with no restore path. Only meaningful once the app's git source has preview environments enabled; see [Git integrations](/git-integrations) and [Preview environments](/preview-environments). |
 | `isolatedInPreviews` | boolean | no | `false` | Give each preview its own credential on the existing database (a Postgres role or a Redis ACL user scoped to its own key prefix) instead of a new instance. Postgres and Redis only. Ignored when `ephemeralInPreviews` is also set. |
 | `seedFrom` | string | no | `none` | With `ephemeralInPreviews`, `latest` restores the newest succeeded backup of the database with the same key as the preview's starting data, with fresh credentials (the source's secrets are never copied). `none` starts empty. With no backup, no restore runner, a different engine or too little free disk, the preview database starts empty and the preview status says why. |
 

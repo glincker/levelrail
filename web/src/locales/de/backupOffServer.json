@@ -1,0 +1,21 @@
+{
+  "restoreProof": {
+    "title": "Letzter Wiederherstellungsnachweis",
+    "headline": "{{count}} von {{total}} ohne aktuellen Wiederherstellungsnachweis",
+    "never": "Nie getestet",
+    "failed": "Fehlgeschlagen {{when}}",
+    "tested": "Getestet {{when}}",
+    "run": "Wiederherstellungstest starten",
+    "running": "Ein Wiederherstellungstest läuft bereits",
+    "seeAll": "Alle anzeigen",
+    "allFresh": "Alle Wiederherstellungstests sind aktuell"
+  },
+  "offServer": {
+    "title": "Wiederherstellungstests brauchen eine externe Kopie",
+    "body_one": "{{count}} Backup liegt nur auf diesem Server. Fügen Sie ein externes Ziel hinzu und sichern Sie dorthin.",
+    "body_other": "{{count}} Backups liegen nur auf diesem Server. Fügen Sie ein externes Ziel hinzu und sichern Sie dorthin.",
+    "add": "Externes Ziel hinzufügen",
+    "subtitle": "Wiederherstellungstests lesen Backups aus einem Speicher außerhalb dieses Servers zurück.",
+    "needed": "Externes Ziel nötig"
+  }
+}

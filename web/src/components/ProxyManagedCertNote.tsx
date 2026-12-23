@@ -13,7 +13,7 @@ export function ProxyManagedCertNote({
   certificate?: Pick<ProxyCertificate, 'issuer' | 'not_after'> | null
   compact?: boolean
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const date = certificate ? certExpiryDate(certificate.not_after) : ''
   let text = t('proxyManaged.unknown')
   if (certificate && date) {

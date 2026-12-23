@@ -8,6 +8,7 @@ import {
   PLATFORM_PAGE_PATH,
   type PlatformSettingId,
 } from '../../lib/platformSettingsIndex'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false
@@ -107,6 +108,7 @@ export function PlatformSettingsSearch() {
                       {title}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">
+                      <ClipReveal text={description} />
                       {description}
                     </span>
                   </span>

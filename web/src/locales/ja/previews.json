@@ -180,5 +180,28 @@
     "stopSuccess": "PR #{{number}} のプレビューを停止しました。",
     "wakeSuccess": "PR #{{number}} のプレビューを再開しています。",
     "error": "プレビューを更新できませんでした。"
+  },
+  "gate": {
+    "label": "プレビューのパスワード",
+    "generated": "自動生成",
+    "custom": "カスタムパスワードを設定済み",
+    "reveal": "表示",
+    "hide": "隠す",
+    "show": "表示",
+    "hideValue": "値を隠す",
+    "copy": "コピー",
+    "copied": "クリップボードにコピーしました。",
+    "rotate": "再生成",
+    "rotating": "再生成中...",
+    "needsReadSensitive": "表示には read:sensitive 権限が必要です。",
+    "needsWriteSensitive": "再生成には write:sensitive 権限が必要です。",
+    "rotateTitle": "プレビューのパスワードを再生成しますか?",
+    "rotateConsequenceUpdate": "実行中のプレビューには新しいパスワードがすぐに適用されます。",
+    "rotateConsequenceLinks": "古いリンクと保存済みのログインは使えなくなります。",
+    "rotated": "更新したプレビュー: {{count}}",
+    "failedDomains": "更新できなかったもの: {{domains}}",
+    "keptDomains": "次のドメインは独自のパスワードがあるため変更されていません: {{domains}}",
+    "revealError": "パスワードを表示できませんでした。",
+    "notGenerated": "表示できるのは自動生成されたパスワードのみです。"
   }
 }

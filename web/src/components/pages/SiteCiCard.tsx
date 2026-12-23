@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -12,6 +13,7 @@ import {
 } from '../../queries/pagesCiTokens'
 import { ciSnippets } from './ciSnippets'
 import { formatDate } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type Snippet = keyof ReturnType<typeof ciSnippets>
 
@@ -28,7 +30,7 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
   const error = create.error ?? revoke.error
 
   function copy(id: string, text: string) {
-    void navigator.clipboard.writeText(text).then(() => setCopied(id))
+    void copyText(text, () => setCopied(id))
   }
 
   return (
@@ -75,9 +77,11 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
       {shown ? (
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
-              {shown}
-            </code>
+            <TruncatedText
+              as="code"
+              text={shown}
+              className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs"
+            />
             <Button
               size="sm"
               variant="outline"

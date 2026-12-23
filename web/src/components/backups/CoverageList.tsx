@@ -13,6 +13,7 @@ import {
   rowKey,
   VIRTUALIZE_AFTER,
 } from './coverageHelpers'
+import { useDrillRefusedTargetIds } from './drillRefusal'
 
 const ROW_ESTIMATE_PX = 96
 
@@ -88,7 +89,8 @@ function Row({
   targets: CoverageTarget[]
   onNeedTarget: () => void
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation(['backups', 'backupOffServer'])
+  const refused = useDrillRefusedTargetIds().has(row.target_id ?? '')
   return (
     <li
       data-list-row
@@ -114,11 +116,13 @@ function Row({
         </dd>
         <dt>{t('coverage.lastDrill')}</dt>
         <dd className="text-foreground">
-          {row.last_drill_at && row.last_drill_status
-            ? t(`coverage.drill.${row.last_drill_status}`, {
-                date: formatDate(row.last_drill_at, '-'),
-              })
-            : t('health.never')}
+          {refused
+            ? t('backupOffServer:offServer.needed')
+            : row.last_drill_at && row.last_drill_status
+              ? t(`coverage.drill.${row.last_drill_status}`, {
+                  date: formatDate(row.last_drill_at, '-'),
+                })
+              : t('health.never')}
         </dd>
         <dt>{t('coverage.lastRestore')}</dt>
         <dd className="text-foreground">
@@ -203,6 +207,7 @@ export function CoverageList({
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <div
         ref={setListContainer}
+        id="coverage-list"
         className="overflow-hidden rounded-lg border border-border"
       >
         {rows.length > VIRTUALIZE_AFTER ? (

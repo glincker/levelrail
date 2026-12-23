@@ -14,6 +14,7 @@ import { useBackupCoverage } from '../../queries/backupCoverage'
 import { useGitSource } from '../../queries/gitSources'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Compact strip: the rest sit behind a disclosure so metrics stay in view.
 const VISIBLE_LIMIT = 2
@@ -96,7 +97,11 @@ export function RecommendedNextCard({
               key={r.id}
               className="flex flex-wrap items-center justify-between gap-2 py-1"
             >
-              <span className="min-w-0 truncate text-sm">{title}</span>
+              <TruncatedText
+                as="span"
+                text={title}
+                className="min-w-0 truncate text-sm"
+              />
               <span className="flex items-center gap-1">
                 <Button
                   size="xs"

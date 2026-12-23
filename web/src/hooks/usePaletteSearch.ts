@@ -85,12 +85,15 @@ export function usePaletteSearch(open: boolean) {
   }, [])
 
   const suggestData = suggest.data
+  // Hits for an earlier query must never be shown as answers to this one.
+  const stale = debounced !== serverQuery || Boolean(search.isPlaceholderData)
   return React.useMemo(
     () => ({
       chips,
       text,
       serverQuery,
       search,
+      stale,
       suggestions: Array.isArray(suggestData) ? suggestData : [],
       token,
       setInput,
@@ -105,6 +108,7 @@ export function usePaletteSearch(open: boolean) {
       text,
       serverQuery,
       search,
+      stale,
       suggestData,
       token,
       setInput,

@@ -228,8 +228,69 @@ func (rt *Router) handleIAMResources(w http.ResponseWriter, r *http.Request) {
 }
 
 // restrictIAMInventory narrows the picker to what the caller may see under
-// strict isolation.
+// strict isolation, then to a restricted caller's granted visibility.
 func (rt *Router) restrictIAMInventory(r *http.Request, inv *iamInventory) (*iamInventory, error) {
+	inv, err := rt.strictIAMInventory(r, inv)
+	if err != nil {
+		return nil, err
+	}
+	return rt.grantedIAMInventory(r, inv)
+}
+
+// grantedIAMInventory hides every name a granted-visibility caller holds no grant for,
+// the same answer the project list and resource reads give.
+func (rt *Router) grantedIAMInventory(r *http.Request, inv *iamInventory) (*iamInventory, error) {
+	vis, err := rt.requestVisibility(r)
+	if err != nil || !vis.Restricted {
+		return inv, err
+	}
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		return nil, err
+	}
+	var keepErr error
+	keep := func(names []string, ref func(string) resourceRef) []string {
+		out := names[:0:0]
+		for _, n := range names {
+			ok, err := rt.refAllowed(r.Context(), c, AbilityRead, ref(n))
+			if err != nil {
+				keepErr = err
+				return nil
+			}
+			if ok {
+				out = append(out, n)
+			}
+		}
+		return out
+	}
+	out := *inv
+	out.apps = keep(inv.apps, appRef)
+	out.databases = keep(inv.databases, databaseRef)
+	out.staticSites = keep(inv.staticSites, staticSiteRef)
+	if keepErr != nil {
+		return nil, keepErr
+	}
+	out.envs = inv.envs[:0:0]
+	for _, e := range inv.envs {
+		if !vis.EnvironmentIDs[e.ID] {
+			continue
+		}
+		// The grant alone is not enough: an IAM or team Deny on the environment still hides it.
+		ok, err := rt.refAllowed(r.Context(), c, AbilityRead, environmentRef(e.ID))
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			out.envs = append(out.envs, e)
+		}
+	}
+	if out.projects, err = rt.keepGrantedProjects(r.Context(), vis, inv.projects); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (rt *Router) strictIAMInventory(r *http.Request, inv *iamInventory) (*iamInventory, error) {
 	v, err := rt.strictViewFor(r)
 	if err != nil || v == nil {
 		return inv, err

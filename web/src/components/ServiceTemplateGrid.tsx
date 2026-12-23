@@ -38,6 +38,7 @@ import {
   useServiceTemplates,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // internal/catalog/catalog.go's current Category values. Unlisted or
 // future categories fall back to PackageIcon. Shared with the /templates
@@ -101,7 +102,7 @@ function TemplateCard({
       })
     : ''
   return (
-    <div className="flex h-full min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted">
+    <div className="flex h-full min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted">
       <Link
         to="/templates/$id"
         params={{ id: template.id }}
@@ -109,9 +110,10 @@ function TemplateCard({
         className="flex w-full min-w-0 items-start gap-2 rounded-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <TemplateLogoTile id={template.id} name={template.name} />
-        <span className="line-clamp-2 min-w-0 text-sm font-medium break-words text-foreground hover:underline">
-          {template.name}
-        </span>
+        <TruncatedText
+          text={template.name}
+          className="line-clamp-2 min-w-0 text-sm font-medium break-words text-foreground hover:underline"
+        />
       </Link>
       <button
         type="button"
@@ -258,7 +260,9 @@ export function ServiceTemplateGrid({
           ))}
           {filtered.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              {t('card.noMatch', { search })}
+              {templates.length === 0
+                ? t('marketplace.empty.catalogDescription')
+                : t('card.noMatch', { search })}
             </p>
           ) : null}
         </div>

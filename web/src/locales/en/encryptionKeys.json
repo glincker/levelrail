@@ -16,8 +16,7 @@
     "current": "Current",
     "rotate": "Rotate key",
     "rotateAll": "Rotate all keys",
-    "neverRotated": "Created {{date}}",
-    "rotatedOn": "Rotated {{date}}"
+    "neverRotated": "Created {{date}}"
   },
   "lastRun": {
     "title": "Last rotate all run",

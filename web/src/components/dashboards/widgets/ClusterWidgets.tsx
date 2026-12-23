@@ -13,6 +13,8 @@ import {
 } from '@/queries/clusterOverview'
 import { BigStat, Muted, WidgetSkeleton } from './parts'
 import { useClusterGate } from './clusterParts'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const NOT_READY_ROWS = 5
 const ROLLOUT_APPS = 8
@@ -99,10 +101,12 @@ export function ClusterNodesWidget() {
         <ul className="space-y-1 text-sm">
           {down.map((n) => (
             <li key={`${n.cluster}/${n.name}`} className="flex gap-2">
-              <span className="truncate">{n.name}</span>
-              <span className="truncate text-xs text-muted-foreground">
-                {n.cluster}
-              </span>
+              <TruncatedText as="span" text={n.name} className="truncate" />
+              <TruncatedText
+                as="span"
+                text={n.cluster}
+                className="truncate text-xs text-muted-foreground"
+              />
             </li>
           ))}
         </ul>
@@ -168,7 +172,10 @@ export function AppsOnClustersWidget() {
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <K8sMark />
-                <span className="truncate">{c.name}</span>
+                <span className="truncate">
+                  <ClipReveal text={c.name} />
+                  {c.name}
+                </span>
               </span>
               <span className="shrink-0 tabular-nums text-muted-foreground">
                 {d?.error

@@ -29,7 +29,7 @@ export function OracleSessionForm({
   label,
   onSaved,
 }: Readonly<{ label: string; onSaved: () => void }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeOracle'])
   const uid = useId()
   const [region, setRegion] = useState('')
   const [compartment, setCompartment] = useState('')
@@ -69,7 +69,7 @@ export function OracleSessionForm({
           setToken('')
           setKey('')
           toast.add({
-            title: t('oracle.session.saved', { provider: label }),
+            title: t('nodeOracle:session.saved', { provider: label }),
             type: 'success',
           })
           onSaved()
@@ -81,11 +81,11 @@ export function OracleSessionForm({
   return (
     <form onSubmit={submit} className="space-y-4" autoComplete="off">
       <p className="text-sm text-muted-foreground">
-        {t('oracle.session.intro')}
+        {t('nodeOracle:session.intro')}
       </p>
       <Field>
         <FieldLabel htmlFor={`${uid}-region`}>
-          {t('oracle.form.region')}
+          {t('nodeOracle:form.region')}
         </FieldLabel>
         <Input
           id={`${uid}-region`}
@@ -97,15 +97,17 @@ export function OracleSessionForm({
         />
       </Field>
       <Field>
-        <FieldLabel>{t('oracle.session.command')}</FieldLabel>
+        <FieldLabel>{t('nodeOracle:session.command')}</FieldLabel>
         <code className="block overflow-x-auto rounded-md border border-border bg-muted/40 p-2 font-mono text-xs">
           {ociSessionCommand(region)}
         </code>
-        <FieldDescription>{t('oracle.session.commandHelp')}</FieldDescription>
+        <FieldDescription>
+          {t('nodeOracle:session.commandHelp')}
+        </FieldDescription>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-compartment`}>
-          {t('oracle.form.compartment')}
+          {t('nodeOracle:form.compartment')}
         </FieldLabel>
         <Input
           id={`${uid}-compartment`}
@@ -118,7 +120,7 @@ export function OracleSessionForm({
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-profile`}>
-          {t('oracle.session.profile')}
+          {t('nodeOracle:session.profile')}
         </FieldLabel>
         <Textarea
           id={`${uid}-profile`}
@@ -129,11 +131,13 @@ export function OracleSessionForm({
           placeholder="tenancy=ocid1.tenancy.oc1...&#10;region=eu-frankfurt-1"
           className="font-mono text-xs"
         />
-        <FieldDescription>{t('oracle.session.profileHelp')}</FieldDescription>
+        <FieldDescription>
+          {t('nodeOracle:session.profileHelp')}
+        </FieldDescription>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-token`}>
-          {t('oracle.session.token')}
+          {t('nodeOracle:session.token')}
         </FieldLabel>
         <Textarea
           id={`${uid}-token`}
@@ -147,7 +151,7 @@ export function OracleSessionForm({
       </Field>
       <Field>
         <FieldLabel htmlFor={`${uid}-key`}>
-          {t('oracle.session.key')}
+          {t('nodeOracle:session.key')}
         </FieldLabel>
         <Textarea
           id={`${uid}-key`}
@@ -159,7 +163,7 @@ export function OracleSessionForm({
           placeholder="-----BEGIN PRIVATE KEY-----"
           className="font-mono text-xs"
         />
-        <FieldDescription>{t('oracle.session.keyHelp')}</FieldDescription>
+        <FieldDescription>{t('nodeOracle:session.keyHelp')}</FieldDescription>
       </Field>
 
       {check ? (
@@ -173,7 +177,7 @@ export function OracleSessionForm({
             <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
           )}
           <AlertDescription>
-            {t('oracle.session.expires', {
+            {t('nodeOracle:session.expires', {
               when: formatRelativeTime(check.expires_at),
             })}
           </AlertDescription>
@@ -189,8 +193,8 @@ export function OracleSessionForm({
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={!canSubmit || create.isPending}>
           {create.isPending
-            ? t('oracle.form.saving')
-            : t('oracle.session.connect')}
+            ? t('nodeOracle:form.saving')
+            : t('nodeOracle:session.connect')}
         </Button>
         <Button
           type="button"
@@ -199,8 +203,8 @@ export function OracleSessionForm({
           onClick={runCheck}
         >
           {importer.isPending
-            ? t('oracle.form.testing')
-            : t('oracle.session.check')}
+            ? t('nodeOracle:form.testing')
+            : t('nodeOracle:session.check')}
         </Button>
       </div>
     </form>

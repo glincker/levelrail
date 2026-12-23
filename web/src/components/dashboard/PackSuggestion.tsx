@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CARD_SURFACE } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import {
   dismissUpdate,
   isDismissed,
@@ -29,7 +31,12 @@ export function PackSuggestion({
   const hidden = useUpdateDismissed(first ? keyOf(first) : '')
   if (!first || hidden) return null
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-sm">
+    <div
+      className={cn(
+        CARD_SURFACE,
+        'flex items-center justify-between gap-2 px-3 py-1.5 text-sm',
+      )}
+    >
       <span>{t('template.suggest', { name: first.doc.name })}</span>
       <span className="flex items-center gap-1">
         <Button

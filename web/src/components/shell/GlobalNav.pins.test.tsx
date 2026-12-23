@@ -49,6 +49,8 @@ function renderNav() {
 describe('GlobalNav pins', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    // Desktop width: below 1100 the sidebar is a rail by design.
+    window.innerWidth = 1280
     window.matchMedia = vi.fn().mockReturnValue({
       matches: false,
       addEventListener: vi.fn(),
@@ -83,6 +85,34 @@ describe('GlobalNav pins', () => {
     renderNav()
     expect(screen.getAllByRole('button', { name: 'Pin Servers' })).toHaveLength(
       2,
+    )
+  })
+
+  it('opens every section on a short screen, without native tooltips', () => {
+    window.innerHeight = 500
+    renderNav()
+    const headers = screen
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-expanded'))
+    expect(headers.length).toBeGreaterThan(3)
+    for (const header of headers) {
+      expect(header).toHaveAttribute('aria-expanded', 'true')
+      expect(header).not.toHaveAttribute('title')
+    }
+    expect(screen.getByRole('link', { name: 'Servers' })).not.toHaveAttribute(
+      'title',
+    )
+  })
+
+  it('keeps a section the user collapsed closed on the next visit', async () => {
+    const user = userEvent.setup()
+    const first = renderNav()
+    await user.click(screen.getByRole('button', { name: 'Data' }))
+    first.unmount()
+    renderNav()
+    expect(screen.getByRole('button', { name: 'Data' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     )
   })
 })

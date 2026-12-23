@@ -7,7 +7,6 @@ import {
   EllipsisGlassIcon,
   KeyGlassIcon,
   LinkGlassIcon,
-  LoaderGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
   RocketGlassIcon,
@@ -23,7 +22,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useIsStaticSite } from '../../queries/staticSites'
 import { CloneAppDialog } from '../CloneAppDialog'
 import { DeleteAppDialog } from '../DeleteAppDialog'
-import { PromoteAppDialog } from '../PromoteAppDialog'
+import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { useOverviewActions } from '../overview/useOverviewActions'
 import { useAppInMaintenance } from '../../hooks/useAppInMaintenance'
 import {
@@ -41,6 +40,7 @@ import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
 import { ExportToGitDialog } from './ExportToGitDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // One primary action, Restart beside it, everything else behind the overflow
 // menu so Delete never carries the same visual weight as Deploy.
@@ -66,7 +66,7 @@ export function AppActionBar({
   const { t: tn } = useTranslation('newApp')
   const { t: tm } = useTranslation('maintenance')
   const inMaintenance = useAppInMaintenance(app.name)
-  const { t: ts } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsIac')
   const publishLockItem = usePublishLockMenuItem(app.name)
   const exportDialog = useIacExportDialog('app', app.name)
   const [importOpen, setImportOpen] = useState(false)
@@ -125,11 +125,7 @@ export function AppActionBar({
           onClick={actions.restart}
         >
           {actions.restarting || actions.slowRestart ? (
-            <LoaderGlassIcon
-              size="1.4em"
-              aria-hidden="true"
-              className="animate-spin motion-reduce:animate-none"
-            />
+            <LevelrailLoader size="row" decorative />
           ) : (
             <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
           )}
@@ -281,7 +277,7 @@ export function AppActionBar({
         name={app.name}
         control={{ open: importOpen, onOpenChange: setImportOpen }}
       />
-      <PromoteAppDialog
+      <LazyPromoteAppDialog
         appName={app.name}
         projectId={app.project_id}
         control={{

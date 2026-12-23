@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -161,7 +162,7 @@ type StatsSource interface {
 
 // CaddyAdminStats reads counters from Caddy's admin /reverse_proxy/upstreams.
 type CaddyAdminStats struct {
-	// Addr is the admin listen address, e.g. "localhost:2019".
+	// Addr is the admin listen address: "host:port" or "unix/<path>|<mode>".
 	Addr   string
 	Client *http.Client
 }
@@ -169,13 +170,25 @@ type CaddyAdminStats struct {
 // UpstreamStats implements StatsSource.
 func (c CaddyAdminStats) UpstreamStats(ctx context.Context) (map[string]Stats, error) {
 	if c.Addr == "" {
-		return nil, fmt.Errorf("loadbalancer: upstream stats unavailable, the ingress admin API is off or on an ephemeral port (APP_INGRESS_ADMIN_ADDR)")
+		return nil, fmt.Errorf("loadbalancer: upstream stats unavailable, the ingress admin API is off, see the server log and APP_INGRESS_ADMIN_ADDR")
 	}
 	client := c.Client
 	if client == nil {
 		client = &http.Client{Timeout: 3 * time.Second}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+c.Addr+"/reverse_proxy/upstreams", nil)
+	host := c.Addr
+	if rest, ok := strings.CutPrefix(c.Addr, "unix/"); ok {
+		host = "localhost"
+		path, _, _ := strings.Cut(rest, "|")
+		client = &http.Client{Timeout: client.Timeout, Transport: &http.Transport{
+			// The client lives for one call, so a kept connection would leak.
+			DisableKeepAlives: true,
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, "unix", path)
+			},
+		}}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+host+"/reverse_proxy/upstreams", nil)
 	if err != nil {
 		return nil, fmt.Errorf("loadbalancer: build stats request: %w", err)
 	}

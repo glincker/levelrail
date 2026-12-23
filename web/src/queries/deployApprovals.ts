@@ -19,6 +19,7 @@ import type {
 import { appKeys } from './apps'
 import { deployKeys } from './deploys'
 import { deployAttemptKeys } from './deployAttempts'
+import { EnvApiError } from './envProtection'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
 
@@ -135,12 +136,15 @@ async function decideDeployApproval(
     },
   )
   if (!res.ok) {
-    throw new ApiError(
+    // EnvApiError carries the refusal code so the step-up gate can match it.
+    const body = (await res.json().catch(() => null)) as {
+      error?: string
+      code?: string
+    } | null
+    throw new EnvApiError(
       res.status,
-      await readErrorMessage(
-        res,
-        `${verb} deploy approval failed: ${res.status}`,
-      ),
+      body?.error ?? `${verb} deploy approval failed: ${String(res.status)}`,
+      body?.code ?? '',
     )
   }
   return (await res.json()) as

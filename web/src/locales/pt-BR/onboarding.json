@@ -9,11 +9,6 @@
     "done": "concluída"
   },
   "steps": {
-    "welcome": {
-      "label": "Boas-vindas",
-      "title": "Bem-vindo ao Levelrail",
-      "description": "Você roda apps neste servidor. O Levelrail cuida deles."
-    },
     "usage": {
       "label": "Uso",
       "title": "Como você vai usar o Levelrail?",
@@ -34,28 +29,43 @@
       "title": "Tudo configurado",
       "description": "Suas escolhas foram salvas. Dois bons lugares para ir em seguida."
     },
-    "language": {
-      "description": "Escolha o idioma do painel. A página muda conforme você escolhe.",
-      "label": "Idioma",
-      "title": "Escolha seu idioma"
+    "server": {
+      "label": "Servidor",
+      "title": "Verificação do servidor",
+      "description": "O que o servidor precisa antes do primeiro app."
+    },
+    "address": {
+      "label": "Endereço",
+      "title": "Endereço e HTTPS",
+      "description": "Como as pessoas acessam seus apps."
+    },
+    "signin": {
+      "label": "Login",
+      "title": "Provedores de login",
+      "description": "Permita que sua equipe entre com um provedor de identidade."
+    },
+    "email": {
+      "label": "E-mail",
+      "title": "E-mail de saída",
+      "description": "Para convites, redefinições e alertas."
+    },
+    "backups": {
+      "label": "Backups",
+      "title": "Backups e alertas",
+      "description": "Para onde vão os backups e onde os problemas são avisados."
+    },
+    "tour": {
+      "label": "Tour",
+      "title": "Um tour rápido",
+      "description": "Onde encontrar as coisas."
     }
   },
   "footer": {
     "back": "Voltar",
     "skip": "Pular por enquanto",
     "continue": "Continuar",
-    "start": "Começar",
-    "finish": "Concluir"
-  },
-  "welcome": {
-    "deploy": "Faça deploy de apps a partir de um repositório, uma imagem ou um template.",
-    "protect": "O Levelrail configura o HTTPS, faz backups e avisa quando algo quebra.",
-    "time": "A configuração leva cerca de 5 minutos. Todas as etapas podem ser puladas.",
-    "tunnelHint": "Este painel não é público. No seu notebook, abra um túnel e depois acesse http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "Comando do túnel SSH",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
-    "dismiss": "Não mostrar isto novamente"
+    "finish": "Concluir",
+    "dismiss": "Não mostrar novamente"
   },
   "profile": {
     "section": "Perfil",
@@ -70,7 +80,6 @@
     "section": "Preferências"
   },
   "finish": {
-    "deploy": "Faça o deploy do seu primeiro app",
     "guide": "Siga o guia de configuração para HTTPS, backups e alertas",
     "open": "Abrir",
     "starter": {
@@ -81,7 +90,8 @@
     "starterLabel": "Inícios rápidos",
     "actionsLabel": "Experimente uma destas ações",
     "database": "Criar um banco de dados",
-    "agent": "Conectar sua ferramenta de IA"
+    "agent": "Conectar sua ferramenta de IA",
+    "source": "Conectar uma origem"
   },
   "card": {
     "title": "Configure seu painel",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "Não foi possível salvar seu progresso. Tente novamente.",
-    "transition": "Essa mudança não é permitida agora. Recarregue a página e tente novamente."
-  },
-  "language": {
-    "hint": "Pressione Enter para continuar. Você pode mudar isso a qualquer momento no cabeçalho ou em Configurações.",
-    "label": "Idioma"
+    "transition": "Essa mudança não é permitida agora. Recarregue a página e tente novamente.",
+    "step": "Não foi possível carregar esta etapa. Pule e configure depois em Configurações.",
+    "role": "Não foi possível verificar o papel da sua conta.",
+    "retry": "Tentar de novo"
   },
   "usage": {
     "later": "Você pode mudar depois em Configurações."
@@ -120,5 +129,73 @@
     "deploying": "Implantando...",
     "other": "Repositório Git, imagem ou importação",
     "error": "Não foi possível implantar o app de exemplo: {{message}}"
+  },
+  "first": {
+    "title": "Implante seu primeiro app",
+    "next": "Avançar",
+    "back": "Voltar",
+    "copy": "Copiar endereço",
+    "copied": "Endereço copiado",
+    "unknownError": "Algo deu errado",
+    "steps": {
+      "source": "Origem",
+      "domain": "Domínio",
+      "deploy": "Implantar"
+    },
+    "source": {
+      "title": "De onde vem o seu app?",
+      "kind": "Tipo de origem",
+      "template": "Modelo inicial",
+      "image": "Imagem Docker",
+      "git": "Repositório Git",
+      "templateHint": "Um pequeno servidor web que sobe em cerca de um minuto. Pode ser substituído a qualquer momento.",
+      "imageLabel": "Imagem",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "URL do repositório público",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Porta",
+      "name": "Nome do app"
+    },
+    "domain": {
+      "title": "Onde ele deve ficar?",
+      "label": "Domínio (opcional)",
+      "placeholder": "Deixe vazio para uma URL com porta",
+      "invalid": "Informe um domínio válido, por exemplo app.example.com",
+      "generated": "Gerado a partir do domínio de apps deste servidor. Edite ou limpe.",
+      "plain": "Nenhum domínio de apps está definido, então ele abrirá na porta deste servidor.",
+      "templateHint": "O modelo abre no endereço deste servidor. Você pode adicionar um domínio depois, no app."
+    },
+    "deploy": {
+      "title": "Pronto para implantar",
+      "summary": "{{name}} vai abrir em {{where}}.",
+      "portUrl": "a URL com porta deste servidor",
+      "cta": "Implantar",
+      "running": "Implantando...",
+      "retry": "Tentar novamente",
+      "failed": "Não foi possível iniciar a implantação: {{message}}"
+    }
+  },
+  "optional": "(opcional)",
+  "server": {
+    "checking": "Verificando o servidor...",
+    "failed": "A verificação não respondeu a tempo. Tente de novo.",
+    "allGood": "Todas as verificações passaram.",
+    "recheck": "Verificar de novo"
+  },
+  "address": {
+    "lan": "Você está em uma rede doméstica: os apps são acessíveis em {{host}} sem domínio.",
+    "tunnelHint": "Este painel não é público. No seu notebook, abra um túnel e depois acesse http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "Comando do túnel SSH",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "Armazenamento de backup salvo.",
+    "notify": "Adicione um canal para saber das falhas."
+  },
+  "tour": {
+    "apps": "Seus apps e bancos de dados estão na barra lateral.",
+    "search": "Pressione Cmd ou Ctrl e K para buscar ou ir a qualquer lugar.",
+    "help": "Ajuda e documentação ficam no rodapé da barra lateral."
   }
 }

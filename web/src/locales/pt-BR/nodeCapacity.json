@@ -1,0 +1,75 @@
+{
+  "title": "Capacidade",
+  "freeSpace": "Liberar espaço",
+  "waiting": "Aguardando a primeira leitura do host deste node.",
+  "noReading": "Sem leitura",
+  "freePct": "{{pct}}% livre",
+  "usedPct": "{{pct}}% usado",
+  "metrics": {
+    "disk": "Disco",
+    "inodes": "Inodes",
+    "memory": "Memória",
+    "swap": "Swap"
+  },
+  "levels": {
+    "warn": "Baixo",
+    "critical": "Crítico"
+  },
+  "blocked": "Novos builds e deploys neste node estão bloqueados: {{reason}}. A versão em execução continua atendendo. Libere espaço para desbloquear.",
+  "cleanupUnsupported": "Por enquanto, a limpeza só roda no node do plano de controle. Libere espaço diretamente neste node.",
+  "dialogTitle": "Liberar espaço",
+  "dialogBody": "Revise o que seria removido. Images de rollback e volumes nunca são excluídos.",
+  "scanning": "Analisando o node...",
+  "neverRemoved": "Nunca removido",
+  "more": "e mais {{count}}",
+  "cancel": "Cancelar",
+  "confirm": "Liberar {{size}}",
+  "freeing": "Liberando...",
+  "freed": "{{size}} liberados",
+  "classes": {
+    "dangling_images": {
+      "title": "Images pendentes (dangling)",
+      "hint": "Camadas de image sem tag que nenhum container usa."
+    },
+    "build_cache": {
+      "title": "Cache de build",
+      "hint": "Cache de build ocioso além do limite de idade ou acima do orçamento."
+    },
+    "stopped_containers": {
+      "title": "Containers parados",
+      "hint": "Containers encerrados que nenhum app ainda quer."
+    },
+    "rollback_images": {
+      "title": "Images mantidas para rollback",
+      "hint": "Images com tag que um rollback pode precisar."
+    },
+    "orphaned_volumes": {
+      "title": "Volumes órfãos",
+      "hint": "Exibidos apenas para revisão. Os volumes nunca são excluídos daqui."
+    }
+  },
+  "settings": "Limites e limpeza automática",
+  "settingsHint": "Deixe um campo vazio para usar o padrão do plano de controle. Os valores de disco, inodes e memória são porcentagem livre; o swap é porcentagem usada.",
+  "useDefault": "Padrão",
+  "fields": {
+    "diskWarn": "Aviso de disco (% livre)",
+    "diskCrit": "Disco crítico (% livre)",
+    "inodeWarn": "Aviso de inodes (% livre)",
+    "inodeCrit": "Inodes críticos (% livre)",
+    "memWarn": "Aviso de memória (% disponível)",
+    "memCrit": "Memória crítica (% disponível)",
+    "swapWarn": "Aviso de swap (% usado)",
+    "swapCrit": "Swap crítico (% usado)"
+  },
+  "autoClean": "Limpeza automática",
+  "autoCleanHint": "Quando este node estiver com pouco espaço, remove automaticamente images pendentes, cache de build ocioso e containers parados. Desativado por padrão.",
+  "save": "Salvar",
+  "saving": "Salvando...",
+  "saved": "Configurações de capacidade salvas",
+  "history": "Histórico de limpezas",
+  "noRuns": "Nenhuma limpeza ainda.",
+  "triggers": {
+    "manual": "manual",
+    "auto": "automática"
+  }
+}

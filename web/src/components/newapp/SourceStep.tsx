@@ -84,7 +84,10 @@ export function SourceStep({
   connectSlot,
   view,
   onView,
+  nodeId,
 }: {
+  /** Linked server, carried into template links. */
+  nodeId?: string
   /** URL-held choices; without them the step keeps its own state. */
   view?: { from?: ViewChoice; way?: MoreWay; q?: string }
   onView?: SetNewAppView
@@ -349,12 +352,13 @@ export function SourceStep({
           </section>
 
           {connectCard}
-          <PopularTemplatesRow />
+          <PopularTemplatesRow node={nodeId} />
         </div>
       ) : null}
 
       {choice === 'template' ? (
         <FeaturedTemplates
+          node={nodeId}
           {...(onView
             ? {
                 query: view?.q ?? '',

@@ -67,11 +67,12 @@ func (r *Resolver) Config(ctx context.Context, targetID string) (Config, store.B
 	}
 
 	key := store.BackupTargetSecretsKey(targetID)
-	accessKeyID, err := r.Secrets.Resolve(ctx, key, "access_key_id")
+	creds := r.creds()
+	accessKeyID, err := creds.Resolve(ctx, key, accessKeyIDKey)
 	if err != nil {
 		return Config{}, store.BackupTarget{}, fmt.Errorf("objectstore: resolve access key id for %q: %w", targetID, err)
 	}
-	secret, err := r.Secrets.Resolve(ctx, key, "secret_access_key")
+	secret, err := creds.Resolve(ctx, key, secretAccessKeyKey)
 	if err != nil {
 		return Config{}, store.BackupTarget{}, fmt.Errorf("objectstore: resolve secret access key for %q: %w", targetID, err)
 	}
@@ -86,6 +87,12 @@ func (r *Resolver) Config(ctx context.Context, targetID string) (Config, store.B
 		}
 	}
 	return cfg, target, nil
+}
+
+// creds follows saved connections when the store can read them.
+func (r *Resolver) creds() *StorageCreds {
+	conns, _ := r.Store.(ConnectionStore)
+	return &StorageCreds{Store: conns, Secrets: r.Secrets}
 }
 
 // builtinConfig is the one path allowed to reach a loopback endpoint, and only for rows the server wrote.

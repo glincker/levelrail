@@ -39,6 +39,10 @@ export interface BackupTarget {
   host_key?: string
   // Registered network share of a share target.
   share_id?: string
+  // True when the key comes from a saved connection instead of this target.
+  uses_connection?: boolean
+  // Names that connection; omitted for callers who may not read it.
+  connection_ref?: string
 }
 
 export interface BackupTargetEncryption {
@@ -70,6 +74,23 @@ export interface CreateBackupTargetRequest {
   host_key?: string
   // share only: id of a registered network share; bucket is the folder in it.
   share_id?: string
+  // Ref of a saved connection to take the key from; the key fields are then empty.
+  use_connection?: string
+}
+
+// A saved connection whose key can feed a new target. No secret is ever included.
+export interface ReusableConnection {
+  ref: string
+  label: string
+  owner_label: string
+  warnings: string[]
+  preselected: boolean
+}
+
+export interface CompatibleConnections {
+  mode: string
+  candidates: ReusableConnection[]
+  deep_link?: string
 }
 
 export interface SftpHostKeyScan {

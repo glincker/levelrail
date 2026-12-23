@@ -11,6 +11,7 @@
     "cardSecrets": "シークレットの値も含む",
     "cardSecretsCaption": "実際のシークレット値もコピーします。データなし。",
     "cardSecretsNone": "ここにはまだシークレットが宣言されていません。",
+    "secretsConsequence": "新しい環境には、すべてのシークレット値の実際のコピーが作られます。そのため、この環境を読める人は値も読めます。",
     "nameLabel": "新しい環境名",
     "namePlaceholder": "例: staging-eu",
     "loading": "プレビューを読み込み中...",

@@ -384,7 +384,7 @@ function AutoUpdatesBody({
     sentence = t('quick.onBlocked')
   }
   return (
-    <div>
+    <div className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]">
       <CardContent className="space-y-3">
         <div className="flex items-start gap-3">
           <Switch
@@ -467,7 +467,7 @@ export function AutoUpdatesCard() {
   const update = useQuery(updatesQueryOptions())
   if (policy.isError) {
     return (
-      <div>
+      <div className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]">
         <CardContent className="space-y-3">
           <ApiErrorAlert error={policy.error} />
           <Button
@@ -484,7 +484,10 @@ export function AutoUpdatesCard() {
   }
   if (!policy.data || !settings.data) {
     return (
-      <div aria-hidden="true">
+      <div
+        className="py-(--card-spacing) [--card-spacing:var(--glinr-card-pad)]"
+        aria-hidden="true"
+      >
         <CardContent>
           <div className="h-10 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
         </CardContent>

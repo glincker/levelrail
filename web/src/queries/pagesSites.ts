@@ -114,6 +114,35 @@ export async function addSiteDomain(
   return readSetup(res, 'add domain')
 }
 
+// PATCH remove (not a full app PUT) so the server also stops watching the name and drops the DNS records it created.
+export interface SiteDomainDnsResult {
+  domain: string
+  dns: string
+  message?: string
+}
+
+// Outcomes that mean a DNS record this site's domain used is still in place.
+const DNS_LEFT_BEHIND = new Set(['error', 'skipped', 'left_in_place'])
+
+export async function removeSiteDomain(
+  name: string,
+  domain: string,
+): Promise<SiteDomainDnsResult[]> {
+  const res = await fetch(`/api/v1/apps/${encodeURIComponent(name)}/domains`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ remove: [domain], remove_dns: true }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `remove domain failed: ${res.status}`),
+    )
+  }
+  const body = (await res.json()) as { dns_results?: SiteDomainDnsResult[] }
+  return (body.dns_results ?? []).filter((r) => DNS_LEFT_BEHIND.has(r.dns))
+}
+
 export async function fetchSiteDomainStatus(
   name: string,
   domain: string,

@@ -8,6 +8,7 @@ import { formatSize } from '../../../lib/format'
 import { useDynamoTables } from '../../../queries/databaseDynamo'
 import { ExplorerLoading, ExplorerReadError } from '../explorer/ExplorerStates'
 import { DynamoItems } from './DynamoItems'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export default function DynamoExplorer({
   databaseName,
@@ -72,7 +73,10 @@ export default function DynamoExplorer({
                     'bg-muted font-medium',
                 )}
               >
-                <span className="block truncate font-mono">{tb.TableName}</span>
+                <span className="block truncate font-mono">
+                  <ClipReveal text={tb.TableName} />
+                  {tb.TableName}
+                </span>
                 <span className="block truncate text-xs font-normal text-muted-foreground">
                   {t('viewer.dynamo.meta', {
                     count: tb.ItemCount ?? 0,

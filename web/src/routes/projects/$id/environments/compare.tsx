@@ -10,6 +10,7 @@ import {
   useEnvironmentCompare,
 } from '../../../../queries/environmentCompare'
 import { EnvironmentEnvCompareView } from '../../../../components/EnvironmentEnvCompareView'
+import { EnvironmentServiceDrift } from '../../../../components/EnvironmentServiceDrift'
 import { Breadcrumbs } from '../../../../components/Breadcrumbs'
 import {
   Select,
@@ -175,7 +176,16 @@ function EnvironmentCompareLoaded({
   b: string
 }) {
   const { data: compare } = useEnvironmentCompare(projectId, a, b)
-  return <EnvironmentEnvCompareView compare={compare} projectId={projectId} />
+  return (
+    <div className="space-y-4">
+      <EnvironmentServiceDrift
+        projectId={projectId}
+        a={compare.a.environment}
+        b={compare.b.environment}
+      />
+      <EnvironmentEnvCompareView compare={compare} projectId={projectId} />
+    </div>
+  )
 }
 
 function EnvironmentComparePagePending() {

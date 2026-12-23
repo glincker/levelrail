@@ -98,6 +98,7 @@ func NewRemoteRequest(req Request, cache CacheConfig) (RemoteRequest, error) {
 		NoCache:        req.NoCache,
 		Cache:          CacheConfig{RegistryRef: cache.ForApp(req.cacheID()).RegistryRef, RegistryInsecure: cache.RegistryInsecure},
 		Network:        req.Network,
+		Platform:       req.Platform,
 	}, nil
 }
 
@@ -146,6 +147,7 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 			DockerfilePath: dockerfilePath,
 			Tag:            req.Tag,
 			Target:         req.Target,
+			Platform:       req.Platform,
 			BuildArgs:      req.BuildArgs,
 			NoCache:        req.NoCache,
 			// The wire has no pull flag, so a fresh build on a node also refreshes its bases.
@@ -156,7 +158,7 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 	case RemoteKindRailpack:
 		// Railpack ignores cache config here exactly as BuildRailpack does
 		// locally: newRailpackSolveOpt wires no cache entries at all.
-		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Env: req.BuildArgs, Provider: req.RailpackProvider, Push: req.Push}, out, progress)
+		return c.solveRailpack(ctx, RailpackRequest{SourceDir: req.ContextDir, Tag: req.Tag, Network: req.Network, Platform: req.Platform, Env: req.BuildArgs, Provider: req.RailpackProvider, Push: req.Push}, out, progress)
 	default:
 		return nil, fmt.Errorf("build: dispatched build has an unrecognized kind %q", req.Kind)
 	}

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useRef, useState } from 'react'
 
 const COPIED_MS = 2000
@@ -26,11 +27,10 @@ export function useCopyText(value: string, onCopied?: () => void) {
   }
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(value)
+    if (await copyText(value)) {
       setState('copied')
       onCopied?.()
-    } catch {
+    } else {
       selectValue()
       setState('manual')
     }

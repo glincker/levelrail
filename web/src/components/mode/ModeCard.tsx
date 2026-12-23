@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { XGlassIcon } from '@thesvg/ui-react'
+import { HouseGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useApplyMode } from '@/hooks/useApplyMode'
 import { useAutoMode } from '@/hooks/useAutoMode'
@@ -13,13 +13,15 @@ import {
   modeCardView,
 } from '@/lib/modeDetect'
 import { UI_MODE_DISMISSED_STORAGE_KEY } from '@/lib/uiMode'
+import { cn } from '@/lib/utils'
 import { useStoredRaw, writeRaw } from '@/lib/usage/localStore'
 import { modeSuggestionQueryOptions } from '@/queries/modeSuggestion'
 import { serverUiModeQueryOptions } from '@/queries/uiModeSync'
+import { DockBubble } from '../dashboard/DockBubble'
 import { ModePicker } from './ModePicker'
 
 /** ModeCard offers the detected mode, or asks root where Levelrail runs; skipping or choosing hides it. */
-export function ModeCard() {
+export function ModeCard({ bubble = false }: { bubble?: boolean }) {
   const { t } = useTranslation('dashboard')
   const isRoot = useIsRoot()
   const { mode, dismissed, loaded } = useUiMode()
@@ -62,10 +64,13 @@ export function ModeCard() {
       })
     : ''
 
-  return (
+  const card = (
     <section
       aria-label={t('mode.title')}
-      className="space-y-2 rounded-lg border border-border bg-card p-3"
+      className={cn(
+        'space-y-2',
+        bubble ? 'p-1' : 'rounded-lg border border-border bg-card p-3',
+      )}
     >
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-semibold break-words text-foreground">
@@ -78,9 +83,16 @@ export function ModeCard() {
             if (view === 'applied') automatic.keep()
             else done()
           }}
-          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className={cn(
+            'rounded-full text-xs text-muted-foreground hover:bg-muted hover:text-foreground',
+            bubble ? 'px-2 py-1' : 'p-1',
+          )}
         >
-          <XGlassIcon aria-hidden className="size-4.5" />
+          {bubble ? (
+            t('mode.skip')
+          ) : (
+            <XGlassIcon aria-hidden className="size-4.5" />
+          )}
         </button>
       </div>
       {view === 'applied' && auto ? (
@@ -139,5 +151,15 @@ export function ModeCard() {
         <ModePicker current={null} detected={found} onDone={done} />
       )}
     </section>
+  )
+  if (!bubble) return card
+  return (
+    <DockBubble
+      label={t('mode.title')}
+      title={false}
+      icon={<HouseGlassIcon aria-hidden="true" />}
+    >
+      {card}
+    </DockBubble>
   )
 }

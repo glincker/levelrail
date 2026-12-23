@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assessDiskPressure } from './diskPressure'
+import { assessDiskPressure, diskFloors, diskLevel } from './diskPressure'
 
 const GB = 1024 ** 3
 const usage = {
@@ -30,5 +30,18 @@ describe('assessDiskPressure', () => {
 
   it('returns undefined with no disk data', () => {
     expect(assessDiskPressure({})).toBeUndefined()
+  })
+})
+
+describe('diskLevel', () => {
+  const floors = diskFloors([
+    { key: 'disk.low_free_mb', value: '2048' },
+    { key: 'disk.critical_free_mb', value: '512' },
+  ] as Parameters<typeof diskFloors>[0])
+
+  it('takes the worse of the size and percent floors', () => {
+    expect(diskLevel(1.7 * GB, 926 * GB, floors)).toBe('critical')
+    expect(diskLevel(1.5 * GB, 10 * GB, floors)).toBe('warning')
+    expect(diskLevel(50 * GB, 100 * GB, floors)).toBe('ok')
   })
 })

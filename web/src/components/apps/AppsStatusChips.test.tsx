@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppsStatusChips, ViewToggle } from './AppsStatusChips'
-import '../../i18n'
+import '@/test/appRowsI18n'
 
 const COUNTS = {
   running: 5,
@@ -72,5 +72,19 @@ describe('ViewToggle', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Card view' }))
     expect(onChange).toHaveBeenCalledWith('grid')
+  })
+})
+
+describe('AppsStatusChips focus', () => {
+  it('shows a visible focus ring on chips and view toggles', () => {
+    render(
+      <>
+        <AppsStatusChips counts={COUNTS} active={null} onChange={vi.fn()} />
+        <ViewToggle mode="table" onChange={vi.fn()} />
+      </>,
+    )
+    for (const btn of screen.getAllByRole('button')) {
+      expect(btn.className).toContain('focus-visible:ring-2')
+    }
   })
 })

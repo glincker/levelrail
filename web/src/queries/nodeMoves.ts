@@ -3,14 +3,18 @@
 // apps|databases/{name}/move|placement, mesh/connectivity).
 
 import {
+  QueryObserver,
   queryOptions,
   useMutation,
+  type QueryClient,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import type {
   MeshConnectivity,
+  MovePreview,
   NodeDrain,
+  NodeDrainPlan,
   NodeLabels,
   NodeMove,
   NodeMoveKind,
@@ -33,6 +37,8 @@ export const nodeMoveKeys = {
   forResource: (kind: NodeMoveKind, name: string) =>
     [...nodeMoveKeys.all, 'resource', kind, name] as const,
   drain: (id: string) => ['node-drains', id] as const,
+  drainPlan: (nodeId: string, targetNodeId: string) =>
+    [...nodeKeys.detail(nodeId), 'drain-plan', targetNodeId] as const,
   drains: (nodeId: string) => [...nodeKeys.detail(nodeId), 'drains'] as const,
   labels: (nodeId: string) => [...nodeKeys.detail(nodeId), 'labels'] as const,
   taints: (nodeId: string) => [...nodeKeys.detail(nodeId), 'taints'] as const,
@@ -77,6 +83,50 @@ export async function fetchNodeMove(id: string): Promise<NodeMove> {
   return (await res.json()) as NodeMove
 }
 
+export async function cancelNodeMove(id: string): Promise<NodeMove> {
+  const res = await fetch(
+    `/api/v1/node-moves/${encodeURIComponent(id)}/cancel`,
+    { method: 'POST' },
+  )
+  if (!res.ok) {
+    throw await failure(res, 'cancel move')
+  }
+  return (await res.json()) as NodeMove
+}
+
+export function useCancelNodeMove(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => cancelNodeMove(id),
+    onSuccess: (move) => {
+      queryClient.setQueryData(nodeMoveKeys.detail(move.id), move)
+    },
+    // A 409 means the move has passed the point of no return, so reload it.
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: nodeMoveKeys.detail(id),
+      })
+    },
+  })
+}
+
+export function useNodeMoveHistory() {
+  return useQuery({
+    queryKey: [...nodeMoveKeys.all, 'history'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/node-moves')
+      if (!res.ok) {
+        throw await failure(res, 'list moves')
+      }
+      return ((await res.json()) as NodeMove[] | null) ?? []
+    },
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.some((m) => m.status === 'running') ? POLL_MS : false,
+  })
+}
+
 export function useStartNodeMove(kind: NodeMoveKind, name: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -115,6 +165,81 @@ export function useNodeMove(id: string | null) {
   })
 }
 
+// Resolves once a started move ends, sharing the cache entry its card polls.
+export function waitForNodeMove(
+  client: QueryClient,
+  move: NodeMove,
+  signal: AbortSignal,
+): Promise<NodeMove> {
+  client.setQueryData(nodeMoveKeys.detail(move.id), move)
+  if (move.status !== 'running') return Promise.resolve(move)
+  return new Promise((resolve, reject) => {
+    const observer = new QueryObserver(client, {
+      queryKey: nodeMoveKeys.detail(move.id),
+      queryFn: () => fetchNodeMove(move.id),
+      refetchInterval: POLL_MS,
+    })
+    const stop = observer.subscribe(({ data }) => {
+      if (!data || data.status === 'running') return
+      stop()
+      resolve(data)
+    })
+    signal.addEventListener('abort', () => {
+      stop()
+      reject(new Error('aborted'))
+    })
+  })
+}
+
+export async function fetchMovePreview(
+  kind: NodeMoveKind,
+  name: string,
+  nodeId: string,
+): Promise<MovePreview> {
+  const query = new URLSearchParams({ node_id: nodeId }).toString()
+  const res = await fetch(`${resourcePath(kind, name)}/move/preview?${query}`)
+  if (!res.ok) {
+    throw await failure(res, 'preview move')
+  }
+  return (await res.json()) as MovePreview
+}
+
+// Never cached: a verdict is only worth showing while it is current.
+export function movePreviewQueryOptions(
+  kind: NodeMoveKind,
+  name: string,
+  nodeId: string,
+) {
+  return queryOptions({
+    queryKey: [...nodeMoveKeys.forResource(kind, name), 'preview', nodeId],
+    queryFn: () => fetchMovePreview(kind, name, nodeId),
+    enabled: nodeId !== '',
+    gcTime: 0,
+    retry: false,
+  })
+}
+
+export async function fetchRunningNodeMoves(): Promise<NodeMove[]> {
+  const res = await fetch('/api/v1/node-moves?status=running')
+  if (!res.ok) {
+    throw await failure(res, 'list moves')
+  }
+  return ((await res.json()) as NodeMove[] | null) ?? []
+}
+
+// Picks up moves already in flight; each is then polled by its own id.
+export function useRunningNodeMoves(enabled: boolean) {
+  return useQuery({
+    queryKey: [...nodeMoveKeys.all, 'running'],
+    queryFn: fetchRunningNodeMoves,
+    enabled,
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    gcTime: 0,
+  })
+}
+
 export async function startNodeDrain(
   nodeId: string,
   targetNodeId: string,
@@ -132,6 +257,36 @@ export async function startNodeDrain(
     throw await failure(res, 'drain node')
   }
   return (await res.json()) as NodeDrain
+}
+
+export async function fetchNodeDrainPlan(
+  nodeId: string,
+  targetNodeId: string,
+): Promise<NodeDrainPlan> {
+  const query = targetNodeId
+    ? `?${new URLSearchParams({ target_node_id: targetNodeId }).toString()}`
+    : ''
+  const res = await fetch(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan${query}`,
+  )
+  if (!res.ok) {
+    throw await failure(res, 'plan drain')
+  }
+  return (await res.json()) as NodeDrainPlan
+}
+
+/** useNodeDrainPlan loads the read only plan while the confirm dialog is open. */
+export function useNodeDrainPlan(
+  nodeId: string,
+  targetNodeId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: nodeMoveKeys.drainPlan(nodeId, targetNodeId),
+    queryFn: () => fetchNodeDrainPlan(nodeId, targetNodeId),
+    enabled,
+    gcTime: 0,
+  })
 }
 
 export async function fetchNodeDrain(id: string): Promise<NodeDrain> {

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { Skeleton } from './ui/skeleton'
 import { useRequestSeries } from '../queries/requests'
 import type { RequestPoint } from '../types/requests'

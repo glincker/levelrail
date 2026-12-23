@@ -28,8 +28,12 @@ func executeImagePull(ctx context.Context, rt docker.Runtime, req *agentpb.PullI
 	return p.PullImage(ctx, req.GetRef(), auth)
 }
 
-// PullImage asks the node to pull ref ahead of a move. Nothing is sent to an agent without the capability.
+// PullImage makes ref present on the node: an image built on the control plane is sent, any other
+// is pulled by the node. No pull is sent to an agent without the capability.
 func (t *GRPCTransport) PullImage(ctx context.Context, ref string, auth *docker.RegistryAuth) error {
+	if _, sent, err := t.deliverImage(ctx, ref); sent || err != nil {
+		return err
+	}
 	if !t.caps.has(CapImagePull) {
 		return ErrAgentLacksCapability
 	}

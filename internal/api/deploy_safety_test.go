@@ -147,3 +147,57 @@ func TestGitPushDuringFreezeIsHeld(t *testing.T) {
 		t.Fatalf("held = %+v", held)
 	}
 }
+
+// A freeze-held deploy from a since-deleted user in an unprotected environment is failed, not run, when the freeze lifts.
+func TestFreezeReleaseFailsForDeletedRequesterUnprotected(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	ctx := context.Background()
+	u := storeUserWithAbilitiesForTest(t, db, "gone-unprot@example.com", []string{AbilityRead, AbilityDeploy})
+	hold := withGitDeployActor(ctx, ApprovalActor{Type: store.PrincipalTypeUser, ID: u.ID, Name: "Gone"})
+	if msg, err := rt.triggerGitDeploy(hold, "web", "main", store.DeployAttemptSourceManual); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held", msg, err)
+	}
+	if err := db.SetEnvironmentProtected(ctx, "env_prod", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteUser(ctx, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := freezeReleaser(rt, db).ReleaseDue(ctx); err != nil {
+		t.Fatalf("ReleaseDue() = %v", err)
+	}
+	failed := false
+	for _, a := range heldAttempts(t, db) {
+		if a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Reason, "no longer has deploy access") {
+			failed = true
+		}
+	}
+	if !failed {
+		t.Fatalf("attempts = %+v, want one failed for the removed requester", heldAttempts(t, db))
+	}
+}
+
+// A freeze-held deploy from a removed token in a protected environment fails once; it is not deferred forever.
+func TestFreezeReleaseFailsForRemovedTokenProtected(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	ctx := context.Background()
+	hold := withGitDeployActor(ctx, ApprovalActor{Type: store.PrincipalTypeToken, ID: "tok-removed", Name: "Gone"})
+	if msg, err := rt.triggerGitDeploy(hold, "web", "main", store.DeployAttemptSourceManual); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held", msg, err)
+	}
+	if _, err := freezeReleaser(rt, db).ReleaseDue(ctx); err != nil {
+		t.Fatalf("ReleaseDue() = %v", err)
+	}
+	failed := false
+	for _, a := range heldAttempts(t, db) {
+		if a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Reason, requesterLostDeployReason) {
+			failed = true
+		}
+	}
+	if !failed {
+		t.Fatalf("attempts = %+v, want one failed for the removed token", heldAttempts(t, db))
+	}
+	if got, _ := db.ListDeployApprovals(ctx, "", "web"); len(got) != 0 {
+		t.Fatalf("approvals = %+v, want none", got)
+	}
+}

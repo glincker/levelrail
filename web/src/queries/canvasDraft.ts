@@ -37,7 +37,12 @@ function parseDraft(body: unknown): ServerCanvasDraft {
     typeof b.placements === 'object' && b.placements !== null
       ? (b.placements as CanvasPositions)
       : {}
-  return { ops, placements, hash: typeof b.hash === 'string' ? b.hash : '' }
+  return {
+    ops,
+    placements,
+    ...(typeof b.note === 'string' && b.note !== '' ? { note: b.note } : {}),
+    hash: typeof b.hash === 'string' ? b.hash : '',
+  }
 }
 
 async function readDraft(res: Response, what: string) {
@@ -61,6 +66,7 @@ export async function putCanvasDraft(
     body: JSON.stringify({
       ops: vars.draft.ops,
       placements: vars.draft.placements,
+      ...(vars.draft.note ? { note: vars.draft.note } : {}),
       ...(vars.baseHash ? { base_hash: vars.baseHash } : {}),
     }),
   })

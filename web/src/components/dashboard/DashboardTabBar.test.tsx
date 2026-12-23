@@ -16,6 +16,8 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+const add = vi.fn()
+
 function Harness({ ids }: { ids: string[] }) {
   const tabs = useDashboardTabs(ids)
   const labelOf = (id: string) =>
@@ -28,7 +30,7 @@ function Harness({ ids }: { ids: string[] }) {
         selected={tabs.selected}
         labelOf={labelOf}
         onSelect={tabs.select}
-        manage={null}
+        onAdd={add}
         onHide={tabs.hide}
         onShow={tabs.show}
         onMove={tabs.move}
@@ -110,5 +112,21 @@ describe('DashboardTabBar', () => {
     expect(window.localStorage.getItem('dashboard.tabs.v1')).toContain(
       'metrics',
     )
+  })
+
+  it('reorders a saved board from the caret and opens the picker from +', async () => {
+    const user = userEvent.setup()
+    renderBar(['a', 'b'])
+    await user.click(screen.getByRole('tab', { name: 'b' }))
+    await user.click(screen.getByRole('button', { name: 'Actions for b' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move left' }))
+    expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual([
+      'Start',
+      'Metrics',
+      'b',
+      'a',
+    ])
+    await user.click(screen.getByRole('button', { name: 'New board' }))
+    expect(add).toHaveBeenCalledOnce()
   })
 })

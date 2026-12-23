@@ -24,6 +24,7 @@ import {
 } from '../../queries/cloudAwsServices'
 import { formatAbsoluteTime } from '../../lib/relativeTime'
 import { CopyButton, StateLine } from './AwsServiceShared'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function EcrBody({ id }: Readonly<{ id: string }>) {
   const { t } = useTranslation('cloudAccounts')
@@ -163,7 +164,8 @@ export function AcmBody({ id }: Readonly<{ id: string }>) {
               className="flex flex-wrap items-center gap-2 text-xs"
             >
               <span className="font-mono">{r.type}</span>
-              <span className="max-w-64 truncate font-mono" title={r.name}>
+              <span className="max-w-64 truncate font-mono">
+                <ClipReveal text={r.name} />
                 {r.name}
               </span>
               <CopyButton label={t('services.acm.copyName')} text={r.name} />

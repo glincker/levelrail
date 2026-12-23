@@ -77,3 +77,18 @@ func TestBindOrCheckToken(t *testing.T) {
 		t.Fatalf("binding = %+v", bindings["tok"])
 	}
 }
+
+func TestBindOrCheckTokenRecordsClient(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	mac := ClientPlatform{OS: "darwin", Arch: "arm64", Version: "v1"}
+	for _, c := range []ClientPlatform{mac, {}} {
+		if ok, err := db.BindOrCheckToken(ctx, "tok", "inst_a", "1.1.1.1", c); err != nil || !ok {
+			t.Fatalf("bind: ok=%v err=%v", ok, err)
+		}
+	}
+	got, err := db.ListTokenBindings(ctx)
+	if err != nil || got["tok"].Client != mac {
+		t.Fatalf("client = %+v, err %v; an unknown client must not erase it", got["tok"].Client, err)
+	}
+}

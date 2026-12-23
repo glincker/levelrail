@@ -62,6 +62,10 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 		}
 		return "", &d, err
 	}
+	// The control plane host is the fallback, so it must be able to run the image too.
+	if len(req.ImageArchs) > 0 && !placement.RunsOn(rt.placedArch(ctx, ""), req.ImageArchs) {
+		return "", &d, err
+	}
 	return "", nil, nil
 }
 
@@ -110,6 +114,7 @@ func nodeIDKeyPresent(body []byte) bool {
 // has been written; the caller should return immediately.
 func (rt *Router) resolveCreateNodePlacement(w http.ResponseWriter, r *http.Request, body []byte, nodeID *string, autoPlaced *bool, hasDomains bool, cp *createPlacement, logContext string) (ok bool) {
 	if nodeIDKeyPresent(body) {
+		*nodeID = rt.canonicalNodeID(*nodeID)
 		if err := rt.authorizePlacementTarget(r, *nodeID); err != nil {
 			rt.respondPlacementValidationError(w, err, *nodeID, logContext+": validate node failed")
 			return false

@@ -40,7 +40,7 @@ import { EMAIL_PROVIDERS } from './emailProviders'
 const ALL = 'all'
 
 function StatusPill({ status }: { status: EmailDelivery['status'] }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const variant =
     status === 'sent'
       ? 'success'
@@ -78,7 +78,7 @@ function DeliveryDrawer({
   delivery: EmailDelivery | null
   onClose: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <Sheet
       open={delivery !== null}
@@ -143,7 +143,7 @@ function DeliveryDrawer({
 
 /** EmailDeliveryLog is the searchable delivery list with status and provider filters and a detail drawer. */
 export function EmailDeliveryLog() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const [status, setStatus] = useState<EmailDeliveryFilters['status']>('')
   const [provider, setProvider] = useState('')
   const [search, setSearch] = useState('')

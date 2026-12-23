@@ -3,16 +3,24 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import commonEn from '../locales/en/common.json'
 import nodesEn from '../locales/en/nodes.json'
+import nodeOracleEn from '../locales/en/nodeOracle.json'
+import nodeCapacityEn from '../locales/en/nodeCapacity.json'
 import nodePatchEn from '../locales/en/nodePatch.json'
 
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'nodePatch', 'common'],
+  ns: ['nodes', 'nodePatch', 'nodeOracle', 'nodeCapacity', 'common'],
   defaultNS: 'nodes',
   resources: {
-    en: { nodes: nodesEn, nodePatch: nodePatchEn, common: commonEn },
+    en: {
+      nodes: nodesEn,
+      nodePatch: nodePatchEn,
+      nodeOracle: nodeOracleEn,
+      nodeCapacity: nodeCapacityEn,
+      common: commonEn,
+    },
   },
   interpolation: { escapeValue: false },
 })

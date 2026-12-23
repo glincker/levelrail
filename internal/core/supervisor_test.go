@@ -40,6 +40,11 @@ const (
 
 // TestMain lets the test binary act as the engine child process.
 func TestMain(m *testing.M) {
+	core.RunLinkChild(os.Args[1:])
+	if os.Getenv(envFake) != "" && os.Getenv(core.EnvRole) == api.RoleLink && os.Getenv(envLinkScript) != "" {
+		serveLinkEngine(os.Getenv(core.EnvSocket), os.Getenv(envVersion), os.Getenv(envLinkScript))
+		return
+	}
 	if os.Getenv(envFake) != "" {
 		serveEngine(os.Getenv(core.EnvSocket), os.Getenv(envVersion), os.Getenv(envCrash), os.Getenv(envSlow) != "")
 		return

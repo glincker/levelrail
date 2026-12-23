@@ -30,8 +30,7 @@
     "failing_one": "{{count}} verificação com falha",
     "failing_other": "{{count}} verificações com falha",
     "warning_one": "{{count}} aviso",
-    "warning_other": "{{count}} avisos",
-    "allPassing": "Todas as verificações passam"
+    "warning_other": "{{count}} avisos"
   },
   "health": {
     "summary": "Resumo de saúde",

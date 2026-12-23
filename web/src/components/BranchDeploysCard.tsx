@@ -35,6 +35,7 @@ import type {
   BranchDeployMode,
   BranchDeployStatus,
 } from '../types/branchDeploy'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SHORT_SHA_LENGTH = 8
 
@@ -80,7 +81,11 @@ function BranchDeployRow({
             className="size-5 text-muted-foreground"
             aria-hidden="true"
           />
-          <span className="truncate font-mono text-sm">{deploy.branch}</span>
+          <TruncatedText
+            as="span"
+            text={deploy.branch}
+            className="truncate font-mono text-sm"
+          />
           <StatusBadge
             tone={STATUS_TONE[deploy.status]}
             icon={STATUS_ICON[deploy.status]}
@@ -94,7 +99,11 @@ function BranchDeployRow({
           {deploy.head_message ? ` ${deploy.head_message}` : ''}
         </p>
         {deploy.url ? (
-          <p className="truncate font-mono text-xs">{deploy.url}</p>
+          <TruncatedText
+            as="p"
+            text={deploy.url}
+            className="truncate font-mono text-xs"
+          />
         ) : (
           <p className="text-xs text-muted-foreground">{t('list.noUrl')}</p>
         )}

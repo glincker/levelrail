@@ -43,6 +43,8 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export const Route = createFileRoute('/templates/$id')({
+  validateSearch: (search: Record<string, unknown>): { node?: string } =>
+    typeof search.node === 'string' && search.node ? { node: search.node } : {},
   loader: ({ context: { queryClient }, params: { id } }) =>
     queryClient.ensureQueryData(serviceTemplateQueryOptions(id)),
   component: TemplateDetailRoute,
@@ -53,6 +55,7 @@ export const Route = createFileRoute('/templates/$id')({
 function TemplateDetailRoute() {
   const { t } = useTranslation('templates')
   const { id } = Route.useParams()
+  const { node } = Route.useSearch()
   const { data: template } = useServiceTemplate(id)
   const [projectId, setProjectId] = useState<string>()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
@@ -221,6 +224,7 @@ function TemplateDetailRoute() {
                 manifest={template.manifest}
                 capabilities={template.requirements.capabilities}
                 database={template.managed_database}
+                nodeParam={node}
               />
             </div>
           ) : (

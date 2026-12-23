@@ -186,6 +186,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithIngressPortOwner(ingressDriver),
 		api.WithDoctorIngressPorts(ingressPortFromAddr(ingressHTTPAddr()), ingressPortFromAddr(ingressHTTPSAddr())),
 		api.WithIngressBoundPorts(ingressDriver.BoundPorts),
+		api.WithIngressListenAddr(ingressHTTPSAddr()),
 		api.WithCertCacheReset(ingressDriver.ResetCertCache),
 		api.WithDashboardListenAddr(httpAddr()),
 		api.WithDoctorNetworkTimeout(doctorNetworkTimeout(logger)),
@@ -328,16 +329,18 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// this block.
 		opts = append(opts, api.WithOAuthSecrets(secretsManager))
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
+		creds := backupCreds(db, secretsManager)
 		probeSettings := runtimesettings.New(db, nil)
+		dbRT := databaseRuntime(d.db, client, agentRegistry)
 		restoreRunner := &backup.RestoreRunner{
 			Store:            db,
-			Secrets:          secretsManager,
+			Secrets:          creds,
 			Downloader:       routedStorage(agentRegistry),
-			Restorer:         &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+			Restorer:         &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
 			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:            appVolumeNodes(db, client, agentRegistry),
 			Identities:       backupIdentities(backupRunner),
-			Prober:           &backup.ContainerProber{Runtime: client},
+			Prober:           &backup.ContainerProber{Runtime: dbRT},
 			VolumeMountpoint: client.VolumeMountpointIfExists,
 			VolumeReportMaxFiles: func(ctx context.Context) int {
 				return probeSettings.Int(ctx, runtimesettings.KeyBackupVolumeReportMaxFiles)
@@ -347,15 +350,15 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			},
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
-		baseBackupRunner := newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)
+		baseBackupRunner := newBaseBackupRunner(db, creds, dbRT, backupRunner, logger)
 		pitrRunner := &backup.PITRRunner{
 			Store:      db,
-			Secrets:    secretsManager,
+			Secrets:    creds,
 			Downloader: routedStorage(agentRegistry),
-			Restorer:   &backup.ContainerPITRRestorer{Runtime: client},
-			WAL:        &backup.WALFetcher{Runtime: client, Lister: backup.S3Lister{}, Downloader: backup.S3Downloader{}},
+			Restorer:   &backup.ContainerPITRRestorer{Runtime: dbRT},
+			WAL:        &backup.WALFetcher{Runtime: dbRT, Lister: backup.S3Lister{}, Downloader: backup.S3Downloader{}},
 			WALVolume:  databaseWALArchiveVolume,
-			Runtime:    client,
+			Runtime:    dbRT,
 			Nudge:      engine.Nudge,
 		}
 		bootCtx := d.ctx
@@ -385,34 +388,34 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// Waits for the new database to come up, unlike the restore it sits beside.
 			api.WithCloneRestoreRunner(&backup.CloneRestoreRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
-				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+				Restorer:   &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
 				Identities: backupIdentities(backupRunner),
 			}),
-			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client, Fences: d.db}),
-			api.WithDatabaseMasker(dbmask.Container{Runtime: client}),
+			api.WithBranchBackends(&backup.BranchDumper{Runtime: dbRT}, &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db}),
+			api.WithDatabaseMasker(dbmask.Container{Runtime: dbRT}),
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{
 				Store:          db,
-				Secrets:        secretsManager,
+				Secrets:        creds,
 				Downloader:     routedStorage(agentRegistry),
 				VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
 				Nodes:          appVolumeNodes(db, client, agentRegistry),
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),
-			api.WithBackupProtection(newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), db),
+			api.WithBackupProtection(newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), db),
 			// Streams the object straight back rather than into a container's stdin.
 			api.WithBackupDownloader(&backup.DownloadRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 			}),
 			// Shares the retention scheduler's deleter, so manual and automatic deletes clean up the same way.
 			api.WithBackupDeleter(&backup.DeleteRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Deleter:    routedStorage(agentRegistry),
 				Tombstones: db,
 				Logger:     logger,
@@ -426,7 +429,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// nil-interface hazard as everything else in this block.
 			api.WithBackupTargetTester(&backup.TargetTester{
 				Store:   db,
-				Secrets: secretsManager,
+				Secrets: creds,
 				Tester:  routedStorage(agentRegistry),
 			}),
 			// Reads and writes through secretsManager directly, so no separate runner type is needed.
@@ -441,18 +444,20 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// restore endpoint.
 			api.WithBaseBackupRunner(baseBackupRunner),
 			api.WithPITRRestoreRunner(pitrRunner),
-			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, secretsManager, client, routedStorage(agentRegistry), logger)),
+			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, creds, dbRT, routedStorage(agentRegistry), logger)),
 			api.WithMongoPITRRestoreRunner(&backup.MongoPITRRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 				Lister:     backup.S3Lister{},
-				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
-				Runtime:    client,
+				Restorer:   &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
+				Runtime:    dbRT,
 				Identities: backupIdentities(backupRunner),
 				Nudge:      engine.Nudge,
 			}),
-			api.WithMajorUpgrader(newMajorUpgradeRunner(db, client, engine.Nudge, logger)),
+			api.WithMajorUpgrader(newMajorUpgradeRunner(db, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
+				return resolveNodeTransport(client, agentRegistry, nodeID)
+			}, "a major version upgrade"), engine.Nudge, logger)),
 		)
 		// Optional: without a dial address the
 		// operator loses the assistant, not the control plane.
@@ -520,8 +525,20 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		wh.SetAfterBuildFinish(rt.AfterBuildFinish)
 	}
 	apiChain := rt.Handler()
-	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.Handler(b)))
-	return api.IngressHopMiddleware(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell)))), rt
+	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.HandlerWithPublicURL(b, previewURL(db))))
+	return api.IngressHopMiddleware(api.ObserveTunnelProbe(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell))))), rt
+}
+
+// previewURL reads the saved dashboard URL live, then the env override; never a guessed address.
+func previewURL(db *store.DB) web.PublicURLFunc {
+	return func(ctx context.Context) string {
+		if db != nil {
+			if u, err := db.GetDashboardURL(ctx); err == nil && u != "" {
+				return u
+			}
+		}
+		return os.Getenv("APP_DASHBOARD_URL")
+	}
 }
 
 // Registers /healthz explicitly: otherwise it falls through to the SPA and probers get HTML instead of JSON.

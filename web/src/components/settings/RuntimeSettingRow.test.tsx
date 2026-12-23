@@ -139,6 +139,46 @@ describe('RuntimeSettingRow save confirmation', () => {
   })
 })
 
+describe('RuntimeSettingRow turning a switch on', () => {
+  it('asks in plain words without the API field name', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: 'send confirm_weakening: true to proceed',
+              code: 'confirmation_required',
+            }),
+            { status: 400, headers: { 'Content-Type': 'application/json' } },
+          ),
+        ),
+      ),
+    )
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <RuntimeSettingRow
+            setting={{
+              ...buildNetwork,
+              key: 'linking.enabled',
+              kind: 'bool',
+              value: false,
+              default: false,
+              title: 'Link to other servers',
+            }}
+            canEdit
+          />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(screen.getByRole('switch'))
+    expect(await screen.findByRole('button', { name: 'Turn on' })).toBeTruthy()
+    expect(screen.queryByText(/confirm_weakening/)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('RuntimeSettingRow risk badge', () => {
   function renderRow(setting: RuntimeSetting) {
     render(
@@ -216,5 +256,26 @@ describe('RuntimeSettingRow reset', () => {
       </QueryClientProvider>,
     )
     expect(screen.getAllByText(/open/).length).toBeGreaterThan(0)
+  })
+})
+
+describe('RuntimeSettingRow clamped env seed', () => {
+  it('shows a hint when the env seed was moved into range', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <RuntimeSettingRow
+            setting={{
+              ...buildNetwork,
+              source: 'env',
+              env: 'APP_STACK_OIDC_TTL',
+              env_seed_clamped: '30s',
+            }}
+            canEdit
+          />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText(/Set to 30s by APP_STACK_OIDC_TTL/)).toBeTruthy()
   })
 })

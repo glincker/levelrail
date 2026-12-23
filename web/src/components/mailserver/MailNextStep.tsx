@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
@@ -6,6 +7,7 @@ import { COPY_FEEDBACK_MS } from '@/lib/copyFeedback'
 import type { MailCheckReport } from '@/queries/mailDns'
 import type { MailStatus } from '@/queries/mailStatus'
 import { nextStepOf } from './mailSetup'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** MailNextStep shows the single next action from the live status, with a prefilled CLI line. */
 export function MailNextStep({
@@ -30,7 +32,7 @@ export function MailNextStep({
   if (status.admin_reachable) done.push('admin')
 
   const copy = () => {
-    void navigator.clipboard?.writeText(cmd).then(() => {
+    void copyText(cmd, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
     })
@@ -56,9 +58,11 @@ export function MailNextStep({
       )}
       {step === 'install' && (
         <div className="mt-2 flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded border border-border bg-muted px-2 py-1 font-mono text-xs">
-            {cmd}
-          </code>
+          <TruncatedText
+            as="code"
+            text={cmd}
+            className="min-w-0 flex-1 truncate rounded border border-border bg-muted px-2 py-1 font-mono text-xs"
+          />
           <button
             type="button"
             onClick={copy}

@@ -62,6 +62,7 @@
   },
   "description": "Description : {{text}}",
   "card": {
+    "showMore": "Afficher plus ({{count}} restantes)",
     "noPreviewYet": "Pas encore d'aperçu",
     "previewQueued": "Aperçu en file d'attente",
     "previewRendering": "Aperçu en cours de rendu",
@@ -125,5 +126,34 @@
     "choose": "Choisir l’icône de {{name}}",
     "label": "Icône de l’application"
   },
-  "imageUnverified": "Image non vérifiée"
+  "imageUnverified": "Image non vérifiée",
+  "statusChips": {
+    "filter": "Filtrer par statut",
+    "running": "En cours",
+    "deploying": "Déploiement",
+    "failing": "En échec",
+    "stopped": "Arrêtée"
+  },
+  "viewToggle": {
+    "label": "Mode d’affichage",
+    "table": "Vue tableau",
+    "card": "Vue cartes"
+  },
+  "rowActions": {
+    "trigger": "Actions pour {{name}}",
+    "restart": "Redémarrer",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "redeploy": "Redéployer",
+    "viewLogs": "Voir les journaux",
+    "viewDeploys": "Voir les déploiements",
+    "openDomain": "Ouvrir le domaine",
+    "restarting": "Redémarrage de « {{name}} ».",
+    "starting": "Démarrage de « {{name}} ».",
+    "stopping": "Arrêt de « {{name}} ».",
+    "stopTitle": "Arrêter « {{name}} » ?",
+    "stopDescription": "Les conteneurs en cours sont supprimés jusqu’au prochain démarrage de l’app. Sa configuration, ses variables d’environnement et ses domaines sont conservés.",
+    "cancel": "Annuler",
+    "stopApp": "Arrêter l’app"
+  }
 }

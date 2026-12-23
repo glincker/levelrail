@@ -51,7 +51,6 @@
   "disconnectTitle": "Disconnect Cloudflare?",
   "disconnectConsequence": "The stored token is deleted. DNS, tunnels and other features that use it stop working until you reconnect.",
   "addScope": "Add",
-  "editToken": "Edit token",
   "state": {
     "ready": "Ready",
     "missing": "Missing scope",
@@ -87,8 +86,6 @@
     "workers": "Run edge functions",
     "access": "Protect apps behind login"
   },
-  "noActionReady": "Nothing to change",
-  "noActionUnknown": "No edit link available",
   "tabs": {
     "grants": "Grants",
     "overview": "Overview",
@@ -133,7 +130,6 @@
     "missing": "Missing",
     "unchecked": "Not checked"
   },
-  "dnsZone": "Zone",
   "dnsNoZones": "No Cloudflare zones found",
   "dnsNoZonesBody": "The token can list no zones. Add the Zone: Read scope, then recheck.",
   "dnsLoadError": "Could not load DNS records",
@@ -213,8 +209,7 @@
       "adopt": "Adopted as the new baseline",
       "ignore": "Ignored",
       "revert": "Reverted"
-    },
-    "openCount": "{{count}} open drift"
+    }
   },
   "stepUp": {
     "description": "This change needs a fresh confirmation.",
@@ -427,7 +422,7 @@
     "empty": "No tunnels yet",
     "emptyBody": "Create one to publish a service without opening any port.",
     "createTitle": "Create tunnel",
-    "createBody": "Name it after this host. The connector command is shown once after creation.",
+    "createBody": "Name it after this host. After creation, run it on this server in one click or copy a command for another machine.",
     "name": "Name",
     "create": "Create",
     "readOnly": "Read-only",
@@ -473,9 +468,33 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copy",
-      "done": "Done"
+      "done": "Done",
+      "where": "Where should it run?",
+      "here": "This server",
+      "other": "Another machine",
+      "hereBody": "Or do it by hand: in a terminal where the CLI is signed in to this server, run:",
+      "hereSettings": "Or copy the token, paste it in Settings, Cloudflare Tunnel, and save.",
+      "copyToken": "Copy token",
+      "openSettings": "Open tunnel settings",
+      "runHere": "Run on this server",
+      "needsRoot": "Only a root user can switch the tunnel this server runs.",
+      "started": "The tunnel now runs on this server.",
+      "replaceTitle": "Replace the running tunnel?",
+      "replaceBody": "This server already runs another tunnel. Hostnames routed through it stop reaching this server.",
+      "replaceConfirm": "Replace tunnel"
     },
-    "criticalNote": "This plan repoints an existing record, so applying it asks for a fresh confirmation."
+    "criticalNote": "This plan repoints an existing record, so applying it asks for a fresh confirmation.",
+    "serviceHint": "The service URL is as seen from the connector. For this dashboard use {{url}}.",
+    "steps": {
+      "label": "Tunnel setup steps",
+      "created": "Tunnel created",
+      "connector": "Connector connected",
+      "connectorNext": "Show how to run it",
+      "hostname": "Hostname added",
+      "hostnameNext": "Set a hostname",
+      "dns": "DNS records OK",
+      "dnsNext": "Fix DNS records"
+    }
   },
   "activity": {
     "area": "Area",

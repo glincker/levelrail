@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ListGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -109,7 +111,11 @@ export function LogPipelinePanel({ app }: { app: string }) {
           {pipeline.isPending ? (
             <ListSkeleton rows={2} />
           ) : rules.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('rules.empty')}</p>
+            <EmptyState
+              compact
+              icon={<ListGlassIcon size="1.4em" />}
+              title={t('rules.empty')}
+            />
           ) : (
             <ol className="space-y-3">
               {rules.map((r, i) => (

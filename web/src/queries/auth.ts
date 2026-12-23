@@ -367,7 +367,8 @@ export function useRegister() {
         needs_setup: false,
       })
       setStoredUsername(user.username)
-      void navigate({ to: '/' })
+      // A new install has nothing on the home page, so start at setup.
+      void navigate({ to: '/welcome' })
     },
   })
 }

@@ -19,7 +19,7 @@ import {
 } from '../queries/environmentEnvCopy'
 
 const ACTION_VARIANT: Record<EnvCopyAction, 'success' | 'warning' | 'outline'> =
-  { add: 'success', overwrite: 'warning', skip: 'outline' }
+  { add: 'success', overwrite: 'warning', skip: 'outline', declared: 'success' }
 
 // Shows the dry run for the chosen keys first, then copies on confirm.
 export function EnvironmentEnvCopyDialog({

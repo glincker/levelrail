@@ -21,7 +21,9 @@ func (failingTokenLookup) GetAPITokenByID(context.Context, string) (*store.APITo
 func sessionApprove(t *testing.T, rt *Router, userID, id string) *httptest.ResponseRecorder {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, sessionCookieForTest(t, rt, userID), http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", ""))
+	cookie := sessionCookieForTest(t, rt, userID)
+	grantApprovalStepUp(t, rt, cookie, "web")
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", ""))
 	return rec
 }
 

@@ -1,13 +1,12 @@
 // id: 5fd764997dc4
 
 import { NewAppPreflight } from './PreflightPanel'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
-import { useNavigate } from '@tanstack/react-router'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -43,6 +42,7 @@ import {
   buildCreateResourceSuccessHandler,
   resolveSubmittedNodeId,
   resolveSubmittedProjectId,
+  useOpenCreatedApp,
 } from '../lib/createResourcePlacement'
 import { CreateFormShell } from './CreateFormShell'
 import {
@@ -53,6 +53,9 @@ import {
   ProjectSelectField,
 } from './PlacementFields'
 import { RegistryImagePicker } from './RegistryImagePicker'
+import { CreateHttpsOption } from './CreateHttpsOption'
+import { useRequestHttps } from '../hooks/useRequestHttps'
+import { DOMAIN_PATTERN } from '../lib/createAppFromGit'
 
 const DockerHubTagPopover = lazy(() =>
   import('./newapp/DockerHubTagPopover').then((m) => ({
@@ -136,6 +139,14 @@ const createAppSchema = z
       ),
     healthCheckEnabled: z.boolean(),
     healthCheckPath: z.string().trim(),
+    domain: z
+      .string()
+      .trim()
+      .refine(
+        (v) => v === '' || DOMAIN_PATTERN.test(v),
+        'Enter a valid domain, e.g. app.example.com',
+      ),
+    https: z.boolean(),
   })
   .superRefine((values, ctx) => {
     if (!values.healthCheckEnabled) return
@@ -171,6 +182,8 @@ const BASE_VALUES: CreateAppFormInput = {
   // to turn off for the ones that don't implement it.
   healthCheckEnabled: true,
   healthCheckPath: HEALTH_CHECK_DEFAULT_PATH,
+  domain: '',
+  https: false,
 }
 
 // New apps start in the project picked in the scope picker.
@@ -207,8 +220,11 @@ export function CreateAppFields({
    *  state; this component has no "open" concept of its own. */
   onCreated: () => void
 }) {
+  const formId = useId()
   const { t } = useTranslation('newApp')
-  const navigate = useNavigate()
+  const { t: tGit } = useTranslation('gitSource')
+  const requestHttps = useRequestHttps()
+  const openCreatedApp = useOpenCreatedApp()
   const createApp = useCreateApp()
   const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
   // Optional convenience only, see useNodeListOptional's own doc
@@ -288,6 +304,7 @@ export function CreateAppFields({
         name: values.name.trim(),
         image: values.image.trim(),
         port: values.port,
+        domains: values.domain ? [values.domain] : undefined,
         // Both left undefined (omitted from the request body entirely,
         // rather than sent as "" / 0) when the operator didn't touch
         // them, so the server's own default-fallthrough applies exactly
@@ -322,20 +339,22 @@ export function CreateAppFields({
             : undefined,
       },
       {
-        onSuccess: buildCreateResourceSuccessHandler({
-          resourceLabel: 'App',
-          clearDraft,
-          onCreated,
-          onNavigate: (name) => {
-            void navigate({ to: '/apps/$name', params: { name } })
-          },
-        }),
+        onSuccess: (created) => {
+          if (values.https) requestHttps(values.domain)
+          buildCreateResourceSuccessHandler({
+            resourceLabel: 'App',
+            clearDraft,
+            onCreated,
+            onNavigate: openCreatedApp,
+          })(created)
+        },
       },
     )
   })
 
   return (
     <CreateFormShell
+      id={formId}
       onSubmit={onSubmit}
       restoredFromDraft={restoredFromDraft}
       onDiscardDraft={discardDraft}
@@ -347,6 +366,7 @@ export function CreateAppFields({
           name: { label: t('fields.name'), id: 'app-name' },
           image: { label: t('fields.image'), id: 'app-image' },
           port: { label: t('fields.port'), id: 'app-port' },
+          domain: { label: tGit('network.domain'), id: 'app-domain' },
           healthCheckPath: {
             label: t('fields.healthPath'),
             id: 'app-health-path',
@@ -430,6 +450,25 @@ export function CreateAppFields({
             <FieldError>{t('fields.portRange')}</FieldError>
           ) : null}
         </Field>
+        <Field>
+          <FieldLabel htmlFor="app-domain">{tGit('network.domain')}</FieldLabel>
+          <Input
+            id="app-domain"
+            className="font-mono"
+            placeholder="app.example.com" // i18n-ignore
+            autoComplete="off"
+            spellCheck={false}
+            {...register('domain')}
+          />
+          <FieldError errors={[formState.errors.domain]} />
+        </Field>
+        <CreateHttpsOption
+          domain={watch('domain') ?? ''}
+          checked={watch('https') ?? false}
+          onCheckedChange={(v) => {
+            setValue('https', v, { shouldDirty: true })
+          }}
+        />
       </div>
 
       <div className="space-y-4">
@@ -605,9 +644,10 @@ export function CreateAppFields({
         </Alert>
       ) : null}
 
-      <DialogFooter>
+      <ModalFooter>
         <Button
           type="submit"
+          form={formId}
           disabled={createApp.isPending || nameTaken || portOutOfRange}
         >
           {createApp.isPending
@@ -616,7 +656,7 @@ export function CreateAppFields({
               ? t('fields.createMissing', { missing: missing.join(', ') })
               : t('fields.create')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </CreateFormShell>
   )
 }

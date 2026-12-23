@@ -8,7 +8,6 @@
   "loadFailed": "Impossible de charger la liste de contrôle : {{message}}",
   "retry": "Réessayer",
   "recheck": "Vérifier à nouveau",
-  "liveBanner": "En ligne : {{url}}",
   "openSite": "Ouvrir {{url}}",
   "state": {
     "not_live": "Hors ligne",

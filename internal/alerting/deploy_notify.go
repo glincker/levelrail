@@ -590,7 +590,7 @@ func (d *DeployDispatcher) Dispatch(ctx context.Context, resourceID string, ev D
 			d.logger.Error("alerting: deploy outcome notification failed",
 				slog.String("target_id", t.ID), slog.String("resource_id", resourceID),
 				slog.String("app_name", ev.AppName), slog.Bool("succeeded", ev.Succeeded),
-				slog.String("error", sendErr.Error()))
+				slog.String("error", RedactDeliveryError(sendErr.Error())))
 		}
 		recordTimedDelivery(ctx, d.db, d.logger, t.ChannelID, trigger, sendErr, time.Since(started))
 	}

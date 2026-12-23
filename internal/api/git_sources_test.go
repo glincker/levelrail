@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -61,6 +62,13 @@ func (f *fakeGitSourceSecrets) Exists(_ context.Context, serviceName, envKey str
 	}
 	_, ok := f.values[serviceName][envKey]
 	return ok, nil
+}
+
+func (f *fakeGitSourceSecrets) DeleteValue(_ context.Context, serviceName, envKey string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	delete(f.values[serviceName], envKey)
+	return nil
 }
 
 func newTestRouterWithGitSourceSecrets(t *testing.T, secrets GitSourceSecrets) (*Router, *store.DB) {
@@ -866,5 +874,55 @@ func TestHandleSetGitSource_RejectsGitAndFileSchemes(t *testing.T) {
 		if rec.Code != http.StatusBadRequest {
 			t.Errorf("repo_url %q: status = %d, want %d, body = %s", repo, rec.Code, http.StatusBadRequest, rec.Body.String())
 		}
+	}
+}
+
+func TestHandleSetGitSource_RefusesForeignRegistryCredential(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	seedApp(t, db, "web")
+	if err := db.SaveRegistryCredential(context.Background(), store.RegistryCredential{ID: "rc-a", Name: "a-pull", RegistryHost: "registry.example.com", Username: "u"}); err != nil {
+		t.Fatal(err)
+	}
+	tok := seedMatrixToken(t, db, "gs-tok", []string{AbilityRead, AbilityWrite, AbilityDeploy, AbilityReadSensitive, AbilityWriteSensitive})
+	attachTestPolicy(t, db, "deny-rc", "Deny", "*", "registry-credential:rc-a", store.PrincipalTypeToken, "gs-tok")
+
+	body := `{"repo_url":"https://github.com/org/web.git","services":{"web":{"build":{"type":"dockerfile","registryCredential":"a-pull"}}}}`
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/git-source", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+tok)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "registry_credential_not_found") {
+		t.Fatalf("status = %d body %s, want the unknown-credential answer", rec.Code, rec.Body.String())
+	}
+}
+
+func gitSourceBindMountBody(hostPath string) string {
+	return `{"repo_url":"https://example.com/org/app.git","services":{"web":{"build":{"type":"dockerfile","path":"./Dockerfile"},"port":3000,"volumes":[{"hostPath":"` + hostPath + `","path":"/data"}]}}}`
+}
+
+func TestConnectGitSource_RepoChangeDropsSavedToken(t *testing.T) {
+	secrets := newFakeGitSourceSecrets()
+	rt, db := newTestRouterWithGitSourceSecrets(t, secrets)
+	seedApp(t, db, "web")
+	ctx := context.Background()
+	p := connectGitSourceParams{RepoURL: "https://example.com/org/app.git", Branch: "main", BuildType: spec.BuildDockerfile, Token: "tok-old"}
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+
+	p.Token = ""
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("reconnect same url: %v", err)
+	}
+	if got := rt.storedGitSourceToken(ctx, "web", p.RepoURL); got != "tok-old" {
+		t.Fatalf("same URL token = %q, want it kept", got)
+	}
+
+	p.RepoURL = "https://other.example.net/org/app.git"
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("reconnect new url: %v", err)
+	}
+	if got := rt.storedGitSourceToken(ctx, "web", p.RepoURL); got != "" {
+		t.Fatalf("token after repo change = %q, want none", got)
 	}
 }

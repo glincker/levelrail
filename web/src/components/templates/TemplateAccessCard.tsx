@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -86,9 +87,7 @@ export function TemplateAccessCard({
     )
   }
   const copy = (value: string) => {
-    void navigator.clipboard.writeText(value).then(() => {
-      toast.add({ title: t('result.copied'), type: 'success' })
-    })
+    void copyText(value, undefined, { title: t('result.copied') })
   }
 
   return (

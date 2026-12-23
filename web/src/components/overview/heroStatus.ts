@@ -41,6 +41,10 @@ export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
     }
   }
   const summary = summarizeAppStatus(input.conditions)
+  // Without this branch an offline host fell through to the Healthy default.
+  if (summary.label === 'Node offline') {
+    return { tone: 'danger', label: 'Node offline', live: false }
+  }
   if (summary.label === 'Attention needed') {
     const failing = input.conditions.find((c) => c.Status === 'False')
     return {
@@ -94,4 +98,20 @@ const STAGE_PHASE: Record<string, string> = {
 
 export function phaseWords(stageKey: string | undefined): string | undefined {
   return stageKey ? STAGE_PHASE[stageKey] : undefined
+}
+
+/** True when the hero would show a failure, so other chips must not claim healthy. */
+export function appIsDown(
+  conditions: ReconcileCondition[],
+  serverOutcome?: HeroStatusInput['serverOutcome'],
+): boolean {
+  return (
+    deriveHeroStatus({
+      conditions,
+      suspended: false,
+      envDirty: false,
+      deploying: false,
+      serverOutcome,
+    }).tone === 'danger'
+  )
 }

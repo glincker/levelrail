@@ -64,6 +64,22 @@ func (db *DB) RecordFixitAttempt(ctx context.Context, a FixitAttempt) error {
 // UpstreamTLSHostSettingKey stores the primary domain whose TLS ends in front of this server.
 const UpstreamTLSHostSettingKey = "primary_domain_upstream_tls"
 
+// TunnelPublishedSettingKey stores, as JSON, the app hostnames published through a tunnel.
+const TunnelPublishedSettingKey = "tunnel_published_hosts"
+
+// TunnelPublished records what publishing a hostname created, so unpublishing removes only that.
+type TunnelPublished struct {
+	Hostname     string `json:"hostname"`
+	AppID        string `json:"app_id"`
+	TunnelID     string `json:"tunnel_id"`
+	ZoneID       string `json:"zone_id"`
+	Service      string `json:"service"`
+	InternalCert bool   `json:"internal_cert"`
+	MadeDomain   bool   `json:"made_domain"`
+	MadeRoute    bool   `json:"made_route"`
+	MadeDNS      bool   `json:"made_dns"`
+}
+
 // GetFixitSetting returns a stored setting value.
 func (db *DB) GetFixitSetting(ctx context.Context, key string) (string, bool, error) {
 	var v string

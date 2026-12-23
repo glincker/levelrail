@@ -30,6 +30,7 @@ import {
   useSelfAvatarVersion,
 } from '../../queries/accountAvatar'
 import { teamListQueryOptions } from '../../queries/teams'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // The dialog chunk loads on first open so it never weighs on the first paint.
 const SidebarCustomizeDialog = lazy(() =>
@@ -41,7 +42,7 @@ const SidebarCustomizeDialog = lazy(() =>
 const AccountMenuBody = lazy(() => import('./AccountMenuBody'))
 
 const FOOTER_BUTTON =
-  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
 
 function FooterTip({
   label,
@@ -107,11 +108,9 @@ export function AccountMenu({
           }
         >
           {avatar}
-          <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
-            <span
-              title={name}
-              className="max-w-full truncate text-sm leading-4 font-medium"
-            >
+          <span className="flex min-w-0 flex-1 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
+            <span className="max-w-full truncate text-sm leading-4 font-medium">
+              <ClipReveal text={name} />
               {name}
             </span>
             {subline ? (

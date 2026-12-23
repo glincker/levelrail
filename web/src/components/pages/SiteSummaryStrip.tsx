@@ -8,6 +8,7 @@ import { useApp } from '../../queries/apps'
 import { useGitSource } from '../../queries/gitSources'
 import { usePagesSiteDetail } from '../../queries/pagesSites'
 import { repoLabel } from './overviewHelpers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** One slim line: where the site lives and what its latest production deploy was. */
 export function SiteSummaryStrip({ name }: Readonly<{ name: string }>) {
@@ -42,10 +43,14 @@ export function SiteSummaryStrip({ name }: Readonly<{ name: string }>) {
       ) : (
         <span className="text-xs text-muted-foreground">{t('list.noUrl')}</span>
       )}
-      <p className="min-w-0 flex-1 basis-48 truncate text-xs text-muted-foreground">
-        {latest?.commit_message?.split('\n')[0] ??
-          (latest ? t('overview.strip.noMessage') : t('overview.strip.none'))}
-      </p>
+      <TruncatedText
+        as="p"
+        text={
+          latest?.commit_message?.split('\n')[0] ??
+          (latest ? t('overview.strip.noMessage') : t('overview.strip.none'))
+        }
+        className="min-w-0 flex-1 basis-48 truncate text-xs text-muted-foreground"
+      />
       {git ? (
         <Badge variant="outline" className="max-w-48">
           <GitBranchGlassIcon aria-hidden="true" />

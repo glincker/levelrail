@@ -29,6 +29,7 @@ import {
 } from '@/queries/containerFiles'
 import { DeletePathDialog, EditFileDialog } from './ContainerFileDialogs'
 import { ContainerFileToolbar } from './ContainerFileToolbar'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function joinPath(dir: string, name: string): string {
   return dir === '/' ? `/${name}` : `${dir}/${name}`
@@ -133,7 +134,11 @@ function FileRow({
           {entry.name}
         </button>
       ) : (
-        <span className="min-w-0 flex-1 truncate font-mono">{entry.name}</span>
+        <TruncatedText
+          as="span"
+          text={entry.name}
+          className="min-w-0 flex-1 truncate font-mono"
+        />
       )}
       <span className="w-20 text-right text-muted-foreground">
         {entry.type === 'file' ? formatBytes(entry.size) : ''}

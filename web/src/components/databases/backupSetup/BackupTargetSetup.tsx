@@ -4,15 +4,17 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   FolderGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { BrandIcon } from '../../BrandIcon'
+import { SavedKeyPicker } from '../../backups/SavedKeyPicker'
+import { presetBrand, presetStorage } from '../../backups/targetPresets'
 import {
   useCreateBackupTarget,
   useDeleteBackupTarget,
+  useSavedKey,
   useTestBackupTarget,
 } from '../../../queries/backupTargets'
 import type { BackupTarget } from '../../../types/backupTarget'
@@ -24,6 +26,7 @@ import {
   type Preset,
   type PresetValues,
 } from './backupTargetPresets'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Where backups on the local disk go by default, under the control plane's backup root.
 const LOCAL_DEFAULT = 'backups'
@@ -51,7 +54,7 @@ export function BackupTargetSetup({
   onCreated: (target: BackupTarget) => void
   onCancel?: () => void
 }>) {
-  const { t } = useTranslation('dbBackupSetup')
+  const { t } = useTranslation(['dbBackupSetup', 'backups'])
   const create = useCreateBackupTarget()
   const test = useTestBackupTarget()
   const remove = useDeleteBackupTarget()
@@ -59,9 +62,15 @@ export function BackupTargetSetup({
   const [name, setName] = useState('')
   const [values, setValues] = useState<PresetValues>(EMPTY_VALUES)
   const [created, setCreated] = useState<BackupTarget | null>(null)
+  const {
+    data: savedKeys,
+    useConnection,
+    setPicked,
+  } = useSavedKey(preset ? presetStorage(preset.id) : null)
 
   function choose(p: Preset) {
     setPreset(p)
+    setPicked(null)
     setName(`${p.id}-backups`)
     setValues({
       ...EMPTY_VALUES,
@@ -114,7 +123,7 @@ export function BackupTargetSetup({
     )
   }
 
-  const request = buildTargetRequest(preset, name, values)
+  const request = buildTargetRequest(preset, name, values, useConnection)
   const has = (f: FieldId) => preset.fields.includes(f)
 
   if (created) {
@@ -122,10 +131,7 @@ export function BackupTargetSetup({
       <div className="space-y-3" role="status">
         {test.isPending ? (
           <p className="flex items-center gap-2 text-sm">
-            <LoaderCircleGlassIcon
-              className="size-5 animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
+            <LevelrailLoader size="row" decorative />
             {t('testing')}
           </p>
         ) : test.isError ? (
@@ -269,7 +275,15 @@ export function BackupTargetSetup({
           <Input id="bt-path" value={values.path} onChange={set('path')} />
         </Labeled>
       ) : null}
-      {preset.id !== 'local' ? (
+      {savedKeys && preset.id !== 'local' ? (
+        <SavedKeyPicker
+          data={savedKeys}
+          brand={presetBrand(preset.id)}
+          value={useConnection}
+          onChange={setPicked}
+        />
+      ) : null}
+      {preset.id !== 'local' && !useConnection ? (
         <>
           <Labeled id="bt-key" label={t('fields.accessKey')}>
             <Input

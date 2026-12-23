@@ -24,6 +24,7 @@ import {
   DEPLOYMENT_TRIGGERS,
 } from '../../types/deployment'
 import { FILTER_LABEL, optionLabel } from '../../lib/deploymentFilterLabels'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const FILTER_ORDER: FilterKey[] = [
   'author',
@@ -83,7 +84,10 @@ function OptionButton({
         className={cn('size-5', !selected && 'invisible')}
         aria-hidden="true"
       />
-      <span className="truncate">{label}</span>
+      <span className="truncate">
+        <ClipReveal text={label} />
+        {label}
+      </span>
     </button>
   )
 }

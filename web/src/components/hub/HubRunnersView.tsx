@@ -12,6 +12,7 @@ import {
 } from '../../queries/hubQueue'
 import { HubError } from './HubError'
 import { HubLogsLink } from './HubLogsLink'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function RunnerCard({
   runner,
@@ -28,7 +29,11 @@ export function RunnerCard({
       className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3"
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-medium">{runner.name}</span>
+        <TruncatedText
+          as="span"
+          text={runner.name}
+          className="truncate text-sm font-medium"
+        />
         <StatusPill
           size="sm"
           tone={runnerTone(runner.status)}
@@ -60,7 +65,11 @@ export function RunnerCard({
               key={`${w.kind}:${w.id}`}
               className="flex items-center gap-2 pt-1.5 pb-1 last:pb-0"
             >
-              <span className="truncate font-medium">{w.app}</span>
+              <TruncatedText
+                as="span"
+                text={w.app}
+                className="truncate font-medium"
+              />
               <span className="text-muted-foreground">
                 {t(`queue.type.${w.kind}`)}
               </span>

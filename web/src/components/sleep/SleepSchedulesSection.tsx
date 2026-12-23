@@ -13,6 +13,7 @@ import {
   type SleepRunAction,
   type SleepSchedule,
 } from '../../queries/sleepSchedules'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 const SleepScheduleEditor = lazy(() => import('./SleepScheduleEditor'))
 
 function ScheduleRow({
@@ -73,10 +74,8 @@ function ScheduleRow({
           {t('row.paused')}
         </span>
       )}
-      <span
-        className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
-        title={targets.join(', ')}
-      >
+      <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+        <ClipReveal text={targets.join(', ')} />
         {targets.join(', ')}
       </span>
       {canDelete ? (

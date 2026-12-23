@@ -1,6 +1,7 @@
 package ingress
 
 import (
+	"cmp"
 	"fmt"
 	"net"
 	"os"
@@ -137,8 +138,8 @@ func (s *InheritedSockets) listenAddrs() []string {
 // redirected to https; every other host (a bare IP before any domain exists)
 // gets a plain note, because a redirect there would end in a failed handshake.
 // With the redirect off the socket stays held so clients are not refused.
-func (s *InheritedSockets) redirectServer(redirect bool, hosts []string, h *Hardening) *Server {
-	return certRedirectServer("fd/"+strconv.Itoa(s.HTTP), &AutoHTTPSConfig{Disabled: true}, redirect, hosts, s.HTTPSPort, h)
+func (s *InheritedSockets) redirectServer(redirect bool, hosts []string, publicPort int, h *Hardening) *Server {
+	return certRedirectServer("fd/"+strconv.Itoa(s.HTTP), &AutoHTTPSConfig{Disabled: true}, redirect, hosts, cmp.Or(publicPort, s.HTTPSPort), h)
 }
 
 // certRedirectServer is the port 80 server shared by the inherited and the

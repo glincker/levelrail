@@ -19,7 +19,7 @@ import (
 var promptHidden = func(stderr io.Writer, label string) (string, error) {
 	fd := int(os.Stdin.Fd()) //nolint:gosec // a terminal file descriptor always fits an int
 	if !term.IsTerminal(fd) {
-		return "", errors.New("--reveal asks for your password interactively and needs a terminal; it never reads one from flags or the environment")
+		return "", errors.New("this asks for your password interactively (--reveal, --step-up) and needs a terminal; it never reads one from flags or the environment")
 	}
 	_, _ = fmt.Fprint(stderr, label)
 	b, err := term.ReadPassword(fd)

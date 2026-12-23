@@ -17,6 +17,8 @@ export interface ConfirmActionProps {
   onConfirm: (close: () => void) => void
   /** Fires on open and close, for resetting mutation state. */
   onOpenChange?: (open: boolean) => void
+  /** Extra detail under the consequences, e.g. an impact view. */
+  children?: ReactNode
 }
 
 export function ConfirmAction({
@@ -31,6 +33,7 @@ export function ConfirmAction({
   error,
   onConfirm,
   onOpenChange,
+  children,
 }: ConfirmActionProps) {
   const [open, setOpen] = useState(false)
 
@@ -61,7 +64,9 @@ export function ConfirmAction({
             change(false)
           })
         }}
-      />
+      >
+        {children}
+      </ConfirmDialog>
     </>
   )
 }

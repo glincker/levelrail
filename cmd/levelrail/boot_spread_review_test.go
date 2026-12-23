@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/api"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -50,5 +52,17 @@ func TestSpreadNextDueIsTimeToEarliestWaitingRow(t *testing.T) {
 	}
 	if d := cl.nextDue("other"); d != 0 {
 		t.Errorf("nextDue(other) = %v, want 0", d)
+	}
+}
+
+func TestDatabaseOnOfflineNodeStopsClaimingReady(t *testing.T) {
+	ctx := context.Background()
+	ctls := databaseControllersFor(ctx, offlineHomeDeps(t), []store.DesiredDatabase{{Name: "main", Engine: store.EnginePostgres, NodeID: "ghost"}})
+	if len(ctls) != 1 || ctls[0].Name() != "database/main" {
+		t.Fatalf("controllers = %v, want one that replaces the database's status", ctls)
+	}
+	res, err := ctls[0].Reconcile(ctx)
+	if err != nil || len(res.Conditions) != 1 || res.Conditions[0].Status != reconcile.ConditionFalse || res.Conditions[0].Reason != database.ReasonNodeOffline {
+		t.Fatalf("result = %+v, %v", res, err)
 	}
 }

@@ -50,7 +50,6 @@
   "disconnectTitle": "Cloudflare trennen?",
   "disconnectConsequence": "Das gespeicherte Token wird gelöscht. DNS, Tunnel und weitere Funktionen funktionieren erst nach erneutem Verbinden wieder.",
   "addScope": "Hinzufügen",
-  "editToken": "Token bearbeiten",
   "state": {
     "ready": "Bereit",
     "missing": "Recht fehlt",
@@ -86,8 +85,6 @@
     "workers": "Edge-Funktionen ausführen",
     "access": "Apps hinter Login schützen"
   },
-  "noActionReady": "Nichts zu ändern",
-  "noActionUnknown": "Kein Bearbeitungslink verfügbar",
   "tabs": {
     "grants": "Freigaben",
     "overview": "Übersicht",
@@ -132,7 +129,6 @@
     "missing": "Fehlt",
     "unchecked": "Nicht geprüft"
   },
-  "dnsZone": "Zone",
   "dnsNoZones": "Keine Cloudflare-Zonen gefunden",
   "dnsNoZonesBody": "Der Token kann keine Zonen auflisten. Füge den Scope Zone: Read hinzu und prüfe erneut.",
   "dnsLoadError": "DNS-Einträge konnten nicht geladen werden",
@@ -212,8 +208,7 @@
       "adopt": "Als neue Basis übernommen",
       "ignore": "Ignoriert",
       "revert": "Zurückgesetzt"
-    },
-    "openCount": "{{count}} offene Abweichungen"
+    }
   },
   "stepUp": {
     "description": "Diese Änderung braucht eine erneute Bestätigung.",
@@ -426,7 +421,7 @@
     "empty": "Noch keine Tunnel",
     "emptyBody": "Lege einen an, um einen Dienst ohne offenen Port zu veröffentlichen.",
     "createTitle": "Tunnel erstellen",
-    "createBody": "Benenne ihn nach diesem Host. Der Connector-Befehl wird nach dem Erstellen einmal angezeigt.",
+    "createBody": "Benenne ihn nach diesem Host. Danach startest du ihn mit einem Klick auf diesem Server oder kopierst einen Befehl für einen anderen Rechner.",
     "name": "Name",
     "create": "Erstellen",
     "readOnly": "Nur lesen",
@@ -472,9 +467,33 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Kopieren",
-      "done": "Fertig"
+      "done": "Fertig",
+      "where": "Wo soll er laufen?",
+      "here": "Dieser Server",
+      "other": "Anderer Rechner",
+      "hereBody": "Oder von Hand: in einem Terminal, in dem die CLI an diesem Server angemeldet ist, ausführen:",
+      "hereSettings": "Oder Token kopieren, unter Einstellungen, Cloudflare Tunnel einfügen und speichern.",
+      "copyToken": "Token kopieren",
+      "openSettings": "Tunnel-Einstellungen öffnen",
+      "runHere": "Auf diesem Server ausführen",
+      "needsRoot": "Nur ein Root-Benutzer kann den Tunnel dieses Servers wechseln.",
+      "started": "Der Tunnel läuft jetzt auf diesem Server.",
+      "replaceTitle": "Laufenden Tunnel ersetzen?",
+      "replaceBody": "Dieser Server führt bereits einen anderen Tunnel aus. Darüber geleitete Hostnamen erreichen diesen Server nicht mehr.",
+      "replaceConfirm": "Tunnel ersetzen"
     },
-    "criticalNote": "Dieser Plan leitet einen bestehenden Eintrag um, daher fragt das Anwenden nach einer erneuten Bestätigung."
+    "criticalNote": "Dieser Plan leitet einen bestehenden Eintrag um, daher fragt das Anwenden nach einer erneuten Bestätigung.",
+    "serviceHint": "Die Dienst-URL gilt aus Sicht des Connectors. Für dieses Dashboard: {{url}}.",
+    "steps": {
+      "label": "Schritte zur Tunnel-Einrichtung",
+      "created": "Tunnel erstellt",
+      "connector": "Connector verbunden",
+      "connectorNext": "Anleitung zum Starten",
+      "hostname": "Hostname hinzugefügt",
+      "hostnameNext": "Hostname festlegen",
+      "dns": "DNS-Einträge in Ordnung",
+      "dnsNext": "DNS-Einträge reparieren"
+    }
   },
   "activity": {
     "area": "Bereich",

@@ -22,6 +22,7 @@ import {
 } from '../../queries/securityCenter'
 import { useRevokeTrustedDevice } from '../../queries/signIn'
 import { SessionDeviceRow } from './SessionDeviceRow'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SELF = ''
 
@@ -147,7 +148,11 @@ export function AccountSessionsCard() {
                   {data.trusted_devices.map((d) => (
                     <li key={d.id} className="flex items-center gap-3 py-2">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{d.label}</p>
+                        <TruncatedText
+                          as="p"
+                          text={d.label}
+                          className="truncate font-medium"
+                        />
                         <p className="text-xs text-muted-foreground">
                           {d.ip}
                           {d.last_used_at ? (

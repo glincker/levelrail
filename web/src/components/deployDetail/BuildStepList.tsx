@@ -9,6 +9,7 @@ import {
 } from '../../lib/buildLogPhases'
 import { stageDurationMs, type BuildStage } from '../../lib/buildStages'
 import { useDeployDetailT } from './useDeployDetailT'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TOTAL_PHASES: Exclude<LogPhase, 'other'>[] = ['install', 'build', 'push']
 
@@ -81,6 +82,7 @@ export function BuildStepList({
                 className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="min-w-0 flex-1 truncate font-mono text-foreground">
+                  <ClipReveal text={step.label} />
                   {step.label}
                 </span>
                 <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">

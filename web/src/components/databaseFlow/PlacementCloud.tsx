@@ -18,23 +18,15 @@ import {
 } from '../../queries/nodeProvision'
 import { BrandTile } from '../BrandLogoBadge'
 import { nodeProviderBrand } from '../../lib/providerBrands'
+import { isNodeProviderId } from '../../lib/nodeProviders/registry'
 import { cloudChoices, type CloudChoice } from './cloudChoices'
 import { AddNodeWizard, type ProviderId } from '../AddNodeWizard'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-
-const WIZARD_IDS: readonly string[] = [
-  'hetzner',
-  'vultr',
-  'digitalocean',
-  'aws',
-  'azure',
-  'gcp',
-  'oracle',
-]
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function PlacementCloud() {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation('dbPlacement')
   const providers = useNodeProviders()
   const choices = cloudChoices(providers.data ?? [])
   const anyConnected = choices.some((c) => c.connected)
@@ -45,15 +37,13 @@ export function PlacementCloud() {
     <div className="min-w-0 space-y-2 rounded-lg border border-dashed border-border p-2.5">
       {providers.isSuccess && !anyConnected ? (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
-            {t('flow.placement.noCloud')}
-          </p>
+          <p className="text-xs text-muted-foreground">{t('noCloud')}</p>
           <ConnectCloudLink />
         </div>
       ) : null}
       <div
         role="radiogroup"
-        aria-label={t('flow.placement.kinds.cloud.title')}
+        aria-label={t('kinds.cloud.title')}
         className="grid min-w-0 grid-cols-2 gap-2 min-[480px]:grid-cols-3"
       >
         {choices.map((c) => (
@@ -68,12 +58,8 @@ export function PlacementCloud() {
         ))}
       </div>
       {provider ? <CloudSizing provider={provider.id} /> : null}
-      <p className="text-xs text-muted-foreground">
-        {t('flow.placement.spendNote')}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        {t('flow.placement.combinedPending')}
-      </p>
+      <p className="text-xs text-muted-foreground">{t('spendNote')}</p>
+      <p className="text-xs text-muted-foreground">{t('combinedPending')}</p>
     </div>
   )
 }
@@ -83,15 +69,15 @@ function ProviderChip({
   selected,
   onSelect,
 }: Readonly<{ choice: CloudChoice; selected: boolean; onSelect: () => void }>) {
-  const { t } = useTranslation('databases')
-  const label = t(`flow.placement.providers.${choice.id}`, {
+  const { t } = useTranslation('dbPlacement')
+  const label = t(`providers.${choice.id}`, {
     defaultValue: choice.id,
   })
   const status = !choice.wired
-    ? t('flow.placement.comingSoon')
+    ? t('comingSoon')
     : choice.connected
-      ? t('flow.placement.connected')
-      : t('flow.placement.notConnected')
+      ? t('connected')
+      : t('notConnected')
   const body = (
     <>
       <BrandTile
@@ -101,10 +87,16 @@ function ProviderChip({
         muted={!choice.connected}
       />
       <span className="min-w-0">
-        <span className="block truncate text-xs font-medium">{label}</span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {status}
-        </span>
+        <TruncatedText
+          as="span"
+          text={label}
+          className="block truncate text-xs font-medium"
+        />
+        <TruncatedText
+          as="span"
+          text={status}
+          className="block truncate text-xs text-muted-foreground"
+        />
       </span>
     </>
   )
@@ -138,20 +130,20 @@ function ProviderChip({
 }
 
 function CloudSizing({ provider }: Readonly<{ provider: string }>) {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation('dbPlacement')
   const [region, setRegion] = useState('')
   const [size, setSize] = useState('')
   const regions = useNodeProviderRegions(provider, true)
   const sizes = useNodeProviderSizes(provider, region, true)
   const chosen = sizes.data?.find((s) => s.id === size)
-  const preselect: ProviderId | undefined = WIZARD_IDS.includes(provider)
-    ? (provider as ProviderId)
+  const preselect: ProviderId | undefined = isNodeProviderId(provider)
+    ? provider
     : undefined
   return (
     <div className="min-w-0 space-y-2">
       <div className="grid min-w-0 gap-2 sm:grid-cols-2">
         <div className="min-w-0 space-y-1">
-          <Label htmlFor="placement-region">{t('flow.placement.region')}</Label>
+          <Label htmlFor="placement-region">{t('region')}</Label>
           <Select
             value={region}
             onValueChange={(v) => {
@@ -160,7 +152,7 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
             }}
           >
             <SelectTrigger id="placement-region" className="w-full">
-              <SelectValue placeholder={t('flow.placement.pick')} />
+              <SelectValue placeholder={t('pick')} />
             </SelectTrigger>
             <SelectContent>
               {(regions.data ?? []).map((r) => (
@@ -172,7 +164,7 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
           </Select>
         </div>
         <div className="min-w-0 space-y-1">
-          <Label htmlFor="placement-size">{t('flow.placement.size')}</Label>
+          <Label htmlFor="placement-size">{t('size')}</Label>
           <Select
             value={size}
             disabled={region === ''}
@@ -181,7 +173,7 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
             }}
           >
             <SelectTrigger id="placement-size" className="w-full">
-              <SelectValue placeholder={t('flow.placement.pick')} />
+              <SelectValue placeholder={t('pick')} />
             </SelectTrigger>
             <SelectContent>
               {(sizes.data ?? []).map((s) => (
@@ -196,38 +188,32 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
       {chosen ? (
         <p className="text-xs text-muted-foreground">
           {chosen.price_monthly
-            ? t('flow.placement.estimate', {
+            ? t('estimate', {
                 price: chosen.price_monthly,
                 currency: chosen.currency ?? '',
               })
-            : t('flow.placement.noEstimate')}
+            : t('noEstimate')}
         </p>
       ) : null}
-      <AddNodeWizard
-        preselect={preselect}
-        triggerLabel={t('flow.placement.addCloudNode')}
-      />
+      <AddNodeWizard preselect={preselect} triggerLabel={t('addCloudNode')} />
     </div>
   )
 }
 
 export function PlacementHost() {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation('dbPlacement')
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-border p-2.5">
       <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-        {t('flow.placement.hostNote')}
+        {t('hostNote')}
       </p>
-      <AddNodeWizard
-        preselect="custom"
-        triggerLabel={t('flow.placement.hostCommand')}
-      />
+      <AddNodeWizard preselect="custom" triggerLabel={t('hostCommand')} />
     </div>
   )
 }
 
 export function ConnectCloudLink() {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation('dbPlacement')
   return (
     <Button
       variant="outline"
@@ -235,7 +221,7 @@ export function ConnectCloudLink() {
       render={<Link to="/integrations" search={{ view: 'catalog' }} />}
     >
       <PlusGlassIcon size="1.4em" aria-hidden="true" />
-      {t('flow.placement.connectCloud')}
+      {t('connectCloud')}
     </Button>
   )
 }

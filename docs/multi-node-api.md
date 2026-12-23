@@ -53,6 +53,7 @@ Node routes require the `root` ability, not `read` or `write`, because node mana
 | `POST` | `/api/v1/databases/{name}/move` | `root` |
 | `GET` | `/api/v1/node-moves?kind=&resource=&drain_id=&status=&limit=` | `root` |
 | `GET` | `/api/v1/node-moves/{id}` | `root` |
+| `POST` | `/api/v1/node-moves/{id}/cancel` (`202`, or `409` once the new copy is taking over) | `root` (checked against the move's app or database) |
 | `GET` | `/api/v1/nodes/{id}/drains` | `root` |
 | `GET` | `/api/v1/node-drains/{id}` | `root` |
 | `GET` | `/api/v1/nodes/zones` | `root` |
@@ -88,7 +89,7 @@ levelrail-cli nodes uncordon <id> [flags]
 levelrail-cli nodes drain <id> [--target <node-id>] [--wait] [flags]
 levelrail-cli nodes drains <id> [flags]
 levelrail-cli nodes add [--name NAME] [--mesh] [flags]
-levelrail-cli nodes move app|database <name> [--to <node-id>] [--wait] [flags]
+levelrail-cli nodes move app|database <name> [--to <node-id>] [--wait] [--dry-run] [flags]
 levelrail-cli nodes labels <id> [key=value ...] [flags]
 levelrail-cli nodes taint <id> [key[=value]:Effect ...] [flags]
 levelrail-cli nodes zones [flags]

@@ -64,5 +64,7 @@ func (b *oncallBridge) Notify(ctx context.Context, n oncall.Notice) error {
 func runOnCallEscalation(ctx context.Context, logger *slog.Logger, store oncall.Store, adb *alerting.DB, engine *alerting.Engine, interval func(context.Context) time.Duration) {
 	b := &oncallBridge{db: adb, engine: engine}
 	esc := &oncall.Escalator{Store: store, Alerts: b, Acks: b, Notifier: b, Now: time.Now}
-	go esc.Run(ctx, interval, func(err error) { logger.Warn("on-call escalation check failed", slog.String("error", err.Error())) })
+	startWhenUsed(ctx, logger, "on-call escalation", anyRows(store.ListSchedules), func() {
+		go esc.Run(ctx, interval, func(err error) { logger.Warn("on-call escalation check failed", slog.String("error", err.Error())) })
+	})
 }

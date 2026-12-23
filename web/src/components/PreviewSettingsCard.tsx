@@ -23,6 +23,7 @@ import {
   useRefreshWhenCaptureEnds,
   useSetPreview,
 } from '../queries/preview'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function storageText(bytes: number): string {
   return bytes > 0 ? formatBytes(bytes) : '0 B'
@@ -235,10 +236,8 @@ function PreviewSettingsForm({
         {status.mode === 'screenshot' || status.browser_image ? (
           <div>
             <dt className="text-muted-foreground">Browser image</dt>
-            <dd
-              className="truncate font-mono text-xs text-foreground"
-              title={status.image}
-            >
+            <dd className="truncate font-mono text-xs text-foreground">
+              <ClipReveal text={status.image} />
               {status.image}
             </dd>
           </div>

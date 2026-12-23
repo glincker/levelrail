@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MeOnboarding } from '../../queries/meOnboarding'
@@ -6,14 +6,20 @@ import { Wrap } from './onboardingTestKit'
 
 const mutate =
   vi.fn<(update: unknown, opts?: { onSuccess?: () => void }) => void>()
-const navigate = vi.fn()
+const leave = vi.fn()
+let root: boolean | undefined = true
 let current: MeOnboarding | null
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
   ),
-  useNavigate: () => navigate,
+  CatchBoundary: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}))
+vi.mock('../../hooks/useIsRoot', () => ({
+  useRootAnswer: () => ({ root, failed: false, retry: vi.fn() }),
 }))
 vi.mock('../../queries/meOnboarding', async (orig) => ({
   ...(await orig<typeof import('../../queries/meOnboarding')>()),
@@ -26,12 +32,13 @@ vi.mock('./PreferencesStep', () => ({
   PreferencesStep: () => <p>preferences body</p>,
 }))
 vi.mock('./UsageStep', () => ({ default: () => <p>usage body</p> }))
+vi.mock('./TourStep', () => ({ TourStep: () => <p>tour body</p> }))
 
 import { OnboardingFlow } from './OnboardingFlow'
 
 const onboarding = (over: Partial<MeOnboarding>): MeOnboarding => ({
   state: 'not_started',
-  current_step: 'welcome',
+  current_step: '',
   flow_version: 1,
   enabled: true,
   ...over,
@@ -42,7 +49,8 @@ const fetchMock =
 
 beforeEach(() => {
   mutate.mockClear()
-  navigate.mockClear()
+  leave.mockClear()
+  root = true
   fetchMock.mockReset()
   fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
     Promise.resolve(
@@ -68,39 +76,25 @@ beforeEach(() => {
 describe('OnboardingFlow', () => {
   it('renders nothing of the flow when the server has none', () => {
     current = null
-    render(<OnboardingFlow />, { wrapper: Wrap })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
     expect(screen.getByText(/not available on this server/i)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull()
   })
 
-  it('opens a new account on the language step and saves the choice on Continue', async () => {
+  it('opens a new account on the profile step', () => {
     current = onboarding({})
-    render(<OnboardingFlow />, { wrapper: Wrap })
-    expect(
-      screen.getByRole('heading', { name: 'Choose your language' }),
-    ).toBeTruthy()
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(screen.getByRole('heading', { name: 'Your profile' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        '/api/v1/auth/preferences',
-        expect.anything(),
-      ),
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(mutate.mock.calls[0]?.[0]).toEqual({
-      state: 'in_progress',
-      current_step: 'welcome',
-    })
-    await waitFor(() => {
-      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
-      expect(put?.[0]).toBe('/api/v1/auth/preferences')
-    })
   })
 
-  it('starts, goes back and records the step', async () => {
-    current = onboarding({ state: 'in_progress' })
-    render(<OnboardingFlow />, { wrapper: Wrap })
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+  it('goes forward and back and records the step', async () => {
+    current = onboarding({
+      state: 'in_progress',
+      current_step: 'preferences',
+    })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(mutate.mock.calls[0]?.[0]).toEqual({
       state: 'in_progress',
       current_step: 'usage',
@@ -109,39 +103,59 @@ describe('OnboardingFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(mutate.mock.calls[1]?.[0]).toEqual({
       state: 'in_progress',
-      current_step: 'welcome',
+      current_step: 'preferences',
     })
+  })
+
+  it('waits for the account role before showing any step', () => {
+    root = undefined
+    current = onboarding({ state: 'in_progress', current_step: 'server' })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull()
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it('gives an invited user the short flow', () => {
+    root = false
+    current = onboarding({ state: 'in_progress', current_step: 'tour' })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(screen.getByText('tour body')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeTruthy()
   })
 
   it('resumes at the stored step', () => {
     current = onboarding({ state: 'in_progress', current_step: 'preferences' })
-    render(<OnboardingFlow />, { wrapper: Wrap })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
     expect(screen.getByText('preferences body')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
   })
 
   it('skip snoozes and leaves to the dashboard', () => {
     current = onboarding({ state: 'in_progress', current_step: 'profile' })
-    render(<OnboardingFlow />, { wrapper: Wrap })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
     fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
     const call = mutate.mock.calls[0]
     expect(call?.[0]).toEqual({ state: 'snoozed', current_step: 'profile' })
     call?.[1]?.onSuccess?.()
-    expect(navigate).toHaveBeenCalledWith({ to: '/' })
+    expect(leave).toHaveBeenCalled()
   })
 
   it('finishes with completed', () => {
     current = onboarding({ state: 'in_progress', current_step: 'finish' })
-    render(<OnboardingFlow />, { wrapper: Wrap })
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     expect(mutate.mock.calls[0]?.[0]).toEqual({ state: 'completed' })
   })
 
   it('moves focus to the step heading after a keyboard Continue', async () => {
-    current = onboarding({ state: 'in_progress' })
+    current = onboarding({
+      state: 'in_progress',
+      current_step: 'preferences',
+    })
     const user = userEvent.setup()
-    render(<OnboardingFlow />, { wrapper: Wrap })
-    screen.getByRole('button', { name: 'Start' }).focus()
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    screen.getByRole('button', { name: 'Continue' }).focus()
     await user.keyboard('{Enter}')
     expect(document.activeElement).toBe(
       screen.getByRole('heading', { name: 'How will you use Levelrail?' }),

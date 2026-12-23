@@ -38,6 +38,7 @@ func TestDNSProviderSetAndResolutionTest(t *testing.T) {
 	}{
 		{"ok", func(context.Context, string) ([]string, error) { return []string{"203.0.113.5"}, nil }, dnsTestOK},
 		{"wrong ip", func(context.Context, string) ([]string, error) { return []string{"198.51.100.9"}, nil }, dnsTestWrongIP},
+		{"proxied", func(context.Context, string) ([]string, error) { return []string{"104.16.0.1"}, nil }, dnsTestProxied},
 		{"not resolving", func(context.Context, string) ([]string, error) { return nil, errors.New("nxdomain") }, dnsTestNotResolving},
 	}
 	for _, tc := range cases {
@@ -47,7 +48,11 @@ func TestDNSProviderSetAndResolutionTest(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Status != tc.want {
 			t.Fatalf("%s: status %q (%v), want %q", tc.name, res.Status, err, tc.want)
 		}
-		if tc.want != dnsTestOK && len(res.Fixes) == 0 {
+		if tc.want == dnsTestProxied {
+			if res.Tunnel == nil || res.Tunnel.OriginServerName != res.Hostname || len(res.Fixes) != 0 {
+				t.Errorf("proxied: %+v", res)
+			}
+		} else if tc.want != dnsTestOK && len(res.Fixes) == 0 {
 			t.Errorf("%s: no fixes offered", tc.name)
 		}
 		if res.DigCommand == "" {

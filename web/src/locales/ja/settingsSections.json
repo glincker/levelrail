@@ -19,7 +19,8 @@
     "sections": {
       "index": "セクションへ移動",
       "health": {
-        "title": "ヘルス"
+        "title": "ヘルス",
+        "empty": "報告されたチェックはありません。"
       },
       "platform": {
         "title": "プラットフォーム"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "ディスク使用量",
-        "summary": "{{total}} 中 {{used}} 使用"
+        "summary": "{{total}} 中 {{used}} 使用",
+        "dataDir": "データディレクトリ",
+        "dataDirHint": "アプリ、データベース、コントロールプレーンの状態が保存される場所です。",
+        "usedPercent": "{{total}} 中 {{used}} 使用 ({{percent}}%)、空き {{free}}",
+        "unavailable": "このインスタンスはディスク使用量を報告していません。"
       },
       "docker": {
         "title": "Docker ストレージ",
@@ -54,7 +59,13 @@
         "summary": "{{total}} 使用中、{{reclaimable}} 回収可能",
         "keywords": "docker イメージ コンテナ ボリューム ビルドキャッシュ クリーンアップ ディスク",
         "fallback": "使用状況の詳細は利用できませんが、クリーンアップは引き続き使えます。",
-        "cleanup": "Docker をクリーンアップ"
+        "cleanup": "Docker をクリーンアップ",
+        "images": "イメージ",
+        "containers": "コンテナ",
+        "volumes": "ボリューム",
+        "buildCache": "ビルドキャッシュ",
+        "reclaimable": "{{size}} 解放可能",
+        "note": "解放可能には Docker が未使用とみなすすべてが含まれます。今すぐクリーンアップはより慎重で、タグ付きイメージと名前付きボリュームを残すため、解放量が少なくなることがあります。"
       },
       "branding": {
         "title": "ブランディング",
@@ -69,20 +80,104 @@
       "volumes": {
         "title": "孤立したボリューム",
         "summary": "どのコンテナも使っていないボリューム",
-        "description": "アプリまたはデータベースが削除された名前付きボリューム。上の「今すぐクリーンアップ」では削除されません。ここで確認して削除してください。"
+        "description": "アプリまたはデータベースが削除された名前付きボリューム。上の「今すぐクリーンアップ」では削除されません。ここで確認して削除してください。",
+        "none": "孤立したボリュームはありません。",
+        "loadError": "孤立したボリュームを読み込めませんでした。"
       },
       "certificates": {
         "title": "証明書",
         "none": "証明書はまだ発行されていません",
         "summary": "{{total}} 件中 {{healthy}} 件が正常",
-        "attention": "{{count}} 件が期限間近または期限切れ"
+        "attention": "{{count}} 件が期限間近または期限切れ",
+        "manage": "管理",
+        "healthy": "正常",
+        "expiringSoon": "まもなく期限切れ",
+        "expired": "期限切れ",
+        "expiresOn": "有効期限 {{date}}",
+        "expiredOn": "{{date}} に期限切れ"
       },
       "secrets": {
         "title": "シークレットと鍵",
         "summary": "マスターキー、暗号化キー、シークレットのバインディング",
-        "keywords": "シークレット マスターキー ローテーション 暗号化 キー バインディング"
+        "keywords": "シークレット マスターキー ローテーション 暗号化 キー バインディング",
+        "masterKey": "マスターキー",
+        "masterKeyHint": "保存されたすべてのシークレットを暗号化するキーをローテーションします。",
+        "masterKeyGuide": "マスターキーのローテーションガイド",
+        "binding": "シークレットのスロット固定",
+        "bindingHint": "固定された値は、設定先のアプリとキーでのみ復号できます。",
+        "bindNow": "今すぐ固定",
+        "binding_busy": "固定中...",
+        "legacy": "未固定 {{total}} 件",
+        "allBound": "すべて固定済み",
+        "boundOf": "シークレット値 {{total}} 件中 {{bound}} 件を固定済み",
+        "bound": "{{rebound}} 件の値を固定しました。",
+        "boundPartial": "{{rebound}} 件を固定しました。{{failed}} 件は固定できませんでした。"
+      },
+      "multiServer": {
+        "title": "複数サーバー",
+        "description": "サーバーが 2 台以上になると重要になる設定です。",
+        "summary_one": "追加サーバー {{count}} 台",
+        "summary_other": "追加サーバー {{count}} 台",
+        "keywords": "複数サーバー ノード エージェント アドレス プライベートネットワーク メッシュ 障害 ポリシー 移動 コピー",
+        "saved": "保存しました",
+        "fromEnv": "{{envVar}} で設定",
+        "address": {
+          "title": "サーバーの接続先アドレス",
+          "description": "新しいエージェントが接続するホストです。空で保存すると {{envVar}} に戻ります。"
+        },
+        "network": {
+          "title": "プライベートネットワーク",
+          "description": "サーバー間の暗号化された接続です。",
+          "on": "オン",
+          "off": "オフ",
+          "checks": "準備状況の確認",
+          "blocked": "このサーバーではまだ実行できません。準備状況の確認をご覧ください。",
+          "restart": "適用するにはコントロールプレーンを再起動してください。",
+          "enableTitle": "プライベートネットワークをオンにしますか?",
+          "disableTitle": "プライベートネットワークをオフにしますか?",
+          "enableBody": "コントロールプレーンの再起動後に開始します。",
+          "disableBody_one": "追加サーバー {{count}} 台が切断される可能性があります。",
+          "disableBody_other": "追加サーバー {{count}} 台が切断される可能性があります。",
+          "enable": "オンにする",
+          "disable": "オフにする"
+        },
+        "failure": {
+          "title": "サーバー障害時",
+          "description": "応答しなくなったサーバー上のアプリとデータベースの扱いです。",
+          "server": "サーバー",
+          "mode": "障害ポリシー",
+          "default": "サーバーの既定値を使う",
+          "defaultNow": "現在: {{mode}}。既定値は {{envVar}} または組み込み値です。",
+          "noServers": "先にサーバーを追加してください",
+          "modes": {
+            "off": "何もしない",
+            "notify": "通知する",
+            "auto": "自動で移動する"
+          }
+        }
       }
-    }
+    },
+    "tabs": {
+      "label": "設定グループ",
+      "overview": "概要",
+      "preferences": "環境設定",
+      "branding": "ブランディング",
+      "storage": "ストレージ",
+      "security": "セキュリティ",
+      "attention": "要確認",
+      "unsaved": "未保存の変更"
+    },
+    "instance": {
+      "version": "バージョン",
+      "releases": "アップデート",
+      "dashboardUrl": "ダッシュボード URL",
+      "dashboardUrlHint": "このダッシュボードの公開アドレスです。",
+      "unset": "未設定",
+      "change": "変更",
+      "setUrl": "URL を設定",
+      "help": "ヘルプ"
+    },
+    "loadError": "これらの設定を読み込めませんでした。"
   },
   "notificationsPage": {
     "sections": {

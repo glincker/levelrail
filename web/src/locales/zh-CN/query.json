@@ -1,0 +1,133 @@
+{
+  "title": "查询",
+  "description": "搜索所有应用的日志、访问请求和 DNS 查询。",
+  "source": "来源",
+  "run": "运行查询",
+  "loading": "搜索中...",
+  "error": "查询失败，请重试。",
+  "sources": {
+    "logs": "日志",
+    "access": "访问",
+    "dns": "DNS",
+    "metrics": "指标",
+    "traces": "链路",
+    "changes": "变更"
+  },
+  "filter": {
+    "text": "搜索文本",
+    "app": "应用",
+    "anyApp": "任意应用",
+    "pickApp": "选择应用",
+    "level": "最低级别",
+    "anyLevel": "任意级别",
+    "status": "状态",
+    "rcode": "结果码",
+    "anyRcode": "任意结果",
+    "since": "时间范围",
+    "metric": "指标"
+  },
+  "placeholder": {
+    "logs": "搜索所有应用的日志",
+    "access": "搜索请求路径",
+    "dns": "搜索名称，例如 api.internal"
+  },
+  "level": {
+    "warn": "警告及以上",
+    "error": "仅错误"
+  },
+  "since": {
+    "15m": "最近 15 分钟",
+    "1h": "最近 1 小时",
+    "24h": "最近 24 小时"
+  },
+  "empty": {
+    "title": "没有匹配项",
+    "body": "请扩大时间范围或放宽筛选条件。"
+  },
+  "idle": {
+    "title": "运行查询",
+    "body": "选择来源，设置筛选条件，然后点击运行查询。"
+  },
+  "needApp": {
+    "title": "请选择要搜索的应用",
+    "body": "访问、指标、追踪和变更都按应用查询。请先在上方选择一个应用再运行查询。"
+  },
+  "off": {
+    "dns": {
+      "title": "DNS 查询日志已关闭",
+      "body": "开启后将记录应用解析的名称，隐私设置仍然生效。",
+      "action": "开启 DNS 查询日志"
+    },
+    "enabling": "正在开启...",
+    "error": "无法开启。请检查权限后重试。",
+    "traces": {
+      "title": "{{app}} 的链路追踪已关闭",
+      "body": "开启 OTLP 链路追踪即可查看该应用的请求链路。",
+      "action": "开启链路追踪"
+    }
+  },
+  "results": {
+    "logs": "日志结果",
+    "access": "访问结果",
+    "dns": "DNS 结果"
+  },
+  "col": {
+    "time": "时间",
+    "app": "应用",
+    "level": "级别",
+    "message": "消息",
+    "method": "方法",
+    "path": "路径",
+    "status": "状态",
+    "duration": "耗时",
+    "name": "名称",
+    "type": "类型",
+    "rcode": "结果"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "内存",
+    "network_rx_bytes": "网络入站",
+    "network_tx_bytes": "网络出站"
+  },
+  "alert": {
+    "create": "创建告警",
+    "noMetric": "此时间范围内没有可作为告警依据的数据。",
+    "noLogApp": "日志告警按应用设置。请将结果缩小到一个应用后再创建。",
+    "logName": "{{app}} 中的错误"
+  },
+  "blocks": {
+    "pin": "添加到仪表板",
+    "metrics": "{{app}} 的指标",
+    "traces": "{{app}} 的链路",
+    "changes": "{{app}} 的变更",
+    "changesShort": "变更",
+    "noChanges": "此时间窗口内没有变更。",
+    "spans_one": "{{count}} 个 span",
+    "spans_other": "{{count}} 个 span",
+    "errors_one": "{{count}} 个错误",
+    "errors_other": "{{count}} 个错误"
+  },
+  "tray": {
+    "title": "仪表板块",
+    "defaultName": "查询块",
+    "up": "上移",
+    "down": "下移",
+    "remove": "移除块",
+    "saveTo": "保存到",
+    "newDashboard": "新建仪表板",
+    "name": "仪表板名称",
+    "save": "保存仪表板",
+    "saved": "已保存到你的仪表板。",
+    "error": "无法保存仪表板。请重试。",
+    "view": "查看仪表板"
+  },
+  "saved": {
+    "title": "已保存的查询",
+    "none": "没有已保存的查询",
+    "name": "查询名称",
+    "save": "保存查询",
+    "delete": "删除已保存的查询",
+    "error": "已保存的查询出错。请重试。"
+  }
+}

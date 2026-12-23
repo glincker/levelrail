@@ -1,8 +1,9 @@
 // build: 1d1ad4741a05
 
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -83,6 +84,7 @@ import { DomainIssueFix } from './DomainIssueFix'
 import { DomainDnsStatusBadge } from './DomainDnsStatusBadge'
 import { DomainWatchChip } from './domains/DomainWatchChip'
 import { DomainDiagnoseDialog } from './domains/DomainDiagnoseDialog'
+
 import {
   StandaloneRowActions,
   StandaloneTargetCell,
@@ -92,6 +94,12 @@ import {
   LazyCloudflareApexActions,
   LazyCloudflareBadge,
 } from './cloudflareSource/lazy'
+
+const DomainDiagnosePanel = lazy(() =>
+  import('./domains/DomainDiagnosePanel').then((m) => ({
+    default: m.DomainDiagnosePanel,
+  })),
+)
 
 const FLAGS: {
   key: keyof Pick<
@@ -132,6 +140,28 @@ const FLAGS: {
   },
 ]
 
+function dnsStepWarning(
+  dns: DomainCheckResult | undefined,
+  t: TFunction<'domains'>,
+): { text: string; title: string; dns: true } | null {
+  if (dns?.status === 'not_resolving') {
+    const text = t('page.dns.notResolvingHint')
+    return { text, title: text, dns: true }
+  }
+  if (dns?.status === 'resolves_elsewhere') {
+    const all = dns.resolved_hosts ?? []
+    const full =
+      all.length > 0
+        ? t('page.dns.elsewhereHint', { hosts: all.join(', ') })
+        : t('page.dns.elsewhereHintNoHosts')
+    const first = all[0]
+    const host = first && all.length > 1 ? `${first} +${all.length - 1}` : first
+    const text = host ? t('page.dns.elsewhereShort', { host }) : full
+    return { text, title: full, dns: true }
+  }
+  return null
+}
+
 // First problem wins, so a row carries at most one inline warning.
 function inlineWarning(
   domain: Domain,
@@ -145,6 +175,9 @@ function inlineWarning(
     return { text, title: issue.message }
   }
   const proxyOwned = domain.tls_owner === 'proxy'
+  // ACME cannot pass before DNS points here, so a DNS fix is the first step.
+  const dnsWarning = dnsStepWarning(dns, t)
+  if (dnsWarning) return dnsWarning
   const failure = proxyOwned
     ? undefined
     : (cert?.acme_failure ?? domain.acme_failure)
@@ -153,21 +186,6 @@ function inlineWarning(
     return { text, title: `${failure.error}\n${text}` }
   }
   if (!dns) return null
-  if (dns.status === 'not_resolving') {
-    const text = t('page.dns.notResolvingHint')
-    return { text, title: text, dns: true }
-  }
-  if (dns.status === 'resolves_elsewhere') {
-    const all = dns.resolved_hosts ?? []
-    const full =
-      all.length > 0
-        ? t('page.dns.elsewhereHint', { hosts: all.join(', ') })
-        : t('page.dns.elsewhereHintNoHosts')
-    const first = all[0]
-    const host = first && all.length > 1 ? `${first} +${all.length - 1}` : first
-    const text = host ? t('page.dns.elsewhereShort', { host }) : full
-    return { text, title: full, dns: true }
-  }
   if (dns.expected_private && !proxyOwned) {
     const text = t('page.dns.privateHint')
     return { text, title: text }
@@ -215,8 +233,9 @@ function CertCell({
   cert?: CertificateStatus
 }) {
   const { t } = useTranslation('domains')
+  const { t: tp } = useTranslation('domainProxy')
   if (!cert && domain.tls_owner === 'proxy') {
-    return <Badge variant="info">{t('proxyManaged.badge')}</Badge>
+    return <Badge variant="info">{tp('proxyManaged.badge')}</Badge>
   }
   if (domain.fallback) {
     return (
@@ -277,11 +296,11 @@ function ExpiryLine({
         })()
   if (!cert) {
     return days === undefined ? null : (
-      <span
+      <TruncatedText
+        as="span"
+        text={days}
         className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
-      >
-        {days}
-      </span>
+      />
     )
   }
   if (isInternalCert(cert)) return null
@@ -291,15 +310,21 @@ function ExpiryLine({
       : isProxyManagedCert(cert)
         ? t('page.cert.renewsProxy')
         : t('page.cert.renewsAuto')
+  const dayText = days ?? certExpiryLabel(cert.not_after)
+  const full = t('page.cert.expiryLine', {
+    date: certExpiryDate(cert.not_after),
+    days: dayText,
+  })
+  // In a narrow column only the days show; the full text stays for readers and the tooltip.
   return (
     <span
       className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
       title={`${cert.not_after}\n${renews}`}
     >
-      {t('page.cert.expiryLine', {
-        date: certExpiryDate(cert.not_after),
-        days: days ?? certExpiryLabel(cert.not_after),
-      })}
+      <span className="sr-only @xs:not-sr-only">{full}</span>
+      <span aria-hidden="true" className="@xs:hidden">
+        {dayText}
+      </span>
     </span>
   )
 }
@@ -466,46 +491,56 @@ export function DomainNameCell({
   const warning = inlineWarning(domain, cert, dns.data, t)
   const flags = FLAGS.filter((flag) => domain[flag.key])
   const [recordOpen, setRecordOpen] = useState(false)
+  const [diagnoseOpen, setDiagnoseOpen] = useState(false)
+  const diagnoseId = useId()
+  // Only rows with a visible problem get the one-click action.
+  const failing =
+    warning !== null ||
+    Boolean(domain.issues?.length) ||
+    Boolean(domain.acme_failure)
 
   return (
     <div className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         {domain.kind === 'cloudflare' ? (
-          <Link
-            to="/domains/$domain"
-            params={{ domain: domain.domain }}
-            search={{ app: '' }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/domains/$domain',
+              params: { domain: domain.domain },
+              search: { app: '' },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         ) : isStandaloneDomain(domain) ? (
-          <Link
-            to="/domains/$domain"
-            params={{ domain: domain.domain }}
-            search={{ app: domainScope(domain) }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/domains/$domain',
+              params: { domain: domain.domain },
+              search: { app: domainScope(domain) },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         ) : (
-          <Link
-            to="/apps/$name/domains/$domain"
-            params={{ name: domainScope(domain), domain: domain.domain }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/apps/$name/domains/$domain',
+              params: { name: domainScope(domain), domain: domain.domain },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         )}
         <a
           href={`https://${domain.domain.replace(/^\*\./, '')}`}
           target="_blank"
           rel="noreferrer noopener"
           aria-label={t('page.row.open', { domain: domain.domain })}
-          className="shrink-0 text-muted-foreground hover:text-foreground"
+          className="shrink-0 p-1.5 text-muted-foreground hover:text-foreground max-sm:-m-2 max-sm:p-2.5"
         >
           <ExternalLinkGlassIcon className="size-4.5" aria-hidden="true" />
         </a>
@@ -551,7 +586,7 @@ export function DomainNameCell({
             className="size-4.5 shrink-0 text-tone-warning"
             aria-hidden="true"
           />
-          <span className="min-w-0 truncate">{warning.text}</span>
+          <TruncatedText text={warning.text} />
           {warning.dns ? (
             <Button
               type="button"
@@ -571,6 +606,29 @@ export function DomainNameCell({
       {domain.issues?.[0] ? (
         <DomainIssueFix domain={domain} issue={domain.issues[0]} />
       ) : null}
+      {failing ? (
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          className="mt-1"
+          aria-expanded={diagnoseOpen}
+          aria-controls={diagnoseId}
+          onClick={() => {
+            setDiagnoseOpen((open) => !open)
+          }}
+        >
+          <StethoscopeGlassIcon size="1.4em" aria-hidden="true" />
+          {diagnoseOpen ? t('page.row.hideDiagnose') : t('page.row.diagnose')}
+        </Button>
+      ) : null}
+      {failing && diagnoseOpen ? (
+        <div id={diagnoseId} className="mt-2 min-w-0 whitespace-normal">
+          <Suspense fallback={null}>
+            <DomainDiagnosePanel domain={domain.domain} />
+          </Suspense>
+        </div>
+      ) : null}
       {recordOpen ? (
         <DomainDnsRecordDialog
           appName={domainScope(domain)}
@@ -588,13 +646,12 @@ export function DomainTargetCell({ domain }: { domain: Domain }) {
   if (isStandaloneDomain(domain))
     return <StandaloneTargetCell domain={domain} />
   return (
-    <Link
-      to="/apps/$name"
-      params={{ name: domain.service_name }}
-      className="block min-w-0 truncate text-sm text-muted-foreground hover:text-foreground hover:underline"
-    >
-      {domain.service_name}
-    </Link>
+    <TruncatedText
+      as={Link}
+      tagProps={{ to: '/apps/$name', params: { name: domain.service_name } }}
+      text={domain.service_name}
+      className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+    />
   )
 }
 
@@ -646,7 +703,7 @@ export function DomainCertCell({
 }) {
   const effective = effectiveDomainCert(domain, cert)
   return (
-    <div className="flex w-full min-w-0 flex-col items-start gap-1">
+    <div className="@container flex w-full min-w-0 flex-col items-start gap-1">
       <CertCell domain={domain} cert={effective} />
       <ExpiryLine cert={effective} daysLeft={domain.tls_days_left} />
       <ExpiryBar cert={effective} daysLeft={domain.tls_days_left} />
@@ -661,11 +718,7 @@ export function DomainEnvironmentCell({ domain }: { domain: Domain }) {
   if (!domain.environment) {
     return <span className="text-xs text-muted-foreground/60">-</span>
   }
-  return (
-    <span className="block truncate text-xs" title={domain.environment}>
-      {domain.environment}
-    </span>
-  )
+  return <TruncatedText text={domain.environment} className="text-xs" />
 }
 
 export { SearchVisibilityCell as DomainVisibilityCell }

@@ -28,5 +28,5 @@ func startExternalDatabaseMonitor(ctx context.Context, logger *slog.Logger, db *
 	if secretsManager != nil {
 		m.Secrets = secretsManager
 	}
-	go m.Run(ctx, interval)
+	startWhenUsed(ctx, logger, "external databases", anyRows(db.ListExternalDatabases), func() { go m.Run(ctx, interval) })
 }

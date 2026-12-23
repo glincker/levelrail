@@ -40,6 +40,7 @@ vi.mock('../queries/deploys', () => ({
 vi.mock('../queries/deployControl', () => ({
   useRollbackToDeploy: () => ({ isPending: false, mutate: vi.fn() }),
 }))
+vi.mock('../hooks/useRollbackOffer', () => ({ useRollbackOffer: () => null }))
 vi.mock('../queries/publishLock', () => ({
   usePublishLockActions: () => ({
     publish: { mutate: vi.fn() },

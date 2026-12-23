@@ -9,10 +9,14 @@ vi.mock('../hooks/useBrand', () => ({
   useBrand: () => ({ BinaryName: 'srv' }),
 }))
 
-async function openDialog(username?: string) {
+async function openDialog(username?: string, installKind = 'host') {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.resolve(Response.json({ local_vm: false }))),
+    vi.fn(() =>
+      Promise.resolve(
+        Response.json({ local_vm: false, install_kind: installKind }),
+      ),
+    ),
   )
   await renderInRouter(<LockedOutDialog username={username} />)
   await userEvent.click(screen.getByRole('button'))
@@ -41,5 +45,12 @@ describe('LockedOutDialog', () => {
       "sudo /usr/local/bin/srv recover-admin --username 'a'\\''b'",
     )
     expect(shellQuote('$(id); x')).toBe("'$(id); x'")
+  })
+
+  it('runs through docker exec in a container install', async () => {
+    const commands = await openDialog(undefined, 'container')
+    for (const command of commands) {
+      expect(command).toMatch(/^sudo docker exec CONTAINER_NAME \/app\/srv /)
+    }
   })
 })

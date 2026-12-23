@@ -20,5 +20,18 @@
     "deploy": "deploy",
     "rollback": "rollback",
     "wait": "wait"
-  }
+  },
+  "previewLabel": "Deploy preview",
+  "previewChanges_one": "{{count}} would redeploy",
+  "previewChanges_other": "{{count}} would redeploy",
+  "previewNone": "Nothing would change",
+  "previewMore": "+{{count}} more",
+  "previewChange_image": "image",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "ports",
+  "previewDetail_image": "image {{from}} to {{to}}",
+  "previewDetail_envAdded": "+{{count}} env",
+  "previewDetail_envRemoved": "-{{count}} env",
+  "previewDetail_envChanged": "~{{count}} env",
+  "previewDetail_ports": "port {{to}}"
 }

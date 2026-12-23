@@ -3,6 +3,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import settingsEn from '../../locales/en/settings.json'
+import settingsIacEn from '../../locales/en/settingsIac.json'
 import stacksEn from '../../locales/en/stacks.json'
 import { IacStackPanel } from './IacStackPanel'
 
@@ -11,7 +12,9 @@ void i18next.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['settings', 'stacks'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, stacks: stacksEn } },
+  resources: {
+    en: { settings: settingsEn, settingsIac: settingsIacEn, stacks: stacksEn },
+  },
   interpolation: { escapeValue: false },
 })
 

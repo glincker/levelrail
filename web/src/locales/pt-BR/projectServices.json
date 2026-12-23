@@ -20,5 +20,18 @@
     "deploy": "implantar",
     "rollback": "reverter",
     "wait": "aguardar"
-  }
+  },
+  "previewLabel": "Prévia da implantação",
+  "previewChanges_one": "{{count}} seria reimplantado",
+  "previewChanges_other": "{{count}} seriam reimplantados",
+  "previewNone": "Nada mudaria",
+  "previewMore": "+{{count}} a mais",
+  "previewChange_image": "imagem",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "portas",
+  "previewDetail_image": "imagem de {{from}} para {{to}}",
+  "previewDetail_envAdded": "+{{count}} env",
+  "previewDetail_envRemoved": "-{{count}} env",
+  "previewDetail_envChanged": "~{{count}} env",
+  "previewDetail_ports": "porta {{to}}"
 }

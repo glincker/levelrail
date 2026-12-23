@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"regexp"
 	"strconv"
 	"strings"
@@ -17,6 +18,8 @@ type Change struct {
 	Labels       []string
 	Breaking     bool
 	BreakingNote string
+	// Upgrade holds the entries of the PR body's upgrade metadata comment.
+	Upgrade []UpgradeEntry
 	// ReleaseNote is the author-written sentence from the PR body, if any.
 	ReleaseNote string
 	// NoteNone marks a PR whose author wrote NONE as its release note.
@@ -113,6 +116,7 @@ func sectionAfterHeading(body, title string) string {
 // ApplyPR merges PR metadata (body, labels, author) into the change.
 func (c *Change) ApplyPR(body, author string, labels []string) {
 	c.Labels = labels
+	c.Upgrade = upgradeEntries(body)
 	if author != "" {
 		c.Author = author
 	}
@@ -127,6 +131,32 @@ func (c *Change) ApplyPR(body, author string, labels []string) {
 	if c.HasLabel("breaking-change") {
 		c.Breaking = true
 	}
+}
+
+// UpgradeEntry is one breaking change declared in an upgrade metadata comment.
+// Running servers read this JSON shape (internal/selfupgrade).
+type UpgradeEntry struct {
+	ID      string `json:"id"`
+	Summary string `json:"summary"`
+	Ack     *bool  `json:"ack,omitempty"`
+}
+
+type upgradeMeta struct {
+	Breaking []UpgradeEntry `json:"breaking"`
+}
+
+var upgradeRe = regexp.MustCompile(`(?s)<!--\s*levelrail-upgrade:\s*(\{.*?\})\s*-->`)
+
+func upgradeEntries(body string) []UpgradeEntry {
+	m := upgradeRe.FindStringSubmatch(body)
+	if m == nil {
+		return nil
+	}
+	var meta upgradeMeta
+	if err := json.Unmarshal([]byte(m[1]), &meta); err != nil {
+		return nil
+	}
+	return meta.Breaking
 }
 
 // HasLabel reports whether the change's PR carries the label.

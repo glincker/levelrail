@@ -189,10 +189,7 @@
       "changed": "Versión cambiada"
     },
     "initiator": "Por {{who}} mediante {{method}}.",
-    "initiatorUnknown": "Iniciador desconocido: nada registró quién cambió la versión (no se dejó ninguna nota del instalador).",
     "initiatorUnknownShort": "un operador",
-    "methodUnknown": "un método no registrado",
-    "schemaDelta": "Esquema de base de datos {{before}} a {{after}}",
     "schemaUnknown": "Cambio de esquema de base de datos no registrado",
     "schemaMoved": "El esquema de la base de datos cambió. Volver a la versión anterior requiere restaurar la base de datos, lo que pierde los datos escritos desde entonces.",
     "backup": "Backup: {{name}}",
@@ -259,8 +256,6 @@
     "notesMissing": "No se pudieron obtener las notas de la versión, así que desde aquí no se pueden revisar los cambios incompatibles. Ejecuta el comando del host que se muestra abajo cuando las hayas leído.",
     "breakingTitle": "Cambios incompatibles entre estas versiones",
     "noBreaking": "No se declaran cambios incompatibles entre estas versiones.",
-    "ackRequired": "Confirma para continuar",
-    "ackFirst": "Confirma cada cambio incompatible para habilitar la actualización.",
     "safety": "Primero se guardan un snapshot de la base de datos y el programa actual. Una mala versión se revierte sin que hagas nada. Los datos escritos en el plano de control durante la ventana de salud de una actualización fallida no se conservan.",
     "apply": "Actualizar a {{version}}",
     "starting": "Iniciando...",
@@ -366,7 +361,6 @@
     "blockedTitle_one": "1 comprobación requiere atención antes de poder actualizar",
     "blockedTitle_other": "{{count}} comprobaciones requieren atención antes de poder actualizar",
     "waitingTitle": "Esperando a que termine de publicarse la versión",
-    "schemaBlockedTitle": "No se ofrece {{version}}: es más antigua que tu base de datos",
     "hero": {
       "aheadTitle": "Estás ejecutando una compilación de desarrollo",
       "aheadBody": "Estás ejecutando una compilación de desarrollo (esquema {{schema}}). La última versión, {{latest}}, es más antigua que tus datos, así que no hay nada a lo que actualizar. La próxima versión que incluya tu formato de datos se ofrecerá automáticamente.",
@@ -478,14 +472,12 @@
     "minAgeLabel": "Antigüedad mínima de la versión (días)",
     "minAgeHelp": "Espera estos días después de publicada una versión, para que otros detecten primero las regresiones tempranas.",
     "notifyLabel": "Notificar",
-    "notifyNone": "Aún no hay canales de notificación. Las alertas seguirán llegando a todos los canales activados cuando agregues uno.",
     "notifyHelp": "Adónde van los avisos de actualizaciones programadas, retenidas y fallidas. Si no eliges ninguno, se usan todos los canales activados.",
     "pauseLabel": "Pausar las actualizaciones automáticas",
     "nextWindow": "Próxima ventana: {{time}} ({{timezone}}).",
     "decision": "Última decisión para {{version}}: {{decision}}",
     "save": "Guardar",
-    "saved": "Política de actualización automática guardada.",
-    "edgeUnavailable": "Las actualizaciones automáticas no están disponibles en el canal edge: las compilaciones edge son imágenes de contenedor, no binarios de versión firmados. Cambia el canal a beta o estable para usarlas."
+    "saved": "Política de actualización automática guardada."
   },
   "channels": {
     "label": "Canal",
@@ -512,9 +504,7 @@
     "edgeHostBinary": "Edge es un canal de imágenes de contenedor. Este plano de control se ejecuta como binario del host, así que no puede seguir edge.",
     "none": "Aún no hay versiones publicadas.",
     "viewRelease": "Ver versión",
-    "viewCommit": "Ver commit",
-    "image": "Imagen: {{image}}",
-    "channelLine": "Canal: {{channel}}"
+    "image": "Imagen: {{image}}"
   },
   "edge": {
     "title": "Edge es una imagen de contenedor",
@@ -533,8 +523,7 @@
     "description": "Versión actual, canal de versiones y versiones disponibles.",
     "errorTitle": "No se pudo cargar la configuración de actualizaciones",
     "errorBody": "No se pudo cargar la página de actualizaciones: {{message}}. Tu servidor sigue en ejecución. Inténtalo de nuevo en un momento.",
-    "retry": "Intentar de nuevo",
-    "sourceNote": "Comparado con las versiones publicadas en GitHub."
+    "retry": "Intentar de nuevo"
   },
   "status": {
     "state": {
@@ -565,7 +554,6 @@
     "versionLabel": "Versión",
     "releasedLabel": "Publicada",
     "releasedUnknown": "Fecha no publicada",
-    "notesToggle": "Notas de la versión",
     "notesEmpty": "Las notas de la versión aún no están disponibles.",
     "safetyTitle": "Qué ocurre",
     "migrations": {
@@ -594,7 +582,6 @@
   },
   "settings": {
     "channelDescription": "Qué flujo de versiones sigue este servidor.",
-    "channelActive": "Canal guardado",
     "backgroundTitle": "Comprobaciones en segundo plano",
     "backgroundDescription": "Busca nuevas versiones de forma periódica y muestra un aviso.",
     "backgroundLabel": "Buscar actualizaciones en segundo plano",
@@ -703,10 +690,7 @@
     "title": "Actualizaciones automáticas",
     "safety": "La suma de comprobación, la firma, la copia de seguridad y el rollback se ejecutan antes y después de cada actualización. Si falla la comprobación de salud, se revierte automáticamente.",
     "state": "Actualizaciones automáticas",
-    "stateOn": "Activadas",
     "stateOff": "Desactivadas",
-    "statePaused": "En pausa hasta {{date}}",
-    "defaultApplied": "Activadas por defecto en esta instalación.",
     "modeLabel": "Modo",
     "mode": {
       "off": "Desactivado",
@@ -716,7 +700,6 @@
     "window": "Ventana (cron)",
     "windowMinutes": "Duración (min)",
     "pause": "Pausa (días)",
-    "pauseHelp": "0 reanuda",
     "health": "Ventana de salud (s)",
     "channel": "Canal",
     "save": "Guardar",
@@ -762,7 +745,8 @@
     "rows": {
       "migrations": "Cambios en la base de datos",
       "notes": "Notas de la versión",
-      "plan": "Copia de seguridad y programación"
+      "plan": "Copia de seguridad y programación",
+      "planEmpty": "Nada que programar. Se crea un punto de restauración automáticamente cuando hay una nueva versión lista para instalar."
     },
     "save": "Guardar horario",
     "savedOff": "Actualizaciones automáticas desactivadas.",
@@ -811,7 +795,8 @@
       "ready": "Funciona. Las nuevas versiones se instalan en la ventana de abajo."
     },
     "manual": {
-      "intro": "Actualiza desde el servidor con este comando:",
+      "intro": "Las actualizaciones de este servidor se inician desde el propio host, no desde esta página.",
+      "commandToggle": "Mostrar el comando",
       "docker": "¿Usas Docker? Descarga una imagen nueva y recrea el contenedor."
     },
     "lastCheck": "Última comprobación",

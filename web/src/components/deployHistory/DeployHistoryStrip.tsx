@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   FunnelGlassIcon,
   GitCompareGlassIcon,
-  LoaderGlassIcon,
   SearchGlassIcon,
 } from '@thesvg/ui-react'
 import type { DeployAttempt } from '../../types/deployAttempt'
@@ -23,6 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const KINDS: DeployKindFilter[] = ['all', 'failed', 'succeeded', 'rollbacks']
 
@@ -189,11 +189,7 @@ export function DeployHistoryStrip({
             }}
           >
             {isFetching ? (
-              <LoaderGlassIcon
-                size="1.4em"
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
+              <LevelrailLoader size="row" decorative />
             ) : (
               <SearchGlassIcon className="size-5" data-icon="inline-start" />
             )}

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Progress, ProgressValue } from '@/components/ui/progress'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** SpendMeter is one horizontal row: progress toward the cap, then where the month is heading. */
 export function SpendMeter({
@@ -22,7 +23,11 @@ export function SpendMeter({
       <div className="min-w-0 space-y-1">
         <div className="flex items-baseline justify-between gap-2 text-xs">
           <span className="font-medium">{label}</span>
-          <span className="truncate text-muted-foreground">{detail}</span>
+          <TruncatedText
+            as="span"
+            text={detail}
+            className="truncate text-muted-foreground"
+          />
         </div>
         <Progress value={Math.min(Math.max(pct, 0), 100)}>
           <ProgressValue>{() => `${Math.round(pct)}%`}</ProgressValue>

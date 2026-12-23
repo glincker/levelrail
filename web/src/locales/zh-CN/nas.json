@@ -1,0 +1,96 @@
+{
+  "title": "NAS",
+  "description": "健康状态、共享和备份。",
+  "connectNas": "连接 NAS",
+  "hosts": "NAS 主机",
+  "empty": "还没有 NAS。请连接一台或添加网络共享。",
+  "notConnected": "健康状态未知。连接 SNMPv3 以读取。",
+  "notLoaded": "无法加载。",
+  "checking": "正在读取 NAS...",
+  "checkedAt": "读取于 {{time}}",
+  "refresh": "刷新",
+  "edit": "编辑",
+  "readHealth": "读取健康状态",
+  "openDsm": "打开 DSM",
+  "cancel": "取消",
+  "level": {
+    "ok": "正常",
+    "unknown": "未知",
+    "warning": "警告",
+    "critical": "严重"
+  },
+  "verdict": {
+    "ok": "报告的所有部件均正常。",
+    "unknown": "健康状态未知。请勿认为一切正常。",
+    "warning": "有项目需要关注。",
+    "critical": "请立即处理:数据有风险。"
+  },
+  "volumes": {
+    "title": "存储空间",
+    "none": "NAS 未返回存储空间数据。",
+    "free": "可用 {{free}},共 {{total}}",
+    "sizeUnknown": "容量未知",
+    "used": "{{name}} 已用 {{percent}}%"
+  },
+  "shares": {
+    "title": "Levelrail 中的共享",
+    "none": "此主机没有已登记的共享。",
+    "manage": "管理"
+  },
+  "backups": {
+    "title": "使用此 NAS 的备份"
+  },
+  "connect": {
+    "title": "读取 NAS 健康状态",
+    "subtitle": "SNMPv3 只读。无需登录 DSM。",
+    "host": "主机",
+    "port": "UDP 端口",
+    "username": "SNMP 用户",
+    "auth_password": "认证密码",
+    "auth_protocol": "认证协议",
+    "priv_password": "加密密码",
+    "priv_protocol": "加密协议",
+    "steps": "在 DSM 中:控制面板、终端机和 SNMP、SNMP,启用 SNMPv3。",
+    "save": "保存",
+    "saving": "正在保存..."
+  },
+  "remove": {
+    "action": "断开连接",
+    "title": "停止读取此 NAS?",
+    "body": "已保存的 SNMP 密码会被删除。共享和备份保留。"
+  },
+  "state": {
+    "normal": "正常",
+    "initialized": "已初始化",
+    "not_initialized": "未初始化",
+    "system_partition_failed": "系统分区故障",
+    "crashed": "已损毁",
+    "warning": "警告",
+    "critical": "严重",
+    "failing": "即将故障",
+    "unknown": "未知",
+    "repairing": "修复中",
+    "migrating": "迁移中",
+    "expanding": "扩容中",
+    "deleting": "删除中",
+    "creating": "创建中",
+    "syncing": "同步中",
+    "parity_checking": "奇偶校验中",
+    "assembling": "组装中",
+    "canceling": "取消中",
+    "degraded": "降级",
+    "data_scrubbing": "数据清理中",
+    "deploying": "部署中",
+    "undeploying": "撤销部署中",
+    "mounting_cache": "挂载缓存中",
+    "unmounting_cache": "卸载缓存中",
+    "expanding_unfinished_shr": "扩容未完成",
+    "converting_shr_to_pool": "转换为存储池中",
+    "migrating_shr": "迁移中"
+  },
+  "bays": "硬盘仓位",
+  "noReading": "暂无读数",
+  "moreActions": "更多操作",
+  "repairDsm": "在 DSM 中修复",
+  "checkSettings": "检查设置"
+}

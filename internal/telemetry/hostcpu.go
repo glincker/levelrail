@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // Host and platform CPU metric names. Host values are percent of all cores; process values are percent of one core.
@@ -264,18 +266,12 @@ func (c *HostCPUCollector) CollectOnce(ctx context.Context) error {
 	return c.store.WriteSamples(ctx, samples)
 }
 
-// Run calls CollectOnce every interval until ctx is done.
+// Run calls CollectOnce every interval until ctx is done. It schedules ticks on a timer and returns at once.
 func (c *HostCPUCollector) Run(ctx context.Context) error {
-	ticker := time.NewTicker(c.interval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-ticker.C:
-			if err := c.CollectOnce(ctx); err != nil {
-				c.logger.Warn("telemetry: host cpu collection tick failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, c.interval, c.interval, func(ctx context.Context) {
+		if err := c.CollectOnce(ctx); err != nil {
+			c.logger.Warn("telemetry: host cpu collection tick failed", slog.String("error", err.Error()))
 		}
-	}
+	})
+	return nil
 }

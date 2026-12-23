@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -111,5 +112,26 @@ func TestPlanReplicaSpread_NodeLossReplans(t *testing.T) {
 	second, why := planned(ctx, rt, first)
 	if why != "" || countNodes(second.ReplicaNodes)["n3"] != 0 || len(second.ReplicaNodes) != 3 {
 		t.Fatalf("lost node must be replanned away, got %v %q", second.ReplicaNodes, why)
+	}
+}
+
+func TestReplicaSpreadNote_LoopbackBindNamesFix(t *testing.T) {
+	rt, db, _ := newMultiNodeRouter(t)
+	ctx := context.Background()
+	seedMNNode(t, db, "n1", nil)
+	svc := spreadSvc("web", 2)
+	svc.BindAddress = "private"
+	for _, on := range []bool{false, true} {
+		if on {
+			enableSpread(t, rt)
+		}
+		n := rt.replicaSpreadNoteFor(ctx, svc)
+		if n == nil || !strings.Contains(n.Reason, "loopback") || !strings.Contains(n.Fix, "bind_address") {
+			t.Fatalf("spread on=%v note = %+v", on, n)
+		}
+	}
+	svc.Replicas = 1
+	if n := rt.replicaSpreadNoteFor(ctx, svc); n != nil {
+		t.Fatalf("single replica note = %+v", n)
 	}
 }

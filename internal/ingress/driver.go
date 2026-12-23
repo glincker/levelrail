@@ -181,6 +181,7 @@ type Driver struct {
 	backoff       CARetryBackoff
 
 	snapshot            *SnapshotStore
+	adminListen         string
 	snapshotFingerprint string
 	snapStatus          SnapshotStatus
 }

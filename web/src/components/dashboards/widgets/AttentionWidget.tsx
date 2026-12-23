@@ -6,16 +6,31 @@ import {
   InfoGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { hrefForTarget } from '@/components/shell/notifications'
 import type { AttentionSeverity } from '@/lib/attention'
+import { errorCause, shortError } from '@/lib/plainError'
+import { cn } from '@/lib/utils'
 import { useAttentionItems } from '@/queries/attention'
 import { WidgetSkeleton } from './parts'
 
 const MAX_ITEMS = 4
 
 const SEVERITY = {
-  critical: { Icon: CircleAlertGlassIcon, cls: 'text-tone-danger' },
-  warning: { Icon: TriangleAlertGlassIcon, cls: 'text-tone-warning' },
-  info: { Icon: InfoGlassIcon, cls: 'text-tone-info' },
+  critical: {
+    Icon: CircleAlertGlassIcon,
+    cls: 'text-tone-danger',
+    row: 'bg-tone-danger/10 hover:bg-tone-danger/15',
+  },
+  warning: {
+    Icon: TriangleAlertGlassIcon,
+    cls: 'text-tone-warning',
+    row: 'bg-tone-warning/10 hover:bg-tone-warning/15',
+  },
+  info: {
+    Icon: InfoGlassIcon,
+    cls: 'text-tone-info',
+    row: 'bg-tone-info/10 hover:bg-tone-info/15',
+  },
 } as const satisfies Record<AttentionSeverity, unknown>
 
 /** Open issues from the Status page, worst first. */
@@ -35,17 +50,40 @@ export function AttentionWidget() {
     <div className="space-y-2">
       <ul className="space-y-1.5 text-sm">
         {items.slice(0, MAX_ITEMS).map((i) => {
-          const { Icon, cls } = SEVERITY[i.severity]
+          const { Icon, cls, row } = SEVERITY[i.severity]
+          // A title carrying a wrapped error chain keeps only the name on top.
+          const chain = i.title.split(': ').length > 2
+          const title = chain ? (i.title.split(': ')[0] ?? i.title) : i.title
+          const raw = chain ? i.title : i.detail
+          const cause = errorCause(raw)
+          const detail = cause
+            ? t(`fleet.attention.plain.${cause}`)
+            : shortError(raw)
           return (
-            <li key={i.id} className="flex items-start gap-2">
-              <Icon
-                aria-hidden="true"
-                className={`mt-0.5 size-4 shrink-0 ${cls}`}
-              />
-              <span className="sr-only">
-                {t(`fleet.attention.${i.severity}`)}
-              </span>
-              <span className="min-w-0 truncate">{i.title}</span>
+            <li key={i.id}>
+              <Link
+                to={hrefForTarget(i.target)}
+                className={cn(
+                  'flex items-start gap-2 rounded-md px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:transition-none',
+                  row,
+                )}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className={cn('mt-0.5 size-4 shrink-0', cls)}
+                />
+                <span className="sr-only">
+                  {t(`fleet.attention.${i.severity}`)}
+                </span>
+                <span className="min-w-0 wrap-anywhere">
+                  <span className="block font-medium">{title}</span>
+                  {detail ? (
+                    <span className="block text-xs text-muted-foreground">
+                      {detail}
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
             </li>
           )
         })}

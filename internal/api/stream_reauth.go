@@ -101,7 +101,7 @@ func (rt *Router) watchAuthorization(r *http.Request, required string, resourceF
 func (rt *Router) watchGate(r *http.Request, revoked func(), allowed func(context.Context, *http.Request) bool) (stop func()) {
 	revoked = sync.OnceFunc(revoked)
 	stopLib := rt.watchLibSession(r, revoked)
-	probe := r.Clone(context.WithoutCancel(r.Context()))
+	probe := r.Clone(authMemoBypass(context.WithoutCancel(r.Context())))
 	done := make(chan struct{})
 	go func() {
 		ticker := time.NewTicker(streamRecheckInterval)

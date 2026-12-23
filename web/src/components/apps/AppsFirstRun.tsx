@@ -6,11 +6,10 @@ import {
   LayoutGridGlassIcon,
   PackageGlassIcon,
 } from '@thesvg/ui-react'
-import { cn } from '@/lib/utils'
 import { PopularTemplatesRow } from '../newapp/PopularTemplatesRow'
 
 const TILE =
-  'group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+  'group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** AppsFirstRun is the empty Apps page body: three one-click ways to get the first app running. */
 export function AppsFirstRun() {
@@ -20,10 +19,9 @@ export function AppsFirstRun() {
       key: 'template',
       to: '/templates',
       Icon: LayoutGridGlassIcon,
-      primary: true,
     },
-    { key: 'git', to: '/apps/new', Icon: GitBranchGlassIcon, primary: false },
-    { key: 'image', to: '/apps/new', Icon: PackageGlassIcon, primary: false },
+    { key: 'git', to: '/apps/new', Icon: GitBranchGlassIcon },
+    { key: 'image', to: '/apps/new', Icon: PackageGlassIcon },
   ] as const
   return (
     <section aria-labelledby="apps-first-run" className="space-y-3">
@@ -36,12 +34,9 @@ export function AppsFirstRun() {
         </p>
       </div>
       <ul className="grid gap-3 md:grid-cols-3">
-        {paths.map(({ key, to, Icon, primary }) => (
+        {paths.map(({ key, to, Icon }) => (
           <li key={key}>
-            <Link
-              to={to}
-              className={cn(TILE, primary && 'border-primary/40 bg-primary/5')}
-            >
+            <Link to={to} className={TILE}>
               <span
                 aria-hidden="true"
                 className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"

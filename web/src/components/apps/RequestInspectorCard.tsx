@@ -31,6 +31,7 @@ import type {
 } from '../../types/requestCapture'
 import { RequestDetailSheet } from './RequestDetailSheet'
 import { RequestStatusBadge } from './RequestStatusBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Choices only; the server enforces its own maximum. 0 is the configured default.
 const DURATIONS = [0, 5, 30, 60] as const
@@ -99,7 +100,10 @@ function RequestTable({
                 }}
                 className="flex w-full items-center gap-1.5 rounded text-left font-mono text-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="truncate">{visibleText(r.path)}</span>
+                <span className="truncate">
+                  <ClipReveal text={visibleText(r.path)} />
+                  {visibleText(r.path)}
+                </span>
                 {r.replayed ? (
                   <Badge variant="muted">{t('table.replayed')}</Badge>
                 ) : null}

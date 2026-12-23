@@ -409,7 +409,17 @@
       "interrupted": "Interrompue par un redémarrage. Vérifiez-la à nouveau.",
       "progressTitle": "Progression en direct",
       "progress": "{{done}} terminées sur {{total}}, {{failed}} échouées",
-      "failedHelp": "Un élément échoué ne bloque jamais les autres. Relancez-le seul, ou corrigez la raison et relancez l'étape."
+      "failedHelp": "Un élément échoué ne bloque jamais les autres. Relancez-le seul, ou corrigez la raison et relancez l'étape.",
+      "summary": {
+        "title": "Résumé de l'import",
+        "created_one": "{{count}} app créée",
+        "created_other": "{{count}} apps créées",
+        "failed_one": "{{count}} ignorée ou échouée",
+        "failed_other": "{{count}} ignorées ou échouées",
+        "carried": "{{volumes}} volumes et {{env}} variables d'environnement repris",
+        "openMap": "Ouvrir sur la carte",
+        "groupFallback": "Importé le {{date}}"
+      }
     },
     "volumes": {
       "title": "Volumes persistants",

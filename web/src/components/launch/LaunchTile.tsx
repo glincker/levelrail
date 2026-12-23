@@ -12,6 +12,7 @@ import { appNetworkQueryOptions } from '../../queries/appNetwork'
 import type { AppListEntry } from '../../types/appDetail'
 import { AppStatusText } from '../apps/AsleepStatus'
 import { TemplateLogo } from '../TemplateLogo'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
   const { t } = useTranslation('launch')
@@ -32,13 +33,17 @@ export function LaunchTile({ app }: Readonly<{ app: AppListEntry }>) {
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-foreground">
-          {app.name}
-        </span>
+        <TruncatedText
+          as="span"
+          text={app.name}
+          className="truncate text-sm font-medium text-foreground"
+        />
         <AppStatusText app={app} />
-        <span className="truncate text-xs text-muted-foreground">
-          {address ?? t('noAddress')}
-        </span>
+        <TruncatedText
+          as="span"
+          text={address ?? t('noAddress')}
+          className="truncate text-xs text-muted-foreground"
+        />
       </span>
       {url ? (
         // The link stretches over the tile, so a thumb can tap anywhere to open.

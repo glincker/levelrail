@@ -36,7 +36,7 @@ export function ProxyProviderPicker({
   value: ProxyProviderKind
   onChange: (kind: ProxyProviderKind) => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium text-foreground">
@@ -57,7 +57,10 @@ export function ProxyProviderPicker({
             />
             <ProviderMark kind={p.kind} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-foreground">
+              <span
+                className="block truncate text-sm font-medium text-foreground"
+                title={t(`proxyPicker.provider.${p.kind}`)}
+              >
                 {t(`proxyPicker.provider.${p.kind}`)}
               </span>
               <span className="block text-xs text-muted-foreground">

@@ -48,7 +48,6 @@
       "disabled": "Disabled",
       "expired": "Expired"
     },
-    "connectionLimit": "limit {{count}}",
     "unlimited": "no limit",
     "never": "Never",
     "protectedNote": "Platform role, cannot be changed here",
@@ -127,6 +126,7 @@
     "expiredWaiting": "expired, being removed"
   },
   "who": {
+    "loadFailed": "Could not read who can access this database: {{error}}",
     "tableLabel": "Who can access",
     "title": "Who can manage this database",
     "description": "People and tokens on this platform with abilities on this database, from their own abilities and from IAM policies.",

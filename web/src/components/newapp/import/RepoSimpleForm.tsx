@@ -34,6 +34,7 @@ import {
   DEFAULT_DEPLOY_OPTIONS,
   type DeployOptionsValue,
 } from '../../../lib/deployOptions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SECRET_KEY = /secret|token|password|passwd|key|credential/i
 const BUILD_TYPES = ['railpack', 'dockerfile', 'static'] as const
@@ -266,9 +267,11 @@ export function RepoSimpleForm({
           </>
         ) : (
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-            <span className="min-w-0 truncate text-foreground">
-              {analysis.domain.value || t('import.form.freeAddress')}
-            </span>
+            <TruncatedText
+              as="span"
+              text={analysis.domain.value || t('import.form.freeAddress')}
+              className="min-w-0 truncate text-foreground"
+            />
             <Button
               type="button"
               size="sm"

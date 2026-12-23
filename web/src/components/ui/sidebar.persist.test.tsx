@@ -13,6 +13,8 @@ function Probe() {
 
 describe('sidebar collapse persistence', () => {
   beforeAll(() => {
+    // Desktop width: below 1100 the sidebar is a rail by design.
+    window.innerWidth = 1280
     window.matchMedia = ((q: string) => ({
       matches: false,
       media: q,

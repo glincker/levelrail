@@ -18,7 +18,6 @@
     "where": "Encontre-o no banner de qualquer painel em que você já esteja conectado, com {{cli}}, ou no seu e-mail.",
     "expiresIn": "O código expira em {{time}}",
     "expiredHint": "Este código expirou. Envie um novo para continuar.",
-    "wrongFormat": "Digite o código completo do seu painel ou e-mail. Espaços e hifens não atrapalham.",
     "noCodeHint": "Sem código? Os códigos podem estar desativados em algumas contas. Use sua senha, seu terminal ou \"Ficou sem acesso?\""
   },
   "approval": {
@@ -63,8 +62,6 @@
     "notRevealable": "O código não está mais disponível aqui. Solicite um novo na página de login.",
     "approve": "Aprovar",
     "deny": "Negar",
-    "approved": "Acesso aprovado",
-    "denied": "Acesso negado",
     "actionFailed": "Não foi possível atualizar a solicitação de acesso",
     "empty": "Nenhum acesso está esperando por você.",
     "matchGroup": "Número de dois dígitos",
@@ -287,6 +284,8 @@
     "details": "Detalhes",
     "copyId": "Copiar ID da solicitação",
     "copied": "ID da solicitação copiado",
+    "confirmApproved": "Aprovado",
+    "confirmDenied": "Negado",
     "approvedTitle": "Conectado em {{device}}",
     "approvedBody": "Você pode fechar esta aba.",
     "deniedTitle": "Acesso negado",
@@ -323,7 +322,10 @@
     "tooMany": "Muitas tentativas",
     "tryAgain": "Tente novamente em {{wait}}.",
     "signIn": "Entrar",
-    "signingIn": "Entrando..."
+    "signingIn": "Entrando...",
+    "continue": "Continuar",
+    "signingInAs": "Entrando como <name>{{name}}</name>",
+    "notYou": "Não é você?"
   },
   "otherWays": {
     "label": "Outras formas de entrar",
@@ -348,7 +350,11 @@
     "stay": "Continuar conectado"
   },
   "setup": {
-    "tokenHint": "Exibido no fim da instalação. Para ver de novo, execute isto no servidor:"
+    "tokenHint": "Exibido no fim da instalação. Para ver de novo, execute isto no servidor e abra o link depois de \"open:\":",
+    "logHint": "Abra o link de configuração no log do contêiner (Synology Container Manager: Contêiner, seu contêiner, Log). Ou execute isto:",
+    "containerName": "Troque CONTAINER_NAME pelo nome do seu contêiner. sudo docker ps mostra o nome.",
+    "synology": "No Synology, execute via SSH (Painel de controle, Terminal e SNMP).",
+    "presetAdmin": "Não é preciso terminal se APP_ADMIN_USERNAME e APP_ADMIN_PASSWORD estiverem definidos no arquivo compose antes do primeiro acesso."
   },
   "register": {
     "token": "Token de configuração",
@@ -366,20 +372,30 @@
     "submitting": "Criando conta..."
   },
   "invite": {
-    "title": "Aceitar seu convite",
-    "description": "Escolha uma senha para concluir a criação da sua conta.",
-    "missingToken": "Este link está sem o token do convite. Peça a quem convidou você para enviar um novo.",
-    "back": "Voltar para o login",
-    "invalid": "Este convite não é mais válido. Peça a quem convidou você para enviar um novo.",
-    "account": "Conta",
-    "role": "Função",
-    "expires": "Expira",
+    "title": "Você foi convidado para {{name}}",
+    "description": "Defina uma senha para entrar.",
+    "account": "Sua conta",
+    "role": "Função: {{role}}",
+    "expires": "Expira {{when}}",
     "password": "Senha",
     "confirm": "Confirmar senha",
-    "minLength": "Pelo menos {{min}} caracteres.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "match": "As senhas coincidem",
+    "noMatch": "As senhas ainda não coincidem",
     "tooShort": "A senha deve ter pelo menos {{min}} caracteres",
     "mismatch": "As senhas não coincidem",
     "submit": "Aceitar convite",
-    "submitting": "Criando conta..."
+    "submitting": "Criando conta...",
+    "back": "Voltar para o login",
+    "missingToken": "Este link está sem o token do convite. Peça a quem convidou você para enviar um novo.",
+    "invalidTitle": "Este convite não pode ser usado",
+    "invalid": "Ele pode ter expirado, já ter sido usado ou retirado. Peça um novo a quem convidou você.",
+    "expiredTitle": "Este convite expirou",
+    "expired": "Peça um novo a quem convidou você.",
+    "usedTitle": "Este convite já foi usado",
+    "used": "Ele foi aceito ou retirado. Se você já definiu uma senha, faça login.",
+    "existsTitle": "Você já tem uma conta",
+    "exists": "Já existe uma conta com este e-mail. Faça login."
   }
 }

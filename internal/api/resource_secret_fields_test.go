@@ -24,6 +24,7 @@ var responseStructName = regexp.MustCompile(`(Resource|Response)$`)
 // deliberately serialized. Add an entry only with the reason it is safe (input-only request body, show-once
 // value at creation, a name or flag rather than a value).
 var sensitiveFieldAllowlist = map[string]string{ //nolint:gosec // field names and reasons, not credentials
+	"previewGateRevealResource.Password":                "owner-only reveal of a generated preview gate password behind step-up, audited without the value, no-store",
 	"bucketWebhookSecretResource.SigningSecret":         "returned once on create with no-store so the receiver can verify signatures; never listed again",
 	"unusedReportResponse.Secrets":                      "names and ages of orphaned secret rows, never a value",
 	"gitSourceResource.WebhookSecretGraceUntil":         "timestamp only, never the old secret",

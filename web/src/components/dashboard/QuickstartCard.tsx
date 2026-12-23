@@ -4,8 +4,9 @@ import {
   ArrowRightGlassIcon,
   CircleCheckGlassIcon,
   CircleDashedGlassIcon,
-  XGlassIcon,
 } from '@thesvg/ui-react'
+import { CARD_SURFACE } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { ApiError } from '../../lib/apiError'
 import {
   useMeQuickstart,
@@ -18,11 +19,19 @@ import { Summary } from '@/components/ui/summary'
 const ghost =
   'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
 
+// The API still names the old Git settings path, which no longer has a page.
+const HREF_ALIASES: Record<string, string> = {
+  '/settings/git': '/settings/git-connections',
+}
+
 export function QuickstartCardView({
   data,
   onAction,
+  plain = false,
 }: {
   data: MeQuickstart
+  /** Drops the card surface when a popover already provides one. */
+  plain?: boolean
   onAction: (
     action: 'skip' | 'unskip' | 'dismiss',
     step?: QuickstartStepId,
@@ -35,7 +44,10 @@ export function QuickstartCardView({
     <section
       id="quickstart"
       aria-label={t('quickstart.title')}
-      className="scroll-mt-20 space-y-2 rounded-lg border border-border bg-card p-3"
+      className={cn(
+        'scroll-mt-20 space-y-2',
+        plain ? 'p-1' : [CARD_SURFACE, 'p-3'],
+      )}
     >
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-semibold text-foreground">
@@ -44,16 +56,6 @@ export function QuickstartCardView({
         <span className="text-xs text-muted-foreground tabular-nums">
           {t('quickstart.progress', { done: data.done, total: data.total })}
         </span>
-        <button
-          type="button"
-          aria-label={t('quickstart.dismiss')}
-          onClick={() => {
-            onAction('dismiss')
-          }}
-          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <XGlassIcon aria-hidden className="size-4.5" />
-        </button>
       </div>
       <progress
         aria-label={t('quickstart.title')}
@@ -103,8 +105,8 @@ export function QuickstartCardView({
                 </button>
                 {s.href ? (
                   <Link
-                    to={s.href}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground underline-offset-2 hover:underline pointer-coarse:min-h-10"
+                    to={HREF_ALIASES[s.href] ?? s.href}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground hover:text-state-accent pointer-coarse:min-h-10"
                   >
                     {t(`quickstart.cta.${s.id}`)}
                     <ArrowRightGlassIcon aria-hidden className="size-4" />
@@ -140,12 +142,21 @@ export function QuickstartCardView({
           </ul>
         </details>
       ) : null}
+      <button
+        type="button"
+        className={cn(ghost, '-ml-1.5')}
+        onClick={() => {
+          onAction('dismiss')
+        }}
+      >
+        {t('quickstart.dismiss')}
+      </button>
     </section>
   )
 }
 
 /** QuickstartCard is the per-user first-deploy checklist; it hides on dismissal, errors and 403. */
-export function QuickstartCard() {
+export function QuickstartCard({ plain }: { plain?: boolean }) {
   const { data, error } = useMeQuickstart()
   const act = useQuickstartAction()
   if (!data || data.dismissed) return null
@@ -153,6 +164,7 @@ export function QuickstartCard() {
   return (
     <QuickstartCardView
       data={data}
+      plain={plain}
       onAction={(action, step) => {
         act.mutate({ action, step })
       }}

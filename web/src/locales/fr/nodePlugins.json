@@ -1,0 +1,27 @@
+{
+  "badge": "Plugin",
+  "install": "Installer",
+  "enable": "Activer",
+  "hint": {
+    "available": "Installez ce plugin de fournisseur pour l'utiliser ici.",
+    "installed": "Installé mais désactivé. Activez-le pour l'utiliser ici.",
+    "enabled": "Plugin de fournisseur, prêt à l'emploi."
+  },
+  "done": {
+    "title": "Serveur prêt",
+    "online": "En ligne",
+    "connecting": "Connexion",
+    "offline": "Hors ligne",
+    "readyLine": "Il peut exécuter des apps.",
+    "connectingLine": "En attente de connexion. Mise à jour automatique.",
+    "back": "Retour à la carte",
+    "open": "Ouvrir le serveur",
+    "deploy": "Déployer sur ce serveur",
+    "deployWaiting": "Disponible une fois en ligne.",
+    "deployingTo": "Déploiement sur {{name}}"
+  },
+  "picker": {
+    "more": "Plus de fournisseurs",
+    "fewer": "Afficher moins"
+  }
+}

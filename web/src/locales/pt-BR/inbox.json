@@ -76,6 +76,7 @@
     "unread_other": "{{count}} alertas não lidos"
   },
   "page": {
+    "stepUpReason": "Aprovar um deploy de {{app}} exige uma verificação rápida de que é você.",
     "title": "Caixa de entrada",
     "description": "Alertas, pedidos de aprovação e falhas que precisam de você, com uma ação cada.",
     "kindFilter": "Filtrar por tipo",
@@ -145,8 +146,34 @@
       "redeployLastGood": "Reimplantar a última boa",
       "confirmRedeploy": "Confirmar reimplantação",
       "confirmRetry": "Confirmar nova tentativa",
-      "pendingApproval": "A reimplantação de {{app}} aguarda aprovação."
-    }
+      "pendingApproval": "A reimplantação de {{app}} aguarda aprovação.",
+      "ack": "Confirmar",
+      "ackedShort": "Confirmado",
+      "acked": "Alerta confirmado.",
+      "ackFailed": "Não foi possível confirmar. Nada mudou.",
+      "snooze": "Silenciar 1 h",
+      "snoozedShort": "Silenciado",
+      "snoozed": "Alerta silenciado por 1 hora.",
+      "snoozeFailed": "Não foi possível silenciar. Nada mudou.",
+      "snoozeReason": "Silenciado pela caixa de entrada",
+      "openApp": "Abrir app",
+      "fixRestart": "Reiniciar app",
+      "fixDeploy": "Revisar deploy",
+      "fixCert": "Abrir certificados",
+      "fixNode": "Abrir servidor",
+      "fixAlerts": "Abrir alertas",
+      "fixConfirmTitle": "Reiniciar {{app}}?",
+      "fixConfirmBody": "{{app}} reinicia e fica indisponível por um instante.",
+      "fixConfirmLabel": "Reiniciar",
+      "fixRestarted": "Reiniciando {{app}}.",
+      "fixFailed": "Não foi possível reiniciar {{app}}. Nada mudou.",
+      "causeAfterDeploy": "Começou após o deploy {{ref}}, {{age}}",
+      "actions": "Ações: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Remover o filtro de {{name}}",
+    "filteredLoadMore": "Carregar mais",
+    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder."
   },
   "certCard": {
     "domain": "Domínio",

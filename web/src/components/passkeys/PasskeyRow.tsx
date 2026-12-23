@@ -25,6 +25,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { PasskeyProviderIcon } from './PasskeyProviderIcon'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const KNOWN_TRANSPORTS = [
   'usb',
@@ -127,7 +128,11 @@ export function PasskeyRow({
             </form>
           ) : (
             <p className="flex items-center gap-1 font-medium text-foreground">
-              <span className="truncate">{passkey.label}</span>
+              <TruncatedText
+                as="span"
+                text={passkey.label}
+                className="truncate"
+              />
               <Button
                 type="button"
                 size="icon-sm"

@@ -33,6 +33,12 @@ func (e *nodeRefError) Error() string { return e.msg }
 // matches takes the least loaded allowed one, and errors name only visible nodes.
 func (rt *Router) resolveNodeRef(r *http.Request, ref string) (nodeTarget, *nodeRefError) {
 	ctx := r.Context()
+	if ref == localNodeLabel {
+		if rt.localNodeID == "" {
+			return nodeTarget{name: localNodeLabel}, nil
+		}
+		ref = rt.localNodeID
+	}
 	sel, err := compose.NodeRefSelector(ref)
 	if err != nil {
 		return nodeTarget{}, &nodeRefError{http.StatusBadRequest, fmt.Sprintf("node selector %q is invalid: %v", ref, err)}

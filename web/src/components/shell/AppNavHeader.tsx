@@ -11,6 +11,7 @@ import { useRequestRateSpark } from './useRequestRateSpark'
 import { useTranslation } from 'react-i18next'
 import { useHealthVerdict } from '../health/useHealthVerdict'
 import { VERDICT_TONE } from '../health/verdictStyle'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function AppNavHeader({ name }: { name: string }) {
   // A missing app is the route's own errorComponent to show; any other error still throws.
@@ -21,6 +22,10 @@ export function AppNavHeader({ name }: { name: string }) {
   const { verdict } = useHealthVerdict(name, !useIsStaticSite(name))
   const spark = useRequestRateSpark(name)
   const rail = state === 'collapsed'
+  // Conditions lag a Stop by a reconcile pass; the desired state does not.
+  const health = app?.suspended
+    ? ({ state: 'stopped', label: 'stopped' } as const)
+    : verdict
 
   return (
     <div className="flex flex-col gap-1 px-2 pt-1">
@@ -35,13 +40,15 @@ export function AppNavHeader({ name }: { name: string }) {
       {rail ? null : (
         <div className="flex flex-col gap-1.5 rounded-xl border border-sidebar-border bg-sidebar-raised px-3 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-sidebar-foreground">
-              {app?.name ?? name}
-            </span>
+            <TruncatedText
+              as="span"
+              text={app?.name ?? name}
+              className="truncate text-sm font-semibold text-sidebar-foreground"
+            />
             <StatusPill
-              tone={VERDICT_TONE[verdict.state]}
-              label={t(`healthPage.state.${verdict.label}`)}
-              live={verdict.label === 'reconciling'}
+              tone={VERDICT_TONE[health.state]}
+              label={t(`healthPage.state.${health.label}`)}
+              live={health.label === 'reconciling'}
               size="sm"
             />
           </div>

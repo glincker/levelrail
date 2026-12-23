@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -85,20 +86,30 @@ type Executor interface {
 
 // Errors returned to operators.
 var (
-	ErrNodeHealthy  = errors.New("nodefailure: node is reachable")
-	ErrNoFailure    = errors.New("nodefailure: node has no failure in progress")
-	ErrNoSuchAction = errors.New("nodefailure: no such resource on this node's failure list")
+	ErrNodeHealthy   = errors.New("nodefailure: node is reachable")
+	ErrNoFailure     = errors.New("nodefailure: node has no failure in progress")
+	ErrNoSuchAction  = errors.New("nodefailure: no such resource on this node's failure list")
+	ErrAlreadyMoved  = errors.New("nodefailure: this resource already moved off the failed node")
+	ErrStillStopping = errors.New("nodefailure: the old copy is still being stopped on that node, try again when it is done")
 )
+
+type resourceKey struct{ kind, name string }
 
 // Controller converges every node's failure state each tick; it is level-triggered and idempotent.
 type Controller struct {
-	store  Store
-	exec   Executor
-	cfg    Config
-	logger *slog.Logger
-	now    func() time.Time
-	judge  JudgeFunc
-	plan   PlanFunc
+	// sem serializes every load, change and save of failure state. A channel, so a waiting request can give up.
+	sem chan struct{}
+	// fencing maps a resource to the node its stale copy is being stopped on. Guarded by sem.
+	fencing map[resourceKey]string
+	store   Store
+	exec    Executor
+	cfg     Config
+	logger  *slog.Logger
+	now     func() time.Time
+	// started is when this process began listening for heartbeats.
+	started time.Time
+	judge   JudgeFunc
+	plan    PlanFunc
 }
 
 // Option configures a Controller.
@@ -115,27 +126,19 @@ func WithPlanner(p PlanFunc) Option { return func(c *Controller) { c.plan = p } 
 
 // New builds a Controller.
 func New(s Store, e Executor, cfg Config, logger *slog.Logger, opts ...Option) *Controller {
-	c := &Controller{store: s, exec: e, cfg: cfg, logger: logger, now: time.Now,
+	c := &Controller{sem: make(chan struct{}, 1), fencing: map[resourceKey]string{}, store: s, exec: e, cfg: cfg, logger: logger, now: time.Now,
 		judge: func(_ context.Context, f Facts) (Verdict, error) { return Judge(f), nil },
 		plan:  func(_ context.Context, _ string, rs []Resource) ([]Step, error) { return ClassifyAll(rs), nil }}
 	for _, o := range opts {
 		o(c)
 	}
+	c.started = c.now()
 	return c
 }
 
-// Run ticks until ctx is done.
+// Run ticks until ctx is done. It schedules ticks on a timer and returns at once.
 func (c *Controller) Run(ctx context.Context) {
-	t := time.NewTicker(c.cfg.Interval)
-	defer t.Stop()
-	for {
-		c.Tick(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
+	footprint.After(ctx, 0, c.cfg.Interval, c.Tick)
 }
 
 // Tick evaluates every node once.
@@ -149,9 +152,36 @@ func (c *Controller) Tick(ctx context.Context) {
 		if c.exec.IsLocal(nodes[i].ID) || nodes[i].Status == store.NodeStatusPending {
 			continue
 		}
-		if err := c.process(ctx, nodes[i]); err != nil {
+		if err := c.tickNode(ctx, nodes[i].ID); err != nil {
 			c.logger.Error("nodefailure: process node failed", slog.String("node_id", nodes[i].ID), slog.String("error", err.Error()))
 		}
+	}
+}
+
+// tickNode locks per node, so an operator request never waits for the whole fleet.
+func (c *Controller) tickNode(ctx context.Context, nodeID string) error {
+	unlock, err := c.lock(ctx)
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	// Read again under the lock: the node may have reported or been removed while this waited.
+	n, err := c.store.GetNode(ctx, nodeID)
+	if errors.Is(err, store.ErrNodeNotFound) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	return c.process(ctx, *n)
+}
+
+// lock is not reentrant: only Tick, MarkLost and Resolve take it, and an Executor must never call them.
+func (c *Controller) lock(ctx context.Context) (func(), error) {
+	select {
+	case c.sem <- struct{}{}:
+		return func() { <-c.sem }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
 	}
 }
 

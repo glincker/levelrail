@@ -7,11 +7,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/spec"
@@ -1051,6 +1054,112 @@ func TestHandleGitPushWebhook_ServicesSpec_TakesPriorityOverAdditionalServices(t
 	}
 }
 
+// siblingFanoutFixture seeds a services fan-out app "web" with a sibling "web-api".
+// sibEnv tags the sibling, apiExists seeds its row.
+func siblingFanoutFixture(t *testing.T, sibEnv string, apiExists bool) (*Router, *fakeBuilder, *store.DB) {
+	t.Helper()
+	secrets := newFakeGitSourceSecrets()
+	rt, db := newTestRouterWithGitSourceSecrets(t, secrets)
+	ctx := context.Background()
+	seedApp(t, db, "web")
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "my-saas", CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatalf("seed project: %v", err)
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_prod", ProjectID: "proj_1", Name: "production", CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatalf("seed environment: %v", err)
+	}
+	if apiExists {
+		seedApp(t, db, "web-api")
+		if sibEnv != "" {
+			if err := db.SetServiceEnvironment(ctx, "web-api", sibEnv); err != nil {
+				t.Fatalf("tag sibling: %v", err)
+			}
+		}
+	}
+	if err := secrets.SetValue(ctx, store.GitSourceSecretsKey("web"), gitSourceSecretKey, "shh"); err != nil {
+		t.Fatalf("seed webhook secret: %v", err)
+	}
+	if err := db.SaveGitSource(ctx, store.GitSource{
+		ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "dockerfile",
+		Services: map[string]spec.Service{
+			"web": {Build: spec.Build{Type: spec.BuildDockerfile}},
+			"api": {Build: spec.Build{Type: spec.BuildDockerfile}},
+		},
+	}); err != nil {
+		t.Fatalf("seed git source: %v", err)
+	}
+	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
+	fb := &fakeBuilder{tag: "img:sha1"}
+	rt.builder = fb
+	return rt, fb, db
+}
+
+func pushSiblingFanout(rt *Router) *httptest.ResponseRecorder {
+	body := pushBody("refs/heads/main")
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/github/web", strings.NewReader(string(body)))
+	req.Header.Set("X-Hub-Signature-256", sign([]byte("shh"), body))
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	return rec
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_SiblingInOtherEnvironmentRefused checks a fan-out push stops when a sibling lives in another environment.
+func TestHandleGitPushWebhook_ServicesSpec_SiblingInOtherEnvironmentRefused(t *testing.T) {
+	rt, fb, _ := siblingFanoutFixture(t, "env_prod", true)
+	rec := pushSiblingFanout(rt)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `service "web-api" is in a different environment than "web"`) {
+		t.Fatalf("status = %d body = %q, want 409 naming the sibling", rec.Code, rec.Body.String())
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_FrozenSiblingRefused checks a frozen sibling stops the whole fan-out.
+func TestHandleGitPushWebhook_ServicesSpec_FrozenSiblingRefused(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "", true)
+	if _, err := db.ReplaceDeployFreezeWindows(context.Background(), store.DeployFreezeScopeApp("web-api"), []store.DeployFreezeWindow{{Cron: "* * * * *", Duration: time.Hour, Timezone: "UTC", Reason: "test"}}); err != nil {
+		t.Fatalf("seed freeze: %v", err)
+	}
+	rt.deploySafety = db
+	gs, err := db.GetGitSource(context.Background(), "web")
+	if err != nil {
+		t.Fatalf("load git source: %v", err)
+	}
+	status, msg := rt.deployFromGitSource(context.Background(), "web", *gs, "sha1", "sha1", nil)
+	if status != http.StatusConflict || !strings.Contains(msg, `service "web-api" is frozen`) {
+		t.Fatalf("status = %d body = %q, want 409 frozen sibling", status, msg)
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_AbsentSiblingProceeds checks a sibling with no row yet does not block its first deploy.
+func TestHandleGitPushWebhook_ServicesSpec_AbsentSiblingProceeds(t *testing.T) {
+	rt, fb, _ := siblingFanoutFixture(t, "", false)
+	rec := pushSiblingFanout(rt)
+	if rec.Code == http.StatusConflict {
+		t.Fatalf("status = %d body = %q, want the fan-out to run", rec.Code, rec.Body.String())
+	}
+	if fb.multiCalls == 0 && fb.calls == 0 {
+		t.Errorf("nothing deployed, want the fan-out to proceed")
+	}
+}
+
+// TestTriggerGitDeploy_ServicesSpec_SiblingInOtherEnvironmentRefused checks the non-webhook entry points hit the same refusal.
+func TestTriggerGitDeploy_ServicesSpec_SiblingInOtherEnvironmentRefused(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "env_prod", true)
+	rt.deploySafety = db
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return "sha1", nil }
+	if _, err := rt.triggerGitDeploy(t.Context(), "web", "main", store.DeployAttemptSourceSchedule); err == nil || !strings.Contains(err.Error(), "is in a different environment") {
+		t.Fatalf("triggerGitDeploy error = %v, want the sibling refusal", err)
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+	}
+}
+
 // newGitHubAppGitSourceRouter adds a connected GitHub App whose installation token is ghs_installtoken.
 func newGitHubAppGitSourceRouter(t *testing.T) (*Router, gitSourceResource) {
 	t.Helper()
@@ -1114,5 +1223,115 @@ func TestResolveGitSourceDeployToken_FallsBackToGitHubAppToken(t *testing.T) {
 	got, err := rt.resolveGitSourceDeployToken(context.Background(), "web")
 	if err != nil || got != "ghs_installtoken" {
 		t.Fatalf("resolveGitSourceDeployToken() = %q, %v, want the installation token", got, err)
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded checks a refused bind mount shows in the deploy history with the root deploy route.
+func TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "", false)
+	fb.multiErr = fmt.Errorf("service %q declares a host bind mount, needs a root API deploy (POST /api/v1/apps/{name}/deploy-spec): %w", "web", deploy.ErrBindMountRefused)
+	rec := pushSiblingFanout(rt)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "/api/v1/apps/{name}/deploy-spec") {
+		t.Fatalf("status = %d body = %q, want 409 naming the root deploy route", rec.Code, rec.Body.String())
+	}
+	attempts, err := db.ListBuildAttempts(context.Background(), 10)
+	if err != nil || len(attempts) != 1 {
+		t.Fatalf("attempts = %d, err = %v, want one refused attempt", len(attempts), err)
+	}
+	if !strings.Contains(attempts[0].Error, "root API deploy") {
+		t.Errorf("attempt error = %q, want the refusal reason", attempts[0].Error)
+	}
+}
+
+// TestHandleGitPushWebhook_ProcfileFanout_SiblingInOtherEnvironmentRefused checks the sibling gate also covers services that come only from a Procfile.
+func TestHandleGitPushWebhook_ProcfileFanout_SiblingInOtherEnvironmentRefused(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "env_prod", true)
+	ctx := context.Background()
+	if err := db.SaveGitSource(ctx, store.GitSource{ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "dockerfile"}); err != nil {
+		t.Fatalf("reset git source: %v", err)
+	}
+	// A Procfile-only fan-out is for a never-deployed owner row.
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Port: 3000}); err != nil {
+		t.Fatalf("clear owner image: %v", err)
+	}
+	dir := procfileCheckout(t, map[string]string{"Procfile": "web: node server.js\napi: node api.js\n"})
+	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, dir, new(bool), nil)
+	rec := pushSiblingFanout(rt)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `service "web-api" is in a different environment`) {
+		t.Fatalf("status = %d body = %q, want 409 naming the sibling", rec.Code, rec.Body.String())
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+	}
+}
+
+// expandingBuilder stands in for compose expansion: it reports extra resolved names to CheckServices before delegating.
+type expandingBuilder struct {
+	*fakeBuilder
+	extra []string
+}
+
+func (b *expandingBuilder) DeploySpec(ctx context.Context, req deploy.MultiRequest, progress func(string, build.ProgressEvent)) ([]deploy.ServiceOutcome, error) {
+	if req.CheckServices != nil {
+		names := []string{req.AppName + "-web"}
+		for _, e := range b.extra {
+			names = append(names, req.AppName+"-"+e)
+		}
+		if err := req.CheckServices(ctx, names); err != nil {
+			return nil, fmt.Errorf("deploy: %w: %w", deploy.ErrServicesRefused, err)
+		}
+	}
+	return b.fakeBuilder.DeploySpec(ctx, req, progress)
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedSiblingRefused checks a name that only appears after compose expansion is gated.
+func TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedSiblingRefused(t *testing.T) {
+	cases := map[string]struct {
+		sibEnv string
+		freeze bool
+		want   string
+	}{
+		"other environment": {sibEnv: "env_prod", want: `service "web-cache" is in a different environment`},
+		"frozen":            {freeze: true, want: `service "web-cache" is frozen`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			rt, fb, db := siblingFanoutFixture(t, "", false)
+			ctx := context.Background()
+			seedApp(t, db, "web-cache")
+			if tc.sibEnv != "" {
+				if err := db.SetServiceEnvironment(ctx, "web-cache", tc.sibEnv); err != nil {
+					t.Fatalf("tag sibling: %v", err)
+				}
+			}
+			if tc.freeze {
+				if _, err := db.ReplaceDeployFreezeWindows(ctx, store.DeployFreezeScopeApp("web-cache"), []store.DeployFreezeWindow{{Cron: "* * * * *", Duration: time.Hour, Timezone: "UTC", Reason: "test"}}); err != nil {
+					t.Fatalf("seed freeze: %v", err)
+				}
+			}
+			rt.deploySafety = db
+			rt.builder = &expandingBuilder{fakeBuilder: fb, extra: []string{"cache"}}
+			gs, err := db.GetGitSource(ctx, "web")
+			if err != nil {
+				t.Fatalf("load git source: %v", err)
+			}
+			status, msg := rt.deployFromGitSource(ctx, "web", *gs, "sha1", "sha1", nil)
+			if status != http.StatusConflict || !strings.Contains(msg, tc.want) {
+				t.Fatalf("status = %d body = %q, want 409 containing %q", status, msg, tc.want)
+			}
+			if fb.multiCalls != 0 || fb.calls != 0 {
+				t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+			}
+		})
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedAbsentProceeds checks a normal compose push still deploys.
+func TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedAbsentProceeds(t *testing.T) {
+	rt, fb, _ := siblingFanoutFixture(t, "", false)
+	rt.builder = &expandingBuilder{fakeBuilder: fb, extra: []string{"cache"}}
+	rec := pushSiblingFanout(rt)
+	if rec.Code == http.StatusConflict || fb.multiCalls != 1 {
+		t.Fatalf("status = %d multiCalls = %d body = %q, want the fan-out to run", rec.Code, fb.multiCalls, rec.Body.String())
 	}
 }

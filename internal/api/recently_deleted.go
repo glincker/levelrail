@@ -214,7 +214,7 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			rt.internalError(w, "api: restore recently deleted", lerr, slog.String("name", name))
 			return
 		}
-		err = rt.restoreDeletedDatabase(r.Context(), cur)
+		err = rt.restoreDeletedDatabase(r.Context(), cur, rt.databaseCanSee(r))
 		if err == nil {
 			// The entry stays if the parked copy cannot be erased, so the purge erases it later.
 			if serr := rt.dropParkedDatabaseSecrets(r.Context(), name); serr != nil {
@@ -373,6 +373,9 @@ type errRestoreConflict string
 func (e errRestoreConflict) Error() string { return string(e) }
 
 func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted) (err error) {
+	if store.IsCanaryService(e.Name) {
+		return errRestoreConflict(msgNameUnavailable)
+	}
 	if _, err := rt.apps.GetDesiredService(ctx, e.Name); err == nil {
 		return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
 	} else if !errors.Is(err, store.ErrServiceNotFound) {
@@ -393,35 +396,35 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	}
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
-	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
-		return err
-	}
-	saved := false
-	// A half-restored app would block the retry, so a failure puts it back to deleted; the parked secrets stay.
-	defer func() {
-		if err == nil {
-			return
+	// Insert first: on a lost race the name belongs to another app and its secrets must stay untouched.
+	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, svc); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
 		}
-		bg := context.WithoutCancel(ctx)
-		if saved {
-			if derr := rt.apps.DeleteDesiredService(store.WithKeptRevisions(bg), e.Name); derr != nil {
-				// The app stays live, so its secrets must stay too.
-				rt.logger.Warn("api: roll back failed app restore", slog.String("name", e.Name), slog.String("error", derr.Error()))
-				return
-			}
-		}
-		if rt.secrets != nil && secrets.AppNamespace(e.Name) == nil {
-			_ = rt.secrets.DeleteAll(bg, e.Name)
-		}
-	}()
-	if err := rt.apps.SaveDesiredService(ctx, svc); err != nil {
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
 			return errRestoreConflict(domainTaken.Error())
 		}
 		return err
 	}
-	saved = true
+	// A half-restored app would block the retry, so a failure puts it back to deleted; the parked secrets stay.
+	defer func() {
+		if err == nil {
+			return
+		}
+		bg := context.WithoutCancel(ctx)
+		if derr := rt.apps.DeleteDesiredService(store.WithKeptRevisions(bg), e.Name); derr != nil {
+			// The app stays live, so its secrets must stay too.
+			rt.logger.Warn("api: roll back failed app restore", slog.String("name", e.Name), slog.String("error", derr.Error()))
+			return
+		}
+		if rt.secrets != nil && secrets.AppNamespace(e.Name) == nil {
+			_ = rt.secrets.DeleteAll(bg, e.Name)
+		}
+	}()
+	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
+		return err
+	}
 	if project != "" {
 		if err := rt.apps.UpdateServiceProject(ctx, e.Name, project); err != nil {
 			return err
@@ -468,7 +471,7 @@ func (rt *Router) clearRestoredDatabaseEntry(ctx context.Context, st recentlyDel
 	return st.DeleteRecentlyDeleted(ctx, e.Kind, e.Name)
 }
 
-func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDeleted) (err error) {
+func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDeleted, canSee func(string) bool) (err error) {
 	if secrets.AppNamespace(e.Name) != nil {
 		return errRestoreConflict(reservedAppNameMessage)
 	}
@@ -483,14 +486,14 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 		return errRestoreConflict(msgNameUnavailable)
 	}
 	if _, gerr := rt.databases.GetDesiredDatabase(ctx, e.Name); gerr == nil {
-		return errRestoreConflict("a database named " + e.Name + " exists again; rename or delete it first")
+		return errRestoreConflict(visibleOrGeneric(canSee, "a database named "+e.Name+" exists again; rename or delete it first", e.Name))
 	}
 	if err := rt.restoreParkedDatabaseSecrets(ctx, e.Name); err != nil {
 		return err
 	}
 	if err := rt.insertDesiredDatabase(ctx, d); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
-			return errRestoreConflict("a database named " + e.Name + " exists again; rename or delete it first")
+			return errRestoreConflict(visibleOrGeneric(canSee, "a database named "+e.Name+" exists again; rename or delete it first", e.Name))
 		}
 		rt.eraseRestoredDatabaseSecrets(ctx, e.Name)
 		return err

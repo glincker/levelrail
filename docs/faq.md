@@ -65,7 +65,7 @@ Yes. Rollbacks go to a pinned prior image, and rollouts only cut over after the 
 
 ## Do I need a separate monitoring stack?
 
-No. Every app gets CPU, memory, network, disk and request metrics, full-text log search and alert rules without setup. Alerts go to 18 channel kinds. Webhook and email are stable, the 15 vendor kinds are beta. See [Observability](/observability).
+No. Every app gets CPU, memory, network, disk and request metrics, full-text log search and alert rules without setup. Alerts go to 20 channel kinds. Webhook and email are stable, the 15 vendor kinds are beta. See [Observability](/observability).
 
 ## Which sign-in and access controls are included?
 

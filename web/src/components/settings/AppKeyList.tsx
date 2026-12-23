@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { groupKeys } from '../../lib/keyGroups'
 import type { AppKeyStatus } from '../../queries/encryptionKeys'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEARCH_ABOVE = 8
 const SEGMENTS = 10
@@ -49,9 +50,11 @@ function KeyRow({
   const { t } = useTranslation('encryptionKeys')
   return (
     <li className="flex min-h-10 items-center gap-3 border-b border-border px-3 py-1 last:border-b-0">
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {entry.app}
-      </span>
+      <TruncatedText
+        as="span"
+        text={entry.app}
+        className="min-w-0 flex-1 truncate text-sm font-medium"
+      />
       <AgeBar age={entry.age_days} max={max} overdue={entry.overdue} />
       <span
         className={cn(

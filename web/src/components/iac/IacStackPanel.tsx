@@ -15,7 +15,7 @@ import { IacRevisionTimeline } from './IacRevisionTimeline'
 
 // Stack history next to the editor: the first stack is preselected, its revisions read as a timeline.
 export function IacStackPanel() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const selectId = useId()
   const stacks = useQuery(stacksQueryOptions())
   const [picked, setPicked] = useState<string | null>(null)

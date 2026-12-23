@@ -157,6 +157,9 @@ func (rt *Router) handleSetLogArchivePolicy(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "target_id is required")
 		return
 	}
+	if rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	if _, ok := rt.loadStorageTarget(w, r, req.TargetID); !ok {
 		return
 	}
@@ -188,6 +191,9 @@ func (rt *Router) handleSetLogArchivePolicy(w http.ResponseWriter, r *http.Reque
 func (rt *Router) handleDeleteLogArchivePolicy(w http.ResponseWriter, r *http.Request) {
 	d, ok := rt.storageOrNotImplemented(w)
 	if !ok {
+		return
+	}
+	if rt.refuseHiddenTargetWrite(w, r) {
 		return
 	}
 	app := r.URL.Query().Get("app")
@@ -237,7 +243,7 @@ func (rt *Router) handleLogArchiveDump(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeAppOrEmpty(w, r, req.AppName) {
 		return
 	}
-	if rt.rejectHiddenTargets(w, r, req.TargetID) {
+	if rt.refuseHiddenTargetWrite(w, r) || rt.rejectHiddenTargets(w, r, req.TargetID) {
 		return
 	}
 	run, err := d.Archiver.StartDump(r.Context(), objectstore.DumpRequest{TargetID: req.TargetID, AppName: req.AppName, From: from, To: to})

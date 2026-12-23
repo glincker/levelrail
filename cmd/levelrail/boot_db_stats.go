@@ -68,10 +68,12 @@ func (s *bootState) startDBStats(out *telemetry.DB) {
 		func() time.Duration {
 			return time.Duration(rs.Limit(context.Background(), runtimesettings.KeyDatabaseStatsInterval)) * time.Second
 		}, s.logger)
-	go func() {
-		c.Run(s.ctx)
-		if err := s.ctx.Err(); err != nil && !errors.Is(err, context.Canceled) {
-			s.logger.Error("db stats collector stopped", slog.String("error", err.Error()))
-		}
-	}()
+	startWhenUsed(s.ctx, s.logger, "db stats", anyRows(s.db.ListDesiredDatabases), func() {
+		go func() {
+			c.Run(s.ctx)
+			if err := s.ctx.Err(); err != nil && !errors.Is(err, context.Canceled) {
+				s.logger.Error("db stats collector stopped", slog.String("error", err.Error()))
+			}
+		}()
+	})
 }

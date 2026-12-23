@@ -172,6 +172,7 @@
       "failing": "Fehlerhaft",
       "degraded": "Beeinträchtigt",
       "healthy": "Gesund",
+      "deploying": "Wird bereitgestellt",
       "nodeOffline": "Knoten offline",
       "notDeployed": "Nicht bereitgestellt",
       "reconciling": "Wird abgeglichen",

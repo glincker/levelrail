@@ -16,5 +16,11 @@
     "wake": "Reactivación",
     "maintenance": "Mantenimiento",
     "pipeline": "Pipeline"
-  }
+  },
+  "daysLabel": "Días",
+  "hasClash": "Tiene conflictos",
+  "clashTotal": "Ejecuciones en conflicto: {{total}}",
+  "clashesWith": "En conflicto con {{others}}",
+  "noRuns": "No se ejecuta nada este día.",
+  "stripLabel": "Franja de 24 horas. Ejecuciones: {{total}}, en conflicto: {{clashes}}."
 }

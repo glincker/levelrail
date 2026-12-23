@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -35,10 +36,11 @@ export function DeployAiHelp({
       const diagnosis = await queryClient
         .fetchQuery(diagnosisQueryOptions(appName, deployId))
         .catch(() => undefined)
-      await navigator.clipboard.writeText(
+      await copyText(
         buildDiagnosisBundle({ appName, deployId, failure, diagnosis }),
+        undefined,
+        { title: t('aiHelp.copied') },
       )
-      toast.add({ title: t('aiHelp.copied'), type: 'success' })
     } catch {
       toast.add({ title: t('aiHelp.copyFailed'), type: 'error' })
     } finally {

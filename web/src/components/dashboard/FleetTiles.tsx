@@ -93,7 +93,7 @@ export function FleetTiles({
                 }
           }
           tone="accent"
-          info={<span className="sr-only">{sampled}</span>}
+          info={sampled}
           loading={traffic.isPending}
         />
         <MetricTile

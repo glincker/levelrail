@@ -8,6 +8,7 @@ import { useUsageSummary } from '../../queries/usageSummary'
 import type { VolumeUsageItem } from '../../queries/usageSummary'
 import { formatSize } from '../../lib/format'
 import { Readout } from './Readout'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_CAP = 4
 
@@ -159,9 +160,11 @@ export function StorageUsageCard() {
                       key={`${b.kind}:${b.name}`}
                       className="flex items-center gap-2 py-1.5 text-sm"
                     >
-                      <span className="min-w-0 flex-1 truncate font-medium">
-                        {b.name}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={b.name}
+                        className="min-w-0 flex-1 truncate font-medium"
+                      />
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {t('fleet.storage.backupCount', { count: b.count })}
                       </span>

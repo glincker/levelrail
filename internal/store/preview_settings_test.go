@@ -63,3 +63,27 @@ func TestPreviewEnvironment_ForkFieldsAndCommentID(t *testing.T) {
 		t.Errorf("ListPreviewEnvironments() = %d rows, %v", len(all), err)
 	}
 }
+
+func TestPreviewAppSettings_GateIsOnUnlessExplicitlyStoredOff(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+
+	got, err := db.GetPreviewAppSettings(ctx, "never-saved")
+	if err != nil || !got.GateBasicAuth || got.GateUsername != DefaultPreviewGateUsername {
+		t.Fatalf("unset = %+v err %v, want the gate on with the default user", got, err)
+	}
+	if err := db.SavePreviewAppSettings(ctx, PreviewAppSettings{AppName: "off", GateBasicAuth: false}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SavePreviewAppSettings(ctx, PreviewAppSettings{AppName: "on", GateBasicAuth: true, GateUsername: "reviewer"}); err != nil {
+		t.Fatal(err)
+	}
+	off, _ := db.GetPreviewAppSettings(ctx, "off")
+	on, _ := db.GetPreviewAppSettings(ctx, "on")
+	if off.GateBasicAuth {
+		t.Error("an explicitly stored off was turned on")
+	}
+	if !on.GateBasicAuth || on.GateUsername != "reviewer" {
+		t.Errorf("explicit on = %+v, want it kept", on)
+	}
+}

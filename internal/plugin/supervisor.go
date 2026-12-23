@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/plugin/pluginpb"
 )
@@ -32,6 +33,7 @@ type instance struct {
 	mu           sync.Mutex
 	client       rpcClient
 	closer       io.Closer
+	egressMode   string // mode the connected container was started in
 	failures     int
 	nextAttempt  time.Time
 	healthFails  int
@@ -99,6 +101,7 @@ func (m *Manager) runDir(name string) string {
 
 // Run reconciles on an interval until ctx ends.
 func (m *Manager) Run(ctx context.Context) {
+	m.sweepOnStart(ctx)
 	m.Reconcile(ctx)
 	t := time.NewTicker(m.cfg.ReconcileInterval)
 	defer t.Stop()
@@ -130,6 +133,11 @@ func (m *Manager) Reconcile(ctx context.Context) {
 		known[rec.Name] = true
 		switch rec.State {
 		case StateEnabled:
+			if rec.Kind == KindCloudProvider && !experimental.Enabled(experimental.Plugins) {
+				// The flag was switched off: a running cloud plugin must not outlive it.
+				m.stopPlugin(ctx, rec.Name)
+				continue
+			}
 			m.ensureRunning(ctx, rec)
 		case StateRemoving:
 			if err := m.finishRemove(ctx, rec.Name); err != nil {
@@ -205,8 +213,16 @@ func (m *Manager) ensureRunning(ctx context.Context, rec Record) {
 		return
 	}
 	if client := in.connected(); client != nil {
-		m.checkHealth(ctx, rec, in, client)
-		return
+		if !m.egressModeChanged(rec, in) {
+			m.checkHealth(ctx, rec, in, client)
+			return
+		}
+		// Proxy env and network are fixed at create time, so only a new container follows the mode.
+		in.closeClient()
+		if err := m.removeContainer(ctx, rec.Name); err != nil {
+			m.fail(ctx, rec.Name, in, fmt.Errorf("restart after egress mode change: %w", err))
+			return
+		}
 	}
 	if err := m.start(ctx, rec, in); err != nil {
 		m.fail(ctx, rec.Name, in, err)
@@ -216,6 +232,14 @@ func (m *Manager) ensureRunning(ctx context.Context, rec Record) {
 	in.failures, in.healthFails, in.breakerFails = 0, 0, 0
 	in.mu.Unlock()
 	m.setLastError(ctx, rec.Name, "")
+}
+
+// egressModeChanged is false for plugins without outbound hosts, which have no network.
+func (m *Manager) egressModeChanged(rec Record, in *instance) bool {
+	in.mu.Lock()
+	started := in.egressMode
+	in.mu.Unlock()
+	return len(rec.OutboundHosts) > 0 && started != m.EgressMode()
 }
 
 func (m *Manager) verifyRecord(ctx context.Context, rec Record) error {
@@ -279,6 +303,11 @@ func (m *Manager) containerSpec(rec Record) docker.ContainerSpec {
 		User:          strconv.Itoa(uid) + ":" + strconv.Itoa(gid),
 		PidsLimit:     m.cfg.PidsLimit,
 	}
+	if m.rpcExec() {
+		// The socket lives on the hardened /tmp tmpfs, never in a host bind mount.
+		spec.Env["PLUGIN_SOCKET"] = execSocketPath
+		spec.BindMounts, spec.PluginRunBind = nil, false
+	}
 	if len(rec.OutboundHosts) == 0 {
 		spec.NetworkMode = "none"
 	} else {
@@ -288,6 +317,15 @@ func (m *Manager) containerSpec(rec Record) docker.ContainerSpec {
 }
 
 func (m *Manager) start(ctx context.Context, rec Record, in *instance) error {
+	if err := m.checkCloudStart(rec); err != nil {
+		return err
+	}
+	if m.rpcExec() {
+		// Fail closed before anything runs: no exec capability means no start.
+		if _, ok := m.docker.(execRunner); !ok {
+			return errors.New("plugin rpc control: docker client cannot exec")
+		}
+	}
 	dir := m.runDir(rec.Name)
 	if err := m.securePrivateDir(dir); err != nil {
 		return err
@@ -303,8 +341,10 @@ func (m *Manager) start(ctx context.Context, rec Record, in *instance) error {
 		}
 	}
 	spec := m.containerSpec(rec)
+	// Read once, so a switch during this start is seen as a change next reconcile.
+	mode := m.EgressMode()
 	if spec.Network != nil {
-		if m.proxyMode() {
+		if mode == EgressProxy {
 			// Fail closed: no proxy env means no start, never an open fallback.
 			env, err := m.egressEnvFor(ctx, rec)
 			if err != nil {
@@ -335,14 +375,18 @@ func (m *Manager) start(ctx context.Context, rec Record, in *instance) error {
 		return err
 	}
 	in.mu.Lock()
-	in.client, in.closer = client, closer
+	in.client, in.closer, in.egressMode = client, closer, mode
 	in.mu.Unlock()
 	return nil
 }
 
 func (m *Manager) connect(ctx context.Context, rec Record, sock string) (rpcClient, io.Closer, error) {
 	maxSend := m.cfg.MaxEventBytes + m.cfg.MaxConfigBytes + m.cfg.MaxSecretBytes + 4<<10
-	client, closer, err := m.dial(ctx, sock, maxSend, max(maxSend, m.cfg.MaxPanelBytes+4<<10))
+	dial := m.dial
+	if m.rpcExec() {
+		dial = m.execDialer(m.containerName(rec.Name))
+	}
+	client, closer, err := dial(ctx, sock, maxSend, max(maxSend, m.cfg.MaxPanelBytes+4<<10))
 	if err != nil {
 		return nil, nil, err
 	}

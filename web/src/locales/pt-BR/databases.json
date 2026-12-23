@@ -6,11 +6,7 @@
     "passwordNote": "As senhas nunca são exibidas aqui. Substitua <password> por uma credencial da página Acesso.",
     "internal": "De apps neste servidor",
     "public": "Da internet",
-    "copyUri": "Copiar string de conexão",
-    "copyCommand": "Copiar comando",
-    "tunnelTitle": "Sem porta pública? Use um túnel",
-    "tunnelBody": "A CLI abre uma porta local que repassa para este banco de dados pelo control plane. Nada é exposto à internet.",
-    "tunnelAfter": "O comando imprime uma string de conexão para a porta local. Adicione --launch para iniciar psql, mysql ou redis-cli automaticamente (defina LEVELRAIL_DB_PASSWORD primeiro)."
+    "copyCommand": "Copiar comando"
   },
   "connect": {
     "title": "Conectar a {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// ou rediss://. A senha é guardada criptografada e nunca mais é exibida.",
       "pasteParsed": "Detalhes preenchidos pela string de conexão. A senha vem da string.",
       "orFields": "Ou preencha os detalhes você mesmo",
-      "hostLooksLike": "Parece com: {{hint}}",
       "docs": "Documentação de conexão do {{provider}}",
       "caLink": "Baixar o pacote de CA do {{provider}}",
       "verifyNote": "Os certificados são verificados com as raízes do sistema.",
@@ -233,7 +228,9 @@
     "title": "Excluir \"{{name}}\"?",
     "description": "Isto para o banco de dados e o remove do Levelrail. O volume de dados e os backups dele no seu destino de armazenamento são mantidos, então os dados ainda podem ser recuperados por um operador. Os apps que se conectam a ele perderão a conexão.",
     "inUseTitle": "Apps ainda usam este banco de dados",
-    "inUseDescription": "Exclua mesmo assim somente se você já moveu ou desanexou estes apps.",
+    "inUseDescription": "Excluir mesmo assim desvincula esses apps do banco de dados. Depois, reinicie ou reimplante os apps.",
+    "detached": "Desvinculado de: {{apps}}.",
+    "detachFailed": "Apps não desvinculados: {{failed}}. Verifique as configurações de ambiente.",
     "cancel": "Cancelar",
     "confirm": "Excluir banco de dados",
     "confirmAnyway": "Excluir mesmo assim",
@@ -328,10 +325,8 @@
     "started": "Atualização maior de \"{{name}}\" iniciada.",
     "history": "Histórico de atualizações",
     "empty": "Nenhuma atualização maior ainda.",
-    "colFrom": "De",
     "colTo": "Para",
     "colStatus": "Status",
-    "colPhase": "Fase",
     "status": {
       "running": "Em execução",
       "succeeded": "Bem-sucedida",
@@ -472,13 +467,7 @@
       "writesOn": "Escritas ativadas",
       "writeToggle": "Permitir escritas",
       "writeToggleHint": "Somente admin. Executa uma instrução em uma transação confirmada e é registrada no log de auditoria.",
-      "writeConfirmTitle": "Permitir instruções de escrita?",
-      "writeConfirmDescription": "As instruções executadas neste console vão alterar dados em \"{{name}}\" e são confirmadas imediatamente. Cada uma é registrada no log de auditoria. Digite o nome do banco de dados para continuar.",
-      "writeConfirmLabel": "Nome do banco de dados",
-      "writeConfirmAction": "Ativar escritas",
-      "writeDisable": "Voltar para somente leitura",
       "cancel": "Cancelar",
-      "tabResults": "Resultados",
       "tabHistory": "Histórico",
       "tabSaved": "Salvas",
       "noResultsYet": "Execute uma instrução para ver os resultados aqui.",
@@ -915,6 +904,7 @@
   "list": {
     "title": "Bancos de dados",
     "tableLabel": "Bancos de dados",
+    "cardTitle": "Bancos de dados",
     "count_one": "{{count}} banco de dados",
     "count_many": "{{count}} bancos de dados",
     "count_other": "{{count}} bancos de dados",
@@ -970,7 +960,6 @@
     "delete": "Excluir...",
     "stopToast": "Parando \"{{name}}\".",
     "startToast": "Iniciando \"{{name}}\".",
-    "backToList": "Voltar aos bancos de dados",
     "branch": "Branch"
   },
   "connection": {
@@ -1230,79 +1219,7 @@
     "submit": "Criar banco de dados",
     "submitting": "Criando...",
     "created": "O banco de dados \"{{name}}\" está sendo criado.",
-    "createdPartial": "Banco de dados \"{{name}}\" criado, mas o tamanho ou os backups não puderam ser aplicados. Verifique as configurações dele.",
     "dockerDown": "O Docker não está respondendo neste servidor. Não é possível criar bancos de dados até ele voltar.",
-    "placement": {
-      "title": "Onde executa",
-      "kinds": {
-        "local": {
-          "title": "Este servidor",
-          "note": "Junto do Levelrail"
-        },
-        "node": {
-          "title": "Nó existente",
-          "note": "Já conectado"
-        },
-        "cloud": {
-          "title": "Novo nó na nuvem",
-          "note": "Criar um servidor em uma nuvem"
-        },
-        "host": {
-          "title": "Qualquer host Linux",
-          "note": "Datacenter ou sua própria máquina"
-        }
-      },
-      "local": "Executa em {{name}}, {{free}} de disco livre.",
-      "localNoDisk": "Executa em {{name}}. O disco livre não é informado.",
-      "auto": "Escolha automática",
-      "autoPick": "Usaria {{name}}",
-      "autoNone": "Nenhum nó elegível no momento.",
-      "diskFree": "{{free}} livres",
-      "diskUnknown": "disco não informado",
-      "load": "{{percent}}% de carga",
-      "workloads": "Cargas {{count}}",
-      "noNodes": "Ainda não há outro nó conectado.",
-      "addNode": "Adicionar um nó",
-      "noCloud": "Nenhuma conta de nuvem conectada.",
-      "connectCloud": "Conectar uma conta de nuvem",
-      "comingSoon": "Em breve",
-      "connected": "Conectado",
-      "notConnected": "Conectar",
-      "region": "Região",
-      "size": "Tamanho",
-      "pick": "Escolher",
-      "estimate": "Cerca de {{price}} {{currency}} por mês",
-      "noEstimate": "Nenhum preço informado para este tamanho.",
-      "spendNote": "Criar um nó na nuvem custa dinheiro. Você confirma o tamanho e a estimativa mensal antes de criar qualquer coisa.",
-      "combinedPending": "Criar o nó e o banco de dados em um único fluxo chega na próxima atualização. Adicione o nó agora e depois crie o banco de dados nele.",
-      "addCloudNode": "Adicionar um nó na nuvem",
-      "hostNote": "Execute o comando de instalação em qualquer host Linux com Docker. Quando o nó aparecer, crie o banco de dados nele.",
-      "hostCommand": "Mostrar comando de instalação",
-      "reasons": {
-        "offline": "Offline",
-        "cordoned": "Isolado, não aceita novo trabalho",
-        "outdated": "O agente está desatualizado",
-        "failing": "O nó está com falha",
-        "noDocker": "Docker indisponível",
-        "lowDisk": "Pouco disco livre"
-      },
-      "providers": {
-        "aws": "AWS",
-        "azure": "Azure",
-        "gcp": "Google Cloud",
-        "oracle": "Oracle Cloud",
-        "hetzner": "Hetzner",
-        "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
-      },
-      "summary": {
-        "local": "Será executado neste servidor ({{name}}).",
-        "node": "Será executado em {{name}}.",
-        "auto": "Automático: será executado em {{name}}.",
-        "cloud": "Primeiro é preciso um novo nó na nuvem. Adicione-o e depois crie o banco de dados nele.",
-        "host": "Primeiro é preciso um nó no seu host. Adicione-o e depois crie o banco de dados nele."
-      }
-    },
     "commonEngines": "Mecanismos comuns",
     "moreEngines": {
       "label": "Mais",

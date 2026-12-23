@@ -27,6 +27,7 @@ import {
   type ExpiryState,
 } from '../certs/certModel'
 import type { CloudflareTabProps } from '../tabRegistry'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const EXPIRY_VARIANT: Record<ExpiryState, 'muted' | 'warning' | 'destructive'> =
   {
@@ -54,9 +55,11 @@ function EdgeRow({ cert }: Readonly<{ cert: EdgeCert }>) {
   return (
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm">
       <CertTypeBadge type={cert.type} />
-      <span className="min-w-0 flex-1 truncate font-mono text-xs">
-        {cert.hosts.join(', ')}
-      </span>
+      <TruncatedText
+        as="span"
+        text={cert.hosts.join(', ')}
+        className="min-w-0 flex-1 truncate font-mono text-xs"
+      />
       <BrandBadge slug={cert.authority} size="xs" />
       <CertStatusBadge
         status={cert.status}
@@ -80,9 +83,11 @@ function OriginRow({
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm">
       <CertTypeBadge type="origin" />
       <Badge variant="outline">{t(`certs.keyType.${cert.key_type}`)}</Badge>
-      <span className="min-w-0 flex-1 truncate font-mono text-xs">
-        {cert.hosts.join(', ')}
-      </span>
+      <TruncatedText
+        as="span"
+        text={cert.hosts.join(', ')}
+        className="min-w-0 flex-1 truncate font-mono text-xs"
+      />
       {cert.installed.map((i) => (
         <Badge key={installLabel(i)} variant="info">
           {installLabel(i)}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ActivityGlassIcon, InfoGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ViewInGrafanaLink } from './ViewInGrafanaLink'
 import { useNodeMetricSeries } from '../queries/nodeMetrics'

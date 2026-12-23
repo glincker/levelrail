@@ -420,7 +420,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		preset = req.TTL
 	}
 	if _, err := rt.databases.GetDesiredDatabase(ctx, req.Name); err == nil {
-		writeError(w, http.StatusConflict, "a database with this name already exists")
+		rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 		return
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		rt.internalError(w, "api: create branch: check name failed", err, slog.String("name", req.Name))
@@ -600,8 +600,10 @@ func (rt *Router) startBranchClone(row store.DatabaseBranch, engine string) {
 // discardBranchDatabase removes a branch database whose row could not be kept.
 func (rt *Router) discardBranchDatabase(ctx context.Context, name, nodeID string) {
 	ctx = context.WithoutCancel(ctx)
-	if err := rt.databases.DeleteDesiredDatabase(ctx, name); err != nil {
+	if err := rt.databases.DeleteDesiredDatabase(ctx, name); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+		// Keep the volume while the row stays, but a row already gone still needs its volume freed.
 		rt.logger.Warn("api: discard branch database failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
 	}
 	_ = rt.runDatabaseTeardown(ctx, name, nodeID, true)
 }

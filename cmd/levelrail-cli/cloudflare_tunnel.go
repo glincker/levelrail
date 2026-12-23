@@ -32,6 +32,12 @@ func runCloudflareTunnel(prog string, args []string, stdout, stderr io.Writer, l
 		return runCloudflareTunnelGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
 		return runCloudflareTunnelSet(prog, args[1:], stdout, stderr, lookupEnv, stdin)
+	case "check":
+		return runCloudflareTunnelCheck(prog, args[1:], stdout, stderr, lookupEnv)
+	case "dashboard":
+		return runCloudflareTunnelDashboard(prog, args[1:], stdout, stderr, lookupEnv)
+	case "routes":
+		return runCloudflareTunnelRoutes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "logs":
 		return runCloudflareTunnelLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "disconnect":
@@ -47,6 +53,9 @@ func cloudflareTunnelUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s cloudflare-tunnel get [flags]                          show the current settings and connection status
   %[1]s cloudflare-tunnel set --token-stdin [flags]            configure and enable
+  %[1]s cloudflare-tunnel check HOSTNAME [flags]               request a public hostname and explain a failure
+  %[1]s cloudflare-tunnel dashboard HOSTNAME [--dry-run] [flags]  put the dashboard on a hostname through a tunnel
+  %[1]s cloudflare-tunnel routes [flags]                       routes the connector serves and which fail
   %[1]s cloudflare-tunnel logs [--lines N] [flags]             recent connector logs, token redacted
   %[1]s cloudflare-tunnel disconnect [flags]                   disable and forget the token
 
@@ -214,6 +223,12 @@ func printCloudflareTunnelSettings(out io.Writer, s cloudflareTunnelResource) {
 	_, _ = fmt.Fprintf(out, "status:    %s\n", s.Status)
 	if s.Message != "" {
 		_, _ = fmt.Fprintf(out, "message:   %s\n", s.Message)
+	}
+	if s.Services.Dashboard != "" {
+		_, _ = fmt.Fprintf(out, "dashboard service URL: %s\n", s.Services.Dashboard)
+	}
+	if s.Services.Apps != "" {
+		_, _ = fmt.Fprintf(out, "apps service URL:      %s\n", s.Services.Apps)
 	}
 	if len(s.Commands) > 0 {
 		_, _ = fmt.Fprintf(out, "network:   %s\nsubnet:    %s\nrun on this host (not run for you):\n", s.Network, s.Subnet)

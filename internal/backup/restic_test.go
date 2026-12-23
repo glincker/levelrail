@@ -6,6 +6,9 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/objectstore"
 )
 
 func TestResticKeys(t *testing.T) {
@@ -112,6 +115,51 @@ func TestResticBackupFailures(t *testing.T) {
 				if last := strings.Join(rt.cmds[len(rt.cmds)-1], " "); !strings.Contains(last, "forget "+id) {
 					t.Fatalf("snapshot not forgotten: %s", last)
 				}
+			}
+		})
+	}
+}
+
+var _ keyBorrower = (*objectstore.StorageCreds)(nil)
+
+type borrowingSecrets struct {
+	mapSecrets
+	ref string
+	err error
+}
+
+func (b borrowingSecrets) ConnectionRef(context.Context, string) (string, error) { return b.ref, b.err }
+
+func TestResticKeepsBorrowedKeyOffOtherServers(t *testing.T) {
+	id := strings.Repeat("e", 64)
+	errDown := errors.New("secrets store is down")
+	for name, tc := range map[string]struct {
+		ref    string
+		refErr error
+		remote bool
+		want   error
+	}{
+		"borrowed, other server": {ref: "cloudaccount:c1", remote: true, want: ErrBorrowedKeyRemote},
+		"borrowed, this server":  {ref: "cloudaccount:c1"},
+		"own key, other server":  {remote: true},
+		"unknown, other server":  {refErr: errDown, remote: true, want: errDown},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt := &fakeResticRuntime{reply: func([]string) (string, error) {
+				return `{"message_type":"summary","snapshot_id":"` + id + `"}` + "\n", nil
+			}}
+			s := testRestic(rt)
+			s.Secrets = borrowingSecrets{mapSecrets: mapSecrets{ResticPasswordKey: testResticPassword}, ref: tc.ref, err: tc.refErr}
+			var node docker.Runtime
+			if tc.remote {
+				node = rt
+			}
+			_, err := s.Backup(context.Background(), node, testResticDest(), ResticSource{Service: "w", Volume: "d", DockerVolume: "v"})
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("err = %v, want %v", err, tc.want)
+			}
+			if tc.want != nil && len(rt.specs) != 0 {
+				t.Fatal("a helper was created with the borrowed key")
 			}
 		})
 	}

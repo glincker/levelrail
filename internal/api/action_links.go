@@ -92,6 +92,9 @@ func writeActionLinkError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusGone, "this link was already used")
 	case errors.Is(err, alerting.ErrActionLinkOff):
 		writeError(w, http.StatusNotFound, "action links are turned off")
+	case errors.Is(err, alerting.ErrActionLinkUnavailable):
+		w.Header().Set("Retry-After", "5")
+		writeError(w, http.StatusServiceUnavailable, "this link could not be checked right now, try again in a moment")
 	default:
 		writeError(w, http.StatusBadRequest, "this link is not valid")
 	}

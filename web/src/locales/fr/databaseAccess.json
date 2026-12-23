@@ -48,7 +48,6 @@
       "disabled": "Désactivé",
       "expired": "Expiré"
     },
-    "connectionLimit": "limite {{count}}",
     "unlimited": "aucune limite",
     "never": "Jamais",
     "protectedNote": "Rôle de la plateforme, ne peut pas être modifié ici",
@@ -129,6 +128,7 @@
     "expiredWaiting": "expirée, en cours de suppression"
   },
   "who": {
+    "loadFailed": "Impossible de lire qui peut accéder à cette base de données : {{error}}",
     "tableLabel": "Qui peut accéder",
     "title": "Qui peut gérer cette base de données",
     "description": "Personnes et tokens de cette plateforme ayant des capacités sur cette base de données, selon leurs propres capacités et les politiques IAM.",

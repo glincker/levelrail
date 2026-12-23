@@ -180,5 +180,28 @@
     "stopSuccess": "Preview for PR #{{number}} stopped.",
     "wakeSuccess": "Preview for PR #{{number}} is waking.",
     "error": "Could not update the preview."
+  },
+  "gate": {
+    "label": "Preview password",
+    "generated": "Generated",
+    "custom": "Custom password set",
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "show": "Show",
+    "hideValue": "Hide value",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "rotate": "Rotate",
+    "rotating": "Rotating...",
+    "needsReadSensitive": "Needs the read sensitive ability to reveal.",
+    "needsWriteSensitive": "Needs the write sensitive ability to rotate.",
+    "rotateTitle": "Rotate the preview password?",
+    "rotateConsequenceUpdate": "Running previews get the new password right away.",
+    "rotateConsequenceLinks": "Old links and saved logins stop working.",
+    "rotated": "Previews updated: {{count}}",
+    "failedDomains": "Not updated: {{domains}}",
+    "keptDomains": "These domains have their own password and were not changed: {{domains}}",
+    "revealError": "Could not reveal the password.",
+    "notGenerated": "Only a generated password can be revealed."
   }
 }

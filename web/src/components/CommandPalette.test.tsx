@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -19,6 +19,9 @@ const restartApp = vi.fn()
 const onOpenChange = vi.fn()
 const router = { routesByPath: {} }
 let problems: AttentionItem[] = []
+let routeSearch: Record<string, unknown> = {}
+let canDeploy = true
+let canvasShell = false
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
@@ -26,8 +29,10 @@ vi.mock('@tanstack/react-router', () => ({
   useRouterState: ({
     select,
   }: {
-    select: (s: { location: { pathname: string } }) => unknown
-  }) => select({ location: { pathname: '/' } }),
+    select: (s: {
+      location: { pathname: string; search: Record<string, unknown> }
+    }) => unknown
+  }) => select({ location: { pathname: '/', search: routeSearch } }),
 }))
 vi.mock('react-i18next', () => ({
   useTranslation: (ns?: string) => ({
@@ -66,6 +71,13 @@ vi.mock('@tanstack/react-virtual', () => ({
 vi.mock('../hooks/useExperimental', () => ({
   useExperimentalFeatures: () => experimentalOn,
 }))
+vi.mock('../hooks/useViewMode', () => ({
+  useShellMode: () => ({
+    mode: canvasShell ? 'canvas' : 'classic',
+    available: canvasShell,
+    setMode: vi.fn(),
+  }),
+}))
 vi.mock('./ThemeProvider', () => ({
   useTheme: () => ({ theme: 'light', setTheme }),
 }))
@@ -73,6 +85,7 @@ vi.mock('./ThemeProvider', () => ({
 vi.mock('./shell/useAttentionSummary', () => ({
   useAttentionSummary: () => ({ visible: problems }),
 }))
+vi.mock('../hooks/useCanDeploy', () => ({ useCanDeploy: () => canDeploy }))
 vi.mock('../hooks/usePaletteAppActions', () => ({
   usePaletteAppActions: () => ({ restartApp, redeployApp: vi.fn() }),
 }))
@@ -132,7 +145,10 @@ function searchCalls(): string[] {
 }
 
 beforeEach(() => {
+  canvasShell = false
   problems = []
+  routeSearch = {}
+  canDeploy = true
   experimentalOn = ['ai-chat']
   searchHits = []
   templateRows = []
@@ -422,6 +438,91 @@ describe('CommandPalette', () => {
     expect(searchCalls()).toHaveLength(1)
     expect(searchCalls()[0]).toContain('q=api')
     expect(screen.getByRole('option', { name: /^api/ })).toBeInTheDocument()
+  })
+
+  it('offers node actions for the focused Canvas database node', async () => {
+    routeSearch = { node: 'database:pg' }
+    const user = userEvent.setup()
+    renderPalette()
+    await user.click(screen.getByRole('combobox'))
+    await user.keyboard('{ArrowDown}')
+    expect(
+      await screen.findByRole('option', { name: /Open logs of pg/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('option', { name: /Open pg in Classic/ }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('option', { name: /Restart pg/ })).toBeNull()
+  })
+
+  it('offers actions for the focused map card when no node param is set', async () => {
+    const card = document.createElement('div')
+    card.setAttribute('data-node-id', 'database:pg')
+    card.tabIndex = 0
+    document.body.appendChild(card)
+    const user = userEvent.setup()
+    renderPalette()
+    act(() => card.focus())
+    await user.click(screen.getByRole('combobox'))
+    await user.keyboard('{ArrowDown}')
+    expect(
+      await screen.findByRole('option', { name: /Open logs of pg/ }),
+    ).toBeInTheDocument()
+    card.remove()
+    // The tracker is module level, so reset it for the next test.
+    act(() => {
+      document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+  })
+
+  it('shows the idle list at once on the Canvas shell', () => {
+    canvasShell = true
+    renderPalette()
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(0)
+  })
+
+  it('lists node actions in the idle palette and drops restart duplicates', async () => {
+    routeSearch = { node: 'app:api' }
+    const user = userEvent.setup()
+    renderPalette()
+    await openResults(user)
+    expect(
+      await screen.findByRole('option', { name: /Open logs of api/ }),
+    ).toBeInTheDocument()
+    await user.clear(screen.getByRole('combobox'))
+    searchHits = [
+      hit({
+        kind: 'action',
+        title: 'Restart api',
+        ref: 'action:app.restart:api',
+        app_name: 'api',
+        href: '/apps/api?action=restart',
+        action: { id: 'app.restart', ability: 'deploy', confirm: true },
+      }),
+    ]
+    await user.type(screen.getByRole('combobox'), 'restart api')
+    await screen.findByRole('option', { name: /Restart api/ })
+    expect(screen.getAllByRole('option', { name: /Restart api/ })).toHaveLength(
+      1,
+    )
+  })
+
+  it('shows read only node actions at once and hides restart without deploy rights', () => {
+    canDeploy = false
+    routeSearch = { node: 'app:api' }
+    renderPalette()
+    const options = screen.getAllByRole('option')
+    expect(options[0]).toHaveAccessibleName(/Open logs of api/)
+    expect(screen.queryByRole('option', { name: /Restart api/ })).toBeNull()
+  })
+
+  it('ranks the node restart above generic rows when searching', async () => {
+    routeSearch = { node: 'app:api' }
+    const user = userEvent.setup()
+    renderPalette()
+    await user.type(screen.getByRole('combobox'), 'restart')
+    await screen.findByRole('option', { name: /Restart api/ })
+    expect(screen.getAllByRole('option')[0]).toHaveAccessibleName(/Restart api/)
   })
 
   it('runs a confirm-gated action only after confirming', async () => {

@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import commonEn from '../../locales/en/common.json'
 import settingsEn from '../../locales/en/settings.json'
+import settingsIacEn from '../../locales/en/settingsIac.json'
 import { InfrastructurePage } from './InfrastructurePage'
 
 void i18next.use(initReactI18next).init({
@@ -11,7 +12,9 @@ void i18next.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['common', 'settings'],
   defaultNS: 'common',
-  resources: { en: { common: commonEn, settings: settingsEn } },
+  resources: {
+    en: { common: commonEn, settings: settingsEn, settingsIac: settingsIacEn },
+  },
   interpolation: { escapeValue: false },
 })
 

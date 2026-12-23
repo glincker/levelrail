@@ -7,6 +7,8 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 here=scripts
+# shellcheck source=scripts/lib/prepush.sh
+. "$here/lib/prepush.sh"
 
 cmd="${1:-}"
 [ "$#" -gt 0 ] && shift
@@ -48,21 +50,44 @@ if [ -n "$go_files" ]; then
 	pkgs=""
 	for d in $(printf '%s\n' "$go_files" | xargs -n1 dirname | sort -u); do
 		# Nested modules cannot be vetted from the root module.
-		case "$d" in kit | kit/* | coreapi | coreapi/*) continue ;; esac
+		case "$d" in kit | kit/* | coreapi | coreapi/* | tools | tools/*) continue ;; esac
 		pkgs="$pkgs ./$d"
 	done
 	# shellcheck disable=SC2086
 	[ -n "$pkgs" ] && step "go vet" go vet $pkgs
+	if printf '%s\n' "$go_files" | grep -q '^tools/'; then
+		step "go vet tools" go -C tools vet ./...
+	fi
 	guards="$(grep -v '^#' "$here/fast-guards.txt" | grep -v '^$' | paste -sd'|' -)"
 	if [ -n "$guards" ]; then
 		step "guard tests" go test ./internal/api -short -run "^($guards)\$"
 	fi
+	# Telemetry metric names set the dashboard query count; the budget test skips under -short.
+	if printf '%s\n' "$go_files" | grep -q '^internal/telemetry/.*\.go$'; then
+		step "dashboard budget" go test ./internal/api -count=1 -run '^TestDashboardEndpointBudget$'
+	fi
 fi
 
-web_files="$(printf '%s\n' "$changed" | grep -E '^web/src/.*\.(ts|tsx)$' | grep -v routeTree.gen | sed 's#^web/##' || true)"
-if [ -n "$web_files" ] && [ -x web/node_modules/.bin/vitest ]; then
-	# shellcheck disable=SC2086
-	step "vitest related" bash -c "cd web && node_modules/.bin/vitest related --run $(echo $web_files)"
+web_changed="$(printf '%s\n' "$changed" | grep '^web/src/' || true)"
+if [ -n "$web_changed" ] && [ -x web/node_modules/.bin/vitest ]; then
+	plan="$(printf '%s\n' "$web_changed" | prepush_web_test_plan web)"
+	head_line="${plan%%$'\n'*}"
+	mode="${head_line%% *}"
+	why="${head_line#* }"
+	files="$(printf '%s\n' "$plan" | sed 1d)"
+	# Args go straight to vitest: a second shell would expand $param route names.
+	web_vitest() { (cd web && node_modules/.bin/vitest "$@"); }
+	set -f
+	# shellcheck disable=SC2086 # one path per line, word-splitting is intended
+	case "$mode" in
+	related) step "vitest related" web_vitest related --run $files ;;
+	run)
+		echo "fast tier: $why"
+		step "vitest changed" web_vitest run $files
+		;;
+	skip) echo "fast tier: web tests skipped, $why" ;;
+	esac
+	set +f
 fi
 
 printf '%s' "$timings" | sort -rn | awk '{ printf "fast tier: %ss %s%s\n", $1, substr($0, index($0, $2)), (NR == 1 ? " (slowest)" : "") }'

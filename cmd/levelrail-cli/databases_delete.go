@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -15,7 +16,7 @@ import (
 func runDatabasesDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "databases delete", "print {\"deleted\": true} as JSON to stdout on success and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, databasesDeleteUsage(prog)) }
-	force := fs.Bool("force", false, "delete even while apps still connect to this database")
+	force := fs.Bool("force", false, "detach apps that still connect to this database, then delete")
 	deleteData := fs.Bool("delete-data", false, "also destroy the data volumes (needs --confirm NAME)")
 	confirm := fs.String("confirm", "", "the database name again, required with --delete-data")
 	fs.Bool("yes", false, "accepted for consistency with other delete commands; delete never prompts")
@@ -36,14 +37,21 @@ func runDatabasesDelete(prog string, args []string, stdout, stderr io.Writer, lo
 		return reportError(stdout, stderr, jsonOut, newValidationError("--delete-data needs --confirm %s: the data is destroyed and cannot be recovered", name))
 	}
 	var err error
+	var detached apiclient.DatabaseDetach
 	if *deleteData {
-		err = client.DeleteDatabaseAndData(context.Background(), name, *force)
+		detached, err = client.DeleteDatabaseAndDataDetaching(context.Background(), name, *force)
 	} else {
-		err = client.DeleteDatabase(context.Background(), name, *force)
+		detached, err = client.DeleteDatabaseDetaching(context.Background(), name, *force)
 	}
 	var apiErr *apiclient.APIError
 	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
-		err = client.DeleteExternalDatabase(context.Background(), name, *force)
+		detached, err = client.DeleteExternalDatabaseDetaching(context.Background(), name, *force)
+	}
+	if detached.Failed != "" {
+		_, _ = fmt.Fprintf(stderr, "warning: apps not detached: %s (check their environment settings)\n", detached.Failed)
+	}
+	if len(detached.Apps) > 0 {
+		_, _ = fmt.Fprintf(stderr, "detached from apps: %s (restart or redeploy them to drop the old variables)\n", strings.Join(detached.Apps, ", "))
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete database %q: %w", name, err))
@@ -65,10 +73,10 @@ func databasesDeleteUsage(prog string) string {
 Stops a managed database and removes it from the control plane. Its data
 volume and any backups in storage are kept. For an external database only
 the local record is removed; the remote database is never contacted. Refuses while apps still connect
-to it unless --force is given.
+to it unless --force is given, which detaches those apps and names them.
 
 Flags:
-  --force                   delete even while apps still connect to this database
+  --force                   detach apps that still connect to this database, then delete
   --yes                     accepted for consistency; delete never prompts
   --delete-data             also destroy the data volumes (needs --confirm NAME); without it they are kept as orphaned data
   --confirm string          the database name again, required with --delete-data

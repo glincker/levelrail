@@ -62,7 +62,6 @@
     "deleteDescription": "投递将停止，其存储的凭据会被删除。已经投递的数据保持原处。",
     "deleteConfirm": "删除目标",
     "deleting": "删除中",
-    "secretsSet": "凭据已存储（只写）",
     "behind": "落后：投递正在失败，审计行会安全地保留在日志中等待",
     "actions": "{{name}} 的操作"
   },

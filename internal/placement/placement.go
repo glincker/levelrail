@@ -39,6 +39,8 @@ type Candidate struct {
 	Unreachable bool
 	// MaintenanceUntil is the end of a maintenance window open now; zero means none.
 	MaintenanceUntil time.Time
+	// Arch is the node's CPU type (amd64, arm64); empty means unknown and never blocks.
+	Arch string
 }
 
 // Selector is a set of key=value pairs a node's labels must all carry.
@@ -121,7 +123,9 @@ type Request struct {
 	Tolerations []Toleration
 	// Affinity is the workload's optional placement rules.
 	Affinity Affinity
-	aff      *affinityState
+	// ImageArchs are the CPU types the image has a build for; empty means unknown and never blocks.
+	ImageArchs []string
+	aff        *affinityState
 }
 
 // Rejection says why one candidate was filtered out.
@@ -199,6 +203,7 @@ var Filters = []NamedFilter{
 		}
 		return ""
 	}},
+	{"cpu-type", CPUReason},
 	{"labels", func(c Candidate, req Request) string {
 		if !req.Selector.Matches(c.Labels) {
 			return "labels do not match " + req.Selector.String()

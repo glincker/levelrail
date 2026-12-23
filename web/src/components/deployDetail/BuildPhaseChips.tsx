@@ -41,10 +41,14 @@ export function BuildPhaseChips({
           }}
           className={`rounded-full border px-3 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 ${
             active === key
-              ? 'border-foreground bg-foreground text-background'
+              ? 'border-state-accent bg-state-selected text-foreground'
               : 'border-border text-muted-foreground hover:bg-muted'
           }`}
         >
+          <span
+            aria-hidden="true"
+            className={`mr-1.5 inline-block size-1.5 rounded-full bg-state-accent align-middle ${active === key ? '' : 'invisible'}`}
+          />
           {t('phases.chip', { phase: t(`phases.${key}`), count })}
         </button>
       ))}

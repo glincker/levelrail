@@ -49,11 +49,21 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if len(res.WillNotRestore) > 0 {
 		payload["will_not_restore"] = res.WillNotRestore
 	}
+	if len(res.VolumesKept) > 0 {
+		payload["volumes_kept"] = res.VolumesKept
+	}
 	if res.Pending {
 		payload["teardown_pending"] = true
 		payload["error"] = res.Error
 	}
 	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
+		for _, k := range res.VolumesKept {
+			where := k.NodeName
+			if where == "" {
+				where = "the control plane server"
+			}
+			_, _ = fmt.Fprintf(stdout, "data NOT removed: volume %s on %s (%s)\n", k.Name, where, k.Reason)
+		}
 		if res.Pending {
 			_, _ = fmt.Fprintf(stdout, "app %q deleted, but its containers are not removed yet (%s); teardown retries automatically\n", name, res.Error)
 			return

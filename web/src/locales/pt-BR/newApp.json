@@ -181,6 +181,7 @@
     },
     "missingTitle": "Há variáveis obrigatórias vazias",
     "missingBody": "Volte e preencha: {{keys}}",
+    "fix": "Corrigir",
     "deploy": "Fazer deploy",
     "deploying": "Criando e fazendo deploy...",
     "failed": {
@@ -336,6 +337,7 @@
       "noProject": "Sem projeto",
       "environment": "Ambiente",
       "noEnvironment": "Sem ambiente",
+      "deploysTo": "Implanta em {{name}}",
       "protectedEnv": "{{name}} (protegido, indisponível aqui)",
       "deploy": "Iniciar o primeiro build de cada app",
       "columns": {

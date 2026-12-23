@@ -36,9 +36,13 @@ type Alerts interface {
 	Unmute(ctx context.Context, id string) error
 }
 
-// Drainer starts a drain of a node. It may be nil, which turns the drain flag into a logged skip.
+// ErrDrainDenied means the window's creator may no longer drain what is on the node.
+var ErrDrainDenied = errors.New("nodemaint: drain not allowed for the window's creator")
+
+// Drainer starts a drain of the window's node, on the authority of the window's creator. It may
+// be nil, which turns the drain flag into a logged skip.
 type Drainer interface {
-	StartNodeDrain(ctx context.Context, nodeID string) error
+	StartNodeDrain(ctx context.Context, w store.NodeMaintenance) error
 }
 
 // Manager reconciles windows against the clock. Tick is level-triggered and safe to repeat.
@@ -121,7 +125,11 @@ func (m *Manager) hold(ctx context.Context, w store.NodeMaintenance) error {
 			m.log().Warn("nodemaint: drain requested but not available", slog.String("window_id", w.ID))
 			return nil
 		}
-		if err := m.Drainer.StartNodeDrain(ctx, w.NodeID); err != nil {
+		switch err := m.Drainer.StartNodeDrain(ctx, w); {
+		case errors.Is(err, ErrDrainDenied):
+			// A refusal settles this occurrence; a weekly window is checked again next run.
+			m.log().Warn("nodemaint: drain skipped", slog.String("window_id", w.ID), slog.String("node_id", w.NodeID), slog.String("reason", err.Error()))
+		case err != nil:
 			return fmt.Errorf("drain: %w", err)
 		}
 		w.DrainStarted = true

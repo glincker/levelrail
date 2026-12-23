@@ -8,6 +8,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/spec"
@@ -48,6 +49,20 @@ type MultiRequest struct {
 	Preview bool
 	// PreviewParent is the production app of a preview (see Request.PreviewParent).
 	PreviewParent string
+	// ProjectID is the caller's project. It owns a newly created App row
+	// and gates joining a memberless one (see ensureApp). Empty means no
+	// project scoping.
+	ProjectID string
+	// AuthorizeProject, when set, lets a caller join a memberless app
+	// recorded under a project it may act for (a retry without the switcher).
+	AuthorizeProject func(ctx context.Context, projectID string) error
+	// AllowBindMounts is set only when the caller holds the root ability.
+	// Webhook, preview and other unattended paths leave it false, so a spec
+	// carrying a hostPath volume is refused before anything is written.
+	AllowBindMounts bool
+	// CheckServices, when set, sees every service name about to be deployed (after Procfile
+	// detection and compose expansion) before anything is written; an error aborts the spec.
+	CheckServices func(ctx context.Context, names []string) error
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -67,6 +82,15 @@ type ServiceOutcome struct {
 // that owns nothing.
 var ErrNoServices = errors.New("deploy: no services to deploy")
 
+// ErrBindMountRefused marks a host bind mount from a caller without the root deploy path; ErrBindMountPath marks a path that is not allowed.
+var (
+	ErrBindMountRefused = errors.New("host bind mount needs a root deploy")
+	ErrBindMountPath    = errors.New("host bind mount path refused")
+)
+
+// ErrServicesRefused marks a spec stopped by MultiRequest.CheckServices.
+var ErrServicesRefused = errors.New("services refused")
+
 // DeploySpec fans out req into N independent Deploy calls, one per
 // service key, under one store.App (created if AppName has none yet,
 // reused otherwise: p.apps.GetAppByName then SaveApp, App.ID == App.Name.
@@ -79,6 +103,8 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		}
 		if ok {
 			req.Services = svcs
+			// Services read from the checkout were never saved by a root caller.
+			req.AllowBindMounts = false
 			warnings = FindingLines(findings)
 			for _, line := range warnings {
 				p.logger.Warn("deploy: Procfile translation", slog.String("app", req.AppName), slog.String("finding", line))
@@ -95,11 +121,33 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: no app store configured for a multi-service deploy (see WithAppStore)", req.AppName)
 	}
 
+	// Only mounts the caller literally submitted may use the approval; compose files come from the repo.
+	if err := checkHostBindMounts(req.Services, req.AllowBindMounts); err != nil {
+		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
+	}
+	submitted := req.Services
 	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	req.Services = services
+	if req.Preview {
+		// Compose expansion can add runtime options from the repo; a preview never runs with them.
+		for key, svc := range req.Services {
+			svc.Runtime = nil
+			req.Services[key] = svc
+		}
+		previewDomainsFromCompose(req.Services, submitted)
+	}
+	fromRepo := make(map[string]spec.Service)
+	for key, svc := range services {
+		if orig, ok := submitted[key]; !ok || orig.Build.Type == spec.BuildCompose {
+			fromRepo[key] = svc
+		}
+	}
+	if err := checkHostBindMounts(fromRepo, false); err != nil {
+		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
+	}
 	if req.SingleServiceName != "" && len(req.Services) != 1 {
 		return nil, fmt.Errorf("deploy: app %q: single_service_name requires exactly one service, got %d", req.AppName, len(req.Services))
 	}
@@ -107,7 +155,22 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		p.logger.Warn("deploy: compose healthcheck not translatable to a readiness probe", slog.String("app", req.AppName), slog.String("detail", warning))
 	}
 
-	appID, err := p.ensureApp(ctx, req.AppName)
+	if req.CheckServices != nil {
+		names := make([]string, 0, len(req.Services))
+		for key := range req.Services {
+			if req.SingleServiceName != "" {
+				names = append(names, req.SingleServiceName)
+				continue
+			}
+			names = append(names, req.AppName+"-"+key)
+		}
+		sort.Strings(names)
+		if err := req.CheckServices(ctx, names); err != nil {
+			return nil, fmt.Errorf("deploy: app %q: %w: %w", req.AppName, ErrServicesRefused, err)
+		}
+	}
+
+	appID, err := p.ensureApp(ctx, req.AppName, req.ProjectID, req.AuthorizeProject)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
@@ -139,6 +202,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			Preview:     req.Preview,
 
 			PreviewParent: req.PreviewParent,
+			ProjectID:     p.appProjectID(ctx, req.AppName, req.ProjectID),
 		}, svcProgress)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})
@@ -235,24 +299,148 @@ func expandComposeServices(services map[string]spec.Service, sourceDir string) (
 	return out, warnings, nil
 }
 
+// previewDomainsFromCompose keeps a preview from claiming any host a compose file names: every service
+// expanded from a compose file loses its domains, and the one host the caller gave the compose service
+// goes to the first expanded service (sorted) that asked for a domain.
+func previewDomainsFromCompose(services, submitted map[string]spec.Service) {
+	var host string
+	submittedKeys := make([]string, 0, len(submitted))
+	for key := range submitted {
+		submittedKeys = append(submittedKeys, key)
+	}
+	// Map order must not pick the host: the first sorted compose service that asked for one wins.
+	sort.Strings(submittedKeys)
+	for _, key := range submittedKeys {
+		if svc := submitted[key]; svc.Build.Type == spec.BuildCompose && len(svc.Domains) > 0 {
+			host = svc.Domains[0]
+			break
+		}
+	}
+	keys := make([]string, 0, len(services))
+	for key := range services {
+		if orig, ok := submitted[key]; !ok || orig.Build.Type == spec.BuildCompose {
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	assigned := false
+	for _, key := range keys {
+		svc := services[key]
+		wantsDomain := len(svc.Domains) > 0
+		svc.Domains = nil
+		if host != "" && !assigned && wantsDomain {
+			svc.Domains = []string{host}
+			assigned = true
+		}
+		services[key] = svc
+	}
+}
+
 // ensureApp returns name's store.App ID, creating the row (ID == Name)
 // if it doesn't exist yet. name is a service or app name, never a
 // user-facing display label, so it's safe to use directly as the ID:
 // the same convention migrations/0039_apps.sql's own backfill already
 // establishes for every pre-existing single-service app.
-func (p *Pipeline) ensureApp(ctx context.Context, name string) (string, error) {
+func (p *Pipeline) ensureApp(ctx context.Context, name, projectID string, authorize func(context.Context, string) error) (string, error) {
 	existing, err := p.apps.GetAppByName(ctx, name)
-	if err == nil {
-		return existing.ID, nil
-	}
-	if !errors.Is(err, store.ErrAppNotFound) {
+	if errors.Is(err, store.ErrAppNotFound) {
+		now := time.Now().UTC().Format(time.RFC3339Nano)
+		app := store.App{ID: name, Name: name, ProjectID: projectID, CreatedAt: now, UpdatedAt: now}
+		// Insert-or-nothing, then re-read: a concurrent creator may have won.
+		if c, ok := p.apps.(appCreator); ok {
+			if err := c.CreateAppIfAbsent(ctx, app); err != nil {
+				return "", fmt.Errorf("save app: %w", err)
+			}
+			existing, err = p.apps.GetAppByName(ctx, name)
+			if err != nil {
+				return "", fmt.Errorf("look up app: %w", err)
+			}
+		} else {
+			if err := p.apps.SaveApp(ctx, app); err != nil {
+				return "", fmt.Errorf("save app: %w", err)
+			}
+			return app.ID, nil
+		}
+	} else if err != nil {
 		return "", fmt.Errorf("look up app: %w", err)
 	}
+	return p.joinApp(ctx, existing, projectID, authorize)
+}
 
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	app := store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}
-	if err := p.apps.SaveApp(ctx, app); err != nil {
-		return "", fmt.Errorf("save app: %w", err)
+// joinApp lets a caller into an App row. A memberless row is invisible to
+// route authz, so only its recording project (or one the caller may act
+// for) joins it; a row with no project is claimed by the caller.
+func (p *Pipeline) joinApp(ctx context.Context, existing store.App, projectID string, authorize func(context.Context, string) error) (string, error) {
+	if existing.ProjectID == projectID {
+		return existing.ID, nil
 	}
-	return app.ID, nil
+	lister, ok := p.apps.(appMemberLister)
+	if !ok {
+		return existing.ID, nil
+	}
+	members, err := lister.ListServicesByApp(ctx, existing.ID)
+	if err != nil {
+		return "", fmt.Errorf("list app members: %w", err)
+	}
+	if len(members) > 0 {
+		return existing.ID, nil
+	}
+	if existing.ProjectID == "" {
+		if c, ok := p.apps.(appCreator); ok {
+			if err := c.ClaimApp(ctx, existing.ID, projectID); err != nil {
+				return "", fmt.Errorf("claim app: %w", err)
+			}
+			again, err := p.apps.GetAppByName(ctx, existing.Name)
+			if err != nil {
+				return "", fmt.Errorf("look up app: %w", err)
+			}
+			existing = again
+		} else {
+			existing.ProjectID = projectID
+			if err := p.apps.SaveApp(ctx, existing); err != nil {
+				return "", fmt.Errorf("claim app: %w", err)
+			}
+		}
+		if existing.ProjectID == projectID {
+			return existing.ID, nil
+		}
+	}
+	if authorize != nil && authorize(ctx, existing.ProjectID) == nil {
+		return existing.ID, nil
+	}
+	return "", fmt.Errorf("app name %q: %w", existing.Name, ErrAppNameTaken)
+}
+
+// ErrAppNameTaken means the name belongs to a memberless app of another project.
+var ErrAppNameTaken = errors.New("app name is already taken by another project")
+
+// appCreator is the race-free create and claim surface; *store.DB has it.
+type appCreator interface {
+	CreateAppIfAbsent(ctx context.Context, a store.App) error
+	ClaimApp(ctx context.Context, id, projectID string) error
+}
+
+// appMemberLister is optionally satisfied by the app store (*store.DB
+// does); without it ensureApp keeps the plain join behavior.
+type appMemberLister interface {
+	ListServicesByApp(ctx context.Context, appID string) ([]store.DesiredService, error)
+}
+
+// checkHostBindMounts runs after compose expansion so translated volumes are
+// covered too; it refuses the whole spec before any app or service write.
+func checkHostBindMounts(services map[string]spec.Service, allow bool) error {
+	for key, svc := range services {
+		for _, v := range svc.Volumes {
+			if v.HostPath == "" {
+				continue
+			}
+			if !allow {
+				return fmt.Errorf("service %q declares a host bind mount, which needs a root deploy through the API (POST /api/v1/apps/{name}/deploy-spec): %w", key, ErrBindMountRefused)
+			}
+			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
+				return fmt.Errorf("service %q: %w: %w", key, ErrBindMountPath, err)
+			}
+		}
+	}
+	return nil
 }

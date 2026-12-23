@@ -31,6 +31,8 @@ func pluginsUsage(prog string) string {
                                                           run a command the plugin declares in its manifest (shows data or presses a button)
   %[1]s plugins trust add --name NAME --public-key B64 [flags]   trust a publisher's ed25519 public key
   %[1]s plugins trust list|remove <key-id> [flags]        show or revoke trusted keys
+  %[1]s plugins install-jobs start|list|get ...            background marketplace installs with progress and rollback (start --wait)
+  %[1]s plugins orphans clean <plugin> [flags]            remove leftovers of a plugin that is not installed
   %[1]s plugins marketplace search|info|install|update|refresh|sources ...
                                                           browse and one-step install from signed indexes (run it with no arguments for details)
 
@@ -87,6 +89,10 @@ func runPlugins(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runPluginsRun(prog, rest, stdout, stderr, lookupEnv)
 	case "trust":
 		return runPluginsTrust(prog, rest, stdout, stderr, lookupEnv)
+	case "install-jobs":
+		return runPluginsInstallJobs(prog, rest, stdout, stderr, lookupEnv)
+	case "orphans":
+		return runPluginsOrphans(prog, rest, stdout, stderr, lookupEnv)
 	case "marketplace":
 		return runPluginsMarketplace(prog, rest, stdout, stderr, lookupEnv)
 	default:
@@ -134,7 +140,7 @@ func joinOrNone(l []string) string {
 func printPlugin(out io.Writer, p apiclient.Plugin) {
 	_, _ = fmt.Fprintf(out, "Name:       %s %s (%s)\nPublisher:  %s\nImage:      %s\nState:      %s (running: %t)\n", p.Name, p.Version, p.Kind, p.Publisher, p.Image, p.State, p.Running)
 	_, _ = fmt.Fprintf(out, "Requested:  %s\nApproved:   %s\nNetwork:    %s\nSigned by:  %s\nHealth:     %s (verification: %s)\n", joinOrNone(p.RequestedAbilities), joinOrNone(p.ApprovedAbilities), outboundSummary(p.OutboundHosts), joinOrNone([]string{p.KeyID}), p.Health, p.Verification)
-	printNetworkNote(out, p.OutboundHosts)
+	printNetworkNote(out, p.OutboundHosts, p.EgressMode)
 	for _, panel := range p.Panels {
 		_, _ = fmt.Fprintf(out, "Panel:      %s\n", panel.Title)
 	}
@@ -147,16 +153,29 @@ func outboundSummary(hosts []string) string {
 	if len(hosts) == 0 {
 		return "none (no network)"
 	}
-	return strings.Join(hosts, ", ") + " (declared by the plugin, not restricted)"
+	return strings.Join(hosts, ", ") + " (declared by the plugin)"
 }
 
-// networkNote is printed under any plan that lists hosts, so the list is not read as a limit.
-const networkNote = "Note: a plugin with any declared host currently has general network access."
+// Notes follow the egress mode so the host list is never read as a limit that is not enforced.
+const (
+	networkNoteOpen    = "Note: plugins.egress_mode is open, so this plugin has general network access and the hosts are not enforced."
+	networkNoteProxy   = "Note: only the listed hosts are reachable, enforced by the egress proxy. A plugin started before a switch from open mode keeps open access until it restarts (plugins restart <name>)."
+	networkNotePreview = "Note: the listed hosts are enforced by the egress proxy unless plugins.egress_mode is open."
+)
 
-func printNetworkNote(out io.Writer, hosts []string) {
-	if len(hosts) > 0 {
-		_, _ = fmt.Fprintln(out, networkNote)
+// printNetworkNote takes the plugin's egress mode, or "" before install when no record exists.
+func printNetworkNote(out io.Writer, hosts []string, egressMode string) {
+	if len(hosts) == 0 {
+		return
 	}
+	note := networkNotePreview
+	switch egressMode {
+	case "open":
+		note = networkNoteOpen
+	case "proxy":
+		note = networkNoteProxy
+	}
+	_, _ = fmt.Fprintln(out, note)
 }
 
 func runPluginsNamed(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool), call func(context.Context, *apiclient.Client, string) (apiclient.Plugin, error)) int {

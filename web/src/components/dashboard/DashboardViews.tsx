@@ -14,7 +14,6 @@ import {
 import { useDashboards } from '@/queries/customDashboards'
 import { useSetupGuide } from '@/queries/setupGuide'
 import { DashboardTabBar } from './DashboardTabBar'
-import { ManageMenu } from './ManageMenu'
 import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
 import { RenameBoardDialog } from './RenameBoardDialog'
@@ -32,6 +31,11 @@ const DashboardView = lazy(() =>
 const MetricsView = lazy(() =>
   import('./MetricsView').then((m) => ({ default: m.MetricsView })),
 )
+const DashboardPresent = lazy(() =>
+  import('@/components/dashboards/DashboardPresent').then((m) => ({
+    default: m.DashboardPresent,
+  })),
+)
 // Renders nothing until there is a suggestion, so it stays off the route chunk.
 const PackSuggestion = lazy(() =>
   import('./PackSuggestion').then((m) => ({ default: m.PackSuggestion })),
@@ -43,6 +47,7 @@ export function DashboardViews({
   hasApps,
   appCount = 0,
   board,
+  onTabChange,
 }: {
   start: ReactNode
   hasApps: boolean
@@ -50,6 +55,8 @@ export function DashboardViews({
   appCount?: number
   /** From ?board=: a saved board id, or "start" / "metrics". */
   board?: string
+  /** Reports a tab picked here so the route can put it in the URL. */
+  onTabChange?: (next: string, previous: string) => void
 }) {
   const { t } = useTranslation('dashboard')
   const list = useDashboards()
@@ -64,15 +71,29 @@ export function DashboardViews({
     hasApps,
     onboarding,
   )
+  // A page without Start content (Canvas) drops that tab and lands on Metrics.
+  const noStart = start === null
+  const selected =
+    noStart && tabs.selected === START_TAB ? METRICS_TAB : tabs.selected
+  const shown = noStart
+    ? tabs.shown.filter((id) => id !== START_TAB)
+    : tabs.shown
+  const hidden = noStart
+    ? tabs.hidden.filter((id) => id !== START_TAB)
+    : tabs.hidden
   const [starterOpen, setStarterOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [importing, setImporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [editing, setEditing] = useState(false)
-  const actions = useBoardActions((id) => {
-    tabs.select(savedTabId(id))
-  })
   const { select } = tabs
+  const pick = (id: string) => {
+    select(id)
+    onTabChange?.(id, selected)
+  }
+  const actions = useBoardActions((id) => {
+    pick(savedTabId(id))
+  })
 
   useEffect(() => {
     if (board) select(boardTab(board))
@@ -93,23 +114,32 @@ export function DashboardViews({
     // The guide can only move the choice to Start, so Start never waits for it.
     (hasApps &&
       appCount >= MIN_APPS_FOR_BOARDS &&
-      tabs.selected !== START_TAB &&
+      selected !== START_TAB &&
       guide.isLoading)
-  const current = rows.find((d) => d.id === savedDashboardId(tabs.selected))
+  const current = rows.find((d) => d.id === savedDashboardId(selected))
+  const presentable = shown.flatMap((id) => {
+    if (id === METRICS_TAB) {
+      return hasApps
+        ? [{ id, name: labelOf(id), doc: metricsDoc(labelOf(id)) }]
+        : []
+    }
+    const row = rows.find((d) => d.id === savedDashboardId(id))
+    return row ? [{ id, name: row.name, doc: row.doc }] : []
+  })
 
   let body: ReactNode = start
   // Only the panel waits: the tab bar above is already live.
   if (waiting) body = <Skeleton aria-busy="true" className="h-64 w-full" />
-  else if (tabs.selected === METRICS_TAB) {
+  else if (selected === METRICS_TAB) {
     body = (
       <MetricsView
         busy={actions.busy}
         hasApps={hasApps}
         onStart={() => {
-          tabs.select(START_TAB)
+          pick(START_TAB)
         }}
         onCustomize={() => {
-          actions.create(metricsDoc(t('tabs.metrics')))
+          setStarterOpen(true)
         }}
       />
     )
@@ -126,61 +156,64 @@ export function DashboardViews({
 
   return (
     <div className="space-y-6">
-      <DashboardTabBar
-        shown={tabs.shown}
-        hidden={tabs.hidden}
-        selected={tabs.selected}
-        labelOf={labelOf}
-        onSelect={(id) => {
-          setEditing(false)
-          tabs.select(id)
-        }}
-        onHide={tabs.hide}
-        onShow={tabs.show}
-        onMove={tabs.move}
-        manage={
-          <ManageMenu
-            board={current ?? null}
-            editing={editing}
-            busy={actions.busy}
-            onNew={() => {
-              actions.create({
-                version: 1,
-                name: t('tabs.emptyName'),
-                widgets: [],
-              })
-            }}
-            onStarter={() => {
-              setStarterOpen(true)
-            }}
-            onImport={() => {
-              setImporting(true)
-            }}
-            onEdit={() => {
-              setEditing((e) => !e)
-            }}
-            onRename={() => {
-              setRenaming(true)
-            }}
-            onExport={(format) => {
-              if (current) actions.exportBoard(current, format)
-            }}
-            onDelete={() => {
-              setDeleting(true)
-            }}
-          />
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <DashboardTabBar
+          shown={shown}
+          hidden={hidden}
+          selected={selected}
+          labelOf={labelOf}
+          onSelect={(id) => {
+            setEditing(false)
+            pick(id)
+          }}
+          onHide={(id) => {
+            tabs.hide(id)
+            if (id === selected) onTabChange?.(START_TAB, selected)
+          }}
+          onShow={tabs.show}
+          onMove={tabs.move}
+          onAdd={() => {
+            setStarterOpen(true)
+          }}
+          boardActions={
+            current
+              ? {
+                  editable: current.editable,
+                  editing,
+                  busy: actions.busy,
+                  onEdit: () => {
+                    setEditing((e) => !e)
+                  },
+                  onRename: () => {
+                    setRenaming(true)
+                  },
+                  onExport: (format) => {
+                    actions.exportBoard(current, format)
+                  },
+                  onDelete: () => {
+                    setDeleting(true)
+                  },
+                }
+              : null
+          }
+        />
+        <Suspense fallback={null}>
+          <DashboardPresent boards={presentable} />
+        </Suspense>
+      </div>
       <Suspense fallback={null}>
         <PackSuggestion
           busy={actions.busy}
           onAdd={(doc) => actions.create(doc)}
         />
       </Suspense>
+      {/* Keyed so each tab settles in rather than snapping into place. */}
       <div
+        key={selected}
+        className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:ease-out"
         role="tabpanel"
         id="dashboard-tabpanel"
-        aria-labelledby={`dashboard-tab-${tabs.selected}`}
+        aria-labelledby={`dashboard-tab-${selected}`}
       >
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           {body}
@@ -190,7 +223,14 @@ export function DashboardViews({
         open={starterOpen}
         busy={actions.busy}
         emptyName={t('tabs.emptyName')}
+        copyDoc={
+          selected === METRICS_TAB ? metricsDoc(t('tabs.metrics')) : undefined
+        }
         onOpenChange={setStarterOpen}
+        onImport={() => {
+          setStarterOpen(false)
+          setImporting(true)
+        }}
         onCreate={(doc) => {
           actions.create(doc, () => {
             setStarterOpen(false)

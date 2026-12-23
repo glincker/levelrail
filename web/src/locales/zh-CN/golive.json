@@ -8,7 +8,6 @@
   "loadFailed": "无法加载清单：{{message}}",
   "retry": "重试",
   "recheck": "重新检查",
-  "liveBanner": "已上线：{{url}}",
   "openSite": "打开 {{url}}",
   "state": {
     "not_live": "未上线",

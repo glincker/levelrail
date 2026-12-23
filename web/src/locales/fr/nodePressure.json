@@ -1,0 +1,21 @@
+{
+  "pressure": {
+    "cpu": "CPU",
+    "disk": "Disque",
+    "memory": "Mémoire",
+    "heartbeat": "Heartbeat",
+    "never": "jamais",
+    "unknown": "inconnu",
+    "secondsAgo_one": "il y a {{count}} s",
+    "secondsAgo_other": "il y a {{count}} s",
+    "minutesAgo_one": "il y a {{count}} min",
+    "minutesAgo_other": "il y a {{count}} min",
+    "hoursAgo_one": "il y a {{count}} h",
+    "hoursAgo_other": "il y a {{count}} h",
+    "alertMe": "M'alerter",
+    "alertOn": "Alerte disque active",
+    "alertEnabled": "Alerte disque activée",
+    "alertBannerNoPct": "M'alerter quand un disque de nœud est presque plein",
+    "alertError": "Impossible d'activer l'alerte disque"
+  }
+}

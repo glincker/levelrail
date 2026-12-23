@@ -436,6 +436,22 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 	case bulkActionMoveToProject:
 		return rt.bulkMoveToProject(ctx, req.Value, svc)
 	case bulkActionDelete:
+		// A bulk delete cannot be held for approval, so it skips what a single delete would refuse or hold.
+		if st, ok := rt.apps.(appProtectionStore); ok {
+			if p, err := st.GetAppProtection(ctx, svc.Name); err != nil {
+				return fail("delete", err)
+			} else if p != nil {
+				return bulkStatusSkipped, "app is protected: unprotect it first"
+			}
+		}
+		if _, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name); err != nil {
+			return fail("delete", err)
+		} else if protected {
+			return bulkStatusSkipped, "protected environment: delete it individually to go through approval"
+		}
+		if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
+			return bulkStatusSkipped, "needs approval: delete it individually to go through approval"
+		}
 		if _, err := rt.deleteApp(ctx, svc.Name); err != nil {
 			return fail("delete", err)
 		}

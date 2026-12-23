@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import '@/test/appRowsI18n'
 import { AppRowActions } from './AppRowActions'
 import type { AppListEntry } from '../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -150,5 +151,19 @@ describe('AppRowActions', () => {
     await waitFor(() =>
       expect(calls(fetchMock)).toContain('POST /api/v1/apps/web/stop'),
     )
+  })
+})
+
+describe('AppRowActions accessible names', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('names the actions trigger after the app', () => {
+    stubFetch()
+    renderActions(makeApp({ name: 'api' }))
+    expect(
+      screen.getByRole('button', { name: 'Actions for api' }),
+    ).toBeInTheDocument()
   })
 })

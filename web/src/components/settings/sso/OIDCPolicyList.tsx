@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sheet'
 import { OIDCPolicyForm } from './OIDCPolicyForm'
 import { OIDCTestResult } from './OIDCTestResult'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const TEST_PARAM = 'sso_test'
 
@@ -106,9 +107,11 @@ export function OIDCPolicyList({
                 size="sm"
                 className="size-6 rounded"
               />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {p.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={p.name}
+                className="min-w-0 flex-1 truncate text-sm font-medium"
+              />
               <Badge variant={p.enabled ? 'success' : 'muted'}>
                 {p.enabled ? t('oidc.state.enabled') : t('oidc.state.off')}
               </Badge>

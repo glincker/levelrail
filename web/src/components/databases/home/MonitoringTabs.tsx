@@ -38,7 +38,7 @@ export function MonitoringTabs({ name }: { name: string }) {
             params={{ name }}
             className="border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             activeProps={{
-              className: 'border-primary font-medium text-foreground',
+              className: 'border-state-accent font-medium text-foreground',
               'aria-current': 'page',
             }}
           >

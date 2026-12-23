@@ -70,3 +70,13 @@ func TestCoreStatusJSONUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestCoreLinkResource(t *testing.T) {
+	got := linkResource(core.LinkRole().Status())
+	if got.Available || got.State != string(core.StateAbsent) || got.MinEngineVersion == "" {
+		t.Fatalf("no link role must read as unavailable: %+v", got)
+	}
+	if got := linkResource(core.LinkRoleStatus{State: core.StateUpdateNeeded, Enabled: true}); got.Available || !got.Enabled {
+		t.Fatalf("an old engine must not read as available: %+v", got)
+	}
+}

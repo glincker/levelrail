@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { domainsQueryOptions } from '../../queries/domains'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // CertUsedBy is the Used by chip; opening it lists each served host with its
 // app, loading the domain list only on first open.
@@ -55,7 +56,11 @@ export function CertUsedBy({
                 key={h}
                 className="flex items-center justify-between gap-2 rounded px-1 py-1 text-xs"
               >
-                <span className="truncate font-mono">{h}</span>
+                <TruncatedText
+                  as="span"
+                  text={h}
+                  className="truncate font-mono"
+                />
                 {h.toLowerCase() === dash ? (
                   <span className="shrink-0 text-muted-foreground">
                     {t('usedBy.dashboard')}

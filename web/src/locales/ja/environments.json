@@ -150,7 +150,8 @@
       "action": {
         "add": "追加",
         "overwrite": "上書き",
-        "skip": "スキップ"
+        "skip": "スキップ",
+        "declared": "宣言のみ(値なし)"
       },
       "secretKept": "シークレットのまま保持",
       "overwrite": "既存のキーを上書きする",
@@ -160,7 +161,16 @@
       "done": "{{count}} 件のキーを {{name}} にコピーしました。"
     },
     "selectRow": "{{key}} を選択",
-    "copySelected": "選択した {{count}} 件を {{name}} にコピー"
+    "copySelected": "選択した {{count}} 件を {{name}} にコピー",
+    "services": {
+      "title": "サービス",
+      "none": "どちらの環境にもサービスがありません。",
+      "onlyIn": "{{name}} のみ",
+      "image": "イメージ",
+      "replicas": "レプリカ",
+      "envKeys": "環境変数キー {{count}} 件",
+      "inSync": "同期済み"
+    }
   },
   "promoteSbom": {
     "link": "このイメージの SBOM をダウンロード"

@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { useSweepTokens } from '../../queries/tokenList'
 import { TOKEN_SWEEP_DAYS } from '../../lib/tokenListConfig'
 import type { SweepResult } from '../../types/tokenList'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Root session only; the server stays the authority and answers 403 otherwise.
 export function SweepTokensDialog({ disabled }: { disabled: boolean }) {
@@ -103,7 +104,11 @@ export function SweepTokensDialog({ disabled }: { disabled: boolean }) {
           <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
             {preview.items.map((item) => (
               <li key={item.id} className="flex justify-between gap-3">
-                <span className="truncate">{item.name}</span>
+                <TruncatedText
+                  as="span"
+                  text={item.name}
+                  className="truncate"
+                />
                 <span className="shrink-0 text-muted-foreground">
                   {item.last_used_at
                     ? t('sweep.lastUsed', {

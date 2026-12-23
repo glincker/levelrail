@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 import { ArrowRightGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CARD_SURFACE as SHARED_CARD_SURFACE } from '@/components/ui/card'
 
 export type Tone = 'success' | 'warning' | 'danger' | 'neutral'
 export type Glyph = ComponentType<SVGProps<SVGSVGElement>>
@@ -19,9 +20,8 @@ const TONE_DOT: Record<Tone, string> = {
   neutral: 'bg-tone-neutral-solid',
 }
 
-// Solid surface with a visible edge so cards read on both light and OLED dark.
-export const CARD_SURFACE =
-  'flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-card'
+// Shared card surface plus the overview layout.
+export const CARD_SURFACE = `${SHARED_CARD_SURFACE} flex h-full flex-col gap-3 p-4 text-card-foreground`
 
 export function StatusPill({
   tone,

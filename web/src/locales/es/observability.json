@@ -16,10 +16,7 @@
       "database_connections_high": "Se activa mientras las conexiones abiertas estén en este porcentaje del límite o por encima. Deja 0 para el valor por defecto (80).",
       "database_down": "Se activa mientras la base de datos no acepte conexiones.",
       "database_backup_stale": "Se activa cuando la copia correcta más reciente supera esta antigüedad. Deja 0 para el valor por defecto (26 horas)."
-    },
-    "pickDatabase": "Elige qué base de datos vigilar",
-    "badPercent": "Debe estar entre 0 y 100",
-    "badHours": "Debe estar entre 0 y 8760"
+    }
   },
   "alertKinds": {
     "whatToDo": "Qué hacer",
@@ -77,6 +74,11 @@
       "label": "Fallo en el envío de correo",
       "description": "Se activa mientras los correos salientes sigan fallando al enviarse.",
       "action": "Revisa la configuración del proveedor de correo y los errores de entrega recientes, y envía un correo de prueba."
+    },
+    "mesh_link_down": {
+      "label": "Enlace privado caído",
+      "description": "Se activa cuando el enlace privado entre dos servidores sigue caído.",
+      "action": "Compruebe que UDP 51820 esté abierto entre los dos servidores y abra Red para ver qué enlace está caído."
     },
     "ups_on_battery": {
       "label": "SAI en batería",
@@ -287,7 +289,6 @@
     "title": "Contexto del fallo",
     "crashloopTitle": "Esta aplicación se reinicia en bucle",
     "deployFailedTitle": "El último despliegue falló",
-    "crashloopSummary": "{{count}} reinicios en los últimos {{minutes}} minutos. Estas son las últimas líneas que escribió el contenedor.",
     "deploySummary": "El despliegue de {{image}} no se completó. Estas son las últimas líneas de su salida.",
     "copy": "Copiar líneas",
     "openDeployLogs": "Abrir registros del despliegue",
@@ -391,6 +392,9 @@
     "newErrorTypes_one": "{{count}} tipo de error nuevo desde este despliegue",
     "newErrorTypes_other": "{{count}} tipos de error nuevos desde este despliegue",
     "tabErrors": "Errores",
+    "tabLive": "En vivo",
+    "tabSearch": "Buscar",
+    "tabArchive": "Archivo",
     "conditionPattern": "{{count}} o más líneas que coinciden con {{what}} en {{minutes}} min",
     "conditionRate": "Más de {{rate}} líneas por minuto de nivel {{level}} o superior durante {{minutes}} min",
     "searchPlaceholder": "Buscar en los mensajes de registro...",

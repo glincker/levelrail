@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "Por defecto: {{value}}",
+    "envClamped": "Establecido en {{raw}} por {{env}}, ajustado al rango permitido: {{value}}",
     "updatedBy": "Guardado por {{actor}}",
     "on": "Activado",
     "off": "Desactivado",
@@ -296,6 +297,12 @@
     "error": "No se pudo reiniciar: {{message}}"
   },
   "confirm": {
+    "turnOn": {
+      "title": "¿Activar {{title}}?",
+      "body": "{{title}} está desactivado de forma predeterminada porque abre más esta instalación. La activación se registra en el registro de auditoría con su nombre.",
+      "consequence": "Permanece abierto hasta que lo desactive.",
+      "action": "Activar"
+    },
     "title": "¿Bajar esta protección?",
     "body": "{{title}} protege esta instalación. El cambio queda en el registro de auditoría con tu nombre.",
     "consequence": "Todo lo que dependía de ella queda expuesto hasta que la vuelvas a activar.",

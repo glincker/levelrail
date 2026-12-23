@@ -27,6 +27,7 @@ import {
   type RehydrateItem,
   type RehydrateReport,
 } from '../../queries/rehydrate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const Route = createFileRoute('/settings/dr-report')({
   component: DrReportPage,
@@ -237,7 +238,11 @@ function ReportCard({ report }: { report: RehydrateReport }) {
                 className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{itemLabel(it)}</p>
+                  <TruncatedText
+                    as="p"
+                    text={itemLabel(it)}
+                    className="truncate font-medium"
+                  />
                   <p className="text-xs text-muted-foreground">
                     {t(`rehydrate.kind.${it.kind}`)}
                     {it.backup

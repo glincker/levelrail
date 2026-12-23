@@ -141,6 +141,7 @@
     "tls": "TLS",
     "provisioning": "Aprovisionando",
     "remove": "Quitar {{domain}}",
+    "dnsLeft": "Se eliminó {{domain}}, pero su registro DNS sigue activo. Elimínelo en su proveedor de DNS.",
     "progress": "Progreso del dominio",
     "step": {
       "dns": "DNS",

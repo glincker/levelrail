@@ -42,6 +42,17 @@ export type DraftOp =
     }
   | { id: string; type: 'remove-app'; name: string }
   | { id: string; type: 'remove-database'; name: string }
+  // Queued actions on a live app; nothing is sent until the review is applied.
+  | { id: string; type: 'restart-app'; app: string }
+  | { id: string; type: 'redeploy-app'; app: string }
+  // A host routed to an app; fromApp is set when it moves off another app.
+  | {
+      id: string
+      type: 'route-domain'
+      app: string
+      host: string
+      fromApp?: string
+    }
 
 export type RemovalStep = { kind: 'app' | 'database'; name: string }
 
@@ -49,6 +60,9 @@ export type ConnectionStep =
   | { kind: 'connect'; app: string; database: string; envVar: string }
   | { kind: 'disconnect'; app: string; database: string; envVar: string }
   | { kind: 'template'; name: string; templateId: string }
+  | { kind: 'domain'; app: string; host: string; fromApp?: string }
+  | { kind: 'restart'; app: string }
+  | { kind: 'redeploy'; app: string }
   // port is the target's known port, or null when only the apply can tell.
   | {
       kind: 'service-ref'
@@ -66,6 +80,9 @@ export const DRAFT_ENGINES: readonly DraftEngine[] = [
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 const ENV_VAR_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+// Mirrors the server cap: a note is one short activity line, not a description.
+export const DRAFT_NOTE_MAX = 280
 
 export const appNodeId = (name: string) => `app:${name}`
 export const databaseNodeId = (name: string) => `database:${name}`
@@ -189,7 +206,15 @@ export function queueRemoval(
     node.kind === 'app'
       ? 'app' in o && o.app === node.label
       : 'database' in o && o.database === node.label
-  const next = ops.filter((o) => !(o.type === 'connect' && touches(o)))
+  const next = ops.filter(
+    (o) =>
+      !(o.type === 'connect' && touches(o)) &&
+      !(
+        node.kind === 'app' &&
+        (o.type === 'restart-app' || o.type === 'redeploy-app') &&
+        o.app === node.label
+      ),
+  )
   next.push({ id, type, name: node.label })
   for (const e of effectiveGraph(graph, ops).edges) {
     if (e.kind !== 'database_binding') continue
@@ -199,6 +224,24 @@ export function queueRemoval(
     next.push({ id: newId(), type: 'disconnect', app, database, via: id })
   }
   return next
+}
+
+export type AppActionType = 'restart-app' | 'redeploy-app'
+
+// Queues a restart or redeploy of a live app once; a removed app takes none.
+export function queueAppAction(
+  ops: readonly DraftOp[],
+  node: Pick<ProjectTopologyNode, 'kind' | 'label' | 'draft' | 'removed'>,
+  type: AppActionType,
+  id: string,
+): DraftOp[] {
+  if (node.kind !== 'app' || node.draft || node.removed) return [...ops]
+  const dup = ops.some(
+    (o) =>
+      (o.type === type && o.app === node.label) ||
+      (o.type === 'remove-app' && o.name === node.label),
+  )
+  return dup ? [...ops] : [...ops, { id, type, app: node.label }]
 }
 
 export const removalSteps = (ops: readonly DraftOp[]): RemovalStep[] => [
@@ -258,6 +301,12 @@ export function effectiveGraph(
         to: databaseNodeId(op.database),
         kind: 'database_binding',
       })
+    } else if (
+      op.type === 'route-domain' ||
+      op.type === 'restart-app' ||
+      op.type === 'redeploy-app'
+    ) {
+      continue
     } else if (op.type === 'remove-app' || op.type === 'remove-database') {
       const id =
         op.type === 'remove-app' ? appNodeId(op.name) : databaseNodeId(op.name)
@@ -345,6 +394,20 @@ export function addServiceRef(
   return [...ops, { id, type: 'add-service-ref', app, target, envVar }]
 }
 
+// Queues one route per host; a later drop of the same host replaces the earlier one.
+export function addDomainRoute(
+  ops: readonly DraftOp[],
+  app: string,
+  host: string,
+  fromApp: string | undefined,
+  id: string,
+): DraftOp[] {
+  const kept = ops.filter(
+    (o) => !(o.type === 'route-domain' && o.host === host),
+  )
+  return [...kept, { id, type: 'route-domain', app, host, fromApp }]
+}
+
 export const serviceRefUrl = (target: string, port: number | null) =>
   port ? `http://${target}:${port}` : `http://${target}`
 
@@ -382,6 +445,13 @@ export function resolveConnectionSteps(
         name: op.name,
         templateId: op.templateId,
       })
+    } else if (op.type === 'route-domain') {
+      steps.push({
+        kind: 'domain',
+        app: op.app,
+        host: op.host,
+        fromApp: op.fromApp,
+      })
     } else if (op.type === 'add-service-ref') {
       steps.push({
         kind: 'service-ref',
@@ -412,6 +482,13 @@ export function resolveConnectionSteps(
           envVar: c.env_var,
         })
       }
+    }
+  }
+  // Run last, so they act on the app after its config and wiring changed.
+  for (const op of ops) {
+    if (op.type === 'restart-app') steps.push({ kind: 'restart', app: op.app })
+    else if (op.type === 'redeploy-app') {
+      steps.push({ kind: 'redeploy', app: op.app })
     }
   }
   return { steps, unsupported }

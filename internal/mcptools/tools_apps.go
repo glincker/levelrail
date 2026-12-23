@@ -132,7 +132,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "clone_app",
-		Description: "Duplicate an app under a new name. Domains stay empty unless domain_suffix; secrets copy only with copy_secrets (needs read:sensitive); volumes never.",
+		Description: "Duplicate an app. Domains stay empty unless domain_suffix; secrets copy only with copy_secrets (needs read:sensitive); volumes never.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneAppInput) (*mcp.CallToolResult, apiclient.AppResource, error) {
 		app, err := client.CloneAppWith(ctx, in.Name, apiclient.CloneAppRequest{NewName: in.NewName, CopySecrets: in.CopySecrets, DomainSuffix: in.DomainSuffix, EnvironmentID: in.EnvironmentID, Domains: cloneDomainMode(in.DomainSuffix)})
 		if err != nil {
@@ -235,7 +235,7 @@ func registerAppTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_deploy_sbom",
-		Description: "One deploy's SBOM summary: package count, types, licenses, first packages. Defaults to the newest with an SBOM (needs APP_BUILD_ATTEST=true).",
+		Description: "One deploy's SBOM summary: package count, types, licenses, top packages. Defaults to the newest with an SBOM.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployRefInput) (*mcp.CallToolResult, apiclient.SBOMSummary, error) {
 		id, err := supplyChainDeploy(ctx, client, in, true)
 		if err != nil {

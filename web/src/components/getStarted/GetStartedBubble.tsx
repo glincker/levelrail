@@ -35,6 +35,7 @@ import { cn } from '@/lib/utils'
 import { useGuideBubble } from '../../lib/getStartedBubble'
 import type { SetupGuideStep, SetupGuideStepId } from '../../lib/setupGuide'
 import { essentialSplit, isOpen, stepCount } from '../../lib/setupGuide'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
@@ -92,6 +93,7 @@ function StepRow({
         <Icon aria-hidden className="size-4 shrink-0" />
         <span
           className={cn('min-w-0 flex-1 truncate', !open && 'line-through')}
+          title={t(`steps.${step.id}.title`)}
         >
           {t(`steps.${step.id}.title`)}
         </span>
@@ -128,7 +130,7 @@ function StepGroup({
         id={id}
         className="flex items-center justify-between px-2 pt-1 text-xs font-medium text-muted-foreground"
       >
-        <span className="truncate">{title}</span>
+        <TruncatedText as="span" text={title} className="truncate" />
         <span className="tabular-nums">
           {settled}/{steps.length}
         </span>
@@ -142,12 +144,12 @@ function StepGroup({
   )
 }
 
-// Sits above the chat launcher (bottom 1rem, 2.5rem tall) and the phone tab bar, so neither overlaps.
+// Sits above the phone tab bar; main keeps pb-32 clear at its end so the bubble never covers page actions.
 export function GetStartedBubble() {
   const { t } = useTranslation('getStarted')
-  const { guide, eligible, hidden, setHidden } = useGuideBubble()
+  const { guide, eligible, suppressed, hidden, setHidden } = useGuideBubble()
   const [open, setOpen] = React.useState(false)
-  if (!guide || !eligible || hidden) return null
+  if (!guide || !eligible || hidden || suppressed) return null
   const { done, total, percent } = stepCount(guide)
   const label = t('chip.steps', { done, total })
   const { essential, more } = essentialSplit(guide)
@@ -194,9 +196,11 @@ export function GetStartedBubble() {
               <span className="text-xs text-muted-foreground">
                 {t('summary.nextUp')}
               </span>
-              <span className="truncate text-sm font-medium">
-                {t(`steps.${next.id}.title`)}
-              </span>
+              <TruncatedText
+                as="span"
+                text={t(`steps.${next.id}.title`)}
+                className="truncate text-sm font-medium"
+              />
             </span>
             <Button
               size="sm"

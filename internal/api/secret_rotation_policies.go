@@ -75,6 +75,30 @@ func (b rotationBackend) AppState(ctx context.Context, app string) (bool, bool, 
 	return true, svc.Suspended, nil
 }
 
+// AppCreatedAt is the creation time of the app the service belongs to, zero when unknown.
+func (b rotationBackend) AppCreatedAt(ctx context.Context, app string) (time.Time, error) {
+	g, ok := b.rt.appGroups.(interface {
+		GetApp(ctx context.Context, id string) (store.App, error)
+	})
+	if !ok {
+		return time.Time{}, nil
+	}
+	svc, err := b.rt.apps.GetDesiredService(ctx, app)
+	if err != nil || svc.AppID == "" {
+		return time.Time{}, nil
+	}
+	a, err := g.GetApp(ctx, svc.AppID)
+	if err != nil || a.CreatedAt == "" {
+		return time.Time{}, nil
+	}
+	for _, layout := range []string{time.RFC3339Nano, time.RFC3339} {
+		if t, perr := time.Parse(layout, a.CreatedAt); perr == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, nil
+}
+
 func (b rotationBackend) Value(ctx context.Context, app, key string) (string, error) {
 	if secretrotation.IsSharedScope(app) {
 		return b.sharedValue(ctx, app, key)

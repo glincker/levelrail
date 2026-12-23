@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -326,5 +327,22 @@ func TestDefaultConnectionEnvVar(t *testing.T) {
 				t.Fatalf("defaultConnectionEnvVar(%q, %q, %v) = %q, want %q", tt.database, tt.field, tt.existing, got, tt.want)
 			}
 		})
+	}
+}
+
+// Container DNS unbound leaves meshZone empty, yet a remote database is still reached by its mesh name.
+func TestAppConnectionHost_MeshDatabaseWithoutContainerDNS(t *testing.T) {
+	rt := &Router{}
+	rt.SetLocalNodeID("local")
+	rt.SetMeshDatabaseZone("levelrail")
+	ref := store.DatabaseEnvRef{Database: "main", Field: "url"}
+
+	remote := rt.toAppConnectionResource("DATABASE_URL", ref, &store.DesiredDatabase{Name: "main", NodeID: "other"}, "")
+	if remote.Host != "main.levelrail" || !remote.MeshDNS || !remote.CrossNode {
+		t.Fatalf("remote database: %+v", remote)
+	}
+	same := rt.toAppConnectionResource("DATABASE_URL", ref, &store.DesiredDatabase{Name: "main", NodeID: "local"}, "")
+	if same.Host != database.ContainerName("main") || same.MeshDNS || same.CrossNode {
+		t.Fatalf("same node database: %+v", same)
 	}
 }

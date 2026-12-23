@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
+	"slices"
+	"sort"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -156,6 +159,9 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 			existingSvcs = append(existingSvcs, *svc)
 		}
 	}
+	if !rt.authorizeSpecRegistryCredentials(w, r, req.Services, existingSvcs) {
+		return
+	}
 	inlineSecrets := deploySpecInlineSecrets(req.Services)
 	// Inline secrets are stored before the deploy runs, so they satisfy a required key.
 	pendingBy := map[string][]string{}
@@ -188,12 +194,15 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	var written []writtenSecret
 	var fresh []string
 	var admitted *admittedNames
-	if len(inlineSecrets) > 0 {
+	didAdmit := false
+	admitNames := specServiceNames(name, req.SingleServiceName, req.Services)
+	if len(inlineSecrets) > 0 || deploySpecHasSecretFile(req.Services) {
 		var ok bool
-		if admitted, ok = rt.admitServiceNames(w, r, specServiceNames(name, req.SingleServiceName, req.Services)); !ok {
+		if admitted, ok = rt.admitServiceNames(w, r, admitNames); !ok {
 			return
 		}
 		fresh = admitted.fresh
+		didAdmit = true
 		defer func() {
 			if admitted != nil {
 				admitted.release()
@@ -225,6 +234,27 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		admitted.release()
 		admitted = nil
 	}
+	deployCtx := r.Context()
+	if didAdmit {
+		deployCtx = withAdmittedNames(deployCtx, admitNames)
+	}
+
+	// Checked before the fetch so a refused caller costs no clone. A pinned scope project wins; a switcher header is only trusted once
+	// the caller is checked against that project's team.
+	scopeProject := defaultProjectFor(r, "")
+	if sc := requestTeamScope(r); sc != nil && sc.projectID != "" {
+		scopeProject = sc.projectID
+	}
+	if scopeProject != "" {
+		if err := rt.authorizeProjectAssignment(r.Context(), scopeProject); err != nil {
+			if errors.Is(err, store.ErrProjectNotFound) {
+				writeError(w, http.StatusForbidden, "project is outside your teams")
+				return
+			}
+			rt.internalError(w, "api: deploy spec: check project failed", err, slog.String("project_id", scopeProject))
+			return
+		}
+	}
 
 	imageRepoBase := req.ImageRepoBase
 	if imageRepoBase == "" {
@@ -252,18 +282,45 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		rt.logger.Info("api: deploy spec: build progress", slog.String("name", name), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
 
-	outcomes, err := rt.builder.DeploySpec(r.Context(), deploy.MultiRequest{
+	outcomes, err := rt.builder.DeploySpec(deployCtx, deploy.MultiRequest{
+		// Compose files add names the early checks never saw; the same checks run on the final set.
+		CheckServices: func(_ context.Context, names []string) error {
+			return rt.checkFinalServiceNames(r, name, names)
+		},
 		AppName:           name,
 		Services:          req.Services,
 		SourceDir:         sourceDir,
 		CommitSHA:         commitLabel,
 		ImageRepoBase:     imageRepoBase,
 		SingleServiceName: req.SingleServiceName,
+		ProjectID:         scopeProject,
+		AuthorizeProject:  rt.authorizeProjectAssignment,
+		AllowBindMounts:   rt.callerHasAbility(r, AbilityRoot),
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
+		if errors.Is(err, errFinalNamesInternal) {
+			rt.internalError(w, "api: deploy spec: check final service names failed", err, slog.String("name", name))
+			return
+		}
+		if errors.Is(err, deploy.ErrServicesRefused) {
+			writeError(w, http.StatusForbidden, err.Error())
+			return
+		}
+		if errors.Is(err, deploy.ErrAppNameTaken) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		if errors.Is(err, deploy.ErrNoServices) {
 			writeError(w, http.StatusBadRequest, "services must declare at least one service")
+			return
+		}
+		if errors.Is(err, deploy.ErrBindMountRefused) {
+			writeError(w, http.StatusForbidden, err.Error())
+			return
+		}
+		if errors.Is(err, deploy.ErrBindMountPath) {
+			writeError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		writeError(w, http.StatusInternalServerError, "deploy failed")
@@ -312,6 +369,18 @@ func validateDeploySpecServiceTypes(services map[string]spec.Service) error {
 	return nil
 }
 
+// deploySpecHasSecretFile reports whether any service declares a secret file, which writes under its name.
+func deploySpecHasSecretFile(services map[string]spec.Service) bool {
+	for _, svc := range services {
+		for _, f := range svc.Files {
+			if f.Secret {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // app.yaml cannot carry a secret value, so this only fires for JSON requests such as the CLI's --secret.
 func deploySpecInlineSecrets(services map[string]spec.Service) map[string]map[string]string {
 	var out map[string]map[string]string
@@ -344,4 +413,71 @@ func deploySpecHasBindMount(services map[string]spec.Service) bool {
 		}
 	}
 	return false
+}
+
+// ownerProjectOfApp is the recorded project of an existing app, for deploys
+// with no switcher (webhooks, previews): they act for the app's own project.
+func (rt *Router) ownerProjectOfApp(ctx context.Context, name string) string {
+	if rt.appGroups != nil {
+		if app, err := rt.appGroups.GetAppByName(ctx, name); err == nil {
+			return app.ProjectID
+		}
+	}
+	db := rt.teamDB()
+	if db == nil {
+		return ""
+	}
+	owner, err := db.OwnerOfApp(ctx, name)
+	if err != nil || owner == nil {
+		return ""
+	}
+	return owner.ProjectID
+}
+
+// errFinalNamesInternal marks a store failure during the final name check, which is a 500, not a refusal.
+var errFinalNamesInternal = errors.New("final service name check failed")
+
+// checkFinalServiceNames runs the authorize and admit gates on the names a deploy will really write.
+// The name locks cover the checks only and are released before the build starts.
+func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names []string) error {
+	sorted := append([]string(nil), names...)
+	sort.Strings(sorted)
+	sorted = slices.Compact(sorted)
+	for _, n := range sorted {
+		defer lockAppName(n)()
+	}
+	rec := httptest.NewRecorder()
+	if !rt.authorizeServiceNames(rec, r, appName, sorted) {
+		return recordedFinalNamesError(rec)
+	}
+	for _, n := range sorted {
+		if !rt.refuseDeniedNewName(rec, r, n) {
+			return recordedFinalNamesError(rec)
+		}
+		if err := rt.checkNewServiceName(r.Context(), n); err != nil {
+			switch {
+			case errors.Is(err, spec.ErrReservedNamespace):
+				return errors.New("service name " + n + " is reserved")
+			case errors.Is(err, errAppNameTaken):
+				return errors.New("an app named " + n + " already exists")
+			default:
+				return fmt.Errorf("%w: %w", errFinalNamesInternal, err)
+			}
+		}
+	}
+	return nil
+}
+
+func recordedFinalNamesError(rec *httptest.ResponseRecorder) error {
+	var body struct {
+		Error string `json:"error"`
+	}
+	msg := "service names refused"
+	if json.Unmarshal(rec.Body.Bytes(), &body) == nil && body.Error != "" {
+		msg = body.Error
+	}
+	if rec.Code >= http.StatusInternalServerError {
+		return fmt.Errorf("%w: %s", errFinalNamesInternal, msg)
+	}
+	return errors.New(msg)
 }

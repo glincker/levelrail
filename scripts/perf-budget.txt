@@ -1,8 +1,9 @@
 # Static performance budgets (scripts/check-perf-budget.sh). Lowering a number is the
 # goal; raising one needs a reason in the PR. Idle values are baseline +10%.
-web_dist_mb 33
-embedded_js_kb 29537
-embedded_css_kb 125
+# 2.0: size limits raised for the new preview, provider, budget, recovery and canvas screens.
+web_dist_mb 34
+embedded_js_kb 30600
+embedded_css_kb 135
 embedded_svg_kb 106
 embedded_map_kb 0
 idle_rss_mb 238
@@ -15,3 +16,13 @@ cp_apps_list_p95_ms 250
 cp_app_overview_p95_ms 100
 cp_deploy_history_p95_ms 150
 cp_system_status_p95_ms 150
+# Web vitals per key route (scripts/perf-vitals.mjs, only when PERF_VITALS_URL is set).
+# Dev baseline on Vite dev with the demo API (inflated, noisy): LCP 630 to 2470 ms,
+# CLS 0 to 0.247, INP 24 to 80 ms (delay 1, processing 0, presentation up to 80).
+# Headroom is wide on purpose; tighten against a preview build. CLS is x1000.
+vitals_lcp_ms 4000
+vitals_cls_x1000 300
+vitals_inp_ms 200
+vitals_inp_delay_ms 50
+vitals_inp_processing_ms 100
+vitals_inp_presentation_ms 150

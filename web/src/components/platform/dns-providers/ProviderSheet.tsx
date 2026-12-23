@@ -54,6 +54,7 @@ import {
   type ProviderState,
   type TokenProviderId,
 } from './providers'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Fields joined with ":" into the one credential the backend parses for each provider.
 type TokenFieldLabel =
@@ -670,7 +671,10 @@ export function ProviderSheet({
                             className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => onOpenZone(z)}
                           >
-                            <span className="truncate font-mono">{z.name}</span>
+                            <span className="truncate font-mono">
+                              <ClipReveal text={z.name} />
+                              {z.name}
+                            </span>
                             <Badge variant="muted">{z.record_count ?? 0}</Badge>
                           </button>
                         </li>

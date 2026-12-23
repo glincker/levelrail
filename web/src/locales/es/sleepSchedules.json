@@ -88,5 +88,6 @@
     "daily": "Cada día a las {{time}}",
     "days": "Cada {{days}} a las {{time}}",
     "custom": "Horario personalizado"
-  }
+  },
+  "enableFailed": "No se pudo activar el reposo"
 }

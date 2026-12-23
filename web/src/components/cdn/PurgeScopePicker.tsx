@@ -52,7 +52,7 @@ export function PurgeScopePicker({
               className={cn(
                 'relative flex cursor-pointer gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors',
                 'hover:bg-muted/40 has-focus-visible:ring-2 has-focus-visible:ring-ring/60',
-                'has-checked:border-foreground/40 has-checked:bg-muted/60',
+                'has-checked:border-state-accent has-checked:bg-state-selected',
                 destructive &&
                   'has-checked:border-tone-danger-border has-checked:bg-tone-danger-soft',
                 'has-disabled:cursor-not-allowed has-disabled:opacity-60',
@@ -67,6 +67,13 @@ export function PurgeScopePicker({
                 className="peer sr-only"
               />
               <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute top-2 right-2 size-1.5 rounded-full opacity-0 peer-checked:opacity-100',
+                  destructive ? 'bg-tone-danger' : 'bg-state-accent',
+                )}
+              />
+              <span
                 className={cn(
                   'mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-5',
                   destructive && 'text-tone-danger',
@@ -74,7 +81,7 @@ export function PurgeScopePicker({
               >
                 {icon}
               </span>
-              <span className="min-w-0 space-y-0.5">
+              <span className="min-w-0 space-y-0.5 pr-4">
                 <span className="block text-sm font-medium">
                   {t(`purge.scope.${scope}.title`)}
                 </span>

@@ -1,6 +1,10 @@
+import { copyText } from '@/lib/clipboard'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRightGlassIcon,
+  CheckGlassIcon,
+  CopyGlassIcon,
   DatabaseGlassIcon,
   LockGlassIcon,
   VaultGlassIcon,
@@ -14,6 +18,7 @@ import { deployDiff, envValueVisible } from '../lib/deployDiff'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_VARIANT: Record<
   DeployCompareEnvChange['status'],
@@ -30,6 +35,36 @@ function formatValue(field: string, value: string, none: string): string {
   }
   if (field === 'resources.nano_cpus') return formatNanoCpus(Number(value))
   return value
+}
+
+// Long values truncate for layout, so the full text stays in the title and behind a copy button.
+function Value({ text, strong }: { text: string; strong?: boolean }) {
+  const { t } = useTranslation('deploys')
+  const [copied, setCopied] = useState(false)
+  return (
+    <span className="flex min-w-0 items-center gap-1">
+      <span
+        className={`min-w-0 truncate font-mono text-xs ${strong ? 'text-foreground' : 'text-muted-foreground'}`}
+      >
+        <ClipReveal text={text} />
+        {text}
+      </span>
+      <button
+        type="button"
+        aria-label={t('diff.copyValue', { value: text })}
+        className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        onClick={() => {
+          void copyText(text, () => setCopied(true))
+        }}
+      >
+        {copied ? (
+          <CheckGlassIcon className="size-4" aria-hidden="true" />
+        ) : (
+          <CopyGlassIcon className="size-4" aria-hidden="true" />
+        )}
+      </button>
+    </span>
+  )
 }
 
 function Arrow() {
@@ -53,13 +88,10 @@ function FieldRows({ rows }: { rows: DeployCompareField[] }) {
               defaultValue: c.field,
             })}
           </span>
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-            {formatValue(c.field, c.from, none)}
-          </span>
+          <Badge variant="warning">{t('diff.status.changed')}</Badge>
+          <Value text={formatValue(c.field, c.from, none)} />
           <Arrow />
-          <span className="min-w-0 truncate font-mono text-xs text-foreground">
-            {formatValue(c.field, c.to, none)}
-          </span>
+          <Value text={formatValue(c.field, c.to, none)} strong />
         </li>
       ))}
     </ul>
@@ -89,20 +121,19 @@ function EnvRows({ rows }: { rows: DeployCompareEnvChange[] }) {
         <li key={c.key} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="flex w-36 shrink-0 items-center gap-1 font-mono text-xs font-medium text-foreground">
             <KindIcon kind={c.kind} />
-            <span className="truncate">{c.key}</span>
+            <span className="truncate">
+              <ClipReveal text={c.key} />
+              {c.key}
+            </span>
           </span>
           <Badge variant={STATUS_VARIANT[c.status]}>
             {t(`diff.status.${c.status}`)}
           </Badge>
-          {envValueVisible(c) ? (
+          {c.status !== 'changed' ? null : envValueVisible(c) ? (
             <>
-              <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                {c.from || none}
-              </span>
+              <Value text={c.from || none} />
               <Arrow />
-              <span className="min-w-0 truncate font-mono text-xs text-foreground">
-                {c.to || none}
-              </span>
+              <Value text={c.to || none} strong />
             </>
           ) : (
             <span className="text-xs text-muted-foreground/70">
@@ -176,6 +207,11 @@ export function DeployDiffPanel({ compare }: { compare: DeployCompare }) {
         </nav>
       </CardHeader>
       <CardContent className="space-y-3">
+        {d.total === 0 ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('diff.noChanges')}
+          </p>
+        ) : null}
         <Section id="diff-image" title={t('diff.image')} count={d.image.length}>
           <FieldRows rows={d.image} />
         </Section>

@@ -289,7 +289,7 @@ export function LoginScreen({
 }
 
 /** LoginShell is the frame every signed-out screen shares: header, centred column, brand panel. */
-function LoginShell({ children }: { children: ReactNode }) {
+export function LoginShell({ children }: { children: ReactNode }) {
   const brand = useBrand()
   const stockWordmark = useHasStockWordmark()
   const brandLabel = brand.ShortName || brand.Name

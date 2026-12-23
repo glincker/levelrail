@@ -29,6 +29,7 @@ import { DeployNextAction } from './deployDetail/DeployNextAction'
 import { RetrySplitButton } from './RetrySplitButton'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MESSAGE_PREVIEW_CHARS = 240
 
@@ -196,9 +197,11 @@ export function DeployFailureSummaryCard({
                 <p className="font-medium">{summary.cause.title}</p>
                 <p className="text-muted-foreground">{summary.cause.hint}</p>
                 {summary.evidence ? (
-                  <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
-                    {summary.evidence}
-                  </p>
+                  <TruncatedText
+                    as="p"
+                    text={summary.evidence}
+                    className="mt-1 truncate font-mono text-xs text-muted-foreground"
+                  />
                 ) : null}
                 {summary.docsUrl?.startsWith('https://') ? (
                   <a

@@ -36,13 +36,43 @@ func Evaluate(ctx context.Context, cands []placement.Candidate, req placement.Re
 		if _, ok := out[c.ID]; !ok {
 			out[c.ID] = api.Evaluation{NodeID: c.ID, Reason: ReasonPaused}
 		}
+		if reason := placement.CPUReason(c, req); reason != "" && out[c.ID].Eligible {
+			ev := out[c.ID]
+			ev.Eligible, ev.Reason = false, reason
+			out[c.ID] = ev
+		}
 	}
 	return out
+}
+
+// onRunnable repeats a decision without the nodes that cannot run the image when the decider
+// picked one of them, which only an engine older than protocol 1.6 does.
+func onRunnable(cands []placement.Candidate, req placement.Request, decide func([]placement.Candidate) (placement.Decision, error)) (placement.Decision, error) {
+	d, err := decide(cands)
+	if err != nil {
+		return d, err
+	}
+	for _, c := range cands {
+		reason := placement.CPUReason(c, req)
+		if c.ID != d.NodeID || reason == "" {
+			continue
+		}
+		fit := placement.Runnable(cands, req)
+		if len(fit) == 0 {
+			return placement.Decision{}, placement.Refusal(c, reason)
+		}
+		return decide(fit)
+	}
+	return d, nil
 }
 
 // Spread asks the active placement decider for one node. A failing decider, or a pick that is not
 // an eligible candidate, refuses the placement so nothing lands on an unchecked node.
 func Spread(ctx context.Context, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
+	return onRunnable(cands, req, func(cs []placement.Candidate) (placement.Decision, error) { return spread(ctx, cs, req) })
+}
+
+func spread(ctx context.Context, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
 	pick, err := Get().Placement.Spread(ctx, adapt.PlaceRequest(cands, req))
 	paused := fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	if err != nil {
@@ -87,6 +117,9 @@ func Check(ctx context.Context, c placement.Candidate, req placement.Request) er
 		return fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	}
 	if ev.Eligible {
+		if reason := placement.CPUReason(c, req); reason != "" {
+			return placement.Refusal(c, reason)
+		}
 		return nil
 	}
 	return placement.Refusal(c, ev.Reason)

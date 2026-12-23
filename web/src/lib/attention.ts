@@ -1,7 +1,10 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import type { CertificateStatus } from '../queries/certificates'
-import type { DoctorCheck, DoctorReport } from '../queries/systemDoctor'
+import type {
+  DoctorAttentionReport,
+  DoctorCheck,
+} from '../queries/systemDoctor'
 import type { IssueSilence } from '../queries/silences'
 import type { DiskPressure } from './diskPressure'
 import type { FailedDeploy } from '../queries/failedDeploys'
@@ -9,6 +12,24 @@ import type { UpdateStatus } from '../queries/updates'
 import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
 import { nodeAgentAttentionItems } from './nodeAgentAttention'
+
+// A database health row opens the database itself, not the system page.
+function doctorTarget(
+  check: Pick<DoctorCheck, 'code' | 'resources'>,
+): AttentionTarget {
+  const names = check.resources ?? []
+  if (check.code !== 'database_alerts' || names.length === 0) {
+    return { kind: 'system' }
+  }
+  const only = names.length === 1 ? names[0] : undefined
+  return {
+    kind: 'path',
+    to: only ? `/databases/${encodeURIComponent(only)}` : '/databases',
+  }
+}
+
+/** What the feed reads from a failing app, so the shell can load just that. */
+export type FailingApp = Pick<AppListEntry, 'name' | 'status'>
 
 // [current key, legacy key]. The Status page once saved silences under the
 // check code, so both stay honoured while new ones use the name.
@@ -127,10 +148,10 @@ export function buildAttentionItems({
   failedDeploys = [],
   updates,
 }: {
-  apps?: AppListEntry[]
+  apps?: FailingApp[]
   nodes?: NodeResource[]
   certs?: CertificateStatus[]
-  doctor?: DoctorReport
+  doctor?: DoctorAttentionReport
   disk?: DiskPressure
   failedDeploys?: FailedDeploy[]
   updates?: UpdateStatus
@@ -225,9 +246,10 @@ export function buildAttentionItems({
         id: doctorSilenceKeys(check)[0],
         legacyIds: doctorSilenceKeys(check).slice(1),
         severity: check.status === 'fail' ? 'critical' : 'warning',
-        title: check.name,
+        title:
+          check.status === 'fail' ? `Failed check: ${check.name}` : check.name,
         detail: check.message,
-        target: { kind: 'system' },
+        target: doctorTarget(check),
         class:
           check.class ??
           (check.status === 'fail' ? 'incident' : 'recommendation'),

@@ -140,6 +140,7 @@
     "tls": "TLS",
     "provisioning": "配置中",
     "remove": "移除 {{domain}}",
+    "dnsLeft": "{{domain}} 已移除，但其 DNS 记录仍然存在。请在您的 DNS 服务商处删除该记录。",
     "progress": "域名进度",
     "step": {
       "dns": "DNS",

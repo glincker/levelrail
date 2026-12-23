@@ -18,4 +18,11 @@ describe('sortCertFiles', () => {
     )
     expect(out.names).toEqual({ cert: 'leaf.pem' })
   })
+
+  it('splits one file holding the certificate and its key', async () => {
+    const key = '-----BEGIN PRIVATE KEY-----\nBBBB\n-----END PRIVATE KEY-----'
+    const out = await sortCertFiles([file(`${key}\n${PEM}\n`, 'both.pem')], {})
+    expect(out.values).toEqual({ cert: `${PEM}\n`, key: `${key}\n` })
+    expect(out.names).toEqual({ cert: 'both.pem', key: 'both.pem' })
+  })
 })

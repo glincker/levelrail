@@ -420,6 +420,13 @@ func (rt *Router) applyAccess(ctx context.Context, dashboardURL, primary, appsBa
 		if strings.HasPrefix(dash, "https://") && !req.httpsOK {
 			return conflict("open the dashboard at " + dash + " and apply from there, so sign-in over https is proven to work first")
 		}
+		warning, err := rt.passkeyURLWarning(ctx, dash)
+		if err != nil {
+			return err
+		}
+		if warning != "" {
+			return conflict(warning + ". Change the dashboard URL under Settings, Addresses to confirm")
+		}
 	}
 	if primary != nil {
 		next.PrimaryDomain = lower(primary)

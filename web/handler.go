@@ -8,6 +8,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"io/fs"
 	"net/http"
 	"strings"
@@ -29,6 +30,19 @@ func Handler(b *brand.Brand) http.Handler {
 // HeadOptions behaves exactly like Handler.
 func HandlerWithHead(b *brand.Brand, head HeadOptions) http.Handler {
 	return handlerFromFS(DistFS, b, head)
+}
+
+// PublicURLFunc returns the configured dashboard URL, or "" when unset.
+type PublicURLFunc func(context.Context) string
+
+// HandlerWithPublicURL is Handler with link preview URLs built on the configured address.
+func HandlerWithPublicURL(b *brand.Brand, publicURL PublicURLFunc) http.Handler {
+	h := handlerFromFS(DistFS, b)
+	if spa, ok := h.(spaHandler); ok {
+		spa.publicURL = publicURL
+		return spa
+	}
+	return h
 }
 
 // HandlerFromFS is HandlerWithHead over a caller-supplied filesystem holding a
@@ -67,6 +81,8 @@ type spaHandler struct {
 	static *staticFiles
 	brand  *brand.Brand
 	head   HeadOptions
+
+	publicURL PublicURLFunc
 }
 
 // ServeHTTP serves a real static asset when the request path matches
@@ -113,7 +129,7 @@ func (h spaHandler) serveIndex(w http.ResponseWriter, r *http.Request) {
 		}
 		authMeta = meta
 	}
-	body := injectBrandHead(page, h.brand, r, h.head)
+	body := injectBrandHead(page, h.brand, r, h.head, h.publicURL)
 	if h.head.GTMID != "" {
 		// The tag depends on the privacy headers, so shared caches must key on them.
 		w.Header().Add("Vary", "DNT, Sec-GPC")

@@ -1,0 +1,22 @@
+{
+  "open": "Scrub the last day",
+  "title": "Map history",
+  "live": "Live",
+  "now": "Now",
+  "close": "Close history",
+  "slider": "Time in the last {{hours}} hours",
+  "loading": "Loading history",
+  "error": "Could not load history",
+  "partial": "Older events are not shown.",
+  "event": {
+    "deploy": "{{app}} deploy: {{detail}}",
+    "failed": "{{app}} deploy failed: {{detail}}",
+    "alert": "{{app}} alert: {{detail}}"
+  },
+  "inWindow_one": "{{count}} event in this window",
+  "inWindow_other": "{{count}} events in this window",
+  "deploys_one": "{{count}} deploy",
+  "deploys_other": "{{count}} deploys",
+  "failures_one": "{{count}} failure",
+  "failures_other": "{{count}} failures"
+}

@@ -37,6 +37,9 @@ type Request struct {
 	// "levelrail-spike:latest". Required.
 	Tag string
 
+	// Platform is the os/arch to build for, empty for the builder's own. Set by the Router.
+	Platform string
+
 	// Target is an optional multi-stage build target name.
 	Target string
 

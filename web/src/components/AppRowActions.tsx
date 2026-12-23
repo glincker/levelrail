@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   EllipsisGlassIcon,
@@ -30,9 +31,11 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
+import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 
 export function AppRowActions({ app }: { app: AppListEntry }) {
+  const { t } = useTranslation('appRows')
   const navigate = useNavigate()
   const [confirmStop, setConfirmStop] = useState(false)
   const restartApp = useRestartApp()
@@ -44,6 +47,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
     },
   })
   const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
 
   function run(
     mutate: typeof restartApp.mutate,
@@ -72,7 +76,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
               variant="ghost"
               size="icon-sm"
               className="relative z-10 justify-self-end"
-              aria-label={`Actions for ${app.name}`}
+              aria-label={t('rowActions.trigger', { name: app.name })}
             />
           }
         >
@@ -80,34 +84,44 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
-            onClick={() => run(restartApp.mutate, `Restarting "${app.name}".`)}
+            onClick={() =>
+              run(
+                restartApp.mutate,
+                t('rowActions.restarting', { name: app.name }),
+              )
+            }
           >
             <RotateCwGlassIcon size="1.4em" />
-            Restart
+            {t('rowActions.restart')}
           </DropdownMenuItem>
           {app.suspended ? (
             <DropdownMenuItem
-              onClick={() => run(startApp.mutate, `Starting "${app.name}".`)}
+              onClick={() =>
+                run(
+                  startApp.mutate,
+                  t('rowActions.starting', { name: app.name }),
+                )
+              }
             >
               <PlayGlassIcon size="1.4em" />
-              Start
+              {t('rowActions.start')}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onClick={() => setConfirmStop(true)}>
               <PauseGlassIcon size="1.4em" />
-              Stop
+              {t('rowActions.stop')}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={redeploy}>
             <RocketGlassIcon size="1.4em" />
-            Redeploy
+            {t('rowActions.redeploy')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             render={<Link to="/apps/$name/logs" params={{ name: app.name }} />}
           >
             <TerminalGlassIcon size="1.4em" />
-            View logs
+            {t('rowActions.viewLogs')}
           </DropdownMenuItem>
           <DropdownMenuItem
             render={
@@ -115,16 +129,16 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             }
           >
             <RestoreGlassIcon size="1.4em" />
-            View deploys
+            {t('rowActions.viewDeploys')}
           </DropdownMenuItem>
           {domain ? (
             <DropdownMenuLinkItem
-              href={`https://${domain}`}
+              href={domainUrl(domain)}
               target="_blank"
               rel="noreferrer"
             >
               <ExternalLinkGlassIcon size="1.4em" />
-              Open domain
+              {t('rowActions.openDomain')}
             </DropdownMenuLinkItem>
           ) : null}
         </DropdownMenuContent>
@@ -132,26 +146,29 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
       <Dialog open={confirmStop} onOpenChange={setConfirmStop}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Stop &ldquo;{app.name}&rdquo;?</DialogTitle>
+            <DialogTitle>
+              {t('rowActions.stopTitle', { name: app.name })}
+            </DialogTitle>
             <DialogDescription>
-              Running containers are removed until you start the app again. Its
-              config, env, and domains are kept.
+              {t('rowActions.stopDescription')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmStop(false)}>
-              Cancel
+              {t('rowActions.cancel')}
             </Button>
             <Button
               variant="destructive"
               disabled={stopApp.isPending}
               onClick={() =>
-                run(stopApp.mutate, `Stopping "${app.name}".`, () =>
-                  setConfirmStop(false),
+                run(
+                  stopApp.mutate,
+                  t('rowActions.stopping', { name: app.name }),
+                  () => setConfirmStop(false),
                 )
               }
             >
-              Stop app
+              {t('rowActions.stopApp')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -24,7 +24,7 @@ interface IacImportPreviewProps {
 
 // Preview only: the plan call never changes state, apply stays in the CLI.
 export function IacImportPreview({ name, control }: IacImportPreviewProps) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const planIac = usePlanIac()
   const [ownOpen, setOwnOpen] = useState(false)
   const [text, setText] = useState('')

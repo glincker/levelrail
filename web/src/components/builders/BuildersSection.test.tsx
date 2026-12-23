@@ -71,18 +71,30 @@ describe('BuildersSection', () => {
     )
     expect(await screen.findByText('mac-1')).toBeInTheDocument()
     expect(screen.getByLabelText('Tier of mac-1')).toHaveValue('personal')
-    expect(screen.getByText('darwin / arm64')).toBeInTheDocument()
+    expect(screen.getByText('darwin')).toBeInTheDocument()
+    expect(screen.getByText('arm64')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Add builder' }),
     ).toBeInTheDocument()
   })
 
-  it('shows the empty state with one add button', async () => {
+  it('lists this server as a builder above the add row', async () => {
+    const runners = {
+      strategy: 'auto',
+      runners: [
+        { id: 'cp', kind: 'control_plane', status: 'ready', cpu_cores: 4 },
+      ],
+    }
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
+      vi.fn((url: string) =>
         Promise.resolve(
-          new Response(JSON.stringify({ builders: [] }), { status: 200 }),
+          new Response(
+            JSON.stringify(
+              url.includes('runners') ? runners : { builders: [] },
+            ),
+            { status: 200 },
+          ),
         ),
       ),
     )
@@ -93,9 +105,11 @@ describe('BuildersSection', () => {
         </I18nextProvider>
       </QueryClientProvider>,
     )
-    expect(await screen.findByText(/No builders yet/)).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Add builder' })).toHaveLength(
-      1,
-    )
+    expect(await screen.findByText('This server')).toBeInTheDocument()
+    expect(screen.getByText(/4 cores/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /Add a build machine/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add builder' })).toBeNull()
   })
 })

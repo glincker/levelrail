@@ -34,6 +34,7 @@ import {
   useStandaloneDomains,
 } from '../../queries/standaloneDomains'
 import { StandaloneDomainForm } from './StandaloneDomainForm'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // StandaloneTargetCell fills the App column for a domain not linked to an app.
 export function StandaloneTargetCell({ domain }: { domain: Domain }) {
@@ -44,9 +45,11 @@ export function StandaloneTargetCell({ domain }: { domain: Domain }) {
       title={t('standalone.unlinkedHint')}
     >
       <Badge variant="outline">{t('standalone.unlinked')}</Badge>
-      <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-        {domain.target}
-      </span>
+      <TruncatedText
+        as="span"
+        text={domain.target ?? ''}
+        className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+      />
     </span>
   )
 }

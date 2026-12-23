@@ -106,7 +106,7 @@ func printCostExploration(out io.Writer, res apiclient.CostExploration) {
 // so a missing price is never shown as zero.
 func printServerShares(out io.Writer, res apiclient.CostExploration) {
 	for _, srv := range res.Servers {
-		_, _ = fmt.Fprintf(out, "\nServer %s, monthly price %s\n", srv.NodeID, moneyOrDash(srv.MonthlyPrice, res.Currency))
+		_, _ = fmt.Fprintf(out, "\nServer %s, monthly price %s\n", srv.NodeID, serverPriceText(srv, res.Currency))
 		w := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(w, "  APP\tSHARE\tPCT\tSAVINGS")
 		for _, a := range srv.Apps {
@@ -121,6 +121,24 @@ func printServerShares(out io.Writer, res apiclient.CostExploration) {
 		}
 		_ = w.Flush()
 	}
+}
+
+// serverPriceText names the cloud and where the price came from, or says it is unknown.
+func serverPriceText(srv usagecost.ServerShare, currency string) string {
+	price := "unknown"
+	switch {
+	case srv.MonthlyPrice != nil:
+		price = formatMoney(*srv.MonthlyPrice, currency)
+		if srv.PriceSource != "" {
+			price += " (" + srv.PriceSource + " price)"
+		}
+	case srv.ListPrice != nil:
+		price = fmt.Sprintf("unknown in %s (provider lists %s)", currency, formatMoney(*srv.ListPrice, srv.ListCurrency))
+	}
+	if srv.Provider == "" {
+		return price
+	}
+	return price + ", " + strings.TrimSpace(srv.Provider+" "+srv.Region)
 }
 
 func moneyOrDash(v *float64, currency string) string {

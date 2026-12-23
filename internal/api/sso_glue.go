@@ -57,7 +57,7 @@ func (rt *Router) attachSSO(s Store) {
 		rt.sso = db
 	}
 	if db, ok := s.(AccessPolicyStore); ok {
-		rt.accessPolicy = db
+		rt.accessPolicy = &memoAccessPolicyStore{AccessPolicyStore: db}
 	}
 	rt.policyTouches = &touchCache{}
 	rt.policyCapChecks = &touchCache{}

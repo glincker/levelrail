@@ -171,7 +171,7 @@ func (rt *Router) resolveCanaryPolicy(ctx context.Context, name string, req cana
 // a staged canary has that weight walked up by the canary reconciler.
 func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if rt.refuseIfProtectedEnvironment(w, r, name, hintTrafficShiftProtected) {
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintTrafficShiftProtected) || rt.refuseIfProtected(w, r, name) {
 		return
 	}
 	var req canaryRequest
@@ -238,6 +238,28 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	canaryName := store.CanaryServiceName(name)
+	defer lockAppName(canaryName)()
+	// Only a free name may become the clone: an existing row belongs to someone else.
+	if _, err := rt.apps.GetDesiredService(r.Context(), canaryName); err == nil {
+		writeError(w, http.StatusConflict, "the canary name is already used by another app")
+		return
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
+		return
+	}
+	// A database or stack may own this name: refuse before any wipe.
+	if taken, err := rt.nameTakenByOtherKind(r.Context(), canaryName, store.NameKindApp, true); err != nil {
+		rt.internalError(w, "api: start canary: check clone name kinds", err, slog.String("name", name))
+		return
+	} else if taken {
+		writeError(w, http.StatusConflict, "the canary name is already used by another resource")
+		return
+	}
+	// Leftovers under a free canary name must not be inherited by the new clone.
+	if err := rt.clearStaleSecretNamespace(r.Context(), canaryName); err != nil {
+		rt.internalError(w, "api: start canary: clear stale secrets", err, slog.String("name", name))
+		return
+	}
 	clone := cloneDesiredService(*source, canaryName, nil)
 	clone.ProjectID = source.ProjectID
 	clone.Image = req.Image
@@ -304,7 +326,12 @@ func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredServic
 	case rt.hasRunningDeployAttempt(ctx, svc.Name):
 		return "a deploy is already running"
 	}
-	if frozen, reason := rt.freezeStatus(ctx, svc.Name); frozen {
+	frozen, reason, err := rt.freezeCheck(ctx, svc.Name)
+	if err != nil {
+		rt.logger.Warn("api: canary start refused, freeze state unreadable", slog.String("name", svc.Name), slog.String("error", err.Error()))
+		return "could not read the deploy freeze state, retry later"
+	}
+	if frozen {
 		return "deploy freeze active: " + reason
 	}
 	return ""
@@ -326,6 +353,10 @@ func (rt *Router) handleSetCanaryWeight(w http.ResponseWriter, r *http.Request) 
 	}
 	if !ok {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
+		return
+	}
+	// Only sending more traffic to the new image is gated; lowering or pausing stays open.
+	if *req.Weight > c.Weight && !rt.deployGateWithHint(w, r, name, hintTrafficShiftProtected) {
 		return
 	}
 	c.Weight = *req.Weight
@@ -368,6 +399,9 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 	}
 	if !ok {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
+		return
+	}
+	if !rt.deployGateWithHint(w, r, name, hintTrafficShiftProtected) {
 		return
 	}
 	if r.URL.Query().Get("step") == "true" && c.Staged() {
@@ -454,6 +488,14 @@ func (rt *Router) removeCanary(ctx context.Context, name string) error {
 }
 
 func (rt *Router) deleteCanaryClone(ctx context.Context, cloneName string) error {
+	// The clone is only ours while a release row points at it; any other row is a foreign app.
+	if owner := strings.TrimSuffix(cloneName, store.CanaryServiceSuffix); owner == cloneName {
+		return nil
+	} else if rel, ok, err := rt.canaries.GetCanaryRelease(ctx, owner); err != nil {
+		return fmt.Errorf("check canary release: %w", err)
+	} else if !ok || rel.CanaryService != cloneName {
+		return nil
+	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cloneRollbackTimeout)
 	defer cancel()
 	if rt.secrets != nil && secrets.AppNamespace(cloneName) == nil {
@@ -478,7 +520,21 @@ func (rt *Router) CanaryActions() canary.Actions { return canaryActions{rt} }
 
 type canaryActions struct{ rt *Router }
 
-// Policy: the health-driven auto promote stays ungated, only the operator promote is checked.
+var _ canary.AdvanceGate = canaryActions{}
+
+// AdvanceBlocked holds a staged canary's weight while a freeze, protection or protected environment applies.
+func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string {
+	svc, err := a.rt.apps.GetDesiredService(ctx, rel.ServiceName)
+	if err != nil {
+		return "held: could not load the app, holding the canary weight"
+	}
+	if why := a.rt.imageUpdateSkipReason(ctx, *svc); why != "" {
+		return "held: " + why
+	}
+	return ""
+}
+
+// Auto promote shares imageUpdateSkipReason, so protection and freezes block it too.
 func (a canaryActions) Promote(ctx context.Context, rel store.CanaryRelease) error {
 	return a.rt.promoteCanary(ctx, rel, "canary auto promote")
 }

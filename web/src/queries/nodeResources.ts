@@ -34,8 +34,9 @@ export async function fetchNodeResources(
 }
 
 /** useNodeResources lists the apps and databases placed on a node that the caller may read. */
-export function useNodeResources(nodeId: string) {
+export function useNodeResources(nodeId: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...nodeKeys.detail(nodeId), 'resources'] as const,
     queryFn: () => fetchNodeResources(nodeId),
     retry: false,

@@ -180,5 +180,28 @@
     "stopSuccess": "PR #{{number}} 的预览已停止。",
     "wakeSuccess": "PR #{{number}} 的预览正在唤醒。",
     "error": "无法更新预览。"
+  },
+  "gate": {
+    "label": "预览密码",
+    "generated": "自动生成",
+    "custom": "已设置自定义密码",
+    "reveal": "显示",
+    "hide": "隐藏",
+    "show": "显示",
+    "hideValue": "隐藏值",
+    "copy": "复制",
+    "copied": "已复制到剪贴板。",
+    "rotate": "轮换",
+    "rotating": "轮换中...",
+    "needsReadSensitive": "需要 read:sensitive 权限才能显示。",
+    "needsWriteSensitive": "需要 write:sensitive 权限才能轮换。",
+    "rotateTitle": "轮换预览密码?",
+    "rotateConsequenceUpdate": "运行中的预览会立即使用新密码。",
+    "rotateConsequenceLinks": "旧链接和已保存的登录将失效。",
+    "rotated": "已更新的预览:{{count}}",
+    "failedDomains": "未更新:{{domains}}",
+    "keptDomains": "以下域名设有自己的密码，未做更改：{{domains}}",
+    "revealError": "无法显示密码。",
+    "notGenerated": "只能显示自动生成的密码。"
   }
 }

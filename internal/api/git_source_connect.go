@@ -368,6 +368,7 @@ func (rt *Router) handleGitSourceDeploy(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	bg := withFreezeOverrideNote(withStartRelease(context.WithoutCancel(ctx), release), freezeNote)
+	bg, _ = rt.withRequestActor(bg, r)
 	go func() {
 		defer release()
 		if _, err := rt.triggerGitDeploy(bg, name, branch, store.DeployAttemptSourceManual); err != nil {

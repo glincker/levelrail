@@ -38,6 +38,8 @@ type Client struct {
 	devices  sync.Map
 
 	cli *dockerclient.Client
+	// external is nil when external apps are not in use, see SetExternalApps.
+	external ExternalAppSource
 
 	extraCacheMu sync.RWMutex
 	extraCache   BuildCacheAdmin
@@ -369,6 +371,12 @@ func (c *Client) ListByPrefix(ctx context.Context, prefix string) ([]ContainerSt
 		return nil, fmt.Errorf("docker: list containers with prefix %q: %w", prefix, err)
 	}
 	summaries = withoutHolders(summaries)
+	if prefix != "" {
+		// A lookup by app name must not pick up an external stack that shares the prefix.
+		if summaries, err = c.withoutExternal(ctx, summaries); err != nil {
+			return nil, err
+		}
+	}
 	if len(summaries) == 0 {
 		return nil, nil
 	}
@@ -1032,6 +1040,9 @@ func toDockerEnv(env map[string]string) []string {
 
 // Start implements Runtime.
 func (c *Client) Start(ctx context.Context, id string) error {
+	if err := c.guardExternalRun(ctx, id); err != nil {
+		return err
+	}
 	if err := c.cli.ContainerStart(ctx, id, container.StartOptions{}); err != nil {
 		return fmt.Errorf("docker: start container %s: %w", id, err)
 	}
@@ -1040,6 +1051,9 @@ func (c *Client) Start(ctx context.Context, id string) error {
 
 // Stop implements Runtime.
 func (c *Client) Stop(ctx context.Context, id string, timeout time.Duration) error {
+	if err := c.guardExternalRun(ctx, id); err != nil {
+		return err
+	}
 	timeout = c.configuredStopTimeout(ctx, id, timeout)
 	opts := container.StopOptions{}
 	if timeout >= 0 {
@@ -1067,6 +1081,9 @@ func (c *Client) RemoveWithVolumes(ctx context.Context, id string, force bool) e
 }
 
 func (c *Client) remove(ctx context.Context, id string, force, volumes bool) error {
+	if err := c.guardExternal(ctx, id); err != nil {
+		return err
+	}
 	if force && c.isPodman(ctx) {
 		return c.removePodman(ctx, id)
 	}
@@ -1105,6 +1122,9 @@ const removeInProgressWait = 30 * time.Second
 // place; it never touches image, env, ports, mounts, or any other part
 // of the container's configuration.
 func (c *Client) UpdateResources(ctx context.Context, id string, resources Resources) error {
+	if err := c.guardExternal(ctx, id); err != nil {
+		return err
+	}
 	update := container.UpdateConfig{
 		Resources: container.Resources{
 			Memory:     resources.MemoryBytes,
@@ -1128,6 +1148,9 @@ func (c *Client) SyncRestartPolicy(ctx context.Context, id, want string) (bool, 
 	}
 	if resp.HostConfig != nil && string(resp.HostConfig.RestartPolicy.Name) == want {
 		return false, nil
+	}
+	if err := c.guardExternal(ctx, id); err != nil {
+		return false, err
 	}
 	update := container.UpdateConfig{RestartPolicy: container.RestartPolicy{Name: container.RestartPolicyMode(want)}}
 	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
@@ -1211,7 +1234,12 @@ func (c *Client) Exec(ctx context.Context, containerID string, cmd []string) (io
 	}
 
 	pr, pw := io.Pipe()
-	go c.streamExecOutput(ctx, containerID, execID, cmd, attached, pw)
+	// Output only, so cutting the stream when ctx ends loses nothing; ExecWithInput keeps running to protect restores.
+	stop := context.AfterFunc(ctx, func() { _ = attached.Conn.Close() })
+	go func() {
+		defer stop()
+		c.streamExecOutput(ctx, containerID, execID, cmd, attached, pw)
+	}()
 	return pr, nil
 }
 
@@ -1321,6 +1349,9 @@ func (c *Client) streamExecOutput(ctx context.Context, containerID, execID strin
 
 	stderr := &cappedBuffer{limit: execStderrCap}
 	if _, err := stdcopy.StdCopy(pw, stderr, attached.Reader); err != nil {
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
 		_ = pw.CloseWithError(fmt.Errorf("docker: exec %v in %s: read output: %w", cmd, containerID, err))
 		return
 	}

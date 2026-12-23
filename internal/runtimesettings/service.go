@@ -48,9 +48,11 @@ type Setting struct {
 	AllowedStrings []string        `json:"allowed_strings,omitempty"`
 	PendingRestart bool            `json:"pending_restart"`
 	// WeakerThanDefault is true when a weakens_security setting now holds a weaker value than its default.
-	WeakerThanDefault bool       `json:"weaker_than_default"`
-	UpdatedAt         *time.Time `json:"updated_at"`
-	UpdatedBy         string     `json:"updated_by"`
+	WeakerThanDefault bool `json:"weaker_than_default"`
+	// EnvSeedClamped is the raw env value that was moved into the registered range; empty for sensitive settings.
+	EnvSeedClamped string     `json:"env_seed_clamped,omitempty"`
+	UpdatedAt      *time.Time `json:"updated_at"`
+	UpdatedBy      string     `json:"updated_by"`
 }
 
 // Service resolves settings. A nil *Service resolves env then default only,
@@ -157,6 +159,8 @@ type resolved struct {
 	row       *store.RuntimeSettingRow
 	// invalid names a saved or env value that failed validation on a FailClosed setting.
 	invalid string
+	// clampedFrom is the env value that was moved into range.
+	clampedFrom string
 }
 
 func (s *Service) definition(key string) (Definition, bool) {
@@ -268,7 +272,12 @@ func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
 	}
 	if v, ok := s.lookupEnv(d.Env); ok && v != "" {
 		if c, perr := canonicalEnv(d, v); perr == nil && (invalid == "" || !d.FailClosed) {
-			return resolved{def: d, canonical: c, source: SourceEnv}, err
+			cc := clampEnvSeed(d, c)
+			r := resolved{def: d, canonical: cc, source: SourceEnv}
+			if cc != c {
+				r.clampedFrom = c
+			}
+			return r, err
 		}
 		if invalid == "" {
 			invalid = fmt.Sprintf("the environment variable %s holds an invalid value", d.Env)
@@ -303,6 +312,9 @@ func (s *Service) build(r resolved) Setting {
 	}
 	if d.Risk == RiskWeakensSecurity && r.canonical != def {
 		out.WeakerThanDefault = weaker(d, def, r.canonical)
+	}
+	if r.clampedFrom != "" && !d.Sensitive {
+		out.EnvSeedClamped = r.clampedFrom
 	}
 	if d.Sensitive {
 		out.Default, out.Value = maskSensitive(out.Default), maskSensitive(out.Value)
@@ -702,6 +714,24 @@ func (s *Service) Int(ctx context.Context, key string) int {
 }
 
 var warnedInvalidEnv sync.Map
+
+var warnedClampedEnv sync.Map
+
+// clampEnvSeed moves an env seed outside a registered duration range to the nearest bound; API writes reject it instead.
+func clampEnvSeed(d Definition, c string) string {
+	var oor *rangeError
+	if d.CheckValue == nil || !errors.As(d.CheckValue(c), &oor) {
+		return c
+	}
+	if _, seen := warnedClampedEnv.LoadOrStore(d.Key, struct{}{}); !seen {
+		attrs := []any{slog.String("key", d.Key), slog.String("env", d.Env), slog.String("range", oor.msg), slog.String("applied", oor.nearest)}
+		if !d.Sensitive {
+			attrs = append(attrs, slog.String("value", c))
+		}
+		slog.Warn("runtime setting env value is out of range, using the nearest bound", attrs...)
+	}
+	return oor.nearest
+}
 
 // warnInvalidEnv logs once per setting; the value itself is never logged because it may be a secret.
 func warnInvalidEnv(d Definition) {

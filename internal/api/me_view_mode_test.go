@@ -36,6 +36,20 @@ func TestMeViewMode_PerSurfaceRoundTrip(t *testing.T) {
 	}
 }
 
+func TestMeViewMode_ShellSurface(t *testing.T) {
+	h := newCodeHarness(t, false)
+	own := h.userSession()
+	if rec := h.send(http.MethodPut, meViewModePath, `{"surface":"shell","mode":"canvas"}`, "", own); rec.Code != http.StatusOK {
+		t.Fatalf("put shell canvas = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := h.send(http.MethodPut, meViewModePath, `{"surface":"shell","mode":"dashboard"}`, "", own); rec.Code != http.StatusBadRequest {
+		t.Fatalf("shell dashboard = %d, want 400", rec.Code)
+	}
+	if rec := h.send(http.MethodGet, meViewModePath, "", "", own); !strings.Contains(rec.Body.String(), `"shell":"canvas"`) {
+		t.Fatalf("get = %s", rec.Body.String())
+	}
+}
+
 func TestMeViewMode_RejectsUnknownValues(t *testing.T) {
 	h := newCodeHarness(t, false)
 	own := h.userSession()

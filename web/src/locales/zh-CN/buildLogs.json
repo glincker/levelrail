@@ -13,7 +13,6 @@
   },
   "logSearch": {
     "allTime": "搜索全部时间",
-    "allTimeActive": "正在搜索全部时间",
     "backToHour": "返回最近一小时",
     "hint": "为了快速完成首次搜索，当前显示最近一小时的日志。"
   }

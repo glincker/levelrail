@@ -20,7 +20,7 @@ interface Props {
 
 /** EmailProviderPicker lists provider templates; choosing one opens the edit panel already filled. */
 export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const experimental = useExperimentalFeatures()
   // Shares the Mail page cache key; no retry, a 404 just means the mail feature is off.
   const mail = useQuery({
@@ -58,7 +58,7 @@ export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
                 onClick={() => {
                   onPick(preset)
                 }}
-                className={`flex h-full w-full items-start gap-2 rounded-lg border border-border bg-background/40 p-2 text-left transition-colors hover:border-primary hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${PRESS}`}
+                className={`flex h-full w-full items-start gap-2 rounded-lg border border-border bg-background/40 p-2 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${PRESS}`}
               >
                 <ProviderMark
                   logoId={preset.logoId}
@@ -80,7 +80,7 @@ export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
             <Link
               to="/mail"
               hash={SYSTEM_EMAIL_ANCHOR}
-              className={`flex h-full w-full items-start gap-2 rounded-lg border border-border bg-background/40 p-2 text-left transition-colors hover:border-primary hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${PRESS}`}
+              className={`flex h-full w-full items-start gap-2 rounded-lg border border-border bg-background/40 p-2 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${PRESS}`}
             >
               <MailGlassIcon size="1.6em" />
               <span className="min-w-0">

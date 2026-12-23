@@ -1,5 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox'
-import { useEffect, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { PresetCards } from './schedule/PresetCards'
@@ -12,15 +12,7 @@ import {
   TriangleAlertGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,17 +28,30 @@ import { toast } from '@/components/ui/toast'
 import { ApiError } from '../lib/apiError'
 import {
   useCreateBackupTarget,
+  useSavedKey,
   useTestBackupTarget,
 } from '../queries/backupTargets'
-import { NasGuide } from './NasGuide'
 import { NasShareField } from './NasShareField'
 import { useQuery } from '@tanstack/react-query'
 import { backupTargetFieldsQueryOptions } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
 import { PROVIDER_LABEL } from './backupTargetProvider'
 import { BackupProviderTile } from './BackupProviderTile'
-import { SftpHostKeyCheck } from './SftpHostKeyCheck'
+import { SavedKeyPicker } from './backups/SavedKeyPicker'
+import {
+  presetBrand,
+  presetForEndpoint,
+  presetStorage,
+} from './backups/targetPresets'
 import type { BackupProvider } from '../types/backupTarget'
+
+// SFTP and share helpers load on demand, to keep the page chunk in budget.
+const NasGuide = lazy(() =>
+  import('./NasGuide').then((m) => ({ default: m.NasGuide })),
+)
+const SftpHostKeyCheck = lazy(() =>
+  import('./SftpHostKeyCheck').then((m) => ({ default: m.SftpHostKeyCheck })),
+)
 
 // Mirrors validateCreateBackupTargetRequest (internal/api/
 // backup_targets.go) so an obviously-invalid submission never round-
@@ -57,9 +62,15 @@ import type { BackupProvider } from '../types/backupTarget'
 // client-side fast feedback only, same reasoning createDatabaseSchema's
 // own comment gives elsewhere: the real request still goes out on
 // submit and the real response is what onSubmit below shows.
+
 // Providers that sign in with no access key of their own.
 function keyless(provider: string): boolean {
   return provider === 'local' || provider === 'share'
+}
+
+// A saved key stands in for the typed pair, so neither field is required.
+function needsNoTypedKey(v: { provider: string; use_connection?: string }) {
+  return keyless(v.provider) || Boolean(v.use_connection)
 }
 
 const createBackupTargetSchema = z
@@ -71,6 +82,7 @@ const createBackupTargetSchema = z
     region: z.string().trim().optional(),
     endpoint: z.string().trim().optional(),
     access_key_id: z.string().trim().optional(),
+    use_connection: z.string().optional(),
     secret_access_key: z.string().optional(),
     auth: z.enum(['password', 'key']),
     incremental_volumes: z.boolean(),
@@ -87,13 +99,13 @@ const createBackupTargetSchema = z
     message: 'Choose a network share',
     path: ['share_id'],
   })
-  .refine((v) => keyless(v.provider) || (v.access_key_id ?? '') !== '', {
+  .refine((v) => needsNoTypedKey(v) || (v.access_key_id ?? '') !== '', {
     message: 'Access key ID is required',
     path: ['access_key_id'],
   })
   .refine(
     (v) =>
-      keyless(v.provider) ||
+      needsNoTypedKey(v) ||
       (v.provider === 'sftp' && v.auth === 'key') ||
       (v.secret_access_key ?? '') !== '',
     {
@@ -146,6 +158,7 @@ const defaultValues: CreateBackupTargetFormValues = {
   endpoint: '',
   access_key_id: '',
   secret_access_key: '',
+  use_connection: '',
   auth: 'password',
   private_key: '',
   private_key_passphrase: '',
@@ -191,6 +204,7 @@ export function CreateBackupTargetDialog() {
   const [open, setOpen] = useState(false)
   const [revealSecret, setRevealSecret] = useState(false)
   const createBackupTarget = useCreateBackupTarget()
+  const formId = useId()
   const testTarget = useTestBackupTarget()
   const { control, register, handleSubmit, formState, reset, setValue, watch } =
     useForm<CreateBackupTargetFormValues>({
@@ -198,6 +212,27 @@ export function CreateBackupTargetDialog() {
       defaultValues,
     })
   const watchedProvider = watch('provider')
+  const keyPreset =
+    watchedProvider === 'aws' || watchedProvider === 'r2'
+      ? watchedProvider
+      : watchedProvider === 'custom'
+        ? presetForEndpoint(watch('endpoint') ?? '')
+        : null
+  const {
+    data: savedKeys,
+    useConnection,
+    setPicked,
+  } = useSavedKey(open && keyPreset ? presetStorage(keyPreset) : null)
+  // A pick made for another storage must not follow a provider or endpoint change.
+  const connection = savedKeys?.candidates.some((c) => c.ref === useConnection)
+    ? useConnection
+    : ''
+  useEffect(() => {
+    setValue('use_connection', connection, {
+      shouldValidate: formState.isSubmitted,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connection])
   const formValues = Object.fromEntries(
     Object.entries(watch()).map(([k, v]) => [
       k,
@@ -208,12 +243,19 @@ export function CreateBackupTargetDialog() {
     Object.entries(formState.errors).map(([k, e]) => [k, e.message]),
   )
 
+  function setField(key: string, value: string) {
+    setValue(key as keyof CreateBackupTargetFormValues, value, {
+      shouldValidate: formState.isSubmitted,
+    })
+  }
+
   function handleOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       reset(defaultValues)
       setRevealSecret(false)
       setShowMore(false)
+      setPicked(null)
       createBackupTarget.reset()
     }
   }
@@ -228,6 +270,7 @@ export function CreateBackupTargetDialog() {
     }
     setValue('host_key', '')
     setValue('host_key_confirmed', false)
+    setPicked(null)
     // Only reacting to the provider field's own value, not to setValue's
     // identity churn on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -294,11 +337,14 @@ export function CreateBackupTargetDialog() {
         values.endpoint?.trim()
           ? { endpoint: values.endpoint.trim() }
           : {}),
-        access_key_id: keyless(values.provider)
+        ...(values.use_connection
+          ? { use_connection: values.use_connection }
+          : {}),
+        access_key_id: needsNoTypedKey(values)
           ? ''
           : (values.access_key_id ?? '').trim(),
         secret_access_key:
-          keyless(values.provider) ||
+          needsNoTypedKey(values) ||
           (values.provider === 'sftp' && values.auth === 'key')
             ? ''
             : (values.secret_access_key ?? ''),
@@ -329,23 +375,30 @@ export function CreateBackupTargetDialog() {
       : null
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>Connect bucket</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+    <>
+      <Button
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
+        Connect bucket
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="md"
+        logo={<UploadGlassIcon className="size-5 text-muted-foreground" />}
+        title="Connect bucket"
+        subtitle={
+          notConfigured
+            ? undefined
+            : 'An S3-compatible bucket to use as a backup destination for managed databases.'
+        }
+      >
         {notConfigured ? (
           <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <UploadGlassIcon className="size-5 text-muted-foreground" />
-                Connect bucket
-              </DialogTitle>
-            </DialogHeader>
-            {/* Same "server configuration gap, not a bad submission"
-                treatment SecretsEditor gives an unconfigured master key:
-                there is nothing a different name/bucket/credential set
-                would fix here, so this replaces the form entirely rather
-                than leaving it open to a retry that would just 501
-                again. */}
+            {/* A server configuration gap: no different submission fixes it,
+                so the form is replaced instead of inviting a retry. */}
             <Alert variant="destructive">
               <AlertTitle>
                 Backup targets are not configured on this server
@@ -356,7 +409,7 @@ export function CreateBackupTargetDialog() {
                 and restart the control plane to enable this.
               </AlertDescription>
             </Alert>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 onClick={() => {
@@ -365,205 +418,185 @@ export function CreateBackupTargetDialog() {
               >
                 Close
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <UploadGlassIcon className="size-5 text-muted-foreground" />
-                Connect bucket
-              </DialogTitle>
-              <DialogDescription>
-                An S3-compatible bucket to use as a backup destination for
-                managed databases.
-              </DialogDescription>
-            </DialogHeader>
-            <form
-              onSubmit={(e) => {
-                void onSubmit(e)
-              }}
-              className="space-y-4"
-            >
-              {descriptors.length === 0 ? (
-                <Alert variant="destructive">
-                  <AlertDescription>
-                    The form fields could not be loaded. Reload the page and try
-                    again.
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <DescriptorFields
-                  fields={descriptors}
-                  values={formValues}
-                  idPrefix="backup-target"
-                  optionalLabel="(optional)"
-                  errors={errorMessages}
-                  onChange={(key, value) => {
-                    setValue(key as keyof CreateBackupTargetFormValues, value, {
-                      shouldValidate: formState.isSubmitted,
-                    })
-                  }}
-                  placeholder={(f) =>
-                    f.key === 'endpoint' && f.id === 's3.endpoint'
-                      ? ENDPOINT_PLACEHOLDER[watchedProvider]
-                      : undefined
-                  }
-                  labelAdornment={(f) =>
-                    f.key === 'endpoint' ? (
-                      <BackupProviderTile
-                        provider={watchedProvider}
-                        endpoint={watch('endpoint')}
-                        label={PROVIDER_LABEL[watchedProvider]}
-                      />
-                    ) : null
-                  }
-                  renderField={(f) => {
-                    // The dialog has one optional region input for every S3 style provider.
-                    if (f.id === 'custom.region') return null
-                    if (f.id === 'provider') {
-                      const isCommon = (
-                        COMMON_PROVIDERS as readonly string[]
-                      ).includes(watchedProvider)
-                      const selectedCard =
-                        showMore || !isCommon ? MORE_PRESET_ID : watchedProvider
-                      return (
-                        <Field key={f.id}>
-                          <FieldLabel htmlFor="backup-target-provider">
-                            {t(f.label_key)}
-                          </FieldLabel>
-                          <PresetCards
-                            ariaLabel={tPreset('providerPresets.label')}
-                            className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
-                            value={selectedCard}
-                            onChange={(id) => {
-                              if (id === MORE_PRESET_ID) {
-                                setShowMore(true)
-                                return
-                              }
-                              setShowMore(false)
-                              setValue('provider', id as BackupProvider)
-                            }}
-                            cards={[
-                              ...COMMON_PROVIDERS.map((id) => ({
-                                id,
-                                label: tPreset(`providerPresets.${id}.label`),
-                                caption: tPreset(
-                                  `providerPresets.${id}.caption`,
-                                ),
-                                icon: (
-                                  <BackupProviderTile
-                                    provider={id}
-                                    label={PROVIDER_LABEL[id]}
-                                  />
-                                ),
-                              })),
-                              {
-                                id: MORE_PRESET_ID,
-                                label: tPreset('providerPresets.more.label'),
-                                caption: tPreset(
-                                  'providerPresets.more.caption',
-                                ),
-                              },
-                            ]}
-                          />
-                          {selectedCard === MORE_PRESET_ID ? (
-                            <Controller
-                              control={control}
-                              name="provider"
-                              render={({ field }) => (
-                                <Select
-                                  value={field.value}
-                                  onValueChange={field.onChange}
-                                >
-                                  <SelectTrigger
-                                    id="backup-target-provider"
-                                    className="w-full"
-                                  >
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {(
-                                      Object.keys(
-                                        PROVIDER_LABEL,
-                                      ) as BackupProvider[]
-                                    ).map((provider) => (
-                                      <SelectItem
-                                        key={provider}
-                                        value={provider}
-                                      >
-                                        <span className="flex items-center gap-2">
-                                          <BackupProviderTile
-                                            provider={provider}
-                                            label={PROVIDER_LABEL[provider]}
-                                          />
-                                          {PROVIDER_LABEL[provider]}
-                                        </span>
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              )}
-                            />
-                          ) : null}
-                        </Field>
-                      )
-                    }
-                    if (f.id === 'share.share_id') {
-                      return (
-                        <NasShareField
-                          key={f.id}
-                          label={t(f.label_key)}
-                          value={watch('share_id') ?? ''}
-                          error={formState.errors.share_id?.message}
+          <form
+            id={formId}
+            onSubmit={(e) => {
+              void onSubmit(e)
+            }}
+            className="space-y-4"
+          >
+            {descriptors.length === 0 ? (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  The form fields could not be loaded. Reload the page and try
+                  again.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <DescriptorFields
+                fields={descriptors}
+                values={formValues}
+                idPrefix="backup-target"
+                optionalLabel="(optional)"
+                errors={errorMessages}
+                onChange={setField}
+                placeholder={(f) =>
+                  f.key === 'endpoint' && f.id === 's3.endpoint'
+                    ? ENDPOINT_PLACEHOLDER[watchedProvider]
+                    : undefined
+                }
+                labelAdornment={(f) =>
+                  f.key === 'endpoint' ? (
+                    <BackupProviderTile
+                      provider={watchedProvider}
+                      endpoint={watch('endpoint')}
+                      label={PROVIDER_LABEL[watchedProvider]}
+                    />
+                  ) : null
+                }
+                renderField={(f) => {
+                  // The dialog has one optional region input for every S3 style provider.
+                  if (f.id === 'custom.region') return null
+                  if (f.id === 'provider') {
+                    const isCommon = (
+                      COMMON_PROVIDERS as readonly string[]
+                    ).includes(watchedProvider)
+                    const selectedCard =
+                      showMore || !isCommon ? MORE_PRESET_ID : watchedProvider
+                    return (
+                      <Field key={f.id}>
+                        <FieldLabel htmlFor="backup-target-provider">
+                          {t(f.label_key)}
+                        </FieldLabel>
+                        <PresetCards
+                          ariaLabel={tPreset('providerPresets.label')}
+                          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                          value={selectedCard}
                           onChange={(id) => {
-                            setValue('share_id', id, {
-                              shouldValidate: formState.isSubmitted,
-                            })
+                            if (id === MORE_PRESET_ID) {
+                              setShowMore(true)
+                              return
+                            }
+                            setShowMore(false)
+                            setValue('provider', id as BackupProvider)
                           }}
+                          cards={[
+                            ...COMMON_PROVIDERS.map((id) => ({
+                              id,
+                              label: tPreset(`providerPresets.${id}.label`),
+                              caption: tPreset(`providerPresets.${id}.caption`),
+                              icon: (
+                                <BackupProviderTile
+                                  provider={id}
+                                  label={PROVIDER_LABEL[id]}
+                                />
+                              ),
+                            })),
+                            {
+                              id: MORE_PRESET_ID,
+                              label: tPreset('providerPresets.more.label'),
+                              caption: tPreset('providerPresets.more.caption'),
+                            },
+                          ]}
                         />
-                      )
-                    }
-                    if (f.id === 'sftp.auth') {
-                      return (
-                        <Field key={f.id}>
-                          <FieldLabel htmlFor="backup-target-auth">
-                            {t(f.label_key)}
-                          </FieldLabel>
+                        {selectedCard === MORE_PRESET_ID ? (
                           <Controller
                             control={control}
-                            name="auth"
+                            name="provider"
                             render={({ field }) => (
                               <Select
                                 value={field.value}
                                 onValueChange={field.onChange}
                               >
                                 <SelectTrigger
-                                  id="backup-target-auth"
+                                  id="backup-target-provider"
                                   className="w-full"
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {(f.options ?? []).map((option) => (
-                                    <SelectItem key={option} value={option}>
-                                      {tb(
-                                        option === 'key'
-                                          ? 'sftpTarget.authKey'
-                                          : 'sftpTarget.authPassword',
-                                      )}
+                                  {(
+                                    Object.keys(
+                                      PROVIDER_LABEL,
+                                    ) as BackupProvider[]
+                                  ).map((provider) => (
+                                    <SelectItem key={provider} value={provider}>
+                                      <span className="flex items-center gap-2">
+                                        <BackupProviderTile
+                                          provider={provider}
+                                          label={PROVIDER_LABEL[provider]}
+                                        />
+                                        {PROVIDER_LABEL[provider]}
+                                      </span>
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
                               </Select>
                             )}
                           />
-                        </Field>
-                      )
-                    }
-                    if (f.id === 'sftp.host_key') {
-                      return (
-                        <div key={f.id} className="space-y-2">
+                        ) : null}
+                      </Field>
+                    )
+                  }
+                  if (f.id === 'share.share_id') {
+                    return (
+                      <NasShareField
+                        key={f.id}
+                        label={t(f.label_key)}
+                        value={watch('share_id') ?? ''}
+                        error={formState.errors.share_id?.message}
+                        onChange={(id) => {
+                          setValue('share_id', id, {
+                            shouldValidate: formState.isSubmitted,
+                          })
+                        }}
+                      />
+                    )
+                  }
+                  if (f.id === 'sftp.auth') {
+                    return (
+                      <Field key={f.id}>
+                        <FieldLabel htmlFor="backup-target-auth">
+                          {t(f.label_key)}
+                        </FieldLabel>
+                        <Controller
+                          control={control}
+                          name="auth"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger
+                                id="backup-target-auth"
+                                className="w-full"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(f.options ?? []).map((option) => (
+                                  <SelectItem key={option} value={option}>
+                                    {tb(
+                                      option === 'key'
+                                        ? 'sftpTarget.authKey'
+                                        : 'sftpTarget.authPassword',
+                                    )}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </Field>
+                    )
+                  }
+                  if (f.id === 'sftp.host_key') {
+                    return (
+                      <div key={f.id} className="space-y-2">
+                        <Suspense fallback={null}>
                           <SftpHostKeyCheck
                             endpoint={watch('endpoint') ?? ''}
                             hostKey={watch('host_key') ?? ''}
@@ -579,97 +612,124 @@ export function CreateBackupTargetDialog() {
                               })
                             }}
                           />
-                          <FieldError errors={[formState.errors.host_key]} />
-                        </div>
-                      )
-                    }
-                    if (f.id === 's3.secret_access_key') {
-                      return (
-                        <Field key={f.id}>
-                          <FieldLabel htmlFor="backup-target-s3-secret_access_key">
-                            {t(f.label_key)}
-                          </FieldLabel>
-                          <div className="relative">
-                            <Input
-                              id="backup-target-s3-secret_access_key"
-                              type={revealSecret ? 'text' : 'password'}
-                              className="pr-9 font-mono"
-                              autoComplete="off"
-                              {...register('secret_access_key')}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRevealSecret((v) => !v)
-                              }}
-                              aria-label={
-                                revealSecret ? 'Hide value' : 'Show value'
-                              }
-                              aria-pressed={revealSecret}
-                              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
-                            >
-                              {revealSecret ? (
-                                <EyeOffGlassIcon className="size-5" />
-                              ) : (
-                                <EyeGlassIcon className="size-5" />
-                              )}
-                            </button>
-                          </div>
-                          <FieldError
-                            errors={[formState.errors.secret_access_key]}
+                        </Suspense>
+                        <FieldError errors={[formState.errors.host_key]} />
+                      </div>
+                    )
+                  }
+                  if (f.id === 's3.access_key_id' && savedKeys && keyPreset) {
+                    return (
+                      <Fragment key={f.id}>
+                        <SavedKeyPicker
+                          data={savedKeys}
+                          brand={presetBrand(keyPreset)}
+                          value={connection}
+                          onChange={setPicked}
+                        />
+                        {connection ? null : (
+                          <DescriptorFields
+                            fields={[f]}
+                            values={formValues}
+                            idPrefix="backup-target"
+                            errors={errorMessages}
+                            onChange={setField}
                           />
-                        </Field>
-                      )
-                    }
-                    return undefined
-                  }}
-                />
-              )}
+                        )}
+                      </Fragment>
+                    )
+                  }
+                  if (f.id === 's3.secret_access_key') {
+                    if (connection) return null
+                    return (
+                      <Field key={f.id}>
+                        <FieldLabel htmlFor="backup-target-s3-secret_access_key">
+                          {t(f.label_key)}
+                        </FieldLabel>
+                        <div className="relative">
+                          <Input
+                            id="backup-target-s3-secret_access_key"
+                            type={revealSecret ? 'text' : 'password'}
+                            className="pr-9 font-mono"
+                            autoComplete="off"
+                            {...register('secret_access_key')}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRevealSecret((v) => !v)
+                            }}
+                            aria-label={
+                              revealSecret ? 'Hide value' : 'Show value'
+                            }
+                            aria-pressed={revealSecret}
+                            className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+                          >
+                            {revealSecret ? (
+                              <EyeOffGlassIcon className="size-5" />
+                            ) : (
+                              <EyeGlassIcon className="size-5" />
+                            )}
+                          </button>
+                        </div>
+                        <FieldError
+                          errors={[formState.errors.secret_access_key]}
+                        />
+                      </Field>
+                    )
+                  }
+                  return undefined
+                }}
+              />
+            )}
 
-              {watchedProvider === 'share' || watchedProvider === 'sftp' ? (
+            {watchedProvider === 'share' || watchedProvider === 'sftp' ? (
+              <Suspense fallback={null}>
                 <NasGuide sftp={watchedProvider === 'sftp'} />
-              ) : null}
+              </Suspense>
+            ) : null}
 
-              {incrementalAllowed ? (
-                <Field orientation="horizontal">
-                  <Controller
-                    control={control}
-                    name="incremental_volumes"
-                    render={({ field }) => (
-                      <Checkbox
-                        id="backup-target-incremental"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    )}
-                  />
-                  <FieldLabel htmlFor="backup-target-incremental">
-                    {t('backupTargetsPage.incremental.createLabel')}
-                  </FieldLabel>
-                </Field>
-              ) : null}
+            {incrementalAllowed ? (
+              <Field orientation="horizontal">
+                <Controller
+                  control={control}
+                  name="incremental_volumes"
+                  render={({ field }) => (
+                    <Checkbox
+                      id="backup-target-incremental"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  )}
+                />
+                <FieldLabel htmlFor="backup-target-incremental">
+                  {t('backupTargetsPage.incremental.createLabel')}
+                </FieldLabel>
+              </Field>
+            ) : null}
 
-              {generalError ? (
-                <Alert variant="destructive">
-                  <TriangleAlertGlassIcon
-                    className="text-tone-warning"
-                    size="1.7em"
-                  />
-                  <AlertDescription>{generalError}</AlertDescription>
-                </Alert>
-              ) : null}
-
-              <DialogFooter>
-                <Button type="submit" disabled={createBackupTarget.isPending}>
-                  {createBackupTarget.isPending
-                    ? 'Connecting...'
-                    : 'Connect bucket'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </>
+            {generalError ? (
+              <Alert variant="destructive">
+                <TriangleAlertGlassIcon
+                  className="text-tone-warning"
+                  size="1.7em"
+                />
+                <AlertDescription>{generalError}</AlertDescription>
+              </Alert>
+            ) : null}
+            <ModalFooter>
+              <Button
+                type="submit"
+                form={formId}
+                disabled={createBackupTarget.isPending}
+              >
+                {createBackupTarget.isPending
+                  ? 'Connecting...'
+                  : 'Connect bucket'}
+              </Button>
+            </ModalFooter>
+          </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

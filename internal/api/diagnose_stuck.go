@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbprovision"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/standalone"
@@ -89,6 +90,9 @@ func (rt *Router) handleDiagnoseStuck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in.Conditions = stuckConditions(conditions)
+	if kind == stuck.KindDatabase {
+		in.Ctx.CrashCause = rt.databaseCrashCause(ctx, name, in.Conditions)
+	}
 	rt.fillStuckNodeAndDisk(ctx, &in, nodeID)
 	writeJSON(w, http.StatusOK, stuck.Explain(in))
 }
@@ -134,6 +138,48 @@ func (rt *Router) fillAppStuckContext(ctx context.Context, in *stuck.Input, app 
 	if c := rt.diagnoseCrashloop(ctx, app); c != nil && c.Firing {
 		in.Ctx.Crashloop = true
 	}
+}
+
+// databaseCrashCause classifies a crashing database from its recorded output, else its condition message.
+func (rt *Router) databaseCrashCause(ctx context.Context, name string, conditions []stuck.Condition) *stuck.CrashCause {
+	for _, c := range conditions {
+		if c.Type != "Ready" || c.Status == "True" || !databaseCrashReason(c.Reason) {
+			continue
+		}
+		var cause *dbprovision.Cause
+		if a, found, err := rt.latestProvision(ctx, name); err == nil && found && a.Failure != nil {
+			cause = a.Failure.Cause
+		}
+		if cause == nil {
+			cause = dbprovision.Classify(c.Message, 0, false)
+		}
+		if cause == nil {
+			return nil
+		}
+		out := &stuck.CrashCause{Kind: cause.Kind, Hint: cause.Hint}
+		if page := crashFixPage(cause.Kind); page != "" && cause.Fix != nil {
+			out.FixLabel, out.FixHref = cause.Fix.Label, "/databases/"+url.PathEscape(name)+"/"+page
+		}
+		return out
+	}
+	return nil
+}
+
+func databaseCrashReason(reason string) bool {
+	return reason == dbprovision.ReasonCrashLoop || reason == "VanishedAfterStart" || reason == "NotAcceptingConnections"
+}
+
+// crashFixPage is the database page where a crash cause can be fixed, "" when there is none.
+func crashFixPage(kind string) string {
+	switch kind {
+	case dbprovision.CauseBadVolume:
+		return "settings?section=backups"
+	case dbprovision.CauseOutOfMemory:
+		return "resources"
+	case dbprovision.CauseBadConfig, dbprovision.CausePortInUse:
+		return "settings"
+	}
+	return ""
 }
 
 func (rt *Router) fillStuckNodeAndDisk(ctx context.Context, in *stuck.Input, nodeID string) {

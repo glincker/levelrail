@@ -1,0 +1,33 @@
+{
+  "variables": {
+    "search": "Buscar variáveis ou projetos",
+    "gapsOnly": "Só lacunas",
+    "gaps_one": "{{count}} lacuna",
+    "gaps_many": "{{count}} lacunas",
+    "gaps_other": "{{count}} lacunas",
+    "unavailable": "Indisponível",
+    "noMatch": "Nada encontrado.",
+    "linkTo": "Link para {{key}}",
+    "secret": "Segredo",
+    "fromOrg": "Organização",
+    "fromProject": "Projeto",
+    "missing": "{{env}}: ausente",
+    "set": "{{env}}: definida",
+    "inherited": "{{env}}: herdada",
+    "addTo": "Adicionar {{key}} em {{env}}",
+    "value": "Valor de {{key}} em {{env}}",
+    "save": "Salvar",
+    "saving": "Salvando",
+    "cancel": "Cancelar"
+  },
+  "sources": {
+    "search": "Buscar provedores",
+    "attentionOnly": "Requer atenção",
+    "attention_one": "{{count}} requer atenção",
+    "attention_many": "{{count}} requerem atenção",
+    "attention_other": "{{count}} requerem atenção",
+    "noMatch": "Nada encontrado.",
+    "connect": "Conectar",
+    "reconnect": "Reconectar"
+  }
+}

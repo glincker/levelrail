@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -506,5 +508,139 @@ func TestHandleDeploySpec_TagsByResolvedCommit(t *testing.T) {
 	}
 	if builder.lastMultiReq.CommitSHA != resolved {
 		t.Errorf("CommitSHA = %q, want the resolved commit %q, not the ref", builder.lastMultiReq.CommitSHA, resolved)
+	}
+}
+
+// A forged switcher header naming a project outside the caller's teams is refused.
+func TestHandleDeploySpec_ForgedScopeProjectIs403(t *testing.T) {
+	builder := &fakeBuilder{tag: "img:sha"}
+	fetch := newFakeFetch("/tmp/checkout", nil)
+	rt, db := newTestRouterWithBuilder(t, builder, fetch)
+
+	loginTestSession(t, rt, db)
+	u := storeUserWithAbilitiesForTest(t, db, "forged@example.com", []string{AbilityRead, AbilityWrite, AbilityDeploy})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", multiDeployBody())
+	req.Header.Set(scopeProjectHeader, "prj_foreign")
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "project is outside your teams") {
+		t.Fatalf("status = %d, want 403 outside your teams; body = %s", rec.Code, rec.Body.String())
+	}
+	if len(fetch.calls) != 0 {
+		t.Fatal("source was fetched for a refused caller")
+	}
+}
+
+// TestHandleDeploySpec_BindMountRefusalStatus checks DeploySpec refusals map to 403 and 400 instead of a generic 500.
+func TestHandleDeploySpec_BindMountRefusalStatus(t *testing.T) {
+	for _, tt := range []struct {
+		err  error
+		want int
+	}{
+		{fmt.Errorf("svc: %w", deploy.ErrBindMountRefused), http.StatusForbidden},
+		{fmt.Errorf("svc: %w: %w", deploy.ErrBindMountPath, errors.New("path /etc is protected")), http.StatusBadRequest},
+	} {
+		builder := &fakeBuilder{tag: "img:sha", multiErr: tt.err}
+		rt, db := newTestRouterWithBuilder(t, builder, newFakeFetch("/tmp/checkout", nil))
+		cookie := loginTestSession(t, rt, db)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", bindMountDeploySpecBody))
+		if rec.Code != tt.want || !strings.Contains(rec.Body.String(), "svc") {
+			t.Errorf("err %v: status = %d body = %s, want %d with the reason", tt.err, rec.Code, rec.Body.String(), tt.want)
+		}
+	}
+}
+
+// namesBuilder reports fixed final names to CheckServices, standing in for compose expansion.
+type namesBuilder struct {
+	*fakeBuilder
+	names []string
+}
+
+func (b *namesBuilder) DeploySpec(ctx context.Context, req deploy.MultiRequest, progress func(string, build.ProgressEvent)) ([]deploy.ServiceOutcome, error) {
+	if req.CheckServices != nil {
+		if err := req.CheckServices(ctx, b.names); err != nil {
+			return nil, fmt.Errorf("deploy: %w: %w", deploy.ErrServicesRefused, err)
+		}
+	}
+	return b.fakeBuilder.DeploySpec(ctx, req, progress)
+}
+
+// TestHandleDeploySpec_ComposeExpandedNamesAreAuthorized checks a name a compose file adds gets the same gate as a declared one.
+func TestHandleDeploySpec_ComposeExpandedNamesAreAuthorized(t *testing.T) {
+	body := `{"repo_url":"https://example.com/r.git","ref":"main","services":{"stack":{"build":{"type":"compose","path":"./docker-compose.yml"}}}}`
+	cases := map[string]struct {
+		names []string
+		want  int
+	}{
+		"denied existing app": {names: []string{"victim"}, want: http.StatusForbidden},
+		"fresh names":         {names: []string{"web-db", "web-cache"}, want: http.StatusCreated},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			fb := &fakeBuilder{tag: "img:sha"}
+			rt, db := newTestRouterWithBuilderAndSecrets(t, &namesBuilder{fakeBuilder: fb, names: tc.names}, newFakeFetch("/tmp/checkout", nil), &fakeSecretSetter{})
+			cookie := bodyRefFixture(t, rt, db)
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploy-spec", body))
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			if tc.want == http.StatusForbidden {
+				if fb.multiCalls != 0 {
+					t.Errorf("multiCalls = %d, want nothing deployed", fb.multiCalls)
+				}
+				svc, err := db.GetDesiredService(context.Background(), "victim")
+				if err != nil || svc.Image != "nginx:1" {
+					t.Errorf("victim = %+v, %v, want untouched", svc, err)
+				}
+			}
+		})
+	}
+}
+
+// TestHandleDeploySpec_FinalNameCheckKeepsInlineSecret checks the final name check does not wipe the value just written.
+func TestHandleDeploySpec_FinalNameCheckKeepsInlineSecret(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	builder := &namesBuilder{fakeBuilder: &fakeBuilder{tag: "img:sha"}, names: []string{"myapp-web"}}
+	rt, db := newTestRouterWithBuilderAndSecrets(t, builder, newFakeFetch("/tmp/checkout", nil), setter)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"repo_url":"https://example.com/org/app.git","ref":"main","services":{"web":{"build":{"type":"dockerfile"},"port":3000,"env":{"API_KEY":{"secret":true,"required":true,"value":"sk-abc"}}}}}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", body))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	wipes := 0
+	for _, n := range setter.deletedNamespaces {
+		if n == "myapp-web" {
+			wipes++
+		}
+	}
+	if wipes != 1 {
+		t.Errorf("namespace myapp-web wiped %d times, want only the admit before the write: %v", wipes, setter.deletedNamespaces)
+	}
+}
+
+// TestHandleDeploySpec_SecretFileOnlyClearsLeftoverOnce checks a spec with a secret file but no inline value still wipes a stale namespace, once.
+func TestHandleDeploySpec_SecretFileOnlyClearsLeftoverOnce(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithBuilderAndSecrets(t, &fakeBuilder{tag: "img:sha"}, newFakeFetch("/tmp/checkout", nil), setter)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"repo_url":"https://example.com/org/app.git","ref":"main","services":{"web":{"build":{"type":"dockerfile"},"port":3000,"files":[{"path":"/etc/k.pem","content":"x","secret":true}]}}}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", body))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	wipes := 0
+	for _, n := range setter.deletedNamespaces {
+		if n == "myapp-web" {
+			wipes++
+		}
+	}
+	if wipes != 1 {
+		t.Errorf("namespace myapp-web wiped %d times, want 1: %v", wipes, setter.deletedNamespaces)
 	}
 }

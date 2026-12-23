@@ -123,6 +123,9 @@ func buildRunnerQuery(db *store.DB) func(ctx context.Context, app string) build.
 			}
 		}
 		q.TargetArch = targetArch(ctx, db, app)
+		if svc, err := db.GetDesiredService(ctx, app); err == nil && svc != nil {
+			q.TargetNode, q.TargetLocal = svc.NodeID, svc.NodeID == ""
+		}
 		return q
 	}
 }
@@ -134,7 +137,7 @@ func targetArch(ctx context.Context, db *store.DB, app string) string {
 		return ""
 	}
 	if svc.NodeID == "" {
-		return build.HostPlatform()
+		return build.ContainerPlatform(build.HostPlatform())
 	}
 	n, err := db.GetNode(ctx, svc.NodeID)
 	if err != nil || n.AgentOS == "" || n.AgentArch == "" {

@@ -93,3 +93,11 @@ func TestHostDevicesHidden(t *testing.T) {
 		}
 	}
 }
+
+func TestHasContainerMarker(t *testing.T) {
+	for marker, want := range map[string]bool{"": false, "/.dockerenv": true, "/run/.containerenv": true, "/run/other": false} {
+		if got := hasContainerMarker(func(p string) bool { return p == marker }); got != want {
+			t.Errorf("marker %q: got %v, want %v", marker, got, want)
+		}
+	}
+}

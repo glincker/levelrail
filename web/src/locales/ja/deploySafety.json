@@ -124,7 +124,6 @@
     "rollbackConfirm": "ロールバック",
     "rollbackPending": "ロールバック中",
     "rollbackToast": "ロールバックを開始しました。",
-    "rollbackError": "ロールバックできませんでした。",
     "noTarget": "ロールバック先として保持されている以前のリリースは、まだありません。"
   },
   "targets": {
@@ -204,5 +203,19 @@
     "regenerate": "もう一度要約",
     "generating": "要約しています",
     "requestFailed": "要約のリクエストに失敗しました。もう一度お試しください。"
+  },
+  "rollbackOffer": {
+    "button": "{{ref}} にロールバック",
+    "title": "このアプリをロールバックしますか?",
+    "description": "最新のデプロイ後に状態が赤になりました。最後に正常だったリリースへ戻します。",
+    "consequence": "アプリは {{ref}} を再デプロイします。失敗したリリースはデプロイ履歴に残ります。",
+    "confirm": "ロールバック",
+    "pending": "ロールバック中"
+  },
+  "rollbackConfirm": {
+    "title": "{{ref}} にロールバックしますか?",
+    "description": "アプリはこの以前のリリースを再デプロイします。",
+    "consequence": "アプリは {{ref}} を再デプロイします。それ以降のリリースはデプロイ履歴に残ります。",
+    "confirm": "ロールバック"
   }
 }

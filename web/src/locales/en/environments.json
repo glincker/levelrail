@@ -151,7 +151,8 @@
       "action": {
         "add": "Add",
         "overwrite": "Overwrite",
-        "skip": "Skip"
+        "skip": "Skip",
+        "declared": "Declared, no value"
       },
       "secretKept": "Secret, stays sealed",
       "overwrite": "Overwrite keys that already exist",
@@ -161,7 +162,16 @@
       "done": "Copied {{count}} keys to {{name}}."
     },
     "selectRow": "Select {{key}}",
-    "copySelected": "Copy {{count}} selected to {{name}}"
+    "copySelected": "Copy {{count}} selected to {{name}}",
+    "services": {
+      "title": "Services",
+      "none": "No services in either environment.",
+      "onlyIn": "Only in {{name}}",
+      "image": "Image",
+      "replicas": "Replicas",
+      "envKeys": "{{count}} env keys",
+      "inSync": "In sync"
+    }
   },
   "promoteSbom": {
     "link": "Download the SBOM of this image"

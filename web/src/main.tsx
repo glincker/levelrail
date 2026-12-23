@@ -45,6 +45,8 @@ import {
   primeShellCache,
   resetShellCache,
 } from './queries/shell'
+import { DEFAULT_GC_MS, DEFAULT_STALE_MS } from './lib/queryStale'
+import { setupStatusQueryOptions } from './queries/auth'
 import { installApiGate } from './lib/apiGate'
 import { installPageBundle } from './lib/pageBundle'
 import { installShellLive } from './lib/shellLive'
@@ -70,6 +72,11 @@ function endSession(): void {
 
 registerSessionEnd(endSession)
 
+// DEV only: scenario fetch and toolbar, installed before the first request.
+if (import.meta.env.DEV) {
+  await import('./dev/install').then((m) => m.installDev())
+}
+
 const apiGate = installApiGate()
 // Outside the gate: a bundled background read never waits in its queue.
 installShellLive()
@@ -93,8 +100,8 @@ const queryClient = new QueryClient({
   // staleTime dedupes mounts of the same key; polling hooks keep their own intervals (paused when hidden).
   defaultOptions: {
     queries: {
-      staleTime: 10_000,
-      gcTime: 5 * 60_000,
+      staleTime: DEFAULT_STALE_MS,
+      gcTime: DEFAULT_GC_MS,
       retry: shouldRetryQuery,
       retryDelay: retryDelayForQuery,
     },
@@ -195,7 +202,6 @@ void import('./i18n').then(async ({ default: i18n, NAMESPACES }) => {
 
   async function mount(auth: BootAuth): Promise<void> {
     if (auth.needsSetup !== undefined) {
-      const { setupStatusQueryOptions } = await import('./queries/auth')
       queryClient.setQueryData(setupStatusQueryOptions().queryKey, {
         needs_setup: auth.needsSetup,
       })

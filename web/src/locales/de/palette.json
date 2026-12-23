@@ -34,7 +34,8 @@
     "Ask": "Nicht gefunden?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Braucht Aufmerksamkeit"
+    "Problems": "Braucht Aufmerksamkeit",
+    "Best": "Seiten und Einstellungen"
   },
   "kind": {
     "app": "Apps",
@@ -135,6 +136,9 @@
       "nav-backups": "Backup-Zeitpläne und Wiederherstellungspunkte für Ihre Daten.",
       "nav-launch": "Öffnen Sie Ihre Apps mit einem Tippen.",
       "nav-assets": "Laden Sie Dateien in Ihren eigenen Bucket hoch, kopieren Sie URLs und sehen Sie, was es kostet.",
+      "nav-homelab": "Server, NAS, Netzwerk und Backups zu Hause, Probleme zuerst.",
+      "nav-server-links": "Zwei Server verknüpfen, Wortfolge bestätigen, Sichtbarkeit wählen.",
+      "nav-nas": "NAS-Laufwerkszustand, Freigaben und Backups.",
       "nav-pages": "Statische Websites veröffentlichen: Ordner ablegen, zurückrollen, Domains und Routen setzen.",
       "nav-domains": "Domains, Zertifikate und Routing für Ihre Apps.",
       "nav-dns": "DNS-Zonen und -Einträge.",
@@ -154,6 +158,7 @@
       "nav-usage": "Ressourcennutzung und Kosten pro App.",
       "nav-costs": "Ausgaben im Zeitverlauf erkunden.",
       "nav-approvals": "Deployments, die auf Freigabe warten.",
+      "nav-query": "Logs, Zugriffsanfragen und DNS-Abfragen durchsuchen.",
       "nav-help": "Dokumentation, Tastenkürzel und Support.",
       "nav-templates": "Katalog fertiger Dienste, die Sie mit wenigen Klicks deployen können.",
       "nav-variables": "Wo gemeinsame Variablen liegen: Organisationen, Projekte und Apps, mit Anzahlen.",
@@ -166,6 +171,7 @@
       "nav-storage": "Speicherbelegung Ihrer Nodes: Images, Container, Volumes und Build-Cache, mit Bereinigung.",
       "nav-resources": "Jede Ressource Ihrer Instanz in einer Liste.",
       "nav-fleet": "Apps auf riskante Einstellungen prüfen und die Startreihenfolge sehen.",
+      "nav-fleet-map": "Apps und Datenbanken aller Projekte auf allen Servern und Clouds, auf einer Karte.",
       "nav-sandboxes": "Kurzlebige Kopien einer App oder Umgebung auf einem Git-Ref.",
       "nav-oncall": "Wer gerade Bereitschaft hat, Rotationen und Vertretungen.",
       "nav-resource-advisor": "Vorschläge zur richtigen Dimensionierung von CPU und Arbeitsspeicher.",
@@ -234,7 +240,8 @@
       "nav-hubs-cloudflare-activity": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-registrar": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "settings-trusted-cas": "Verwalten Sie die Stamm-CA-Zertifikate, denen dieser Server vertraut.",
-      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen."
+      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen.",
+      "action-account-recovery": "Prüfe und behebe deine Wege zurück, falls du je ausgesperrt wirst."
     },
     "logs": "Logs",
     "deploys": "Deploys",
@@ -358,8 +365,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Canvas-Karte"
+    },
+    "canvasPan": "Karte verschieben",
+    "canvasZoom": "Hinein- oder herauszoomen",
+    "canvasOpen": "Fokussierte Karte öffnen",
+    "canvasClose": "Offenes Panel schließen",
+    "canvasLock": "Bearbeiten sperren oder entsperren",
+    "canvasNudge": "Fokussierte Karte verschieben (Shift für mehr)",
+    "canvasFind": "Knoten suchen",
+    "keyArrows": "Pfeiltasten"
   },
   "viewMode": {
     "canvas": "Im Canvas-Modus ansehen",
@@ -368,6 +384,7 @@
   "pageActions": {
     "restart": "Restart {{name}}",
     "redeploy": "Redeploy {{name}}",
+    "rollback": "{{name}} zurücksetzen",
     "addDomain": "Add a domain to {{name}}",
     "backupNow": "Back up {{name}} now",
     "openConsole": "Open the console of {{name}}",
@@ -382,5 +399,85 @@
     "open": "Öffnen",
     "restart": "App neu starten",
     "keywords": "Problem Fehler Warnung beheben"
+  },
+  "nodeActions": {
+    "restart": "{{name}} neu starten",
+    "redeploy": "{{name}} neu bereitstellen",
+    "logs": "Logs von {{name}} öffnen",
+    "copyUrl": "URL von {{name}} kopieren",
+    "classic": "{{name}} in Classic öffnen",
+    "copied": "URL kopiert."
+  },
+  "cloud": {
+    "keywords": "cloud anbieter provider hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Cloud-Anbieter verbinden",
+    "addServer": "Server hinzufügen",
+    "addServerKeywords": "neu node erstellen vps",
+    "budget": "Ausgabenbudget",
+    "budgetKeywords": "kosten limit geld ausgaben",
+    "installPlugin": "Plugin installieren",
+    "pluginKeywords": "marktplatz erweiterung hinzufügen",
+    "pluginLocked": "Plugins in den Beta-Funktionen aktivieren",
+    "builtin": "Cloud-Anbieter",
+    "installed": "Cloud-Anbieter-Plugin, installiert",
+    "installable": "Cloud-Anbieter-Plugin, über den Marktplatz installieren",
+    "providerKeywords": "cloud anbieter provider server vps"
+  },
+  "crumb": {
+    "root": "Einstellungen",
+    "area": "Einstellungen › {{area}}"
+  },
+  "fallback": {
+    "docs": "Doku nach \"{{term}}\" durchsuchen",
+    "settings": "Alle Einstellungen ansehen"
+  },
+  "fields": {
+    "password": {
+      "label": "Passwort",
+      "keywords": "kennwort ändern zurücksetzen anmelden"
+    },
+    "passkeys": {
+      "label": "Passkeys",
+      "keywords": "passkey webauthn sicherheitsschlüssel"
+    },
+    "two-factor": {
+      "label": "Zwei-Faktor-Anmeldung",
+      "keywords": "2fa mfa otp totp authenticator"
+    },
+    "sessions": {
+      "label": "Angemeldete Sitzungen",
+      "keywords": "geräte abmelden"
+    },
+    "theme": {
+      "label": "Design und Farben",
+      "keywords": "dunkel hell modus farbe"
+    },
+    "text-size": {
+      "label": "Textgröße und Schrift",
+      "keywords": "schriftgröße größer kleiner"
+    },
+    "invite": {
+      "label": "Benutzer einladen",
+      "keywords": "mitglied hinzufügen"
+    },
+    "auto-updates": {
+      "label": "Automatische Updates",
+      "keywords": "aktualisierung upgrade"
+    },
+    "volumes": {
+      "label": "Ungenutzte Volumes",
+      "keywords": "verwaiste volumes aufräumen speicher"
+    },
+    "secrets": {
+      "label": "Verschlüsselungsschlüssel",
+      "keywords": "geheimnisse hauptschlüssel"
+    },
+    "areas": {
+      "account": "Konto",
+      "appearance": "Darstellung",
+      "users": "Benutzer",
+      "updates": "Updates",
+      "general": "Allgemein"
+    }
   }
 }

@@ -67,7 +67,6 @@
     "rerunOf": "{{id}}の再試行",
     "rerunOfLabel": "このデプロイが再実行した{{id}}のログを開く",
     "current": "現在",
-    "rollbackBadge": "ロールバック",
     "outcomeFailed": "配信されていません",
     "rollBack": "ロールバック",
     "selectToCompare": "比較用に選択",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "前のコンテナインスタンスが終了しました",
-    "copyLineAria": "このログ行をコピー",
     "copyLine": "行をコピー",
     "copied": "コピーしました",
     "lineCopied": "行をコピーしました",
@@ -290,7 +288,8 @@
         "browser": "ブラウザ"
       }
     },
-    "noTraffic": "トラフィックなし"
+    "noTraffic": "トラフィックなし",
+    "moreActions": "その他の操作"
   },
   "appAnalysis": {
     "confidence": "確信度: {{level}}",
@@ -367,7 +366,6 @@
     "restartConfirm": "再起動",
     "stopTitle": "{{name}}を停止しますか?",
     "stopDescription": "再び開始するまで、アプリはトラフィックの配信を停止します。",
-    "stopConsequence": "設定、環境変数、ドメインは保持されます。",
     "stopConfirm": "停止",
     "rollbackTitle": "{{name}}をロールバックしますか?",
     "rollbackDescription": "前のリリース({{image}})を再デプロイします。",
@@ -520,6 +518,9 @@
         "storage": "概要",
         "assets": "アセット",
         "networkShares": "ネットワーク共有",
+        "homelab": "Homelab",
+        "serverLinks": "サーバー連携",
+        "nas": "NAS",
         "domains": "ドメイン",
         "dns": "DNS",
         "mail": "メール",
@@ -674,6 +675,9 @@
       "registry": "レジストリ",
       "registry-credentials": "認証情報",
       "network-shares": "ネットワーク共有",
+      "homelab": "Homelab",
+      "server-links": "サーバー連携",
+      "nas": "NAS",
       "node-providers": "クラウドプロバイダー",
       "iam-policies": "IAMポリシー",
       "models": "AIモデル",
@@ -681,6 +685,7 @@
       "approvals": "デプロイ承認",
       "inbox": "受信トレイ",
       "alerts": "アラート",
+      "query": "クエリ",
       "assistant": "AIアシスタント",
       "settings": "設定",
       "help": "ヘルプ",
@@ -693,6 +698,7 @@
       "usage": "使用量とコスト",
       "resources": "リソース",
       "fleet": "フリート",
+      "fleet-map": "フリートマップ",
       "oncall": "オンコール",
       "security": "セキュリティ",
       "console": "コンソール",
@@ -745,7 +751,9 @@
       "dockerDown": "Dockerに接続できません。デプロイと再起動は失敗します。",
       "viewNode": "ノードを表示",
       "diskFull": "ディスクがほぼ満杯です。",
-      "diskFullDetail": "ディスクがほぼ満杯です。{{detail}}。"
+      "diskFullDetail": "ディスクがほぼ満杯です。{{detail}}。",
+      "more_other": "ほか {{count}} 件",
+      "fewer": "閉じる"
     },
     "notifications": {
       "title": "通知",
@@ -937,9 +945,7 @@
     "signInTitle": "サインイン",
     "signInHint": "続行するには認証情報を入力してください。",
     "setupTitle": "管理者アカウントを設定",
-    "setupHint": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。",
-    "signInTab": "サインイン",
-    "setupTab": "管理者アカウントを設定"
+    "setupHint": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。"
   },
   "localMode": {
     "title": "このコンピューターで動作中",
@@ -977,7 +983,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "サインイン",
       "eyebrowSetup": "初回実行",
       "titleSignIn": "サインイン",
       "titleSetup": "管理者アカウントを設定",
@@ -1011,7 +1016,6 @@
       "ssoContinue": "SSOで続行",
       "ssoCheck": "続行",
       "ssoContinueWith": "SSO({{name}})で続行",
-      "ssoRouted": "お使いの組織は{{provider}}経由でサインインします。",
       "ssoNoRoute": "そのメールアドレスにはシングルサインオンが設定されていません。パスワードまたは他の方法でサインインしてください。"
     },
     "banner": {
@@ -1311,6 +1315,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "新規プロジェクト",
+      "title": "新規プロジェクト",
+      "description": "関連するアプリとデータベースをまとめる名前です。整理のためだけで、実行方法は変わりません。",
+      "nameLabel": "名前",
+      "namePlaceholder": "例: my-saas",
+      "submit": "プロジェクトを作成",
+      "pending": "作成中...",
+      "created": "プロジェクト「{{name}}」を作成しました。"
     }
   },
   "apiError": {
@@ -1723,6 +1737,8 @@
       "agentConnect": "エージェント接続",
       "aiUsage": "AIの使用量",
       "appAnalysis": "アプリ分析",
+      "databaseParams": "データベースのパラメータ",
+      "databaseServices": "データベースのサービス",
       "vitalsRoutes": "ルート別のWeb Vitals",
       "cleanupHistory": "クリーンアップ履歴",
       "engineStats": "データベースエンジンの統計",
@@ -1913,5 +1929,46 @@
       "drift": "未解決のドリフト: {{count}}"
     },
     "loadError": "ハブの状態を読み込めませんでした。一覧のみ表示しています。"
+  },
+  "loader": {
+    "label": "読み込み中"
+  },
+  "forceAction": {
+    "disconnect": "それでも切断",
+    "delete": "それでも削除",
+    "disconnectTitle": "{{name}} はまだ使用中です"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone または iPad",
+      "android": "Android",
+      "unknown": "不明なデバイス"
+    },
+    "arch": {
+      "appleSilicon": "Apple シリコン",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}、{{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "使用中のコンピューターを選択"
+  },
+  "spendBudgetDelete": {
+    "action": "上限を削除",
+    "title": "この予算を削除しますか?",
+    "description": "{{budget}}: 月間上限 {{amount}} が削除されます。既存のサーバーは稼働を続けます。",
+    "confirm": "予算を削除",
+    "pending": "削除中",
+    "done": "予算を削除しました。"
+  },
+  "clipboard": {
+    "copied": "コピーしました",
+    "failed": "コピーできませんでした。下のテキストを選択してください。"
   }
 }

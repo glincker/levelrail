@@ -38,4 +38,25 @@ describe('DomainTLSCertControl', () => {
     expect(screen.getByLabelText('Certificate (PEM)')).toBeInTheDocument()
     expect(screen.getByLabelText('Private key (PEM)')).toBeInTheDocument()
   })
+
+  it('shows the Automatic TLS badge only when the platform issues the certificate', async () => {
+    stubFetch({
+      'GET /api/v1/apps/web/domains/app.example.com/tls-cert': () =>
+        jsonResponse({ domain: 'app.example.com', enabled: false }),
+    })
+    const first = renderWithProviders(
+      <DomainTLSCertControl appName="web" domain="app.example.com" />,
+    )
+    expect(await screen.findByText('Automatic TLS')).toBeInTheDocument()
+    first.unmount()
+    renderWithProviders(
+      <DomainTLSCertControl
+        appName="web"
+        domain="app.example.com"
+        autoIssued={false}
+      />,
+    )
+    await screen.findByRole('button', { name: 'Add certificate' })
+    expect(screen.queryByText('Automatic TLS')).not.toBeInTheDocument()
+  })
 })

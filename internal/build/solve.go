@@ -55,6 +55,9 @@ func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.
 	if req.Target != "" {
 		attrs["target"] = req.Target
 	}
+	if req.Platform != "" {
+		attrs["platform"] = req.Platform
+	}
 	if req.NoCache {
 		attrs["no-cache"] = ""
 	}

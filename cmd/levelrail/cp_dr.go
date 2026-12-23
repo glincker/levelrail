@@ -37,7 +37,8 @@ func setupControlPlaneDR(ctx context.Context, logger *slog.Logger, db *store.DB,
 		return err == nil && fp != "" && fp == secretsManager.MasterFingerprint()
 	}
 	resticKeys := func() ([]byte, error) { return resticRepositoryPasswords(ctx, db, secretsManager) }
-	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv, resticKeys))
+	caKey := func() ([]byte, error) { return readAgentCAKey(ctx, secretsManager, dataDir) }
+	router.SetControlPlaneDR(svc, escrowMaterialReader(masterKeyFilePath, dataDir, os.Getenv, resticKeys, caKey))
 	go svc.Run(ctx)
 	if rs := router.RuntimeSettings(); rs != nil {
 		svc.Standby = &cpbackup.Standby{Svc: svc, DBPath: filepath.Join(dataDir, storeFilename), Config: func(ctx context.Context) cpbackup.StandbyConfig {
@@ -85,18 +86,27 @@ func drillIdentities(logger *slog.Logger) []age.Identity {
 }
 
 // After rotating an env-sourced key, update the env value before building a new escrow bundle.
-func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string) string, resticKeys func() ([]byte, error)) api.EscrowMaterialReader {
+// agentCAKey reads the sealed CA key; nil reads only the plain key file.
+func escrowMaterialReader(masterKeyFilePath, dataDir string, getenv func(string) string, resticKeys, agentCAKey func() ([]byte, error)) api.EscrowMaterialReader {
+	if agentCAKey == nil {
+		agentCAKey = func() ([]byte, error) { return readAgentCAKey(context.Background(), nil, dataDir) }
+	}
 	return func() (cpbackup.EscrowMaterial, error) {
 		key, err := readMasterKey(masterKeyFilePath, getenv)
 		if err != nil {
 			return cpbackup.EscrowMaterial{}, err
 		}
 		files := map[string]string{}
-		for _, name := range []string{agentCACertFilename, agentCAKeyFilename} {
-			data, err := os.ReadFile(filepath.Join(dataDir, name)) //nolint:gosec // fixed file names in the operator data dir
-			if err == nil {
-				files[name] = string(data)
-			}
+		if data, err := os.ReadFile(filepath.Join(dataDir, agentCACertFilename)); err == nil { //nolint:gosec // fixed file name in the operator data dir
+			files[agentCACertFilename] = string(data)
+		}
+		// Restored as the plain file; the next boot seals it again.
+		caKey, err := agentCAKey()
+		if err != nil {
+			return cpbackup.EscrowMaterial{}, fmt.Errorf("read agent CA key: %w", err)
+		}
+		if len(caKey) > 0 {
+			files[agentCAKeyFilename] = string(caKey)
 		}
 		// Without the data backup key, losing this host strands every sealed app backup.
 		lookup := func(k string) (string, bool) { v := getenv(k); return v, v != "" }

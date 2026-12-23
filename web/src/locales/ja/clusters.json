@@ -7,7 +7,11 @@
     "description": "クラスターを接続するには、ランタイム設定 k8s.clusters_enabled を有効にしてください。"
   },
   "empty": {
-    "description": "接続済みのクラスターはまだありません。下から追加してください。"
+    "title": "最初のクラスターを接続",
+    "description": "EKS、GKE、AKS、k3s、または任意の Kubernetes クラスターを接続して、ワークロードをデプロイして監視します。",
+    "learn": "詳しく見る",
+    "sceneLabel": "接続できるクラスターの種類",
+    "riderLabel": "{{brand}} を接続"
   },
   "privateApiBlocked": "プライベートおよびループバックのAPIアドレスはブロックされています。クラスターが自社ネットワーク内にある場合は、ランタイム設定 k8s.allow_private_api で許可してください。",
   "adminWarning": "この認証情報はクラスター管理者です。ネームスペースに限定したサービスアカウントを推奨します。",
@@ -63,11 +67,14 @@
     "untested": "未テスト"
   },
   "list": {
-    "toggle": "{{name}} のノードとネームスペースを表示"
+    "toggle": "{{name}} のノードとネームスペースを表示",
+    "checked": "確認日時 {{when}}",
+    "neverChecked": "未確認",
+    "healthLabel": "{{name}}: {{status}}"
   },
   "actions": {
-    "test": "テスト",
-    "testing": "テスト中",
+    "test": "今すぐ確認",
+    "testing": "確認中",
     "disconnect": "切断",
     "disconnectNamed": "{{name}} を切断"
   },
@@ -475,5 +482,17 @@
         "other": "Relay error: {{class}}"
       }
     }
-  }
+  },
+  "wizard": {
+    "open": "クラスターを接続",
+    "title": "クラスターを接続",
+    "close": "閉じる",
+    "phase": {
+      "choose": "接続先",
+      "prepare": "詳細",
+      "review": "確認",
+      "connect": "完了"
+    }
+  },
+  "retry": "再試行"
 }

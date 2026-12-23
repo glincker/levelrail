@@ -337,19 +337,7 @@ func TestRetryFailingTwiceThenSucceedingGivesThreeLinkedAttemptsAndOneNotificati
 	if links != 2 {
 		t.Fatalf("linked retries = %d, want 2", links)
 	}
-	// Success is announced from the rollout result, so stand in for the reconciler seeing it serve.
-	var okImage string
-	for _, a := range webhook {
-		if a.Status == store.DeployAttemptStatusSucceeded {
-			okImage = a.Image
-		}
-	}
-	if err := db.RecordRollout(ctx, "web", okImage, store.RolloutStateServing, ""); err != nil {
-		t.Fatal(err)
-	}
-	for end := time.Now().Add(5 * time.Second); len(notifier.snapshot()) == 0 && time.Now().Before(end); {
-		time.Sleep(20 * time.Millisecond)
-	}
+	waitForRollout(t, db, "web")
 	time.Sleep(200 * time.Millisecond)
 	calls := notifier.snapshot()
 	if len(calls) != 1 || !calls[0].ev.Succeeded {

@@ -44,6 +44,7 @@ import { StepUpDialog } from '../env/StepUpDialog'
 import { MailMailboxSheet } from './MailMailboxSheet'
 import { MailSecretReveal } from './MailSecretReveal'
 import { avatarInitials, avatarTone } from './mailAvatar'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type Filter = 'all' | 'active' | 'suspended'
 
@@ -354,6 +355,7 @@ export function MailMailboxes({ domains, adding, onAdding }: Props) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-mono text-sm">
+                        <ClipReveal text={m.address} />
                         {m.address}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">

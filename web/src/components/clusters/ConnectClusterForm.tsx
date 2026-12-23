@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
+import { WizardShell } from '@/components/addNode/WizardShell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -27,13 +28,27 @@ type Mode = ConnectMode
 
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
+const MODE_BRAND: Record<Mode, string> = {
+  token: 'kubernetes',
+  kubeconfig: 'kubernetes',
+  eks: 'amazon-eks',
+  gke: 'google-cloud',
+  aks: 'azure-aks',
+  agent: 'kubernetes',
+}
+
 export function ConnectClusterForm({
   existing,
   startWithGuide = false,
-}: Readonly<{ existing: readonly string[]; startWithGuide?: boolean }>) {
+  initialMode = 'token',
+}: Readonly<{
+  existing: readonly string[]
+  startWithGuide?: boolean
+  initialMode?: Mode
+}>) {
   const { t } = useTranslation('clusters')
   const connect = useConnectCluster()
-  const [mode, setMode] = useState<Mode>('token')
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [name, setName] = useState('')
   const [nameTouched, setNameTouched] = useState(false)
   const [server, setServer] = useState('')
@@ -103,15 +118,40 @@ export function ConnectClusterForm({
   const adminRefused = /cluster-admin/i.test(errorText)
   const blocked = !adminRefused && /refused|unusable/i.test(errorText)
 
+  const phases = {
+    choose: t('wizard.phase.choose'),
+    prepare: t('wizard.phase.prepare'),
+    review: t('wizard.phase.review'),
+    connect: t('wizard.phase.connect'),
+  }
+  const shell = (body: ReactNode) => (
+    <WizardShell
+      phase={
+        showGuide
+          ? 'choose'
+          : connected
+            ? 'connect'
+            : connect.isPending
+              ? 'review'
+              : 'prepare'
+      }
+      brand={showGuide ? null : MODE_BRAND[mode]}
+      title={t('wizard.title')}
+      phases={phases}
+    >
+      {body}
+    </WizardShell>
+  )
+
   if (showGuide) {
-    return (
+    return shell(
       <ConnectGuide
         onPick={(picked) => {
           setMode(picked)
           setConnected(null)
           setShowGuide(false)
         }}
-      />
+      />,
     )
   }
 
@@ -152,13 +192,14 @@ export function ConnectClusterForm({
     />
   ) : null
 
-  const frame = (form: ReactNode) => (
-    <div className="flex flex-col gap-3">
-      {next}
-      <ConnectPathGuide mode={mode} />
-      {form}
-    </div>
-  )
+  const frame = (form: ReactNode) =>
+    shell(
+      <div className="flex flex-col gap-3">
+        {next}
+        <ConnectPathGuide mode={mode} />
+        {form}
+      </div>,
+    )
 
   if (mode === 'eks') {
     return frame(
@@ -200,7 +241,7 @@ export function ConnectClusterForm({
     <form
       onSubmit={submit}
       aria-label={t('connect.title')}
-      className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3"
+      className="flex flex-col gap-3 rounded-(--glinr-radius-card) bg-card p-3 shadow-(--glinr-elev-1)"
     >
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto text-sm font-semibold">{t('connect.title')}</h2>

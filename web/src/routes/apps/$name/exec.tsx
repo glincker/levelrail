@@ -1,13 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { AppTerminal } from '../../../components/AppTerminal'
-import { ExecPanel } from '../../../components/ExecPanel'
-import { RunCommandCard } from '../../../components/RunCommandCard'
-import { ExecAccessCard } from '../../../components/ExecAccessCard'
-import {
-  execAccessQueryOptions,
-  useExecAccess,
-} from '../../../queries/execAccess'
-import { DemoGate } from '../../../components/demo/DemoUnavailable'
+import { ExecTab } from '../../../components/apps/tabs/ExecTab'
+import { execAccessQueryOptions } from '../../../queries/execAccess'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -31,19 +24,7 @@ export const Route = createFileRoute('/apps/$name/exec')({
 
 function ExecSection() {
   const { name } = Route.useParams()
-  const execAccess = useExecAccess(name)
-  const enabled = execAccess.data.enabled
-
-  return (
-    <DemoGate reason="terminal">
-      <div className="space-y-4">
-        <ExecAccessCard appName={name} />
-        <AppTerminal name={name} execEnabled={enabled} />
-        <ExecPanel name={name} execEnabled={enabled} />
-        <RunCommandCard name={name} />
-      </div>
-    </DemoGate>
-  )
+  return <ExecTab name={name} />
 }
 
 // Route-level fallback for the loader's pending phase, one skeleton per

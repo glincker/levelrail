@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
 const base = 'relative overflow-hidden rounded-md bg-muted'
@@ -23,18 +24,16 @@ export function SkeletonLine({
 
 export function SkeletonTile({ className }: { className?: string }) {
   return (
-    <div
+    <Card
+      size="sm"
       data-testid="skeleton-tile"
       aria-hidden="true"
-      className={cn(
-        'flex flex-col gap-3 rounded-xl border border-border bg-card p-4',
-        className,
-      )}
+      className={cn('px-4', className)}
     >
       <SkeletonLine width="40%" />
       <SkeletonLine width="60%" className="h-6" />
       <SkeletonLine width="100%" className="h-8" />
-    </div>
+    </Card>
   )
 }
 

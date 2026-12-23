@@ -27,7 +27,7 @@ func (rt *Router) handleListProjectDatabases(w http.ResponseWriter, r *http.Requ
 // project filter set, so both lists reuse the global list handlers.
 func (rt *Router) projectListRequest(w http.ResponseWriter, r *http.Request) (*http.Request, bool) {
 	id := r.PathValue("id")
-	if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
+	if _, err := rt.requestProject(r, id); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return nil, false
 	} else if err != nil {

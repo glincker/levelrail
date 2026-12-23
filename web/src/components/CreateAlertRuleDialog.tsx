@@ -1,6 +1,6 @@
 // spec: 203d9f11dd8a
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -117,11 +117,16 @@ const DEFAULT_NODE_MEMORY_THRESHOLD_GIB = 4
 export function CreateAlertRuleDialog({
   appName,
   volumes,
+  prefill,
+  onClose,
 }: {
   appName: string
   volumes?: AppVolume[]
+  /** Opens the dialog at once with these values, e.g. from a query result. */
+  prefill?: Partial<AlertRuleFormInput>
+  onClose?: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(prefill !== undefined)
   const createRule = useCreateAlertRule(appName)
   const channelsQuery = useNotificationChannelsOptional()
   const channels = channelsQuery.data ?? []
@@ -145,9 +150,16 @@ export function CreateAlertRuleDialog({
     getValues,
   } = useForm<AlertRuleFormInput, unknown, AlertRuleFormOutput>({
     resolver: zodResolver(alertRuleFormSchema),
-    defaultValues: ALERT_RULE_DEFAULT_VALUES,
+    defaultValues: { ...ALERT_RULE_DEFAULT_VALUES, ...prefill },
   })
   const tPreset = useUntypedNamespaceT('alertSetup')
+  // A prefilled dialog can be reopened with new values: seed the form again each time.
+  const prefillRef = useRef(prefill)
+  prefillRef.current = prefill
+  useEffect(() => {
+    if (open && prefillRef.current)
+      reset({ ...ALERT_RULE_DEFAULT_VALUES, ...prefillRef.current })
+  }, [open, reset])
   // Opening the dialog picks a preset and collapses this; Custom opens it again.
   const [advancedOpen, setAdvancedOpen] = useState(true)
   const kind = watch('kind')
@@ -168,6 +180,15 @@ export function CreateAlertRuleDialog({
   const sloObjective = watch('sloObjective')
   const sloTarget = watch('sloTarget')
   const sloLatencyMs = watch('sloLatencyMs')
+
+  const previewChart = (
+    <AlertPreviewChart
+      appName={appName}
+      metric={previewMetric}
+      comparator={previewComparator}
+      threshold={previewThreshold as string | number | undefined}
+    />
+  )
 
   const selectedPreset = matchAlertPreset({
     kind: presetFields[0],
@@ -235,6 +256,7 @@ export function CreateAlertRuleDialog({
     // Recommend first: a new rule starts on the crash loop preset.
     if (next) applyPreset('crashloop')
     if (!next) {
+      onClose?.()
       reset(ALERT_RULE_DEFAULT_VALUES)
       setAdvancedOpen(true)
       createRule.reset()
@@ -261,7 +283,9 @@ export function CreateAlertRuleDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" />}>Create rule</DialogTrigger>
+      {prefill ? null : (
+        <DialogTrigger render={<Button size="sm" />}>Create rule</DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-1.5">
@@ -281,6 +305,8 @@ export function CreateAlertRuleDialog({
           }}
           className="space-y-4"
         >
+          {/* A rule opened from a query leads with the chart it came from. */}
+          {prefill && kind === 'threshold' ? previewChart : null}
           <RecommendFirstShell
             bare
             label={tPreset('presets.label')}
@@ -655,6 +681,8 @@ export function CreateAlertRuleDialog({
                       </Field>
                     </div>
 
+                    {prefill ? null : previewChart}
+
                     <Field>
                       <FieldLabel htmlFor="rule-for-duration">
                         For duration (optional)
@@ -673,15 +701,6 @@ export function CreateAlertRuleDialog({
                       />
                       <FieldError errors={[formState.errors.forDuration]} />
                     </Field>
-
-                    <AlertPreviewChart
-                      appName={appName}
-                      metric={previewMetric}
-                      comparator={previewComparator}
-                      threshold={
-                        previewThreshold as string | number | undefined
-                      }
-                    />
                   </>
                 ) : isScheduledTaskKind(kind) ? (
                   <>
@@ -768,6 +787,8 @@ export function CreateAlertRuleDialog({
                   <AlertKindGuidance kind="cleanup_failing" />
                 ) : kind === 'cert_served_mismatch' ? (
                   <AlertKindGuidance kind="cert_served_mismatch" />
+                ) : kind === 'mesh_link_down' ? (
+                  <AlertKindGuidance kind="mesh_link_down" />
                 ) : kind === 'ups_on_battery' ? (
                   <AlertKindGuidance kind="ups_on_battery" />
                 ) : kind === 'deploy_duration_regression' ? (

@@ -16,7 +16,10 @@
     "volume": "Volume",
     "domain": "Domain",
     "load_balancer": "Load balancer",
-    "node": "Node"
+    "node": "Node",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
     "database_binding": "Database connection",
@@ -25,7 +28,8 @@
     "egress_allow": "Egress allow-rule",
     "routing": "Routing",
     "load_balances": "Balances traffic to",
-    "placed_on": "Runs on"
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
     "healthy": "Healthy",
@@ -33,7 +37,15 @@
     "failed": "Failed",
     "idle": "No status",
     "asleep": "Asleep",
-    "draft": "Draft, not applied yet"
+    "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
+    "cert": {
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
+    },
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
     "label": "Canvas controls",
@@ -42,17 +54,39 @@
     "fit": "Fit to view",
     "resetLayout": "Reset layout",
     "infra": "Infra",
-    "zoomLevel": "Zoom {{percent}} percent",
-    "hidden": "{{count}} resources are offscreen and not drawn until you pan to them.",
+    "hidden_one": "{{count}} more outside the view",
+    "hidden_other": "{{count}} more outside the view",
     "zoomBar": "Zoom",
     "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again."
   },
   "tray": {
     "label": "Volumes mounted by {{name}}",
     "more": "+{{count}} more"
+  },
+  "copy": {
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
+  },
+  "badge": {
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
+    "cert": {
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
+    },
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
+  },
+  "dock": {
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "panel": {
     "label": "Details for {{name}}",
@@ -79,7 +113,7 @@
   },
   "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "Domains",
+    "edge": "Edge",
     "service": "Services",
     "data": "Data",
     "host": "Hosts"
@@ -101,7 +135,17 @@
     "routesTo": "Routes to {{name}}",
     "rate": "{{rate}} req/s",
     "backupsDaily": "Backups daily {{time}}",
-    "backupsDays": "Backups {{days}} {{time}}"
+    "backupsDays": "Backups {{days}} {{time}}",
+    "certSource": {
+      "own": "Own certificate",
+      "acme": "ACME",
+      "internal": "Internal CA",
+      "proxy": "Proxy"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}"
   },
   "menu": {
     "label": "Actions for {{name}}",
@@ -111,7 +155,10 @@
     "restart": "Restart",
     "settings": "Settings",
     "restarted": "Restarting {{name}}",
-    "restartFailed": "Restart failed"
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
     "label": "Canvas overview",
@@ -127,7 +174,10 @@
   },
   "create": {
     "button": "Create",
-    "add": "Add to the canvas"
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
     "label": "Quick navigation",
@@ -136,5 +186,258 @@
     "apps": "Apps",
     "databases": "Databases"
   },
-  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom."
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
+  "stages": {
+    "label": "Deploy steps",
+    "build": "Build",
+    "health": "Health check",
+    "live": "Live",
+    "status": {
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
+    },
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
+  },
+  "flows": {
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
+  },
+  "mapMode": {
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
+  },
+  "wall": {
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
+  },
+  "group": {
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
+  },
+  "usage": {
+    "title": "Tint by",
+    "mode": {
+      "off": "Off",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
+    },
+    "legend": {
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
+    },
+    "level": {
+      "warn": "high usage",
+      "critical": "critical usage"
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "high cost",
+        "critical": "very high cost"
+      },
+      "errors": {
+        "warn": "some server errors",
+        "critical": "many server errors"
+      },
+      "backups": {
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
+      },
+      "errors": {
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
+      },
+      "backups": {
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
+      }
+    },
+    "untinted": "Untinted: below the threshold or no data"
+  },
+  "layers": {
+    "title": "Layers",
+    "kind": {
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Show empty",
+    "latency": "Request latency",
+    "chip_one": "{{count}} hidden",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
+    "level": {
+      "warn": "slow",
+      "critical": "very slow"
+    }
+  },
+  "announce": {
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_one": "{{names}} and {{count}} more",
+    "more_other": "{{names}} and {{count}} more"
+  },
+  "find": {
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
+  },
+  "alerts": {
+    "firing_one": "{{count}} firing alert on {{name}}, open alerts",
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
+  },
+  "pressure": {
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
+  },
+  "backup": {
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
+  },
+  "saveTemplate": {
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
+  },
+  "views": {
+    "title": "Views",
+    "list": "Saved views",
+    "empty": "No saved views yet. Save the current camera and layers to jump back to it.",
+    "emptyReadOnly": "No saved views yet.",
+    "nameLabel": "View name",
+    "save": "Save view",
+    "defaultName": "View {{n}}",
+    "switchTo": "Switch to view {{name}}",
+    "rename": "Rename view {{name}}",
+    "delete": "Delete view {{name}}",
+    "renameLabel": "New name for view {{name}}",
+    "renameSave": "Save name",
+    "applied": "Switched to view {{name}}",
+    "failed": "Could not update saved views."
+  },
+  "quick": {
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "scale": "Scale",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
+  },
+  "incident": {
+    "open_one": "{{count}} open incident on {{name}}, open the incident",
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
+  }
 }

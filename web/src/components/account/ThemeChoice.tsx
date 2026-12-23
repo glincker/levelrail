@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export type ThemeValue = 'system' | 'light' | 'dark'
 export type ThemeChoiceValue = ThemeValue | 'oled'
@@ -86,7 +87,7 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
             className={cn(
               'flex h-8 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
               active
-                ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20'
+                ? 'bg-state-selected font-medium text-foreground ring-1 ring-state-selected-border'
                 : 'text-muted-foreground hover:bg-muted/60',
             )}
           >
@@ -97,7 +98,10 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
                 c.swatch,
               )}
             />
-            <span className="truncate">{t(c.key)}</span>
+            <span className="truncate">
+              <ClipReveal text={t(c.key)} />
+              {t(c.key)}
+            </span>
           </button>
         )
       })}

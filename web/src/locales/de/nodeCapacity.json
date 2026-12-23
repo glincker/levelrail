@@ -1,0 +1,75 @@
+{
+  "title": "Kapazität",
+  "freeSpace": "Freier Speicherplatz",
+  "waiting": "Warten auf die erste Host-Messung von diesem Node.",
+  "noReading": "Keine Messung",
+  "freePct": "{{pct}} % frei",
+  "usedPct": "{{pct}} % belegt",
+  "metrics": {
+    "disk": "Datenträger",
+    "inodes": "Inodes",
+    "memory": "Arbeitsspeicher",
+    "swap": "Swap"
+  },
+  "levels": {
+    "warn": "Niedrig",
+    "critical": "Kritisch"
+  },
+  "blocked": "Neue Builds und Deployments auf diesem Node sind blockiert: {{reason}}. Die laufende Version liefert weiter aus. Schaffen Sie Platz, um die Blockade aufzuheben.",
+  "cleanupUnsupported": "Die Bereinigung läuft vorerst nur auf dem Node der Control Plane. Schaffen Sie auf diesem Node direkt Platz.",
+  "dialogTitle": "Speicherplatz freigeben",
+  "dialogBody": "Prüfen Sie, was entfernt würde. Rollback-Images und Volumes werden nie gelöscht.",
+  "scanning": "Der Node wird durchsucht...",
+  "neverRemoved": "Wird nie entfernt",
+  "more": "und {{count}} weitere",
+  "cancel": "Abbrechen",
+  "confirm": "{{size}} freigeben",
+  "freeing": "Wird freigegeben...",
+  "freed": "{{size}} freigegeben",
+  "classes": {
+    "dangling_images": {
+      "title": "Dangling Images",
+      "hint": "Nicht getaggte Image-Layer, die kein Container nutzt."
+    },
+    "build_cache": {
+      "title": "Build-Cache",
+      "hint": "Ungenutzter Build-Cache jenseits seines Altersgrenzwerts oder über dem Budget."
+    },
+    "stopped_containers": {
+      "title": "Gestoppte Container",
+      "hint": "Beendete Container, die keine App mehr braucht."
+    },
+    "rollback_images": {
+      "title": "Für Rollbacks aufbewahrte Images",
+      "hint": "Getaggte Images, die ein Rollback brauchen könnte."
+    },
+    "orphaned_volumes": {
+      "title": "Verwaiste Volumes",
+      "hint": "Nur zur Prüfung angezeigt. Volumes werden von hier aus nie gelöscht."
+    }
+  },
+  "settings": "Schwellenwerte und automatische Bereinigung",
+  "settingsHint": "Lassen Sie ein Feld leer, um den Standard der Control Plane zu verwenden. Werte für Datenträger, Inodes und Arbeitsspeicher sind Prozent frei, Swap ist Prozent belegt.",
+  "useDefault": "Standard",
+  "fields": {
+    "diskWarn": "Datenträger-Warnung (frei %)",
+    "diskCrit": "Datenträger kritisch (frei %)",
+    "inodeWarn": "Inodes-Warnung (frei %)",
+    "inodeCrit": "Inodes kritisch (frei %)",
+    "memWarn": "Arbeitsspeicher-Warnung (verfügbar %)",
+    "memCrit": "Arbeitsspeicher kritisch (verfügbar %)",
+    "swapWarn": "Swap-Warnung (belegt %)",
+    "swapCrit": "Swap kritisch (belegt %)"
+  },
+  "autoClean": "Automatische Bereinigung",
+  "autoCleanHint": "Wenn dieser Node wenig Speicherplatz hat, werden Dangling Images, ungenutzter Build-Cache und gestoppte Container automatisch entfernt. Standardmäßig aus.",
+  "save": "Speichern",
+  "saving": "Wird gespeichert...",
+  "saved": "Kapazitätseinstellungen gespeichert",
+  "history": "Bereinigungsverlauf",
+  "noRuns": "Noch keine Bereinigungen.",
+  "triggers": {
+    "manual": "manuell",
+    "auto": "automatisch"
+  }
+}

@@ -44,6 +44,9 @@ import type {
   PreviewEnvironmentStatus,
   PreviewEphemeralDatabase,
 } from '../types/previewEnvironment'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 // Preview environments per pull request (internal/api/preview_environments.go):
 // the opt-in toggle plus the active-preview list, rendered alongside
@@ -124,12 +127,9 @@ function PreviewStatusBadge({ status }: { status: PreviewEnvironmentStatus }) {
   const StatusIcon = STATUS_ICON[status]
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
-      <StatusIcon
-        className={
-          status === 'deploying'
-            ? 'size-3.5 animate-spin motion-reduce:animate-none'
-            : 'size-3.5'
-        }
+      <SpinIcon
+        icon={StatusIcon}
+        className={status === 'deploying' ? 'size-3.5 lr-spin' : 'size-3.5'}
         aria-hidden="true"
       />
       {STATUS_LABEL[status]}
@@ -157,9 +157,11 @@ function EphemeralDatabaseRow({
           className="size-5 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
-        <span className="truncate font-mono text-xs text-foreground">
-          {database.database_name}
-        </span>
+        <TruncatedText
+          as="span"
+          text={database.database_name}
+          className="truncate font-mono text-xs text-foreground"
+        />
         <span className="text-xs text-muted-foreground">{database.engine}</span>
       </div>
       <div className="flex items-center gap-2">
@@ -197,9 +199,11 @@ function DatabaseIsolationRow({
           className="size-5 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
-        <span className="truncate font-mono text-xs text-foreground">
-          {isolation.database_name}
-        </span>
+        <TruncatedText
+          as="span"
+          text={isolation.database_name}
+          className="truncate font-mono text-xs text-foreground"
+        />
         <span className="text-xs text-muted-foreground">
           role {isolation.role_name}
         </span>
@@ -383,7 +387,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
         {enabled ? (
           previews.isLoading ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+              <LevelrailLoader size="row" decorative />
               Loading previews...
             </p>
           ) : previews.data && previews.data.length > 0 ? (

@@ -1,0 +1,43 @@
+{
+  "title": "Mapa da frota",
+  "subtitle": "Todos os projetos em cada servidor e nuvem.",
+  "filter": "Filtrar por projeto",
+  "allProjects": "Todos os projetos",
+  "links": "Links privados",
+  "hideIdle": "Ocultar servidores vazios",
+  "otherServer": "Servidor {{index}}",
+  "noServerAccess": "Os detalhes dos servidores exigem acesso root. Os projetos e apps continuam visíveis.",
+  "off": "O mapa da frota faz parte da versão beta do canvas.",
+  "turnOn": "Ativar canvas",
+  "view": "Visualização",
+  "viewMap": "Mapa",
+  "viewLeadership": "Liderança",
+  "lead": {
+    "healthy": "Tudo está saudável",
+    "attention": "Itens que precisam de atenção: {{total}}",
+    "unchecked": "Não foi possível verificar os backups",
+    "running": "Funcionando bem",
+    "ofTotal": "{{count}} de {{total}}",
+    "failing": "Com falha: {{total}}",
+    "online": "Servidores online",
+    "cost": "Custo mensal",
+    "costHidden": "Não visível para você",
+    "costUnset": "Nenhum preço definido",
+    "addPrices": "Adicionar preços ausentes: {{total}}",
+    "allServers": "Todos os servidores",
+    "risks": "Riscos a corrigir",
+    "noRisks": "Nada precisa de correção.",
+    "changes": "Mudanças desta semana",
+    "changesLoading": "Carregando mudanças...",
+    "changesError": "Não foi possível carregar as mudanças.",
+    "noChanges": "Nada mudou nesta semana.",
+    "change": {
+      "updated": "{{name}} foi atualizado",
+      "updateFailed": "A atualização de {{name}} falhou",
+      "rolledBack": "{{name}} voltou para uma versão anterior",
+      "moved": "{{name}} foi movido para outro servidor",
+      "moving": "{{name}} está sendo movido para outro servidor",
+      "moveFailed": "A movimentação de {{name}} não foi concluída"
+    }
+  }
+}

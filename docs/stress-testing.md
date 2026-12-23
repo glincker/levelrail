@@ -28,7 +28,7 @@ Profiles live in `test/stress/profiles/` (`small`, `medium`, `large`). Each sets
 
 - Fake mode has no real containers, so ingress reloads under traffic, Docker event storms and container memory are not covered.
 - Log ingest is not driven yet; the report says so.
-- Caddy's admin endpoint keeps its default address, so do not run it next to another control plane that holds it.
+- Caddy's admin endpoint is a socket in the data directory, so give each control plane on one machine its own data directory.
 - Numbers from a laptop describe that laptop only.
 
 The seeder is also available as `go run ./scripts/perf-fixtures -data-dir <scratch dir>` for UI measurement.

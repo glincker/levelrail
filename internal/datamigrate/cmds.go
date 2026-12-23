@@ -80,7 +80,8 @@ exec mongodump --archive "$@"`
 set -- -h "$SRC_HOST" -p "$SRC_PORT"
 if [ -n "$SRC_USER" ]; then set -- "$@" --user "$SRC_USER"; fi
 if [ -n "$SRC_TLS" ]; then set -- "$@" --tls; fi
-exec redis-cli "$@" --rdb -`
+f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT
+redis-cli "$@" --rdb "$f" >&2 && cat "$f"`
 	default:
 		return nil, fmt.Errorf("copying data is not supported for engine %q", engine)
 	}

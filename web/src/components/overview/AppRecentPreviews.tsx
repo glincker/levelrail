@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Newest previews shown on the overview. */
 const SHOWN = 4
@@ -58,9 +59,11 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
                   {p.branch}
                 </a>
               ) : (
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {p.branch}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={p.branch}
+                  className="min-w-0 flex-1 truncate font-medium"
+                />
               )}
               <span className="shrink-0 text-muted-foreground">
                 <RelativeTime at={p.updated_at} />

@@ -8,7 +8,6 @@
   "loadFailed": "Die Checkliste konnte nicht geladen werden: {{message}}",
   "retry": "Erneut versuchen",
   "recheck": "Erneut prüfen",
-  "liveBanner": "Live: {{url}}",
   "openSite": "{{url}} öffnen",
   "state": {
     "not_live": "Nicht live",

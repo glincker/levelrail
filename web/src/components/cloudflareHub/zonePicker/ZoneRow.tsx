@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { ZoneFavicon } from './ZoneFavicon'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface ZoneRowZone {
   id: string
@@ -55,7 +56,11 @@ export function ZoneRow({
       )}
     >
       <ZoneFavicon zoneId={zone.id} name={zone.name} favicon={zone.favicon} />
-      <span className="min-w-0 truncate font-mono text-xs">{zone.name}</span>
+      <TruncatedText
+        as="span"
+        text={zone.name}
+        className="min-w-0 truncate font-mono text-xs"
+      />
       <span
         role="img"
         aria-label={t(`zonePicker.status.${tone}`)}

@@ -1,0 +1,176 @@
+{
+  "title": "Homelab",
+  "description": "Seus servidores, NAS, rede e backups.",
+  "checking": "Verificando...",
+  "partial": "Alguns dados não foram carregados.",
+  "verdict": {
+    "critical": "Aja agora",
+    "warning": "Verifique",
+    "unknown": "Dados insuficientes",
+    "ok": "Tudo certo"
+  },
+  "counts": {
+    "critical_one": "{{count}} crítico",
+    "critical_other": "{{count}} críticos",
+    "warning_one": "{{count}} alerta",
+    "warning_other": "{{count}} alertas"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Servidores",
+    "network": "Rede"
+  },
+  "level": {
+    "ok": "Saudável",
+    "unknown": "Desconhecido",
+    "warning": "Alerta",
+    "critical": "Crítico"
+  },
+  "add": {
+    "open": "Adicionar",
+    "server": "Adicionar servidor",
+    "nas": "Adicionar NAS",
+    "share": "Adicionar compartilhamento",
+    "target": "Adicionar destino de backup",
+    "device": "Adicionar dispositivo de rede"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: falha na partição de sistema",
+      "hint": "Faça backup agora e repare ou troque o disco",
+      "fix": "Reparar NAS"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "O disco informa uma falha",
+      "fix": "Verificar disco"
+    },
+    "volume": {
+      "title": "{{volume}} está {{percent}}% cheio",
+      "hint": "Libere espaço ou aumente a capacidade",
+      "fix": "Abrir NAS"
+    },
+    "noRedundancy": {
+      "title": "Um disco, sem redundância",
+      "hint": "Uma falha do disco perde os dados",
+      "fix": "Adicionar destino de backup"
+    },
+    "nasReported": {
+      "title": "O NAS informa uma falha",
+      "hint": "Informado pelo NAS",
+      "fix": "Abrir NAS"
+    },
+    "unreachable": {
+      "title": "Não foi possível ler a saúde do NAS",
+      "hint": "Verifique energia, rede e SNMP",
+      "fix": "Verificar conexão"
+    },
+    "notMonitored": {
+      "title": "O NAS não é monitorado",
+      "hint": "A saúde dele é desconhecida",
+      "fix": "Conectar SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Servidor offline",
+      "hint": "Verifique energia e rede",
+      "fix": "Abrir servidor"
+    },
+    "serverCordoned": {
+      "title": "O servidor não aceita novos apps",
+      "hint": "Ele está isolado",
+      "fix": "Abrir servidor"
+    },
+    "serverPending": {
+      "title": "O servidor não terminou de entrar",
+      "hint": "Conclua a configuração",
+      "fix": "Concluir configuração"
+    },
+    "deviceOffline": {
+      "title": "Dispositivo offline",
+      "hint": "Verifique energia e cabos",
+      "fix": "Abrir página de administração"
+    },
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "O volume precisa de reparo",
+      "fix": "Abrir NAS"
+    }
+  },
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Isolado",
+    "pending": "Pendente"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Memória",
+    "disk": "Disco"
+  },
+  "noData": "Sem dados",
+  "notLoaded": "Não foi possível carregar.",
+  "online": "Online",
+  "offline": "Offline",
+  "kind": {
+    "router": "Roteador",
+    "switch": "Switch",
+    "access_point": "Ponto de acesso",
+    "iot": "IoT",
+    "other": "Outro"
+  },
+  "noNas": "Nenhum NAS ainda.",
+  "noServers": "Nenhum servidor ainda.",
+  "allServers": "Todos os servidores",
+  "lastSeen": "Visto por último",
+  "map": {
+    "title": "O que é copiado e para onde",
+    "sources": "Dados com backup",
+    "nowhere": "Sem backup",
+    "protected": "{{protected}} de {{total}} protegidos",
+    "last": "Último backup",
+    "empty": "Ainda não há nada para copiar.",
+    "more_one": "+{{count}} a mais",
+    "more_other": "+{{count}} a mais",
+    "protect_one": "Proteger {{count}}",
+    "protect_other": "Proteger {{count}}",
+    "state": {
+      "verified": "Restauração testada",
+      "unverified": "Restauração não testada",
+      "never_ran": "Nunca executado",
+      "failing": "O último backup falhou",
+      "unprotected": "Sem backup"
+    },
+    "issue": {
+      "failing": "O último backup falhou",
+      "failingNas": "Estas cópias estão em um NAS com falha",
+      "neverRan": "Alguns backups nunca foram executados",
+      "sameDisk": "Mesmo disco do servidor, não é uma cópia real",
+      "unprotected": "Sem agendamento de backup, uma falha perde estes dados",
+      "unused": "Nada é copiado para cá ainda"
+    },
+    "fix": {
+      "failing": "Corrigir backups",
+      "failingNas": "Adicionar segundo destino",
+      "neverRan": "Executar backups",
+      "sameDisk": "Adicionar outro destino"
+    }
+  },
+  "noDevices": "Nenhum dispositivo de rede ainda.",
+  "unknown": "Ainda não verificado",
+  "device": {
+    "addTitle": "Adicionar dispositivo de rede",
+    "editTitle": "Editar dispositivo de rede",
+    "subtitle": "O Levelrail verifica se ele responde. Nada é escaneado.",
+    "name": "Nome",
+    "address": "Endereço",
+    "addressHint": "Endereço IP ou nome de host, com :porta opcional.",
+    "kind": "Tipo",
+    "admin_url": "URL de administração (opcional)",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "remove": "Remover",
+    "removeTitle": "Remover {{name}}?",
+    "removeBody": "Ele deixa de ser verificado. O dispositivo em si não é alterado.",
+    "edit": "Editar dispositivo"
+  }
+}

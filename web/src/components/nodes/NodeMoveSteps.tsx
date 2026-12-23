@@ -3,7 +3,6 @@ import {
   CircleCheckGlassIcon,
   CircleXGlassIcon,
   ClockGlassIcon,
-  LoaderCircleGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +11,9 @@ import type {
   NodeMoveOutcome,
   NodeMoveStatus,
 } from '../../types/nodeMoves'
+import { formatSize } from '../../lib/format'
+import { formatDuration } from '../../lib/goDuration'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const MOVE_STATUS_VARIANT: Record<
   NodeMoveStatus,
@@ -57,7 +59,7 @@ function OutcomeIcon({ outcome }: { outcome: NodeMoveOutcome }) {
 }
 
 export function MoveStatusBadge({ status }: { status: NodeMoveStatus }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation('nodeMove')
   return (
     <Badge variant={MOVE_STATUS_VARIANT[status]}>
       {t(`move.status.${status}`)}
@@ -65,14 +67,38 @@ export function MoveStatusBadge({ status }: { status: NodeMoveStatus }) {
   )
 }
 
+function CopyProgress({
+  progress,
+}: {
+  progress: NonNullable<NodeMove['progress']>
+}) {
+  const { t, i18n } = useTranslation('nodeMove')
+  const { bytes_copied, total_bytes, seconds_left } = progress
+  const copied = formatSize(bytes_copied)
+  return (
+    <p className="text-xs text-muted-foreground tabular-nums">
+      {total_bytes
+        ? t('move.copiedOfTotal', { copied, total: formatSize(total_bytes) })
+        : t('move.copied', { copied })}
+      {seconds_left
+        ? `, ${t('move.timeLeft', { time: formatDuration(seconds_left * 1000, i18n.language) })}`
+        : null}
+    </p>
+  )
+}
+
 // Step log of one move, plus a live row for the phase in flight.
 export function NodeMoveSteps({ move }: { move: NodeMove }) {
   const { t } = useTranslation('nodes')
-  return (
+  // One row per phase with its latest state, in the order phases first ran.
+  const steps = [...new Map(move.steps.map((s) => [s.phase, s])).values()]
+  const live =
+    move.status === 'running' && !steps.some((s) => s.phase === move.phase)
+  const list = (
     <ul className="space-y-1" aria-live="polite">
-      {move.steps.map((step, i) => (
+      {steps.map((step) => (
         <li
-          key={`${step.phase}-${step.at}-${i}`}
+          key={step.phase}
           className="flex items-start gap-1.5 text-xs text-foreground"
         >
           <span className="mt-0.5">
@@ -94,15 +120,20 @@ export function NodeMoveSteps({ move }: { move: NodeMove }) {
           </span>
         </li>
       ))}
-      {move.status === 'running' ? (
+      {live ? (
         <li className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <LoaderCircleGlassIcon
-            className="size-5 shrink-0 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="row" className="shrink-0" decorative />
           {t(`phase.${move.phase}`)}
         </li>
       ) : null}
     </ul>
+  )
+  return (
+    <>
+      {list}
+      {move.status === 'running' && move.progress ? (
+        <CopyProgress progress={move.progress} />
+      ) : null}
+    </>
   )
 }

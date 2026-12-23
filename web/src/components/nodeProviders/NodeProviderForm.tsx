@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import {
   CircleCheckGlassIcon,
   PlugGlassIcon,
@@ -17,6 +18,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
+import { isBorrowedKeyConflict } from '@/lib/apiError'
+import { ForceDisconnectDialog } from './ForceDisconnectDialog'
 import { HelpLink } from '@/components/HelpLink'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useDialogParam } from '../kit/useUrlDialog'
@@ -68,7 +71,7 @@ const METHOD_KEYS = {
 } as const
 
 function methodKeys(m: NodeProviderMethod) {
-  return METHOD_KEYS[m === 'api_key' ? 'api_token' : m]
+  return METHOD_KEYS[m === 'api_key' ? 'api_token' : m] ?? METHOD_KEYS.api_token
 }
 
 const JSON_PLACEHOLDER: Record<string, string> = {
@@ -200,28 +203,29 @@ export function NodeProviderForm({
     test.mutate({ provider: name }, { onSuccess: setResult })
   }
 
-  function runDisconnect() {
-    disconnect.mutate(name, {
-      onSuccess: () => {
-        toast.add({
-          title: t('nodeProviders.disconnected', { provider: label }),
-          type: 'success',
-        })
-        onSaved()
-      },
+  function afterDisconnect() {
+    toast.add({
+      title: t('nodeProviders.disconnected', { provider: label }),
+      type: 'success',
     })
+    onSaved()
+  }
+
+  function runDisconnect() {
+    disconnect.mutate({ provider: name }, { onSuccess: afterDisconnect })
   }
 
   const error = connect.isError
     ? connect.error.message
     : test.isError
       ? test.error.message
-      : disconnect.isError
+      : disconnect.isError && !isBorrowedKeyConflict(disconnect.error)
         ? disconnect.error.message
         : null
 
+  const formId = `node-provider-form-${provider.provider}`
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form id={formId} onSubmit={submit} className="space-y-5">
       {methods.length > 1 ? (
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">
@@ -455,8 +459,12 @@ export function NodeProviderForm({
         </Alert>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={!canSubmit || connect.isPending}>
+      <ModalFooter>
+        <Button
+          type="submit"
+          form={formId}
+          disabled={!canSubmit || connect.isPending}
+        >
           {connect.isPending
             ? t('nodeProviders.saving')
             : method === 'manual'
@@ -506,7 +514,14 @@ export function NodeProviderForm({
               : t('nodeProviders.disconnect')}
           </Button>
         ) : null}
-      </div>
+      </ModalFooter>
+      <ForceDisconnectDialog
+        disconnect={disconnect}
+        provider={name}
+        label={label}
+        onClose={() => setConfirmDisconnect(false)}
+        onDone={afterDisconnect}
+      />
     </form>
   )
 }

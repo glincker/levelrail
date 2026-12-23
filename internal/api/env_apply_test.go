@@ -92,3 +92,14 @@ func envApplyInt(n int) string {
 	b, _ := json.Marshal(n)
 	return string(b)
 }
+
+func TestEnvApply_EmptyBodyPointsToApplyPending(t *testing.T) {
+	f := newEnvFixture(t)
+	const path = "/api/v1/apps/web/env/apply"
+	for _, body := range []string{``, `{}`} {
+		rec := f.do(t, f.cookie, http.MethodPost, path, body, http.StatusBadRequest)
+		if !strings.Contains(rec.Body.String(), "apply-pending") {
+			t.Fatalf("body %q: %s", body, rec.Body.String())
+		}
+	}
+}

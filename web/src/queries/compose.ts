@@ -31,14 +31,19 @@ export async function deployCompose(
   name: string,
   composeYaml: string,
   nodeId?: string,
+  env?: Record<string, string>,
 ): Promise<ComposeDeployResponse> {
   const query = nodeId ? `?node_id=${encodeURIComponent(nodeId)}` : ''
+  // Prompted secrets travel beside the YAML in a JSON envelope, never inside it.
+  const hasEnv = env !== undefined && Object.keys(env).length > 0
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(name)}/compose${query}`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'text/yaml' },
-      body: composeYaml,
+      headers: { 'Content-Type': hasEnv ? 'application/json' : 'text/yaml' },
+      body: hasEnv
+        ? JSON.stringify({ compose_yaml: composeYaml, env })
+        : composeYaml,
     },
   )
   if (!res.ok) {
@@ -47,7 +52,8 @@ export async function deployCompose(
       await readErrorMessage(res, `deploy compose failed: ${res.status}`),
     )
   }
-  return (await res.json()) as ComposeDeployResponse
+  const body = (await res.json()) as ComposeDeployResponse
+  return { ...body, services: body.services ?? [] }
 }
 
 // Writes each returned service straight into its own app detail cache
@@ -57,15 +63,19 @@ export function useDeployCompose() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
+    // The variables may carry prompted secrets, so the cache must not keep them.
+    gcTime: 0,
     mutationFn: ({
       name,
       composeYaml,
       nodeId,
+      env,
     }: {
       name: string
       composeYaml: string
       nodeId?: string
-    }) => deployCompose(name, composeYaml, nodeId),
+      env?: Record<string, string>
+    }) => deployCompose(name, composeYaml, nodeId, env),
     onSuccess: (result) => {
       for (const service of result.services) {
         queryClient.setQueryData(appKeys.detail(service.name), service)

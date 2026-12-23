@@ -3,6 +3,7 @@ import { CertificateGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { BrandBadge } from '../brand/BrandBadge'
 import { issuerBrandSlug, type CertBadge } from '../../lib/certHub'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const VARIANT = {
   danger: 'destructive',
@@ -63,7 +64,7 @@ export function IssuerLogo({
         <CertificateGlassIcon size="0.9em" aria-hidden="true" />
       </span>
       {withName ? (
-        <span className="truncate">{label}</span>
+        <TruncatedText as="span" text={label} className="truncate" />
       ) : (
         <span className="sr-only">{label}</span>
       )}

@@ -15,6 +15,11 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-launch': 'launcher launch open apps home phone tiles',
   'nav-sandboxes':
     'sandbox sandboxes preview branch temporary try ref commit ephemeral expire',
+  'nav-homelab':
+    'homelab home lab hub nas servers network devices router switch backups iot health',
+  'nav-server-links':
+    'server links link pair pairing invitation connect another instance phrase access',
+  'nav-nas': 'nas synology disk drive health snmp volume temperature dsm share',
   'nav-assets': 'assets cdn images bucket r2 s3 upload files media static',
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
@@ -31,6 +36,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-mail-add': 'mail email new add create mailbox address inbox',
   'action-mail-backup': 'mail email backup now snapshot run',
   'action-mail-webmail': 'mail email webmail open inbox read',
+  'action-account-recovery':
+    'recovery locked out lockout email otp code backup admin reset forgot access',
   'action-mail-queue': 'mail email queue outbox held delivery retry',
   'settings-registry-credentials':
     'container registry docker image images ghcr hub pull credentials runtime',
@@ -58,6 +65,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
   'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',
+  'nav-query':
+    'query search logs access requests dns lookups filter find grep errors',
   'nav-usage': 'cost billing spend money usage price',
   'nav-costs': 'cost billing spend money price budget',
   'action-nodes': 'server host machine vps node',
@@ -89,6 +98,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-resources': 'resource cpu memory disk inventory all',
   'nav-resource-advisor': 'advisor rightsize cpu memory recommendation sizing',
   'nav-network': 'topology map graph nodes links',
+  'nav-fleet-map': 'fleet map servers clouds regions every project placement',
   'nav-cdn': 'cdn cache edge redirect routing purge',
   'nav-proxy': 'proxy reverse upstream route ingress certificate',
   'nav-inbox': 'inbox notification attention todo triage',
@@ -98,7 +108,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-stacks': 'stack gitops iac revision rollback drift plan prune',
   'settings-stack-templates': 'stack template bundle starter iac gitops',
   'settings-platform':
-    'platform https ingress dashboard address dns providers status overview',
+    'platform https ingress dashboard address dns providers status overview domain control panel plane console url certificate hostname',
   'settings-platform-https': 'https ssl tls certificate lets encrypt secure',
   'settings-platform-ingress':
     'ingress proxy ports 80 443 reverse connectivity',
@@ -109,7 +119,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-enable-https':
     'https ssl tls enable turn on lets encrypt acme padlock secure',
   'settings-platform-dashboard-address':
-    'dashboard address url public host domain link',
+    'dashboard address url public host domain link control panel plane console hostname https ssl tls certificate set up',
   'settings-platform-apps-base-domain': 'apps base domain wildcard subdomain',
   'settings-platform-fallback-domains': 'fallback sslip nip automatic hostname',
   'settings-platform-ingress-settings': 'ingress primary domain acme hsts',
@@ -118,6 +128,10 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-cloudflare-dns': 'cloudflare dns token zone provider',
   'settings-platform-route53': 'route 53 route53 aws amazon dns hosted zone',
   'settings-platform-google-cloud-dns': 'google cloud gcp dns service account',
+  'settings-node-providers':
+    'cloud provider providers hetzner digitalocean vultr linode aws scaleway oracle alibaba tencent token credentials server vps hosting plugin connect',
+  'settings-plugins':
+    'plugin plugins extension extensions marketplace install provider cloud scaleway signed trust publisher key',
   'settings-addons': 'addon add-on language pack translation locale',
   'settings-tokens': 'api token key secret pat access',
   'settings-security': 'secret secrets password 2fa mfa auth session',
@@ -176,16 +190,15 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['domain', 'dns', 'ssl', 'tls', 'cert', 'certificate'],
-    keys: [
-      'nav-domains',
-      'settings-certificates',
-      'nav-dns',
-      'nav-firewall',
-    ],
+    keys: ['nav-domains', 'settings-certificates', 'nav-dns', 'nav-firewall'],
   },
   {
     terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],
     keys: ['action-nodes'],
+  },
+  {
+    terms: ['dashboard', 'control', 'panel', 'console'],
+    keys: ['settings-platform-dashboard-address', 'nav-domains'],
   },
   {
     terms: ['https', 'ingress', 'platform'],

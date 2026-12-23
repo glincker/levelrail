@@ -29,6 +29,7 @@ type AppVolumeMoveStore interface {
 	ListAppVolumeMoves(ctx context.Context, serviceName string) ([]store.AppVolumeMove, error)
 	ListAppVolumeMovesPage(ctx context.Context, serviceName string, limit, offset int) ([]store.AppVolumeMove, error)
 	CountAppVolumeMoves(ctx context.Context, serviceName string) (int, error)
+	ListAllAppVolumeMoves(ctx context.Context) ([]store.AppVolumeMove, error)
 }
 
 // appVolumeMoveStepResource mirrors store.AppVolumeMoveStep.
@@ -97,6 +98,7 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if err := rt.authorizePlacementTarget(r, req.NodeID); err != nil {
 		rt.respondPlacementValidationError(w, err, req.NodeID, "api: move app with volumes: look up node failed")
 		return
@@ -116,6 +118,13 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 	}
 
 	fromNodeID := existing.NodeID
+	if why, err := rt.rawCopyRefusal(r.Context(), *existing, "", fromNodeID, req.NodeID); err != nil {
+		rt.internalError(w, "api: move app with volumes: check volume data failed", err, slog.String("name", name))
+		return
+	} else if why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
 	moveID, err := randomAppVolumeMoveID()
 	if err != nil {
 		rt.internalError(w, "api: move app with volumes: generate id failed", err)
@@ -251,7 +260,7 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 
 	for _, volumeName := range volumeNames {
 		volumeName := volumeName
-		if rt.runMoveStep(ctx, steps, moveID, "move_volume:"+volumeName, func() error {
+		if rt.runMoveStep(ctx, steps, moveID, appMoveVolumeStep+volumeName, func() error {
 			return backup.MoveVolume(ctx, archiver, restorer, volumeName)
 		}) {
 			return

@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -89,16 +90,26 @@ func backupIdentities(r *backup.Runner) []age.Identity {
 	return r.Volume.Sealer.Identities
 }
 
+// backupCreds lets backup work follow a target's saved connection. The interface stays nil without
+// a master key, so callers can keep comparing it to nil. Never hand it to the application
+// reconciler: that would put an account wide key into app env.
+func backupCreds(db *store.DB, mgr *secrets.Manager) backup.SecretsResolver {
+	if mgr == nil {
+		return nil
+	}
+	return &objectstore.StorageCreds{Store: db, Secrets: mgr}
+}
+
 // newBackupProtection builds the health, drill and restore-to service shared
 // by the API and the drill scheduler.
-func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, storage backup.Routed, runner *backup.Runner, logger *slog.Logger) *backup.Protection {
+func newBackupProtection(db *store.DB, creds backup.SecretsResolver, client *docker.Client, storage backup.Routed, runner *backup.Runner, logger *slog.Logger) *backup.Protection {
 	var sealer *backup.Sealer
 	if runner != nil && runner.Volume != nil {
 		sealer = runner.Volume.Sealer
 	}
 	drills := &backup.DrillRunner{
 		Store:      db,
-		Secrets:    secretsManager,
+		Secrets:    creds,
 		Downloader: storage,
 		Prober:     storage,
 		Restorer:   &backup.ContainerVolumeRestorer{Runtime: client},
@@ -139,7 +150,7 @@ func newBackupProtection(db *store.DB, secretsManager *secrets.Manager, client *
 		Store:           db,
 		Drills:          drills,
 		Prober:          backup.S3ProtectionProber{},
-		Secrets:         secretsManager,
+		Secrets:         creds,
 		Downloader:      storage,
 		RestoreStore:    db,
 		Sealer:          sealer,

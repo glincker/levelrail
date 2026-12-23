@@ -44,3 +44,34 @@ func TestRun_SettingsDashboardURL_Set(t *testing.T) {
 		t.Errorf("stdout = %q", stdout)
 	}
 }
+
+func TestRun_SettingsDashboardURL_SetAcceptsPasskeyReset(t *testing.T) {
+	// A pinned profile in the real home directory would refuse this test server.
+	t.Setenv("HOME", t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/settings/dashboard-url" {
+			http.NotFound(w, r)
+			return
+		}
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "application/json")
+		if body["accept_passkey_reset"] != true {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(`{"error":"passkeys on old.test stop working","code":"passkeys_would_stop"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"dashboard_url":"https://new.test"}`))
+	}))
+	defer srv.Close()
+
+	args := []string{"settings", "dashboard-url", "set", "--url", "https://new.test", "--api-url", srv.URL}
+	var stdout, stderr strings.Builder
+	if code := run("levelrail-cli", args, &stdout, &stderr, func(string) (string, bool) { return "", false }); code == 0 {
+		t.Fatal("set succeeded without the confirmation")
+	}
+	if !strings.Contains(stderr.String(), "old.test") || !strings.Contains(stderr.String(), "--accept-passkey-reset") {
+		t.Errorf("stderr = %q", stderr.String())
+	}
+	runCLIExpectOK(t, append(args, "--accept-passkey-reset"))
+}

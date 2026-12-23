@@ -122,6 +122,73 @@ levelrail-cli app-volume-backups schedule set my-app uploads \
 
 With the Cloudflare hub connected, `levelrail-cli cloudflare r2 use-for-backups BUCKET --name NAME [--create-bucket]` creates the target for you: it mints an R2 token scoped to that bucket, keeps the keys in the secret store and tests the connection. See [Cloudflare R2 as a backup target](/hubs/cloudflare-r2).
 
+## Reuse a saved storage key
+
+A backup target can use a key that Levelrail already holds, so you do not paste it again. The target stores a reference to the saved connection, not a copy of the key.
+
+List the keys that fit the storage provider you are setting up, then create the target with one of the refs shown:
+
+```bash
+levelrail-cli connections compatible --for backup_target --provider aws
+levelrail-cli backup-targets create --name offsite --provider aws --bucket my-bucket \
+  --use-connection cloudaccount:<account-id>
+```
+
+Both calls need a token with `write:sensitive`. The dashboard backup target form offers the same list under **Saved key**.
+
+`--use-connection` works with `--provider aws`, `r2` and `custom`, and cannot be combined with key flags. What can lend a key:
+
+| Saved connection | Conditions |
+| --- | --- |
+| AWS or Scaleway cloud account, or node provider connection | A long lived access key (not a role or a short lived session). The account is not disabled and not limited to one app or organization. The target points at that provider's own storage endpoint over https. For Scaleway, use `--provider custom` with its endpoint and region. |
+| Another backup target | The same endpoint, and it holds its own key. A target that borrows a key cannot lend it on. |
+
+For R2, only a saved R2 backup target can lend its key. To create a key from a connected Cloudflare account instead, see [Cloudflare R2 from a connected hub](#cloudflare-r2-from-a-connected-hub).
+
+A target with a borrowed key cannot be attached to an app as its storage, and cannot take incremental backups of a volume on another node. Give the target its own key for those.
+
+### Switch an existing target to a saved key
+
+An existing target can switch to a saved key without being recreated. Its own stored key is dropped, so the saved key is the only one it uses.
+
+```bash
+levelrail-cli backup-targets update <id> --name offsite --provider aws --bucket my-bucket \
+  --use-connection cloudaccount:<account-id>
+```
+
+- `--use-connection` works with `aws`, `r2` and `custom` only, and cannot be combined with `--access-key-id`, `--secret-access-key`, `--private-key-file`, `--private-key-passphrase` or `--clear-ca-bundle`.
+- The same lending rules as above apply. A target whose key other targets borrow is refused with `409`, and the error names those targets. Give them their own keys first.
+- A target that an app uses as its storage, or that holds a storage bucket, is also refused with `409`, because those need the target's own key. Detach the app and remove the bucket first.
+- The change is all or nothing: if it fails, the target keeps its own key and its old settings.
+- The command prints a warning when the saved key is a full account key.
+- The API is `PUT /api/v1/backup-targets/{id}` with `use_connection` in the body. It needs a token with `write:sensitive`.
+- In the dashboard, choose **Use saved key** on the backup target's row and pick one of the keys that fit. The button is shown for `aws`, `r2` and `custom` targets whose endpoint belongs to a known storage provider.
+
+### Full account keys
+
+An AWS or Scaleway account key reaches every bucket in the account, not only the one you name. `connections compatible` shows `full_account_key` under `WARNINGS`, and creating the target prints a warning. To limit what a target can reach, create a key scoped to one bucket at the provider and pass it with `--access-key-id` and `--secret-access-key`. A key borrowed from another backup target reaches whatever that key reaches.
+
+### When you remove the lending connection
+
+| You remove | What happens |
+| --- | --- |
+| A backup target whose key another target uses | Refused with `409`. Give the other targets their own keys, or remove them, first. |
+| A cloud account | Refused with `409` while targets use its key. The dashboard or `DELETE /api/v1/cloud-accounts/{id}?force=true` can delete it anyway. |
+| A node provider connection | Refused with `409` while targets use its key. `levelrail-cli nodes providers disconnect --provider NAME --force` disconnects anyway. |
+
+If you force it, the targets that depended on that key stop working: their backups and restores fail until you give each one its own key. Run `levelrail-cli backup-targets update <id>` with `--name`, `--provider`, `--bucket`, `--access-key-id` and `--secret-access-key` (plus `--endpoint` and `--region` if the target has them). Objects already in the bucket are not deleted.
+
+## Where your copies live
+
+The Backups page draws, for each database and volume, the server holding the data and every destination of its newest backup.
+
+- **Off site** is shown only for AWS S3 and Cloudflare R2 targets.
+- A local target is on the control plane's disk: **Same server** when the data is there too, otherwise **Another server**.
+- Custom S3, SFTP and network share targets show **Location unknown**, because they can be on the same machine or rack.
+- **Only on this server** marks a single backup copy that shares a disk host with the data. **Only one copy** marks a single copy elsewhere.
+
+Server region and zone come from the node's settings. Set them under Nodes to see them here.
+
 ## Database and app volume backups
 
 A backup target does not know what it is backing up: databases and app volumes reference the same `target_id`.
@@ -202,6 +269,8 @@ Incremental repositories are pruned once a week and one slice of their data is r
 
 Restore drills of SQLite files also run `PRAGMA integrity_check`.
 
+Restore drills do not run on local or node directory targets. The Backups page shows one next step instead, **Add off-server target**. After adding one, point those backups at it.
+
 ## API reference
 
 | Method | Path | Ability |
@@ -261,6 +330,8 @@ levelrail-cli backup-targets get <id>
 levelrail-cli backup-targets delete <id>
 levelrail-cli backup-targets test <id>
 levelrail-cli backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [--endpoint URL] [--region REGION]
+levelrail-cli backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --use-connection REF
+levelrail-cli connections compatible --for backup_target --provider PROVIDER
 # --endpoint is required for r2 and custom, --region is also required for custom.
 levelrail-cli backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [--access-key-id ID --secret-access-key KEY] [--endpoint URL] [--region REGION]
 # delete returns 409 listing live users of the target. History of deleted resources is kept (shown as target deleted) but cannot be restored from the console; recreating a target does not reattach it. Bucket objects stay in the bucket.

@@ -1,0 +1,43 @@
+{
+  "title": "集群地图",
+  "subtitle": "每台服务器、每个云上的所有项目。",
+  "filter": "按项目筛选",
+  "allProjects": "所有项目",
+  "links": "私有链路",
+  "hideIdle": "隐藏空服务器",
+  "otherServer": "服务器 {{index}}",
+  "noServerAccess": "查看服务器详情需要 root 权限。项目和应用仍会显示。",
+  "off": "集群地图属于画布测试版功能。",
+  "turnOn": "启用画布",
+  "view": "视图",
+  "viewMap": "地图",
+  "viewLeadership": "管理层",
+  "lead": {
+    "healthy": "一切正常",
+    "attention": "需要关注的事项：{{total}}",
+    "unchecked": "无法检查备份",
+    "running": "运行良好",
+    "ofTotal": "{{count}} / {{total}}",
+    "failing": "故障：{{total}}",
+    "online": "在线服务器",
+    "cost": "每月费用",
+    "costHidden": "您无权查看",
+    "costUnset": "尚未设置价格",
+    "addPrices": "补充缺失价格：{{total}}",
+    "allServers": "全部服务器",
+    "risks": "待修复的风险",
+    "noRisks": "没有需要修复的问题。",
+    "changes": "本周变化",
+    "changesLoading": "正在加载变化...",
+    "changesError": "无法加载变化。",
+    "noChanges": "本周没有变化。",
+    "change": {
+      "updated": "{{name}} 已更新",
+      "updateFailed": "{{name}} 更新失败",
+      "rolledBack": "{{name}} 已回退到先前版本",
+      "moved": "{{name}} 已迁移到另一台服务器",
+      "moving": "{{name}} 正在迁移到另一台服务器",
+      "moveFailed": "{{name}} 的迁移未完成"
+    }
+  }
+}

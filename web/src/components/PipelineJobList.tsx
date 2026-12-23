@@ -26,6 +26,7 @@ import type { PipelineRun } from '../types/pipelines'
 import { PipelineActionButton } from './PipelineActionButton'
 import { PipelineCacheChip } from './PipelineCacheChip'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // One row per job: stage, node and why, cache, and its own retry and cancel.
 export function PipelineJobList({
@@ -102,6 +103,7 @@ export function PipelineJobList({
                         {meta.node}
                         {meta.nodeWhy ? (
                           <span className="max-w-48 truncate font-normal">
+                            <ClipReveal text={meta.nodeWhy} />
                             {meta.nodeWhy}
                           </span>
                         ) : null}

@@ -71,7 +71,7 @@ function Swatch({
       onClick={onSelect}
       className={cn(
         'rounded-md ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'ring-2 ring-foreground' : 'ring-1 ring-foreground/15',
+        selected ? 'ring-2 ring-state-accent' : 'ring-1 ring-foreground/15',
         className,
       )}
     >

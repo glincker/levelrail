@@ -108,7 +108,11 @@ export function AppHeaderBadges({
         </a>
       ) : null}
       {app.node_offline && app.node_id ? (
-        <Link to="/nodes/$id" params={{ id: app.node_id }}>
+        <Link
+          to="/nodes/$id"
+          params={{ id: app.node_id }}
+          className="max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
+        >
           <Badge variant="warning" title={t('badges.nodeOffline')}>
             <ServerGlassIcon size="1.4em" aria-hidden="true" />
             <span>

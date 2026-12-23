@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -173,4 +174,57 @@ func TestLostImageNotRebuiltWhenUnsafe(t *testing.T) {
 			}
 		})
 	}
+}
+
+// An unreadable freeze must not burn the one-time claim, so a later pass still rebuilds.
+func TestLostImageFreezeLookupFailureKeepsClaimFree(t *testing.T) {
+	rt, db, _, _ := newWebhookQueueRouter(t)
+	ctx := context.Background()
+	built, desired := seedLostBuild(t, db, store.DeployAttemptSourceWebhook, "web:sha1", "sha1", "sha256:built")
+	good := rt.deploySafety
+	rt.deploySafety = lookupFailFreezeStore{good}
+	if v := rt.BuiltImageLost(ctx, desired); strings.Contains(v.Next, "was queued") {
+		t.Fatalf("verdict = %+v, want no rebuild while the freeze is unreadable", v)
+	}
+	if events, _ := db.ListAppEvents(ctx, "web", nil, time.Time{}, []string{store.AppEventImageRebuild}, 0); len(events) != 0 {
+		t.Fatalf("claim events = %+v, want none", events)
+	}
+	rt.deploySafety = good
+	if v := rt.BuiltImageLost(ctx, desired); !strings.Contains(v.Next, "was queued") || len(rebuildsOf(t, db, built.ID)) != 1 {
+		t.Fatalf("verdict after recovery = %+v", v)
+	}
+}
+
+// A freeze that turns unreadable after the precheck must release the claim so the rebuild is retried.
+func TestLostImageHoldFailureAfterPrecheckKeepsClaimFree(t *testing.T) {
+	rt, db, _, _ := newWebhookQueueRouter(t)
+	ctx := context.Background()
+	built, desired := seedLostBuild(t, db, store.DeployAttemptSourceWebhook, "web:sha1", "sha1", "sha256:built")
+	good := rt.deploySafety
+	rt.deploySafety = &failAfterFreezeStore{DeploySafetyStore: good, okCalls: 1}
+	if v := rt.BuiltImageLost(ctx, desired); strings.Contains(v.Next, "was queued") {
+		t.Fatalf("verdict = %+v, want no rebuild while the hold fails", v)
+	}
+	claimed, err := rebuildClaimed(ctx, rt.appEvents(), "web", desired.Image)
+	if err != nil || claimed {
+		t.Fatalf("claimed = %v, err = %v, want a free claim", claimed, err)
+	}
+	rt.deploySafety = good
+	if v := rt.BuiltImageLost(ctx, desired); !strings.Contains(v.Next, "was queued") || len(rebuildsOf(t, db, built.ID)) != 1 {
+		t.Fatalf("verdict after recovery = %+v", v)
+	}
+}
+
+// failAfterFreezeStore lets the first window lookups through, then fails like a store that went down.
+type failAfterFreezeStore struct {
+	DeploySafetyStore
+	okCalls int
+}
+
+func (s *failAfterFreezeStore) ListDeployFreezeWindows(ctx context.Context, names ...string) ([]store.DeployFreezeWindow, error) {
+	if s.okCalls > 0 {
+		s.okCalls--
+		return s.DeploySafetyStore.ListDeployFreezeWindows(ctx, names...)
+	}
+	return nil, errors.New("freeze lookup down")
 }

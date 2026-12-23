@@ -338,6 +338,7 @@ export function SleepHistoryCard({
               columns={columns}
               getRowId={(e) => String(e.id)}
               ariaLabel={t('events.title')}
+              flush
             />
           )}
         </div>

@@ -11,6 +11,7 @@ import { subtitle } from '../../lib/deploymentPresentation'
 import { applyEventToLane } from '../../lib/deploymentsCache'
 import { BuildingNowLane } from './BuildingNowLane'
 import { DeploymentNote } from './DeploymentNote'
+import { AllI18n } from '@/test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 const toastAdd = vi.hoisted(() => vi.fn())
@@ -88,12 +89,14 @@ describe('BuildingNowLane', () => {
   it('shows the queue label and enables cancel for queued rows', async () => {
     const onCancel = vi.fn()
     render(
-      <BuildingNowLane
-        rows={[queued]}
-        now={0}
-        onOpen={vi.fn()}
-        onCancel={onCancel}
-      />,
+      <AllI18n>
+        <BuildingNowLane
+          rows={[queued]}
+          now={0}
+          onOpen={vi.fn()}
+          onCancel={onCancel}
+        />
+      </AllI18n>,
     )
     expect(
       screen.getByText(/Queued #2, waiting for the running deploy/),
@@ -105,12 +108,14 @@ describe('BuildingNowLane', () => {
   it('disables cancel with a reason once a deploy is live', () => {
     const live = makeDeployment({ status: 'building', is_live: true })
     render(
-      <BuildingNowLane
-        rows={[{ ...live, status: 'ready' }]}
-        now={0}
-        onOpen={vi.fn()}
-        onCancel={vi.fn()}
-      />,
+      <AllI18n>
+        <BuildingNowLane
+          rows={[{ ...live, status: 'ready' }]}
+          now={0}
+          onOpen={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </AllI18n>,
     )
     const btn = screen.getByRole('button', { name: 'Cancel' })
     expect(btn).toBeDisabled()

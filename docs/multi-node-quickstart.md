@@ -70,19 +70,29 @@ Options: `--mesh` (sets `APP_MESH_ENABLED=1` and adds `CAP_NET_ADMIN` and `/dev/
 - Logs: `journalctl -u levelrail-agent -f`
 - A second agent on the same host: pass `--unit-name NAME` (or set `LEVELRAIL_AGENT_UNIT_NAME`). The unit, `/etc/NAME` and `/var/lib/NAME` follow it; the default stays `levelrail-agent`.
 - Uninstall: `sudo sh install-agent.sh --uninstall` removes the unit, binary and env file. It never touches Docker data or other software, and keeps the node identity so a reinstall rejoins as the same node.
-- Firewall: allow TCP 9443 from the node to the control plane (agent mTLS), and UDP 51820 between nodes when the mesh is on.
+- Firewall: allow TCP 9443 from the node to the control plane (agent mTLS), and UDP 51820 between nodes when the mesh is on. If ufw or firewalld is already active, [`install.sh`](/installing#second-server-ports) opens both on the control plane and `install-agent.sh --mesh` opens UDP 51820 on the node. `LEVELRAIL_OPEN_NODE_PORTS=0` skips this, and uninstall removes only the added rules. Cloud firewalls and security lists still need the same ports opened by hand.
 
-Not yet verified on a real host: the installer has been checked with `--dry-run` and `shellcheck` only. The enrollment wait looks for the agent identity and an active service on the node; confirm the node shows `online` with `levelrail-cli nodes list` on the control plane.
+The installer has run on a real arm64 server with a locally supplied binary (`LEVELRAIL_BINARY_FILE`). The release download and signature check have not been verified on a real host. The enrollment wait looks for the agent identity and an active service on the node; confirm the node shows `online` with `levelrail-cli nodes list` on the control plane.
 
 ## What has been verified
 
-The join flow was run with two real agent processes, each with its own Docker daemon, against a real control plane binary. Enrollment, cordon, drain with real container relocation, and explicit placement pinning all behaved as documented.
+On 2026-12-21, pre-release 2.0 builds ran on two real servers at different providers: an x86_64 control plane and an arm64 worker.
 
-That run did not cover:
+- The worker joined over mTLS, and the WireGuard mesh was healthy in both directions.
+- An image app on the worker answered over public HTTPS through the control plane.
+- An app built from Git for the arm64 worker was refused without emulation on the control plane, and built, delivered and served once emulation was installed. Moving it to the x86_64 server was refused and it kept serving.
+- Postgres (50,000 rows) and MySQL databases moved between the two CPU types in both directions with matching data.
+- Stopping the agent marked the node offline, and the app returned after the agent restarted.
+- Postgres and Redis databases on the worker were backed up and restored.
 
-- A real WAN or second physical host. Both daemons ran on one machine, so cross-datacenter latency and NAT traversal are untested.
-- The WireGuard mesh between two real hosts. The mesh code is tested against fakes and a single host with a real TUN device. If you turn it on across hosts, open inbound UDP 51820 on the control plane and check `levelrail-cli nodes mesh` for a handshake per peer. See [mesh requirements](/node-mesh#multi-node-mesh-requirements).
+Still not covered:
+
+- Downtime during a move was not measured.
+- Draining a server, the failure policy in `notify` or `auto`, and more than two servers.
+- Large images over a slow link, and a connection dropped during image transfer.
 - Cloud provisioning against real accounts. See [what was not tested](/node-provisioning#what-was-not-tested).
+
+For the mesh, open inbound UDP 51820 on the control plane and check `levelrail-cli nodes mesh` for a handshake per peer. See [mesh requirements](/node-mesh#multi-node-mesh-requirements).
 
 ## If the control plane dies
 

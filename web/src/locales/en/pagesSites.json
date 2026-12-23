@@ -144,6 +144,7 @@
     "tls": "TLS",
     "provisioning": "Provisioning",
     "remove": "Remove {{domain}}",
+    "dnsLeft": "{{domain}} was removed, but its DNS record is still in place. Delete it at your DNS provider.",
     "progress": "Domain progress",
     "step": {
       "dns": "DNS",

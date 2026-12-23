@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { FolderGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -66,11 +66,8 @@ export function AppBindMountsSection({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Bind mounts</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <DataTableCard title="Bind mounts">
+      <div className="p-(--glinr-card-pad)">
         <Alert>
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
           <AlertDescription>
@@ -81,13 +78,16 @@ export function AppBindMountsSection({
             mounted by redeploying this app&rsquo;s compose file.
           </AlertDescription>
         </Alert>
+      </div>
+      <div className="border-t border-border">
         <ResponsiveTable
+          flush
           rows={bindMounts}
           columns={COLUMNS}
           getRowId={(m) => m.host_path + m.container_path}
           ariaLabel={t('tableLabels.bindMounts')}
         />
-      </CardContent>
-    </Card>
+      </div>
+    </DataTableCard>
   )
 }

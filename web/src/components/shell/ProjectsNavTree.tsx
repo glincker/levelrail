@@ -23,6 +23,7 @@ import {
   isGlobalItemActive,
   linkTarget,
   resolveOpen,
+  revealClippedTitle,
   type GlobalNavItem,
 } from './navModel'
 import { usePersistedToggles } from './usePersistedToggles'
@@ -188,7 +189,7 @@ export function ProjectsNavItem({
         render={<Link to={linkTarget(item)} />}
         isActive={active ?? isGlobalItemActive(pathname, item)}
         tooltip={item.label}
-        title={item.label}
+        onPointerEnter={revealClippedTitle}
         className={cn(NAV_ROW_CLASS, projects.length > 0 && 'pr-8')}
       >
         {item.icon}

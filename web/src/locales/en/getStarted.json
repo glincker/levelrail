@@ -231,7 +231,8 @@
       "git": "Connect GitHub to deploy on every push"
     },
     "url": {
-      "preview": "With no domain set, the app gets an address like {{url}}."
+      "preview": "With no domain set, the app gets an address like {{url}}.",
+      "previewLan": "With no domain set, open the app on your network at {{host}} and the port it is given."
     },
     "status": {
       "liveDetail": "{{name}} passed its health check and is serving traffic.",
@@ -255,6 +256,12 @@
     "help": "These make the server safer for real users. None of them blocks your first deploy.",
     "finished": "Finished steps ({{count}})"
   },
+  "nextRun": {
+    "title": "Next steps for your app",
+    "domain": "Add a domain",
+    "backup": "Add a backup target",
+    "alert": "Add an alert rule"
+  },
   "strip": {
     "title": "Get your first app live",
     "live": "Your app is live",
@@ -273,7 +280,9 @@
         "done": "All checks pass",
         "attention": "Needs a look",
         "failed": "A check failed",
-        "working": "Checking..."
+        "working": "Checking...",
+        "error": "The server check did not answer",
+        "adminOnly": "An admin checks the server"
       },
       "domain": {
         "title": "Address",
@@ -324,7 +333,7 @@
   "quickstart": {
     "title": "First deploy",
     "progress": "{{done}} of {{total}}",
-    "dismiss": "Dismiss quickstart",
+    "dismiss": "Hide for good",
     "skip": "Skip",
     "unskip": "Undo skip",
     "optional": "Optional",

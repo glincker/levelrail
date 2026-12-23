@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SHORT_SHA = 7
 
@@ -33,9 +34,11 @@ export default function SitePreviewsCard({ name }: Readonly<{ name: string }>) {
               aria-hidden="true"
               className={`size-2 shrink-0 rounded-full ${DOT[p.status] ?? 'bg-muted-foreground'}`}
             />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {p.branch}
-            </span>
+            <TruncatedText
+              as="span"
+              text={p.branch}
+              className="min-w-0 flex-1 truncate font-medium"
+            />
             <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
               {p.commit_sha?.slice(0, SHORT_SHA)}
             </span>

@@ -41,5 +41,16 @@
     "kib": "{{n}} KiB",
     "mib": "{{n}} MiB",
     "gib": "{{n}} GiB"
-  }
+  },
+  "lineUsage": "日志已用 {{used}} / {{budget}}",
+  "lineUnlimited": "日志已用 {{used}},未设预算",
+  "lineGauge": "{{app}} 的日志预算用量",
+  "keptDays": "保留 {{days}} 天",
+  "keptHours": "保留 {{hours}} 小时",
+  "changeRetention": "更改保留期",
+  "trimConfirmTitle": "要裁剪 {{app}} 的日志吗?",
+  "trimConfirmBody": "删除该应用最旧的已存日志行,直到回到预算内。较新的行和其他应用不受影响。此操作无法撤销。",
+  "trimConfirm": "裁剪日志",
+  "trimPending": "正在裁剪",
+  "trimFreed": "已释放 {{size}}"
 }

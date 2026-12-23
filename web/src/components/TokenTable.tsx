@@ -1,3 +1,5 @@
+import { PlatformLine } from './PlatformMark'
+import { platformFromParts } from '../lib/clientPlatform'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import {
@@ -29,6 +31,7 @@ import { useTokenExpiryPolicy } from '../hooks/useTokenExpiryPolicy'
 import { RevokeTokenDialog } from './RevokeTokenDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../types/token'
 import type { TokenResource } from '../types/token'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Revoked tokens are never hidden from this list (GET /api/v1/auth/tokens
 // keeps returning them per tokens.go's own doc comment on
@@ -109,12 +112,20 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
       header: t('tokens.name'),
       cell: (token) => (
         <div className="space-y-1">
-          <span
-            className="block max-w-64 min-w-32 truncate font-medium text-foreground"
-            title={token.name}
-          >
+          <span className="block max-w-64 min-w-32 truncate font-medium text-foreground">
+            <ClipReveal text={token.name} />
             {token.name}
           </span>
+          {token.client_os ? (
+            <PlatformLine
+              platform={platformFromParts(
+                token.client_os,
+                token.client_arch,
+                token.client_version,
+              )}
+              className="text-xs text-muted-foreground"
+            />
+          ) : null}
           {token.dev_fixture ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="muted">{t('tokens.devFixtureBadge')}</Badge>

@@ -18,6 +18,7 @@ import (
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -311,7 +312,7 @@ func (ip *importInproc) handleApplyPlatformImport(w http.ResponseWriter, r *http
 		if !rt.policyGateNewApps(w, r, rt.importPolicyCandidates(r.Context(), plan.Apps)) {
 			return
 		}
-		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot)})
+		report = platformimport.Apply(r.Context(), plan, &importApplier{rt: rt, providerRefs: rt.callerHasAbility(r, AbilityRoot), canSee: rt.databaseCanSee(r)})
 	}
 	resp := platformImportResponse{Report: report}
 	resp.Backups, resp.Channels = importExtras(r.Context(), req, disc)
@@ -374,6 +375,8 @@ type importApplier struct {
 	// providerRefs lets imported secrets hold provider references; only a root caller sets it.
 	providerRefs bool
 	links        map[string][]appimport.EnvLink
+	// canSee scopes collision messages to databases the caller may read; nil sees nothing.
+	canSee func(string) bool
 }
 
 func (a *importApplier) projectID(ctx context.Context, name string) (string, error) {
@@ -586,10 +589,25 @@ func (a *importApplier) CreateDatabase(ctx context.Context, p platformimport.Dat
 	if err := validateDatabaseResource(res); err != nil {
 		return nil, fmt.Errorf("invalid database: %w", err)
 	}
+	defer lockAppName(p.Name)()
 	if _, err := rt.databases.GetDesiredDatabase(ctx, p.Name); err == nil {
-		return nil, errors.New("a database with this name already exists")
+		return nil, errors.New(visibleOrGeneric(a.canSee, "a database with this name already exists", p.Name))
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		return nil, fmt.Errorf("check existing database: %w", err)
+	}
+	if other, err := rt.nameTakenByOtherKind(ctx, p.Name, store.NameKindDatabase, true); err != nil {
+		return nil, fmt.Errorf("check name: %w", err)
+	} else if other || spec.IsReservedName(p.Name) {
+		return nil, errors.New(msgNameUnavailable)
+	}
+	if base, reserved := rt.reservedBranchName(ctx, p.Name); reserved {
+		return nil, errors.New(visibleOrGeneric(a.canSee, "name is reserved for pull request branches of database "+base, base))
+	}
+	if err := rt.clearStaleSecretNamespace(ctx, p.Name); err != nil {
+		if errors.Is(err, errAppNameTaken) {
+			return nil, errors.New(msgNameUnavailable)
+		}
+		return nil, fmt.Errorf("clear stale secrets: %w", err)
 	}
 	projectID, err := a.projectID(ctx, p.Project)
 	if err != nil {

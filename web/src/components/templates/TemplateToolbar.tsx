@@ -4,8 +4,10 @@ import {
   LayoutGridGlassIcon,
   ListGlassIcon,
   SearchGlassIcon,
+  XGlassIcon,
 } from '@thesvg/ui-react'
 import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import {
   Select,
   SelectContent,
@@ -20,6 +22,13 @@ import {
   type TemplateSort,
 } from '../../lib/templateCatalogView'
 import type { TemplateDensity } from '../../hooks/useTemplateDensity'
+import {
+  MEMORY_BUCKETS,
+  MEMORY_MEDIUM_MAX_BYTES,
+  MEMORY_SMALL_MAX_BYTES,
+  type MemoryBucket,
+} from '../../lib/templateFilterParams'
+import { formatBytes } from '../../lib/format'
 import { TemplateFacetFilters } from './TemplateFacetFilters'
 
 const SORTS: TemplateSort[] = ['relevance', 'name', 'memory']
@@ -43,10 +52,17 @@ function CategoryPill({
       className={cn(
         'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         active
-          ? 'border-primary bg-primary/10 text-primary'
+          ? 'border-state-accent bg-state-selected text-foreground'
           : 'border-border bg-card text-foreground/70 hover:text-foreground',
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'size-1.5 shrink-0 rounded-full bg-state-accent',
+          !active && 'invisible',
+        )}
+      />
       {label}
       <span className="text-xs tabular-nums opacity-70">{count}</span>
     </button>
@@ -71,6 +87,11 @@ export function TemplateToolbar({
   onCategory,
   shown,
   tags,
+  memory,
+  onMemory,
+  memoryCounts,
+  activeCount,
+  onClear,
 }: {
   search: string
   onSearch: (value: string) => void
@@ -88,6 +109,11 @@ export function TemplateToolbar({
   onCategory: (value: string) => void
   shown: number
   tags: readonly string[]
+  memory?: MemoryBucket
+  onMemory: (value: MemoryBucket | undefined) => void
+  memoryCounts: Record<MemoryBucket, number>
+  activeCount: number
+  onClear: () => void
 }) {
   const { t } = useTranslation('templates')
   return (
@@ -139,10 +165,17 @@ export function TemplateToolbar({
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 pointer-coarse:min-h-10 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
             verifiedOnly
-              ? 'border-primary bg-primary/10 text-primary'
+              ? 'border-state-accent bg-state-selected text-foreground'
               : 'border-border text-foreground/70 hover:text-foreground',
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-1.5 shrink-0 rounded-full bg-state-accent',
+              !verifiedOnly && 'invisible',
+            )}
+          />
           <BadgeCheckGlassIcon
             className="size-5 text-tone-success"
             aria-hidden="true"
@@ -150,6 +183,38 @@ export function TemplateToolbar({
           {t('verified.filter')}
         </button>
         <TemplateFacetFilters facets={facets} onChange={onFacets} tags={tags} />
+        {MEMORY_BUCKETS.some((b) => memoryCounts[b] > 0) ? (
+          <NativeSelect
+            aria-label={t('marketplace.memory.label')}
+            value={memory ?? ''}
+            onChange={(e) => {
+              onMemory(
+                MEMORY_BUCKETS.find((b) => b === e.target.value) ?? undefined,
+              )
+            }}
+          >
+            <option value="">{t('marketplace.memory.any')}</option>
+            {MEMORY_BUCKETS.map((b) => (
+              <option key={b} value={b}>
+                {t(`marketplace.memory.${b}`, {
+                  small: formatBytes(MEMORY_SMALL_MAX_BYTES),
+                  medium: formatBytes(MEMORY_MEDIUM_MAX_BYTES),
+                })}{' '}
+                ({memoryCounts[b]})
+              </option>
+            ))}
+          </NativeSelect>
+        ) : null}
+        {activeCount > 0 ? (
+          <button
+            type="button"
+            onClick={onClear}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 pointer-coarse:min-h-10 text-sm font-medium text-foreground/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <XGlassIcon className="size-5" aria-hidden="true" />
+            {t('marketplace.clearAll', { count: activeCount })}
+          </button>
+        ) : null}
         <div
           role="group"
           aria-label={t('marketplace.density.label')}

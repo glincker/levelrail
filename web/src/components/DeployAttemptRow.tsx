@@ -30,6 +30,8 @@ import { deployTriggerKind } from '../lib/deployHistorySummary'
 import { deployCopyOf } from '../lib/deployCopy'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { CancelDeployDialog } from './CancelDeployDialog'
+import { RollbackImpactPanel } from './RollbackImpactPanel'
+import { RollbackOfferButton } from './RollbackOfferButton'
 import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
@@ -45,8 +47,11 @@ import { unpinnedImage } from '../lib/imageDigest'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TONE_TEXT: Record<string, string> = {
   success: 'text-tone-success',
@@ -105,6 +110,7 @@ export function DeployAttemptRow({
   ackProtected: boolean
 }) {
   const { t } = useTranslation('common')
+  const { t: tSafety } = useTranslation('deploySafety')
   const navigate = useNavigate()
   const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
     appName,
@@ -114,6 +120,9 @@ export function DeployAttemptRow({
   const { publish, rollbackAndLock } = usePublishLockActions(appName)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [dataDialogOpen, setDataDialogOpen] = useState(false)
+  // Kept after closing so the dialog does not change text while it animates out.
+  const [rollbackTo, setRollbackTo] = useState(attempt)
+  const [rollbackOpen, setRollbackOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const isCancelable =
@@ -158,6 +167,11 @@ export function DeployAttemptRow({
     (attempt.commit_message && commitSubject(attempt.commit_message)) ||
     shortTag(attempt.image)
   const ref = releaseLabel(attempt)
+  const rollbackRef = releaseLabel(rollbackTo)
+  const askRollback = (target: DeployAttempt) => {
+    setRollbackTo(target)
+    setRollbackOpen(true)
+  }
   const detail = {
     to: '/apps/$name/deploys/$deployId/logs' as const,
     params: { name: appName, deployId: attempt.id },
@@ -201,7 +215,9 @@ export function DeployAttemptRow({
               : 'No digest recorded: redeploys by image tag',
             icon: <RotateCcwGlassIcon className="size-5" />,
             disabled: rollbackBlocked,
-            onSelect: () => rollback(attempt),
+            onSelect: () => {
+              askRollback(attempt)
+            },
           },
           {
             id: 'rollback-lock',
@@ -289,12 +305,9 @@ export function DeployAttemptRow({
             TONE_TEXT[tone],
           )}
         >
-          <StatusIcon
-            className={cn(
-              'size-5',
-              attempt.status === 'running' &&
-                'animate-spin motion-reduce:animate-none',
-            )}
+          <SpinIcon
+            icon={StatusIcon}
+            className={cn('size-5', attempt.status === 'running' && 'lr-spin')}
             aria-label={DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status]}
           />
         </span>
@@ -304,15 +317,13 @@ export function DeployAttemptRow({
             'min-w-0 truncate text-sm font-medium text-foreground after:absolute after:inset-0 hover:underline',
             cause ? 'max-md:flex-1 md:max-w-[40%] md:shrink-0' : 'flex-1',
           )}
-          title={attempt.commit_message || attempt.image}
         >
+          <ClipReveal text={attempt.commit_message || attempt.image} />
           {title}
         </Link>
         {cause ? (
-          <span
-            className="hidden min-w-0 flex-1 truncate text-xs font-medium text-tone-danger md:block"
-            title={cause}
-          >
+          <span className="hidden min-w-0 flex-1 truncate text-xs font-medium text-tone-danger md:block">
+            <ClipReveal text={cause} />
             {cause}
           </span>
         ) : null}
@@ -342,7 +353,7 @@ export function DeployAttemptRow({
             </Badge>
           ) : null}
           {attempt.status === 'running' && stageLabel ? (
-            <Badge variant="muted" className="shrink-0">
+            <Badge variant="muted" className="shrink-0 max-sm:hidden">
               {stageLabel}
             </Badge>
           ) : null}
@@ -383,13 +394,20 @@ export function DeployAttemptRow({
               ? t('deployHistory.watchLog')
               : t('deployHistory.viewLogs')}
           </Button>
+          {live ? (
+            <RollbackOfferButton
+              appName={appName}
+              forDeployId={attempt.id}
+              variant="outline"
+            />
+          ) : null}
           {canRollBack ? (
             <Button
               variant="ghost"
               size="xs"
               className="max-md:hidden"
               disabled={rollbackBlocked}
-              onClick={() => rollback(attempt)}
+              onClick={() => askRollback(attempt)}
             >
               <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
               {t('deployHistory.rollBack')}
@@ -469,10 +487,8 @@ export function DeployAttemptRow({
         )}
       >
         {cause ? (
-          <span
-            className="min-w-0 truncate font-medium text-tone-danger md:hidden"
-            title={cause}
-          >
+          <span className="min-w-0 truncate font-medium text-tone-danger md:hidden">
+            <ClipReveal text={cause} />
             {cause}
           </span>
         ) : null}
@@ -550,7 +566,7 @@ export function DeployAttemptRow({
                 stageLabel={stageLabel}
                 lastGood={lastGood}
                 onRollbackLastGood={
-                  lastGood ? () => rollback(lastGood) : undefined
+                  lastGood ? () => askRollback(lastGood) : undefined
                 }
                 rollbackBlocked={rollbackBlocked}
               />
@@ -567,6 +583,31 @@ export function DeployAttemptRow({
           open={cancelDialogOpen}
           onOpenChange={setCancelDialogOpen}
         />
+      ) : null}
+      {canRollBack || lastGood ? (
+        <ConfirmDialog
+          open={rollbackOpen}
+          onOpenChange={setRollbackOpen}
+          title={tSafety('rollbackConfirm.title', { ref: rollbackRef })}
+          description={tSafety('rollbackConfirm.description')}
+          consequences={[
+            tSafety('rollbackConfirm.consequence', { ref: rollbackRef }),
+          ]}
+          confirmLabel={tSafety('rollbackConfirm.confirm')}
+          pendingLabel={tSafety('rollbackOffer.pending')}
+          tone="destructive"
+          pending={rollbackBlocked}
+          onConfirm={() => {
+            rollback(rollbackTo)
+            setRollbackOpen(false)
+          }}
+        >
+          <RollbackImpactPanel
+            appName={appName}
+            targetDeployId={rollbackTo.id}
+            enabled
+          />
+        </ConfirmDialog>
       ) : null}
       {attempt.status === 'succeeded' && dataDialogOpen ? (
         <RollbackWithDataDialog

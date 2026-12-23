@@ -16,13 +16,17 @@ import { sortApps } from '../../lib/dashboardApps'
 import { AppStatusText } from '../apps/AsleepStatus'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { appPanelQueryOptions } from '../../queries/appPages'
+import { useDomainUrl } from '../overview/useAppUrl'
 import { AppLogo } from '../apps/AppMetaChips'
 import { NewAppMenu } from '../NewAppMenu'
 import { FLOATING_CARD } from './cardStyle'
 import { clearScope, useScopeName } from './useScopeName'
 import { Button } from '@/components/ui/button'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
-const SHOWN = 12
+// The home route prefetches this exact page size, so it must stay shared.
+export const HOME_APPS_SHOWN = 12
+const SHOWN = HOME_APPS_SHOWN
 const VIEW_KEY = 'dashboard.apps.view'
 type View = 'grid' | 'list'
 
@@ -42,27 +46,33 @@ function imageTag(image: string): string {
 function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
   const { t } = useTranslation('dashboard')
   const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
   return (
     <li
       className={cn(
-        'group/app relative flex items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50',
-        list && 'rounded-none border-x-0 border-t-0 last:border-b-0',
+        'group/app relative flex items-center gap-3 rounded-lg bg-muted/70 p-3 transition-colors hover:bg-muted',
+        list && 'rounded-none bg-transparent hover:bg-muted/50',
       )}
     >
       <AppLogo image={app.image} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           to="/apps/$name"
           params={{ name: app.name }}
-          className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
+          className="text-sm font-medium wrap-anywhere text-foreground after:absolute after:inset-0"
         >
           {app.name}
         </Link>
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {domain ?? imageTag(app.image)}
+        <span className="flex min-w-0 items-center gap-2">
+          <AppStatusText app={app} />
+          {/* Above the tile's link overlay so a clipped value can be revealed. */}
+          <TruncatedText
+            as="span"
+            text={domain ?? imageTag(app.image)}
+            className="relative z-10 font-mono text-xs text-muted-foreground"
+          />
         </span>
       </span>
-      <AppStatusText app={app} />
       {domain ? (
         <Button
           size="icon-sm"
@@ -71,7 +81,7 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
           aria-label={t('apps.open', { domain })}
           nativeButton={false}
           render={
-            <a href={`https://${domain}`} target="_blank" rel="noreferrer" />
+            <a href={domainUrl(domain)} target="_blank" rel="noreferrer" />
           }
         >
           <ExternalLinkGlassIcon size="1.4em" />
@@ -136,8 +146,9 @@ export function AppsPanel() {
                 pick(v)
               }}
               className={cn(
-                'rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground',
-                view === v && 'bg-muted text-foreground',
+                'rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground',
+                view === v &&
+                  'border-state-accent bg-state-selected text-foreground',
               )}
             >
               {v === 'grid' ? (
@@ -175,7 +186,7 @@ export function AppsPanel() {
           className={cn(
             list
               ? 'divide-y divide-border'
-              : 'grid gap-2 @2xl:grid-cols-2 @5xl:grid-cols-3',
+              : 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2',
           )}
         >
           {rows.slice(0, SHOWN).map((app) => (

@@ -102,24 +102,16 @@ func WithStatusPageViewer(st StatusPageStore, v StatusPageViewer, perMinute int)
 	}
 }
 
-// RunStatusPageSampler probes status page components until ctx ends. It
-// returns nil at once when the status page is not configured.
+// RunStatusPageSampler schedules the status page probes and webhook delivery until ctx ends and
+// returns at once. It does nothing when the status page is not configured.
 func (rt *Router) RunStatusPageSampler(ctx context.Context) error {
 	if rt.statusSampler == nil {
 		return nil
 	}
-	if rt.statusHooks == nil {
-		return rt.statusSampler.Run(ctx)
-	}
-	// One delivery goroutine, joined before return so it cannot outlive the sampler.
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
+	if rt.statusHooks != nil {
 		_ = rt.statusHooks.Run(ctx)
-	}()
-	err := rt.statusSampler.Run(ctx)
-	<-done
-	return err
+	}
+	return rt.statusSampler.Run(ctx)
 }
 
 // statusMonitorSource reads rt.monitors lazily because the engine is wired after the status page.

@@ -1,0 +1,96 @@
+{
+  "title": "NAS",
+  "description": "Состояние, общие папки и резервные копии.",
+  "connectNas": "Подключить NAS",
+  "hosts": "Узлы NAS",
+  "empty": "NAS пока нет. Подключите его или добавьте сетевую папку.",
+  "notConnected": "Состояние неизвестно. Подключите SNMPv3, чтобы прочитать его.",
+  "notLoaded": "Не удалось загрузить.",
+  "checking": "Чтение NAS...",
+  "checkedAt": "Получено в {{time}}",
+  "refresh": "Обновить",
+  "edit": "Изменить",
+  "readHealth": "Читать состояние",
+  "openDsm": "Открыть DSM",
+  "cancel": "Отмена",
+  "level": {
+    "ok": "Исправно",
+    "unknown": "Неизвестно",
+    "warning": "Предупреждение",
+    "critical": "Критично"
+  },
+  "verdict": {
+    "ok": "Все сообщённые компоненты в норме.",
+    "unknown": "Состояние неизвестно. Не считайте, что всё в порядке.",
+    "warning": "Требуется внимание.",
+    "critical": "Действуйте сейчас: данные под угрозой."
+  },
+  "volumes": {
+    "title": "Тома",
+    "none": "NAS не передал данные о томах.",
+    "free": "свободно {{free}} из {{total}}",
+    "sizeUnknown": "размер неизвестен",
+    "used": "{{name}} занято {{percent}}%"
+  },
+  "shares": {
+    "title": "Папки в Levelrail",
+    "none": "Для этого узла нет зарегистрированных папок.",
+    "manage": "Управление"
+  },
+  "backups": {
+    "title": "Резервные копии на этом NAS"
+  },
+  "connect": {
+    "title": "Чтение состояния NAS",
+    "subtitle": "SNMPv3, только чтение. Вход в DSM не нужен.",
+    "host": "Узел",
+    "port": "Порт UDP",
+    "username": "Пользователь SNMP",
+    "auth_password": "Пароль аутентификации",
+    "auth_protocol": "Протокол аутентификации",
+    "priv_password": "Пароль шифрования",
+    "priv_protocol": "Протокол шифрования",
+    "steps": "В DSM: Панель управления, Терминал и SNMP, SNMP, включите SNMPv3.",
+    "save": "Сохранить",
+    "saving": "Сохранение..."
+  },
+  "remove": {
+    "action": "Отключить",
+    "title": "Прекратить чтение этого NAS?",
+    "body": "Сохранённые пароли SNMP будут удалены. Папки и копии останутся."
+  },
+  "state": {
+    "normal": "Норма",
+    "initialized": "Инициализирован",
+    "not_initialized": "Не инициализирован",
+    "system_partition_failed": "Сбой системного раздела",
+    "crashed": "Отказ",
+    "warning": "Предупреждение",
+    "critical": "Критично",
+    "failing": "Отказывает",
+    "unknown": "Неизвестно",
+    "repairing": "Восстановление",
+    "migrating": "Перенос",
+    "expanding": "Расширение",
+    "deleting": "Удаление",
+    "creating": "Создание",
+    "syncing": "Синхронизация",
+    "parity_checking": "Проверка чётности",
+    "assembling": "Сборка",
+    "canceling": "Отмена",
+    "degraded": "Деградирован",
+    "data_scrubbing": "Очистка данных",
+    "deploying": "Развёртывание",
+    "undeploying": "Свёртывание",
+    "mounting_cache": "Подключение кэша",
+    "unmounting_cache": "Отключение кэша",
+    "expanding_unfinished_shr": "Расширение не завершено",
+    "converting_shr_to_pool": "Преобразование в пул",
+    "migrating_shr": "Перенос"
+  },
+  "bays": "Отсеки дисков",
+  "noReading": "Нет показаний",
+  "moreActions": "Другие действия",
+  "repairDsm": "Восстановить в DSM",
+  "checkSettings": "Проверить настройки"
+}

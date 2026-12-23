@@ -146,6 +146,9 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/preview-groups/teardown", rt.requireAbility(AbilityDeploy, rt.handleTeardownPreviewGroup))
 	mux.HandleFunc("GET /api/v1/apps/{name}/preview-policy", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPreviewPolicy))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/preview-policy", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPreviewPolicy))
+	// Reveal needs read:sensitive plus a step-up and is audited; rotate needs write:sensitive plus a step-up.
+	mux.HandleFunc("POST /api/v1/apps/{name}/preview-policy/reveal-gate-password", rt.requireAbilityForResource(AbilityReadSensitive, appResourceFromPath, rt.handleRevealPreviewGatePassword))
+	mux.HandleFunc("POST /api/v1/apps/{name}/preview-policy/rotate-gate-password", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleRotatePreviewGatePassword))
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPRPreviewEnv))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPRPreviewEnv))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/previews/{number}/env/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeletePRPreviewEnv))

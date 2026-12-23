@@ -31,13 +31,13 @@ func TestServiceMapBuild(t *testing.T) {
 			[]telemetry.CallSpan{callSpan("", "b", "t", "p", 1, 0, 2), callSpan("c", "c", "t", "q", 1, 0, 2)}, false, []MapEdge{}},
 		{"repeated parent id counts once, any failure fails it",
 			[]telemetry.CallSpan{callSpan("a", "b", "t", "p", 10, 0, 0), callSpan("a", "b", "t", "p", 10, 0, 2), callSpan("a", "b", "u", "p", 30, 0, 1)}, false,
-			[]MapEdge{{From: "a", To: "b", Calls: 2, Errors: 1, ErrorShare: 0.5, P95Ms: 30, State: EdgeErrors}}},
+			[]MapEdge{{From: "a", To: "b", Calls: 2, Errors: 1, ErrorShare: 0.5, P50Ms: 10, P95Ms: 30, State: EdgeErrors}}},
 		{"caller error counts",
 			[]telemetry.CallSpan{callSpan("a", "b", "t", "p", 5, 2, 0)}, false,
-			[]MapEdge{{From: "a", To: "b", Calls: 1, Errors: 1, ErrorShare: 1, P95Ms: 5, State: EdgeErrors}}},
+			[]MapEdge{{From: "a", To: "b", Calls: 1, Errors: 1, ErrorShare: 1, P50Ms: 5, P95Ms: 5, State: EdgeErrors}}},
 		{"clean but truncated is unknown",
 			[]telemetry.CallSpan{callSpan("a", "b", "t", "p", 5, 0, 0)}, true,
-			[]MapEdge{{From: "a", To: "b", Calls: 1, P95Ms: 5, State: EdgeUnknown}}},
+			[]MapEdge{{From: "a", To: "b", Calls: 1, P50Ms: 5, P95Ms: 5, State: EdgeUnknown}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -87,5 +87,16 @@ func TestServiceMapStoredSpansScope(t *testing.T) {
 	}
 	if _, cut := read(2, "a", "b"); !cut {
 		t.Fatal("want truncated at the cap")
+	}
+}
+
+func TestServiceMapEdgePercentiles(t *testing.T) {
+	var spans []telemetry.CallSpan
+	for i := int64(1); i <= 20; i++ {
+		spans = append(spans, callSpan("a", "b", "t"+string(rune('a'+i)), "p", i*10, 0, 0))
+	}
+	e := BuildServiceMap(spans, false)[0]
+	if e.P50Ms != 100 || e.P95Ms != 190 {
+		t.Fatalf("p50 %v p95 %v, want 100 and 190", e.P50Ms, e.P95Ms)
 	}
 }

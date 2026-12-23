@@ -34,6 +34,8 @@ import {
   useSystemVolumes,
   type SystemVolume,
 } from '@/queries/systemVolumes'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function VolumeDeleteDialog({
   volume,
@@ -184,7 +186,8 @@ export function VolumesPanel() {
       header: t('volumes.name'),
       primary: true,
       cell: (v) => (
-        <span className="block truncate font-medium" title={v.name}>
+        <span className="block truncate font-medium">
+          <ClipReveal text={v.name} />
           {v.name}
         </span>
       ),
@@ -211,9 +214,11 @@ export function VolumesPanel() {
       header: t('volumes.usedBy'),
       priority: 2,
       cell: (v) => (
-        <span className="block truncate text-muted-foreground">
-          {v.used_by?.join(', ') || v.owner || '-'}
-        </span>
+        <TruncatedText
+          as="span"
+          text={v.used_by?.join(', ') || v.owner || '-'}
+          className="block truncate text-muted-foreground"
+        />
       ),
     },
   ]

@@ -1,3 +1,5 @@
+import { CopyStateIcon } from '@/components/ui/copy-button'
+import { copyText } from '@/lib/clipboard'
 import {
   Fragment,
   useCallback,
@@ -6,12 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import {
-  CheckGlassIcon,
-  CopyGlassIcon,
-  EyeGlassIcon,
-  EyeOffGlassIcon,
-} from '@thesvg/ui-react'
+import { EyeGlassIcon, EyeOffGlassIcon } from '@thesvg/ui-react'
 import { ListGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { COPY_FEEDBACK_MS } from '@/lib/copyFeedback'
@@ -52,12 +49,7 @@ function useCopyFeedback(text: string) {
   )
 
   const copy = useCallback(async () => {
-    let next: CopyState = 'copied'
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      next = 'failed'
-    }
+    const next: CopyState = (await copyText(text)) ? 'copied' : 'failed'
     setState(next)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
@@ -127,11 +119,7 @@ function CopyButton({
         className="min-w-20 shrink-0 justify-center"
         onClick={onCopy}
       >
-        {state === 'copied' ? (
-          <CheckGlassIcon size="1.4em" aria-hidden="true" />
-        ) : (
-          <CopyGlassIcon size="1.4em" aria-hidden="true" />
-        )}
+        <CopyStateIcon copied={state === 'copied'} />
         {state === 'copied' ? t('codeBlock.copied') : t('codeBlock.copy')}
       </Button>
       <span role="status" aria-live="polite" className="sr-only">

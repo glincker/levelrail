@@ -14,6 +14,7 @@ import {
 } from '../queries/appEnvironmentDomains'
 import { isValidDomain } from '../lib/domainWizard'
 import { DomainRowTools } from './domains/DomainRowTools'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DEFAULT_TAB = 'default'
 
@@ -59,9 +60,11 @@ function EnvironmentSet({
               key={d}
               className="flex flex-wrap items-center gap-2 rounded-md border border-border px-2 py-1"
             >
-              <span className="min-w-0 flex-1 truncate font-mono text-sm">
-                {d}
-              </span>
+              <TruncatedText
+                as="span"
+                text={d}
+                className="min-w-0 flex-1 truncate font-mono text-sm"
+              />
               <DomainRowTools
                 appName={appName}
                 domain={d}

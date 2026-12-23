@@ -34,6 +34,8 @@ export interface NodeProviderResource {
   status?: NodeProviderStatus
   methods?: NodeProviderMethod[]
   method?: NodeProviderMethod
+  // True when the server lists the plugin method: credentials come from the plugin's own form.
+  plugin?: boolean
   label?: string
   location?: string
   notes?: string
@@ -45,9 +47,13 @@ export interface NodeProviderResource {
 }
 
 export interface NodeProviderTestResult {
+  code?: string
+  needs?: string
   ok: boolean
   message: string
   tested_at: string
+  // Optional, absent on older servers; parse with parseCapabilities.
+  capability_matrix?: unknown
 }
 
 export interface NodeProviderRegionResource {

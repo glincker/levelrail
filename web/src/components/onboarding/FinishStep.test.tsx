@@ -50,4 +50,18 @@ describe('FinishStep', () => {
       screen.getByRole('link', { name: 'Connect your AI tool' }),
     ).toHaveAttribute('href', '/settings/agents?')
   })
+
+  it('keeps a single link to the new-app page besides the starters', () => {
+    render(
+      <Wrap>
+        <FinishStep />
+      </Wrap>,
+    )
+    const plain = screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href') === '/apps/new?')
+    expect(plain.map((a) => a.textContent)).toEqual([
+      'Git repo, image or import',
+    ])
+  })
 })

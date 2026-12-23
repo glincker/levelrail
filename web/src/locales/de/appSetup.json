@@ -41,5 +41,14 @@
     "dismiss": "Schließen",
     "qrLabel": "QR-Code für die Live-URL",
     "qrLoading": "QR-Code wird geladen"
+  },
+  "nextSteps": {
+    "title": "Nächste Schritte",
+    "openUrl": "URL öffnen",
+    "addDomain": "Domain hinzufügen",
+    "turnOnAlert": "Alarm aktivieren",
+    "setBackup": "Backup einrichten",
+    "dismiss": "Nächste Schritte ausblenden",
+    "alertName": "{{name}} Neustarts"
   }
 }

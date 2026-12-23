@@ -508,17 +508,29 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown target_app"), appRef(strings.TrimSpace(req.TargetApp))) {
 		return
 	}
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, "the chosen node is not currently reachable"), nodeRef(req.NodeID)) {
+		return
+	}
+	src, err := rt.apps.GetDesiredService(r.Context(), svcName)
+	if err != nil {
+		rt.internalError(w, "api: volume restore-to: load app failed", err, slog.String("name", svcName))
 		return
 	}
 	nodeID := req.NodeID
 	if nodeID == "" {
-		src, err := rt.apps.GetDesiredService(r.Context(), svcName)
-		if err != nil {
-			rt.internalError(w, "api: volume restore-to: load app failed", err, slog.String("name", svcName))
-			return
-		}
 		nodeID = src.NodeID
+	}
+	dockerVolume, known := store.ServiceVolumeDockerName(*src, volName)
+	if !known {
+		dockerVolume = volName
+	}
+	if why, err := rt.rawCopyRefusal(r.Context(), *src, dockerVolume, src.NodeID, nodeID); err != nil {
+		rt.internalError(w, "api: volume restore-to: check volume data failed", err, slog.String("name", svcName))
+		return
+	} else if why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
 	}
 	nodeRuntime, err := rt.execRuntime(nodeID)
 	if err != nil {

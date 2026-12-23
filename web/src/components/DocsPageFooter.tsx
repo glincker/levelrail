@@ -13,6 +13,7 @@ import { docsSourceUrl } from '@/lib/docsPathMapper'
 import { cn } from '@/lib/utils'
 import { docsNeighbours, type Neighbour } from '@/lib/docsPaths'
 import type { DocsManifest } from '../types/docs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function PagerLink({
   neighbour,
@@ -29,7 +30,7 @@ function PagerLink({
       to={splat ? '/help/$' : '/help'}
       params={splat ? { _splat: splat } : undefined}
       className={cn(
-        'flex min-w-0 flex-1 flex-col gap-0.5 rounded-md border border-border px-3 py-2 text-sm hover:border-primary hover:text-primary',
+        'flex min-w-0 flex-1 flex-col gap-0.5 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted/50',
         dir === 'next' && 'items-end text-right',
       )}
     >
@@ -38,7 +39,10 @@ function PagerLink({
       </span>
       <span className="flex max-w-full items-center gap-1 font-medium">
         {dir === 'prev' ? <Arrow className="size-4 shrink-0" /> : null}
-        <span className="truncate">{neighbour.title}</span>
+        <span className="truncate">
+          <ClipReveal text={neighbour.title} />
+          {neighbour.title}
+        </span>
         {dir === 'next' ? <Arrow className="size-4 shrink-0" /> : null}
       </span>
     </Link>
@@ -64,7 +68,7 @@ export function DocsPageFooter({
   const voteClass = (active: boolean) =>
     cn(
       'inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-      active && 'border-primary text-primary',
+      active && 'border-state-accent font-semibold text-foreground',
     )
 
   return (

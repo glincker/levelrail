@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "{{name}} installieren",
+    "subtitle": "Fügt {{name}} als Server-Anbieter hinzu."
+  },
+  "trust": {
+    "verified": "Verifiziert",
+    "community": "Community",
+    "unverified": "Nicht verifiziert"
+  },
+  "facts": {
+    "publisher": "Herausgeber",
+    "size": "Größe",
+    "license": "Lizenz",
+    "unknown": "Nicht angegeben"
+  },
+  "egress": {
+    "title": "Darf nur diese Hosts aufrufen",
+    "none": "Keine ausgehenden Hosts angegeben"
+  },
+  "credentials": {
+    "title": "Fragt nach",
+    "secret": "geheim"
+  },
+  "warning": "Dieser Anbieter kann kostenpflichtige Server erstellen",
+  "readOnly": "Nur Admins können Anbieter-Plugins installieren.",
+  "install": "Installieren",
+  "retry": "Erneut versuchen",
+  "done": "Fertig",
+  "progress": {
+    "title": "Installationsfortschritt"
+  },
+  "steps": {
+    "downloading": "Wird heruntergeladen",
+    "verifying": "Signatur wird geprüft",
+    "starting": "Wird gestartet",
+    "health": "Gesundheitsprüfung",
+    "ready": "Bereit"
+  },
+  "state": {
+    "done": "fertig",
+    "active": "läuft",
+    "pending": "wartet",
+    "failed": "fehlgeschlagen"
+  },
+  "failed": {
+    "generic": "Die Installation wurde nicht abgeschlossen."
+  },
+  "tile": {
+    "review": "Hier prüfen und installieren.",
+    "needsNewer": "Braucht ein neueres Levelrail"
+  },
+  "providers": {
+    "title": "Plugin-Anbieter",
+    "listLabel": "Cloud-Anbieter als Plugin",
+    "badge": "Plugin",
+    "connect": "Verbinden",
+    "update": "Aktualisieren",
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "connectFor": "{{name}} verbinden",
+    "installFor": "{{name}} installieren"
+  },
+  "cred": {
+    "title": "Zugangsdaten für {{name}}",
+    "description": "Werden an den Server gesendet und verschlüsselt gespeichert. Werte werden nie wieder angezeigt.",
+    "none": "Dieser Anbieter braucht keine Zugangsdaten.",
+    "note": "Geheimnisse sind maskiert und werden nach dem Speichern gelöscht.",
+    "save": "Speichern und verbinden",
+    "saving": "Verbinde",
+    "optional": "optional",
+    "fillRequired": "Pflichtfelder ausfüllen, um zu speichern",
+    "modeLabel": "Art der Zugangsdaten",
+    "recommended": "Empfohlen",
+    "modeDocs": "Einrichtungsanleitung: {{name}}",
+    "test": "Verbindung testen",
+    "testing": "Teste",
+    "cancel": "Abbrechen",
+    "verified": "Geprüft.",
+    "connectedAs": "Verbunden als {{who}}",
+    "connected": "{{name}} verbunden",
+    "openHub": "Hub öffnen",
+    "fix": {
+      "mainAccount": "Lege einen RAM-Benutzer an und nutze dessen Schlüssel, nicht den des Hauptkontos.",
+      "permission": "Erteile diesem Schlüssel die fehlende Berechtigung {{action}} und teste erneut.",
+      "badKey": "Prüfe Schlüssel-ID und Secret auf Tippfehler und teste erneut.",
+      "network": "Der Anbieter ist nicht erreichbar. Prüfe das Servernetzwerk und versuche es erneut."
+    },
+    "hint": {
+      "spaces": "Enthält Leerzeichen: füge nur den Wert ein.",
+      "trimmed": "Leerzeichen am Anfang oder Ende werden beim Speichern entfernt.",
+      "looksSecret": "Das sieht nach einem Secret aus, nicht nach einer Schlüssel-ID.",
+      "looksId": "Das sieht nach einer Schlüssel-ID aus, nicht nach einem Secret."
+    },
+    "retry": "Erneut versuchen",
+    "timeout": "Der Test blieb ohne Antwort. Prüfe das Servernetzwerk und versuche es erneut.",
+    "unknownField": "Dieses Anbieter-Plugin akzeptiert dieses Feld nicht. Aktualisiere das Plugin.",
+    "contacting": "Kontaktiere {{name}}",
+    "stillWaiting": "Warte weiter auf {{name}}. Abbruch nach {{seconds}} s",
+    "seconds": "{{n}} s",
+    "draft": {
+      "label": "Eingaben bei Neuladen behalten",
+      "off": "Aus",
+      "tab": "Bis ich den Tab schließe",
+      "minutes": "{{n}} Min.",
+      "hours": "Vertrautes Gerät, {{n}} h",
+      "warning": "Verschlüsselt in diesem Browser bis zum Ablauf. Nur auf einem vertrauten Gerät nutzen.",
+      "restored": "Aus deinem Entwurf wiederhergestellt, läuft in {{n}} Min. ab",
+      "clear": "Entwurf löschen"
+    }
+  },
+  "picker": {
+    "search": "Anbieter filtern",
+    "none": "Kein Anbieter gefunden",
+    "billed": "Kostenpflichtige Server",
+    "groups": {
+      "connected": "Verbunden",
+      "available": "Verfügbar",
+      "installable": "Installierbare Plugins"
+    },
+    "chips": {
+      "connected": "Verbunden",
+      "plugin": "Plugin",
+      "install": "Installieren",
+      "needsNewer": "Neuere Levelrail nötig"
+    }
+  },
+  "intro": {
+    "label": "Übersicht zu {{name}}",
+    "docs": "Doku",
+    "console": "Konsole öffnen",
+    "docsFor": "Dokumentation zu {{name}}",
+    "consoleFor": "Konsole von {{name}} öffnen",
+    "scopes": "Token benötigt",
+    "summary": {
+      "hetzner": "Europäische Cloud- und Bare-Metal-Server.",
+      "vultr": "Globale Cloud-Server mit API.",
+      "linode": "Cloud-Server von Akamai.",
+      "digitalocean": "Droplets und verwaltete Cloud-Dienste.",
+      "aws": "Cloud-Rechenleistung von Amazon Web Services.",
+      "azure": "Virtuelle Maschinen der Microsoft-Cloud.",
+      "gcp": "Google Cloud Compute Engine Server.",
+      "oracle": "Oracle Cloud Infrastructure Compute.",
+      "custom": "Jeder Rechner, den du selbst verwaltest."
+    },
+    "docsLabel": "{{name}} Doku",
+    "consoleLabel": "{{name}} Konsole",
+    "newTab": "Öffnet in einem neuen Tab"
+  },
+  "hubActions": {
+    "menu": "Provider-Aktionen",
+    "noForm": "Dieser Provider hat kein Zugangsformular.",
+    "rotate": {
+      "menu": "Zugangsdaten rotieren",
+      "title": "{{name}}-Zugangsdaten rotieren",
+      "subtitle": "Neue Schlüssel zuerst testen, dann speichern. Laufende Server arbeiten weiter.",
+      "saved": "{{name}}-Zugangsdaten rotiert"
+    },
+    "update": {
+      "menu": "Zugangsdaten aktualisieren",
+      "title": "{{name}}-Zugangsdaten aktualisieren",
+      "subtitle": "Neue Werte zuerst testen, dann speichern.",
+      "saved": "{{name}}-Zugangsdaten aktualisiert"
+    },
+    "disconnect": {
+      "menu": "Trennen",
+      "title": "{{name}} trennen?",
+      "stays": "Bleibt: Server laufen weiter, beim Provider wird nichts gelöscht.",
+      "stops": "Endet: neue Server anlegen und Preisabfragen, bis Sie wieder verbinden.",
+      "confirm": "Trennen",
+      "pending": "Wird getrennt",
+      "done": "{{name}} getrennt",
+      "fix": "Verbindung und Rechte prüfen, dann erneut versuchen."
+    },
+    "uninstall": {
+      "menu": "Plugin deinstallieren",
+      "title": "Plugin {{name}} deinstallieren?",
+      "body": "Das entfernt das Plugin aus diesem Levelrail.",
+      "stops": "Anlegen von Servern, Preisabfragen und Zugangsprüfungen enden.",
+      "credential": "Die gespeicherten Zugangsdaten sind nicht mehr nutzbar.",
+      "stays": "Server beim Provider bleiben unberührt.",
+      "confirm": "Deinstallieren",
+      "pending": "Wird deinstalliert",
+      "done": "Plugin {{name}} deinstalliert",
+      "fix": "Root-Zugriff prüfen, dann erneut versuchen."
+    },
+    "reason": {
+      "notConnected": "Zuerst den Provider verbinden.",
+      "readOnly": "Ihre Rolle ist nur lesend.",
+      "inUse": "Es nutzen noch Server das Plugin. Zuerst freigeben."
+    },
+    "palette": {
+      "open": "{{name}}-Hub öffnen",
+      "rotate": "{{name}}-Zugangsdaten rotieren",
+      "update": "{{name}}-Zugangsdaten aktualisieren",
+      "disconnect": "{{name}} trennen",
+      "uninstall": "{{name}}-Plugin deinstallieren",
+      "keywords": "provider cloud zugangsdaten schlüssel token"
+    }
+  },
+  "capabilities": {
+    "title": "Kontoberechtigungen",
+    "summary": "{{enabled}} von {{total}} aktiv",
+    "cannotCreate": "Sie können sich verbinden, aber Levelrail kann mit diesem Schlüssel keine Server erstellen.",
+    "needs": "Benötigt",
+    "unlockedBy": "Freigeschaltet durch",
+    "recheck": "Berechtigungen erneut prüfen",
+    "copy": "{{value}} kopieren",
+    "genericLabel": "Weitere Funktion",
+    "addBlocked": "Dieser Schlüssel kann keine Server erstellen.",
+    "fix": "Berechtigungen beheben",
+    "label": {
+      "servers_create_delete": "Server erstellen und löschen",
+      "account_network_prepare": "Kontonetzwerk vorbereiten",
+      "sizes_prices": "Größen und Preise lesen",
+      "billing_read": "Abrechnung lesen",
+      "remote_setup": "Server per Fernzugriff einrichten",
+      "object_storage": "Objektspeicher"
+    },
+    "state": {
+      "enabled": "Aktiv",
+      "partial": "Teilweise",
+      "off": "Aus",
+      "unknown": "Nicht geprüft"
+    }
+  }
+}

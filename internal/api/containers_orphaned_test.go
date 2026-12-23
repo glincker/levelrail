@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,6 +40,7 @@ func (f *fakeOrphanedContainerManager) Remove(_ context.Context, id string, _ bo
 
 func newTestRouterWithOrphanedContainers(t *testing.T, lister ContainerLister, mgr OrphanedContainerManager) (*Router, *store.DB) {
 	t.Helper()
+	setSelf(t, docker.Self{})
 	db := openTestDB(t)
 	return NewRouter(discardLogger(), testBrand(), db, WithContainerLister(lister), WithOrphanedContainerManager(mgr)), db
 }
@@ -347,5 +349,31 @@ func TestContainerClaimPort(t *testing.T) {
 	c := docker.ContainerState{Ports: []docker.PortBinding{{ContainerPort: 9090, HostPort: 1234}}}
 	if got := containerClaimPort(c); got != 9090 {
 		t.Errorf("containerClaimPort() = %d, want 9090", got)
+	}
+}
+
+func TestHandleClaimOrphanedContainer_DenyRuleAppliesToCaller(t *testing.T) {
+	lister := &fakeContainerLister{containers: []docker.ContainerState{
+		{ID: "orphan-id", Name: "leftover-nginx", Image: "nginx:1.27"},
+	}}
+	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
+	loginTestSession(t, rt, db)
+	u := storeUserWithAbilitiesForTest(t, db, "claimdeny@example.com", []string{AbilityRead, AbilityWrite, AbilityDeploy, AbilityRoot})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	attachTestPolicy(t, db, "deny-a-star-claim", "Deny", AbilityWrite, "app:a-*", store.PrincipalTypeUser, u.ID)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"a-x"}`))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("claim under a deny wildcard = %d, want 403, body = %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "an access rule denies creating an app named a-x") {
+		t.Fatalf("deny body = %s", rec.Body.String())
+	}
+
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"b-x"}`))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("claim under an allowed name = %d, want 201, body = %s", rec.Code, rec.Body.String())
 	}
 }

@@ -37,6 +37,7 @@ import {
   presetToCron,
   type SchedulePreset,
 } from './backupSetupHelpers'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type Step = 'target' | 'schedule' | 'retention' | 'run'
 
@@ -81,10 +82,7 @@ function RunStep({
   if (!started || !latest || latest.status === 'running') {
     return (
       <p className="flex items-center gap-2 text-sm text-foreground">
-        <LoaderCircleGlassIcon
-          className="size-5 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LevelrailLoader size="row" decorative />
         {t('backupSetup.run.progress')}
       </p>
     )

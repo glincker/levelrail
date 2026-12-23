@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dnsrecords"
@@ -66,13 +67,14 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 		rt.internalError(w, "api: static site domain: ownership check failed", err)
 		return
 	}
+	attached := owns
 	if !owns {
 		editor, ok := rt.apps.(serviceDomainsEditor)
 		if !ok {
 			writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")
 			return
 		}
-		_, _, err := editor.EditServiceDomains(r.Context(), name, func(cur []string) ([]string, error) {
+		next, _, err := editor.EditServiceDomains(r.Context(), name, func(cur []string) ([]string, error) {
 			return applyDomainEdit(cur, []string{domain}, nil)
 		})
 		var taken *store.ErrDomainTaken
@@ -85,6 +87,11 @@ func (rt *Router) handleAddStaticSiteDomain(w http.ResponseWriter, r *http.Reque
 			return
 		}
 		rt.nudgeReconciler()
+		attached = slices.Contains(next, domain)
+	}
+	// Skip the watch when a racing removal already dropped the name, so no orphan entry stays.
+	if attached {
+		rt.watchDomain(r.Context(), name, domain)
 	}
 
 	policy := rt.effectiveAutomation(r.Context(), r, nil)

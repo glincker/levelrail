@@ -1,0 +1,96 @@
+{
+  "title": "NAS",
+  "description": "Health, shares and backups.",
+  "connectNas": "Connect NAS",
+  "hosts": "NAS hosts",
+  "empty": "No NAS yet. Connect one or add a network share.",
+  "notConnected": "Health unknown. Connect SNMPv3 to read it.",
+  "notLoaded": "Could not load this.",
+  "checking": "Reading the NAS...",
+  "checkedAt": "Read at {{time}}",
+  "refresh": "Refresh",
+  "edit": "Edit",
+  "readHealth": "Read health",
+  "openDsm": "Open DSM",
+  "cancel": "Cancel",
+  "level": {
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "verdict": {
+    "ok": "All reported parts are normal.",
+    "unknown": "Health is unknown. Do not assume it is fine.",
+    "warning": "Something needs attention.",
+    "critical": "Act now: data is at risk."
+  },
+  "volumes": {
+    "title": "Volumes",
+    "none": "The NAS returned no volume data.",
+    "free": "{{free}} free of {{total}}",
+    "sizeUnknown": "size unknown",
+    "used": "{{name}} {{percent}}% used"
+  },
+  "shares": {
+    "title": "Shares in Levelrail",
+    "none": "No shares registered for this host.",
+    "manage": "Manage"
+  },
+  "backups": {
+    "title": "Backups using this NAS"
+  },
+  "connect": {
+    "title": "Read NAS health",
+    "subtitle": "SNMPv3, read only. No DSM sign in needed.",
+    "host": "Host",
+    "port": "UDP port",
+    "username": "SNMP user",
+    "auth_password": "Authentication password",
+    "auth_protocol": "Authentication protocol",
+    "priv_password": "Privacy password",
+    "priv_protocol": "Privacy protocol",
+    "steps": "In DSM: Control Panel, Terminal & SNMP, SNMP, turn on SNMPv3.",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "remove": {
+    "action": "Disconnect",
+    "title": "Stop reading this NAS?",
+    "body": "Stored SNMP passwords are deleted. Shares and backups stay."
+  },
+  "state": {
+    "normal": "Normal",
+    "initialized": "Initialized",
+    "not_initialized": "Not initialized",
+    "system_partition_failed": "System partition failed",
+    "crashed": "Crashed",
+    "warning": "Warning",
+    "critical": "Critical",
+    "failing": "Failing",
+    "unknown": "Unknown",
+    "repairing": "Repairing",
+    "migrating": "Migrating",
+    "expanding": "Expanding",
+    "deleting": "Deleting",
+    "creating": "Creating",
+    "syncing": "Syncing",
+    "parity_checking": "Checking parity",
+    "assembling": "Assembling",
+    "canceling": "Canceling",
+    "degraded": "Degraded",
+    "data_scrubbing": "Data scrubbing",
+    "deploying": "Deploying",
+    "undeploying": "Undeploying",
+    "mounting_cache": "Mounting cache",
+    "unmounting_cache": "Unmounting cache",
+    "expanding_unfinished_shr": "Expansion unfinished",
+    "converting_shr_to_pool": "Converting to pool",
+    "migrating_shr": "Migrating"
+  },
+  "bays": "Drive bays",
+  "noReading": "No reading",
+  "moreActions": "More actions",
+  "repairDsm": "Repair in DSM",
+  "checkSettings": "Check settings"
+}

@@ -62,6 +62,8 @@ type CertRenewalWatcher struct {
 	IncludeInternal func(ctx context.Context) bool
 	// MaxEvents caps one scan, the rest stay unsaved for the next; nil means no cap.
 	MaxEvents func(ctx context.Context) int
+	// PendingHosts lists hosts whose certificate was removed on purpose to be re-issued, so their state survives the prune.
+	PendingHosts func() []string
 
 	mu sync.Mutex
 }
@@ -281,6 +283,11 @@ func (w *CertRenewalWatcher) prune(ctx context.Context, logger *slog.Logger) {
 	for _, key := range keys {
 		if path.Ext(key) == ".crt" {
 			present[certRenewedStateKey(strings.ToLower(storageKeyDomain(key)))] = true
+		}
+	}
+	if w.PendingHosts != nil {
+		for _, h := range w.PendingHosts() {
+			present[certRenewedStateKey(strings.ToLower(h))] = true
 		}
 	}
 	states, err := w.Store.ListCertStorageKeys(ctx, strings.TrimSuffix(certRenewedStatePrefix, "/"), true)

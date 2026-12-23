@@ -133,7 +133,7 @@ func replayGet(h http.Handler, r *http.Request, path string, limit time.Duration
 // and reports tooLarge, so a huge answer is never held whole.
 func replayGetCapped(h http.Handler, r *http.Request, path string, limit time.Duration, maxBytes int) (status int, header http.Header, body []byte, tooLarge bool) {
 	// Only the ingress hop is carried over, so client IP and TLS are judged as for the outer request.
-	base := context.WithValue(context.Background(), ingressHopKey{}, ingressHopOf(r))
+	base := carryUserCache(context.WithValue(context.Background(), ingressHopKey{}, ingressHopOf(r)), r)
 	ctx, cancel := context.WithTimeout(base, limit)
 	defer cancel()
 	stop := context.AfterFunc(r.Context(), cancel)

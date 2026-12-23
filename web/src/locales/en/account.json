@@ -14,7 +14,6 @@
     "timezoneDefault": "Browser default ({{zone}})",
     "timezoneHint": "Dates across the dashboard use this zone.",
     "language": "Language",
-    "languageDefault": "Browser default",
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
@@ -37,7 +36,6 @@
     "zoneEmpty": "No matching zone.",
     "languageHint": "The dashboard language, native name first.",
     "languageSearch": "Search languages",
-    "languageEmpty": "No matching language.",
     "themeHint": "Applied as soon as you pick it.",
     "themeBrowser": "Browser default",
     "landingHint": "The page that opens when you sign in.",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "Recent and running deploys",
     "landingAlertsHint": "Open alerts",
     "landingAccountHint": "This page",
-    "gravatarShort": "Off by default.",
-    "gravatarMore": "What this does",
     "reset": "Reset to defaults"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "Email address",
     "description": "Change the address you sign in with. A confirmation link goes to the new address first.",
-    "current": "Current address",
     "newEmail": "New email address",
     "password": "Current password",
     "code": "Authenticator code",
@@ -180,7 +175,6 @@
     "consequenceTokens": "Every API token you created is revoked.",
     "consequenceSessions": "You are signed out everywhere.",
     "consequenceExport": "Export your data first if you want a copy.",
-    "typeEmail": "Type your email address to confirm",
     "confirm": "Delete account",
     "pending": "Deleting",
     "mismatch": "That is not your email address.",

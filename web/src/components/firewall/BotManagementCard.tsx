@@ -66,7 +66,7 @@ export function BotManagementCard({ banNote }: { banNote?: string }) {
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('bots.title')}</CardTitle>
         <CardDescription>{t('bots.description')}</CardDescription>
       </CardHeader>

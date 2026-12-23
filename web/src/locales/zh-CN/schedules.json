@@ -16,5 +16,11 @@
     "wake": "唤醒",
     "maintenance": "维护",
     "pipeline": "流水线"
-  }
+  },
+  "daysLabel": "日期",
+  "hasClash": "存在冲突",
+  "clashTotal": "冲突的运行：{{total}}",
+  "clashesWith": "与 {{others}} 冲突",
+  "noRuns": "当天没有任何运行。",
+  "stripLabel": "24 小时时间条。运行：{{total}}，冲突：{{clashes}}。"
 }

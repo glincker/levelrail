@@ -21,19 +21,12 @@ func (a *Archiver) Run(ctx context.Context) {
 	}
 	tick := ticker.Safe(a.Opts.Tick, ticker.DefaultInterval)
 	loop := footprint.Track("log archive", tick)
-	defer loop.Active()()
-	t := time.NewTicker(tick)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			start := time.Now()
-			a.RunDue(ctx)
-			loop.Observe(start, nil)
-		}
-	}
+	context.AfterFunc(ctx, loop.Active())
+	footprint.After(ctx, tick, tick, func(ctx context.Context) {
+		start := time.Now()
+		a.RunDue(ctx)
+		loop.Observe(start, nil)
+	})
 }
 
 // RunDue runs every enabled policy whose interval has elapsed since its last run.

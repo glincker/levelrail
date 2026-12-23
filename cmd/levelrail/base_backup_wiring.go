@@ -8,18 +8,16 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/backup"
-	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // newBaseBackupRunner builds the physical base backup runner shared by the
 // manual trigger and the scheduler, with retention so a PITR-enabled
 // database's WAL archive and base backups stay bounded.
-func newBaseBackupRunner(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, runner *backup.Runner, logger *slog.Logger) *backup.BaseBackupRunner {
+func newBaseBackupRunner(db *store.DB, creds backup.SecretsResolver, client *dbRuntime, runner *backup.Runner, logger *slog.Logger) *backup.BaseBackupRunner {
 	return &backup.BaseBackupRunner{
 		Store:        db,
-		Secrets:      secretsManager,
+		Secrets:      creds,
 		BaseBackuper: &backup.ContainerBaseBackuper{Runtime: client},
 		ByEngine: map[string]backup.BaseBackuper{
 			store.EngineMySQL:   &backup.MySQLBaseBackuper{Runtime: client},
@@ -46,9 +44,9 @@ func databaseWALArchiveVolume(databaseName string) string {
 	return "db-" + databaseName + "-wal-archive"
 }
 
-// newWALShipScheduler builds the periodic WAL shipper for local PITR-enabled
-// Postgres databases.
-func newWALShipScheduler(db *store.DB, client *docker.Client, runner *backup.Runner, isLocal func(nodeID string) bool, logger *slog.Logger) *backup.WALShipScheduler {
+// newWALShipScheduler builds the periodic WAL shipper for PITR-enabled
+// databases on any node.
+func newWALShipScheduler(db *store.DB, client *dbRuntime, runner *backup.Runner, logger *slog.Logger) *backup.WALShipScheduler {
 	return &backup.WALShipScheduler{
 		Store:         db,
 		Shipper:       &backup.WALShipper{Runtime: client, Uploader: backup.S3Uploader{}, Lister: backup.S3Lister{}, Logger: logger},
@@ -58,7 +56,6 @@ func newWALShipScheduler(db *store.DB, client *docker.Client, runner *backup.Run
 		},
 		Resolve:       runner.ResolveDestination,
 		ContainerName: func(name string) string { return "db-" + name },
-		IsLocal:       isLocal,
 		Logger:        logger,
 	}
 }
@@ -83,7 +80,7 @@ func walShipInterval(logger *slog.Logger) time.Duration {
 
 // newMajorUpgradeRunner builds the guarded Postgres major upgrade runner and
 // settles any upgrade a previous run of the control plane left half done.
-func newMajorUpgradeRunner(db *store.DB, client *docker.Client, nudge func(), logger *slog.Logger) *backup.MajorUpgradeRunner {
+func newMajorUpgradeRunner(db *store.DB, client *dbRuntime, nudge func(), logger *slog.Logger) *backup.MajorUpgradeRunner {
 	r := &backup.MajorUpgradeRunner{
 		Store:    db,
 		Runtime:  client,
@@ -137,10 +134,10 @@ func databaseEngineOf(db *store.DB) func(ctx context.Context, name string) (stri
 }
 
 // newMySQLPITRRunner builds the binlog replay restore for MySQL and MariaDB.
-func newMySQLPITRRunner(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, downloader backup.Downloader, logger *slog.Logger) *backup.MySQLPITRRunner {
+func newMySQLPITRRunner(db *store.DB, creds backup.SecretsResolver, client *dbRuntime, downloader backup.Downloader, logger *slog.Logger) *backup.MySQLPITRRunner {
 	return &backup.MySQLPITRRunner{
 		Store:      db,
-		Secrets:    secretsManager,
+		Secrets:    creds,
 		Downloader: downloader,
 		Lister:     backup.S3Lister{},
 		Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: db},

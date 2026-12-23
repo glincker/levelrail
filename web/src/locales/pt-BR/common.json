@@ -67,7 +67,6 @@
     "rerunOf": "Nova tentativa de {{id}}",
     "rerunOfLabel": "Abrir os logs de {{id}}, o deploy que este executou novamente",
     "current": "Atual",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Não está atendendo",
     "rollBack": "Reverter",
     "selectToCompare": "Selecionar para comparar",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "A instância anterior do container terminou",
-    "copyLineAria": "Copiar esta linha de log",
     "copyLine": "Copiar linha",
     "copied": "Copiado",
     "lineCopied": "Linha copiada",
@@ -293,7 +291,8 @@
         "browser": "navegador"
       }
     },
-    "noTraffic": "Sem tráfego"
+    "noTraffic": "Sem tráfego",
+    "moreActions": "Mais ações"
   },
   "appAnalysis": {
     "confidence": "Confiança {{level}}",
@@ -372,7 +371,6 @@
     "restartConfirm": "Reiniciar",
     "stopTitle": "Parar {{name}}?",
     "stopDescription": "O app para de atender tráfego até você iniciá-lo novamente.",
-    "stopConsequence": "A configuração, as variáveis de ambiente e os domínios são mantidos.",
     "stopConfirm": "Parar",
     "rollbackTitle": "Fazer rollback de {{name}}?",
     "rollbackDescription": "Refaz o deploy da release anterior: {{image}}.",
@@ -525,6 +523,9 @@
         "storage": "Visão geral",
         "assets": "Assets",
         "networkShares": "Compartilhamentos de rede",
+        "homelab": "Homelab",
+        "serverLinks": "Vínculos de servidores",
+        "nas": "NAS",
         "domains": "Domínios",
         "dns": "DNS",
         "mail": "E-mail",
@@ -680,6 +681,9 @@
       "registry": "Registry",
       "registry-credentials": "Credenciais",
       "network-shares": "Compartilhamentos de rede",
+      "homelab": "Homelab",
+      "server-links": "Vínculos de servidores",
+      "nas": "NAS",
       "node-providers": "Provedores de nuvem",
       "iam-policies": "Políticas de IAM",
       "models": "Modelos de IA",
@@ -687,6 +691,7 @@
       "approvals": "Aprovações de deploy",
       "inbox": "Caixa de entrada",
       "alerts": "Alertas",
+      "query": "Consulta",
       "assistant": "Assistente de IA",
       "settings": "Configurações",
       "help": "Ajuda",
@@ -699,6 +704,7 @@
       "usage": "Uso e custo",
       "resources": "Recursos",
       "fleet": "Frota",
+      "fleet-map": "Mapa da frota",
       "oncall": "Plantão",
       "security": "Segurança",
       "console": "Console",
@@ -752,7 +758,11 @@
       "dockerDown": "O Docker está inacessível. Deploys e reinícios vão falhar.",
       "viewNode": "Ver node",
       "diskFull": "Disco quase cheio.",
-      "diskFullDetail": "Disco quase cheio, {{detail}}."
+      "diskFullDetail": "Disco quase cheio, {{detail}}.",
+      "more_one": "Mais {{count}}",
+      "more_many": "Mais {{count}}",
+      "more_other": "Mais {{count}}",
+      "fewer": "Mostrar menos"
     },
     "notifications": {
       "title": "Notificações",
@@ -944,9 +954,7 @@
     "signInTitle": "Entrar",
     "signInHint": "Informe suas credenciais para continuar.",
     "setupTitle": "Configure a conta de admin",
-    "setupHint": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta.",
-    "signInTab": "Entrar",
-    "setupTab": "Configurar conta de admin"
+    "setupHint": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta."
   },
   "localMode": {
     "title": "Rodando neste computador",
@@ -984,7 +992,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Entrar",
       "eyebrowSetup": "Primeira execução",
       "titleSignIn": "Entrar",
       "titleSetup": "Configure a conta de admin",
@@ -1018,7 +1025,6 @@
       "ssoContinue": "Continuar com SSO",
       "ssoCheck": "Continuar",
       "ssoContinueWith": "Continuar com SSO ({{name}})",
-      "ssoRouted": "Sua organização faz login por {{provider}}.",
       "ssoNoRoute": "Nenhum login único está configurado para esse e-mail. Entre com sua senha ou outra opção."
     },
     "banner": {
@@ -1320,6 +1326,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "Novo projeto",
+      "title": "Novo projeto",
+      "description": "Um nome para agrupar apps e bancos de dados relacionados. Apenas organizacional, nada muda na execução.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "ex.: meu-saas",
+      "submit": "Criar projeto",
+      "pending": "Criando...",
+      "created": "Projeto \"{{name}}\" criado."
     }
   },
   "apiError": {
@@ -1733,6 +1749,8 @@
       "agentConnect": "Conexões de agentes",
       "aiUsage": "Uso de IA",
       "appAnalysis": "Análise do app",
+      "databaseParams": "Parâmetros do banco de dados",
+      "databaseServices": "Serviços do banco de dados",
       "vitalsRoutes": "Web vitals por rota",
       "cleanupHistory": "Histórico de limpeza",
       "engineStats": "Estatísticas do mecanismo do banco de dados",
@@ -1923,5 +1941,46 @@
       "drift": "Desvios abertos: {{count}}"
     },
     "loadError": "Não foi possível carregar o status dos hubs. Mostrando apenas a lista."
+  },
+  "loader": {
+    "label": "Carregando"
+  },
+  "forceAction": {
+    "disconnect": "Desconectar mesmo assim",
+    "delete": "Excluir mesmo assim",
+    "disconnectTitle": "{{name}} ainda está em uso"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone ou iPad",
+      "android": "Android",
+      "unknown": "Dispositivo desconhecido"
+    },
+    "arch": {
+      "appleSilicon": "Apple silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Escolha o seu computador"
+  },
+  "spendBudgetDelete": {
+    "action": "Excluir limite",
+    "title": "Excluir este orçamento?",
+    "description": "{{budget}}: o limite mensal de {{amount}} será removido. Os servidores existentes continuam em execução.",
+    "confirm": "Excluir orçamento",
+    "pending": "Excluindo",
+    "done": "Orçamento excluído."
+  },
+  "clipboard": {
+    "copied": "Copiado",
+    "failed": "Não foi possível copiar. Selecione o texto abaixo."
   }
 }

@@ -4,18 +4,12 @@
     "description": "Inicia sesión con Touch ID, Windows Hello, tu teléfono o una llave de seguridad en lugar de una contraseña.",
     "statusEnabled_one": "El inicio de sesión con passkey está activado, {{count}} passkey registrada",
     "statusEnabled_other": "El inicio de sesión con passkey está activado, {{count}} passkeys registradas",
-    "statusOff": "El inicio de sesión con passkey está desactivado hasta que añadas una passkey",
     "retry": "Reintentar",
     "add": "Añadir una passkey",
     "test": "Probar inicio de sesión",
     "testing": "Esperando tu passkey...",
     "testOk": "Passkey verificada. No cambió nada más.",
     "testFailedTitle": "La prueba de la passkey no se superó"
-  },
-  "empty": {
-    "title": "Aún no hay passkeys",
-    "body": "Las passkeys resisten el phishing, son más rápidas que una contraseña y permanecen en tu dispositivo o en tu gestor de contraseñas. Añade una para iniciar sesión con un toque o una mirada.",
-    "action": "Añade tu primera passkey"
   },
   "nudge": {
     "backupTitle": "Añade una segunda passkey como respaldo",
@@ -98,5 +92,21 @@
     "lastMethod": "Esta es tu única forma de iniciar sesión. Añade primero otra passkey, una contraseña o la autenticación de dos factores.",
     "network": "No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "unknown": "Algo salió mal con la passkey. Inténtalo de nuevo."
+  },
+  "blocked": {
+    "title": "Las passkeys aún no funcionan aquí",
+    "no_url": "No hay una URL del panel configurada. Las passkeys están vinculadas a esa dirección.",
+    "ip_address": "La URL del panel es una dirección IP. Las passkeys necesitan un nombre de dominio.",
+    "invalid": "La URL del panel no sirve para passkeys. Revisa la dirección.",
+    "other_host": "Las passkeys están vinculadas a {{rpId}}, pero esta página está abierta en {{host}}. Abre el panel en {{rpId}}.",
+    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys.",
+    "link": "Ajustes de la URL del panel"
+  },
+  "urlChange": {
+    "title": "Las passkeys registradas dejarán de funcionar",
+    "body": "Todas las passkeys de este servidor siguen vinculadas a la dirección anterior. Tras el cambio hay que añadirlas de nuevo en la nueva.",
+    "fallback": "Asegúrate de que cada cuenta pueda iniciar sesión de otra forma, por ejemplo con una contraseña.",
+    "confirm": "Guardar de todos modos",
+    "cancel": "Cancelar"
   }
 }

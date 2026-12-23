@@ -30,5 +30,15 @@
   "moved": "Projet \"{{name}}\" déplacé.",
   "noTeams": "Aucune équipe pour le moment. Créez-en une dans les Paramètres.",
   "teamLabel": "Équipe :",
-  "teamNone": "aucune"
+  "teamNone": "aucune",
+  "activityTitle": "Activité du projet",
+  "activityEmpty": "Aucun changement récent dans ce projet.",
+  "activityEmptyAction": "Ouvrir une app",
+  "activityFilter": "Filtrer l'activité",
+  "activityAll": "Tout",
+  "activityDeploys": "Déploiements",
+  "activityConfig": "Configuration",
+  "activityMore": "Charger plus",
+  "activityError": "Impossible de charger l'activité.",
+  "activityLoading": "Chargement de l'activité"
 }

@@ -11,13 +11,7 @@ import type { ComposePhase, ComposeStackService } from '../types/compose'
 import { formatAge } from '../lib/format'
 import { ApiError } from '../lib/apiError'
 import { ComposeRollbackDialog, ComposeDownDialog } from './ComposeStackDialogs'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,6 +20,8 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ComposeSchedulesCard = lazy(() =>
   import('./ComposeSchedulesCard').then((m) => ({
@@ -80,10 +76,8 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
               {t(`stack.ready.${svc.ready}`)}
             </Badge>
             {svc.reason ? (
-              <p
-                className="mt-1 truncate text-xs text-muted-foreground"
-                title={svc.message}
-              >
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                <ClipReveal text={svc.message} />
                 {svc.reason}
                 {svc.message ? `: ${svc.message}` : ''}
               </p>
@@ -96,9 +90,11 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         header: t('stack.columns.image'),
         priority: 2,
         cell: (svc) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {svc.image}
-          </span>
+          <TruncatedText
+            as="span"
+            text={svc.image}
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {
@@ -153,11 +149,15 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex flex-wrap items-center gap-2">
+      <DataTableCard
+        title={
+          <span className="flex items-center gap-2">
             <LayersGlassIcon className="size-5" aria-hidden="true" />
             {t('stack.title')}
+          </span>
+        }
+        chip={
+          <span className="flex flex-wrap items-center gap-2">
             <Badge variant={PHASE_VARIANT[data.phase]}>
               {t(`stack.phase.${data.phase}`)}
             </Badge>
@@ -166,8 +166,10 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
                 {t('stack.revision', { revision: data.revision })}
               </Badge>
             ) : null}
-          </CardTitle>
-          <CardDescription>
+          </span>
+        }
+        description={
+          <>
             {t('stack.description', { count: data.services.length })}
             {data.deployed_at
               ? ` ${t('stack.deployedAt', { when: formatAge(data.deployed_at) })}`
@@ -175,65 +177,65 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             {data.template_id
               ? `, ${t('stack.fromTemplate', { id: data.template_id })}`
               : null}
-          </CardDescription>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={redeploy.isPending}
-              onClick={() => {
-                runRedeploy()
-              }}
-            >
-              <RotateCwGlassIcon size="1.4em" />
-              {t('stack.redeployAll')}
-            </Button>
-            <ComposeRollbackDialog
-              appId={data.app_id}
-              currentRevision={data.revision}
-            />
-            <ComposeDownDialog appId={data.app_id} />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveTable
-            rows={data.services}
-            columns={columns}
-            getRowId={(svc) => svc.name}
-            ariaLabel={t('stack.tableLabel')}
-            renderActions={(svc) => (
-              <div className="flex justify-end gap-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  render={
-                    <Link to="/apps/$name/logs" params={{ name: svc.name }} />
-                  }
-                  nativeButton={false}
-                >
-                  {t('stack.logs')}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  aria-label={t('stack.redeployServiceLabel', {
-                    service: svc.key,
-                  })}
-                  disabled={redeploy.isPending}
-                  onClick={() => {
-                    runRedeploy(svc.key)
-                  }}
-                >
-                  {t('stack.redeployService')}
-                </Button>
-              </div>
-            )}
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-2 border-b border-border p-(--glinr-card-pad)">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={redeploy.isPending}
+            onClick={() => {
+              runRedeploy()
+            }}
+          >
+            <RotateCwGlassIcon size="1.4em" />
+            {t('stack.redeployAll')}
+          </Button>
+          <ComposeRollbackDialog
+            appId={data.app_id}
+            currentRevision={data.revision}
           />
-        </CardContent>
-      </Card>
+          <ComposeDownDialog appId={data.app_id} />
+        </div>
+        <ResponsiveTable
+          flush
+          rows={data.services}
+          columns={columns}
+          getRowId={(svc) => svc.name}
+          ariaLabel={t('stack.tableLabel')}
+          renderActions={(svc) => (
+            <div className="flex justify-end gap-1">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                render={
+                  <Link to="/apps/$name/logs" params={{ name: svc.name }} />
+                }
+                nativeButton={false}
+              >
+                {t('stack.logs')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-label={t('stack.redeployServiceLabel', {
+                  service: svc.key,
+                })}
+                disabled={redeploy.isPending}
+                onClick={() => {
+                  runRedeploy(svc.key)
+                }}
+              >
+                {t('stack.redeployService')}
+              </Button>
+            </div>
+          )}
+        />
+      </DataTableCard>
       <Suspense fallback={null}>
         <ComposeSchedulesCard appId={data.app_id} />
       </Suspense>

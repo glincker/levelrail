@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { PhaseView } from '../../../lib/upgradePhases'
 import { formatElapsed } from '../../../lib/upgradeTime'
 import { ENTER_DELAYS } from './progressScale'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 interface Props {
   phase: PhaseView
@@ -18,7 +19,7 @@ interface Props {
 
 const TONE: Record<PhaseView['state'], string> = {
   ok: 'border-success bg-success text-white',
-  running: 'border-primary bg-card text-primary',
+  running: 'border-state-accent bg-card text-foreground',
   failed: 'border-destructive bg-destructive text-white',
   skipped: 'border-muted-foreground bg-card text-muted-foreground',
   pending: 'border-border bg-card text-muted-foreground',
@@ -70,17 +71,18 @@ export function UpgradeStageNode({
       <span className="relative grid size-9 shrink-0 place-items-center">
         {running && motion ? (
           <span
-            className="upg-ring absolute inset-0 rounded-full bg-primary/30"
+            className="upg-ring absolute inset-0 rounded-full bg-state-accent/30"
             aria-hidden
           />
         ) : null}
         {running ? (
-          <span
+          <LevelrailLoader
+            size="inline"
+            decorative
             className={cn(
-              'absolute inset-0 rounded-full border-2 border-transparent border-t-primary',
-              motion && 'animate-spin motion-reduce:animate-none',
+              'absolute inset-0 size-full text-primary',
+              !motion && 'opacity-0',
             )}
-            aria-hidden
           />
         ) : null}
         {fx === 'done' && motion ? (

@@ -88,5 +88,6 @@
     "daily": "Todo dia às {{time}}",
     "days": "Toda {{days}} às {{time}}",
     "custom": "Agenda personalizada"
-  }
+  },
+  "enableFailed": "Não foi possível ativar o repouso"
 }

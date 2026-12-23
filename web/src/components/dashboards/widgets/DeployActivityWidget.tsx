@@ -9,6 +9,7 @@ import { flattenAttempts, pickSampleApps } from '@/lib/fleetStats'
 import { useAppListOptional } from '@/queries/apps'
 import { useFleetDeploys } from '@/queries/fleetTraffic'
 import { Muted, WidgetSkeleton } from './parts'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RECENT_ROWS = 3
 const DAY_MS = 86_400_000
@@ -64,7 +65,10 @@ export function DeployActivityWidget() {
                       : 'size-4 text-tone-danger'
                   }
                 />
-                <span className="min-w-0 flex-1 truncate">{e.app}</span>
+                <span className="min-w-0 flex-1 truncate">
+                  <ClipReveal text={e.app} />
+                  {e.app}
+                </span>
                 <span
                   className={good ? 'text-tone-success' : 'text-tone-danger'}
                 >

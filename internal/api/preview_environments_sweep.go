@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/footprint"
@@ -22,6 +23,8 @@ import (
 // previewTTL, WithPreviewTTL), the project's "no hardcoded thresholds"
 // rule.
 const defaultPreviewTTL = 7 * 24 * time.Hour
+
+var previewSweepRunning sync.Map // routers mid-sweep
 
 func (rt *Router) effectivePreviewTTL() time.Duration {
 	// The saved setting wins so operators can change it without a restart.
@@ -50,6 +53,11 @@ func (rt *Router) effectivePreviewTTL() time.Duration {
 // reason and bumps its UpdatedAt, so the next sweep won't immediately
 // retry the same broken preview every tick.
 func (rt *Router) SweepStalePreviewEnvironments(ctx context.Context) (swept int, err error) {
+	// The periodic loop and the manual route must not sweep at once.
+	if _, busy := previewSweepRunning.LoadOrStore(rt, struct{}{}); busy {
+		return 0, nil
+	}
+	defer previewSweepRunning.Delete(rt)
 	all, listErr := rt.previewEnvironments.ListPreviewEnvironments(ctx)
 	if listErr != nil {
 		return 0, fmt.Errorf("api: sweep stale preview environments: list: %w", listErr)
@@ -59,12 +67,25 @@ func (rt *Router) SweepStalePreviewEnvironments(ctx context.Context) (swept int,
 		return 0, fmt.Errorf("api: sweep stale preview environments: list settings: %w", listErr)
 	}
 
+	prunePreviewIdleNotices(all)
 	now := time.Now().UTC()
 	var errs []error
 	for _, p := range all {
+		gone, idleErr := rt.sweepIdlePreview(ctx, p, now)
+		if idleErr != nil {
+			errs = append(errs, idleErr)
+		}
+		if gone {
+			swept++
+			continue
+		}
 		ttl := rt.previewTTLFor(settings[p.AppName])
 		expires, ok := previewExpiry(p, ttl)
 		if !ok || !now.After(expires) {
+			continue
+		}
+		// A pending idle notice is honoured until its grace ends.
+		if previewIdlePending(p.ID) || !rt.previewUnchanged(ctx, p) {
 			continue
 		}
 		status, message := rt.teardownPreviewRecordReason(ctx, p, "This preview expired after "+ttl.String()+" without updates and was removed.")

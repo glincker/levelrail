@@ -9,6 +9,7 @@ import { Sparkline } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import type { FwTopRow } from '../../queries/firewallEdge'
 import { formatCount } from './firewallFormat'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW =
   'grid grid-cols-[1.25rem_minmax(0,1fr)_auto_4rem_2rem] items-center gap-2 px-2 py-1.5 text-sm'
@@ -38,7 +39,7 @@ export function TopList({
   const { t } = useTranslation('firewall')
   return (
     <Card className={cn('min-w-0', className)}>
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{title}</CardTitle>
         {action ? <div data-slot="card-action">{action}</div> : null}
       </CardHeader>
@@ -55,9 +56,9 @@ export function TopList({
                   {i + 1}
                 </span>
                 <span
-                  title={row.key}
                   className={cn('truncate', mono && 'font-mono text-[13px]')}
                 >
+                  <ClipReveal text={row.key} />
                   {row.key}
                 </span>
                 <span className="text-right font-medium tabular-nums">
@@ -104,7 +105,7 @@ export function TopListSkeleton({
 }) {
   return (
     <Card aria-hidden="true" className={cn('min-w-0', className)}>
-      <CardHeader className="border-b">
+      <CardHeader>
         <Skeleton className="h-4 w-28" />
       </CardHeader>
       <CardContent className="px-2">

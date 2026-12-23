@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
+import { CARD_SURFACE } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { firstRunSteps } from '../../lib/domainsFirstRun'
@@ -25,8 +26,9 @@ export function DomainsFirstRun({
           key={step.id}
           aria-current={step.current ? 'step' : undefined}
           className={cn(
-            'flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-4',
-            step.current ? 'border-primary' : 'border-border',
+            CARD_SURFACE,
+            'flex min-w-0 flex-col gap-2 p-4',
+            step.current && 'ring-state-accent',
             !step.current && !step.done && 'opacity-80',
           )}
         >
@@ -61,10 +63,10 @@ export function DomainsFirstRun({
             <Button
               type="button"
               size="sm"
-              variant={step.current ? 'default' : 'outline'}
+              variant="link"
               disabled={appCount === 0}
               onClick={onAdd}
-              className="mt-auto w-fit"
+              className="mt-auto w-fit px-0"
             >
               <PlusGlassIcon size="1.4em" />
               {t('firstRun.domain.action')}

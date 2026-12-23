@@ -3,6 +3,7 @@
 package version
 
 import (
+	"regexp"
 	"runtime/debug"
 	"strings"
 )
@@ -19,11 +20,14 @@ func init() {
 	}
 }
 
+// commitSuffix matches a build stamped with a commit: -<sha>, -<n>-g<sha>, -dirty.
+var commitSuffix = regexp.MustCompile(`-((\d+-g)?[0-9a-f]{7,40}(-dirty)?|dirty)$`)
+
 // ImageTag is the published image tag for a build version: the release without
 // its v, or "edge" for an unreleased build, which has no tag of its own.
-// Per-commit dev builds (X.Y.Z-dev.<sha>) are never published, so they pull edge too.
+// Per-commit dev builds (-dev.<sha>, -<sha>, git describe) are never published, so they pull edge too.
 func ImageTag(v string) string {
-	if v == "" || v == "dev" || strings.Contains(v, "-dev.") {
+	if v == "" || v == "dev" || strings.Contains(v, "-dev.") || commitSuffix.MatchString(v) {
 		return "edge"
 	}
 	return strings.TrimPrefix(v, "v")

@@ -38,6 +38,7 @@ import { ProxyManagedCertNote } from './ProxyManagedCertNote'
 import { DomainReadinessSteps } from './domains/DomainReadinessSteps'
 import { useDomainCheckState } from './domains/useDomainCheckState'
 import { dnsRecordOptions, type DnsRecordType } from '../lib/dnsRecordOptions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The subset of a domain-check result DomainCheckPanel needs to render:
 // shared by domainCheck.ts's per-app DomainCheckResult and domains.ts's
@@ -209,7 +210,11 @@ function DnsAnswerGroup({
       <ul className="space-y-0.5 text-muted-foreground">
         {sources.map((r) => (
           <li key={r.name} className="flex gap-2">
-            <span className="w-32 shrink-0 truncate">{r.name}</span>
+            <TruncatedText
+              as="span"
+              text={r.name}
+              className="w-32 shrink-0 truncate"
+            />
             <span className="min-w-0 break-all font-mono">
               {r.addresses && r.addresses.length > 0
                 ? r.addresses.join(', ')
@@ -378,9 +383,11 @@ export function DomainCheckPanel({
       className="rounded-md border border-border bg-muted/30 p-3 text-sm"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-          {domain}
-        </span>
+        <TruncatedText
+          as="span"
+          text={domain}
+          className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+        />
         {meta ? (
           <Badge variant={meta.variant} className="shrink-0">
             {StatusIcon ? <StatusIcon className="size-3.5" /> : null}

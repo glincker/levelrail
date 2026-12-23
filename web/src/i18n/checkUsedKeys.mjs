@@ -69,7 +69,9 @@ for (const file of walk(SRC, [])) {
       skipped.add(alias)
       continue
     }
-    const nss = m[2] ? [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1]) : ['common']
+    const nss = m[2]
+      ? [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1])
+      : ['common']
     aliases.set(alias, [...(aliases.get(alias) ?? []), ...nss])
   }
   // `const t = useUntypedNamespaceT('ns')` and a `t: TFunction<'ns'>` parameter also bind an alias.

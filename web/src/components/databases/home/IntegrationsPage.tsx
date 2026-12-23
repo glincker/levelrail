@@ -12,6 +12,7 @@ import {
   type IntegrationCard,
   type IntegrationStateCode,
 } from '../../../queries/databaseIntegrations'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The card docs field is a URL, a rooted path or a bare page slug under /docs.
 function docsHref(docs: string): string {
@@ -49,9 +50,11 @@ function IntegrationTile({ card }: Readonly<{ card: IntegrationCard }>) {
     <li className="flex flex-col gap-2 rounded-lg border bg-card p-3">
       <div className="flex items-center gap-2">
         <EngineMark engine={card.id} className="size-6 shrink-0" />
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium">
-          {card.title}
-        </h3>
+        <TruncatedText
+          as="h3"
+          text={card.title}
+          className="min-w-0 flex-1 truncate text-sm font-medium"
+        />
         <Badge
           variant={CHIP_VARIANT[card.state.code]}
           title={card.state.reason}

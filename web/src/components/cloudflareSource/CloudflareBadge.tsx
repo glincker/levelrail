@@ -23,7 +23,7 @@ export function CloudflareBadge({
         <Link
           to="/hubs/cloudflare"
           search={{ tab: 'dns', zone: row.zone_id }}
-          className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+          className="text-xs text-muted-foreground underline-offset-2 hover:underline max-sm:-my-2 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
         >
           {t('cloudflareSource.hubLink')}
         </Link>

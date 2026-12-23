@@ -1,0 +1,82 @@
+{
+  "title": "Récupération du compte",
+  "description": "Moyens de revenir si vous perdez votre mot de passe ou second facteur. Les codes vont à {{email}}.",
+  "noEmail": "aucune adresse enregistrée",
+  "keywords": "récupération verrouillé e-mail otp code sauvegarde admin réinitialiser oublié accès",
+  "listLabel": "Voies de récupération",
+  "level": {
+    "safe": "Sûr",
+    "at_risk": "À risque",
+    "exposed": "Exposé"
+  },
+  "state": {
+    "ok": "Prêt",
+    "missing": "Manquant",
+    "warn": "À vérifier"
+  },
+  "verifiedAt": "Dernier test de remise {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "Envoi d'e-mails",
+      "ok": "Un e-mail de test est arrivé, les codes vous parviendront.",
+      "missing": "Aucun fournisseur d'e-mail, aucun code ne peut vous parvenir.",
+      "warn": "L'e-mail est configuré mais la remise n'a jamais été confirmée."
+    },
+    "account_email_verified": {
+      "title": "Votre adresse e-mail",
+      "ok": "Votre adresse est enregistrée et confirmée.",
+      "missing": "Votre compte n'a pas d'adresse e-mail.",
+      "warn": "Votre adresse n'est pas encore confirmée."
+    },
+    "login_code_enabled": {
+      "title": "Connexion par code e-mail",
+      "ok": "Vous pouvez vous connecter avec un code à usage unique par e-mail.",
+      "missing": "La connexion par code e-mail est désactivée.",
+      "warn": "Elle nécessite un envoi d'e-mails fonctionnel."
+    },
+    "mfa_recovery_codes": {
+      "title": "Codes de récupération",
+      "ok": "Vous avez des codes de récupération inutilisés pour le second facteur.",
+      "missing": "Vous n'avez pas de codes de récupération du second facteur.",
+      "warn": "Il ne reste que peu de codes de récupération."
+    },
+    "second_admin": {
+      "title": "Un second administrateur",
+      "ok": "Un autre administrateur peut vous rouvrir l'accès.",
+      "missing": "Vous êtes le seul administrateur.",
+      "warn": "L'autre administrateur ne peut pas se connecter non plus."
+    },
+    "host_recovery_documented": {
+      "title": "Accès au serveur",
+      "ok": "Le propriétaire du serveur peut réinitialiser l'accès depuis l'hôte.",
+      "missing": "Personne n'a confirmé l'accès à l'hôte de ce serveur.",
+      "warn": "L'accès à l'hôte n'est pas confirmé."
+    }
+  },
+  "fix": {
+    "send_test_email": "Envoyer un e-mail de test",
+    "setup_email": "Configurer l'e-mail",
+    "add_account_email": "Ajouter un e-mail",
+    "regenerate_recovery_codes": "Obtenir de nouveaux codes",
+    "enable_login_code": "Activer",
+    "invite_second_admin": "Inviter un admin"
+  },
+  "testEmail": {
+    "notConfigured": "L'e-mail n'est pas encore configuré. Configurez-le d'abord.",
+    "noAccountEmail": "Votre compte n'a pas d'adresse e-mail. Ajoutez-en une d'abord.",
+    "sent": "E-mail de test envoyé à {{to}} via {{provider}} le {{at}}.",
+    "stepUp": "Confirmez que c'est vous avant l'envoi d'un e-mail de test."
+  },
+  "locked": {
+    "title": "Si vous êtes verrouillé dehors",
+    "body": "Exécutez ces commandes sur le serveur lui-même, en tant que propriétaire."
+  },
+  "banner": {
+    "at_risk": "Vous risquez d'être verrouillé dehors : une étape de récupération manque.",
+    "exposed": "Vous n'avez aucun moyen de revenir si vous perdez votre mot de passe.",
+    "fix": "Corriger"
+  },
+  "palette": {
+    "label": "Récupération du compte"
+  }
+}

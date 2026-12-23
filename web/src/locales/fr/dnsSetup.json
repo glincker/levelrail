@@ -14,7 +14,6 @@
   "connectAction": "Connecter {{provider}}",
   "openIn": "Ouvrir dans {{provider}}",
   "foundValue": "Trouvé : {{value}}",
-  "expectedValue": "Attendu : {{value}}",
   "keepMine": "Garder le mien",
   "replace": "Remplacer",
   "group": {
@@ -104,7 +103,6 @@
     "whereUnknown": "Collez-les là où le DNS de votre domaine est géré.",
     "dashboard": "Tableau de bord DNS",
     "copyAll": "Tout copier",
-    "copyTable": "Copier sous forme de tableau",
     "copyValue": "Copier la valeur de {{name}}",
     "ttl": "TTL {{ttl}}",
     "priority": "priorité {{priority}}"

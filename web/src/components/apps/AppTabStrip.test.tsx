@@ -38,18 +38,12 @@ vi.mock('./useAppTabs', () => ({
 }))
 
 describe('AppTabStrip', () => {
-  it('scrolls the tabs inside their own container with edge fades', () => {
+  it('clips nothing mid word: the strip hides overflow and collapses into More', () => {
     const { container } = render(<AppTabStrip name="web" />)
     const nav = container.querySelector('nav')
-    expect(nav).toHaveClass('overflow-x-auto', 'min-w-0')
+    expect(nav).toHaveClass('overflow-hidden', 'min-w-0')
     const scroller = container.querySelector('[data-slot="app-tab-scroller"]')
     expect(scroller).toHaveClass('min-w-0', 'flex-1')
-    const fades = scroller?.querySelectorAll('[data-edge]')
-    expect(fades).toHaveLength(2)
-    fades?.forEach((el) => {
-      expect(el).toHaveAttribute('aria-hidden', 'true')
-      expect(el).toHaveClass('motion-reduce:transition-none')
-    })
     expect(screen.getByRole('link', { name: 'Deploys' })).toHaveAttribute(
       'aria-current',
       'page',

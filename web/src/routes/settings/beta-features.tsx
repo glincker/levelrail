@@ -47,6 +47,7 @@ export const Route = createFileRoute('/settings/beta-features')({
 type DetailKey =
   | 'settings.aiChatDescription'
   | 'settings.cliConsoleDescription'
+  | 'settings.canvasDescription'
   | 'settings.mobileApiDescription'
   | 'settings.samlScimDescription'
   | 'settings.advisorDescription'
@@ -54,6 +55,7 @@ type DetailKey =
 const DETAIL_KEYS: Partial<Record<string, DetailKey>> = {
   'ai-chat': 'settings.aiChatDescription',
   'cli-console': 'settings.cliConsoleDescription',
+  canvas: 'settings.canvasDescription',
   'mobile-api': 'settings.mobileApiDescription',
   'saml-scim': 'settings.samlScimDescription',
   'resource-advisor': 'settings.advisorDescription',

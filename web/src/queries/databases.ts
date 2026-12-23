@@ -248,11 +248,19 @@ export interface DeleteDatabaseInput {
   deleteData?: boolean
 }
 
+export interface DeleteDatabaseResult {
+  dataKept: string
+  /** Apps a forced delete detached from the database. */
+  detached: string[]
+  /** Count of apps not detached, "unknown", or empty. */
+  detachFailed: string
+}
+
 export async function deleteDatabase({
   name,
   force,
   deleteData,
-}: DeleteDatabaseInput): Promise<void> {
+}: DeleteDatabaseInput): Promise<DeleteDatabaseResult> {
   const params = new URLSearchParams()
   if (force) params.set('force', 'true')
   if (deleteData) {
@@ -270,6 +278,13 @@ export async function deleteDatabase({
       await readErrorMessage(res, `delete database failed: ${res.status}`),
     )
   }
+  const detached = res.headers.get('X-Detached-Apps')?.split(',') ?? []
+  const detachFailed = res.headers.get('X-Detach-Failed') ?? ''
+  // A message means the database is gone but some of its data is not.
+  if (!deleteData || res.status === 204)
+    return { dataKept: '', detached, detachFailed }
+  const body = (await res.json()) as { message?: string }
+  return { dataKept: body.message ?? '', detached, detachFailed }
 }
 
 export function useDeleteDatabase() {

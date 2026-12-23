@@ -8,6 +8,8 @@ import {
   type SiteSubmission,
 } from '../../queries/pagesSubmissions'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PREVIEW_CHARS = 80
 
@@ -73,9 +75,11 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
               key={`${s.form}-${s.id}`}
               className="flex items-center gap-3 py-1.5 text-sm"
             >
-              <span className="w-24 shrink-0 truncate font-medium">
-                {s.form}
-              </span>
+              <TruncatedText
+                as="span"
+                text={s.form}
+                className="w-24 shrink-0 truncate font-medium"
+              />
               {s.spam ? (
                 <span
                   className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning"
@@ -86,10 +90,8 @@ export default function SiteFormsCard({ name }: Readonly<{ name: string }>) {
                     : t('forms.spam')}
                 </span>
               ) : null}
-              <span
-                className="min-w-0 flex-1 truncate text-muted-foreground"
-                title={summary(s)}
-              >
+              <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                <ClipReveal text={summary(s)} />
                 {summary(s)}
               </span>
               <time

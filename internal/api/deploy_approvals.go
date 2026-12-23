@@ -276,7 +276,8 @@ func (rt *Router) handleGetDeployApproval(w http.ResponseWriter, r *http.Request
 }
 
 type rejectDeployApprovalRequest struct {
-	Reason string `json:"reason,omitempty"`
+	Reason string       `json:"reason,omitempty"`
+	StepUp *stepUpProof `json:"step_up,omitempty"`
 }
 
 // deployApprovalDecisionError is a stable, client-safe reason a
@@ -394,6 +395,45 @@ func (rt *Router) approvalHuman(ctx context.Context, actorType, actorID string) 
 	}
 }
 
+const requesterLostDeployReason = "the person who requested this deploy no longer has deploy access to the app, so it was not run"
+
+var errRequesterLostAccess = &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
+
+// requesterMayStillDeploy rechecks a user or token requester at release time, so access
+// removed while a deploy waited is honoured. Other requester types are not rechecked here.
+// strict closes the gap for a deleted user or purged token; only an ownerless CI token is exempt.
+func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType, reqID string, strict, ownerless bool) (bool, error) {
+	if reqType != store.PrincipalTypeUser && reqType != store.PrincipalTypeToken {
+		return true, nil
+	}
+	if reqID == "" || rt.apps == nil {
+		return true, nil
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, service)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return true, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load app for requester recheck: %w", err)
+	}
+	// A freeze release parks under the requester and is rechecked at approval, so only strict callers refuse the gone.
+	gone := false
+	if reqType == store.PrincipalTypeToken {
+		if _, err := rt.tokens.GetAPITokenByID(ctx, reqID); errors.Is(err, store.ErrAPITokenNotFound) {
+			gone = true
+		}
+	} else if rt.auth != nil {
+		if _, err := rt.auth.GetUserByID(ctx, reqID); errors.Is(err, store.ErrUserNotFound) {
+			gone = true
+		}
+	}
+	if gone {
+		return !strict || ownerless, nil
+	}
+	s := store.AppAutoPromote{AppName: service, TargetApp: service, EnabledByType: reqType, EnabledByID: reqID}
+	return rt.autoPromoteAllowed(ctx, s, svc.EnvironmentID)
+}
+
 // loadDecidableApproval is loadDecidableApprovalAs for a session/token
 // caller: resolves the decider from r first (rt.currentActor), writing
 // its own 401/404/409/403/500 response and returning ok=false on any
@@ -417,6 +457,20 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 	return a, true
 }
 
+// requireApprovalStepUp demands a fresh manage step-up for the app from a
+// dashboard session. API tokens are exempt: the bearer token is the
+// credential the CLI and automation already hold, and they cannot answer a dialog.
+// A proof a token caller does send is still verified, never silently dropped.
+func (rt *Router) requireApprovalStepUp(w http.ResponseWriter, r *http.Request, proof *stepUpProof, app, doing string, useGrant bool) bool {
+	if _, ok := rt.currentSessionUserID(r); !ok {
+		if _, pinned := rt.currentPinnedSession(r); !pinned && proof.empty() {
+			return true
+		}
+	}
+	_, ok := rt.stepUpOwnerWith(w, r, proof, app, doing, "this decision", useGrant)
+	return ok
+}
+
 // handleApproveDeployApproval handles
 // POST /api/v1/deploy-approvals/{id}/approve: AbilityDeploy-gated
 // (routes.go), same tier as triggering the deploy itself would have
@@ -434,6 +488,18 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 
 	if a.Action == store.DeployApprovalActionAgentHold && a.Image == store.AgentActionDelete && !rt.callerHasAbility(r, AbilityWrite) {
 		writeError(w, http.StatusForbidden, "releasing a held delete needs the write ability")
+		return
+	}
+	var body struct {
+		StepUp *stepUpProof `json:"step_up,omitempty"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+	}
+	if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this deploy", true) {
 		return
 	}
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)
@@ -493,6 +559,14 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 	if gate.multi {
 		rt.auditRelease(ctx, a, deciderType, deciderID, err)
 	}
+	if errors.Is(err, errRequesterLostAccess) {
+		// Reopening it would let a later approve run it once the requester is deleted.
+		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "requester lost access")
+		if _, rerr := rt.rejectApproval(context.WithoutCancel(ctx), a.ID, "system", "system", "system", requesterLostDeployReason); rerr != nil {
+			rt.logger.Warn("api: close approval of a requester without access failed", slog.String("id", a.ID), slog.String("error", rerr.Error()))
+		}
+		return deployApprovalDecisionResponse{}, err
+	}
 	if err != nil {
 		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "apply failed: "+err.Error())
 		return deployApprovalDecisionResponse{}, err
@@ -525,6 +599,17 @@ func (rt *Router) releaseApprovalClaim(ctx context.Context, id, claimedAt, why s
 func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
 	if a.Action == store.DeployApprovalActionAgentHold {
 		return rt.applyHeldAgentApproval(ctx, a)
+	}
+	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
+		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
+		ownerless := a.RequesterRecorded && a.RequesterUserID == "" && a.RequestedByType == store.PrincipalTypeToken
+		ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy, true, ownerless)
+		if err != nil {
+			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
+		}
+		if !ok {
+			return deployApprovalDecisionResponse{}, errRequesterLostAccess
+		}
 	}
 	if a.Action == store.DeployApprovalActionMoveApp || a.Action == store.DeployApprovalActionMoveDatabase {
 		return rt.applyMoveApproval(ctx, a)
@@ -677,17 +762,19 @@ type deployApprovalDecisionResponse struct {
 // proceeds through reconcile.
 func (rt *Router) handleRejectDeployApproval(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	_, ok := rt.loadDecidableApproval(w, r, id)
+	a, ok := rt.loadDecidableApproval(w, r, id)
 	if !ok {
 		return
 	}
-
 	var req rejectDeployApprovalRequest
 	if r.ContentLength != 0 {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
+	}
+	if !rt.requireApprovalStepUp(w, r, req.StepUp, a.ServiceName, "reject this deploy", true) {
+		return
 	}
 
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)

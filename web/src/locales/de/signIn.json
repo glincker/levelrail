@@ -18,7 +18,6 @@
     "where": "Sie finden ihn im Banner jedes Dashboards, in dem Sie angemeldet sind, mit {{cli}} oder in Ihrer E-Mail.",
     "expiresIn": "Der Code läuft in {{time}} ab",
     "expiredHint": "Dieser Code ist abgelaufen. Senden Sie einen neuen, um fortzufahren.",
-    "wrongFormat": "Geben Sie den vollständigen Code aus Ihrem Dashboard oder Ihrer E-Mail ein. Leerzeichen und Bindestriche sind in Ordnung.",
     "noCodeHint": "Kein Code? Bei manchen Konten sind Codes möglicherweise nicht verfügbar. Verwenden Sie Ihr Passwort, Ihr Terminal oder „Ausgesperrt?“."
   },
   "approval": {
@@ -62,8 +61,6 @@
     "notRevealable": "Der Code ist hier nicht mehr verfügbar. Fordern Sie auf der Anmeldeseite einen neuen an.",
     "approve": "Freigeben",
     "deny": "Ablehnen",
-    "approved": "Anmeldung freigegeben",
-    "denied": "Anmeldung abgelehnt",
     "actionFailed": "Die Anmeldeanfrage konnte nicht aktualisiert werden",
     "empty": "Keine Anmeldung wartet auf Sie.",
     "matchGroup": "Zweistellige Zahl",
@@ -281,6 +278,8 @@
     "details": "Details",
     "copyId": "Anfrage-ID kopieren",
     "copied": "Anfrage-ID kopiert",
+    "confirmApproved": "Genehmigt",
+    "confirmDenied": "Abgelehnt",
     "approvedTitle": "Auf {{device}} angemeldet",
     "approvedBody": "Sie können diesen Tab schließen.",
     "deniedTitle": "Anmeldung abgelehnt",
@@ -317,7 +316,10 @@
     "tooMany": "Zu viele Versuche",
     "tryAgain": "Versuchen Sie es in {{wait}} erneut.",
     "signIn": "Anmelden",
-    "signingIn": "Wird angemeldet..."
+    "signingIn": "Wird angemeldet...",
+    "continue": "Weiter",
+    "signingInAs": "Anmeldung als <name>{{name}}</name>",
+    "notYou": "Nicht Sie?"
   },
   "otherWays": {
     "label": "Weitere Anmeldewege",
@@ -342,7 +344,11 @@
     "stay": "Angemeldet bleiben"
   },
   "setup": {
-    "tokenHint": "Wird am Ende der Installation ausgegeben. Um es erneut zu sehen, führen Sie dies auf dem Server aus:"
+    "tokenHint": "Wird am Ende der Installation ausgegeben. Um es erneut zu sehen, führen Sie dies auf dem Server aus und öffnen Sie den Link nach \"open:\":",
+    "logHint": "Öffnen Sie den Einrichtungslink im Container-Protokoll (Synology Container Manager: Container, Ihr Container, Protokoll). Oder führen Sie dies aus:",
+    "containerName": "Ersetzen Sie CONTAINER_NAME durch den Namen Ihres Containers. sudo docker ps listet ihn auf.",
+    "synology": "Auf Synology per SSH ausführen (Systemsteuerung, Terminal & SNMP).",
+    "presetAdmin": "Kein Terminal nötig, wenn APP_ADMIN_USERNAME und APP_ADMIN_PASSWORD vor der ersten Anmeldung in der Compose-Datei gesetzt sind."
   },
   "register": {
     "token": "Setup-Token",
@@ -360,20 +366,30 @@
     "submitting": "Konto wird erstellt..."
   },
   "invite": {
-    "title": "Ihre Einladung annehmen",
-    "description": "Wählen Sie ein Passwort, um die Erstellung Ihres Kontos abzuschließen.",
-    "missingToken": "Diesem Link fehlt das Einladungs-Token. Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung.",
-    "back": "Zurück zur Anmeldung",
-    "invalid": "Diese Einladung ist nicht mehr gültig. Bitten Sie die Person, die Sie eingeladen hat, um eine neue.",
-    "account": "Konto",
-    "role": "Rolle",
-    "expires": "Läuft ab",
+    "title": "Sie sind zu {{name}} eingeladen",
+    "description": "Legen Sie ein Passwort fest, um beizutreten.",
+    "account": "Ihr Konto",
+    "role": "Rolle: {{role}}",
+    "expires": "Läuft {{when}} ab",
     "password": "Passwort",
     "confirm": "Passwort bestätigen",
-    "minLength": "Mindestens {{min}} Zeichen.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "match": "Passwörter stimmen überein",
+    "noMatch": "Passwörter stimmen noch nicht überein",
     "tooShort": "Das Passwort muss mindestens {{min}} Zeichen lang sein",
     "mismatch": "Die Passwörter stimmen nicht überein",
     "submit": "Einladung annehmen",
-    "submitting": "Konto wird erstellt..."
+    "submitting": "Konto wird erstellt...",
+    "back": "Zurück zur Anmeldung",
+    "missingToken": "Diesem Link fehlt das Einladungs-Token. Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung.",
+    "invalidTitle": "Diese Einladung kann nicht verwendet werden",
+    "invalid": "Sie ist möglicherweise abgelaufen, wurde bereits verwendet oder zurückgezogen. Bitten Sie die einladende Person um eine neue.",
+    "expiredTitle": "Diese Einladung ist abgelaufen",
+    "expired": "Bitten Sie die einladende Person um eine neue.",
+    "usedTitle": "Diese Einladung wurde bereits verwendet",
+    "used": "Sie wurde angenommen oder zurückgezogen. Wenn Sie bereits ein Passwort festgelegt haben, melden Sie sich an.",
+    "existsTitle": "Sie haben bereits ein Konto",
+    "exists": "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melden Sie sich stattdessen an."
   }
 }

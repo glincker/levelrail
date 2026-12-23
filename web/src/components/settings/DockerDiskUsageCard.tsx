@@ -6,7 +6,6 @@ import { formatBytes } from '@/lib/format'
 import type { DockerDiskUsage } from '@/queries/systemStatus'
 import { CleanUpDockerDialog } from '@/components/CleanUpDockerDialog'
 
-// the button actually performs.
 function DockerUsageRow({
   label,
   totalBytes,
@@ -16,15 +15,21 @@ function DockerUsageRow({
   totalBytes: number
   reclaimableBytes: number
 }) {
+  const { t } = useTranslation('settingsSections')
   return (
     <SettingRow
+      className="py-2"
       label={label}
       control={
         <span className="text-sm text-muted-foreground">
           {formatBytes(totalBytes)}
           {reclaimableBytes > 0 ? (
             <span className="ml-1.5 text-xs">
-              ({formatBytes(reclaimableBytes)} reclaimable)
+              (
+              {t('general.sections.docker.reclaimable', {
+                size: formatBytes(reclaimableBytes),
+              })}
+              )
             </span>
           ) : null}
         </span>
@@ -64,31 +69,31 @@ export function DockerDiskUsageCard({ usage }: { usage: DockerDiskUsage }) {
       actions={<CleanUpDockerDialog />}
     >
       <DockerUsageRow
-        label="Images"
+        label={t('general.sections.docker.images', { ns: 'settingsSections' })}
         totalBytes={usage.images_total_bytes}
         reclaimableBytes={usage.images_reclaimable_bytes}
       />
       <DockerUsageRow
-        label="Containers"
+        label={t('general.sections.docker.containers', {
+          ns: 'settingsSections',
+        })}
         totalBytes={usage.containers_total_bytes}
         reclaimableBytes={usage.containers_reclaimable_bytes}
       />
       <DockerUsageRow
-        label="Volumes"
+        label={t('general.sections.docker.volumes', { ns: 'settingsSections' })}
         totalBytes={usage.volumes_total_bytes}
         reclaimableBytes={usage.volumes_reclaimable_bytes}
       />
       <DockerUsageRow
-        label="Build cache"
+        label={t('general.sections.docker.buildCache', {
+          ns: 'settingsSections',
+        })}
         totalBytes={usage.build_cache_total_bytes}
         reclaimableBytes={usage.build_cache_reclaimable_bytes}
       />
       <p className="px-4 py-3 text-xs text-muted-foreground">
-        &ldquo;Reclaimable&rdquo; includes every currently unused resource,
-        Docker&apos;s own accounting. Clean up now is more conservative: it only
-        removes dangling images and anonymous volumes, never a tagged image kept
-        for rollback or a named database volume, so the amount actually freed
-        can be less than the reclaimable figure above.
+        {t('general.sections.docker.note', { ns: 'settingsSections' })}
       </p>
     </SettingsSection>
   )

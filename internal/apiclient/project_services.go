@@ -36,6 +36,23 @@ type ProjectPlanStep struct {
 	Ref    string `json:"ref"`
 	Level  int    `json:"level"`
 	Action string `json:"action"`
+	// Changes is set on a dry run: image, env key and port differences, names only.
+	Changes *ProjectStepChanges `json:"changes,omitempty"`
+}
+
+// ProjectValueChange is a before and after of one non secret field.
+type ProjectValueChange struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// ProjectStepChanges is what deploying one service would change.
+type ProjectStepChanges struct {
+	Image      *ProjectValueChange `json:"image,omitempty"`
+	Ports      *ProjectValueChange `json:"ports,omitempty"`
+	EnvAdded   []string            `json:"env_added,omitempty"`
+	EnvRemoved []string            `json:"env_removed,omitempty"`
+	EnvChanged []string            `json:"env_changed,omitempty"`
 }
 
 // ProjectOutcome is one step result of an applied run.

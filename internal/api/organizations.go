@@ -212,7 +212,7 @@ func (rt *Router) handleDeleteOrganization(w http.ResponseWriter, r *http.Reques
 		return rt.organizationScope(ctx, id)
 	}, func(ctx context.Context, sc cascadeScope) error {
 		for _, projectID := range sc.projects {
-			if err := rt.projects.DeleteProject(ctx, projectID); err != nil && !errors.Is(err, store.ErrProjectNotFound) {
+			if err := rt.deleteProjectAndCanvasPrefs(ctx, projectID); err != nil && !errors.Is(err, store.ErrProjectNotFound) {
 				return fmt.Errorf("delete project %q: %w", projectID, err)
 			}
 		}

@@ -1,0 +1,22 @@
+{
+  "open": "Letzten Tag durchsuchen",
+  "title": "Kartenverlauf",
+  "live": "Live",
+  "now": "Jetzt",
+  "close": "Verlauf schließen",
+  "slider": "Zeitpunkt in den letzten {{hours}} Stunden",
+  "loading": "Verlauf wird geladen",
+  "error": "Verlauf konnte nicht geladen werden",
+  "partial": "Ältere Ereignisse werden nicht angezeigt.",
+  "event": {
+    "deploy": "{{app}} Deployment: {{detail}}",
+    "failed": "{{app}} Deployment fehlgeschlagen: {{detail}}",
+    "alert": "{{app}} Alarm: {{detail}}"
+  },
+  "inWindow_one": "{{count}} Ereignis in diesem Zeitraum",
+  "inWindow_other": "{{count}} Ereignisse in diesem Zeitraum",
+  "deploys_one": "{{count}} Deployment",
+  "deploys_other": "{{count}} Deployments",
+  "failures_one": "{{count}} Fehler",
+  "failures_other": "{{count}} Fehler"
+}

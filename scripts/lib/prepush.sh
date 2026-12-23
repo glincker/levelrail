@@ -76,6 +76,60 @@ prepush_needs_bundle() { # reads stdin
 	return 1
 }
 
+# Plans the web tests for changed paths (repo relative, stdin). Line 1 is
+# "<none|related|run|skip> <why>", then files relative to the web dir. "related"
+# fans out to every importer, so large or shared-file diffs only "run" own tests.
+prepush_web_test_plan() { # $1 = web dir; reads stdin
+	local web="$1" max="${LEVELRAIL_PUSH_WEB_RELATED_MAX:-30}" f rel stem dir name t
+	local n=0 shared="" src="" tests="" why count
+	case "$max" in '' | *[!0-9]*) max=30 ;; esac
+	while read -r f; do
+		rel="${f#web/}"
+		case "$rel" in
+		*.test.ts | *.test.tsx | *.spec.ts | *.spec.tsx) ;;
+		src/test/* | src/i18n/* | src/locales/* | src/components/ui/*) [ -n "$shared" ] || shared="$f" ;;
+		esac
+		case "$rel" in
+		*routeTree.gen*) continue ;;
+		src/*.ts | src/*.tsx) ;;
+		*) continue ;;
+		esac
+		n=$((n + 1))
+		src="$src$rel"$'\n'
+		case "$rel" in
+		*.test.ts | *.test.tsx | *.spec.ts | *.spec.tsx) tests="$tests$rel"$'\n' ;;
+		*)
+			stem="${rel%.*}"
+			dir="${stem%/*}"
+			name="${stem##*/}"
+			for t in "$stem".test.ts "$stem".test.tsx "$dir/__tests__/$name".test.ts "$dir/__tests__/$name".test.tsx; do
+				[ -f "$web/$t" ] && tests="$tests$t"$'\n'
+			done
+			;;
+		esac
+	done
+	if [ -n "$shared" ]; then
+		why="shared file changed: $shared"
+	elif [ "$n" -gt "$max" ]; then
+		why="$n changed web files, over LEVELRAIL_PUSH_WEB_RELATED_MAX=$max"
+	elif [ "$n" -eq 0 ]; then
+		echo "none no changed web source files"
+		return 0
+	else
+		printf 'related %s changed web files\n%s' "$n" "$src"
+		return 0
+	fi
+	tests="$(printf '%s' "$tests" | sort -u)"
+	count="$(printf '%s' "$tests" | grep -c .)"
+	if [ "$count" -eq 0 ]; then
+		echo "skip $why; no changed or sibling test files, left to CI"
+	elif [ "$count" -gt "$max" ]; then
+		echo "skip $why; $count changed or sibling test files, still over $max, left to CI"
+	else
+		printf 'run %s; running only %s changed or sibling test files, the rest is left to CI\n%s\n' "$why" "$count" "$tests"
+	fi
+}
+
 # Both CI bundle checks over one existing build in $1 (the web dir): first load,
 # then the per-chunk ratchet. Never builds, so the web tier stays one vite run.
 prepush_bundle_checks() { # $1 = web dir with dist/ already built

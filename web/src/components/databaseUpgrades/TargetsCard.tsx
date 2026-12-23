@@ -2,13 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
   ResponsiveTable,
@@ -76,42 +70,40 @@ export function TargetsCard({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('targets.title')}</CardTitle>
-        <CardDescription>{t('targets.description')}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {targets.length === 0 ? (
-          <EmptyState
-            className="gap-2 border-0 bg-transparent py-4"
-            icon={<ArrowUpGlassIcon className="size-6" />}
-            title={t('targets.emptyTitle')}
-            description={t('targets.empty')}
-          />
-        ) : (
-          <ResponsiveTable
-            rows={targets}
-            columns={columns}
-            getRowId={(target) => target.version}
-            ariaLabel={t('targets.tableLabel')}
-            renderActions={(target) =>
-              target.kind === 'major' ? (
-                <span className="text-xs text-muted-foreground">
-                  {t('targets.majorHint')}
-                </span>
-              ) : (
-                <UpgradeNowDialog
-                  databaseName={databaseName}
-                  version={target.version}
-                  kind={target.kind}
-                  disabled={busy}
-                />
-              )
-            }
-          />
-        )}
-      </CardContent>
-    </Card>
+    <DataTableCard
+      title={t('targets.title')}
+      description={t('targets.description')}
+    >
+      {targets.length === 0 ? (
+        <EmptyState
+          className="gap-2 border-0 bg-transparent py-4"
+          icon={<ArrowUpGlassIcon className="size-6" />}
+          title={t('targets.emptyTitle')}
+          description={t('targets.empty')}
+        />
+      ) : (
+        <ResponsiveTable
+          flush
+          rows={targets}
+          columns={columns}
+          getRowId={(target) => target.version}
+          ariaLabel={t('targets.tableLabel')}
+          renderActions={(target) =>
+            target.kind === 'major' ? (
+              <span className="text-xs text-muted-foreground">
+                {t('targets.majorHint')}
+              </span>
+            ) : (
+              <UpgradeNowDialog
+                databaseName={databaseName}
+                version={target.version}
+                kind={target.kind}
+                disabled={busy}
+              />
+            )
+          }
+        />
+      )}
+    </DataTableCard>
   )
 }

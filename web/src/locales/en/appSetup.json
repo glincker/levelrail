@@ -41,5 +41,14 @@
     "dismiss": "Dismiss",
     "qrLabel": "QR code for the live URL",
     "qrLoading": "Loading QR code"
+  },
+  "nextSteps": {
+    "title": "Next steps",
+    "openUrl": "Open URL",
+    "addDomain": "Add domain",
+    "turnOnAlert": "Turn on alert",
+    "setBackup": "Set backup",
+    "dismiss": "Dismiss next steps",
+    "alertName": "{{name}} restarts"
   }
 }

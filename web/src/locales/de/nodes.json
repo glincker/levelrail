@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Führen Sie den Befehl auf dem neuen Rechner aus. Der Fortschritt erscheint unten, sobald der Agent diese Control Plane kontaktiert."
   },
-  "move": {
-    "trigger": "Verschieben",
-    "title": "\"{{name}}\" auf einen anderen Node verschieben",
-    "descriptionApp": "Das Verschieben wird bei jedem Schritt verifiziert und automatisch zurückgerollt, wenn das Ziel die App nicht ausführen kann. Der Traffic wird zurückgehalten, während das Ziel hochkommt.",
-    "descriptionDatabase": "Die Datenbank und ihr Daten-Volume werden auf das Ziel kopiert und verifiziert, bevor die alte Kopie gestoppt wird. Apps, die sie nutzen, werden anschließend neu gestartet.",
-    "targetLabel": "Verschieben nach",
-    "automatic": "Automatisch (am wenigsten ausgelasteter geeigneter Node)",
-    "controlPlane": "Control Plane",
-    "cordoned": "gesperrt",
-    "offline": "offline",
-    "noTargets": "Es gibt keine anderen Nodes, auf die verschoben werden könnte. Fügen Sie zuerst einen Node hinzu.",
-    "statefulWarning": "{{name}} hat Daten-Volumes ({{volumes}}), daher wird es beim Kopieren gestoppt. Rechnen Sie mit einer Ausfallzeit, die mit der Volume-Größe wächst.",
-    "statelessNote": "{{name}} wird auf dem Ziel bereitgestellt und verifiziert, bevor die alte Kopie stoppt, daher sollte es keine Ausfallzeit geben.",
-    "start": "Verschieben",
-    "starting": "Wird gestartet...",
-    "moving": "Wird verschoben...",
-    "cancel": "Abbrechen",
-    "close": "Schließen",
-    "done": "Fertig",
-    "toastSucceeded": "\"{{name}}\" verschoben.",
-    "status": {
-      "running": "Wird verschoben",
-      "succeeded": "Verschieben abgeschlossen",
-      "failed": "Verschieben fehlgeschlagen",
-      "rolled_back": "Verschieben zurückgerollt"
-    },
-    "failedFallback": "Das Verschieben ist auf halbem Weg fehlgeschlagen. Prüfen Sie die Schritte oben auf die fehlgeschlagene Phase.",
-    "rolledBackHint": "{{name}} liegt weiterhin auf seinem ursprünglichen Node. Beheben Sie den obigen Fehler und versuchen Sie das Verschieben dann erneut.",
-    "failedHint": "Das Verschieben stoppte in der als fehlgeschlagen markierten Phase. Beheben Sie die Ursache und starten Sie das Verschieben dann erneut."
-  },
   "phase": {
     "preflight": "Vorabprüfungen",
     "prepull": "Image auf dem Zielknoten vorab laden",
@@ -177,6 +147,16 @@
         "failed": "Fehlgeschlagen"
       },
       "back": "Zurück zum Node-Drain"
+    },
+    "plan": {
+      "title": "Wohin alles verschoben wird",
+      "loading": "Es wird ermittelt, wohin jedes Element verschoben wird...",
+      "summary": "{{moves}} werden verschoben, {{stays}} bleiben",
+      "colItem": "Element",
+      "colTo": "Verschoben nach",
+      "staysHint": "Elemente, die bleiben, laufen weiter auf diesem Node, der gesperrt bleibt.",
+      "empty": "Auf diesem Node ist nichts platziert.",
+      "failed": "Der Plan konnte nicht geladen werden. Sie können trotzdem mit dem Drain fortfahren."
     }
   },
   "drains": {
@@ -368,6 +348,7 @@
   "list": {
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Server",
     "description": "Server, auf denen diese Control Plane Apps und Datenbanken platziert.",
     "help": "Anleitung zu mehreren Nodes",
     "count_one": "{{count}} Node",
@@ -384,7 +365,12 @@
     "resourceCount_one": "{{count}} Ressource",
     "resourceCount_other": "{{count}} Ressourcen",
     "emptyTitle": "Sie haben einen Server",
-    "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern."
+    "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern.",
+    "icon": "Server",
+    "addServer": "Server hinzufügen",
+    "addAnother": "Weiteren Server hinzufügen",
+    "thisMachine": "Dieser Rechner",
+    "agentBuiltIn": "Integriert"
   },
   "status": {
     "pending": "Ausstehend",
@@ -398,7 +384,10 @@
     "gpuFree": "GPU {{free}}/{{total}} frei",
     "outdated": "Agent veraltet",
     "outdatedHint": "Mindestens unterstützte Agent-Version ist {{min}}",
-    "actions": "Aktionen für {{name}}"
+    "actions": "Aktionen für {{name}}",
+    "healthLabel": "Zustand von {{name}}: {{status}}",
+    "healthPressure": "Unter Last",
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Sperren",
@@ -607,81 +596,6 @@
     "revoked_one": "{{count}} Join-Token widerrufen",
     "revoked_other": "{{count}} Join-Tokens widerrufen"
   },
-  "capacity": {
-    "title": "Kapazität",
-    "freeSpace": "Freier Speicherplatz",
-    "waiting": "Warten auf die erste Host-Messung von diesem Node.",
-    "noReading": "Keine Messung",
-    "freePct": "{{pct}} % frei",
-    "usedPct": "{{pct}} % belegt",
-    "metrics": {
-      "disk": "Datenträger",
-      "inodes": "Inodes",
-      "memory": "Arbeitsspeicher",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "Niedrig",
-      "critical": "Kritisch"
-    },
-    "blocked": "Neue Builds und Deployments auf diesem Node sind blockiert: {{reason}}. Die laufende Version liefert weiter aus. Schaffen Sie Platz, um die Blockade aufzuheben.",
-    "cleanupUnsupported": "Die Bereinigung läuft vorerst nur auf dem Node der Control Plane. Schaffen Sie auf diesem Node direkt Platz.",
-    "dialogTitle": "Speicherplatz freigeben",
-    "dialogBody": "Prüfen Sie, was entfernt würde. Rollback-Images und Volumes werden nie gelöscht.",
-    "scanning": "Der Node wird durchsucht...",
-    "neverRemoved": "Wird nie entfernt",
-    "more": "und {{count}} weitere",
-    "cancel": "Abbrechen",
-    "confirm": "{{size}} freigeben",
-    "freeing": "Wird freigegeben...",
-    "freed": "{{size}} freigegeben",
-    "classes": {
-      "dangling_images": {
-        "title": "Dangling Images",
-        "hint": "Nicht getaggte Image-Layer, die kein Container nutzt."
-      },
-      "build_cache": {
-        "title": "Build-Cache",
-        "hint": "Ungenutzter Build-Cache jenseits seines Altersgrenzwerts oder über dem Budget."
-      },
-      "stopped_containers": {
-        "title": "Gestoppte Container",
-        "hint": "Beendete Container, die keine App mehr braucht."
-      },
-      "rollback_images": {
-        "title": "Für Rollbacks aufbewahrte Images",
-        "hint": "Getaggte Images, die ein Rollback brauchen könnte."
-      },
-      "orphaned_volumes": {
-        "title": "Verwaiste Volumes",
-        "hint": "Nur zur Prüfung angezeigt. Volumes werden von hier aus nie gelöscht."
-      }
-    },
-    "settings": "Schwellenwerte und automatische Bereinigung",
-    "settingsHint": "Lassen Sie ein Feld leer, um den Standard der Control Plane zu verwenden. Werte für Datenträger, Inodes und Arbeitsspeicher sind Prozent frei, Swap ist Prozent belegt.",
-    "useDefault": "Standard",
-    "fields": {
-      "diskWarn": "Datenträger-Warnung (frei %)",
-      "diskCrit": "Datenträger kritisch (frei %)",
-      "inodeWarn": "Inodes-Warnung (frei %)",
-      "inodeCrit": "Inodes kritisch (frei %)",
-      "memWarn": "Arbeitsspeicher-Warnung (verfügbar %)",
-      "memCrit": "Arbeitsspeicher kritisch (verfügbar %)",
-      "swapWarn": "Swap-Warnung (belegt %)",
-      "swapCrit": "Swap kritisch (belegt %)"
-    },
-    "autoClean": "Automatische Bereinigung",
-    "autoCleanHint": "Wenn dieser Node wenig Speicherplatz hat, werden Dangling Images, ungenutzter Build-Cache und gestoppte Container automatisch entfernt. Standardmäßig aus.",
-    "save": "Speichern",
-    "saving": "Wird gespeichert...",
-    "saved": "Kapazitätseinstellungen gespeichert",
-    "history": "Bereinigungsverlauf",
-    "noRuns": "Noch keine Bereinigungen.",
-    "triggers": {
-      "manual": "manuell",
-      "auto": "automatisch"
-    }
-  },
   "failure": {
     "title": "Behandlung von Ausfällen",
     "description": "Was passiert, wenn dieser Node unerreichbar bleibt. Zustandslose Apps können auf fehlerfreie Nodes umziehen. Apps und Datenbanken mit node-lokalen Daten ziehen nie von selbst um.",
@@ -720,6 +634,8 @@
       "wait": "Warten auf die Rückkehr des Nodes",
       "restore": "Auf einem anderen Node platziert. Stellen Sie dort ihre Daten aus einem Backup wieder her."
     },
+    "manualWarning": "Wenn dieser Server ausfällt, wird nichts von selbst verschoben.",
+    "enableAuto": "Zustandslose Apps automatisch verschieben",
     "markLost": "Node als verloren markieren",
     "lostTitle": "Diesen Node als verloren markieren?",
     "lostDescription": "Zustandslose Apps ziehen jetzt auf fehlerfreie Nodes um. Alles mit node-lokalen Daten bleibt, bis Sie entscheiden. Kehrt der Node zurück, werden veraltete Kopien gestoppt.",
@@ -1025,85 +941,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "API-Signaturschlüssel, Region, Compartment und Subnetz.",
-    "form": {
-      "intro": "Ein API-Signaturschlüssel eines Benutzers, der Instanzen in einem Compartment verwalten darf. Er dient nur zum Erstellen und Prüfen von Servern.",
-      "tenancy": "Tenancy-OCID",
-      "user": "Benutzer-OCID",
-      "fingerprint": "Schlüssel-Fingerabdruck",
-      "region": "Region",
-      "compartment": "Compartment-OCID",
-      "compartmentHelp": "Standard ist die Tenancy (Root-Compartment).",
-      "subnet": "Subnetz-OCID",
-      "key": "Privater Schlüssel (PEM)",
-      "keyFile": "Aus Datei laden",
-      "keyHelp": "Wird nicht im Browser gespeichert und nach dem Speichern nie wieder angezeigt.",
-      "keyStored": "Ein Schlüssel ist gespeichert. Neuen einfügen zum Ersetzen.",
-      "keyStoredHelp": "Der gespeicherte Schlüssel wird nie angezeigt. Neuen einfügen zum Ersetzen.",
-      "permissionsTitle": "Minimale Rechte",
-      "permissions": "instance-family verwalten und virtual-network-family nutzen im Compartment, dazu Lesezugriff auf Images und Compartments. Nutze einen eigenen Benutzer und Schlüssel.",
-      "testAndConnect": "Testen und verbinden",
-      "test": "Verbindung testen",
-      "testing": "Teste...",
-      "testStored": "Gespeicherte Verbindung testen",
-      "saving": "Speichere...",
-      "saved": "{{provider}}-Zugangsdaten gespeichert.",
-      "disconnect": "Trennen",
-      "confirmDisconnect": "Trennen bestätigen",
-      "disconnected": "{{provider}} getrennt.",
-      "howTitle": "So erhalten Sie diese Werte",
-      "how1": "Öffnen Sie in der Oracle-Konsole Ihr Profil, dann API-Schlüssel, dann API-Schlüssel hinzufügen.",
-      "how2": "Laden Sie den privaten Schlüssel herunter und kopieren Sie das Konfigurationsfragment am Ende.",
-      "how3": "Fügen Sie das Fragment unten ein und laden Sie den Schlüssel. Nutzen Sie einen eigenen Benutzer.",
-      "configTitle": "OCI-Konfiguration einfügen",
-      "configFile": "Konfigurationsdatei laden",
-      "configHelp": "Fügen Sie den [DEFAULT]-Block aus ~/.oci/config ein. Er wird nur in diesem Browser gelesen.",
-      "detected": "Erkannt: Tenancy {{tenancy}}, Region {{region}}",
-      "edit": "Bearbeiten",
-      "done": "Fertig",
-      "missing": "In der Konfiguration nicht gefunden: {{fields}}",
-      "manualHelp": "Geben Sie die Werte unten ein.",
-      "keyFromConfig": "Ihre Konfiguration verweist auf {{path}}. Laden Sie diese Datei hier.",
-      "advanced": "Erweitert",
-      "advancedHint": "Compartment, optional",
-      "advancedHintServers": "Compartment und Subnetz (Subnetz für Server nötig)",
-      "subnetHelp": "Zum Erstellen von Servern nötig. Nutzen Sie ein Subnetz im Compartment.",
-      "subnetOptional": "Optional. Nur zum Erstellen von Servern nötig.",
-      "subnetNeeded": "Tragen Sie das Subnetz unter Erweitert ein, um Server zu erstellen.",
-      "errors": {
-        "tenancy": "Erwartet wird eine ID mit ocid1.tenancy.",
-        "user": "Erwartet wird eine ID mit ocid1.user.",
-        "fingerprint": "Erwartet werden 16 Hex-Paare wie aa:bb:cc:...",
-        "region": "Erwartet wird eine Region wie us-phoenix-1.",
-        "compartment": "Erwartet wird eine ID mit ocid1.compartment.",
-        "subnet": "Erwartet wird eine ID mit ocid1.subnet.",
-        "key": "Erwartet wird ein privater PEM-Schlüssel."
-      }
-    },
-    "wizard": {
-      "title": "Gefuehrte API-Schluessel-Einrichtung",
-      "intro": "Oracle bietet fuer die Compute-API keine Anmeldung an, daher wird ein eng begrenzter API-Schluessel verwendet. Das Schluesselpaar entsteht in diesem Browser und der private Schluessel wird nur beim Speichern der Zugangsdaten unten gesendet.",
-      "keyTitle": "1. Schluesselpaar erstellen",
-      "generate": "Schluesselpaar erzeugen",
-      "regenerate": "Neues Paar erzeugen",
-      "generating": "Wird erzeugt...",
-      "use": "Schluessel im Formular verwenden",
-      "used": "Schluessel im Formular",
-      "failed": "Der Browser konnte den Schluessel nicht erzeugen. Nutze einen aktuellen Browser ueber HTTPS oder localhost.",
-      "consoleSteps": "Oeffne in der Oracle-Konsole Mein Profil, API-Schluessel, API-Schluessel hinzufuegen, waehle Oeffentlichen Schluessel einfuegen und fuege diesen ein.",
-      "publicKey": "Oeffentlicher Schluessel",
-      "fingerprint": "Fingerabdruck",
-      "privateNote": "Der private Schluessel wird nicht angezeigt. Er fuellt das Formular unten und wird hier nach der Verwendung geloescht. Speichere die Zugangsdaten, um ihn zu behalten.",
-      "policyTitle": "2. Eng begrenzte Richtlinie erstellen",
-      "policyNote": "Ein eigener Benutzer in einer eigenen Gruppe, nur mit diesen Anweisungen fuer ein Compartment. Nichts auf Tenancy-Ebene.",
-      "cliNote": "Dieselbe Einrichtung mit der OCI-CLI:",
-      "copy": "Kopieren",
-      "copied": "Kopiert",
-      "checkTitle": "3. Verbindung pruefen",
-      "check": "Verbindung pruefen",
-      "checking": "Pruefung laeuft...",
-      "checkNeedsSave": "Speichere zuerst die Zugangsdaten und pruefe dann.",
-      "checkOk": "Verbunden. Verfuegbare Regionen: {{total}}."
-    },
     "sizes": {
       "flex": "Flexible Shape",
       "preset": "{{ocpus}} OCPU, {{memory}} GB",
@@ -1118,23 +955,6 @@
       "micro": "Das Limit für Micro-Shapes würde überschritten. Erhöhe {{setting}}.",
       "paidShape": "Dieses Shape ist nicht durch die Kontingentgrenzen gedeckt und kann Kosten verursachen. Schalte {{setting}} ein, um es zu nutzen.",
       "unknownPrice": "Oracle nennt keinen Preis für dieses Shape, die Preisgrenze kann nicht geprüft werden. Schalte {{setting}} (oder provision.allow_unknown_price) ein, um es zu erlauben."
-    },
-    "session": {
-      "modeLabel": "Zugangsart",
-      "modeKey": "API-Schlüssel",
-      "modeSession": "Browser-Sitzung (zum Testen, läuft nach Stunden ab)",
-      "intro": "Melde dich im Browser an, statt einen API-Schlüssel zu erstellen. Die Sitzung hält einige Stunden, nutze sie nur zum Testen.",
-      "command": "Führe diesen Befehl auf deinem Rechner aus",
-      "commandHelp": "Er öffnet eine Browser-Anmeldung und schreibt eine Token-Datei und eine Schlüsseldatei unter ~/.oci.",
-      "profile": "Profilkonfiguration (optional)",
-      "profileHelp": "Füge die Zeilen tenancy und region aus ~/.oci/config ein. Mehr wird nicht gelesen.",
-      "token": "Inhalt der Security-Token-Datei",
-      "key": "Inhalt der privaten Sitzungsschlüssel-Datei",
-      "keyHelp": "Wird einmal gesendet, verschlüsselt gespeichert und nie wieder angezeigt.",
-      "check": "Sitzung prüfen",
-      "connect": "Verbinden",
-      "expires": "Sitzung läuft {{when}} ab",
-      "saved": "{{provider}} mit einer Browser-Sitzung verbunden"
     }
   },
   "builderTrust": {
@@ -1174,7 +994,6 @@
     "tipLabel": "Info zu Buildern",
     "tip": "Ein Builder führt Image-Builds für diesen Server aus, damit Deploys schlank bleiben. Wählen Sie in den Build-Einstellungen jeder App, welcher Builder sie nutzt.",
     "addButton": "Builder hinzufügen",
-    "empty": "Noch keine Builder. Fügen Sie einen Laptop oder freien Rechner hinzu, um über diesen Server zu bauen.",
     "col": {
       "name": "Builder",
       "status": "Status",
@@ -1183,7 +1002,8 @@
       "lastSeen": "Zuletzt gesehen",
       "builds": "Builds",
       "avg": "Durchschnittlicher Build",
-      "pressure": "Auslastung"
+      "pressure": "Auslastung",
+      "lastBuild": "Letzter Build"
     },
     "buildsNow": "{{used}} von {{total}}",
     "never": "Nie",
@@ -1206,13 +1026,31 @@
       "once": "Wird nur einmal angezeigt. Jetzt kopieren.",
       "done": "Fertig",
       "waiting": "Warten auf die Verbindung Ihres Builders...",
-      "joined": "{{name}} ist verbunden und bereit zum Bauen."
+      "joined": "{{name}} ist verbunden und bereit zum Bauen.",
+      "explainer": "Einmalig nutzbar und nur einmal sichtbar. Ein persönlicher Builder bleibt von Produktion fern, außer eine Umgebung erlaubt ihn.",
+      "back": "Zurück",
+      "continue": "Weiter",
+      "open": "Builder öffnen",
+      "expiresIn": "Läuft ab in {{time}}",
+      "expired": "Token abgelaufen. Gehen Sie zurück und erstellen Sie ein neues.",
+      "sceneLabel": "Ihr Rechner verbindet sich mit diesem Server",
+      "steps": {
+        "choose": "Rechner wählen",
+        "prereq": "Voraussetzungen prüfen",
+        "token": "Beitritts-Token erstellen",
+        "run": "Auf Ihrem Rechner ausführen"
+      },
+      "prereq": {
+        "intro": "Das Dashboard sieht Ihren Rechner noch nicht. Führen Sie jede Zeile dort aus und beheben Sie Fehler.",
+        "cli": "{{cli}}-CLI installiert",
+        "lima": "Lima installiert",
+        "docker": "Docker installiert",
+        "runCheck": "Prüfbefehl für {{name}}"
+      },
+      "newCommand": "Neuen Befehl erstellen"
     },
     "tierFor": "Stufe von {{name}}",
     "activeBuilds": "{{active}} im Build",
-    "slotsTotal": "{{total}} Slots",
-    "emptyTipLabel": "Info zum Hinzufügen eines Builders",
-    "emptyTip": "Führen Sie einen Befehl auf dem Rechner aus, der bauen soll. Diese Seite aktualisiert sich, sobald er verbunden ist, und das Token funktioniert nur einmal.",
     "avg": "Ø {{value}}",
     "load": "{{used}} von {{total}} Build-Slots belegt",
     "status": {
@@ -1256,6 +1094,28 @@
       "failed": "Fehlgeschlagen",
       "agent": "Agent {{value}}",
       "acceptsApps": "Dieser Node betreibt auch Apps und kann hier nicht pausiert werden."
+    },
+    "countLabel_one": "{{count}} Builder",
+    "countLabel_other": "{{count}} Builder",
+    "emptyHeadline": "Außerhalb dieses Servers bauen",
+    "emptyHelper": "Einen Laptop oder eine freie Maschine hinzufügen",
+    "addAnother": "Weiteren Builder hinzufügen",
+    "noBuildYet": "Noch keine Builds",
+    "loadFailed": "Builder konnten nicht geladen werden.",
+    "addMachine": "Build-Maschine hinzufügen",
+    "addMachineHint": "Builds laufen nicht mehr auf diesem Server, Deploys bleiben schnell.",
+    "local": {
+      "cores_one": "{{count}} Kern",
+      "cores_other": "{{count}} Kerne",
+      "lastBuild": "Letzter Build {{when}}: {{app}}",
+      "noBuild": "Noch keine Builds",
+      "status": {
+        "ready": "Bereit",
+        "busy": "Beschäftigt",
+        "pressure": "Unter Last",
+        "draining": "Wird geleert",
+        "offline": "Offline"
+      }
     }
   },
   "installAgent": {
@@ -1409,6 +1269,7 @@
     "topError": "App-CPU-Werte konnten nicht geladen werden.",
     "topEmpty": "Noch keine App auf diesem Knoten hat CPU gemeldet.",
     "hostLine": "Host {{busy}} ausgelastet, {{steal}} Steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU-Alarme",
     "alertsHint": "Integrierte Alarme gelten für alle Server und Apps. Zum Deaktivieren ausschalten.",
     "alertsError": "Integrierte Alarme konnten nicht geladen werden.",
@@ -1481,5 +1342,157 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Zuletzt aufgeweckt {{at}}",
     "target": "Weckt {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "Der Server hat den SSH-Schlüssel oder das Passwort abgelehnt. Prüfe den Benutzernamen und ob der Schlüssel in der authorized_keys steht.",
+    "unreachable": "Die Control Plane konnte den Server auf seinem SSH-Port nicht erreichen. Prüfe Adresse, Port und Firewall.",
+    "hostKey": "Der Host-Schlüssel des Servers hat sich seit der Verifizierung geändert. Bestätige den neuen Schlüssel mit dem Serverbetreiber, bevor du es erneut versuchst.",
+    "os": "Auf diesem Server läuft kein Linux. Nur Linux-Server können beitreten.",
+    "arch": "Die CPU dieses Servers wird nicht unterstützt. Nutze einen amd64- oder arm64-Server.",
+    "systemd": "Diese Linux-Distribution hat kein systemd. Nutze eine systemd-basierte Distribution wie Ubuntu oder Debian.",
+    "docker": "Docker konnte auf dem Server nicht installiert oder gestartet werden. Das Log des Docker-Dienstes nennt meist den Grund.",
+    "sudo": "Der SSH-Benutzer kann sudo nicht ohne Passwort ausführen. Nutze root oder erlaube diesem Benutzer sudo ohne Passwort.",
+    "enrollTimeout": "Der Server wurde eingerichtet, aber sein Agent hat sich nie gemeldet. Prüfe, ob er die Adresse dieser Control Plane erreichen kann.",
+    "tryCommand": "Führe das auf deinem Computer aus, um es zu prüfen:",
+    "fallback": "Die Bereitstellung ist fehlgeschlagen."
+  },
+  "empty": {
+    "title": "Ersten Server verbinden",
+    "body": "Verbinde eine Maschine, ein Cloud-Konto oder einen Cluster und platziere Apps darauf.",
+    "connect": "Verbinden",
+    "riderLabel": "{{brand}} verbinden",
+    "sceneLabel": "Umlaufbahn der Servertypen, die du verbinden kannst",
+    "add": "Server hinzufügen",
+    "cloudLink": "Cloud verbinden",
+    "tilesLabel": "Möglichkeiten, einen Server zu verbinden",
+    "tile": {
+      "ssh": "Linux per SSH",
+      "command": "Befehl einfügen",
+      "cloud": "Cloud-VM",
+      "build": "Build-Maschine",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "wizard": {
+    "title": "Server hinzufügen",
+    "step1Title": "Was verbinden Sie?",
+    "step1Description": "Wählen Sie, wo der Server läuft. Erst nach Ihrer Bestätigung wird etwas erstellt.",
+    "stepsLabel": "Schritte zum Hinzufügen eines Servers",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "steps": {
+      "choose": "Auswählen",
+      "prepare": "Vorbereiten",
+      "review": "Prüfen",
+      "connect": "Verbinden"
+    },
+    "groups": {
+      "linux": "Ihr Linux-Server",
+      "cloud": "Cloud-VM",
+      "build": "Build-Maschine",
+      "kubernetes": "Kubernetes-Cluster"
+    },
+    "buildTitle": "Build-Maschine hinzufügen",
+    "buildHint": "Images auf einer separaten Maschine bauen. Öffnet die Builder-Einrichtung.",
+    "k8sTitle": "Kubernetes-Cluster verbinden",
+    "k8sHint": "Einen vorhandenen Cluster verwalten lassen.",
+    "cloud": {
+      "back": "Zurück",
+      "continue": "Weiter",
+      "chooseRegion": "Region auswählen",
+      "selectRegion": "Region auswählen",
+      "regionRequired": "Wähle eine Region, um fortzufahren.",
+      "chooseSize": "Größe auswählen",
+      "sizeRequired": "Wähle eine Größe, um fortzufahren.",
+      "pricingVaries": "Preis variiert, siehe Konsole des Anbieters",
+      "perMonth": "/Monat",
+      "nameAndRole": "Name und Rolle",
+      "nameRule": "Der Name muss mit einem Kleinbuchstaben beginnen und darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",
+      "name": "Name",
+      "nameHint": "Nur Kleinbuchstaben, Ziffern und Bindestriche.",
+      "role": "Rolle",
+      "roleGeneral": "Allgemein",
+      "roleBuild": "Build",
+      "controlPlane": "Adresse der Control Plane",
+      "controlPlaneHint": "Host und Port, über die der neue Server diese Control Plane erreicht, standardmäßig Port 9443.",
+      "allowSshInbound": "SSH eingehend erlauben (optional; aus entspricht dem Standard der Plattform ohne eingehende Ports)",
+      "confirm": "Bestätigen",
+      "creating": "Wird erstellt...",
+      "create": "Erstellen",
+      "summaryProvider": "Anbieter",
+      "summaryRegion": "Region",
+      "summarySize": "Größe",
+      "summaryName": "Name",
+      "summaryRole": "Rolle",
+      "sshInbound": "SSH eingehend",
+      "sshAllowed": "Erlaubt",
+      "sshOff": "Aus (Standard)",
+      "creatingNode": "Node wird erstellt",
+      "creatingNodeBody": "Das kann einige Minuten dauern: Der Server startet, installiert bei Bedarf Docker und registriert sich dann bei dieser Control Plane.",
+      "viewNode": "Node anzeigen",
+      "startOver": "Neu beginnen",
+      "reviewRetry": "Prüfen und erneut versuchen",
+      "closeKeepsProvisioning": "Schließen (Bereitstellung läuft weiter)",
+      "provisionFailed": "Die Bereitstellung ist fehlgeschlagen.",
+      "inProgress": "läuft",
+      "stage": {
+        "creating": "Server wird erstellt",
+        "booting": "Startet",
+        "enrolling": "Wird registriert",
+        "ready": "Bereit"
+      }
+    },
+    "ssh": {
+      "title": "SSH-Verbindung wird aufgebaut",
+      "progressBody": "Das kann einige Minuten dauern: Verbindung aufbauen, den Remote-Host erkennen, bei Bedarf Docker installieren und dann bei dieser Control Plane registrieren.",
+      "done": "Fertig",
+      "tryAgain": "Erneut versuchen",
+      "closeKeepsProvisioning": "Schließen (Bereitstellung läuft weiter)",
+      "connectTitle": "Über SSH verbinden",
+      "header": "Übernimmt eine vorhandene Maschine, indem der Node-Agent über SSH installiert wird. Die Zugangsdaten werden nur für diese Installation verwendet und nie gespeichert.",
+      "host": "Host",
+      "port": "Port",
+      "username": "Benutzername",
+      "privateKey": "Privater Schlüssel",
+      "passphrase": "Passphrase (optional)",
+      "password": "Passwort",
+      "credentialHint": "Wird einmal über dieselbe authentifizierte Verbindung gesendet und nie gespeichert.",
+      "name": "Name",
+      "nameHint": "Nur Kleinbuchstaben, Ziffern und Bindestriche.",
+      "role": "Rolle",
+      "roleGeneral": "Allgemein",
+      "roleBuild": "Build",
+      "controlPlane": "Adresse der Control Plane",
+      "controlPlaneHint": "Host und Port, über die die übernommene Maschine diese Control Plane erreicht, standardmäßig Port 9443.",
+      "back": "Zurück",
+      "connecting": "Verbindung wird aufgebaut...",
+      "connectAction": "Verbinden",
+      "fillIn": "Gib den Benutzer, einen Namen in Kleinbuchstaben, die Zugangsdaten und die Adresse der Control Plane ein.",
+      "detected": "Erkannt",
+      "inProgress": "läuft",
+      "stage": {
+        "connecting": "Verbindung wird aufgebaut",
+        "detecting": "Host wird erkannt",
+        "installing": "Agent wird installiert",
+        "enrolling": "Wird registriert",
+        "ready": "Bereit"
+      }
+    },
+    "stepSkipped": "Für diesen Weg nicht nötig"
+  },
+  "companion": {
+    "title": "Weitere Server verbinden",
+    "label": "Möglichkeiten, weitere Server zu verbinden"
+  },
+  "localHost": {
+    "description": "Der Server, auf dem Levelrail selbst läuft.",
+    "online": "Online",
+    "usage": "Aktuelle Auslastung",
+    "manage": "Diesen Server verwalten",
+    "updates": "Updates",
+    "cleanup": "Speicher aufräumen",
+    "status": "Systemstatus",
+    "amount": "{{used}} von {{total}}",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte"
   }
 }

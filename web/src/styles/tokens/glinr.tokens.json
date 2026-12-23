@@ -941,15 +941,29 @@
     },
     "card": {
       "$value": {
-        "light": "0 1px 2px oklch(0.2 0.01 260 / 6%), 0 1px 1px oklch(0.2 0.01 260 / 4%)",
-        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 50%), 0 2px 8px oklch(0 0 0 / 30%)"
+        "light": "inset 0 1px 0 oklch(1 0 0 / 55%), 0 1px 2px oklch(0.2 0.01 260 / 7%), 0 6px 16px -6px oklch(0.2 0.01 260 / 10%)",
+        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 55%), 0 8px 22px -8px oklch(0 0 0 / 50%)"
       },
-      "$description": "Resting cards and panels.",
+      "$description": "Resting cards and panels, matte with a contact shadow and a soft spread.",
       "$extensions": {
         "glinr": {
           "name": "elev-card",
           "stability": "stable",
           "tailwind": "shadow-card"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": {
+        "light": "inset 0 1px 0 oklch(1 0 0 / 55%), 0 2px 3px oklch(0.2 0.01 260 / 8%), 0 12px 26px -8px oklch(0.2 0.01 260 / 16%)",
+        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 2px 3px oklch(0 0 0 / 60%), 0 14px 30px -8px oklch(0 0 0 / 60%)"
+      },
+      "$description": "Interactive cards while hovered or focused.",
+      "$extensions": {
+        "glinr": {
+          "name": "elev-card-hover",
+          "stability": "stable",
+          "tailwind": "shadow-card-hover"
         }
       }
     },
@@ -1720,6 +1734,21 @@
         }
       }
     },
+    "star": {
+      "$value": {
+        "light": "oklch(0.21 0.02 250 / 22%)",
+        "dark": "oklch(0.96 0.004 250 / 28%)",
+        "oled": "oklch(0.92 0.004 250 / 32%)"
+      },
+      "$description": "Starfield dot, the foreground tone at low alpha.",
+      "$extensions": {
+        "glinr": {
+          "name": "star",
+          "stability": "experimental",
+          "tailwind": "color-glinr-star"
+        }
+      }
+    },
     "seg-thumb": {
       "$value": {
         "light": "oklch(0.995 0.002 245)",
@@ -1738,7 +1767,7 @@
   "status": {
     "success-fg": {
       "$value": {
-        "light": "oklch(0.42 0.11 155)",
+        "light": "oklch(0.45 0.15 152)",
         "dark": "oklch(0.8 0.14 155)",
         "oled": "oklch(0.8 0.14 155)"
       },
@@ -1752,7 +1781,7 @@
     },
     "success-solid": {
       "$value": {
-        "light": "oklch(0.6 0.15 155)",
+        "light": "oklch(0.62 0.19 150)",
         "dark": "oklch(0.72 0.16 155)",
         "oled": "oklch(0.72 0.16 155)"
       },
@@ -1766,7 +1795,7 @@
     },
     "success-soft": {
       "$value": {
-        "light": "oklch(0.6 0.15 155 / 12%)",
+        "light": "oklch(0.62 0.19 150 / 14%)",
         "dark": "oklch(0.72 0.16 155 / 16%)",
         "oled": "oklch(0.72 0.16 155 / 18%)"
       },
@@ -1780,7 +1809,7 @@
     },
     "success-border": {
       "$value": {
-        "light": "oklch(0.6 0.15 155 / 28%)",
+        "light": "oklch(0.62 0.19 150 / 36%)",
         "dark": "oklch(0.72 0.16 155 / 30%)",
         "oled": "oklch(0.72 0.16 155 / 30%)"
       },
@@ -1794,7 +1823,7 @@
     },
     "warning-fg": {
       "$value": {
-        "light": "oklch(0.47 0.11 70)",
+        "light": "oklch(0.5 0.14 62)",
         "dark": "oklch(0.84 0.13 80)",
         "oled": "oklch(0.84 0.13 80)"
       },
@@ -1808,7 +1837,7 @@
     },
     "warning-solid": {
       "$value": {
-        "light": "oklch(0.64 0.15 65)",
+        "light": "oklch(0.67 0.18 60)",
         "dark": "oklch(0.78 0.15 75)",
         "oled": "oklch(0.78 0.15 75)"
       },
@@ -1822,7 +1851,7 @@
     },
     "warning-soft": {
       "$value": {
-        "light": "oklch(0.64 0.15 65 / 12%)",
+        "light": "oklch(0.67 0.18 60 / 15%)",
         "dark": "oklch(0.78 0.15 75 / 16%)",
         "oled": "oklch(0.78 0.15 75 / 18%)"
       },
@@ -1836,7 +1865,7 @@
     },
     "warning-border": {
       "$value": {
-        "light": "oklch(0.64 0.15 65 / 28%)",
+        "light": "oklch(0.67 0.18 60 / 40%)",
         "dark": "oklch(0.78 0.15 75 / 30%)",
         "oled": "oklch(0.78 0.15 75 / 30%)"
       },
@@ -1850,7 +1879,7 @@
     },
     "danger-fg": {
       "$value": {
-        "light": "oklch(0.48 0.19 25)",
+        "light": "oklch(0.5 0.22 25)",
         "dark": "oklch(0.81 0.13 25)",
         "oled": "oklch(0.81 0.13 25)"
       },
@@ -1864,7 +1893,7 @@
     },
     "danger-solid": {
       "$value": {
-        "light": "oklch(0.57 0.21 25)",
+        "light": "oklch(0.6 0.23 25)",
         "dark": "oklch(0.68 0.19 25)",
         "oled": "oklch(0.68 0.19 25)"
       },
@@ -1878,7 +1907,7 @@
     },
     "danger-soft": {
       "$value": {
-        "light": "oklch(0.57 0.21 25 / 12%)",
+        "light": "oklch(0.6 0.23 25 / 13%)",
         "dark": "oklch(0.68 0.19 25 / 16%)",
         "oled": "oklch(0.68 0.19 25 / 18%)"
       },
@@ -1892,7 +1921,7 @@
     },
     "danger-border": {
       "$value": {
-        "light": "oklch(0.57 0.21 25 / 28%)",
+        "light": "oklch(0.6 0.23 25 / 36%)",
         "dark": "oklch(0.68 0.19 25 / 30%)",
         "oled": "oklch(0.68 0.19 25 / 30%)"
       },

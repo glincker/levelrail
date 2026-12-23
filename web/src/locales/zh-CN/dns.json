@@ -15,8 +15,7 @@
     "body": "在“域名，DNS 提供商”下连接 Cloudflare、Route53 或 Google Cloud DNS，然后即可使用同样的凭据在这里管理区域和记录。",
     "action": "打开域名",
     "noZonesTitle": "还没有区域",
-    "noZonesBody": "为你拥有的域名创建一个区域，然后让你的注册商指向它的域名服务器。",
-    "noZonesAction": "添加区域"
+    "noZonesBody": "为你拥有的域名创建一个区域，然后让你的注册商指向它的域名服务器。"
   },
   "zones": {
     "col": {

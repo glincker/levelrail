@@ -30,5 +30,15 @@
   "moved": "Project \"{{name}}\" moved.",
   "noTeams": "No teams yet. Create one from Settings first.",
   "teamLabel": "Team:",
-  "teamNone": "none"
+  "teamNone": "none",
+  "activityTitle": "Project activity",
+  "activityEmpty": "No recent changes in this project.",
+  "activityEmptyAction": "Open an app",
+  "activityFilter": "Filter activity",
+  "activityAll": "All",
+  "activityDeploys": "Deploys",
+  "activityConfig": "Config",
+  "activityMore": "Load more",
+  "activityError": "Could not load activity.",
+  "activityLoading": "Loading activity"
 }

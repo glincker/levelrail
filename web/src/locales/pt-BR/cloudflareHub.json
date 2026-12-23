@@ -50,7 +50,6 @@
   "disconnectTitle": "Desconectar o Cloudflare?",
   "disconnectConsequence": "O token guardado é excluído. DNS, túneis e outros recursos que o usam param de funcionar até você reconectar.",
   "addScope": "Adicionar",
-  "editToken": "Editar token",
   "state": {
     "ready": "Pronto",
     "missing": "Permissão ausente",
@@ -86,8 +85,6 @@
     "workers": "Executar funções edge",
     "access": "Proteger apps com login"
   },
-  "noActionReady": "Nada a alterar",
-  "noActionUnknown": "Sem link de edição",
   "tabs": {
     "grants": "Permissões",
     "overview": "Visão geral",
@@ -132,7 +129,6 @@
     "missing": "Ausente",
     "unchecked": "Não verificada"
   },
-  "dnsZone": "Zona",
   "dnsNoZones": "Nenhuma zona da Cloudflare encontrada",
   "dnsNoZonesBody": "O token não consegue listar zonas. Adicione o escopo Zone: Read e verifique de novo.",
   "dnsLoadError": "Não foi possível carregar os registros DNS",
@@ -212,8 +208,7 @@
       "adopt": "Adotado como nova base",
       "ignore": "Ignorado",
       "revert": "Revertido"
-    },
-    "openCount": "{{count}} desvios abertos"
+    }
   },
   "stepUp": {
     "description": "Esta alteração precisa de uma nova confirmação.",
@@ -426,7 +421,7 @@
     "empty": "Ainda não há túneis",
     "emptyBody": "Crie um para publicar um serviço sem abrir nenhuma porta.",
     "createTitle": "Criar túnel",
-    "createBody": "Dê a ele o nome deste host. O comando do conector aparece uma única vez após a criação.",
+    "createBody": "Dê o nome deste host. Depois, execute neste servidor com um clique ou copie um comando para outra máquina.",
     "name": "Nome",
     "create": "Criar",
     "readOnly": "Somente leitura",
@@ -472,9 +467,33 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copiar",
-      "done": "Concluir"
+      "done": "Concluir",
+      "where": "Onde deve ser executado?",
+      "here": "Este servidor",
+      "other": "Outra máquina",
+      "hereBody": "Ou faça manualmente: em um terminal com a CLI conectada a este servidor, execute:",
+      "hereSettings": "Ou copie o token, cole em Configurações, Cloudflare Tunnel, e salve.",
+      "copyToken": "Copiar token",
+      "openSettings": "Abrir configurações do túnel",
+      "runHere": "Executar neste servidor",
+      "needsRoot": "Somente um usuário root pode trocar o túnel executado por este servidor.",
+      "started": "O túnel agora está em execução neste servidor.",
+      "replaceTitle": "Substituir o túnel em execução?",
+      "replaceBody": "Este servidor já executa outro túnel. Os nomes de host roteados por ele deixarão de chegar a este servidor.",
+      "replaceConfirm": "Substituir túnel"
     },
-    "criticalNote": "Este plano redireciona um registro existente, então aplicá-lo pede uma nova confirmação."
+    "criticalNote": "Este plano redireciona um registro existente, então aplicá-lo pede uma nova confirmação.",
+    "serviceHint": "A URL do serviço é vista pelo conector. Para este painel use {{url}}.",
+    "steps": {
+      "label": "Etapas do túnel",
+      "created": "Túnel criado",
+      "connector": "Conector conectado",
+      "connectorNext": "Ver como executar",
+      "hostname": "Nome de host adicionado",
+      "hostnameNext": "Definir nome de host",
+      "dns": "Registros DNS corretos",
+      "dnsNext": "Corrigir registros DNS"
+    }
   },
   "activity": {
     "area": "Área",

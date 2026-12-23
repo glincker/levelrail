@@ -10,10 +10,6 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download",
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
@@ -30,6 +26,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/backups/drills/{id}",
 	"GET /api/v1/compose",
 	"GET /api/v1/connections",
+	"GET /api/v1/connections/compatible",
 	"GET /api/v1/connections/{ref}",
 	"GET /api/v1/deploy-approvals",
 	"GET /api/v1/deploy-approvals/{id}",
@@ -83,6 +80,9 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs/{run}",
 	"GET /api/v1/models/{name}/logs",
 	"GET /api/v1/models/{name}/logs/stream",
+	"GET /api/v1/nas/snmp",
+	"GET /api/v1/nas/snmp/health",
+	"GET /api/v1/nas/snmp/history",
 	"GET /api/v1/network/proxy/config",
 	"GET /api/v1/organizations/{id}/activity",
 	"GET /api/v1/organizations/{id}/env",
@@ -92,6 +92,20 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/pages/{site}/deploys/{deployId}/logs",
 	"GET /api/v1/plugins/{name}/panels/{panel}/data",
 	"GET /api/v1/projects/{id}/canvas-draft",
+	"GET /api/v1/projects/{id}/canvas-layout",
+	// Saved views are per user UI preferences like the canvas draft.
+	"GET /api/v1/projects/{id}/canvas-views",
+	// Groups reveal project structure and member names.
+	"GET /api/v1/projects/{id}/groups",
+	// Scoped runs carry logs and artifacts like pipeline-runs; scoped definitions return raw YAML, possibly instance wide.
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream",
+	"GET /api/v1/projects/{id}/scoped-pipelines",
+	"GET /api/v1/projects/{id}/scoped-pipelines/{pname}",
 	"GET /api/v1/projects/{id}/env",
 	"GET /api/v1/projects/{id}/env/all",
 	"GET /api/v1/projects/{id}/env/secrets",
@@ -107,6 +121,9 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/registry-credentials/{id}/tags",
 	"GET /api/v1/search",
 	"GET /api/v1/search/suggest",
+	"GET /api/v1/server-links",
+	"GET /api/v1/server-links/{id}",
+	"GET /api/v1/server-links/{id}/status",
 	"GET /api/v1/stacks/{name}",
 	"GET /api/v1/stacks/{name}/plan-jobs/{id}",
 	"GET /api/v1/stacks/{name}/revisions",
@@ -128,16 +145,12 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/alert-history",
 	"GET /api/v1/tls/trust/bundle.pem",
-	"GET /api/v1/projects/{id}/scoped-pipelines",
-	"GET /api/v1/projects/{id}/scoped-pipelines/{pname}",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}",
 	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",
 	"GET /api/v1/ai/usage",
-	"GET /api/v1/alert-history",
 	"GET /api/v1/deploy-freezes",
 	"GET /api/v1/deploy-freezes/active",
 	"GET /api/v1/deploy-freezes/{id}",
@@ -160,7 +173,6 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/backups/posture",
 	"GET /api/v1/backups/readiness",
 	"GET /api/v1/backups/protect/plan",
-	"GET /api/v1/cloudflare/protect/rollouts",
 	"GET /api/v1/cloudflare/zones/{zone}/dns",
 	"GET /api/v1/cloudflare/zones/{zone}/dns/export",
 	"GET /api/v1/cloudflare/tunnels",
@@ -256,6 +268,38 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/updates/self-upgrade/plan",
 	"GET /api/v1/usage/report",
 	"GET /api/v2/databases",
+	// Plain reads (schedules, alert routing, previews, views, overviews) that agents may read through MCP tools.
+	"GET /api/v1/alert-defaults",
+	"GET /api/v1/alert-defaults/cert-expiry/email",
+	"GET /api/v1/alert-defaults/digest-preview",
+	"GET /api/v1/alert-defaults/settings",
+	"GET /api/v1/alert-maintenance-windows",
+	"GET /api/v1/alert-routes",
+	"GET /api/v1/alert-routes/preview",
+	"GET /api/v1/alert-silences",
+	"GET /api/v1/alert-templates",
+	"GET /api/v1/apps/sleep/overview",
+	"GET /api/v1/cdn/overview",
+	"GET /api/v1/cloudflare/overview",
+	"GET /api/v1/dns/health-checks",
+	"GET /api/v1/domains/parked/retention",
+	"GET /api/v1/domains/{domain}/changes",
+	"GET /api/v1/health-presets",
+	"GET /api/v1/mobile/overview",
+	"GET /api/v1/oncall/schedules",
+	"GET /api/v1/oncall/schedules/{id}",
+	"GET /api/v1/preview-groups",
+	"GET /api/v1/previews",
+	"GET /api/v1/saved-views",
+	"GET /api/v1/scheduled-maintenance",
+	"GET /api/v1/schedules",
+	"GET /api/v1/settings/previews/domain/status",
+	"GET /api/v1/sleep/overview",
+	"GET /api/v1/sleep/schedules",
+	"GET /api/v1/static-sites/{name}/previews",
+	"GET /api/v1/status-page/groups",
+	"GET /api/v1/status-page/preview",
+	"GET /api/v1/updates/schedule",
 )
 
 func routeSet(patterns ...string) map[string]bool {
@@ -307,9 +351,13 @@ func (rt *Router) agentReadRefusal(ctx context.Context, req agentRequest) (strin
 func (rt *Router) restrictedAgent(r *http.Request) (*store.APIToken, bool) {
 	var rec *store.APIToken
 	if pinned, ok := rt.currentPinnedSession(r); ok {
-		found, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
-		if err == nil {
-			err = rt.bindAgent(r.Context(), found)
+		found, hit := rt.pinnedTokenFor(r)
+		var err error
+		if !hit {
+			found, err = rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+			if err == nil {
+				err = rt.bindAgent(r.Context(), found)
+			}
 		}
 		if err != nil {
 			return &store.APIToken{}, true

@@ -28,6 +28,7 @@ import {
   type ServerAddress,
 } from '../../queries/serverAddress'
 import { DomainDnsStatusBadge } from '../DomainDnsStatusBadge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function CopyValue({ value }: { value: string }) {
   const { t } = useTranslation('domains')
@@ -62,7 +63,11 @@ function AddressRow({ label, value }: { label: string; value?: string }) {
       </span>
       {value ? (
         <>
-          <span className="min-w-0 truncate font-mono text-sm">{value}</span>
+          <TruncatedText
+            as="span"
+            text={value}
+            className="min-w-0 truncate font-mono text-sm"
+          />
           <CopyValue value={value} />
         </>
       ) : (
@@ -203,7 +208,7 @@ export function DnsRecordsTable({
     )
   }
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="overflow-x-auto rounded-md">
       <table
         aria-label={t('a11y.tables.serverAddresses', { ns: 'common' })}
         className="w-full text-left text-xs"
@@ -276,7 +281,7 @@ export function ServerAddressLine() {
   const { data } = useServerAddress()
   if (!data) return null
   return (
-    <div className="space-y-1 rounded-md border border-border px-3 py-2">
+    <div className="space-y-1 rounded-md bg-muted/40 px-3 py-2">
       <p className="text-xs font-medium">{t('serverAddress.title')}</p>
       <div className="flex flex-wrap gap-x-6">
         <AddressRow label={t('serverAddress.ipv4')} value={data.ipv4} />

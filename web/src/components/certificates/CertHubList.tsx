@@ -10,12 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { certLifecycle } from '../brand/certLifecycle'
-import { RenewCertificateButton } from '../RenewCertificateButton'
-import {
-  certExpiryDate,
-  isInternalCert,
-  isProxyManagedCert,
-} from '../../lib/certStatus'
+import { isInternalCert, isProxyManagedCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
 import {
   CERT_HUB_FILTERS,
@@ -27,14 +22,17 @@ import {
 } from '../../lib/certHub'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { CertRotateDialog } from './CertRotateDialog'
-import { ExpiryRing } from './CertRowParts'
+import { CertDaysChip } from './CertDaysChip'
+import { CertRowRenew } from './CertRowRenew'
+import { sortCertRows } from '../../lib/certExpiry'
 import {
-  HEALTH_TONE,
   ROW_CLASS,
   domainHealth,
+  useExpiryWarnDays,
   domainRowId,
   type CertHealth,
 } from './certHealth'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function HubRow({
   row,
@@ -54,6 +52,7 @@ function HubRow({
   const { t } = useTranslation('https')
   const { t: tRotate } = useTranslation('certRotate')
   const { cert, appName, domain } = row
+  const warnDays = useExpiryWarnDays()
   const internal = cert ? isInternalCert(cert) : false
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
   const life = certLifecycle(cert?.status ?? '', cert?.not_after, 0)
@@ -84,10 +83,8 @@ function HubRow({
         aria-label={t('certHub.openDetail', { domain })}
         className="flex min-w-0 flex-1 basis-48 flex-col items-start rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span
-          className="w-full truncate font-mono text-sm font-medium text-foreground"
-          title={domain}
-        >
+        <span className="w-full truncate font-mono text-sm font-medium text-foreground">
+          <ClipReveal text={domain} />
           {domain}
         </span>
         <span className="w-full truncate text-xs text-muted-foreground">
@@ -97,39 +94,24 @@ function HubRow({
       </button>
       <CertHubBadges badges={certBadgesFor(row)} max={3} />
       {cert && !internal && cert.not_after ? (
-        <ExpiryRing
-          notBefore={cert.not_before}
-          notAfter={cert.not_after}
-          days={life.days}
-          tone={HEALTH_TONE[domainHealth(row) ?? 'healthy']}
-          label={
-            life.state === 'expired'
-              ? t('certHub.timeline.health.expired')
-              : t('certHub.daysLeft', { count: life.days })
-          }
-          date={certExpiryDate(cert.not_after)}
-        />
+        <CertDaysChip days={life.days} warnDays={warnDays} />
       ) : (
         <span className="w-32 shrink-0 text-xs text-muted-foreground sm:w-34">
           {t('certHub.autoRenewed')}
         </span>
       )}
       <span className="ml-auto flex shrink-0 items-center gap-1">
-        {canRenew && appName && isAtRisk(row) ? (
-          <RenewCertificateButton appName={appName} domain={domain} />
+        {canRenew && appName && (isAtRisk(row) || cert?.acme_failure) ? (
+          <CertRowRenew
+            appName={appName}
+            domain={domain}
+            notAfter={cert?.not_after}
+            failure={cert?.acme_failure}
+          />
         ) : null}
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          aria-label={t('certHub.openDetail', { domain })}
-          onClick={() => {
-            onOpen(domain)
-          }}
-          className="rounded p-1 text-muted-foreground hover:text-foreground"
-        >
+        <span aria-hidden="true" className="p-1 text-muted-foreground">
           <ChevronRightGlassIcon size="1em" />
-        </button>
+        </span>
       </span>
     </li>
   )
@@ -160,7 +142,7 @@ export function CertHubList({
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [rotating, setRotating] = useState<string[] | null>(null)
-  const visible = rows.filter(
+  const visible = sortCertRows(rows).filter(
     (r) =>
       matchesFilter(r, filter) &&
       matchesQuery(r, query) &&
@@ -191,15 +173,22 @@ export function CertHubList({
                   onFilter(f)
                 }}
                 className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  'inline-flex h-7 max-sm:min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                   filter === f
-                    ? 'border-foreground bg-foreground text-background'
+                    ? 'border-state-accent bg-state-selected text-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground',
                   f === 'risk' &&
                     filter !== f &&
                     'border-tone-danger-border text-tone-danger',
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-1.5 rounded-full bg-state-accent',
+                    filter !== f && 'opacity-0',
+                  )}
+                />
                 {t(`certHub.filter.${f}`)}
                 <span className="tabular-nums">{counts[f]}</span>
               </button>
@@ -266,7 +255,7 @@ export function CertHubList({
       ) : (
         <ul
           aria-label={t('certHub.listLabel')}
-          className="relative max-h-[calc(100dvh-26rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
+          className="max-h-[calc(100dvh-26rem)] min-h-48 divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card"
         >
           {visible.map((row) => (
             <HubRow

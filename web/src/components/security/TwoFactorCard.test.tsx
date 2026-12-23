@@ -4,7 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TwoFactorCard } from './TwoFactorCard'
+import { TwoFactorRow } from './TwoFactorCard'
 import settingsEn from '../../locales/en/settings.json'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -43,7 +43,7 @@ describe('TwoFactorCard', () => {
     render(
       <I18nextProvider i18n={testI18n}>
         <QueryClientProvider client={createTestQueryClient()}>
-          <TwoFactorCard />
+          <TwoFactorRow id="two-factor" />
         </QueryClientProvider>
       </I18nextProvider>,
     )

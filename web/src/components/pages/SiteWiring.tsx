@@ -35,6 +35,8 @@ import {
   WIRING_GRID,
   WireItem,
 } from './wiringKit'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export { Group }
 
@@ -90,9 +92,9 @@ function Domains({
                   href={`https://${d}`}
                   target="_blank"
                   rel="noreferrer"
-                  title={d}
                   className="min-w-0 flex-1 truncate font-mono underline-offset-2 hover:underline focus-visible:underline"
                 >
+                  <ClipReveal text={d} />
                   {d}
                 </a>
                 <ToneChip tone={tones[i] ?? 'warn'}>
@@ -187,7 +189,11 @@ function Center({
   return (
     <div className="relative min-w-0 space-y-2 rounded-lg border border-border bg-muted/30 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="truncate text-sm font-semibold">{name}</h3>
+        <TruncatedText
+          as="h3"
+          text={name}
+          className="truncate text-sm font-semibold"
+        />
         {state ? (
           <span className="inline-flex items-center gap-1.5 text-sm font-medium">
             <LiveDot tone={tone} pulse={state !== 'notPublished'} />

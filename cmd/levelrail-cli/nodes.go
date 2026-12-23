@@ -71,6 +71,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesMetrics(prog, rest, stdout, stderr, lookupEnv)
 	case "thresholds":
 		return runNodesThresholds(prog, rest, stdout, stderr, lookupEnv)
+	case "pressure":
+		return runNodesPressure(prog, rest, stdout, stderr, lookupEnv)
 	case "resource-usage":
 		return runNodesResourceUsage(prog, rest, stdout, stderr, lookupEnv)
 	case "capacity-forecast":
@@ -194,6 +196,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes resources <id> [flags]                                 list the apps and databases placed on a node
   %[1]s nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   %[1]s nodes moves [--kind K] [--resource N] [flags]                list node moves
+  %[1]s nodes moves cancel <move-id> [--wait] [flags]                cancel a move before the new copy takes over
   %[1]s nodes groups list | show <key=value[,key=value]> [flags]      device groups (label selectors)
   %[1]s nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
   %[1]s nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match
@@ -224,6 +227,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes doctor <id> [flags]                                   run docker, disk, clock, port, cert, heartbeat and version checks
   %[1]s nodes version-skew [flags]                                  compare agent versions with the control plane and print an upgrade order
   %[1]s nodes metrics <id> --metric NAME [flags]                     query a node's metric time series
+  %[1]s nodes pressure [flags]                                       show disk, memory and heartbeat age per node
   %[1]s nodes resource-usage [flags]                                 show every node's latest CPU/memory/disk usage, plus a fleet rollup
   %[1]s nodes capacity-forecast <id> [flags]                        project disk/memory usage forward, roughly how many days until full
   %[1]s nodes capacity <node> [flags]                               show disk, inode, memory and swap headroom against thresholds
@@ -238,7 +242,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes security <id> [--rejected] [flags]                     show how a node's agent is verified: fingerprints, renewal, recent security events
   %[1]s nodes cert renew <id> [flags]                                ask a connected node to renew its agent certificate now
   %[1]s nodes cert drill <id> [flags]                                rotate its certificate end to end and report each step
-  %[1]s nodes providers list|set-credential [flags]                  manage cloud provider credentials (hetzner, digitalocean, vultr)
+  %[1]s nodes providers list|set-credential [flags]                  manage cloud provider credentials (hetzner, digitalocean, vultr, linode, hostinger, aws, azure, gcp, oracle)
   %[1]s nodes scale-in --dry-run [flags]                              list idle cloud nodes a scale-in would remove and the monthly saving
   %[1]s nodes provision --provider --region --size --name [flags]    create a server at a cloud provider and enroll it as a node
   %[1]s nodes provisions list|show <id> [flags]                      track a cloud node provision through to enrollment

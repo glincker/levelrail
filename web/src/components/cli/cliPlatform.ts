@@ -1,19 +1,24 @@
+import { CLI_INSTALL_COMMAND } from '../../lib/cliInstall'
+import { detectVisitorOS, type DesktopOS } from '../../lib/clientPlatform'
+
 // Windows has its own PowerShell installer (install-cli.ps1); macOS and
-// Linux use the shell script. Anything else keeps the generic shell command.
+// Linux use the shell script.
 export const CLI_INSTALL_COMMAND_WINDOWS =
   'irm https://github.com/glincker/levelrail/releases/latest/download/install-cli.ps1 | iex'
 
-export type CliPlatform = 'windows' | 'unix'
-
-interface NavigatorWithHints {
-  userAgentData?: { platform?: string }
+export function installCommand(os: DesktopOS): string {
+  return os === 'windows' ? CLI_INSTALL_COMMAND_WINDOWS : CLI_INSTALL_COMMAND
 }
 
-export function detectCliPlatform(): CliPlatform {
-  if (typeof navigator === 'undefined') {
-    return 'unix'
-  }
-  const hinted = (navigator as NavigatorWithHints).userAgentData?.platform
-  const raw = hinted || navigator.platform || ''
-  return /win/i.test(raw) && !/darwin/i.test(raw) ? 'windows' : 'unix'
+/** defaultInstallOS is the visitor's computer, macOS when it cannot be told. */
+export function defaultInstallOS(): DesktopOS {
+  const os = detectVisitorOS()
+  return os === 'unknown' ? 'mac' : os
+}
+
+/** installOrder lists the visitor's OS first. */
+export function installOrder(): DesktopOS[] {
+  const first = defaultInstallOS()
+  const all: DesktopOS[] = ['mac', 'windows', 'linux']
+  return [first, ...all.filter((os) => os !== first)]
 }

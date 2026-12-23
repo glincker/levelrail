@@ -13,6 +13,7 @@ describe('priorityClass', () => {
     [1, ''],
     [2, 'hidden @2xl/rtable:table-cell'],
     [3, 'hidden @4xl/rtable:table-cell'],
+    [4, 'hidden @5xl/rtable:table-cell'],
   ] as const)('priority %s', (p, want) => {
     expect(priorityClass(p)).toBe(want)
   })

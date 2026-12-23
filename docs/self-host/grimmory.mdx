@@ -16,7 +16,7 @@ Recommended memory: about 512 MiB.
 | Service | Image | Container ports | Volumes |
 | --- | --- | --- | --- |
 | `db` | `mariadb:11` | none | `grimmory_db_data -&#62; /var/lib/mysql` |
-| `grimmory` | `grimmory/grimmory:nightly-20260403-3a371f7` | 80 | `grimmory_data -&#62; /app/data`<br />`grimmory_books -&#62; /books` |
+| `grimmory` | `grimmory/grimmory:nightly-20260403-3a371f7` | 6060 | `grimmory_data -&#62; /app/data`<br />`grimmory_books -&#62; /books` |
 
 ## Environment variables
 
@@ -38,7 +38,7 @@ Level: **Standard**.
 
 What this template needs:
 
-- Publishes ports directly on the host (`grimmory`): 80:80.
+- Publishes ports directly on the host (`grimmory`): 6060:6060.
 - Passwords and keys are generated at deploy time (`db`, `grimmory`): DATABASE_PASSWORD, DATABASE_USERNAME, MARIADB_PASSWORD, MARIADB_ROOT_PASSWORD, MARIADB_USER.
 - No health check, so a deploy is judged by the process starting (`db`).
 - Stores data in named volumes (`db`, `grimmory`): grimmory_books, grimmory_data, grimmory_db_data.

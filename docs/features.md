@@ -255,5 +255,5 @@ Guide: [Desktop app](/desktop-app).
 
 | Feature | What it does | Status | Dashboard | CLI | API | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Desktop app | A macOS and Windows tray app that watches your servers and opens each dashboard. | beta | none | none | none | [Docs](/desktop-app) |
+| Desktop app | A macOS (Apple silicon) menu bar app that watches your servers and opens each dashboard. | beta | none | none | none | [Docs](/desktop-app) |
 | Desktop runtime on Mac | Run Levelrail in a private Linux VM on your Mac. | experimental | none | `vm init`, `vm start` | none | [Docs](/desktop-runtime) |

@@ -131,7 +131,6 @@
     "title": "故障上下文",
     "crashloopTitle": "此应用正在崩溃循环",
     "deployFailedTitle": "最近一次部署失败",
-    "crashloopSummary": "最近 {{minutes}} 分钟内重启了 {{count}} 次。这是容器写出的最后几行。",
     "deploySummary": "{{image}} 的部署未完成。这是其输出的最后几行。",
     "copy": "复制行",
     "openDeployLogs": "打开部署日志",
@@ -189,10 +188,7 @@
       "database_connections_high": "打开的连接数达到或超过上限的此百分比时触发。留 0 则使用默认值(80)。",
       "database_down": "数据库不接受连接时触发。",
       "database_backup_stale": "最新的成功备份早于此时间时触发。留 0 则使用默认值(26 小时)。"
-    },
-    "pickDatabase": "选择要监控哪个数据库",
-    "badPercent": "必须在 0 到 100 之间",
-    "badHours": "必须在 0 到 8760 之间"
+    }
   },
   "alertKinds": {
     "whatToDo": "该怎么做",
@@ -250,6 +246,11 @@
       "label": "邮件投递失败",
       "description": "出站邮件持续发送失败时触发。",
       "action": "检查邮件提供商的设置和最近的投递错误,然后发送一封测试邮件。"
+    },
+    "mesh_link_down": {
+      "label": "私有链路中断",
+      "description": "当两台服务器之间的私有链路持续中断时触发。",
+      "action": "检查两台服务器之间的 UDP 51820 端口是否开放，然后打开网络页面查看哪条链路中断。"
     },
     "ups_on_battery": {
       "label": "UPS 正在使用电池",
@@ -388,6 +389,9 @@
     "clearSignature": "显示所有行",
     "newErrorTypes_other": "自此次部署以来有 {{count}} 种新的错误类型",
     "tabErrors": "错误",
+    "tabLive": "实时",
+    "tabSearch": "搜索",
+    "tabArchive": "归档",
     "conditionPattern": "{{minutes}} 分钟内有 {{count}} 行或更多行匹配 {{what}}",
     "conditionRate": "{{minutes}} 分钟内每分钟超过 {{rate}} 行为 {{level}} 或以上级别",
     "searchPlaceholder": "搜索日志消息...",

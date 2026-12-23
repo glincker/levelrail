@@ -107,7 +107,7 @@ describe('DnsRecordTable', () => {
 
   it('truncates long values and expands the full text on demand', async () => {
     renderTable()
-    const valueBtn = screen.getByTitle(longKey)
+    const valueBtn = screen.getByText(longKey, { selector: 'button' })
     expect(valueBtn.className).toContain('truncate')
     await userEvent.click(
       screen.getByRole('button', { name: 'Show full value' }),

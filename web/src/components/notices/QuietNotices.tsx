@@ -36,7 +36,7 @@ function Chevron({ open }: { open: boolean }) {
   )
 }
 
-function NoticeRow({ notice }: { notice: QuietNotice }) {
+export function NoticeRow({ notice }: { notice: QuietNotice }) {
   const { t } = useTranslation('dashboard')
   const [open, setOpen] = useState(false)
   const detailsId = useId()

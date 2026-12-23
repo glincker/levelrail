@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type InlineEditProps = {
   value: string
@@ -79,7 +80,6 @@ export function InlineEdit({
       <button
         type="button"
         aria-label={label}
-        title={label}
         onClick={() => {
           setDraft(value)
           setEditing(true)
@@ -89,6 +89,7 @@ export function InlineEdit({
           className,
         )}
       >
+        <ClipReveal text={label} />
         {value}
       </button>
     )

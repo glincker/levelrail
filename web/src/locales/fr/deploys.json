@@ -53,7 +53,10 @@
     "takenAt": "Pris",
     "warning": "Chaque base de données liée est restaurée dans une nouvelle base de données et les liens de l'app sont basculés vers les copies. Les bases de données d'origine ne sont pas modifiées, mais les écritures faites depuis ce deploy y restent.",
     "loading": "Recherche des snapshots...",
+    "previewLoading": "Vérification des écritures qui resteraient en arrière...",
+    "previewFailed": "Impossible d'afficher l'aperçu des écritures qui resteraient en arrière. Le rollback conserve tout de même les bases de données d'origine.",
     "reasonNoSnapshot": "Aucun snapshot exploitable n'a été pris avant ce deploy.",
+    "noTarget": "Aucune version antérieure vers laquelle revenir",
     "reasonProtected": "Cette app est dans un environnement protégé. Utilisez le rollback simple et restaurez les données à la main.",
     "reasonLoadFailed": "Impossible de charger les snapshots de cette app.",
     "cancel": "Annuler",
@@ -352,7 +355,6 @@
     "holdLabel": "Retenir les requêtes pendant le réveil (mode fonction)",
     "holdHelp": "Une requête qui arrive pendant que l'app est en veille attend son démarrage puis est rejouée. Utilisez ceci pour les appelants d'API, cela applique aussi les limites de fonction.",
     "holdAriaLabel": "Retenir les requêtes pendant le réveil",
-    "badgeAsleep": "En veille",
     "fleetTitle": "Apps en veille",
     "fleetSummary": "{{sleeping}} apps en veille sur {{enabled}}",
     "fleetEmpty": "Aucune app ne se met encore en veille en cas d'inactivité. Activez-la depuis l'onglet Veille d'une app pour libérer sa mémoire quand personne ne la visite.",
@@ -787,7 +789,19 @@
     "decided": "Cette demande a déjà été traitée ou a expiré.",
     "body": "Demandé par {{name}}. Rien ne change avant votre choix.",
     "later": "Plus tard",
-    "close": "Fermer"
+    "close": "Fermer",
+    "app": "App",
+    "environment": "Environnement",
+    "askedBy": "Demandé par",
+    "changes": "Modifications",
+    "done": "Terminé",
+    "stepUpReason": "Approuver un déploiement de {{app}} demande une vérification rapide de votre identité.",
+    "change": {
+      "deploy": "Déployer {{image}}",
+      "promote": "Promouvoir {{image}}",
+      "delete_app": "Supprimer l'app",
+      "restore_app": "Restaurer l'app"
+    }
   },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",
@@ -940,7 +954,6 @@
     "title": "Runner de build",
     "description": "Choisissez où cette app est compilée. Laissez vide pour suivre la stratégie globale.",
     "node": "Nœud de build",
-    "anyNode": "Tout nœud de build",
     "labels": "Étiquettes",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "Épingler à ce nœud",
@@ -1027,6 +1040,8 @@
     "config": "Configuration",
     "env": "Environnement",
     "unchanged": "Aucun changement.",
+    "noChanges": "Aucun changement",
+    "copyValue": "Copier la valeur {{value}}",
     "none": "(aucun)",
     "hidden": "valeur non affichée",
     "status": {
@@ -1092,5 +1107,17 @@
       "not_restored_yet": "Pas encore rétabli",
       "window_too_short": "Période trop courte"
     }
+  },
+  "promoteAll": {
+    "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité.",
+    "contractWarning": "Avertissement du contrat env : {{keys}}"
+  },
+  "lane": {
+    "title": "En construction",
+    "none": "Aucun déploiement en cours",
+    "count_one": "{{count}} déploiement en cours",
+    "count_other": "{{count}} déploiements en cours",
+    "progress": "Progression de l'étape",
+    "cancel": "Annuler"
   }
 }

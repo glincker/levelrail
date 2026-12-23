@@ -288,6 +288,12 @@ type fakeAutoRollbackStore struct {
 	savedServices  []store.DesiredService
 	savedAttempts  []store.DeployAttempt
 	finishedIDs    []string
+	audits         []store.AuditEntry
+}
+
+func (f *fakeAutoRollbackStore) SaveAuditEntry(_ context.Context, e store.AuditEntry) error {
+	f.audits = append(f.audits, e)
+	return nil
 }
 
 func (f *fakeAutoRollbackStore) GetDesiredService(_ context.Context, _ string) (*store.DesiredService, error) {

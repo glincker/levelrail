@@ -1,9 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import {
-  LoaderCircleGlassIcon,
-  WifiOffGlassIcon,
-  XGlassIcon,
-} from '@thesvg/ui-react'
+import { WifiOffGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import {
   Alert,
   AlertAction,
@@ -17,6 +13,7 @@ import {
   retryNow,
   subscribeConnection,
 } from '../lib/connectionStore'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 export function ConnectionBanner() {
   const state = useSyncExternalStore(
@@ -49,12 +46,7 @@ export function ConnectionBanner() {
               void retryNow()
             }}
           >
-            {state.probing ? (
-              <LoaderCircleGlassIcon
-                size="1.4em"
-                className="motion-safe:animate-spin"
-              />
-            ) : null}
+            {state.probing ? <LevelrailLoader size="row" decorative /> : null}
             Retry now
           </Button>
         </span>

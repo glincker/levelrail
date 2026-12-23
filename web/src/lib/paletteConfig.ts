@@ -39,3 +39,8 @@ export const PALETTE_DRAG_THRESHOLD_PX = envInt(
 )
 /** Press duration on a bubble that opens its context menu (touch and pen). */
 export const PALETTE_LONG_PRESS_MS = envInt(env.VITE_PALETTE_LONG_PRESS_MS, 500)
+
+/** Rows per result section, so one kind cannot push the rest out of view. */
+export const PALETTE_PAGE_MAX = envInt(env.VITE_PALETTE_PAGE_MAX, 7)
+export const PALETTE_ACTION_MAX = envInt(env.VITE_PALETTE_ACTION_MAX, 4)
+export const PALETTE_EXTRA_MAX = envInt(env.VITE_PALETTE_EXTRA_MAX, 3)

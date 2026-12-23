@@ -25,6 +25,7 @@ import type { CreateModelResponse } from '../../types/models'
 import type { EndpointApiType } from '../../types/modelEndpoints'
 import { EndpointFix } from './EndpointFix'
 import { EndpointHealthBadge } from './EndpointHealthBadge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const API_TYPES: EndpointApiType[] = ['ollama', 'openai']
 
@@ -231,9 +232,11 @@ export function AddEndpointDialog({
                 ) : null}
               </div>
               {result.models.length > 0 ? (
-                <p className="truncate font-mono text-xs text-muted-foreground">
-                  {result.models.join(', ')}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={result.models.join(', ')}
+                  className="truncate font-mono text-xs text-muted-foreground"
+                />
               ) : null}
               {result.diagnosis ? (
                 <EndpointFix

@@ -4,10 +4,12 @@ import {
   BookOpenGlassIcon,
   ChevronRightGlassIcon,
   CircleQuestionMarkGlassIcon,
+  LayoutGridGlassIcon,
   ListChecksGlassIcon,
   LogOutGlassIcon,
   MessageCircleGlassIcon,
   MonitorGlassIcon,
+  ContrastGlassIcon,
   MoonGlassIcon,
   RocketGlassIcon,
   SettingsGlassIcon,
@@ -26,14 +28,19 @@ import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import type { TeamRole } from '../../queries/teams'
 import { useTheme, type Theme } from '../ThemeProvider'
 import { useQuickstartRestore } from '../../queries/meQuickstart'
+import { useShellMode } from '../../hooks/useViewMode'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useCanShowGuideBubble } from '../../lib/getStartedBubble'
+import { InstallAppRow } from './InstallAppRow'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'system', icon: MonitorGlassIcon },
   { value: 'light', icon: SunGlassIcon },
   { value: 'dark', icon: MoonGlassIcon },
+  { value: 'oled', icon: ContrastGlassIcon },
 ]
 
 function ThemeRow() {
@@ -89,16 +96,18 @@ function StatusRow() {
           ok ? 'bg-tone-info-solid' : 'bg-tone-danger-solid',
         )}
       />
-      <span
+      <TruncatedText
+        as="span"
+        text={
+          ok
+            ? t('shell.accountMenu.allNormal')
+            : t('shell.accountMenu.issues', { count })
+        }
         className={cn(
           'min-w-0 flex-1 truncate',
           ok ? 'text-muted-foreground' : 'text-tone-danger',
         )}
-      >
-        {ok
-          ? t('shell.accountMenu.allNormal')
-          : t('shell.accountMenu.issues', { count })}
-      </span>
+      />
       <ChevronRightGlassIcon aria-hidden="true" className="!size-4" />
     </DropdownMenuLinkItem>
   )
@@ -139,19 +148,27 @@ export default function AccountMenuBody({
     failed: tg('quickstart.showAgainFailed'),
   })
   const bubble = useCanShowGuideBubble()
+  const tc = useUntypedNamespaceT('canvas')
+  const shell = useShellMode()
   return (
     <>
       <div className="flex items-center gap-3 border-b border-foreground/10 px-3 py-3">
         {avatar}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-semibold">{name}</span>
+            <TruncatedText
+              as="span"
+              text={name}
+              className="truncate text-sm font-semibold"
+            />
             {role ? <TeamRoleBadge role={role} /> : null}
           </span>
           {email ? (
-            <span className="truncate text-xs text-muted-foreground">
-              {email}
-            </span>
+            <TruncatedText
+              as="span"
+              text={email}
+              className="truncate text-xs text-muted-foreground"
+            />
           ) : null}
         </span>
         <Link
@@ -191,6 +208,18 @@ export default function AccountMenuBody({
             {t('shell.accountMenu.feedback')}
           </DropdownMenuLinkItem>
         ) : null}
+        {shell.available ? (
+          <DropdownMenuItem
+            onClick={() => {
+              shell.setMode(shell.mode === 'canvas' ? 'classic' : 'canvas')
+            }}
+          >
+            <LayoutGridGlassIcon size="1.4em" />
+            {shell.mode === 'canvas'
+              ? tc('shell.switchToClassic')
+              : tc('shell.switchToCanvas')}
+          </DropdownMenuItem>
+        ) : null}
         <ThemeRow />
         <DropdownMenuLinkItem render={<Link to="/settings/updates" />}>
           <SquarePenGlassIcon size="1.4em" />
@@ -211,6 +240,7 @@ export default function AccountMenuBody({
             {tg('bubble.show')}
           </DropdownMenuItem>
         ) : null}
+        <InstallAppRow />
         <DropdownMenuLinkItem render={<Link to="/help" />}>
           <CircleQuestionMarkGlassIcon size="1.4em" />
           {t('shell.accountMenu.help')}

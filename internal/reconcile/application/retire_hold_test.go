@@ -66,7 +66,7 @@ func TestRetire_SupersededReleaseRemovedAfterHold(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			rt := newFakeRuntime(serverPort(t, srv))
 			p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: tt.cfg, hold: tt.hold}
-			desired := *gateDesired()
+			desired := *gateDesiredTolerant()
 			v1, v2 := ContainerName("web", "img:v1", ""), ContainerName("web", "img:v2", "")
 			rb := ContainerName("web", "levelrail-rollback/web:dep_1", "")
 			for _, name := range []string{v1, v2, rb} {
@@ -113,7 +113,7 @@ func TestRetire_OverlappingCutoversDrainFromTrafficMove(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	drain := time.Minute
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: drain}}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	v1, v2, v3 := ContainerName("web", "img:v1", ""), ContainerName("web", "img:v2", ""), ContainerName("web", "img:v3", "")
 	for _, name := range []string{v1, v2, v3} {
 		rt.setExitState(name, &docker.ExitState{Running: true})
@@ -157,7 +157,7 @@ func TestRetire_ScaleDownDrainsSurplusReplica(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	drain := time.Minute
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: drain}, hold: 3 * time.Minute}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	base, extra := ReplicaContainerName("web", desired.Image, "", 0), ReplicaContainerName("web", desired.Image, "", 1)
 	t0 := time.Now().Truncate(time.Second)
 	for _, name := range []string{base, extra} {
@@ -191,7 +191,7 @@ func TestCreate_LabelsSupersededRelease(t *testing.T) {
 	cfg := deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: 15 * time.Second}
 	rt := newFakeRuntime(serverPort(t, srv))
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: cfg, hold: 3 * time.Minute}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	v1, v2 := ContainerName("web", "img:v1", ""), ContainerName("web", "img:v2", "")
 	for _, name := range []string{v1, v2} {
 		rt.setExitState(name, &docker.ExitState{Running: true})

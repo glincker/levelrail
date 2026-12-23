@@ -27,6 +27,7 @@
       "top_apps": "Principais apps",
       "deploy_activity": "Atividade de deploys",
       "fleet_capacity": "Capacidade da frota",
+      "fleet_map": "Mapa da frota",
       "attention": "Requer atenção",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -124,7 +125,6 @@
   },
   "template": {
     "label": "Painéis iniciais",
-    "use": "Usar este painel inicial",
     "pickApp": "App para {{name}}",
     "app-health": {
       "name": "Saúde do app",
@@ -173,7 +173,21 @@
     "gcp": {
       "name": "Google Cloud",
       "description": "Suas contas Google Cloud, o status delas e os recursos que contêm."
-    }
+    },
+    "operations": {
+      "name": "Operações",
+      "description": "Saúde, o que precisa de atenção, tráfego e os apps mais ativos."
+    },
+    "leadership": {
+      "name": "Liderança",
+      "description": "Resumo claro de saúde, servidores, implantações, backups e risco de capacidade."
+    },
+    "capacity": {
+      "name": "Capacidade",
+      "description": "Folga de CPU, memória e disco e os apps que mais consomem."
+    },
+    "contents": "Widgets em {{name}}",
+    "copyView": "Cópia desta visão"
   },
   "empty": {
     "widgetsTitle": "Este painel está vazio",
@@ -191,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Servidores online: {{online}} de {{total}}",
+      "workloads": "Aplicativos e bancos de dados: {{total}}",
+      "more": "Mais servidores: {{total}}",
+      "open": "Abrir o mapa da frota",
+      "empty": "Ainda não há servidores.",
+      "noAccess": "Sua função não permite ver os servidores.",
+      "server": "Servidor {{index}}"
+    },
     "loadFailed": "Não foi possível carregar estes dados.",
     "health": {
       "empty": "Nenhum app ainda.",
@@ -207,7 +230,9 @@
       "errors": "Erros 5xx",
       "tooFew": "Poucas requisições",
       "p95": "latência p95",
-      "spark": "Requisições por segundo em todos os apps"
+      "spark": "Requisições por segundo em todos os apps",
+      "emptyHint": "O tráfego aparece quando um app tem um domínio e recebe requisições.",
+      "emptyAction": "Gerenciar domínios"
     },
     "top": {
       "sortBy": "Ordenar por",
@@ -236,7 +261,18 @@
       "warning": "Aviso",
       "info": "Notificação",
       "viewAll": "Abrir status",
-      "more": "Mais {{count}} em Status"
+      "more": "Mais {{count}} em Status",
+      "plain": {
+        "refused": "Não foi possível conectar.",
+        "timeout": "Demorou demais para responder.",
+        "image": "Não foi possível baixar a imagem.",
+        "memory": "Ficou sem memória.",
+        "permission": "Não tinha permissão para isso.",
+        "disk": "O disco está cheio.",
+        "exit": "Parou com um erro.",
+        "nameTaken": "Outro contêiner já tem o mesmo nome.",
+        "portTaken": "A porta já está em uso."
+      }
     }
   },
   "k8s": {
@@ -356,5 +392,9 @@
         "fault": "Falhou"
       }
     }
+  },
+  "markers": {
+    "deploy": "Deploy: {{title}} em {{time}}",
+    "change": "Alteração: {{title}} em {{time}}"
   }
 }

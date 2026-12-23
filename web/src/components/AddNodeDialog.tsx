@@ -15,7 +15,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
+import { StepHeader } from './addNode/WizardShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { AddNodeDone } from './addNode/AddNodeDone'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -81,9 +84,12 @@ export function AddNodeDialog() {
 export function ManualEnrollFields({
   onDone,
   onBack,
+  inShell = false,
 }: {
   onDone: () => void
   onBack?: () => void
+  /** Inside a ModalShell the shell owns the title and footer. */
+  inShell?: boolean
 }) {
   const { t } = useTranslation('nodes')
   const brand = useBrand()
@@ -133,6 +139,8 @@ export function ManualEnrollFields({
     )
   }
 
+  const Footer = inShell ? ModalFooter : DialogFooter
+
   if (created) {
     const commands = created.join_commands
     const fallbackCommand = [
@@ -152,10 +160,19 @@ export function ManualEnrollFields({
 
     return (
       <>
-        <DialogHeader>
-          <DialogTitle>{t('join.createdTitle')}</DialogTitle>
-          <DialogDescription>{t('join.createdDescription')}</DialogDescription>
-        </DialogHeader>
+        {inShell ? (
+          <StepHeader
+            title={t('join.createdTitle')}
+            description={t('join.createdDescription')}
+          />
+        ) : (
+          <DialogHeader>
+            <DialogTitle>{t('join.createdTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('join.createdDescription')}
+            </DialogDescription>
+          </DialogHeader>
+        )}
 
         <Alert variant="warning" className="flex items-start gap-2">
           <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
@@ -228,35 +245,43 @@ export function ManualEnrollFields({
           <LazyNodeOnboardingPanel nodeName={trimmedName} />
         ) : null}
 
-        <DialogFooter>
-          <Button type="button" onClick={onDone}>
-            {t('join.done')}
-          </Button>
-        </DialogFooter>
+        <Footer>
+          <AddNodeDone nodeName={trimmedName || undefined} onClose={onDone} />
+        </Footer>
       </>
     )
   }
 
+  const heading = (
+    <>
+      {onBack ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onBack}
+          aria-label={t('join.back')}
+        >
+          <ArrowLeftGlassIcon size="1.4em" />
+        </Button>
+      ) : null}
+      <ServerGlassIcon className="size-5 text-muted-foreground" />
+      {t('join.title')}
+    </>
+  )
+
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          {onBack ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={onBack}
-              aria-label={t('join.back')}
-            >
-              <ArrowLeftGlassIcon size="1.4em" />
-            </Button>
-          ) : null}
-          <ServerGlassIcon className="size-5 text-muted-foreground" />
-          {t('join.title')}
-        </DialogTitle>
-        <DialogDescription>{t('join.description')}</DialogDescription>
-      </DialogHeader>
+      {inShell ? (
+        <StepHeader title={heading} description={t('join.description')} />
+      ) : (
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {heading}
+          </DialogTitle>
+          <DialogDescription>{t('join.description')}</DialogDescription>
+        </DialogHeader>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field>

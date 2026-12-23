@@ -26,6 +26,8 @@ export interface DiagnoseAction {
 
 export interface DiagnoseFix {
   summary: string
+  // True only when the connected DNS account owns the record's zone.
+  zone_managed?: boolean
   kind: DiagnoseFixKind
   action?: DiagnoseAction
   records?: DiagnoseRecord[]

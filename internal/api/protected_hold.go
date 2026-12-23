@@ -89,6 +89,8 @@ const (
 	hintBuildProtected           = "push to the app's git source so the build is held for approval, or deploy a built image with POST /api/v1/apps/{name}/deploys"
 	hintRuntimeChangeProtected   = "promote the change from an unprotected environment, or have an admin lift the protection first"
 	hintBundleReplaceProtected   = "import under another name, or send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
+	hintDeleteProtected          = "deleting it needs approval, so lift the protection or move it to an unprotected environment first"
+	hintVolumeDataProtected      = "changing its volume data needs approval, so make the change through the approval flow"
 	hintTrafficShiftProtected    = "roll the new image out with POST /api/v1/apps/{name}/deploys, which goes through approval"
 )
 
@@ -109,7 +111,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		return true
 	}
 	actorType, actorID, actorName, ok := rt.currentActor(r)
-	if !ok || len(opts.interpEnv) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial || opts.databaseLinks != nil {
+	if !ok || len(opts.interpEnv) > 0 || len(opts.promptedArgs) > 0 || opts.suspended || opts.capGate != nil || opts.node != nil || opts.isTrial || opts.databaseLinks != nil {
 		writeError(w, http.StatusConflict, "this app is in a protected environment: "+hintComposeThroughApproval)
 		return false
 	}
@@ -130,7 +132,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
-	hreq := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
+	hreq := httptest.NewRequestWithContext(withSystemDeploy(ctx), http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
@@ -147,27 +149,66 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
 func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
+	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor, time.Time{})
+	return handled, status, msg
+}
+
+// holdProtected is holdIfProtected that also returns the approval id it filed; a non-zero
+// supersedeBefore keeps approvals filed after it decidable.
+func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
-		return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
+		return "", true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
 	}
 	if !protected {
-		return false, 0, ""
+		return "", false, 0, ""
 	}
-	rt.supersedeHeldDeploys(ctx, name)
+	return rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, supersedeBefore)
+}
+
+// holdResolvedProtected parks for approval using an environment the caller already read as protected,
+// so one read decides both the gate and the hold.
+func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
+	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
-		return true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
+		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
 	}
-	return true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
+	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
+}
+
+// newerPendingHold reports whether a pending replay approval for name was filed after since.
+func (rt *Router) newerPendingHold(ctx context.Context, name string, since time.Time) (bool, error) {
+	if rt.deployApprovals == nil {
+		return false, nil
+	}
+	pending, err := rt.deployApprovals.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, name)
+	if err != nil {
+		return false, err
+	}
+	for _, a := range pending {
+		if a.Action != store.DeployApprovalActionReplay || a.HeldAttemptID == "" {
+			continue
+		}
+		if t, perr := time.Parse(time.RFC3339Nano, a.CreatedAt); perr != nil || t.After(since) {
+			// An unreadable stamp is treated as newer, so an older release never expires it.
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // supersedeHeldDeploys expires pending replay approvals for name so only the
 // newest hold stays decidable.
 func (rt *Router) supersedeHeldDeploys(ctx context.Context, name string) {
+	rt.supersedeHeldDeploysBefore(ctx, name, time.Time{})
+}
+
+// supersedeHeldDeploysBefore skips approvals filed after before, unless before is zero.
+func (rt *Router) supersedeHeldDeploysBefore(ctx context.Context, name string, before time.Time) {
 	if rt.deployApprovals == nil {
 		return
 	}
@@ -179,6 +220,9 @@ func (rt *Router) supersedeHeldDeploys(ctx context.Context, name string) {
 	now := store.FormatAuditTime(time.Now())
 	for _, a := range pending {
 		if a.Action != store.DeployApprovalActionReplay || a.HeldAttemptID == "" {
+			continue
+		}
+		if t, perr := time.Parse(time.RFC3339Nano, a.CreatedAt); !before.IsZero() && (perr != nil || t.After(before)) {
 			continue
 		}
 		ok, err := rt.deployApprovals.DecideDeployApproval(ctx, a.ID, store.DeployApprovalStatusExpired, "", "", "", "Superseded", now)
@@ -213,6 +257,9 @@ func (rt *Router) pinBranchSHA(ctx context.Context, name, branch string) (string
 // resolveTagSHAFunc is a seam so tests need no network.
 type resolveTagSHAFunc func(ctx context.Context, repoURL, tag, token string) (string, error)
 
+// errReleaseTagNotFound separates a deleted tag from a transient lookup failure.
+var errReleaseTagNotFound = errors.New("tag not found")
+
 var resolveTagSHA resolveTagSHAFunc = resolveRemoteTagSHA
 
 // resolveRemoteTagSHA returns the commit a tag points at, peeling annotated tags.
@@ -237,7 +284,7 @@ func resolveRemoteTagSHA(ctx context.Context, repoURL, tag, token string) (strin
 		}
 	}
 	if plain == "" {
-		return "", fmt.Errorf("tag %q not found", tag)
+		return "", fmt.Errorf("%w: %q", errReleaseTagNotFound, tag)
 	}
 	return plain, nil
 }

@@ -8,6 +8,7 @@ import {
   nodeFacts,
   type CanvasFactsMap,
 } from '../lib/canvasNodeFacts'
+import { useReusedMap } from '../lib/stableEntries'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 
 // Joins the topology with the app, database, metrics and deploy lists the dashboard already polls.
@@ -29,7 +30,7 @@ export function useCanvasNodeFacts(
   const buildKey = appNames
     .map((n) => buildSeconds(deploys.byApp[n]) ?? '')
     .join(',')
-  return useMemo(
+  const facts = useMemo(
     () =>
       nodeFacts({
         nodes: graph.nodes,
@@ -42,6 +43,7 @@ export function useCanvasNodeFacts(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [graph, apps.data, databases.data, metrics.data, buildKey],
   )
+  return useReusedMap(facts)
 }
 
 // ref: ae33972b9ff5

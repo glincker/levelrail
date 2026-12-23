@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -32,6 +33,7 @@ import {
   ParkDomainDialog,
 } from './DomainLifecycleDialogs'
 import { linkOf } from '@/lib/labelOf'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 export function DetailCard({
   title,
@@ -43,15 +45,17 @@ export function DetailCard({
   tone?: 'danger'
 }) {
   return (
-    <section
+    <Card
+      role="region"
+      aria-label={title}
       className={cn(
-        'space-y-3 rounded-lg border bg-card p-4',
-        tone === 'danger' ? 'border-destructive/40' : 'border-border',
+        'gap-3 px-(--card-spacing)',
+        tone === 'danger' && 'ring-destructive/40',
       )}
     >
       <SectionTitle as="h2">{title}</SectionTitle>
       {children}
-    </section>
+    </Card>
   )
 }
 
@@ -165,12 +169,14 @@ export function DnsRecordCard({
               key={o.type}
               type="button"
               size="xs"
-              variant={o.type === active.type ? 'secondary' : 'ghost'}
+              variant="outline"
+              className={o.type === active.type ? SELECTED_CHOICE : undefined}
               aria-pressed={o.type === active.type}
               onClick={() => {
                 setType(o.type)
               }}
             >
+              <SelectedMark on={o.type === active.type} />
               {o.type}
             </Button>
           ))}

@@ -25,6 +25,7 @@ import {
   type VisitorDomain,
   type VisitorsWindow,
 } from '../../queries/appVisitors'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const WINDOWS: VisitorsWindow[] = ['1h', '24h', '7d', '30d']
 const TOP_ROWS = 10
@@ -155,7 +156,8 @@ function TopTable({
         ) : (
           rows.slice(0, TOP_ROWS).map((r) => (
             <tr key={r.label} className="border-t border-border">
-              <td className="max-w-0 truncate py-1 font-mono" title={r.label}>
+              <td className="max-w-0 truncate py-1 font-mono">
+                <ClipReveal text={r.label} />
                 {r.label}
               </td>
               <td className="py-1 text-right tabular-nums text-muted-foreground">

@@ -223,10 +223,10 @@ func (rt *Router) gitStaticExpiryLevel(info gitCredentialInfo, now time.Time, wi
 }
 
 // RunGitCredentialRefresh renews OAuth access tokens ahead of expiry and
-// keeps the static token expiry list current, each on its own interval.
+// keeps the static token expiry list current, each on its own interval. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunGitCredentialRefresh(ctx context.Context) error {
 	var lastOAuth, lastStatic time.Time
-	return footprint.Every(ctx, "git credential refresh", gitRefreshTick, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "git credential refresh", gitRefreshTick, rt.logger, func(ctx context.Context) error {
 		now := time.Now()
 		if now.Sub(lastOAuth) >= rt.gitRefreshDuration(ctx, runtimesettings.KeyGitRefreshInterval, gitRefreshTick) {
 			lastOAuth = now
@@ -238,6 +238,7 @@ func (rt *Router) RunGitCredentialRefresh(ctx context.Context) error {
 		}
 		return nil
 	})
+	return nil
 }
 
 // refreshGitConn runs one refresh with the given lead and returns the error, if any.

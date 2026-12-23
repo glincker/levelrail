@@ -18,11 +18,14 @@ export type GlobalTo =
   | '/deploy-timeline'
   | '/images'
   | '/fleet'
+  | '/map'
   | '/sandboxes'
   | '/oncall'
   | '/storage'
   | '/builds'
   | '/hub'
+  | '/homelab'
+  | '/server-links'
   | '/hubs'
   | '/hubs/cloudflare'
   | '/hubs/hetzner'
@@ -50,6 +53,7 @@ export type GlobalTo =
   | '/domains/certificates'
   | '/settings/notification-channels'
   | '/dns'
+  | '/query'
   | '/loadbalancers'
   | '/mail'
   | '/firewall'
@@ -75,6 +79,7 @@ export type GlobalTo =
   | '/settings/registry'
   | '/settings/registry-credentials'
   | '/settings/network-shares'
+  | '/storage/nas'
   | '/settings/node-providers'
   | '/help'
 
@@ -211,6 +216,12 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         icon: glass('Bell'),
         alsoActive: ['/incidents'],
       },
+      {
+        id: 'query',
+        label: 'Query',
+        to: '/query',
+        icon: glass('FileSearch'),
+      },
     ],
   },
   {
@@ -282,7 +293,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Storage',
         to: '/storage',
         icon: glass('Archive'),
-        alsoActive: ['/settings/network-shares', '/assets'],
+        alsoActive: ['/settings/network-shares', '/assets', '/storage/nas'],
       },
     ],
   },
@@ -352,7 +363,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Servers',
         to: '/nodes',
         icon: glass('Server'),
-        alsoActive: ['/update-center'],
+        alsoActive: ['/homelab', '/server-links', '/update-center', '/map'],
       },
       {
         id: 'clusters',
@@ -436,8 +447,14 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     glass('Folder'),
   ),
   folded('update-center', 'Update center', '/update-center', glass('Upload')),
+  folded('homelab', 'Homelab', '/homelab', glass('Server')),
+  folded('server-links', 'Server links', '/server-links', glass('Share2')),
+  folded('nas', 'NAS', '/storage/nas', glass('Archive')),
   folded('assets', 'Assets', '/assets', glass('Images')),
   folded('fleet', 'Fleet', '/fleet', glass('ShieldCheck')),
+  folded('fleet-map', 'Fleet map', '/map', glass('Globe'), {
+    feature: 'canvas',
+  }),
   folded('sandboxes', 'Sandboxes', '/sandboxes', glass('FlaskConical')),
   folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {
@@ -857,16 +874,16 @@ export function isSingleSection(section: AppNavSection): boolean {
   return section.items.length === 1
 }
 
-// Tall viewports open every group; shorter ones open only the group holding the current page.
-// Anything the user toggles is persisted and wins from then on.
-const OPEN_ALL_MIN_HEIGHT =
-  Number(import.meta.env.VITE_SIDEBAR_OPEN_ALL_MIN_HEIGHT) || 900
-
-export function defaultGroupOpen(
-  viewportHeight: number,
-  containsActive: boolean,
-): boolean {
-  return viewportHeight >= OPEN_ALL_MIN_HEIGHT || containsActive
+// Native titles only for clipped labels in the expanded sidebar, so no tooltip floats over rows.
+export function revealClippedTitle(e: React.PointerEvent<HTMLElement>): void {
+  const el = e.currentTarget
+  const label = el.querySelector('span')
+  const clipped =
+    !el.closest('[data-collapsible="icon"]') &&
+    label !== null &&
+    label.scrollWidth > label.clientWidth
+  if (clipped) el.title = label.textContent
+  else el.removeAttribute('title')
 }
 
 export function resolveOpen(

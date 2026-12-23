@@ -37,6 +37,38 @@ export function presetBrand(id: PresetId): string {
   return PRESET_BRAND[id]
 }
 
+/** presetStorage is the server's storage name for reusing keys; null when there is nothing to reuse. */
+export function presetStorage(id: PresetId): string | null {
+  if (id === 'local') return null
+  return id === 'b2' ? 'backblaze' : id
+}
+
+// Mirrors HostHints in internal/connhub/storage_table.go, which decides what the server accepts.
+const PRESET_HOSTS: [string, PresetId][] = [
+  ['amazonaws.com', 'aws'],
+  ['scw.cloud', 'scaleway'],
+  ['r2.cloudflarestorage.com', 'r2'],
+  ['digitaloceanspaces.com', 'spaces'],
+  ['storage.googleapis.com', 'gcs'],
+  ['vultrobjects.com', 'vultr'],
+  ['your-objectstorage.com', 'hetzner'],
+  ['io.cloud.ovh.net', 'ovh'],
+  ['backblazeb2.com', 'b2'],
+  ['wasabisys.com', 'wasabi'],
+  ['minio', 'minio'],
+]
+
+/** presetForEndpoint names the vendor behind a typed S3 endpoint, or null when unknown. */
+export function presetForEndpoint(endpoint: string): PresetId | null {
+  let host: string
+  try {
+    host = new URL(endpoint.trim()).hostname.toLowerCase()
+  } catch {
+    return null
+  }
+  return PRESET_HOSTS.find(([hint]) => host.includes(hint))?.[1] ?? null
+}
+
 export interface TargetPreset {
   id: PresetId
   provider: BackupProvider
@@ -179,14 +211,16 @@ export function resolveEndpoint(
 export function buildTargetRequest(
   preset: TargetPreset,
   v: TargetFormValues,
+  useConnection = '',
 ):
   { request: CreateBackupTargetRequest } | { missing: keyof TargetFormValues } {
   const endpoint = resolveEndpoint(preset, v.endpoint, v.region)
   if (!v.name.trim()) return { missing: 'name' }
   if (!v.bucket.trim()) return { missing: 'bucket' }
   if (preset.provider !== 'aws' && !endpoint) return { missing: 'endpoint' }
-  if (!v.accessKeyId.trim()) return { missing: 'accessKeyId' }
-  if (!v.secretAccessKey) return { missing: 'secretAccessKey' }
+  if (!useConnection && !v.accessKeyId.trim()) return { missing: 'accessKeyId' }
+  if (!useConnection && !v.secretAccessKey)
+    return { missing: 'secretAccessKey' }
   const region = v.region.trim() || preset.region
   return {
     request: {
@@ -195,8 +229,9 @@ export function buildTargetRequest(
       bucket: v.bucket.trim(),
       ...(region ? { region } : {}),
       ...(preset.provider !== 'aws' ? { endpoint } : {}),
-      access_key_id: v.accessKeyId.trim(),
-      secret_access_key: v.secretAccessKey,
+      access_key_id: useConnection ? '' : v.accessKeyId.trim(),
+      secret_access_key: useConnection ? '' : v.secretAccessKey,
+      ...(useConnection ? { use_connection: useConnection } : {}),
     },
   }
 }

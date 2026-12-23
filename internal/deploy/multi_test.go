@@ -5,7 +5,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -443,7 +445,7 @@ func (f *failOnPathBuilder) BuildRailpack(_ context.Context, _ build.RailpackReq
 // call path an ordinary dockerfile service does.
 func TestDeploySpec_ComposeService_ExpandsIntoRealServices(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     build: ./web
@@ -498,7 +500,7 @@ services:
 // own fan-out.
 func TestDeploySpec_ComposeService_DependsOnSurvivesExpansion(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     build: ./web
@@ -548,7 +550,7 @@ services:
 // attempt a build for either colliding name.
 func TestDeploySpec_ComposeService_KeyCollision_FailsBeforeAnyWork(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     image: nginx:1.27
@@ -607,13 +609,258 @@ func TestDeploySpec_ComposeService_ExpandFails_FailsBeforeAnyWork(t *testing.T) 
 	}
 }
 
-func writeComposeFixture(t *testing.T, dir, relPath, contents string) {
+func writeComposeFixture(t *testing.T, dir, contents string) {
 	t.Helper()
-	full := filepath.Join(dir, relPath)
+	full := filepath.Join(dir, "docker-compose.yml")
 	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	if err := os.WriteFile(full, []byte(contents), 0o600); err != nil {
-		t.Fatalf("write %q: %v", relPath, err)
+		t.Fatalf("write %q: %v", "docker-compose.yml", err)
+	}
+}
+
+type memberFakeAppStore struct {
+	*fakeAppStore
+	members int
+}
+
+func (f *memberFakeAppStore) ListServicesByApp(_ context.Context, _ string) ([]store.DesiredService, error) {
+	return make([]store.DesiredService, f.members), nil
+}
+
+func TestEnsureApp_MemberlessAppOnlyJoinedByOwnProject(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["shop"] = store.App{ID: "shop", Name: "shop", ProjectID: "p1"}
+	p := &Pipeline{apps: fake}
+	ctx := context.Background()
+
+	if _, err := p.ensureApp(ctx, "shop", "p2", nil); err == nil {
+		t.Fatal("foreign project joined a memberless app")
+	}
+	if id, err := p.ensureApp(ctx, "shop", "p1", nil); err != nil || id != "shop" {
+		t.Fatalf("owner project: id=%q err=%v", id, err)
+	}
+	fake.members = 1
+	if _, err := p.ensureApp(ctx, "shop", "p2", nil); err != nil {
+		t.Fatalf("app with members keeps the existing join path: %v", err)
+	}
+}
+
+func TestEnsureApp_LegacyMemberlessAppIsClaimedAndStamped(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["old"] = store.App{ID: "old", Name: "old"}
+	p := &Pipeline{apps: fake}
+
+	if id, err := p.ensureApp(context.Background(), "old", "p1", nil); err != nil || id != "old" {
+		t.Fatalf("claim: id=%q err=%v", id, err)
+	}
+	if got := fake.apps["old"].ProjectID; got != "p1" {
+		t.Fatalf("project not stamped: %q", got)
+	}
+	if _, err := p.ensureApp(context.Background(), "old", "p2", nil); err == nil {
+		t.Fatal("foreign project joined a stamped memberless app")
+	}
+}
+
+// racyAppStore adds the insert-or-nothing and conditional claim writes
+// under a lock, like the real store's single statements.
+type racyAppStore struct {
+	*memberFakeAppStore
+	mu sync.Mutex
+}
+
+func (r *racyAppStore) GetAppByName(ctx context.Context, name string) (store.App, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.memberFakeAppStore.GetAppByName(ctx, name)
+}
+
+func (r *racyAppStore) CreateAppIfAbsent(_ context.Context, a store.App) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.apps[a.Name]; !ok {
+		r.apps[a.Name] = a
+	}
+	return nil
+}
+
+func (r *racyAppStore) ClaimApp(_ context.Context, id, projectID string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if a, ok := r.apps[id]; ok && a.ProjectID == "" {
+		a.ProjectID = projectID
+		r.apps[id] = a
+	}
+	return nil
+}
+
+func TestEnsureApp_ConcurrentClaimsOnlyOneProjectWins(t *testing.T) {
+	fake := &racyAppStore{memberFakeAppStore: &memberFakeAppStore{fakeAppStore: newFakeAppStore()}}
+	fake.apps["x"] = store.App{ID: "x", Name: "x"}
+	p := &Pipeline{apps: fake}
+
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	wins := 0
+	for _, proj := range []string{"p1", "p2", "p3", "p4"} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := p.ensureApp(context.Background(), "x", proj, nil); err == nil {
+				mu.Lock()
+				wins++
+				mu.Unlock()
+			} else if !errors.Is(err, ErrAppNameTaken) {
+				t.Errorf("unexpected error: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+	if wins != 1 {
+		t.Fatalf("winners = %d, want 1", wins)
+	}
+}
+
+func TestEnsureApp_AuthorizedRetryJoinsMemberlessApp(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["shop"] = store.App{ID: "shop", Name: "shop", ProjectID: "p1"}
+	p := &Pipeline{apps: fake}
+	ctx := context.Background()
+
+	allow := func(_ context.Context, id string) error {
+		if id == "p1" {
+			return nil
+		}
+		return errors.New("outside your teams")
+	}
+	if _, err := p.ensureApp(ctx, "shop", "", allow); err != nil {
+		t.Fatalf("authorized retry without a project: %v", err)
+	}
+	deny := func(context.Context, string) error { return errors.New("no") }
+	if _, err := p.ensureApp(ctx, "shop", "", deny); !errors.Is(err, ErrAppNameTaken) {
+		t.Fatalf("want ErrAppNameTaken, got %v", err)
+	}
+}
+
+func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
+	tests := []struct {
+		name     string
+		hostPath string
+		allow    bool
+		wantErr  bool
+		wantIs   error
+	}{
+		{"refused without the flag", "/srv/data", false, true, ErrBindMountRefused},
+		{"refused when forbidden even with the flag", "/etc", true, true, ErrBindMountPath},
+		{"allowed for a valid path with the flag", "/srv/data", true, false, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			builder := &fakeBuilder{result: &build.Result{Tag: "x:sha"}}
+			apps := newFakeAppStore()
+			p := New(builder, &fakeServiceStore{}, WithAppStore(apps))
+			svc := spec.Service{Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Volumes: []spec.Volume{{Path: "/data", HostPath: tt.hostPath}}}
+			_, err := p.DeploySpec(context.Background(), MultiRequest{
+				AppName: "myapp", Services: map[string]spec.Service{"web": svc}, SourceDir: "/src", CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: tt.allow,
+			}, nil)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && !errors.Is(err, tt.wantIs) {
+				t.Errorf("error = %v, want %v", err, tt.wantIs)
+			}
+			if tt.wantErr && len(apps.apps) != 0 {
+				t.Errorf("app row written before refusal")
+			}
+		})
+	}
+}
+
+// TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites checks the hook gets the compose-expanded names and a refusal writes nothing.
+func TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFixture(t, sourceDir, `
+services:
+  web:
+    build: ./web
+  redis:
+    image: redis:7
+`)
+	apps := newFakeAppStore()
+	p := New(&fakeBuilder{result: &build.Result{Tag: "irrelevant:sha"}}, &fakeServiceStore{}, WithAppStore(apps))
+	var seen []string
+	_, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName:   "myapp",
+		Services:  map[string]spec.Service{"stack": {Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}},
+		SourceDir: sourceDir, CommitSHA: "abc123", ImageRepoBase: "levelrail/myapp",
+		CheckServices: func(_ context.Context, names []string) error {
+			seen = names
+			return errors.New("nope")
+		},
+	}, nil)
+	if !errors.Is(err, ErrServicesRefused) {
+		t.Fatalf("error = %v, want ErrServicesRefused", err)
+	}
+	if want := []string{"myapp-redis", "myapp-web"}; !slices.Equal(seen, want) {
+		t.Errorf("names = %v, want %v", seen, want)
+	}
+	if len(apps.apps) != 0 {
+		t.Errorf("apps = %v, want no app created", apps.apps)
+	}
+}
+
+// TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo checks the approval covers only mounts the caller submitted, never ones a compose file in the checkout adds.
+func TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFixture(t, sourceDir, `
+services:
+  cache:
+    image: redis:7
+    volumes:
+      - /srv/x:/x
+`)
+	submitted := spec.Service{Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Volumes: []spec.Volume{{Path: "/data", HostPath: "/srv/data"}}}
+	compose := spec.Service{Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}
+
+	p := New(&fakeBuilder{result: &build.Result{Tag: "x:sha"}}, &fakeServiceStore{}, WithAppStore(newFakeAppStore()))
+	_, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName: "myapp", Services: map[string]spec.Service{"web": submitted, "stack": compose}, SourceDir: sourceDir, CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: true,
+	}, nil)
+	// Compose expansion refuses host mounts itself; the post-expansion check is the second layer.
+	if err == nil || !strings.Contains(err.Error(), "bind-mount volume") {
+		t.Fatalf("compose host mount with approval: error = %v, want a bind-mount refusal", err)
+	}
+
+	p = New(&fakeBuilder{result: &build.Result{Tag: "x:sha"}}, &fakeServiceStore{}, WithAppStore(newFakeAppStore()))
+	if _, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName: "myapp", Services: map[string]spec.Service{"web": submitted}, SourceDir: sourceDir, CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: true,
+	}, nil); err != nil {
+		t.Fatalf("submitted literal mount with approval: %v", err)
+	}
+}
+
+func TestDeploySpec_PreviewDropsRuntimeOptionsProductionKeepsThem(t *testing.T) {
+	runtime := &spec.RuntimeOptions{CapAdd: []string{"NET_ADMIN"}, ExtraHosts: []string{"db.internal:10.0.0.9"}, Sysctls: map[string]string{"net.core.somaxconn": "1024"}}
+	for _, tc := range []struct {
+		name    string
+		preview bool
+		want    bool
+	}{{"preview", true, false}, {"production", false, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			svcStore := &fakeServiceStore{}
+			p := New(&fakeBuilder{result: &build.Result{Tag: "t:sha"}}, svcStore, WithAppStore(newFakeAppStore()))
+			_, err := p.DeploySpec(context.Background(), MultiRequest{
+				AppName: "myapp", Preview: tc.preview, SourceDir: "/src", CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp",
+				Services: map[string]spec.Service{"web": {Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Runtime: runtime}},
+			}, nil)
+			if err != nil {
+				t.Fatalf("DeploySpec() error = %v", err)
+			}
+			got := svcStore.savedByName["myapp-web"].Runtime
+			if kept := got != nil && len(got.CapAdd) == 1 && len(got.ExtraHosts) == 1 && len(got.Sysctls) == 1; kept != tc.want {
+				t.Fatalf("stored runtime = %+v, kept = %v, want %v", got, kept, tc.want)
+			}
+		})
 	}
 }

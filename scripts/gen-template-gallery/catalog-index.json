@@ -11118,6 +11118,14 @@
     "level": "standard",
     "findings": [
      {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "chroma"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
       "code": "persistent_data",
       "severity": "info",
       "services": [
@@ -11135,10 +11143,6 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",
@@ -30316,7 +30320,7 @@
    "aliases": [],
    "name": "Grimmory",
    "slogan": "Organize, read, annotate, and sync your entire book collection from one place.",
-   "description": "Organize, read, annotate, and sync your entire book collection from one place. Runs 2 containers (db, grimmory), with grimmory listening on port 80; data is kept in named volumes.",
+   "description": "Organize, read, annotate, and sync your entire book collection from one place. Runs 2 containers (db, grimmory), with grimmory listening on port 6060; data is kept in named volumes.",
    "first_run": [],
    "category": "Media",
    "tags": [],
@@ -30390,7 +30394,7 @@
      "name": "grimmory",
      "image": "grimmory/grimmory:nightly-20260403-3a371f7",
      "ports": [
-      80
+      6060
      ],
      "volumes": [
       "grimmory_data -> /app/data",
@@ -30444,7 +30448,7 @@
       "services": [
        "grimmory"
       ],
-      "detail": "80:80",
+      "detail": "6060:6060",
       "message": "Publishes ports directly on the host"
      },
      {
@@ -35661,7 +35665,7 @@
    "aliases": [],
    "name": "Invoice Ninja",
    "slogan": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses.",
-   "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 3 containers (db, invoiceninja, redis), with invoiceninja listening on port 80 and keeps its data in named volumes.",
+   "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 4 containers (db, invoiceninja, nginx, redis), with nginx listening on port 80 and keeps its data in named volumes.",
    "first_run": [],
    "category": "Finance",
    "tags": [],
@@ -35716,6 +35720,25 @@
      "non_root": false
     },
     {
+     "service": "nginx",
+     "image": "nginx",
+     "tag": "1.27-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
      "service": "redis",
      "image": "redis",
      "tag": "7.4-alpine",
@@ -35753,11 +35776,20 @@
     {
      "name": "invoiceninja",
      "image": "invoiceninja/invoiceninja:5",
+     "ports": [],
+     "volumes": [
+      "invoiceninja_data -> /var/www/app/storage",
+      "invoiceninja_public -> /var/www/app/public"
+     ]
+    },
+    {
+     "name": "nginx",
+     "image": "nginx:1.27-alpine",
      "ports": [
       80
      ],
      "volumes": [
-      "invoiceninja_data -> /var/www/app/storage"
+      "invoiceninja_public -> /var/www/app/public"
      ]
     },
     {
@@ -35824,6 +35856,11 @@
      "service": "invoiceninja",
      "name": "REDIS_HOST",
      "kind": "preset"
+    },
+    {
+     "service": "invoiceninja",
+     "name": "TRUSTED_PROXIES",
+     "kind": "preset"
     }
    ],
    "requirements": {
@@ -35833,7 +35870,7 @@
       "code": "published_ports",
       "severity": "info",
       "services": [
-       "invoiceninja"
+       "nginx"
       ],
       "detail": "8080:80",
       "message": "Publishes ports directly on the host"
@@ -35863,9 +35900,10 @@
       "services": [
        "db",
        "invoiceninja",
+       "nginx",
        "redis"
       ],
-      "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_redis_data",
+      "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_public, invoiceninja_redis_data",
       "message": "Stores data in named volumes"
      }
     ],

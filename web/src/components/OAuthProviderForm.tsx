@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -173,14 +174,7 @@ export function OAuthProviderForm({
   })
 
   const copyCallback = () => {
-    void navigator.clipboard.writeText(callback).then(
-      () => {
-        toast.add({ title: t('oauthPage.callbackCopied'), type: 'success' })
-      },
-      () => {
-        toast.add({ title: t('oauthPage.callbackCopyFailed'), type: 'error' })
-      },
-    )
+    void copyText(callback, undefined, { title: t('oauthPage.callbackCopied') })
   }
 
   return (

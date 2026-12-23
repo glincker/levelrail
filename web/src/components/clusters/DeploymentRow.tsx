@@ -17,6 +17,7 @@ import {
 import { DeploymentLogsSheet } from './DeploymentLogsSheet'
 import { RolloutHistoryPanel } from './RolloutHistoryPanel'
 import type { K8sDeployment, K8sPod } from '../../types/clusters'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The most useful failing pod wins: one with a reason, such as CrashLoopBackOff.
 function crashPod(pods: readonly K8sPod[]): K8sPod | undefined {
@@ -43,9 +44,11 @@ export function DeploymentRow({
   return (
     <li className="flex flex-col gap-1 px-3 py-2 text-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="min-w-0 flex-1 basis-40 truncate font-medium">
-          {deployment.app}
-        </span>
+        <TruncatedText
+          as="span"
+          text={deployment.app}
+          className="min-w-0 flex-1 basis-40 truncate font-medium"
+        />
         {status.isPending ? (
           <Badge variant="muted">{t('deployment.checking')}</Badge>
         ) : status.isError || !s ? (

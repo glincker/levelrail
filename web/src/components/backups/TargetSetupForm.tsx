@@ -15,12 +15,15 @@ import { backupCoverageKeys } from '../../queries/backupCoverage'
 import {
   backupTargetListQueryOptions,
   useCreateBackupTarget,
+  useSavedKey,
 } from '../../queries/backupTargets'
 import type { BackupTarget } from '../../types/backupTarget'
+import { SavedKeyPicker } from './SavedKeyPicker'
 import {
   buildTargetRequest,
   presetBrand,
   presetById,
+  presetStorage,
   resolveEndpoint,
   TARGET_PRESETS,
   type PresetId,
@@ -66,11 +69,15 @@ const EMPTY: TargetFormValues = {
   secretAccessKey: '',
 }
 
+const KEY_FIELD_IDS = ['s3.access_key_id', 's3.secret_access_key']
+
 /** TargetSetupForm connects an S3-compatible destination from a provider preset. */
 export function TargetSetupForm({
   onCreated,
+  offServerOnly = false,
 }: {
   onCreated: (target: BackupTarget) => void
+  offServerOnly?: boolean
 }) {
   const { data: existing } = useQuery(backupTargetListQueryOptions())
   const localRoot = existing?.find((x) => x.local_root)?.local_root
@@ -90,6 +97,11 @@ export function TargetSetupForm({
   const [values, setValues] = useState<TargetFormValues>(EMPTY)
   const [missing, setMissing] = useState<keyof TargetFormValues | null>(null)
   const preset = presetById(presetId)
+  const {
+    data: savedKeys,
+    useConnection,
+    setPicked,
+  } = useSavedKey(presetStorage(presetId))
 
   function set<K extends keyof TargetFormValues>(key: K, v: string) {
     setValues((prev) => ({ ...prev, [key]: v }))
@@ -98,7 +110,7 @@ export function TargetSetupForm({
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    const built = buildTargetRequest(preset, values)
+    const built = buildTargetRequest(preset, values, useConnection)
     if ('missing' in built) {
       setMissing(built.missing)
       return
@@ -131,41 +143,45 @@ export function TargetSetupForm({
         aria-label={t('target.providerLabel')}
         className="grid grid-cols-2 gap-2 sm:grid-cols-3"
       >
-        {TARGET_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="radio"
-            aria-checked={p.id === presetId}
-            onClick={() => {
-              setPresetId(p.id)
-              setValues((prev) => ({ ...prev, region: '', endpoint: '' }))
-            }}
-            className={cn(
-              'flex items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              p.id === presetId
-                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                : 'border-border hover:bg-muted',
-            )}
-          >
-            <BrandTile
-              name={presetBrand(p.id)}
-              label={t(`target.preset.${p.id}.name`)}
+        {TARGET_PRESETS.filter((p) => !offServerOnly || p.id !== 'local').map(
+          (p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={p.id === presetId}
+              onClick={() => {
+                setPresetId(p.id)
+                setPicked(null)
+                setMissing(null)
+                setValues((prev) => ({ ...prev, region: '', endpoint: '' }))
+              }}
+              className={cn(
+                'flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left sm:flex-row sm:items-center sm:gap-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                p.id === presetId
+                  ? 'border-state-accent bg-state-selected'
+                  : 'border-border hover:bg-muted',
+              )}
             >
-              {p.id === 'local' ? (
-                <ServerGlassIcon aria-hidden="true" className="size-6" />
-              ) : undefined}
-            </BrandTile>
-            <span className="min-w-0">
-              <span className="block truncate font-medium">
-                {t(`target.preset.${p.id}.name`)}
+              <BrandTile
+                name={presetBrand(p.id)}
+                label={t(`target.preset.${p.id}.name`)}
+              >
+                {p.id === 'local' ? (
+                  <ServerGlassIcon aria-hidden="true" className="size-6" />
+                ) : undefined}
+              </BrandTile>
+              <span className="min-w-0">
+                <span className="block font-medium wrap-anywhere">
+                  {t(`target.preset.${p.id}.name`)}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t(`target.preset.${p.id}.hint`)}
+                </span>
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {t(`target.preset.${p.id}.hint`)}
-              </span>
-            </span>
-          </button>
-        ))}
+            </button>
+          ),
+        )}
       </div>
 
       {preset.sameMachine ? (
@@ -177,6 +193,18 @@ export function TargetSetupForm({
           />
           <AlertDescription>{t('target.localWarning')}</AlertDescription>
         </Alert>
+      ) : null}
+
+      {savedKeys ? (
+        <SavedKeyPicker
+          data={savedKeys}
+          brand={presetBrand(presetId)}
+          value={useConnection}
+          onChange={(ref) => {
+            setPicked(ref)
+            setMissing(null)
+          }}
+        />
       ) : null}
 
       {descriptors.length === 0 ? (
@@ -202,6 +230,7 @@ export function TargetSetupForm({
             renderField={(f) => {
               if (f.id === 's3.endpoint' && preset.provider === 'aws')
                 return null
+              if (useConnection && KEY_FIELD_IDS.includes(f.id)) return null
               if (f.id !== 's3.secret_access_key') return undefined
               return (
                 <Field key={f.id}>

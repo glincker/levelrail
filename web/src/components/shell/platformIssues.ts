@@ -1,8 +1,9 @@
 import type { CertificateStatus } from '../../queries/certificates'
-import type { DoctorReport } from '../../queries/systemDoctor'
+import type { DoctorAttentionReport } from '../../queries/systemDoctor'
 import type { SystemStatus } from '../../queries/systemStatus'
 import type { NodeResource } from '../../types/nodeDetail'
-import { assessDiskPressure } from '../../lib/diskPressure'
+import { assessDiskPressure, type DiskFloors } from '../../lib/diskPressure'
+import { formatPercent } from '../nodes/pressureLevels'
 import { formatBytes } from '../../lib/format'
 import { doctorSilenceKeys, silencedWithLegacy } from '../../lib/attention'
 
@@ -23,9 +24,10 @@ export interface PlatformIssue {
 
 export interface IssueSources {
   status?: SystemStatus
+  diskFloors?: DiskFloors
   nodes?: NodeResource[]
   certs?: CertificateStatus[]
-  doctor?: DoctorReport
+  doctor?: DoctorAttentionReport
   insecure?: boolean
   dashboardUrlAnchor?: string
 }
@@ -44,14 +46,14 @@ export function derivePlatformIssues(src: IssueSources): PlatformIssue[] {
     })
   }
 
-  const disk = status ? assessDiskPressure(status) : undefined
+  const disk = status ? assessDiskPressure(status, src.diskFloors) : undefined
   if (disk && disk.level !== 'ok') {
     issues.push({
       id: 'disk',
       severity: disk.level === 'critical' ? 'critical' : 'warning',
       title:
         disk.level === 'critical' ? 'Disk almost full' : 'Disk space is low',
-      detail: `${formatBytes(disk.freeBytes)} free (${disk.freePercent.toFixed(0)}%)`,
+      detail: `${formatBytes(disk.freeBytes)} free (${formatPercent(disk.freePercent)})`,
       actions: [{ kind: 'cleanup-docker' }],
     })
   }

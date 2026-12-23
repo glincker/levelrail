@@ -61,42 +61,47 @@ export function NodeDetailHeader({
             <ProviderWarningChip node={node} />
             <WakeButton node={node} />
             <CordonNodeDialog node={node} />
-            <DrainNodeDialog node={node} />
-            <DestroyServerAction nodeId={node.id} />
-            <ActionMenu
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('row.actions', { name: node.name })}
-                >
-                  <EllipsisGlassIcon size="1.4em" aria-hidden="true" />
-                </Button>
-              }
-              items={[
-                {
-                  id: 'delete',
-                  label: t('delete.trigger'),
-                  icon: <TrashGlassIcon size="1.4em" />,
-                  tone: 'danger',
-                  onSelect: () => {
-                    setDeleteOpen(true)
-                  },
-                },
-              ]}
-            />
-            <DeleteNodeDialog
-              id={node.id}
-              name={node.name}
-              onDeleted={() => {
-                void navigate({ to: '/nodes' })
-              }}
-              control={{
-                open: deleteOpen,
-                onOpenChange: setDeleteOpen,
-                hideTrigger: true,
-              }}
-            />
+            {/* The control plane host cannot be drained, destroyed or removed. */}
+            {node.is_local ? null : (
+              <>
+                <DrainNodeDialog node={node} />
+                <DestroyServerAction nodeId={node.id} />
+                <ActionMenu
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('row.actions', { name: node.name })}
+                    >
+                      <EllipsisGlassIcon size="1.4em" aria-hidden="true" />
+                    </Button>
+                  }
+                  items={[
+                    {
+                      id: 'delete',
+                      label: t('delete.trigger'),
+                      icon: <TrashGlassIcon size="1.4em" />,
+                      tone: 'danger',
+                      onSelect: () => {
+                        setDeleteOpen(true)
+                      },
+                    },
+                  ]}
+                />
+                <DeleteNodeDialog
+                  id={node.id}
+                  name={node.name}
+                  onDeleted={() => {
+                    void navigate({ to: '/nodes' })
+                  }}
+                  control={{
+                    open: deleteOpen,
+                    onOpenChange: setDeleteOpen,
+                    hideTrigger: true,
+                  }}
+                />
+              </>
+            )}
           </>
         }
       />

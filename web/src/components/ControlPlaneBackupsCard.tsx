@@ -32,6 +32,7 @@ import {
 import type { ControlPlaneBackup } from '../queries/controlPlaneBackups'
 import { ControlPlaneDrillButton } from './ControlPlaneDrillButton'
 import { ControlPlaneRotationStatus } from './ControlPlaneRotationStatus'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function StatusItem({
   label,
@@ -154,9 +155,11 @@ function BackupRow({
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
-        <p className="truncate font-mono text-sm text-foreground">
-          {backup.name}
-        </p>
+        <TruncatedText
+          as="p"
+          text={backup.name}
+          className="truncate font-mono text-sm text-foreground"
+        />
         <p className="text-xs text-muted-foreground">
           {formatBytes(backup.size_bytes)} · {formatAge(backup.created_at)} ·
           sha256 <span className="font-mono">{backup.sha256.slice(0, 12)}</span>

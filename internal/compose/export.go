@@ -2,6 +2,7 @@ package compose
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -120,6 +121,12 @@ func secretPlaceholder(key string) string {
 	return "${SERVICE_" + secretPlaceholderKind + "_" + key + "}"
 }
 
+// SecretPlaceholder is the installer-prompted marker for a secret key,
+// also used inside command arguments by callers that redact them.
+func SecretPlaceholder(key string) string { return secretPlaceholder(key) }
+
+var placeholderRe = regexp.MustCompile(`\$\{SERVICE_` + secretPlaceholderKind + `_[A-Z0-9_]+\}`)
+
 // exportVolumes reverses volumeName (translate.go): strips the
 // "app-<appName>-<serviceKey>-" prefix back off to recover the logical
 // volume name a fresh ToDesiredServices call would re-derive.
@@ -183,7 +190,16 @@ func exportGPUDevice(g store.ServiceGPU) map[string]any {
 func escapeEntries(in []string) []string {
 	out := make([]string, len(in))
 	for i, e := range in {
-		out[i] = strings.ReplaceAll(e, "$", "$$")
+		// Secret placeholders stay live so the installer can prompt for them.
+		var b strings.Builder
+		last := 0
+		for _, loc := range placeholderRe.FindAllStringIndex(e, -1) {
+			b.WriteString(strings.ReplaceAll(e[last:loc[0]], "$", "$$"))
+			b.WriteString(e[loc[0]:loc[1]])
+			last = loc[1]
+		}
+		b.WriteString(strings.ReplaceAll(e[last:], "$", "$$"))
+		out[i] = b.String()
 	}
 	return out
 }

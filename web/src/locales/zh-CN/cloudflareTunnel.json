@@ -1,14 +1,6 @@
 {
   "title": "Cloudflare Tunnel",
   "pageDescription": "无需开放入站端口即可将此控制平面公开到互联网。",
-  "description": "此服务器上的连接器会主动连接到您的 Cloudflare 账户。哪个主机名访问哪个服务在 Cloudflare 中设置。",
-  "state": {
-    "connected": "已连接",
-    "connecting": "连接中",
-    "error": "错误",
-    "off": "已关闭",
-    "degraded": "降级"
-  },
   "steps": {
     "title": "设置步骤",
     "create": "在 Cloudflare 中进入 Networking > Tunnels 并创建隧道。",
@@ -47,7 +39,8 @@
   },
   "firewall": {
     "title": "已连接但访问者看到 502？",
-    "body": "ufw 等主机防火墙可能会阻止连接器网络访问此服务器，此时连接器日志会显示连接超时。请放行路由使用的端口："
+    "body": "ufw 等主机防火墙可能会阻止连接器网络访问此服务器，此时连接器日志会显示连接超时。请放行路由使用的端口：",
+    "dsm": "在 DSM 的控制面板 > 安全性 > 防火墙中，允许连接器网络访问端口 {{ports}}。"
   },
   "logs": {
     "show": "查看连接器日志",
@@ -60,6 +53,120 @@
   },
   "blocked": {
     "title": "访问者无法访问此服务器",
-    "body": "Cloudflare 已连接，但此主机上的防火墙阻止了连接器网络 {{network}}（子网 {{subnet}}）。请在服务器上运行以下命令，或在防火墙中添加相同的规则。系统不会代为执行，下次检查后此提示会消失。"
+    "body": "Cloudflare 已连接，但此主机上的防火墙阻止了连接器网络 {{network}}（子网 {{subnet}}）。请在服务器上运行以下命令，或在防火墙中添加相同的规则。系统不会代为执行，下次检查后此提示会消失。",
+    "dsm": "此 NAS 的防火墙阻止了连接器网络 {{network}} (子网 {{subnet}})。请在 DSM 的控制面板 > 安全性 > 防火墙中放行。"
+  },
+  "guide": {
+    "pick": "请选择将运行连接器的机器的系统。它可能与当前电脑不同。",
+    "systems": "操作系统",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "安装 cloudflared (Debian 和 Ubuntu；其他发行版请参阅 Cloudflare 软件包仓库)。",
+      "macos": "使用 Homebrew 安装 cloudflared。",
+      "windows": "下载并运行安装程序。",
+      "docker": "需要先安装 Docker。首次运行时会拉取镜像。"
+    },
+    "run": {
+      "linux": "使用令牌将其安装为服务。",
+      "macos": "使用令牌将其安装为服务。",
+      "windows": "在以管理员身份运行的 PowerShell 中安装服务。",
+      "docker": "启动连接器容器。"
+    },
+    "verify": "检查是否正在运行。一分钟内隧道会显示已连接的连接器。",
+    "download": "下载 Windows 安装程序",
+    "elsewhere": "改为在另一台机器上运行连接器"
+  },
+  "copyUrl": "复制 {{url}}",
+  "health": {
+    "connected": "正常",
+    "connecting": "正在连接",
+    "degraded": "已连接，但访问者无法访问",
+    "error": "连接器未运行",
+    "off": "已关闭",
+    "failing_one": "{{count}} 条路由无法访问其服务",
+    "failing_other": "{{count}} 条路由无法访问其服务",
+    "turnOn": "启用",
+    "open": "打开",
+    "fix": "修复路由",
+    "settings": "令牌和设置"
+  },
+  "routes": {
+    "title": "路由",
+    "use": "使用此服务 URL",
+    "error": {
+      "refused": "该地址没有任何服务在监听。",
+      "timeout": "连接超时，通常是防火墙导致。",
+      "tls": "证书不匹配: 请设置 Origin Server Name 或 No TLS Verify。",
+      "dns": "无法解析服务主机名。",
+      "failed": "连接器无法访问该服务。"
+    },
+    "warning": {
+      "wildcard_depth": "Cloudflare 免费证书不覆盖子域名下的通配符。",
+      "https_ip": "按 IP 访问的 https 服务需要 Origin Server Name 或 No TLS Verify。"
+    },
+    "status": "隧道状态和路由"
+  },
+  "check": {
+    "label": "公共主机名",
+    "placeholder": "app.example.com",
+    "action": "检查",
+    "checking": "检查中...",
+    "result": {
+      "ok": "已通过 Cloudflare 响应。",
+      "origin_unreachable": "502: 连接器无法访问服务。",
+      "connector_down": "1033 或 530: 该名称没有正在运行的连接器。",
+      "no_route": "404: 请为此名称添加公共主机名。",
+      "dns_missing": "还没有 DNS 记录。",
+      "not_public": "该名称解析到私有地址，因此未发起请求。",
+      "not_cloudflare": "响应并非来自 Cloudflare。",
+      "unreachable": "无法通过 https 访问。免费证书只覆盖一级子域名。",
+      "other": "Cloudflare 返回了意外状态。",
+      "other_server": "该名称由另一台服务器响应。",
+      "not_https": "请求未能证明使用 https，登录将失败。"
+    }
+  },
+  "next": {
+    "title": "下一步",
+    "dashboard": "设置控制面板域名",
+    "app": "为应用添加域名",
+    "twoFactor": "启用双重验证",
+    "access": "使用 Access 保护"
+  },
+  "dashboard": {
+    "title": "通过 Cloudflare 访问控制面板",
+    "open": "设置隧道",
+    "manual": "手动设置",
+    "connect": "连接 Cloudflare",
+    "warning": "管理员登录页面将暴露在互联网上。",
+    "subdomain": "子域名",
+    "zone": "区域",
+    "tunnel": "隧道",
+    "autoTunnel": "正在运行的或新建",
+    "preview": "预览更改",
+    "apply": "应用",
+    "cancel": "取消",
+    "close": "关闭",
+    "confirm": "按上述列表替换现有内容",
+    "action": {
+      "create": "创建",
+      "keep": "保留",
+      "replace": "替换",
+      "start": "启动"
+    },
+    "change": {
+      "tunnel": "隧道",
+      "route": "路由",
+      "dns_record": "DNS 记录",
+      "connector": "连接器",
+      "dashboard_url": "控制面板 URL，检查通过后设置 (之后无法通过 http 登录)"
+    },
+    "urlSet": "完成。控制面板 URL 现为 {{url}}。",
+    "urlPending": "已设置，控制面板 URL 尚未更改。",
+    "retry": "重新检查"
   }
 }

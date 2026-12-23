@@ -14,7 +14,6 @@
     "timezoneDefault": "Browserstandard ({{zone}})",
     "timezoneHint": "Datumsangaben im gesamten Dashboard verwenden diese Zone.",
     "language": "Sprache",
-    "languageDefault": "Browserstandard",
     "theme": "Design",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
@@ -37,7 +36,6 @@
     "zoneEmpty": "Keine passende Zone.",
     "languageHint": "Die Sprache des Dashboards, zuerst der eigene Name.",
     "languageSearch": "Sprachen durchsuchen",
-    "languageEmpty": "Keine passende Sprache.",
     "themeHint": "Wird sofort nach der Auswahl angewendet.",
     "themeBrowser": "Browserstandard",
     "landingHint": "Die Seite, die sich bei der Anmeldung öffnet.",
@@ -47,8 +45,6 @@
     "landingDeploymentsHint": "Letzte und laufende Deployments",
     "landingAlertsHint": "Offene Alarme",
     "landingAccountHint": "Diese Seite",
-    "gravatarShort": "Standardmäßig aus.",
-    "gravatarMore": "Was das bewirkt",
     "reset": "Auf Standards zurücksetzen"
   },
   "activity": {
@@ -123,7 +119,6 @@
   "email": {
     "title": "E-Mail-Adresse",
     "description": "Ändern Sie die Adresse, mit der Sie sich anmelden. Ein Bestätigungslink geht zuerst an die neue Adresse.",
-    "current": "Aktuelle Adresse",
     "newEmail": "Neue E-Mail-Adresse",
     "password": "Aktuelles Passwort",
     "code": "Authenticator-Code",
@@ -180,7 +175,6 @@
     "consequenceTokens": "Jedes von Ihnen erstellte API-Token wird widerrufen.",
     "consequenceSessions": "Sie werden überall abgemeldet.",
     "consequenceExport": "Exportieren Sie zuerst Ihre Daten, wenn Sie eine Kopie möchten.",
-    "typeEmail": "Geben Sie zur Bestätigung Ihre E-Mail-Adresse ein",
     "confirm": "Konto löschen",
     "pending": "Wird gelöscht",
     "mismatch": "Das ist nicht Ihre E-Mail-Adresse.",

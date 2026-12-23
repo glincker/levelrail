@@ -14,6 +14,17 @@ type CoreStatus struct {
 	DeliveryError   string        `json:"delivery_error,omitempty"`
 	Services        []CoreService `json:"services"`
 	Warnings        []string      `json:"warnings,omitempty"`
+	Link            CoreLink      `json:"link"`
+}
+
+// CoreLink is the state of the optional link role.
+type CoreLink struct {
+	State            string `json:"state"`
+	Enabled          bool   `json:"enabled"`
+	Available        bool   `json:"available"`
+	EngineVersion    string `json:"engine_version,omitempty"`
+	MinEngineVersion string `json:"min_engine_version"`
+	Restarts         int    `json:"restarts"`
 }
 
 // CoreService is the per-decider usage counters.

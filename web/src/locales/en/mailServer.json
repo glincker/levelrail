@@ -55,7 +55,6 @@
     "colName": "Name",
     "colType": "Type",
     "colValue": "Value",
-    "colLive": "Live",
     "tableLabel": "Planned mail DNS records",
     "action": {
       "add": "Add",
@@ -159,9 +158,6 @@
     "resume": "Resume",
     "reset": "Reset password",
     "delete": "Delete",
-    "suspendFor": "Suspend {{address}}",
-    "resumeFor": "Resume {{address}}",
-    "resetFor": "Reset password for {{address}}",
     "deleteFor": "Delete {{address}}",
     "deleteTitle": "Delete {{address}}?",
     "deleteBody": "Type the address to confirm. Suspending is usually the better choice.",
@@ -354,7 +350,6 @@
     "replaceHelp": "Turns off the provider you use today. Disable puts it back.",
     "pinNote": "Pinned: if the email settings change later, this shows as changed and Disable restores the earlier provider.",
     "noLast": "Not tested yet",
-    "testShort": "Test",
     "dnsReady": "DNS readiness",
     "dnsRow": "{{name}}: {{value}}"
   },
@@ -430,7 +425,6 @@
     "created": "Created {{date}}",
     "team": "Team {{team}}",
     "user": "Linked: {{user}}",
-    "claimedDomains": "Claimed domains",
     "noDomains": "No domain is claimed yet. It is claimed when you add the first mailbox.",
     "loading": "Loading mailboxes",
     "notUp": "Available once the mail server is running.",

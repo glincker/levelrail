@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { FolderGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ import { useCreateProject } from '../queries/projects'
 export function CreateProjectDialog() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const createProject = useCreateProject()
 
@@ -42,7 +44,7 @@ export function CreateProjectDialog() {
       onSuccess: (created) => {
         handleOpenChange(false)
         toast.add({
-          title: `Project "${created.name}" created.`,
+          title: t('projectsPage.create.created', { name: created.name }),
           type: 'success',
         })
         void navigate({ to: '/projects/$id', params: { id: created.id } })
@@ -51,28 +53,35 @@ export function CreateProjectDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={<Button size="sm" />}>
         <PlusGlassIcon size="1.4em" />
-        New project
+        {t('projectsPage.create.trigger')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm" glass>
         <CreateFlowShell
           icon={<FolderGlassIcon className="size-5 text-muted-foreground" />}
-          title="New project"
-          description="A name to group related apps and databases under. Purely organizational, nothing about how they run changes."
+          title={t('projectsPage.create.title')}
+          description={t('projectsPage.create.description')}
           onSubmit={handleSubmit}
           error={createProject.isError ? createProject.error.message : null}
-          submitLabel="Create project"
-          submitPendingLabel="Creating..."
+          errorId="project-name-error"
+          submitLabel={t('projectsPage.create.submit')}
+          submitPendingLabel={t('projectsPage.create.pending')}
           pending={createProject.isPending}
           submitDisabled={name.trim() === ''}
         >
           <Field>
-            <FieldLabel htmlFor="project-name">Name</FieldLabel>
+            <FieldLabel htmlFor="project-name">
+              {t('projectsPage.create.nameLabel')}
+            </FieldLabel>
             <Input
               id="project-name"
-              placeholder="e.g. my-saas"
+              placeholder={t('projectsPage.create.namePlaceholder')}
+              aria-invalid={createProject.isError}
+              aria-describedby={
+                createProject.isError ? 'project-name-error' : undefined
+              }
               value={name}
               onChange={(e) => {
                 setName(e.target.value)

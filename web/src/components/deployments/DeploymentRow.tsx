@@ -22,6 +22,8 @@ import {
   stepProgress,
   subtitle,
 } from '../../lib/deploymentPresentation'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function StatusCell({
   d,
@@ -43,11 +45,9 @@ export function StatusCell({
         tone={v.tone}
         label={v.label}
         icon={
-          <Icon
-            className={cn(
-              'size-4.5',
-              v.spin && 'animate-spin motion-reduce:animate-none',
-            )}
+          <SpinIcon
+            icon={Icon}
+            className={cn('size-4.5', v.spin && 'lr-spin')}
             aria-hidden="true"
           />
         }
@@ -142,8 +142,8 @@ export function DeploymentRow({
         onOpen(d.id)
       }}
       className={cn(
-        'flex w-full cursor-pointer flex-col gap-1 border-b border-border px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset xl:flex-row xl:items-center xl:gap-3',
-        open && 'bg-muted/60',
+        'flex w-full cursor-pointer flex-col gap-1 px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset xl:flex-row xl:items-center xl:gap-3',
+        open && 'bg-state-selected',
         focused && 'ring-2 ring-ring/60 ring-inset',
         muted && 'opacity-70',
       )}
@@ -162,7 +162,8 @@ export function DeploymentRow({
                 aria-hidden="true"
               />
             ) : null}
-            <span className="truncate" title={headline(d)}>
+            <span className="truncate">
+              <ClipReveal text={headline(d)} />
               {headline(d)}
             </span>
           </span>
@@ -174,8 +175,8 @@ export function DeploymentRow({
                   ? 'text-tone-danger'
                   : 'text-muted-foreground',
               )}
-              title={sub}
             >
+              <ClipReveal text={sub} />
               {sub}
             </span>
           )}
@@ -187,6 +188,7 @@ export function DeploymentRow({
           <EnvPill d={d} />
         </span>
         <span className="max-w-40 truncate font-medium text-foreground xl:w-32">
+          <ClipReveal text={d.app} />
           {d.app}
         </span>
         <span className="flex items-center gap-1 font-mono xl:w-20">
@@ -204,7 +206,10 @@ export function DeploymentRow({
                 className="size-5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="truncate">{d.branch}</span>
+              <span className="truncate">
+                <ClipReveal text={d.branch} />
+                {d.branch}
+              </span>
             </>
           )}
         </span>

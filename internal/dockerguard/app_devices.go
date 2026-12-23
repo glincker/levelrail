@@ -61,7 +61,7 @@ func fileExists(p string) bool {
 
 // hostDevicesHidden reports whether this process's /dev may not be the Docker daemon's.
 func hostDevicesHidden(getenv func(string) string, exists func(string) bool) bool {
-	if exists("/.dockerenv") || exists("/run/.containerenv") {
+	if hasContainerMarker(exists) {
 		return true
 	}
 	for _, k := range []string{"APP_CONTAINER_RUNTIME_SOCKET", "DOCKER_HOST"} {

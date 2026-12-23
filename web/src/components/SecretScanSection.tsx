@@ -15,6 +15,7 @@ import type {
   SecretScanAction,
   SecretScanRun,
 } from '../types/secretScan'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ACTION_TONE: Record<SecretScanAction, Tone> = {
   skipped: 'neutral',
@@ -61,13 +62,12 @@ function FindingRow({
   const rule = t(`rule.${finding.rule_id}`, { defaultValue: finding.rule_id })
   return (
     <li className="flex items-center gap-2 px-3 py-1 text-xs">
-      <span className="w-40 shrink-0 truncate font-medium" title={rule}>
+      <span className="w-40 shrink-0 truncate font-medium">
+        <ClipReveal text={rule} />
         {rule}
       </span>
-      <span
-        className="min-w-0 flex-1 truncate font-mono text-muted-foreground"
-        title={location}
-      >
+      <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">
+        <ClipReveal text={location} />
         {location}
       </span>
       <span
@@ -124,6 +124,7 @@ function Header({
           {t('section.title')}
         </span>
         <span className="min-w-0 truncate text-xs text-muted-foreground">
+          <ClipReveal text={summary} />
           {summary}
         </span>
         {run ? (

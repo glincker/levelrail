@@ -32,6 +32,7 @@ import {
   newDatabaseEdit,
   suggestDbName,
 } from './databaseSectionLogic'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type Mode = 'new' | 'existing'
 
@@ -284,9 +285,11 @@ export function DatabaseSection({
                   <LockGlassIcon aria-hidden="true" className="size-5" />
                   <code className="font-mono">{v.key}</code>
                   <span aria-hidden="true">••••••••</span>
-                  <span className="min-w-0 truncate text-muted-foreground">
-                    {t('importDatabase.from', { database: v.database })}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={t('importDatabase.from', { database: v.database })}
+                    className="min-w-0 truncate text-muted-foreground"
+                  />
                 </li>
               ))}
             </ul>

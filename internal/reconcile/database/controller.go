@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"reflect"
 	"strconv"
@@ -218,6 +219,7 @@ func ClickHouseIdent(name string) string {
 type Controller struct {
 	chownTimeout    func() time.Duration
 	dbName          string
+	homeNode        *string // nil means unchecked, see WithHomeNode
 	store           Store
 	runtime         docker.Runtime
 	postgresCreds   *PostgresCredentials
@@ -436,7 +438,7 @@ func (c *Controller) finishProvision(ctx context.Context, res reconcile.Result, 
 	}
 }
 
-func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error) {
+func (c *Controller) reconcilePlaced(ctx context.Context) (reconcile.Result, error) {
 	desired, err := c.store.GetDesiredDatabase(ctx, c.dbName)
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		// Not a failure: a controller can be registered for a database
@@ -445,6 +447,9 @@ func (c *Controller) reconcileOnce(ctx context.Context) (reconcile.Result, error
 	}
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("database/%s: get desired database: %w", c.dbName, err)
+	}
+	if c.builtForOtherHome(desired) {
+		return reconcile.Result{}, errPlacedElsewhere
 	}
 
 	// Suspended is an operator-requested stop (DesiredDatabase.Suspended's
@@ -1055,9 +1060,20 @@ func (c *Controller) createAndStart(ctx context.Context, spec docker.ContainerSp
 			return fmt.Errorf("ensure private network %q: %w", spec.Network.Name, err)
 		}
 	}
+	if err := c.checkHome(ctx); err != nil {
+		return fmt.Errorf("create %q: %w", spec.Name, err)
+	}
 	id, err := c.runtime.Create(ctx, spec)
 	if err != nil {
 		return fmt.Errorf("create %q: %w", spec.Name, err)
+	}
+	// Create pulls the image, so a move or a stop may have landed since the check above.
+	if herr := c.checkHome(ctx); herr != nil {
+		// Removes the container only: the data volume always stays.
+		if rerr := c.runtime.Remove(ctx, id, true); rerr != nil {
+			slog.Warn("database: superseded container not removed", slog.String("container", spec.Name), slog.String("error", rerr.Error()))
+		}
+		return fmt.Errorf("start %q after create: %w", spec.Name, herr)
 	}
 	c.prov.Done(dbprovision.StepCreateContainer, spec.Name)
 	c.prov.Start(dbprovision.StepStart, spec.Name)

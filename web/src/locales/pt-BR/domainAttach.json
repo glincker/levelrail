@@ -13,7 +13,8 @@
     "customValue": "IP ou nome do host",
     "tunnelPick": "Túnel",
     "noTunnels": "Nenhum túnel encontrado",
-    "service": "Serviço (opcional)"
+    "service": "Serviço (opcional)",
+    "tunnelPage": "Status e rotas do túnel"
   },
   "proxied": "Passar pela Cloudflare",
   "proxiedTag": "proxy",

@@ -53,7 +53,10 @@
     "takenAt": "Taken",
     "warning": "Each linked database is restored into a new database and the app's links are swapped to the copies. The original databases are not changed, but writes made since this deploy stay behind in them.",
     "loading": "Looking for snapshots...",
+    "previewLoading": "Checking which writes would be left behind...",
+    "previewFailed": "Could not preview which writes would be left behind. The rollback still keeps the original databases.",
     "reasonNoSnapshot": "No usable snapshot was taken before this deploy.",
+    "noTarget": "No earlier release to roll back to",
     "reasonProtected": "This app is in a protected environment. Use the plain rollback and restore the data by hand.",
     "reasonLoadFailed": "Could not load the snapshots for this app.",
     "cancel": "Cancel",
@@ -350,7 +353,6 @@
     "holdLabel": "Hold requests while waking (function mode)",
     "holdHelp": "A request that arrives while the app is asleep waits for it to start and is then replayed. Use this for API callers; it also applies function limits.",
     "holdAriaLabel": "Hold requests while waking",
-    "badgeAsleep": "Asleep",
     "fleetTitle": "Sleeping apps",
     "fleetSummary": "{{sleeping}} of {{enabled}} apps asleep",
     "fleetEmpty": "No app sleeps when idle yet. Turn it on from an app's Sleep tab to free its memory while nobody visits.",
@@ -781,7 +783,19 @@
     "decided": "This request has already been decided or has expired.",
     "body": "Requested by {{name}}. Nothing changes until you choose.",
     "later": "Later",
-    "close": "Close"
+    "close": "Close",
+    "app": "App",
+    "environment": "Environment",
+    "askedBy": "Asked by",
+    "changes": "Changes",
+    "done": "Done",
+    "stepUpReason": "Approving a deploy to {{app}} needs a quick check that it is you.",
+    "change": {
+      "deploy": "Deploy {{image}}",
+      "promote": "Promote {{image}}",
+      "delete_app": "Delete the app",
+      "restore_app": "Restore the app"
+    }
   },
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",
@@ -934,7 +948,6 @@
     "title": "Run builds on",
     "description": "Choose where this app builds.",
     "node": "Build node",
-    "anyNode": "Automatic",
     "labels": "Labels",
     "labelsPlaceholder": "gpu, arch=arm64",
     "pin": "Only this builder",
@@ -1020,6 +1033,8 @@
     "config": "Config",
     "env": "Environment",
     "unchanged": "No changes.",
+    "noChanges": "No changes",
+    "copyValue": "Copy value {{value}}",
     "none": "(none)",
     "hidden": "value not shown",
     "status": {
@@ -1111,6 +1126,7 @@
     "failed": "Could not check drift"
   },
   "promoteAll": {
+    "stepUpReason": "Approving the promotion to {{app}} needs a quick check that it is you.",
     "button": "Promote all",
     "title": "Promote {{from}} to {{to}}",
     "description": "Deploys the images of every app in the source environment to its counterpart in the target.",
@@ -1128,6 +1144,15 @@
     "pending_other": "{{count}} awaiting approval",
     "batch": "Batch {{id}}",
     "approve": "Approve batch",
-    "approved": "Batch approved"
+    "approved": "Batch approved",
+    "contractWarning": "Env contract warning: {{keys}}"
+  },
+  "lane": {
+    "title": "Building now",
+    "none": "No deployments in progress",
+    "count_one": "{{count}} deployment in progress",
+    "count_other": "{{count}} deployments in progress",
+    "progress": "Step progress",
+    "cancel": "Cancel"
   }
 }

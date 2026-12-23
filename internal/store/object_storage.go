@@ -171,6 +171,9 @@ func (db *DB) DeleteBuiltinBucket(ctx context.Context, id string) error {
 	if err := deleteServiceSecretsTx(ctx, tx, BackupTargetSecretsKey(target)); err != nil {
 		return err
 	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefBackupTarget+target); err != nil {
+		return err
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete built-in bucket %q: %w", id, err)
 	}

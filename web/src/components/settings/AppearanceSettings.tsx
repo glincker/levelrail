@@ -220,7 +220,7 @@ function PresetSwatch({ id }: { id: PresetId }) {
     p.theme === 'light' ? p.appearance.lightBase : p.appearance.darkBase
   return (
     <span className="flex items-center gap-2" aria-hidden="true">
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 overflow-hidden rounded-md ring-1 ring-border">
         <BaseSample id={base} />
       </span>
       <AccentSample id={p.appearance.accent} />
@@ -777,7 +777,7 @@ export function AppearanceSettings() {
               onChange={(contrast) => setAppearance({ contrast })}
               {...common}
             />
-            <p className="mt-2 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
+            <p className="mt-2 rounded-(--glinr-radius-element) bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
               {t('appearancePage.contrast.sample')}
             </p>
           </SettingRow>

@@ -419,3 +419,27 @@ func TestController_LoadBalancer_SpreadReplicasUseRemoteUpstreams(t *testing.T) 
 		})
 	}
 }
+
+func TestController_LoadBalancer_AgentStoppedKeepsServing(t *testing.T) {
+	svc := lbService(2)
+	svc.NodeID = "n1"
+	rt := newFakeRuntime()
+	rt.seedRunning(replicaName(svc, 0), 30000)
+	rt.seedRunning(replicaName(svc, 1), 30001)
+	nodes := &fakeNodes{rt: rt, host: "10.0.0.2"}
+	applier := &fakeApplier{}
+	c := New(&fakeStore{services: []store.DesiredService{svc}}, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)),
+		WithImplicitLoadBalancing(true), WithNodeUpstreams(nodes))
+
+	for pass, down := range []bool{false, true} {
+		if down {
+			nodes.err = errors.New("node is offline")
+		}
+		if _, err := c.Reconcile(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if rp := proxyHandler(t, applier); len(rp.Upstreams) != 2 || rp.Upstreams[1].Dial != "10.0.0.2:30001" {
+			t.Fatalf("pass %d upstreams = %+v, want both replicas", pass, rp.Upstreams)
+		}
+	}
+}

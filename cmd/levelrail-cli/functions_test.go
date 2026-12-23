@@ -24,6 +24,10 @@ func TestRun_FunctionsDeployListInvokeDelete(t *testing.T) {
 			created.FallbackURL = fnSrv.URL
 			w.WriteHeader(http.StatusCreated)
 			_ = json.NewEncoder(w).Encode(created)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/auth/whoami":
+			_ = json.NewEncoder(w).Encode(map[string]any{"abilities": []string{"write", "deploy"}})
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v1/sleep":
+			_ = json.NewEncoder(w).Encode(map[string]any{"apps": []any{}, "idle_limits": map[string]int{"min_minutes": 5, "max_minutes": 10080, "default_minutes": 10}})
 		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/apps/fn/sleep":
 			b, _ := io.ReadAll(r.Body)
 			sleepBody = string(b)
@@ -108,5 +112,35 @@ func TestFunctionsStarterWritesFilesAndRefusesOverwrite(t *testing.T) {
 	}
 	if code := runIn("functions", "init", "ruby", dir); code != exitUsage {
 		t.Fatalf("unknown runtime = %d, want usage error", code)
+	}
+}
+
+func TestFunctionsDeployChecksIdleBeforeCreating(t *testing.T) {
+	abilities := []string{"write"}
+	var created bool
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.URL.Path == "/api/v1/auth/whoami":
+			_ = json.NewEncoder(w).Encode(map[string]any{"abilities": abilities})
+		case r.URL.Path == "/api/v1/sleep":
+			_ = json.NewEncoder(w).Encode(map[string]any{"apps": []any{}, "idle_limits": map[string]int{"min_minutes": 5, "max_minutes": 60, "default_minutes": 10}})
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/apps":
+			created = true
+			w.WriteHeader(http.StatusBadRequest)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(api.Close)
+	deploy := func(idle string) int {
+		var stdout, stderr bytes.Buffer
+		args := []string{"functions", "deploy", "fn", "--image", "x:1", "--idle", idle, "--token", "t", "--api-url", api.URL}
+		code := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
+		return code
+	}
+	abilities = []string{"write", "deploy"}
+	if code := deploy("2m"); code == exitOK || created {
+		t.Fatalf("idle under the server minimum must be refused before create: code %d created %v", code, created)
 	}
 }

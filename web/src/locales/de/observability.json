@@ -131,7 +131,6 @@
     "title": "Fehlerkontext",
     "crashloopTitle": "Diese App befindet sich im Crash-Loop",
     "deployFailedTitle": "Der letzte Deploy ist fehlgeschlagen",
-    "crashloopSummary": "{{count}} Neustarts in den letzten {{minutes}} Minuten. Dies sind die letzten Zeilen, die der Container geschrieben hat.",
     "deploySummary": "Der Deploy von {{image}} wurde nicht abgeschlossen. Dies sind die letzten Zeilen seiner Ausgabe.",
     "copy": "Zeilen kopieren",
     "openDeployLogs": "Deploy-Logs öffnen",
@@ -189,10 +188,7 @@
       "database_connections_high": "Löst aus, solange offene Verbindungen bei oder über diesem Prozentsatz des Limits liegen. 0 belassen für den Standard (80).",
       "database_down": "Löst aus, solange die Datenbank keine Verbindungen annimmt.",
       "database_backup_stale": "Löst aus, wenn das neueste erfolgreiche Backup älter ist. 0 belassen für den Standard (26 Stunden)."
-    },
-    "pickDatabase": "Wählen Sie, welche Datenbank überwacht wird",
-    "badPercent": "Muss zwischen 0 und 100 liegen",
-    "badHours": "Muss zwischen 0 und 8760 liegen"
+    }
   },
   "alertKinds": {
     "whatToDo": "Was zu tun ist",
@@ -250,6 +246,11 @@
       "label": "E-Mail-Zustellung schlägt fehl",
       "description": "Löst aus, solange das Senden ausgehender E-Mails weiter fehlschlägt.",
       "action": "Prüfen Sie die Einstellungen des E-Mail-Anbieters und die letzten Zustellungsfehler und senden Sie dann eine Test-E-Mail."
+    },
+    "mesh_link_down": {
+      "label": "Private Verbindung unterbrochen",
+      "description": "Wird ausgelöst, wenn die private Verbindung zwischen zwei Servern unterbrochen bleibt.",
+      "action": "Prüfen Sie, ob UDP 51820 zwischen beiden Servern offen ist, und sehen Sie unter Netzwerk nach, welche Verbindung unterbrochen ist."
     },
     "ups_on_battery": {
       "label": "USV im Batteriebetrieb",
@@ -391,6 +392,9 @@
     "newErrorTypes_one": "{{count}} neuer Fehlertyp seit diesem Deploy",
     "newErrorTypes_other": "{{count}} neue Fehlertypen seit diesem Deploy",
     "tabErrors": "Fehler",
+    "tabLive": "Live",
+    "tabSearch": "Suche",
+    "tabArchive": "Archiv",
     "conditionPattern": "{{count}} oder mehr Zeilen, die {{what}} entsprechen, innerhalb von {{minutes}} Min.",
     "conditionRate": "Mehr als {{rate}} Zeilen pro Minute ab Stufe {{level}} über {{minutes}} Min.",
     "searchPlaceholder": "Log-Nachrichten durchsuchen...",

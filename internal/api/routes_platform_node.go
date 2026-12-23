@@ -33,6 +33,7 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.idempotent(rt.handleWakeNode)))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
+	mux.HandleFunc("GET /api/v1/nodes/{id}/drain-plan", rt.requireAbility(AbilityRoot, rt.handleGetDrainPlan))
 	// Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon.
 	// SSH guard: blocks sources of repeated SSH login failures on one node.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-guard", rt.requireAbilityForResource(AbilityRead, nodeResourceFromPath, rt.handleGetSSHGuard))
@@ -76,10 +77,21 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/node-providers/{provider}", rt.requireAbility(AbilityWriteSensitive, rt.handleDisconnectNodeProvider))
 	mux.HandleFunc("GET /api/v1/node-providers/{provider}/regions", rt.requireAbility(AbilityRead, rt.handleListNodeProviderRegions))
 	mux.HandleFunc("GET /api/v1/node-providers/{provider}/sizes", rt.requireAbility(AbilityRead, rt.handleListNodeProviderSizes))
+	// One read for a provider page: plugin state, credential state, its servers, spend and activity, scoped to the caller.
+	mux.HandleFunc("GET /api/v1/node-providers/{provider}/hub", rt.requireAbility(AbilityRead, rt.handleNodeProviderHub))
+	// Account readiness: what a plugin provider account still lacks, and one click prepare. Owner only, enforced in the handlers.
+	mux.HandleFunc("GET /api/v1/node-providers/{provider}/readiness", rt.requireAbility(AbilityRead, rt.handleGetNodeProviderReadiness))
+	// Create the missing free resources for the named checks. Never deletes and never makes billable resources.
+	mux.HandleFunc("POST /api/v1/node-providers/{provider}/readiness/prepare", rt.requireAbility(AbilityWriteSensitive, rt.handlePrepareNodeProviderReadiness))
 	mux.HandleFunc("GET /api/v1/node-providers/{provider}/capabilities", rt.requireAbility(AbilityRoot, rt.handleGetNodeProviderCapabilities))
 	mux.HandleFunc("GET /api/v1/node-providers/{provider}/resources", rt.requireAbility(AbilityRoot, rt.handleListNodeProviderResources))
 	mux.HandleFunc("GET /api/v1/node-providers/{provider}/spend", rt.requireAbility(AbilityRoot, rt.handleGetNodeProviderSpend))
-	mux.HandleFunc("POST /api/v1/nodes/provision", rt.requireAbility(AbilityRoot, rt.handleCreateNodeProvision))
+	// Spend lock: reads follow team visibility, writes are root only.
+	mux.HandleFunc("GET /api/v1/spend-budgets", rt.requireAbility(AbilityRead, rt.handleListSpendBudgets))
+	mux.HandleFunc("PUT /api/v1/spend-budgets", rt.requireAbility(AbilityRoot, rt.handlePutSpendBudget))
+	mux.HandleFunc("GET /api/v1/spend-budgets/summary", rt.requireAbility(AbilityRead, rt.handleSpendBudgetSummary))
+	mux.HandleFunc("DELETE /api/v1/spend-budgets/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteSpendBudget))
+	mux.HandleFunc("POST /api/v1/nodes/provision", rt.requireAbility(AbilityRoot, rt.idempotentCost(rt.handleCreateNodeProvision)))
 	// A top-level sibling of /api/v1/nodes/{id}/..., not nested under it:
 	// "/api/v1/nodes/provisions/{id}" and "/api/v1/nodes/{id}/health"
 	// would be two equally-specific wildcard patterns net/http's own
@@ -88,6 +100,8 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/node-provisions", rt.requireAbility(AbilityRoot, rt.handleListNodeProvisions))
 	mux.HandleFunc("GET /api/v1/node-provisions/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNodeProvision))
 	mux.HandleFunc("DELETE /api/v1/node-provisions/{id}", rt.requireAbility(AbilityRoot, rt.handleDestroyNodeProvision))
+	// Asks the provider whether a failed provision with an unknown outcome has a server; only a no answer releases its spend.
+	mux.HandleFunc("POST /api/v1/node-provisions/{id}/confirm-gone", rt.requireAbility(AbilityRoot, rt.handleConfirmNodeProvisionGone))
 	// SSH node provisioning: AbilityRoot like every node route (an SSH credential is as sensitive as a join token).
 	// The show route stays a top-level sibling: nesting {id} under /nodes/ would conflict with /nodes/{id}/health.
 	mux.HandleFunc("POST /api/v1/nodes/ssh-provision", rt.requireAbility(AbilityRoot, rt.handleCreateSSHNodeProvision))
@@ -151,4 +165,5 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/renew", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleRenewNodeCert))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/drill", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeCertDrill))
 	rt.registerMultiNodeRoutes(mux)
+	rt.registerFleetRoutes(mux)
 }

@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -66,18 +67,11 @@ func (m *Manager) Run(ctx context.Context, interval time.Duration) {
 	m.mu.Lock()
 	m.root = ctx
 	m.mu.Unlock()
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
+	footprint.After(ctx, 0, interval, func(ctx context.Context) {
 		if err := m.Tick(ctx); err != nil {
 			m.log().Warn("dbupgrade: tick had errors", slog.String("error", err.Error()))
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
+	})
 }
 
 // Tick resumes unfinished runs, then schedules due automatic upgrades.
@@ -130,6 +124,9 @@ func (m *Manager) scheduleOne(ctx context.Context, db store.DesiredDatabase) err
 		return err
 	}
 	_, err = m.createRun(ctx, db, target, store.DBUpgradeSourceAuto, "", policy)
+	if errors.Is(err, store.ErrDatabaseMoving) {
+		return nil // The next tick tries again once the move ended.
+	}
 	return err
 }
 

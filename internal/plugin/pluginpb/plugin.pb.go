@@ -26,6 +26,168 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CloudServerState int32
+
+const (
+	CloudServerState_CLOUD_SERVER_STATE_UNSPECIFIED CloudServerState = 0
+	CloudServerState_CLOUD_SERVER_STATE_PENDING     CloudServerState = 1
+	CloudServerState_CLOUD_SERVER_STATE_RUNNING     CloudServerState = 2
+	CloudServerState_CLOUD_SERVER_STATE_ERROR       CloudServerState = 3
+	CloudServerState_CLOUD_SERVER_STATE_GONE        CloudServerState = 4
+)
+
+// Enum value maps for CloudServerState.
+var (
+	CloudServerState_name = map[int32]string{
+		0: "CLOUD_SERVER_STATE_UNSPECIFIED",
+		1: "CLOUD_SERVER_STATE_PENDING",
+		2: "CLOUD_SERVER_STATE_RUNNING",
+		3: "CLOUD_SERVER_STATE_ERROR",
+		4: "CLOUD_SERVER_STATE_GONE",
+	}
+	CloudServerState_value = map[string]int32{
+		"CLOUD_SERVER_STATE_UNSPECIFIED": 0,
+		"CLOUD_SERVER_STATE_PENDING":     1,
+		"CLOUD_SERVER_STATE_RUNNING":     2,
+		"CLOUD_SERVER_STATE_ERROR":       3,
+		"CLOUD_SERVER_STATE_GONE":        4,
+	}
+)
+
+func (x CloudServerState) Enum() *CloudServerState {
+	p := new(CloudServerState)
+	*p = x
+	return p
+}
+
+func (x CloudServerState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CloudServerState) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_plugin_v1_plugin_proto_enumTypes[0].Descriptor()
+}
+
+func (CloudServerState) Type() protoreflect.EnumType {
+	return &file_proto_plugin_v1_plugin_proto_enumTypes[0]
+}
+
+func (x CloudServerState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CloudServerState.Descriptor instead.
+func (CloudServerState) EnumDescriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{0}
+}
+
+type ReadinessState int32
+
+const (
+	ReadinessState_READINESS_STATE_UNSPECIFIED ReadinessState = 0
+	ReadinessState_READINESS_STATE_OK          ReadinessState = 1
+	ReadinessState_READINESS_STATE_MISSING     ReadinessState = 2
+	ReadinessState_READINESS_STATE_BLOCKED     ReadinessState = 3
+	ReadinessState_READINESS_STATE_UNKNOWN     ReadinessState = 4
+)
+
+// Enum value maps for ReadinessState.
+var (
+	ReadinessState_name = map[int32]string{
+		0: "READINESS_STATE_UNSPECIFIED",
+		1: "READINESS_STATE_OK",
+		2: "READINESS_STATE_MISSING",
+		3: "READINESS_STATE_BLOCKED",
+		4: "READINESS_STATE_UNKNOWN",
+	}
+	ReadinessState_value = map[string]int32{
+		"READINESS_STATE_UNSPECIFIED": 0,
+		"READINESS_STATE_OK":          1,
+		"READINESS_STATE_MISSING":     2,
+		"READINESS_STATE_BLOCKED":     3,
+		"READINESS_STATE_UNKNOWN":     4,
+	}
+)
+
+func (x ReadinessState) Enum() *ReadinessState {
+	p := new(ReadinessState)
+	*p = x
+	return p
+}
+
+func (x ReadinessState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReadinessState) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_plugin_v1_plugin_proto_enumTypes[1].Descriptor()
+}
+
+func (ReadinessState) Type() protoreflect.EnumType {
+	return &file_proto_plugin_v1_plugin_proto_enumTypes[1]
+}
+
+func (x ReadinessState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReadinessState.Descriptor instead.
+func (ReadinessState) EnumDescriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{1}
+}
+
+type ReadinessFix int32
+
+const (
+	ReadinessFix_READINESS_FIX_UNSPECIFIED ReadinessFix = 0
+	ReadinessFix_READINESS_FIX_NONE        ReadinessFix = 1
+	ReadinessFix_READINESS_FIX_PREPARE     ReadinessFix = 2
+	ReadinessFix_READINESS_FIX_MANUAL      ReadinessFix = 3
+)
+
+// Enum value maps for ReadinessFix.
+var (
+	ReadinessFix_name = map[int32]string{
+		0: "READINESS_FIX_UNSPECIFIED",
+		1: "READINESS_FIX_NONE",
+		2: "READINESS_FIX_PREPARE",
+		3: "READINESS_FIX_MANUAL",
+	}
+	ReadinessFix_value = map[string]int32{
+		"READINESS_FIX_UNSPECIFIED": 0,
+		"READINESS_FIX_NONE":        1,
+		"READINESS_FIX_PREPARE":     2,
+		"READINESS_FIX_MANUAL":      3,
+	}
+)
+
+func (x ReadinessFix) Enum() *ReadinessFix {
+	p := new(ReadinessFix)
+	*p = x
+	return p
+}
+
+func (x ReadinessFix) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReadinessFix) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_plugin_v1_plugin_proto_enumTypes[2].Descriptor()
+}
+
+func (ReadinessFix) Type() protoreflect.EnumType {
+	return &file_proto_plugin_v1_plugin_proto_enumTypes[2]
+}
+
+func (x ReadinessFix) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReadinessFix.Descriptor instead.
+func (ReadinessFix) EnumDescriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{2}
+}
+
 type DnsRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name relative to the zone, "@" for the apex.
@@ -1401,6 +1563,1777 @@ func (x *PanelActionResponse) GetMessage() string {
 	return ""
 }
 
+// CredentialField describes one input the operator supplies for a provider.
+type CloudCredentialField struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Secret        bool                   `protobuf:"varint,3,opt,name=secret,proto3" json:"secret,omitempty"`
+	Required      bool                   `protobuf:"varint,4,opt,name=required,proto3" json:"required,omitempty"`
+	Placeholder   string                 `protobuf:"bytes,5,opt,name=placeholder,proto3" json:"placeholder,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudCredentialField) Reset() {
+	*x = CloudCredentialField{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudCredentialField) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudCredentialField) ProtoMessage() {}
+
+func (x *CloudCredentialField) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudCredentialField.ProtoReflect.Descriptor instead.
+func (*CloudCredentialField) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CloudCredentialField) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CloudCredentialField) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *CloudCredentialField) GetSecret() bool {
+	if x != nil {
+		return x.Secret
+	}
+	return false
+}
+
+func (x *CloudCredentialField) GetRequired() bool {
+	if x != nil {
+		return x.Required
+	}
+	return false
+}
+
+func (x *CloudCredentialField) GetPlaceholder() string {
+	if x != nil {
+		return x.Placeholder
+	}
+	return ""
+}
+
+type DescribeProviderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeProviderRequest) Reset() {
+	*x = DescribeProviderRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeProviderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeProviderRequest) ProtoMessage() {}
+
+func (x *DescribeProviderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeProviderRequest.ProtoReflect.Descriptor instead.
+func (*DescribeProviderRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{24}
+}
+
+type DescribeProviderResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	DisplayName string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Logo slug from the thesvg library.
+	LogoSlug         string                  `protobuf:"bytes,3,opt,name=logo_slug,json=logoSlug,proto3" json:"logo_slug,omitempty"`
+	CredentialFields []*CloudCredentialField `protobuf:"bytes,4,rep,name=credential_fields,json=credentialFields,proto3" json:"credential_fields,omitempty"`
+	SupportsFirewall bool                    `protobuf:"varint,5,opt,name=supports_firewall,json=supportsFirewall,proto3" json:"supports_firewall,omitempty"`
+	SupportsTags     bool                    `protobuf:"varint,6,opt,name=supports_tags,json=supportsTags,proto3" json:"supports_tags,omitempty"`
+	ContractVersion  uint32                  `protobuf:"varint,7,opt,name=contract_version,json=contractVersion,proto3" json:"contract_version,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *DescribeProviderResponse) Reset() {
+	*x = DescribeProviderResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeProviderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeProviderResponse) ProtoMessage() {}
+
+func (x *DescribeProviderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeProviderResponse.ProtoReflect.Descriptor instead.
+func (*DescribeProviderResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *DescribeProviderResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DescribeProviderResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *DescribeProviderResponse) GetLogoSlug() string {
+	if x != nil {
+		return x.LogoSlug
+	}
+	return ""
+}
+
+func (x *DescribeProviderResponse) GetCredentialFields() []*CloudCredentialField {
+	if x != nil {
+		return x.CredentialFields
+	}
+	return nil
+}
+
+func (x *DescribeProviderResponse) GetSupportsFirewall() bool {
+	if x != nil {
+		return x.SupportsFirewall
+	}
+	return false
+}
+
+func (x *DescribeProviderResponse) GetSupportsTags() bool {
+	if x != nil {
+		return x.SupportsTags
+	}
+	return false
+}
+
+func (x *DescribeProviderResponse) GetContractVersion() uint32 {
+	if x != nil {
+		return x.ContractVersion
+	}
+	return 0
+}
+
+type ValidateCredentialRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateCredentialRequest) Reset() {
+	*x = ValidateCredentialRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateCredentialRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateCredentialRequest) ProtoMessage() {}
+
+func (x *ValidateCredentialRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateCredentialRequest.ProtoReflect.Descriptor instead.
+func (*ValidateCredentialRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *ValidateCredentialRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+type ValidateCredentialResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ok            bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	Detail        string                 `protobuf:"bytes,2,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateCredentialResponse) Reset() {
+	*x = ValidateCredentialResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateCredentialResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateCredentialResponse) ProtoMessage() {}
+
+func (x *ValidateCredentialResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateCredentialResponse.ProtoReflect.Descriptor instead.
+func (*ValidateCredentialResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ValidateCredentialResponse) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *ValidateCredentialResponse) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+type CloudRegion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudRegion) Reset() {
+	*x = CloudRegion{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudRegion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudRegion) ProtoMessage() {}
+
+func (x *CloudRegion) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudRegion.ProtoReflect.Descriptor instead.
+func (*CloudRegion) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *CloudRegion) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CloudRegion) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListCloudRegionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudRegionsRequest) Reset() {
+	*x = ListCloudRegionsRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudRegionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudRegionsRequest) ProtoMessage() {}
+
+func (x *ListCloudRegionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudRegionsRequest.ProtoReflect.Descriptor instead.
+func (*ListCloudRegionsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ListCloudRegionsRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+type ListCloudRegionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Regions       []*CloudRegion         `protobuf:"bytes,1,rep,name=regions,proto3" json:"regions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudRegionsResponse) Reset() {
+	*x = ListCloudRegionsResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudRegionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudRegionsResponse) ProtoMessage() {}
+
+func (x *ListCloudRegionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudRegionsResponse.ProtoReflect.Descriptor instead.
+func (*ListCloudRegionsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ListCloudRegionsResponse) GetRegions() []*CloudRegion {
+	if x != nil {
+		return x.Regions
+	}
+	return nil
+}
+
+type CloudSize struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Vcpu          uint32                 `protobuf:"varint,3,opt,name=vcpu,proto3" json:"vcpu,omitempty"`
+	MemoryMb      uint64                 `protobuf:"varint,4,opt,name=memory_mb,json=memoryMb,proto3" json:"memory_mb,omitempty"`
+	DiskGb        uint64                 `protobuf:"varint,5,opt,name=disk_gb,json=diskGb,proto3" json:"disk_gb,omitempty"`
+	MonthlyPrice  float64                `protobuf:"fixed64,6,opt,name=monthly_price,json=monthlyPrice,proto3" json:"monthly_price,omitempty"`
+	Currency      string                 `protobuf:"bytes,7,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudSize) Reset() {
+	*x = CloudSize{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudSize) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudSize) ProtoMessage() {}
+
+func (x *CloudSize) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudSize.ProtoReflect.Descriptor instead.
+func (*CloudSize) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *CloudSize) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CloudSize) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CloudSize) GetVcpu() uint32 {
+	if x != nil {
+		return x.Vcpu
+	}
+	return 0
+}
+
+func (x *CloudSize) GetMemoryMb() uint64 {
+	if x != nil {
+		return x.MemoryMb
+	}
+	return 0
+}
+
+func (x *CloudSize) GetDiskGb() uint64 {
+	if x != nil {
+		return x.DiskGb
+	}
+	return 0
+}
+
+func (x *CloudSize) GetMonthlyPrice() float64 {
+	if x != nil {
+		return x.MonthlyPrice
+	}
+	return 0
+}
+
+func (x *CloudSize) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+type ListCloudSizesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region        string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudSizesRequest) Reset() {
+	*x = ListCloudSizesRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudSizesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudSizesRequest) ProtoMessage() {}
+
+func (x *ListCloudSizesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudSizesRequest.ProtoReflect.Descriptor instead.
+func (*ListCloudSizesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListCloudSizesRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *ListCloudSizesRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+type ListCloudSizesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sizes         []*CloudSize           `protobuf:"bytes,1,rep,name=sizes,proto3" json:"sizes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudSizesResponse) Reset() {
+	*x = ListCloudSizesResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudSizesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudSizesResponse) ProtoMessage() {}
+
+func (x *ListCloudSizesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudSizesResponse.ProtoReflect.Descriptor instead.
+func (*ListCloudSizesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ListCloudSizesResponse) GetSizes() []*CloudSize {
+	if x != nil {
+		return x.Sizes
+	}
+	return nil
+}
+
+type CloudImage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudImage) Reset() {
+	*x = CloudImage{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudImage) ProtoMessage() {}
+
+func (x *CloudImage) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudImage.ProtoReflect.Descriptor instead.
+func (*CloudImage) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *CloudImage) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CloudImage) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListCloudImagesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region        string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudImagesRequest) Reset() {
+	*x = ListCloudImagesRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudImagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudImagesRequest) ProtoMessage() {}
+
+func (x *ListCloudImagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudImagesRequest.ProtoReflect.Descriptor instead.
+func (*ListCloudImagesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ListCloudImagesRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *ListCloudImagesRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+type ListCloudImagesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Images        []*CloudImage          `protobuf:"bytes,1,rep,name=images,proto3" json:"images,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudImagesResponse) Reset() {
+	*x = ListCloudImagesResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudImagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudImagesResponse) ProtoMessage() {}
+
+func (x *ListCloudImagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudImagesResponse.ProtoReflect.Descriptor instead.
+func (*ListCloudImagesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ListCloudImagesResponse) GetImages() []*CloudImage {
+	if x != nil {
+		return x.Images
+	}
+	return nil
+}
+
+type CreateCloudServerRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Credential      []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region          string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	Size            string                 `protobuf:"bytes,3,opt,name=size,proto3" json:"size,omitempty"`
+	Image           string                 `protobuf:"bytes,4,opt,name=image,proto3" json:"image,omitempty"`
+	Name            string                 `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`
+	UserData        string                 `protobuf:"bytes,6,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	ProvisionId     string                 `protobuf:"bytes,7,opt,name=provision_id,json=provisionId,proto3" json:"provision_id,omitempty"`
+	AllowSshInbound bool                   `protobuf:"varint,8,opt,name=allow_ssh_inbound,json=allowSshInbound,proto3" json:"allow_ssh_inbound,omitempty"`
+	Tags            []string               `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CreateCloudServerRequest) Reset() {
+	*x = CreateCloudServerRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCloudServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCloudServerRequest) ProtoMessage() {}
+
+func (x *CreateCloudServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCloudServerRequest.ProtoReflect.Descriptor instead.
+func (*CreateCloudServerRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *CreateCloudServerRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *CreateCloudServerRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetSize() string {
+	if x != nil {
+		return x.Size
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetUserData() string {
+	if x != nil {
+		return x.UserData
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetProvisionId() string {
+	if x != nil {
+		return x.ProvisionId
+	}
+	return ""
+}
+
+func (x *CreateCloudServerRequest) GetAllowSshInbound() bool {
+	if x != nil {
+		return x.AllowSshInbound
+	}
+	return false
+}
+
+func (x *CreateCloudServerRequest) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+type CreateCloudServerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerId      string                 `protobuf:"bytes,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	Ipv4          string                 `protobuf:"bytes,2,opt,name=ipv4,proto3" json:"ipv4,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCloudServerResponse) Reset() {
+	*x = CreateCloudServerResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCloudServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCloudServerResponse) ProtoMessage() {}
+
+func (x *CreateCloudServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCloudServerResponse.ProtoReflect.Descriptor instead.
+func (*CreateCloudServerResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *CreateCloudServerResponse) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
+func (x *CreateCloudServerResponse) GetIpv4() string {
+	if x != nil {
+		return x.Ipv4
+	}
+	return ""
+}
+
+type GetCloudServerRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	ServerId      string                 `protobuf:"bytes,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCloudServerRequest) Reset() {
+	*x = GetCloudServerRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCloudServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCloudServerRequest) ProtoMessage() {}
+
+func (x *GetCloudServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCloudServerRequest.ProtoReflect.Descriptor instead.
+func (*GetCloudServerRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *GetCloudServerRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *GetCloudServerRequest) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
+type GetCloudServerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	State         CloudServerState       `protobuf:"varint,1,opt,name=state,proto3,enum=levelrail.plugin.v1.CloudServerState" json:"state,omitempty"`
+	Ipv4          string                 `protobuf:"bytes,2,opt,name=ipv4,proto3" json:"ipv4,omitempty"`
+	Detail        string                 `protobuf:"bytes,3,opt,name=detail,proto3" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCloudServerResponse) Reset() {
+	*x = GetCloudServerResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCloudServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCloudServerResponse) ProtoMessage() {}
+
+func (x *GetCloudServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCloudServerResponse.ProtoReflect.Descriptor instead.
+func (*GetCloudServerResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *GetCloudServerResponse) GetState() CloudServerState {
+	if x != nil {
+		return x.State
+	}
+	return CloudServerState_CLOUD_SERVER_STATE_UNSPECIFIED
+}
+
+func (x *GetCloudServerResponse) GetIpv4() string {
+	if x != nil {
+		return x.Ipv4
+	}
+	return ""
+}
+
+func (x *GetCloudServerResponse) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+type DeleteCloudServerRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	ServerId      string                 `protobuf:"bytes,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCloudServerRequest) Reset() {
+	*x = DeleteCloudServerRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCloudServerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCloudServerRequest) ProtoMessage() {}
+
+func (x *DeleteCloudServerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCloudServerRequest.ProtoReflect.Descriptor instead.
+func (*DeleteCloudServerRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *DeleteCloudServerRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *DeleteCloudServerRequest) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
+type DeleteCloudServerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCloudServerResponse) Reset() {
+	*x = DeleteCloudServerResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCloudServerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCloudServerResponse) ProtoMessage() {}
+
+func (x *DeleteCloudServerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCloudServerResponse.ProtoReflect.Descriptor instead.
+func (*DeleteCloudServerResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{42}
+}
+
+type ListCloudServersByTagRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Tag           string                 `protobuf:"bytes,2,opt,name=tag,proto3" json:"tag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudServersByTagRequest) Reset() {
+	*x = ListCloudServersByTagRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudServersByTagRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudServersByTagRequest) ProtoMessage() {}
+
+func (x *ListCloudServersByTagRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudServersByTagRequest.ProtoReflect.Descriptor instead.
+func (*ListCloudServersByTagRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ListCloudServersByTagRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *ListCloudServersByTagRequest) GetTag() string {
+	if x != nil {
+		return x.Tag
+	}
+	return ""
+}
+
+type CloudServerRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerId      string                 `protobuf:"bytes,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Ipv4          string                 `protobuf:"bytes,3,opt,name=ipv4,proto3" json:"ipv4,omitempty"`
+	State         CloudServerState       `protobuf:"varint,4,opt,name=state,proto3,enum=levelrail.plugin.v1.CloudServerState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudServerRef) Reset() {
+	*x = CloudServerRef{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudServerRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudServerRef) ProtoMessage() {}
+
+func (x *CloudServerRef) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudServerRef.ProtoReflect.Descriptor instead.
+func (*CloudServerRef) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *CloudServerRef) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
+func (x *CloudServerRef) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CloudServerRef) GetIpv4() string {
+	if x != nil {
+		return x.Ipv4
+	}
+	return ""
+}
+
+func (x *CloudServerRef) GetState() CloudServerState {
+	if x != nil {
+		return x.State
+	}
+	return CloudServerState_CLOUD_SERVER_STATE_UNSPECIFIED
+}
+
+type ListCloudServersByTagResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Servers       []*CloudServerRef      `protobuf:"bytes,1,rep,name=servers,proto3" json:"servers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCloudServersByTagResponse) Reset() {
+	*x = ListCloudServersByTagResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCloudServersByTagResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCloudServersByTagResponse) ProtoMessage() {}
+
+func (x *ListCloudServersByTagResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCloudServersByTagResponse.ProtoReflect.Descriptor instead.
+func (*ListCloudServersByTagResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListCloudServersByTagResponse) GetServers() []*CloudServerRef {
+	if x != nil {
+		return x.Servers
+	}
+	return nil
+}
+
+type EnsureCloudFirewallRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Credential      []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region          string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	Name            string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	AllowSshInbound bool                   `protobuf:"varint,4,opt,name=allow_ssh_inbound,json=allowSshInbound,proto3" json:"allow_ssh_inbound,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EnsureCloudFirewallRequest) Reset() {
+	*x = EnsureCloudFirewallRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnsureCloudFirewallRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnsureCloudFirewallRequest) ProtoMessage() {}
+
+func (x *EnsureCloudFirewallRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnsureCloudFirewallRequest.ProtoReflect.Descriptor instead.
+func (*EnsureCloudFirewallRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *EnsureCloudFirewallRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *EnsureCloudFirewallRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *EnsureCloudFirewallRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *EnsureCloudFirewallRequest) GetAllowSshInbound() bool {
+	if x != nil {
+		return x.AllowSshInbound
+	}
+	return false
+}
+
+type EnsureCloudFirewallResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FirewallId    string                 `protobuf:"bytes,1,opt,name=firewall_id,json=firewallId,proto3" json:"firewall_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EnsureCloudFirewallResponse) Reset() {
+	*x = EnsureCloudFirewallResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnsureCloudFirewallResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnsureCloudFirewallResponse) ProtoMessage() {}
+
+func (x *EnsureCloudFirewallResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnsureCloudFirewallResponse.ProtoReflect.Descriptor instead.
+func (*EnsureCloudFirewallResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *EnsureCloudFirewallResponse) GetFirewallId() string {
+	if x != nil {
+		return x.FirewallId
+	}
+	return ""
+}
+
+type ReadinessCheck struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id is snake_case, at most 40 characters.
+	Id    string         `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Label string         `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	State ReadinessState `protobuf:"varint,3,opt,name=state,proto3,enum=levelrail.plugin.v1.ReadinessState" json:"state,omitempty"`
+	// detail is short plain text and must not contain the credential.
+	Detail string       `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
+	Fix    ReadinessFix `protobuf:"varint,5,opt,name=fix,proto3,enum=levelrail.plugin.v1.ReadinessFix" json:"fix,omitempty"`
+	// manual_url is an https link for fix manual, on a host the manifest lists.
+	ManualUrl     string `protobuf:"bytes,6,opt,name=manual_url,json=manualUrl,proto3" json:"manual_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadinessCheck) Reset() {
+	*x = ReadinessCheck{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadinessCheck) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadinessCheck) ProtoMessage() {}
+
+func (x *ReadinessCheck) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadinessCheck.ProtoReflect.Descriptor instead.
+func (*ReadinessCheck) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *ReadinessCheck) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ReadinessCheck) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *ReadinessCheck) GetState() ReadinessState {
+	if x != nil {
+		return x.State
+	}
+	return ReadinessState_READINESS_STATE_UNSPECIFIED
+}
+
+func (x *ReadinessCheck) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+func (x *ReadinessCheck) GetFix() ReadinessFix {
+	if x != nil {
+		return x.Fix
+	}
+	return ReadinessFix_READINESS_FIX_UNSPECIFIED
+}
+
+func (x *ReadinessCheck) GetManualUrl() string {
+	if x != nil {
+		return x.ManualUrl
+	}
+	return ""
+}
+
+type DescribeReadinessRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region        string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeReadinessRequest) Reset() {
+	*x = DescribeReadinessRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeReadinessRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeReadinessRequest) ProtoMessage() {}
+
+func (x *DescribeReadinessRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeReadinessRequest.ProtoReflect.Descriptor instead.
+func (*DescribeReadinessRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *DescribeReadinessRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *DescribeReadinessRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+type DescribeReadinessResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Checks        []*ReadinessCheck      `protobuf:"bytes,1,rep,name=checks,proto3" json:"checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeReadinessResponse) Reset() {
+	*x = DescribeReadinessResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeReadinessResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeReadinessResponse) ProtoMessage() {}
+
+func (x *DescribeReadinessResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeReadinessResponse.ProtoReflect.Descriptor instead.
+func (*DescribeReadinessResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *DescribeReadinessResponse) GetChecks() []*ReadinessCheck {
+	if x != nil {
+		return x.Checks
+	}
+	return nil
+}
+
+type PrepareAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Credential    []byte                 `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	Region        string                 `protobuf:"bytes,2,opt,name=region,proto3" json:"region,omitempty"`
+	CheckIds      []string               `protobuf:"bytes,3,rep,name=check_ids,json=checkIds,proto3" json:"check_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepareAccountRequest) Reset() {
+	*x = PrepareAccountRequest{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareAccountRequest) ProtoMessage() {}
+
+func (x *PrepareAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareAccountRequest.ProtoReflect.Descriptor instead.
+func (*PrepareAccountRequest) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *PrepareAccountRequest) GetCredential() []byte {
+	if x != nil {
+		return x.Credential
+	}
+	return nil
+}
+
+func (x *PrepareAccountRequest) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *PrepareAccountRequest) GetCheckIds() []string {
+	if x != nil {
+		return x.CheckIds
+	}
+	return nil
+}
+
+type PrepareCheckResult struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	CheckId string                 `protobuf:"bytes,1,opt,name=check_id,json=checkId,proto3" json:"check_id,omitempty"`
+	// state after the attempt: ok, or the state it is still in.
+	State  ReadinessState `protobuf:"varint,2,opt,name=state,proto3,enum=levelrail.plugin.v1.ReadinessState" json:"state,omitempty"`
+	Detail string         `protobuf:"bytes,3,opt,name=detail,proto3" json:"detail,omitempty"`
+	// created_ids are the ids of resources this call made, empty when it found them.
+	CreatedIds    []string `protobuf:"bytes,4,rep,name=created_ids,json=createdIds,proto3" json:"created_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepareCheckResult) Reset() {
+	*x = PrepareCheckResult{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareCheckResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareCheckResult) ProtoMessage() {}
+
+func (x *PrepareCheckResult) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareCheckResult.ProtoReflect.Descriptor instead.
+func (*PrepareCheckResult) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *PrepareCheckResult) GetCheckId() string {
+	if x != nil {
+		return x.CheckId
+	}
+	return ""
+}
+
+func (x *PrepareCheckResult) GetState() ReadinessState {
+	if x != nil {
+		return x.State
+	}
+	return ReadinessState_READINESS_STATE_UNSPECIFIED
+}
+
+func (x *PrepareCheckResult) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+func (x *PrepareCheckResult) GetCreatedIds() []string {
+	if x != nil {
+		return x.CreatedIds
+	}
+	return nil
+}
+
+type PrepareAccountResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Results       []*PrepareCheckResult  `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepareAccountResponse) Reset() {
+	*x = PrepareAccountResponse{}
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareAccountResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareAccountResponse) ProtoMessage() {}
+
+func (x *PrepareAccountResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_plugin_v1_plugin_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareAccountResponse.ProtoReflect.Descriptor instead.
+func (*PrepareAccountResponse) Descriptor() ([]byte, []int) {
+	return file_proto_plugin_v1_plugin_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *PrepareAccountResponse) GetResults() []*PrepareCheckResult {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
 var File_proto_plugin_v1_plugin_proto protoreflect.FileDescriptor
 
 const file_proto_plugin_v1_plugin_proto_rawDesc = "" +
@@ -1513,7 +3446,162 @@ const file_proto_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"?\n" +
 	"\x13PanelActionResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage2\xbb\x01\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x96\x01\n" +
+	"\x14CloudCredentialField\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12\x16\n" +
+	"\x06secret\x18\x03 \x01(\bR\x06secret\x12\x1a\n" +
+	"\brequired\x18\x04 \x01(\bR\brequired\x12 \n" +
+	"\vplaceholder\x18\x05 \x01(\tR\vplaceholder\"\x19\n" +
+	"\x17DescribeProviderRequest\"\xbf\x02\n" +
+	"\x18DescribeProviderResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1b\n" +
+	"\tlogo_slug\x18\x03 \x01(\tR\blogoSlug\x12V\n" +
+	"\x11credential_fields\x18\x04 \x03(\v2).levelrail.plugin.v1.CloudCredentialFieldR\x10credentialFields\x12+\n" +
+	"\x11supports_firewall\x18\x05 \x01(\bR\x10supportsFirewall\x12#\n" +
+	"\rsupports_tags\x18\x06 \x01(\bR\fsupportsTags\x12)\n" +
+	"\x10contract_version\x18\a \x01(\rR\x0fcontractVersion\";\n" +
+	"\x19ValidateCredentialRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\"D\n" +
+	"\x1aValidateCredentialResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x16\n" +
+	"\x06detail\x18\x02 \x01(\tR\x06detail\"1\n" +
+	"\vCloudRegion\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"9\n" +
+	"\x17ListCloudRegionsRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\"V\n" +
+	"\x18ListCloudRegionsResponse\x12:\n" +
+	"\aregions\x18\x01 \x03(\v2 .levelrail.plugin.v1.CloudRegionR\aregions\"\xba\x01\n" +
+	"\tCloudSize\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04vcpu\x18\x03 \x01(\rR\x04vcpu\x12\x1b\n" +
+	"\tmemory_mb\x18\x04 \x01(\x04R\bmemoryMb\x12\x17\n" +
+	"\adisk_gb\x18\x05 \x01(\x04R\x06diskGb\x12#\n" +
+	"\rmonthly_price\x18\x06 \x01(\x01R\fmonthlyPrice\x12\x1a\n" +
+	"\bcurrency\x18\a \x01(\tR\bcurrency\"O\n" +
+	"\x15ListCloudSizesRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\"N\n" +
+	"\x16ListCloudSizesResponse\x124\n" +
+	"\x05sizes\x18\x01 \x03(\v2\x1e.levelrail.plugin.v1.CloudSizeR\x05sizes\"0\n" +
+	"\n" +
+	"CloudImage\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"P\n" +
+	"\x16ListCloudImagesRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\"R\n" +
+	"\x17ListCloudImagesResponse\x127\n" +
+	"\x06images\x18\x01 \x03(\v2\x1f.levelrail.plugin.v1.CloudImageR\x06images\"\x90\x02\n" +
+	"\x18CreateCloudServerRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\x12\x12\n" +
+	"\x04size\x18\x03 \x01(\tR\x04size\x12\x14\n" +
+	"\x05image\x18\x04 \x01(\tR\x05image\x12\x12\n" +
+	"\x04name\x18\x05 \x01(\tR\x04name\x12\x1b\n" +
+	"\tuser_data\x18\x06 \x01(\tR\buserData\x12!\n" +
+	"\fprovision_id\x18\a \x01(\tR\vprovisionId\x12*\n" +
+	"\x11allow_ssh_inbound\x18\b \x01(\bR\x0fallowSshInbound\x12\x12\n" +
+	"\x04tags\x18\t \x03(\tR\x04tags\"L\n" +
+	"\x19CreateCloudServerResponse\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x12\n" +
+	"\x04ipv4\x18\x02 \x01(\tR\x04ipv4\"T\n" +
+	"\x15GetCloudServerRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x1b\n" +
+	"\tserver_id\x18\x02 \x01(\tR\bserverId\"\x81\x01\n" +
+	"\x16GetCloudServerResponse\x12;\n" +
+	"\x05state\x18\x01 \x01(\x0e2%.levelrail.plugin.v1.CloudServerStateR\x05state\x12\x12\n" +
+	"\x04ipv4\x18\x02 \x01(\tR\x04ipv4\x12\x16\n" +
+	"\x06detail\x18\x03 \x01(\tR\x06detail\"W\n" +
+	"\x18DeleteCloudServerRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x1b\n" +
+	"\tserver_id\x18\x02 \x01(\tR\bserverId\"\x1b\n" +
+	"\x19DeleteCloudServerResponse\"P\n" +
+	"\x1cListCloudServersByTagRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x10\n" +
+	"\x03tag\x18\x02 \x01(\tR\x03tag\"\x92\x01\n" +
+	"\x0eCloudServerRef\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04ipv4\x18\x03 \x01(\tR\x04ipv4\x12;\n" +
+	"\x05state\x18\x04 \x01(\x0e2%.levelrail.plugin.v1.CloudServerStateR\x05state\"^\n" +
+	"\x1dListCloudServersByTagResponse\x12=\n" +
+	"\aservers\x18\x01 \x03(\v2#.levelrail.plugin.v1.CloudServerRefR\aservers\"\x94\x01\n" +
+	"\x1aEnsureCloudFirewallRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12*\n" +
+	"\x11allow_ssh_inbound\x18\x04 \x01(\bR\x0fallowSshInbound\">\n" +
+	"\x1bEnsureCloudFirewallResponse\x12\x1f\n" +
+	"\vfirewall_id\x18\x01 \x01(\tR\n" +
+	"firewallId\"\xdd\x01\n" +
+	"\x0eReadinessCheck\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x129\n" +
+	"\x05state\x18\x03 \x01(\x0e2#.levelrail.plugin.v1.ReadinessStateR\x05state\x12\x16\n" +
+	"\x06detail\x18\x04 \x01(\tR\x06detail\x123\n" +
+	"\x03fix\x18\x05 \x01(\x0e2!.levelrail.plugin.v1.ReadinessFixR\x03fix\x12\x1d\n" +
+	"\n" +
+	"manual_url\x18\x06 \x01(\tR\tmanualUrl\"R\n" +
+	"\x18DescribeReadinessRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\"X\n" +
+	"\x19DescribeReadinessResponse\x12;\n" +
+	"\x06checks\x18\x01 \x03(\v2#.levelrail.plugin.v1.ReadinessCheckR\x06checks\"l\n" +
+	"\x15PrepareAccountRequest\x12\x1e\n" +
+	"\n" +
+	"credential\x18\x01 \x01(\fR\n" +
+	"credential\x12\x16\n" +
+	"\x06region\x18\x02 \x01(\tR\x06region\x12\x1b\n" +
+	"\tcheck_ids\x18\x03 \x03(\tR\bcheckIds\"\xa3\x01\n" +
+	"\x12PrepareCheckResult\x12\x19\n" +
+	"\bcheck_id\x18\x01 \x01(\tR\acheckId\x129\n" +
+	"\x05state\x18\x02 \x01(\x0e2#.levelrail.plugin.v1.ReadinessStateR\x05state\x12\x16\n" +
+	"\x06detail\x18\x03 \x01(\tR\x06detail\x12\x1f\n" +
+	"\vcreated_ids\x18\x04 \x03(\tR\n" +
+	"createdIds\"[\n" +
+	"\x16PrepareAccountResponse\x12A\n" +
+	"\aresults\x18\x01 \x03(\v2'.levelrail.plugin.v1.PrepareCheckResultR\aresults*\xb1\x01\n" +
+	"\x10CloudServerState\x12\"\n" +
+	"\x1eCLOUD_SERVER_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aCLOUD_SERVER_STATE_PENDING\x10\x01\x12\x1e\n" +
+	"\x1aCLOUD_SERVER_STATE_RUNNING\x10\x02\x12\x1c\n" +
+	"\x18CLOUD_SERVER_STATE_ERROR\x10\x03\x12\x1b\n" +
+	"\x17CLOUD_SERVER_STATE_GONE\x10\x04*\xa0\x01\n" +
+	"\x0eReadinessState\x12\x1f\n" +
+	"\x1bREADINESS_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12READINESS_STATE_OK\x10\x01\x12\x1b\n" +
+	"\x17READINESS_STATE_MISSING\x10\x02\x12\x1b\n" +
+	"\x17READINESS_STATE_BLOCKED\x10\x03\x12\x1b\n" +
+	"\x17READINESS_STATE_UNKNOWN\x10\x04*z\n" +
+	"\fReadinessFix\x12\x1d\n" +
+	"\x19READINESS_FIX_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12READINESS_FIX_NONE\x10\x01\x12\x19\n" +
+	"\x15READINESS_FIX_PREPARE\x10\x02\x12\x18\n" +
+	"\x14READINESS_FIX_MANUAL\x10\x032\xbb\x01\n" +
 	"\rPluginService\x12W\n" +
 	"\bDescribe\x12$.levelrail.plugin.v1.DescribeRequest\x1a%.levelrail.plugin.v1.DescribeResponse\x12Q\n" +
 	"\x06Health\x12\".levelrail.plugin.v1.HealthRequest\x1a#.levelrail.plugin.v1.HealthResponse2i\n" +
@@ -1527,7 +3615,22 @@ const file_proto_plugin_v1_plugin_proto_rawDesc = "" +
 	"\vListRecords\x12'.levelrail.plugin.v1.ListRecordsRequest\x1a(.levelrail.plugin.v1.ListRecordsResponse\x12c\n" +
 	"\fUpsertRecord\x12(.levelrail.plugin.v1.UpsertRecordRequest\x1a).levelrail.plugin.v1.UpsertRecordResponse\x12c\n" +
 	"\fDeleteRecord\x12(.levelrail.plugin.v1.DeleteRecordRequest\x1a).levelrail.plugin.v1.DeleteRecordResponse\x12c\n" +
-	"\fVerifyRecord\x12(.levelrail.plugin.v1.VerifyRecordRequest\x1a).levelrail.plugin.v1.VerifyRecordResponseBAZ?github.com/glincker/levelrail/internal/plugin/pluginpb;pluginpbb\x06proto3"
+	"\fVerifyRecord\x12(.levelrail.plugin.v1.VerifyRecordRequest\x1a).levelrail.plugin.v1.VerifyRecordResponse2\xcc\n" +
+	"\n" +
+	"\x14CloudProviderService\x12o\n" +
+	"\x10DescribeProvider\x12,.levelrail.plugin.v1.DescribeProviderRequest\x1a-.levelrail.plugin.v1.DescribeProviderResponse\x12u\n" +
+	"\x12ValidateCredential\x12..levelrail.plugin.v1.ValidateCredentialRequest\x1a/.levelrail.plugin.v1.ValidateCredentialResponse\x12j\n" +
+	"\vListRegions\x12,.levelrail.plugin.v1.ListCloudRegionsRequest\x1a-.levelrail.plugin.v1.ListCloudRegionsResponse\x12d\n" +
+	"\tListSizes\x12*.levelrail.plugin.v1.ListCloudSizesRequest\x1a+.levelrail.plugin.v1.ListCloudSizesResponse\x12g\n" +
+	"\n" +
+	"ListImages\x12+.levelrail.plugin.v1.ListCloudImagesRequest\x1a,.levelrail.plugin.v1.ListCloudImagesResponse\x12m\n" +
+	"\fCreateServer\x12-.levelrail.plugin.v1.CreateCloudServerRequest\x1a..levelrail.plugin.v1.CreateCloudServerResponse\x12d\n" +
+	"\tGetServer\x12*.levelrail.plugin.v1.GetCloudServerRequest\x1a+.levelrail.plugin.v1.GetCloudServerResponse\x12m\n" +
+	"\fDeleteServer\x12-.levelrail.plugin.v1.DeleteCloudServerRequest\x1a..levelrail.plugin.v1.DeleteCloudServerResponse\x12y\n" +
+	"\x10ListServersByTag\x121.levelrail.plugin.v1.ListCloudServersByTagRequest\x1a2.levelrail.plugin.v1.ListCloudServersByTagResponse\x12s\n" +
+	"\x0eEnsureFirewall\x12/.levelrail.plugin.v1.EnsureCloudFirewallRequest\x1a0.levelrail.plugin.v1.EnsureCloudFirewallResponse\x12r\n" +
+	"\x11DescribeReadiness\x12-.levelrail.plugin.v1.DescribeReadinessRequest\x1a..levelrail.plugin.v1.DescribeReadinessResponse\x12i\n" +
+	"\x0ePrepareAccount\x12*.levelrail.plugin.v1.PrepareAccountRequest\x1a+.levelrail.plugin.v1.PrepareAccountResponseBAZ?github.com/glincker/levelrail/internal/plugin/pluginpb;pluginpbb\x06proto3"
 
 var (
 	file_proto_plugin_v1_plugin_proto_rawDescOnce sync.Once
@@ -1541,74 +3644,145 @@ func file_proto_plugin_v1_plugin_proto_rawDescGZIP() []byte {
 	return file_proto_plugin_v1_plugin_proto_rawDescData
 }
 
-var file_proto_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_proto_plugin_v1_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_proto_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 56)
 var file_proto_plugin_v1_plugin_proto_goTypes = []any{
-	(*DnsRecord)(nil),             // 0: levelrail.plugin.v1.DnsRecord
-	(*DnsOutcome)(nil),            // 1: levelrail.plugin.v1.DnsOutcome
-	(*ListZonesRequest)(nil),      // 2: levelrail.plugin.v1.ListZonesRequest
-	(*ListZonesResponse)(nil),     // 3: levelrail.plugin.v1.ListZonesResponse
-	(*ListRecordsRequest)(nil),    // 4: levelrail.plugin.v1.ListRecordsRequest
-	(*ListRecordsResponse)(nil),   // 5: levelrail.plugin.v1.ListRecordsResponse
-	(*UpsertRecordRequest)(nil),   // 6: levelrail.plugin.v1.UpsertRecordRequest
-	(*UpsertRecordResponse)(nil),  // 7: levelrail.plugin.v1.UpsertRecordResponse
-	(*DeleteRecordRequest)(nil),   // 8: levelrail.plugin.v1.DeleteRecordRequest
-	(*DeleteRecordResponse)(nil),  // 9: levelrail.plugin.v1.DeleteRecordResponse
-	(*VerifyRecordRequest)(nil),   // 10: levelrail.plugin.v1.VerifyRecordRequest
-	(*VerifyRecordResponse)(nil),  // 11: levelrail.plugin.v1.VerifyRecordResponse
-	(*DescribeRequest)(nil),       // 12: levelrail.plugin.v1.DescribeRequest
-	(*DescribeResponse)(nil),      // 13: levelrail.plugin.v1.DescribeResponse
-	(*HealthRequest)(nil),         // 14: levelrail.plugin.v1.HealthRequest
-	(*HealthResponse)(nil),        // 15: levelrail.plugin.v1.HealthResponse
-	(*Event)(nil),                 // 16: levelrail.plugin.v1.Event
-	(*SendRequest)(nil),           // 17: levelrail.plugin.v1.SendRequest
-	(*SendResponse)(nil),          // 18: levelrail.plugin.v1.SendResponse
-	(*PanelDataRequest)(nil),      // 19: levelrail.plugin.v1.PanelDataRequest
-	(*PanelDataResponse)(nil),     // 20: levelrail.plugin.v1.PanelDataResponse
-	(*PanelActionRequest)(nil),    // 21: levelrail.plugin.v1.PanelActionRequest
-	(*PanelActionResponse)(nil),   // 22: levelrail.plugin.v1.PanelActionResponse
-	nil,                           // 23: levelrail.plugin.v1.PanelDataRequest.ContextEntry
-	nil,                           // 24: levelrail.plugin.v1.PanelActionRequest.ContextEntry
-	(*timestamppb.Timestamp)(nil), // 25: google.protobuf.Timestamp
+	(CloudServerState)(0),                 // 0: levelrail.plugin.v1.CloudServerState
+	(ReadinessState)(0),                   // 1: levelrail.plugin.v1.ReadinessState
+	(ReadinessFix)(0),                     // 2: levelrail.plugin.v1.ReadinessFix
+	(*DnsRecord)(nil),                     // 3: levelrail.plugin.v1.DnsRecord
+	(*DnsOutcome)(nil),                    // 4: levelrail.plugin.v1.DnsOutcome
+	(*ListZonesRequest)(nil),              // 5: levelrail.plugin.v1.ListZonesRequest
+	(*ListZonesResponse)(nil),             // 6: levelrail.plugin.v1.ListZonesResponse
+	(*ListRecordsRequest)(nil),            // 7: levelrail.plugin.v1.ListRecordsRequest
+	(*ListRecordsResponse)(nil),           // 8: levelrail.plugin.v1.ListRecordsResponse
+	(*UpsertRecordRequest)(nil),           // 9: levelrail.plugin.v1.UpsertRecordRequest
+	(*UpsertRecordResponse)(nil),          // 10: levelrail.plugin.v1.UpsertRecordResponse
+	(*DeleteRecordRequest)(nil),           // 11: levelrail.plugin.v1.DeleteRecordRequest
+	(*DeleteRecordResponse)(nil),          // 12: levelrail.plugin.v1.DeleteRecordResponse
+	(*VerifyRecordRequest)(nil),           // 13: levelrail.plugin.v1.VerifyRecordRequest
+	(*VerifyRecordResponse)(nil),          // 14: levelrail.plugin.v1.VerifyRecordResponse
+	(*DescribeRequest)(nil),               // 15: levelrail.plugin.v1.DescribeRequest
+	(*DescribeResponse)(nil),              // 16: levelrail.plugin.v1.DescribeResponse
+	(*HealthRequest)(nil),                 // 17: levelrail.plugin.v1.HealthRequest
+	(*HealthResponse)(nil),                // 18: levelrail.plugin.v1.HealthResponse
+	(*Event)(nil),                         // 19: levelrail.plugin.v1.Event
+	(*SendRequest)(nil),                   // 20: levelrail.plugin.v1.SendRequest
+	(*SendResponse)(nil),                  // 21: levelrail.plugin.v1.SendResponse
+	(*PanelDataRequest)(nil),              // 22: levelrail.plugin.v1.PanelDataRequest
+	(*PanelDataResponse)(nil),             // 23: levelrail.plugin.v1.PanelDataResponse
+	(*PanelActionRequest)(nil),            // 24: levelrail.plugin.v1.PanelActionRequest
+	(*PanelActionResponse)(nil),           // 25: levelrail.plugin.v1.PanelActionResponse
+	(*CloudCredentialField)(nil),          // 26: levelrail.plugin.v1.CloudCredentialField
+	(*DescribeProviderRequest)(nil),       // 27: levelrail.plugin.v1.DescribeProviderRequest
+	(*DescribeProviderResponse)(nil),      // 28: levelrail.plugin.v1.DescribeProviderResponse
+	(*ValidateCredentialRequest)(nil),     // 29: levelrail.plugin.v1.ValidateCredentialRequest
+	(*ValidateCredentialResponse)(nil),    // 30: levelrail.plugin.v1.ValidateCredentialResponse
+	(*CloudRegion)(nil),                   // 31: levelrail.plugin.v1.CloudRegion
+	(*ListCloudRegionsRequest)(nil),       // 32: levelrail.plugin.v1.ListCloudRegionsRequest
+	(*ListCloudRegionsResponse)(nil),      // 33: levelrail.plugin.v1.ListCloudRegionsResponse
+	(*CloudSize)(nil),                     // 34: levelrail.plugin.v1.CloudSize
+	(*ListCloudSizesRequest)(nil),         // 35: levelrail.plugin.v1.ListCloudSizesRequest
+	(*ListCloudSizesResponse)(nil),        // 36: levelrail.plugin.v1.ListCloudSizesResponse
+	(*CloudImage)(nil),                    // 37: levelrail.plugin.v1.CloudImage
+	(*ListCloudImagesRequest)(nil),        // 38: levelrail.plugin.v1.ListCloudImagesRequest
+	(*ListCloudImagesResponse)(nil),       // 39: levelrail.plugin.v1.ListCloudImagesResponse
+	(*CreateCloudServerRequest)(nil),      // 40: levelrail.plugin.v1.CreateCloudServerRequest
+	(*CreateCloudServerResponse)(nil),     // 41: levelrail.plugin.v1.CreateCloudServerResponse
+	(*GetCloudServerRequest)(nil),         // 42: levelrail.plugin.v1.GetCloudServerRequest
+	(*GetCloudServerResponse)(nil),        // 43: levelrail.plugin.v1.GetCloudServerResponse
+	(*DeleteCloudServerRequest)(nil),      // 44: levelrail.plugin.v1.DeleteCloudServerRequest
+	(*DeleteCloudServerResponse)(nil),     // 45: levelrail.plugin.v1.DeleteCloudServerResponse
+	(*ListCloudServersByTagRequest)(nil),  // 46: levelrail.plugin.v1.ListCloudServersByTagRequest
+	(*CloudServerRef)(nil),                // 47: levelrail.plugin.v1.CloudServerRef
+	(*ListCloudServersByTagResponse)(nil), // 48: levelrail.plugin.v1.ListCloudServersByTagResponse
+	(*EnsureCloudFirewallRequest)(nil),    // 49: levelrail.plugin.v1.EnsureCloudFirewallRequest
+	(*EnsureCloudFirewallResponse)(nil),   // 50: levelrail.plugin.v1.EnsureCloudFirewallResponse
+	(*ReadinessCheck)(nil),                // 51: levelrail.plugin.v1.ReadinessCheck
+	(*DescribeReadinessRequest)(nil),      // 52: levelrail.plugin.v1.DescribeReadinessRequest
+	(*DescribeReadinessResponse)(nil),     // 53: levelrail.plugin.v1.DescribeReadinessResponse
+	(*PrepareAccountRequest)(nil),         // 54: levelrail.plugin.v1.PrepareAccountRequest
+	(*PrepareCheckResult)(nil),            // 55: levelrail.plugin.v1.PrepareCheckResult
+	(*PrepareAccountResponse)(nil),        // 56: levelrail.plugin.v1.PrepareAccountResponse
+	nil,                                   // 57: levelrail.plugin.v1.PanelDataRequest.ContextEntry
+	nil,                                   // 58: levelrail.plugin.v1.PanelActionRequest.ContextEntry
+	(*timestamppb.Timestamp)(nil),         // 59: google.protobuf.Timestamp
 }
 var file_proto_plugin_v1_plugin_proto_depIdxs = []int32{
-	1,  // 0: levelrail.plugin.v1.ListZonesResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
-	1,  // 1: levelrail.plugin.v1.ListRecordsResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
-	0,  // 2: levelrail.plugin.v1.ListRecordsResponse.records:type_name -> levelrail.plugin.v1.DnsRecord
-	0,  // 3: levelrail.plugin.v1.UpsertRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
-	1,  // 4: levelrail.plugin.v1.UpsertRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
-	0,  // 5: levelrail.plugin.v1.DeleteRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
-	1,  // 6: levelrail.plugin.v1.DeleteRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
-	0,  // 7: levelrail.plugin.v1.VerifyRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
-	1,  // 8: levelrail.plugin.v1.VerifyRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
-	25, // 9: levelrail.plugin.v1.Event.occurred_at:type_name -> google.protobuf.Timestamp
-	16, // 10: levelrail.plugin.v1.SendRequest.event:type_name -> levelrail.plugin.v1.Event
-	23, // 11: levelrail.plugin.v1.PanelDataRequest.context:type_name -> levelrail.plugin.v1.PanelDataRequest.ContextEntry
-	24, // 12: levelrail.plugin.v1.PanelActionRequest.context:type_name -> levelrail.plugin.v1.PanelActionRequest.ContextEntry
-	12, // 13: levelrail.plugin.v1.PluginService.Describe:input_type -> levelrail.plugin.v1.DescribeRequest
-	14, // 14: levelrail.plugin.v1.PluginService.Health:input_type -> levelrail.plugin.v1.HealthRequest
-	17, // 15: levelrail.plugin.v1.NotificationChannelService.Send:input_type -> levelrail.plugin.v1.SendRequest
-	19, // 16: levelrail.plugin.v1.PanelService.PanelData:input_type -> levelrail.plugin.v1.PanelDataRequest
-	21, // 17: levelrail.plugin.v1.PanelService.PanelAction:input_type -> levelrail.plugin.v1.PanelActionRequest
-	2,  // 18: levelrail.plugin.v1.DnsProviderService.ListZones:input_type -> levelrail.plugin.v1.ListZonesRequest
-	4,  // 19: levelrail.plugin.v1.DnsProviderService.ListRecords:input_type -> levelrail.plugin.v1.ListRecordsRequest
-	6,  // 20: levelrail.plugin.v1.DnsProviderService.UpsertRecord:input_type -> levelrail.plugin.v1.UpsertRecordRequest
-	8,  // 21: levelrail.plugin.v1.DnsProviderService.DeleteRecord:input_type -> levelrail.plugin.v1.DeleteRecordRequest
-	10, // 22: levelrail.plugin.v1.DnsProviderService.VerifyRecord:input_type -> levelrail.plugin.v1.VerifyRecordRequest
-	13, // 23: levelrail.plugin.v1.PluginService.Describe:output_type -> levelrail.plugin.v1.DescribeResponse
-	15, // 24: levelrail.plugin.v1.PluginService.Health:output_type -> levelrail.plugin.v1.HealthResponse
-	18, // 25: levelrail.plugin.v1.NotificationChannelService.Send:output_type -> levelrail.plugin.v1.SendResponse
-	20, // 26: levelrail.plugin.v1.PanelService.PanelData:output_type -> levelrail.plugin.v1.PanelDataResponse
-	22, // 27: levelrail.plugin.v1.PanelService.PanelAction:output_type -> levelrail.plugin.v1.PanelActionResponse
-	3,  // 28: levelrail.plugin.v1.DnsProviderService.ListZones:output_type -> levelrail.plugin.v1.ListZonesResponse
-	5,  // 29: levelrail.plugin.v1.DnsProviderService.ListRecords:output_type -> levelrail.plugin.v1.ListRecordsResponse
-	7,  // 30: levelrail.plugin.v1.DnsProviderService.UpsertRecord:output_type -> levelrail.plugin.v1.UpsertRecordResponse
-	9,  // 31: levelrail.plugin.v1.DnsProviderService.DeleteRecord:output_type -> levelrail.plugin.v1.DeleteRecordResponse
-	11, // 32: levelrail.plugin.v1.DnsProviderService.VerifyRecord:output_type -> levelrail.plugin.v1.VerifyRecordResponse
-	23, // [23:33] is the sub-list for method output_type
-	13, // [13:23] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	4,  // 0: levelrail.plugin.v1.ListZonesResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
+	4,  // 1: levelrail.plugin.v1.ListRecordsResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
+	3,  // 2: levelrail.plugin.v1.ListRecordsResponse.records:type_name -> levelrail.plugin.v1.DnsRecord
+	3,  // 3: levelrail.plugin.v1.UpsertRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
+	4,  // 4: levelrail.plugin.v1.UpsertRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
+	3,  // 5: levelrail.plugin.v1.DeleteRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
+	4,  // 6: levelrail.plugin.v1.DeleteRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
+	3,  // 7: levelrail.plugin.v1.VerifyRecordRequest.record:type_name -> levelrail.plugin.v1.DnsRecord
+	4,  // 8: levelrail.plugin.v1.VerifyRecordResponse.outcome:type_name -> levelrail.plugin.v1.DnsOutcome
+	59, // 9: levelrail.plugin.v1.Event.occurred_at:type_name -> google.protobuf.Timestamp
+	19, // 10: levelrail.plugin.v1.SendRequest.event:type_name -> levelrail.plugin.v1.Event
+	57, // 11: levelrail.plugin.v1.PanelDataRequest.context:type_name -> levelrail.plugin.v1.PanelDataRequest.ContextEntry
+	58, // 12: levelrail.plugin.v1.PanelActionRequest.context:type_name -> levelrail.plugin.v1.PanelActionRequest.ContextEntry
+	26, // 13: levelrail.plugin.v1.DescribeProviderResponse.credential_fields:type_name -> levelrail.plugin.v1.CloudCredentialField
+	31, // 14: levelrail.plugin.v1.ListCloudRegionsResponse.regions:type_name -> levelrail.plugin.v1.CloudRegion
+	34, // 15: levelrail.plugin.v1.ListCloudSizesResponse.sizes:type_name -> levelrail.plugin.v1.CloudSize
+	37, // 16: levelrail.plugin.v1.ListCloudImagesResponse.images:type_name -> levelrail.plugin.v1.CloudImage
+	0,  // 17: levelrail.plugin.v1.GetCloudServerResponse.state:type_name -> levelrail.plugin.v1.CloudServerState
+	0,  // 18: levelrail.plugin.v1.CloudServerRef.state:type_name -> levelrail.plugin.v1.CloudServerState
+	47, // 19: levelrail.plugin.v1.ListCloudServersByTagResponse.servers:type_name -> levelrail.plugin.v1.CloudServerRef
+	1,  // 20: levelrail.plugin.v1.ReadinessCheck.state:type_name -> levelrail.plugin.v1.ReadinessState
+	2,  // 21: levelrail.plugin.v1.ReadinessCheck.fix:type_name -> levelrail.plugin.v1.ReadinessFix
+	51, // 22: levelrail.plugin.v1.DescribeReadinessResponse.checks:type_name -> levelrail.plugin.v1.ReadinessCheck
+	1,  // 23: levelrail.plugin.v1.PrepareCheckResult.state:type_name -> levelrail.plugin.v1.ReadinessState
+	55, // 24: levelrail.plugin.v1.PrepareAccountResponse.results:type_name -> levelrail.plugin.v1.PrepareCheckResult
+	15, // 25: levelrail.plugin.v1.PluginService.Describe:input_type -> levelrail.plugin.v1.DescribeRequest
+	17, // 26: levelrail.plugin.v1.PluginService.Health:input_type -> levelrail.plugin.v1.HealthRequest
+	20, // 27: levelrail.plugin.v1.NotificationChannelService.Send:input_type -> levelrail.plugin.v1.SendRequest
+	22, // 28: levelrail.plugin.v1.PanelService.PanelData:input_type -> levelrail.plugin.v1.PanelDataRequest
+	24, // 29: levelrail.plugin.v1.PanelService.PanelAction:input_type -> levelrail.plugin.v1.PanelActionRequest
+	5,  // 30: levelrail.plugin.v1.DnsProviderService.ListZones:input_type -> levelrail.plugin.v1.ListZonesRequest
+	7,  // 31: levelrail.plugin.v1.DnsProviderService.ListRecords:input_type -> levelrail.plugin.v1.ListRecordsRequest
+	9,  // 32: levelrail.plugin.v1.DnsProviderService.UpsertRecord:input_type -> levelrail.plugin.v1.UpsertRecordRequest
+	11, // 33: levelrail.plugin.v1.DnsProviderService.DeleteRecord:input_type -> levelrail.plugin.v1.DeleteRecordRequest
+	13, // 34: levelrail.plugin.v1.DnsProviderService.VerifyRecord:input_type -> levelrail.plugin.v1.VerifyRecordRequest
+	27, // 35: levelrail.plugin.v1.CloudProviderService.DescribeProvider:input_type -> levelrail.plugin.v1.DescribeProviderRequest
+	29, // 36: levelrail.plugin.v1.CloudProviderService.ValidateCredential:input_type -> levelrail.plugin.v1.ValidateCredentialRequest
+	32, // 37: levelrail.plugin.v1.CloudProviderService.ListRegions:input_type -> levelrail.plugin.v1.ListCloudRegionsRequest
+	35, // 38: levelrail.plugin.v1.CloudProviderService.ListSizes:input_type -> levelrail.plugin.v1.ListCloudSizesRequest
+	38, // 39: levelrail.plugin.v1.CloudProviderService.ListImages:input_type -> levelrail.plugin.v1.ListCloudImagesRequest
+	40, // 40: levelrail.plugin.v1.CloudProviderService.CreateServer:input_type -> levelrail.plugin.v1.CreateCloudServerRequest
+	42, // 41: levelrail.plugin.v1.CloudProviderService.GetServer:input_type -> levelrail.plugin.v1.GetCloudServerRequest
+	44, // 42: levelrail.plugin.v1.CloudProviderService.DeleteServer:input_type -> levelrail.plugin.v1.DeleteCloudServerRequest
+	46, // 43: levelrail.plugin.v1.CloudProviderService.ListServersByTag:input_type -> levelrail.plugin.v1.ListCloudServersByTagRequest
+	49, // 44: levelrail.plugin.v1.CloudProviderService.EnsureFirewall:input_type -> levelrail.plugin.v1.EnsureCloudFirewallRequest
+	52, // 45: levelrail.plugin.v1.CloudProviderService.DescribeReadiness:input_type -> levelrail.plugin.v1.DescribeReadinessRequest
+	54, // 46: levelrail.plugin.v1.CloudProviderService.PrepareAccount:input_type -> levelrail.plugin.v1.PrepareAccountRequest
+	16, // 47: levelrail.plugin.v1.PluginService.Describe:output_type -> levelrail.plugin.v1.DescribeResponse
+	18, // 48: levelrail.plugin.v1.PluginService.Health:output_type -> levelrail.plugin.v1.HealthResponse
+	21, // 49: levelrail.plugin.v1.NotificationChannelService.Send:output_type -> levelrail.plugin.v1.SendResponse
+	23, // 50: levelrail.plugin.v1.PanelService.PanelData:output_type -> levelrail.plugin.v1.PanelDataResponse
+	25, // 51: levelrail.plugin.v1.PanelService.PanelAction:output_type -> levelrail.plugin.v1.PanelActionResponse
+	6,  // 52: levelrail.plugin.v1.DnsProviderService.ListZones:output_type -> levelrail.plugin.v1.ListZonesResponse
+	8,  // 53: levelrail.plugin.v1.DnsProviderService.ListRecords:output_type -> levelrail.plugin.v1.ListRecordsResponse
+	10, // 54: levelrail.plugin.v1.DnsProviderService.UpsertRecord:output_type -> levelrail.plugin.v1.UpsertRecordResponse
+	12, // 55: levelrail.plugin.v1.DnsProviderService.DeleteRecord:output_type -> levelrail.plugin.v1.DeleteRecordResponse
+	14, // 56: levelrail.plugin.v1.DnsProviderService.VerifyRecord:output_type -> levelrail.plugin.v1.VerifyRecordResponse
+	28, // 57: levelrail.plugin.v1.CloudProviderService.DescribeProvider:output_type -> levelrail.plugin.v1.DescribeProviderResponse
+	30, // 58: levelrail.plugin.v1.CloudProviderService.ValidateCredential:output_type -> levelrail.plugin.v1.ValidateCredentialResponse
+	33, // 59: levelrail.plugin.v1.CloudProviderService.ListRegions:output_type -> levelrail.plugin.v1.ListCloudRegionsResponse
+	36, // 60: levelrail.plugin.v1.CloudProviderService.ListSizes:output_type -> levelrail.plugin.v1.ListCloudSizesResponse
+	39, // 61: levelrail.plugin.v1.CloudProviderService.ListImages:output_type -> levelrail.plugin.v1.ListCloudImagesResponse
+	41, // 62: levelrail.plugin.v1.CloudProviderService.CreateServer:output_type -> levelrail.plugin.v1.CreateCloudServerResponse
+	43, // 63: levelrail.plugin.v1.CloudProviderService.GetServer:output_type -> levelrail.plugin.v1.GetCloudServerResponse
+	45, // 64: levelrail.plugin.v1.CloudProviderService.DeleteServer:output_type -> levelrail.plugin.v1.DeleteCloudServerResponse
+	48, // 65: levelrail.plugin.v1.CloudProviderService.ListServersByTag:output_type -> levelrail.plugin.v1.ListCloudServersByTagResponse
+	50, // 66: levelrail.plugin.v1.CloudProviderService.EnsureFirewall:output_type -> levelrail.plugin.v1.EnsureCloudFirewallResponse
+	53, // 67: levelrail.plugin.v1.CloudProviderService.DescribeReadiness:output_type -> levelrail.plugin.v1.DescribeReadinessResponse
+	56, // 68: levelrail.plugin.v1.CloudProviderService.PrepareAccount:output_type -> levelrail.plugin.v1.PrepareAccountResponse
+	47, // [47:69] is the sub-list for method output_type
+	25, // [25:47] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_proto_plugin_v1_plugin_proto_init() }
@@ -1621,13 +3795,14 @@ func file_proto_plugin_v1_plugin_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_plugin_v1_plugin_proto_rawDesc), len(file_proto_plugin_v1_plugin_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   25,
+			NumEnums:      3,
+			NumMessages:   56,
 			NumExtensions: 0,
-			NumServices:   4,
+			NumServices:   5,
 		},
 		GoTypes:           file_proto_plugin_v1_plugin_proto_goTypes,
 		DependencyIndexes: file_proto_plugin_v1_plugin_proto_depIdxs,
+		EnumInfos:         file_proto_plugin_v1_plugin_proto_enumTypes,
 		MessageInfos:      file_proto_plugin_v1_plugin_proto_msgTypes,
 	}.Build()
 	File_proto_plugin_v1_plugin_proto = out.File

@@ -54,3 +54,25 @@ func TestBuildJoinCommandsMacOSFlag(t *testing.T) {
 		t.Error("macos command must not use sudo")
 	}
 }
+
+func TestBuildJoinCommandsAgentDigest(t *testing.T) {
+	digest := "sha256:" + strings.Repeat("ab", 32)
+	for _, tc := range []struct {
+		name, digest string
+		pinned       bool
+	}{
+		{"digest set", digest, true},
+		{"digest unset", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("LEVELRAIL_AGENT_IMAGE_DIGEST", tc.digest)
+			rt, _ := newTestRouter(t)
+			cmds := rt.buildJoinCommands(context.Background(), "cp:9443", "tok", "", "n1", false, joinDomain{})
+			for _, c := range []string{cmds.Docker, cmds.Podman} {
+				if got := strings.Contains(c, "@"+digest); got != tc.pinned {
+					t.Errorf("command %q pinned=%v, want %v", c, got, tc.pinned)
+				}
+			}
+		})
+	}
+}

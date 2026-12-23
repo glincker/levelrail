@@ -4,6 +4,8 @@ export interface ApiRequestOptions {
   method?: string
   body?: unknown
   signal?: AbortSignal
+  // 'low' for background refreshes so a user's click is not queued behind them.
+  priority?: 'high' | 'low' | 'auto'
   // Text before ": <status>" in the error shown when the server sends no message.
   fallbackMessage: string
 }
@@ -12,7 +14,7 @@ export interface ApiRequestOptions {
 // ApiError on a non-2xx response, null on 204.
 export async function apiRequest<T>(
   path: string,
-  { method, body, signal, fallbackMessage }: ApiRequestOptions,
+  { method, body, signal, priority, fallbackMessage }: ApiRequestOptions,
 ): Promise<T> {
   const hasBody = body !== undefined
   const res = await fetch(path, {
@@ -20,6 +22,7 @@ export async function apiRequest<T>(
     headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
     body: hasBody ? JSON.stringify(body) : undefined,
     signal,
+    priority,
   })
   if (!res.ok) {
     throw new ApiError(

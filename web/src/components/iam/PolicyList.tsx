@@ -6,6 +6,7 @@ import type { PolicyResource } from '../../queries/iamPolicies'
 import type { IamPrincipal } from '../../queries/iamBuilder'
 import { VirtualRows } from './VirtualRows'
 import { formatDate } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** PolicyList is the scannable policy index: rule mix, how many principals each applies to, and when it last changed. */
 export function PolicyList({
@@ -58,9 +59,15 @@ export function PolicyList({
               className="min-w-0 flex-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="block truncate text-sm font-medium text-foreground">
+                <ClipReveal text={p.name} />
                 {p.name}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span
+                className="block truncate text-xs text-muted-foreground"
+                title={
+                  p.description || t('list.rules', { count: allow + deny })
+                }
+              >
                 {p.description || t('list.rules', { count: allow + deny })}
               </span>
             </button>

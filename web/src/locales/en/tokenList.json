@@ -36,7 +36,9 @@
   "empty": {
     "title": "No tokens match",
     "body": "Change the search or filters to see more.",
-    "reset": "Clear filters"
+    "reset": "Clear filters",
+    "firstTitle": "No API tokens yet",
+    "firstBody": "Create a scoped token to use the CLI, CI or an MCP integration."
   },
   "columns": {
     "select": "Select",

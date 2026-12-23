@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EngineMark } from '@/components/EngineMark'
-import { MetricChartCard } from '@/components/MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from '@/components/LazyMetricChartCard'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { chartSeries } from '@/lib/chartPalette'
 import { growthMovers, growthRows } from '@/lib/databaseGrowth'
@@ -11,6 +11,7 @@ import {
   useDatabaseGrowth,
   type GrowthRange,
 } from '../../../queries/databaseGrowth'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
 const TOP_MOVERS = 5
@@ -86,7 +87,11 @@ export function DatabaseGrowthCard({
               key={m.key}
               className="flex items-center justify-between gap-3 px-3 py-1.5"
             >
-              <span className="min-w-0 truncate font-mono">{m.key}</span>
+              <TruncatedText
+                as="span"
+                text={m.key}
+                className="min-w-0 truncate font-mono"
+              />
               <span className="shrink-0 tabular-nums text-muted-foreground">
                 {formatMetricValue('bytes', m.latest)}
                 {' / '}

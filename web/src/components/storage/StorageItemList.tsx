@@ -28,6 +28,7 @@ import {
   type StorageItemRow,
 } from './itemRows'
 import { parseFilter } from './storageTabs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface StorageItemListProps {
   node: string
@@ -336,8 +337,8 @@ export function StorageItemList({
                           'min-w-0 truncate text-sm',
                           row.mono && 'font-mono text-xs',
                         )}
-                        title={row.name}
                       >
+                        <ClipReveal text={row.name} />
                         {row.kind === 'buildCache'
                           ? t('kindOne.buildCache')
                           : row.name}

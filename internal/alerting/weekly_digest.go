@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"log/slog"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -36,6 +37,27 @@ type WeeklyFacts struct {
 	CostUSD      float64
 	CostApps     int
 	CostUnpriced int
+	Servers      int
+	ServersDown  []string
+	// MovesKnown and DrillsKnown separate "none this week" from "not read".
+	MovesKnown   bool
+	MovesOK      int
+	MovesFailed  int
+	MovesRunning int
+	DrillsKnown  bool
+	DrillsPassed int
+	// DrillsFailed names each resource whose restore drill failed.
+	DrillsFailed []string
+}
+
+// MoveSource reads app and database moves between servers, newest first.
+type MoveSource interface {
+	ListNodeMoves(ctx context.Context, f store.NodeMoveFilter) ([]store.NodeMove, error)
+}
+
+// DrillSource reads restore drills, newest first.
+type DrillSource interface {
+	ListBackupDrills(ctx context.Context, serviceName, volumeName, databaseName string, limit int) ([]store.BackupDrill, error)
 }
 
 // DriftSource reads the latest drift check of each stack.
@@ -65,6 +87,8 @@ type WeeklySources struct {
 	// Advisor returns the right-sizing finding count and reclaimable MiB; nil or ok=false leaves the section out.
 	Advisor func(ctx context.Context) (findings int, reclaimMB int64, ok bool)
 	Drift   DriftSource
+	Moves   MoveSource
+	Drills  DrillSource
 	// Price returns the monthly USD of declared limits under CostLabel; nil leaves the cost section out.
 	Price     func(app string, nanoCPUs, memoryBytes int64) float64
 	CostLabel string
@@ -155,16 +179,17 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		}
 		sort.Slice(f.CertsExpiring, func(i, j int) bool { return f.CertsExpiring[i].Count < f.CertsExpiring[j].Count })
 	}
-	if src.Nodes != nil && src.Metrics != nil {
-		nodes, err := src.Nodes.ListNodes(ctx)
-		if err != nil {
-			logger.Warn("weekly digest: list nodes failed", slog.String("error", err.Error()))
+	if src.Nodes != nil {
+		addDigestServers(ctx, &f, src, now, logger)
+	}
+	if src.Moves != nil {
+		if err := addDigestMoves(ctx, &f, src.Moves); err != nil {
+			logger.Warn("weekly digest: list moves failed", slog.String("error", err.Error()))
 		}
-		for _, n := range nodes {
-			pct, have, _ := evaluateNodeDiskSpaceForNode(ctx, src.Metrics, "weekly-digest", n, 101, now.Add(-diskSpaceLookback), now, logger)
-			if have && pct > f.DiskWorstPercent {
-				f.DiskWorstPercent, f.DiskWorstNode = pct, n.ID
-			}
+	}
+	if src.Drills != nil {
+		if err := addDigestDrills(ctx, &f, src.Drills); err != nil {
+			logger.Warn("weekly digest: list restore drills failed", slog.String("error", err.Error()))
 		}
 	}
 	if src.Advisor != nil {
@@ -178,6 +203,85 @@ func CollectWeeklyFacts(ctx context.Context, src WeeklySources, now time.Time) W
 		}
 	}
 	return f
+}
+
+func addDigestServers(ctx context.Context, f *WeeklyFacts, src WeeklySources, now time.Time, logger *slog.Logger) {
+	nodes, err := src.Nodes.ListNodes(ctx)
+	if err != nil {
+		logger.Warn("weekly digest: list nodes failed", slog.String("error", err.Error()))
+		return
+	}
+	f.Servers = len(nodes)
+	for _, n := range nodes {
+		name := n.Name
+		if name == "" {
+			name = n.ID
+		}
+		if n.Status == store.NodeStatusOffline {
+			f.ServersDown = append(f.ServersDown, name)
+		}
+		if src.Metrics == nil {
+			continue
+		}
+		pct, have, _ := evaluateNodeDiskSpaceForNode(ctx, src.Metrics, "weekly-digest", n, 101, now.Add(-diskSpaceLookback), now, logger)
+		if have && pct > f.DiskWorstPercent {
+			f.DiskWorstPercent, f.DiskWorstNode = pct, name
+		}
+	}
+	sort.Strings(f.ServersDown)
+}
+
+// inWeek keeps rows with an unreadable timestamp out of the counts.
+func inWeek(startedAt string, since time.Time) bool {
+	at, err := time.Parse(time.RFC3339, startedAt)
+	return err == nil && !at.Before(since)
+}
+
+func addDigestMoves(ctx context.Context, f *WeeklyFacts, src MoveSource) error {
+	moves, err := src.ListNodeMoves(ctx, store.NodeMoveFilter{})
+	if err != nil {
+		return err
+	}
+	f.MovesKnown = true
+	for _, m := range moves {
+		if !inWeek(m.StartedAt, f.Since) {
+			continue
+		}
+		switch m.Status {
+		case store.NodeMoveStatusSucceeded:
+			f.MovesOK++
+		case store.NodeMoveStatusFailed, store.NodeMoveStatusRolledBack:
+			f.MovesFailed++
+		case store.NodeMoveStatusRunning:
+			f.MovesRunning++
+		}
+	}
+	return nil
+}
+
+func addDigestDrills(ctx context.Context, f *WeeklyFacts, src DrillSource) error {
+	drills, err := src.ListBackupDrills(ctx, "", "", "", math.MaxInt32)
+	if err != nil {
+		return err
+	}
+	f.DrillsKnown = true
+	for _, d := range drills {
+		if !inWeek(d.StartedAt, f.Since) {
+			continue
+		}
+		switch d.Status {
+		case store.DrillStatusPassed:
+			f.DrillsPassed++
+		case store.DrillStatusFailed:
+			name := d.DatabaseName
+			if name == "" {
+				name = d.ServiceName + "/" + d.VolumeName
+			}
+			f.DrillsFailed = append(f.DrillsFailed, name)
+		}
+	}
+	sort.Strings(f.DrillsFailed)
+	return nil
 }
 
 // addDigestCost prices declared limits with the injected rate card.
@@ -232,6 +336,29 @@ func RenderWeeklyDigest(f WeeklyFacts) (subject, text, htmlBody string) {
 		fmt.Sprintf("Apps: %d", f.Apps),
 		fmt.Sprintf("Deploys: %d (%d failed)", f.Deploys, f.DeploysFailed),
 		fmt.Sprintf("Backups: %d succeeded, %d failed", f.BackupsOK, f.BackupsFailed),
+	}
+	switch {
+	case f.Servers == 0:
+	case len(f.ServersDown) == 0:
+		lines = append(lines, fmt.Sprintf("Servers: %d, none offline", f.Servers))
+	default:
+		lines = append(lines, fmt.Sprintf("Servers: %d, %d offline: %s", f.Servers, len(f.ServersDown), strings.Join(f.ServersDown, ", ")))
+	}
+	switch {
+	case !f.MovesKnown:
+	case f.MovesOK+f.MovesFailed+f.MovesRunning == 0:
+		lines = append(lines, "Moves between servers: none")
+	default:
+		lines = append(lines, fmt.Sprintf("Moves between servers: %d succeeded, %d failed, %d still running", f.MovesOK, f.MovesFailed, f.MovesRunning))
+	}
+	switch {
+	case !f.DrillsKnown:
+	case f.DrillsPassed == 0 && len(f.DrillsFailed) == 0:
+		lines = append(lines, "Restore proof: no restore drill finished this week")
+	case len(f.DrillsFailed) == 0:
+		lines = append(lines, fmt.Sprintf("Restore proof: %d drills passed, none failed", f.DrillsPassed))
+	default:
+		lines = append(lines, fmt.Sprintf("Restore proof: %d drills passed, %d failed: %s", f.DrillsPassed, len(f.DrillsFailed), strings.Join(f.DrillsFailed, ", ")))
 	}
 	if f.DiskWorstNode != "" {
 		lines = append(lines, fmt.Sprintf("Disk: highest use %.0f%% on %s", f.DiskWorstPercent, f.DiskWorstNode))

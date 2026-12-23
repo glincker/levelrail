@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/egressdeny"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/registrypin"
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -28,7 +29,7 @@ import (
 // or unreachable apk mirror can never hang egress setup (or, observed
 // once in real testing, the app container's own networking) the way an
 // `apk add` on every sidecar (re)creation could.
-const egressImage = "nicolaka/netshoot:v0.16"
+var egressImage = registrypin.Netshoot
 
 // egressSidecarSuffix names the egress sidecar container derived from
 // its app container's own name: "<target>-egress". Deliberately a

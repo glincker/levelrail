@@ -10,6 +10,7 @@ package ingress
 // either kind, needs on top of that.
 
 import (
+	"cmp"
 	"fmt"
 	"log/slog"
 	"net"
@@ -381,6 +382,9 @@ type RoutesOptions struct {
 	// redirect every routed host to https. Off keeps the port unbound
 	// outside ACME challenges (non-root dev runs cannot bind port 80).
 	HTTPRedirect bool
+	// PublicHTTPSPort is the port redirects send visitors to; 0 means ListenAddr's
+	// port. Set 443 when a router or NAS forwards 443 to a custom port.
+	PublicHTTPSPort int
 	// FallbackCertLifetime is how long the internal fallback certificate
 	// served while public ACME issuance fails lives, so the public CA is
 	// retried on that cadence. Empty keeps Caddy's default (12h).
@@ -467,7 +471,7 @@ type RoutesOptions struct {
 	DNSProvider DNS01Provider
 	// DNS01AllHosts makes DNS-01 the challenge for every host, not only
 	// wildcards, so servers behind CGNAT or a closed port 80 can still
-	// issue. It needs DNSProvider; without one the build fails closed.
+	// issue. Ignored without a DNSProvider, so routing never depends on it.
 	DNS01AllHosts bool
 	// DNS01Hosts are single hosts that use DNS-01 while every other host
 	// keeps its own challenge. Ignored when no DNSProvider is set.
@@ -703,6 +707,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if len(r.Hosts) == 0 || r.Dial == "" {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d needs hosts and a dial", i)
 		}
+		if opts.RequestStats {
+			stats := opts.requestStatsHandler(r.Hosts[0])
+			stats.Gated, stats.Wake = true, true
+			r.stats = &stats
+		}
 		handle, err := r.handlers()
 		if err != nil {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d: %w", i, err)
@@ -781,7 +790,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	}
 	if opts.Inherited.Active() {
 		if opts.Inherited.HTTP != 0 {
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = opts.Inherited.redirectServer(opts.HTTPRedirect, tlsHosts, opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = opts.Inherited.redirectServer(opts.HTTPRedirect, tlsHosts, opts.PublicHTTPSPort, opts.Hardening)
 		}
 		cfg.ownedPorts = []int{opts.Inherited.HTTPSPort, opts.Inherited.HTTPPort}
 	}
@@ -816,7 +825,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			if port == 0 {
 				port = 80
 			}
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, cmp.Or(opts.PublicHTTPSPort, listenPort(opts.ListenAddr)), opts.Hardening)
 		}
 		if opts.Hardening != nil {
 			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()
@@ -831,11 +840,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		wildcardHosts, regularHosts := splitWildcardHosts(subjects)
 		switch {
 		case opts.ACMEEnabled:
-			tlsApp, err := acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
-			if err != nil {
-				return nil, err
-			}
-			cfg.Apps.TLS = tlsApp
+			cfg.Apps.TLS = acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
 			cfg.Apps.PKI = newInternalPKIApp()
 			cfg.Apps.ACMEEvents = &ACMEEventsApp{}
 			cfg.Logging = newACMELogTap()

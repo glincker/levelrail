@@ -9,7 +9,7 @@ import {
   type UseFormSetValue,
   type UseFormWatch,
 } from 'react-hook-form'
-import { LoaderGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -32,6 +32,7 @@ import { DetectionStatus } from './DetectionStatus'
 import type { FormInput, FormOutput } from '../lib/createAppFromGit'
 import { RegistryImagePicker } from './RegistryImagePicker'
 import { BuildArgsFields } from './GitBuildArgsFields'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // GitBuildSourceFields is CreateAppFromGitFields' git-source input
 // group: repository URL, a branch picker, the build pack choice, a
@@ -157,7 +158,7 @@ export function GitBuildSourceFields({
                 }}
               >
                 {branchesQuery.isFetching ? (
-                  <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                  <LevelrailLoader size="row" decorative />
                 ) : null}
                 {t('sourceFields.loadBranches')}
               </Button>

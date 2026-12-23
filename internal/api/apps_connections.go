@@ -107,7 +107,9 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 		}
 		maps.Copy(existing, owned)
 		envVar = database.ConventionalEnvVar(desiredDB.Engine, field)
-		if external || envVar == "" || existing[envVar] {
+		// The same link under the same name is a repeat, such as the API key added with the URL.
+		prev := svc.DatabaseEnv[envVar]
+		if external || envVar == "" || (existing[envVar] && (field != "password" || prev.Database != req.Database || prev.Field != field)) {
 			envVar = defaultConnectionEnvVar(req.Database, field, existing)
 		}
 	}
@@ -122,6 +124,15 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 	} else if err != nil {
 		rt.internalError(w, "api: create app connection failed", err, slog.String("name", name))
 		return
+	}
+
+	if !external {
+		if ok, err := rt.connectSearchAPIKey(w, r, name, req.Database, desiredDB.Engine, field); err != nil {
+			rt.internalError(w, "api: create app connection: link api key failed", err, slog.String("name", name))
+			return
+		} else if !ok {
+			return
+		}
 	}
 
 	rt.nudgeReconciler()
@@ -191,15 +202,23 @@ func (rt *Router) handleListAppConnections(w http.ResponseWriter, r *http.Reques
 
 // Resolves Host and MeshDNS the same way the application controller does at deploy time.
 func (rt *Router) toAppConnectionResource(envVar string, ref store.DatabaseEnvRef, desiredDB *store.DesiredDatabase, appNodeID string) appConnectionResource {
+	sameNode := application.SameNode(appNodeID, desiredDB.NodeID, rt.localNodeID)
 	host := application.DatabaseHost(ref.Database, rt.meshZone)
+	// With mesh databases on, the controller picks the host by placement, not by container DNS.
+	if rt.meshDatabaseZone != "" {
+		host = application.DatabaseHost(ref.Database, rt.meshDatabaseZone)
+		if sameNode {
+			host = database.ContainerName(ref.Database)
+		}
+	}
 	return appConnectionResource{
 		EnvVar:       envVar,
 		DatabaseName: ref.Database,
 		Field:        ref.Field,
 		Host:         host,
-		MeshDNS:      rt.meshZone != "",
+		MeshDNS:      host != database.ContainerName(ref.Database),
 		NodeID:       desiredDB.NodeID,
-		CrossNode:    desiredDB.NodeID != appNodeID,
+		CrossNode:    !sameNode,
 	}
 }
 

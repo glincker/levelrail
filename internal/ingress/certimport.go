@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"github.com/caddyserver/caddy/v2"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // certImportRoots are the certmagic storage prefixes worth carrying over:
@@ -52,6 +54,12 @@ func ImportFileCerts(ctx context.Context, certStore CertStore, dir string, logge
 			}
 			if saveErr := certStore.SaveCertStorageValue(ctx, key, data); saveErr != nil {
 				return fmt.Errorf("save %q: %w", key, saveErr)
+			}
+			if strings.HasSuffix(key, ".crt") {
+				// Without this the import time would pass for the last renewal.
+				if markErr := certStore.SaveCertStorageValue(ctx, store.CertIssuedMarkerKey(key), []byte(store.CertImportedMarker)); markErr != nil {
+					return fmt.Errorf("mark %q: %w", key, markErr)
+				}
 			}
 			imported++
 			return nil

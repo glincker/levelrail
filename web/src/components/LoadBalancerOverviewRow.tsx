@@ -12,6 +12,7 @@ import {
   type LoadBalancerOverviewState,
   type LoadBalancerSummary,
 } from '../queries/loadBalancers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const LB_LIST_GRID =
   'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] items-center gap-3'
@@ -90,9 +91,11 @@ export function LoadBalancerOverviewRow({
       >
         {item.app}
       </Link>
-      <span className="truncate font-mono text-xs text-muted-foreground">
-        {item.algorithm}
-      </span>
+      <TruncatedText
+        as="span"
+        text={item.algorithm}
+        className="truncate font-mono text-xs text-muted-foreground"
+      />
       <span>
         <StatusBadge
           variant={meta.variant}

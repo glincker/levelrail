@@ -59,6 +59,33 @@ build_next() {
 	echo "dev-local: built in ${SECONDS}s"
 }
 
+# prepare_dev_egress builds the plugin egress sidecar image from this checkout so cloud
+# provider plugins can run under strict proxy egress. It is tagged by binary hash and
+# only rebuilt when the binary changes. On macOS the policy channel also moves to docker exec
+# because Docker Desktop cannot carry a unix socket through a bind mount.
+egress_image="${APP_PLUGIN_EGRESS_IMAGE:-}"
+egress_control=""
+rpc_control=""
+prepare_dev_egress() {
+	[ -z "$egress_image" ] || return 0
+	command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 || return 0
+	local arch bin tag edir="$dir/egress-dev"
+	arch="$(docker version --format '{{.Server.Arch}}' 2>/dev/null)"
+	case "$arch" in aarch64) arch=arm64 ;; x86_64) arch=amd64 ;; esac
+	[ -n "$arch" ] || return 0
+	mkdir -p "$edir"
+	bin="$edir/levelrail-linux"
+	(cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -buildvcs=false -ldflags "-s -w" -o "$bin" ./cmd/levelrail) || { echo "dev-local: egress image build skipped (go build failed)" >&2; return 0; }
+	tag="levelrail-dev-egress:$(shasum -a 256 "$bin" | cut -c1-12)"
+	if ! docker image inspect "$tag" >/dev/null 2>&1; then
+		printf 'FROM scratch\nCOPY levelrail-linux /app/levelrail\nENTRYPOINT ["/app/levelrail"]\n' >"$edir/Dockerfile"
+		docker build -q -t "$tag" "$edir" >/dev/null || { echo "dev-local: egress image build skipped (docker build failed)" >&2; return 0; }
+	fi
+	egress_image="$tag"
+	[ "$(uname -s)" != "Darwin" ] || { egress_control="exec"; rpc_control="exec"; }
+	echo "dev-local: plugin egress sidecar image $tag${egress_control:+ (policy channel via docker exec on macOS)}"
+}
+
 # rotate_dev_login_token writes a fresh dev-login token (mode 0600, outside the repo) on every API start.
 rotate_dev_login_token() {
 	local f="$dir/dev-login-token"
@@ -81,6 +108,7 @@ start_api() {
 		APP_DEV_MODE=1 APP_MAIL_DEMO="${LOCAL_MAIL_DEMO:-1}" APP_DEV_FIXTURES_FILE="$repo_root/test/fixtures/dev-fixtures.yml" \
 		APP_DATA_DIR="$dir/data" APP_HTTP_ADDR="127.0.0.1:$api_port" APP_AGENT_ADDR="127.0.0.1:0" \
 		APP_INGRESS_HTTP_ADDR="127.0.0.1:0" APP_INGRESS_HTTPS_ADDR="127.0.0.1:0" \
+		APP_PLUGIN_EGRESS_IMAGE="$egress_image" APP_PLUGIN_EGRESS_CONTROL="$egress_control" APP_PLUGIN_RPC_CONTROL="$rpc_control" \
 		APP_PUBLIC_HOST="${LOCAL_PUBLIC_HOST:-localhost}" APP_DEV_LOGIN_TOKEN="$(dev_login_token)" \
 		nohup "$dir/levelrail" >"$dir/server.log" 2>&1 &)
 }
@@ -97,6 +125,7 @@ wait_api() {
 # bring_up swaps the built binary into place and starts the API and the web dev server.
 bring_up() {
 	mv "$dir/levelrail.next" "$dir/levelrail"
+	prepare_dev_egress
 	start_api
 	if [ -z "$(listening "$web_port")" ]; then
 		(cd "$repo_root/web" && LOCAL_API_PORT="$api_port" nohup npx vite --host 127.0.0.1 --port "$web_port" >"$dir/vite.log" 2>&1 &)

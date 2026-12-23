@@ -15,6 +15,7 @@ import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
 import { pollMs } from '@/lib/pollTier'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MAX_SHOWN = 3
 const TICK_MS = 30_000
@@ -61,20 +62,34 @@ function DomainRow({
         })
       : t('domainBanner.noEnd')
   const long = overdueSeconds > 0 && (elapsed ?? 0) > overdueSeconds
+  const line = [
+    enforced ? t('domainBanner.body') : t('domainBanner.bodyNotEnforced'),
+    detail && elapsed !== null
+      ? t('domainBanner.elapsed', { time: formatElapsed(elapsed) })
+      : null,
+    detail ? endNote : null,
+    detail && long ? t('domainBanner.long') : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <Banner
       variant="warning"
+      // Narrow screens drop the actions under the text so words are never cut.
+      className="max-sm:flex-wrap max-sm:*:last:w-full max-sm:*:last:pl-9"
       title={
-        enforced
-          ? t('domainBanner.title', { domain })
-          : t('domainBanner.titleNotEnforced', { domain })
+        <span className="block wrap-break-word">
+          {enforced
+            ? t('domainBanner.title', { domain })
+            : t('domainBanner.titleNotEnforced', { domain })}
+        </span>
       }
       action={
         <div className="flex items-center gap-2">
           <Button
             size="sm"
             variant="ghost"
-            className="text-muted-foreground"
+            className="text-muted-foreground max-sm:min-h-8"
             render={<Link to="/apps/$name/domains" params={{ name: app }} />}
           >
             {t('domainBanner.manage')}
@@ -82,6 +97,7 @@ function DomainRow({
           <Button
             size="sm"
             variant="outline"
+            className="max-sm:min-h-8"
             disabled={clear.isPending}
             onClick={() => {
               clear.mutate(undefined, {
@@ -105,18 +121,10 @@ function DomainRow({
         </div>
       }
     >
-      <p>
-        {enforced ? t('domainBanner.body') : t('domainBanner.bodyNotEnforced')}
+      <p className="sm:truncate">
+        <ClipReveal text={line} />
+        {line}
       </p>
-      {detail ? (
-        <p className="mt-1 text-xs">
-          {elapsed !== null
-            ? t('domainBanner.elapsed', { time: formatElapsed(elapsed) })
-            : null}{' '}
-          {endNote}
-          {long ? ` ${t('domainBanner.long')}` : ''}
-        </p>
-      ) : null}
     </Banner>
   )
 }
@@ -138,7 +146,7 @@ export function DomainMaintenanceBanner() {
   const now = useNow()
   if (active.length === 0) return null
   return (
-    <div className="flex flex-col gap-2 px-4 pt-2 md:px-6">
+    <div className="flex flex-col gap-1 px-4 py-1 md:px-6">
       {active.slice(0, MAX_SHOWN).map((d) => (
         <DomainRow
           key={d.domain}

@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import { DomainCheckPanel, type DomainCheckPanelData } from './DomainDnsCheck'
 import domainsEn from '../locales/en/domains.json'
+import domainProxyEn from '../locales/en/domainProxy.json'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -31,7 +32,7 @@ void testI18n.use(initReactI18next).init({
   fallbackLng: 'en',
   ns: ['domains'],
   defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
+  resources: { en: { domains: domainsEn, domainProxy: domainProxyEn } },
   interpolation: { escapeValue: false },
 })
 

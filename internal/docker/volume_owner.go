@@ -14,6 +14,8 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/filters"
 	"github.com/docker/docker/api/types/mount"
+
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // A new named volume mounted at a path the image does not contain is created
@@ -281,7 +283,7 @@ func (c *Client) volumeRoot(ctx context.Context, containerID, dir string) (*tar.
 
 // chownHelperImage is the throwaway image that runs chown against the volume:
 // the app's own image may be distroless or run as a user that cannot chown.
-const chownHelperImage = "alpine:3.20"
+var chownHelperImage = registrypin.Alpine
 
 func (c *Client) chownVolume(ctx context.Context, volumeName string, uid, gid int) error {
 	if err := c.ensureImage(ctx, chownHelperImage, nil, false, nil); err != nil {

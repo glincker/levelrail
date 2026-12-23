@@ -167,13 +167,19 @@
   },
   "servers": {
     "title": "Servers",
-    "description": "Each server's monthly price shared out by what its apps use. Servers without a price are left out.",
+    "description": "Месячная цена каждого сервера по облакам и регионам, распределённая по потреблению приложений. Серверы без известной цены показаны отдельно и не учитываются.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
-    "idle": "Idle"
+    "idle": "Idle",
+    "unknownTitle": "Цена неизвестна",
+    "unknownPrice": "Неизвестно",
+    "otherCurrency": "У провайдера {{amount}}, в другой валюте",
+    "total": "Итого за месяц по серверам с ценой",
+    "noCloud": "Облако не указано",
+    "noRegion": "Регион не указан"
   },
   "monthly": {
     "title": "Monthly by project",

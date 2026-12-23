@@ -149,6 +149,11 @@ const (
 	ConnectionRefCloud         = "cloud:"
 	ConnectionRefEventWebhook  = "webhook:event:"
 	ConnectionRefStatusWebhook = "webhook:status:"
+	ConnectionRefNodeProvider  = "nodeprovider:"
+	ConnectionRefCloudAccount  = "cloudaccount:"
+	ConnectionRefBackupTarget  = "backup:"
+	// ConnectionRefCloudflareHub is a whole ref: there is only one hub row.
+	ConnectionRefCloudflareHub = "cfhub:cloudflare"
 )
 
 type connExecer interface {

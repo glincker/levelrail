@@ -1,16 +1,16 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { CloudGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { PageBanner } from '../../components/PageBanner'
-import { LazyCloudProvidersDiagram } from '../../components/banners/LazyPass3Diagrams'
+import { ProviderPicker } from '../../components/nodeProviders/ProviderPicker'
+import { TabPageHeader } from '@/components/ui/tab-page-header'
 import { pickStringSearch } from '../../lib/urlDialog'
 import { isProviderConnected } from '../../lib/providerConnectionState'
 import {
   nodeProviderListQueryOptions,
   useNodeProviders,
 } from '../../queries/nodeProvision'
-import { CloudProvidersBreadcrumb } from '../../components/cloudProvider/CloudProvidersBreadcrumb'
+import { PluginProviderTiles } from '../../components/nodeProviders/PluginProviderTiles'
 import { NodeProviderCredentialsCard } from '../../components/NodeProviderCredentialsCard'
 import {
   SettingsCardSkeleton,
@@ -50,29 +50,39 @@ function NodeProvidersSettingsSkeleton() {
 
 function NodeProvidersSettingsPage() {
   const { t } = useTranslation('settings')
+  const navigate = useNavigate()
   const providers = useNodeProviders().data
-  const connected = providers?.some(isProviderConnected) ?? false
-  const size = connected ? 'compact' : 'hero'
+  const connect = (provider: string) => {
+    void navigate({
+      to: '/settings/node-providers',
+      search: { connect: provider },
+    })
+  }
+  const noneConnected = providers ? !providers.some(isProviderConnected) : false
 
   return (
     <PageTemplate
       title={t('nodeProvidersPage.title')}
       banner={
-        <PageBanner
+        <TabPageHeader
           icon={<CloudGlassIcon size="1.4em" />}
-          titleKey="settings:nodeProvidersPage.title"
-          descriptionKey={
-            connected
-              ? 'settings:nodeProvidersPage.description'
-              : 'settings:nodeProvidersPage.banner.description'
+          title={t('nodeProvidersPage.title')}
+          description={t('nodeProvidersPage.description')}
+          actions={
+            <ProviderPicker
+              providers={providers}
+              label={t('nodeProvidersPage.connectCloud')}
+              variant={providers && !noneConnected ? 'default' : 'outline'}
+              onPick={connect}
+            />
           }
-          illustration={<LazyCloudProvidersDiagram size={size} />}
-          size={size}
         />
       }
     >
-      <CloudProvidersBreadcrumb />
-      <NodeProviderCredentialsCard />
+      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+        <NodeProviderCredentialsCard onConnect={connect} />
+        <PluginProviderTiles />
+      </div>
     </PageTemplate>
   )
 }

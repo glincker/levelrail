@@ -87,10 +87,10 @@ else
   [ -n "$tarball" ] || { echo "fetch-engine: npm pack produced no tarball for ${pkg}@${version}" >&2; exit 1; }
 fi
 
-# The tarball may hold only the binary, its signature, LICENSE and package.json.
+# The tarball may hold only the binary, its signature, LICENSE, README.md and package.json.
 # List once: piping tar into grep -q fails under pipefail when grep exits early.
 list="$(tar -tzf "$tarball")" || { echo "fetch-engine: cannot read ${pkg}@${version}" >&2; exit 1; }
-bad="$(grep -vxE "package/(${src//./\\.}|${src//./\\.}\\.sig|LICENSE|package\\.json)" <<<"$list" | grep -vxE 'package/bin/?|package/' || true)"
+bad="$(grep -vxE "package/(${src//./\\.}|${src//./\\.}\\.sig|LICENSE|README\\.md|package\\.json)" <<<"$list" | grep -vxE 'package/bin/?|package/' || true)"
 [ -z "$bad" ] || { echo "fetch-engine: unexpected files in ${pkg}@${version}" >&2; exit 1; }
 for f in "$src" "$src.sig"; do
   grep -qx "package/$f" <<<"$list" || { echo "fetch-engine: missing ${f} in ${pkg}@${version}" >&2; exit 1; }

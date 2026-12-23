@@ -30,6 +30,7 @@ import { databaseKeys } from '../queries/databases'
 import { backupHistoryKeys } from '../queries/backupHistory'
 import { postDatabasesBulk } from '../queries/databasesBulk'
 import type { DatabaseListEntry } from '../types/databaseDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_STYLE: Record<ItemStatus, string> = {
   planned: 'text-foreground',
@@ -47,16 +48,24 @@ function ResultList({ results }: { results: ItemResult[] }) {
     <ul className="max-h-64 divide-y divide-border overflow-auto rounded-md border border-border text-sm">
       {results.map((r) => (
         <li key={r.name} className="flex items-baseline gap-2 px-3 py-1.5">
-          <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+          <TruncatedText
+            as="span"
+            text={r.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <span className={STATUS_STYLE[r.status]}>
             {t(`bulk.result.${r.status}`)}
           </span>
           {r.reason ? (
-            <span className="max-w-[45%] truncate text-xs text-muted-foreground">
-              {r.status === 'skipped'
-                ? t(`bulk.skip.${r.reason as SkipReason}`)
-                : r.reason}
-            </span>
+            <TruncatedText
+              as="span"
+              text={
+                r.status === 'skipped'
+                  ? t(`bulk.skip.${r.reason as SkipReason}`)
+                  : r.reason
+              }
+              className="max-w-[45%] truncate text-xs text-muted-foreground"
+            />
           ) : null}
         </li>
       ))}
@@ -209,7 +218,7 @@ export function DatabasesBulkBar({
           role="region"
           aria-label={t('bulk.region')}
           data-dock-avoid=""
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 glass glass-thick rounded-xl px-3 py-2"
+          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
         >
           <span className="text-sm font-medium" aria-hidden="true">
             {t('bulk.selected', { count })}

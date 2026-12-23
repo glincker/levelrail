@@ -247,7 +247,8 @@ func TestStaticPreview_GateCreatesRowAndFailsClosed(t *testing.T) {
 	}
 	s := store.PreviewAppSettings{GateBasicAuth: true, GateUsername: "reviewer"}
 
-	// No stored password: the gate cannot be created, so the preview must not publish.
+	// No master key: the gate cannot be created, so the preview must not publish.
+	rt.secrets = nil
 	notes, err := rt.finishStaticPreviewExposure(ctx, "web", "web-pr-42", domain, s)
 	if err == nil {
 		t.Fatalf("notes = %v, err nil; want an error when the gate cannot be created", notes)
@@ -256,6 +257,7 @@ func TestStaticPreview_GateCreatesRowAndFailsClosed(t *testing.T) {
 		t.Fatal("gate row exists after a failed gate creation")
 	}
 
+	rt.secrets = mgr
 	if err := mgr.SetValue(ctx, previewGateSecretPrefix+"web", previewGateSecretKey, "pw-for-test"); err != nil {
 		t.Fatalf("store gate password: %v", err)
 	}

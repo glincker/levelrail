@@ -17,6 +17,7 @@ import {
   useSetDefaultAlertEnabled,
   type DefaultAlert,
 } from '../queries/alertDefaults'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEVERITY_VARIANT: Record<string, 'info' | 'warning' | 'destructive'> = {
   info: 'info',
@@ -163,7 +164,11 @@ export function AlertDefaultsPanel() {
               className="flex items-center justify-between gap-3 p-3"
             >
               <div className="min-w-0 space-y-1">
-                <p className="truncate text-sm font-medium">{a.name}</p>
+                <TruncatedText
+                  as="p"
+                  text={a.name}
+                  className="truncate text-sm font-medium"
+                />
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <Badge variant={SEVERITY_VARIANT[a.severity] ?? 'outline'}>
                     {severityLabel(a.severity)}

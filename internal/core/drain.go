@@ -16,6 +16,10 @@ import (
 // returns an error wrapping ErrPaused, and a target that is not an eligible candidate is refused.
 func PlanDrain(ctx context.Context, kind, name string, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
 	// ref: 6f3cc0d572d4
+	return onRunnable(cands, req, func(cs []placement.Candidate) (placement.Decision, error) { return planDrain(ctx, kind, name, cs, req) })
+}
+
+func planDrain(ctx context.Context, kind, name string, cands []placement.Candidate, req placement.Request) (placement.Decision, error) {
 	plan, err := Get().Failover.PlanDrain(ctx, api.DrainRequest{NodeID: req.Exclude, Items: []api.DrainItem{adapt.DrainItem(kind, name, cands, req)}})
 	paused := fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)
 	if err != nil || len(plan.Steps) != 1 {
@@ -37,6 +41,15 @@ func PlanDrain(ctx context.Context, kind, name string, cands []placement.Candida
 // its databases when that node fits, otherwise the spread choice. followed reports the first case.
 // The server validates the answer, so a decider cannot name a node outside the candidates.
 func PickTarget(ctx context.Context, kind, name, from string, cands []placement.Candidate, req placement.Request, dbNodes []string) (d placement.Decision, followed bool, err error) {
+	d, err = onRunnable(cands, req, func(cs []placement.Candidate) (placement.Decision, error) {
+		var derr error
+		d, followed, derr = pickTarget(ctx, kind, name, from, cs, req, dbNodes)
+		return d, derr
+	})
+	return d, followed && err == nil, err
+}
+
+func pickTarget(ctx context.Context, kind, name, from string, cands []placement.Candidate, req placement.Request, dbNodes []string) (d placement.Decision, followed bool, err error) {
 	t, derr := Get().Failover.PickTarget(ctx, adapt.TargetRequest(kind, name, from, cands, req, dbNodes))
 	if derr != nil {
 		return placement.Decision{}, false, fmt.Errorf("%w: %w", placement.ErrNoEligibleNode, ErrPaused)

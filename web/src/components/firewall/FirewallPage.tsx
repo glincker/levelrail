@@ -17,7 +17,7 @@ export type FirewallTab = 'overview' | 'traffic' | 'rules' | 'ports' | 'audit'
 const RANGES: FwRange[] = ['1h', '6h', '24h']
 
 const TAB_CLASS =
-  'relative -mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:border-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground'
+  'relative -mb-px rounded-t-md border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=page]:border-state-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground'
 
 /** FirewallPage is the shared shell of the four firewall views: hero, tab links, host scope and time range. */
 export function FirewallPage({
@@ -138,7 +138,7 @@ export function FirewallPage({
         />
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-tone-info-soft px-3 py-2 text-sm">
         <span>{t('page.hostPointer')}</span>
         <Link
           to="/settings/firewall"

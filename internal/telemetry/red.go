@@ -20,6 +20,8 @@ const (
 	MetricHTTPUpstreamErrors = "http_upstream_errors"
 	MetricHTTPBytesIn        = "http_bytes_in"
 	MetricHTTPBytesOut       = "http_bytes_out"
+	// MetricHTTPWaking counts answers given while the app was waking; they never reach the status counters.
+	MetricHTTPWaking = "http_waking"
 
 	metricHTTPShieldPrefix = "http_shield_"
 	metricHTTPAbusePrefix  = "http_abuse_"
@@ -56,9 +58,11 @@ type RequestWindow struct {
 	Status4xx      uint64
 	Status5xx      uint64
 	UpstreamErrors uint64
-	BytesIn        uint64
-	BytesOut       uint64
-	Latency        [LatencyBucketCount]uint64
+	// Waking counts requests answered while the app was waking; they are kept out of every other counter.
+	Waking   uint64
+	BytesIn  uint64
+	BytesOut uint64
+	Latency  [LatencyBucketCount]uint64
 	// Shield counts requests the abuse shield turned away, by reason.
 	Shield [ShieldReasonCount]uint64
 	// Abuse counts the per-app ingress abuse defense decisions.
@@ -93,6 +97,7 @@ func (w RequestWindow) Samples(resourceID string, at time.Time) []Sample {
 	add(MetricHTTPUpstreamErrors, w.UpstreamErrors)
 	add(MetricHTTPBytesIn, w.BytesIn)
 	add(MetricHTTPBytesOut, w.BytesOut)
+	add(MetricHTTPWaking, w.Waking)
 	for i, n := range w.Latency {
 		add(LatencyBucketMetric(i), n)
 	}
@@ -146,6 +151,7 @@ func ShieldMetric(i int) string {
 // Add merges o into w.
 func (w *RequestWindow) Add(o RequestWindow) {
 	w.Requests += o.Requests
+	w.Waking += o.Waking
 	w.Status2xx += o.Status2xx
 	w.Status3xx += o.Status3xx
 	w.Status4xx += o.Status4xx
@@ -234,6 +240,7 @@ type RequestPoint struct {
 	ErrorRate4xx   float64   `json:"error_rate_4xx"`
 	ErrorRate5xx   float64   `json:"error_rate_5xx"`
 	UpstreamErrors float64   `json:"upstream_errors"`
+	Waking         float64   `json:"waking"`
 	P50Ms          float64   `json:"p50_ms"`
 	P95Ms          float64   `json:"p95_ms"`
 	P99Ms          float64   `json:"p99_ms"`
@@ -251,6 +258,12 @@ type MetricsQuerier interface {
 const MinRequestStep = 15 * time.Second
 
 func requestMetricNames() []string {
+	return append(requestMetricNamesLean(), MetricHTTPWaking)
+}
+
+// requestMetricNamesLean omits the waking counter, for callers that never
+// show it, so a per app read costs one query fewer.
+func requestMetricNamesLean() []string {
 	names := []string{
 		MetricHTTPRequests, MetricHTTPResponses4xx, MetricHTTPResponses5xx,
 		MetricHTTPUpstreamErrors, MetricHTTPBytesIn, MetricHTTPBytesOut,

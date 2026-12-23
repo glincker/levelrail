@@ -1,0 +1,133 @@
+{
+  "title": "Requête",
+  "description": "Recherchez dans les journaux, les requêtes d'accès et les résolutions DNS de toutes les apps.",
+  "source": "Source",
+  "run": "Lancer la requête",
+  "loading": "Recherche...",
+  "error": "La requête a échoué. Réessayez.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Accès",
+    "dns": "DNS",
+    "metrics": "Métriques",
+    "traces": "Traces",
+    "changes": "Changements"
+  },
+  "filter": {
+    "text": "Texte à rechercher",
+    "app": "App",
+    "anyApp": "Toute app",
+    "pickApp": "Choisir une app",
+    "level": "Niveau minimal",
+    "anyLevel": "Tout niveau",
+    "status": "Statut",
+    "rcode": "Code de résultat",
+    "anyRcode": "Tout résultat",
+    "since": "Période",
+    "metric": "Métrique"
+  },
+  "placeholder": {
+    "logs": "Rechercher dans les logs de toutes les apps",
+    "access": "Rechercher des chemins de requête",
+    "dns": "Rechercher des noms, p. ex. api.internal"
+  },
+  "level": {
+    "warn": "Avertissements et plus",
+    "error": "Erreurs seulement"
+  },
+  "since": {
+    "15m": "15 dernières minutes",
+    "1h": "Dernière heure",
+    "24h": "24 dernières heures"
+  },
+  "empty": {
+    "title": "Aucun résultat",
+    "body": "Élargissez la période ou assouplissez les filtres."
+  },
+  "idle": {
+    "title": "Lancez une requête",
+    "body": "Choisissez une source, réglez les filtres et appuyez sur Lancer la requête."
+  },
+  "needApp": {
+    "title": "Choisissez une app à interroger",
+    "body": "Accès, métriques, traces et changements sont propres à chaque app. Choisissez-en une ci-dessus pour lancer la requête."
+  },
+  "off": {
+    "dns": {
+      "title": "Le journal des requêtes DNS est désactivé",
+      "body": "Activez-le pour enregistrer les noms que vos apps résolvent. Les réglages de confidentialité s'appliquent toujours.",
+      "action": "Activer le journal DNS"
+    },
+    "enabling": "Activation...",
+    "error": "Activation impossible. Vérifiez vos droits et réessayez.",
+    "traces": {
+      "title": "Le traçage est désactivé pour {{app}}",
+      "body": "Activez le traçage OTLP pour voir les traces de requêtes de cette app.",
+      "action": "Activer le traçage"
+    }
+  },
+  "results": {
+    "logs": "Résultats des logs",
+    "access": "Résultats d'accès",
+    "dns": "Résultats DNS"
+  },
+  "col": {
+    "time": "Heure",
+    "app": "App",
+    "level": "Niveau",
+    "message": "Message",
+    "method": "Méthode",
+    "path": "Chemin",
+    "status": "Statut",
+    "duration": "Durée",
+    "name": "Nom",
+    "type": "Type",
+    "rcode": "Résultat"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Mémoire",
+    "network_rx_bytes": "Réseau entrant",
+    "network_tx_bytes": "Réseau sortant"
+  },
+  "alert": {
+    "create": "Créer une alerte",
+    "noMetric": "Aucune donnée sur cette période pour créer une alerte.",
+    "noLogApp": "Les alertes de logs sont par app. Limitez les résultats à une app pour en créer une.",
+    "logName": "Erreurs dans {{app}}"
+  },
+  "blocks": {
+    "pin": "Ajouter au tableau de bord",
+    "metrics": "Métriques de {{app}}",
+    "traces": "Traces de {{app}}",
+    "changes": "Changements de {{app}}",
+    "changesShort": "changements",
+    "noChanges": "Aucun changement sur cette période.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} erreur",
+    "errors_other": "{{count}} erreurs"
+  },
+  "tray": {
+    "title": "Blocs du tableau de bord",
+    "defaultName": "Blocs de requête",
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Retirer le bloc",
+    "saveTo": "Enregistrer dans",
+    "newDashboard": "Nouveau tableau de bord",
+    "name": "Nom du tableau de bord",
+    "save": "Enregistrer le tableau de bord",
+    "saved": "Enregistré dans vos tableaux de bord.",
+    "error": "Impossible d'enregistrer le tableau de bord. Réessayez.",
+    "view": "Voir le tableau de bord"
+  },
+  "saved": {
+    "title": "Requêtes enregistrées",
+    "none": "Aucune requête enregistrée",
+    "name": "Nom de la requête",
+    "save": "Enregistrer la requête",
+    "delete": "Supprimer la requête enregistrée",
+    "error": "Les requêtes enregistrées ont échoué. Réessayez."
+  }
+}

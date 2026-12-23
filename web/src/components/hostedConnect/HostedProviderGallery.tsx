@@ -5,6 +5,7 @@ import { GENERIC_PROVIDER } from '@/lib/hostedConnect'
 import { ENGINES } from '../connectDatabaseForm'
 import type { ExternalProvider } from '../../types/externalDatabase'
 import { ProviderMark } from './ProviderMark'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Step 1: where the database runs. Picking a tile moves on at once.
 export function HostedProviderGallery({
@@ -44,9 +45,11 @@ export function HostedProviderGallery({
                 <ProviderMark brand={p.brand} label={p.label} />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{p.label}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {p.engines.join(', ')}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={p.engines.join(', ')}
+                    className="block truncate text-xs text-muted-foreground"
+                  />
                 </span>
               </SelectableCard>
             </li>
@@ -67,9 +70,11 @@ export function HostedProviderGallery({
               <span className="block text-sm font-medium">
                 {t('external.hosted.providerOther')}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {ENGINES.join(', ')}
-              </span>
+              <TruncatedText
+                as="span"
+                text={ENGINES.join(', ')}
+                className="block truncate text-xs text-muted-foreground"
+              />
             </span>
           </SelectableCard>
         </li>

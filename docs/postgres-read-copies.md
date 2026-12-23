@@ -12,6 +12,7 @@ in another zone. It serves reads only. There is no promotion or failover yet.
 - PostgreSQL 14 or newer.
 - Mesh networking is on (`APP_MESH_ENABLED=1`) and secrets are configured.
 - The primary's node and the target node carry a zone label.
+- Both nodes have the same CPU type. A copy between `amd64` and `arm64`, or to a node whose CPU type is not known, is refused.
 
 ## Add, list, remove
 

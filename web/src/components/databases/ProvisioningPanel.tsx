@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +36,7 @@ import {
   type ProvisionConnection,
 } from '../../lib/provisionConnection'
 import { formatTime } from '@/lib/formatDate'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const isDone = (s: ProvisionStep) =>
   s.status === 'done' || s.status === 'skipped'
@@ -88,10 +90,11 @@ function StepGlyph({ status }: { status: ProvisionStep['status'] }) {
       )
     case 'started':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
           aria-hidden="true"
-          className={`${cls} animate-spin text-primary`}
+          className={`${cls} lr-spin text-primary`}
         />
       )
     case 'failed':
@@ -198,18 +201,13 @@ export function ProvisioningView({
   }, [])
 
   function copyDetails() {
-    void navigator.clipboard
-      ?.writeText(stepLog(attempt))
-      .then(() => {
-        setCopied(true)
-        window.clearTimeout(copyTimer.current)
-        copyTimer.current = window.setTimeout(() => {
-          setCopied(false)
-        }, 2000)
-      })
-      .catch(() => {
+    void copyText(stepLog(attempt), () => {
+      setCopied(true)
+      window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => {
         setCopied(false)
-      })
+      }, 2000)
+    })
   }
 
   function runFix(f: ProvisionFix) {

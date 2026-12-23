@@ -19,14 +19,14 @@ import type { CleanupClass } from '../../types/nodeCapacity'
 import { CLASS_HINT, CLASS_TITLE } from './capacityKeys'
 
 function ClassRow({ cls }: Readonly<{ cls: CleanupClass }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   return (
     <li className="space-y-1 rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{t(CLASS_TITLE[cls.name])}</span>
         <span className="flex items-center gap-2 text-sm">
           {cls.deletable ? null : (
-            <Badge variant="muted">{t('capacity.neverRemoved')}</Badge>
+            <Badge variant="muted">{t('nodeCapacity:neverRemoved')}</Badge>
           )}
           {formatBytes(cls.bytes)}
         </span>
@@ -39,7 +39,7 @@ function ClassRow({ cls }: Readonly<{ cls: CleanupClass }>) {
             .map((i) => i.name)
             .join(', ')}
           {cls.items.length > 5
-            ? ` ${t('capacity.more', { count: cls.items.length - 5 })}`
+            ? ` ${t('nodeCapacity:more', { count: cls.items.length - 5 })}`
             : ''}
         </p>
       ) : null}
@@ -48,7 +48,7 @@ function ClassRow({ cls }: Readonly<{ cls: CleanupClass }>) {
 }
 
 export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const [open, setOpen] = useState(false)
   const preview = useCleanupPreview(nodeId)
   const run = useRunCleanup(nodeId)
@@ -69,17 +69,19 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
     <>
       <Button variant="outline" onClick={() => handleOpenChange(true)}>
         <BroomGlassIcon className="size-5" />
-        {t('capacity.freeSpace')}
+        {t('nodeCapacity:freeSpace')}
       </Button>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('capacity.dialogTitle')}</DialogTitle>
-            <DialogDescription>{t('capacity.dialogBody')}</DialogDescription>
+            <DialogTitle>{t('nodeCapacity:dialogTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('nodeCapacity:dialogBody')}
+            </DialogDescription>
           </DialogHeader>
           {preview.isPending ? (
             <p className="text-sm text-muted-foreground">
-              {t('capacity.scanning')}
+              {t('nodeCapacity:scanning')}
             </p>
           ) : null}
           {preview.isError ? (
@@ -101,7 +103,7 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
           ) : null}
           <DialogFooter>
             <Button variant="ghost" onClick={() => handleOpenChange(false)}>
-              {t('capacity.cancel')}
+              {t('nodeCapacity:cancel')}
             </Button>
             <Button
               disabled={!preview.isSuccess || total <= 0 || run.isPending}
@@ -110,7 +112,7 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
                   onSuccess: (res) => {
                     handleOpenChange(false)
                     toast.add({
-                      title: t('capacity.freed', {
+                      title: t('nodeCapacity:freed', {
                         size: formatBytes(res.freed_bytes),
                       }),
                       type: 'success',
@@ -120,8 +122,8 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
               }
             >
               {run.isPending
-                ? t('capacity.freeing')
-                : t('capacity.confirm', { size: formatBytes(total) })}
+                ? t('nodeCapacity:freeing')
+                : t('nodeCapacity:confirm', { size: formatBytes(total) })}
             </Button>
           </DialogFooter>
         </DialogContent>

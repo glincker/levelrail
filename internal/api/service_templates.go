@@ -242,6 +242,9 @@ func (rt *Router) resolveTemplate(ctx context.Context, id string) (templateView,
 	if err != nil {
 		return templateView{}, false, fmt.Errorf("get custom template %q: %w", id, err)
 	}
+	if !customTemplateVisible(ctx, ct) {
+		return templateView{}, false, nil
+	}
 	return templateView{
 		ID:                    ct.ID,
 		Name:                  ct.Name,

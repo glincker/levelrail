@@ -61,8 +61,6 @@
     "title": "Restore {{app}}/{{volume}}",
     "description": "Restores always go into a new volume. The existing volume is never overwritten.",
     "stepBackup": "Choose a backup",
-    "stepDestination": "Choose where",
-    "stepConfirm": "Confirm",
     "backup": "Backup",
     "noBackups": "There is no succeeded backup of this volume to restore.",
     "destination": "Destination",
@@ -83,7 +81,6 @@
     "started": "Restoring into {{name}}",
     "startedDescription": "Follow progress in the restore history of this volume.",
     "failed": "Could not start the restore",
-    "stepCheck": "Check your app",
     "checkTitle": "Restore started. Now check your app.",
     "checkOpen": "Open your app and make sure it still loads.",
     "checkData": "Once the restore finishes, confirm your data is back in {{name}}.",
@@ -289,7 +286,14 @@
     "placeholder": {
       "name": "e.g. offsite-backups"
     },
-    "missing": "{{field}} is required."
+    "missing": "{{field}} is required.",
+    "savedKey": {
+      "label": "Saved key",
+      "newKey": "Enter a new key",
+      "fullAccount": "This is a full account key. It reaches every bucket, not only this one.",
+      "backupOnly": "Only keys already saved with a backup destination can be reused here.",
+      "createKey": "Create a storage key"
+    }
   },
   "protectAll": {
     "title": "Protect everything",
@@ -691,8 +695,6 @@
     "open": "Restore to a new server",
     "title": "Restore to a new server",
     "description": "Brings an app, its volumes and its databases back on another node from their latest backups. Nothing existing is overwritten.",
-    "stepChoose": "Choose app and node",
-    "stepReview": "Review",
     "stepProgress": "Progress",
     "app": "App",
     "appPlaceholder": "Select an app",
@@ -860,7 +862,8 @@
         "two": "Give a dedicated user read and write access.",
         "three": "Register it as a network share, then test it."
       }
-    }
+    },
+    "shareMounted": "The share mounted: path and sign in work."
   },
   "sqliteCopies": {
     "title": "SQLite database",

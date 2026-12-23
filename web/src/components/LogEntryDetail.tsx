@@ -1,6 +1,7 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CopyGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from './ui/button'
 import { useLogSearch } from '../queries/logs'
 import type { LogEntry } from '../types/logs'
@@ -93,17 +94,11 @@ export function LogEntryDetail({
           {t('explorer.entryDetail')}
         </h3>
         <div className="flex gap-1">
-          <Button
-            type="button"
-            size="icon-sm"
+          <CopyButton
+            value={entry.message}
             variant="ghost"
             aria-label={t('explorer.copyLine')}
-            onClick={() => {
-              void navigator.clipboard.writeText(entry.message)
-            }}
-          >
-            <CopyGlassIcon className="size-5" aria-hidden="true" />
-          </Button>
+          />
           <Button
             type="button"
             size="icon-sm"

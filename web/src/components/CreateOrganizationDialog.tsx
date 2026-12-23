@@ -31,6 +31,7 @@ import {
 } from '../queries/organizationProfile'
 import { OrgBanner, OrgDesignPicker } from './organizations/OrgDesign'
 import type { OrgAccentId, OrgBannerId } from '@/lib/orgPresets'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // A single name field, mirroring CreateProjectDialog exactly: an
 // organization is purely a label grouping projects, no owner or member
@@ -122,9 +123,11 @@ export function CreateOrganizationDialog() {
             className="overflow-hidden rounded-(--glinr-radius-card) ring-1 ring-foreground/10"
           >
             <OrgBanner banner={banner} accent={accent} className="h-16" />
-            <p className="truncate px-3 py-2 text-sm font-medium text-(--org-accent-fg)">
-              {name.trim() || t('organizationDetail.previewName')}
-            </p>
+            <TruncatedText
+              as="p"
+              text={name.trim() || t('organizationDetail.previewName')}
+              className="truncate px-3 py-2 text-sm font-medium text-(--org-accent-fg)"
+            />
           </div>
           <Field>
             <FieldLabel htmlFor="organization-name">

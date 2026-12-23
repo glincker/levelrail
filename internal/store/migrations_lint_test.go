@@ -28,7 +28,7 @@ var unboundedTables = []string{
 	"node_security_events", "node_status_events", "pipeline_jobs", "pipeline_logs",
 	"pipeline_runs", "pipeline_steps", "pipeline_trigger_log", "pipeline_webhook_deliveries",
 	"placement_decisions", "probe_attempts", "restore_history", "scheduled_task_runs",
-	"search_usage", "secret_scan_runs", "service_hook_runs", "session_activity", "sleep_events",
+	"search_usage", "secret_scan_runs", "service_hook_runs", "session_activity", "sleep_events", "spend_budget_events",
 	"status_component_daily", "team_events", "theauth_audit_events", "theauth_sessions",
 	"theauth_signal_queue", "upgrade_history", "usage_cost_daily", "usage_cost_nodes",
 	"webhook_deliveries",

@@ -188,6 +188,49 @@ describe('ImportPlanPreview', () => {
     })
   })
 
+  it('sends the typed host port and extra ports with a single app', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(jsonResponse({ name: 'pg' }, 201))
+    const onDeployed = vi.fn()
+    const published = [
+      { container_port: 9000, host_port: 9000, protocol: 'tcp' as const },
+    ]
+    const user = userEvent.setup()
+    render(
+      withClient(
+        <ImportPlanPreview
+          plan={{
+            ...dockerRunPlan,
+            missing_required_env: [],
+            services: [
+              {
+                ...dockerRunService,
+                env: [],
+                volumes: [],
+                host_port: 8123,
+                published_ports: published,
+              },
+            ],
+          }}
+          request={{ text: 'docker run postgres:16' }}
+          onBack={vi.fn()}
+          onDeployed={onDeployed}
+        />,
+      ),
+    )
+    await user.click(screen.getByRole('button', { name: 'Deploy' }))
+    await waitFor(() => {
+      expect(onDeployed).toHaveBeenCalled()
+    })
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      port: 5432,
+      host_port: 8123,
+      published_ports: published,
+    })
+  })
+
   it('keeps the port editable and rejects an empty one', async () => {
     const user = userEvent.setup()
     render(

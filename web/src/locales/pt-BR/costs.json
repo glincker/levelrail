@@ -166,13 +166,19 @@
   },
   "servers": {
     "title": "Servers",
-    "description": "Each server's monthly price shared out by what its apps use. Servers without a price are left out.",
+    "description": "Preço mensal de cada servidor por nuvem e região, dividido conforme o uso dos apps. Servidores sem preço conhecido aparecem à parte e não são somados.",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
-    "idle": "Idle"
+    "idle": "Idle",
+    "unknownTitle": "Preço desconhecido",
+    "unknownPrice": "Desconhecido",
+    "otherCurrency": "O provedor informa {{amount}}, em outra moeda",
+    "total": "Total mensal dos servidores com preço",
+    "noCloud": "Nenhuma nuvem registrada",
+    "noRegion": "Nenhuma região registrada"
   },
   "monthly": {
     "title": "Monthly by project",

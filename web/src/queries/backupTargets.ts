@@ -11,6 +11,7 @@
 // queries/backupHistory.ts's job, a separate resource scoped under a
 // database name rather than a target id.
 
+import { useState } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -20,6 +21,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   BackupTarget,
+  CompatibleConnections,
   CreateBackupTargetRequest,
   SftpHostKeyScan,
 } from '../types/backupTarget'
@@ -66,6 +68,43 @@ export function useBackupTargetsOptional() {
   return useQuery({ ...backupTargetListQueryOptions(), retry: false })
 }
 
+// GET /api/v1/connections/compatible: saved keys that can feed a target on this storage.
+export async function fetchCompatibleConnections(
+  storage: string,
+): Promise<CompatibleConnections> {
+  const params = new URLSearchParams({
+    consumer: 'backup_target',
+    provider: storage,
+  })
+  const res = await fetch(`/api/v1/connections/compatible?${params.toString()}`)
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch saved keys failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as CompatibleConnections
+}
+
+// Optional by design: a caller without access just types the key as before.
+export function useCompatibleConnections(storage: string | null) {
+  return useQuery({
+    queryKey: [...backupTargetKeys.all, 'compatible', storage] as const,
+    queryFn: () => fetchCompatibleConnections(storage ?? ''),
+    enabled: storage !== null,
+    retry: false,
+  })
+}
+
+export function useSavedKey(storage: string | null) {
+  const { data } = useCompatibleConnections(storage)
+  // Null until the user picks, so only the server's preselection applies by itself.
+  const [picked, setPicked] = useState<string | null>(null)
+  const useConnection =
+    picked ?? data?.candidates.find((c) => c.preselected)?.ref ?? ''
+  return { data, useConnection, setPicked }
+}
+
 // POST /api/v1/backup-targets (handleCreateBackupTarget). 501 means the
 // control plane was started without APP_MASTER_KEY: rt.backupSecrets is
 // nil and the handler bails before touching the request body at all, the
@@ -101,6 +140,52 @@ export function useCreateBackupTarget() {
   const queryClient = useQueryClient()
   return useMutation<BackupTarget, ApiError, CreateBackupTargetRequest>({
     mutationFn: createBackupTarget,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: backupTargetKeys.list() })
+    },
+  })
+}
+
+// Either a typed key pair or the ref of a saved connection, never both.
+export type SetBackupTargetKeys = { target: BackupTarget } & (
+  | { access_key_id: string; secret_access_key: string }
+  | { use_connection: string }
+)
+
+// PUT replaces the whole destination, so it is sent back unchanged with the new key.
+export async function setBackupTargetKeys({
+  target,
+  ...key
+}: SetBackupTargetKeys): Promise<BackupTarget> {
+  const { id, name, provider, endpoint, region, bucket } = target
+  const res = await fetch(`/api/v1/backup-targets/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      provider,
+      endpoint,
+      region,
+      bucket,
+      ...key,
+    }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `update backup target failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as BackupTarget
+}
+
+export function useSetBackupTargetKeys() {
+  const queryClient = useQueryClient()
+  return useMutation<BackupTarget, ApiError, SetBackupTargetKeys>({
+    meta: { errorToast: false },
+    mutationFn: setBackupTargetKeys,
+    // Drop the typed secret from the mutation cache once the modal closes.
+    gcTime: 0,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: backupTargetKeys.list() })
     },

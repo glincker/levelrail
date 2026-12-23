@@ -1,13 +1,14 @@
-import { memo } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import type { ProjectTopologyEdge } from '../../types/projectTopology'
 import {
   type CanvasPositions,
   type Point,
   NODE_HEIGHT,
   NODE_WIDTH,
+  LOD_COMPACT_SCALE,
+  MAX_PULSES_VISIBLE,
 } from '../../lib/infraCanvasLayout'
 import { railTraffic, type CanvasFactsMap } from '../../lib/canvasNodeFacts'
-import { cn } from '@/lib/utils'
 
 const DASH: Record<ProjectTopologyEdge['kind'], string | undefined> = {
   database_binding: undefined,
@@ -17,21 +18,25 @@ const DASH: Record<ProjectTopologyEdge['kind'], string | undefined> = {
   routing: undefined,
   load_balances: '8 3 2 3',
   placed_on: '1 5',
+  runs_for: '5 2 1 2',
 }
 
+// Full-strength tokens keep every rail above 3:1 on the map in all themes;
+// kinds differ by dash pattern and hue, never by opacity.
 const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
-  database_binding: 'stroke-foreground/50',
+  database_binding: 'stroke-foreground',
   depends_on: 'stroke-muted-foreground',
-  volume_attachment: 'stroke-muted-foreground/70',
-  egress_allow: 'stroke-muted-foreground/70',
-  routing: 'stroke-ring',
-  load_balances: 'stroke-ring',
-  placed_on: 'stroke-muted-foreground/50',
+  volume_attachment: 'stroke-muted-foreground',
+  egress_allow: 'stroke-muted-foreground',
+  routing: 'stroke-muted-foreground',
+  load_balances: 'stroke-muted-foreground',
+  placed_on: 'stroke-muted-foreground',
+  runs_for: 'stroke-muted-foreground',
 }
 
 // Pulse tuning is a build-time knob, read from env with the shipped defaults.
 const ERROR_RATE = Number(import.meta.env.VITE_CANVAS_RAIL_ERROR_RATE ?? 0.02)
-const MAX_PULSES = Number(import.meta.env.VITE_CANVAS_RAIL_MAX_PULSES ?? 4)
+const MAX_PULSES = Number(import.meta.env.VITE_CANVAS_RAIL_MAX_PULSES ?? 3)
 
 // Log scale: 0.1 req/s is one slow pulse, hundreds are several fast ones.
 function pulsePlan(rate: number): { count: number; seconds: number } {
@@ -69,6 +74,9 @@ interface Props {
   highlighted: string | null
   facts?: CanvasFactsMap
   reducedMotion?: boolean
+  scale?: number
+  // Node ids on a failing path; their rails draw red.
+  failingPath?: ReadonlySet<string>
 }
 
 // One SVG inside the transformed layer. Pulses are SMIL, so traffic animates
@@ -80,9 +88,47 @@ function InfraCanvasEdgesBase({
   highlighted,
   facts,
   reducedMotion = false,
+  scale = 1,
+  failingPath,
 }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null)
+
+  // Hidden tabs keep painting SMIL otherwise.
+  useEffect(() => {
+    let paused = false
+    const sync = () => {
+      const svg = svgRef.current
+      if (!svg || document.hidden === paused) return
+      paused = document.hidden
+      if (paused) svg.pauseAnimations()
+      else svg.unpauseAnimations()
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [])
+
+  // Pulses are capped across the visible set and off when zoomed far out.
+  const pulseCounts = useMemo(() => {
+    const out = new Map<string, number>()
+    if (!facts || reducedMotion || scale < LOD_COMPACT_SCALE) return out
+    let budget = MAX_PULSES_VISIBLE
+    for (const e of edges) {
+      if (budget <= 0) break
+      if (!visible.has(e.from) && !visible.has(e.to)) continue
+      const traffic = railTraffic(e, facts)
+      if (!traffic) continue
+      const count = Math.min(pulsePlan(traffic.rate).count, budget)
+      budget -= count
+      out.set(`${e.from}>${e.to}:${e.kind}`, count)
+    }
+    return out
+  }, [edges, visible, facts, reducedMotion, scale])
+
   return (
     <svg
+      ref={svgRef}
+      data-unfold-edges=""
       className="pointer-events-none absolute left-0 top-0 overflow-visible"
       width="1"
       height="1"
@@ -96,29 +142,29 @@ function InfraCanvasEdgesBase({
         const d = railPath(a, b)
         const active = highlighted === e.from || highlighted === e.to
         const traffic = facts ? railTraffic(e, facts) : null
-        const failing = traffic !== null && traffic.errorRate >= ERROR_RATE
-        const plan = traffic ? pulsePlan(traffic.rate) : null
+        // A domain routing to a healthy app stays calm even if it also serves a failing one.
+        const onPath =
+          failingPath !== undefined &&
+          (failingPath.has(e.to) ||
+            (failingPath.has(e.from) && e.kind !== 'routing'))
+        const failing =
+          onPath || (traffic !== null && traffic.errorRate >= ERROR_RATE)
+        const key = `${e.from}>${e.to}:${e.kind}`
+        const count = pulseCounts.get(key) ?? 0
+        const plan =
+          traffic && count > 0 ? { ...pulsePlan(traffic.rate), count } : null
         return (
-          <g key={`${e.from}>${e.to}:${e.kind}`} data-rail={e.kind}>
+          <g key={key} data-rail={e.kind}>
             <path
               d={d}
               fill="none"
-              strokeWidth={7}
-              strokeLinecap="round"
-              className={cn(
-                failing ? 'stroke-destructive/15' : 'stroke-foreground/[0.04]',
-              )}
-            />
-            <path
-              d={d}
-              fill="none"
-              strokeWidth={active || traffic ? 2 : 1.5}
+              strokeWidth={active || traffic ? 1.5 : 1}
               strokeDasharray={DASH[e.kind]}
               className={
                 failing
                   ? 'stroke-destructive'
                   : active
-                    ? 'stroke-ring'
+                    ? 'stroke-state-accent'
                     : STROKE[e.kind]
               }
             />

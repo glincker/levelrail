@@ -41,6 +41,8 @@ import { TemplateGrantDialog } from './TemplateGrantDialog'
 import { ManagedDatabaseField } from './ManagedDatabaseOption'
 import { TemplateInstallBlock } from './TemplateInstallBlock'
 import { NodePicker } from '../NodePicker'
+import { NodeTargetChip } from '../NodeTargetChip'
+import { useNodeParam } from '../../hooks/useNodeParam'
 import { ApiError } from '../../lib/apiError'
 import {
   classifyInstallBlock,
@@ -113,10 +115,13 @@ export function TemplateDeployForm({
   manifest,
   capabilities,
   database,
+  nodeParam,
 }: {
   manifest: TemplateManifest
   capabilities?: TemplateCapability[]
   database?: TemplateManagedDatabase
+  /** Raw `node` link param; validated here, an explicit picker choice wins. */
+  nodeParam?: string
 }) {
   const { t } = useTranslation('templates')
   const navigate = useNavigate()
@@ -136,7 +141,9 @@ export function TemplateDeployForm({
     },
     { omit: prompts.filter((p) => p.secret).map((p) => p.key) },
   )
-  const values = draft.value
+  const target = useNodeParam(nodeParam)
+  const linkedNode = target.status === 'ready' ? target.node.id : ''
+  const values = { ...draft.value, node: draft.value.node ?? linkedNode }
   const setValues = draft.setValue
   const [errors, setErrors] = useState<FormErrors>({})
   const [optionalOpen, setOptionalOpen] = useState(false)
@@ -425,6 +432,7 @@ export function TemplateDeployForm({
         />
       ) : null}
 
+      <NodeTargetChip target={target} />
       <NodePicker
         id="template-install-node"
         value={values.node ?? ''}
@@ -459,7 +467,10 @@ export function TemplateDeployForm({
         >
           {summary}
         </p>
-        <Button type="submit" disabled={install.isPending}>
+        <Button
+          type="submit"
+          disabled={install.isPending || target.status === 'loading'}
+        >
           <RocketGlassIcon size="1.4em" aria-hidden="true" />
           {install.isPending ? t('form.deploying') : t('form.deploy')}
         </Button>

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -131,18 +132,11 @@ func (r *Replicator) Run(ctx context.Context) {
 	if r.Interval <= 0 {
 		return
 	}
-	t := time.NewTicker(r.Interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			if _, err := r.Tick(ctx); err != nil && !errors.Is(err, ErrNotConfigured) && !errors.Is(err, context.Canceled) {
-				r.Svc.logger().Warn("control plane replica ship failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, r.Interval, r.Interval, func(ctx context.Context) {
+		if _, err := r.Tick(ctx); err != nil && !errors.Is(err, ErrNotConfigured) && !errors.Is(err, context.Canceled) {
+			r.Svc.logger().Warn("control plane replica ship failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 // Tick ships once if the database changed since the last successful ship. It reports whether it shipped.

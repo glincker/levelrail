@@ -261,7 +261,7 @@ export function SettingsSection({
       aria-labelledby={headingId}
       className={cn(
         'group/section scroll-mt-28 transition-shadow motion-reduce:transition-none',
-        list ? 'border-t border-border' : 'space-y-2 rounded-xl',
+        list ? 'border-t border-border' : 'glinr-surface',
         className,
       )}
     >
@@ -276,24 +276,21 @@ export function SettingsSection({
         }
         className={cn(
           'flex items-center gap-3',
-          list && 'min-h-14 px-4 py-2.5',
+          list ? 'min-h-14 px-4 py-2.5' : 'px-4 pt-(--glinr-card-pad) pb-3',
           collapsible && 'cursor-pointer',
         )}
       >
         <span
           aria-hidden="true"
-          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground"
+          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/50 ring-1 ring-foreground/10 text-foreground"
         >
           {icon}
           {attention ? (
             <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warning" />
           ) : null}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
-          <h2
-            id={headingId}
-            className="shrink-0 text-sm leading-tight font-semibold text-foreground"
-          >
+        <div className="flex min-w-24 flex-1 flex-col sm:min-w-0 sm:flex-row sm:items-baseline sm:gap-3">
+          <h2 id={headingId} className="glinr-panel-header shrink-0">
             {titleNode}
           </h2>
           {line ? (
@@ -326,12 +323,7 @@ export function SettingsSection({
       <div
         id={bodyId}
         hidden={!open}
-        className={cn(
-          'divide-y divide-border',
-          list
-            ? 'border-t border-border'
-            : 'overflow-hidden rounded-xl border border-border bg-card',
-        )}
+        className="glinr-section-body divide-y divide-border border-t border-border"
       >
         {children}
       </div>

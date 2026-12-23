@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { CredentialsPanel } from '../../../components/databaseAccess/CredentialsPanel'
+import { CredentialsTab } from '../../../components/databases/tabs/CredentialsTab'
 
 export const Route = createFileRoute('/databases/$name/credentials')({
   component: CredentialsSection,
@@ -7,5 +7,5 @@ export const Route = createFileRoute('/databases/$name/credentials')({
 
 function CredentialsSection() {
   const { name } = Route.useParams()
-  return <CredentialsPanel databaseName={name} />
+  return <CredentialsTab name={name} />
 }

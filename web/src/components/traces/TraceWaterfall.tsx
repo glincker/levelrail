@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import { formatDuration, layoutTrace, logsWindow } from '../../lib/traceTree'
 import { useTrace } from '../../queries/traces'
 import type { TraceSpan } from '../../types/traces'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const AXIS = 1000
 
@@ -22,9 +24,11 @@ function SpanDetail({ app, span }: { app: string; span: TraceSpan }) {
       className="space-y-2 rounded-md border border-border bg-muted/40 p-3 text-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 truncate font-mono text-sm text-foreground">
-          {span.name}
-        </p>
+        <TruncatedText
+          as="p"
+          text={span.name}
+          className="min-w-0 truncate font-mono text-sm text-foreground"
+        />
         <Link
           to="/apps/$name/logs"
           params={{ name: app }}
@@ -47,10 +51,8 @@ function SpanDetail({ app, span }: { app: string; span: TraceSpan }) {
         <dl className="grid grid-cols-[minmax(0,12rem)_1fr] gap-x-3 gap-y-1">
           {entries.map(([k, v]) => (
             <div key={k} className="contents">
-              <dt
-                className="truncate font-mono text-muted-foreground"
-                title={k}
-              >
+              <dt className="truncate font-mono text-muted-foreground">
+                <ClipReveal text={k} />
                 {k}
               </dt>
               <dd className="break-all font-mono text-foreground">
@@ -111,8 +113,8 @@ export function TraceWaterfall({ app, id }: { app: string; id: string }) {
                     'truncate font-mono text-foreground',
                     depth === 0 ? 'pl-0' : depth === 1 ? 'pl-3' : 'pl-6',
                   )}
-                  title={span.name}
                 >
+                  <ClipReveal text={span.name} />
                   {span.name}
                 </span>
                 <svg

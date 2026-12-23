@@ -3,8 +3,10 @@ package provision
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
@@ -55,13 +57,16 @@ func (p CloudInitParams) dockerInstallCmd() (string, error) {
 	return "curl -fsSL https://get.docker.com | sh -s -- --mirror " + m, nil
 }
 
+// commitSuffix mirrors the one in internal/version.
+var commitSuffix = regexp.MustCompile(`-((\d+-g)?[0-9a-f]{7,40}(-dirty)?|dirty)$`)
+
 func (p CloudInitParams) agentImage() string {
 	if p.AgentImage != "" {
 		return p.AgentImage
 	}
 	// Same rule as version.ImageTag, repeated to keep this package's dependencies small.
 	tag := strings.TrimPrefix(p.AgentVersion, "v")
-	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") {
+	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") || commitSuffix.MatchString(tag) {
 		tag = "edge"
 	}
 	return registrymirror.Apply(agentImageOwner+p.AgentName+":"+tag, p.RegistryMirrorPrefix)
@@ -107,7 +112,11 @@ func RenderCloudInit(p CloudInitParams) (string, error) {
 	}
 
 	image := p.agentImage()
-	unit := fmt.Sprintf(agentUnit, image, meshFlags, p.AgentName, p.DisplayName, registrymirror.PullLine(image, p.MirrorFallbacks))
+	if p.AgentImage == "" {
+		// Only the default image has a release digest; an explicit override is the operator's own pin.
+		image = registrypin.PinAgent(image, p.AgentName)
+	}
+	unit := fmt.Sprintf(agentUnit, registrymirror.RunRef(image), meshFlags, p.AgentName, p.DisplayName, registrymirror.PullLine(image, p.MirrorFallbacks))
 	return fmt.Sprintf(cloudInitTemplate, indentBlock(envLines.String()), indentBlock(unit), p.AgentName, dockerCmd), nil
 }
 

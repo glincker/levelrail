@@ -6,11 +6,7 @@
     "passwordNote": "Passwörter werden hier nie angezeigt. Ersetzen Sie <password> durch Zugangsdaten von der Seite Zugriff.",
     "internal": "Von Apps auf diesem Server",
     "public": "Aus dem Internet",
-    "copyUri": "Verbindungszeichenfolge kopieren",
-    "copyCommand": "Befehl kopieren",
-    "tunnelTitle": "Kein öffentlicher Port? Verwenden Sie einen Tunnel",
-    "tunnelBody": "Die CLI öffnet einen lokalen Port, der über die Control Plane an diese Datenbank weiterleitet. Nichts wird zum Internet hin offengelegt.",
-    "tunnelAfter": "Der Befehl gibt eine Verbindungszeichenfolge für den lokalen Port aus. Fügen Sie --launch hinzu, um psql, mysql oder redis-cli automatisch zu starten (setzen Sie zuvor LEVELRAIL_DB_PASSWORD)."
+    "copyCommand": "Befehl kopieren"
   },
   "connect": {
     "title": "Mit {{name}} verbinden",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// oder rediss://. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.",
       "pasteParsed": "Angaben aus dem Verbindungs-String übernommen. Das Passwort stammt aus dem String.",
       "orFields": "Oder Angaben selbst eintragen",
-      "hostLooksLike": "Sieht so aus: {{hint}}",
       "docs": "Verbindungs-Doku von {{provider}}",
       "caLink": "CA-Bundle von {{provider}} herunterladen",
       "verifyNote": "Zertifikate werden gegen die Systemwurzeln geprüft.",
@@ -233,7 +228,9 @@
     "title": "\"{{name}}\" löschen?",
     "description": "Dies stoppt die Datenbank und entfernt sie aus Levelrail. Ihr Daten-Volume und die Backups in Ihrem Speicherziel bleiben erhalten, sodass die Daten von einem Operator weiterhin wiederhergestellt werden können. Apps, die sich mit ihr verbinden, verlieren die Verbindung.",
     "inUseTitle": "Apps verwenden diese Datenbank noch",
-    "inUseDescription": "Löschen Sie trotzdem nur, wenn Sie diese Apps bereits verschoben oder getrennt haben.",
+    "inUseDescription": "Trotzdem löschen trennt diese Apps von der Datenbank. Starte oder deploye sie danach neu.",
+    "detached": "Getrennt von: {{apps}}.",
+    "detachFailed": "Nicht getrennte Apps: {{failed}}. Prüfe ihre Umgebungseinstellungen.",
     "cancel": "Abbrechen",
     "confirm": "Datenbank löschen",
     "confirmAnyway": "Trotzdem löschen",
@@ -328,10 +325,8 @@
     "started": "Major-Upgrade von \"{{name}}\" gestartet.",
     "history": "Upgrade-Verlauf",
     "empty": "Noch keine Major-Upgrades.",
-    "colFrom": "Von",
     "colTo": "Auf",
     "colStatus": "Status",
-    "colPhase": "Phase",
     "status": {
       "running": "Läuft",
       "succeeded": "Erfolgreich",
@@ -468,13 +463,7 @@
       "writesOn": "Schreibzugriff aktiviert",
       "writeToggle": "Schreibzugriff erlauben",
       "writeToggleHint": "Nur für Admins. Führt eine Anweisung in einer committeten Transaktion aus und wird im Audit-Log festgehalten.",
-      "writeConfirmTitle": "Schreibende Anweisungen erlauben?",
-      "writeConfirmDescription": "In dieser Konsole ausgeführte Anweisungen ändern Daten in \"{{name}}\" und werden sofort committet. Jede wird im Audit-Log festgehalten. Geben Sie den Datenbanknamen ein, um fortzufahren.",
-      "writeConfirmLabel": "Datenbankname",
-      "writeConfirmAction": "Schreibzugriff aktivieren",
-      "writeDisable": "Zurück zu schreibgeschützt",
       "cancel": "Abbrechen",
-      "tabResults": "Ergebnisse",
       "tabHistory": "Verlauf",
       "tabSaved": "Gespeichert",
       "noResultsYet": "Führen Sie eine Anweisung aus, um hier Ergebnisse zu sehen.",
@@ -908,6 +897,7 @@
   "list": {
     "title": "Datenbanken",
     "tableLabel": "Datenbanken",
+    "cardTitle": "Datenbanken",
     "count_one": "{{count}} Datenbank",
     "count_other": "{{count}} Datenbanken",
     "new": "Neue Datenbank",
@@ -962,7 +952,6 @@
     "delete": "Löschen...",
     "stopToast": "\"{{name}}\" wird gestoppt.",
     "startToast": "\"{{name}}\" wird gestartet.",
-    "backToList": "Zurück zu den Datenbanken",
     "branch": "Branch"
   },
   "connection": {
@@ -1222,79 +1211,7 @@
     "submit": "Datenbank erstellen",
     "submitting": "Wird erstellt...",
     "created": "Datenbank \"{{name}}\" wird erstellt.",
-    "createdPartial": "Datenbank \"{{name}}\" erstellt, aber Größe oder Backups konnten nicht angewendet werden. Prüfen Sie ihre Einstellungen.",
     "dockerDown": "Docker antwortet auf diesem Server nicht. Datenbanken können nicht erstellt werden, bis es zurück ist.",
-    "placement": {
-      "title": "Wo es läuft",
-      "kinds": {
-        "local": {
-          "title": "Dieser Server",
-          "note": "Neben Levelrail"
-        },
-        "node": {
-          "title": "Vorhandener Node",
-          "note": "Bereits verbunden"
-        },
-        "cloud": {
-          "title": "Neuer Cloud-Node",
-          "note": "Server in einer Cloud erstellen"
-        },
-        "host": {
-          "title": "Beliebiger Linux-Host",
-          "note": "Rechenzentrum oder eigener Rechner"
-        }
-      },
-      "local": "Läuft auf {{name}}, {{free}} freier Speicher.",
-      "localNoDisk": "Läuft auf {{name}}. Freier Speicher wird nicht gemeldet.",
-      "auto": "Automatisch wählen",
-      "autoPick": "Würde {{name}} nutzen",
-      "autoNone": "Gerade kein geeigneter Node.",
-      "diskFree": "{{free}} frei",
-      "diskUnknown": "Speicher nicht gemeldet",
-      "load": "{{percent}}% Last",
-      "workloads": "Workloads {{count}}",
-      "noNodes": "Noch kein weiterer Node verbunden.",
-      "addNode": "Node hinzufügen",
-      "noCloud": "Kein Cloud-Konto verbunden.",
-      "connectCloud": "Cloud-Konto verbinden",
-      "comingSoon": "Demnächst",
-      "connected": "Verbunden",
-      "notConnected": "Verbinden",
-      "region": "Region",
-      "size": "Größe",
-      "pick": "Auswählen",
-      "estimate": "Etwa {{price}} {{currency}} pro Monat",
-      "noEstimate": "Für diese Größe wird kein Preis gemeldet.",
-      "spendNote": "Ein Cloud-Node verursacht Kosten. Sie bestätigen Größe und Monatsschätzung, bevor etwas erstellt wird.",
-      "combinedPending": "Node und Datenbank in einem Ablauf zu erstellen kommt im nächsten Update. Fügen Sie den Node jetzt hinzu und erstellen Sie danach die Datenbank darauf.",
-      "addCloudNode": "Cloud-Node hinzufügen",
-      "hostNote": "Führen Sie den Installationsbefehl auf einem Linux-Host mit Docker aus. Sobald der Node erscheint, erstellen Sie die Datenbank darauf.",
-      "hostCommand": "Installationsbefehl anzeigen",
-      "reasons": {
-        "offline": "Offline",
-        "cordoned": "Gesperrt, nimmt keine neue Arbeit an",
-        "outdated": "Agent ist veraltet",
-        "failing": "Node ist gestört",
-        "noDocker": "Docker nicht verfügbar",
-        "lowDisk": "Wenig freier Speicher"
-      },
-      "providers": {
-        "aws": "AWS",
-        "azure": "Azure",
-        "gcp": "Google Cloud",
-        "oracle": "Oracle Cloud",
-        "hetzner": "Hetzner",
-        "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
-      },
-      "summary": {
-        "local": "Läuft auf diesem Server ({{name}}).",
-        "node": "Läuft auf {{name}}.",
-        "auto": "Automatisch: läuft auf {{name}}.",
-        "cloud": "Zuerst wird ein neuer Cloud-Node benötigt. Fügen Sie ihn hinzu und erstellen Sie dann die Datenbank darauf.",
-        "host": "Zuerst wird ein Node auf Ihrem Host benötigt. Fügen Sie ihn hinzu und erstellen Sie dann die Datenbank darauf."
-      }
-    },
     "commonEngines": "Gängige Engines",
     "moreEngines": {
       "label": "Mehr",

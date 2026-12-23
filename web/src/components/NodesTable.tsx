@@ -1,4 +1,11 @@
-import { useMemo, useState } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Term } from '@/components/ui/term'
@@ -6,12 +13,14 @@ import {
   LockGlassIcon,
   LockOpenGlassIcon,
   MaximizeGlassIcon,
-  ServerGlassIcon,
+  PlusGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { ProviderWarningChip } from './nodes/ProviderWarningChip'
 import {
   ROW_LINK_OVERLAY,
@@ -26,9 +35,15 @@ import { DeleteNodeDialog } from './DeleteNodeDialog'
 import { DrainNodeDialog } from './DrainNodeDialog'
 import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
-import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
+import { HostCPULine } from './NodeUtilizationCells'
 import { NodeTrends } from './nodes/NodeTrends'
+import { NodeHealthGlyph } from './nodes/NodeHealthGlyph'
+import { NodeUsageGauges } from './nodes/NodeUsageGauges'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+
+// Rare path (alert off or writable); keeps alert queries out of the nodes chunk.
+const NodeDiskAlertBar = lazy(() => import('./nodes/NodeDiskAlertBar'))
 
 // Connectivity and cordon are independent axes: nothing writes status
 // "cordoned", schedulable carries that state, so the row shows both.
@@ -45,10 +60,16 @@ export function NodesTable({
   nodes,
   usageByNodeId,
   counts,
+  focusedId,
+  onAdd,
 }: {
   nodes: readonly NodeResource[]
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
   counts: ReadonlyMap<string, number>
+  /** Row to scroll to and mark as the current one, e.g. a server just added. */
+  focusedId?: string
+  /** Shows a one line "Add another server" row in the card footer. */
+  onAdd?: () => void
 }) {
   const { t } = useTranslation('nodes')
   const [dialog, setDialog] = useState<{
@@ -65,83 +86,131 @@ export function NodesTable({
         id: 'name',
         primary: true,
         header: t('list.name'),
-        cell: (node) => (
-          <span className="flex min-w-0 flex-col gap-1">
-            <Link
-              to="/nodes/$id"
-              params={{ id: node.id }}
-              className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
-            >
-              {node.name}
-            </Link>
-            <span className="flex flex-wrap items-center gap-1.5">
-              <StatusPill
-                size="sm"
-                tone={STATUS_TONE[node.status]}
-                label={t(`status.${node.status}`)}
-              />
-              {node.is_local ? (
-                <Badge variant="info">{t('row.thisServer')}</Badge>
-              ) : null}
-              {node.schedulable ? null : (
-                <Badge variant="warning">{t('status.cordoned')}</Badge>
-              )}
-              <ProviderWarningChip node={node} />
-              {node.accepts_app_workloads ? null : (
-                <Badge variant="outline">{t('row.buildOnly')}</Badge>
-              )}
-              {node.gpu?.present ? (
-                <Badge
-                  variant={node.gpu.runtime_installed ? 'outline' : 'warning'}
-                >
-                  {t('row.gpuFree', {
-                    free: node.gpu.free_gpus,
-                    total: node.gpu.gpu_count,
-                  })}
-                </Badge>
-              ) : null}
-              {node.zone || node.region ? (
-                <Badge variant="outline">
-                  {[node.provider, node.region, node.zone]
-                    .filter(Boolean)
-                    .join(' / ')}
-                </Badge>
-              ) : null}
-              <NodeNeverConnectedBadge node={node} />
-              <NodeCertBadge cert={node.cert} showOk={false} />
+        cell: (node) => {
+          const meta: { key: string; node: ReactNode }[] = []
+          if (node.is_local) {
+            meta.push({
+              key: 'role',
+              node: (
+                <span className="font-medium text-state-accent">
+                  {t('row.thisServer')}
+                </span>
+              ),
+            })
+          } else if (!node.accepts_app_workloads) {
+            meta.push({ key: 'role', node: t('row.buildOnly') })
+          } else {
+            meta.push({ key: 'role', node: t('row.worker') })
+          }
+          const place = [node.provider, node.region, node.zone]
+            .filter(Boolean)
+            .join(' ')
+          if (place) meta.push({ key: 'place', node: place })
+          if (node.gpu?.present && node.gpu.runtime_installed) {
+            meta.push({
+              key: 'gpu',
+              node: t('row.gpuFree', {
+                free: node.gpu.free_gpus,
+                total: node.gpu.gpu_count,
+              }),
+            })
+          }
+          const gpuWarn = node.gpu?.present && !node.gpu.runtime_installed
+          return (
+            <span className="flex min-w-48 flex-col gap-1">
+              <Link
+                to="/nodes/$id"
+                params={{ id: node.id }}
+                className={`truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground ${ROW_LINK_OVERLAY}`}
+              >
+                {node.name}
+              </Link>
+              <span className="block min-w-0 truncate text-xs text-muted-foreground">
+                {meta.map((item, i) => (
+                  <Fragment key={item.key}>
+                    {i > 0 ? (
+                      <span aria-hidden="true" className="mx-1.5">
+                        &middot;
+                      </span>
+                    ) : null}
+                    {item.node}
+                  </Fragment>
+                ))}
+              </span>
+              {
+                <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 overflow-hidden empty:hidden">
+                  {node.status === 'pending' || node.status === 'offline' ? (
+                    <StatusPill
+                      size="sm"
+                      tone={STATUS_TONE[node.status]}
+                      label={t(`status.${node.status}`)}
+                    />
+                  ) : null}
+                  {node.schedulable ? null : (
+                    <Badge variant="warning">{t('status.cordoned')}</Badge>
+                  )}
+                  <ProviderWarningChip node={node} />
+                  {gpuWarn ? (
+                    <Badge variant="warning">
+                      {t('row.gpuFree', {
+                        free: node.gpu?.free_gpus,
+                        total: node.gpu?.gpu_count,
+                      })}
+                    </Badge>
+                  ) : null}
+                  <NodeNeverConnectedBadge node={node} />
+                  <NodeCertBadge cert={node.cert} showOk={false} />
+                  {node.agent?.outdated ? (
+                    <Badge
+                      variant="warning"
+                      className="@5xl/rtable:hidden"
+                      title={t('row.outdatedHint', {
+                        min: node.agent.min_version ?? '',
+                      })}
+                    >
+                      {t('row.outdated')}
+                    </Badge>
+                  ) : null}
+                </span>
+              }
             </span>
-          </span>
-        ),
+          )
+        },
       },
       {
         id: 'address',
         header: t('list.address'),
-        priority: 2,
-        width: 'w-44',
+        priority: 3,
+        width: 'w-36',
         cell: (node) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {node.address ?? t('list.addressNotSet')}
-          </span>
+          <TruncatedText
+            as="span"
+            text={
+              node.address ??
+              t(node.is_local ? 'list.thisMachine' : 'list.addressNotSet')
+            }
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {
         id: 'usage',
         header: t('list.usage'),
         priority: 2,
-        width: 'w-44',
+        width: 'w-40',
         cell: (node) => (
           <span className="grid min-w-0 gap-2">
-            <NodeCPUCell usage={usageByNodeId.get(node.id)} />
-            <NodeMemoryCell usage={usageByNodeId.get(node.id)} />
-            <NodeTrends nodeId={node.id} />
+            <HostCPULine usage={usageByNodeId.get(node.id)} stealOnly />
+            <NodeUsageGauges usage={usageByNodeId.get(node.id)} />
+            {node.synthetic ? null : <NodeTrends nodeId={node.id} />}
           </span>
         ),
       },
       {
         id: 'resources',
         header: t('list.resources'),
-        priority: 3,
-        width: 'w-28',
+        priority: 4,
+        width: 'w-24',
         cell: (node) => {
           const count = counts.get(node.id)
           return (
@@ -155,12 +224,13 @@ export function NodesTable({
         id: 'agent',
         header: <Term term="agent">{t('list.agent')}</Term>,
         cardLabel: t('list.agent'),
-        priority: 3,
-        width: 'w-36',
+        priority: 4,
+        width: 'w-28',
         cell: (node) => (
           <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             <span className="font-mono">
-              {node.agent?.version ?? t('list.agentUnknown')}
+              {node.agent?.version ??
+                t(node.is_local ? 'list.agentBuiltIn' : 'list.agentUnknown')}
             </span>
             {node.agent?.outdated ? (
               <Badge
@@ -182,13 +252,17 @@ export function NodesTable({
         width: 'w-28',
         cell: (node) => (
           <span
-            className="text-xs text-muted-foreground"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
             title={
               node.last_seen_at
                 ? formatDateTime(new Date(node.last_seen_at))
                 : t('list.never')
             }
           >
+            <span
+              aria-hidden="true"
+              className={`size-1.5 shrink-0 rounded-full ${node.status === 'online' ? 'bg-success' : 'bg-muted-foreground/50'}`}
+            />
             {formatAge(node.last_seen_at, t('list.never'))}
           </span>
         ),
@@ -199,57 +273,88 @@ export function NodesTable({
 
   return (
     <>
-      <ResponsiveTable
-        rows={nodes}
-        columns={columns}
-        getRowId={(n) => n.id}
-        ariaLabel={t('list.tableLabel')}
-        leading={{
-          header: <span className="sr-only">{t('list.name')}</span>,
-          cell: () => (
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-            >
-              <ServerGlassIcon className="size-5" />
-            </span>
-          ),
-        }}
-        actionsLabel={(node) => t('row.actions', { name: node.name })}
-        actions={(node) => [
-          {
-            id: 'cordon',
-            label: node.schedulable
-              ? t('cordon.trigger')
-              : t('uncordon.trigger'),
-            icon: node.schedulable ? (
-              <LockGlassIcon size="1.4em" />
-            ) : (
-              <LockOpenGlassIcon size="1.4em" />
+      <DataTableCard
+        className="flex-1"
+        title={t('list.cardTitle')}
+        chip={
+          <Suspense fallback={null}>
+            <NodeDiskAlertBar />
+          </Suspense>
+        }
+      >
+        <ResponsiveTable
+          flush
+          rows={nodes}
+          columns={columns}
+          getRowId={(n) => n.id}
+          focusRowId={focusedId}
+          getRowProps={(n) =>
+            n.id === focusedId
+              ? { 'aria-current': 'true', className: 'bg-state-selected' }
+              : {}
+          }
+          ariaLabel={t('list.tableLabel')}
+          leading={{
+            width: 'w-16',
+            header: <span className="sr-only">{t('list.icon')}</span>,
+            cell: (node) => (
+              <NodeHealthGlyph node={node} usage={usageByNodeId.get(node.id)} />
             ),
-            onSelect: () => {
-              setDialog({ kind: 'cordon', node })
-            },
-          },
-          {
-            id: 'drain',
-            label: t('drain.trigger'),
-            icon: <MaximizeGlassIcon size="1.4em" />,
-            onSelect: () => {
-              setDialog({ kind: 'drain', node })
-            },
-          },
-          {
-            id: 'delete',
-            label: t('delete.trigger'),
-            icon: <TrashGlassIcon size="1.4em" />,
-            tone: 'danger',
-            onSelect: () => {
-              setDialog({ kind: 'delete', node })
-            },
-          },
-        ]}
-      />
+          }}
+          actionsLabel={(node) => t('row.actions', { name: node.name })}
+          actions={(node) =>
+            node.synthetic
+              ? []
+              : [
+                  {
+                    id: 'cordon',
+                    label: node.schedulable
+                      ? t('cordon.trigger')
+                      : t('uncordon.trigger'),
+                    icon: node.schedulable ? (
+                      <LockGlassIcon size="1.4em" />
+                    ) : (
+                      <LockOpenGlassIcon size="1.4em" />
+                    ),
+                    onSelect: () => {
+                      setDialog({ kind: 'cordon', node })
+                    },
+                  },
+                  {
+                    id: 'drain',
+                    label: t('drain.trigger'),
+                    icon: <MaximizeGlassIcon size="1.4em" />,
+                    onSelect: () => {
+                      setDialog({ kind: 'drain', node })
+                    },
+                  },
+                  {
+                    id: 'delete',
+                    label: t('delete.trigger'),
+                    icon: <TrashGlassIcon size="1.4em" />,
+                    tone: 'danger',
+                    onSelect: () => {
+                      setDialog({ kind: 'delete', node })
+                    },
+                  },
+                ]
+          }
+        />
+        {onAdd ? (
+          <div className="flex h-11 items-center px-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-haspopup="dialog"
+              onClick={onAdd}
+            >
+              <PlusGlassIcon size="1.4em" aria-hidden="true" />
+              {t('list.addAnother')}
+            </Button>
+          </div>
+        ) : null}
+      </DataTableCard>
       {dialog?.kind === 'cordon' ? (
         <CordonNodeDialog
           node={dialog.node}

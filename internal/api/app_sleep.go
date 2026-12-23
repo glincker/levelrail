@@ -437,6 +437,8 @@ func (rt *Router) handleWakeHook(w http.ResponseWriter, r *http.Request) {
 			gate = &rt.wakeOtherWaiters
 			maxWaiters = rt.tunableInt(r.Context(), runtimesettings.KeyAppSleepNeverMaxWaiters, "APP_SLEEP_NEVER_MAX_WAITERS", appsleep.DefaultPageMaxWaiters)
 		}
+		// A held call's replay is paired for as long as the hold can last.
+		ingress.SetWakePairLimits(fullHold+wakeIngressSettle, maxWaiters)
 		release, ok := gate.Acquire(name, maxWaiters)
 		switch {
 		case ok:

@@ -204,6 +204,17 @@ expect "skip download" "$out" "skipping the download"
 expect "skip download" "$out" "Already on v0.6.0, nothing to do"
 refute "skip download" "$out" "Downloading"
 
+echo "== uninstall removes our links; only --purge removes hand-written drop-ins"
+dd=/etc/systemd/system/levelrail.service.d
+fake_bin /usr/local/bin/levelrail v0.6.0 1010
+in_ct "mkdir -p $dd && : > $dd/99-own.conf && : > /usr/local/bin/levelrail-cli && : > /usr/local/bin/levelrail-mcp && ln -sfn levelrail-cli /usr/local/bin/lrail"
+out="$(run sh /root/install.sh uninstall)"
+expect "kept drop-ins" "$out" "Kept your own drop-ins"
+in_ct "test -f $dd/99-own.conf && test ! -L /usr/local/bin/lrail && test ! -e /usr/local/bin/levelrail-mcp" ||
+	{ echo "FAIL uninstall: wrong files left or removed"; exit 1; }
+run sh /root/install.sh uninstall --purge >/dev/null
+in_ct "test ! -e $dd" || { echo "FAIL purge: hand-written drop-ins survived"; exit 1; }
+
 echo "== curl is required even with --force"
 in_ct 'mv /usr/bin/curl /usr/bin/curl.off'
 rc=0

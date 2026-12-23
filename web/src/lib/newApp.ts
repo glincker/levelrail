@@ -64,6 +64,8 @@ export interface NewAppEdits {
   databases: DatabaseEdit[]
   /** Project the app and its new databases are filed under, '' for none. */
   projectId?: string
+  /** Server the app is placed on, empty lets the server choose. */
+  nodeId?: string
   /** Applied after the app exists, see applyDeployOptions. */
   deployOptions?: DeployOptionsValue
 }
@@ -335,6 +337,7 @@ export async function applyNewApp(
         image: `${e.name}${PENDING_IMAGE_TAG}`,
         port: e.port,
         ...(e.projectId ? { project_id: e.projectId } : {}),
+        ...(e.nodeId ? { node_id: e.nodeId } : {}),
         ...(e.domain.trim() !== '' ? { domains: [e.domain.trim()] } : {}),
         ...(e.healthPath
           ? { health: { readiness: { path: e.healthPath } } }

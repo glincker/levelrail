@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -5,6 +6,9 @@ import { CreateBackupTargetDialog } from './CreateBackupTargetDialog'
 import type { FieldDescriptor } from '../types/fieldDescriptor'
 
 const createMutate = vi.fn()
+const savedKey = vi.hoisted(() => ({
+  candidates: [] as { ref: string; preselected: boolean }[],
+}))
 
 vi.mock('@/i18n/untypedNamespaceT', () => ({
   useUntypedNamespaceT: () => (key: string) => key,
@@ -20,6 +24,23 @@ vi.mock('../queries/backupTargets', () => ({
     isError: false,
   }),
   useTestBackupTarget: () => ({ mutate: vi.fn() }),
+  useSavedKey: (storage: string | null) => {
+    const [picked, setPicked] = useState<string | null>(null)
+    const data =
+      storage === null
+        ? undefined
+        : {
+            mode: 'reuse',
+            candidates: savedKey.candidates.map((c) => ({
+              ...c,
+              label: 'prod',
+              owner_label: 'prod',
+              warnings: [],
+            })),
+          }
+    const preselected = data?.candidates.find((c) => c.preselected)?.ref
+    return { data, useConnection: picked ?? preselected ?? '', setPicked }
+  },
 }))
 
 const base = { type: 'string', required: true, doc: '', help_key: 'h' } as const
@@ -71,41 +92,99 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   createMutate.mockReset()
+  savedKey.candidates = []
 })
+
+async function openDialog() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CreateBackupTargetDialog />
+    </QueryClientProvider>,
+  )
+  fireEvent.click(screen.getByText('Connect bucket'))
+  await screen.findByRole('radio', { name: /providerPresets\.aws\.label/ })
+}
+
+function set(id: string, value: string) {
+  const el = document.querySelector<HTMLInputElement>(`#backup-target-${id}`)
+  if (!el) throw new Error(`${id} missing`)
+  fireEvent.change(el, { target: { value } })
+}
+
+function submitForm() {
+  const submit = screen
+    .getAllByText('Connect bucket')
+    .map((el) => el.closest('button'))
+    .find((b) => b?.getAttribute('type') === 'submit')
+  if (!submit) throw new Error('submit missing')
+  fireEvent.click(submit)
+}
+
+async function sentRequest() {
+  await waitFor(() => {
+    expect(createMutate).toHaveBeenCalled()
+  })
+  return createMutate.mock.calls[0]?.[0] as Record<string, unknown>
+}
 
 describe('CreateBackupTargetDialog presets', () => {
   it('opens with AWS S3 preselected and submits it as is', async () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <CreateBackupTargetDialog />
-      </QueryClientProvider>,
-    )
-    fireEvent.click(screen.getByText('Connect bucket'))
-    const aws = await screen.findByRole('radio', {
+    await openDialog()
+    const aws = screen.getByRole('radio', {
       name: /providerPresets\.aws\.label/,
     })
     expect(aws.getAttribute('aria-checked')).toBe('true')
-    const set = (id: string, value: string) => {
-      const el = document.querySelector<HTMLInputElement>(
-        `#backup-target-${id}`,
-      )
-      if (!el) throw new Error(`${id} missing`)
-      fireEvent.change(el, { target: { value } })
-    }
     set('name', 'nightly')
     set('s3-bucket', 'bk')
     set('s3-access_key_id', 'AKID')
     set('s3-secret_access_key', 'shh')
-    const submit = screen
-      .getAllByText('Connect bucket')
-      .map((el) => el.closest('button'))
-      .find((b) => b?.getAttribute('type') === 'submit')
-    if (!submit) throw new Error('submit missing')
-    fireEvent.click(submit)
-    await waitFor(() => {
-      expect(createMutate).toHaveBeenCalled()
-    })
-    const sent = createMutate.mock.calls[0]?.[0] as { provider: string }
+    submitForm()
+    const sent = await sentRequest()
     expect(sent.provider).toBe('aws')
+    expect(sent).not.toHaveProperty('use_connection')
+  })
+})
+
+describe('CreateBackupTargetDialog saved keys', () => {
+  it('submits a preselected key by reference with no key values', async () => {
+    savedKey.candidates = [{ ref: 'cloudaccount:prod', preselected: true }]
+    await openDialog()
+    await waitFor(() => {
+      expect(
+        document.querySelector('#backup-target-s3-access_key_id'),
+      ).toBeNull()
+    })
+    expect(
+      document.querySelector('#backup-target-s3-secret_access_key'),
+    ).toBeNull()
+    set('name', 'nightly')
+    set('s3-bucket', 'bk')
+    submitForm()
+    expect(await sentRequest()).toMatchObject({
+      use_connection: 'cloudaccount:prod',
+      access_key_id: '',
+      secret_access_key: '',
+    })
+  })
+
+  it('brings the key fields back and requires them for a new key', async () => {
+    savedKey.candidates = [{ ref: 'cloudaccount:prod', preselected: true }]
+    await openDialog()
+    fireEvent.click(
+      screen.getByRole('radio', { name: /new key|savedKey\.newKey/i }),
+    )
+    set('name', 'nightly')
+    set('s3-bucket', 'bk')
+    submitForm()
+    expect(
+      await screen.findByText('Access key ID is required'),
+    ).toBeInTheDocument()
+    expect(createMutate).not.toHaveBeenCalled()
+    set('s3-access_key_id', 'AKID')
+    set('s3-secret_access_key', 'shh')
+    submitForm()
+    const sent = await sentRequest()
+    expect(sent.access_key_id).toBe('AKID')
+    expect(sent).not.toHaveProperty('use_connection')
   })
 })

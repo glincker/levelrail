@@ -94,6 +94,7 @@ Metrics are per-tick counter deltas, and a tick with no traffic writes nothing.
 | `http_requests` | Requests finished |
 | `http_responses_2xx`, `_3xx`, `_4xx`, `_5xx` | Requests by status class |
 | `http_upstream_errors` | Proxy failures (502, 503, 504) returned by the reverse proxy |
+| `http_waking` | Responses given while the app was waking. They are not counted in the status class counters. Request summaries report it as `waking`. |
 | `http_bytes_in`, `http_bytes_out` | Request content length and response body bytes |
 | `http_latency_bucket_<le>` | Latency histogram, upper bounds 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000 ms plus `inf` |
 

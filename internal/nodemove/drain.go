@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -36,7 +37,7 @@ type DrainPlanner interface {
 	// PickTarget chooses where res goes, honoring explicit when set. A
 	// *BlockedError skips res and records why.
 	PickTarget(ctx context.Context, res Resource, fromNodeID, explicit string) (string, error)
-	// Blocked lists resources on nodeID a drain can never move (e.g. models).
+	// Blocked lists resources on nodeID a drain can never move (e.g. models and read copies).
 	Blocked(ctx context.Context, nodeID string) ([]store.NodeDrainBlocked, error)
 }
 
@@ -58,6 +59,7 @@ func (r *Runner) StartDrain(ctx context.Context, nodeID, explicitTarget string) 
 	if err := r.store.CreateNodeDrain(ctx, d); err != nil {
 		return store.NodeDrain{}, err
 	}
+	r.emitDrain(eventtypes.DrainStarted, d)
 	r.Kick()
 	return d, nil
 }
@@ -90,14 +92,10 @@ func (r *Runner) AdvanceDrain(ctx context.Context, id string) error {
 	if err != nil {
 		return fmt.Errorf("nodemove: list resources on %s: %w", d.NodeID, err)
 	}
+	// Judged again every time: linked resources must be decided from one view, not from an old refusal.
+	d.Blocked = nil
 	skip := map[string]bool{}
-	for _, b := range d.Blocked {
-		skip[b.Kind+"/"+b.Name] = true
-	}
 	for _, res := range remaining {
-		if skip[res.Kind+"/"+res.Name] {
-			continue
-		}
 		target, err := r.drains.PickTarget(ctx, res, d.NodeID, d.TargetNodeID)
 		var blocked *BlockedError
 		if errors.As(err, &blocked) {
@@ -149,7 +147,11 @@ func (r *Runner) AdvanceDrain(ctx context.Context, id string) error {
 
 func (r *Runner) finishDrain(ctx context.Context, d *store.NodeDrain, status, msg string) error {
 	d.Status, d.Error, d.FinishedAt = status, msg, r.stamp()
-	return r.saveDrain(ctx, d)
+	if err := r.saveDrain(ctx, d); err != nil {
+		return err
+	}
+	r.emitDrain(eventtypes.DrainFinished, *d)
+	return nil
 }
 
 func (r *Runner) saveDrain(ctx context.Context, d *store.NodeDrain) error {

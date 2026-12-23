@@ -405,6 +405,7 @@ export function BackupHistoryTableView({
         columns={columns}
         getRowId={(record) => record.id}
         ariaLabel={t('tables.snapshots')}
+        flush
         renderActions={(record) => (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {record.status === 'succeeded' ? renderActions(record) : null}

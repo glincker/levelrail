@@ -14,6 +14,7 @@ type RequestPointResource struct {
 	ErrorRate4xx   float64   `json:"error_rate_4xx"`
 	ErrorRate5xx   float64   `json:"error_rate_5xx"`
 	UpstreamErrors float64   `json:"upstream_errors"`
+	Waking         float64   `json:"waking"`
 	P50Ms          float64   `json:"p50_ms"`
 	P95Ms          float64   `json:"p95_ms"`
 	P99Ms          float64   `json:"p99_ms"`
@@ -31,6 +32,7 @@ type RequestSummaryResource struct {
 	ErrorRate5xx   float64 `json:"error_rate_5xx"`
 	P95Ms          float64 `json:"p95_ms"`
 	UpstreamErrors float64 `json:"upstream_errors"`
+	Waking         float64 `json:"waking"`
 }
 
 // AppRequestsResource mirrors internal/api's requestsResponse.

@@ -340,6 +340,8 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 	return started
 }
 
+const queuedFreezeUnreadableReason = "waiting: the deploy freeze could not be read, retrying"
+
 func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool {
 	if rt.emergencyLockedNow(ctx) {
 		return true
@@ -347,11 +349,22 @@ func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool 
 	if hr, ok := queuedRequest(a); ok && hr.FreezeNote != "" {
 		return false
 	}
-	status, err := deploy.CheckFreeze(ctx, rt.deploySafety, a.ServiceName, time.Now())
-	if err == nil && !status.Frozen {
-		status = rt.composeMemberFreeze(ctx, a.ServiceName, status)
+	frozen, _, err := rt.freezeCheck(ctx, a.ServiceName)
+	if err != nil {
+		// An unreadable freeze keeps the item queued, the next drain retries.
+		rt.logger.Warn("api: deploy queue: freeze state unreadable, keeping deploy queued", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("error", err.Error()))
+		if a.Reason != queuedFreezeUnreadableReason {
+			// Once per item: the next drain sees the stored reason and skips the write.
+			if rerr := rt.deploySafety.SetDeployAttemptReason(ctx, a.ID, queuedFreezeUnreadableReason); rerr != nil {
+				rt.logger.Warn("api: deploy queue: record queued reason failed", slog.String("attempt_id", a.ID), slog.String("error", rerr.Error()))
+			}
+		}
+		return true
 	}
-	return err == nil && status.Frozen
+	if frozen {
+		return true
+	}
+	return rt.composeMemberFreeze(ctx, a.ServiceName, deploy.FreezeStatus{}).Frozen
 }
 
 // runQueued executes a queued deploy that startQueued already moved to running.

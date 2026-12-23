@@ -30,8 +30,7 @@
     "failing_one": "{{count}} comprobación fallida",
     "failing_other": "{{count}} comprobaciones fallidas",
     "warning_one": "{{count}} aviso",
-    "warning_other": "{{count}} avisos",
-    "allPassing": "Todas las comprobaciones se superan"
+    "warning_other": "{{count}} avisos"
   },
   "health": {
     "summary": "Resumen de salud",

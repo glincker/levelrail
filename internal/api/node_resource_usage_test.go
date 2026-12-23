@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -23,7 +25,7 @@ func TestHandleFleetResourceUsage_NotConfigured(t *testing.T) {
 	}
 }
 
-func TestHandleFleetResourceUsage_NoNodes_ReturnsEmpty(t *testing.T) {
+func TestHandleFleetResourceUsage_NoNodes_ReturnsLocalRow(t *testing.T) {
 	rt, db, _ := newTestRouterWithTelemetry(t)
 	cookie := loginTestSession(t, rt, db)
 
@@ -37,11 +39,9 @@ func TestHandleFleetResourceUsage_NoNodes_ReturnsEmpty(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("unmarshal response: %v", err)
 	}
-	if len(got.Nodes) != 0 {
-		t.Errorf("got %d nodes, want 0", len(got.Nodes))
-	}
-	if got.Fleet.NodeCount != 0 {
-		t.Errorf("Fleet.NodeCount = %d, want 0", got.Fleet.NodeCount)
+	// Mesh off: the control plane host is still reported as the local row.
+	if len(got.Nodes) != 1 || !got.Nodes[0].IsLocal || got.Nodes[0].NodeID == "" {
+		t.Errorf("nodes = %+v, want one local row with a non-empty id", got.Nodes)
 	}
 }
 
@@ -103,8 +103,8 @@ func TestHandleFleetResourceUsage_SumsPlacedServicesPerNode(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("unmarshal response: %v", err)
 	}
-	if len(got.Nodes) != 2 {
-		t.Fatalf("got %d nodes, want 2, body=%s", len(got.Nodes), rec.Body.String())
+	if len(got.Nodes) != 3 {
+		t.Fatalf("got %d nodes, want 3, body=%s", len(got.Nodes), rec.Body.String())
 	}
 
 	byID := make(map[string]nodeResourceUsageResource, len(got.Nodes))
@@ -134,8 +134,8 @@ func TestHandleFleetResourceUsage_SumsPlacedServicesPerNode(t *testing.T) {
 		t.Errorf("bravo.MemoryUsageBytes = %v, want nil (never reported)", bravo.MemoryUsageBytes)
 	}
 
-	if got.Fleet.NodeCount != 2 {
-		t.Errorf("Fleet.NodeCount = %d, want 2", got.Fleet.NodeCount)
+	if got.Fleet.NodeCount != 3 {
+		t.Errorf("Fleet.NodeCount = %d, want 3", got.Fleet.NodeCount)
 	}
 	if got.Fleet.TotalCPUPercent == nil || *got.Fleet.TotalCPUPercent != 50 {
 		t.Errorf("Fleet.TotalCPUPercent = %v, want 50 (45+5)", got.Fleet.TotalCPUPercent)
@@ -227,5 +227,50 @@ func TestHandleFleetResourceUsage_HostMetricsAndRollup(t *testing.T) {
 	}
 	if got.Fleet.NodesWithMemoryCapacity != 1 {
 		t.Errorf("Fleet.NodesWithMemoryCapacity = %d, want 1", got.Fleet.NodesWithMemoryCapacity)
+	}
+}
+
+func TestUsageLocalID_MeshOffReusesPersistedID(t *testing.T) {
+	dir := t.TempDir()
+	rt := &Router{dataDir: dir}
+	if got := rt.usageLocalID(); got != "local" {
+		t.Fatalf("no persisted id: got %q, want local", got)
+	}
+	if err := os.WriteFile(filepath.Join(dir, meshNodeIDFile), []byte("local_abc\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.usageLocalID(); got != "local_abc" {
+		t.Fatalf("mesh off after mesh: got %q, want local_abc", got)
+	}
+	rt.localNodeID = "local_live"
+	if got := rt.usageLocalID(); got != "local_live" {
+		t.Fatalf("mesh on: got %q, want local_live", got)
+	}
+}
+
+func TestHandleFleetResourceUsage_SingleServerLocalHasCapacity(t *testing.T) {
+	rt, db, tdb := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+
+	// Mesh off: the collector records under the same id the usage feed reads for the local row.
+	disk := telemetry.NewHostDiskCollector(t.TempDir(), telemetry.LocalNodeResourceID(""), tdb, time.Minute, nil)
+	if err := disk.CollectOnce(context.Background()); err != nil {
+		t.Fatalf("collect disk: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/nodes/resource-usage", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body=%s", rec.Code, rec.Body.String())
+	}
+	var got fleetResourceUsageResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if len(got.Nodes) != 1 || got.Nodes[0].DiskTotalBytes == nil || *got.Nodes[0].DiskTotalBytes <= 0 {
+		t.Fatalf("local row has no disk capacity: %+v", got.Nodes)
+	}
+	if got.Fleet.NodesWithDiskCapacity != 1 {
+		t.Errorf("NodesWithDiskCapacity = %d, want 1", got.Fleet.NodesWithDiskCapacity)
 	}
 }

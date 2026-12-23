@@ -7,6 +7,7 @@ import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { ShellStatus } from '@/lib/shellStatus'
 import { useShellStatus } from './useShellStatus'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_TONE: Record<ShellStatus, Tone> = {
   healthy: 'success',
@@ -44,9 +45,9 @@ export function SidebarVersionLinkView({
     <Link
       to="/settings/updates"
       aria-label={full}
-      title={full}
       className="flex h-6 cursor-pointer items-center gap-1.5 truncate rounded-md px-2 text-xs text-sidebar-foreground/80 transition-colors duration-150 ease-out hover:bg-state-accent/10 hover:text-sidebar-foreground active:bg-state-accent/15 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:hidden"
     >
+      <ClipReveal text={full} />
       {health ? (
         <span
           data-testid="health-dot"
@@ -58,7 +59,10 @@ export function SidebarVersionLinkView({
           )}
         />
       ) : null}
-      <span className="truncate">{label}</span>
+      <span className="truncate">
+        <ClipReveal text={label} />
+        {label}
+      </span>
       {hint ? (
         <span
           data-testid="update-dot"

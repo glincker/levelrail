@@ -36,6 +36,8 @@ export interface RuntimeSetting {
   pending_restart: boolean
   /** True when a weakens_security setting holds a weaker value than its default. */
   weaker_than_default?: boolean
+  /** Raw env value that was moved into the allowed range; absent otherwise. */
+  env_seed_clamped?: string
   updated_at?: string
   updated_by?: string
 }

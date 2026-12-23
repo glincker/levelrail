@@ -2,13 +2,15 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { fetchInit } from '../lib/fetchPriority'
 import { pollMs } from '../lib/pollTier'
 import type { ServiceMap, ServiceMapWindow } from '../types/serviceMap'
 
 export async function fetchServiceMap(
   window: ServiceMapWindow,
+  init?: RequestInit,
 ): Promise<ServiceMap> {
-  const res = await fetch(`/api/v1/service-map?window=${window}`)
+  const res = await fetch(`/api/v1/service-map?window=${window}`, init)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -21,7 +23,7 @@ export async function fetchServiceMap(
 export function useServiceMap(window: ServiceMapWindow) {
   return useQuery({
     queryKey: ['service-map', window] as const,
-    queryFn: () => fetchServiceMap(window),
+    queryFn: (ctx) => fetchServiceMap(window, fetchInit(ctx)),
     refetchInterval: pollMs('idle'),
   })
 }

@@ -405,7 +405,15 @@
       "interrupted": "被重启中断。请再次验证。",
       "progressTitle": "实时进度",
       "progress": "已完成 {{done}} / {{total}}，{{failed}} 个失败",
-      "failedHelp": "失败的项目绝不会阻止其他项目。可以单独重试它，或修复原因后再次运行该步骤。"
+      "failedHelp": "失败的项目绝不会阻止其他项目。可以单独重试它，或修复原因后再次运行该步骤。",
+      "summary": {
+        "title": "导入摘要",
+        "created_other": "已创建 {{count}} 个应用",
+        "failed_other": "{{count}} 个被跳过或失败",
+        "carried": "已迁移 {{volumes}} 个卷和 {{env}} 个环境变量",
+        "openMap": "在地图上打开",
+        "groupFallback": "导入于 {{date}}"
+      }
     },
     "volumes": {
       "title": "持久卷",

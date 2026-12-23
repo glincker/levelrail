@@ -1,0 +1,25 @@
+# Levelrail node agent for Synology Container Manager. See docs/synology.md.
+name: levelrail-agent
+
+services:
+  agent:
+    image: ${LEVELRAIL_AGENT_IMAGE:-levelrail-agent:nas}
+    # The default image is imported from a file, so never try to pull it.
+    pull_policy: ${LEVELRAIL_AGENT_PULL_POLICY:-never}
+    restart: unless-stopped
+    # The ingress tunnel dials app ports on the host loopback address.
+    network_mode: host
+    env_file: agent.env
+    environment:
+      APP_AGENT_IDENTITY_FILE: /var/lib/levelrail-agent/identity.json
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - identity:/var/lib/levelrail-agent
+      # Lets the agent report the DSM version. A single file, never /etc.
+      - ${DSM_VERSION_FILE:-/etc.defaults/VERSION}:/etc.defaults/VERSION:ro
+    # CPU shares, not a CPU limit: many DSM kernels have no CFS quota.
+    cpu_shares: ${AGENT_CPU_SHARES:-512}
+    mem_limit: ${AGENT_MEM_LIMIT:-512m}
+
+volumes:
+  identity:

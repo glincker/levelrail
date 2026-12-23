@@ -62,6 +62,10 @@ func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, vo
 	if err != nil {
 		return 0, "", err
 	}
+	// Checked before quiescing, so a refused backup never pauses the app.
+	if err := r.Restic.keyMayReach(ctx, r.nodeRuntime, targetID); err != nil {
+		return 0, "", err
+	}
 	if r.Volume != nil && r.Volume.Quiesce != nil && (policy.PreHook != "" || policy.PostHook != "" || policy.Quiesce != "") {
 		end, qerr := r.Volume.Quiesce.Begin(ctx, serviceName, policy)
 		if qerr != nil {

@@ -65,6 +65,38 @@
         "label": "管理员",
         "caption": "全部权限,包括用户和令牌"
       }
+    },
+    "trigger": "邀请成员",
+    "subtitle": "为新账户发送邀请链接，角色在下面选择。",
+    "email": "邮箱",
+    "emailPlaceholder": "例如 teammate@example.com",
+    "send": "发送邀请",
+    "sending": "正在发送邀请...",
+    "created": {
+      "title": "邀请已创建",
+      "copy": "复制链接",
+      "done": "完成",
+      "showFull": "显示完整链接",
+      "hideFull": "隐藏完整链接",
+      "email": "用邮件发送",
+      "share": "分享",
+      "shareSubject": "您的邀请",
+      "shareText": "请使用此链接接受邀请：",
+      "expires": "{{when}}过期",
+      "expiresExact": "过期时间 {{date}}",
+      "localOnly": "{{host}} 是内网地址，只有该网络内的人可以打开此链接。",
+      "plainHttp": "此链接使用未加密的 HTTP。",
+      "setDomain": "设置控制台域名",
+      "mail": {
+        "checking": "正在检查能否发送邮件...",
+        "unknown": "无法检查邮件发送情况，请自行分享链接。",
+        "notConfigured": "未发送邮件：尚未设置邮件服务，请自行分享链接。",
+        "queued": "邮件已设置。发给 {{email}} 的邀请已提交，尚未确认送达。",
+        "sent": "邀请邮件已发送至 {{email}}。",
+        "failed": "发给 {{email}} 的邀请邮件发送失败，请自行分享链接。",
+        "setup": "设置邮件",
+        "log": "打开邮件日志"
+      }
     }
   },
   "moveNode": {

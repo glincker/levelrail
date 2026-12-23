@@ -172,7 +172,7 @@ func runRollback(ctx context.Context, args []string, dataDir string, stdin io.Re
 		return err
 	}
 	if !ok {
-		return fmt.Errorf("%s is not retained on this host (%s). Fetch it with the verified installer first: sudo LEVELRAIL_VERSION=%s sh install.sh rollback", f.to, relDir, f.to)
+		return fmt.Errorf("%s is not retained on this host (%s). Fetch it with the verified installer first: sudo LEVELRAIL_VERSION=%s sh install.sh retain", f.to, relDir, f.to)
 	}
 	backups, err := rollback.ListBackups(ctx, dataDir)
 	if err != nil {

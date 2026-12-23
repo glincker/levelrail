@@ -157,7 +157,7 @@ export function DomainMoreOptions({
   const panelId = useId()
   const active = useActiveChips(appName, domain)
   return (
-    <div className="rounded-md border border-border">
+    <div className="rounded-md bg-muted/40">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1">
         <button
           type="button"

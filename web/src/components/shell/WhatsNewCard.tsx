@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ParsedBullet, WhatsNewGroup } from './whatsNewHighlights'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const GROUP_ICON = {
   apps: BoxGlassIcon,
@@ -45,7 +46,8 @@ export function WhatsNewCard({
           <Icon size="1.4em" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="line-clamp-2 text-sm font-medium" title={item.text}>
+          <p className="line-clamp-2 text-sm font-medium">
+            <ClipReveal text={item.text} />
             {item.title}
           </p>
           <p className="line-clamp-2 text-xs text-muted-foreground">{detail}</p>

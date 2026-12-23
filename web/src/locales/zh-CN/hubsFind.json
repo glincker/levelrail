@@ -1,0 +1,29 @@
+{
+  "variables": {
+    "search": "搜索变量或项目",
+    "gapsOnly": "仅缺失",
+    "gaps_other": "缺失 {{count}} 处",
+    "unavailable": "不可用",
+    "noMatch": "没有匹配项。",
+    "linkTo": "指向 {{key}} 的链接",
+    "secret": "密钥",
+    "fromOrg": "组织",
+    "fromProject": "项目",
+    "missing": "{{env}}：缺失",
+    "set": "{{env}}：已设置",
+    "inherited": "{{env}}：继承",
+    "addTo": "将 {{key}} 添加到 {{env}}",
+    "value": "{{env}} 中 {{key}} 的值",
+    "save": "保存",
+    "saving": "正在保存",
+    "cancel": "取消"
+  },
+  "sources": {
+    "search": "搜索提供商",
+    "attentionOnly": "需要处理",
+    "attention_other": "{{count}} 项需要处理",
+    "noMatch": "没有匹配项。",
+    "connect": "连接",
+    "reconnect": "重新连接"
+  }
+}

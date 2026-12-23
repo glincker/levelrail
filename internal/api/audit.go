@@ -38,6 +38,19 @@ type statusRecorder struct {
 	// (request_logging.go) checks this to avoid grading an interactive
 	// session's lifetime as request latency.
 	hijacked bool
+	// auditProjectID is set by a handler only after it authorized the project, so the audit row never records a refused id.
+	auditProjectID string
+	// auditDetail is a ready JSON object a handler adds to the row, never holding credential values.
+	auditDetail string
+}
+
+// setAuditDetail attaches a small ids only detail object to the request's audit row.
+func setAuditDetail(w http.ResponseWriter, detail map[string]string) {
+	if sr, ok := w.(*statusRecorder); ok {
+		if b, err := json.Marshal(detail); err == nil {
+			sr.auditDetail = string(b)
+		}
+	}
 }
 
 func (s *statusRecorder) WriteHeader(status int) {
@@ -156,6 +169,16 @@ func (rt *Router) auditActorName(ctx context.Context, actorType, actorID, tokenN
 // time this runs, next(w, r) has already returned, so there is no
 // request left to fail even if this one does.
 func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int) {
+	rt.recordAuditProject(ctx, r, required, actorType, actorID, actorName, status, "")
+}
+
+// recordAuditProject is recordAudit plus the authorized project id a compose deploy targeted.
+func (rt *Router) recordAuditProject(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID string) {
+	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, status, projectID, "")
+}
+
+// recordAuditDetail is recordAuditProject plus a handler supplied detail object.
+func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID, detail string) {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: generate audit entry id failed", slog.String("error", err.Error()))
@@ -187,6 +210,13 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 		}
 		detail, _ := json.Marshal(map[string]any{"tool": tool, "transport": "stdio", "source": "client_header", "argument_names": mcpArgTags(r)})
 		entry.Detail = string(detail)
+	}
+	if pid := projectID; pid != "" && entry.Detail == "" && r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/compose") {
+		detail, _ := json.Marshal(map[string]string{"project_id": pid})
+		entry.Detail = string(detail)
+	}
+	if detail != "" && entry.Detail == "" {
+		entry.Detail = detail
 	}
 	if actorType == "token" {
 		entry.AgentName = agentNameFrom(ctx)

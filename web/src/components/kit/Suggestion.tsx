@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { LoaderCircleGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { TONE, type Tone } from './tone'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 export interface SuggestionAction {
   label: string
@@ -81,13 +82,7 @@ export function Suggestion({
                   aria-busy={pending || undefined}
                   onClick={() => void run(i, a)}
                 >
-                  {pending && (
-                    <LoaderCircleGlassIcon
-                      size="1.4em"
-                      className="animate-spin"
-                      aria-hidden="true"
-                    />
-                  )}
+                  {pending && <LevelrailLoader size="row" decorative />}
                   {a.label}
                 </Button>
               )

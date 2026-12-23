@@ -55,7 +55,6 @@
     "colName": "Nome",
     "colType": "Tipo",
     "colValue": "Valor",
-    "colLive": "Ativo",
     "tableLabel": "Registros DNS de e-mail planejados",
     "action": {
       "add": "Adicionar",
@@ -159,9 +158,6 @@
     "resume": "Retomar",
     "reset": "Redefinir senha",
     "delete": "Excluir",
-    "suspendFor": "Suspender {{address}}",
-    "resumeFor": "Retomar {{address}}",
-    "resetFor": "Redefinir a senha de {{address}}",
     "deleteFor": "Excluir {{address}}",
     "deleteTitle": "Excluir {{address}}?",
     "deleteBody": "Digite o endereço para confirmar. Suspender geralmente é a melhor escolha.",
@@ -355,7 +351,6 @@
     "replaceHelp": "Desativa o provedor que você usa hoje. Desativar o restaura.",
     "pinNote": "Fixado: se as configurações de e-mail mudarem depois, isto aparece como alterado e Desativar restaura o provedor anterior.",
     "noLast": "Ainda não testado",
-    "testShort": "Testar",
     "dnsReady": "Prontidão do DNS",
     "dnsRow": "{{name}}: {{value}}"
   },
@@ -431,7 +426,6 @@
     "created": "Criada em {{date}}",
     "team": "Equipe {{team}}",
     "user": "Vinculado: {{user}}",
-    "claimedDomains": "Domínios reivindicados",
     "noDomains": "Nenhum domínio foi reivindicado ainda. Ele é reivindicado quando você adiciona a primeira caixa de correio.",
     "loading": "Carregando caixas de correio",
     "notUp": "Disponível quando o servidor de e-mail estiver em execução.",

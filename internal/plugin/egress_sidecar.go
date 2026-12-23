@@ -24,6 +24,12 @@ const (
 	// EnvEgressMode selects the mode, EnvEgressImage the image that runs the sidecar.
 	EnvEgressMode  = "APP_PLUGIN_EGRESS_MODE"
 	EnvEgressImage = "APP_PLUGIN_EGRESS_IMAGE"
+	// EnvEgressControl set to exec moves the policy channel into docker exec (developer machines only).
+	EnvEgressControl  = "APP_PLUGIN_EGRESS_CONTROL"
+	EgressControlExec = "exec"
+	// EnvRPCControl set to exactly exec moves the plugin RPC channel into docker exec (developer machines only).
+	EnvRPCControl  = "APP_PLUGIN_RPC_CONTROL"
+	RPCControlExec = "exec"
 
 	egressProxyPort  = "3128"
 	egressRunDir     = "/run/egress"
@@ -135,7 +141,8 @@ func (m *Manager) resetAfterNetworkReplace(ctx context.Context) {
 		for _, c := range cs {
 			if name := c.Labels[m.labelKey()]; name != "" {
 				_ = m.docker.Remove(ctx, c.ID, true)
-				m.dropInstance(name)
+				// Keep the instance: its plugin may be the one being started right now.
+				m.inst(name).closeClient()
 			}
 		}
 	}
@@ -146,8 +153,13 @@ func (m *Manager) resetAfterNetworkReplace(ctx context.Context) {
 
 func (m *Manager) sidecarSpec() docker.ContainerSpec {
 	uid, gid := m.containerIDs()
+	sock := egressRunDir + "/" + egressPolicyFile
+	if m.execControl() {
+		// The in-container tmpfs takes a socket where a Docker Desktop bind mount cannot.
+		sock = egressExecSocket
+	}
 	env := map[string]string{
-		egress.EnvPolicySocket: egressRunDir + "/" + egressPolicyFile,
+		egress.EnvPolicySocket: sock,
 		egress.EnvPolicyCache:  egressRunDir + "/" + egressCacheFile,
 		egress.EnvListen:       "0.0.0.0:" + egressProxyPort,
 	}
@@ -174,6 +186,10 @@ func (m *Manager) sidecarSpec() docker.ContainerSpec {
 // ensureSidecar makes the proxy container exist and run on both networks.
 func (m *Manager) ensureSidecar(ctx context.Context) error {
 	if strings.TrimSpace(m.cfg.EgressImage) == "" {
+		// A sidecar left by an older build keeps restarting until it is removed.
+		if st, _ := m.docker.InspectByName(ctx, m.egressName()); st != nil {
+			_ = m.docker.Remove(ctx, st.ID, true)
+		}
 		return fmt.Errorf("%w: set %s or switch plugins.egress_mode to open", ErrEgressUnavailable, EnvEgressImage)
 	}
 	if err := m.ensurePluginNetwork(ctx); err != nil {

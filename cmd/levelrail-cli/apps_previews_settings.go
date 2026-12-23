@@ -182,7 +182,10 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview settings for app %q: %w", appName, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, policy, func() { printPreviewSettings(stdout, appName, policy) })
+	return writeScheduledTaskResult(stdout, stderr, of, policy, func() {
+		printPreviewSettings(stdout, appName, policy)
+		printKeptGateDomains(stdout, policy.GateKeptDomains)
+	})
 }
 
 func printPreviewSettings(out io.Writer, appName string, p apiclient.PreviewPolicyResource) {

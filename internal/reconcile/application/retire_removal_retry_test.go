@@ -18,7 +18,7 @@ func TestRetire_SupersededReleaseRemovalRetriedAfterFailure(t *testing.T) {
 	cfg := deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: 15 * time.Second}
 	rt := newFakeRuntime(serverPort(t, srv))
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: cfg, hold: 3 * time.Minute}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	v1, v2 := ContainerName("web", "img:v1", ""), ContainerName("web", "img:v2", "")
 	for _, name := range []string{v1, v2} {
 		rt.setExitState(name, &docker.ExitState{Running: true})

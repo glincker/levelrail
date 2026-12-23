@@ -1,13 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import {
-  CircleCheckGlassIcon,
-  CircleXGlassIcon,
-  LoaderCircleGlassIcon,
-} from '@thesvg/ui-react'
+import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
 import { formatBytes } from '../../lib/format'
 import { osArchLabel } from '../../lib/builderFormat'
 import type { ApiError } from '../../lib/apiError'
 import type { BuilderTestResult as Result } from '../../queries/builders'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Inline outcome of a builder probe; the page stays usable while it runs.
 export function BuilderTestOutcome({
@@ -23,11 +20,7 @@ export function BuilderTestOutcome({
   if (pending) {
     return (
       <p role="status" className="flex items-center gap-2 text-sm">
-        <LoaderCircleGlassIcon
-          aria-hidden="true"
-          size="1.4em"
-          className="animate-spin motion-reduce:animate-none"
-        />
+        <LevelrailLoader size="row" decorative />
         {t('builders.detail.testing')}
       </p>
     )

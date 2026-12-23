@@ -11,7 +11,7 @@ import {
   panelsForEngine,
   type PanelId,
 } from './databases/metrics/metricPanels'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { chartPalette } from '../lib/chartPalette'
 import { TimeRangeControls } from './TimeRangeControls'
 import { useDatabaseMetricSeries } from '../queries/databaseMetrics'

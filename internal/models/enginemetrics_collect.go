@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -67,16 +68,7 @@ func NewEngineMetricsCollector(st EngineMetricsStore, sink SampleWriter, client 
 
 // Run collects every interval until ctx ends.
 func (c *EngineMetricsCollector) Run(ctx context.Context, interval time.Duration) {
-	t := time.NewTicker(interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case now := <-t.C:
-			c.Collect(ctx, now)
-		}
-	}
+	footprint.After(ctx, interval, interval, func(ctx context.Context) { c.Collect(ctx, time.Now()) })
 }
 
 // Collect scrapes every model once and writes the resulting samples.

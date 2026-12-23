@@ -34,6 +34,7 @@ import {
   type ShareValues,
 } from './logic'
 import { MountOptions } from './MountOptions'
+import { useShareTest } from './useShareTest'
 import { ProtocolCards } from './ProtocolCards'
 
 const INITIAL: ShareValues = {
@@ -59,6 +60,7 @@ export function ShareFlow({
   const [attempted, setAttempted] = useState(false)
   const [reveal, setReveal] = useState(false)
   const create = useCreateNetworkShare()
+  const test = useShareTest()
   const existing = useNetworkSharesOptional()
   const takenNames = (existing.data ?? []).map((s) => s.name)
   const errors = validate(values, takenNames)
@@ -118,13 +120,15 @@ export function ShareFlow({
         password: isSmb ? values.password : undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: (share) => {
           draft.clearOnSuccess()
           onClose()
           toast.add({
             title: t('networkSharesPage.dialog.added', { name }),
             type: 'success',
           })
+          // Try it now, so a wrong path or password shows before an app needs it.
+          test.run(share.id, name)
         },
       },
     )
@@ -150,7 +154,7 @@ export function ShareFlow({
           {t('networkSharesPage.dialog.description')}
         </DialogDescription>
       </DialogHeader>
-      <div className="-mx-1 min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto px-1">
+      <div className="-mx-(--glinr-dialog-pad) min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-(--glinr-dialog-pad)">
         <DraftBanner draft={draft} onRestore={() => setNameTouched(true)} />
         <ProtocolCards value={values.protocol} onChange={chooseProtocol} />
 

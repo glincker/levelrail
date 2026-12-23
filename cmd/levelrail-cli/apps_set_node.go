@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/nodemove"
 )
 
 // moveNodePollInterval is how often "apps set-node --with-volumes" polls a move. Not a flag: volume moves finish in seconds to minutes.
@@ -99,7 +102,21 @@ func runAppsMoveNode(prog string, args []string, stdout, stderr io.Writer, looku
 			dest = "this control plane (local)"
 		}
 		_, _ = fmt.Fprintf(stdout, "app %q moved to node %q, volumes included\n", name, dest)
+		printKeptSource(stdout, move)
 	})
+}
+
+// printKeptSource names the volumes a move copied, which all stay on the server it left.
+func printKeptSource(out io.Writer, m appVolumeMoveResource) {
+	var volumes []string
+	for _, s := range m.Steps {
+		if v, ok := strings.CutPrefix(s.Name, "move_volume:"); ok {
+			volumes = append(volumes, v)
+		}
+	}
+	if note := nodemove.SourceCopyNote(m.FromNodeID, volumes); note != "" && m.Status == "succeeded" {
+		_, _ = fmt.Fprintln(out, note)
+	}
 }
 
 // lastMoveStepName names the last step a move reached, or "none", for error messages that point at where to look.

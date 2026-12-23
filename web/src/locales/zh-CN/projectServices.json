@@ -20,5 +20,18 @@
     "deploy": "部署",
     "rollback": "回滚",
     "wait": "等待"
-  }
+  },
+  "previewLabel": "部署预览",
+  "previewChanges_one": "{{count}} 项将重新部署",
+  "previewChanges_other": "{{count}} 项将重新部署",
+  "previewNone": "没有任何变化",
+  "previewMore": "另外 {{count}} 项",
+  "previewChange_image": "镜像",
+  "previewChange_env": "环境变量 {{count}}",
+  "previewChange_ports": "端口",
+  "previewDetail_image": "镜像 {{from}} 改为 {{to}}",
+  "previewDetail_envAdded": "环境变量 +{{count}}",
+  "previewDetail_envRemoved": "环境变量 -{{count}}",
+  "previewDetail_envChanged": "环境变量 ~{{count}}",
+  "previewDetail_ports": "端口 {{to}}"
 }

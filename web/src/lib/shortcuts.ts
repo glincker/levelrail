@@ -63,6 +63,18 @@ export const BASE_DOCS: ShortcutDoc[] = [
   { keys: ['?'], description: 'Show every keyboard shortcut' },
 ]
 
+// Canvas map keys (InfraCanvas.tsx, InfraCanvasNode.tsx), data only so the
+// shortcuts sheet can list them; labels are palette:shortcutsSheet keys.
+export const CANVAS_SHORTCUTS: { keys: string[]; labelKey: string }[] = [
+  { keys: ['Arrows'], labelKey: 'canvasPan' },
+  { keys: ['+', '-'], labelKey: 'canvasZoom' },
+  { keys: ['Enter'], labelKey: 'canvasOpen' },
+  { keys: ['Esc'], labelKey: 'canvasClose' },
+  { keys: ['L'], labelKey: 'canvasLock' },
+  { keys: ['/'], labelKey: 'canvasFind' },
+  { keys: ['Shift', 'Arrows'], labelKey: 'canvasNudge' },
+]
+
 export interface ChordState {
   pending: boolean
   startedAt: number

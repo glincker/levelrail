@@ -35,7 +35,7 @@ export function ProtocolCards({
             }}
             className={cn(
               'flex min-w-0 items-start gap-3 rounded-lg border border-input p-3 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-              selected && 'border-primary bg-muted',
+              selected && 'border-state-accent bg-state-selected',
             )}
           >
             <Icon

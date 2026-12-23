@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "Instalar {{name}}",
+    "subtitle": "Añade {{name}} como proveedor de servidores."
+  },
+  "trust": {
+    "verified": "Verificado",
+    "community": "Comunidad",
+    "unverified": "Sin verificar"
+  },
+  "facts": {
+    "publisher": "Editor",
+    "size": "Tamaño",
+    "license": "Licencia",
+    "unknown": "No indicado"
+  },
+  "egress": {
+    "title": "Solo puede llamar a estos hosts",
+    "none": "No declara hosts salientes"
+  },
+  "credentials": {
+    "title": "Pedirá",
+    "secret": "secreto"
+  },
+  "warning": "Este proveedor puede crear servidores de pago",
+  "readOnly": "Solo un administrador puede instalar plugins de proveedor.",
+  "install": "Instalar",
+  "retry": "Reintentar",
+  "done": "Listo",
+  "progress": {
+    "title": "Progreso de la instalación"
+  },
+  "steps": {
+    "downloading": "Descargando",
+    "verifying": "Verificando la firma",
+    "starting": "Iniciando",
+    "health": "Comprobación de estado",
+    "ready": "Listo"
+  },
+  "state": {
+    "done": "hecho",
+    "active": "en curso",
+    "pending": "en espera",
+    "failed": "fallido"
+  },
+  "failed": {
+    "generic": "La instalación no terminó."
+  },
+  "tile": {
+    "review": "Revisa e instala aquí.",
+    "needsNewer": "Necesita una versión más reciente de Levelrail"
+  },
+  "providers": {
+    "title": "Proveedores de plugin",
+    "listLabel": "Proveedores cloud como plugin",
+    "badge": "Plugin",
+    "connect": "Conectar",
+    "update": "Actualizar",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "connectFor": "Conectar {{name}}",
+    "installFor": "Instalar {{name}}"
+  },
+  "cred": {
+    "title": "Credenciales de {{name}}",
+    "description": "Se envían al servidor y se guardan cifradas. Los valores no se vuelven a mostrar.",
+    "none": "Este proveedor no pide credenciales.",
+    "note": "Los secretos se ocultan y se borran al guardar.",
+    "save": "Guardar y conectar",
+    "saving": "Conectando",
+    "optional": "opcional",
+    "fillRequired": "Completa los campos obligatorios para guardar",
+    "modeLabel": "Tipo de credencial",
+    "recommended": "Recomendado",
+    "modeDocs": "Guía de configuración: {{name}}",
+    "test": "Probar conexión",
+    "testing": "Probando",
+    "cancel": "Cancelar",
+    "verified": "Verificado.",
+    "connectedAs": "Conectado como {{who}}",
+    "connected": "{{name}} conectado",
+    "openHub": "Abrir hub",
+    "fix": {
+      "mainAccount": "Crea un usuario RAM y usa su clave, no la de la cuenta principal.",
+      "permission": "Concede a esta clave el permiso que falta ({{action}}) y vuelve a probar.",
+      "badKey": "Revisa el ID y el secreto de la clave por si hay errores y prueba de nuevo.",
+      "network": "No se pudo llegar al proveedor. Revisa la red del servidor e inténtalo de nuevo."
+    },
+    "hint": {
+      "spaces": "Contiene espacios: pega solo el valor.",
+      "trimmed": "Los espacios al inicio o al final se quitan al guardar.",
+      "looksSecret": "Parece un secreto, no un ID de clave.",
+      "looksId": "Parece un ID de clave, no un secreto."
+    },
+    "retry": "Reintentar",
+    "timeout": "La prueba no obtuvo respuesta a tiempo. Revisa la red del servidor y reintenta.",
+    "unknownField": "Este plugin de proveedor no acepta ese campo. Actualiza el plugin.",
+    "contacting": "Contactando con {{name}}",
+    "stillWaiting": "Sigo esperando a {{name}}. Se rinde tras {{seconds}} s",
+    "seconds": "{{n}} s",
+    "draft": {
+      "label": "Conservar lo escrito si se recarga la página",
+      "off": "No",
+      "tab": "Hasta cerrar esta pestaña",
+      "minutes": "{{n}} min",
+      "hours": "Dispositivo de confianza, {{n}} h",
+      "warning": "Se guarda cifrado en este navegador hasta que caduque. Úsalo solo en un dispositivo de confianza.",
+      "restored": "Restaurado desde tu borrador, caduca en {{n}} min",
+      "clear": "Borrar borrador"
+    }
+  },
+  "picker": {
+    "search": "Filtrar proveedores",
+    "none": "Ningún proveedor coincide",
+    "billed": "Servidores de pago",
+    "groups": {
+      "connected": "Conectados",
+      "available": "Disponibles",
+      "installable": "Plugins que puedes instalar"
+    },
+    "chips": {
+      "connected": "Conectado",
+      "plugin": "Plugin",
+      "install": "Instalar",
+      "needsNewer": "Requiere un Levelrail más nuevo"
+    }
+  },
+  "intro": {
+    "label": "Resumen de {{name}}",
+    "docs": "Docs",
+    "console": "Abrir consola",
+    "docsFor": "Documentación de {{name}}",
+    "consoleFor": "Abrir la consola de {{name}}",
+    "scopes": "El token necesita",
+    "summary": {
+      "hetzner": "Servidores en la nube y bare metal europeos.",
+      "vultr": "Cómputo en la nube global con API.",
+      "linode": "Servidores en la nube de Akamai.",
+      "digitalocean": "Droplets y servicios gestionados en la nube.",
+      "aws": "Cómputo en la nube de Amazon Web Services.",
+      "azure": "Máquinas virtuales de la nube de Microsoft.",
+      "gcp": "Servidores de Google Cloud Compute Engine.",
+      "oracle": "Cómputo de Oracle Cloud Infrastructure.",
+      "custom": "Cualquier máquina que gestiones tú."
+    },
+    "docsLabel": "Documentación de {{name}}",
+    "consoleLabel": "Consola de {{name}}",
+    "newTab": "Se abre en una pestaña nueva"
+  },
+  "hubActions": {
+    "menu": "Acciones del proveedor",
+    "noForm": "Este proveedor no tiene formulario de credenciales.",
+    "rotate": {
+      "menu": "Rotar credenciales",
+      "title": "Rotar credenciales de {{name}}",
+      "subtitle": "Prueba las claves nuevas y guarda. Los servidores en marcha siguen funcionando.",
+      "saved": "Credenciales de {{name}} rotadas"
+    },
+    "update": {
+      "menu": "Actualizar credenciales",
+      "title": "Actualizar credenciales de {{name}}",
+      "subtitle": "Prueba los valores nuevos y guarda.",
+      "saved": "Credenciales de {{name}} actualizadas"
+    },
+    "disconnect": {
+      "menu": "Desconectar",
+      "title": "¿Desconectar {{name}}?",
+      "stays": "Se mantiene: los servidores siguen en marcha y no se borra nada en el proveedor.",
+      "stops": "Se detiene: crear servidores nuevos y consultar precios hasta que vuelvas a conectar.",
+      "confirm": "Desconectar",
+      "pending": "Desconectando",
+      "done": "{{name}} desconectado",
+      "fix": "Revisa la conexión y los permisos e inténtalo de nuevo."
+    },
+    "uninstall": {
+      "menu": "Desinstalar plugin",
+      "title": "¿Desinstalar el plugin de {{name}}?",
+      "body": "Esto quita el plugin de este Levelrail.",
+      "stops": "Se detienen la creación de servidores, los precios y la comprobación de credenciales.",
+      "credential": "La credencial guardada deja de ser utilizable.",
+      "stays": "Los servidores del proveedor no se tocan.",
+      "confirm": "Desinstalar",
+      "pending": "Desinstalando",
+      "done": "Plugin de {{name}} desinstalado",
+      "fix": "Comprueba que tienes acceso root e inténtalo de nuevo."
+    },
+    "reason": {
+      "notConnected": "Conecta primero el proveedor.",
+      "readOnly": "Tu rol es de solo lectura.",
+      "inUse": "Aún hay servidores en uso. Libéralos primero."
+    },
+    "palette": {
+      "open": "Abrir hub de {{name}}",
+      "rotate": "Rotar credenciales de {{name}}",
+      "update": "Actualizar credenciales de {{name}}",
+      "disconnect": "Desconectar {{name}}",
+      "uninstall": "Desinstalar plugin de {{name}}",
+      "keywords": "proveedor nube credenciales clave token"
+    }
+  },
+  "capabilities": {
+    "title": "Permisos de la cuenta",
+    "summary": "{{enabled}} de {{total}} activas",
+    "cannotCreate": "Puedes conectarte, pero Levelrail no puede crear servidores con esta clave.",
+    "needs": "Necesita",
+    "unlockedBy": "Se habilita con",
+    "recheck": "Volver a comprobar permisos",
+    "copy": "Copiar {{value}}",
+    "genericLabel": "Otra función",
+    "addBlocked": "Esta clave no puede crear servidores.",
+    "fix": "Corregir permisos",
+    "label": {
+      "servers_create_delete": "Crear y eliminar servidores",
+      "account_network_prepare": "Preparar la red de la cuenta",
+      "sizes_prices": "Leer tamaños y precios",
+      "billing_read": "Leer facturación",
+      "remote_setup": "Configurar servidores en remoto",
+      "object_storage": "Almacenamiento de objetos"
+    },
+    "state": {
+      "enabled": "Activa",
+      "partial": "Parcial",
+      "off": "Desactivada",
+      "unknown": "Sin comprobar"
+    }
+  }
+}

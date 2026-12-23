@@ -7,7 +7,6 @@
   "edit": "Edit {{path}}",
   "delete": "Delete {{path}}",
   "redacted": "Redacted",
-  "secretBadge": "Secret",
   "size": "{{count}} bytes",
   "loadError": "Could not load files.",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "No volumes",
     "empty": "Data written inside the container is lost on redeploy.",
-    "add": "Add volume"
+    "add": "Add volume",
+    "gauge": {
+      "barLabel": "How full {{name}} is",
+      "used": "{{size}} used",
+      "ofBudget": "{{percent}}% of budget",
+      "ofDisk": "{{percent}}% of node disk",
+      "warn": "Getting full",
+      "critical": "Almost full",
+      "stale": "Last reading is old",
+      "unmeasured": "Not measured yet"
+    },
+    "actions": {
+      "wipe": "Wipe",
+      "wipeTitle": "Wipe {{name}}",
+      "wipeDescription": "Deletes every file in this volume. The app must be stopped, and the data cannot be recovered unless you have a backup.",
+      "wipeOtherNodes": "Only the copy on the node this app runs on is deleted. Copies left on other nodes the app ran on earlier are not removed.",
+      "wiping": "Wiping...",
+      "wiped": "{{name}} was wiped",
+      "stepUp": "Confirm your password to wipe this volume.",
+      "noLimit": "Local volumes have no size limit. For more room, check the node's free disk (growth-check) or move the data to a bigger disk."
+    }
   }
 }

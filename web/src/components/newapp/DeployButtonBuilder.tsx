@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -75,14 +76,12 @@ export default function DeployButtonBuilder() {
   const bad = (k: string) => touched && built.invalid.includes(k)
 
   const copy = (kind: 'md' | 'html') => {
-    void navigator.clipboard
-      .writeText(kind === 'md' ? markdown : html)
-      .then(() => {
-        setCopied(kind)
-        window.setTimeout(() => {
-          setCopied(null)
-        }, 2000)
-      })
+    void copyText(kind === 'md' ? markdown : html, () => {
+      setCopied(kind)
+      window.setTimeout(() => {
+        setCopied(null)
+      }, 2000)
+    })
   }
 
   const nameField = (

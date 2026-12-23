@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -26,17 +27,30 @@ func setupPlugins(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *
 	if !experimental.Enabled(experimental.Plugins) || client == nil {
 		return nil
 	}
+	// The Docker guard only accepts absolute plugin paths, so a relative data dir would block every start.
+	if abs, err := filepath.Abs(dataDir); err == nil {
+		dataDir = abs
+	}
 	cfg := plugin.ConfigFromEnv(b.ShortName, dataDir, os.LookupEnv)
 	cfg.UID, cfg.GID = os.Getuid(), os.Getgid()
-	if cfg.EgressImage == "" && strings.HasPrefix(version.Version, "v") {
-		// A release build can run its own sidecar; a dev build must name an image.
-		cfg.EgressImage = "ghcr.io/glincker/levelrail:" + version.ImageTag(version.Version)
+	if cfg.EgressImage == "" {
+		cfg.EgressImage = defaultEgressImage(version.Version)
 	}
 	mgr := plugin.NewManager(plugin.NewSQLStore(db), client, api.PluginAuditor{DB: db}, cfg, logger)
 	settings := runtimesettings.New(db, os.LookupEnv)
 	mgr.SetEgressModeSource(func() string { return settings.String(ctx, runtimesettings.KeyPluginsEgressMode) })
 	go mgr.Run(ctx)
 	return mgr
+}
+
+// defaultEgressImage is the release image of v, or "" for a dev build: the
+// moving edge tag can lack plugin-egress and crash loop as a second server.
+func defaultEgressImage(v string) string {
+	tag := version.ImageTag(v)
+	if !strings.HasPrefix(v, "v") || tag == "edge" {
+		return ""
+	}
+	return "ghcr.io/glincker/levelrail:" + tag
 }
 
 // Env vars for the default marketplace index. Unset means no default source.

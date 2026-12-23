@@ -6,7 +6,8 @@ import type {
 } from '../types/deployTargets'
 import { formatBytes } from '../lib/format'
 import { formatMoney } from '../lib/usageFormat'
-import { BrandIcon, type BrandIconName } from './BrandIcon'
+import { BrandIcon, isBrandIconName, type BrandIconName } from './BrandIcon'
+import { nodeProviderBrand } from '../lib/providerBrands'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -17,15 +18,6 @@ import {
 
 // Same sentinels PlacementFields exports; duplicated here to avoid a cycle.
 const AUTO_VALUE = '__auto__'
-const KNOWN_BRANDS = new Set<string>([
-  'aws',
-  'digitalocean',
-  'hetzner',
-  'linode',
-  'azure',
-  'oracle',
-  'vultr',
-])
 
 interface DeployTargetPickerProps {
   id: string
@@ -162,9 +154,10 @@ export function DeployTargetPicker({
           {filtered.map((g) => (
             <div key={`${g.kind}-${g.account_id ?? ''}`} role="group">
               <p className="flex items-center gap-1.5 px-2 text-xs text-muted-foreground">
-                {g.provider && KNOWN_BRANDS.has(g.provider) ? (
+                {g.provider &&
+                isBrandIconName(nodeProviderBrand(g.provider)) ? (
                   <BrandIcon
-                    name={g.provider as BrandIconName}
+                    name={nodeProviderBrand(g.provider) as BrandIconName}
                     className="size-3.5"
                   />
                 ) : null}

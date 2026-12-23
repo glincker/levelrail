@@ -28,6 +28,7 @@ func spendUsage(prog string) string {
   %[1]s spend caps revoke app NAME
   %[1]s spend caps paused
   %[1]s spend caps resume app NAME --reason TEXT
+  %[1]s spend budget list|summary|set|delete   cloud server spend lock, see spend budget --help
 
 A cap alerts at each warn level once a month. In block_deploys mode, new
 deploys are refused at 100%% until the month rolls over, the cap is raised,
@@ -47,6 +48,8 @@ func runSpend(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	case "-h", "--help", "help":
 		_, _ = fmt.Fprint(stdout, spendUsage(prog))
 		return exitOK
+	case "budget":
+		return runSpendBudget(prog, args[1:], stdout, stderr, lookupEnv)
 	case "caps":
 		return runSpendCapsVerb(prog, args[1:], stdout, stderr, lookupEnv)
 	}

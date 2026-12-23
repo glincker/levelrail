@@ -27,6 +27,7 @@
       "top_apps": "Top apps",
       "deploy_activity": "Deploy activity",
       "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
       "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -124,7 +125,6 @@
   },
   "template": {
     "label": "Starter dashboards",
-    "use": "Use this starter",
     "pickApp": "App for {{name}}",
     "app-health": {
       "name": "App health",
@@ -173,7 +173,21 @@
     "gcp": {
       "name": "Google Cloud",
       "description": "Your Google Cloud accounts, their status and the resources they hold."
-    }
+    },
+    "operations": {
+      "name": "Operations",
+      "description": "Health, what needs attention, traffic and the busiest apps."
+    },
+    "leadership": {
+      "name": "Leadership",
+      "description": "A plain summary of health, servers, deploys, backups and capacity risk."
+    },
+    "capacity": {
+      "name": "Capacity",
+      "description": "CPU, memory and disk headroom and the apps using the most."
+    },
+    "contents": "Widgets in {{name}}",
+    "copyView": "Copy of this view"
   },
   "empty": {
     "widgetsTitle": "This dashboard is empty",
@@ -191,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
+    },
     "loadFailed": "Could not load this data.",
     "health": {
       "empty": "No apps yet.",
@@ -207,7 +230,9 @@
       "errors": "5xx errors",
       "tooFew": "Too few requests",
       "p95": "p95 latency",
-      "spark": "Requests per second across all apps"
+      "spark": "Requests per second across all apps",
+      "emptyHint": "Traffic shows up once an app has a domain and gets requests.",
+      "emptyAction": "Manage domains"
     },
     "top": {
       "sortBy": "Sort by",
@@ -236,7 +261,18 @@
       "warning": "Warning",
       "info": "Notice",
       "viewAll": "Open status",
-      "more": "{{count}} more on Status"
+      "more": "{{count}} more on Status",
+      "plain": {
+        "refused": "Could not connect to it.",
+        "timeout": "It took too long to respond.",
+        "image": "The image could not be downloaded.",
+        "memory": "It ran out of memory.",
+        "permission": "It was not allowed to do that.",
+        "disk": "The disk is full.",
+        "exit": "It stopped with an error.",
+        "nameTaken": "Another container already has its name.",
+        "portTaken": "The port is already in use."
+      }
     }
   },
   "k8s": {
@@ -356,5 +392,9 @@
         "fault": "Failed"
       }
     }
+  },
+  "markers": {
+    "deploy": "Deploy: {{title}} at {{time}}",
+    "change": "Change: {{title}} at {{time}}"
   }
 }

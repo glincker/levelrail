@@ -194,6 +194,7 @@ Environment flags for `pre-push`, all read from the script:
 | `LEVELRAIL_PUSH_SCOPE=affected` | Also test dependents of the changed packages, instead of the default `fast`. |
 | `LEVELRAIL_PUSH_COVERAGE=on` | Run the coverage gates (70 percent aggregate for `internal/`, 50 percent for changed lines). Off by default, CI runs them. |
 | `LEVELRAIL_PUSH_WEB_TESTS=on` | Run vitest for related changed web files. |
+| `LEVELRAIL_PUSH_WEB_RELATED_MAX` | Pre-push web test cap, default 30. Above this many changed web files, or a shared file change, only the changed and sibling test files run and CI runs the rest. |
 | `LEVELRAIL_PUSH_PREFLIGHT=off` | Emergency opt-out for the preflight guards. It prints a loud notice and CI still runs every guard, so use it for an outage, not to land a failing change. |
 | `LEVELRAIL_PUSH_BASE` | Override the base ref used to find changed files. |
 | `LEVELRAIL_PUSH_TEST_TIMEOUT` | Go test timeout, default 30m. |

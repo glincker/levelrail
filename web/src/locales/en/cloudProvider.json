@@ -28,6 +28,20 @@
       "createLabel": "Create instance",
       "tokenHelp": "Create an API key under Account, API, then add this server's address to its access control list."
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Cloud compute from Akamai in regions worldwide.",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linodes",
+        "location": "Region",
+        "locations": "Regions",
+        "size": "Plan",
+        "vocab": "Linodes, Regions, Plans"
+      },
+      "createLabel": "Create Linode",
+      "tokenHelp": "Create a personal access token under Profile, API Tokens with read and write access to Linodes."
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",
@@ -364,5 +378,10 @@
     "verifyFail": "Credential check failed",
     "noProbe": "No access checks for this account type.",
     "check": "Check access"
+  },
+  "fault": {
+    "title": "{{provider}} could not be shown.",
+    "copy": "Copy details",
+    "copied": "Copied"
   }
 }

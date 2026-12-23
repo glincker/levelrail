@@ -900,21 +900,21 @@ func internalIssuerTLSApp(hosts []string) *TLSApp {
 // DNS-01 when a provider is set, and every host through it when DNS01AllHosts
 // is on (for hosts whose port 80 is unreachable). Every policy ends in the
 // internal issuer, so a failed challenge leaves a locally signed certificate.
-func acmeWithFallbackTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) (*TLSApp, error) {
+func acmeWithFallbackTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) *TLSApp {
 	perHost, wildcardHosts, regularHosts := splitPerHostDNS01(opts, wildcardHosts, regularHosts)
-	app, err := acmeGlobalTLSApp(opts, wildcardHosts, regularHosts)
-	if err != nil || len(perHost) == 0 {
-		return app, err
+	app := acmeGlobalTLSApp(opts, wildcardHosts, regularHosts)
+	if len(perHost) == 0 {
+		return app
 	}
 	// Caddy applies the first matching policy, so the per-host one goes first.
 	dns := NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.DNSProvider)
 	first := AutomationPolicy{Subjects: perHost, Issuers: withInternalFallback(dns, opts.FallbackCertLifetime)}
 	if len(wildcardHosts)+len(regularHosts) == 0 {
 		app.Automation.Policies = []AutomationPolicy{first}
-		return app, nil
+		return app
 	}
 	app.Automation.Policies = append([]AutomationPolicy{first}, app.Automation.Policies...)
-	return app, nil
+	return app
 }
 
 // splitPerHostDNS01 takes the hosts that asked for DNS-01 out of the other
@@ -941,30 +941,29 @@ func splitPerHostDNS01(opts RoutesOptions, wildcardHosts, regularHosts []string)
 	return perHost, pick(wildcardHosts), pick(regularHosts)
 }
 
-func acmeGlobalTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) (*TLSApp, error) {
+func acmeGlobalTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) *TLSApp {
 	acme := NewACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.HTTPPort)
-	if opts.DNS01AllHosts {
-		if opts.DNSProvider == nil {
-			return nil, fmt.Errorf("ingress: DNS-01 for all hosts is enabled but no DNS provider credentials are configured")
-		}
+	// Without a provider the switch is skipped: failing here would freeze every
+	// route, and keeping the ACME issuer keeps already issued certificates served.
+	if opts.DNS01AllHosts && opts.DNSProvider != nil {
 		hosts := append(append([]string{}, wildcardHosts...), regularHosts...)
 		dns := NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.DNSProvider)
 		return &TLSApp{Automation: &Automation{Policies: []AutomationPolicy{
 			{Subjects: hosts, Issuers: withInternalFallback(dns, opts.FallbackCertLifetime)},
-		}}}, nil
+		}}}
 	}
 	if opts.DNSProvider == nil || len(wildcardHosts) == 0 {
 		hosts := append(append([]string{}, wildcardHosts...), regularHosts...)
 		return &TLSApp{Automation: &Automation{Policies: []AutomationPolicy{
 			{Subjects: hosts, Issuers: withInternalFallback(acme, opts.FallbackCertLifetime)},
-		}}}, nil
+		}}}
 	}
 	dns := NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.DNSProvider)
 	policies := []AutomationPolicy{{Subjects: wildcardHosts, Issuers: withInternalFallback(dns, opts.FallbackCertLifetime)}}
 	if len(regularHosts) > 0 {
 		policies = append(policies, AutomationPolicy{Subjects: regularHosts, Issuers: withInternalFallback(acme, opts.FallbackCertLifetime)})
 	}
-	return &TLSApp{Automation: &Automation{Policies: policies}}, nil
+	return &TLSApp{Automation: &Automation{Policies: policies}}
 }
 
 // newInternalPKIApp builds a PKIApp for the internal issuer's local CA

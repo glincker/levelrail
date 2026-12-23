@@ -18,9 +18,6 @@ type AuditSink interface {
 	SaveAuditEntry(ctx context.Context, e store.AuditEntry) error
 }
 
-// AuditActionAutoRollback is the audit action for a rollback the watch started.
-const AuditActionAutoRollback = "deploy.auto_rollback"
-
 type baseline struct {
 	p95Ms    float64
 	requests float64
@@ -124,7 +121,7 @@ func (w *Watcher) audit(ctx context.Context, app, failedDeploy, targetDeploy, de
 	entry := store.AuditEntry{
 		ID: id, ActorType: "system", ActorID: "deploywatch", ActorName: "post-deploy watch", Ability: "deploy",
 		Method: "POST", Path: "/api/v1/apps/" + app + "/deploys/" + targetDeploy + "/rollback", StatusCode: 200,
-		CreatedAt: store.FormatAuditTime(w.clock()), ClientKind: "system", Action: AuditActionAutoRollback, Detail: string(body),
+		CreatedAt: store.FormatAuditTime(w.clock()), ClientKind: "system", Action: store.AuditActionAutoRollback, Detail: string(body),
 	}
 	if err := w.Audit.SaveAuditEntry(ctx, entry); err != nil {
 		w.logger().Warn("deploywatch: audit write failed", slog.String("service", app), slog.String("error", err.Error()))

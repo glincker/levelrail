@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -57,7 +58,7 @@ export function CopyValue({ value }: Readonly<{ value: string }>) {
   const { t } = useTranslation('domainDetail')
   const [done, setDone] = useState(false)
   const copy = () => {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setDone(true)
       window.setTimeout(() => setDone(false), COPIED_MS)
     })

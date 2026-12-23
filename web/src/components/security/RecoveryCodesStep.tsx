@@ -7,7 +7,7 @@ import {
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 
 function downloadCodes(codes: string[]) {
   const url = URL.createObjectURL(
@@ -37,7 +37,7 @@ export function RecoveryCodesStep({
   const { t } = useTranslation('settings')
   const { copied, copy } = useCopyToClipboard()
   return (
-    <>
+    <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2 rounded-lg border border-input bg-muted/50 p-3 font-mono text-xs break-all">
         {codes.map((code) => (
           <span key={code}>{code}</span>
@@ -80,12 +80,12 @@ export function RecoveryCodesStep({
           </AlertDescription>
         </Alert>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" onClick={onClose}>
           {confirmLabel}
         </Button>
-      </DialogFooter>
-    </>
+      </ModalFooter>
+    </div>
   )
 }
 

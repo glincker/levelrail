@@ -17,6 +17,7 @@ import {
   usePeerBackupClients,
   useRevokePeerBackupClient,
 } from '../queries/peerBackups'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Both halves of server to server backups: add another server as a copy
 // target, or hand out a code so another server can store its copies here.
@@ -126,9 +127,11 @@ export function PeerBackupCard() {
             {createCode.data ? (
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate">
-                    {createCode.data.code}
-                  </code>
+                  <TruncatedText
+                    as="code"
+                    text={createCode.data.code}
+                    className="min-w-0 flex-1 truncate"
+                  />
                   <TerminalCopyButton text={createCode.data.code} />
                 </div>
                 <p className="text-muted-foreground">
@@ -144,7 +147,11 @@ export function PeerBackupCard() {
                   key={client.id}
                   className="flex items-center justify-between gap-2"
                 >
-                  <span className="min-w-0 truncate">{client.name}</span>
+                  <TruncatedText
+                    as="span"
+                    text={client.name}
+                    className="min-w-0 truncate"
+                  />
                   <ConfirmAction
                     trigger={(open) => (
                       <Button variant="ghost" size="sm" onClick={open}>

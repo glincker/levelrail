@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -31,7 +32,11 @@ function HourlyStats({ test }: { test: SplitTest }) {
         {t('stats.total', { count: test.total_requests })}
       </p>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('stats.none')}</p>
+        <EmptyState
+          compact
+          icon={<FlaskConicalGlassIcon size="1.4em" />}
+          title={t('stats.none')}
+        />
       ) : (
         <div className="overflow-x-auto">
           <table

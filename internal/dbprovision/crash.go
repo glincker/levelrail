@@ -96,6 +96,25 @@ func Classify(tail string, exitCode int, oomKilled bool) *Cause {
 	return nil
 }
 
+const oomLine = "out of memory: the container was killed"
+
+// CauseLine is the output line that explains a crash, redacted, else the last line.
+func CauseLine(tail string, exitCode int, oomKilled bool) string {
+	lines := strings.Split(strings.TrimSpace(RedactTail(tail)), "\n")
+	cause := Classify(tail, exitCode, oomKilled)
+	if cause != nil && cause.Kind == CauseOutOfMemory {
+		return oomLine
+	}
+	if cause != nil {
+		for _, l := range lines {
+			if c := Classify(l, 0, false); c != nil && c.Kind == cause.Kind {
+				return strings.TrimSpace(l)
+			}
+		}
+	}
+	return strings.TrimSpace(lines[len(lines)-1])
+}
+
 func causeFor(kind string) *Cause {
 	for _, r := range causeRules {
 		if r.kind == kind {

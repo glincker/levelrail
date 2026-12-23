@@ -1,7 +1,7 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -29,6 +29,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function inviteRoles(myRole: TeamResource['role'], root: boolean): TeamRole[] {
   return root || myRole === 'owner'
@@ -220,22 +221,12 @@ export function TeamInvitesCard({
         </form>
         {link !== '' && (
           <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
-            <code className="flex-1 truncate text-xs">{link}</code>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard
-                  .writeText(link)
-                  .then(() =>
-                    toast.add({ title: t('invites.copied'), type: 'success' }),
-                  )
-              }}
-            >
-              <CopyGlassIcon size="1.4em" aria-hidden="true" />
-              {t('invites.copy')}
-            </Button>
+            <TruncatedText
+              as="code"
+              text={link}
+              className="flex-1 truncate text-xs"
+            />
+            <CopyButton value={link}>{t('invites.copy')}</CopyButton>
           </div>
         )}
         {invites.length === 0 ? (
@@ -246,6 +237,7 @@ export function TeamInvitesCard({
             columns={columns}
             getRowId={(inv) => inv.id}
             ariaLabel={t('invites.tableLabel')}
+            flush
             renderActions={(inv) =>
               inv.status === 'pending' ? (
                 <Button

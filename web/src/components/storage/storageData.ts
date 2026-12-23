@@ -1,29 +1,13 @@
+import { diskFloors, diskLevel } from '../../lib/diskPressure'
 import type { ImageInventory } from '../../queries/imageInventory'
 import type { StorageInventory } from '../../queries/storageInventory'
 import type { DockerDiskUsage } from '../../queries/systemStatus'
 import type { RuntimeSetting } from '../../types/runtimeSettings'
 import { imageTitle, shortId } from '../images/imageFormat'
 import type { DiskCategory, DiskCategoryInput, DiskTopItem } from './diskBar'
-import { POLICY_KEYS, settingNumber } from './policyChips'
 import type { DiskHealth } from './StorageVerdict'
 
-const MB = 1024 * 1024
 const TOP = 3
-
-export interface PercentFloors {
-  lowPercent: number
-  criticalPercent: number
-}
-
-// Live percent floors; null until the settings load. Critical never exceeds low.
-export function percentFloors(
-  settings: RuntimeSetting[] | undefined,
-): PercentFloors | null {
-  const low = settingNumber(settings, POLICY_KEYS.lowFreePercent)
-  const critical = settingNumber(settings, POLICY_KEYS.criticalFreePercent)
-  if (low === null || critical === null) return null
-  return { lowPercent: low, criticalPercent: Math.min(critical, low) }
-}
 
 function top(items: DiskTopItem[]): DiskTopItem[] {
   return items
@@ -32,29 +16,16 @@ function top(items: DiskTopItem[]): DiskTopItem[] {
     .slice(0, TOP)
 }
 
-/**
- * Health from the runtime disk floors; percent floors apply only when the
- * settings could not be read, so a missing setting never reads as healthy by luck.
- */
+/** Same verdict as the disk banner, in the Storage page's words. */
 export function diskHealth(input: {
   freeBytes: number
   totalBytes: number
   settings: RuntimeSetting[] | undefined
 }): DiskHealth {
   const { freeBytes, totalBytes, settings } = input
-  const lowMb = settingNumber(settings, POLICY_KEYS.lowFreeMb)
-  const criticalMb = settingNumber(settings, POLICY_KEYS.criticalFreeMb)
-  if (lowMb !== null && criticalMb !== null) {
-    if (freeBytes < criticalMb * MB) return 'critical'
-    if (freeBytes < lowMb * MB) return 'low'
-    return 'healthy'
-  }
-  const fallback = percentFloors(settings)
-  if (!fallback || totalBytes <= 0) return 'healthy'
-  const pct = (freeBytes / totalBytes) * 100
-  if (pct < fallback.criticalPercent) return 'critical'
-  if (pct < fallback.lowPercent) return 'low'
-  return 'healthy'
+  const level = diskLevel(freeBytes, totalBytes, diskFloors(settings))
+  if (level === 'ok') return 'healthy'
+  return level === 'warning' ? 'low' : 'critical'
 }
 
 function imageCategory(

@@ -1,5 +1,10 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { deployLogsPath } from '../queries/deployments'
+import {
+  deployLogsPath,
+  deploymentsInfiniteOptions,
+  deploymentsLaneOptions,
+  deploymentsSummaryOptions,
+} from '../queries/deployments'
 import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
 import { DeploymentsPage } from '../components/deployments/DeploymentsPage'
 import { DeliveryMetricsCard } from '../components/deployments/DeliveryMetricsCard'
@@ -25,6 +30,23 @@ export const Route = createFileRoute('/deployments')({
       ...toUrlSearch(filters, d),
       ...(dw === DEFAULT_DELIVERY_WINDOW ? {} : { dw }),
     }
+  },
+  // Starts the three sibling reads before the page chunk runs; the page reuses the same keys.
+  loader: ({ context: { queryClient }, location }) => {
+    const s = parseDeploymentsSearch(location.search)
+    void queryClient.prefetchInfiniteQuery(
+      deploymentsInfiniteOptions({
+        status: s.status,
+        trigger: s.trigger,
+        app: s.app,
+        environment: s.environment,
+        branch: s.branch,
+        author: s.author,
+        q: s.q,
+      }),
+    )
+    void queryClient.prefetchQuery(deploymentsLaneOptions())
+    void queryClient.prefetchQuery(deploymentsSummaryOptions())
   },
   component: DeploymentsRoute,
 })

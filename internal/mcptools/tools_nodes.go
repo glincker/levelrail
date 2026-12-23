@@ -52,6 +52,37 @@ func registerNodeTools(server *mcp.Server, client *apiclient.Client) {
 		}
 		return nil, events, nil
 	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "preview_move",
+		Description: "Dry run of moving an app or database to another node: downtime, volumes, refusal.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in movePreviewInput) (*mcp.CallToolResult, any, error) {
+		if in.Kind != "app" && in.Kind != "database" {
+			return nil, nil, fmt.Errorf("kind must be app or database, got %q", in.Kind)
+		}
+		out, err := client.PreviewMove(ctx, in.Kind, in.Name, in.Node)
+		if err != nil {
+			return nil, nil, fmt.Errorf("preview move of %s %q: %w", in.Kind, in.Name, err)
+		}
+		return nil, out, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "get_fleet_summary",
+		Description: "Fleet totals: workload health, projects, servers, cost, risks, recent changes.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, any, error) {
+		out, err := client.GetFleetSummary(ctx)
+		if err != nil {
+			return nil, nil, fmt.Errorf("get fleet summary: %w", err)
+		}
+		return nil, out, nil
+	})
+}
+
+type movePreviewInput struct {
+	Kind string `json:"kind" jsonschema:"app or database"`
+	Name string `json:"name"`
+	Node string `json:"node_id,omitempty" jsonschema:"target node id, default scheduler's pick"`
 }
 
 type nodeEventsInput struct {

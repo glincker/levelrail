@@ -47,7 +47,7 @@ function changeKey(c: IacChange): string {
 }
 
 export function IacSummaryLine({ plan }: { plan: IacPlan }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const s = plan.summary
   return (
     <p className="text-sm text-foreground">
@@ -63,7 +63,7 @@ export function IacSummaryLine({ plan }: { plan: IacPlan }) {
 }
 
 function CodeHint({ code }: { code: string }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   // An unknown code shows only the raw badge.
   return (
     <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
@@ -83,7 +83,7 @@ function CodeHint({ code }: { code: string }) {
 }
 
 function ChangeRow({ change }: { change: IacChange }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   return (
     <li className="rounded-md border border-border p-3">
       <div className="flex flex-wrap items-baseline gap-2 font-mono text-sm">
@@ -135,7 +135,7 @@ function ChangeRow({ change }: { change: IacChange }) {
 }
 
 export function IacPlanView({ plan }: { plan: IacPlan }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const shown = plan.changes.filter((c) => c.action !== 'noop')
   return (
     <div className="space-y-3">
@@ -167,7 +167,7 @@ const statusStyle: Record<string, string> = {
 }
 
 export function IacResultView({ results }: { results: IacItemResult[] }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const shown = results.filter((r) => r.status !== 'noop')
   return (
     <ul className="space-y-1.5">

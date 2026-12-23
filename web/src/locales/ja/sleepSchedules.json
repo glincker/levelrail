@@ -88,5 +88,6 @@
     "daily": "毎日 {{time}}",
     "days": "毎週 {{days}} {{time}}",
     "custom": "カスタムスケジュール"
-  }
+  },
+  "enableFailed": "スリープを有効にできませんでした"
 }

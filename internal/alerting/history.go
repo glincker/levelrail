@@ -103,7 +103,7 @@ func (db *DB) RecordHistory(ctx context.Context, e HistoryEntry) error {
 		}
 	}
 	// Detail carries notice text and Error a delivery failure, both can echo a registered value.
-	e.Detail, e.Error = secretmask.Mask(e.Detail), secretmask.Mask(e.Error)
+	e.Detail, e.Error = secretmask.Mask(e.Detail), RedactDeliveryError(e.Error)
 	certJSON, err := encodeCertPayload(e.Cert)
 	if err != nil {
 		return err

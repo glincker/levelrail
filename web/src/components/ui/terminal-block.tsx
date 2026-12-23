@@ -1,6 +1,7 @@
+import { CopyStateIcon } from '@/components/ui/copy-button'
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { COPY_FEEDBACK_MS } from '@/lib/copyFeedback'
 import { cn } from '@/lib/utils'
@@ -23,12 +24,7 @@ export function useTerminalCopy(text: string) {
     [],
   )
   const copy = useCallback(async () => {
-    let next: CopyState = 'copied'
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      next = 'failed'
-    }
+    const next: CopyState = (await copyText(text)) ? 'copied' : 'failed'
     setState(next)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
@@ -61,11 +57,7 @@ export function TerminalCopyButton({
         className="shrink-0 justify-center"
         onClick={() => void copy()}
       >
-        {state === 'copied' ? (
-          <CheckGlassIcon size="1.4em" aria-hidden="true" />
-        ) : (
-          <CopyGlassIcon size="1.4em" aria-hidden="true" />
-        )}
+        <CopyStateIcon copied={state === 'copied'} />
         {state === 'copied'
           ? t('codeBlock.copied')
           : (label ?? t('codeBlock.copy'))}

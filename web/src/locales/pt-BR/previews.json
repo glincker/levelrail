@@ -180,5 +180,28 @@
     "stopSuccess": "Prévia do PR #{{number}} parada.",
     "wakeSuccess": "Prévia do PR #{{number}} sendo reativada.",
     "error": "Não foi possível atualizar a prévia."
+  },
+  "gate": {
+    "label": "Senha da prévia",
+    "generated": "Gerada",
+    "custom": "Senha personalizada definida",
+    "reveal": "Revelar",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "hideValue": "Ocultar valor",
+    "copy": "Copiar",
+    "copied": "Copiado para a área de transferência.",
+    "rotate": "Girar",
+    "rotating": "Girando...",
+    "needsReadSensitive": "Requer a capacidade read:sensitive para revelar.",
+    "needsWriteSensitive": "Requer a capacidade write:sensitive para girar.",
+    "rotateTitle": "Girar a senha da prévia?",
+    "rotateConsequenceUpdate": "As prévias em execução recebem a nova senha imediatamente.",
+    "rotateConsequenceLinks": "Links antigos e logins salvos deixam de funcionar.",
+    "rotated": "Prévias atualizadas: {{count}}",
+    "failedDomains": "Não atualizadas: {{domains}}",
+    "keptDomains": "Estes domínios têm senha própria e não foram alterados: {{domains}}",
+    "revealError": "Não foi possível revelar a senha.",
+    "notGenerated": "Somente uma senha gerada pode ser revelada."
   }
 }

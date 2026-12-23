@@ -6,12 +6,14 @@ import { DraftRestoredNotice } from './DraftRestoredNotice'
 // CreateDatabaseFields) repeats identically before its own fields
 // diverge.
 export function CreateFormShell({
+  id,
   onSubmit,
   restoredFromDraft,
   onDiscardDraft,
   onDismissDraftNotice,
   children,
 }: {
+  id?: string
   onSubmit: (e: FormEvent<HTMLFormElement>) => unknown
   restoredFromDraft: boolean
   onDiscardDraft: () => void
@@ -20,6 +22,7 @@ export function CreateFormShell({
 }) {
   return (
     <form
+      id={id}
       onSubmit={(e) => {
         void onSubmit(e)
       }}

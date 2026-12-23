@@ -135,7 +135,7 @@ export function TeamMembersCard({
   ]
 
   return (
-    <Card>
+    <Card className="pb-0">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>{t('members.title')}</CardTitle>
         <Button
@@ -149,12 +149,13 @@ export function TeamMembersCard({
           {t('members.leave')}
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
         <ResponsiveTable
           rows={members}
           columns={columns}
           getRowId={(m) => m.user_id}
           ariaLabel={t('members.tableLabel')}
+          flush
           renderActions={(m) => {
             const editable = isEditable(m)
             const canTransfer =

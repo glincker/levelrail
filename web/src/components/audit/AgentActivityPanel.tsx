@@ -14,6 +14,7 @@ import { fetchDeployApprovals } from '../../queries/deployApprovals'
 import { auditFriendlyLabel } from '../../lib/auditLabels'
 import type { DeployApprovalResource } from '../../types/deployApproval'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const AGENT_ACTIVITY_LIMIT = 200
 function ApprovalCell({ approval }: { approval?: DeployApprovalResource }) {
@@ -60,7 +61,8 @@ function ActivityRow({
         {entry.agent_name || entry.actor_name}
       </span>
       <Badge variant="outline">{entry.client_kind}</Badge>
-      <span className="min-w-0 flex-1 truncate" title={entry.path}>
+      <span className="min-w-0 flex-1 truncate">
+        <ClipReveal text={entry.path} />
         {summary}
       </span>
       <Badge variant={entry.status_code < 400 ? 'success' : 'destructive'}>

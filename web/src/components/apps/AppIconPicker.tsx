@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { brandSurfaceClass } from '@/lib/engineBrand'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { APP_ICON_CHOICES } from '../../lib/appIcons'
@@ -46,7 +47,9 @@ export function AppIconPicker({ app }: { app: AppDetail }) {
           onClick={() => choose('')}
           className={cn(
             TILE,
-            current === '' ? 'border-primary bg-muted' : 'border-border',
+            current === ''
+              ? 'border-state-accent bg-state-selected'
+              : 'border-border',
           )}
         >
           {t('none')}
@@ -61,10 +64,15 @@ export function AppIconPicker({ app }: { app: AppDetail }) {
             onClick={() => choose(name)}
             className={cn(
               TILE,
-              current === name ? 'border-primary bg-muted' : 'border-border',
+              current === name
+                ? 'border-state-accent bg-state-selected'
+                : 'border-border',
             )}
           >
-            <BrandIcon name={name} className="size-5" />
+            <BrandIcon
+              name={name}
+              className={cn('size-5', brandSurfaceClass(name))}
+            />
           </button>
         ))}
       </div>

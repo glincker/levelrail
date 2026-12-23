@@ -1,7 +1,7 @@
+import { copyText } from '@/lib/clipboard'
 import { CodeGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { proxyAsCodeYaml, proxyDriftFiles } from '../../lib/proxyAsCode'
 import type { ProxyIntegration } from '../../queries/proxyIntegration'
@@ -12,10 +12,9 @@ export function ProxyAsCode({ data }: { data: ProxyIntegration }) {
   const drift = proxyDriftFiles(data)
 
   const copy = () => {
-    void navigator.clipboard.writeText(proxyAsCodeYaml(data.settings)).then(
-      () => toast.add({ title: t('copied'), type: 'success' }),
-      () => toast.add({ title: t('copyFailed'), type: 'error' }),
-    )
+    void copyText(proxyAsCodeYaml(data.settings), undefined, {
+      title: t('copied'),
+    })
   }
 
   return (

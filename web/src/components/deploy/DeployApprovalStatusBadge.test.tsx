@@ -30,7 +30,9 @@ describe('DeployApprovalStatusBadge', () => {
     expect(badge?.className).not.toMatch(
       /tone-danger|tone-success|tone-warning/,
     )
-    expect(container.querySelector('.animate-spin')).not.toBeNull()
+    expect(
+      container.querySelector('[data-slot="levelrail-loader"]'),
+    ).not.toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })
 

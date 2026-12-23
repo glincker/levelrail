@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
@@ -84,6 +85,9 @@ export function RuntimeSettingRow({
   })
   const { lead, long } = splitDescription(description)
   const busy = save.isPending || reset.isPending
+  // A switch that needs a yes to turn on enables something, so say that.
+  const confirmKey = confirming === true ? 'confirm.turnOn' : 'confirm'
+  const failure = confirmingReset ? reset.error : save.error
 
   // Compare by content and source: a reset to an equal value or a fresh list
   // array must still drop an unsaved edit.
@@ -320,6 +324,15 @@ export function RuntimeSettingRow({
                 : t('row.defaultHint', { value: valueText(setting.default) })}
             </span>
           ) : null}
+          {setting.env_seed_clamped ? (
+            <span>
+              {t('row.envClamped', {
+                raw: setting.env_seed_clamped,
+                env: setting.env,
+                value: valueText(setting.value),
+              })}
+            </span>
+          ) : null}
           <code className="font-mono text-xs text-muted-foreground/70">
             <HighlightedText text={setting.key} query={highlight} />
           </code>
@@ -330,7 +343,7 @@ export function RuntimeSettingRow({
               title={t('row.envCopy', { env: setting.env })}
               aria-label={t('row.envCopy', { env: setting.env })}
               onClick={() => {
-                void navigator.clipboard.writeText(setting.env)
+                void copyText(setting.env)
               }}
             >
               {setting.env}
@@ -364,15 +377,18 @@ export function RuntimeSettingRow({
             setConfirmingReset(false)
           }
         }}
-        title={t('confirm.title')}
-        description={t('confirm.body', { title })}
-        consequences={[t('confirm.consequence')]}
-        confirmLabel={t('confirm.action')}
+        title={t(`${confirmKey}.title`, { title })}
+        description={t(`${confirmKey}.body`, { title })}
+        consequences={[t(`${confirmKey}.consequence`)]}
+        confirmLabel={t(`${confirmKey}.action`)}
         cancelLabel={t('confirm.cancel')}
         tone="destructive"
         pending={confirmingReset ? reset.isPending : save.isPending}
+        // The confirmation request itself is the dialog, not a failure to show.
         error={
-          (confirmingReset ? reset.error?.message : save.error?.message) ?? null
+          failure instanceof ResetConfirmationError
+            ? null
+            : (failure?.message ?? null)
         }
         onConfirm={() => {
           if (confirmingReset) doReset(true)

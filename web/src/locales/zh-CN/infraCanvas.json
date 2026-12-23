@@ -16,7 +16,10 @@
     "volume": "卷",
     "domain": "域名",
     "load_balancer": "负载均衡器",
-    "node": "节点"
+    "node": "节点",
+    "ingress": "入口",
+    "cron": "定时任务",
+    "pipeline": "流水线"
   },
   "edge": {
     "database_binding": "数据库连接",
@@ -25,7 +28,8 @@
     "egress_allow": "出站放行规则",
     "routing": "路由",
     "load_balances": "将流量均衡到",
-    "placed_on": "运行于"
+    "placed_on": "运行于",
+    "runs_for": "服务于"
   },
   "status": {
     "healthy": "健康",
@@ -33,7 +37,15 @@
     "failed": "失败",
     "idle": "无状态",
     "asleep": "休眠中",
-    "draft": "草稿，尚未应用"
+    "draft": "草稿，尚未应用",
+    "cert": {
+      "healthy": "证书有效",
+      "expiring_soon": "证书即将到期",
+      "expired": "证书已过期",
+      "no_certificate": "无证书"
+    },
+    "lastRun": "上次运行：{{result}}",
+    "ghost": "尚未创建"
   },
   "toolbar": {
     "label": "画布控制",
@@ -42,17 +54,38 @@
     "fit": "适应视图",
     "resetLayout": "重置布局",
     "infra": "基础设施",
-    "zoomLevel": "缩放 {{percent}}%",
-    "hidden": "有 {{count}} 个资源在屏幕之外，平移到它们之前不会绘制。",
+    "hidden_other": "视图之外还有 {{count}} 个",
     "zoomBar": "缩放",
     "zoomReset": "将缩放重置为 100%",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "全屏",
-    "exitFullscreen": "退出全屏"
+    "exitFullscreen": "退出全屏",
+    "layoutLocalOnly": "此账户未启用布局保存。位置仅保留在此浏览器中。",
+    "layoutSaveFailed": "布局未能保存到账户。请重置布局后重试。"
   },
   "tray": {
     "label": "{{name}} 挂载的卷",
     "more": "另外 {{count}} 个"
+  },
+  "copy": {
+    "url": "复制 {{name}} 的网址",
+    "done": "已复制 {{name}} 的网址"
+  },
+  "badge": {
+    "list": "此服务的域名",
+    "label": "{{name}}，证书：{{cert}}{{port}}。打开详情",
+    "cert": {
+      "valid": "有效",
+      "expiring": "即将过期",
+      "failed": "已过期或失败",
+      "none": "无证书"
+    },
+    "more": "另外 {{count}} 个",
+    "popOut": "弹出",
+    "dockBack": "收回"
+  },
+  "dock": {
+    "label": "{{name}}，停靠在 {{app}} 下的数据库，{{status}}"
   },
   "panel": {
     "label": "{{name}} 的详情",
@@ -79,7 +112,7 @@
   },
   "connectHandle": "拖到数据库以连接 {{name}}",
   "band": {
-    "edge": "域名",
+    "edge": "边缘",
     "service": "服务",
     "data": "数据",
     "host": "主机"
@@ -101,7 +134,17 @@
     "routesTo": "路由到 {{name}}",
     "rate": "{{rate}} 请求/秒",
     "backupsDaily": "每天 {{time}} 备份",
-    "backupsDays": "{{days}} {{time}} 备份"
+    "backupsDays": "{{days}} {{time}} 备份",
+    "certSource": {
+      "own": "自有证书",
+      "acme": "ACME",
+      "internal": "内部 CA",
+      "proxy": "代理"
+    },
+    "daysLeft_one": "剩余 {{count}} 天",
+    "daysLeft_other": "剩余 {{count}} 天",
+    "nextRun": "下次 {{time}}",
+    "lastRunAt": "上次 {{time}}"
   },
   "menu": {
     "label": "{{name}} 的操作",
@@ -111,7 +154,10 @@
     "restart": "重启",
     "settings": "设置",
     "restarted": "正在重启 {{name}}",
-    "restartFailed": "重启失败"
+    "restartFailed": "重启失败",
+    "logsAtFailure": "打开故障时的日志",
+    "peekLogs": "快速查看日志",
+    "quick": "快捷操作"
   },
   "minimap": {
     "label": "画布概览",
@@ -127,7 +173,10 @@
   },
   "create": {
     "button": "创建",
-    "add": "添加到画布"
+    "add": "添加到画布",
+    "domain": "路由域名",
+    "domainDrag": "拖到应用上",
+    "domainFor": "或选择应用"
   },
   "mini": {
     "label": "快速导航",
@@ -136,5 +185,254 @@
     "apps": "应用",
     "databases": "数据库"
   },
-  "hint": "点击方块查看详情，右键查看操作，按住 Ctrl 或 Cmd 滚动以缩放。"
+  "hint": "点击方块查看详情，右键查看操作，按住 Ctrl 或 Cmd 滚动以缩放。",
+  "stages": {
+    "label": "部署步骤",
+    "build": "构建",
+    "health": "健康检查",
+    "live": "上线",
+    "status": {
+      "pending": "等待中",
+      "running": "进行中",
+      "done": "完成",
+      "failed": "失败",
+      "skipped": "已跳过"
+    },
+    "failed": "上次部署失败",
+    "rollback": "回滚",
+    "confirmRollback": "确认回滚",
+    "rolledBack": "正在回滚 {{name}}",
+    "rollbackFailed": "回滚失败",
+    "pendingApproval": "待审批",
+    "viewApproval": "查看审批",
+    "noPermission": "你没有部署权限",
+    "rollingBack": "正在回滚",
+    "retryRollback": "重试回滚",
+    "lastGood": "上次成功部署 {{time}}"
+  },
+  "flows": {
+    "cancel": "取消",
+    "connectTitle": "将 {{app}} 连接到 {{target}}",
+    "envAdded": "添加到 {{app}} 的变量",
+    "masked": "值已隐藏",
+    "envInvalid": "使用字母、数字和下划线，不能以数字开头。",
+    "connectReview": "应用会打开计划审核。",
+    "connectDraft": "将连接加入草稿。",
+    "apply": "应用",
+    "addToDraft": "加入草稿",
+    "domainTitle": "将域名路由到 {{app}}",
+    "moveDomainTitle": "将域名移到 {{app}}",
+    "host": "主机名",
+    "hostInvalid": "请输入完整主机名，例如 app.example.com。",
+    "moveHint": "从 {{from}} 移除，再路由到 {{to}}。",
+    "route": "路由",
+    "domainAdded": "{{host}} 现在路由到 {{app}}",
+    "domainFailed": "无法路由该域名"
+  },
+  "mapMode": {
+    "label": "地图模式",
+    "edit": "编辑",
+    "locked": "锁定",
+    "wall": "大屏",
+    "editHint": "编辑:修改地图",
+    "lockedHint": "锁定:仅查看",
+    "wallHint": "大屏:全屏显示",
+    "readOnly": "你的角色无法编辑此地图"
+  },
+  "wall": {
+    "healthy": "{{total}} 个中 {{healthy}} 个正常",
+    "failing": "故障:{{names}}",
+    "exit": "退出大屏"
+  },
+  "group": {
+    "members_other": "{{count}} 个成员",
+    "collapse": "折叠分组 {{name}}",
+    "expand": "展开分组 {{name}},{{members}},{{status}}"
+  },
+  "focus": {
+    "open": "打开",
+    "panel": "已聚焦 {{name}}",
+    "popover": "{{name}} 快速查看"
+  },
+  "usage": {
+    "title": "着色依据",
+    "mode": {
+      "off": "关闭",
+      "cpu": "CPU",
+      "memory": "内存",
+      "cost": "费用",
+      "errors": "错误",
+      "backups": "备份"
+    },
+    "legend": {
+      "warn": "{{percent}}% 及以上",
+      "critical": "{{percent}}% 及以上(严重)"
+    },
+    "level": {
+      "warn": "用量偏高",
+      "critical": "用量严重"
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "费用较高",
+        "critical": "费用很高"
+      },
+      "errors": {
+        "warn": "有服务器错误",
+        "critical": "服务器错误很多"
+      },
+      "backups": {
+        "ok": "备份是最新的",
+        "warn": "缺少备份或备份延迟",
+        "critical": "备份失败"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "占本月支出的 {{percent}}% 或以上",
+        "critical": "占本月支出的 {{percent}}% 或以上"
+      },
+      "errors": {
+        "warn": "{{percent}}% 或以上的请求失败",
+        "critical": "{{percent}}% 或以上的请求失败"
+      },
+      "backups": {
+        "ok": "备份是最新的",
+        "warn": "缺少备份或备份延迟",
+        "critical": "备份失败"
+      }
+    },
+    "untinted": "未着色：低于阈值或没有数据"
+  },
+  "layers": {
+    "title": "图层",
+    "kind": {
+      "data": "数据库和卷",
+      "domains": "域名和证书",
+      "network": "网络",
+      "jobs": "任务",
+      "pipelines": "流水线",
+      "hosts": "主机"
+    },
+    "showEmpty": "显示空项",
+    "latency": "请求延迟",
+    "chip_other": "已隐藏 {{count}} 项",
+    "chipFailing_other": "已隐藏 {{count}} 项,其中 {{failing}} 项失败",
+    "chipAction": "{{label}}。点击显示",
+    "buttonHidden": "图层，已隐藏 {{hidden}} 个",
+    "buttonHiddenFailing": "图层，已隐藏 {{hidden}} 个，{{failing}} 个故障",
+    "showAll": "全部显示"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms，{{percent}}% 错误",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms，{{percent}}% 错误",
+    "level": {
+      "warn": "慢",
+      "critical": "非常慢"
+    }
+  },
+  "announce": {
+    "failed": "失败:{{names}}",
+    "recovered": "已恢复:{{names}}",
+    "more_other": "{{names}} 等另外 {{count}} 项"
+  },
+  "find": {
+    "label": "查找节点",
+    "placeholder": "查找节点",
+    "count": "第 {{current}} 个,共 {{total}} 个",
+    "none": "无匹配"
+  },
+  "alerts": {
+    "firing_one": "{{name}} 有 {{count}} 条触发中的告警，打开告警",
+    "firing_other": "{{name}} 有 {{count}} 条触发中的告警，打开告警"
+  },
+  "pressure": {
+    "label": "{{name}} 的资源压力",
+    "disk": "磁盘 {{value}}",
+    "memory": "内存 {{value}}",
+    "heartbeat": "最后在线 {{value}}",
+    "diskTip": "磁盘已用 {{value}}。",
+    "memoryTip": "内存已用 {{value}}。",
+    "heartbeatTip": "自 {{at}} 起无心跳 ({{age}})。",
+    "setup": "{{label}}，设置告警",
+    "setupHint": "选择以设置告警。"
+  },
+  "backup": {
+    "age": "备份 {{age}}",
+    "none": "无备份",
+    "failed": "备份失败",
+    "open": "{{name}}:{{detail}},打开备份",
+    "tipLast": "上次备份 {{time}}",
+    "tipSchedule": "计划 {{schedule}}",
+    "tipNoSchedule": "无计划",
+    "tipResult": "上次结果:{{result}}",
+    "resultOk": "成功",
+    "resultFailed": "失败",
+    "tipVerified": "恢复已验证 {{time}}",
+    "tipNotVerified": "恢复未验证"
+  },
+  "peek": {
+    "title": "日志: {{name}}",
+    "label": "{{name}} 的实时日志",
+    "follow": "跟随",
+    "close": "关闭日志预览",
+    "lines": "最近的日志行",
+    "waiting": "等待输出",
+    "openFull": "打开完整日志",
+    "failed": "无法打开日志流"
+  },
+  "saveTemplate": {
+    "trigger": "另存为模板",
+    "title": "将此项目保存为模板",
+    "description": "会保留应用、镜像、端口、卷名称和普通环境变量。机密值、域名和数据永远不会被复制。",
+    "name": "模板名称",
+    "nameRequired": "请输入名称",
+    "submit": "保存模板",
+    "saving": "保存中...",
+    "cancel": "取消",
+    "saved": "已将\"{{name}}\"保存为模板。",
+    "view": "打开模板"
+  },
+  "views": {
+    "title": "视图",
+    "list": "已保存的视图",
+    "empty": "还没有已保存的视图。保存当前相机和图层，随时跳回。",
+    "emptyReadOnly": "还没有已保存的视图。",
+    "nameLabel": "视图名称",
+    "save": "保存视图",
+    "defaultName": "视图 {{n}}",
+    "switchTo": "切换到视图 {{name}}",
+    "rename": "重命名视图 {{name}}",
+    "delete": "删除视图 {{name}}",
+    "renameLabel": "视图 {{name}} 的新名称",
+    "renameSave": "保存名称",
+    "applied": "已切换到视图 {{name}}",
+    "failed": "无法更新已保存的视图。"
+  },
+  "quick": {
+    "title": "{{name}} 的快捷操作",
+    "description": "日志、重启、回滚或复制 URL。",
+    "logs": "日志",
+    "scale": "扩缩容",
+    "restart": "重启",
+    "rollback": "回滚",
+    "noRollback": "没有可回滚的早期版本",
+    "copyUrl": "复制 URL",
+    "copied": "URL 已复制",
+    "copyFailed": "无法复制 URL",
+    "restartTitle": "重启 {{name}}？",
+    "restartDescription": "应用将以当前版本重新启动。",
+    "restartPending": "正在重启",
+    "restartConsequence": "重启期间应用会短暂不可用。",
+    "redeploy": "重新部署",
+    "queueRestart": "重启(加入草稿等待审阅)",
+    "queueRedeploy": "重新部署(加入草稿等待审阅)",
+    "queued": "{{action}}:已在草稿中排队"
+  },
+  "incident": {
+    "open_one": "{{name}} 有 {{count}} 个未解决的事件，打开事件",
+    "open_other": "{{name}} 有 {{count}} 个未解决的事件，打开事件"
+  }
 }

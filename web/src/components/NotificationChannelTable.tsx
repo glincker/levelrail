@@ -20,6 +20,7 @@ import {
 import { useTestExistingNotificationChannel } from '../queries/notificationChannels'
 import type { NotificationChannel } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -123,10 +124,8 @@ export function NotificationChannelTable({
       header: t('channelsPage.table.destination'),
       priority: 3,
       cell: (channel) => (
-        <span
-          className="block truncate font-mono text-xs text-muted-foreground"
-          title={channel.notify_url}
-        >
+        <span className="block truncate font-mono text-xs text-muted-foreground">
+          <ClipReveal text={channel.notify_url} />
           {maskNotifyUrl(channel.notify_url)}
         </span>
       ),

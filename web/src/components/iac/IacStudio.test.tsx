@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import commonEn from '../../locales/en/common.json'
 import settingsEn from '../../locales/en/settings.json'
+import settingsIacEn from '../../locales/en/settingsIac.json'
 import iacFormEn from '../../locales/en/iacForm.json'
 import { IacStudio } from './IacStudio'
 
@@ -13,7 +14,12 @@ void i18next.use(initReactI18next).init({
   ns: ['common', 'settings', 'iacForm'],
   defaultNS: 'common',
   resources: {
-    en: { common: commonEn, settings: settingsEn, iacForm: iacFormEn },
+    en: {
+      common: commonEn,
+      settings: settingsEn,
+      settingsIac: settingsIacEn,
+      iacForm: iacFormEn,
+    },
   },
   interpolation: { escapeValue: false },
 })

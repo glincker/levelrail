@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +19,7 @@ import { downloadQrSvg } from '../security/downloadQr'
 import { AppLanOpenControls } from './AppLanOpenControls'
 import { AppQrTile } from './AppQrTile'
 import { qrLockKey } from './qrLock'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SIZE = 192
 
@@ -90,7 +92,8 @@ export function AppQrPanel({
       <p className="text-xs text-muted-foreground" role="status">
         {note}
       </p>
-      <p className="w-full truncate text-sm" title={target}>
+      <p className="w-full truncate text-sm">
+        <ClipReveal text={target} />
         {target}
       </p>
       {net ? <AppLanOpenControls appName={appName} state={net} /> : null}
@@ -99,7 +102,7 @@ export function AppQrPanel({
           type="button"
           size="sm"
           onClick={() =>
-            void navigator.clipboard.writeText(target).then(() => {
+            void copyText(target, () => {
               setCopied(true)
             })
           }
@@ -128,7 +131,7 @@ export function AppQrPanel({
             size="sm"
             variant="outline"
             onClick={() =>
-              void navigator.clipboard.writeText(
+              void copyText(
                 `${t('launch.shareText', { name: appName })} ${shareUrl}`,
               )
             }

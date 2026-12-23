@@ -2,11 +2,9 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import i18next from 'i18next'
-import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AddDomainsDialog } from '../AddDomainsDialog'
-import domainsEn from '../../locales/en/domains.json'
+import { AllI18n } from '@/test/allI18n'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -25,16 +23,6 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
       </a>
     ),
   }
-})
-
-const testI18n = i18next.createInstance()
-void testI18n.use(initReactI18next).init({
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: ['domains'],
-  defaultNS: 'domains',
-  resources: { en: { domains: domainsEn } },
-  interpolation: { escapeValue: false },
 })
 
 function res(body: unknown, status = 200): Response {
@@ -113,7 +101,7 @@ function renderDialog(apps: { name: string }[] = [{ name: 'web' }]) {
     defaultOptions: { queries: { retry: false } },
   })
   render(
-    <I18nextProvider i18n={testI18n}>
+    <AllI18n>
       <QueryClientProvider client={queryClient}>
         <AddDomainsDialog
           open
@@ -122,7 +110,7 @@ function renderDialog(apps: { name: string }[] = [{ name: 'web' }]) {
           claimedBy={new Map()}
         />
       </QueryClientProvider>
-    </I18nextProvider>,
+    </AllI18n>,
   )
 }
 
@@ -135,9 +123,7 @@ describe('AddDomainsDialog proxy mode', () => {
     stubApi([])
     const user = userEvent.setup()
     renderDialog()
-    expect(
-      screen.getByRole('radio', { name: 'Route to an app' }),
-    ).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'Route to an app' })).toBeChecked()
     await user.click(screen.getByRole('button', { name: /^Advanced/ }))
     expect(await screen.findByText('203.0.113.4')).toBeInTheDocument()
     expect(screen.getByText('2001:db8::4')).toBeInTheDocument()
@@ -153,7 +139,7 @@ describe('AddDomainsDialog proxy mode', () => {
     renderDialog([])
     expect(
       screen.getByRole('radio', { name: 'Proxy to a port or URL' }),
-    ).toHaveAttribute('aria-checked', 'true')
+    ).toBeChecked()
   })
 
   it('needs confirmation for a loopback target, then shows the record to create', async () => {

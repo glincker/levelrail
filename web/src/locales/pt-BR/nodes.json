@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Execute o comando na nova máquina. O progresso aparece abaixo assim que o agent contatar este plano de controle."
   },
-  "move": {
-    "trigger": "Mover",
-    "title": "Mover \"{{name}}\" para outro node",
-    "descriptionApp": "A movimentação é verificada a cada etapa e revertida automaticamente se o destino não conseguir executar o app. O tráfego fica retido enquanto o destino sobe.",
-    "descriptionDatabase": "O banco de dados e seu volume de dados são copiados para o destino e verificados antes de a cópia antiga ser parada. Os apps que o usam são reiniciados depois.",
-    "targetLabel": "Mover para",
-    "automatic": "Automático (node elegível com menos carga)",
-    "controlPlane": "plano de controle",
-    "cordoned": "isolado (cordoned)",
-    "offline": "offline",
-    "noTargets": "Não há outros nodes para onde mover. Adicione um node primeiro.",
-    "statefulWarning": "{{name}} tem volumes de dados ({{volumes}}), então é parado enquanto eles são copiados. Espere uma indisponibilidade que cresce com o tamanho do volume.",
-    "statelessNote": "{{name}} é preparado no destino e verificado antes de a cópia antiga parar, então não deve haver indisponibilidade.",
-    "start": "Mover",
-    "starting": "Iniciando...",
-    "moving": "Movendo...",
-    "cancel": "Cancelar",
-    "close": "Fechar",
-    "done": "Concluir",
-    "toastSucceeded": "\"{{name}}\" movido.",
-    "status": {
-      "running": "Movendo",
-      "succeeded": "Movimentação concluída",
-      "failed": "A movimentação falhou",
-      "rolled_back": "Movimentação revertida"
-    },
-    "failedFallback": "A movimentação falhou no meio do caminho. Veja as etapas acima para identificar a fase que falhou.",
-    "rolledBackHint": "{{name}} ainda está no node original. Corrija o erro acima e tente mover novamente.",
-    "failedHint": "A movimentação parou na fase marcada como falha. Corrija a causa e inicie a movimentação novamente."
-  },
   "phase": {
     "preflight": "Verificações preliminares",
     "prepull": "Pré-baixando a imagem no nó de destino",
@@ -177,6 +147,16 @@
         "failed": "Falhou"
       },
       "back": "Voltar ao drain do nó"
+    },
+    "plan": {
+      "title": "Para onde vai cada item",
+      "loading": "Calculando para onde vai cada item...",
+      "summary": "{{moves}} serão movidos, {{stays}} ficam",
+      "colItem": "Item",
+      "colTo": "Vai para",
+      "staysHint": "Os itens que ficam continuam rodando neste nó, que permanece bloqueado.",
+      "empty": "Nada está alocado neste nó.",
+      "failed": "Não foi possível carregar o plano. Você ainda pode fazer o drain."
     }
   },
   "drains": {
@@ -370,6 +350,7 @@
   "list": {
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Servidores",
     "description": "Servidores nos quais este plano de controle posiciona apps e bancos de dados.",
     "help": "Guia multi-node",
     "count_one": "{{count}} node",
@@ -388,7 +369,12 @@
     "resourceCount_many": "{{count}} recursos",
     "resourceCount_other": "{{count}} recursos",
     "emptyTitle": "Você tem um servidor",
-    "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta."
+    "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta.",
+    "icon": "Servidor",
+    "addServer": "Adicionar servidor",
+    "addAnother": "Adicionar outro servidor",
+    "thisMachine": "Esta máquina",
+    "agentBuiltIn": "Integrado"
   },
   "status": {
     "pending": "Pendente",
@@ -402,7 +388,10 @@
     "gpuFree": "GPU {{free}}/{{total}} livres",
     "outdated": "Agent desatualizado",
     "outdatedHint": "A versão mínima compatível do agent é {{min}}",
-    "actions": "Ações para {{name}}"
+    "actions": "Ações para {{name}}",
+    "healthLabel": "Estado de {{name}}: {{status}}",
+    "healthPressure": "Sob carga",
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Isolar (cordon)",
@@ -615,81 +604,6 @@
     "revoked_many": "{{count}} tokens de adesão revogados",
     "revoked_other": "{{count}} tokens de adesão revogados"
   },
-  "capacity": {
-    "title": "Capacidade",
-    "freeSpace": "Liberar espaço",
-    "waiting": "Aguardando a primeira leitura do host deste node.",
-    "noReading": "Sem leitura",
-    "freePct": "{{pct}}% livre",
-    "usedPct": "{{pct}}% usado",
-    "metrics": {
-      "disk": "Disco",
-      "inodes": "Inodes",
-      "memory": "Memória",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "Baixo",
-      "critical": "Crítico"
-    },
-    "blocked": "Novos builds e deploys neste node estão bloqueados: {{reason}}. A versão em execução continua atendendo. Libere espaço para desbloquear.",
-    "cleanupUnsupported": "Por enquanto, a limpeza só roda no node do plano de controle. Libere espaço diretamente neste node.",
-    "dialogTitle": "Liberar espaço",
-    "dialogBody": "Revise o que seria removido. Images de rollback e volumes nunca são excluídos.",
-    "scanning": "Analisando o node...",
-    "neverRemoved": "Nunca removido",
-    "more": "e mais {{count}}",
-    "cancel": "Cancelar",
-    "confirm": "Liberar {{size}}",
-    "freeing": "Liberando...",
-    "freed": "{{size}} liberados",
-    "classes": {
-      "dangling_images": {
-        "title": "Images pendentes (dangling)",
-        "hint": "Camadas de image sem tag que nenhum container usa."
-      },
-      "build_cache": {
-        "title": "Cache de build",
-        "hint": "Cache de build ocioso além do limite de idade ou acima do orçamento."
-      },
-      "stopped_containers": {
-        "title": "Containers parados",
-        "hint": "Containers encerrados que nenhum app ainda quer."
-      },
-      "rollback_images": {
-        "title": "Images mantidas para rollback",
-        "hint": "Images com tag que um rollback pode precisar."
-      },
-      "orphaned_volumes": {
-        "title": "Volumes órfãos",
-        "hint": "Exibidos apenas para revisão. Os volumes nunca são excluídos daqui."
-      }
-    },
-    "settings": "Limites e limpeza automática",
-    "settingsHint": "Deixe um campo vazio para usar o padrão do plano de controle. Os valores de disco, inodes e memória são porcentagem livre; o swap é porcentagem usada.",
-    "useDefault": "Padrão",
-    "fields": {
-      "diskWarn": "Aviso de disco (% livre)",
-      "diskCrit": "Disco crítico (% livre)",
-      "inodeWarn": "Aviso de inodes (% livre)",
-      "inodeCrit": "Inodes críticos (% livre)",
-      "memWarn": "Aviso de memória (% disponível)",
-      "memCrit": "Memória crítica (% disponível)",
-      "swapWarn": "Aviso de swap (% usado)",
-      "swapCrit": "Swap crítico (% usado)"
-    },
-    "autoClean": "Limpeza automática",
-    "autoCleanHint": "Quando este node estiver com pouco espaço, remove automaticamente images pendentes, cache de build ocioso e containers parados. Desativado por padrão.",
-    "save": "Salvar",
-    "saving": "Salvando...",
-    "saved": "Configurações de capacidade salvas",
-    "history": "Histórico de limpezas",
-    "noRuns": "Nenhuma limpeza ainda.",
-    "triggers": {
-      "manual": "manual",
-      "auto": "automática"
-    }
-  },
   "failure": {
     "title": "Tratamento de falhas",
     "description": "O que acontece quando este node continua inacessível. Apps sem estado podem ir para nodes saudáveis. Apps e bancos de dados com dados locais ao node nunca se movem por conta própria.",
@@ -728,6 +642,8 @@
       "wait": "Aguardando o node voltar",
       "restore": "Posicionado em outro node. Restaure os dados dele a partir de um backup lá."
     },
+    "manualWarning": "Se este servidor parar, nada é movido sozinho.",
+    "enableAuto": "Mover apps sem estado automaticamente",
     "markLost": "Marcar node como perdido",
     "lostTitle": "Marcar este node como perdido?",
     "lostDescription": "Os apps sem estado passam agora para nodes saudáveis. Tudo o que tem dados locais ao node permanece onde está até você decidir. Se o node voltar, as cópias desatualizadas são paradas.",
@@ -1039,85 +955,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "Chave de assinatura de API, região, compartimento e sub-rede.",
-    "form": {
-      "intro": "Uma chave de assinatura de API de um usuário que pode gerenciar instâncias em um compartimento. Serve apenas para criar e inspecionar servidores.",
-      "tenancy": "OCID do tenancy",
-      "user": "OCID do usuário",
-      "fingerprint": "Impressão digital da chave",
-      "region": "Região",
-      "compartment": "OCID do compartimento",
-      "compartmentHelp": "Por padrão, o tenancy (compartimento raiz).",
-      "subnet": "OCID da sub-rede",
-      "key": "Chave privada (PEM)",
-      "keyFile": "Carregar de arquivo",
-      "keyHelp": "Não fica no navegador e nunca é exibida de novo depois de salva.",
-      "keyStored": "Há uma chave salva. Cole uma nova para substituir.",
-      "keyStoredHelp": "A chave salva nunca é exibida. Cole uma nova para substituir.",
-      "permissionsTitle": "Privilégio mínimo",
-      "permissions": "Gerenciar instance-family e usar virtual-network-family no compartimento, mais leitura de imagens e compartimentos. Use um usuário e uma chave dedicados.",
-      "testAndConnect": "Testar e conectar",
-      "test": "Testar conexão",
-      "testing": "Testando...",
-      "testStored": "Testar conexão salva",
-      "saving": "Salvando...",
-      "saved": "Credencial de {{provider}} salva.",
-      "disconnect": "Desconectar",
-      "confirmDisconnect": "Confirmar desconexão",
-      "disconnected": "{{provider}} desconectado.",
-      "howTitle": "Como obter estes valores",
-      "how1": "No console da Oracle abra seu perfil, depois Chaves de API e Adicionar chave de API.",
-      "how2": "Baixe a chave privada e copie o trecho de configuração exibido ao final.",
-      "how3": "Cole o trecho abaixo e carregue a chave. Use um usuário dedicado.",
-      "configTitle": "Cole sua configuração OCI",
-      "configFile": "Carregar arquivo de configuração",
-      "configHelp": "Cole o bloco [DEFAULT] de ~/.oci/config. Ele é lido apenas neste navegador.",
-      "detected": "Detectado: tenancy {{tenancy}}, região {{region}}",
-      "edit": "Editar",
-      "done": "Concluído",
-      "missing": "Não encontrado na configuração: {{fields}}",
-      "manualHelp": "Informe os valores abaixo.",
-      "keyFromConfig": "Sua configuração aponta para {{path}}. Carregue esse arquivo aqui.",
-      "advanced": "Avançado",
-      "advancedHint": "Compartimento, opcional",
-      "advancedHintServers": "Compartimento e sub-rede (sub-rede necessária para servidores)",
-      "subnetHelp": "Necessária para criar servidores. Use uma sub-rede do compartimento.",
-      "subnetOptional": "Opcional. Necessária apenas para criar servidores.",
-      "subnetNeeded": "Adicione a sub-rede em Avançado para criar servidores.",
-      "errors": {
-        "tenancy": "Esperado um ID começando com ocid1.tenancy.",
-        "user": "Esperado um ID começando com ocid1.user.",
-        "fingerprint": "Esperados 16 pares hex como aa:bb:cc:...",
-        "region": "Esperada uma região como us-phoenix-1.",
-        "compartment": "Esperado um ID começando com ocid1.compartment.",
-        "subnet": "Esperado um ID começando com ocid1.subnet.",
-        "key": "Esperada uma chave privada PEM."
-      }
-    },
-    "wizard": {
-      "title": "Configuracao guiada da chave de API",
-      "intro": "A Oracle nao oferece login para a API de Compute, entao a conexao usa uma chave de API restrita. O par de chaves e criado neste navegador e a chave privada so e enviada ao salvar a credencial abaixo.",
-      "keyTitle": "1. Criar o par de chaves",
-      "generate": "Gerar par de chaves",
-      "regenerate": "Gerar um novo par",
-      "generating": "Gerando...",
-      "use": "Usar a chave no formulario",
-      "used": "Chave no formulario",
-      "failed": "Este navegador nao conseguiu gerar a chave. Use um navegador atual com HTTPS ou localhost.",
-      "consoleSteps": "No console da Oracle abra Meu perfil, Chaves de API, Adicionar chave de API, escolha Colar uma chave publica e cole esta.",
-      "publicKey": "Chave publica",
-      "fingerprint": "Impressao digital",
-      "privateNote": "A chave privada nao e exibida. Ela preenche o formulario abaixo e e apagada desta ajuda apos o uso. Salve a credencial para mante-la.",
-      "policyTitle": "2. Criar a politica restrita",
-      "policyNote": "Um usuario dedicado em seu proprio grupo, somente com estas instrucoes em um compartimento. Nada no nivel da tenancy.",
-      "cliNote": "A mesma configuracao com a CLI da OCI:",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "checkTitle": "3. Verificar a conexao",
-      "check": "Verificar conexao",
-      "checking": "Verificando...",
-      "checkNeedsSave": "Salve a credencial primeiro e depois verifique.",
-      "checkOk": "Conectado. Regioes disponiveis: {{total}}."
-    },
     "sizes": {
       "flex": "Shape flexível",
       "preset": "{{ocpus}} OCPU, {{memory}} GB",
@@ -1132,23 +969,6 @@
       "micro": "O limite de shapes micro seria excedido. Aumente {{setting}}.",
       "paidShape": "Este shape não é coberto pelos limites de cota e pode gerar cobrança. Ative {{setting}} para usá-lo.",
       "unknownPrice": "A Oracle não informa preço para este shape, então o teto de preço não pode ser verificado. Ative {{setting}} (ou provision.allow_unknown_price) para permitir."
-    },
-    "session": {
-      "modeLabel": "Tipo de credencial",
-      "modeKey": "Chave de API",
-      "modeSession": "Sessão do navegador (teste, expira em horas)",
-      "intro": "Entre pelo navegador em vez de criar uma chave de API. A sessão dura poucas horas, use apenas para testes.",
-      "command": "Execute este comando no seu computador",
-      "commandHelp": "Ele abre um login no navegador e grava um arquivo de token e um arquivo de chave privada em ~/.oci.",
-      "profile": "Configuração do perfil (opcional)",
-      "profileHelp": "Cole as linhas tenancy e region de ~/.oci/config. Nada mais é lido.",
-      "token": "Conteúdo do arquivo do token de segurança",
-      "key": "Conteúdo do arquivo da chave privada da sessão",
-      "keyHelp": "Enviada uma vez, armazenada criptografada e nunca mais exibida.",
-      "check": "Verificar sessão",
-      "connect": "Conectar",
-      "expires": "A sessão expira {{when}}",
-      "saved": "{{provider}} conectado com uma sessão do navegador"
     }
   },
   "allowedBuilders": {
@@ -1204,7 +1024,28 @@
       "tipLabel": "Sobre o token do builder",
       "title": "Adicionar um builder",
       "waiting": "Aguardando seu builder se conectar...",
-      "windows": "Windows (em breve)"
+      "windows": "Windows (em breve)",
+      "explainer": "Uso único e exibido uma vez. Um builder pessoal fica fora da produção, a menos que um ambiente permita.",
+      "back": "Voltar",
+      "continue": "Continuar",
+      "open": "Abrir builder",
+      "expiresIn": "Expira em {{time}}",
+      "expired": "Token expirado. Volte e crie um novo.",
+      "sceneLabel": "Sua máquina conectando a este servidor",
+      "steps": {
+        "choose": "Escolha a máquina",
+        "prereq": "Verifique os requisitos",
+        "token": "Crie um token de entrada",
+        "run": "Execute na sua máquina"
+      },
+      "prereq": {
+        "intro": "O painel ainda não enxerga sua máquina. Execute cada linha nela e corrija o que falhar.",
+        "cli": "CLI {{cli}} instalada",
+        "lima": "Lima instalado",
+        "docker": "Docker instalado",
+        "runCheck": "Comando de verificação para {{name}}"
+      },
+      "newCommand": "Criar um novo comando"
     },
     "addButton": "Adicionar builder",
     "avg": "média {{value}}",
@@ -1217,7 +1058,8 @@
       "name": "Builder",
       "pressure": "Pressão",
       "status": "Status",
-      "tier": "Nível"
+      "tier": "Nível",
+      "lastBuild": "Último build"
     },
     "detail": {
       "acceptsApps": "Este node também executa apps, então não pode ser pausado aqui.",
@@ -1246,9 +1088,6 @@
       "title": "Builder",
       "trend": "Duração dos últimos {{count}} builds"
     },
-    "empty": "Nenhum builder ainda. Adicione um notebook ou uma máquina sobrando para fazer build a partir deste servidor.",
-    "emptyTip": "Execute um comando na máquina que deve fazer o build. Esta página é atualizada quando ela se conectar, e o token funciona uma vez.",
-    "emptyTipLabel": "Sobre adicionar um builder",
     "load": "{{used}} de {{total}} vagas de build em uso",
     "never": "Nunca",
     "pressure": {
@@ -1258,7 +1097,6 @@
       "unknown": "desconhecida",
       "warn": "alta"
     },
-    "slotsTotal": "{{total}} vagas",
     "status": {
       "busy": "Em build",
       "draining": "Drenando",
@@ -1270,7 +1108,30 @@
     "tierFor": "Nível de {{name}}",
     "tip": "Um builder executa os builds de imagem deste servidor para que os deploys fiquem leves. Escolha qual builder cada app usa nas configurações de build do app.",
     "tipLabel": "Sobre builders",
-    "title": "Builders"
+    "title": "Builders",
+    "countLabel_one": "{{count}} builder",
+    "countLabel_other": "{{count}} builders",
+    "countLabel_many": "{{count}} de builders",
+    "emptyHeadline": "Compile fora deste servidor",
+    "emptyHelper": "Adicione um notebook ou uma máquina sobrando",
+    "addAnother": "Adicionar outro builder",
+    "noBuildYet": "Nenhum build ainda",
+    "loadFailed": "Não foi possível carregar os builders.",
+    "addMachine": "Adicionar uma máquina de build",
+    "addMachineHint": "Os builds saem deste servidor e os deploys continuam rápidos.",
+    "local": {
+      "cores_one": "{{count}} núcleo",
+      "cores_other": "{{count}} núcleos",
+      "lastBuild": "Último build {{when}}: {{app}}",
+      "noBuild": "Nenhum build ainda",
+      "status": {
+        "ready": "Pronto",
+        "busy": "Ocupado",
+        "pressure": "Sob pressão",
+        "draining": "Drenando",
+        "offline": "Offline"
+      }
+    }
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",
@@ -1423,6 +1284,7 @@
     "topError": "Não foi possível carregar a CPU dos apps.",
     "topEmpty": "Nenhum app neste nó informou CPU ainda.",
     "hostLine": "Host {{busy}} ocupado, {{steal}} steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertas de CPU",
     "alertsHint": "Os alertas integrados cobrem todos os servidores e apps. Desligue um para desativá-lo.",
     "alertsError": "Não foi possível carregar os alertas integrados.",
@@ -1495,5 +1357,157 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Último despertar {{at}}",
     "target": "Vai acordar {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "O servidor recusou a chave SSH ou a senha. Verifique o usuário e se a chave está no authorized_keys dele.",
+    "unreachable": "O plano de controle não conseguiu alcançar o servidor na porta SSH. Verifique o endereço, a porta e o firewall.",
+    "hostKey": "A chave de host do servidor mudou desde que foi verificada. Confirme a nova chave com o responsável pelo servidor antes de tentar de novo.",
+    "os": "Este servidor não roda Linux. Só servidores Linux podem entrar.",
+    "arch": "A CPU deste servidor não é compatível. Use um servidor amd64 ou arm64.",
+    "systemd": "Esta distribuição Linux não tem systemd. Use uma distribuição baseada em systemd, como Ubuntu ou Debian.",
+    "docker": "Não foi possível instalar ou iniciar o Docker no servidor. O log do serviço Docker geralmente diz o motivo.",
+    "sudo": "O usuário SSH não consegue executar sudo sem senha. Use root ou permita sudo sem senha para este usuário.",
+    "enrollTimeout": "O servidor foi configurado, mas o agente nunca se conectou. Verifique se ele alcança o endereço deste plano de controle.",
+    "tryCommand": "Execute isto no seu computador para verificar:",
+    "fallback": "O provisionamento falhou."
+  },
+  "empty": {
+    "title": "Conecte seu primeiro servidor",
+    "body": "Conecte uma máquina, uma conta de nuvem ou um cluster e coloque apps nele.",
+    "connect": "Conectar",
+    "riderLabel": "Conectar {{brand}}",
+    "sceneLabel": "Órbita dos tipos de servidor que você pode conectar",
+    "add": "Adicionar servidor",
+    "cloudLink": "Conectar uma nuvem",
+    "tilesLabel": "Formas de conectar um servidor",
+    "tile": {
+      "ssh": "Linux via SSH",
+      "command": "Colar um comando",
+      "cloud": "VM na nuvem",
+      "build": "Máquina de build",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "wizard": {
+    "title": "Adicionar servidor",
+    "step1Title": "O que você vai conectar?",
+    "step1Description": "Escolha onde o servidor fica. Nada é criado até você confirmar.",
+    "stepsLabel": "Etapas para adicionar um servidor",
+    "stepOf": "Etapa {{current}} de {{total}}",
+    "steps": {
+      "choose": "Escolher",
+      "prepare": "Preparar",
+      "review": "Revisar",
+      "connect": "Conectar"
+    },
+    "groups": {
+      "linux": "Seu servidor Linux",
+      "cloud": "VM na nuvem",
+      "build": "Máquina de build",
+      "kubernetes": "Cluster Kubernetes"
+    },
+    "buildTitle": "Adicionar uma máquina de build",
+    "buildHint": "Compile imagens em uma máquina separada. Abre a configuração do builder.",
+    "k8sTitle": "Conectar um cluster Kubernetes",
+    "k8sHint": "Coloque um cluster existente sob gerenciamento.",
+    "cloud": {
+      "back": "Voltar",
+      "continue": "Continuar",
+      "chooseRegion": "Escolha uma região",
+      "selectRegion": "Selecione uma região",
+      "regionRequired": "Selecione uma região para continuar.",
+      "chooseSize": "Escolha um tamanho",
+      "sizeRequired": "Selecione um tamanho para continuar.",
+      "pricingVaries": "preço varia, veja o console do provedor",
+      "perMonth": "/mês",
+      "nameAndRole": "Nome e função",
+      "nameRule": "O nome deve começar com uma letra minúscula e usar apenas letras minúsculas, dígitos e hífens.",
+      "name": "Nome",
+      "nameHint": "Apenas letras minúsculas, dígitos e hífens.",
+      "role": "Função",
+      "roleGeneral": "Geral",
+      "roleBuild": "Build",
+      "controlPlane": "Endereço do plano de controle",
+      "controlPlaneHint": "Host e porta que o novo servidor usa para alcançar este plano de controle, porta 9443 por padrão.",
+      "allowSshInbound": "Permitir SSH de entrada (opcional; desligado segue o padrão da plataforma, sem portas de entrada)",
+      "confirm": "Confirmar",
+      "creating": "Criando...",
+      "create": "Criar",
+      "summaryProvider": "Provedor",
+      "summaryRegion": "Região",
+      "summarySize": "Tamanho",
+      "summaryName": "Nome",
+      "summaryRole": "Função",
+      "sshInbound": "SSH de entrada",
+      "sshAllowed": "Permitido",
+      "sshOff": "Desligado (padrão)",
+      "creatingNode": "Criando nó",
+      "creatingNodeBody": "Isso pode levar alguns minutos: o servidor inicia, instala o Docker se necessário e depois se registra neste plano de controle.",
+      "viewNode": "Ver nó",
+      "startOver": "Começar de novo",
+      "reviewRetry": "Revisar e tentar de novo",
+      "closeKeepsProvisioning": "Fechar (o provisionamento continua)",
+      "provisionFailed": "O provisionamento falhou.",
+      "inProgress": "em andamento",
+      "stage": {
+        "creating": "Criando servidor",
+        "booting": "Iniciando",
+        "enrolling": "Registrando",
+        "ready": "Pronto"
+      }
+    },
+    "ssh": {
+      "title": "Conectando por SSH",
+      "progressBody": "Isso pode levar alguns minutos: conectar, detectar o host remoto, instalar o Docker se necessário e depois se registrar neste plano de controle.",
+      "done": "Concluído",
+      "tryAgain": "Tentar novamente",
+      "closeKeepsProvisioning": "Fechar (o provisionamento continua)",
+      "connectTitle": "Conectar por SSH",
+      "header": "Adota uma máquina que você já tem instalando o agente do nó por SSH. A credencial é usada uma única vez nesta instalação e nunca é armazenada.",
+      "host": "Host",
+      "port": "Porta",
+      "username": "Usuário",
+      "privateKey": "Chave privada",
+      "passphrase": "Frase secreta (opcional)",
+      "password": "Senha",
+      "credentialHint": "Enviado uma vez por esta mesma conexão autenticada e nunca armazenado.",
+      "name": "Nome",
+      "nameHint": "Apenas letras minúsculas, dígitos e hífens.",
+      "role": "Função",
+      "roleGeneral": "Geral",
+      "roleBuild": "Build",
+      "controlPlane": "Endereço do plano de controle",
+      "controlPlaneHint": "Host e porta que a máquina adotada usa para alcançar este plano de controle, porta 9443 por padrão.",
+      "back": "Voltar",
+      "connecting": "Conectando...",
+      "connectAction": "Conectar",
+      "fillIn": "Preencha o usuário, um nome em minúsculas, a credencial e o endereço do plano de controle.",
+      "detected": "Detectado",
+      "inProgress": "em andamento",
+      "stage": {
+        "connecting": "Conectando",
+        "detecting": "Detectando o host",
+        "installing": "Instalando o agente",
+        "enrolling": "Registrando",
+        "ready": "Pronto"
+      }
+    },
+    "stepSkipped": "Não é necessário neste caminho"
+  },
+  "companion": {
+    "title": "Conecte mais servidores",
+    "label": "Formas de conectar mais servidores"
+  },
+  "localHost": {
+    "description": "O servidor onde o próprio Levelrail é executado.",
+    "online": "Online",
+    "usage": "Uso agora",
+    "manage": "Gerenciar este servidor",
+    "updates": "Atualizações",
+    "cleanup": "Limpeza de disco",
+    "status": "Status do sistema",
+    "amount": "{{used}} de {{total}}",
+    "memory": "Memória",
+    "disk": "Disco"
   }
 }

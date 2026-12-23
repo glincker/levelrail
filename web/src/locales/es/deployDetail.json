@@ -417,7 +417,6 @@
   "runActions": {
     "cancel": "Cancelar compilación",
     "cancelWhy": "Detiene la compilación en curso.",
-    "cancelOff": "Solo se puede cancelar un despliegue en curso o en cola.",
     "redeploy": "Volver a desplegar",
     "retry": "Reintentar",
     "redeployWhy": "Inicia un nuevo despliegue de esta imagen.",

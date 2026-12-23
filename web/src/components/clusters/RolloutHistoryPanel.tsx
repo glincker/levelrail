@@ -13,6 +13,7 @@ import {
   useUndoRollout,
 } from '../../queries/clusters'
 import type { K8sRevision } from '../../types/clusters'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function RolloutHistoryPanel({
   cluster,
@@ -51,9 +52,11 @@ export function RolloutHistoryPanel({
               {r.current ? (
                 <Badge variant="success">{t('rollout.current')}</Badge>
               ) : null}
-              <span className="min-w-0 flex-1 basis-40 truncate font-mono text-xs text-muted-foreground">
-                {r.image}
-              </span>
+              <TruncatedText
+                as="span"
+                text={r.image}
+                className="min-w-0 flex-1 basis-40 truncate font-mono text-xs text-muted-foreground"
+              />
               <span className="text-xs text-muted-foreground">
                 {formatRelative(r.created)}
               </span>

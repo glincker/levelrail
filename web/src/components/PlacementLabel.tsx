@@ -11,6 +11,7 @@ import {
   type PlacementNode,
 } from '../lib/placement'
 import type { NodeMoveKind } from '../types/nodeMoves'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 interface PlacementLabelProps extends PlacementInput {
   nodes?: readonly PlacementNode[]
@@ -51,9 +52,11 @@ export function PlacementLabel({
     )
   }
   return (
-    <span className={cn('min-w-0 truncate text-foreground', className)}>
-      {placement.name}
-    </span>
+    <TruncatedText
+      as="span"
+      text={placement.name}
+      className={cn('min-w-0 truncate text-foreground', className)}
+    />
   )
 }
 

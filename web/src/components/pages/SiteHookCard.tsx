@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -9,6 +10,7 @@ import {
   useSiteHook,
 } from '../../queries/pagesHook'
 import { formatDate } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Secret redeploy URL of a git-connected site. The URL is held in state only, never refetched. */
 export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
@@ -32,7 +34,7 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
   }
 
   function onCopy() {
-    void navigator.clipboard.writeText(shown).then(() => setCopied(true))
+    void copyText(shown, () => setCopied(true))
   }
 
   return (
@@ -91,9 +93,11 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
       ) : null}
       {shown ? (
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
-            {shown}
-          </code>
+          <TruncatedText
+            as="code"
+            text={shown}
+            className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs"
+          />
           <Button
             size="sm"
             variant="outline"

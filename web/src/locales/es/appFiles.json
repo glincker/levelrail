@@ -7,7 +7,6 @@
   "edit": "Editar {{path}}",
   "delete": "Eliminar {{path}}",
   "redacted": "Oculto",
-  "secretBadge": "Secreto",
   "size": "{{count}} bytes",
   "loadError": "No se pudieron cargar los archivos.",
   "dialog": {
@@ -47,6 +46,26 @@
   "volumes": {
     "emptyTitle": "Sin volúmenes",
     "empty": "Los datos escritos dentro del contenedor se pierden al volver a desplegar.",
-    "add": "Añadir volumen"
+    "add": "Añadir volumen",
+    "gauge": {
+      "barLabel": "Ocupación de {{name}}",
+      "used": "{{size}} usados",
+      "ofBudget": "{{percent}} % del presupuesto",
+      "ofDisk": "{{percent}} % del disco del nodo",
+      "warn": "Casi lleno",
+      "critical": "Prácticamente lleno",
+      "stale": "La última lectura es antigua",
+      "unmeasured": "Aún sin medir"
+    },
+    "actions": {
+      "wipe": "Vaciar",
+      "wipeTitle": "Vaciar {{name}}",
+      "wipeDescription": "Borra todos los archivos de este volumen. La app debe estar detenida y los datos no se pueden recuperar sin una copia de seguridad.",
+      "wipeOtherNodes": "Solo se borra la copia del nodo donde se ejecuta esta app. Las copias que quedan en otros nodos donde la app se ejecutó antes no se eliminan.",
+      "wiping": "Vaciando...",
+      "wiped": "{{name}} se ha vaciado",
+      "stepUp": "Confirma tu contraseña para vaciar este volumen.",
+      "noLimit": "Los volúmenes locales no tienen límite de tamaño. Para más espacio, revisa el disco libre del nodo (growth-check) o mueve los datos a un disco más grande."
+    }
   }
 }

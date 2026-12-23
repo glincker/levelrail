@@ -5,6 +5,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { formatTime } from '@/lib/formatDate'
 import { cn } from '@/lib/utils'
 import { useAppProbes, type ProbeSample } from '../../queries/selfHeal'
 
@@ -17,13 +18,13 @@ const MARK: Record<ProbeSample['outcome'], string> = {
 
 /** Recent liveness and startup probe results, one mark each, oldest first. */
 export function ProbeStrip({ app }: Readonly<{ app: string }>) {
-  const { t, i18n } = useTranslation('settingsKit')
+  const { t } = useTranslation('settingsKit')
   const { data } = useAppProbes(app)
   if (!data) return null
   const label = (p: ProbeSample) =>
     t('healthPage.probeStrip.sample', {
       outcome: t(`healthPage.probeStrip.outcome.${p.outcome}`),
-      time: new Date(p.at).toLocaleTimeString(i18n.language),
+      time: formatTime(p.at),
       latency: p.latency_ms,
     })
   const latest = data.results.at(-1)

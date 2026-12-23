@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TerminalGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { DeviceLoginConfirmDialog } from './attention/DeviceLoginConfirmDialog'
+import { PlatformLine } from './PlatformMark'
+import { platformFromUserAgent } from '../lib/clientPlatform'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -78,12 +80,19 @@ export function DeviceAuthRequestTable({
     {
       id: 'device',
       header: 'Device',
-      cell: (request) =>
-        request.client_name ? (
-          request.client_name
-        ) : (
-          <span className="text-muted-foreground">Unknown device</span>
-        ),
+      cell: (request) => (
+        <div className="space-y-0.5">
+          {request.client_name ? (
+            <span className="block">{request.client_name}</span>
+          ) : (
+            <span className="block text-muted-foreground">Unknown device</span>
+          )}
+          <PlatformLine
+            platform={platformFromUserAgent(request.user_agent)}
+            className="text-xs text-muted-foreground"
+          />
+        </div>
+      ),
     },
     {
       id: 'from',

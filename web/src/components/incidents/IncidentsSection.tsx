@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,6 +16,7 @@ import { useIncidents } from '../../queries/incidents'
 import { useMonitors } from '../../queries/monitors'
 import type { Incident, IncidentInternalState } from '../../types/incident'
 import { IncidentDetail } from './IncidentDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATE_VARIANT: Record<
   IncidentInternalState,
@@ -36,7 +39,11 @@ export function IncidentsList({
   const { t } = useTranslation('monitors')
   if (incidents.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t('incidents.empty')}</p>
+      <EmptyState
+        compact
+        icon={<CircleCheckGlassIcon className="size-5" />}
+        title={t('incidents.empty')}
+      />
     )
   }
   return (
@@ -58,9 +65,11 @@ export function IncidentsList({
           >
             {inc.title}
           </button>
-          <span className="w-32 truncate text-xs text-muted-foreground">
-            {monitorName(inc) ?? ''}
-          </span>
+          <TruncatedText
+            as="span"
+            text={monitorName(inc) ?? ''}
+            className="w-32 truncate text-xs text-muted-foreground"
+          />
           <span
             className="w-28 text-xs text-muted-foreground"
             title={formatAbsoluteTime(inc.starts_at)}

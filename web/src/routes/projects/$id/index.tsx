@@ -1,3 +1,6 @@
+import { ProjectTabPanel } from '../../../components/projectTabs/ProjectTabPanel'
+import { projectPanelTab } from '../../../components/projectTabs/projectTabs'
+import { parseMapParam } from '../../../hooks/useMapMode'
 import { lazy, Suspense, useEffect } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -30,13 +33,14 @@ import { Breadcrumbs } from '../../../components/Breadcrumbs'
 import { ArtifactRetentionCard } from '../../../components/projects/ArtifactRetentionCard'
 import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
 import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
+import { ProjectActivity } from '../../../components/projects/ProjectActivity'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
 import { PendingDraftChip } from '../../../components/canvas/PendingDraftChip'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
 import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
-import { useViewMode } from '../../../hooks/useViewMode'
+import { useShellMode, useViewMode } from '../../../hooks/useViewMode'
 import { pickStringSearch } from '../../../lib/urlDialog'
 import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import {
@@ -49,9 +53,18 @@ import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapproval
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
+import {
+  LENS_PARAM,
+  parseLens,
+  type CanvasZonesView,
+} from '../../../components/canvas/zones/useCanvasZonesView'
+import { useCanvasImmersive } from '../../../components/canvasShell/useCanvasImmersive'
 import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
+import { ExternalAppsCard } from '../../../components/externalApps/ExternalAppsCard'
+import { useExternalApps } from '../../../queries/externalApps'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
+import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
 import { rememberViewedProject } from '../../../lib/createProject'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
@@ -88,13 +101,25 @@ const CanvasPage = lazy(() =>
 export const Route = createFileRoute('/projects/$id/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; node?: string; tab?: string; panel?: string } => {
+  ): {
+    view?: string
+    node?: string
+    tab?: string
+    panel?: string
+    sheet?: string
+    map?: 'locked' | 'wall'
+    lens?: CanvasZonesView
+    arriving?: string
+  } => {
     const view = parseViewMode(search[VIEW_PARAM])
+    const lens = parseLens(search[LENS_PARAM])
     // panel: a deploy setting sheet opened from the canvas inspector.
     return {
       ...(view ? { view } : {}),
+      ...(lens ? { lens } : {}),
       ...normalizeViewContext(search),
-      ...pickStringSearch(search, ['panel']),
+      ...pickStringSearch(search, ['panel', 'sheet', 'arriving']),
+      ...(parseMapParam(search.map) ? { map: parseMapParam(search.map) } : {}),
     }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>
@@ -117,14 +142,16 @@ function rowClass(
   name: string,
 ): string {
   return focus?.kind === kind && focus.name === name
-    ? 'bg-primary/10 ring-1 ring-inset ring-primary/40'
-    : ''
+    ? 'border-l-2 border-state-accent bg-state-selected'
+    : 'border-l-2 border-transparent'
 }
 
 function ProjectDetailPage() {
   const { id } = Route.useParams()
   const t = useUntypedNamespaceT('createFrom')
   const view = useViewMode('project')
+  const immersive = useCanvasImmersive(id)
+  const canvasShell = useShellMode().mode === 'canvas'
   useEffect(() => {
     rememberViewedProject(id)
   }, [id])
@@ -149,32 +176,67 @@ function ProjectDetailPage() {
     (o) => o.id === project.org_id,
   )?.name
 
-  const isEmpty = projectApps.length === 0 && projectDatabases.length === 0
+  const externalApps = useExternalApps().data ?? []
+  const isEmpty =
+    projectApps.length === 0 &&
+    projectDatabases.length === 0 &&
+    !externalApps.some((a) => a.project_id === id)
 
-  if (view.mode === 'canvas' && !view.isMobile) {
+  // Phones in the canvas shell get the touch map on the Architecture tab.
+  const phoneMap =
+    view.isMobile &&
+    canvasShell &&
+    (search.tab === undefined ||
+      search.tab === '' ||
+      search.tab === 'architecture')
+  // Canvas shell top bar tabs that have a panel (logs, observability, settings).
+  const panelTab = canvasShell ? projectPanelTab(search.tab) : null
+  if (panelTab) {
     return (
       <Suspense fallback={<ProjectDetailPending />}>
-        <CanvasPage projectId={id} context={search} />
+        <ProjectTabPanel projectId={id} tab={panelTab} />
+      </Suspense>
+    )
+  }
+  if (view.mode === 'canvas' || immersive || phoneMap) {
+    return (
+      <Suspense fallback={<ProjectDetailPending />}>
+        <CanvasPage projectId={id} context={search} immersive={immersive} />
       </Suspense>
     )
   }
 
   return (
     <div className="space-y-6">
-      {view.mode === 'canvas' && view.isMobile ? (
-        <p
-          role="note"
-          className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
-        >
-          {tc('mobileNote')}
-        </p>
-      ) : null}
       <PageTemplate
-        breadcrumb={<Breadcrumbs projectId={id} />}
+        breadcrumb={
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Breadcrumbs projectId={id} />
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs text-muted-foreground ring-1 ring-border">
+              <span>{tm('teamLabel')}</span>
+              {project.org_id ? (
+                <Link
+                  to="/organizations/$id"
+                  params={{ id: project.org_id }}
+                  className="text-foreground hover:underline"
+                >
+                  {organizationName ?? project.org_id}
+                </Link>
+              ) : (
+                <span className="italic">{tm('teamNone')}</span>
+              )}
+              <MoveToOrganizationDialog
+                projectId={project.id}
+                projectName={project.name}
+                currentOrgId={project.org_id}
+              />
+            </span>
+          </div>
+        }
         title={project.name}
         actions={
           <>
-            {isEmpty ? null : <ProjectCreateActions projectId={project.id} />}
+            {isEmpty ? null : <ProjectNewMenu projectId={project.id} />}
             {isEmpty ? null : (
               <Link
                 to="/projects/$id/topology"
@@ -196,25 +258,6 @@ function ProjectDetailPage() {
           </>
         }
       >
-        <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{tm('teamLabel')}</span>
-          {project.org_id ? (
-            <Link
-              to="/organizations/$id"
-              params={{ id: project.org_id }}
-              className="text-foreground hover:underline"
-            >
-              {organizationName ?? project.org_id}
-            </Link>
-          ) : (
-            <span className="italic">{tm('teamNone')}</span>
-          )}
-          <MoveToOrganizationDialog
-            projectId={project.id}
-            projectName={project.name}
-            currentOrgId={project.org_id}
-          />
-        </div>
         <div className="mt-2">
           <PendingDraftChip projectId={project.id} projectName={project.name} />
         </div>
@@ -230,6 +273,7 @@ function ProjectDetailPage() {
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />
+          <ExternalAppsCard projectId={id} />
           {focus && focusPath ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>
@@ -243,7 +287,7 @@ function ProjectDetailPage() {
             </p>
           ) : null}
           {projectApps.length > 0 ? (
-            <Card>
+            <Card className="pb-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <PackageGlassIcon className="size-5" />
@@ -251,7 +295,7 @@ function ProjectDetailPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-hidden rounded-b-lg border-t border-border">
+                <div className="border-t border-border">
                   {projectApps.map((app) => (
                     <div
                       key={app.name}
@@ -267,7 +311,7 @@ function ProjectDetailPage() {
           ) : null}
 
           {projectDatabases.length > 0 ? (
-            <Card>
+            <Card className="pb-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <DatabaseGlassIcon className="size-5" />
@@ -275,7 +319,7 @@ function ProjectDetailPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-hidden rounded-b-lg border-t border-border">
+                <div className="border-t border-border">
                   {projectDatabases.map((database) => (
                     <div
                       key={database.name}
@@ -295,6 +339,7 @@ function ProjectDetailPage() {
         </>
       )}
 
+      <ProjectActivity apps={projectApps.map((a) => a.name)} />
       <ProjectEnvironmentsPanel projectId={project.id} />
       <QuotaCard scope="project" scopeId={project.id} />
       <ProjectSpendCard projectId={project.id} projectName={project.name} />
@@ -319,7 +364,7 @@ function ProjectDetailPending() {
   return (
     <div className="space-y-6">
       <div className="h-6 w-48 animate-pulse motion-reduce:animate-none rounded bg-muted" />
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <PackageGlassIcon className="size-5" />
@@ -327,14 +372,14 @@ function ProjectDetailPending() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-hidden rounded-b-lg border-t border-border">
+          <div className="border-t border-border">
             {Array.from({ length: 3 }, (_, i) => (
               <AppRowSkeleton key={i} />
             ))}
           </div>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DatabaseGlassIcon className="size-5" />
@@ -342,7 +387,7 @@ function ProjectDetailPending() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-hidden rounded-b-lg border-t border-border">
+          <div className="border-t border-border">
             {Array.from({ length: 2 }, (_, i) => (
               <DatabaseRowSkeleton key={i} />
             ))}

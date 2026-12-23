@@ -14,7 +14,16 @@ types="${RELEASE_NOTES_TYPES:-feat|fix|perf|security}"
 
 echo "Squash of the release branch. Each user-visible change is listed below so the release notes keep it."
 echo
-git log "${base}..${head}" --no-merges --format='%s' --reverse |
+# A clubbed commit lists its changes as nested blocks in the body: those replace its subject.
+git log "${base}..${head}" --no-merges --format='%x01%s%n%b' --reverse |
+	awk '
+		function flush() { if (!nested && subject != "") print subject }
+		/^\001/ { flush(); subject = substr($0, 2); nested = 0; inside = 0; next }
+		$0 == "BEGIN_NESTED_COMMIT" { inside = 1; nested = 1; next }
+		$0 == "END_NESTED_COMMIT" { inside = 0; next }
+		inside { print }
+		END { flush() }
+	' |
 	grep -E "^(${types})(\([^)]*\))?!?: " |
 	sed -E 's/ \(#[0-9]+\)$//' |
 	awk '!seen[$0]++' |

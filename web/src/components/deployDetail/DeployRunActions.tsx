@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import {
   BanGlassIcon,
   CheckGlassIcon,
@@ -116,7 +117,7 @@ export function DeployRunActions({
   }
   const copyLink = () => {
     const url = `${window.location.origin}${window.location.pathname}#logs`
-    void navigator.clipboard.writeText(url).then(() => {
+    void copyText(url, () => {
       setLinkCopied(true)
       window.setTimeout(() => {
         setLinkCopied(false)

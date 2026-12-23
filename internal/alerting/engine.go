@@ -159,6 +159,9 @@ type Engine struct {
 	emailDelivery EmailDeliverySource
 	cleanup       CleanupSource
 	upsPower      UPSSource
+	meshLinks     MeshLinkSource
+	meshLinkHold  func(context.Context) time.Duration
+	meshTracker   meshLinkTracker
 	queryWatches  QueryWatchSource
 
 	// volumes and volumeThreshold back kind=volume_usage rules; the threshold is read per tick so a runtime setting change applies live.
@@ -347,6 +350,11 @@ func (e *Engine) SetCleanup(src CleanupSource) { e.cleanup = src }
 
 // SetUPSPower enables kind=ups_on_battery rules.
 func (e *Engine) SetUPSPower(src UPSSource) { e.upsPower = src }
+
+// SetMeshLinks enables kind=mesh_link_down rules; hold is read per tick.
+func (e *Engine) SetMeshLinks(src MeshLinkSource, hold func(context.Context) time.Duration) {
+	e.meshLinks, e.meshLinkHold = src, hold
+}
 
 // SetAppHealth wires the source the app_unhealthy rule reads; unset keeps the rule inert.
 func (e *Engine) SetAppHealth(src AppHealthSource) { e.appHealth = src }
@@ -976,6 +984,15 @@ func (e *Engine) Tick(ctx context.Context) error {
 				continue
 			}
 			next, backupMissingNoticeText = EvaluateUPSOnBattery(e.upsPower, r, now)
+		case KindMeshLinkDown:
+			if e.meshLinks == nil {
+				continue
+			}
+			next, backupMissingNoticeText, err = evaluateMeshLink(ctx, e.meshLinks, &e.meshTracker, r, e.meshLinkHold(ctx), now)
+			if err != nil {
+				errs = append(errs, err)
+				continue
+			}
 		case KindCostAnomaly:
 			if e.costAnomaly == nil {
 				continue
@@ -1201,7 +1218,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {
@@ -1326,7 +1343,7 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 	if sendErr != nil {
 		e.logger.Error("alerting: notification failed",
 			slog.String("rule_id", r.ID), slog.String("resource_id", r.ResourceID),
-			slog.Bool("resolved", ev.Resolved), slog.String("error", sendErr.Error()))
+			slog.Bool("resolved", ev.Resolved), slog.String("error", RedactDeliveryError(sendErr.Error())))
 	}
 
 	recordTimedDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr, time.Since(started))

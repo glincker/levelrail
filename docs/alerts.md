@@ -1,7 +1,7 @@
 ---
 title: "Alerts"
 sidebarTitle: "Alerts"
-description: Alert rules, the inbox, history, silences, maintenance windows and the 18 notification channel kinds, with the dashboard, CLI and API steps for each.
+description: Alert rules, the inbox, history, silences, maintenance windows and the 20 notification channel kinds, with the dashboard, CLI and API steps for each.
 "og:url": "https://docs.levelrail.com/alerts"
 ---
 
@@ -24,7 +24,7 @@ A rule has a kind, and the kind decides what it watches. The kinds in `internal/
 - Databases: `database_down`, `database_connections_high`, `database_disk_high`, `database_backup_failing`, `database_backup_stale`, `pooler_saturated`, `database_crash_loop`, `database_disk_growth`, `database_connections_saturated`, `database_backup_missing`, `database_cache_hit_low`, `database_long_queries`.
 - Backups and exports: `backup_failed`, `backup_missing`, `backup_copy_behind`, `control_plane_backup_stale`, `restore_drill_failed`, `log_archive_stale`, `export_behind`.
 - Apps: `app_unhealthy` reports a container failing its liveness probe past the failure threshold and resolves when the probe passes; scope it to one app with a `service:<app>` resource. `vuln_new_critical` fires while a running release has critical findings its deploy-time scan did not have (needs `supply_chain.rescan_hours`, see [supply chain](/supply-chain)); `advisory_match` reports running images matching a feed advisory and stays quiet until you turn on the `alerts.advisory_notify` setting; `alerts.advisory_min_severity` (default `high`) sets the floor.
-- Platform: `registry_refresh_failing`, `dns_credential_failing`, `email_delivery_failing`, `cleanup_failing`, `ups_on_battery` (the UPS reports battery power; see the `ups.*` settings), `budget_threshold`, `secret_ref_failing` (an app env reference to an external secret store does not resolve, names the reference never the value), `cert_write_failing` (a certificate could not be saved to storage, for example on a full disk, names the domain and failure class, clears when a later write succeeds), `audit_chain_broken` (the scheduled audit log verification found an edited, removed or truncated row, set the interval with `audit.verify_interval_minutes`, 0 turns it off).
+- Platform: `registry_refresh_failing`, `dns_credential_failing`, `email_delivery_failing`, `cleanup_failing`, `mesh_link_down` (the private link between two servers stays down for `alerts.mesh_link_hold`, default 5m; never fires with the mesh off), `ups_on_battery` (the UPS reports battery power; see the `ups.*` settings), `budget_threshold`, `secret_ref_failing` (an app env reference to an external secret store does not resolve, names the reference never the value), `cert_write_failing` (a certificate could not be saved to storage, for example on a full disk, names the domain and failure class, clears when a later write succeeds), `audit_chain_broken` (the scheduled audit log verification found an edited, removed or truncated row, set the interval with `audit.verify_interval_minutes`, 0 turns it off).
 
 The seeded `volume_usage` rule covers app volumes on every node. Set per-volume budgets with `volumes.size_budgets` (`app/volume=10GiB`, comma separated), and read current usage on the Storage page, with `levelrail-cli apps volumes usage [app]` (add `--json`) or `GET /api/v1/storage/volume-usage`.
 - Uptime: `monitor_down`, which reports a down [monitor](/monitors), and `monitor_unknown`, which reports one that cannot be judged. Monitors are experimental and off unless `APP_MONITORS_ENABLED` is true.
@@ -238,7 +238,7 @@ A channel can be limited to one project by setting `project_id` when you create 
 
 ## Which notification channels are supported?
 
-The code defines 18 kinds. Maturity is from [Feature status](/feature-status).
+The code defines 20 kinds. Maturity is from [Feature status](/feature-status).
 
 | Kind | Label in the dashboard | Maturity |
 | --- | --- | --- |
@@ -259,6 +259,8 @@ The code defines 18 kinds. Maturity is from [Feature status](/feature-status).
 | `opsgenie` | Opsgenie | beta |
 | `webex` | Webex | beta |
 | `googlechat` | Google Chat | beta |
+| `matrix` | Matrix | beta |
+| `zulip` | Zulip | beta |
 | `webpush` | Browser push | beta |
 
 Beta means tested against local fakes that check each vendor's documented payload shape, with no real vendor account accepting a send yet. `webpush` is tested with a recording sender only, and its destination is the registered browser subscriptions instead of a URL. Only users who may see an event receive it: instance notices go to admins, and app events go to users who can read that app. `channels create` accepts every kind except `webpush`. For email providers see [Email notifications](/email-notifications).

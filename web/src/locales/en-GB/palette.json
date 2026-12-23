@@ -52,5 +52,20 @@
     "open": "Open",
     "restart": "Restart app",
     "keywords": "problem issue alert error fix"
+  },
+  "cloud": {
+    "keywords": "cloud provider hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Connect a cloud provider",
+    "addServer": "Add server",
+    "addServerKeywords": "new node create vps",
+    "budget": "Spend budget",
+    "budgetKeywords": "cost cap limit money spending",
+    "installPlugin": "Install a plugin",
+    "pluginKeywords": "marketplace extension add",
+    "pluginLocked": "Turn on Plugins in Beta features",
+    "builtin": "Cloud provider",
+    "installed": "Cloud provider plugin, installed",
+    "installable": "Cloud provider plugin, install from the marketplace",
+    "providerKeywords": "cloud provider server vps"
   }
 }

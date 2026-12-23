@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { AiModel } from '../../queries/aiProviders'
 import { formatCount } from './aiProviderState'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function AiModelPicker({
   id,
@@ -106,7 +107,11 @@ export function AiModelPicker({
                 i === highlight && 'bg-muted',
               )}
             >
-              <span className="min-w-0 truncate">{m.label || m.id}</span>
+              <TruncatedText
+                as="span"
+                text={m.label || m.id}
+                className="min-w-0 truncate"
+              />
               {m.context_window ? (
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {t('aiAssistantPage.model.context', {

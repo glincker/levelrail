@@ -53,3 +53,39 @@ func TestCollectWithoutSourcesKnowsNothing(t *testing.T) {
 		t.Fatalf("report = %+v", got)
 	}
 }
+
+func TestCollectIgnoresEmptyBaysInDSMSystemArrays(t *testing.T) {
+	arr := func(name, members, slots string) string {
+		return name + " : active raid1 " + members + "\n      2097088 blocks " + slots + "\n\n"
+	}
+	data := "md2 : active raid1 sata1p3[0]\n      971940544 blocks super 1.2 [1/1] [U]\n\n"
+	healthy0 := arr("md0", "sata1p1[0]", "[4/1] [U___]")
+	healthy1 := arr("md1", "sata1p2[0]", "[4/1] [U___]")
+	cases := []struct {
+		name, mdstat string
+		dsm          bool
+		want         []string
+	}{
+		{"one drive in four bays", data + healthy1 + healthy0, true, nil},
+		{"not DSM", data + healthy1 + healthy0, false, []string{"md1", "md0"}},
+		{"legacy sd names, five of eight bays", arr("md1", "sda2[0] sdb2[1] sdc2[2] sdd2[3] sde2[4]", "[8/5] [UUUUU___]"), true, nil},
+		{"failed member", arr("md0", "sata1p1[0] sata2p1[1](F)", "[4/1] [U___]") + arr("md1", "sata1p2[0] sata2p2[1]", "[4/2] [UU__]"), true, []string{"md0"}},
+		{"rebuilding member", arr("md1", "sata1p2[0] sata2p2[1]", "[4/1] [U___]"), true, []string{"md1"}},
+		{"disk dropped from swap only", healthy0 + arr("md1", "sata2p2[0]", "[4/1] [_U__]"), true, []string{"md0", "md1"}},
+		{"data disk missing from system mirror", healthy0 + arr("md2", "sata1p3[0] sata2p3[1]", "[2/2] [UU]"), true, []string{"md0"}},
+		{"expansion and cache disks", healthy0 + arr("md2", "sata1p3[0] sdea3[1]", "[2/2] [UU]") + arr("md3", "nvme0n1p1[0]", "[1/1] [U]"), true, nil},
+		{"degraded data array", healthy0 + healthy1 + arr("md2", "sata1p3[0]", "[2/1] [U_]"), true, []string{"md2"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			write(t, root, "proc/mdstat", "Personalities : [raid1]\n"+tc.mdstat+"unused devices: <none>\n")
+			if tc.dsm {
+				write(t, root, "proc/sys/kernel/syno_hw_version", "DS423+\n")
+			}
+			if got := Collect(root).DegradedArrays; !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("degraded = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

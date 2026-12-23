@@ -20,5 +20,5 @@ func startCanaryReconciler(ctx context.Context, logger *slog.Logger, db *store.D
 	if svc := rt.RuntimeSettings(); svc != nil {
 		rec.SetLimitsSource(func() canary.Limits { return canary.DefaultLimits(canary.OSEnv) })
 	}
-	go rec.Run(ctx)
+	startWhenUsed(ctx, logger, "canary", anyRows(db.ListCanaryReleases), func() { go rec.Run(ctx) })
 }

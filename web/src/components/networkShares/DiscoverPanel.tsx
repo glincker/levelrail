@@ -17,6 +17,7 @@ import type {
   NetworkShareProtocol,
 } from '../../types/networkShare'
 import { kebab } from './logic'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Order is preference: the first share protocol a host serves is prefilled.
 const SERVICES: Record<
@@ -135,12 +136,18 @@ function HostRow({ host }: Readonly<{ host: DiscoveredHost }>) {
         <ServerGlassIcon className="size-8" aria-hidden="true" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{title}</p>
-        <p className="truncate font-mono text-xs text-muted-foreground">
-          {[host.ip, ...host.services.map((s) => SERVICES[s].label)].join(
+        <TruncatedText
+          as="p"
+          text={title}
+          className="truncate text-sm font-medium"
+        />
+        <TruncatedText
+          as="p"
+          text={[host.ip, ...host.services.map((s) => SERVICES[s].label)].join(
             ' · ',
           )}
-        </p>
+          className="truncate font-mono text-xs text-muted-foreground"
+        />
         {host.services.includes('docker-api') ? (
           <p className="flex items-start gap-1 text-xs text-tone-warning">
             <TriangleAlertGlassIcon className="size-4" aria-hidden="true" />

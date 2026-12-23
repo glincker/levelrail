@@ -332,4 +332,7 @@ func TestAgentSafetySettingWrite_Auth(t *testing.T) {
 	if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+"auth.anything") {
 		t.Fatal("agents must not write auth settings")
 	}
+	if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+"linking.anything") {
+		t.Fatal("agents must not write linking settings")
+	}
 }

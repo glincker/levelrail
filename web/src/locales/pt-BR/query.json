@@ -1,0 +1,133 @@
+{
+  "title": "Consulta",
+  "description": "Pesquise logs, requisições de acesso e consultas DNS de todos os apps.",
+  "source": "Origem",
+  "run": "Executar consulta",
+  "loading": "Pesquisando...",
+  "error": "A consulta falhou. Tente novamente.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Acesso",
+    "dns": "DNS",
+    "metrics": "Métricas",
+    "traces": "Traces",
+    "changes": "Mudanças"
+  },
+  "filter": {
+    "text": "Texto da busca",
+    "app": "App",
+    "anyApp": "Qualquer app",
+    "pickApp": "Escolha um app",
+    "level": "Nível mínimo",
+    "anyLevel": "Qualquer nível",
+    "status": "Status",
+    "rcode": "Código de resultado",
+    "anyRcode": "Qualquer resultado",
+    "since": "Período",
+    "metric": "Métrica"
+  },
+  "placeholder": {
+    "logs": "Pesquisar os logs de todos os apps",
+    "access": "Pesquisar caminhos de requisição",
+    "dns": "Pesquisar nomes, ex.: api.internal"
+  },
+  "level": {
+    "warn": "Avisos e acima",
+    "error": "Somente erros"
+  },
+  "since": {
+    "15m": "Últimos 15 minutos",
+    "1h": "Última hora",
+    "24h": "Últimas 24 horas"
+  },
+  "empty": {
+    "title": "Nenhuma correspondência",
+    "body": "Amplie o período ou afrouxe os filtros."
+  },
+  "idle": {
+    "title": "Execute uma consulta",
+    "body": "Escolha uma fonte, defina os filtros e clique em Executar consulta."
+  },
+  "needApp": {
+    "title": "Escolha um app para pesquisar",
+    "body": "Acesso, métricas, traces e mudanças são por app. Escolha um acima para executar a consulta."
+  },
+  "off": {
+    "dns": {
+      "title": "O log de consultas DNS está desligado",
+      "body": "Ative para registrar quais nomes seus apps resolvem. As configurações de privacidade continuam valendo.",
+      "action": "Ativar log de consultas DNS"
+    },
+    "enabling": "Ativando...",
+    "error": "Não foi possível ativar. Verifique suas permissões e tente novamente.",
+    "traces": {
+      "title": "O tracing está desativado para {{app}}",
+      "body": "Ative o tracing OTLP para ver os traces de requisições deste app.",
+      "action": "Ativar tracing"
+    }
+  },
+  "results": {
+    "logs": "Resultados de logs",
+    "access": "Resultados de acesso",
+    "dns": "Resultados de DNS"
+  },
+  "col": {
+    "time": "Hora",
+    "app": "App",
+    "level": "Nível",
+    "message": "Mensagem",
+    "method": "Método",
+    "path": "Caminho",
+    "status": "Status",
+    "duration": "Duração",
+    "name": "Nome",
+    "type": "Tipo",
+    "rcode": "Resultado"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Memória",
+    "network_rx_bytes": "Rede de entrada",
+    "network_tx_bytes": "Rede de saída"
+  },
+  "alert": {
+    "create": "Criar alerta",
+    "noMetric": "Não há dados nesta janela para basear um alerta.",
+    "noLogApp": "Alertas de log são por app. Filtre os resultados para um app para criar um.",
+    "logName": "Erros em {{app}}"
+  },
+  "blocks": {
+    "pin": "Adicionar ao painel",
+    "metrics": "Métricas de {{app}}",
+    "traces": "Traces de {{app}}",
+    "changes": "Mudanças de {{app}}",
+    "changesShort": "mudanças",
+    "noChanges": "Nenhuma mudança neste período.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} erro",
+    "errors_other": "{{count}} erros"
+  },
+  "tray": {
+    "title": "Blocos do painel",
+    "defaultName": "Blocos de consulta",
+    "up": "Mover para cima",
+    "down": "Mover para baixo",
+    "remove": "Remover bloco",
+    "saveTo": "Salvar em",
+    "newDashboard": "Novo painel",
+    "name": "Nome do painel",
+    "save": "Salvar painel",
+    "saved": "Salvo nos seus painéis.",
+    "error": "Não foi possível salvar o painel. Tente novamente.",
+    "view": "Ver painel"
+  },
+  "saved": {
+    "title": "Consultas salvas",
+    "none": "Nenhuma consulta salva",
+    "name": "Nome da consulta",
+    "save": "Salvar consulta",
+    "delete": "Excluir consulta salva",
+    "error": "As consultas salvas falharam. Tente novamente."
+  }
+}

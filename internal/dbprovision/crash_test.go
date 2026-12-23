@@ -78,3 +78,13 @@ func TestViewAttachesCrash(t *testing.T) {
 		t.Fatalf("unexpected failure: %+v", a.Failure)
 	}
 }
+
+func TestCauseLinePicksTheExplainingLine(t *testing.T) {
+	tail := "starting\nFATAL:  database files are incompatible with server\nshutting down"
+	if got := CauseLine(tail, 1, false); got != "FATAL:  database files are incompatible with server" {
+		t.Errorf("CauseLine() = %q", got)
+	}
+	if got := CauseLine("a\nb", 1, false); got != "b" {
+		t.Errorf("unclassified CauseLine() = %q, want the last line", got)
+	}
+}

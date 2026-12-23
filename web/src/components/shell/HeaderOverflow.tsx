@@ -8,6 +8,7 @@ import {
   EllipsisGlassIcon,
   MessageCircleGlassIcon,
   MonitorGlassIcon,
+  ContrastGlassIcon,
   MoonGlassIcon,
   SparklesGlassIcon,
   SunGlassIcon,
@@ -38,7 +39,6 @@ import {
 import { LazyTeamSwitcher } from '../teams/LazyTeamSwitcher'
 import { ScopePicker } from '../environments/ScopePicker'
 import { DockToggle } from '../dock/DockToggle'
-import { HelpMenu } from '../HelpMenu'
 import { ThemeToggle } from '../ThemeToggle'
 import { HeaderLanguageSelect } from '../language/HeaderLanguageSelect'
 import { CliStatusBadge } from '../cli/CliStatusBadge'
@@ -47,6 +47,11 @@ import { NotificationCenter } from './NotificationCenter'
 // Popover plus changelog parsing is not needed for first paint.
 const WhatsNewPanel = lazy(() =>
   import('./WhatsNewPanel').then((m) => ({ default: m.WhatsNewPanel })),
+)
+
+// Only the phone tray shows it, so its report and docs helpers load on open.
+const HelpMenu = lazy(() =>
+  import('../HelpMenu').then((m) => ({ default: m.HelpMenu })),
 )
 
 function LazyWhatsNewPanel() {
@@ -60,7 +65,7 @@ function LazyWhatsNewPanel() {
 const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'light', icon: SunGlassIcon },
   { value: 'dark', icon: MoonGlassIcon },
-  { value: 'oled', icon: MoonGlassIcon },
+  { value: 'oled', icon: ContrastGlassIcon },
   { value: 'system', icon: MonitorGlassIcon },
 ]
 
@@ -156,7 +161,7 @@ export function HeaderOverflow() {
             variant="ghost"
             size="icon"
             aria-label={t('shell.headerMore')}
-            className="@max-md:min-h-11 @max-md:min-w-11 @md:hidden"
+            className="@max-md:min-h-11 @max-md:min-w-11 sm:@md:hidden"
           />
         }
       >
@@ -172,7 +177,9 @@ export function HeaderOverflow() {
           <NotificationCenter />
           <LazyWhatsNewPanel />
           <DockToggle />
-          <HelpMenu />
+          <Suspense fallback={<span aria-hidden="true" className="size-7" />}>
+            <HelpMenu />
+          </Suspense>
           <HeaderLanguageSelect />
           <ThemeToggle />
         </div>

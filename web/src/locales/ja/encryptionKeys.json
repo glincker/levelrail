@@ -13,8 +13,7 @@
     "current": "最新",
     "rotate": "キーをローテーション",
     "rotateAll": "すべてのキーをローテーション",
-    "neverRotated": "作成日: {{date}}",
-    "rotatedOn": "ローテーション日: {{date}}"
+    "neverRotated": "作成日: {{date}}"
   },
   "lastRun": {
     "title": "前回のすべてローテーションの実行",

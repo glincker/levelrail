@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { FixAction } from '../fixit/FixAction'
 import { useSettingsFixes } from '../../queries/fixit'
 import { SettingsSection } from '../settingsKit/SettingsSection'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** Segmented score bar: one segment per check, lit when the check passes. */
 function ScoreBar({ passing, total }: { passing: number; total: number }) {
@@ -52,7 +53,7 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
       summary={summary}
       attention={failing.length > 0 ? { label: summary } : undefined}
       status={
-        isPending ? null : (
+        isPending || fixes.length === 0 ? null : (
           <>
             <ScoreBar passing={healthy.length} total={fixes.length} />
             <span className="font-mono text-xs text-foreground tabular-nums">
@@ -67,6 +68,11 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
     >
       <div id="settings-health" className="space-y-2 px-4 py-3">
         {children}
+        {!isPending && fixes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {ts('general.sections.health.empty', { ns: 'settingsSections' })}
+          </p>
+        ) : null}
         {failing.map((f) => (
           <FixAction key={f.id} fix={f} compact />
         ))}
@@ -104,7 +110,8 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
                     className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
                   >
                     <TelemetryLed state="ok" />
-                    <span className="truncate" title={f.detail || f.title}>
+                    <span className="truncate">
+                      <ClipReveal text={f.detail || f.title} />
                       {f.title}
                     </span>
                   </li>

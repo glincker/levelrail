@@ -9,13 +9,13 @@ import { useIsDemo } from '@/hooks/useDemo'
 import {
   CircleCheckGlassIcon,
   InfoGlassIcon,
-  LoaderGlassIcon,
   OctagonAlertGlassIcon,
   TriangleAlertGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { isRecentDemoRefusal } from '@/lib/demoToast'
 import { getDemoInfo } from '@/lib/demoStore'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 const toast = ToastPrimitive.createToastManager()
 
 // Per-mutation onError toasts would stack a failure on the demo's read-only notice.
@@ -197,13 +197,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   }
 
   if (type === 'loading') {
-    icon = (
-      <LoaderGlassIcon
-        size="1.4em"
-        className="animate-spin"
-        aria-hidden="true"
-      />
-    )
+    icon = <LevelrailLoader size="row" decorative />
   }
 
   if (!icon) {

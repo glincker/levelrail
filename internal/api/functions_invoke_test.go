@@ -2,11 +2,11 @@ package api
 
 import (
 	"context"
-	"errors"
-	"github.com/glincker/levelrail/kit/netguard"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -31,6 +31,40 @@ func TestMergeColdRecordsFoldsWakeHookIntoReplayedCall(t *testing.T) {
 	}
 	if got[1].Cold {
 		t.Errorf("warm call flagged cold: %+v", got[1])
+	}
+}
+
+func TestMergeColdRecordsPairsPublicReplayWithOtherID(t *testing.T) {
+	t0 := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
+	c := netip.MustParseAddr("203.0.113.9")
+	recs := []ingress.AccessRecord{
+		{Time: t0.Add(3100 * time.Millisecond), RequestID: "r2", Host: "h", Method: "GET", Path: "/f", Status: 200, Millis: 20, Client: c},
+		{Time: t0, RequestID: "r1", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
+		{Time: t0.Add(time.Hour), RequestID: "r3", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
+	}
+	got := mergeColdRecords(recs)
+	if len(got) != 2 {
+		t.Fatalf("len = %d, want 2: %+v", len(got), got)
+	}
+	if !got[0].Cold || got[0].Status != 200 || got[0].Millis != 3020 || !got[0].Time.Equal(t0) {
+		t.Errorf("paired = %+v", got[0])
+	}
+	if !got[1].Cold || got[1].Status != 307 {
+		t.Errorf("unreplayed 307 = %+v", got[1])
+	}
+}
+
+func TestMergeColdRecordsLooseHoldNeverTakesPairedReplay(t *testing.T) {
+	t0 := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
+	c := netip.MustParseAddr("203.0.113.9")
+	recs := []ingress.AccessRecord{
+		{Time: t0.Add(time.Second), RequestID: "a", Host: "h", Method: "GET", Path: "/f", Status: 200, Millis: 10, Client: c},
+		{Time: t0, RequestID: "a", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
+		{Time: t0, RequestID: "b", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
+	}
+	got := mergeColdRecords(recs)
+	if len(got) != 2 || got[0].RequestID != "a" || got[0].Millis != 910 || got[1].RequestID != "b" || got[1].Status != 307 {
+		t.Fatalf("got = %+v", got)
 	}
 }
 
@@ -101,16 +135,47 @@ func TestInputStoreRedactsAndBounds(t *testing.T) {
 	}
 }
 
-func TestFunctionRouteTransportRefusesMetadataAddresses(t *testing.T) {
+func TestFunctionRouteTransportDialsLocalIngressOnly(t *testing.T) {
 	rt, _ := newTestRouter(t)
-	client := &http.Client{Transport: rt.functionRouteTransport(), Timeout: time.Second}
-	for _, u := range []string{"https://169.254.169.254/", "https://100.100.100.200/"} {
-		resp, err := client.Get(u)
-		if err == nil {
-			_ = resp.Body.Close()
+	var hits int
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits++
+		_, _ = w.Write([]byte("ok"))
+	}))
+	t.Cleanup(srv.Close)
+	_, port, _ := strings.Cut(strings.TrimPrefix(srv.URL, "https://"), ":")
+	client := &http.Client{Transport: rt.functionRouteTransport(), Timeout: 2 * time.Second}
+	for _, host := range []string{"169.254.169.254", "app.example.invalid"} {
+		resp, err := client.Get("https://" + host + ":" + port + "/")
+		if err != nil {
+			t.Fatalf("%s: %v", host, err)
 		}
-		if !errors.Is(err, netguard.ErrBlockedAddress) {
-			t.Errorf("%s: err = %v", u, err)
-		}
+		_ = resp.Body.Close()
+	}
+	if hits != 2 {
+		t.Errorf("local ingress hits = %d, want 2", hits)
+	}
+}
+
+type staticAccess struct{ recs []ingress.AccessRecord }
+
+func (s staticAccess) AppAccess(string, ingress.AccessFilter) []ingress.AccessRecord { return s.recs }
+
+func TestInvocationHistoryCarriesColdAndRealDurationOfInvoke(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.observeInvoke("fn", "req1", true, 1700)
+	rt.access = staticAccess{recs: []ingress.AccessRecord{{Time: time.Now(), RequestID: "req1", Status: 200, Millis: 1}}}
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.SetPathValue("name", "fn")
+	w := httptest.NewRecorder()
+	rt.handleListFunctionInvocations(w, req)
+	var body struct {
+		Invocations []FunctionInvocation `json:"invocations"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || len(body.Invocations) != 1 {
+		t.Fatalf("body %q err %v", w.Body.String(), err)
+	}
+	if got := body.Invocations[0]; !got.ColdStart || got.DurationMs != 1700 {
+		t.Errorf("history = %+v, want cold at 1700ms", got)
 	}
 }

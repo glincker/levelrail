@@ -197,6 +197,9 @@
           },
           "type": "array"
         },
+        "deploy_attempt_id": {
+          "type": "string"
+        },
         "description": {
           "type": "string"
         },
@@ -621,6 +624,9 @@
           },
           "type": "array"
         },
+        "deploy_attempt_id": {
+          "type": "string"
+        },
         "dns": {
           "$ref": "#/components/schemas/DomainDNSResult"
         },
@@ -768,6 +774,9 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "replica_spread": {
+          "$ref": "#/components/schemas/ReplicaSpreadNote"
         },
         "replicas": {
           "type": "integer"
@@ -2198,6 +2207,20 @@
       ],
       "type": "object"
     },
+    "ReplicaSpreadNote": {
+      "properties": {
+        "fix": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "type": "object"
+    },
     "RequestSummary": {
       "properties": {
         "error_rate_4xx": {
@@ -2221,6 +2244,9 @@
         "upstream_errors": {
           "type": "number"
         },
+        "waking": {
+          "type": "number"
+        },
         "window_seconds": {
           "type": "number"
         }
@@ -2233,7 +2259,8 @@
         "error_rate_4xx",
         "error_rate_5xx",
         "p95_ms",
-        "upstream_errors"
+        "upstream_errors",
+        "waking"
       ],
       "type": "object"
     },

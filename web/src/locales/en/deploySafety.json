@@ -125,7 +125,6 @@
     "rollbackConfirm": "Roll back",
     "rollbackPending": "Rolling back",
     "rollbackToast": "Rollback started.",
-    "rollbackError": "Could not roll back.",
     "noTarget": "No retained earlier release to roll back to yet."
   },
   "targets": {
@@ -207,5 +206,19 @@
     "regenerate": "Summarize again",
     "generating": "Summarizing",
     "requestFailed": "The summary request failed. Try again."
+  },
+  "rollbackOffer": {
+    "button": "Roll back to {{ref}}",
+    "title": "Roll back this app?",
+    "description": "Health went red after the latest deploy. Return to the last good release.",
+    "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
+    "confirm": "Roll back",
+    "pending": "Rolling back"
+  },
+  "rollbackConfirm": {
+    "title": "Roll back to {{ref}}?",
+    "description": "The app redeploys this earlier release.",
+    "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
+    "confirm": "Roll back"
   }
 }

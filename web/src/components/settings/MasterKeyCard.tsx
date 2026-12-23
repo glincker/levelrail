@@ -26,14 +26,20 @@ export function MasterKeyCard({ children }: { children?: ReactNode }) {
       <SettingRow
         label={
           <span className="inline-flex items-center gap-1.5">
-            Master key
+            {t('general.sections.secrets.masterKey', {
+              ns: 'settingsSections',
+            })}
             <HelpLink
               path="/master-key-rotation"
-              label="Master key rotation guide"
+              label={t('general.sections.secrets.masterKeyGuide', {
+                ns: 'settingsSections',
+              })}
             />
           </span>
         }
-        hint="Rotate the envelope-encryption key every stored secret depends on."
+        hint={t('general.sections.secrets.masterKeyHint', {
+          ns: 'settingsSections',
+        })}
         control={<RotateMasterKeyDialog />}
       />
       {children}

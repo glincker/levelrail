@@ -94,7 +94,7 @@ export function UpgradeGlobalBar() {
         'sticky top-0 z-30 border-b px-4 py-2 text-sm',
         amber
           ? 'border-tone-warning-border bg-tone-warning-soft text-tone-warning'
-          : 'border-primary/30 bg-primary/5',
+          : 'border-tone-info-border bg-tone-info-soft',
         reconnecting && motion && 'upg-breathe',
       )}
     >

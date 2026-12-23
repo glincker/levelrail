@@ -125,7 +125,10 @@ func fromRunApp(name string, p apiclient.ImportPlan, port int, env map[string]st
 		return apiclient.AppResource{}, newValidationError("the plan has no service to create")
 	}
 	svc := p.Services[0]
-	app := apiclient.AppResource{Name: name, Image: svc.Image, Port: svc.Port}
+	app := apiclient.AppResource{Name: name, Image: svc.Image, Port: svc.Port, PublishedPorts: svc.PublishedPorts}
+	if svc.HostPort > 0 {
+		app.HostPort = &svc.HostPort
+	}
 	if port > 0 {
 		app.Port = port
 	}

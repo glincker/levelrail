@@ -13,24 +13,26 @@ const (
 )
 
 var (
-	viewModeSurfaces = []string{"project", "infra"}
+	viewModeSurfaces = []string{"project", "infra", "shell"}
 	viewModeValues   = []string{"dashboard", "canvas"}
+	// The whole-site shell offers Classic or Canvas, a separate value set from the page surfaces.
+	shellModeValues = []string{"classic", "canvas"}
 )
 
 // meViewModeResource holds one mode per surface; an unset surface is omitted.
 type meViewModeResource struct {
 	Project string `json:"project,omitempty"`
 	Infra   string `json:"infra,omitempty"`
+	Shell   string `json:"shell,omitempty"`
 }
 
 func validViewMode(m string) bool {
 	// ref: c5a4e4a41c52
-	for _, v := range viewModeValues {
-		if v == m {
-			return true
-		}
-	}
-	return false
+	return containsString(viewModeValues, m)
+}
+
+func validShellMode(m string) bool {
+	return containsString(shellModeValues, m)
 }
 
 // readViewModes drops stored values an older build wrote that are no longer known.
@@ -42,6 +44,9 @@ func readViewModes(raw string) meViewModeResource {
 	}
 	if !validViewMode(out.Infra) {
 		out.Infra = ""
+	}
+	if !validShellMode(out.Shell) {
+		out.Shell = ""
 	}
 	return out
 }
@@ -69,7 +74,7 @@ func (rt *Router) handleGetMeViewMode(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handlePutMeViewMode saves {"surface":"project|infra","mode":"dashboard|canvas"}, keeping the other surface.
+// handlePutMeViewMode saves {"surface":"project|infra|shell","mode":"dashboard|canvas"} (shell takes classic|canvas), keeping the other surface.
 func (rt *Router) handlePutMeViewMode(w http.ResponseWriter, r *http.Request) {
 	userID, viaSession, ok := rt.accountCaller(w, r, AbilityWrite)
 	if !ok {
@@ -88,22 +93,29 @@ func (rt *Router) handlePutMeViewMode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if req.Surface != "project" && req.Surface != "infra" {
+	if !containsString(viewModeSurfaces, req.Surface) {
 		writeError(w, http.StatusBadRequest, "surface must be one of "+strings.Join(viewModeSurfaces, ", "))
 		return
 	}
-	if !validViewMode(req.Mode) {
-		writeError(w, http.StatusBadRequest, "mode must be one of "+strings.Join(viewModeValues, ", "))
+	values, valid := viewModeValues, validViewMode
+	if req.Surface == "shell" {
+		values, valid = shellModeValues, validShellMode
+	}
+	if !valid(req.Mode) {
+		writeError(w, http.StatusBadRequest, "mode must be one of "+strings.Join(values, ", "))
 		return
 	}
 	cur := meViewModeResource{}
 	if v, found, err := db.GetUserPreference(r.Context(), userID, preferenceViewModeKey); err == nil && found {
 		cur = readViewModes(v)
 	}
-	if req.Surface == "project" {
+	switch req.Surface {
+	case "project":
 		cur.Project = req.Mode
-	} else {
+	case "infra":
 		cur.Infra = req.Mode
+	default:
+		cur.Shell = req.Mode
 	}
 	b, err := json.Marshal(cur)
 	if err != nil {

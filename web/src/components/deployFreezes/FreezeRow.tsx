@@ -13,6 +13,7 @@ import {
   type DeployFreezeInput,
 } from '../../queries/deployFreezes'
 import { FreezeDialog } from './FreezeDialog'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const WEEKDAY_KEYS = [
   'weekdays.0',
@@ -85,7 +86,11 @@ export function FreezeRow({
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-sm font-medium">{freeze.name}</span>
+          <TruncatedText
+            as="span"
+            text={freeze.name}
+            className="truncate text-sm font-medium"
+          />
           <Badge variant="outline">{t(`kinds.${freeze.kind}`)}</Badge>
         </div>
         <p className="text-xs text-muted-foreground">

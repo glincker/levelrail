@@ -87,7 +87,7 @@ func (n *NoiseControl) ApplyStreak(prev, next Rule, now time.Time) Rule {
 // plane rather than one app.
 func IsPlatformKind(k Kind) bool {
 	switch k {
-	case KindCertExpiry, KindPatchStatus, KindNodeDiskSpace, KindNodeHostGuardrail, KindNodeResourceUsage, KindNodeCPU, KindNodeMemory, KindCPUPressure, KindDockerLogHazard, KindNodeOffline,
+	case KindCertExpiry, KindPatchStatus, KindNodeDiskSpace, KindNodeHostGuardrail, KindNodeResourceUsage, KindNodeCPU, KindNodeMemory, KindCPUPressure, KindDockerLogHazard, KindNodeOffline, KindMeshLinkDown,
 		KindNodeCertExpiring, KindControlPlaneBackupStale, KindLogArchiveStale, KindExportBehind, KindBackupCopyBehind, KindBackupSizeAnomaly, KindCostAnomaly, KindBackupUnprotected, KindDeployDurationRegression, KindRegistryRefreshFailing, KindDNSCredentialFailing, KindRestoreDrillFailed, KindReconcilerLagging, KindAuditChainBroken, KindSecretRefFailing, KindSecretExpiring, KindCertWriteFailing, KindCertServedMismatch,
 		KindCertExpiring, KindCertRenewalStalled, KindBudgetThreshold, KindParkedDomainCertExpiry, KindDomainRegistrationExpiry:
 		return true
@@ -201,7 +201,7 @@ func (n *NoiseControl) record(ctx context.Context, sc alertScope, r Rule, event,
 		Event: event, Outcome: outcome, Detail: detail, SilenceID: silenceID, ChannelID: r.ChannelID,
 	}
 	if sendErr != nil {
-		e.Error = sendErr.Error()
+		e.Error = RedactDeliveryError(sendErr.Error())
 	}
 	for _, o := range opts {
 		o(&e)

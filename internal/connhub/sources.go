@@ -73,4 +73,9 @@ type Sources struct {
 	Cloud    CloudReader
 	Webhooks WebhookReader
 	Meta     MetaReader
+
+	NodeProviders NodeProviderReader
+	CloudAccounts CloudAccountReader
+	BackupTargets BackupTargetReader
+	CloudflareHub CloudflareHubReader
 }

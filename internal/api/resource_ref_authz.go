@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -22,6 +23,8 @@ const (
 	refKindModel       refKind = "model"
 	refKindAssetBucket refKind = "asset_bucket"
 	refKindStaticSite  refKind = "static_site"
+	// refKindRegistryCredential is a registry credential id; credentials are instance owned.
+	refKindRegistryCredential refKind = "registry_credential" //nolint:gosec // kind label, not a credential
 )
 
 // resourceRef is a resource a request names in its body or query rather
@@ -31,14 +34,17 @@ type resourceRef struct {
 	id   string
 }
 
-func appRef(name string) resourceRef            { return resourceRef{refKindApp, name} }
-func databaseRef(name string) resourceRef       { return resourceRef{refKindDatabase, name} }
-func environmentRef(id string) resourceRef      { return resourceRef{refKindEnvironment, id} }
-func nodeRef(id string) resourceRef             { return resourceRef{refKindNode, id} }
-func modelRef(name string) resourceRef          { return resourceRef{refKindModel, name} }
-func projectRef(id string) resourceRef          { return resourceRef{refKindProject, id} }
-func assetBucketRef(id string) resourceRef      { return resourceRef{refKindAssetBucket, id} }
-func staticSiteRef(name string) resourceRef     { return resourceRef{refKindStaticSite, name} }
+func appRef(name string) resourceRef        { return resourceRef{refKindApp, name} }
+func databaseRef(name string) resourceRef   { return resourceRef{refKindDatabase, name} }
+func environmentRef(id string) resourceRef  { return resourceRef{refKindEnvironment, id} }
+func nodeRef(id string) resourceRef         { return resourceRef{refKindNode, id} }
+func modelRef(name string) resourceRef      { return resourceRef{refKindModel, name} }
+func projectRef(id string) resourceRef      { return resourceRef{refKindProject, id} }
+func assetBucketRef(id string) resourceRef  { return resourceRef{refKindAssetBucket, id} }
+func staticSiteRef(name string) resourceRef { return resourceRef{refKindStaticSite, name} }
+func registryCredentialRef(id string) resourceRef {
+	return resourceRef{refKindRegistryCredential, id}
+}
 func appRefs(names []string) []resourceRef      { return mapRefs(names, appRef) }
 func databaseRefs(names []string) []resourceRef { return mapRefs(names, databaseRef) }
 
@@ -87,12 +93,23 @@ func (rt *Router) firstDeniedRef(r *http.Request, ability string, refs []resourc
 	if len(refs) == 0 {
 		return nil, nil
 	}
+	if m := projectAccessFrom(r.Context()); m != nil && m.allowsAll(ability, refs) {
+		return nil, nil
+	}
 	c, err := rt.newRefCaller(r)
 	if err != nil {
 		return nil, err
 	}
+	return rt.firstDeniedRefFor(r.Context(), c, ability, refs)
+}
+
+// firstDeniedRefFor checks non-empty refs for an already resolved caller.
+func (rt *Router) firstDeniedRefFor(ctx context.Context, c *refCaller, ability string, refs []resourceRef) (*resourceRef, error) {
 	for i := range refs {
-		ok, err := rt.refAllowed(r.Context(), c, ability, refs[i])
+		if refs[i].id == "" {
+			continue
+		}
+		ok, err := rt.refAllowed(ctx, c, ability, refs[i])
 		if err != nil {
 			return nil, fmt.Errorf("%s %q: %w", refs[i].kind, refs[i].id, err)
 		}
@@ -104,6 +121,11 @@ func (rt *Router) firstDeniedRef(r *http.Request, ability string, refs []resourc
 }
 
 func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
+	if m := projectAccessFrom(r.Context()); m != nil {
+		// Same request, same caller: a copy keeps lazy loads off the shared memo.
+		c := m.caller
+		return &c, nil
+	}
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)
@@ -147,6 +169,8 @@ type refCaller struct {
 	visLoaded                  bool
 	vis                        store.Visibility
 	grantedProjects            map[string]bool
+	// project is the record the access gate already read, when there is one.
+	project store.Project
 }
 
 func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, ref resourceRef) (bool, error) {
@@ -174,6 +198,20 @@ func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, 
 			return false, nil
 		}
 		return authorizeResource(c.abilities, c.policies, ability, "model:"+ref.id), nil
+	case refKindRegistryCredential:
+		// Instance owned: a team scoped caller needs an explicit IAM allow, base abilities do not count.
+		if !c.teamsLoaded {
+			teams, err := rt.principalTeamScope(ctx, c.principalType, c.principalID)
+			if err != nil {
+				return false, err
+			}
+			c.teams, c.teamsLoaded = teams, true
+		}
+		if c.teams != nil && !c.teams.instance {
+			matched, allowed := evaluatePolicies(c.policies, ability, "registry-credential:"+ref.id)
+			return matched && allowed, nil
+		}
+		return authorizeResource(c.abilities, c.policies, ability, "registry-credential:"+ref.id), nil
 	case refKindEnvironment:
 		return rt.environmentRefAllowed(ctx, c, ability, ref.id)
 	case refKindProject:
@@ -240,7 +278,7 @@ func (rt *Router) projectRefAllowed(ctx context.Context, c *refCaller, ability, 
 	}
 	abilities := c.abilities
 	if c.teams != nil {
-		owner, err := rt.ownerOfObject(ctx, string(refKindProject), id)
+		owner, err := rt.projectOwner(ctx, c, id)
 		if errors.Is(err, store.ErrProjectNotFound) {
 			return false, nil
 		}
@@ -276,6 +314,13 @@ func (rt *Router) projectRefAllowed(ctx context.Context, c *refCaller, ability, 
 	return authorizeResource(abilities, c.policies, ability, "project:"+id), nil
 }
 
+func (rt *Router) projectOwner(ctx context.Context, c *refCaller, id string) (store.ResourceOwner, error) {
+	if id != "" && c.project.ID == id {
+		return store.ResourceOwner{TeamID: cmp.Or(c.project.OrgID, store.DefaultTeamID), ProjectID: id}, nil
+	}
+	return rt.ownerOfObject(ctx, string(refKindProject), id)
+}
+
 // authorizePlacementTarget is validatePlacementTarget for a request: a node
 // an IAM Deny hides from the caller reads as unknown.
 func (rt *Router) authorizePlacementTarget(r *http.Request, nodeID string) error {
@@ -302,6 +347,40 @@ func (rt *Router) authorizeRefPredicate(r *http.Request, ability string) (func(r
 		}
 		return rt.refAllowed(r.Context(), c, ability, ref)
 	}, nil
+}
+
+type systemDeployKey struct{}
+
+// withSystemDeploy marks a context as an in-process system deploy with no caller to check.
+func withSystemDeploy(ctx context.Context) context.Context {
+	return context.WithValue(ctx, systemDeployKey{}, true)
+}
+
+func systemDeployFrom(ctx context.Context) bool {
+	v, _ := ctx.Value(systemDeployKey{}).(bool)
+	return v
+}
+
+// refuseDeniedNewName answers 403 when an explicit IAM deny matches a name about
+// to be created. Only denies count: team roles and base abilities are already
+// enforced by the route, and a name with no owner yet would fail them wrongly.
+func (rt *Router) refuseDeniedNewName(w http.ResponseWriter, r *http.Request, name string) bool {
+	if systemDeployFrom(r.Context()) {
+		// Only in-process system paths set this marker; they are authorized upstream.
+		return true
+	}
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		writeError(w, http.StatusForbidden, "could not resolve the caller for "+name)
+		return false
+	}
+	for _, a := range []string{AbilityWrite, AbilityDeploy} {
+		if matched, allowed := evaluatePolicies(c.policies, a, "app:"+name); matched && !allowed {
+			writeError(w, http.StatusForbidden, "an access rule denies creating an app named "+name)
+			return false
+		}
+	}
+	return true
 }
 
 // authorizeServiceNames refuses a multi-service deploy under appName that
@@ -331,6 +410,9 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 				rt.writeNameTaken(r.Context(), w, n, "an app named "+n+" already exists")
 				return false
 			}
+			if !rt.refuseDeniedNewName(w, r, n) {
+				return false
+			}
 			continue
 		} else if err != nil {
 			rt.internalError(w, "api: service names: check existing service", err)
@@ -340,7 +422,14 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 			return false
 		}
 	}
-	return true
+	// An existing group is a redeploy: a write deny must not block it when deploy is allowed.
+	if len(previous) > 0 {
+		return true
+	}
+	if _, err := rt.apps.GetDesiredService(r.Context(), appName); err == nil {
+		return true
+	}
+	return rt.refuseDeniedNewName(w, r, appName)
 }
 
 // specServiceNames mirrors deploy.DeploySpec's service naming.

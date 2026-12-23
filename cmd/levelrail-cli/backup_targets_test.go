@@ -270,3 +270,52 @@ func TestRun_BackupTargetsUpdate_ClearCABundle(t *testing.T) {
 		t.Error("request body must carry clear_ca_bundle")
 	}
 }
+
+func TestRun_BackupTargetsCreate_UseConnection(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"id":"bkt_1","name":"n","provider":"aws","uses_connection":true,"connection_ref":"cloudaccount:prod","warnings":["full_account_key"]}`))
+	}))
+	t.Cleanup(srv.Close)
+	base := []string{"backup-targets", "create", "--name", "n", "--provider", "aws", "--bucket", "b", "--use-connection", "cloudaccount:prod", "--api-url", srv.URL}
+
+	_, stderr := runCLIExpectOK(t, base)
+	if body["use_connection"] != "cloudaccount:prod" {
+		t.Errorf("use_connection = %v", body["use_connection"])
+	}
+	if _, sent := body["secret_access_key"]; sent {
+		t.Error("request must not carry a key field")
+	}
+	if !strings.Contains(stderr, "every bucket") {
+		t.Errorf("stderr = %q, want the full account warning", stderr)
+	}
+
+	body = nil
+	var out, errOut bytes.Buffer
+	if got := run("levelrail-cli-test", append(base, "--access-key-id", "AK"), &out, &errOut, envMap()); got == exitOK || body != nil {
+		t.Errorf("mixing a key with a connection: exit = %d, request sent = %v", got, body != nil)
+	}
+}
+
+func TestRun_BackupTargetsUpdate_UseConnection(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		_, _ = w.Write([]byte(`{"id":"bkt_1","name":"n","provider":"aws","uses_connection":true}`))
+	}))
+	t.Cleanup(srv.Close)
+	base := []string{"backup-targets", "update", "bkt_1", "--name", "n", "--provider", "aws", "--bucket", "b", "--use-connection", "cloudaccount:prod", "--api-url", srv.URL}
+
+	runCLIExpectOK(t, base)
+	if _, sent := body["secret_access_key"]; sent || body["use_connection"] != "cloudaccount:prod" {
+		t.Errorf("body = %v", body)
+	}
+
+	body = nil
+	var out, errOut bytes.Buffer
+	if got := run("levelrail-cli-test", append(base, "--secret-access-key", "S"), &out, &errOut, envMap()); got == exitOK || body != nil {
+		t.Errorf("mixing a key with a connection: exit = %d, request sent = %v", got, body != nil)
+	}
+}

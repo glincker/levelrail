@@ -9,6 +9,7 @@ import {
 import { cn } from '@/lib/utils'
 import type { StepperStatus, StepperStep } from '@/lib/upgradeStepper'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const TONE: Record<StepperStatus, string> = {
   done: 'text-success',
@@ -31,12 +32,10 @@ function StatusIcon({
       return <CircleCheckGlassIcon size="1.4em" className={cls} aria-hidden />
     case 'current':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={cn(
-            cls,
-            motion && 'animate-spin motion-reduce:animate-none',
-          )}
+          className={cn(cls, motion && 'lr-spin')}
           aria-hidden
         />
       )

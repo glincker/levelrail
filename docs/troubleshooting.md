@@ -206,21 +206,14 @@ Then also check your cloud provider's firewall or security group rules; a host f
 
 The control plane needs access to the Docker socket. Add the user running it to the `docker` group, or run it as root if that's your deployment model. See [Docker](/docker) for the exact socket path and permission model.
 
-Running via the committed `docker-compose.yml`, the same error (visible in `docker compose logs`, e.g. `permission denied while trying to connect to the Docker daemon socket`) means `DOCKER_GID` doesn't match your host's actual docker group. Fix it:
-
-```bash
-export DOCKER_GID=$(getent group docker | cut -d: -f3)
-docker compose up -d
-```
-
-The compose file falls back to `999` (the common Debian/Ubuntu default) if `DOCKER_GID` is unset, which is wrong on any host where the docker group has a different GID.
+The committed `docker-compose.yml` runs the control plane as root, so this does not apply to it. If you removed `user: "0:0"`, add the socket's group with `group_add` (`getent group docker | cut -d: -f3`).
 
 </Accordion>
 
 
 <Accordion title="The data directory isn't writable" id="the-data-directory-isn-t-writable">
 
-`levelrail-cli doctor`'s `data_dir_writable` check fails when the user running the control plane can't create a file in `APP_DATA_DIR`. This is almost always ownership or permissions drift, most commonly after restoring a volume from a backup as a different user, or a manual `chown` on the host. Fix it with `chown -R <service user> <data dir>` for a systemd install, or check the volume's ownership matches the container's `nonroot` user (uid/gid 65532) for the Docker image; see [Docker](/docker) for that image's exact user model.
+`levelrail-cli doctor`'s `data_dir_writable` check fails when the user running the control plane can't create a file in `APP_DATA_DIR`. This is almost always ownership or permissions drift, most commonly after restoring a volume from a backup as a different user, or a manual `chown` on the host. Fix it with `chown -R <service user> <data dir>` for a systemd install, or check the volume's ownership matches the container's user (root with the committed compose file, otherwise `nonroot`, uid/gid 65532); see [Docker](/docker) for that image's exact user model.
 
 </Accordion>
 

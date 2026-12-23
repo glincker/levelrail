@@ -102,7 +102,14 @@ var mysqlDumpCmd = []string{"sh", "-c", `exec mysqldump -uroot -p"$MYSQL_ROOT_PA
 //
 // With TLS on, the server has no plaintext port, so the shell switches to
 // the TLS port when the certs volume is mounted (loopback, issuer unchecked).
-var redisDumpCmd = []string{"sh", "-c", redisTLSProbe + ` exec redis-cli $RTLS --rdb -`}
+var redisDumpCmd = rdbDumpCmd(redisCLIBin)
+
+// rdbDumpCmd goes through a file: piped to stdout, redis-cli cannot trim the 40
+// byte end marker of a diskless sync, and Redis 8 then refuses to load the file.
+func rdbDumpCmd(cli string) []string {
+	return []string{"sh", "-c", redisTLSProbe + ` f=$(mktemp) || exit 1; trap 'rm -f "$f"' EXIT; ` +
+		cli + ` $RTLS --rdb "$f" >&2 && cat "$f"`}
+}
 
 // redisTLSProbe sets RTLS to the redis-cli flags for the TLS-only port
 // (6380) when the controller mounted its certs, empty otherwise.
@@ -122,7 +129,7 @@ var mariadbDumpCmd = []string{"sh", "-c", `exec mariadb-dump -uroot -p"$MARIADB_
 // keydbDumpCmd is redisDumpCmd's exact counterpart for KeyDB: same --rdb -
 // mechanism, keydb-cli because the eqalpha/keydb image ships its own CLI
 // binary under that name rather than redis-cli.
-var keydbDumpCmd = []string{"sh", "-c", redisTLSProbe + ` exec keydb-cli $RTLS --rdb -`}
+var keydbDumpCmd = rdbDumpCmd(keydbCLIBin)
 
 // dragonflyDumpCmd cannot reuse redisDumpCmd's --rdb - streaming: unlike
 // Redis, Dragonfly's SAVE/BGSAVE default to its own DF snapshot format,

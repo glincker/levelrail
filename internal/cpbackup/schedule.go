@@ -94,19 +94,12 @@ func (s *Service) Run(ctx context.Context) {
 	s.CleanTemp()
 	tick := ticker.Safe(s.Opts.Tick, ticker.DefaultInterval)
 	loop := footprint.Track("control plane backup", tick)
-	defer loop.Active()()
-	t := time.NewTicker(tick)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			start := time.Now()
-			s.Tick(ctx)
-			loop.Observe(start, nil)
-		}
-	}
+	context.AfterFunc(ctx, loop.Active())
+	footprint.After(ctx, tick, tick, func(ctx context.Context) {
+		start := time.Now()
+		s.Tick(ctx)
+		loop.Observe(start, nil)
+	})
 }
 
 // Tick runs whatever is due right now: at most one backup, then at most one drill.

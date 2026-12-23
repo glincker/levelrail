@@ -16,5 +16,11 @@
     "wake": "Aufwecken",
     "maintenance": "Wartung",
     "pipeline": "Pipeline"
-  }
+  },
+  "daysLabel": "Tage",
+  "hasClash": "Enthält Konflikte",
+  "clashTotal": "Läufe im Konflikt: {{total}}",
+  "clashesWith": "Konflikt mit {{others}}",
+  "noRuns": "An diesem Tag läuft nichts.",
+  "stripLabel": "24-Stunden-Leiste. Läufe: {{total}}, im Konflikt: {{clashes}}."
 }

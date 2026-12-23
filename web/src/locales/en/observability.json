@@ -131,7 +131,6 @@
     "title": "Failure context",
     "crashloopTitle": "This app is crashlooping",
     "deployFailedTitle": "The latest deploy failed",
-    "crashloopSummary": "{{count}} restarts in the last {{minutes}} minutes. These are the last lines the container wrote.",
     "deploySummary": "Deploy of {{image}} did not complete. These are the last lines of its output.",
     "copy": "Copy lines",
     "openDeployLogs": "Open deploy logs",
@@ -189,10 +188,7 @@
       "database_connections_high": "Fires while open connections are at or above this percentage of the limit. Leave 0 for the default (80).",
       "database_down": "Fires while the database is not accepting connections.",
       "database_backup_stale": "Fires when the newest successful backup is older than this. Leave 0 for the default (26 hours)."
-    },
-    "pickDatabase": "Choose which database to watch",
-    "badPercent": "Must be between 0 and 100",
-    "badHours": "Must be between 0 and 8760"
+    }
   },
   "alertKinds": {
     "whatToDo": "What to do",
@@ -250,6 +246,11 @@
       "label": "Email delivery failing",
       "description": "Fires while outbound emails keep failing to send.",
       "action": "Check the email provider's settings and recent delivery errors, then send a test email."
+    },
+    "mesh_link_down": {
+      "label": "Private link down",
+      "description": "Fires when the private link between two servers stays down.",
+      "action": "Check that UDP 51820 is open between the two servers, then open Network to see which link is down."
     },
     "ups_on_battery": {
       "label": "UPS on battery",
@@ -391,6 +392,9 @@
     "newErrorTypes_one": "{{count}} new error type since this deploy",
     "newErrorTypes_other": "{{count}} new error types since this deploy",
     "tabErrors": "Errors",
+    "tabLive": "Live",
+    "tabSearch": "Search",
+    "tabArchive": "Archive",
     "conditionPattern": "{{count}} or more lines matching {{what}} within {{minutes}} min",
     "conditionRate": "More than {{rate}} lines per minute at {{level}} or above over {{minutes}} min",
     "searchPlaceholder": "Search log messages...",

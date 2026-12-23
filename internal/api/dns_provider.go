@@ -8,10 +8,13 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/reconcile/cloudflaretunnel"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -21,6 +24,8 @@ const (
 	dnsTestWrongIP      = "wrong_ip"
 	dnsTestNotResolving = "not_resolving"
 	dnsTestUnavailable  = "unavailable"
+	// dnsTestProxied is expected: Cloudflare (proxy or tunnel) answers instead of this server.
+	dnsTestProxied = "proxied"
 )
 
 // Fix kinds a failed resolution test suggests.
@@ -70,6 +75,16 @@ type dnsProviderFix struct {
 	Provider string `json:"provider,omitempty"`
 }
 
+// dnsTunnelRoute are the values of a Cloudflare tunnel public hostname for one name.
+type dnsTunnelRoute struct {
+	Enabled          bool     `json:"enabled"`
+	PublicHostname   string   `json:"public_hostname"`
+	Service          string   `json:"service"`
+	HTTPHostHeader   string   `json:"http_host_header"`
+	OriginServerName string   `json:"origin_server_name"`
+	Warnings         []string `json:"warnings,omitempty"`
+}
+
 type dnsProviderTestResult struct {
 	Status     string           `json:"status"`
 	Provider   string           `json:"provider"`
@@ -79,6 +94,7 @@ type dnsProviderTestResult struct {
 	Message    string           `json:"message"`
 	Fixes      []dnsProviderFix `json:"fixes,omitempty"`
 	DigCommand string           `json:"dig_command,omitempty"`
+	Tunnel     *dnsTunnelRoute  `json:"tunnel,omitempty"`
 }
 
 func (rt *Router) dnsStore(w http.ResponseWriter) (dnsProviderStore, bool) {
@@ -233,16 +249,19 @@ func (rt *Router) testDNSProvider(w http.ResponseWriter, r *http.Request, app st
 	} else {
 		choice, _ = rt.fallbackResolver(r.Context()).Choice(app)
 	}
-	writeJSON(w, http.StatusOK, rt.runDNSProviderTest(r.Context(), choice.Normalized()))
+	writeJSON(w, http.StatusOK, rt.runDNSProviderTest(r.Context(), app, choice.Normalized()))
 }
 
-func (rt *Router) runDNSProviderTest(ctx context.Context, c ingress.ProviderChoice) dnsProviderTestResult {
+func (rt *Router) runDNSProviderTest(ctx context.Context, app string, c ingress.ProviderChoice) dnsProviderTestResult {
 	res := dnsProviderTestResult{Provider: c.Label()}
 	if strings.EqualFold(strings.TrimSpace(rt.publicHost), ingress.LocalHost) {
 		res.Status, res.Message = dnsTestUnavailable, "Local mode names apps under localhost, which needs no DNS."
 		return res
 	}
 	host, ok := ingress.SampleHost(rt.publicHost, c)
+	if app != "" {
+		host, ok = ingress.FallbackDomainFor(rt.publicHost, app, c)
+	}
 	if !ok {
 		res.Status = dnsTestUnavailable
 		res.Message = "No automatic hostname can be built: this server has no public IP address known to the control plane (or the provider does not support its address family)."
@@ -252,15 +271,16 @@ func (rt *Router) runDNSProviderTest(ctx context.Context, c ingress.ProviderChoi
 	res.Hostname = host
 	res.DigCommand = "dig +short " + host
 	res.Expected = rt.expectedDNSAddrs(ctx)
-	if len(res.Expected) == 0 {
-		res.Status, res.Message = dnsTestUnavailable, "This server's public IP is unknown, so the answer cannot be compared."
-		return res
-	}
 	lctx, cancel := context.WithTimeout(ctx, dnsTestTimeout)
 	defer cancel()
 	got, err := dnsLookupHost(lctx, host)
 	res.Resolved = got
 	switch {
+	case err == nil && len(got) > 0 && !slices.ContainsFunc(got, func(ip string) bool { return !domaindoctor.IsCloudflareIP(ip) }):
+		res.Status, res.Tunnel = dnsTestProxied, rt.dnsTunnelRoute(ctx, host, c)
+		res.Message = fmt.Sprintf("%s is proxied by Cloudflare or routed by a tunnel, so it does not resolve to this server's address. That is expected.", host)
+	case len(res.Expected) == 0:
+		res.Status, res.Message = dnsTestUnavailable, "This server's public IP is unknown, so the answer cannot be compared."
 	case err != nil || len(got) == 0:
 		res.Status = dnsTestNotResolving
 		res.Message = fmt.Sprintf("%s did not resolve. The provider may be down, blocked by your resolver, or the wildcard record is missing.", host)
@@ -273,6 +293,18 @@ func (rt *Router) runDNSProviderTest(ctx context.Context, c ingress.ProviderChoi
 		res.Fixes = dnsFixesFor(c)
 	}
 	return res
+}
+
+func (rt *Router) dnsTunnelRoute(ctx context.Context, host string, c ingress.ProviderChoice) *dnsTunnelRoute {
+	out := &dnsTunnelRoute{PublicHostname: host, Service: rt.tunnelServiceURLs().Apps, HTTPHostHeader: host, OriginServerName: host}
+	if rt.cloudflareTunnel != nil {
+		s, err := rt.cloudflareTunnel.GetCloudflareTunnelSettings(ctx)
+		out.Enabled = err == nil && s.Enabled
+	}
+	if c.CustomBase != "" {
+		out.Warnings = tunnelRouteWarnings(cloudflaretunnel.Route{Hostname: "*." + c.CustomBase})
+	}
+	return out
 }
 
 func (rt *Router) expectedDNSAddrs(ctx context.Context) []string {

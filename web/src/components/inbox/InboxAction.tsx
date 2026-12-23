@@ -5,9 +5,12 @@ import { toast } from '@/components/ui/toast'
 import type { InboxAction as Action } from '../../lib/inboxEntries'
 import {
   useApproveDeployApproval,
+  useDeployApproval,
   useRejectDeployApproval,
 } from '../../queries/deployApprovals'
 import { useTriggerDeploy } from '../../queries/deploys'
+import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { StepUpDialog } from '../env/StepUpDialog'
 import { SignInDecision } from './SignInDecision'
 
 export function InboxAction({
@@ -42,19 +45,29 @@ function LinkAction({ to }: { to: string }) {
 
 function ApprovalAction({ id, onDone }: { id: string; onDone: () => void }) {
   const { t } = useTranslation('inbox')
+  const approval = useDeployApproval(id)
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
   const busy = approve.isPending || reject.isPending
-  const fail = () => {
+  const gate = useStepUpGate(() => {
     toast.add({ title: t('page.actionError'), type: 'error' })
+  })
+  // The server asks for a fresh step-up scoped to the approval's app.
+  const decide = (run: () => Promise<unknown>) => {
+    const app = approval.data?.service_name
+    if (!app) return
+    void gate.guard({ action: 'manage', app }, async () => {
+      await run()
+      onDone()
+    })
   }
   return (
     <div className="flex items-center gap-2">
       <Button
         size="sm"
-        disabled={busy}
+        disabled={busy || !approval.data}
         onClick={() => {
-          approve.mutate(id, { onSuccess: onDone, onError: fail })
+          decide(() => approve.mutateAsync(id))
         }}
       >
         {t('page.approve')}
@@ -62,13 +75,23 @@ function ApprovalAction({ id, onDone }: { id: string; onDone: () => void }) {
       <Button
         size="sm"
         variant="outline"
-        disabled={busy}
+        disabled={busy || !approval.data}
         onClick={() => {
-          reject.mutate({ id }, { onSuccess: onDone, onError: fail })
+          decide(() => reject.mutateAsync({ id }))
         }}
       >
         {t('page.deny')}
       </Button>
+      <StepUpDialog
+        scope={gate.pending?.scope ?? null}
+        description={t('page.stepUpReason', {
+          app: gate.pending?.scope.app ?? '',
+        })}
+        onVerified={() => {
+          void gate.onVerified()
+        }}
+        onCancel={gate.cancel}
+      />
     </div>
   )
 }

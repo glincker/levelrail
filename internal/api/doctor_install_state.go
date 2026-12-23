@@ -9,7 +9,7 @@ import (
 // informational: a development build ahead of every release is not a fault.
 func (rt *Router) doctorCheckInstallState(ctx context.Context) doctorCheckResource {
 	const code, name = "install_state", "Upgrade state"
-	release, known := rt.latestReleaseForCurrentChannel(ctx)
+	release, known := rt.cachedReleaseForCurrentChannel(ctx)
 	pre := rt.evaluatePreflight(ctx, release, known && release != nil)
 	if pre.State == UpdateStateUnknown {
 		return doctorCheckResource{Code: code, Name: name, Status: doctorStatusUnknown, Message: pre.StateReason}

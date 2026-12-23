@@ -23,6 +23,7 @@ vi.mock('../queries/appLoadBalancer', () => ({
           id: 'web#1',
           dial: '10.0.0.3:8080',
           replica: 1,
+          node_id: 'n2',
           weight: 1,
           state: 'unhealthy',
           healthy: false,
@@ -32,6 +33,9 @@ vi.mock('../queries/appLoadBalancer', () => ({
     },
   }),
 }))
+vi.mock('../queries/nodes', () => ({
+  useNodeListOptional: () => ({ data: [{ id: 'n2', name: 'box-2' }] }),
+}))
 vi.mock('../queries/loadBalancerLive', () => ({
   useSetUpstreamAdminState: () => ({ mutate, isPending: false }),
 }))
@@ -40,6 +44,8 @@ describe('AppReplicaTable', () => {
   it('lists replicas and drains one', () => {
     renderWithQueryI18n(<AppReplicaTable appName="web" />)
     expect(screen.getByText('10.0.0.3:8080')).toBeTruthy()
+    expect(screen.getByText('This server')).toBeTruthy()
+    expect(screen.getByText('box-2')).toBeTruthy()
     expect(screen.getByText('Unhealthy')).toBeTruthy()
     fireEvent.click(screen.getByRole('switch', { name: 'Drain replica 0' }))
     expect(mutate).toHaveBeenCalledWith(

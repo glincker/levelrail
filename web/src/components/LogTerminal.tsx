@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +23,6 @@ import { LogStepHeader } from './LogStepHeader'
 import { useLogSteps } from '../hooks/useLogSteps'
 import { firstFailureLine } from '../lib/logSteps'
 import type { LineRange } from '../lib/logPermalink'
-import { toast } from './ui/toast'
 import { LogToolbar } from './LogToolbar'
 import { LogLevelStrip } from './LogLevelStrip'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -305,21 +305,18 @@ export function LogTerminal({
           }
         : { start: line, end: line }
     setRange(next)
-    void navigator.clipboard.writeText(lineLink(next)).then(
-      () => toast.add({ title: tc('logs.step.linkCopied') }),
-      () => toast.add({ title: tc('logs.step.copyFailed'), type: 'error' }),
-    )
+    void copyText(lineLink(next), undefined, {
+      title: tc('logs.step.linkCopied'),
+    })
   }
 
   const handleCopyAll = useCallback(
-    () => navigator.clipboard.writeText(logLinesToText(lines)),
+    () => copyText(logLinesToText(lines)),
     [lines],
   )
   const handleCopySelection = useCallback(
     () =>
-      navigator.clipboard.writeText(
-        readLogSelection(parentRef.current) || logLinesToText(lines),
-      ),
+      copyText(readLogSelection(parentRef.current) || logLinesToText(lines)),
     [lines],
   )
   const handleDownload = useCallback(() => {
@@ -365,123 +362,126 @@ export function LogTerminal({
           {tc('logs.step.lineGone', { line: goneLine })}
         </p>
       ) : null}
-      <div
-        ref={parentRef}
-        onScroll={handleScroll}
-        role="region"
-        aria-label="Log output"
-        tabIndex={0}
-        className={`glinr-terminal ${isFullscreen ? 'h-full' : heightClassName} scrollbar-stable overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg selection:bg-glinr-code-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
-      >
-        {lines.length === 0 ? (
-          <p className="flex items-center gap-2 px-3 py-2 text-glinr-code-muted">
-            <span
-              aria-hidden="true"
-              className={`size-1.5 rounded-full bg-glinr-code-muted ${emptyStatePulse ? 'animate-pulse motion-reduce:animate-none' : ''}`}
-            />
-            {emptyStateMessage}
-          </p>
-        ) : (
-          <div
-            style={{
-              height: virtualizer.getTotalSize(),
-              position: 'relative',
-            }}
-          >
-            {virtualItems.map((virtualRow) => {
-              const item = items[virtualRow.index]
-              if (!item) {
-                return null
-              }
-              if (item.kind === 'step') {
+      {/* The corner buttons anchor to the log box, so a wrapped toolbar never sits under them. */}
+      <div className={isFullscreen ? 'relative min-h-0 flex-1' : 'relative'}>
+        <div
+          ref={parentRef}
+          onScroll={handleScroll}
+          role="region"
+          aria-label="Log output"
+          tabIndex={0}
+          className={`glinr-terminal ${isFullscreen ? 'h-full' : heightClassName} scrollbar-stable overflow-auto rounded-lg border border-glinr-code-border bg-glinr-code-bg font-mono text-xs leading-5 text-glinr-code-fg selection:bg-glinr-code-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
+        >
+          {lines.length === 0 ? (
+            <p className="flex items-center gap-2 px-3 py-2 text-glinr-code-muted">
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full bg-glinr-code-muted ${emptyStatePulse ? 'animate-pulse motion-reduce:animate-none' : ''}`}
+              />
+              {emptyStateMessage}
+            </p>
+          ) : (
+            <div
+              style={{
+                height: virtualizer.getTotalSize(),
+                position: 'relative',
+              }}
+            >
+              {virtualItems.map((virtualRow) => {
+                const item = items[virtualRow.index]
+                if (!item) {
+                  return null
+                }
+                if (item.kind === 'step') {
+                  return (
+                    <LogStepHeader
+                      key={virtualRow.key}
+                      group={item.group}
+                      open={item.open}
+                      hits={item.hits}
+                      index={virtualRow.index}
+                      start={virtualRow.start}
+                      measure={virtualizer.measureElement}
+                      onToggle={() => {
+                        // Folding while following would be undone by the next line.
+                        if (!isPaused && !isFinished) pauseTracked()
+                        toggle(item.key, item.open)
+                      }}
+                    />
+                  )
+                }
+                const logLine = item.line
+                const number = logLine.id + 1
                 return (
-                  <LogStepHeader
+                  <LogRow
                     key={virtualRow.key}
-                    group={item.group}
-                    open={item.open}
-                    hits={item.hits}
+                    logLine={logLine}
                     index={virtualRow.index}
                     start={virtualRow.start}
-                    measure={virtualizer.measureElement}
+                    expanded={expandedId === logLine.id}
                     onToggle={() => {
-                      // Folding while following would be undone by the next line.
-                      if (!isPaused && !isFinished) pauseTracked()
-                      toggle(item.key, item.open)
+                      setExpandedId((prev) =>
+                        prev === logLine.id ? null : logLine.id,
+                      )
                     }}
+                    measure={virtualizer.measureElement}
+                    highlight={filter.text}
+                    wrap={wrap}
+                    now={now}
+                    ansiStart={ansiStarts.get(logLine.id)}
+                    onLineNumber={lineLink ? handleLineNumber : undefined}
+                    selected={
+                      range !== null &&
+                      number >= range.start &&
+                      number <= range.end
+                    }
                   />
                 )
-              }
-              const logLine = item.line
-              const number = logLine.id + 1
-              return (
-                <LogRow
-                  key={virtualRow.key}
-                  logLine={logLine}
-                  index={virtualRow.index}
-                  start={virtualRow.start}
-                  expanded={expandedId === logLine.id}
-                  onToggle={() => {
-                    setExpandedId((prev) =>
-                      prev === logLine.id ? null : logLine.id,
-                    )
-                  }}
-                  measure={virtualizer.measureElement}
-                  highlight={filter.text}
-                  wrap={wrap}
-                  now={now}
-                  ansiStart={ansiStarts.get(logLine.id)}
-                  onLineNumber={lineLink ? handleLineNumber : undefined}
-                  selected={
-                    range !== null &&
-                    number >= range.start &&
-                    number <= range.end
-                  }
-                />
-              )
+              })}
+            </div>
+          )}
+        </div>
+
+        <button
+          ref={toggleButtonRef}
+          type="button"
+          onClick={() => {
+            setIsFullscreen((prev) => !prev)
+          }}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'View fullscreen'}
+          className="glinr-terminal absolute top-2 right-2 rounded p-2 text-glinr-code-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight hover:text-glinr-code-fg"
+        >
+          {isFullscreen ? (
+            <MinimizeGlassIcon className="size-5" aria-hidden="true" />
+          ) : (
+            <MaximizeGlassIcon className="size-5" aria-hidden="true" />
+          )}
+        </button>
+
+        {!isPaused && !isFinished && lines.length > 0 && (
+          <button
+            type="button"
+            onClick={pauseTracked}
+            aria-label={t('live.pause')}
+            className="glinr-terminal absolute top-2 right-10 rounded p-2 text-glinr-code-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight hover:text-glinr-code-fg"
+          >
+            <PauseGlassIcon className="size-5" aria-hidden="true" />
+          </button>
+        )}
+
+        {isPaused && (
+          <button
+            type="button"
+            onClick={handleResumeClick}
+            className="glinr-terminal absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-glinr-code-border bg-glinr-code-bg px-3 py-1.5 text-xs font-medium text-glinr-code-fg shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight"
+          >
+            <ArrowDownGlassIcon className="size-5" aria-hidden="true" />
+            {t('live.resume', {
+              count: Math.max(0, lines.length - pausedAtCount),
             })}
-          </div>
+          </button>
         )}
       </div>
-
-      <button
-        ref={toggleButtonRef}
-        type="button"
-        onClick={() => {
-          setIsFullscreen((prev) => !prev)
-        }}
-        aria-label={isFullscreen ? 'Exit fullscreen' : 'View fullscreen'}
-        className="glinr-terminal absolute top-12 right-2 rounded p-2 text-glinr-code-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight hover:text-glinr-code-fg"
-      >
-        {isFullscreen ? (
-          <MinimizeGlassIcon className="size-5" aria-hidden="true" />
-        ) : (
-          <MaximizeGlassIcon className="size-5" aria-hidden="true" />
-        )}
-      </button>
-
-      {!isPaused && !isFinished && lines.length > 0 && (
-        <button
-          type="button"
-          onClick={pauseTracked}
-          aria-label={t('live.pause')}
-          className="glinr-terminal absolute top-12 right-10 rounded p-2 text-glinr-code-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight hover:text-glinr-code-fg"
-        >
-          <PauseGlassIcon className="size-5" aria-hidden="true" />
-        </button>
-      )}
-
-      {isPaused && (
-        <button
-          type="button"
-          onClick={handleResumeClick}
-          className="glinr-terminal absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-glinr-code-border bg-glinr-code-bg px-3 py-1.5 text-xs font-medium text-glinr-code-fg shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none hover:bg-glinr-code-line-highlight"
-        >
-          <ArrowDownGlassIcon className="size-5" aria-hidden="true" />
-          {t('live.resume', {
-            count: Math.max(0, lines.length - pausedAtCount),
-          })}
-        </button>
-      )}
     </div>
   )
 

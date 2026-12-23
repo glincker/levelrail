@@ -16,5 +16,9 @@
   "save": "Enregistrer la marque",
   "saving": "Enregistrement...",
   "reset": "Revenir au fichier de marque",
-  "saved": "Marque enregistrée."
+  "saved": "Marque enregistrée.",
+  "resetConfirm": {
+    "title": "Réinitialiser l’image de marque ?",
+    "description": "Tous les noms, couleurs, logos et liens personnalisés sont supprimés."
+  }
 }

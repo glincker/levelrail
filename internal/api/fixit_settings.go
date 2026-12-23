@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -169,7 +170,7 @@ func (rt *Router) dashboardHTTPSFix() fixit.Fix {
 				},
 			}, nil
 		},
-		Run: func(ctx context.Context, _ fixit.Input) error {
+		Run: func(ctx context.Context, in fixit.Input) error {
 			want, _, err := rt.dashboardHTTPSTarget(ctx)
 			if err != nil || want == "" {
 				return err
@@ -177,9 +178,23 @@ func (rt *Router) dashboardHTTPSFix() fixit.Fix {
 			if err := probeDashboardHTTPS(ctx, want); err != nil {
 				return err
 			}
-			return rt.ingressSettings.SetDashboardURL(ctx, want)
+			return rt.setDashboardURLFromFix(ctx, want, in.Params)
 		},
 	}
+}
+
+// setDashboardURLFromFix saves u only when stranding passkeys was explicitly accepted.
+func (rt *Router) setDashboardURLFromFix(ctx context.Context, u string, params map[string]string) error {
+	if params["accept_passkey_reset"] != "true" {
+		warning, err := rt.passkeyURLWarning(ctx, u)
+		if err != nil {
+			return err
+		}
+		if warning != "" {
+			return errors.New(warning + ". Change the dashboard URL under Settings, Addresses to confirm")
+		}
+	}
+	return rt.ingressSettings.SetDashboardURL(ctx, u)
 }
 
 func orNotSet(u string) string {

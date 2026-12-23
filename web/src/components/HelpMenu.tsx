@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
@@ -96,15 +97,13 @@ export function HelpMenu() {
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
-              void navigator.clipboard
-                .writeText(
-                  supportDetails(
-                    t('shell.help.detailsHeader'),
-                    window.location.pathname,
-                    updates.data?.current_version,
-                  ),
-                )
-                .catch(() => undefined)
+              void copyText(
+                supportDetails(
+                  t('shell.help.detailsHeader'),
+                  window.location.pathname,
+                  updates.data?.current_version,
+                ),
+              )
             }}
           >
             <CopyGlassIcon size="1.4em" />

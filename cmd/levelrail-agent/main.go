@@ -48,7 +48,7 @@ const (
 
 const usageText = `levelrail-agent: Levelrail node agent
 
-Usage: levelrail-agent [--help | --version | reenroll | doctor | service install|uninstall|start|stop | self-update [--check|--apply [--force-target <tag>] [--allow-package-managed]]]
+Usage: levelrail-agent [--help | --version | reenroll | doctor | mesh status | service install|uninstall|start|stop | self-update [--check|--apply [--force-target <tag>] [--allow-package-managed]]]
 
 Environment:
   APP_CONTROL_PLANE_ADDR       host:port of the control plane agent listener (required)
@@ -84,6 +84,9 @@ func handleInfoArgs(args []string, out io.Writer) bool {
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "doctor" {
 		os.Exit(runDoctor(os.Stdout))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "mesh" {
+		os.Exit(runMeshCommand(os.Args[2:], os.Stdout, os.Stderr))
 	}
 	if len(os.Args) > 1 && os.Args[1] == "self-update" {
 		os.Exit(runSelfUpdate(os.Args[2:], os.Stdout, os.Stderr, os.LookupEnv))
@@ -136,6 +139,16 @@ func run(parent context.Context, logger *slog.Logger) error {
 		return err
 	}
 
+	// Before Docker and BuildKit, so app traffic over the mesh returns as early as possible.
+	meshCfg, err := setupAgentMesh(ctx, id.NodeID, logger)
+	if err != nil {
+		// Non-fatal: a misconfigured mesh must not stop this node from serving Docker operations.
+		logger.Warn("mesh not configured", slog.String("error", err.Error()))
+	}
+	if meshCfg != nil {
+		defer meshCfg.close()
+	}
+
 	guard, err := bootAgentDockerGuard(ctx, logger)
 	if err != nil {
 		return err
@@ -162,15 +175,6 @@ func run(parent context.Context, logger *slog.Logger) error {
 				logger.Error("closing buildkit client", slog.String("error", cerr.Error()))
 			}
 		}()
-	}
-
-	meshCfg, err := setupAgentMesh(ctx, id.NodeID, logger)
-	if err != nil {
-		// Non-fatal: a misconfigured mesh must not stop this node from serving Docker operations.
-		logger.Warn("mesh not configured", slog.String("error", err.Error()))
-	}
-	if meshCfg != nil {
-		defer meshCfg.close()
 	}
 
 	file := agent.NewIdentityFile(identityFilePath())

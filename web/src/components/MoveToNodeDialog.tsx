@@ -64,7 +64,7 @@ export function MoveToNodeDialog({
   volumeCount?: number
   volumeNames?: string[]
 }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation('nodeMove')
   const tx = useUntypedNamespaceT('connectSetup')
   const [open, setOpen] = useState(false)
   const [chosenNodeId, setChosenNodeId] = useState<string | null>(null)

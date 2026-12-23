@@ -28,10 +28,12 @@ import {
   libraryCertForHost,
   ownCertsQueryOptions,
 } from '../../queries/tlsLibrary'
+import { AcmeFailureSummary } from './AcmeFailureSummary'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { CertExportDialog } from './CertExportDialog'
 import { HttpsFixCheck } from './HttpsFixCheck'
 import { ServedHostRow } from './ServedCheck'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function when(iso?: string): string {
   if (!iso) return '-'
@@ -86,15 +88,15 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 text-sm">
       <CertHubBadges badges={certBadgesFor(row)} />
       {cert?.acme_failure ? (
-        <p
-          role="alert"
-          className="rounded-md border border-tone-danger-border bg-tone-danger-soft px-3 py-2 text-xs text-tone-danger"
-        >
-          {cert.acme_failure.reason || cert.acme_failure.error}
-        </p>
+        <AcmeFailureSummary
+          failure={cert.acme_failure}
+          appName={appName}
+          domain={domain}
+          canRetry={canRenew}
+        />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {canRenew && appName ? (
+        {canRenew && appName && !cert?.acme_failure ? (
           <RenewCertificateButton appName={appName} domain={domain} />
         ) : null}
         {library ? (
@@ -145,7 +147,11 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
         />
       ) : null}
       {ownOpen && appName && !library ? (
-        <DomainTLSCertControl appName={appName} domain={domain} />
+        <DomainTLSCertControl
+          appName={appName}
+          domain={domain}
+          autoIssued={Boolean(cert) && !proxy}
+        />
       ) : null}
 
       {appName ? <HttpsFixCheck key={domain} domain={domain} /> : null}
@@ -301,7 +307,11 @@ export function CertDetailSheet({
             <SheetHeader className="border-b border-border pr-12">
               <SheetTitle className="flex min-w-0 items-center gap-2">
                 <IssuerLogo issuer={row.cert?.issuer} kind={row.cert?.kind} />
-                <span className="truncate font-mono">{row.domain}</span>
+                <TruncatedText
+                  as="span"
+                  text={row.domain}
+                  className="truncate font-mono"
+                />
               </SheetTitle>
               <SheetDescription>
                 {t('certHub.detail.description')}

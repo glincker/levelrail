@@ -2,6 +2,7 @@ package nodefailure
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -33,6 +34,11 @@ func (c *Controller) process(ctx context.Context, n store.Node) error {
 			return nil
 		}
 		return c.healthy(ctx, n, st, mode, grace)
+	}
+	// Heartbeats could not arrive while the control plane was down, so nothing automatic runs until
+	// the node had a full grace period to report, also for a node already marked before the restart.
+	if c.now().Sub(c.started) <= grace {
+		return nil
 	}
 	// A failing judge freezes the node: nothing is created, moved or cleared until it answers.
 	v, err := c.judge(ctx, c.facts(n, mode, grace, st))
@@ -90,10 +96,16 @@ func (c *Controller) merge(ctx context.Context, nodeID string, st *store.NodeFai
 	}
 	kept := st.Actions[:0]
 	for _, a := range st.Actions {
+		here := on[a.Kind+"/"+a.Name]
+		if a.Status == store.NodeFailureActionMoving && !here {
+			// Placed, but stopped before that was saved: without this the old copy is never fenced.
+			a.Status, a.Reason = store.NodeFailureActionMoved, "moved to "+targetLabel(a.Target)
+		}
 		done := a.Status == store.NodeFailureActionMoved || a.Status == store.NodeFailureActionFenced
 		// A verdict nobody acted on is judged again, since room or a new node may have appeared.
-		undecided := a.Class == store.NodeFailureClassDecision && a.Status == store.NodeFailureActionPending
-		if done || (on[a.Kind+"/"+a.Name] && !undecided) {
+		undecided := a.Class == store.NodeFailureClassDecision && (a.Status == store.NodeFailureActionPending || a.Status == store.NodeFailureActionMoving)
+		// Something moved earlier that is on this node again was put back, so it is judged again too.
+		if done != here && !undecided {
 			kept = append(kept, a)
 		}
 	}
@@ -129,7 +141,11 @@ func (c *Controller) cordon(ctx context.Context, n store.Node, st *store.NodeFai
 
 func (c *Controller) reschedule(ctx context.Context, nodeID string, st *store.NodeFailureState, a *store.NodeFailureAction, resources []Resource) {
 	cur, err := c.exec.NodeOf(ctx, a.Kind, a.Name)
-	if err == nil && cur != "" && cur != nodeID {
+	if err != nil {
+		a.Reason = "reading its placement failed, retrying: " + err.Error()
+		return
+	}
+	if cur != nodeID {
 		a.Status = store.NodeFailureActionMoved
 		return
 	}
@@ -157,39 +173,72 @@ func (c *Controller) reschedule(ctx context.Context, nodeID string, st *store.No
 		a.Status, a.Reason = store.NodeFailureActionFailed, err.Error()
 		return
 	}
-	if err := c.exec.Place(ctx, a.Kind, a.Name, target); err != nil {
-		a.Status, a.Reason = store.NodeFailureActionFailed, "placing failed: "+err.Error()
+	if err := c.place(ctx, nodeID, a, target); err != nil {
 		c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to %s failed: %s", a.Kind, a.Name, nodeID, target, err.Error()))
 		return
 	}
-	label := target
-	if label == "" {
-		label = "the control plane server"
-	}
+	label := targetLabel(target)
 	a.Status, a.Reason = store.NodeFailureActionMoved, "moved to "+label
 	c.exec.Audit(ctx, auditReschedule, fmt.Sprintf("%s %s from %s to %s", a.Kind, a.Name, nodeID, label))
 }
 
+// place moves a to target. After an error it reads where a is: Failed means it surely stayed on
+// nodeID, and Moving is kept when that is unknown, so the old copy is still fenced later.
+func (c *Controller) place(ctx context.Context, nodeID string, a *store.NodeFailureAction, target string) error {
+	err := ErrStillStopping
+	if on, busy := c.fencing[resourceKey{a.Kind, a.Name}]; !busy || on != target {
+		err = c.exec.Place(ctx, a.Kind, a.Name, target)
+	}
+	if err == nil {
+		return nil
+	}
+	cur, nerr := c.exec.NodeOf(ctx, a.Kind, a.Name)
+	switch {
+	case nerr == nil && cur == nodeID:
+		a.Status = store.NodeFailureActionFailed
+	case nerr == nil && cur == target:
+		return nil
+	}
+	a.Reason = "placing failed: " + err.Error()
+	return err
+}
+
+// targetLabel names a target node; the control plane host has no id.
+func targetLabel(target string) string {
+	if target == "" {
+		return "the control plane server"
+	}
+	return target
+}
+
 // healthy fences stale copies right away, then clears the state after the recovery hold.
 func (c *Controller) healthy(ctx context.Context, n store.Node, st *store.NodeFailureState, mode string, grace time.Duration) error {
+	if stale := c.staleCopies(ctx, n.ID, st); len(stale) > 0 {
+		if err := c.store.SaveNodeFailureState(ctx, *st); err != nil {
+			return err
+		}
+		results := c.fenceUnlocked(ctx, n.ID, stale)
+		// The lock was released, so the node and its state are read again before the results go in.
+		cur, err := c.store.GetNode(ctx, n.ID)
+		if errors.Is(err, store.ErrNodeNotFound) {
+			return nil
+		} else if err != nil {
+			return err
+		}
+		if st, err = c.store.GetNodeFailureState(ctx, n.ID); err != nil || st == nil {
+			return err
+		}
+		n = *cur
+		c.recordFences(ctx, n.ID, st, results)
+		if c.unreachable(n, grace) {
+			return c.store.SaveNodeFailureState(ctx, *st)
+		}
+	}
 	allFenced := true
-	for i := range st.Actions {
-		a := &st.Actions[i]
-		if a.Status != store.NodeFailureActionMoved {
-			continue
-		}
-		cur, err := c.exec.NodeOf(ctx, a.Kind, a.Name)
-		if err == nil && cur == n.ID {
-			a.Status, a.Reason = store.NodeFailureActionFenced, "placed back on this node by an operator"
-			continue
-		}
-		if err := c.exec.Fence(ctx, a.Kind, a.Name, n.ID); err != nil {
-			a.Reason = "fencing failed, retrying: " + err.Error()
+	for _, a := range st.Actions {
+		if a.Status == store.NodeFailureActionMoved || a.Status == store.NodeFailureActionMoving {
 			allFenced = false
-			continue
 		}
-		a.Status, a.Reason = store.NodeFailureActionFenced, "stale copy stopped on the returned node"
-		c.exec.Audit(ctx, auditFence, fmt.Sprintf("%s %s stopped on %s", a.Kind, a.Name, n.ID))
 	}
 	f := c.facts(n, mode, grace, st)
 	f.AllFenced = allFenced
@@ -213,6 +262,72 @@ func (c *Controller) healthy(ctx context.Context, n store.Node, st *store.NodeFa
 		return c.clear(ctx, n, st)
 	}
 	return c.store.SaveNodeFailureState(ctx, *st)
+}
+
+// staleCopies settles every move that needs no stop and returns the copies still to stop on nodeID.
+func (c *Controller) staleCopies(ctx context.Context, nodeID string, st *store.NodeFailureState) []resourceKey {
+	var stale []resourceKey
+	for i := range st.Actions {
+		a := &st.Actions[i]
+		if a.Status != store.NodeFailureActionMoved && a.Status != store.NodeFailureActionMoving {
+			continue
+		}
+		cur, err := c.exec.NodeOf(ctx, a.Kind, a.Name)
+		// A deleted resource runs nowhere on purpose, so whatever is left here is stale.
+		gone := errors.Is(err, store.ErrServiceNotFound) || errors.Is(err, store.ErrDatabaseNotFound)
+		moving := a.Status == store.NodeFailureActionMoving
+		switch {
+		case moving && err != nil && !gone:
+			a.Reason = "reading its placement failed, retrying: " + err.Error()
+			continue
+		case err == nil && cur == nodeID && moving:
+			// The move never happened, so this is the live copy.
+			a.Status, a.Reason = store.NodeFailureActionPending, "not moved, the node returned first"
+			continue
+		case err == nil && cur == nodeID:
+			a.Status, a.Reason = store.NodeFailureActionFenced, "placed back on this node by an operator"
+			continue
+		}
+		a.Status = store.NodeFailureActionMoved
+		stale = append(stale, resourceKey{a.Kind, a.Name})
+	}
+	return stale
+}
+
+// fenceUnlocked stops copies with the lock released, since one stop can take many minutes. Until it
+// returns, place refuses to put these resources back on nodeID, so a live copy is never stopped.
+func (c *Controller) fenceUnlocked(ctx context.Context, nodeID string, keys []resourceKey) map[resourceKey]error {
+	for _, k := range keys {
+		c.fencing[k] = nodeID
+	}
+	<-c.sem
+	defer func() {
+		c.sem <- struct{}{}
+		for _, k := range keys {
+			delete(c.fencing, k)
+		}
+	}()
+	out := make(map[resourceKey]error, len(keys))
+	for _, k := range keys {
+		out[k] = c.exec.Fence(ctx, k.kind, k.name, nodeID)
+	}
+	return out
+}
+
+func (c *Controller) recordFences(ctx context.Context, nodeID string, st *store.NodeFailureState, results map[resourceKey]error) {
+	for i := range st.Actions {
+		a := &st.Actions[i]
+		err, ok := results[resourceKey{a.Kind, a.Name}]
+		if !ok || a.Status != store.NodeFailureActionMoved {
+			continue
+		}
+		if err != nil {
+			a.Reason = "fencing failed, retrying: " + err.Error()
+			continue
+		}
+		a.Status, a.Reason = store.NodeFailureActionFenced, "stale copy stopped on the returned node"
+		c.exec.Audit(ctx, auditFence, fmt.Sprintf("%s %s stopped on %s", a.Kind, a.Name, nodeID))
+	}
 }
 
 func (c *Controller) clear(ctx context.Context, n store.Node, st *store.NodeFailureState) error {

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { ClockGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { StatusPill } from '@/components/kit'
 import { Button } from '../ui/button'
 import { ConfirmDialog } from '../ui/confirm-dialog'
@@ -68,9 +70,11 @@ export function RestorePoints() {
       {points.isError ? (
         <p className="text-sm text-destructive">{points.error.message}</p>
       ) : list.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('restorePoints.empty')}
-        </p>
+        <EmptyState
+          compact
+          icon={<ClockGlassIcon className="size-5" />}
+          title={t('restorePoints.empty')}
+        />
       ) : (
         <ul className="space-y-2" aria-label={t('restorePoints.title')}>
           {list.map((p) => (

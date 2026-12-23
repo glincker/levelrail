@@ -28,6 +28,20 @@
       "createLabel": "创建实例",
       "tokenHelp": "在 Account、API 下创建 API 密钥，并把此服务器的地址加入其访问控制列表。"
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Akamai 的云计算服务，覆盖全球多个区域。",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linode",
+        "location": "区域",
+        "locations": "区域",
+        "size": "套餐",
+        "vocab": "Linode、区域、套餐"
+      },
+      "createLabel": "创建 Linode",
+      "tokenHelp": "在个人资料的 API 令牌中创建对 Linode 具有读写权限的个人访问令牌。"
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",
@@ -364,5 +378,10 @@
     "verifyFail": "凭据检查失败",
     "noProbe": "此账户类型没有访问检查。",
     "check": "检查访问"
+  },
+  "fault": {
+    "title": "无法显示 {{provider}}。",
+    "copy": "复制详情",
+    "copied": "已复制"
   }
 }

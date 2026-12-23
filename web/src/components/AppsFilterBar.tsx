@@ -57,7 +57,12 @@ export function AppsFilterBar({
             key={env}
             type="button"
             size="sm"
-            variant={on ? 'default' : 'outline'}
+            variant="outline"
+            className={
+              on
+                ? 'border-state-accent bg-state-selected text-foreground dark:border-state-accent dark:bg-state-selected'
+                : undefined
+            }
             aria-pressed={on}
             onClick={() => {
               onChange({

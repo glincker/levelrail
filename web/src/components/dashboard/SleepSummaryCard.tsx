@@ -10,7 +10,7 @@ import { formatSleepDuration } from '../../lib/sleepTimeline'
 import { FLOATING_CARD } from './cardStyle'
 
 const LINK =
-  'text-sm font-medium text-foreground underline-offset-4 hover:underline'
+  'text-sm font-medium text-foreground underline-offset-4 hover:underline max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center'
 
 /** SleepSummaryCard sums up sleep when idle on the home page; absent while no app has it on. */
 export default function SleepSummaryCard() {

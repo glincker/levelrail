@@ -3,6 +3,15 @@ import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { formatAge } from '../../lib/format'
 import {
+  fleetResourceUsageQueryOptions,
+  useFleetResourceUsage,
+} from '../../queries/fleetResourceUsage'
+import {
+  builtInHostUsage,
+  LOCAL_NODE_ID,
+} from '../../components/nodes/localNodeRow'
+import { LocalHostPage } from '../../components/nodes/LocalHostPage'
+import {
   nodeDetailQueryOptions,
   nodeHealthQueryOptions,
   nodeListQueryOptions,
@@ -76,12 +85,20 @@ const NodeBuilderTrustCard = lazy(
 
 // Loader primes the node, its health and the node list (the drain dialog's target picker needs it).
 export const Route = createFileRoute('/nodes/$id')({
-  loader: ({ context: { queryClient }, params: { id } }) =>
-    Promise.all([
+  loader: async ({ context: { queryClient }, params: { id } }) => {
+    // The built-in host has no node record to prime.
+    if (id === LOCAL_NODE_ID) {
+      const usage = await queryClient
+        .ensureQueryData(fleetResourceUsageQueryOptions())
+        .catch(() => null)
+      if (builtInHostUsage(usage?.nodes ?? [])) return
+    }
+    await Promise.all([
       queryClient.ensureQueryData(nodeDetailQueryOptions(id)),
       queryClient.ensureQueryData(nodeHealthQueryOptions(id)),
       queryClient.ensureQueryData(nodeListQueryOptions()),
-    ]),
+    ])
+  },
   validateSearch: (search: Record<string, unknown>): { reenroll?: boolean } =>
     search.reenroll === true ||
     search.reenroll === 'true' ||
@@ -99,6 +116,14 @@ function formatNodeDate(iso: string | undefined, never: string): string {
 }
 
 function NodeDetailPage() {
+  const { id } = Route.useParams()
+  const usage = useFleetResourceUsage()
+  const host =
+    id === LOCAL_NODE_ID ? builtInHostUsage(usage.data?.nodes ?? []) : undefined
+  return host ? <LocalHostPage usage={host} /> : <RecordedNodePage />
+}
+
+function RecordedNodePage() {
   const { t } = useTranslation('nodes')
   const { id } = Route.useParams()
   const { reenroll } = Route.useSearch()

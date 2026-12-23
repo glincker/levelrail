@@ -173,7 +173,7 @@ func parseWindow(in investigateInput) (from, to time.Time, err error) {
 func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "investigate_app",
-		Description: "What changed around a traffic or error spike: health vs baseline, top routes, status codes, deploy/config/alert timeline, likely causes.",
+		Description: "What changed around a traffic or error spike, with likely causes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in investigateInput) (*mcp.CallToolResult, investigateOutput, error) {
 		from, to, err := parseWindow(in)
 		if err != nil {
@@ -259,7 +259,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_upgrade_readiness",
-		Description: "Plan a control plane upgrade: current and target version, breaking changes to acknowledge, whether it can apply. Does not upgrade.",
+		Description: "Plan a control plane upgrade: versions, breaking changes, whether it can apply. Does not upgrade.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in upgradeReadinessInput) (*mcp.CallToolResult, apiclient.SelfUpgradePlan, error) {
 		r, err := client.GetSelfUpgradePlan(ctx, in.Target)
 		if err != nil {
@@ -353,7 +353,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_restore_proof",
-		Description: "Whether an app's data was restored in a passed drill recently: state (proven, stale, failing, never, none), N of N resources and the last proven time.",
+		Description: "Whether an app's data restored in a recent passed drill: state (proven, stale, failing, never, none), resources covered, last proven.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.RestoreProof, error) {
 		proof, err := client.GetAppRestoreProof(ctx, in.Name)
 		if err != nil {

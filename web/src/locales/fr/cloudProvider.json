@@ -28,6 +28,20 @@
       "createLabel": "Créer une instance",
       "tokenHelp": "Créez une clé d'API sous Account, API, puis ajoutez l'adresse de ce serveur à sa liste de contrôle d'accès."
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Calcul cloud d'Akamai dans des régions du monde entier.",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linodes",
+        "location": "Région",
+        "locations": "Régions",
+        "size": "Offre",
+        "vocab": "Linodes, régions, offres"
+      },
+      "createLabel": "Créer un Linode",
+      "tokenHelp": "Créez un jeton d'accès personnel dans Profil, Jetons d'API avec accès en lecture et écriture aux Linodes."
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",
@@ -364,5 +378,10 @@
     "verifyFail": "Échec de la vérification des identifiants",
     "noProbe": "Aucune vérification d'accès pour ce type de compte.",
     "check": "Vérifier l'accès"
+  },
+  "fault": {
+    "title": "{{provider}} n'a pas pu être affiché.",
+    "copy": "Copier les détails",
+    "copied": "Copié"
   }
 }

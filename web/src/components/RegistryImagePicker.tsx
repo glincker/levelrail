@@ -29,6 +29,7 @@ import {
 } from '../queries/dockerhub'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { isDockerHubHost } from '../lib/dockerHubHost'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DockerHubTagBrowser = lazy(() =>
   import('./registry/DockerHubTagBrowser').then((m) => ({
@@ -379,6 +380,7 @@ function DockerHubSearchFields({
                 </span>
                 {repo.short_description ? (
                   <span className="truncate text-xs text-muted-foreground">
+                    <ClipReveal text={repo.short_description} />
                     {repo.short_description}
                   </span>
                 ) : null}

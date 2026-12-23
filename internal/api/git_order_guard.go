@@ -141,7 +141,11 @@ func (rt *Router) admitPushCheckLocked(ctx context.Context, name string, ev webh
 
 func (rt *Router) admitPushHoldLocked(ctx context.Context, name string, ev webhook.PushEvent) (int, string, bool) {
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt}
-	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+ev.After); held {
+	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook); held {
+		// A 5xx lets the forge redeliver; the emergency lock stays a 202.
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			return http.StatusServiceUnavailable, msg, true
+		}
 		return http.StatusAccepted, msg, true
 	}
 	if handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {

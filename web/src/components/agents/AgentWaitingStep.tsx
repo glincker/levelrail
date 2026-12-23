@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon, LoaderCircleGlassIcon } from '@thesvg/ui-react'
+import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import {
   APP_POLL_BUDGET_MS,
   APP_POLL_INTERVAL_MS,
@@ -10,6 +10,7 @@ import { tokenListQueryOptions } from '../../queries/tokens'
 import type { CreateTokenResponse } from '../../types/token'
 import { RelativeTime } from '../kit'
 import { RevokeTokenDialog } from '../RevokeTokenDialog'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 export interface IssuedAgentToken {
   created: CreateTokenResponse
@@ -53,9 +54,10 @@ function Waiting({ issued }: Readonly<{ issued: IssuedAgentToken }>) {
           </>
         ) : (
           <>
-            <LoaderCircleGlassIcon
-              aria-hidden="true"
-              className="size-5 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+            <LevelrailLoader
+              size="row"
+              className="shrink-0 text-muted-foreground"
+              decorative
             />
             {t('agentsPage.connector.waiting')}
           </>

@@ -22,6 +22,7 @@ import { RuleListBar } from './RuleListBar'
 import { useRuleList } from './useRuleList'
 import { VirtualRows } from './VirtualRows'
 import type { FirewallActions } from './useFirewallActions'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** IpListCard is a first-class view over the rule model: single-IP rules with one action, with an add form and removal. */
 export function IpListCard({
@@ -91,7 +92,7 @@ export function IpListCard({
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>
           {block ? t('ipList.blockTitle') : t('ipList.bypassTitle')}
         </CardTitle>
@@ -170,24 +171,18 @@ export function IpListCard({
                       checked={list.isSelected(r.id)}
                       onCheckedChange={(on) => list.toggle(r.id, on)}
                     />
-                    <span
-                      className="min-w-0 flex-1 truncate font-mono text-[13px]"
-                      title={r.conditions[0]?.value}
-                    >
+                    <span className="min-w-0 flex-1 truncate font-mono text-[13px]">
+                      <ClipReveal text={r.conditions[0]?.value} />
                       {r.conditions[0]?.value}
                     </span>
                     {r.scope ? (
-                      <span
-                        className="max-w-40 truncate font-mono text-xs text-muted-foreground"
-                        title={r.scope}
-                      >
+                      <span className="max-w-40 truncate font-mono text-xs text-muted-foreground">
+                        <ClipReveal text={r.scope} />
                         {r.scope}
                       </span>
                     ) : null}
-                    <span
-                      className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block"
-                      title={r.note}
-                    >
+                    <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
+                      <ClipReveal text={r.note} />
                       {r.note}
                     </span>
                     <Button

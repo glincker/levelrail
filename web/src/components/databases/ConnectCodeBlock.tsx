@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useCopyText } from '../traffic/useCopyText'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Code with a filename header, inline copy and an optional footer. */
 export function ConnectCodeBlock({
@@ -24,9 +25,11 @@ export function ConnectCodeBlock({
     <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-muted/40">
       <div className="flex items-center gap-2 border-b border-border py-1 pr-1 pl-3">
         {icon}
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
-          {filename}
-        </span>
+        <TruncatedText
+          as="span"
+          text={filename}
+          className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground"
+        />
         <Button
           type="button"
           variant="ghost"

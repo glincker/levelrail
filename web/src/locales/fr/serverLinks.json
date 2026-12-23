@@ -1,0 +1,124 @@
+{
+  "title": "Liaisons de serveurs",
+  "description": "Reliez ce serveur à un autre serveur Levelrail et choisissez ce qu'il peut voir.",
+  "loading": "Chargement",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "compare": "Comparer la phrase",
+  "unknownPeer": "l'autre serveur",
+  "lastSeen": "Vu pour la dernière fois {{at}}",
+  "stepUp": "Confirmez votre identité pour modifier les droits d'un serveur lié.",
+  "field": {
+    "name": "Nom sur ce serveur"
+  },
+  "state": {
+    "pending": "En attente de confirmation",
+    "active": "Relié",
+    "suspended": "Suspendu",
+    "revoked": "Révoqué"
+  },
+  "role": {
+    "dial": "Vous vous connectez à {{peer}}",
+    "listen": "{{peer}} se connecte à vous"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "Vous avez confirmé",
+      "no": "Vous n'avez pas confirmé"
+    },
+    "there": {
+      "yes": "L'autre serveur a confirmé",
+      "no": "L'autre serveur n'a pas confirmé"
+    }
+  },
+  "action": {
+    "compare": "Comparer la phrase",
+    "access": "Accès",
+    "suspend": "Suspendre",
+    "resume": "Reprendre",
+    "revoke": "Révoquer",
+    "cancelInvite": "Annuler l'invitation"
+  },
+  "actionFor": {
+    "compare": "Comparer la phrase de {{name}}",
+    "access": "Modifier l'accès de {{name}}",
+    "suspend": "Suspendre {{name}}",
+    "resume": "Reprendre {{name}}",
+    "revoke": "Révoquer {{name}}"
+  },
+  "grants": {
+    "legend": "Projets visibles",
+    "hint": "Lecture seule. Rien n'est partagé tant que vous n'avez pas choisi un projet.",
+    "none": "Aucun projet pour l'instant.",
+    "loadError": "Impossible de charger les projets.",
+    "nothing": "Aucun projet partagé",
+    "chip": "{{project}} : lecture seule"
+  },
+  "invite": {
+    "open": "Créer une invitation",
+    "title": "Créer une invitation",
+    "subtitle": "Générez un code à usage unique pour l'autre serveur.",
+    "copyNow": "Copiez-le maintenant. Il n'est affiché qu'une fois.",
+    "defaultName": "Second serveur",
+    "address": "Adresse utilisée par l'autre serveur pour joindre celui-ci",
+    "addressHint": "Hôte et port, par exemple home.example.com:7443.",
+    "submit": "Créer",
+    "code": "Invitation à usage unique",
+    "expires": "Valable jusqu'au {{at}}."
+  },
+  "accept": {
+    "open": "Accepter une invitation",
+    "title": "Accepter une invitation",
+    "subtitle": "Collez le code créé sur l'autre serveur.",
+    "defaultName": "Autre serveur",
+    "code": "Code d'invitation",
+    "submit": "Accepter"
+  },
+  "pairing": {
+    "title": "Comparez la phrase",
+    "subtitle": "Les deux serveurs doivent afficher les mêmes mots.",
+    "phrase": "Phrase d'appairage",
+    "peer": "Se présente comme {{name}}, clé",
+    "matches": "L'autre serveur affiche les mêmes mots",
+    "mismatch": "Si les mots diffèrent, fermez et révoquez.",
+    "waiting": "En attente de l'utilisation de l'invitation par l'autre serveur.",
+    "confirm": "Confirmer"
+  },
+  "access": {
+    "title": "Ce que {{name}} peut voir",
+    "save": "Enregistrer l'accès"
+  },
+  "revoke": {
+    "title": "Révoquer {{name}} ?",
+    "body": "La connexion est fermée définitivement. Pour relier à nouveau, créez une nouvelle invitation."
+  },
+  "withdraw": {
+    "title": "Annuler l'invitation pour {{name}} ?",
+    "body": "Le code d'invitation ne fonctionnera plus. Créez-en un nouveau pour relier les serveurs.",
+    "keep": "Conserver"
+  },
+  "blocked": {
+    "locked": {
+      "title": "Le verrou d'urgence est actif",
+      "body": "Les liaisons peuvent encore être réduites, suspendues et révoquées. Rien ne peut être ajouté."
+    },
+    "off": {
+      "title": "La liaison est désactivée",
+      "body": "Activez-la pour créer ou accepter des invitations.",
+      "action": "Ouvrir le réglage"
+    },
+    "missing": {
+      "title": "La liaison n'est pas disponible",
+      "body": "Le composant de liaison est désactivé ou absent sur ce serveur."
+    },
+    "other": {
+      "title": "Liaison indisponible"
+    }
+  },
+  "empty": {
+    "title": "Reliez deux serveurs en trois étapes",
+    "one": "Créez une invitation sur un serveur.",
+    "two": "Acceptez-la sur l'autre.",
+    "three": "Vérifiez que la phrase correspond et confirmez des deux côtés."
+  }
+}

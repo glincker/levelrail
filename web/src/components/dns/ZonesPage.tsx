@@ -18,6 +18,7 @@ import {
   usePendingRefetch,
   useSourceFilter,
 } from '../../hooks/useCloudflareSource'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Loaded only when there is nothing to list, so the zones chunk stays small.
 const DnsEmptyState = lazy(() => import('./DnsEmptyState'))
@@ -52,9 +53,11 @@ function ZoneRow({ zone }: { zone: DnsZone }) {
       <span className="text-muted-foreground">
         {zone.record_count ?? t('zones.notReported')}
       </span>
-      <span className="truncate font-mono text-xs text-muted-foreground">
-        {zone.name_servers.join(', ')}
-      </span>
+      <TruncatedText
+        as="span"
+        text={zone.name_servers.join(', ')}
+        className="truncate font-mono text-xs text-muted-foreground"
+      />
     </div>
   )
 }

@@ -225,6 +225,27 @@ func (rt *Router) handleDeleteEnvironment(w http.ResponseWriter, r *http.Request
 	if rt.refuseDefaultEnvironmentDelete(w, r, id) {
 		return
 	}
+	// Deleting a protected environment removes its gate, so it needs the same tier as unprotecting it.
+	env, err := rt.environments.GetEnvironment(r.Context(), id)
+	if err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
+		rt.internalError(w, "api: delete environment: load failed", err, slog.String("id", id))
+		return
+	}
+	if err == nil && env.Protected && !rt.callerHasAbility(r, AbilityWriteSensitive) {
+		writeError(w, http.StatusForbidden, "deleting a protected environment needs "+AbilityWriteSensitive)
+		return
+	}
+	if err == nil && r.URL.Query().Get("cascade") != "true" && rt.riskyProject(r.Context(), env.ProjectID) {
+		svcs, lerr := rt.apps.ListDesiredServicesByEnvironment(r.Context(), id)
+		if lerr != nil {
+			rt.internalError(w, "api: delete environment: list apps failed", lerr, slog.String("id", id))
+			return
+		}
+		if len(svcs) > 0 {
+			writeError(w, http.StatusConflict, "this environment still holds apps in a project that holds deletes for approval: delete the apps first so each is held")
+			return
+		}
+	}
 	moveTo := r.URL.Query().Get("move_to")
 	if moveTo != "" && !rt.moveMembersBeforeDelete(w, r, id, moveTo) {
 		return

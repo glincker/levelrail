@@ -159,17 +159,23 @@ function stubFetch(cov: BackupCoverage, orphans: StorageOrphans = NO_ORPHANS) {
             : input.url
       const body = url.includes('/backups/posture')
         ? POSTURE
-        : url.includes('/backups/readiness')
-          ? READINESS
-          : url.includes('/backups/coverage')
-            ? cov
-            : url.includes('/storage/orphans')
-              ? orphans
-              : url.includes('/backups/health')
-                ? { resources: [], targets: [], encryption: { enabled: false } }
-                : url.includes('/backup-targets')
-                  ? []
-                  : []
+        : url.includes('/connections/compatible')
+          ? { mode: 'none', candidates: [] }
+          : url.includes('/backups/readiness')
+            ? READINESS
+            : url.includes('/backups/coverage')
+              ? cov
+              : url.includes('/storage/orphans')
+                ? orphans
+                : url.includes('/backups/health')
+                  ? {
+                      resources: [],
+                      targets: [],
+                      encryption: { enabled: false },
+                    }
+                  : url.includes('/backup-targets')
+                    ? []
+                    : []
       return Promise.resolve(
         new Response(JSON.stringify(body), {
           status: 200,

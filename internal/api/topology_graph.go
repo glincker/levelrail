@@ -38,6 +38,7 @@ type topologyNode struct {
 	Kind   string            `json:"kind"`
 	Label  string            `json:"label"`
 	Status *appStatusSummary `json:"status,omitempty"`
+	Facts  *topologyFacts    `json:"facts,omitempty"`
 }
 
 // topologyEdge is one real, derived relationship between two
@@ -47,6 +48,9 @@ type topologyEdge struct {
 	From string `json:"from"`
 	To   string `json:"to"`
 	Kind string `json:"kind"`
+	// Port and Protocol come from stored app config only, never probed.
+	Port     *int   `json:"port,omitempty"`
+	Protocol string `json:"protocol,omitempty"`
 }
 
 type topologyGraph struct {
@@ -82,6 +86,9 @@ func buildTopologyGraph(services []store.DesiredService, databases []store.Desir
 		if st, ok := appStatus[s.Name]; ok {
 			node.Status = &st
 		}
+		if img := imageBrandName(s.Image); img != "" || s.Icon != "" {
+			node.Facts = &topologyFacts{Image: img, Icon: s.Icon}
+		}
 		g.Nodes = append(g.Nodes, node)
 	}
 	for _, d := range databases {
@@ -107,7 +114,12 @@ func buildTopologyGraph(services []store.DesiredService, databases []store.Desir
 				domainSeen[host] = true
 				g.Nodes = append(g.Nodes, topologyNode{ID: domainNodeID(host), Kind: TopologyKindDomain, Label: host})
 			}
-			g.Edges = append(g.Edges, topologyEdge{From: domainNodeID(host), To: from, Kind: TopologyEdgeRouting})
+			e := topologyEdge{From: domainNodeID(host), To: from, Kind: TopologyEdgeRouting}
+			if s.Port > 0 {
+				port := s.Port
+				e.Port, e.Protocol = &port, "http"
+			}
+			g.Edges = append(g.Edges, e)
 		}
 
 		for _, ref := range s.DatabaseEnv {

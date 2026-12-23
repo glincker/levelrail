@@ -16,6 +16,8 @@ import {
   useRestoreBackupFile,
 } from '../../queries/volumeBackupFiles'
 import { ApiError } from '../../lib/apiError'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type Props = { appName: string; volumeName: string; backupId: string }
 
@@ -86,7 +88,10 @@ function BrowserBody({ appName, volumeName, backupId }: Props) {
                   }}
                 >
                   <FolderGlassIcon className="size-5" aria-hidden="true" />
-                  <span className="truncate">{entry.name}</span>
+                  <span className="truncate">
+                    <ClipReveal text={entry.name} />
+                    {entry.name}
+                  </span>
                 </button>
                 <a
                   className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -106,7 +111,11 @@ function BrowserBody({ appName, volumeName, backupId }: Props) {
               <>
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                   <FileTextGlassIcon className="size-5" aria-hidden="true" />
-                  <span className="truncate">{entry.name}</span>
+                  <TruncatedText
+                    as="span"
+                    text={entry.name}
+                    className="truncate"
+                  />
                 </span>
                 <Button
                   type="button"

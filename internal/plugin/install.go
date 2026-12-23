@@ -131,6 +131,9 @@ func (m *Manager) Inspect(ctx context.Context, req InstallRequest) (Preview, err
 	if err != nil {
 		return Preview{}, err
 	}
+	if err := m.admitKind(man); err != nil {
+		return Preview{}, err
+	}
 	ver, _, verr := m.verify(ctx, req, man)
 	if verr != nil && ver.Status == "" {
 		return Preview{}, verr
@@ -148,7 +151,10 @@ func (m *Manager) Inspect(ctx context.Context, req InstallRequest) (Preview, err
 	if err != nil {
 		return Preview{}, err
 	}
-	effective, _ := EffectiveOutboundHosts(man, cfg)
+	effective, err := EffectiveOutboundHosts(man, cfg)
+	if err != nil && man.Kind == KindCloudProvider {
+		return Preview{}, err
+	}
 	p := Preview{
 		Manifest: man, Verification: ver, Action: "install", ApprovedAbilities: []string{},
 		AddedAbilities: man.Abilities, RemovedAbilities: []string{}, AddedHosts: effective, RemovedHosts: []string{},
@@ -198,12 +204,18 @@ func (m *Manager) Upgrade(ctx context.Context, req InstallRequest, actor string)
 	if err != nil {
 		return Record{}, err
 	}
+	if err := m.admitKind(man); err != nil {
+		return Record{}, err
+	}
 	rec, err := m.store.GetPlugin(ctx, man.Name)
 	if err != nil {
 		return Record{}, err
 	}
 	if rec.State == StateRemoving {
 		return Record{}, ErrState
+	}
+	if man.Kind != rec.Kind {
+		return Record{}, invalid("%s is a %s plugin and cannot be upgraded to kind %s, install it under a new name", rec.Name, rec.Kind, man.Kind)
 	}
 	ver, keyID, err := m.verify(ctx, req, man)
 	if err != nil {

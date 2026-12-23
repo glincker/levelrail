@@ -66,8 +66,8 @@ func (rt *Router) loadDatabaseForRunner(w http.ResponseWriter, r *http.Request, 
 // loadBackupTarget confirms targetID exists, writing the 404/500 response
 // itself on failure, the shared shape handleTriggerBackup and
 // handleSetBackupSchedule both need before using a target.
-func (rt *Router) loadBackupTarget(w http.ResponseWriter, r *http.Request, targetID, logContext string) bool {
-	if _, err := rt.userBackupTarget(r.Context(), targetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+func (rt *Router) loadBackupTarget(w http.ResponseWriter, r *http.Request, targetID, logContext string, assigned ...string) bool {
+	if _, err := rt.callerBackupTarget(r, targetID, assigned...); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return false
 	} else if err != nil {
@@ -81,12 +81,12 @@ func (rt *Router) loadBackupTarget(w http.ResponseWriter, r *http.Request, targe
 // exists, and mints a new backup history ID: the shared steps
 // handleTriggerBackup and handleTriggerVolumeBackup both need before
 // starting their respective runners.
-func (rt *Router) prepareBackupTrigger(w http.ResponseWriter, r *http.Request, targetID, logContext string) (string, bool) {
+func (rt *Router) prepareBackupTrigger(w http.ResponseWriter, r *http.Request, targetID, logContext string, assigned ...string) (string, bool) {
 	if targetID == "" {
 		writeError(w, http.StatusBadRequest, "target_id is required")
 		return "", false
 	}
-	if !rt.loadBackupTarget(w, r, targetID, logContext+": load backup target failed") {
+	if !rt.loadBackupTarget(w, r, targetID, logContext+": load backup target failed", assigned...) {
 		return "", false
 	}
 	if err := backup.CheckWorkDirSpace(); err != nil {
@@ -317,7 +317,7 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger backup")
+	historyID, ok := rt.prepareBackupTrigger(w, r, req.TargetID, "api: trigger backup", db.BackupTargetID)
 	if !ok {
 		return
 	}
@@ -471,7 +471,8 @@ type setBackupScheduleRequest struct {
 func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 
-	if d, err := rt.databases.GetDesiredDatabase(r.Context(), name); errors.Is(err, store.ErrDatabaseNotFound) {
+	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
 		return
 	} else if err != nil {
@@ -492,7 +493,7 @@ func (rt *Router) handleSetBackupSchedule(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set backup schedule: load backup target failed") {
+	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set backup schedule: load backup target failed", d.BackupTargetID) {
 		return
 	}
 

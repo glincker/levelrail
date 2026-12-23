@@ -2,7 +2,8 @@ import type { badgeVariants } from '@/components/ui/badge'
 import type { VariantProps } from 'class-variance-authority'
 import type { ReconcileCondition } from '../types/deploy'
 import type { AppStatusSummary } from '../types/appDetail'
-import { TONE } from '@/components/kit/tone'
+import { TONE, type Tone } from '@/components/kit/tone'
+import type { VerdictLabel } from './healthVerdict'
 
 // Wire label for a sleeping app, matching the API's list status.
 export const ASLEEP_LABEL = 'Asleep'
@@ -57,6 +58,46 @@ export function summarizeAppStatus(
     return { label: 'No status yet', variant: 'muted' }
   }
   return { label: 'Reconciling', variant: 'muted' }
+}
+
+// One status vocabulary for every app surface: sidebar, header, health card and Canvas
+// all show these words, so one app never reads as two different problems.
+export type AppStatusWord = VerdictLabel | 'deploying'
+
+export const APP_STATUS_WORDS: Record<
+  AppStatusWord,
+  { tone: Tone; labelKey: `healthPage.state.${AppStatusWord}` }
+> = {
+  healthy: { tone: 'success', labelKey: 'healthPage.state.healthy' },
+  deploying: { tone: 'info', labelKey: 'healthPage.state.deploying' },
+  reconciling: { tone: 'info', labelKey: 'healthPage.state.reconciling' },
+  degraded: { tone: 'warning', labelKey: 'healthPage.state.degraded' },
+  failing: { tone: 'danger', labelKey: 'healthPage.state.failing' },
+  nodeOffline: { tone: 'danger', labelKey: 'healthPage.state.nodeOffline' },
+  stopped: { tone: 'neutral', labelKey: 'healthPage.state.stopped' },
+  asleep: { tone: 'neutral', labelKey: 'healthPage.state.asleep' },
+  notDeployed: { tone: 'neutral', labelKey: 'healthPage.state.notDeployed' },
+  noStatus: { tone: 'neutral', labelKey: 'healthPage.state.noStatus' },
+}
+
+const SUMMARY_WORD: Record<string, AppStatusWord> = {
+  [ASLEEP_LABEL]: 'asleep',
+  'No status yet': 'noStatus',
+  Stopped: 'stopped',
+  'Node offline': 'nodeOffline',
+  'Attention needed': 'degraded',
+  Healthy: 'healthy',
+  'Not deployed': 'notDeployed',
+  Reconciling: 'reconciling',
+}
+
+/** Maps a summarizeAppStatus label to the shared word, for surfaces without a health verdict. */
+export function appStatusWord(
+  summaryLabel: string,
+  deploying = false,
+): AppStatusWord {
+  if (deploying) return 'deploying'
+  return SUMMARY_WORD[summaryLabel] ?? 'reconciling'
 }
 
 // The control plane marks an app whose node has no live agent with Ready=False/NodeOffline.

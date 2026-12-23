@@ -1,5 +1,5 @@
+import { CopyStateIcon } from '@/components/ui/copy-button'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useCopyText } from './useCopyText'
@@ -57,11 +57,7 @@ export function CopyField({
         aria-label={t('copy.copyLabel', { label })}
         onClick={() => void copy()}
       >
-        {state === 'copied' ? (
-          <CheckGlassIcon size="1.4em" />
-        ) : (
-          <CopyGlassIcon size="1.4em" />
-        )}
+        <CopyStateIcon copied={state === 'copied'} />
         {state === 'copied' ? t('copy.copied') : t('copy.copy')}
       </Button>
     </div>

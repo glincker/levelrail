@@ -108,8 +108,9 @@ func printPluginPreview(out io.Writer, pv apiclient.PluginPreview) {
 	if !v.Installable {
 		_, _ = fmt.Fprintf(out, "Refused:       %s\n", v.Reason)
 	}
-	_, _ = fmt.Fprintf(out, "Abilities:     %s\nNetwork:       %s\n", joinOrNone(m.Abilities), outboundSummary(m.OutboundHosts))
-	printNetworkNote(out, m.OutboundHosts)
+	hosts := mergeHosts(m.OutboundHosts, pv.ConfigHosts)
+	_, _ = fmt.Fprintf(out, "Abilities:     %s\nNetwork:       %s\n", joinOrNone(m.Abilities), outboundSummary(hosts))
+	printNetworkNote(out, hosts, "")
 	if pv.Action == "upgrade" {
 		_, _ = fmt.Fprintf(out, "Upgrade from:  %s (approved: %s)\nAdded:         %s abilities, %s hosts\nRemoved:       %s abilities, %s hosts\n",
 			pv.InstalledVersion, joinOrNone(pv.ApprovedAbilities), joinOrNone(pv.AddedAbilities), joinOrNone(pv.AddedHosts), joinOrNone(pv.RemovedAbilities), joinOrNone(pv.RemovedHosts))
@@ -117,6 +118,19 @@ func printPluginPreview(out io.Writer, pv apiclient.PluginPreview) {
 			_, _ = fmt.Fprintln(out, "Re-approval:   required, the plugin stays stopped until you approve the wider set")
 		}
 	}
+}
+
+// mergeHosts is the effective list: manifest hosts plus hosts parsed from the supplied config.
+func mergeHosts(manifest, fromConfig []string) []string {
+	seen := map[string]bool{}
+	out := []string{}
+	for _, h := range append(append([]string{}, manifest...), fromConfig...) {
+		if !seen[h] {
+			seen[h] = true
+			out = append(out, h)
+		}
+	}
+	return out
 }
 
 func runPluginsInstall(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

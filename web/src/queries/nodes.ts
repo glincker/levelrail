@@ -250,7 +250,11 @@ export function nodeCapacityForecastQueryOptions(id: string) {
 }
 
 export function useNodeCapacityForecast(id: string) {
-  return useQuery({ ...nodeCapacityForecastQueryOptions(id), retry: false })
+  return useQuery({
+    ...nodeCapacityForecastQueryOptions(id),
+    retry: false,
+    enabled: id !== '',
+  })
 }
 
 export interface NodeStatusEvent {
@@ -306,6 +310,8 @@ export function useCreateNodeJoinToken() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: createNodeJoinToken,
+    // The one time token must not linger in the mutation cache.
+    gcTime: 0,
   })
 }
 

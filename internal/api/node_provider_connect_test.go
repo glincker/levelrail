@@ -101,6 +101,42 @@ func TestConnectTestDisconnectNodeProvider(t *testing.T) {
 	}
 }
 
+func TestDisconnectNodeProviderLendingItsKeyNeedsForce(t *testing.T) {
+	t.Parallel()
+	for name, ref := range map[string]string{
+		"provider connection":      "nodeprovider:aws",
+		"default account":          "cloudaccount:" + store.DefaultCloudAccountID("aws"),
+		"account on shared secret": "cloudaccount:shared",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			db, mem, secrets := openTestDB(t), &memSecrets{}, newFakeNodeProviderSecrets()
+			rt := NewRouter(discardLogger(), testBrand(), db, WithBackupSecrets(mem), WithNodeProviderSecrets(secrets))
+			bootstrapTestAdmin(t, db)
+			root := testAdminTokenFor(t, db)
+			ctx := context.Background()
+			bindingsMust(t, db.CreateCloudAccount(ctx, store.CloudAccount{ID: "shared", Provider: "aws", DisplayName: "shared"}))
+			key := store.NodeProviderSecretsKey("aws")
+			bindingsMust(t, secrets.SetValue(ctx, key, store.NodeProviderTokenEnvKey, "sekret"))
+			seedBorrowingTarget(t, db, mem, "nightly", ref)
+
+			const path = "/api/v1/node-providers/aws"
+			if rec := bindingsDo(t, rt, http.MethodDelete, path, root, ""); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "nightly") {
+				t.Fatalf("disconnect = %d %s, want 409 naming the target", rec.Code, rec.Body.String())
+			}
+			if exists, _ := secrets.Exists(ctx, key, store.NodeProviderTokenEnvKey); !exists {
+				t.Fatal("refused disconnect removed the credential")
+			}
+			if rec := bindingsDo(t, rt, http.MethodDelete, path+"?force=true", root, ""); rec.Code != http.StatusNoContent {
+				t.Fatalf("forced disconnect = %d %s, want 204", rec.Code, rec.Body.String())
+			}
+			if exists, _ := secrets.Exists(ctx, key, store.NodeProviderTokenEnvKey); exists {
+				t.Error("credential still stored after forced disconnect")
+			}
+		})
+	}
+}
+
 func TestConnectCustomProvider(t *testing.T) {
 	rt, cookie, _ := connectTestRouter(t, &fakeNodeProvisioner{})
 	rec := httptest.NewRecorder()

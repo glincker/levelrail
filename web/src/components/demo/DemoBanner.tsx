@@ -9,6 +9,7 @@ import { useDemoInfo } from '@/hooks/useDemo'
 import { captureDemoEvent } from '@/lib/demoAnalytics'
 import { formatStars } from '@/lib/demoStars'
 import { sendDemoCta } from '@/queries/demo'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const DEFAULT_REPO_URL = 'https://github.com/glincker/levelrail'
 
@@ -70,11 +71,15 @@ export function DemoBanner({ onInstall }: { onInstall: () => void }) {
       role="status"
       className="flex shrink-0 items-center gap-2 border-b border-border bg-muted/60 px-3 py-1 text-xs text-muted-foreground"
     >
-      <span className="min-w-0 flex-1 truncate">
-        {resets
-          ? t('banner.message', { time: resets })
-          : t('banner.messageNoReset')}
-      </span>
+      <TruncatedText
+        as="span"
+        text={
+          resets
+            ? t('banner.message', { time: resets })
+            : t('banner.messageNoReset')
+        }
+        className="min-w-0 flex-1 truncate"
+      />
       <span className="flex shrink-0 items-center gap-1.5">
         <DemoStarButton />
         <Button

@@ -52,16 +52,69 @@ func (rt *Router) handleListDNSQueries(w http.ResponseWriter, r *http.Request) {
 		}
 		f.Since = since
 	}
+	canSee, filtered, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: dns queries visibility", err)
+		return
+	}
+	var queries []network.QueryRecord
+	if filtered && f.App == "" {
+		// Filter before the limit so a restricted caller still gets a full page of its own rows.
+		f.Limit = 0
+		queries = visibleDNSQueries(rt.dnsQueryLog.Query(f), canSee, limit)
+	} else {
+		queries = rt.dnsQueryLog.Query(f)
+	}
 	writeJSON(w, http.StatusOK, dnsQueriesResponse{
-		Enabled: rt.dnsQueryLog.Enabled(), Privacy: rt.dnsQueryLog.Privacy(), Queries: rt.dnsQueryLog.Query(f),
+		Enabled: rt.dnsQueryLog.Enabled(), Privacy: rt.dnsQueryLog.Privacy(), Queries: queries,
 	})
 }
 
-func (rt *Router) handleDNSStats(w http.ResponseWriter, _ *http.Request) {
+// visibleDNSQueries keeps rows of apps the caller can read; unattributed rows stay hidden.
+func visibleDNSQueries(all []network.QueryRecord, canSee func(string) bool, limit int) []network.QueryRecord {
+	out := []network.QueryRecord{}
+	for _, q := range all {
+		if q.App == "" || !canSee(q.App) {
+			continue
+		}
+		out = append(out, q)
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out
+}
+
+func (rt *Router) handleDNSStats(w http.ResponseWriter, r *http.Request) {
 	apps, total := rt.dnsQueryLog.Stats()
+	canSee, filtered, err := rt.callerAppVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: dns stats visibility", err)
+		return
+	}
+	if filtered {
+		apps, total = visibleDNSCounters(apps, canSee)
+	}
 	writeJSON(w, http.StatusOK, dnsStatsResponse{
 		Enabled: rt.dnsQueryLog.Enabled(), Privacy: rt.dnsQueryLog.Privacy(), Apps: apps, Total: total,
 	})
+}
+
+// visibleDNSCounters keeps readable apps' counters and sums the total from them only.
+func visibleDNSCounters(apps []network.AppDNSCounters, canSee func(string) bool) ([]network.AppDNSCounters, network.AppDNSCounters) {
+	out := []network.AppDNSCounters{}
+	total := network.AppDNSCounters{App: "total"}
+	for _, c := range apps {
+		// The unattributed bucket is keyed "unknown" and is never shown to a restricted caller.
+		if c.App == "unknown" || !canSee(c.App) {
+			continue
+		}
+		out = append(out, c)
+		total.Queries += c.Queries
+		total.NXDomain += c.NXDomain
+		total.Refused += c.Refused
+	}
+	return out, total
 }
 
 // parseDNSSince accepts an RFC 3339 time or a lookback duration.

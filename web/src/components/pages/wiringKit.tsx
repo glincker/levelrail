@@ -8,6 +8,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { DOT, type WireTone } from './tlsDot'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LINE: Record<WireTone, string> = {
   ok: 'bg-tone-success-solid',
@@ -159,7 +160,11 @@ export function EmptyRow({
           <PlusGlassIcon aria-hidden="true" />
         </Button>
       )}
-      <p className="min-w-0 truncate text-xs text-muted-foreground">{text}</p>
+      <TruncatedText
+        as="p"
+        text={text}
+        className="min-w-0 truncate text-xs text-muted-foreground"
+      />
     </div>
   )
 }
@@ -189,7 +194,13 @@ export function WireItem({
       <span className="min-w-24 flex-1">
         <span className="block truncate font-medium">{label}</span>
         {value ? (
-          <span className="block truncate text-muted-foreground">{value}</span>
+          typeof value === 'string' ? (
+            <TruncatedText text={value} className="text-muted-foreground" />
+          ) : (
+            <span className="block truncate text-muted-foreground">
+              {value}
+            </span>
+          )
         ) : null}
       </span>
       <ToneChip tone={tone}>{chip}</ToneChip>

@@ -117,6 +117,9 @@ type hookDeferrer interface {
 // replicaKeeper lets a sub spare replicas that the committed placement still puts on its node.
 type replicaKeeper interface{ KeepReplicas(indexes []int) }
 
+// homeExpecter lets a sub refuse to run once the service moved off the home this pass planned for.
+type homeExpecter interface{ ExpectHome(nodeID string) }
+
 // SpreadController runs one service as per-node sub controllers under a single status.
 type SpreadController struct {
 	name string
@@ -416,6 +419,9 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 				k.KeepReplicas(keep)
 			}
 		}
+		if h, ok := sub.(homeExpecter); ok {
+			h.ExpectHome(svc.NodeID)
+		}
 		var res reconcile.Result
 		var rerr error
 		slow, perr := s.onNode(ctx, wait, g.node, func(c context.Context) error {
@@ -438,6 +444,10 @@ func (s *SpreadController) Reconcile(ctx context.Context) (reconcile.Result, err
 		if d, ok := sub.(hookDeferrer); ok && d.HookPending() {
 			s.setHookOwed(true)
 		}
+	}
+	// A move landed mid-pass: committing this plan would put the old home back.
+	if now, gerr := s.deps.Store.GetDesiredService(ctx, s.name); gerr == nil && now != nil && now.NodeID != svc.NodeID {
+		return reconcile.Result{}, nil
 	}
 	agg := aggregateSpread(results)
 	if len(stuck) > 0 {

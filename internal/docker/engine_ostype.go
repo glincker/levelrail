@@ -14,3 +14,12 @@ func (c *Client) EngineOSType(ctx context.Context) (string, error) {
 	}
 	return info.OSType, nil
 }
+
+// DaemonArch is the CPU type the daemon runs containers on (amd64, arm64), empty when it does not answer.
+func (c *Client) DaemonArch(ctx context.Context) string {
+	v, err := c.cli.ServerVersion(ctx)
+	if err != nil {
+		return ""
+	}
+	return v.Arch
+}
