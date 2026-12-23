@@ -7,6 +7,7 @@ import {
   isUnknownFailure,
 } from '../lib/failureActions'
 import { useRedeployApp } from '../hooks/useRedeployApp'
+import { HealthCheckFix } from './HealthCheckFix'
 import { Button } from '@/components/ui/button'
 
 function RetryButton({ appName, image }: { appName: string; image: string }) {
@@ -31,10 +32,13 @@ export function DeployFailureActions({
   failure,
   appName,
   image,
+  alwaysRetry = false,
 }: {
   failure: DeployFailure
   appName: string
   image?: string
+  /** Offer Retry for a known code too, where no other retry sits beside it. */
+  alwaysRetry?: boolean
 }) {
   const { t } = useTranslation('gitBuild')
   const action = failureActionFor(failure.code, appName, failure.deploy_id)
@@ -48,9 +52,14 @@ export function DeployFailureActions({
       >
         {t(`failureActions.${action.labelKey}`)}
       </a>
-      {isUnknownFailure(failure.code) && image ? (
+      {(alwaysRetry || isUnknownFailure(failure.code)) && image ? (
         <RetryButton appName={appName} image={image} />
       ) : null}
+      <HealthCheckFix
+        code={failure.code}
+        appName={appName}
+        deployId={failure.deploy_id}
+      />
       {fixes.length > 0 ? (
         <ul
           aria-label={t('failureActions.matchedFixes')}

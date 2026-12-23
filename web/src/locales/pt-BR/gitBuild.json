@@ -85,6 +85,12 @@
     "nestedDockerfile": "Um Dockerfile em {{directory}}, construído a partir desse diretório.",
     "appRailpack": "{{directory}} parece uma aplicação, detectada automaticamente a partir desse diretório."
   },
+  "healthFix": {
+    "label": "Correções do health check",
+    "returned": "{{path}} retornou {{status}}.",
+    "useRoot": "Verificar / e reimplantar",
+    "turnOff": "Desativar a verificação e reimplantar"
+  },
   "failureActions": {
     "matchedFixes": "Correções encontradas no log do build",
     "buildSettings": "Verificar as configurações de build",

@@ -14,6 +14,7 @@ import { useRedeployApp } from '../hooks/useRedeployApp'
 import { EnvContractFailure } from './env/EnvContractFailure'
 import { DeployAiHelp } from './DeployAiHelp'
 import { DeployFromCacheButton } from './DeployFromCacheButton'
+import { HealthCheckFix } from './HealthCheckFix'
 import { DeployWhyBody } from './DeployWhyPanel'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -191,6 +192,11 @@ export function DeployAttemptFailure({
         <span className="font-medium text-foreground">{tr('recommended')}</span>{' '}
         {tr(`reason.${recommended}`)}
       </p>
+      <HealthCheckFix
+        code={failure?.code}
+        appName={appName}
+        deployId={attempt.id}
+      />
       <div className="flex flex-wrap items-center gap-2">
         {recommended === 'rollback' && rollbackButton}
         {recommended === 'retry' && retryButton}

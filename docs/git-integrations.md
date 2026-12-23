@@ -341,7 +341,11 @@ With `report_status` on (the default), the control plane reports to the provider
 
 GitHub Apps registered recently request `statuses: write`, `deployments: write`, `checks: write` (pipeline check runs) and `pull_requests: write` (pull request comments). An App registered earlier needs the missing permissions added on GitHub, and each existing installation must then accept the new permissions. Until then those posts fail with a warning and nothing else changes. A failed post never fails a deploy or run.
 
+**Gitea, Forgejo and Bitbucket deploys** get a commit status named `levelrail/deploy/<app>` for each push deploy and branch deploy: pending, then success or failure, linking to the app's deployments page. Set the dashboard URL so the link is filled in; Bitbucket refuses a status without one. Pull request previews post their own status. This is tested against a fake server, not yet against a live forge.
+
 **GitLab deployments and environments.** With `git.gitlab_deployments` on (off by default), a deploy of an app whose source is on GitLab creates an environment named `<app>/production` or `<app>/preview-<n>` and a deployment with status `running`, then `success`, `failed` or `canceled` when the deploy ends. The environment links to the app URL, or to the app's deployments page when it has none. Closing a merge request stops its preview environment. The call needs a token with the `api` scope and Developer access on the project: when the connection's stored scopes lack `api`, the `deployments_report` capability reads `needs_scope` and nothing is sent. Set `git.gitlab_deployments_connections` to limit reporting to chosen connections. Each post and each failure shows on the app timeline with the error text masked.
+
+A manual build of the app's own connected repository, including the first deploy from the create form, is reported the same way on GitHub, GitLab, Gitea, Forgejo and Bitbucket once the commit is known.
 
 Turn reporting off for one app with `levelrail-cli apps git-source settings my-app --report-status=false`, or for the whole server with `APP_GIT_STATUS_ENABLED=false`. GitHub `merge_group` events route to pipelines with a `merge_group` trigger; subscribe the repository webhook to the "Merge groups" event.
 

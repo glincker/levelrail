@@ -27,7 +27,6 @@ import { nextSidebarArea, sidebarArea } from './shell/sidebarArea'
 import { scheduleIdle } from '../i18n/prefetch'
 import { BrandMarkGlyph } from './BrandMarkGlyph'
 import { useRecordRecent } from './shell/useNavPrefs'
-import { VersionFooter } from './shell/VersionFooter'
 import {
   scheduleResetSidebarScroll,
   scheduleScrollActiveNavItem,
@@ -48,6 +47,10 @@ const loadSettingsScoped = () =>
   import('./SettingsScopedSidebar').then((m) => ({
     default: m.SettingsScopedSidebar,
   }))
+// Lazy: health and upgrade tracking are not needed for first paint.
+const VersionFooter = lazy(() =>
+  import('./shell/VersionFooter').then((m) => ({ default: m.VersionFooter })),
+)
 const AppScopedSidebar = lazy(loadAppScoped)
 const DatabaseScopedSidebar = lazy(loadDatabaseScoped)
 const SettingsScopedSidebar = lazy(loadSettingsScoped)
@@ -163,7 +166,9 @@ export function AppSidebar() {
               <ClipReveal text={brand.ShortName || brand.Name} />
               {brand.ShortName || brand.Name}
             </Link>
-            <VersionFooter />
+            <Suspense fallback={<div className="h-4" />}>
+              <VersionFooter />
+            </Suspense>
           </div>
         </div>
         <SidebarTrigger

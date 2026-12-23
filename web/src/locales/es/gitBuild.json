@@ -85,6 +85,12 @@
     "nestedDockerfile": "Un Dockerfile en {{directory}}, compilado desde ese directorio.",
     "appRailpack": "{{directory}} parece una aplicación, detectada automáticamente desde ese directorio."
   },
+  "healthFix": {
+    "label": "Soluciones del health check",
+    "returned": "{{path}} devolvió {{status}}.",
+    "useRoot": "Comprobar / y volver a desplegar",
+    "turnOff": "Desactivar la comprobación y volver a desplegar"
+  },
   "failureActions": {
     "matchedFixes": "Soluciones detectadas en el log de compilación",
     "buildSettings": "Revisar la configuración de compilación",

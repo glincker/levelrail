@@ -14,10 +14,12 @@ import { Button } from '@/components/ui/button'
 import { RelativeTime } from '@/components/kit'
 import type { Deployment } from '../../types/deployment'
 import {
+  canRedeploy,
   durationLabel,
   hasNote,
   headline,
   isRollback,
+  rollbackImage,
   shortId,
   shortSha,
   subtitle,
@@ -35,6 +37,7 @@ import { SupplyChainSection } from '../SupplyChainSection'
 import { SecretScanSection } from '../SecretScanSection'
 import { DrawerActions } from './DrawerActions'
 import { DeploymentNote } from './DeploymentNote'
+import { DeployFailureActions } from '../DeployFailureActions'
 import { EnvPill, StatusCell } from './DeploymentRow'
 import { ImageRefChip } from './ImageRefChip'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -86,6 +89,14 @@ function FailureCard({ d }: { d: Deployment }) {
           <p className="text-xs text-muted-foreground">
             {t('drawer.tailFailed')}
           </p>
+        )}
+        {d.failure && (
+          <DeployFailureActions
+            failure={d.failure}
+            appName={d.app}
+            image={canRedeploy(d) ? rollbackImage(d) : undefined}
+            alwaysRetry
+          />
         )}
         <div>
           <Button

@@ -1,3 +1,4 @@
+import type { DeployFailure } from './deployFailure'
 import type { VulnCounts } from './supplyChain'
 
 export const DEPLOYMENT_STATUSES = [
@@ -65,6 +66,8 @@ export interface Deployment {
   duration_ms: number | null
   steps: DeploymentSteps | null
   error_summary: string | null
+  /** Classified cause, absent when the deploy neither failed nor is blocked. */
+  failure?: DeployFailure
   reason_code: string
   reason: string
   rollback_of: string | null

@@ -85,6 +85,12 @@
     "nestedDockerfile": "{{directory}} にあるDockerfileで、そのディレクトリからビルドされます。",
     "appRailpack": "{{directory}} はアプリケーションのようです。そのディレクトリから自動検出されます。"
   },
+  "healthFix": {
+    "label": "ヘルスチェックの修正",
+    "returned": "{{path}} は {{status}} を返しました。",
+    "useRoot": "/ を確認して再デプロイ",
+    "turnOff": "チェックを無効にして再デプロイ"
+  },
   "failureActions": {
     "matchedFixes": "ビルドログから一致した修正案",
     "buildSettings": "ビルド設定を確認",

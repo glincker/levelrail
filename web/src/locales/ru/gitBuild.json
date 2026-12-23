@@ -85,6 +85,12 @@
     "nestedDockerfile": "Dockerfile в {{directory}}, собирается из этой папки.",
     "appRailpack": "{{directory}} похожа на приложение, автоопределение из этой папки."
   },
+  "healthFix": {
+    "label": "Исправления проверки работоспособности",
+    "returned": "{{path}} вернул {{status}}.",
+    "useRoot": "Проверять / и развернуть снова",
+    "turnOff": "Отключить проверку и развернуть снова"
+  },
   "failureActions": {
     "matchedFixes": "Исправления, найденные по логу сборки",
     "buildSettings": "Проверить настройки сборки",
