@@ -68,7 +68,7 @@ or `sudo levelrail self-upgrade --to <version>`. The upgrade takes a restore poi
 sudo sh install.sh upgrade
 ```
 
-On a Docker install, pull the new tag and recreate the container:
+On a Docker Compose install, replace your `docker-compose.yml` with the 2.0 file first. The old file uses bridge networking, where apps return gateway errors. Then pull the new tag and recreate the container:
 
 ```bash
 docker pull ghcr.io/glincker/levelrail:latest
