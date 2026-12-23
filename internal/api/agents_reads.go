@@ -80,6 +80,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/migration/apps/sessions/{id}/items/{item}/cutover/runs/{run}",
 	"GET /api/v1/models/{name}/logs",
 	"GET /api/v1/models/{name}/logs/stream",
+	"GET /api/v1/nas/snmp",
 	"GET /api/v1/nas/snmp/health",
 	"GET /api/v1/nas/snmp/history",
 	"GET /api/v1/network/proxy/config",

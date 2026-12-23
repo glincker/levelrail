@@ -149,7 +149,12 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "server not found"), nodeRef(req.NodeID)) {
+	// "", "local" and the stored id name one server, so a Deny on its id must cover all three.
+	authzID := req.NodeID
+	if rt.volumeNode(authzID) == "" {
+		authzID = rt.localNodeID
+	}
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "server not found"), nodeRef(authzID)) {
 		return
 	}
 	node := rt.volumeNode(req.NodeID)
