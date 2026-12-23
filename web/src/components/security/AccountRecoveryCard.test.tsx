@@ -20,6 +20,10 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: undefined,
 }))
 
+vi.mock('../../hooks/useBrand', () => ({
+  useBrand: () => ({ BinaryName: 'levelrail' }),
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',

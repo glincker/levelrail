@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModelRow } from './ModelRow'
 import type { ModelResource } from '../types/models'
+import { AllI18n } from '@/test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -64,6 +65,7 @@ function renderRow(m: ModelResource) {
     <QueryClientProvider client={client}>
       <ModelRow model={m} />
     </QueryClientProvider>,
+    { wrapper: AllI18n },
   )
 }
 

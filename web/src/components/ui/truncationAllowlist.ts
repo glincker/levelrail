@@ -230,7 +230,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/backups/ReadinessSection.tsx': { max: 1, reason: 'revealable' },
   'components/backups/RestoreProofStrip.tsx': { max: 1, reason: 'revealable' },
   'components/backups/SnapshotBrowser.tsx': { max: 3, reason: 'pending-wrap' },
-  'components/backups/TargetSetupForm.tsx': { max: 2, reason: 'revealable' },
   'components/brand/BrandBadge.tsx': { max: 1, reason: 'revealable' },
   'components/buildRunners/BuildOrderCard.tsx': {
     max: 1,
