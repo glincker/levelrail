@@ -445,7 +445,7 @@ func (f *failOnPathBuilder) BuildRailpack(_ context.Context, _ build.RailpackReq
 // call path an ordinary dockerfile service does.
 func TestDeploySpec_ComposeService_ExpandsIntoRealServices(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     build: ./web
@@ -500,7 +500,7 @@ services:
 // own fan-out.
 func TestDeploySpec_ComposeService_DependsOnSurvivesExpansion(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     build: ./web
@@ -550,7 +550,7 @@ services:
 // attempt a build for either colliding name.
 func TestDeploySpec_ComposeService_KeyCollision_FailsBeforeAnyWork(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     image: nginx:1.27
@@ -609,14 +609,14 @@ func TestDeploySpec_ComposeService_ExpandFails_FailsBeforeAnyWork(t *testing.T) 
 	}
 }
 
-func writeComposeFixture(t *testing.T, dir, relPath, contents string) {
+func writeComposeFixture(t *testing.T, dir, contents string) {
 	t.Helper()
-	full := filepath.Join(dir, relPath)
+	full := filepath.Join(dir, "docker-compose.yml")
 	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	if err := os.WriteFile(full, []byte(contents), 0o600); err != nil {
-		t.Fatalf("write %q: %v", relPath, err)
+		t.Fatalf("write %q: %v", "docker-compose.yml", err)
 	}
 }
 
@@ -780,7 +780,7 @@ func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
 // TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites checks the hook gets the compose-expanded names and a refusal writes nothing.
 func TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   web:
     build: ./web
@@ -813,7 +813,7 @@ services:
 // TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo checks the approval covers only mounts the caller submitted, never ones a compose file in the checkout adds.
 func TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo(t *testing.T) {
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 services:
   cache:
     image: redis:7

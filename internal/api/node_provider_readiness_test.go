@@ -49,7 +49,7 @@ var readinessCookie *http.Cookie
 
 func TestNodeProviderReadinessGetPrepareAndAudit(t *testing.T) {
 	const cred = "tok-api-READY-4417" //nolint:gosec // fake value
-	rt, _, _, cookie := fakecloudRouter(t, cred, 20)
+	rt, _, _, cookie := fakecloudRouter(t, cred)
 	readinessCookie = cookie
 	base := "/api/v1/node-providers/" + fakecloud.Name + "/readiness"
 
@@ -86,7 +86,7 @@ func TestNodeProviderReadinessGetPrepareAndAudit(t *testing.T) {
 }
 
 func TestNodeProviderReadinessIsPluginOnlyAndInTheHub(t *testing.T) {
-	rt, _, _, cookie := fakecloudRouter(t, "tok-api-HUB-3301", 20) //nolint:gosec // fake value
+	rt, _, _, cookie := fakecloudRouter(t, "tok-api-HUB-3301") //nolint:gosec // fake value
 	readinessCookie = cookie
 	if rec := readinessReq(rt, t, http.MethodGet, "/api/v1/node-providers/hetzner/readiness?region=x", "", true); rec.Code != http.StatusConflict {
 		t.Fatalf("built in provider = %d %s", rec.Code, rec.Body.String())
@@ -105,7 +105,7 @@ func TestNodeProviderReadinessIsPluginOnlyAndInTheHub(t *testing.T) {
 }
 
 func TestNodeProviderReadinessReturnsTheCapabilityMatrix(t *testing.T) {
-	rt, _, _, cookie := fakecloudRouter(t, "tok-api-CAPS-5521", 20) //nolint:gosec // fake value
+	rt, _, _, cookie := fakecloudRouter(t, "tok-api-CAPS-5521") //nolint:gosec // fake value
 	readinessCookie = cookie
 	host := rt.cloudPlugins.(*fcHost)
 	host.rec.Manifest = strings.Replace(host.rec.Manifest, "contract_version: 1", "contract_version: 2", 1) + "readiness:\n  capabilities:\n" +
@@ -133,7 +133,7 @@ func TestNodeProviderReadinessReturnsTheCapabilityMatrix(t *testing.T) {
 }
 
 func TestNodeProviderConnectTestAndHubCarryDisplayName(t *testing.T) {
-	rt, _, _, cookie := fakecloudRouter(t, "tok-api-NAME-9902", 20) //nolint:gosec // fake value
+	rt, _, _, cookie := fakecloudRouter(t, "tok-api-NAME-9902") //nolint:gosec // fake value
 	readinessCookie = cookie
 	host := rt.cloudPlugins.(*fcHost)
 	host.rec.Manifest += "display_name: Fake cloud\n"

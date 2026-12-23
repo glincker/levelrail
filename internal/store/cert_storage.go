@@ -40,10 +40,10 @@ type CertStorageKeyInfo struct {
 	IsTerminal bool
 }
 
-// CertIssuedMarkerKey is the sibling key holding when a real issuance or renewal
-// wrote crtKey. An import writes CertImportedMarker there so it is never taken for a renewal.
+// CertImportedMarker marks an imported certificate so it is never taken for a renewal.
 const CertImportedMarker = "imported"
 
+// CertIssuedMarkerKey is the sibling key holding when a real issuance or renewal wrote crtKey.
 func CertIssuedMarkerKey(crtKey string) string {
 	return strings.TrimSuffix(crtKey, ".crt") + ".issued"
 }

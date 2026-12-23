@@ -76,12 +76,12 @@ func TestPreviewIdleSweepNoticeGuardsAndAuditFailure(t *testing.T) {
 	t.Cleanup(func() { previewIdleForget(p.ID) })
 
 	// A failed audit write stores no notice, so no delete can follow.
-	real := rt.auditLog
-	rt.auditLog = failingIdleAudit{real}
+	orig := rt.auditLog
+	rt.auditLog = failingIdleAudit{orig}
 	if _, err := rt.sweepIdlePreview(ctx, p, time.Now()); err == nil || previewIdlePending(p.ID) {
 		t.Fatalf("audit failure: err=%v pending=%v", err, previewIdlePending(p.ID))
 	}
-	rt.auditLog = real
+	rt.auditLog = orig
 
 	if removed, err := rt.sweepIdlePreview(ctx, p, time.Now()); err != nil || removed || !previewIdlePending(p.ID) {
 		t.Fatalf("notice: removed=%v err=%v pending=%v", removed, err, previewIdlePending(p.ID))

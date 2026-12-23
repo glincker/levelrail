@@ -50,7 +50,7 @@ func (h regionHost) CloudProvisioner(name string, src plugin.CredentialSource) c
 }
 
 func TestCreateGateProbesRequestedRegion(t *testing.T) {
-	rt, _, _, cookie := fakecloudRouter(t, "tok-api-REGION-5521", 20) //nolint:gosec // fake value
+	rt, _, _, cookie := fakecloudRouter(t, "tok-api-REGION-5521") //nolint:gosec // fake value
 	var probed []string
 	rt.cloudPlugins = regionHost{rt.cloudPlugins.(*fcHost), &probed}
 	const body = `{"provider":"fakecloud","region":"fc-west-9","size":"fc-medium","name":"edge-1","control_plane_addr":"cp.example.com:9443"}`

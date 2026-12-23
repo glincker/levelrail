@@ -60,7 +60,7 @@ func TestInstallJobRunsInTheBackgroundAndRollsBackAFailedStart(t *testing.T) {
 	rt.SetPluginManager(plugin.NewManager(plugin.NewSQLStore(db), idleContainers{}, PluginAuditor{DB: db}, plugin.Config{Namespace: "ns", DataDir: t.TempDir(), StartTimeout: 300 * time.Millisecond}, slog.New(slog.NewTextHandler(io.Discard, nil))))
 	rootPub, rootPriv, _ := ed25519.GenerateKey(rand.Reader)
 	pubPub, pubPriv, _ := ed25519.GenerateKey(rand.Reader)
-	manifest := pluginManifestV("example-notify", "1.0.0", pluginTestDigest, "[read]")
+	manifest := pluginManifestV("1.0.0", pluginTestDigest, "[read]")
 	entry, err := plugin.BuildEntry([]byte(manifest), "https://plugins.example.com/p/plugin.yaml", plugin.Sign(pubPriv, []byte(manifest), pluginTestDigest), pubPub, plugin.Entry{Icon: "slack"})
 	if err != nil {
 		t.Fatal(err)

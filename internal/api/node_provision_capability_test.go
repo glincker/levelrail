@@ -18,7 +18,7 @@ func TestProvisionRefusesOnlyWhenCreateCapabilityIsOff(t *testing.T) {
 		{"undeclared", "", http.StatusCreated},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			rt, db, svc, cookie := fakecloudRouter(t, "tok-api-GATE-7731", 20) //nolint:gosec // fake value
+			rt, db, svc, cookie := fakecloudRouter(t, "tok-api-GATE-7731") //nolint:gosec // fake value
 			if tc.checks != "" {
 				host := rt.cloudPlugins.(*fcHost)
 				host.rec.Manifest = strings.Replace(host.rec.Manifest, "contract_version: 1", "contract_version: 2", 1) +

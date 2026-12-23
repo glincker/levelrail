@@ -18,7 +18,7 @@ func TestPluginMarketplaceRoutesInstallInOneConfirmedStep(t *testing.T) {
 	rt, db, admin := pluginRouter(t)
 	rootPub, rootPriv, _ := ed25519.GenerateKey(rand.Reader)
 	pubPub, pubPriv, _ := ed25519.GenerateKey(rand.Reader)
-	manifest := pluginManifestV("example-notify", "1.0.0", pluginTestDigest, "[read]")
+	manifest := pluginManifestV("1.0.0", pluginTestDigest, "[read]")
 	const manifestURL = "https://plugins.example.com/p/plugin.yaml"
 	entry, err := plugin.BuildEntry([]byte(manifest), manifestURL, plugin.Sign(pubPriv, []byte(manifest), pluginTestDigest), pubPub, plugin.Entry{Icon: "slack"})
 	if err != nil {

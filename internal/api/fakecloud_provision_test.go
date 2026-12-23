@@ -113,13 +113,13 @@ func (h *fcHost) CloudProvisioner(_ string, src plugin.CredentialSource) cloudPl
 	return h.prov
 }
 
-func fakecloudRouter(t *testing.T, credential string, budgetUSD int64) (*Router, *store.DB, *fakecloud.Service, *http.Cookie) {
+func fakecloudRouter(t *testing.T, credential string) (*Router, *store.DB, *fakecloud.Service, *http.Cookie) {
 	t.Helper()
 	rt, db, _, _, secrets, cookie := registryFixture(t)
 	svc := fakecloud.New(fakecloud.Config{})
 	rt.cloudPlugins = &fcHost{rec: pluginRecordFor(fakecloud.Name, plugin.StateEnabled, 1), prov: &fcProv{svc: svc, timeout: 50 * time.Millisecond}}
 	storePluginCredential(t, secrets, fakecloud.Name, credential)
-	putBudget(t, db, store.SpendBudget{ScopeType: "instance", AmountMicros: budgetUSD * spendMicros})
+	putBudget(t, db, store.SpendBudget{ScopeType: "instance", AmountMicros: 20 * spendMicros})
 	experimental.Set(experimental.Plugins)
 	setSetting(t, rt, "provision.max_servers", `50`)
 	return rt, db, svc, cookie
@@ -134,7 +134,7 @@ func fcProvision(rt *Router, cookie *http.Cookie, t *testing.T, name string) *ht
 }
 
 func TestFakecloudBudgetBlocksTheSecondCreate(t *testing.T) {
-	rt, _, svc, cookie := fakecloudRouter(t, "tok-api-GOOD-1188", 20)
+	rt, _, svc, cookie := fakecloudRouter(t, "tok-api-GOOD-1188")
 	if rec := fcProvision(rt, cookie, t, "edge-1"); rec.Code != http.StatusCreated {
 		t.Fatalf("first create = %d %s", rec.Code, rec.Body.String())
 	}
@@ -151,7 +151,7 @@ func TestFakecloudBudgetBlocksTheSecondCreate(t *testing.T) {
 }
 
 func TestFakecloudTimeoutKeepsCountingAndBlocksMore(t *testing.T) {
-	rt, db, svc, cookie := fakecloudRouter(t, fakecloud.FaultTimeout, 20)
+	rt, db, svc, cookie := fakecloudRouter(t, fakecloud.FaultTimeout)
 	if rec := fcProvision(rt, cookie, t, "edge-1"); rec.Code != http.StatusBadGateway {
 		t.Fatalf("a hung create must fail: %d %s", rec.Code, rec.Body.String())
 	}
@@ -171,7 +171,7 @@ func TestFakecloudTimeoutKeepsCountingAndBlocksMore(t *testing.T) {
 }
 
 func TestFakecloudCreatedThenErrorIsReconciledByTag(t *testing.T) {
-	rt, db, svc, cookie := fakecloudRouter(t, fakecloud.FaultCreatedThenError, 20)
+	rt, db, svc, cookie := fakecloudRouter(t, fakecloud.FaultCreatedThenError)
 	if rec := fcProvision(rt, cookie, t, "edge-1"); rec.Code != http.StatusBadGateway {
 		t.Fatalf("status = %d %s", rec.Code, rec.Body.String())
 	}

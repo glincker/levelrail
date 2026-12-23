@@ -12,7 +12,7 @@ import (
 func deployDomainCompose(t *testing.T, preview bool, outerDomains []string) map[string]store.DesiredService {
 	t.Helper()
 	sourceDir := t.TempDir()
-	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+	writeComposeFixture(t, sourceDir, `
 x-levelrail-domains:
   web: evil.example.com
   api: other.example.com
