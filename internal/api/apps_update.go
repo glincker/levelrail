@@ -80,10 +80,14 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.vetSecretRefs(w, r, name, existing.EnvironmentID, existing.VaultEnv, &req) {
 		return
 	}
+	// Only submitted labels are validated; the platform's own stored ones are never dropped.
+	reserved := reservedLabels(existing.Labels)
+	req.Labels = withoutStoredLabels(req.Labels, reserved)
 	if err := validateAppUpdate(req, *existing); err != nil {
 		writeAppInvalid(w, err)
 		return
 	}
+	req.Labels = withStoredLabels(req.Labels, reserved)
 	if err := rt.checkThroughputCaps(r.Context(), req.Resources); err != nil {
 		writeAppInvalid(w, err)
 		return

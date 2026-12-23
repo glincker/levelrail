@@ -231,6 +231,8 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 			}
 		}
 		switch {
+		case gs.ComposePath != "":
+			return rt.deployPreviewCompose(ctx, appName, previewName, gs, sourceDir, domain, vars)
 		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
 		case static:
@@ -747,7 +749,7 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 // under previewName's own store.App for a fan-out one) with
 // environmentID.
 func (rt *Router) tagPreviewWithEnvironment(ctx context.Context, previewName string, gs store.GitSource, environmentID string) error {
-	if len(gs.Services) == 0 {
+	if len(gs.Services) == 0 && gs.ComposePath == "" {
 		return rt.environments.SetServiceEnvironment(ctx, previewName, environmentID)
 	}
 

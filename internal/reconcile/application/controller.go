@@ -2049,8 +2049,9 @@ func (c *Controller) streamPortBindings(ctx context.Context, serviceName string)
 // desired.SecretEnv's names, decrypted via the configured
 // SecretResolver. This is the only place in this controller a secret's.
 func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredService) (map[string]string, error) {
-	hasProjectEnv := desired.ProjectID != "" && c.projectEnv != nil
-	hasOrgEnv := desired.ProjectID != "" && c.orgEnv != nil
+	shares := desired.ProjectID != "" && desired.Labels[appspec.NoSharedEnvLabel] == ""
+	hasProjectEnv := shares && c.projectEnv != nil
+	hasOrgEnv := shares && c.orgEnv != nil
 	hasEnvironmentEnv := desired.EnvironmentID != "" && c.environmentEnv != nil
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil

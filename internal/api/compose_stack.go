@@ -73,6 +73,8 @@ type composeDeployOpts struct {
 	allowBindMounts bool
 	// policyOverride is the audited escape hatch, read from the request query.
 	policyOverride policyOverride
+	// preview isolates a pull request copy of the stack; no revision, backups or env contract.
+	preview *composePreview
 }
 
 type composeServiceStatus struct {

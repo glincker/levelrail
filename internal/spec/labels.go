@@ -95,3 +95,7 @@ func ValidateLabels(labels map[string]string) error {
 	}
 	return nil
 }
+
+// NoSharedEnvLabel keeps organization and project shared env and secrets out of a service that
+// still belongs to a project, such as a pull request copy of a stack.
+const NoSharedEnvLabel = ReservedLabelPrefix + "no-shared-env"
