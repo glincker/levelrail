@@ -187,7 +187,7 @@ export function useAcceptTeamInvite() {
       password?: string
       display_name?: string
     }) =>
-      request<{ team_id: string; role: TeamRole }>(
+      request<{ team_id: string; role: TeamRole; email: string }>(
         'POST',
         '/api/v1/team-invites/accept',
         input,

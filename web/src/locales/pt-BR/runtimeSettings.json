@@ -298,6 +298,12 @@
     "error": "Não foi possível reiniciar: {{message}}"
   },
   "confirm": {
+    "turnOn": {
+      "title": "Ativar {{title}}?",
+      "body": "{{title}} vem desativado por padrão porque abre mais esta instalação. A ativação é registrada no log de auditoria com o seu nome.",
+      "consequence": "Fica aberto até você desativar.",
+      "action": "Ativar"
+    },
     "title": "Reduzir esta proteção?",
     "body": "{{title}} protege esta instalação. A alteração é registrada no log de auditoria com o seu nome.",
     "consequence": "Tudo o que dependia dela fica exposto até você reativá-la.",

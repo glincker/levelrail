@@ -46,7 +46,12 @@ function BlockedNotice({
       <AlertDescription>
         {blocker === 'other' ? reason : t(`blocked.${blocker}.body`)}{' '}
         {blocker === 'off' ? (
-          <Link to="/settings/security-runtime">{t('blocked.off.action')}</Link>
+          <Link
+            to="/settings/security-runtime"
+            search={{ category: 'security', q: 'linking.enabled' }}
+          >
+            {t('blocked.off.action')}
+          </Link>
         ) : null}
       </AlertDescription>
     </Alert>

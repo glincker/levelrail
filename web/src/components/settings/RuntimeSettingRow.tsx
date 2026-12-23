@@ -85,6 +85,9 @@ export function RuntimeSettingRow({
   })
   const { lead, long } = splitDescription(description)
   const busy = save.isPending || reset.isPending
+  // A switch that needs a yes to turn on enables something, so say that.
+  const confirmKey = confirming === true ? 'confirm.turnOn' : 'confirm'
+  const failure = confirmingReset ? reset.error : save.error
 
   // Compare by content and source: a reset to an equal value or a fresh list
   // array must still drop an unsaved edit.
@@ -374,15 +377,18 @@ export function RuntimeSettingRow({
             setConfirmingReset(false)
           }
         }}
-        title={t('confirm.title')}
-        description={t('confirm.body', { title })}
-        consequences={[t('confirm.consequence')]}
-        confirmLabel={t('confirm.action')}
+        title={t(`${confirmKey}.title`, { title })}
+        description={t(`${confirmKey}.body`, { title })}
+        consequences={[t(`${confirmKey}.consequence`)]}
+        confirmLabel={t(`${confirmKey}.action`)}
         cancelLabel={t('confirm.cancel')}
         tone="destructive"
         pending={confirmingReset ? reset.isPending : save.isPending}
+        // The confirmation request itself is the dialog, not a failure to show.
         error={
-          (confirmingReset ? reset.error?.message : save.error?.message) ?? null
+          failure instanceof ResetConfirmationError
+            ? null
+            : (failure?.message ?? null)
         }
         onConfirm={() => {
           if (confirmingReset) doReset(true)
