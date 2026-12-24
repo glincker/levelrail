@@ -878,6 +878,7 @@ var DispatchedVerbs = []string{
 	"registry-credentials",
 	"registry-login",
 	"registry-vendors",
+	"rehearse",
 	"rehydrate",
 	"reject",
 	"rejoin-mesh",

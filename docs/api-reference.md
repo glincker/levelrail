@@ -1026,8 +1026,11 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/candidate | AbilityDeploy | handleStartDeployCandidate |
 | DELETE | /api/v1/apps/{name}/candidate | AbilityDeploy | handleDiscardDeployCandidate |
 | POST | /api/v1/apps/{name}/candidate/promote | AbilityDeploy | handlePromoteDeployCandidate |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/deploys/visual-compare | AbilityRead | handleDeployVisualCompare |
+| POST | /api/v1/apps/{name}/migration-rehearsals | AbilityRoot | handleCreateMigrationRehearsal |
+| GET | /api/v1/apps/{name}/migration-rehearsals | AbilityRoot | handleListMigrationRehearsals |
+| GET | /api/v1/apps/{name}/migration-rehearsals/{id} | AbilityRoot | handleGetMigrationRehearsal |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

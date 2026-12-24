@@ -1,0 +1,24 @@
+{
+  "title": "Migration proben",
+  "description": "Führt die Migration aus einem Image auf einer temporären Kopie der Datenbank aus. Die Live-Datenbank bleibt unberührt und die Kopie wird danach gelöscht.",
+  "image": "Image",
+  "imagePlaceholder": "Das laufende Image",
+  "database": "Datenbank",
+  "command": "Befehl",
+  "skipEnv": "Auszulassende Variablen",
+  "skipEnvHint": "Für Variablen, die eine andere Datenbank nennen. Mit Kommas trennen.",
+  "start": "Proben",
+  "running": "Probe läuft",
+  "output": "Ausgabe",
+  "masked": "Die Kopie wurde mit den Regeln dieser Datenbank maskiert.",
+  "hidden": "Für die Details brauchst du Lesezugriff auf die Datenbank.",
+  "timeHint": "Die Zeit ist nur ein Hinweis: Eine Kopie hat keinen Live-Verkehr, daher sind Wartezeiten auf Sperren nicht sichtbar.",
+  "history": "Frühere Proben",
+  "status": {
+    "copying": "Wird kopiert",
+    "running": "Läuft",
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "error": "Nicht ausführbar"
+  }
+}

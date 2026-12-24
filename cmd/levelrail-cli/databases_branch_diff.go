@@ -48,6 +48,13 @@ func printSchemaDiff(w io.Writer, d apiclient.DatabaseBranchSchemaDiff, sqlOnly 
 		}
 		return
 	}
+	printSchemaChanges(w, d)
+	if len(d.Changes) > 0 {
+		_, _ = fmt.Fprintln(w, "\nUse --sql for a migration to review before running.")
+	}
+}
+
+func printSchemaChanges(w io.Writer, d apiclient.DatabaseBranchSchemaDiff) {
 	_, _ = fmt.Fprintf(w, "%s against %s: %d added, %d removed, %d changed\n", safeTerminalText(d.Branch), safeTerminalText(d.Against), d.Summary.Added, d.Summary.Removed, d.Summary.Changed)
 	if d.Truncated {
 		_, _ = fmt.Fprintln(w, "note: the object cap cut the read short, raise databases.schema_diff_max_objects")
@@ -71,5 +78,4 @@ func printSchemaDiff(w io.Writer, d apiclient.DatabaseBranchSchemaDiff, sqlOnly 
 		}
 		_, _ = fmt.Fprintf(w, "%s %s %s%s\n", marks[c.Kind], c.Object, name, note)
 	}
-	_, _ = fmt.Fprintln(w, "\nUse --sql for a migration to review before running.")
 }

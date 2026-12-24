@@ -372,7 +372,7 @@ func (rt *Router) resolveDebugCopyTerminal(w http.ResponseWriter, r *http.Reques
 		return nil, nil, false
 	}
 	// The cleanup may not have run yet since the app's settings changed.
-	if reason := rt.debugCopyEndReason(r.Context(), svc.Name, svc.Incarnation); reason != "" {
+	if reason := rt.debugCopyEndReason(r.Context(), svc.Name, svc.Incarnation, false); reason != "" {
 		writeError(w, http.StatusConflict, "this debug copy is being removed: "+reason)
 		return nil, nil, false
 	}
@@ -405,6 +405,9 @@ func (rt *Router) listDebugCopies(ctx context.Context, builder debugCopyBuilder,
 	}
 	out := make([]docker.ContainerState, 0, len(all))
 	for i := range all {
+		if all[i].Labels[scheduledtask.RehearsalLabel] != "" {
+			continue
+		}
 		if all[i].Labels[scheduledtask.DebugCopyAppLabel] == svc.Name && all[i].Labels[appspec.IncarnationLabelKey] == svc.Incarnation {
 			out = append(out, all[i])
 		}
@@ -420,13 +423,9 @@ func (rt *Router) allDebugCopies(ctx context.Context, builder debugCopyBuilder, 
 	if err != nil {
 		return nil, fmt.Errorf("list debug copies: %w", err)
 	}
-	instance := ""
-	if src, ok := rt.appGroups.(interface {
-		GetOrCreateInstanceID(ctx context.Context) (string, error)
-	}); ok {
-		if instance, err = src.GetOrCreateInstanceID(ctx); err != nil {
-			return nil, fmt.Errorf("list debug copies: instance id: %w", err)
-		}
+	instance, err := rt.debugCopyInstance(ctx)
+	if err != nil {
+		return nil, err
 	}
 	out := found[:0:0]
 	for i := range found {
@@ -437,6 +436,21 @@ func (rt *Router) allDebugCopies(ctx context.Context, builder debugCopyBuilder, 
 		out = append(out, found[i])
 	}
 	return out, nil
+}
+
+// debugCopyInstance is this control plane's id, empty when the store has none.
+func (rt *Router) debugCopyInstance(ctx context.Context) (string, error) {
+	src, ok := rt.appGroups.(interface {
+		GetOrCreateInstanceID(ctx context.Context) (string, error)
+	})
+	if !ok {
+		return "", nil
+	}
+	id, err := src.GetOrCreateInstanceID(ctx)
+	if err != nil {
+		return "", fmt.Errorf("list debug copies: instance id: %w", err)
+	}
+	return id, nil
 }
 
 // debugCopyExpiry reads the time limit; an unreadable one counts as already over.

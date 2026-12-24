@@ -103,6 +103,7 @@ export const NAMESPACES = [
   'dbIntegrations',
   'dbBranches',
   'schemaCompare',
+  'migrationRehearsal',
   'dbBackupSetup',
   'dbExplorerStrip',
   'databaseUpgrades',

@@ -145,6 +145,30 @@ func TestExpiryJobDeletesDueAndSkipsProtectedAndParents(t *testing.T) {
 	}
 }
 
+func TestExpiryJobCollectsAlwaysRowsWhileBranchesAreOff(t *testing.T) {
+	now := time.Date(2026, 1, 2, 12, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Hour).Format(time.RFC3339)
+	fs := &fakeExpiryStore{rows: []store.DatabaseBranch{
+		{ID: "1", DatabaseName: "mine", ParentName: "p", State: StateReady, ExpiresAt: past},
+		{ID: "2", DatabaseName: "temporary", ParentName: "p", State: StateReady, ExpiresAt: past},
+	}}
+	var deleted []string
+	j := &ExpiryJob{
+		Store:  fs,
+		Policy: func(context.Context) ExpiryPolicy { return ExpiryPolicy{Warning: time.Hour} },
+		Delete: func(_ context.Context, b store.DatabaseBranch) error {
+			deleted = append(deleted, b.DatabaseName)
+			return nil
+		},
+		Always: func(b store.DatabaseBranch) bool { return b.DatabaseName == "temporary" },
+		Now:    func() time.Time { return now },
+	}
+	j.Tick(context.Background())
+	if len(deleted) != 1 || deleted[0] != "temporary" {
+		t.Fatalf("deleted %v", deleted)
+	}
+}
+
 type errAfterReader struct{ sent bool }
 
 func (r *errAfterReader) Read(p []byte) (int, error) {

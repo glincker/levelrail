@@ -2,13 +2,23 @@ package docker
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 
 	cerrdefs "github.com/containerd/errdefs"
 	dockernetwork "github.com/docker/docker/api/types/network"
 )
 
-const iccOption = "com.docker.network.bridge.enable_icc"
+const (
+	iccOption           = "com.docker.network.bridge.enable_icc"
+	gatewayModeIPv4     = "com.docker.network.bridge.gateway_mode_ipv4"
+	gatewayModeIPv6     = "com.docker.network.bridge.gateway_mode_ipv6"
+	gatewayModeIsolated = "isolated"
+	// isolatedGatewayEngine is the first Docker Engine major that knows the isolated gateway mode.
+	isolatedGatewayEngine = 28
+)
 
 // IsolatedNetworkOptions are the isolation settings for a plugin network.
 type IsolatedNetworkOptions struct {
@@ -25,6 +35,28 @@ type IsolatedNetworkOptions struct {
 	ReplaceInternal bool
 	// Pooled takes the subnet from the configured network pool.
 	Pooled bool
+	// NoHostAccess also keeps members of an Internal network from the host itself. It is
+	// an error on an engine without that mode, never a weaker network.
+	NoHostAccess bool
+}
+
+// ErrHostIsolationUnsupported means the engine cannot keep a network from reaching the host.
+var ErrHostIsolationUnsupported = errors.New("the container engine cannot cut a network off from the host")
+
+// CheckHostIsolation returns nil only when NoHostAccess is known to work on this engine.
+func (c *Client) CheckHostIsolation(ctx context.Context) error {
+	if c.isPodman(ctx) {
+		return fmt.Errorf("docker: podman: %w", ErrHostIsolationUnsupported)
+	}
+	version, err := c.ServerVersion(ctx)
+	if err != nil {
+		return fmt.Errorf("docker: check host isolation: %w", err)
+	}
+	major, _, _ := strings.Cut(strings.TrimPrefix(version, "v"), ".")
+	if n, err := strconv.Atoi(major); err != nil || n < isolatedGatewayEngine {
+		return fmt.Errorf("docker: engine %q: %w", version, ErrHostIsolationUnsupported)
+	}
+	return nil
 }
 
 func (o IsolatedNetworkOptions) matches(in dockernetwork.Inspect) bool {
@@ -37,6 +69,14 @@ func (o IsolatedNetworkOptions) matches(in dockernetwork.Inspect) bool {
 // disconnected by a replacement. An existing network that differs is kept
 // unless opts.Recreate is set, so a default install never loses connectivity.
 func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts IsolatedNetworkOptions) (string, bool, error) {
+	if opts.NoHostAccess {
+		if !opts.Internal {
+			return "", false, fmt.Errorf("docker: network %q: no host access needs an internal network", name)
+		}
+		if err := c.CheckHostIsolation(ctx); err != nil {
+			return "", false, err
+		}
+	}
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	switch {
 	case err == nil:
@@ -54,6 +94,12 @@ func (c *Client) EnsureIsolatedNetwork(ctx context.Context, name string, opts Is
 	create := dockernetwork.CreateOptions{Driver: "bridge", Labels: c.networkLabels(name), Internal: opts.Internal}
 	if opts.DisableICC {
 		create.Options = map[string]string{iccOption: "false"}
+	}
+	if opts.NoHostAccess {
+		if create.Options == nil {
+			create.Options = map[string]string{}
+		}
+		create.Options[gatewayModeIPv4], create.Options[gatewayModeIPv6] = gatewayModeIsolated, gatewayModeIsolated
 	}
 	if opts.Pooled && c.pool != nil {
 		id, err := c.alloc.create(ctx, c.cli, *c.pool, name, create.Labels, func(o *dockernetwork.CreateOptions) {

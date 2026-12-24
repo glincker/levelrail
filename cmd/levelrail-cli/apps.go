@@ -253,6 +253,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsOverview(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "run":
 		return runAppsRun(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "rehearse":
+		return runAppsRehearse(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "debug":
 		return runAppsDebug(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "exec":
@@ -571,6 +573,7 @@ func appsUsage(prog string) string {
   %[1]s apps overview [name ...] [flags]   CPU, memory, traffic and errors for every app in one request
   %[1]s apps exec <name> --<cmd> [args...]   run a command in the app's container, exits with its real exit code
   %[1]s apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code
+  %[1]s apps rehearse <name> [--image REF] [--database DB]   run the migration on a copy of the database and exit non-zero when it fails
   %[1]s apps debug <name> [--deploy ID] [--ttl 30m]   open a shell in a copy of an app that will not start
   %[1]s apps console <name> [-- command...]   open the console its template declares (for example rcon-cli)
   %[1]s apps tunnel <name> [--service s] [--port p] [--local-port n]   reach a private app port from 127.0.0.1

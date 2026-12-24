@@ -67,6 +67,12 @@ func (g *oneShotGuard) busy() bool {
 	return len(g.active) > 0
 }
 
+func (g *oneShotGuard) holds(app string) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.active[app] > 0
+}
+
 // SweepDebugCopies removes copies that expired or stopped, whose app is gone, or whose app
 // could no longer get a copy (see debugCopyEndReason), and returns how many are left.
 func (rt *Router) SweepDebugCopies(ctx context.Context, now time.Time) (int, error) {
@@ -86,7 +92,7 @@ func (rt *Router) SweepDebugCopies(ctx context.Context, now time.Time) (int, err
 	for i := range copies {
 		c := &copies[i]
 		app := c.Labels[scheduledtask.DebugCopyAppLabel]
-		reason := rt.debugCopyEndReason(ctx, app, c.Labels[appspec.IncarnationLabelKey])
+		reason := rt.debugCopyEndReason(ctx, app, c.Labels[appspec.IncarnationLabelKey], c.Labels[scheduledtask.RehearsalLabel] != "")
 		// A copy that is not running yet may be between create and start.
 		if !now.Before(debugCopyExpiry(c.Labels)) {
 			reason = "time limit"
@@ -99,10 +105,13 @@ func (rt *Router) SweepDebugCopies(ctx context.Context, now time.Time) (int, err
 		}
 		rt.auditDebugCopyEnd(ctx, app, c.Labels[scheduledtask.DebugCopyIDLabel], reason, now)
 	}
-	return left, nil
+	networks, err := rt.sweepRehearsalNetworks(ctx, builder, runtime)
+	return left + networks, err
 }
 
-func (rt *Router) debugCopyEndReason(ctx context.Context, app, incarnation string) string {
+// debugCopyEndReason says why the app may no longer have a copy. A rehearsal is cut off from every
+// network but its own, so an outbound policy of the app does not end it.
+func (rt *Router) debugCopyEndReason(ctx context.Context, app, incarnation string, rehearsal bool) string {
 	svc, err := rt.apps.GetDesiredService(ctx, app)
 	switch {
 	case errors.Is(err, store.ErrServiceNotFound):
@@ -113,7 +122,7 @@ func (rt *Router) debugCopyEndReason(ctx context.Context, app, incarnation strin
 		return "app deleted"
 	case !svc.ExecEnabled:
 		return "exec access disabled"
-	case svc.Egress != nil:
+	case svc.Egress != nil && !rehearsal:
 		return "outbound network policy set"
 	case !rt.isLocalNode(svc.NodeID):
 		return "app moved to another server"

@@ -1,0 +1,24 @@
+{
+  "title": "Ensayar la migración",
+  "description": "Ejecuta la migración de una imagen en una copia temporal de la base de datos. La base de datos en producción no se toca y la copia se elimina después.",
+  "image": "Imagen",
+  "imagePlaceholder": "La imagen en ejecución",
+  "database": "Base de datos",
+  "command": "Comando",
+  "skipEnv": "Variables que se omiten",
+  "skipEnvHint": "Para variables que apuntan a otra base de datos. Sepáralas con comas.",
+  "start": "Ensayar",
+  "running": "Ensayo en curso",
+  "output": "Salida",
+  "masked": "La copia se enmascaró con las reglas de esta base de datos.",
+  "hidden": "Necesitas acceso de lectura a la base de datos para ver los detalles.",
+  "timeHint": "El tiempo es orientativo: una copia no tiene tráfico real, así que no se ve la espera por bloqueos.",
+  "history": "Ensayos anteriores",
+  "status": {
+    "copying": "Copiando",
+    "running": "En ejecución",
+    "passed": "Superado",
+    "failed": "Fallido",
+    "error": "No se pudo ejecutar"
+  }
+}

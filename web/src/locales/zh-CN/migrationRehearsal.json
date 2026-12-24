@@ -1,0 +1,24 @@
+{
+  "title": "预演迁移",
+  "description": "在数据库的临时副本上运行镜像中的迁移。不会触碰线上数据库，副本随后会被删除。",
+  "image": "镜像",
+  "imagePlaceholder": "正在运行的镜像",
+  "database": "数据库",
+  "command": "命令",
+  "skipEnv": "要排除的变量",
+  "skipEnvHint": "用于指向其他数据库的变量，以逗号分隔。",
+  "start": "预演",
+  "running": "预演进行中",
+  "output": "输出",
+  "masked": "副本已按此数据库的规则脱敏。",
+  "hidden": "需要数据库的读取权限才能查看详情。",
+  "timeHint": "时间仅供参考：副本没有线上流量，因此看不到锁等待。",
+  "history": "以前的预演",
+  "status": {
+    "copying": "正在复制",
+    "running": "运行中",
+    "passed": "通过",
+    "failed": "失败",
+    "error": "无法运行"
+  }
+}

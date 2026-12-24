@@ -1,0 +1,24 @@
+{
+  "title": "Rehearse the migration",
+  "description": "Run the migration from an image on a temporary copy of the database. The live database is not touched and the copy is deleted afterwards.",
+  "image": "Image",
+  "imagePlaceholder": "The running image",
+  "database": "Database",
+  "command": "Command",
+  "skipEnv": "Variables to leave out",
+  "skipEnvHint": "For variables that name another database. Separate them with commas.",
+  "start": "Rehearse",
+  "running": "Rehearsal running",
+  "output": "Output",
+  "masked": "The copy was masked with the rules of this database.",
+  "hidden": "You need read access to the database to see the details.",
+  "timeHint": "The time is a hint: a copy has no live traffic, so waiting for locks does not show.",
+  "history": "Earlier rehearsals",
+  "status": {
+    "copying": "Copying",
+    "running": "Running",
+    "passed": "Passed",
+    "failed": "Failed",
+    "error": "Could not run"
+  }
+}

@@ -353,18 +353,25 @@ func (rt *Router) handleCreateDatabaseBranch(w http.ResponseWriter, r *http.Requ
 }
 
 func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req createBranchRequest) {
+	if row, ok := rt.startLiveBranch(w, r, req); ok {
+		writeJSON(w, http.StatusAccepted, rt.branchResourceFor(r, row))
+	}
+}
+
+// startLiveBranch runs every check of a branch create and starts the copy. It writes only refusals.
+func (rt *Router) startLiveBranch(w http.ResponseWriter, r *http.Request, req createBranchRequest) (store.DatabaseBranch, bool) {
 	ctx := r.Context()
 	bs, ok := rt.branchStore(w)
 	if !ok {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if rt.branchCloner == nil {
 		writeError(w, http.StatusNotImplemented, "branch clones are not configured on this control plane")
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if rt.runtimeSettings != nil && !rt.runtimeSettings.Bool(ctx, runtimesettings.KeyBranchesEnabled) {
 		writeError(w, http.StatusConflict, "database branches are turned off")
-		return
+		return store.DatabaseBranch{}, false
 	}
 	mode := req.Mode
 	switch mode {
@@ -373,7 +380,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	case dbbranch.ModeSchema, dbbranch.ModeAnonymized:
 	default:
 		writeError(w, http.StatusBadRequest, "mode must be data, schema or anonymized")
-		return
+		return store.DatabaseBranch{}, false
 	}
 	pathName := r.PathValue("name")
 	parentName := req.Parent
@@ -383,12 +390,12 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	root, _, err := branchTreeRoot(ctx, bs, pathName)
 	if err != nil {
 		rt.internalError(w, "api: create branch: resolve tree failed", err)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	parentRoot, parentIsBranch, err := branchTreeRoot(ctx, bs, parentName)
 	if err != nil {
 		rt.internalError(w, "api: create branch: resolve parent failed", err)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if parentRoot == root && parentName != pathName && !rt.agentMayReachDatabase(r, AbilityRoot, parentName) {
 		// The agent gate on the route saw only {name}; a refused parent answers like a missing one.
@@ -397,7 +404,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	}
 	if parentRoot != root {
 		writeError(w, http.StatusBadRequest, "parent must be in the same branch tree as "+pathName)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	// A data copy exposes every row of the parent, a schema copy exposes none.
 	need := dbauthz.ActionAdmin
@@ -405,32 +412,32 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		need = dbauthz.ActionWrite
 	}
 	if !rt.requireDBAction(w, r, need, parentName) {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	parentDB, ok := rt.loadDatabaseForRunner(w, r, parentName, "api: create branch: load parent failed")
 	if !ok {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if rt.refuseRemoteBranchNode(w, parentDB.NodeID) {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if mode == dbbranch.ModeSchema && !schemaBranchEngine(parentDB.Engine) {
 		writeError(w, http.StatusConflict, "schema only branches are not available for "+parentDB.Engine+" yet")
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if okMode, reason := dbbranch.ModeAvailable(parentDB.Engine, mode, dbbranch.Hints{PITREnabled: parentDB.PITREnabled}); !okMode {
 		writeError(w, http.StatusConflict, "this mode is not available: "+reason)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	var parentRow store.DatabaseBranch
 	if parentIsBranch {
 		if parentRow, err = bs.GetDatabaseBranch(ctx, parentName); err != nil {
 			rt.internalError(w, "api: create branch: load parent branch failed", err)
-			return
+			return store.DatabaseBranch{}, false
 		}
 		if !dbbranch.Reachable(parentRow.State) {
 			writeError(w, http.StatusConflict, "parent branch is "+parentRow.State+", not ready")
-			return
+			return store.DatabaseBranch{}, false
 		}
 	}
 	ttl := rt.runtimeSettings.Duration(ctx, runtimesettings.KeyBranchesDefaultTTL)
@@ -438,20 +445,20 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	if req.TTL != "" {
 		if ttl, err = parseBranchTTL(req.TTL); err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())
-			return
+			return store.DatabaseBranch{}, false
 		}
 		if rt.branchTTLTooShort(ctx, ttl) {
 			writeError(w, http.StatusBadRequest, "ttl is shorter than the minimum branch lifetime")
-			return
+			return store.DatabaseBranch{}, false
 		}
 		preset = req.TTL
 	}
 	if _, err := rt.databases.GetDesiredDatabase(ctx, req.Name); err == nil {
 		rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
-		return
+		return store.DatabaseBranch{}, false
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		rt.internalError(w, "api: create branch: check name failed", err, slog.String("name", req.Name))
-		return
+		return store.DatabaseBranch{}, false
 	}
 	parentBytes := parentRow.SizeBytes
 	if sz, ok := rt.branchCloner.(branchSizer); ok {
@@ -459,7 +466,7 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		if serr != nil {
 			rt.logger.Warn("api: create branch: measure parent failed", slog.String("parent", parentName), slog.String("error", serr.Error()))
 			writeError(w, http.StatusConflict, "could not measure the parent database size, so the copy was refused")
-			return
+			return store.DatabaseBranch{}, false
 		}
 		parentBytes = n
 	}
@@ -467,32 +474,32 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 	all, err := bs.ListAllDatabaseBranches(ctx)
 	if err != nil {
 		rt.internalError(w, "api: create branch: list branches failed", err)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if rt.writeBranchRefusal(w, dbbranch.CheckQuota(limits, dbbranch.Request{Parent: parentRow, ParentIsRoot: !parentIsBranch, RootName: root, ParentBytes: parentBytes, SlowPath: true}, all, rt.diskGuard)) {
-		return
+		return store.DatabaseBranch{}, false
 	}
 
 	rulesetID, rulesetVersion := "", 0
 	if mode == dbbranch.ModeAnonymized {
 		if rulesetID, rulesetVersion, ok = rt.requireMaskingRules(w, r, root); !ok {
-			return
+			return store.DatabaseBranch{}, false
 		}
 	}
 	id, err := newBranchID()
 	if err != nil {
 		rt.internalError(w, "api: create branch: id failed", err)
-		return
+		return store.DatabaseBranch{}, false
 	}
 	projectID := req.ProjectID
 	if projectID == "" {
 		projectID = parentDB.ProjectID
 	}
 	if !rt.createDesiredDatabase(w, r, databaseResource{Name: req.Name, Engine: parentDB.Engine, Version: parentDB.Version, ProjectID: projectID, Resources: copyResources(parentDB.Resources)}) {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	if !rt.finishBranchSetup(w, r, parentDB, req.Name) {
-		return
+		return store.DatabaseBranch{}, false
 	}
 	now := time.Now().UTC()
 	row := store.DatabaseBranch{
@@ -506,15 +513,15 @@ func (rt *Router) createLiveBranch(w http.ResponseWriter, r *http.Request, req c
 		rt.discardBranchDatabase(ctx, req.Name, rt.databaseNodeOf(ctx, req.Name))
 		if errors.Is(err, store.ErrDatabaseBranchQuota) {
 			writeError(w, http.StatusConflict, "branch quota reached")
-			return
+			return store.DatabaseBranch{}, false
 		}
 		rt.internalError(w, "api: create branch: save row failed", err, slog.String("name", req.Name))
-		return
+		return store.DatabaseBranch{}, false
 	}
 	rt.nudgeReconciler()
 	rt.auditBranch(ctx, r, AuditActionDatabaseBranchCreate, map[string]any{"parent": parentName, "branch": req.Name, "mode": mode, "clone_path": "dump"})
 	rt.startBranchClone(row, parentDB.Engine)
-	writeJSON(w, http.StatusAccepted, rt.branchResourceFor(r, row))
+	return row, true
 }
 
 // databaseNodeOf is the node of a database just created, which is what a rollback must clean up.

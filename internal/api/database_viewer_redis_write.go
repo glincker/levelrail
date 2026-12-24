@@ -3,7 +3,6 @@ package api
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -37,11 +36,9 @@ func (rt *Router) handleRedisWrite(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req redisWriteRequest
 	// Key, value and expected are each at most one cell.
-	r.Body = http.MaxBytesReader(w, r.Body, int64(3*redisWriteEscapeFactor*target.Limits.MaxCellBytes+queryBodyMargin))
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[redisWriteRequest](w, r, int64(3*redisWriteEscapeFactor*target.Limits.MaxCellBytes+queryBodyMargin))
+	if !ok {
 		return
 	}
 	if req.Confirm != desired.Name {

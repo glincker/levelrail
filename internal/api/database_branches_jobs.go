@@ -160,7 +160,9 @@ func (rt *Router) StartBranchExpiry(ctx context.Context) {
 			return nil
 		},
 		Warn: rt.warnBranchExpiry,
-		Log:  rt.logger,
+		// The user never asked to keep a rehearsal copy, so turning branches off must not keep it.
+		Always: func(b store.DatabaseBranch) bool { return isRehearsalBranch(b.DatabaseName) },
+		Log:    rt.logger,
 	}
 	go func() {
 		rt.SweepInFlightBranches(ctx)

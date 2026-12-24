@@ -254,6 +254,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/debug-copies", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateDebugCopy))
 	mux.HandleFunc("GET /api/v1/apps/{name}/debug-copies", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListDebugCopies))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/debug-copies/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleDeleteDebugCopy))
+	// Runs the app's migration command from an image against a temporary copy of its database.
+	mux.HandleFunc("POST /api/v1/apps/{name}/migration-rehearsals", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreateMigrationRehearsal))
+	mux.HandleFunc("GET /api/v1/apps/{name}/migration-rehearsals", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListMigrationRehearsals))
+	mux.HandleFunc("GET /api/v1/apps/{name}/migration-rehearsals/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleGetMigrationRehearsal))
 	mux.HandleFunc("GET /api/v1/apps/{name}/tunnel", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleAppTunnel))
 
 	// Exec access opt-out: a second gate checked by exec and terminal on top of AbilityRoot.

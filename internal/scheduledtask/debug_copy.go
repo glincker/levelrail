@@ -18,6 +18,8 @@ const (
 	DebugCopyAppLabel     = appspec.ReservedLabelPrefix + "debug-copy-app"
 	DebugCopyDeployLabel  = appspec.ReservedLabelPrefix + "debug-copy-deploy"
 	DebugCopyExpiresLabel = appspec.ReservedLabelPrefix + "debug-copy-expires"
+	// RehearsalLabel marks a copy that runs a migration rehearsal: swept like the others, never listed or attachable.
+	RehearsalLabel = appspec.ReservedLabelPrefix + "migration-rehearsal"
 )
 
 // ErrDebugCopyUnavailable means this runner cannot build container specs.
@@ -31,6 +33,8 @@ type DebugCopyRequest struct {
 	TTLSeconds int
 	ExpiresAt  int64
 	Limits     docker.Resources
+	// Isolated leaves out the app network, so building the spec never attaches the linked databases to it.
+	Isolated bool
 }
 
 // DebugCopyPrefix starts the name of every debug copy container.
@@ -56,6 +60,9 @@ func (r *Runner) DebugCopySpec(ctx context.Context, rt docker.Runtime, req Debug
 	svc := req.Service
 	svc.Volumes, svc.BindMounts, svc.Files, svc.AdminDevices, svc.GrantedCaps = nil, nil, nil, nil, nil
 	svc.Port, svc.HostPort, svc.PublishedPorts, svc.Domains = 0, nil, nil, nil
+	if req.Isolated {
+		svc.AppID = ""
+	}
 	limits := cappedResources(svc.Resources, req.Limits)
 	svc.Resources = nil
 
@@ -69,6 +76,10 @@ func (r *Runner) DebugCopySpec(ctx context.Context, rt docker.Runtime, req Debug
 	s.ManagedRepoBind, s.PluginRunBind, s.NetworkMode, s.ReservedNetwork = "", false, "", false
 	s.Devices, s.GrantedDevices, s.HostNetworkGranted, s.Files = nil, nil, false, nil
 	s.NoNewPrivilegesOff, s.SecurityOpt, s.Sysctls, s.UsernsMode, s.RestartPolicy = false, nil, nil, "", ""
+
+	if req.Isolated {
+		s.Network, s.DNS, s.ExtraHosts = nil, nil, nil
+	}
 
 	labels := make(map[string]string, len(s.Labels)+5)
 	for k, v := range s.Labels {

@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3252 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3255 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -463,6 +463,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleClearAppMaintenance", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppMaintenance", Description: "Maintenance mode: GET is AbilityRead, matching the auth routes' own passive-visibility tier. PUT/DELETE are AbilityDeploy, not AbilityRoot: this changes an app's runtime routing behavior, the same \"app lifecycle\" tier POST .../stop and .../start already use, not a credential-bearing change like basic auth."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/maintenance", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppMaintenance", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/migration-rehearsals", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListMigrationRehearsals", Description: "Lists an app's rehearsals, newest first, with the command and databases a new one can use."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/migration-rehearsals", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateMigrationRehearsal", Description: "Runs the app's migration command from an image against a temporary copy of its database."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/migration-rehearsals/{id}", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetMigrationRehearsal", Description: "Returns one rehearsal with its output and schema changes."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/models", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppModels", Description: "Lists the models attached to an app."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/models", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAttachAppModel", Description: "Attaches a model to an app with its own key."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/models/{model}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDetachAppModel", Description: "Detaches a model from an app and revokes its key."},

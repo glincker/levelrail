@@ -38,8 +38,10 @@ type ExpiryJob struct {
 	Delete func(ctx context.Context, b store.DatabaseBranch) error
 	// Warn is the existing notification path; optional.
 	Warn func(ctx context.Context, b store.DatabaseBranch, expiresAt time.Time)
-	Now  func() time.Time
-	Log  *slog.Logger
+	// Always picks due branches that are collected even while branches are turned off; optional.
+	Always func(b store.DatabaseBranch) bool
+	Now    func() time.Time
+	Log    *slog.Logger
 
 	mu     sync.Mutex
 	warned map[string]string
@@ -72,7 +74,7 @@ func (j *ExpiryJob) Run(ctx context.Context) {
 // Tick runs one collection and warning pass.
 func (j *ExpiryJob) Tick(ctx context.Context) {
 	p := j.Policy(ctx)
-	if !p.Enabled {
+	if !p.Enabled && j.Always == nil {
 		return
 	}
 	rows, err := j.Store.ListAllDatabaseBranches(ctx)
@@ -81,9 +83,14 @@ func (j *ExpiryJob) Tick(ctx context.Context) {
 		return
 	}
 	now := j.now()
-	j.warnUpcoming(ctx, rows, now, p)
+	if p.Enabled {
+		j.warnUpcoming(ctx, rows, now, p)
+	}
 	due := SelectExpired(rows, now, store.DuePolicy{FailedRetention: p.FailedRetention, Retry: p.Retry, RequestedTimeout: p.RequestedTimeout, InFlightTimeout: p.InFlightTimeout})
 	for _, b := range due {
+		if !p.Enabled && !j.Always(b) {
+			continue
+		}
 		if err := j.collect(ctx, b, now); err != nil {
 			j.warn("collect branch", b.DatabaseName, err)
 		}

@@ -409,6 +409,8 @@ export function createResources(op: Bind) {
       createForm: op("handleCreateForm"),
       /** Handles POST .../guest-links. Requires `root`. POST /api/v1/apps/{name}/guest-links */
       createGuestLink: op("handleCreateGuestLink"),
+      /** Runs the app's migration command from an image against a temporary copy of its database. Requires `root`. POST /api/v1/apps/{name}/migration-rehearsals */
+      createMigrationRehearsal: op("handleCreateMigrationRehearsal"),
       /** Create Pipeline Requires `write`. POST /api/v1/apps/{name}/pipelines */
       createPipeline: op("handleCreatePipeline"),
       /** Handles POST .../pipeline-runs/{id}/status-link. Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
@@ -803,6 +805,8 @@ export function createResources(op: Bind) {
       getLogBudget: op("handleGetLogBudget"),
       /** Get Log Pipeline Requires `read`. GET /api/v1/apps/{name}/log-pipeline */
       getLogPipeline: op("handleGetLogPipeline"),
+      /** Returns one rehearsal with its output and schema changes. Requires `root`. GET /api/v1/apps/{name}/migration-rehearsals/{id} */
+      getMigrationRehearsal: op("handleGetMigrationRehearsal"),
       /** Returns one pipeline with its YAML. Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname} */
       getPipeline: op("handleGetPipeline"),
       /** Returns one run with its jobs, steps and approvals. Requires `read`. GET /api/v1/apps/{name}/pipeline-runs/{id} */
@@ -1017,6 +1021,8 @@ export function createResources(op: Bind) {
       listImages: op("handleListImages"),
       /** Lists the log files found inside the running container. Requires `root`. GET /api/v1/apps/{name}/log-files */
       listLogFiles: op("handleListLogFiles"),
+      /** Lists an app's rehearsals, newest first, with the command and databases a new one can use. Requires `root`. GET /api/v1/apps/{name}/migration-rehearsals */
+      listMigrationRehearsals: op("handleListMigrationRehearsals"),
       /** List PR Preview Env Requires `read`. GET /api/v1/apps/{name}/previews/{number}/env */
       listPRPreviewEnv: op("handleListPRPreviewEnv"),
       /** List Pipeline Required Checks Requires `read`. GET /api/v1/apps/{name}/pipeline-checks */
