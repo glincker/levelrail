@@ -5,6 +5,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_FixesListAndApply(t *testing.T) {
@@ -40,5 +42,16 @@ func TestRun_FixesPreviewHealthyCheck(t *testing.T) {
 	out, _ := runCLIExpectOK(t, []string{"fixes", "preview", "disk.reclaim", "--api-url", srv.URL})
 	if !strings.Contains(out, "check: nothing to fix") {
 		t.Errorf("preview output %q", out)
+	}
+}
+
+func TestBindLogLimitParam(t *testing.T) {
+	f := apiclient.Fix{ID: logLimitFixID, Param: &apiclient.FixParam{Name: "rotation.abc", Default: "10:"}}
+	if err := bindLogLimitParam(f, paramFlags{}); err == nil {
+		t.Fatal("an incomplete value must be refused")
+	}
+	p := paramFlags{"rotation": "10:3"}
+	if err := bindLogLimitParam(f, p); err != nil || p["rotation.abc"] != "10:3" || len(p) != 1 {
+		t.Fatalf("bind: %v %v", err, p)
 	}
 }

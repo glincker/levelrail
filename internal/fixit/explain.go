@@ -285,7 +285,7 @@ func buildExplainTable() map[string]Explanation {
 		ex("telemetry_budget", "Stored metrics, logs and traces are near or over their disk budget.", "A small server can fill its disk with telemetry.",
 			"Open Settings, preview the telemetry budget, then raise it, shorten retention or turn enforcement on.", "", KindGuided),
 		ex("container_log_rotation", "Some containers keep a log with no size limit.", "A chatty app can fill the disk over time.",
-			"Open Settings, set the container log size and file count, then redeploy the apps so new containers use them.", "", KindGuided),
+			nextFixButton+"It sets the limits and restarts the affected apps one at a time.", "docker.logs.limit", KindAuto),
 		ex("docker_logrotate_conflict", "A host logrotate rule truncates Docker's container logs.", "It fights Docker's own rotation and can leave log readers stuck, keeping dockerd busy.",
 			"Delete the logrotate rule for /var/lib/docker/containers, then set the container log size and file count in Settings.", "", KindGuided),
 		ex("docker_log_readers", "Docker log commands have been running for a long time.", "Each one keeps the Docker daemon working and can slow every app.",

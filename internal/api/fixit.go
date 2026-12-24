@@ -40,6 +40,8 @@ type fixitState struct {
 	engine   *fixit.Engine
 	override atomic.Pointer[string]
 	observed atomic.Pointer[edgeDetection]
+	// logLimit lets one log limit rollout run at a time.
+	logLimit sync.Mutex
 	// env is injectable for tests; nil reads the real host.
 	host func() fixit.HostEnv
 }
@@ -190,6 +192,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		rt.openWebPortsFix(),
 		rt.databasePoolerFix(),
 		rt.proxyInstallFix(),
+		rt.logRotationFix(),
 	}...)
 }
 
@@ -424,6 +427,18 @@ func (rt *Router) handleApplyFix(w http.ResponseWriter, r *http.Request) {
 		}
 		if serr != nil {
 			rt.writeAccessError(w, "api: apply fix failed", serr)
+			return
+		}
+	}
+	if r.PathValue("id") == fixit.LogLimitFixID {
+		if !rt.fixit.logLimit.TryLock() {
+			writeError(w, http.StatusConflict, "this fix is already running")
+			return
+		}
+		defer rt.fixit.logLimit.Unlock()
+		// A closed client must not stop a rollout halfway or lose its record; the fix bounds itself.
+		ctx = context.WithoutCancel(ctx)
+		if rt.refuseLogLimitRequest(ctx, w, req.Params) {
 			return
 		}
 	}
