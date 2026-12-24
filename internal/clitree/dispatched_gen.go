@@ -895,6 +895,7 @@ var DispatchedVerbs = []string{
 	"reopen",
 	"repair",
 	"replace",
+	"replace-token",
 	"replay",
 	"replica",
 	"repo",

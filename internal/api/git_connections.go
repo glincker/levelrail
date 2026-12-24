@@ -171,10 +171,12 @@ type createGitConnectionRequest struct {
 	ReuseConnectionID string `json:"reuse_connection_id"`
 	// Token is the personal access token of a token-authenticated provider (Bitbucket Server); it replaces the OAuth client fields.
 	Token string `json:"token"`
+	// ReplaceConnectionID saves Token on this existing token connection instead of creating one.
+	ReplaceConnectionID string `json:"replace_connection_id"`
 }
 
 // handleCreateGitConnection handles POST /api/v1/git-connections: saves a new
-// connection's OAuth application. It never replaces an existing connection;
+// connection's OAuth application. Only replace_connection_id touches an existing connection;
 // authorizing it is the separate browser step in AuthorizePath.
 func (rt *Router) handleCreateGitConnection(w http.ResponseWriter, r *http.Request) {
 	if rt.gitConnSecrets == nil {
@@ -184,6 +186,10 @@ func (rt *Router) handleCreateGitConnection(w http.ResponseWriter, r *http.Reque
 	var req createGitConnectionRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	if strings.TrimSpace(req.ReplaceConnectionID) != "" {
+		rt.replaceGitConnectionToken(w, r, req)
 		return
 	}
 	var perr string

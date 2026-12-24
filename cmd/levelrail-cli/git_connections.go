@@ -17,6 +17,7 @@ func gitConnectionsUsage(prog string) string {
                                                                     register another account
   %[1]s git-providers test --type T --instance-url URL [--pat TOKEN] check a URL and token, with a fix hint on failure
   %[1]s git-providers rename <id> <label> [flags]                    rename a connection
+  %[1]s git-providers replace-token <id> --token-file PATH|-         save a new access token on the same connection
   %[1]s git-providers default <id> [flags]                           make a connection its provider's default
   %[1]s git-providers disconnect --id ID [flags]                     disconnect one account, others stay
   %[1]s git-providers branches --id ID --repo REPO [flags]           list a repository's branches
@@ -236,6 +237,10 @@ func printGitConnectionsHuman(out io.Writer, conns []apiclient.GitProviderConnec
 	_ = tw.Flush()
 	for _, c := range conns {
 		if !c.Authorized || c.Connection.Status == "needs_reauthorize" || c.Connection.Status == "revoked" {
+			if c.AuthMethod == "token" {
+				_, _ = fmt.Fprintf(out, "%s: the host rejects the stored token. Create a new one there, then run: levelrail-cli git-providers replace-token %s --token-file PATH\n", c.Label, c.ID)
+				continue
+			}
 			_, _ = fmt.Fprintf(out, "%s: needs authorization. Press Reconnect in the dashboard, or open %s in a browser.\n", c.Label, c.AuthorizePath)
 		}
 	}
