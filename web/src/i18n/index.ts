@@ -300,6 +300,7 @@ export const NAMESPACES = [
   'gitConnect',
   'projectExport',
   'projectImport',
+  'templateSources',
   'projectClone',
   'projectRestorePoints',
   'gitBotIdentity',

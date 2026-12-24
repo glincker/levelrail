@@ -160,6 +160,37 @@ The saved Compose body does not capture everything about the app:
 
 `levelrail-cli templates import --repo https://github.com/OWNER/REPO <id>` looks for `compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml` in the repo root and saves the first one found as a custom template. Add `/tree/REF/SUBPATH` to the address to search a sub folder on a branch or tag, or `/blob/REF/PATH` for one exact file. Only https github.com addresses are accepted. Env keys the file needs are listed after the import, and `--var NAME` names a `${NAME}` placeholder to fill at deploy time.
 
+## Template sources
+
+A template source is a Git repository of your own templates. Sources are off by default and need an admin (`root`).
+
+<Steps>
+<Step title="Turn sources on">
+
+Open **Templates**, choose **Template sources**, then **Turn on**. This changes the runtime setting `templates.sources_enabled`.
+
+</Step>
+<Step title="Add and sync a repository">
+
+Choose **Add source** and paste an HTTPS or SSH address on a public host. An SSH address also needs the name of an app whose stored deploy key it may use. Nothing is downloaded until you choose **Sync**.
+
+</Step>
+<Step title="Review and approve">
+
+After a sync the page lists what is new, changed, removed or skipped. Open a template to read its `template.yaml` and `compose.yaml`, then approve it. An approval covers exactly the content you reviewed: when a later sync brings different content, the template needs a new review before it can be installed.
+
+</Step>
+</Steps>
+
+Approved templates are named `source/template` and never replace a built-in one. Install one with `levelrail-cli templates install acme/blog`. Values that look like secrets are masked in the review. Removing a source removes its templates and approvals; apps already installed from it keep running.
+
+```bash
+levelrail-cli templates sources add acme https://github.com/acme/templates.git
+levelrail-cli templates sources sync acme
+levelrail-cli templates sources approve acme/blog
+levelrail-cli templates sources rm acme
+```
+
 ## Static sites
 
 An app whose `app.yaml` sets `build.type: static` has no container. The control plane copies the built output to a directory on its own host and Caddy serves it directly. These sites are created only by a git push to such an app. `levelrail-cli static-sites list` (and `GET /api/v1/static-sites`) lists their names and domains, and the Apps page shows a read-only **Static sites** card when any exist. See [app.yaml reference](/app-spec-reference#build) for the build types.
@@ -175,6 +206,12 @@ An app whose `app.yaml` sets `build.type: static` has no container. The control 
 | `POST` | `/api/v1/apps/{name}/save-as-template` | `write`, scoped to `{name}` |
 | `GET` | `/api/v1/templates/custom` | `read` |
 | `DELETE` | `/api/v1/templates/custom/{id}` | `write` |
+| `GET`, `POST` | `/api/v1/templates/sources` | `root` |
+| `DELETE` | `/api/v1/templates/sources/{name}` | `root` |
+| `POST` | `/api/v1/templates/sources/{name}/sync` | `root` |
+| `GET` | `/api/v1/templates/sources/{name}/templates` | `root` |
+| `GET` | `/api/v1/templates/sources/{name}/templates/{id}` | `root` |
+| `POST` | `/api/v1/templates/sources/{name}/templates/{id}/approve` | `root` |
 | `GET` | `/api/v1/static-sites` | `read` |
 
 ```bash
@@ -191,7 +228,7 @@ levelrail-cli static-sites list
 ## Limits
 
 - There is no versioning. A template's Compose body can change between control plane releases, and nothing records what an already-deployed app was created from.
-- Importing a catalog from an external source is not supported: the built-in set is the one in the [template catalog](/template-catalog). The reasoning is in [ADR 015](https://github.com/glincker/levelrail/blob/main/adr/015-service-template-catalog-reversal.md).
+- The built-in catalog is fixed per release. Templates from outside it come from a [template source](#template-sources) and need approval.
 
 ## Next steps
 

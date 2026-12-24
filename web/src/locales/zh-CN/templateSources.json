@@ -1,0 +1,86 @@
+{
+  "title": "模板来源",
+  "description": "添加包含您自己模板的 Git 仓库，查看变更并逐个批准。",
+  "permission": {
+    "title": "需要管理员权限",
+    "description": "只有管理员可以管理模板来源。"
+  },
+  "loadError": "无法加载模板来源",
+  "retry": "重试",
+  "cancel": "取消",
+  "close": "关闭",
+  "keyFrom": "使用 {{app}} 的部署密钥",
+  "off": {
+    "title": "模板来源已关闭",
+    "description": "开启后即可添加模板仓库。未经您批准，任何模板都无法安装。",
+    "action": "开启",
+    "confirmTitle": "允许外部模板仓库？",
+    "confirmDescription": "管理员将可以添加公共主机上的 Git 仓库。每个模板都会经过校验，并需要您批准后才能安装。",
+    "done": "模板来源已开启"
+  },
+  "empty": {
+    "title": "还没有模板来源",
+    "description": "添加一个 Git 仓库并同步，然后批准您信任的模板。"
+  },
+  "add": {
+    "open": "添加来源",
+    "title": "添加模板来源",
+    "description": "仓库现在只会保存，同步时才会下载。",
+    "url": "仓库地址",
+    "urlHint": "公共主机上的 HTTPS 或 SSH 地址。请勿在其中包含密码或令牌。",
+    "name": "名称",
+    "nameHint": "小写字母、数字和连字符。模板显示为“名称/模板”。",
+    "ref": "分支",
+    "refHint": "留空则使用默认分支。",
+    "keyApp": "保存部署密钥的应用",
+    "keyAppHint": "SSH 仓库会使用此应用中保存的部署密钥。",
+    "footer": "下一步：同步",
+    "submit": "添加来源",
+    "done": "已添加 {{name}}。同步后即可加载其模板。"
+  },
+  "status": {
+    "ok": "已同步",
+    "partial": "部分同步",
+    "error": "同步失败",
+    "pending": "未同步"
+  },
+  "sync": {
+    "action": "同步",
+    "last": "上次同步：",
+    "never": "从未同步。同步后即可加载其模板。",
+    "added": "新增：",
+    "changed": "已变更，需要审核：",
+    "removed": "已移除：",
+    "skipped": "已跳过：",
+    "noChanges": "自上次同步以来没有变更。"
+  },
+  "remove": {
+    "action": "移除 {{name}}",
+    "title": "移除 {{name}}？",
+    "description": "其模板和批准记录将被移除。已从中安装的应用会继续运行。",
+    "confirm": "移除来源",
+    "done": "已移除 {{name}}"
+  },
+  "entries": {
+    "label": "来自 {{name}} 的模板",
+    "none": "在此仓库中未找到有效模板。",
+    "approved": "已批准",
+    "needsReview": "需要审核",
+    "review": "审核",
+    "view": "查看",
+    "reviewName": "审核 {{name}}",
+    "more": "显示更多（剩余 {{left}} 个）"
+  },
+  "review": {
+    "title": "审核 {{name}}",
+    "description": "这些文件来自外部仓库。批准前请先了解它们会运行什么。",
+    "hash": "内容哈希",
+    "masked": "看起来像密钥的值在此处已隐藏。",
+    "already": "此版本已批准。",
+    "approve": "批准此版本",
+    "reload": "重新加载",
+    "done": "已批准 {{name}}",
+    "manifestFile": "清单 (template.yaml)",
+    "composeFile": "服务 (compose.yaml)"
+  }
+}
