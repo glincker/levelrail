@@ -62,7 +62,7 @@ levelrail-cli apps previews wake web 42
 levelrail-cli apps previews sweep
 ```
 
-`levelrail-cli apps previews open web 42` opens the preview's URL in your browser (`--print` prints it instead).
+`levelrail-cli apps previews open web 42` opens the preview's URL in your browser (`--print` prints it instead). `levelrail-cli apps previews logs web 42 --follow` streams its container logs.
 
 `teardown` removes one pull request's preview now. `extend` keeps one preview past its TTL. `sweep` removes every stale preview across all apps.
 

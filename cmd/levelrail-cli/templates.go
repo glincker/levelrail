@@ -46,6 +46,10 @@ func runTemplates(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runTemplatesImport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runTemplatesDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "star", "unstar":
+		return runTemplatesStar(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "starred", "recent":
+		return runTemplatesPinned(prog, args[0], args[1:], stdout, stderr, lookupEnv)
 	case "service":
 		return runTemplatesService(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -69,6 +73,8 @@ func templatesUsage(prog string) string {
   %[1]s templates install <id|source/name> [--name NAME] [--env K=V] [--domain SVC=HOST]   install a manifest template with its settings (--protect schedules backups, --dry-run lists them)
   %[1]s templates import <file | -> [--id ID] [--name NAME] [--description TEXT] [flags]   save a compose file as a custom template
   %[1]s templates delete <id> [flags]                    delete a custom template (see "apps save-as-template")
+  %[1]s templates star|unstar <id>... [flags]            star templates for your account, or remove the star
+  %[1]s templates starred | recent [flags]               list your starred templates, or the ones you last used
   %[1]s templates service <list|show|validate|install|deploy>   server side catalog verbs; "templates service -h" for details
 
 "deploy" defaults the app name to <id>; pass --name to deploy under a

@@ -29,6 +29,8 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsTeardown(prog, args[1:], stdout, stderr, lookupEnv)
 	case "open":
 		return runAppsPreviewsOpen(prog, args[1:], stdout, stderr, lookupEnv)
+	case "logs":
+		return runAppsPreviewsLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "extend":
 		return runAppsPreviewsExtend(prog, args[1:], stdout, stderr, lookupEnv)
 	case "settings":
@@ -67,6 +69,7 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
   %[1]s apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
   %[1]s apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
+  %[1]s apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
   %[1]s apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   %[1]s apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
   %[1]s apps previews enable <app-name> [flags]              opt an app into preview environments

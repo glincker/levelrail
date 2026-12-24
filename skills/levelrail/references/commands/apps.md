@@ -1654,7 +1654,7 @@ and every one is audited without the value.
 
 ## levelrail-cli apps previews
 
-Subcommands: approve, delete, disable, enable, extend, limits, list, pr-status, settings, sweep, teardown
+Subcommands: approve, delete, disable, enable, extend, limits, list, logs, pr-status, settings, sweep, teardown
 
 ```
 Usage:
@@ -1667,6 +1667,7 @@ Usage:
   levelrail-cli apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
   levelrail-cli apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
   levelrail-cli apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
+  levelrail-cli apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
   levelrail-cli apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   levelrail-cli apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
   levelrail-cli apps previews enable <app-name> [flags]              opt an app into preview environments
