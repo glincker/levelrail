@@ -6,7 +6,7 @@ import (
 )
 
 // volumeLock is the database volume lock every non-database delete path asks
-// first. The db- name rule is the only signal available from a bare name, and
+// first, except the two operator confirmed orphan routes (databaseVolumeOwners). The db- name rule is the only signal available from a bare name, and
 // it needs no lookup, so there is nothing to fail open.
 func (rt *Router) volumeLock(name string) (bool, string) {
 	return storageinv.IsProtectedVolumeName(name)

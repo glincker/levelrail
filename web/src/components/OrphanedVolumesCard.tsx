@@ -186,6 +186,7 @@ export function OrphanedVolumesCard() {
                       if (result.errors && result.errors.length > 0) {
                         toast.add({
                           title: `Clean up finished with ${result.errors.length} issue(s). Removed ${result.removed.length}.`,
+                          description: result.errors.join('\n'),
                           type: 'error',
                         })
                         return

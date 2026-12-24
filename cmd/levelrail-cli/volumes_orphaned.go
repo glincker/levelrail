@@ -61,7 +61,7 @@ func printOrphanedVolumesHuman(out io.Writer, volumes []orphanedVolumeResource) 
 		}
 	}
 	if database {
-		_, _ = fmt.Fprintln(out, "db- volumes are locked: cleanup refuses them, they are removed by deleting the database with delete_data")
+		_, _ = fmt.Fprintln(out, "db- volumes hold database data: cleanup removes one only when its database is deleted and can no longer be restored")
 	}
 }
 
@@ -75,8 +75,9 @@ database, or storage attachment references any more: the app or
 database was deleted, and Docker never removes a named volume on its
 own. Every server is checked, and copies a move left on its source server
 are listed too; a server that cannot be reached is reported. A volume on another server
-with no move history is shown as unverified and cannot be cleaned up. db- volumes are removed by
-deleting the database with delete_data. Detection only, nothing is deleted; use "%[1]s volumes-orphaned-cleanup"
+with no move history is shown as unverified and cannot be cleaned up. A db- volume can be cleaned up
+once its database is deleted and its undo window has ended; while the database exists, delete it with
+delete_data instead. Detection only, nothing is deleted; use "%[1]s volumes-orphaned-cleanup"
 to remove one after reviewing this list.
 
 Flags:

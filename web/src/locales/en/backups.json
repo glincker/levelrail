@@ -395,7 +395,7 @@
   },
   "orphans": {
     "title": "Orphaned data",
-    "description": "Data kept after its database or app was deleted. Deleting a database never removes its data by itself, so nothing here is removed until you reclaim it.",
+    "description": "Data kept after its database or app was deleted. Deleting a database never removes its data by itself, so nothing here is removed until you reclaim it. The data of a deleted database stays locked while the database can still be restored.",
     "empty": "No orphaned data. Every volume belongs to a database or app that still exists.",
     "loadFailed": "Could not list orphaned data: {{error}}",
     "large": "Orphaned data uses {{size}}. Review it and reclaim what you no longer need.",

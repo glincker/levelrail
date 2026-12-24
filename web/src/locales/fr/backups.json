@@ -395,7 +395,7 @@
   },
   "orphans": {
     "title": "Données orphelines",
-    "description": "Données conservées après la suppression de leur base de données ou de leur app. Supprimer une base de données ne supprime jamais ses données d'elle-même, rien ici n'est donc supprimé tant que vous ne les récupérez pas.",
+    "description": "Données conservées après la suppression de leur base de données ou de leur app. Supprimer une base de données ne supprime jamais ses données d'elle-même, rien ici n'est donc supprimé tant que vous ne les récupérez pas. Les données d'une base supprimée restent verrouillées tant que la base peut encore être restaurée.",
     "empty": "Aucune donnée orpheline. Chaque volume appartient à une base de données ou une app qui existe encore.",
     "loadFailed": "Impossible de lister les données orphelines : {{error}}",
     "large": "Les données orphelines utilisent {{size}}. Examinez-les et récupérez ce dont vous n'avez plus besoin.",

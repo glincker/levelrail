@@ -235,7 +235,8 @@ func backupsOrphansUsage(prog string) string {
   %[1]s backups orphans reclaim <volume> --confirm <volume>   delete that data for good (destructive)
 
 Nothing is ever removed automatically. Reclaiming needs the volume name typed
-again as --confirm and a token with write:sensitive.
+again as --confirm and a token with write:sensitive. Data of a deleted database
+needs a root token and stays locked while the database can still be restored.
 `, prog)
 }
 

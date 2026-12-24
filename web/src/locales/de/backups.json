@@ -390,7 +390,7 @@
   },
   "orphans": {
     "title": "Verwaiste Daten",
-    "description": "Daten, die nach dem Löschen ihrer Datenbank oder App erhalten blieben. Das Löschen einer Datenbank entfernt ihre Daten nie von selbst, daher wird hier nichts entfernt, bis Sie es zurückfordern.",
+    "description": "Daten, die nach dem Löschen ihrer Datenbank oder App erhalten blieben. Das Löschen einer Datenbank entfernt ihre Daten nie von selbst, daher wird hier nichts entfernt, bis Sie es zurückfordern. Die Daten einer gelöschten Datenbank bleiben gesperrt, solange die Datenbank noch wiederhergestellt werden kann.",
     "empty": "Keine verwaisten Daten. Jedes Volume gehört zu einer Datenbank oder App, die noch existiert.",
     "loadFailed": "Verwaiste Daten konnten nicht aufgelistet werden: {{error}}",
     "large": "Verwaiste Daten belegen {{size}}. Prüfen Sie sie und geben Sie frei, was Sie nicht mehr brauchen.",

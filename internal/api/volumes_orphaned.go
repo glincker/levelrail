@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -123,10 +124,7 @@ type cleanupOrphanedVolumesResponse struct {
 	Errors  []string `json:"errors,omitempty"`
 }
 
-const (
-	unverifiedVolume     = "not verified as a volume of this control plane, not removed"
-	lockedDatabaseVolume = "database volumes are removed by deleting the database with delete_data"
-)
+const unverifiedVolume = "not verified as a volume of this control plane, not removed"
 
 // handleCleanupOrphanedVolumes handles POST
 // /api/v1/system/volumes/orphaned/cleanup: deletes exactly the volumes
@@ -158,7 +156,11 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "server not found"), nodeRef(authzID)) {
 		return
 	}
+	if !rt.authorizeDatabaseVolumes(w, r, req.Names) {
+		return
+	}
 	node := rt.volumeNode(req.NodeID)
+	defer lockVolumeDatabases(req.Names)()
 	removable, unverified, err := rt.removableOn(r.Context(), node)
 	if errors.Is(err, errServerUnreachable) {
 		writeError(w, http.StatusBadGateway, "that server could not be reached, nothing was removed")
@@ -173,13 +175,29 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 		Removed: []string{},
 		Skipped: []string{},
 	}
+	var owners databaseVolumeOwners
+	if slices.ContainsFunc(req.Names, isDatabaseVolume) {
+		if owners, err = rt.databaseVolumeOwners(r.Context()); err != nil {
+			rt.internalError(w, "api: cleanup orphaned volumes: database owners failed", err)
+			return
+		}
+	}
 	var refused []string
 	for _, name := range req.Names {
 		v, ok := removable[name]
-		prot, why := rt.volumeLock(name)
+		var prot bool
+		var why string
 		switch {
-		case prot && strings.HasPrefix(name, "db-"):
-			refused = append(refused, name+": "+lockedDatabaseVolume)
+		case !isDatabaseVolume(name):
+			prot, why = rt.volumeLock(name)
+		case ok:
+			why = owners.refusal(v)
+			prot = why != ""
+		default:
+			why = owners.held(name)
+			prot = why != ""
+		}
+		switch {
 		case prot:
 			refused = append(refused, name+": "+why)
 		case unverified[name]:
@@ -194,6 +212,10 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 			continue
 		}
 		resp.Removed = append(resp.Removed, name)
+		if isDatabaseVolume(name) {
+			// The request audit row does not hold the body, so destroyed database data is named here.
+			rt.auditSystemVolume(r, name, "", http.StatusOK, false)
+		}
 		if v.SizeBytes > 0 {
 			resp.ReclaimedBytes += uint64(v.SizeBytes)
 		}

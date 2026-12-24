@@ -179,7 +179,7 @@ func (rt *Router) handleDeleteSystemVolume(w http.ResponseWriter, r *http.Reques
 	}
 	res := rt.toSystemVolume(v, own)
 	if res.Protected {
-		writeError(w, http.StatusConflict, "volume is protected and cannot be removed")
+		writeError(w, http.StatusConflict, "volume is protected and cannot be removed here; data left by a deleted database is removed from the orphaned volumes list")
 		return
 	}
 	if res.Mounted {
@@ -201,11 +201,11 @@ func (rt *Router) handleDeleteSystemVolume(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: remove volume failed", err)
 		return
 	}
-	rt.auditSystemVolume(r, name, res.Owner, force)
+	rt.auditSystemVolume(r, name, res.Owner, http.StatusNoContent, force)
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, force bool) {
+func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, status int, force bool) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -217,7 +217,7 @@ func (rt *Router) auditSystemVolume(r *http.Request, name, owner string, force b
 	detail, _ := json.Marshal(map[string]any{"volume": name, "owner": owner, "force": force})
 	entry := store.AuditEntry{
 		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
-		Ability: AbilityRoot, Method: r.Method, Path: r.URL.Path, StatusCode: http.StatusNoContent,
+		Ability: AbilityRoot, Method: r.Method, Path: r.URL.Path, StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
 		ClientKind: clientKindFromUserAgent(r.UserAgent()), Action: auditActionSystemVolumeRemoved, Detail: string(detail),
 	}

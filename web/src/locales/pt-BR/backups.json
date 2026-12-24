@@ -395,7 +395,7 @@
   },
   "orphans": {
     "title": "Dados órfãos",
-    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço.",
+    "description": "Dados mantidos depois que o banco de dados ou o app foi excluído. Excluir um banco de dados nunca remove seus dados por conta própria, então nada aqui é removido até você recuperar o espaço. Os dados de um banco excluído ficam bloqueados enquanto o banco ainda puder ser restaurado.",
     "empty": "Nenhum dado órfão. Todos os volumes pertencem a um banco de dados ou app que ainda existe.",
     "loadFailed": "Não foi possível listar os dados órfãos: {{error}}",
     "large": "Os dados órfãos usam {{size}}. Revise e recupere o que você não precisa mais.",
