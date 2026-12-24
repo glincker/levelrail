@@ -490,5 +490,10 @@
     "nameLabel": "Datenbankname",
     "nameHint": "Leer lassen, um sie nach der App zu benennen.",
     "deploy": "Mit verwalteter Datenbank bereitstellen"
+  },
+  "installed": {
+    "title": "{{name}} wird installiert",
+    "open": "App öffnen",
+    "dismiss": "Installationsfortschritt ausblenden"
   }
 }

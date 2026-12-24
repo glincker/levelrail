@@ -249,6 +249,11 @@
       "viewLogs": "View logs",
       "goLive": "Add a domain",
       "done": "Go to the dashboard"
+    },
+    "waysTitle": "Or deploy your own way",
+    "popular": {
+      "title": "Ready in one click",
+      "all": "All templates"
     }
   },
   "more": {

@@ -490,5 +490,10 @@
     "nameLabel": "Database name",
     "nameHint": "Leave empty to name it after the app.",
     "deploy": "Deploy with managed database"
+  },
+  "installed": {
+    "title": "Installing {{name}}",
+    "open": "Open app",
+    "dismiss": "Dismiss install progress"
   }
 }

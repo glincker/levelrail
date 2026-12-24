@@ -1,5 +1,5 @@
 import { isLanHost } from '../../lib/urlReachability'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -20,9 +20,10 @@ import { healthCheckFrom } from '../../lib/healthCheckDefaults'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useCreateApp } from '../../queries/apps'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
-import { FirstRunMore } from '../dashboard/FirstRunMore'
 import { FirstAppStatus } from './FirstAppStatus'
 import { useFirstAppPolling } from './useFirstAppPolling'
+
+const FirstRunTemplates = lazy(() => import('./FirstRunTemplates'))
 
 const HTTP_CONFLICT = 409
 
@@ -63,7 +64,7 @@ export function FirstDeploy({
 }: {
   onStarted?: () => void
   onDone?: () => void
-  /** True when another card (setup) owns the primary action; deploy paths then fold away. */
+  /** True when another card (setup) owns the primary action and the page title. */
   secondary?: boolean
 }) {
   const { t } = useTranslation(['getStarted', 'firstRun'])
@@ -203,15 +204,14 @@ export function FirstDeploy({
       ) : (
         <>
           {secondary ? (
-            <FirstRunMore
-              label={t('firstRun:paths.show')}
-              closeLabel={t('firstRun:paths.hide')}
-            >
-              {paths}
-            </FirstRunMore>
-          ) : (
-            paths
-          )}
+            <h2 className="text-sm font-semibold text-foreground">
+              {t('first.waysTitle')}
+            </h2>
+          ) : null}
+          {paths}
+          <Suspense fallback={null}>
+            <FirstRunTemplates />
+          </Suspense>
           <p className="flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground sm:gap-y-1">
             <Link
               to="/migrate"

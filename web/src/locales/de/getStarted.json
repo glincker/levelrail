@@ -249,6 +249,11 @@
       "viewLogs": "Logs anzeigen",
       "goLive": "Domain hinzufügen",
       "done": "Zum Dashboard"
+    },
+    "waysTitle": "Oder auf deine Art bereitstellen",
+    "popular": {
+      "title": "Mit einem Klick bereit",
+      "all": "Alle Vorlagen"
     }
   },
   "more": {

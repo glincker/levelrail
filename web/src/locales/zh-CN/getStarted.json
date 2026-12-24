@@ -249,6 +249,11 @@
       "viewLogs": "查看日志",
       "goLive": "添加域名",
       "done": "前往仪表盘"
+    },
+    "waysTitle": "或按你的方式部署",
+    "popular": {
+      "title": "一键即用",
+      "all": "全部模板"
     }
   },
   "more": {

@@ -20,6 +20,7 @@ import {
   type FormValues,
 } from '../../lib/templateForm'
 import { appSlug } from '../../lib/templateSummary'
+import { landingService } from '../../lib/templateLanding'
 import { useProjectListOptional } from '../../queries/projects'
 import { defaultCreateProject } from '../../lib/createProject'
 import { resolveSubmittedProjectId } from '../../lib/createResourcePlacement'
@@ -202,11 +203,12 @@ export function TemplateDeployForm({
             title: t('form.success', { app: res.app_id }),
             type: 'success',
           })
-          const first = res.services[0]
+          const first = landingService(res)
           if (first) {
             void navigate({
               to: '/apps/$name/services',
               params: { name: first.name },
+              search: { installed: res.app_id },
             })
           }
         },

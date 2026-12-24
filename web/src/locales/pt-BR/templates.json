@@ -500,5 +500,10 @@
     "nameLabel": "Nome do banco de dados",
     "nameHint": "Deixe vazio para usar o nome do app.",
     "deploy": "Implantar com banco gerenciado"
+  },
+  "installed": {
+    "title": "Instalando {{name}}",
+    "open": "Abrir app",
+    "dismiss": "Dispensar o progresso da instalação"
   }
 }

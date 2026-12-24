@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast'
 import { isDemoFinalError } from '../lib/apiError'
 import { useDeployServiceTemplateNow } from '../queries/serviceTemplates'
 import { appKeys, setAppProject } from '../queries/apps'
+import { landingService } from '../lib/templateLanding'
 import type { ComposeDeployResponse } from '../queries/compose'
 import { recordRecentTemplate } from '../queries/templateFavorites'
 
@@ -63,7 +64,7 @@ export function useDeployTemplateNow(
           setDeployed({ templateId, response: result })
           return
         }
-        const landingName = result.services[0]?.name ?? result.app_id
+        const landingName = landingService(result)?.name ?? result.app_id
         toast.add({
           title: t('result.toastDeployed', { name: result.app_id }),
           description: t('result.toastRunning', {
@@ -71,7 +72,11 @@ export function useDeployTemplateNow(
           }),
           type: 'success',
         })
-        void navigate({ to: '/apps/$name', params: { name: landingName } })
+        void navigate({
+          to: '/apps/$name',
+          params: { name: landingName },
+          search: { installed: result.app_id },
+        })
       },
       onError: (error) => {
         // The demo gate shows its own read-only notice, so no second failure toast.

@@ -249,6 +249,11 @@
       "viewLogs": "Ver registros",
       "goLive": "Agregar un dominio",
       "done": "Ir al panel"
+    },
+    "waysTitle": "O despliega a tu manera",
+    "popular": {
+      "title": "Listas con un clic",
+      "all": "Todas las plantillas"
     }
   },
   "more": {

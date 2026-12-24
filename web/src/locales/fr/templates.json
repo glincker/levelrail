@@ -500,5 +500,10 @@
     "nameLabel": "Nom de la base de données",
     "nameHint": "Laissez vide pour reprendre le nom de l’application.",
     "deploy": "Déployer avec une base gérée"
+  },
+  "installed": {
+    "title": "Installation de {{name}}",
+    "open": "Ouvrir l’application",
+    "dismiss": "Masquer la progression de l’installation"
   }
 }

@@ -490,5 +490,10 @@
     "nameLabel": "Nombre de la base de datos",
     "nameHint": "Déjalo vacío para usar el nombre de la app.",
     "deploy": "Desplegar con base de datos gestionada"
+  },
+  "installed": {
+    "title": "Instalando {{name}}",
+    "open": "Abrir app",
+    "dismiss": "Ocultar el progreso de instalación"
   }
 }

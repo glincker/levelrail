@@ -249,6 +249,11 @@
       "viewLogs": "Ver logs",
       "goLive": "Adicionar um domínio",
       "done": "Ir para o dashboard"
+    },
+    "waysTitle": "Ou implante do seu jeito",
+    "popular": {
+      "title": "Prontos em um clique",
+      "all": "Todos os modelos"
     }
   },
   "more": {

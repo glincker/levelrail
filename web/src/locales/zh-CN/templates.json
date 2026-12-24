@@ -480,5 +480,10 @@
     "nameLabel": "数据库名称",
     "nameHint": "留空则按应用名称命名。",
     "deploy": "使用托管数据库部署"
+  },
+  "installed": {
+    "title": "正在安装 {{name}}",
+    "open": "打开应用",
+    "dismiss": "关闭安装进度"
   }
 }

@@ -109,7 +109,11 @@ function TemplatesPage() {
         onDeployNow={(template) => {
           // Required settings need the form first, not a blind deploy.
           if (template.requires_configuration) {
-            void navigate({ to: '/templates/$id', params: { id: template.id } })
+            void navigate({
+              to: '/templates/$id',
+              params: { id: template.id },
+              hash: 'template-deploy',
+            })
             return
           }
           deployTemplateNow.deploy(template.id)
