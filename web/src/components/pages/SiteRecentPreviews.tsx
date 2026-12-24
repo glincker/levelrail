@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { GlobeGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -13,7 +16,10 @@ const DOT: Record<string, string> = {
 }
 
 /** Latest preview of each branch, with a calm empty line so the column never collapses. */
-export function SiteRecentPreviews({ name }: Readonly<{ name: string }>) {
+export function SiteRecentPreviews({
+  name,
+  onConnectGit,
+}: Readonly<{ name: string; onConnectGit: () => void }>) {
   const { t } = useTranslation('pagesSites')
   const rows = (usePagePreviews(name).data ?? []).slice(0, SHOWN)
   return (
@@ -25,9 +31,17 @@ export function SiteRecentPreviews({ name }: Readonly<{ name: string }>) {
         {t('overview.previews.title')}
       </h2>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t('overview.previews.none')}
-        </p>
+        <EmptyState
+          compact
+          className="flex-wrap py-3"
+          icon={<GlobeGlassIcon className="size-4" />}
+          title={t('overview.previews.none')}
+          action={
+            <Button size="xs" variant="outline" onClick={onConnectGit}>
+              {t('success.chip.git')}
+            </Button>
+          }
+        />
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((p) => (

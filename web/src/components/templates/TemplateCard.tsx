@@ -8,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ResourceBanner } from '@/components/ui/resource-card'
 import { cn } from '@/lib/utils'
 import { formatBytes } from '../../lib/format'
@@ -29,6 +30,8 @@ export interface TemplateCardProps {
   onDeployNow: (template: ServiceTemplateListItem) => void
   deploying: boolean
   isCustom: boolean
+  /** Present while picking several templates for a batch install. */
+  pick?: { checked: boolean; onToggle: (id: string) => void }
 }
 
 function MemoryChip({ bytes }: { bytes: number }) {
@@ -118,6 +121,24 @@ function DeployButton({
           ? t('marketplace.card.deployNeedsSetup')
           : t('marketplace.card.deploy')}
     </Button>
+  )
+}
+
+function PickBox({
+  template,
+  pick,
+}: Pick<TemplateCardProps, 'template' | 'pick'>) {
+  const { t } = useTranslation('templates')
+  if (!pick) return null
+  return (
+    <Checkbox
+      className="shrink-0"
+      checked={pick.checked}
+      aria-label={t('batch.pick', { name: template.name })}
+      onCheckedChange={() => {
+        pick.onToggle(template.id)
+      }}
+    />
   )
 }
 
@@ -214,6 +235,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
   if (compact) {
     return (
       <div className={cn(CARD_SHELL, 'items-center gap-4 px-3 py-2')}>
+        <PickBox template={template} pick={props.pick} />
         <div className="w-64 shrink-0 max-md:w-auto max-md:min-w-0 max-md:flex-1">
           {heading}
         </div>
@@ -248,6 +270,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
     >
       <ResourceBanner seed={template.category} className="h-8" />
       <div className="flex items-start gap-2 px-4">
+        <PickBox template={template} pick={props.pick} />
         <div className="min-w-0 flex-1">{heading}</div>
         <FavoriteButton template={template} />
         {isCustom ? (

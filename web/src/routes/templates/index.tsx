@@ -98,6 +98,8 @@ function TemplatesPage() {
         <TemplateUpgradeFleetCard />
       </Suspense>
       <TemplateMarketplace
+        projectId={projectId}
+        onProjectChange={setProjectId}
         initialFilters={initialFilters}
         onFiltersChange={(state) => {
           void navigate({

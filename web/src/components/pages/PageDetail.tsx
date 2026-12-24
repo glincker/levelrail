@@ -140,6 +140,10 @@ export function PageDetail({
   const [uploading, setUploading] = useState(false)
   const badges = usePageTabBadges(name)
   const fallback = <Skeleton className="h-24 w-full" />
+  const publish = () => {
+    setUploading(true)
+    onTabChange('deployments')
+  }
   return (
     <PageTemplate
       icon={<LayoutTemplateGlassIcon size="1.4em" />}
@@ -157,10 +161,7 @@ export function PageDetail({
       <PageDropTarget name={name}>
         <SiteHero
           name={name}
-          onPublish={() => {
-            setUploading(true)
-            onTabChange('deployments')
-          }}
+          onPublish={publish}
           onDelete={() => setConfirming(true)}
         />
         <Tabs
@@ -204,6 +205,7 @@ export function PageDetail({
                 name={name}
                 onAddRedirect={onAddRedirect}
                 onOpenTab={onTabChange}
+                onPublish={publish}
               />
             </Suspense>
           </TabsContent>

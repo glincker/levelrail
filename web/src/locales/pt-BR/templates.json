@@ -505,5 +505,29 @@
     "title": "Instalando {{name}}",
     "open": "Abrir app",
     "dismiss": "Dispensar o progresso da instalação"
+  },
+  "batch": {
+    "select": "Selecionar vários",
+    "pick": "Selecionar {{name}}",
+    "selected": "Selecionados: {{count}}",
+    "review": "Revisar e instalar",
+    "showProgress": "Ver progresso",
+    "clear": "Limpar seleção",
+    "title": "Instalar vários modelos",
+    "subtitle": "Os modelos são instalados um de cada vez com as configurações padrão.",
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "retry": "Tentar novamente os que falharam",
+    "done": "Concluído",
+    "summary": "{{done}} de {{total}} instalados",
+    "state": {
+      "waiting": "Aguardando",
+      "installing": "Instalando",
+      "done": "Instalado",
+      "failed": "Falhou",
+      "setup": "Precisa de configuração"
+    },
+    "setUp": "Configurar",
+    "open": "Abrir app"
   }
 }

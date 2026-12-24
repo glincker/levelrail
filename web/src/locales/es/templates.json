@@ -495,5 +495,29 @@
     "title": "Instalando {{name}}",
     "open": "Abrir app",
     "dismiss": "Ocultar el progreso de instalación"
+  },
+  "batch": {
+    "select": "Seleccionar varias",
+    "pick": "Seleccionar {{name}}",
+    "selected": "Seleccionadas: {{count}}",
+    "review": "Revisar e instalar",
+    "showProgress": "Ver progreso",
+    "clear": "Borrar selección",
+    "title": "Instalar varias plantillas",
+    "subtitle": "Las plantillas se instalan una por una con su configuración predeterminada.",
+    "install": "Instalar",
+    "installing": "Instalando...",
+    "retry": "Reintentar las fallidas",
+    "done": "Listo",
+    "summary": "Instaladas {{done}} de {{total}}",
+    "state": {
+      "waiting": "En espera",
+      "installing": "Instalando",
+      "done": "Instalada",
+      "failed": "Falló",
+      "setup": "Requiere configuración"
+    },
+    "setUp": "Configurar",
+    "open": "Abrir app"
   }
 }

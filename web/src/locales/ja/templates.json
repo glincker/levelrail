@@ -485,5 +485,29 @@
     "title": "{{name}} をインストール中",
     "open": "アプリを開く",
     "dismiss": "インストールの進行状況を閉じる"
+  },
+  "batch": {
+    "select": "複数選択",
+    "pick": "{{name}} を選択",
+    "selected": "選択中: {{count}}",
+    "review": "確認してインストール",
+    "showProgress": "進捗を表示",
+    "clear": "選択を解除",
+    "title": "複数のテンプレートをインストール",
+    "subtitle": "テンプレートはデフォルト設定で 1 つずつインストールされます。",
+    "install": "インストール",
+    "installing": "インストール中...",
+    "retry": "失敗分を再試行",
+    "done": "完了",
+    "summary": "{{total}} 件中 {{done}} 件をインストール済み",
+    "state": {
+      "waiting": "待機中",
+      "installing": "インストール中",
+      "done": "インストール済み",
+      "failed": "失敗",
+      "setup": "設定が必要"
+    },
+    "setUp": "設定する",
+    "open": "アプリを開く"
   }
 }

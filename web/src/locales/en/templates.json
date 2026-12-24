@@ -495,5 +495,29 @@
     "title": "Installing {{name}}",
     "open": "Open app",
     "dismiss": "Dismiss install progress"
+  },
+  "batch": {
+    "select": "Select several",
+    "pick": "Select {{name}}",
+    "selected": "Selected: {{count}}",
+    "review": "Review and install",
+    "showProgress": "Show progress",
+    "clear": "Clear selection",
+    "title": "Install several templates",
+    "subtitle": "Templates install one at a time with their default settings.",
+    "install": "Install",
+    "installing": "Installing...",
+    "retry": "Retry failed",
+    "done": "Done",
+    "summary": "Installed {{done}} of {{total}}",
+    "state": {
+      "waiting": "Waiting",
+      "installing": "Installing",
+      "done": "Installed",
+      "failed": "Failed",
+      "setup": "Needs setup"
+    },
+    "setUp": "Set up",
+    "open": "Open app"
   }
 }

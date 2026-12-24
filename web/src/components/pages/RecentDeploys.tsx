@@ -1,9 +1,14 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleCheckGlassIcon,
+  CopyGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import {
   Table,
   TableBody,
@@ -92,7 +97,8 @@ function StateCell({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
 export function RecentDeploys({
   name,
   onViewAll,
-}: Readonly<{ name: string; onViewAll: () => void }>) {
+  onPublish,
+}: Readonly<{ name: string; onViewAll: () => void; onPublish: () => void }>) {
   const { t } = useTranslation('pagesSites')
   const navigate = useNavigate()
   const { attempts } = useDeployProgress(name)
@@ -117,7 +123,22 @@ export function RecentDeploys({
         </Button>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('recent.none')}</p>
+        <EmptyState
+          compact
+          className="flex-wrap py-3"
+          icon={<UploadGlassIcon className="size-4" />}
+          title={t('recent.none')}
+          action={
+            <div className="flex flex-wrap gap-1.5">
+              <Button size="xs" onClick={onPublish}>
+                {t('detail.publish')}
+              </Button>
+              <Button size="xs" variant="outline" onClick={onViewAll}>
+                {t('success.chip.git')}
+              </Button>
+            </div>
+          }
+        />
       ) : (
         <Table density="compact">
           <TableHeader>

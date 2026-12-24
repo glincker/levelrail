@@ -99,7 +99,12 @@ vi.mock('../queries/customTemplates', () => ({
 function renderPage() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <TemplateMarketplace onSelect={() => {}} onDeployNow={() => {}} />
+      <TemplateMarketplace
+        onSelect={() => {}}
+        onDeployNow={() => {}}
+        projectId={undefined}
+        onProjectChange={() => {}}
+      />
     </QueryClientProvider>,
   )
 }

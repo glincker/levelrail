@@ -505,5 +505,29 @@
     "title": "Installation de {{name}}",
     "open": "Ouvrir l’application",
     "dismiss": "Masquer la progression de l’installation"
+  },
+  "batch": {
+    "select": "Sélectionner plusieurs",
+    "pick": "Sélectionner {{name}}",
+    "selected": "Sélectionnés : {{count}}",
+    "review": "Vérifier et installer",
+    "showProgress": "Voir la progression",
+    "clear": "Effacer la sélection",
+    "title": "Installer plusieurs modèles",
+    "subtitle": "Les modèles sont installés un par un avec leurs réglages par défaut.",
+    "install": "Installer",
+    "installing": "Installation...",
+    "retry": "Réessayer les échecs",
+    "done": "Terminé",
+    "summary": "{{done}} sur {{total}} installés",
+    "state": {
+      "waiting": "En attente",
+      "installing": "Installation",
+      "done": "Installé",
+      "failed": "Échec",
+      "setup": "Configuration requise"
+    },
+    "setUp": "Configurer",
+    "open": "Ouvrir l'application"
   }
 }

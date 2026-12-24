@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PackageGlassIcon,
@@ -42,6 +50,12 @@ import { TemplateFeaturedStrip } from './templates/TemplateFeaturedStrip'
 import { TemplateGrid } from './templates/TemplateGrid'
 import { TemplateToolbar } from './templates/TemplateToolbar'
 
+const TemplateBatchInstallDialog = lazy(() =>
+  import('./templates/TemplateBatchInstallDialog').then((m) => ({
+    default: m.TemplateBatchInstallDialog,
+  })),
+)
+
 function LoadingGrid() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -61,6 +75,8 @@ export function TemplateMarketplace({
   toolbarExtra,
   initialFilters = EMPTY_FILTER_STATE,
   onFiltersChange,
+  projectId,
+  onProjectChange,
 }: {
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
@@ -71,6 +87,9 @@ export function TemplateMarketplace({
   /** Filter state seeded from the URL so a filtered link can be shared. */
   initialFilters?: TemplateFilterState
   onFiltersChange?: (state: TemplateFilterState) => void
+  /** Project new installs are filed under; shared with the page's picker. */
+  projectId: string | undefined
+  onProjectChange: (projectId: string) => void
 }) {
   const { t } = useTranslation('templates')
   const [search, setSearch] = useState(initialFilters.search)
@@ -90,6 +109,22 @@ export function TemplateMarketplace({
     notify.current?.({ search, category, sort, verifiedOnly, facets, memory })
   }, [search, category, sort, verifiedOnly, facets, memory])
   const [density, setDensity] = useTemplateDensity()
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
+  // Snapshot taken at open time, so a running install ignores later picks.
+  const [batch, setBatch] = useState<ServiceTemplateListItem[] | null>(null)
+  const [batchOpen, setBatchOpen] = useState(false)
+  const togglePick = (id: string) => {
+    setPicked((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+  const stopSelecting = () => {
+    setSelecting(false)
+    setPicked(new Set())
+  }
   const templatesQuery = useServiceTemplates()
 
   const customAsListItems = useCustomTemplateItems()
@@ -247,7 +282,59 @@ export function TemplateMarketplace({
               }) + (starredOnly ? 1 : 0)
             }
             onClear={clearFilters}
+            selecting={selecting}
+            onSelecting={(value) => {
+              if (value) setSelecting(true)
+              else stopSelecting()
+            }}
           />
+          {selecting || batch ? (
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <p role="status" className="text-sm font-medium">
+                {t('batch.selected', { count: picked.size })}
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!batch && picked.size === 0}
+                onClick={() => {
+                  if (!batch) {
+                    setBatch(templates.filter((tpl) => picked.has(tpl.id)))
+                  }
+                  setBatchOpen(true)
+                }}
+              >
+                {batch ? t('batch.showProgress') : t('batch.review')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={picked.size === 0}
+                onClick={() => {
+                  setPicked(new Set())
+                }}
+              >
+                {t('batch.clear')}
+              </Button>
+            </div>
+          ) : null}
+          {batch ? (
+            <Suspense fallback={null}>
+              <TemplateBatchInstallDialog
+                open={batchOpen}
+                templates={batch}
+                projectId={projectId}
+                onProjectChange={onProjectChange}
+                onClose={(phase) => {
+                  setBatchOpen(false)
+                  if (phase === 'running') return
+                  setBatch(null)
+                  if (phase === 'done') stopSelecting()
+                }}
+              />
+            </Suspense>
+          ) : null}
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
           {showFeatured && suggested.length > 0 ? (
             <div className="mb-4 min-w-0">
@@ -319,6 +406,8 @@ export function TemplateMarketplace({
               onDeployNow={onDeployNow}
               deployingId={deployingId}
               customTemplateIds={customTemplateIds}
+              picked={selecting ? picked : undefined}
+              onTogglePick={togglePick}
             />
           )}
         </div>

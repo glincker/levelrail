@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,6 +9,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { EmptyState } from '@/components/ui/empty-state'
 import { ProgressBar } from '@/components/ui/progress-ring'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,6 +22,7 @@ import {
   type TrafficWindow,
 } from '../../queries/pagesSites'
 import { SiteAnalyticsPanel } from './SiteAnalyticsPanel'
+import { SiteShareStep } from './SiteShareStep'
 import { splitCells, STATUS_CELLS, STATUS_CLASSES } from './pageHelpers'
 
 const TrafficSeriesChart = lazy(() => import('./TrafficSeriesChart'))
@@ -145,6 +148,46 @@ function Fold({
   )
 }
 
+/** Charts and lists, shown once the window has at least one request. */
+function TrafficDetail({
+  name,
+  win,
+  traffic: d,
+  brokenSources,
+  onAddRedirect,
+}: Readonly<{
+  name: string
+  win: TrafficWindow
+  traffic: SiteTraffic
+  brokenSources: ReadonlyMap<string, readonly string[]>
+  onAddRedirect?: (path: string) => void
+}>) {
+  const { t } = useTranslation('pagesSites')
+  return (
+    <>
+      {d.series ? (
+        <Suspense fallback={<Skeleton className="h-16 w-full" />}>
+          <TrafficSeriesChart series={d.series} />
+        </Suspense>
+      ) : null}
+      <StatusSplit status={d.status} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TopList
+          title={t('traffic.topPages')}
+          rows={d.top_pages ?? d.top_paths}
+        />
+        <TopList
+          title={t('traffic.brokenLinks')}
+          rows={d.broken_links ?? d.top_404_paths}
+          action={onAddRedirect}
+          sources={brokenSources}
+        />
+      </div>
+      <SiteAnalyticsPanel name={name} range={win} />
+    </>
+  )
+}
+
 export function SiteTrafficCard({
   name,
   onAddRedirect,
@@ -202,25 +245,23 @@ export function SiteTrafficCard({
               value={formatSize(d.bytes_out)}
             />
           </dl>
-          {d.series ? (
-            <Suspense fallback={<Skeleton className="h-16 w-full" />}>
-              <TrafficSeriesChart series={d.series} />
-            </Suspense>
-          ) : null}
-          <StatusSplit status={d.status} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TopList
-              title={t('traffic.topPages')}
-              rows={d.top_pages ?? d.top_paths}
+          {d.requests === 0 ? (
+            <EmptyState
+              compact
+              className="flex-wrap py-3"
+              icon={<GlobeGlassIcon className="size-4" />}
+              title={t('traffic.none')}
+              action={<SiteShareStep name={name} />}
             />
-            <TopList
-              title={t('traffic.brokenLinks')}
-              rows={d.broken_links ?? d.top_404_paths}
-              action={onAddRedirect}
-              sources={brokenSources}
+          ) : (
+            <TrafficDetail
+              name={name}
+              win={win}
+              traffic={d}
+              brokenSources={brokenSources}
+              onAddRedirect={onAddRedirect}
             />
-          </div>
-          <SiteAnalyticsPanel name={name} range={win} />
+          )}
           {d.assets ? (
             <Fold
               summary={t('traffic.assets', {

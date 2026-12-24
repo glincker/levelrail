@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   BadgeCheckGlassIcon,
   LayoutGridGlassIcon,
+  ListChecksGlassIcon,
   ListGlassIcon,
   SearchGlassIcon,
   StarGlassIcon,
@@ -96,6 +97,8 @@ export function TemplateToolbar({
   memoryCounts,
   activeCount,
   onClear,
+  selecting,
+  onSelecting,
 }: {
   search: string
   onSearch: (value: string) => void
@@ -121,6 +124,8 @@ export function TemplateToolbar({
   memoryCounts: Record<MemoryBucket, number>
   activeCount: number
   onClear: () => void
+  selecting: boolean
+  onSelecting: (value: boolean) => void
 }) {
   const { t } = useTranslation('templates')
   return (
@@ -243,6 +248,22 @@ export function TemplateToolbar({
             {t('marketplace.clearAll', { count: activeCount })}
           </button>
         ) : null}
+        <button
+          type="button"
+          aria-pressed={selecting}
+          onClick={() => {
+            onSelecting(!selecting)
+          }}
+          className={cn(
+            'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 pointer-coarse:min-h-10 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            selecting
+              ? 'border-state-accent bg-state-selected text-foreground'
+              : 'border-border text-foreground/70 hover:text-foreground',
+          )}
+        >
+          <ListChecksGlassIcon className="size-5" aria-hidden="true" />
+          {t('batch.select')}
+        </button>
         <div
           role="group"
           aria-label={t('marketplace.density.label')}

@@ -11,10 +11,12 @@ export default function PageOverview({
   name,
   onAddRedirect,
   onOpenTab,
+  onPublish,
 }: Readonly<{
   name: string
   onAddRedirect: (path: string) => void
   onOpenTab: (tab: PageTab) => void
+  onPublish: () => void
 }>) {
   return (
     <div className="space-y-3">
@@ -25,13 +27,17 @@ export default function PageOverview({
           <RecentDeploys
             name={name}
             onViewAll={() => onOpenTab('deployments')}
+            onPublish={onPublish}
           />
           <SiteTrafficCard name={name} onAddRedirect={onAddRedirect} />
         </div>
         <div className="min-w-0 space-y-3">
           <SitePreview name={name} />
           <SiteChecksCard name={name} />
-          <SiteRecentPreviews name={name} />
+          <SiteRecentPreviews
+            name={name}
+            onConnectGit={() => onOpenTab('deployments')}
+          />
         </div>
       </div>
     </div>

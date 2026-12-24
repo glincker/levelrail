@@ -495,5 +495,29 @@
     "title": "{{name}} wird installiert",
     "open": "App öffnen",
     "dismiss": "Installationsfortschritt ausblenden"
+  },
+  "batch": {
+    "select": "Mehrere auswählen",
+    "pick": "{{name}} auswählen",
+    "selected": "Ausgewählt: {{count}}",
+    "review": "Prüfen und installieren",
+    "showProgress": "Fortschritt anzeigen",
+    "clear": "Auswahl aufheben",
+    "title": "Mehrere Vorlagen installieren",
+    "subtitle": "Die Vorlagen werden nacheinander mit ihren Standardeinstellungen installiert.",
+    "install": "Installieren",
+    "installing": "Wird installiert...",
+    "retry": "Fehlgeschlagene wiederholen",
+    "done": "Fertig",
+    "summary": "{{done}} von {{total}} installiert",
+    "state": {
+      "waiting": "Wartet",
+      "installing": "Wird installiert",
+      "done": "Installiert",
+      "failed": "Fehlgeschlagen",
+      "setup": "Einrichtung nötig"
+    },
+    "setUp": "Einrichten",
+    "open": "App öffnen"
   }
 }
