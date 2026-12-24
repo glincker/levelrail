@@ -36,6 +36,7 @@ func (s *Service) upgradeRows(ctx context.Context, rows []store.RuntimeSettingRo
 		}
 	}
 	// A FailClosed setting keeps its bad row so StringChecked can refuse instead of using the default.
+	unusable := map[string]bool{}
 	for key, row := range m {
 		d, known := s.definition(key)
 		if !known || d.FailClosed || savedValueUsable(d, row.Value) {
@@ -45,7 +46,11 @@ func (s *Service) upgradeRows(ctx context.Context, rows []store.RuntimeSettingRo
 			slog.Warn("runtime setting holds a stored value that is out of range, using the default", slog.String("key", key))
 		}
 		delete(m, key)
+		unusable[key] = true
 	}
+	s.mu.Lock()
+	s.unusable = unusable
+	s.mu.Unlock()
 	return m
 }
 

@@ -125,7 +125,9 @@ describe('HostFirewallCard', () => {
       await screen.findByText(commandText('ufw allow 22/tcp')),
     ).toBeInTheDocument()
     expect(calls.filter((c) => c.startsWith('POST'))).toEqual([])
-    expect(calls.filter((c) => c.startsWith('GET'))).toHaveLength(1)
+    expect(calls.filter((c) => c === 'GET /api/v1/firewall/host')).toHaveLength(
+      1,
+    )
 
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     await waitFor(() =>

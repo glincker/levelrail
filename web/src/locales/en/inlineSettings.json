@@ -8,7 +8,15 @@
   "titles": {
     "disk": "disk space limits",
     "logs": "log budgets",
-    "localBackups": "local backup limits"
+    "localBackups": "local backup limits",
+    "sshPorts": "SSH ports",
+    "geoip": "the GeoIP database",
+    "bots": "the bot list",
+    "secretReveal": "secret reveal",
+    "advisories": "the advisory feed",
+    "exportPrivate": "private network exports",
+    "importPrivate": "private network imports",
+    "trustedProxies": "trusted proxies"
   },
   "mesh": {
     "off": "Servers cannot reach each other privately, so an app cannot use a database on another server.",
@@ -39,5 +47,8 @@
     "run": "Preview now",
     "running": "Checking...",
     "result": "{{size}} could be freed"
+  },
+  "trustedProxies": {
+    "managed": "Kept as a live setting. Use Change to edit the list."
   }
 }

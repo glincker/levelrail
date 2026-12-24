@@ -81,9 +81,9 @@ type revealOptions struct {
 // authorizeReveal decides whether r may read real values for app under
 // action. It writes the refusal itself and fails closed on any doubt.
 func (rt *Router) authorizeReveal(w http.ResponseWriter, r *http.Request, app, action string, proof *stepUpProof, opts revealOptions) (envAuditActor, bool) {
-	policy, _ := revealPolicy()
+	policy, _ := rt.revealPolicy(r.Context())
 	if policy == revealPolicyDisabled && !opts.ignorePolicy {
-		writeCodedError(w, http.StatusForbidden, errCodeRevealDisabled, "secret values are write-only on this control plane (APP_SECRET_REVEAL=disabled)")
+		writeCodedError(w, http.StatusForbidden, errCodeRevealDisabled, "secret values are write-only on this control plane (setting auth.secret_reveal, APP_SECRET_REVEAL=disabled)")
 		return envAuditActor{}, false
 	}
 	settings, ok := rt.envSettingsFor(r.Context(), app)

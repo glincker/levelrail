@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { HelpLink } from '@/components/HelpLink'
 import { formatRelativeTime } from '../../lib/relativeTime'
 import {
@@ -22,6 +23,10 @@ import {
   type AdvisoryMatch,
 } from '../../queries/securityCenter'
 
+const FEED_KEYS = [
+  'security.advisory_feed',
+  'security.advisory_feed_pubkey',
+] as const
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low', 'other'] as const
 type Bucket = (typeof SEVERITY_ORDER)[number]
 
@@ -52,6 +57,7 @@ type Outcome = { kind: 'done' | 'pending'; app: string }
 
 export function AdvisoriesPanel() {
   const { t } = useTranslation('advisories')
+  const { t: ti } = useTranslation('inlineSettings')
   const query = useQuery(advisoriesQueryOptions())
   const refresh = useAdvisoryRefresh()
   const [target, setTarget] = useState<AdvisoryMatch | null>(null)
@@ -89,6 +95,11 @@ export function AdvisoriesPanel() {
         <p className="text-xs text-muted-foreground">
           {t('offHint')} <code className="font-mono">APP_ADVISORY_FEED</code>
         </p>
+        <RuntimeSettingsButton
+          title={ti('titles.advisories')}
+          settingKeys={FEED_KEYS}
+          onClosed={() => void query.refetch()}
+        />
       </EmptyState>
     )
   }

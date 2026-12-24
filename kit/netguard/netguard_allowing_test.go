@@ -19,6 +19,11 @@ func TestControlAllowing(t *testing.T) {
 		{"shared notify override still allows", "", "true", "10.0.0.5:80", false},
 		{"public always passes", "", "", "93.184.216.34:443", false},
 		{"metadata ip blocked by default", "", "", "169.254.169.254:80", true},
+		{"metadata ip blocked with the override", "true", "true", "169.254.169.254:80", true},
+		{"zoned link-local blocked with the override", "true", "", "[fe80::1%eth0]:80", true},
+		{"v6 metadata blocked with the override", "true", "", "[fd00:ec2::254]:80", true},
+		{"tunneled metadata blocked with the override", "true", "", "[64:ff9b::a9fe:a9fe]:80", true},
+		{"mesh address allowed with the override", "true", "", "100.64.0.9:80", false},
 		{"false value does not allow", "false", "false", "127.0.0.1:80", true},
 	}
 	for _, tt := range tests {

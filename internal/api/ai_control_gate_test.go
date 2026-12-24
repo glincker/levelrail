@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -339,5 +340,22 @@ func TestAgentSafetySettingWrite_Auth(t *testing.T) {
 		if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+key) || !agentSafetySettingWrite(http.MethodDelete, runtimeSettingsPath+key) {
 			t.Errorf("agents must not write %s", key)
 		}
+	}
+}
+
+func TestAgentSafetySettingWrite_EdgeAndNetworkKeys(t *testing.T) {
+	for _, key := range []string{
+		runtimesettings.KeyIngressTrustedProxies, runtimesettings.KeyIngressTrustedProxyPreset, runtimesettings.KeyIngressGeoIPDatabase,
+		runtimesettings.KeyIngressBotAgents, runtimesettings.KeyFirewallSSHPorts, runtimesettings.KeyAdvisoryFeed, runtimesettings.KeyAdvisoryFeedKey,
+		runtimesettings.KeyExportAllowPrivate, runtimesettings.KeyImportAllowPrivate, runtimesettings.KeyImportAllowLoopback, runtimesettings.KeyNotifyAllowPrivate,
+	} {
+		for _, m := range []string{http.MethodPut, http.MethodDelete} {
+			if !agentSafetySettingWrite(m, runtimeSettingsPath+key) {
+				t.Errorf("an agent may %s %s", m, key)
+			}
+		}
+	}
+	if !agentSafetySettingWrite(http.MethodPost, "/api/v1/fixes/"+trustedProxiesFixID+"/apply") {
+		t.Error("an agent may trust a proxy through the one-click fix")
 	}
 }

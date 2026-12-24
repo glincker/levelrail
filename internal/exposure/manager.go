@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 const (
@@ -62,6 +63,19 @@ type Manager struct {
 	// sshProbe lists the ports sshd listens on; nil means none are detected.
 	sshProbe func(context.Context) []int
 	pend     pendingState
+}
+
+var liveProtected atomic.Pointer[func() []int]
+
+// SetLiveProtected adds ports from a live setting to the ones every Manager was built with.
+func SetLiveProtected(fn func() []int) { liveProtected.Store(&fn) }
+
+func (m *Manager) protectedNow() []int {
+	out := slices.Clone(m.protected)
+	if fn := liveProtected.Load(); fn != nil {
+		out = append(out, (*fn)()...)
+	}
+	return out
 }
 
 // NewManager builds a Manager over the real iptables binary. protected lists
@@ -175,7 +189,7 @@ func (m *Manager) Normalize(r Restriction) (Restriction, error) {
 	if r.Protocol != "tcp" && r.Protocol != "udp" {
 		return r, errors.New("protocol must be tcp or udp")
 	}
-	if slices.Contains(m.protected, r.Port) {
+	if slices.Contains(m.protectedNow(), r.Port) {
 		return r, fmt.Errorf("%w: port %d is used by the control plane, its agents, ingress or SSH", ErrLockout, r.Port)
 	}
 	if len(r.Allow) == 0 {

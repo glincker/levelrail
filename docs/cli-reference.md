@@ -2589,7 +2589,7 @@ levelrail-cli settings ingress cloudflare show|set --preset none|cloudflare [--c
 levelrail-cli settings ddns show|enable|disable|status [flags]
 levelrail-cli settings ddns set [--provider generic|duckdns|porkbun|desec|godaddy] [--domains LIST] [--target URL|TOKEN] [flags]
 levelrail-cli settings edge get [flags]
-levelrail-cli settings edge set [--trusted-proxies LIST] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]
+levelrail-cli settings edge set [--trusted-proxies LIST] [--confirm-weakening] [--max-body SIZE] [--max-header SIZE] [--read-header-timeout DUR] [--idle-timeout DUR] [flags]
 levelrail-cli settings edge fix [flags]
 levelrail-cli settings dashboard-url get [flags]
 levelrail-cli settings dashboard-url set --url URL [--accept-passkey-reset] [flags]

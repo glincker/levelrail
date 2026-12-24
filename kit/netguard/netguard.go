@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -89,6 +90,22 @@ func IsBlocked(addr netip.Addr) bool {
 	return false
 }
 
+// NeverAllowed reports whether addr is a link-local or cloud metadata address, which no
+// opt-in unlocks, also when it is tunneled in a NAT64 or 6to4 address.
+func NeverAllowed(addr netip.Addr) bool {
+	addr = addr.Unmap().WithZone("")
+	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || slices.Contains(metadataAddrs, addr) {
+		return true
+	}
+	embedded, ok := embeddedIPv4(addr)
+	return ok && NeverAllowed(embedded)
+}
+
+// Refused reports whether addr must not be reached, given whether private networks are allowed.
+func Refused(addr netip.Addr, allowPrivate bool) bool {
+	return NeverAllowed(addr) || (!allowPrivate && IsBlocked(addr))
+}
+
 // embeddedIPv4 extracts the IPv4 address a NAT64 or 6to4 address
 // tunnels to, since those reach the embedded address, not a public one.
 func embeddedIPv4(addr netip.Addr) (netip.Addr, bool) {
@@ -114,14 +131,9 @@ func control(_, address string, _ syscall.RawConn) error {
 }
 
 // controlAllowing is control with a caller-chosen set of opt-in env vars:
-// any one of them being true lets the dial through.
+// any one of them being true lets the dial through, except to a NeverAllowed address.
 func controlAllowing(allowEnvs ...string) func(address string) error {
 	return func(address string) error {
-		for _, name := range allowEnvs {
-			if Allowed(name) {
-				return nil
-			}
-		}
 		host, _, err := net.SplitHostPort(address)
 		if err != nil {
 			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
@@ -129,6 +141,12 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 		ip, err := netip.ParseAddr(host)
 		if err != nil {
 			return fmt.Errorf("netguard: parse dial address %q: %w", address, err)
+		}
+		if NeverAllowed(ip) {
+			return fmt.Errorf("%w: %s", ErrBlockedAddress, ip)
+		}
+		if slices.ContainsFunc(allowEnvs, Allowed) {
+			return nil
 		}
 		if IsBlocked(ip) {
 			if len(allowEnvs) == 0 {
@@ -184,10 +202,13 @@ func ValidateURL(ctx context.Context, raw string) error {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
 		return ErrInvalidURL
 	}
+	host := strings.ToLower(u.Hostname())
+	if ip, perr := netip.ParseAddr(host); perr == nil && NeverAllowed(ip) {
+		return fmt.Errorf("%w: %s", ErrBlockedAddress, host)
+	}
 	if AllowPrivate() {
 		return nil
 	}
-	host := strings.ToLower(u.Hostname())
 	blocked := fmt.Errorf("%w: %s (set %s=true on the control plane to allow internal destinations)", ErrBlockedAddress, host, AllowPrivateEnv)
 	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
 		return blocked

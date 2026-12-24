@@ -8,7 +8,15 @@
   "titles": {
     "disk": "Speicherplatzgrenzen",
     "logs": "Log-Budgets",
-    "localBackups": "Grenzen für lokale Backups"
+    "localBackups": "Grenzen für lokale Backups",
+    "sshPorts": "SSH-Ports",
+    "geoip": "GeoIP-Datenbank",
+    "bots": "Bot-Liste",
+    "secretReveal": "Anzeige von Geheimnissen",
+    "advisories": "Feed für Sicherheitshinweise",
+    "exportPrivate": "Exporte in private Netzwerke",
+    "importPrivate": "Importe aus privaten Netzwerken",
+    "trustedProxies": "vertrauenswürdige Proxys"
   },
   "mesh": {
     "off": "Server erreichen einander nicht privat, daher kann eine App keine Datenbank auf einem anderen Server nutzen.",
@@ -39,5 +47,8 @@
     "run": "Jetzt prüfen",
     "running": "Wird geprüft...",
     "result": "{{size}} könnten freigegeben werden"
+  },
+  "trustedProxies": {
+    "managed": "Wird als Live-Einstellung geführt. Über Ändern lässt sich die Liste bearbeiten."
   }
 }

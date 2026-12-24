@@ -8,7 +8,15 @@
   "titles": {
     "disk": "磁盘空间限制",
     "logs": "日志预算",
-    "localBackups": "本地备份限制"
+    "localBackups": "本地备份限制",
+    "sshPorts": "SSH 端口",
+    "geoip": "GeoIP 数据库",
+    "bots": "机器人列表",
+    "secretReveal": "密钥查看",
+    "advisories": "安全公告源",
+    "exportPrivate": "导出到私有网络",
+    "importPrivate": "从私有网络导入",
+    "trustedProxies": "受信任的代理"
   },
   "mesh": {
     "off": "服务器之间无法私下通信，因此应用无法使用另一台服务器上的数据库。",
@@ -39,5 +47,8 @@
     "run": "立即预览",
     "running": "正在检查...",
     "result": "可释放 {{size}}"
+  },
+  "trustedProxies": {
+    "managed": "作为实时设置保存。使用“更改”编辑此列表。"
   }
 }

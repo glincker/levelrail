@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/advisoryfeed"
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -27,6 +29,39 @@ func advisoryService() *advisoryfeed.Service {
 		advisorySvc = advisoryfeed.New(advisoryfeed.ConfigFromEnv(os.Getenv), nil)
 	})
 	return advisorySvc
+}
+
+// savedAdvisory is the service for a feed saved in the settings, rebuilt only when its config changes.
+var savedAdvisory struct {
+	mu  sync.Mutex
+	cfg advisoryfeed.Config
+	svc *advisoryfeed.Service
+}
+
+// advisories returns the live feed: saved values over the environment, else the environment one.
+func (rt *Router) advisories(ctx context.Context) *advisoryfeed.Service {
+	feed, feedSaved, err := rt.runtimeSettings.Saved(ctx, runtimesettings.KeyAdvisoryFeed)
+	key, keySaved, kerr := rt.runtimeSettings.Saved(ctx, runtimesettings.KeyAdvisoryFeedKey)
+	if err = errors.Join(err, kerr); err != nil {
+		rt.logger.Warn("api: advisory feed settings unreadable", slog.String("error", err.Error()))
+		return advisoryfeed.Unavailable(errors.New("the advisory feed settings could not be read"))
+	}
+	if !feedSaved && !keySaved {
+		return advisoryService()
+	}
+	cfg := advisoryfeed.ConfigFromEnv(os.Getenv)
+	if feedSaved {
+		cfg.Source = feed
+	}
+	if keySaved {
+		cfg.PubKey = key
+	}
+	savedAdvisory.mu.Lock()
+	defer savedAdvisory.mu.Unlock()
+	if savedAdvisory.svc == nil || savedAdvisory.cfg != cfg {
+		savedAdvisory.cfg, savedAdvisory.svc = cfg, advisoryfeed.New(cfg, nil)
+	}
+	return savedAdvisory.svc
 }
 
 type advisoryResource struct {
@@ -73,7 +108,7 @@ func (rt *Router) servingDigest(ctx context.Context, s store.DesiredService) str
 }
 
 func (rt *Router) advisoryReport(r *http.Request) (advisoryResource, error) {
-	svc := advisoryService()
+	svc := rt.advisories(r.Context())
 	if !svc.Enabled() {
 		return advisoryResource{Snapshot: advisoryfeed.Snapshot{Entries: []advisoryfeed.Entry{}}, Matches: []advisoryfeed.Match{}}, nil
 	}
@@ -103,7 +138,7 @@ func (rt *Router) handleSecurityAdvisories(w http.ResponseWriter, r *http.Reques
 // advisoryAttentionItems is one grouped item, so a feed with many matches
 // stays a single line with the per-app detail in params.
 func (rt *Router) advisoryAttentionItems(r *http.Request, abilities []string) []attention.Item {
-	if !advisoryService().Enabled() || !hasAbility(abilities, AbilityRead) {
+	if !rt.advisories(r.Context()).Enabled() || !hasAbility(abilities, AbilityRead) {
 		return nil
 	}
 	res, err := rt.advisoryReport(r)
@@ -150,7 +185,7 @@ func advisoryItem(res advisoryResource) attention.Item {
 
 // AdvisoryHits lists running image matches at or above minSeverity for the alert engine; it is empty with no feed configured.
 func (rt *Router) AdvisoryHits(ctx context.Context, minSeverity string) ([]alerting.AdvisoryHit, error) {
-	svc := advisoryService()
+	svc := rt.advisories(ctx)
 	if !svc.Enabled() {
 		return nil, nil
 	}

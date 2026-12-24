@@ -102,7 +102,7 @@ func (rt *Router) hostFirewallRequiredFor(ctx context.Context, rows []hostFirewa
 			out = append(out, p)
 		}
 	}
-	for _, p := range rt.hostFirewallSSHPorts {
+	for _, p := range rt.firewallSSHPorts(ctx) {
 		add(hostFirewallPort{Port: p, Protocol: "tcp"})
 	}
 	ports := slices.Clone(rt.firewallRequiredPorts)

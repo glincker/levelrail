@@ -8,7 +8,15 @@
   "titles": {
     "disk": "limites de espaço em disco",
     "logs": "orçamentos de logs",
-    "localBackups": "limites de backups locais"
+    "localBackups": "limites de backups locais",
+    "sshPorts": "portas SSH",
+    "geoip": "banco de dados GeoIP",
+    "bots": "lista de bots",
+    "secretReveal": "exibição de segredos",
+    "advisories": "feed de avisos de segurança",
+    "exportPrivate": "exportações para redes privadas",
+    "importPrivate": "importações de redes privadas",
+    "trustedProxies": "proxies confiáveis"
   },
   "mesh": {
     "off": "Os servidores não se comunicam em privado, então um app não pode usar um banco de dados em outro servidor.",
@@ -39,5 +47,8 @@
     "run": "Pré-visualizar agora",
     "running": "Verificando...",
     "result": "{{size}} podem ser liberados"
+  },
+  "trustedProxies": {
+    "managed": "Mantido como configuração ao vivo. Use Alterar para editar a lista."
   }
 }

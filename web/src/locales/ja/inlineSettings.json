@@ -8,7 +8,15 @@
   "titles": {
     "disk": "ディスク容量の上限",
     "logs": "ログ予算",
-    "localBackups": "ローカルバックアップの上限"
+    "localBackups": "ローカルバックアップの上限",
+    "sshPorts": "SSH ポート",
+    "geoip": "GeoIP データベース",
+    "bots": "ボットリスト",
+    "secretReveal": "シークレットの表示",
+    "advisories": "セキュリティ勧告フィード",
+    "exportPrivate": "プライベートネットワークへのエクスポート",
+    "importPrivate": "プライベートネットワークからのインポート",
+    "trustedProxies": "信頼するプロキシ"
   },
   "mesh": {
     "off": "サーバー同士がプライベートに通信できないため、アプリは別のサーバーのデータベースを使えません。",
@@ -39,5 +47,8 @@
     "run": "今すぐプレビュー",
     "running": "確認中...",
     "result": "{{size}} を解放できます"
+  },
+  "trustedProxies": {
+    "managed": "ライブ設定として管理されています。「変更」からリストを編集できます。"
   }
 }

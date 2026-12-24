@@ -99,11 +99,8 @@ func dropStoredHeaders(req, first *http.Request, userAgent string) {
 }
 
 func guardControl(_, address string, _ syscall.RawConn) error {
-	if netguard.AllowPrivate() {
-		return nil
-	}
 	ap, err := netip.ParseAddrPort(address)
-	if err != nil || netguard.IsBlocked(ap.Addr()) {
+	if err != nil || netguard.Refused(ap.Addr(), netguard.AllowPrivate()) {
 		return netguard.ErrBlockedAddress
 	}
 	return nil
@@ -265,18 +262,15 @@ func classify(err error) string {
 
 // ValidateTarget refuses, at configuration time, a target every probe would refuse.
 func ValidateTarget(ctx context.Context, m Monitor) error {
-	if netguard.AllowPrivate() {
-		return nil
-	}
 	if m.Kind == KindHTTP {
 		if err := netguard.ValidateURL(ctx, m.Spec.URL); err != nil {
 			return fmt.Errorf("%w: url target refused: %s", ErrInvalid, err.Error())
 		}
 		return nil
 	}
-	h := strings.ToLower(m.Spec.Host)
+	h, private := strings.ToLower(m.Spec.Host), netguard.AllowPrivate()
 	// KindTLS shares the host check with tcp.
-	if addr, err := netip.ParseAddr(h); err == nil && netguard.IsBlocked(addr) || h == "localhost" {
+	if addr, err := netip.ParseAddr(h); err == nil && netguard.Refused(addr, private) || h == "localhost" && !private {
 		return fmt.Errorf("%w: host is an internal address", ErrInvalid)
 	}
 	return nil

@@ -255,6 +255,11 @@ func parseTrustedProxies(raw string) ([]string, error) {
 // way the edge does, so the API reads the entries Caddy is given.
 func ParseTrustedProxyList(raw string) ([]string, error) { return parseTrustedProxies(raw) }
 
+// ExpandTrustedProxies is ParseTrustedProxyList for entries that are already split.
+func ExpandTrustedProxies(entries []string) ([]string, error) {
+	return parseTrustedProxies(strings.Join(entries, ","))
+}
+
 // TrustedProxiesConfig is Caddy's static trusted_proxies source.
 type TrustedProxiesConfig struct {
 	Source string   `json:"source"`

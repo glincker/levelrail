@@ -316,4 +316,4 @@ func (m *Manager) ReadListeners(ctx context.Context) []Listener {
 }
 
 // Protected returns the ports restrictions may never touch.
-func (m *Manager) Protected() []int { return slices.Clone(m.protected) }
+func (m *Manager) Protected() []int { return m.protectedNow() }

@@ -101,7 +101,7 @@ levelrail-cli apps env export web                      # sensitive keys written 
 | `disabled` | values are write-only forever; the dashboard explains why |
 | `allow` | no step-up for holders of `read:sensitive`; for single admin labs only |
 
-An unknown value turns reveal off and the doctor reports it. `allow` raises a warning in `levelrail-cli doctor` (`secret_reveal_policy`) and a high severity row in the [Security center](/security-center) (`secret_reveal_allow`).
+An unknown value turns reveal off and the doctor reports it. Moving the live setting to a weaker mode, also by resetting it, needs a signed-in person who confirms with a password, code or passkey; an API token cannot do it. `allow` raises a warning in `levelrail-cli doctor` (`secret_reveal_policy`) and a high severity row in the [Security center](/security-center) (`secret_reveal_allow`).
 
 An app owner can also make one app's secrets write-only from **Protection** on the Environment tab (`PUT /api/v1/apps/{name}/env/settings` with `{"secrets_write_only": true}`). That blocks every reveal and full export for the app. Turning it back off needs a step-up.
 

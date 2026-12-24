@@ -89,6 +89,7 @@ type edgeOverrideStore interface {
 // effectiveHardening layers the current dashboard settings over the boot
 // policy each pass, so a saved change applies without a restart.
 func (e ingressEdge) effectiveHardening(ctx context.Context, db edgeOverrideStore, logger *slog.Logger, rs *runtimesettings.Service) *ingressdriver.Hardening {
+	api.PublishEdgeSettings(ctx, rs)
 	h := e.layeredHardening(ctx, db, logger)
 	if h != nil && rs != nil {
 		h.MaxBodyBytes = ingressBodyCap(ctx, rs, h.MaxBodyBytes)
@@ -98,11 +99,24 @@ func (e ingressEdge) effectiveHardening(ctx context.Context, db edgeOverrideStor
 		h.TLSCipherProfile = rs.String(ctx, runtimesettings.KeyIngressTLSCipherProfile)
 		h.UnmatchedMode = rs.String(ctx, runtimesettings.KeyIngressUnmatchedMode)
 		h.UnmatchedRedirectURL = rs.String(ctx, runtimesettings.KeyIngressUnmatchedRedirectURL)
+	}
+	trusted, saved, err := api.SavedTrustedProxies(ctx, rs)
+	if err != nil {
+		logger.Warn("saved trusted proxies are unreadable, trusting none", slog.String("error", err.Error()))
+		trusted, saved = []string{}, true
+	}
+	if h == nil {
+		// Without hardening only a saved list replaces the env one; nil restores the env fallback.
+		api.SetResolvedTrustedProxies(trusted)
+		return nil
+	}
+	if saved {
+		h.TrustedProxies = trusted
+	}
+	if rs != nil && err == nil {
 		h = withTrustedProxyPreset(h, rs.TrustedProxyPreset(ctx), cloudflareips.Default().CIDRs())
 	}
-	if h != nil {
-		api.SetResolvedTrustedProxies(h.TrustedProxies)
-	}
+	api.SetResolvedTrustedProxies(h.TrustedProxies)
 	return h
 }
 

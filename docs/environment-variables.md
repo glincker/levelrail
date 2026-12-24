@@ -91,6 +91,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AUTH_RECOVERY_EMAIL_VERIFIED_DAYS` | [`auth.recovery_email_verified_days`](/runtime-settings-security#auth) | `30` |
 | `APP_AUTH_RECOVERY_NUDGE` | [`auth.recovery_nudge`](/runtime-settings-security#auth) | `true` |
 | `APP_AUTH_RECOVERY_NUDGE_DAYS` | [`auth.recovery_nudge_days`](/runtime-settings-security#auth) | `7` |
+| `APP_SECRET_REVEAL` | [`auth.secret_reveal`](/runtime-settings-security#auth) | `step_up` |
 | `APP_AUTH_SIGN_IN_LINK_PER_HOUR` | [`auth.sign_in_link_per_hour`](/runtime-settings-security#auth) | `10` |
 | `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` | [`auth.sign_in_link_ttl_seconds`](/runtime-settings-security#auth) | `120` |
 | `APP_BACKUP_SFTP_ALLOW_PRIVATE_NETWORKS` | [`backup.sftp_allow_private_networks`](/runtime-settings-security#backup) | `false` |
@@ -154,6 +155,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_RESERVED_PREFIXES` | [`env.reserved_prefixes`](/runtime-settings-security#env) | `LEVELRAIL_` |
 | `APP_ENV_VALUE_MAX_BYTES` | [`env.value_max_bytes`](/runtime-settings-security#env) | `65536` |
 | `APP_FIREWALL_CONFIRM_WINDOW` | [`firewall.confirm_window`](/runtime-settings-security#firewall) | `60s` |
+| `APP_FIREWALL_SSH_PORTS` | [`firewall.ssh_ports`](/runtime-settings-security#firewall) | `22` |
 | `APP_FIXIT_AUTO_MAX_RECLAIM_GB` | [`fixit.auto_max_reclaim_gb`](/runtime-settings-security#fixit) | `50` |
 | `APP_FIXIT_AUTO_MAX_TARGETS` | [`fixit.auto_max_targets`](/runtime-settings-security#fixit) | `25` |
 | `APP_FIXIT_MAX_PER_HOUR` | [`fixit.max_per_hour`](/runtime-settings-security#fixit) | `0` |
@@ -221,6 +223,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SECRET_SHARE_MAX_TTL_HOURS` | [`secrets.share_max_ttl_hours`](/runtime-settings-security#secrets) | `168` |
 | `APP_VAULT_CACHE_TTL_SECONDS` | [`secrets.vault_cache_ttl_seconds`](/runtime-settings-security#secrets) | `30` |
 | `APP_VAULT_TOKEN_RENEW_PERCENT` | [`secrets.vault_token_renew_percent`](/runtime-settings-security#secrets) | `80` |
+| `APP_ADVISORY_FEED` | [`security.advisory_feed`](/runtime-settings-security#security) | empty |
+| `APP_ADVISORY_FEED_PUBKEY` | [`security.advisory_feed_pubkey`](/runtime-settings-security#security) | empty |
 | `APP_AUDIT_SENSITIVE_READS` | [`security.audit_sensitive_reads`](/runtime-settings-security#security) | `true` |
 | `APP_BIND_ALLOWED_ROOTS` | [`security.bind_allowed_roots`](/runtime-settings-security#security) | empty |
 | `APP_BIND_BLOCK_CREDENTIAL_DIRS` | [`security.bind_block_credential_dirs`](/runtime-settings-security#security) | `true` |
@@ -407,6 +411,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_INGRESS_DIAGNOSTIC_SHOW_STATE` | [`ingress.diagnostic_show_state`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_DNS01_ALL_HOSTS` | [`ingress.dns01_all_hosts`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_FALLBACK_CERTS` | [`ingress.fallback_certs`](/runtime-settings-networking#ingress) | `eager` |
+| `APP_GEOIP_DB` | [`ingress.geoip_database`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_ISSUE_FOR_WILDCARD_DNS_HOSTS` | [`ingress.issue_for_wildcard_dns_hosts`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_LAN_ADDRESS` | [`ingress.lan_address`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_LAN_DOMAIN` | [`ingress.lan_domain`](/runtime-settings-networking#ingress) | empty |
@@ -416,6 +421,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_INGRESS_STABLE_SLEEP_ROUTES` | [`ingress.stable_sleep_routes`](/runtime-settings-networking#ingress) | `false` |
 | `APP_INGRESS_TLS_CIPHER_PROFILE` | [`ingress.tls_cipher_profile`](/runtime-settings-networking#ingress) | `modern` |
 | `APP_INGRESS_TLS_MIN_VERSION` | [`ingress.tls_min_version`](/runtime-settings-networking#ingress) | `1.2` |
+| `APP_INGRESS_TRUSTED_PROXIES` | [`ingress.trusted_proxies`](/runtime-settings-networking#ingress) | empty |
 | `APP_INGRESS_TRUSTED_PROXY_PRESET` | [`ingress.trusted_proxy_preset`](/runtime-settings-networking#ingress) | `none` |
 | `APP_INGRESS_UNMATCHED_MODE` | [`ingress.unmatched_mode`](/runtime-settings-networking#ingress) | `diagnostic` |
 | `APP_INGRESS_UNMATCHED_REDIRECT_URL` | [`ingress.unmatched_redirect_url`](/runtime-settings-networking#ingress) | empty |

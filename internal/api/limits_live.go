@@ -19,6 +19,7 @@ func (rt *Router) attachLiveLimits() {
 	}
 	rt.attachGuardSources()
 	rt.attachPrivateNetworkSource()
+	rt.attachSSHPortSource()
 	if rt.apiRateLimit != nil {
 		rt.limitSource(rt.apiRateLimit.reads, runtimesettings.KeyAPIRateLimitRead)
 		rt.limitSource(rt.apiRateLimit.writes, runtimesettings.KeyAPIRateLimitWrite)

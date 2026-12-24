@@ -32,6 +32,7 @@ import { HelpLink } from '../HelpLink'
 import { BoundEnvSection } from './BoundEnvSection'
 import { AddVariableRow } from './AddVariableRow'
 import { EnvEditorToolbar } from './EnvEditorToolbar'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import { EnvPolicyNotice } from './EnvPolicyNotice'
 import { EnvRowList } from './EnvRowList'
 import { ENV_ROW_GRID, EnvVarRow } from './EnvVarRow'
@@ -58,6 +59,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
 
 // A name filter only helps once the list no longer fits on a screen.
+const REVEAL_KEYS = ['auth.secret_reveal'] as const
+
 const FILTER_AFTER = 8
 
 function download(name: string, text: string, json: boolean) {
@@ -89,6 +92,7 @@ export function EnvironmentEditor({
   const { t } = useTranslation('envEditor')
   const { t: tc } = useTranslation('envContract')
   const state = useEnvEditorState(app)
+  const { t: ti } = useTranslation('inlineSettings')
   const settings = useEnvSettings(app.name)
   const revealed = useRevealedValues()
   const updateSettings = useUpdateEnvSettings(app.name)
@@ -389,6 +393,13 @@ export function EnvironmentEditor({
           {drop.over ? t('drop.release') : t('drop.hint')}
         </p>
         <EnvPolicyNotice settings={policy} />
+        <div className="flex justify-end">
+          <RuntimeSettingsButton
+            title={ti('titles.secretReveal')}
+            settingKeys={REVEAL_KEYS}
+            onClosed={() => void settings.refetch()}
+          />
+        </div>
         {retypeBlocked ? (
           <p role="status" className="text-sm text-warning">
             {t('value.retypeBlocked', { keys: state.retypeKeys.join(', ') })}

@@ -8,7 +8,15 @@
   "titles": {
     "disk": "limites d'espace disque",
     "logs": "budgets de journaux",
-    "localBackups": "limites des sauvegardes locales"
+    "localBackups": "limites des sauvegardes locales",
+    "sshPorts": "ports SSH",
+    "geoip": "base de données GeoIP",
+    "bots": "liste de bots",
+    "secretReveal": "affichage des secrets",
+    "advisories": "flux d'avis de sécurité",
+    "exportPrivate": "exports vers des réseaux privés",
+    "importPrivate": "imports depuis des réseaux privés",
+    "trustedProxies": "proxys de confiance"
   },
   "mesh": {
     "off": "Les serveurs ne communiquent pas en privé, une app ne peut donc pas utiliser une base de données d'un autre serveur.",
@@ -39,5 +47,8 @@
     "run": "Prévisualiser",
     "running": "Vérification...",
     "result": "{{size}} pourraient être libérés"
+  },
+  "trustedProxies": {
+    "managed": "Géré comme un réglage en direct. Utilisez Modifier pour changer la liste."
   }
 }

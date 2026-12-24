@@ -51,6 +51,8 @@ type EdgeSettingsUpdate struct {
 	MaxBodyBytes      *int64 `json:"max_body_bytes"`
 	ReadHeaderTimeout *int64 `json:"read_header_timeout_secs"`
 	IdleTimeout       *int64 `json:"idle_timeout_secs"`
+	// ConfirmWeakening is needed when TrustedProxies gains an entry.
+	ConfirmWeakening bool `json:"confirm_weakening,omitempty"`
 }
 
 // AppIngressLimits is GET/PUT /api/v1/apps/{name}/ingress-limits.

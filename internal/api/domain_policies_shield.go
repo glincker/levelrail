@@ -54,7 +54,7 @@ func (rt *Router) handleShieldBotList(w http.ResponseWriter, _ *http.Request) {
 		rt.internalError(w, "api: shield bot list failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, shieldBotListResource{Agents: list, Custom: l.ShieldBotListFile != ""})
+	writeJSON(w, http.StatusOK, shieldBotListResource{Agents: list, Custom: l.ShieldBotListFile != "" || trafficpolicy.BotAgentsSaved()})
 }
 
 func (rt *Router) loadShield(r *http.Request, domain string) (trafficpolicy.Shield, bool, error) {

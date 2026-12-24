@@ -15,7 +15,6 @@ import (
 	"github.com/glincker/levelrail/internal/auditanchor"
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/exposure"
-	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -120,7 +119,7 @@ const envPostureStrict = "APP_SECURITY_POSTURE_STRICT"
 
 func (rt *Router) collectPosture(ctx context.Context, now time.Time) postureInput {
 	in := postureInput{Now: now, NewDeviceApproval: rt.newDeviceApproval, Anomalies: rt.sec.failures.recent(now)}
-	if policy, valid := revealPolicy(); valid && policy == revealPolicyAllow {
+	if policy, valid := rt.revealPolicy(ctx); valid && policy == revealPolicyAllow {
 		in.SecretRevealAllow = true
 	}
 	in.Policy, _, _ = rt.effectiveSecurityPolicy(ctx)
@@ -427,7 +426,7 @@ func (rt *Router) collectPostureShield(ctx context.Context, in *postureInput) {
 	hidden := false
 	if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil &&
 		(s.TLSTerminatedUpstream || s.DNSProxied) &&
-		strings.TrimSpace(rt.domainPolicy.env(ingress.EnvTrustedProxies)) == "" && !rt.edgeTrustedProxiesSet(ctx) {
+		!rt.trustedProxiesActive(ctx) {
 		hidden = true
 	}
 	if hidden {

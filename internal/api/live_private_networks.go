@@ -25,7 +25,10 @@ func (rt *Router) attachPrivateNetworkSource() {
 		if !ok {
 			return false, false
 		}
-		v, saved := rs.Saved(context.Background(), key)
+		v, saved, err := rs.Saved(context.Background(), key)
+		if err != nil {
+			return false, true
+		}
 		return v == "true", saved
 	})
 }

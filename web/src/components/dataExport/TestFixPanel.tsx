@@ -4,6 +4,7 @@ import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { RuntimeSettingsButton } from '../settingsKit/RuntimeSettingsButton'
 import type {
   DataExportDestination,
   DataExportFix,
@@ -18,6 +19,7 @@ const FIX_KEYS = {
   private_blocked: 'fix.private_blocked',
 } as const satisfies Record<DataExportFix, string>
 
+const PRIVATE_KEYS = ['networking.export_allow_private'] as const
 const TLS_KINDS = ['audit_splunk', 'audit_syslog', 'audit_otlp']
 const TOKEN_KINDS = ['audit_splunk']
 
@@ -38,6 +40,7 @@ export function TestFixPanel({
   onRetest: () => void
 }) {
   const { t } = useTranslation('dataExport')
+  const { t: ti } = useTranslation('inlineSettings')
   const [token, setToken] = useState('')
   const canTrust = fix === 'tls_error' && TLS_KINDS.includes(destination.kind)
   const canReplaceToken =
@@ -97,6 +100,12 @@ export function TestFixPanel({
             >
               {saving ? t('fix.saving') : t('fix.trustCert')}
             </Button>
+          ) : null}
+          {fix === 'private_blocked' ? (
+            <RuntimeSettingsButton
+              title={ti('titles.exportPrivate')}
+              settingKeys={PRIVATE_KEYS}
+            />
           ) : null}
           {!canTrust && !canReplaceToken ? (
             <Button size="sm" variant="outline" onClick={onRetest}>

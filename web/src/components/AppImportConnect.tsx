@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { AppImportSSHConnect } from './AppImportSSHConnect'
+import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import { MigrationSourceTest } from './MigrationSourceTest'
 import {
   useConnectAppImportSession,
@@ -17,6 +18,10 @@ import type { WizardSource } from '../lib/migrateSources'
 import { Summary } from '@/components/ui/summary'
 
 type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh' | 'dokku-ssh'
+const PRIVATE_KEYS = [
+  'networking.import_allow_private',
+  'networking.import_allow_loopback',
+] as const
 const API_PLATFORMS = ['coolify', 'dokploy', 'caprover'] as const
 type ApiPlatform = (typeof API_PLATFORMS)[number]
 
@@ -56,6 +61,7 @@ interface Props {
 
 export function AppImportConnect({ reconnect, source, onCreated }: Props) {
   const { t } = useTranslation('migration')
+  const { t: ti } = useTranslation('inlineSettings')
   const create = useCreateAppImportSession()
   const connect = useConnectAppImportSession()
   const [url, setUrl] = useState(reconnect?.url ?? '')
@@ -312,6 +318,12 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
             <p className="text-xs text-muted-foreground">
               {t('appImport.connect.networkHelp')}
             </p>
+            {priv || loopback ? (
+              <RuntimeSettingsButton
+                title={ti('titles.importPrivate')}
+                settingKeys={PRIVATE_KEYS}
+              />
+            ) : null}
           </div>
         </details>
       )}

@@ -183,6 +183,7 @@ auth.recovery_codes_warn_below
 auth.recovery_email_verified_days
 auth.recovery_nudge
 auth.recovery_nudge_days
+auth.secret_reveal
 auth.sign_in_link_per_hour
 auth.sign_in_link_ttl_seconds
 auth.sso_auto_redirect
@@ -821,6 +822,7 @@ events.docker_max_per_second
 events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window
+firewall.ssh_ports
 fixit.auto_max_reclaim_gb
 fixit.auto_max_targets
 fixit.max_per_hour
@@ -958,6 +960,7 @@ ingress.cloudflare_ips_refresh
 ingress.cloudflare_ips_timeout
 ingress.dns01_all_hosts
 ingress.fallback_certs
+ingress.geoip_database
 ingress.internal_suffixes
 ingress.issue_for_wildcard_dns_hosts
 ingress.lan_address
@@ -965,9 +968,11 @@ ingress.lan_domain
 ingress.max_body_bytes
 ingress.max_requests_per_ip
 ingress.proxy_cert_wait
+ingress.shield_bot_agents
 ingress.stable_sleep_routes
 ingress.tls_cipher_profile
 ingress.tls_min_version
+ingress.trusted_proxies
 ingress.trusted_proxy_preset
 ingress.unmatched_mode
 ingress.unmatched_redirect_url
@@ -1431,6 +1436,8 @@ secrets.rotation_pause
 secrets.share_max_ttl_hours
 secrets.vault_cache_ttl_seconds
 secrets.vault_token_renew_percent
+security.advisory_feed
+security.advisory_feed_pubkey
 security.audit_sensitive_reads
 security.bind_allowed_roots
 security.bind_block_credential_dirs

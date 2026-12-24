@@ -10,14 +10,15 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/envredact"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // Secret reveal policies (APP_SECRET_REVEAL).
 const (
-	revealPolicyStepUp   = "step_up"
-	revealPolicyDisabled = "disabled"
-	revealPolicyAllow    = "allow"
+	revealPolicyStepUp   = runtimesettings.SecretRevealStepUp
+	revealPolicyDisabled = runtimesettings.SecretRevealDisabled
+	revealPolicyAllow    = runtimesettings.SecretRevealAllow
 
 	envSecretReveal       = "APP_SECRET_REVEAL"        //nolint:gosec // an env var name, not a credential
 	envSecretRevealTokens = "APP_SECRET_REVEAL_TOKENS" //nolint:gosec // an env var name, not a credential
@@ -53,16 +54,33 @@ func (rt *Router) attachEnvProtection(s Store) {
 	rt.envProtect.limiter = newLoginLimiter()
 }
 
-// revealPolicy reads APP_SECRET_REVEAL. An unrecognized value fails closed.
-func revealPolicy() (policy string, valid bool) {
-	v := strings.ToLower(strings.TrimSpace(os.Getenv(envSecretReveal)))
-	switch v {
-	case "", revealPolicyStepUp, "step-up", "stepup":
-		return revealPolicyStepUp, true
-	case revealPolicyDisabled, revealPolicyAllow:
-		return v, true
+// revealPolicy is the live auth.secret_reveal setting, seeded by APP_SECRET_REVEAL. An invalid or
+// unreadable value fails closed.
+func (rt *Router) revealPolicy(ctx context.Context) (policy string, valid bool) {
+	svc := rt.runtimeSettings
+	if svc == nil {
+		svc = runtimesettings.New(nil, os.LookupEnv)
 	}
-	return revealPolicyDisabled, false
+	v, err := svc.StringChecked(ctx, runtimesettings.KeySecretReveal)
+	if err != nil {
+		return revealPolicyDisabled, false
+	}
+	return v, true
+}
+
+// secretRevealStepUpApp scopes the manage step-up that unlocks weakening the reveal setting.
+const secretRevealStepUpApp = "secret-reveal-setting"
+
+// secretRevealWeakeningProven lets only a signed-in person with a fresh step-up weaken auth.secret_reveal:
+// a stolen token or an open session must not turn every stored secret readable.
+func (rt *Router) secretRevealWeakeningProven(w http.ResponseWriter, r *http.Request, proof *stepUpProof) bool {
+	_, session := rt.currentSessionUserID(r)
+	if _, pinned := rt.currentPinnedSession(r); !session && !pinned {
+		writeCodedError(w, http.StatusForbidden, errCodeStepUpSessionOnly, "weakening secret reveal needs a signed-in person; an API token cannot do it, use the dashboard")
+		return false
+	}
+	_, ok := rt.stepUpOwner(w, r, proof, secretRevealStepUpApp, "weaken secret reveal", "this change")
+	return ok
 }
 
 // tokenRevealAllowed reads APP_SECRET_REVEAL_TOKENS (default off).

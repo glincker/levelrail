@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -30,6 +31,8 @@ const (
 	edgeSourceEnv      = "env"
 	edgeSourceSetting  = "setting"
 	edgeSourceDefault  = "default"
+
+	msgTrustedProxiesSaved = "the trusted proxy list is saved as the setting " + runtimesettings.KeyIngressTrustedProxies + "; change it there"
 )
 
 // IngressEdgeStore is the optional store surface for edge limits; *store.DB satisfies it.
@@ -85,6 +88,8 @@ type edgeSettingsUpdate struct {
 	MaxBodyBytes      *int64 `json:"max_body_bytes"`
 	ReadHeaderTimeout *int64 `json:"read_header_timeout_secs"`
 	IdleTimeout       *int64 `json:"idle_timeout_secs"`
+	// ConfirmWeakening is needed when trusted_proxies gains an entry.
+	ConfirmWeakening bool `json:"confirm_weakening,omitempty"`
 }
 
 type appIngressLimitsResource struct {
@@ -179,8 +184,8 @@ func (rt *Router) edgeResource(r *http.Request, st IngressEdgeStore) (edgeSettin
 	eff := func(env string, v int64, set bool) edgeLimitValue {
 		return edgeLimitValue{Value: v, Source: edgeSource(env, getenv, set)}
 	}
-	trustedEnv := strings.TrimSpace(getenv(ingress.EnvTrustedProxies))
-	active := trustedEnv != "" || strings.TrimSpace(s.TrustedProxies) != ""
+	active := rt.trustedProxiesActive(r.Context())
+	trustedSaved := rt.trustedProxiesSaved(r.Context())
 	det := detectUpstreamProxy(r)
 	rt.observeUpstreamProxy(r.Context(), det)
 	res := edgeSettingsResource{
@@ -210,6 +215,9 @@ func (rt *Router) edgeResource(r *http.Request, st IngressEdgeStore) (edgeSettin
 			"idle_timeout_secs":        ingress.EnvSet(getenv, ingress.EnvIdleTimeout),
 		},
 	}
+	if trustedSaved {
+		res.TrustedProxiesSource, res.EnvLocked["trusted_proxies"] = edgeSourceSetting, true
+	}
 	res.NeedsTrustedProxies = det.Proxy != proxyKindNone && !active
 	return res, nil
 }
@@ -238,6 +246,26 @@ func (rt *Router) handleGetIngressEdge(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
+// refuseEdgeTrustedProxies holds this older route to the rules of the ingress.trusted_proxies setting.
+func (rt *Router) refuseEdgeTrustedProxies(w http.ResponseWriter, r *http.Request, cur string, req edgeSettingsUpdate) bool {
+	if rt.trustedProxiesSaved(r.Context()) {
+		writeError(w, http.StatusConflict, msgTrustedProxiesSaved)
+		return true
+	}
+	if err := runtimesettings.CheckTrustedProxies(req.TrustedProxies); err != nil {
+		writeError(w, http.StatusBadRequest, "trusted_proxies must list IP addresses, CIDR ranges or private_ranges: "+err.Error())
+		return true
+	}
+	if !req.ConfirmWeakening && runtimesettings.TrustedProxiesWiden(cur, req.TrustedProxies) {
+		writeJSON(w, http.StatusBadRequest, runtimeSettingError{
+			Error: "this change trusts more proxies to name the visitor address; send confirm_weakening: true to proceed",
+			Code:  errCodeConfirmRequired, Field: "confirm_weakening",
+		})
+		return true
+	}
+	return false
+}
+
 func (rt *Router) handlePutIngressEdge(w http.ResponseWriter, r *http.Request) {
 	st := rt.edgeStore()
 	if st == nil {
@@ -250,11 +278,15 @@ func (rt *Router) handlePutIngressEdge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.TrustedProxies = strings.TrimSpace(req.TrustedProxies)
-	if req.TrustedProxies != "" {
-		if err := ingress.ValidateTrustedProxies(req.TrustedProxies); err != nil {
-			writeError(w, http.StatusBadRequest, "trusted_proxies must list IP addresses, CIDR ranges or private_ranges")
-			return
-		}
+	settingWriteMu.Lock()
+	defer settingWriteMu.Unlock()
+	cur, err := st.GetIngressEdgeSettings(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: update ingress edge settings: load", err)
+		return
+	}
+	if req.TrustedProxies != cur.TrustedProxies && rt.refuseEdgeTrustedProxies(w, r, cur.TrustedProxies, req) {
+		return
 	}
 	for _, msg := range []string{
 		validateEdgeLimit("max_header_bytes", req.MaxHeaderBytes, maxEdgeHeaderBytes),
@@ -267,7 +299,7 @@ func (rt *Router) handlePutIngressEdge(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	err := st.UpdateIngressEdgeSettings(r.Context(), store.IngressEdgeSettings{
+	err = st.UpdateIngressEdgeSettings(r.Context(), store.IngressEdgeSettings{
 		TrustedProxies: req.TrustedProxies, MaxHeaderBytes: req.MaxHeaderBytes, MaxBodyBytes: req.MaxBodyBytes,
 		ReadHeaderTimeoutSecs: req.ReadHeaderTimeout, IdleTimeoutSecs: req.IdleTimeout,
 	})
@@ -294,6 +326,10 @@ func (rt *Router) handleApplyDetectedProxy(w http.ResponseWriter, r *http.Reques
 	}
 	if ingress.EnvSet(rt.domainPolicy.env, ingress.EnvTrustedProxies) {
 		writeError(w, http.StatusConflict, "the trusted proxy list is set by an environment variable and cannot be changed here")
+		return
+	}
+	if rt.trustedProxiesSaved(r.Context()) {
+		writeError(w, http.StatusConflict, msgTrustedProxiesSaved)
 		return
 	}
 	det := detectUpstreamProxy(r)

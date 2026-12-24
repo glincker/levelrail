@@ -4,10 +4,12 @@ import { Badge } from '@/components/ui/badge'
 import { DataListRow } from '@/components/ui/data-list-row'
 import { SectionCard } from '@/components/ui/section-card'
 import { CodeBlock } from '@/components/ui/code-block'
+import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import { HostFirewallToggle } from './HostFirewallToggle'
 import { useHostFirewall } from '../queries/hostFirewall'
 import type { HostFirewallPublishedPort } from '../types/hostFirewall'
 
+const SSH_KEYS = ['firewall.ssh_ports'] as const
 const LOOPBACK_BINDS = new Set(['127.0.0.1', '::1', 'localhost'])
 
 function portState(
@@ -33,7 +35,8 @@ function portState(
 
 export function HostFirewallCard() {
   const { t } = useTranslation('settings')
-  const { data } = useHostFirewall()
+  const { t: ti } = useTranslation('inlineSettings')
+  const { data, refetch } = useHostFirewall()
   if (!data) return null
   const managed = data.managed ?? data.installed
   const backend = data.backend ?? (data.installed ? 'ufw' : 'none')
@@ -113,9 +116,16 @@ export function HostFirewallCard() {
           </div>
         ) : null}
         {managed ? (
-          <p className="text-xs text-muted-foreground">
-            {t('hostFirewall.sshNote')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              {t('hostFirewall.sshNote')}
+            </p>
+            <RuntimeSettingsButton
+              title={ti('titles.sshPorts')}
+              settingKeys={SSH_KEYS}
+              onClosed={() => void refetch()}
+            />
+          </div>
         ) : null}
         {managed ? <HostFirewallToggle /> : null}
       </div>

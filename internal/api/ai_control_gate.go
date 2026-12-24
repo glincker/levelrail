@@ -99,6 +99,9 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/server-links/{id}/confirm",
 		"PUT /api/v1/server-links/{id}/grants",
 		"POST /api/v1/server-links/{id}/resume",
+		"PUT /api/v1/settings/ingress/edge",
+		"POST /api/v1/settings/ingress/edge/trusted-proxies/apply-detected",
+		"PUT /api/v1/settings/ingress/cloudflare",
 		"POST /api/v1/security/emergency-unlock",
 		"PUT /api/v1/security/policy",
 		"PUT /api/v1/security/session-policies/{team_id}",
@@ -120,13 +123,21 @@ var (
 	agentResourcePath = regexp.MustCompile(`^/api/v[12]/(apps|databases)/([^/]+)(/|$)`)
 	// Runtime keys that govern agents, nodes or this gate; agents may read but never write them.
 	agentSafetySettingPrefixes = []string{
-		"ai_control.",                      // AI control mode and agent scopes
-		"auth.",                            // sign-in, session and second factor policy
-		"agent.",                           // agent.fence_required feeds the node agent fence
-		"nodes.",                           // node agent updates, patching and scale-in
-		"policy.",                          // deploy policy knobs, including the trusted image signers
-		"linking.",                         // whether other servers can link to this one, and how
-		"networking.lan_open_",             // temporary network openings, including the one without a subnet limit
+		"ai_control.",               // AI control mode and agent scopes
+		"auth.",                     // sign-in, session and second factor policy
+		"agent.",                    // agent.fence_required feeds the node agent fence
+		"nodes.",                    // node agent updates, patching and scale-in
+		"policy.",                   // deploy policy knobs, including the trusted image signers
+		"linking.",                  // whether other servers can link to this one, and how
+		"networking.lan_open_",      // temporary network openings, including the one without a subnet limit
+		"ingress.trusted_prox",      // who may name the visitor address, list and preset
+		"ingress.geoip_database",    // source of the country rules
+		"ingress.shield_bot_agents", // the bot list of every shielded domain
+		"firewall.",                 // ports the host firewall keeps open
+		"security.",                 // the advisory feed and the key that signs it
+		"networking.export_allow_",  // private network opt-ins of outbound requests
+		"networking.import_allow_",
+		"networking.notify_allow_",
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
 		// Opt-ins that let backups and SSH host key scans reach private addresses.
 		"backup.sftp_allow_private_networks",
@@ -135,10 +146,17 @@ var (
 	}
 )
 
-const runtimeSettingsPath = "/api/v1/settings/runtime/"
+const (
+	runtimeSettingsPath = "/api/v1/settings/runtime/"
+	// The one-click fix writes the same list as the edge routes agents are refused on.
+	trustedProxiesFixPath = "/api/v1/fixes/" + trustedProxiesFixID + "/apply"
+)
 
 // agentSafetySettingWrite reports a write to a safety runtime key, or an apply of pending changes.
 func agentSafetySettingWrite(method, path string) bool {
+	if method == http.MethodPost && path == trustedProxiesFixPath {
+		return true
+	}
 	key, ok := strings.CutPrefix(path, runtimeSettingsPath)
 	if !ok || key == "" {
 		return false

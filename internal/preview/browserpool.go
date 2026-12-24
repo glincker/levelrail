@@ -165,7 +165,7 @@ func (m *Manager) publicTarget(ctx context.Context, base, path string) (string, 
 	host := strings.ToLower(u.Hostname())
 	full := strings.TrimRight(u.Scheme+"://"+u.Host, "/") + path
 	if ip, perr := netip.ParseAddr(host); perr == nil {
-		if netguard.IsBlocked(ip) && !netguard.AllowPrivate() {
+		if netguard.Refused(ip, netguard.AllowPrivate()) {
 			return "", nil, fmt.Errorf("%w: %s", netguard.ErrBlockedAddress, host)
 		}
 		return full, nil, nil
@@ -178,7 +178,7 @@ func (m *Manager) publicTarget(ctx context.Context, base, path string) (string, 
 	}
 	var pick netip.Addr
 	for _, a := range addrs {
-		if netguard.IsBlocked(a) && !netguard.AllowPrivate() {
+		if netguard.Refused(a, netguard.AllowPrivate()) {
 			return "", nil, fmt.Errorf("%w: %s", netguard.ErrBlockedAddress, host)
 		}
 		if !pick.IsValid() || (a.Is4() && !pick.Is4()) {

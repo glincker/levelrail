@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 272 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 276 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -85,6 +85,7 @@ description: The 272 runtime settings in the Security area, with defaults, range
 | `auth.recovery_email_verified_days` | `30` | Days a successful test email counts as proof that recovery email works, from 1 to 365. After that the dashboard asks for a new test. | int; value must be between 1 and 365; seed `APP_AUTH_RECOVERY_EMAIL_VERIFIED_DAYS` |
 | `auth.recovery_nudge` | `true` | Show the at risk banner and post one inbox reminder to an admin whose account recovery paths are missing or untested. | bool; any valid bool; seed `APP_AUTH_RECOVERY_NUDGE` |
 | `auth.recovery_nudge_days` | `7` | Days between two inbox reminders about account recovery for the same admin, from 1 to 90. | int; value must be between 1 and 90; seed `APP_AUTH_RECOVERY_NUDGE_DAYS` |
+| `auth.secret_reveal` | `step_up` | How a stored secret value can be read back. step_up asks for a password, code or passkey first, disabled makes values write-only, and allow shows them to anyone holding read:sensitive without a confirmation. An invalid value counts as disabled. The current mode is shown on each app's environment page. Weakening it asks for confirmation. | string; one of disabled, step_up, allow; seed `APP_SECRET_REVEAL` |
 | `auth.sign_in_link_per_hour` | `10` | How many one-time sign-in links one account may make from the command line in an hour, from 1 to 100. | int; value must be between 1 and 100; seed `APP_AUTH_SIGN_IN_LINK_PER_HOUR` |
 | `auth.sign_in_link_ttl_seconds` | `120` | Seconds a one-time sign-in link made from the command line stays usable, from 30 to 600. Applies to links made after the change. | int; value must be between 30 and 600; seed `APP_AUTH_SIGN_IN_LINK_TTL_SECONDS` |
 | `auth.sso_auto_redirect` | `false` | When exactly one single sign-on provider is enabled, the sign-in page goes straight to it. Open the sign-in page with ?password=1 to use the password form instead, so a broken provider can never lock admins out. Off by default. | bool; any valid bool |
@@ -258,6 +259,7 @@ description: The 272 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `firewall.confirm_window` | `60s` | How long a port restriction applied from the dashboard or CLI stays before it is rolled back unless someone confirms it, from 10s to 10m. The next restriction uses a changed value. | duration; value must be a duration between 10s and 10m0s; seed `APP_FIREWALL_CONFIRM_WINDOW` |
+| `firewall.ssh_ports` | `22` | TCP ports SSH listens on, which the host firewall switch keeps open and no app or restriction may take. Add the new port before you move SSH, and remove the old one after. Every change asks for confirmation, because a wrong port can lock you out. An active firewall gets the new ports the next time it is turned on. Weakening it asks for confirmation. | string_list; list at least one SSH port, or the firewall could lock you out; colon separated list; seed `APP_FIREWALL_SSH_PORTS` |
 
 ## fixit
 
@@ -425,6 +427,8 @@ description: The 272 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `security.advisory_feed` | empty | An https URL or an absolute file path on the server with the advisory feed that running images are checked against. Empty turns advisories off. The next check uses a changed value. Weakening it asks for confirmation. | string; must be an https URL, or an absolute file path without .. parts; seed `APP_ADVISORY_FEED` |
+| `security.advisory_feed_pubkey` | empty | Base64 ed25519 public key that must have signed the advisory feed. With a key set, a feed with a missing or wrong signature is refused. Empty accepts an unsigned feed and marks it as unsigned. Weakening it asks for confirmation. | string; must be a base64 ed25519 public key of 32 bytes; seed `APP_ADVISORY_FEED_PUBKEY` |
 | `security.audit_sensitive_reads` | `true` | Record an audit entry when logs, env exports and other sensitive data are read. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_AUDIT_SENSITIVE_READS` |
 | `security.bind_allowed_roots` | empty | When not empty, bind mounts must sit inside one of these directories. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_BIND_ALLOWED_ROOTS` |
 | `security.bind_block_credential_dirs` | `true` | Refuse bind mounts of .ssh, .aws, .kube and similar credential directories. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_BIND_BLOCK_CREDENTIAL_DIRS` |

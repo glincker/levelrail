@@ -5,12 +5,16 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const testFeed = `{"version":1,"entries":[
@@ -87,5 +91,20 @@ func TestRemoteFeedWithoutKeyFailsClosed(t *testing.T) {
 	s := New(Config{Source: srv.URL, MaxBytes: 1 << 20, Refresh: time.Hour}, nil).Snapshot(context.Background())
 	if len(s.Entries) != 0 || s.Error == "" || s.Signature != SigInvalid {
 		t.Fatalf("remote feed without a key must be rejected: %+v", s)
+	}
+}
+
+func TestFeedClientRefusesInternalAndPlainRedirects(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(testFeed)) }))
+	defer srv.Close()
+	t.Setenv(netguard.AllowPrivateEnv, "")
+	if _, err := New(Config{Source: srv.URL, MaxBytes: 1 << 20}, nil).read(t.Context(), srv.URL); !errors.Is(err, netguard.ErrBlockedAddress) {
+		t.Errorf("internal feed = %v, want ErrBlockedAddress", err)
+	}
+	t.Setenv(netguard.AllowPrivateEnv, "true")
+	hop := httptest.NewServer(http.RedirectHandler(srv.URL, http.StatusFound))
+	defer hop.Close()
+	if _, err := New(Config{Source: hop.URL, MaxBytes: 1 << 20}, nil).read(t.Context(), hop.URL); err == nil || !strings.Contains(err.Error(), "not https") {
+		t.Errorf("redirect to http = %v, want a refusal", err)
 	}
 }
