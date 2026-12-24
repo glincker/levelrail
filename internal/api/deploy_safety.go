@@ -312,8 +312,8 @@ func (rt *Router) ownedHandlers(in map[string]deploy.ReleaseHandler) map[string]
 	return in
 }
 
-// replayGitDeploy re-runs a held or queued webhook deploy from its saved request.
-func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.HeldRequest) error {
+// replayGitDeploy re-runs a held or queued webhook deploy from its saved request. attemptID is that held or queued row.
+func (rt *Router) replayGitDeploy(ctx context.Context, attemptID, name string, req deploy.HeldRequest) error {
 	gs, err := rt.gitSources.GetGitSource(ctx, name)
 	if err != nil {
 		return fmt.Errorf("load git source: %w", err)
@@ -332,6 +332,11 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 	} else {
 		order = rt.nextOrder(ctx, name, req.CommitSHA, req.Before, req.CommitAt)
 	}
+	if attemptID != "" && order != nil {
+		rt.recordAttemptSequence(ctx, attemptID, order.Sequence)
+	}
+	// A released hold builds under its own row, so boot recovery needs this one marked when the deploy is done.
+	ctx = withReplayAttempt(ctx, attemptID)
 	status, msg := rt.deployFromGitSource(ctx, name, *gs, req.CheckoutRef, req.CommitLabel, order)
 	if status >= http.StatusBadRequest {
 		return errors.New(strings.TrimSpace(msg))
@@ -429,10 +434,10 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
 				ctx = withAdoptedAttempt(ctx, a.ID)
 			}
-			return rt.replayGitDeploy(ctx, a.ServiceName, req)
+			return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, req)
 		},
 		deploy.HeldKindPush: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
-			return rt.replayGitPush(ctx, a.ServiceName, req)
+			return rt.replayGitPush(ctx, a, req)
 		},
 		// Older versions parked a queued build as held after a restart. It may have deployed already, so it is never rerun.
 		deploy.HeldKindBuild: func(context.Context, store.DeployAttempt, deploy.HeldRequest) error {

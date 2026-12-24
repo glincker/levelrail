@@ -44,6 +44,7 @@
     "buildHooks": "Hooks de build",
     "buildCache": "Cache de build",
     "buildRunner": "Exécuteur de build",
+    "registryLogin": "Identifiants du registre",
     "port": "Port",
     "strategy": "Stratégie de déploiement",
     "rolloutPolicy": "Politique de rollout",

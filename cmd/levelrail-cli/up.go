@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -117,6 +119,9 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	existing, exists, err := lookupApp(ctx, client, inf.Flags.name)
 	if err != nil && !dryRun {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("look up app %q: %w", inf.Flags.name, err))
+	}
+	if exists {
+		inf.keepCurrentPort(existing.Port)
 	}
 	result := upResult{App: inf.Flags.name, Created: !exists, Domain: inf.Domain, DryRun: dryRun, Plan: inf.upCommands(prog, exists)}
 	if !jsonOut {
@@ -381,25 +386,44 @@ func executeUp(ctx context.Context, client *Client, prog string, inf upInference
 	return nil
 }
 
+// keepCurrentPort shows and keeps the app's own port unless --port was given, so a detected one never reverts a dashboard edit.
+func (inf *upInference) keepCurrentPort(port int) {
+	if inf.Static || port <= 0 || inf.Sources["port"] == srcFlag {
+		return
+	}
+	inf.Flags.port, inf.Sources["port"] = port, srcCurrent
+}
+
 func updateExistingApp(ctx context.Context, client *Client, app appResource, plan createPlan, inf upInference, say func(string, ...any)) error {
-	changed := false
+	var changed []string
+	if p := inf.Flags.port; inf.Sources["port"] == srcFlag && p != app.Port {
+		changed = append(changed, fmt.Sprintf("port %d to %d", app.Port, p))
+		app.Port = p
+	}
 	if r := plan.CreateBody.Replicas; r > 0 && r != app.Replicas {
-		app.Replicas, changed = r, true
+		app.Replicas, changed = r, append(changed, "replicas")
 	}
 	if s := plan.CreateBody.Strategy; s != "" && s != app.Strategy {
-		app.Strategy, changed = s, true
+		app.Strategy, changed = s, append(changed, "strategy")
 	}
 	if res := inf.Resources; res != nil && !reflect.DeepEqual(res, app.Resources) {
-		app.Resources, changed = res, true
+		app.Resources, changed = res, append(changed, "resources")
 	}
-	if !changed {
+	if len(changed) > 0 {
+		if _, err := client.UpdateApp(ctx, app.Name, app); err != nil {
+			return fmt.Errorf("update app %q: %w", app.Name, err)
+		}
+		say("updated app %q: %s", app.Name, strings.Join(changed, ", "))
+	}
+	for _, key := range slices.Sorted(maps.Keys(inf.Flags.secrets)) {
+		if err := client.SetSecret(ctx, app.Name, key, inf.Flags.secrets[key], false); err != nil {
+			return fmt.Errorf("set secret %s on app %q, no build was started: %w", key, app.Name, err)
+		}
+		say("set secret %s on %q", key, app.Name)
+	}
+	if len(changed) == 0 && len(inf.Flags.secrets) == 0 {
 		say("app %q already exists, settings unchanged", app.Name)
-		return nil
 	}
-	if _, err := client.UpdateApp(ctx, app.Name, app); err != nil {
-		return fmt.Errorf("update app %q: %w", app.Name, err)
-	}
-	say("updated app %q", app.Name)
 	return nil
 }
 
@@ -485,6 +509,8 @@ of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref, --secret or
 --no-wait is given). --dry-run prints that line and uploads nothing; --no-upload
 refuses the upload and asks for a git remote or --repo.
 Running it again updates the same app and rebuilds; nothing is duplicated.
+A given --port or --secret is applied to the existing app before the build;
+without --port the app keeps its current port.
 Every value is printed with where it came from. Precedence: flag, app
 spec, detection, default.
 

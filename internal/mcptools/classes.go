@@ -340,6 +340,7 @@ var toolTable = map[string]Meta{
 	"unbind_storage_bucket":                 {clsD, "storage", 0},
 	"presign_bucket_object":                 {clsR, "storage", sens},
 	"list_database_links":                   {clsR, "databases", 0},
+	"create_database":                       {clsM, "databases", 0},
 	"link_database_app":                     {clsM, "databases", 0},
 	"get_build_cache":                       {clsR, "logs", 0},
 	"get_janitor":                           {clsR, "system", 0},

@@ -261,6 +261,12 @@
   "verified_at",
   "verified_ok"
  ],
+ "create_database": [
+  "engine",
+  "name",
+  "provision_state",
+  "version"
+ ],
  "create_database_backup": [
   "error",
   "finished_at",

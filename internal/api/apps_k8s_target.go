@@ -136,6 +136,9 @@ func k8sTargetDeployRequest(req appResource, namespace string) (k8sDeployRequest
 	if len(req.Secrets) > 0 || len(req.SecretEnv) > 0 || len(req.VaultEnv) > 0 || len(req.DatabaseEnv) > 0 {
 		return k8sDeployRequest{}, "cluster apps take plain env values only; secret and vault references are not supported yet"
 	}
+	if req.RegistryCredential != "" {
+		return k8sDeployRequest{}, "cluster apps do not use a registry login yet; configure image pull access on the cluster"
+	}
 	if len(req.Domains) > 1 {
 		return k8sDeployRequest{}, "a cluster app takes at most one domain"
 	}

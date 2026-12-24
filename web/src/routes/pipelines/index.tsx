@@ -42,7 +42,7 @@ const ScopedRunSheet = lazy(
 )
 
 // run (and project for a project pipeline) deep-links one scoped run.
-interface PipelinesSearch extends Filters {
+type PipelinesSearch = Filters & {
   run?: string
   project?: string
 }
@@ -79,7 +79,10 @@ function PipelinesPage() {
   const showRun = (next: typeof openRun) => {
     setOpenRun(next)
     if (linked.run) {
-      void navigate({ to: '/pipelines', search: parseOverviewFilters(linked) })
+      void navigate({
+        to: '/pipelines',
+        search: parseOverviewFilters({ ...linked }),
+      })
     }
   }
   const projects = useQuery(projectListQueryOptions()).data ?? []

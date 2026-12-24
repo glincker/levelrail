@@ -382,6 +382,18 @@ func (db *DB) SetDeployAttemptSequence(ctx context.Context, id string, seq int64
 	return nil
 }
 
+// SetDeployAttemptReplayDone marks a held or queued attempt whose replay returned with nothing left to write. The mark
+// lives in the held request, so it goes with it; a row without one has nothing to replay and is left alone.
+func (db *DB) SetDeployAttemptReplayDone(ctx context.Context, id string) error {
+	if _, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET held_request = json_set(held_request, '$.replay_done', json('true'))
+		WHERE id = ? AND json_valid(held_request)
+	`, id); err != nil {
+		return fmt.Errorf("store: mark replay of deploy attempt %q done: %w", id, err)
+	}
+	return nil
+}
+
 // SetDeployAttemptReason records why an attempt was held, superseded or
 // allowed through a freeze.
 func (db *DB) SetDeployAttemptReason(ctx context.Context, id, reason string) error {

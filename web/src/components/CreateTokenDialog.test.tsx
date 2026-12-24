@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateTokenDialog } from './CreateTokenDialog'
+import accessEn from '../locales/en/access.json'
 import settingsEn from '../locales/en/settings.json'
 import connectSetupEn from '../locales/en/connectSetup.json'
 import networksEn from '../locales/en/tokenNetworks.json'
@@ -14,13 +15,14 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'tokenNetworks', 'connectSetup'],
+  ns: ['settings', 'tokenNetworks', 'connectSetup', 'access'],
   defaultNS: 'settings',
   resources: {
     en: {
       settings: settingsEn,
       tokenNetworks: networksEn,
       connectSetup: connectSetupEn,
+      access: accessEn,
     },
   },
   interpolation: { escapeValue: false },
@@ -99,7 +101,12 @@ describe('CreateTokenDialog', () => {
     expect(screen.getByText('Token created')).toBeInTheDocument()
     expect(screen.getByText('levelrail_sk_abc123')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /copy/i }))
+    // The sample command below has its own copy button, so use the token's row.
+    const tokenRow = screen
+      .getByText('levelrail_sk_abc123')
+      .closest('pre')?.parentElement
+    if (!tokenRow) throw new Error('token row not found')
+    await user.click(within(tokenRow).getByRole('button', { name: /copy/i }))
     expect(writeText).toHaveBeenCalledWith('levelrail_sk_abc123')
 
     await user.click(screen.getByRole('button', { name: 'Done' }))

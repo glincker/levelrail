@@ -160,6 +160,18 @@
     "cancel": "取消",
     "stopApp": "停止应用"
   },
+  "registryLogin": {
+    "title": "镜像仓库登录",
+    "label": "拉取镜像时使用",
+    "none": "无 (匿名拉取)",
+    "hint": "下次拉取镜像时将用于 {{host}}。",
+    "unlisted": "无法加载已保存的登录。",
+    "empty": "尚未保存任何镜像仓库登录。",
+    "manage": "管理镜像仓库登录",
+    "save": "保存镜像仓库登录",
+    "saving": "正在保存...",
+    "saved": "镜像仓库登录已保存。"
+  },
   "healthEditor": {
     "title": "健康检查",
     "readinessProbe": "就绪探针",

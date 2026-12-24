@@ -43,6 +43,7 @@
     "buildHooks": "Build hooks",
     "buildCache": "Build cache",
     "buildRunner": "Build runner",
+    "registryLogin": "Registry login",
     "port": "Port",
     "strategy": "Deploy strategy",
     "rolloutPolicy": "Rollout policy",

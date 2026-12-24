@@ -51,7 +51,9 @@ describe('UsersCard', () => {
       [accessEn.users.rotate, rotate],
       [accessEn.users.disable, setLogin],
     ] as const) {
-      await userEvent.click(screen.getAllByRole('button', { name: label })[0])
+      await userEvent.click(
+        screen.getAllByRole('button', { name: label })[0] as HTMLElement,
+      )
       expect(mutate).not.toHaveBeenCalled()
       const dialog = await screen.findByRole('alertdialog').catch(() => null)
       const scope = dialog ?? (await screen.findByRole('dialog'))

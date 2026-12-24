@@ -12,6 +12,7 @@ import type {
 import type { CostExploration, CostBudgets } from '../../types/costExplorer'
 import type { CostAnomalies as AnomaliesBody } from '../../queries/costAnomalies'
 import type {
+  PipelineRunRow,
   PipelineRunRowsPage,
   PipelineSummary,
 } from '../../types/pipelineOverview'
@@ -213,6 +214,39 @@ function pipelineSummary(empty: boolean): PipelineSummary {
   }
 }
 
+// Matches the summary counts, and honors the overview filters.
+function pipelineRuns(
+  data: ScenarioData,
+  q: URLSearchParams,
+): PipelineRunRowsPage {
+  const rows = data.apps.slice(0, 7).map((a, i): PipelineRunRow => ({
+    id: `run-${String(i + 1)}`,
+    app: a.name,
+    pipeline: i % 2 ? 'test' : 'deploy',
+    number: 20 - i,
+    status: i === 2 ? 'failed' : 'succeeded',
+    trigger: i % 3 === 0 ? 'manual' : 'push',
+    ref: 'main',
+    short_sha: `a1b2c${String(i)}d`,
+    created_at: new Date(Date.now() - (i + 1) * 3600_000).toISOString(),
+    duration_seconds: 60 + i * 17,
+    approval_pending: false,
+    hold_pending: false,
+    can_decide: false,
+  }))
+  const match = (key: 'app' | 'pipeline' | 'status' | 'trigger', v: string) =>
+    !q.get(key) || q.get(key) === v
+  return {
+    runs: rows.filter(
+      (r) =>
+        match('app', r.app) &&
+        match('pipeline', r.pipeline) &&
+        match('status', r.status) &&
+        match('trigger', r.trigger),
+    ),
+  }
+}
+
 const SSO_SETTINGS: SSOSettings = {
   enforce_sso: false,
   sp_certificate: '',
@@ -263,8 +297,7 @@ export function opsRead(data: ScenarioData, url: URL): unknown {
     case '/pipelines/summary':
       return pipelineSummary(empty)
     case '/pipeline-runs': {
-      const page: PipelineRunRowsPage = { runs: [] }
-      return page
+      return pipelineRuns(data, url.searchParams)
     }
     case '/sso/settings':
       return SSO_SETTINGS

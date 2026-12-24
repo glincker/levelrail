@@ -130,11 +130,11 @@ export function useRevokeInvite() {
 }
 
 export class ReplaceInviteError extends Error {
-  constructor(
-    message: string,
-    readonly revoked: boolean,
-  ) {
+  readonly revoked: boolean
+
+  constructor(message: string, revoked: boolean) {
     super(message)
+    this.revoked = revoked
   }
 }
 

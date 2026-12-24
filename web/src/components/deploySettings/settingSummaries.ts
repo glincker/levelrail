@@ -161,6 +161,11 @@ export function useSettingSummaries(
             port: app.port,
           })
         : summary('warning', t('chips.notSet'), false),
+    registryLogin: app.registry_credential
+      ? summary('info', app.registry_credential, true, {
+          credential: app.registry_credential,
+        })
+      : off(t('chips.none')),
     strategy: summary(
       'accent',
       t('chips.replicas', {

@@ -896,6 +896,7 @@
       "buildCache": "Reutiliza las capas que no cambian entre compilaciones para que las repeticiones terminen antes.",
       "supplyChain": "Analiza cada imagen compilada en busca de vulnerabilidades conocidas y puede bloquear versiones arriesgadas.",
       "secretScan": "Busca credenciales filtradas en tu código fuente antes de publicarlo.",
+      "registryLogin": "Elige el acceso guardado con el que se descarga una imagen privada.",
       "port": "Define el puerto en el que escucha tu aplicación para que el tráfico llegue al lugar correcto.",
       "strategy": "Elige cómo una nueva versión reemplaza a la anterior y cuántas réplicas se ejecutan.",
       "hooks": "Ejecuta un comando, como una migración de base de datos, antes de que arranque una nueva versión.",

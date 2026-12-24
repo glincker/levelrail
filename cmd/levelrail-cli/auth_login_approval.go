@@ -146,6 +146,12 @@ func (c *authSessionClient) awaitApproval(ctx context.Context, prog string, logi
 	return c.pollApproval(ctx, prog, timeout, stderr)
 }
 
+// twoFactorRequiredError stops a password sign-in that still owes a second factor and names the flows that can finish it.
+func twoFactorRequiredError(prog, done string) error {
+	return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
+		"%s, but two-factor authentication is on: use %s auth login --device, or %s auth login --code XXXX-XXXX with a code from the dashboard's \"Connect your CLI\" card", done, prog, prog)}
+}
+
 func wantOpen(mode string, interactive bool, lookupEnv func(string) (string, bool)) bool {
 	switch mode {
 	case "true":
@@ -183,7 +189,7 @@ func (c *authSessionClient) pollApproval(ctx context.Context, prog string, timeo
 			}
 		case "approved":
 			if poll.MFARequired {
-				return loginResponse{}, &apiError{StatusCode: http.StatusUnauthorized, Message: "approved, but two-factor authentication is on: use " + prog + " auth login --device"}
+				return loginResponse{}, twoFactorRequiredError(prog, "approved")
 			}
 			return loginResponse{Username: poll.Username}, nil
 		case "denied":

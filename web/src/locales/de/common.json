@@ -1232,6 +1232,7 @@
       "buildCache": "Verwendet unveränderte Layer zwischen Builds wieder, damit wiederholte Builds schneller fertig sind.",
       "supplyChain": "Prüft jedes gebaute Image auf bekannte Schwachstellen und kann riskante Releases blockieren.",
       "secretScan": "Sucht in Ihrem Quellcode nach geleakten Zugangsdaten, bevor er ausgeliefert wird.",
+      "registryLogin": "Wählt die gespeicherte Registry-Anmeldung, mit der ein privates Image geladen wird.",
       "port": "Legt den Port fest, auf dem Ihre App lauscht, damit der Datenverkehr am richtigen Ziel ankommt.",
       "strategy": "Legt fest, wie ein neues Release das alte ersetzt und wie viele Replikate laufen.",
       "hooks": "Führt einen Befehl aus, etwa eine Datenbankmigration, bevor ein neues Release startet.",

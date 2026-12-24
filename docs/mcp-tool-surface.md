@@ -19,7 +19,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | builds | 5 | 454 |
 | canary | 4 | 440 |
 | dashboards | 2 | 133 |
-| databases | 11 | 743 |
+| databases | 12 | 735 |
 | deploys | 26 | 2945 |
 | diagnostics | 5 | 438 |
 | domains | 14 | 946 |
@@ -56,7 +56,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 88 |
 | templates | 2 | 129 |
 | webhooks | 1 | 124 |
-| **total** | **281** | **25223** |
+| **total** | **282** | **25215** |
 
 ## Default session (progressive disclosure)
 

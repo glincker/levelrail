@@ -40,6 +40,40 @@ import (
 // endpoint's shape in place would silently break all three. A real
 // attempt-history list belongs at its own URL instead.
 
+// recordAttemptSequence stores the trigger order on a row saved before the order was known.
+func (rt *Router) recordAttemptSequence(ctx context.Context, id string, seq int64) {
+	setter, ok := rt.deployAttempts.(interface {
+		SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error
+	})
+	if !ok {
+		return
+	}
+	if err := setter.SetDeployAttemptSequence(ctx, id, seq); err != nil {
+		rt.logger.Warn("api: record deploy sequence failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+	}
+}
+
+type replayAttemptKey struct{}
+
+// withReplayAttempt names the held or queued row a git replay runs for, which may not be the row its build reports on.
+func withReplayAttempt(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, replayAttemptKey{}, id)
+}
+
+// markReplayDone records on a replayed row that its deploy returned with nothing left to write. The row's own deploy
+// order cannot say that: it moves before the rest of the deploy, and ordering siblings would refuse their own deploys.
+func (rt *Router) markReplayDone(ctx context.Context, id string) {
+	marker, ok := rt.deployAttempts.(interface {
+		SetDeployAttemptReplayDone(ctx context.Context, id string) error
+	})
+	if id == "" || !ok {
+		return
+	}
+	if err := marker.SetDeployAttemptReplayDone(ctx, id); err != nil {
+		rt.logger.Warn("api: record finished replay failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+	}
+}
+
 // beginBuildDeployAttempt mints a deploy_attempts row for req (shared by
 // handleTriggerBuild and handleGitPushWebhook) and returns its id plus the
 // progress/finish funcs for Builder.Deploy. source distinguishes the two
@@ -109,13 +143,7 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 	}
 	if adopted && seq > 0 {
 		// A queued row has no order until it starts; a retry of this attempt needs it.
-		if setter, ok := rt.deployAttempts.(interface {
-			SetDeployAttemptSequence(ctx context.Context, id string, seq int64) error
-		}); ok {
-			if err := setter.SetDeployAttemptSequence(ctx, id, seq); err != nil {
-				rt.logger.Warn("api: trigger build: record deploy sequence failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
-			}
-		}
+		rt.recordAttemptSequence(ctx, id, seq)
 	}
 	if note := freezeOverrideNoteFrom(ctx); note != "" && rt.deploySafety != nil {
 		if err := rt.deploySafety.SetDeployAttemptReason(ctx, id, note); err != nil {

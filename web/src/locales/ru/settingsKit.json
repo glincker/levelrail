@@ -45,6 +45,7 @@
     "buildHooks": "Хуки сборки",
     "buildCache": "Кэш сборки",
     "buildRunner": "Исполнитель сборки",
+    "registryLogin": "Вход в реестр",
     "port": "Порт",
     "strategy": "Стратегия деплоя",
     "rolloutPolicy": "Политика выкатки",

@@ -170,11 +170,12 @@ func (rt *Router) reserveCloneVolumes(ctx context.Context, app string, volumes [
 }
 
 // saveClone stores the clone, stopped when data is still to be copied into it.
+// Insert-only: a clone must never overwrite an app that took the name meanwhile.
 func (rt *Router) saveClone(ctx context.Context, clone store.DesiredService, data *cloneDataPlan) error {
 	if data == nil {
-		return rt.apps.SaveDesiredService(ctx, clone)
+		return insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, clone)
 	}
-	if err := data.saver.SaveSuspendedDesiredService(ctx, clone); err != nil {
+	if err := insertedSaver(rt.apps, true, data.saver.SaveSuspendedDesiredService)(ctx, clone); err != nil {
 		return err
 	}
 	if data.nodeID == "" {

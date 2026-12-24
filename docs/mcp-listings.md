@@ -51,9 +51,9 @@ The Claude Desktop bridge form, the Linux Claude Desktop path and how Claude Cod
 | Mode | Tools at session start | All tools |
 | --- | --- | --- |
 | `agent-core` | 15 | 15 |
-| `read-only` | 15 | 227 |
-| `standard` | 19 | 263 |
-| `full` | 21 | 279 |
+| `read-only` | 15 | 228 |
+| `standard` | 19 | 266 |
+| `full` | 21 | 282 |
 
 These numbers are checked against the budget tests, so a listing never states a count the server does not have.
 

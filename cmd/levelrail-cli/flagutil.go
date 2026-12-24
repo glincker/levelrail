@@ -253,6 +253,9 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 		sessionClient.seedTrustedDevice(saved.TrustedDevice)
 	}
 	loginResp, err := sessionClient.Login(ctx, resolvedUsername, resolvedPassword)
+	if err == nil && loginResp.MFARequired {
+		err = twoFactorRequiredError(prog, "the password was accepted")
+	}
 	if err == nil && loginResp.ApprovalRequired {
 		loginResp, err = sessionClient.awaitApproval(ctx, prog, loginResp, lookupEnv, stderr)
 	}

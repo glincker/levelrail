@@ -24,3 +24,16 @@ func (c *Client) UpdateApp(ctx context.Context, name string, app AppResource) (A
 	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name), body, &out)
 	return out, err
 }
+
+// AppFieldsUpdate names the settings one PUT changes. A nil field is left out, so the server keeps it; a pointer to "" clears it.
+type AppFieldsUpdate struct {
+	Icon               *string `json:"icon,omitempty"`
+	RegistryCredential *string `json:"registry_credential,omitempty"`
+}
+
+// UpdateAppFields calls PUT /api/v1/apps/{name} with only the given fields.
+func (c *Client) UpdateAppFields(ctx context.Context, name string, fields AppFieldsUpdate) (AppResource, error) {
+	var out AppResource
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name), fields, &out)
+	return out, err
+}

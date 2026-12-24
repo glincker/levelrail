@@ -61,7 +61,7 @@ var envContractGuardCalls = map[string]bool{
 // Entries marked "reviewed safe" were judged against the contract and need no guard.
 var envWriteExempt = map[string]string{ //nolint:gosec // function names and reasons, not credentials
 	"trace_switch.go:traceSwitchCall.rollback":                    "reviewed safe: undoes only the switch's own untouched env change after a refused redeploy",
-	"apps_clone.go:Router.handleCloneApp":                         "creates a new app, no contract exists yet",
+	"apps_clone_data.go:Router.saveClone":                         "reviewed safe: creates a new app only, the insert-only save refuses an existing row, so no contracted env is touched",
 	"apps_k8s_target.go:Router.createK8sTargetApp":                "creates a new cluster app, no contract exists yet; its env goes to the cluster deploy path",
 	"app_import_stage.go:importApplier.finishStaging":             "reviewed safe: writes the staged row of an app being imported, which has no contract yet",
 	"apps_models.go:Router.deleteAttachedSecret":                  "removes only the key an attachment injected, which the contract does not cover",

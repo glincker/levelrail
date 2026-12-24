@@ -17,6 +17,7 @@ export type SettingsCardKey =
   | 'supplyChain'
   | 'secretScan'
   | 'port'
+  | 'registryLogin'
   | 'strategy'
   | 'rolloutPolicy'
   | 'hooks'

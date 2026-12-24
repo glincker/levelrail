@@ -163,6 +163,18 @@
     "cancel": "Cancel",
     "stopApp": "Stop app"
   },
+  "registryLogin": {
+    "title": "Registry login",
+    "label": "Pull the image with",
+    "none": "None (anonymous pull)",
+    "hint": "Used for {{host}} the next time the image is pulled.",
+    "unlisted": "Saved logins could not be loaded.",
+    "empty": "No registry logins are saved yet.",
+    "manage": "Manage registry logins",
+    "save": "Save registry login",
+    "saving": "Saving...",
+    "saved": "Registry login saved."
+  },
   "healthEditor": {
     "title": "Health checks",
     "readinessProbe": "Readiness probe",

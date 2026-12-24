@@ -130,6 +130,8 @@ export interface AppDetail {
   image: string
   /** The content image is pinned to; absent for a legacy unpinned tag. */
   image_digest?: string
+  /** Saved registry login the image is pulled with; absent for none. Send '' to clear it. */
+  registry_credential?: string
   port: number
   // host_port pins the host-side port Docker binds `port` to
   // (internal/api/apps.go's appResource.HostPort). undefined/null means

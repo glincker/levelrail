@@ -490,6 +490,10 @@ func (rt *Router) deployFromGitSourceAs(ctx context.Context, name string, gs sto
 	}
 	dep := rt.beginForgeDeployment(ctx, name, gs, checkoutRef, forgeEnvProduction, forgeEnvProduction, "")
 	status, message = rt.deployFromGitSourceInner(ctx, name, gs, checkoutRef, commitLabel, order, source)
+	if id, _ := ctx.Value(replayAttemptKey{}).(string); status == http.StatusOK {
+		// A partial fan-out answers 207 and stays unmarked, so a restart replays it.
+		rt.markReplayDone(context.WithoutCancel(ctx), id)
+	}
 	dep.finish(ctx, deploymentStateFor(status, message), strings.TrimSpace(message))
 	return status, message
 }

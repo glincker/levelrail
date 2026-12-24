@@ -163,6 +163,18 @@
     "cancel": "Annuler",
     "stopApp": "Arrêter l’app"
   },
+  "registryLogin": {
+    "title": "Identifiants du registre",
+    "label": "Récupérer l'image avec",
+    "none": "Aucun (récupération anonyme)",
+    "hint": "Utilisés pour {{host}} à la prochaine récupération de l'image.",
+    "unlisted": "Impossible de charger les identifiants enregistrés.",
+    "empty": "Aucun identifiant de registre n'est encore enregistré.",
+    "manage": "Gérer les identifiants de registre",
+    "save": "Enregistrer les identifiants",
+    "saving": "Enregistrement...",
+    "saved": "Identifiants du registre enregistrés."
+  },
   "healthEditor": {
     "title": "Vérifications de santé",
     "readinessProbe": "Sonde de disponibilité",

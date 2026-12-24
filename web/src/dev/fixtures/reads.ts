@@ -1,4 +1,7 @@
 // DEV only: typed bodies for the shell and page reads that need no per scenario data.
+import { databaseViewerRead } from './databaseViewerReads'
+import { statusPageRead } from './statusPageReads'
+import { buildRead } from './buildReads'
 import type { AccountAppearanceBody } from './readTypes'
 import type { AppsSummary } from '../../queries/appPages'
 import type { BackupCoverage } from '../../types/backupCoverage'
@@ -556,7 +559,8 @@ function scopedRead(data: ScenarioData, path: string): unknown {
   if (!m) return dialogRead(path) ?? NO_FIXTURE
   const name = decodeURIComponent(m[2] ?? '')
   const tail = m[3] ?? ''
-  if (m[1] === 'databases') return databaseRead(data, name, tail)
+  if (m[1] === 'databases')
+    return databaseViewerRead(tail) ?? databaseRead(data, name, tail)
   if (m[1] === 'projects')
     return tail === 'environments' || tail === 'env' ? [] : NO_FIXTURE
   const domain = /^domains\/([^/]+)\/search-visibility$/.exec(tail)
@@ -638,6 +642,11 @@ function appsMetrics(data: ScenarioData): AppMetricsSummary[] {
 
 // Exact path reads; a body built from scenario data takes the function form.
 export function staticRead(data: ScenarioData, path: string): unknown {
+  // The empty scenario keeps the unconfigured status page.
+  const status = data.apps.length > 0 ? statusPageRead(path) : undefined
+  if (status !== undefined) return status
+  const builds = buildRead(data, path)
+  if (builds !== undefined) return builds
   switch (path) {
     case '/api/v1/settings/runtime':
       return RUNTIME
@@ -653,6 +662,11 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return DOCKER
     case '/api/v1/changelog':
       return CHANGELOG
+    case '/api/v1/previews':
+      return {
+        limits: { max_per_app: 5, max_total: 20, live_total: 0 },
+        previews: [],
+      }
     case '/api/v1/silences':
       return { silences: [] }
     case '/api/v1/inbox':

@@ -157,11 +157,11 @@ export function QuickDatabaseDialog({
             onChoose={createAndLink}
           />
         ) : create.error ? (
-          <Banner variant="destructive" title={create.error.message} />
+          <Banner variant="critical" title={create.error.message} />
         ) : null}
         {linkError && !envVar ? (
           <Banner
-            variant="destructive"
+            variant="critical"
             title={t('linkFailed', { error: linkError.message })}
           />
         ) : null}

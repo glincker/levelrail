@@ -3,6 +3,7 @@ package mcptools
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -43,8 +44,16 @@ func registerDatabaseTools(server *mcp.Server, client *apiclient.Client) {
 	})
 
 	addTool(server, &mcp.Tool{
+		Name:        "create_database",
+		Description: "Create a managed database. Async: poll get_database, then link_database_app.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in createDatabaseInput) (*mcp.CallToolResult, createDatabaseResult, error) {
+		out, err := createDatabase(ctx, client, in)
+		return nil, out, err
+	})
+
+	addTool(server, &mcp.Tool{
 		Name:        "list_external_databases",
-		Description: "Databases connected in place or adopted, not run here: name, engine, host, port, last health probe. No password.",
+		Description: "Databases connected or adopted, not run here, with the last health probe. No password.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.ExternalDatabase, error) {
 		databases, err := client.ListExternalDatabases(ctx)
 		if err != nil {
@@ -54,6 +63,38 @@ func registerDatabaseTools(server *mcp.Server, client *apiclient.Client) {
 	})
 }
 
+type createDatabaseInput struct {
+	Name    string `json:"name"`
+	Engine  string `json:"engine" jsonschema:"id from list_database_engines"`
+	Version string `json:"version,omitempty" jsonschema:"default: the engine's default"`
+}
+
+type createDatabaseResult struct {
+	Name           string `json:"name"`
+	Engine         string `json:"engine"`
+	Version        string `json:"version"`
+	ProvisionState string `json:"provision_state,omitempty"`
+}
+
+func createDatabase(ctx context.Context, client *apiclient.Client, in createDatabaseInput) (createDatabaseResult, error) {
+	if in.Version == "" {
+		engines, err := client.ListDatabaseEngines(ctx)
+		if err != nil {
+			return createDatabaseResult{}, fmt.Errorf("list database engines: %w", err)
+		}
+		i := slices.IndexFunc(engines, func(e apiclient.DatabaseEngineResource) bool { return e.ID == in.Engine })
+		if i < 0 {
+			return createDatabaseResult{}, fmt.Errorf("unknown engine %q: call list_database_engines for the ids", in.Engine)
+		}
+		in.Version = engines[i].DefaultVersion
+	}
+	db, err := client.CreateDatabase(ctx, apiclient.DatabaseResource{Name: in.Name, Engine: in.Engine, Version: in.Version})
+	if err != nil {
+		return createDatabaseResult{}, fmt.Errorf("create database %q: %w", in.Name, err)
+	}
+	return createDatabaseResult{Name: db.Name, Engine: db.Engine, Version: db.Version, ProvisionState: db.ProvisionState}, nil
+}
+
 type databaseNameInput struct {
-	Name string `json:"name" jsonschema:"the database's name"`
+	Name string `json:"name"`
 }

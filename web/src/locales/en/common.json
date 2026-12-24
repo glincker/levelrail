@@ -1232,6 +1232,7 @@
       "buildCache": "Reuses unchanged layers between builds so repeat builds finish sooner.",
       "supplyChain": "Scans each built image for known vulnerabilities and can block risky releases.",
       "secretScan": "Looks for leaked credentials in your source before it ships.",
+      "registryLogin": "Picks the saved registry login used to pull a private image.",
       "port": "Sets the port your app listens on so traffic reaches the right place.",
       "strategy": "Chooses how a new release replaces the old one, and how many replicas run.",
       "hooks": "Runs a command, such as a database migration, before a new release starts.",

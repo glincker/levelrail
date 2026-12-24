@@ -332,8 +332,9 @@ export function useCascadeMembers(scope: CascadeScope, enabled: boolean) {
     ...(apps.data ?? [])
       .filter((a) => a[field] === scope.id)
       .map((a) => ({ kind: 'app' as const, name: a.name })),
+    // Databases have no environment, so only a project delete can include them.
     ...(databases.data ?? [])
-      .filter((d) => d[field] === scope.id)
+      .filter((d) => scope.kind === 'project' && d.project_id === scope.id)
       .map((d) => ({ kind: 'database' as const, name: d.name })),
   ]
   return {

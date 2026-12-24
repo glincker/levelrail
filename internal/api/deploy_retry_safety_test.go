@@ -44,7 +44,7 @@ func TestRetryOfOlderCommitKeepsItsOrderAndCannotOvertakeANewerOne(t *testing.T)
 		t.Fatal(err)
 	}
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: sha40a, CommitLabel: sha40a, CommitSHA: sha40a, Sequence: seqA, Retry: &deploy.RetryInfo{Attempt: 1, Max: 2}}
-	_ = rt.replayGitDeploy(ctx, "web", hr)
+	_ = rt.replayGitDeploy(ctx, "", "web", hr)
 	got := <-ob.orders
 	if got.Sequence != seqA {
 		t.Fatalf("retry order sequence = %d, want the original %d, not a fresh one", got.Sequence, seqA)

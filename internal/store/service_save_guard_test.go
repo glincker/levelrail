@@ -22,7 +22,7 @@ var uncheckedSaveCalls = map[string]struct {
 	"internal/deploy/order.go":                   {2, "save funcs handed to saveRebasedFromSpec"},
 	"internal/deploy/rollback.go":                {2, "save funcs handed to SaveRebased"},
 	"internal/api/apps_create.go":                {1, "creates a new row"},
-	"internal/api/apps_clone.go":                 {1, "creates a new row"},
+	"internal/api/apps_clone_data.go":            {2, "fallbacks of insertedSaver: *store.DB inserts only, under the name lock"},
 	"internal/api/canary.go":                     {1, "creates the canary row"},
 	"internal/api/platform_import.go":            {2, "creates an imported app that must not exist yet"},
 	"internal/api/routes_project_clone_apply.go": {2, "creates a cloned row"},

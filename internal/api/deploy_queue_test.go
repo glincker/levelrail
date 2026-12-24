@@ -441,6 +441,62 @@ func TestQueue_InterruptedManualBuildIsNotReleased(t *testing.T) {
 	gb.assertNoStart(t)
 }
 
+// A git deploy cut off by a restart while it still builds or deploys runs again, even once its image is live.
+func TestQueue_InterruptedGitDeployReplays(t *testing.T) {
+	ctx := context.Background()
+	const held = `{"kind":"git","checkout_ref":"bbb","commit_label":"bbb","commit_sha":"bbb","branch":"main","requested_by_type":"system","requested_by":"system","origin":"webhook"}`
+	for _, tc := range []struct {
+		name, from string
+		cut        bool
+	}{
+		{"queued, before cut over", store.DeployAttemptStatusQueued, false},
+		{"queued, cut over but not returned", store.DeployAttemptStatusQueued, true},
+		{"freeze release, before cut over", store.DeployAttemptStatusHeld, false},
+		{"freeze release, cut over but not returned", store.DeployAttemptStatusHeld, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db, gb, _ := newWebhookQueueRouter(t)
+			svc, err := db.GetDesiredService(ctx, "web")
+			if err != nil {
+				t.Fatal(err)
+			}
+			now := time.Now()
+			if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+				ID: "dep_git", ServiceName: "web", Image: svc.Image, CommitSHA: "bbb", Source: store.DeployAttemptSourceWebhook,
+				Status: tc.from, StartedAt: now, QueuedAt: &now, HeldRequest: held,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			r := deploy.Releaser{Store: db, Freeze: noFreezeWindows{}, Handlers: rt.ReleaseHandlers()}
+			release := func() { _, _ = r.ReleaseDue(ctx) }
+			if tc.from == store.DeployAttemptStatusQueued {
+				rt.DrainDeployQueue(ctx)
+			} else {
+				go release()
+			}
+			gb.awaitStart(t)
+			a := attemptStatus(t, db, "dep_git")
+			if a.Status != store.DeployAttemptStatusRunning || a.Sequence == 0 {
+				t.Fatalf("replaying attempt = %q order %d, want running with an order", a.Status, a.Sequence)
+			}
+			if tc.cut {
+				order := store.DeployOrder{Sequence: a.Sequence, Automatic: true, CommitSHA: "bbb"}
+				if err := db.SaveDesiredServiceOrdered(ctx, *svc, order, deploy.CheckOrder); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			if got := attemptStatus(t, db, "dep_git"); got.Status != store.DeployAttemptStatusHeld {
+				t.Fatalf("recovered attempt = %q %q, want held", got.Status, got.Reason)
+			}
+			go release()
+			gb.awaitStart(t)
+		})
+	}
+}
+
 // A queued manual build reaches the builder with its args, and no form of its body stays on the finished row.
 func TestQueue_ManualBuildBodySealedAndCleared(t *testing.T) {
 	const value = "queued-build-arg-value"

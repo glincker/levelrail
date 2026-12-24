@@ -163,6 +163,18 @@
     "cancel": "Cancelar",
     "stopApp": "Parar app"
   },
+  "registryLogin": {
+    "title": "Login do registro",
+    "label": "Baixar a imagem com",
+    "none": "Nenhum (download anônimo)",
+    "hint": "Usado para {{host}} no próximo download da imagem.",
+    "unlisted": "Não foi possível carregar os logins salvos.",
+    "empty": "Nenhum login de registro foi salvo ainda.",
+    "manage": "Gerenciar logins de registro",
+    "save": "Salvar login do registro",
+    "saving": "Salvando...",
+    "saved": "Login do registro salvo."
+  },
   "healthEditor": {
     "title": "Verificações de saúde",
     "readinessProbe": "Sonda de prontidão",

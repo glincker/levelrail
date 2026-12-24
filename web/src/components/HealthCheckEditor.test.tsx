@@ -3,9 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { HealthCheckEditor } from './HealthCheckEditor'
+import i18n from '../i18n'
 import type { AppDetail } from '../types/appDetail'
 import type { Brand } from '../types/brand'
 import { createTestQueryClient } from '@/test/testQueryClient'
+
+// Lazy namespaces: load before render so the card does not suspend.
+await i18n.loadNamespaces(['common', 'appPages', 'appRows'])
 
 vi.mock('../hooks/useBrand', () => ({
   useBrand: (): Brand => ({

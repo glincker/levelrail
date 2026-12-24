@@ -1235,6 +1235,7 @@
       "buildCache": "Réutilise les couches inchangées entre les builds pour que les builds répétés finissent plus vite.",
       "supplyChain": "Analyse chaque image construite à la recherche de vulnérabilités connues et peut bloquer les versions risquées.",
       "secretScan": "Recherche les identifiants exposés dans votre source avant la mise en production.",
+      "registryLogin": "Choisit les identifiants enregistrés utilisés pour récupérer une image privée.",
       "port": "Définit le port sur lequel écoute votre application pour que le trafic arrive au bon endroit.",
       "strategy": "Choisit comment une nouvelle version remplace l'ancienne, et combien de réplicas tournent.",
       "hooks": "Exécute une commande, comme une migration de base de données, avant le démarrage d'une nouvelle version.",

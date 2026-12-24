@@ -64,7 +64,7 @@ func runBackupsRestoreAsNew(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stdout, "clone-restore %q of database %q from backup %q into new database %q started; check \"%s databases get %s\" for status\n", started.ID, name, backupID, newName, prog, newName)
+		_, _ = fmt.Fprintf(stdout, "clone-restore %q of database %q from backup %q into new database %q started; check \"%s backups clone-restores %s\" for status\n", started.ID, name, backupID, newName, prog, name)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)

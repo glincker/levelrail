@@ -136,7 +136,7 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-expr`} className="text-sm font-medium">
               {t('scheduleLabel')}
             </label>
@@ -148,7 +148,7 @@ export function AppRestartScheduleCard({ appName }: { appName: string }) {
               onChange={(e) => setExpr(e.target.value)}
             />
           </div>
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-zone`} className="text-sm font-medium">
               {t('timezoneLabel')}
             </label>

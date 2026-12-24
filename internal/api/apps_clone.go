@@ -159,6 +159,11 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 	defer data.done()
 	if err := rt.saveClone(r.Context(), clone, data); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The image repo claim now belongs to the other app, so it is not released here.
+			rt.writeNameTaken(r.Context(), w, req.NewName, "an app with this name already exists")
+			return
+		}
 		rt.releaseImageRepoClaim(r.Context(), req.NewName)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {

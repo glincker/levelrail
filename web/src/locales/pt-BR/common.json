@@ -1241,6 +1241,7 @@
       "buildCache": "Reutiliza camadas inalteradas entre builds para que os builds repetidos terminem mais rápido.",
       "supplyChain": "Verifica cada imagem construída em busca de vulnerabilidades conhecidas e pode bloquear releases arriscadas.",
       "secretScan": "Procura credenciais vazadas no seu código-fonte antes de ele ser publicado.",
+      "registryLogin": "Escolhe o login salvo usado para baixar uma imagem privada.",
       "port": "Define a porta em que o seu app escuta para que o tráfego chegue ao lugar certo.",
       "strategy": "Escolhe como uma nova release substitui a antiga e quantas réplicas rodam.",
       "hooks": "Executa um comando, como uma migração de banco de dados, antes de uma nova release iniciar.",

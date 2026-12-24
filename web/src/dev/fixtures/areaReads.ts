@@ -11,6 +11,7 @@ import { hubRead } from './hubFixtures'
 import { serverTrendRead } from './serverTrendFixtures'
 import { nasRead } from './nasFixtures'
 import { serverLinksRead } from './serverLinksFixtures'
+import { workloadRead } from './workloadReads'
 
 export const AREA_READS: AreaRead[] = [
   systemRead,
@@ -23,6 +24,7 @@ export const AREA_READS: AreaRead[] = [
   serverTrendRead,
   nasRead,
   serverLinksRead,
+  workloadRead,
 ]
 
 export function areaRead(data: ScenarioData, url: URL): unknown {

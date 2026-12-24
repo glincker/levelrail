@@ -18,7 +18,7 @@ Tools outside the starting set need `enable_toolset` first. Tools that change so
 | Explain a failure, roll back | `diagnose_app`, `get_app_logs`, `rollback_app` |
 | Promote to another environment | `preview_promote_app`, `promote_app` |
 | Domains and certificates | `set_app_domains`, `domain_doctor`, `get_domain_tls_cert_status` |
-| Databases and backups | `list_databases`, `link_database_app`, `backups_health` |
+| Databases and backups | `list_databases`, `create_database`, `link_database_app`, `backups_health` |
 | Pipeline runs (app, `@instance` or `@project:<id>` as `name`) | `list_pipeline_runs`, `explain_pipeline_run` |
 | Logs across apps and alerts | `search_all_logs`, `list_alert_history` |
 

@@ -110,7 +110,7 @@ func runAppVolumeBackupsRestore(prog string, args []string, stdout, stderr io.Wr
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
-		_, _ = fmt.Fprintf(stdout, "restore %q of %s/%s from backup %q started; check \"%s app-volume-backups list %s %s\" for status\n", started.ID, name, volume, backupID, prog, name, volume)
+		_, _ = fmt.Fprintf(stdout, "restore %q of %s/%s from backup %q started; check \"%s app-volume-backups restores %s %s\" for status\n", started.ID, name, volume, backupID, prog, name, volume)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)

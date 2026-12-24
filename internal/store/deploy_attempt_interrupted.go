@@ -57,7 +57,14 @@ func (db *DB) RecoverInterruptedDeployAttempts(ctx context.Context, now time.Tim
 }
 
 func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (string, bool, error) {
-	if a.HeldRequest != "" && !queuedManualBuild(a.HeldRequest) {
+	kind := heldRequestKind(a.HeldRequest)
+	if kind == "git" && a.ReplayDone() {
+		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusSucceeded, DeployReasonConverging)
+		return RecoveredConverging, moved, err
+	}
+	// A queued manual build was held by no freeze and may have cut over already, so it settles below like a
+	// build that never queued instead of running twice.
+	if a.HeldRequest != "" && kind != "build" {
 		// A released held deploy goes back to held so the releaser replays it.
 		moved, err := db.TransitionDeployAttempt(ctx, a.ID, DeployAttemptStatusRunning, DeployAttemptStatusHeld, DeployReasonFrozen+": release interrupted by restart")
 		return RecoveredRequeued, moved, err
@@ -77,13 +84,24 @@ func (db *DB) recoverOne(ctx context.Context, a DeployAttempt, now time.Time) (s
 	return RecoveredInterrupted, true, db.SetDeployAttemptReason(ctx, a.ID, DeployReasonInterrupted)
 }
 
-// queuedManualBuild reports whether held is a manual build that waited in the queue. No freeze held it, and it may
-// have cut over already, so it settles like a build that never queued instead of running twice.
-func queuedManualBuild(held string) bool {
+// heldRequestKind returns the replay kind of a held request, "" when there is none or it is unreadable.
+func heldRequestKind(held string) string {
 	var req struct {
 		Kind string `json:"kind"`
 	}
-	return json.Unmarshal([]byte(held), &req) == nil && req.Kind == "build"
+	if json.Unmarshal([]byte(held), &req) != nil {
+		return ""
+	}
+	return req.Kind
+}
+
+// ReplayDone reports whether an earlier replay of a returned with every service deployed. Desired state cannot tell:
+// it is written before the deploy's own follow-up saves, so a run cut off in between must replay.
+func (a DeployAttempt) ReplayDone() bool {
+	var held struct {
+		Done bool `json:"replay_done"`
+	}
+	return json.Unmarshal([]byte(a.HeldRequest), &held) == nil && held.Done
 }
 
 // CancelOrphanedDeployAttempt finishes a running attempt no build owns as

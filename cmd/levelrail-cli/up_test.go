@@ -240,11 +240,14 @@ type fakeUp struct {
 	// outcome is what GET .../deploys/{id} reports; empty means healthy.
 	outcome string
 	domains []string
+	// secrets holds the values PUT to the app's secrets, order the writes that matter for a rebuild.
+	secrets map[string]string
+	order   []string
 }
 
 func newFakeUp(t *testing.T) (*fakeUp, *httptest.Server) {
 	t.Helper()
-	f := &fakeUp{dbs: map[string]bool{}, calls: map[string]int{}}
+	f := &fakeUp{dbs: map[string]bool{}, calls: map[string]int{}, secrets: map[string]string{}}
 	srv := httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(srv.Close)
 	return f, srv
@@ -275,12 +278,20 @@ func (f *fakeUp) serve(w http.ResponseWriter, r *http.Request) {
 		out.Domains = f.domains
 		out.FallbackURL = "https://shop.1-2-3-4.sslip.io"
 		reply(http.StatusOK, out)
+	case r.Method == http.MethodPut && strings.Contains(r.URL.Path, "/secrets/"):
+		var v struct{ Value string }
+		_ = json.NewDecoder(r.Body).Decode(&v)
+		f.secrets[r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:]] = v.Value
+		f.order = append(f.order, "secret")
+		w.WriteHeader(http.StatusNoContent)
 	case strings.HasPrefix(key, "PUT /api/v1/apps/"):
+		f.order = append(f.order, "update")
 		var a appResource
 		_ = json.NewDecoder(r.Body).Decode(&a)
 		f.app = &a
 		reply(http.StatusOK, a)
 	case strings.HasSuffix(key, "/builds"):
+		f.order = append(f.order, "build")
 		reply(http.StatusAccepted, map[string]string{"id": "b1"})
 	case r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/deploys/"):
 		d := map[string]any{"id": "b1", "outcome": orDefault(f.outcome, "healthy")}
@@ -388,6 +399,37 @@ func TestUpUpdatesChangedSettings(t *testing.T) {
 	}
 	if f.app.Replicas != 3 || f.app.Strategy != "rolling" {
 		t.Errorf("app = %+v", f.app)
+	}
+}
+
+func TestUpRerunAppliesPortAndSecret(t *testing.T) {
+	f, srv := newFakeUp(t)
+	dir := newUpProject(t)
+	if code, _, e := runUpCLI(t, srv, dir); code != exitOK {
+		t.Fatalf("first run: %s", e)
+	}
+	f.order = nil
+	code, out, e := runUpCLI(t, srv, dir, "--port", "8099", "--secret", "API_KEY=hunter2value")
+	if code != exitOK {
+		t.Fatalf("second run: %s", e)
+	}
+	if f.app.Port != 8099 || f.secrets["API_KEY"] != "hunter2value" {
+		t.Errorf("port = %d, secret set = %v", f.app.Port, f.secrets["API_KEY"] != "")
+	}
+	if got := strings.Join(f.order, ","); got != "update,secret,build" {
+		t.Errorf("order = %s, want the changes before the build", got)
+	}
+	if !strings.Contains(e, "to 8099") || !strings.Contains(e, "set secret API_KEY") || strings.Contains(out+e, "hunter2value") {
+		t.Errorf("output must name the changes and never the value:\n%s", e)
+	}
+
+	// The project still detects its own port; without --port the app's current one stays.
+	puts := f.calls["PUT /api/v1/apps/"+dirName(dir)]
+	if code, _, e = runUpCLI(t, srv, dir); code != exitOK {
+		t.Fatalf("third run: %s", e)
+	}
+	if f.app.Port != 8099 || f.calls["PUT /api/v1/apps/"+dirName(dir)] != puts || !strings.Contains(e, srcCurrent) {
+		t.Errorf("a detected port reverted the app: port = %d\n%s", f.app.Port, e)
 	}
 }
 

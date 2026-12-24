@@ -163,6 +163,18 @@
     "cancel": "Abbrechen",
     "stopApp": "App stoppen"
   },
+  "registryLogin": {
+    "title": "Registry-Anmeldung",
+    "label": "Image laden mit",
+    "none": "Keine (anonymer Abruf)",
+    "hint": "Wird beim nächsten Abruf des Images für {{host}} verwendet.",
+    "unlisted": "Gespeicherte Anmeldungen konnten nicht geladen werden.",
+    "empty": "Es sind noch keine Registry-Anmeldungen gespeichert.",
+    "manage": "Registry-Anmeldungen verwalten",
+    "save": "Registry-Anmeldung speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Registry-Anmeldung gespeichert."
+  },
   "healthEditor": {
     "title": "Health Checks",
     "readinessProbe": "Readiness-Probe",

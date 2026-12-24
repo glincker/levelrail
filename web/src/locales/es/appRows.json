@@ -163,6 +163,18 @@
     "cancel": "Cancelar",
     "stopApp": "Detener app"
   },
+  "registryLogin": {
+    "title": "Acceso al registro",
+    "label": "Descargar la imagen con",
+    "none": "Ninguno (descarga anónima)",
+    "hint": "Se usará para {{host}} en la próxima descarga de la imagen.",
+    "unlisted": "No se pudieron cargar los accesos guardados.",
+    "empty": "Aún no hay accesos a registros guardados.",
+    "manage": "Gestionar accesos a registros",
+    "save": "Guardar acceso al registro",
+    "saving": "Guardando...",
+    "saved": "Acceso al registro guardado."
+  },
   "healthEditor": {
     "title": "Comprobaciones de estado",
     "readinessProbe": "Sonda de disponibilidad",

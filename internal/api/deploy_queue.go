@@ -446,7 +446,7 @@ func (rt *Router) replayQueued(ctx context.Context, a store.DeployAttempt) error
 	}
 	switch hr.Kind {
 	case deploy.HeldKindGit:
-		return rt.replayGitDeploy(ctx, a.ServiceName, hr)
+		return rt.replayGitDeploy(ctx, a.ID, a.ServiceName, hr)
 	case deploy.HeldKindBuild:
 		return rt.replayManualBuild(ctx, a.ServiceName, hr)
 	default:

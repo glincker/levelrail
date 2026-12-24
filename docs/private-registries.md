@@ -43,7 +43,15 @@ levelrail-cli registry credentials delete <id>
 
 ## Which credential a pull uses
 
-An app pulls with the registry credential attached to it (`build.registryCredential` in `app.yaml`). With none attached, the pull is anonymous.
+An app pulls with the registry credential attached to it: `--registry-credential` on the CLI, or `build.registryCredential` in `app.yaml`. With none attached, the pull is anonymous.
+
+```bash
+levelrail-cli apps create --name my-app --image ghcr.io/acme/my-app:1.0 --port 3000 --registry-credential my-registry
+levelrail-cli apps update my-app --registry-credential my-registry
+levelrail-cli apps update my-app --registry-credential ""
+```
+
+The value is the credential's name. The second command attaches it to an app that already exists, the third clears it. In the dashboard, open the app's deploy settings and pick it under **Registry login**.
 
 Turn on the `registry.match_credentials_by_host` setting to let such an app use the oldest saved credential for its image's registry host instead. It is off by default and applies live. While it is on, any app can pull whatever that credential can read.
 
@@ -132,7 +140,7 @@ levelrail-cli registry-credentials tags <id> team/my-app
 ### 4. Deploy from the private image by digest
 
 ```bash
-levelrail-cli apps create --name my-app --image registry.example.com/team/my-app@sha256:DIGEST --port 3000
+levelrail-cli apps create --name my-app --image registry.example.com/team/my-app@sha256:DIGEST --port 3000 --registry-credential my-registry
 ```
 
 A digest names exact image content, so a later push to the same tag cannot change what runs. To update, push a new image and deploy its new digest.

@@ -44,7 +44,7 @@
       "swapNeedsMemory": "O swap exige que o limite de memória também esteja definido",
       "swapWhole": "O swap deve ser um número inteiro de MiB",
       "swapBelowMemory": "O swap soma memória e swap, então deve ser pelo menos o limite de memória",
-      "cpuList": "Informe uma lista ou faixa de CPUs, ex.: \"0-3\" ou \"0,2\""
+      "cpuList": "Informe uma lista ou faixa de CPU, ex.: \"0-3\" ou \"0,2\""
     }
   },
   "static": {

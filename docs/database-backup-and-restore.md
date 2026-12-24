@@ -106,7 +106,7 @@ Both the CLI and the dashboard require the database's exact name to confirm. In 
 
 ```text
 $ levelrail-cli backups restore main --backup bkh_p93kd7z1q --confirm main
-restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; check "levelrail-cli backups list main" for status
+restore "rsh_k2n8fq31z" of database "main" from backup "bkh_p93kd7z1q" started; check "levelrail-cli backups restores main" for status
 ```
 
 List past attempts with `levelrail-cli backups restores <database>`.
@@ -121,7 +121,7 @@ levelrail-cli backups restore-as-new <database> --backup <id> --new-name <name> 
 
 ```text
 $ levelrail-cli backups restore-as-new main --backup bkh_p93kd7z1q --new-name main-staging
-clone-restore "clr_h4t9wpq2m" of database "main" from backup "bkh_p93kd7z1q" into new database "main-staging" started; check "levelrail-cli databases get main-staging" for status
+clone-restore "clr_h4t9wpq2m" of database "main" from backup "bkh_p93kd7z1q" into new database "main-staging" started; check "levelrail-cli backups clone-restores main" for status
 ```
 
 On the dashboard, **Restore** and **Restore as new** sit side by side on every succeeded row of the backup history table. They are separate buttons, not a mode toggle, so the safe action never looks as dangerous as the destructive one. Past attempts show in their own history tables on the same card, and `levelrail-cli backups clone-restores <database>` lists them on the CLI. A failed restore-as-new leaves the new database in place in whatever state the failure left it: delete it and retry.

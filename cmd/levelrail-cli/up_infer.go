@@ -4,9 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,6 +25,7 @@ const (
 	srcGit      = "git remote"
 	srcDefault  = "default"
 	srcDefFile  = "definition file"
+	srcCurrent  = "current app"
 )
 
 // upFlags are the values `up` takes from the command line; zero means unset.
@@ -387,6 +390,9 @@ func (inf upInference) upCommands(prog string, appExists bool) []string {
 	case inf.Static:
 		out = append(out, fmt.Sprintf("%s apps deploy-spec %s --file %s --repo-url %s --ref %s", prog, f.name, filepath.Base(inf.specFile()), f.repo, f.ref))
 	case appExists:
+		for _, key := range slices.Sorted(maps.Keys(f.secrets)) {
+			out = append(out, fmt.Sprintf("%s apps secrets set %s %s <value>", prog, f.name, key))
+		}
 		out = append(out, fmt.Sprintf("%s apps builds trigger %s --repo %s --ref %s", prog, f.name, f.repo, f.ref))
 	default:
 		out = append(out, inf.createCommand(prog))

@@ -15,6 +15,7 @@ const deployment = {
   id: 'dep-1',
   app: 'shop',
   image: 'shop:1',
+  image_ref: '',
   image_digest: 'sha256:abc',
   environment: 'production',
 } as Deployment

@@ -15,6 +15,7 @@ import (
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/object"
 	"github.com/go-git/go-git/v5/storage/memory"
 
 	"github.com/glincker/levelrail/internal/deploy"
@@ -416,7 +417,7 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 	}
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindPush, CheckoutRef: hash, CommitLabel: hash, CommitSHA: hash,
-		Branch: plan.branch, PushMirror: gitPushMirrorURL(name), HeldRef: heldRef,
+		Before: plan.cmd.Old.String(), Branch: plan.branch, PushMirror: gitPushMirrorURL(name), HeldRef: heldRef,
 	}
 	handled, status, hmsg := rt.holdIfProtected(ctx, name, hr, name+":"+hash, store.DeployAttemptSourceGitPush, SystemApprovalActor)
 	if status != http.StatusAccepted {
@@ -428,8 +429,10 @@ func (rt *Router) holdGitPush(ctx context.Context, name string, plan *gitPushPla
 	return true, "Commit " + hash[:7] + " is held: " + strings.TrimSpace(hmsg), true
 }
 
-// replayGitPush builds a held push from the push mirror at the pushed commit.
-func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.HeldRequest) error {
+// replayGitPush builds a held push from the push mirror at the pushed commit. After a restart it only finishes the
+// refs when a's earlier run already finished its deploy.
+func (rt *Router) replayGitPush(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+	name := a.ServiceName
 	defer rt.dropHeldRef(req)
 	ctx = withHeldBuildSettings(ctx, req.BuildSettings)
 	if rt.builder == nil {
@@ -448,6 +451,16 @@ func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.Hel
 	if err != nil {
 		return errors.New("the held commit is no longer stored, push again")
 	}
+	if a.ReplayDone() {
+		moved, serr := advancePushedBranch(repo, req.Branch, commit, plumbing.NewHash(req.Before))
+		if serr != nil {
+			rt.logger.Error("api: git push: advance ref failed", slog.String("name", name), slog.String("error", serr.Error()))
+		} else if !moved {
+			rt.logger.Warn("api: git push: branch moved on since the push, ref left as is", slog.String("name", name),
+				slog.String("branch", req.Branch), slog.String("commit", req.CommitSHA))
+		}
+		return nil
+	}
 	buildType, path, base, _ := rt.gitPushBuildConfig(ctx, name, commit)
 	treq := triggerBuildRequest{
 		RepoURL: req.PushMirror, Ref: req.CommitSHA,
@@ -462,17 +475,43 @@ func (rt *Router) replayGitPush(ctx context.Context, name string, req deploy.Hel
 	var buildErr error
 	finish := run.finish
 	run.finish = func(err error) {
-		finish(err)
-		buildErr = err
 		if err == nil {
-			ref := plumbing.NewHashReference(plumbing.NewBranchReferenceName(req.Branch), plumbing.NewHash(req.CommitSHA))
-			if serr := repo.Storer.SetReference(ref); serr != nil {
+			// Both come before the row settles, so a restart in between still advances the branch.
+			rt.markReplayDone(context.WithoutCancel(ctx), a.ID)
+			// What just deployed is the branch, also after an approved force push.
+			if serr := repo.Storer.SetReference(plumbing.NewHashReference(plumbing.NewBranchReferenceName(req.Branch), commit.Hash)); serr != nil {
 				rt.logger.Error("api: git push: advance ref failed", slog.String("name", name), slog.String("error", serr.Error()))
 			}
 		}
+		finish(err)
+		buildErr = err
 	}
 	rt.runManualBuild(run)
 	return buildErr
+}
+
+// advancePushedBranch moves branch to commit for a push whose deploy already finished. It moves forward, or anywhere
+// when the branch is still at before, the head the push replaced. Newer or unrelated work stays put (moved is false).
+func advancePushedBranch(repo *git.Repository, branch string, commit *object.Commit, before plumbing.Hash) (moved bool, err error) {
+	name := plumbing.NewBranchReferenceName(branch)
+	next := plumbing.NewHashReference(name, commit.Hash)
+	cur, err := repo.Reference(name, true)
+	if errors.Is(err, plumbing.ErrReferenceNotFound) {
+		return true, repo.Storer.SetReference(next)
+	}
+	if err != nil {
+		return false, err
+	}
+	if cur.Hash() != before {
+		old, err := repo.CommitObject(cur.Hash())
+		if err != nil {
+			return false, fmt.Errorf("load current branch head: %w", err)
+		}
+		if ok, err := old.IsAncestor(commit); err != nil || !ok {
+			return false, err
+		}
+	}
+	return true, repo.Storer.CheckAndSetReference(next, cur)
 }
 
 // dropHeldRef removes the ref keeping a held push alive once it is decided.
