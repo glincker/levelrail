@@ -368,6 +368,17 @@ Sends an OS-level notification to every registered browser using the Web Push pr
 - All of these routes, and any `webpush`-kind send, return 501 ("not configured") when the control plane has no master key set.
 - CLI: `levelrail-cli push-subscriptions list` and `revoke <id>`. There is no `register` subcommand, since a subscription's endpoint and keys only ever come from a real browser's Push API.
 
+### After a channel is repaired
+
+When a channel that was marked as failing delivers again (a test-send counts), Levelrail sends it one summary: how many alerts did not reach it, which of them are still firing, the three newest names, and `levelrail-cli alerts inbox list` for the rest. It carries rule and app names only, and failed alerts are never replayed.
+
+- Nothing is sent when no alert was missed. Deploy notifications are not part of the alert history, so they are not counted.
+- A disabled channel, or one in quiet hours, gets the summary on its first delivery after that ends.
+- A project channel is told only about alerts of that project's apps. PagerDuty and Opsgenie get a summary only while something is still firing. Browser push summaries go to admins.
+- A routed alert held by quiet hours or the rate limit is listed in delivery history as `alert-held`. It does not count towards a failing channel.
+- It is sent once and not retried. The attempt shows in `levelrail-cli alerts history`.
+- Alerts that reached the channel only through [alert routing](#route-alerts-to-the-right-channel) are not recorded against it, so the summary then gives no total and may not name them.
+
 ### Retries, test-send and delivery history
 
 Every kind, including `email`, retries up to 3 times on a transient failure with the same 500ms-then-1s backoff, through two send paths.

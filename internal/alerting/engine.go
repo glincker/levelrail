@@ -1297,7 +1297,7 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 		out.Rule = target
 		if e.noise != nil {
 			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
-				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, deliveryTrigger(ev), err)
+				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, triggerAlertHeld, err)
 				continue
 			}
 		}

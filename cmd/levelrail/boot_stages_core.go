@@ -319,7 +319,7 @@ func (s *bootState) loadSecretsAndNotifiers() {
 	failSettings := runtimesettings.New(db, nil)
 	alerting.NewChannelWatch(alertingDB, deployDispatcher, func(ctx context.Context) int {
 		return failSettings.Int(ctx, runtimesettings.KeyAlertsChannelFailStreak)
-	}, logger).Attach(alertingDB)
+	}, logger).WithAppOwners(db).Attach(alertingDB)
 	actionLinks := alerting.NewActionLinks(secretsManager.DeriveKey("alert-action-links"), actionLinkBaseURL(),
 		func(ctx context.Context) bool {
 			return failSettings.Bool(ctx, runtimesettings.KeyAlertsActionLinksEnabled)

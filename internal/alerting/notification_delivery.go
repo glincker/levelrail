@@ -30,6 +30,9 @@ type NotificationDelivery struct {
 
 const notificationDeliveryIDPrefix = "ndl_"
 
+// triggerAlertHeld marks a routed alert held by quiet hours or the rate limit: nothing was sent, so the channel did not fail.
+const triggerAlertHeld = "alert-held"
+
 // NewNotificationDeliveryID mirrors NewNotificationChannelID's exact shape.
 func NewNotificationDeliveryID() (string, error) {
 	b := make([]byte, 12)
@@ -68,19 +71,31 @@ func (db *DB) CountDeliveriesByTrigger(ctx context.Context, trigger string) (int
 
 // ChannelFailStreak counts the newest deliveries that failed in a row, looking at most limit records back, and returns the latest error.
 func (db *DB) ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error) {
-	rows, err := db.ListNotificationDeliveries(ctx, channelID, limit, nil)
+	rows, err := db.QueryContext(ctx, `
+		SELECT success, error FROM notification_deliveries
+		WHERE channel_id = ? AND trigger_reason != ?
+		ORDER BY created_at DESC LIMIT ?`, channelID, triggerAlertHeld, limit)
 	if err != nil {
-		return 0, "", err
+		return 0, "", fmt.Errorf("alerting: read fail streak of channel %q: %w", channelID, err)
 	}
+	defer func() { _ = rows.Close() }()
 	streak, lastErr := 0, ""
-	for _, d := range rows {
-		if d.Success {
+	for rows.Next() {
+		var success int
+		var msg string
+		if err := rows.Scan(&success, &msg); err != nil {
+			return 0, "", fmt.Errorf("alerting: scan fail streak row: %w", err)
+		}
+		if success != 0 {
 			break
 		}
 		if streak == 0 {
-			lastErr = d.Error
+			lastErr = msg
 		}
 		streak++
+	}
+	if err := rows.Err(); err != nil {
+		return 0, "", fmt.Errorf("alerting: read fail streak of channel %q: %w", channelID, err)
 	}
 	return streak, lastErr, nil
 }
