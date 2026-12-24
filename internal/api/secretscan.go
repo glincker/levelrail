@@ -24,6 +24,7 @@ type SecretScanService interface {
 	Run(ctx context.Context, attemptID string) (secretscan.Run, error)
 	ScanEnvNow(ctx context.Context, app string, env map[string]string) (secretscan.Result, error)
 	DeleteApp(ctx context.Context, app string) error
+	BeforeDeploy(ctx context.Context, in secretscan.Input) error
 }
 
 // SetSecretScan enables the secret scanning routes.

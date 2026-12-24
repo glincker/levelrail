@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 )
@@ -27,6 +29,8 @@ type Input struct {
 	AttemptID string
 	Root      string
 	Env       map[string]string
+	// Files are in-memory file bodies by path, for content that is deployed without a build.
+	Files map[string]string
 	// ImageEnv and ImageHistory come from a built image's config; empty skips that scan.
 	ImageEnv     []string
 	ImageHistory []string
@@ -87,7 +91,12 @@ func (s *Service) BeforeDeploy(ctx context.Context, in Input) error {
 	}
 	run := s.evaluate(ctx, policy, in)
 	if in.AttemptID != "" {
-		if err := s.store.SaveRun(ctx, run); err != nil {
+		saved := run
+		// One attempt can scan several services and stages; a later clean scan must not erase findings.
+		if prev, err := s.store.GetRun(ctx, in.AttemptID); err == nil {
+			saved = mergeRuns(prev, run)
+		}
+		if err := s.store.SaveRun(ctx, saved); err != nil {
 			s.log.Warn("secretscan: save run failed", slog.String("app", in.App), slog.String("attempt_id", in.AttemptID), slog.String("error", err.Error()))
 		}
 	}
@@ -116,6 +125,12 @@ func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
 		img := ScanImageConfig(in.ImageEnv, in.ImageHistory, s.lim)
 		res.Findings = append(res.Findings, img.Findings...)
 		res.Truncated = res.Truncated || img.Truncated
+	}
+	for _, p := range slices.Sorted(maps.Keys(in.Files)) {
+		file := ScanText(p, []byte(in.Files[p]), s.lim)
+		res.Findings = append(res.Findings, file.Findings...)
+		res.FilesScanned += file.FilesScanned
+		res.Truncated = res.Truncated || file.Truncated
 	}
 	if in.Root != "" && in.HistoryDepth > 0 {
 		hist, state, herr := ScanGitHistory(scanCtx, in.Root, in.HistoryDepth, s.lim)
@@ -146,6 +161,28 @@ func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
 		run.Error = scanErr.Error()
 	}
 	return run
+}
+
+// mergeRuns adds next to the attempt's earlier run and keeps the stricter outcome.
+func mergeRuns(prev, next Run) Run {
+	rank := map[string]int{ActionWarn: 1, ActionBlock: 2}
+	out := next
+	if rank[prev.Action] > rank[next.Action] {
+		out = prev
+		out.ScannedAt = next.ScannedAt
+	}
+	out.Findings = slices.Clone(prev.Findings)
+	for _, f := range next.Findings {
+		if !slices.Contains(out.Findings, f) {
+			out.Findings = append(out.Findings, f)
+		}
+	}
+	if out.Findings == nil {
+		out.Findings = []Finding{}
+	}
+	out.FilesScanned = prev.FilesScanned + next.FilesScanned
+	out.Truncated = prev.Truncated || next.Truncated
+	return out
 }
 
 // applyAllow marks allow-listed findings and returns the ones still active.

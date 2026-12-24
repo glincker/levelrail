@@ -1,9 +1,6 @@
 package secretscan
 
-import (
-	"bufio"
-	"bytes"
-)
+import "bytes"
 
 // ScanText checks one in-memory file body, line by line, for credentials.
 // Path labels the findings. Binary bodies (a NUL in the first bytes) are
@@ -21,10 +18,11 @@ func ScanText(path string, body []byte, lim Limits) Result {
 	}
 	res.FilesScanned = 1
 	seen := map[string]bool{}
-	sc := bufio.NewScanner(bytes.NewReader(body))
-	sc.Buffer(make([]byte, 0, 64<<10), maxLineBytes*4)
-	for n := 1; sc.Scan(); n++ {
-		line := sc.Text()
+	// Cut, not bufio.Scanner: one overlong line must not end the scan of the rest.
+	for n := 1; len(body) > 0; n++ {
+		raw, rest, _ := bytes.Cut(body, []byte("\n"))
+		body = rest
+		line := string(bytes.TrimSuffix(raw, []byte("\r")))
 		if len(line) > maxLineBytes {
 			line = line[:maxLineBytes]
 		}

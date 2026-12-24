@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -75,6 +76,8 @@ type composeDeployOpts struct {
 	allowBindMounts bool
 	// policyOverride is the audited escape hatch, read from the request query.
 	policyOverride policyOverride
+	// built holds the images this deploy just built, keyed by image reference.
+	built map[string]deploy.ImageResolution
 	// preview isolates a pull request copy of the stack; no revision, backups or env contract.
 	preview *composePreview
 }

@@ -511,6 +511,7 @@ cloudflare.workers_list_max_scripts
 compose.depends_on_timeout
 compose.repo_deploy_timeout
 compose.repo_file_max_bytes
+compose.repo_max_builds
 connections.binding_rule_value_max_len
 connections.binding_rules_max_bytes
 connections.expiry_warn

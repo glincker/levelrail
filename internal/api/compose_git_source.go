@@ -108,9 +108,27 @@ func (rt *Router) readRepoComposeFile(ctx context.Context, dir, rel string) ([]b
 	return data, nil
 }
 
-// checkRepoComposeKeys refuses keys that would pull other repo files or need a build;
-// the pasted compose path never resolves them, so a repo file must not rely on them.
+// checkRepoComposeKeys is checkRepoComposeRefs for a caller that cannot build, such as a preview.
 func checkRepoComposeKeys(body []byte) error {
+	if err := checkRepoComposeRefs(body); err != nil {
+		return err
+	}
+	var doc struct {
+		Services map[string]map[string]any `yaml:"services"`
+	}
+	if err := yaml.Unmarshal(body, &doc); err != nil {
+		return nil //nolint:nilerr // the compose parser reports the syntax error with its own message
+	}
+	for name, svc := range doc.Services {
+		if _, ok := svc["build"]; ok {
+			return fmt.Errorf("service %q: build: is not supported here; set image: to a pre-built image instead", name)
+		}
+	}
+	return nil
+}
+
+// checkRepoComposeRefs refuses keys that would pull in other compose files, which are never resolved.
+func checkRepoComposeRefs(body []byte) error {
 	var doc map[string]any
 	if err := yaml.Unmarshal(body, &doc); err != nil {
 		return nil //nolint:nilerr // the compose parser reports the syntax error with its own message
@@ -121,9 +139,6 @@ func checkRepoComposeKeys(body []byte) error {
 	services, _ := doc["services"].(map[string]any)
 	for name, raw := range services {
 		svc, _ := raw.(map[string]any)
-		if _, ok := svc["build"]; ok {
-			return fmt.Errorf("service %q: build: is not supported for a compose app from git; set image: to a pre-built image instead", name)
-		}
 		if ext, ok := svc["extends"].(map[string]any); ok {
 			if _, other := ext["file"]; other {
 				return fmt.Errorf("service %q: extends: from another file is not supported; inline the keys", name)
@@ -133,11 +148,11 @@ func checkRepoComposeKeys(body []byte) error {
 	return nil
 }
 
-// fetchRepoCompose checks out ref and returns the configured compose file.
-// Submodules and LFS stay off: only one file is read.
-func (rt *Router) fetchRepoCompose(ctx context.Context, name string, gs store.GitSource, ref string) ([]byte, int, string) {
-	body, _, status, msg := rt.fetchRepoComposeMeta(ctx, name, gs, ref)
-	return body, status, msg
+// fetchRepoCompose checks out ref, builds what its compose file builds and returns
+// the file ready to deploy without the checkout. Submodules and LFS stay off.
+func (rt *Router) fetchRepoCompose(ctx context.Context, name string, gs store.GitSource, ref string) (repoComposeResult, int, string) {
+	res, _, status, msg := rt.fetchRepoComposeMeta(ctx, name, gs, ref)
+	return res, status, msg
 }
 
 // checkoutCommitOrder reads sha's first parent and commit time from the checkout, so a
@@ -157,37 +172,39 @@ func checkoutCommitOrder(dir, sha string) (before string, at time.Time) {
 	return before, c.Committer.When
 }
 
-func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs store.GitSource, ref string) ([]byte, store.DeployOrder, int, string) {
+func (rt *Router) fetchRepoComposeMeta(ctx context.Context, name string, gs store.GitSource, ref string) (repoComposeResult, store.DeployOrder, int, string) {
+	var none repoComposeResult
 	order := store.DeployOrder{Automatic: true, CommitSHA: ref}
 	if rt.gitSourceFetch == nil {
-		return nil, order, http.StatusNotImplemented, "git deploys are not configured on this control plane"
+		return none, order, http.StatusNotImplemented, "git deploys are not configured on this control plane"
 	}
 	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: compose git source: resolve deploy token failed", slog.String("error", err.Error()), slog.String("name", name))
-		return nil, order, http.StatusInternalServerError, "internal error"
+		return none, order, http.StatusInternalServerError, "internal error"
 	}
 	dir, cleanup, err := rt.gitSourceFetch(withCommitSigningApp(sourcecache.WithScope(ctx, scope), name), gs.RepoURL, ref, token)
 	if err != nil {
 		rt.logger.Error("api: compose git source: fetch failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("ref", ref))
 		if errors.Is(err, errGitCommitNotFound) {
-			return nil, order, http.StatusUnprocessableEntity, "commit not found"
+			return none, order, http.StatusUnprocessableEntity, "commit not found"
 		}
 		if errors.Is(err, sourcecache.ErrHostUnreachable) {
-			return nil, order, http.StatusServiceUnavailable, sourcecache.ErrHostUnreachable.Error()
+			return none, order, http.StatusServiceUnavailable, sourcecache.ErrHostUnreachable.Error()
 		}
-		return nil, order, http.StatusInternalServerError, "deploy failed"
+		return none, order, http.StatusInternalServerError, "deploy failed"
 	}
 	defer cleanup()
 	order.Before, order.CommitAt = checkoutCommitOrder(dir, ref)
 	body, err := rt.readRepoComposeFile(ctx, dir, gs.ComposePath)
 	if err != nil {
-		return nil, order, http.StatusUnprocessableEntity, err.Error()
+		return none, order, http.StatusUnprocessableEntity, err.Error()
 	}
-	if err := checkRepoComposeKeys(body); err != nil {
-		return nil, order, http.StatusUnprocessableEntity, err.Error()
+	if err := checkRepoComposeRefs(body); err != nil {
+		return none, order, http.StatusUnprocessableEntity, err.Error()
 	}
-	return body, order, 0, ""
+	res, status, msg := rt.resolveRepoCompose(ctx, name, gs, dir, ref, body)
+	return res, order, status, msg
 }
 
 // composeMembers returns a compose app's members, or ErrServiceNotFound when name is not one.

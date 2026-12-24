@@ -219,3 +219,21 @@ func TestBeforeDeployScansGitHistoryOnlyWhenDepthSet(t *testing.T) {
 		t.Fatalf("depth 5 run = %+v", run)
 	}
 }
+
+func TestLaterCleanScanKeepsEarlierFindings(t *testing.T) {
+	svc, st := newService(t, nil)
+	ctx := context.Background()
+	secret := "sk" + "_live_" + strings.Repeat("a1B2", 6)
+	// The long first line must not hide the credential after it.
+	body := strings.Repeat("a ", 1<<20) + "\nkey = " + secret + "\n"
+	for _, in := range []Input{{App: "s-web", Files: map[string]string{"app.conf": body}}, {App: "s-api", Env: map[string]string{"MODE": "x"}}} {
+		in.AttemptID = "m1"
+		if err := svc.BeforeDeploy(ctx, in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run, err := st.GetRun(ctx, "m1")
+	if err != nil || run.Action != ActionWarn || len(run.Findings) != 1 || run.Findings[0].Line != 2 || run.FilesScanned != 1 {
+		t.Fatalf("run = %+v, %v", run, err)
+	}
+}

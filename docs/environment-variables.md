@@ -642,6 +642,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_COMPOSE_DEPENDS_ON_TIMEOUT` | [`compose.depends_on_timeout`](/runtime-settings-deploys#compose) | `120s` |
 | `APP_COMPOSE_REPO_DEPLOY_TIMEOUT` | [`compose.repo_deploy_timeout`](/runtime-settings-deploys#compose) | `10m` |
 | `APP_COMPOSE_REPO_FILE_MAX_BYTES` | [`compose.repo_file_max_bytes`](/runtime-settings-deploys#compose) | `524288` |
+| `APP_COMPOSE_REPO_MAX_BUILDS` | [`compose.repo_max_builds`](/runtime-settings-deploys#compose) | `20` |
 | `APP_CONTAINER_LOG_MAX_FILES` | [`containers.log_max_files`](/runtime-settings-deploys#containers) | `0` |
 | `APP_CONTAINER_LOG_MAX_SIZE_MB` | [`containers.log_max_size_mb`](/runtime-settings-deploys#containers) | `0` |
 | `APP_CONTAINERS_RESTART_POLICY` | [`containers.restart_policy`](/runtime-settings-deploys#containers) | `unless-stopped` |

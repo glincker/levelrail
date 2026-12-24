@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 583 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 584 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -291,6 +291,7 @@ description: The 583 runtime settings in the Deploys area, with defaults, ranges
 | `compose.depends_on_timeout` | `120s` | How long a compose service waits for a depends_on dependency to start, pass its health check or exit 0 before the deploy fails naming that dependency, from 5s to 1h; a change applies on the next reconcile pass. | duration; value must be a duration between 5s and 1h0m0s; seed `APP_COMPOSE_DEPENDS_ON_TIMEOUT` |
 | `compose.repo_deploy_timeout` | `10m` | How long one push deploy of a compose app from git may take to fetch the repository and apply the file, from 30s to 2h. It runs apart from the webhook request, so a forge timeout never stops it halfway. | duration; value must be a duration between 30s and 2h0m0s; seed `APP_COMPOSE_REPO_DEPLOY_TIMEOUT` |
 | `compose.repo_file_max_bytes` | `524288` | Largest compose file a compose app deployed from a git repository may read from the checkout, in bytes. From 1024 to 4194304. A larger file fails the deploy. | int; value must be between 1024 and 4194304; seed `APP_COMPOSE_REPO_FILE_MAX_BYTES` |
+| `compose.repo_max_builds` | `20` | Most services with build: that one compose file deployed from a git repository may have, from 1 to 100. A file with more fails the deploy before anything is built. | int; value must be between 1 and 100; seed `APP_COMPOSE_REPO_MAX_BUILDS` |
 
 ## containers
 

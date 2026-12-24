@@ -17,7 +17,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/catalog"
 	"github.com/glincker/levelrail/internal/compose"
-	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -279,6 +278,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
+	builtHere, err := rt.pinBuiltImages(r.Context(), services, opts.built)
+	if err != nil {
+		rt.internalError(w, "api: deploy compose: look up built images failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
+	}
 	// New services join the target project before the gates, quota and save see them.
 	if opts.projectID != "" {
 		for i := range services {
@@ -461,7 +465,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
-		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, builtHere[svc.Name], svcTrace)
 		if finish := finishSnapshot[svc.Name]; finish != nil {
 			finish(r.Context(), attemptID)
 		}
@@ -534,7 +538,10 @@ func composeConfigChanged(prev, next store.DesiredService) bool {
 		!jsonEqual(prev.Runtime, next.Runtime) ||
 		prev.Port != next.Port ||
 		!ptrIntEqual(prev.HostPort, next.HostPort) ||
-		!slices.Equal(prev.PublishedPorts, next.PublishedPorts)
+		!slices.Equal(prev.PublishedPorts, next.PublishedPorts) ||
+		composeFilesChanged(prev, next) ||
+		// A rebuild under the same tag is new content the reference alone does not show.
+		(prev.Image == next.Image && prev.LocalImageID() != next.LocalImageID() && next.LocalImageID() != "")
 }
 
 func ptrIntEqual(a, b *int) bool {
