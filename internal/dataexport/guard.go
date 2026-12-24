@@ -27,7 +27,7 @@ func allowPrivate() bool {
 func newHTTPClient() *http.Client {
 	c := netguard.NewClientAllowing(AllowPrivateEnv, netguard.AllowPrivateEnv)
 	if tr, ok := c.Transport.(*http.Transport); ok {
-		tr.DialContext = guardedDialer().DialContext
+		tr.DialContext = netguard.LiveDial(guardedDialer())
 	}
 	return c
 }

@@ -87,7 +87,7 @@ func newEndpointTransport(dialTimeout, headerTimeout time.Duration) *http.Transp
 	d := &net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second, Control: endpointDialControl}
 	return &http.Transport{
 		Proxy:                 nil,
-		DialContext:           d.DialContext,
+		DialContext:           netguard.LiveDial(d),
 		ResponseHeaderTimeout: max(headerTimeout, 0),
 		TLSHandshakeTimeout:   10 * time.Second,
 		MaxIdleConnsPerHost:   16,

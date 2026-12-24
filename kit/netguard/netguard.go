@@ -158,6 +158,49 @@ func controlAllowing(allowEnvs ...string) func(address string) error {
 	}
 }
 
+// LiveDial is d.DialContext for a Control that follows a live setting. A connection to an
+// internal address asks Control again before each write, so a pooled one, HTTP/2 included,
+// cannot outlive the opt-in that allowed it. Control must not use its RawConn.
+func LiveDial(d *net.Dialer) func(ctx context.Context, network, addr string) (net.Conn, error) {
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		conn, err := d.DialContext(ctx, network, addr)
+		if err != nil || d.Control == nil {
+			return conn, err
+		}
+		remote := conn.RemoteAddr().String()
+		if ap, perr := netip.ParseAddrPort(remote); perr == nil && !IsBlocked(ap.Addr()) {
+			return conn, nil
+		}
+		return &liveConn{Conn: conn, check: func() error { return d.Control(network, remote, nil) }}, nil
+	}
+}
+
+type liveConn struct {
+	net.Conn
+	check   func() error
+	refused atomic.Pointer[error]
+}
+
+func (c *liveConn) Write(b []byte) (int, error) {
+	if err := c.check(); err != nil {
+		c.refused.Store(&err)
+		_ = c.Close()
+		return 0, err
+	}
+	return c.Conn.Write(b)
+}
+
+// Read reports the refusal rather than the close it caused, which HTTP/2 would show the caller.
+func (c *liveConn) Read(b []byte) (int, error) {
+	n, err := c.Conn.Read(b)
+	if err != nil {
+		if r := c.refused.Load(); r != nil {
+			return n, *r
+		}
+	}
+	return n, err
+}
+
 // NewClient returns an HTTP client whose every connection, including
 // redirects, is refused when it targets an internal address. It ignores
 // HTTP(S)_PROXY, since a proxy would dial the destination on our behalf
@@ -168,7 +211,8 @@ func NewClient() *http.Client {
 
 // NewClientAllowing is NewClient with its own opt-in env vars, so one
 // feature can allow private addresses without relaxing the others. The
-// first name is the one shown in the refusal message.
+// first name is the one shown in the refusal message. Turning an
+// opt-in off also ends the connections it let through, see LiveDial.
 func NewClientAllowing(allowEnvs ...string) *http.Client {
 	check := controlAllowing(allowEnvs...)
 	dialer := &net.Dialer{
@@ -179,7 +223,7 @@ func NewClientAllowing(allowEnvs ...string) *http.Client {
 	return &http.Client{
 		Transport: &http.Transport{
 			Proxy:                 nil,
-			DialContext:           dialer.DialContext,
+			DialContext:           LiveDial(dialer),
 			ForceAttemptHTTP2:     true,
 			MaxIdleConns:          20,
 			IdleConnTimeout:       90 * time.Second,

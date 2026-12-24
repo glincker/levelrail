@@ -240,7 +240,7 @@ func newWebDAV(dest Destination) (*webDAV, error) {
 	tr.ResponseHeaderTimeout = set.HeaderTimeout
 	// The dial check reads the setting per connection so a toggle applies without a new client.
 	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: davDialControl}
-	tr.DialContext = dialer.DialContext
+	tr.DialContext = netguard.LiveDial(dialer)
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: pool}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &webDAV{base: base, client: c, user: dest.AccessKeyID, pass: dest.SecretAccessKey,

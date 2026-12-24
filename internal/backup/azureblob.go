@@ -169,7 +169,7 @@ func newAzureBlob(dest Destination) (*azureBlob, error) {
 	set := azureSettings()
 	tr.ResponseHeaderTimeout = set.HeaderTimeout
 	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: azureDialControl}
-	tr.DialContext = dialer.DialContext
+	tr.DialContext = netguard.LiveDial(dialer)
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	return &azureBlob{base: base, client: c, account: dest.AccessKeyID, container: dest.Bucket, key: key, set: set}, nil

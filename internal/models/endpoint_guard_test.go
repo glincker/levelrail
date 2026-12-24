@@ -3,8 +3,11 @@ package models
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"testing"
+	"time"
 )
 
 func fixedLookup(addrs ...string) HostLookup {
@@ -80,5 +83,25 @@ func TestEndpointDialControl(t *testing.T) {
 	t.Setenv("APP_NOTIFY_ALLOW_PRIVATE_NETWORKS", "false")
 	if err := endpointDialControl("tcp", "10.0.0.5:80", nil); !errors.Is(err, ErrEndpointPrivate) {
 		t.Errorf("private without opt in: %v", err)
+	}
+}
+
+func TestEndpointTransportOptOutStopsPooledConnection(t *testing.T) {
+	t.Setenv(EndpointAllowPrivateEnv, "true")
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	client := &http.Client{Transport: newEndpointTransport(time.Second, 0)}
+	resp, err := client.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	t.Setenv(EndpointAllowPrivateEnv, "false")
+	resp, err = client.Get(srv.URL)
+	if err == nil {
+		_ = resp.Body.Close()
+	}
+	if !errors.Is(err, ErrEndpointPrivate) {
+		t.Fatalf("GET after opting out = %v, want ErrEndpointPrivate", err)
 	}
 }
