@@ -257,11 +257,33 @@ The join token and CA fingerprint are container environment variables, so `docke
 
 ## Cost
 
-Every provider bills by the hour for as long as the server exists. Provisioning never deletes a server for you. If a provision fails partway, or you stop using a node, delete the server at the provider. `levelrail-cli nodes delete <id>` removes the node record but not the VM.
+Every provider bills by the hour for as long as the server exists. Provisioning never deletes a server for you. If a provision fails partway, delete the server at the provider. `levelrail-cli nodes delete <id>` removes the node record but not the VM, and warns when a cloud server still runs. To stop using a node and its server, [retire it](#retire-a-server).
 
 Azure and GCP also bill for the networking resources created next to the VM: a public IP on Azure, and an external IPv4 address on GCP. These are small but not free.
 
 The size picker shows a live monthly price for Hetzner, DigitalOcean, Vultr and Linode, because each returns it from their APIs. For AWS, Azure and GCP it shows "pricing varies, see provider console", since those catalogs need a separate pricing API that Levelrail does not call. A `build` role node benefits from more CPU and memory.
+
+### Retire a server
+
+```bash
+levelrail-cli nodes retire <id>          # shows the plan, changes nothing
+levelrail-cli nodes retire <id> --apply  # type the node name to go on
+```
+
+It drains the node, checks that nothing is left, then destroys the cloud server. In a script, pass `--apply --confirm <node name> --plan <plan id>`, with the id that the plan prints.
+
+The server is destroyed only when:
+
+- Levelrail created it, the provision is linked to this node, and the node's agent connects from the address the provider gave the server. If the agent reaches the control plane through a proxy, another address or IPv6, the match fails and nothing is destroyed.
+- No app, database, model, read copy or replica is on it.
+- Its agent answers and lists no container except itself, and no volume whose name starts with `app-` or `db-`.
+- The provider confirms the server under its recorded id, with its recorded address. If it answers "not found" or with an error, nothing is destroyed: check the credential and the provider console.
+
+A move leaves the old copy of its data on the server, and those copies count. Retire then stops after the drain. For moved apps it prints the command that removes the copies. Copies of a database have to be removed on the server itself. Then run the same command again.
+
+Other volumes are not listed and do not stop it: `dbcopy-` volumes of old read copies, AI model caches (named like `<prefix>-model-<name>-cache`), and volumes you made by hand. One that is in use shows through its container. These volumes, and files outside Docker, are destroyed with the server, so copy what you need first.
+
+For a server Levelrail did not create, only the node is removed. The machine still runs and may still be billed.
 
 ### Server prices on the costs page
 

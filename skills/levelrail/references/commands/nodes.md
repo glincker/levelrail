@@ -22,6 +22,7 @@ Usage:
   levelrail-cli nodes set-labels <id> [--region R] [--provider P] [--zone Z]  set a node's failure-domain labels
   levelrail-cli nodes uncordon <id> [flags]                                  mark a node schedulable again
   levelrail-cli nodes drain <id> [--target ID] [--wait] [flags]              cordon, then move every database and app off a node
+  levelrail-cli nodes retire <id> [--target ID] [--apply] [flags]            drain a server, check it is empty, then destroy it; shows the plan first
   levelrail-cli nodes drains <id> [flags]                                    show a node's drains and their moves
   levelrail-cli nodes undrain <id> [--bring-back] [--dry-run] [flags]        reopen a drained node and move things back
   levelrail-cli nodes resources <id> [flags]                                 list the apps and databases placed on a node

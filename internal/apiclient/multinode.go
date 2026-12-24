@@ -198,6 +198,8 @@ type NodeDrainPlan struct {
 	Items  []NodeDrainPlanItem `json:"items"`
 	Moves  int                 `json:"moves"`
 	Stays  int                 `json:"stays"`
+	// Retire is set only by GetNodeRetirePlan, and stays nil on a server too old to check.
+	Retire *NodeRetireCheck `json:"retire,omitempty"`
 }
 
 // GetNodeDrainPlan calls GET /api/v1/nodes/{id}/drain-plan.

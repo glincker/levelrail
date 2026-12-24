@@ -50,7 +50,19 @@ func (rt *Router) handleDestroyNodeProvision(w http.ResponseWriter, r *http.Requ
 	}
 
 	force := r.URL.Query().Get("force") == "true"
-	done, fail := rt.destroyProvision(r.Context(), p, force)
+	var confirmed NodeProvisioner
+	if q := r.URL.Query(); q.Has("retire_node") {
+		if force {
+			writeError(w, http.StatusBadRequest, "force cannot be used when retiring a node")
+			return
+		}
+		var fail *provisionFailure
+		if confirmed, fail = rt.refuseNodeRetire(r.Context(), p, q.Get("retire_node"), q.Get("server_id")); fail != nil {
+			rt.writeProvisionFailure(w, p.Provider, fail)
+			return
+		}
+	}
+	done, fail := rt.destroyProvisionWith(r.Context(), p, force, confirmed)
 	if fail != nil {
 		if fail.Status == http.StatusBadGateway {
 			rt.auditNodeProvisionDestroy(r, p, http.StatusBadGateway)
@@ -64,6 +76,11 @@ func (rt *Router) handleDestroyNodeProvision(w http.ResponseWriter, r *http.Requ
 
 // destroyProvision deletes only the server id recorded at create and marks the row destroyed. The handler and the build worker both call it.
 func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, force bool) (store.NodeProvision, *provisionFailure) {
+	return rt.destroyProvisionWith(ctx, p, force, nil)
+}
+
+// destroyProvisionWith deletes through confirmed when set, the provisioner that already identified the server.
+func (rt *Router) destroyProvisionWith(ctx context.Context, p store.NodeProvision, force bool, confirmed NodeProvisioner) (store.NodeProvision, *provisionFailure) {
 	id := p.ID
 	if p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" {
 		return p, provisionRefused(http.StatusConflict, "the server is still being created, retry the destroy shortly")
@@ -83,9 +100,14 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 	}
 
 	if p.ProviderServerID != "" {
-		provisioner, ok, status, msg := rt.resolveProvisionerForRow(ctx, p)
-		if !ok {
-			return p, provisionRefused(status, msg)
+		provisioner := confirmed
+		if provisioner == nil {
+			var ok bool
+			var status int
+			var msg string
+			if provisioner, ok, status, msg = rt.resolveProvisionerForRow(ctx, p); !ok {
+				return p, provisionRefused(status, msg)
+			}
 		}
 		prev, err := rt.markProvisionDestroying(ctx, p)
 		if errors.Is(err, errProvisionStatusChanged) {
