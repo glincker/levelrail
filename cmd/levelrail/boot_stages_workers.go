@@ -607,6 +607,9 @@ func (s *bootState) startSchedulers() {
 	startDatabaseUpgrades(ctx, logger, db, creds, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
+	startOfflineDrive(ctx, logger, agentDataDir, db, &backup.DownloadRunner{Store: db, Secrets: creds, Downloader: routedStorage(agentRegistry)},
+		rtSettings, channelNotice(alertingDB, deployDispatcher))
+
 	startWhenUsed(ctx, logger, "database password rotation", anyRows(db.ListDesiredDatabases), func() {
 		go func() {
 			if err := apiRouter.RunDatabasePasswordRotation(ctx, databasePasswordRotationInterval(logger)); err != nil && !errors.Is(err, context.Canceled) {

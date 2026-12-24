@@ -238,6 +238,31 @@ The Backups page draws, for each database and volume, the server holding the dat
 
 Server region and zone come from the node's settings. Set them under Nodes to see them here.
 
+## Copy on a removable drive
+
+Keep an offline copy on a USB drive. Mount the drive on the server yourself, then run this on that server:
+
+```
+sudo mount -o nodev,nosuid,noexec /dev/sdX1 /mnt/backupdrive
+levelrail-cli backups drive init /mnt/backupdrive
+levelrail-cli backups drive status
+```
+
+`init` writes a marker file on the drive, saves the folder and approves that drive. While an approved drive is mounted there, each finished encrypted backup is copied, read back and checked, and a notification says when the drive can be removed. Unmount it before you unplug it. Levelrail never formats or mounts the drive. It deletes only its own unfinished `.partial` files, so make room or swap drives yourself when it is full.
+
+- The drive is treated as untrusted. Always mount it with `nodev,nosuid,noexec`.
+- Without the marker, or when the folder is not a separately mounted drive, nothing is written. Pass `--data-dir` if the server's data folder is not `/var/lib/levelrail-data`.
+- A drive that was not approved with `init` gets nothing, even with a marker.
+- On Linux the folder must be a mount point whose source differs from the one holding the system and the server's data. `init` prints that source: check it.
+- btrfs subvolumes of the system disk share its source and are refused. ZFS datasets have their own names, so a dataset on the same pool is accepted although it is not a separate disk: do not use one.
+- In a container, a bind mount of a folder on the data disk is refused. Mount the drive on the host first. The container cannot see past its own mounts, so check the printed source.
+- Unencrypted backups are left out unless `offline_drive.allow_unencrypted` is on. Keep the backup key somewhere other than the drive.
+- A backup that keeps failing is retried with a growing wait, and you get one notification. A file too large for the file system (FAT32 stops at 4 GB) is not tried again on that drive.
+- Incremental volume snapshots, point-in-time (WAL) files and control plane backups are not copied.
+- In a container, pass the drive in with `-v /mnt/backupdrive:/mnt/backupdrive:rslave`.
+
+The `offline_drive.*` [runtime settings](/runtime-settings#data-retention) set the approved drives, check interval, how old a backup may be to be copied, the free space to keep, retry waits, the reminder after the drive was not seen, and the shortest time between notifications.
+
 ## Database and app volume backups
 
 A backup target does not know what it is backing up: databases and app volumes reference the same `target_id`.

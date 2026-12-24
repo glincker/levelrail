@@ -1545,6 +1545,17 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings-data-retention#env) | `20` |
 | `APP_IMAGES_REMOVE_MAX_PER_REQUEST` | [`images.remove_max_per_request`](/runtime-settings-data-retention#images) | `200` |
 | `APP_NODES_PATCH_RUN_HISTORY` | [`nodes.patch_run_history`](/runtime-settings-data-retention#nodes) | `20` |
+| `APP_OFFLINE_DRIVE_ALLOW_UNENCRYPTED` | [`offline_drive.allow_unencrypted`](/runtime-settings-data-retention#offline_drive) | `false` |
+| `APP_OFFLINE_DRIVE_IDS` | [`offline_drive.drive_ids`](/runtime-settings-data-retention#offline_drive) | empty |
+| `APP_OFFLINE_DRIVE_FAILURE_NOTICE_AFTER` | [`offline_drive.failure_notice_after`](/runtime-settings-data-retention#offline_drive) | `5` |
+| `APP_OFFLINE_DRIVE_INTERVAL` | [`offline_drive.interval`](/runtime-settings-data-retention#offline_drive) | `1m` |
+| `APP_OFFLINE_DRIVE_MAX_AGE` | [`offline_drive.max_age`](/runtime-settings-data-retention#offline_drive) | `168h` |
+| `APP_OFFLINE_DRIVE_MIN_FREE_MB` | [`offline_drive.min_free_mb`](/runtime-settings-data-retention#offline_drive) | `512` |
+| `APP_OFFLINE_DRIVE_NOTIFY_INTERVAL` | [`offline_drive.notify_interval`](/runtime-settings-data-retention#offline_drive) | `1h` |
+| `APP_OFFLINE_DRIVE_PATH` | [`offline_drive.path`](/runtime-settings-data-retention#offline_drive) | empty |
+| `APP_OFFLINE_DRIVE_RETRY_BACKOFF` | [`offline_drive.retry_backoff`](/runtime-settings-data-retention#offline_drive) | `5m` |
+| `APP_OFFLINE_DRIVE_RETRY_BACKOFF_MAX` | [`offline_drive.retry_backoff_max`](/runtime-settings-data-retention#offline_drive) | `24h` |
+| `APP_OFFLINE_DRIVE_UNSEEN_AFTER` | [`offline_drive.unseen_after`](/runtime-settings-data-retention#offline_drive) | `168h` |
 | `APP_PAGES_BUILD_CACHE_MAX_BYTES` | [`pages.build_cache_max_bytes`](/runtime-settings-data-retention#pages) | `1073741824` |
 | `APP_PAGES_BUILD_LOG_MAX_BYTES` | [`pages.build_log_max_bytes`](/runtime-settings-data-retention#pages) | `5242880` |
 | `APP_PAGES_BUILD_LOG_RETENTION` | [`pages.build_log_retention`](/runtime-settings-data-retention#pages) | `720h` |

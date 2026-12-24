@@ -81,6 +81,8 @@ func runBackups(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runBackupsDestinations(prog, args[1:], stdout, stderr, lookupEnv)
 	case "copies":
 		return runBackupsCopies(prog, args[1:], stdout, stderr, lookupEnv)
+	case "drive":
+		return runBackupsDrive(prog, args[1:], stdout, stderr, lookupEnv)
 	case "verify":
 		return runBackupsVerify(prog, args[1:], stdout, stderr, lookupEnv)
 	case "verifications":
@@ -124,6 +126,7 @@ func backupsUsage(prog string) string {
   %[1]s backups encryption get|set <destination> [on|off] [flags]       show or change database dump encryption for a destination
   %[1]s backups destinations copy show|set <destination|off> [flags]   show or change the second destination backups are copied to
   %[1]s backups copies list [--limit N] [flags]                         list each backup's copy status and lag
+  %[1]s backups drive init|status [PATH] [flags]                        copy new backups to a removable drive (run on the server)
   %[1]s backups verify <database> --backup ID [flags]                   verify a backup is intact (no live restore)
   %[1]s backups verifications <database> --backup ID [flags]            list past verification attempts for a backup
 

@@ -38,6 +38,7 @@ Usage:
   levelrail-cli backups encryption get|set <destination> [on|off] [flags]       show or change database dump encryption for a destination
   levelrail-cli backups destinations copy show|set <destination|off> [flags]   show or change the second destination backups are copied to
   levelrail-cli backups copies list [--limit N] [flags]                         list each backup's copy status and lag
+  levelrail-cli backups drive init|status [PATH] [flags]                        copy new backups to a removable drive (run on the server)
   levelrail-cli backups verify <database> --backup ID [flags]                   verify a backup is intact (no live restore)
   levelrail-cli backups verifications <database> --backup ID [flags]            list past verification attempts for a backup
 

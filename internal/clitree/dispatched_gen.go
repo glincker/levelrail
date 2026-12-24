@@ -377,6 +377,7 @@ var DispatchedVerbs = []string{
 	"drains",
 	"drift",
 	"drill",
+	"drive",
 	"drivers",
 	"droplet",
 	"dry-run",

@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 126 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 137 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -177,6 +177,22 @@ description: The 126 runtime settings in the Data retention area, with defaults,
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `nodes.patch_run_history` | `20` | How many recent patch runs per node the control plane lists. History lives in memory and resets on restart; the audit log keeps every run. | int; value must be between 1 and 500; seed `APP_NODES_PATCH_RUN_HISTORY` |
+
+## offline_drive
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `offline_drive.allow_unencrypted` | `false` | Off, only encrypted backups are copied, so a lost drive gives nothing away. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_OFFLINE_DRIVE_ALLOW_UNENCRYPTED` |
+| `offline_drive.drive_ids` | empty | Ids of the drives that may receive backups, added by backups drive init. A drive with any other id gets nothing. Weakening it asks for confirmation. | string_list; colon separated list; seed `APP_OFFLINE_DRIVE_IDS` |
+| `offline_drive.failure_notice_after` | `5` | A notification is sent when one backup failed to copy this many times in a row. | int; value must be between 1 and 100; seed `APP_OFFLINE_DRIVE_FAILURE_NOTICE_AFTER` |
+| `offline_drive.interval` | `1m` | How often the drive is looked for and missing backups are copied. | duration; value must be a duration between 10s and 1h0m0s; seed `APP_OFFLINE_DRIVE_INTERVAL` |
+| `offline_drive.max_age` | `168h` | Backups finished within this time are copied to the drive when they are not on it yet. | duration; value must be a duration between 1h0m0s and 8760h0m0s; seed `APP_OFFLINE_DRIVE_MAX_AGE` |
+| `offline_drive.min_free_mb` | `512` | A backup is not copied when it would leave less than this free on the drive. | int; value must be between 0 and 1048576; seed `APP_OFFLINE_DRIVE_MIN_FREE_MB` |
+| `offline_drive.notify_interval` | `1h` | Shortest time between two notifications about the backup drive. | duration; value must be a duration between 1m0s and 168h0m0s; seed `APP_OFFLINE_DRIVE_NOTIFY_INTERVAL` |
+| `offline_drive.path` | empty | Folder where a removable drive is mounted on this server. New backups are copied to it while it carries the marker written by backups drive init. Empty turns it off. Levelrail never formats or mounts the drive and deletes only its own unfinished files. Mount it with nodev,nosuid,noexec. Weakening it asks for confirmation. | string; value must be empty or a clean absolute folder path below /; seed `APP_OFFLINE_DRIVE_PATH` |
+| `offline_drive.retry_backoff` | `5m` | Wait after a backup first fails to copy. It doubles after each further failure. | duration; value must be a duration between 10s and 24h0m0s; seed `APP_OFFLINE_DRIVE_RETRY_BACKOFF` |
+| `offline_drive.retry_backoff_max` | `24h` | The retry wait never grows past this. | duration; value must be a duration between 1m0s and 168h0m0s; seed `APP_OFFLINE_DRIVE_RETRY_BACKOFF_MAX` |
+| `offline_drive.unseen_after` | `168h` | A reminder is sent when the drive was not seen for this long, and again after the same time. | duration; value must be a duration between 24h0m0s and 8760h0m0s; seed `APP_OFFLINE_DRIVE_UNSEEN_AFTER` |
 
 ## pages
 

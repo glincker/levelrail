@@ -1171,6 +1171,17 @@ observability.hardware_nvme_media_errors_warn
 observability.hardware_nvme_used_warn_percent
 observability.hardware_temp_warn_celsius
 observability.metrics_scrape_enabled
+offline_drive.allow_unencrypted
+offline_drive.drive_ids
+offline_drive.failure_notice_after
+offline_drive.interval
+offline_drive.max_age
+offline_drive.min_free_mb
+offline_drive.notify_interval
+offline_drive.path
+offline_drive.retry_backoff
+offline_drive.retry_backoff_max
+offline_drive.unseen_after
 onboarding.enabled
 onboarding.quickstart_sample_template
 onboarding.restore_reminder_days
