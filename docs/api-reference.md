@@ -1321,6 +1321,8 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/sql-schedules/{id}/pause | AbilityReadSensitive | handlePauseSQLSchedule |
 | POST | /api/v1/databases/{name}/sql-schedules/{id}/resume | AbilityReadSensitive | handleResumeSQLSchedule |
 | DELETE | /api/v1/databases/{name}/sql-schedules/{id} | AbilityReadSensitive | handleDeleteSQLSchedule |
+| POST | /api/v1/databases/{name}/restore-table | AbilityRoot | handleRestoreDatabaseTable |
+| GET | /api/v1/databases/{name}/table-restores | AbilityReadSensitive | handleListTableRestores |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

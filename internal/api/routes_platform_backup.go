@@ -207,6 +207,9 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/import", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleDatabaseImport))
 	mux.HandleFunc("POST /api/v1/databases/{name}/restore-as-new", rt.requireAbilityForResource(AbilityWriteSensitive, databaseResourceFromPath, rt.handleCloneRestore))
 	mux.HandleFunc("GET /api/v1/databases/{name}/clone-restores", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleListCloneRestores))
+	// Restore one table of a backup under a new name: root like the other writes into a live database.
+	mux.HandleFunc("POST /api/v1/databases/{name}/restore-table", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleRestoreDatabaseTable))
+	mux.HandleFunc("GET /api/v1/databases/{name}/table-restores", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListTableRestores))
 	// Branch (database_branch.go): a new independent database from a backup or point in time, same tier as restore-as-new.
 	mux.HandleFunc("POST /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateDatabaseBranch))
 	mux.HandleFunc("GET /api/v1/databases/{name}/branches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseBranches))

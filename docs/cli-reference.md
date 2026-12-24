@@ -46,7 +46,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `auth-engine` | status |
 | `backup` |  |
 | `backup-targets` | create, delete, get, incremental, list, peer, scan-host-key, test, update |
-| `backups` | clone-restores, copies, coverage, delete, destinations, download, drill, encryption, encryption-key-ack, health, list, list-all, local-status, orphans, pin, protect, protect-all, protection, readiness, restore, restore-app, restore-as-new, restore-report, restore-verify, restores, schedule, targets, trigger, unpin, verifications, verify, volume-restore-report, volumes |
+| `backups` | clone-restores, copies, coverage, delete, destinations, download, drill, encryption, encryption-key-ack, health, list, list-all, local-status, orphans, pin, protect, protect-all, protection, readiness, restore, restore-app, restore-as-new, restore-report, restore-table, restore-verify, restores, schedule, table-restores, targets, trigger, unpin, verifications, verify, volume-restore-report, volumes |
 | `bench` | chaos, results, run, soak |
 | `bootstrap-script` | create, delete, list, show |
 | `budget` | clear, delete, set, show |
@@ -1396,6 +1396,8 @@ levelrail-cli backups delete <database> <backup-id> [flags]
 levelrail-cli backups download <database> <backup-id> [flags]
 levelrail-cli backups restore <database> (--backup ID | --latest) --confirm NAME [flags]
 levelrail-cli backups restore-as-new <database> --backup ID --new-name NAME [--wait] [--timeout 5m] [flags]
+levelrail-cli backups restore-table <database> [<schema>.]<table> (--backup ID | --latest) [--as NAME] [--dry-run] [--confirm NAME] [--wait] [--timeout 5m] [flags]
+levelrail-cli backups table-restores <database> [flags]
 levelrail-cli backups restores <database> [flags]
 levelrail-cli backups clone-restores <database> [flags]
 levelrail-cli backups schedule set <database> --target ID --cron EXPR [flags]
@@ -1416,6 +1418,7 @@ levelrail-cli backups volumes restore <app> <volume> --backup ID [--new-volume|-
 - `list-all` lists backup history across every database and app volume instance wide.
 - `delete` removes one archived backup (destructive). `download` streams a succeeded backup's object to stdout.
 - `restore` restores in place and is destructive; `--confirm` takes the database name. `restore-as-new` restores into a brand new database and is non destructive. `restores` and `clone-restores` list the attempt history of each.
+- `restore-table` copies one PostgreSQL table from a backup into a new table and never writes the original. `table-restores` lists the runs since the server last started.
 - `verify` checks a backup is intact without a live restore; `verifications` lists past attempts.
 - `health` shows every backed up resource with its last backup and last verified restore. `protection` shows bucket object lock and versioning.
 - `drill run` restores a backup into a scratch resource, validates and destroys it, and exits non zero when it fails. See [Prove your backups work](/prove-your-backups-work).

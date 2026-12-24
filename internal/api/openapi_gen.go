@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3263 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3265 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1132,6 +1132,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/databases/{name}/resource-recommendation", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseResourceRecommendation", Description: "Resource right-sizing, the database counterpart to GET /apps/{name}/resource-recommendation above (database_resource_recommendation.go)."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/restart", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleRestartDatabase", Description: "Replaces a running database's container."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-preview", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseRestorePreview", Description: "Restore preview: read-only size, age, target and overwrite scope of one restore."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/restore-table", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleRestoreDatabaseTable", Description: "Restore one table of a backup under a new name: root like the other writes into a live database."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/restore-test", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseRestoreTest", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/restore-test", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleStartDatabaseRestoreTest", Description: "Restore test: newest backup into a throwaway container, result kept in the drill history."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/saved-queries", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseSavedQueries", Description: ""},
@@ -1153,6 +1154,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/resume", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleResumeSQLSchedule", Description: "Resumes a paused statement from now, when its creator may still run it."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/sql-schedules/{id}/runs", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListSQLScheduleRuns", Description: "Lists the runs of one scheduled statement, newest first, with row count and first rows."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseStatus", Description: "Conditions are the only place a postgres database waiting on credentials shows up."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/table-restores", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListTableRestores", Description: "Lists the table restores of one database since the control plane started, newest first."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseTableRows", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows/edit", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleEditDatabaseRows", Description: "Updates, inserts and deletes rows of one table in one transaction, or with dry_run only returns the SQL."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows/import", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleImportDatabaseCSV", Description: "Loads a CSV file into one table in one transaction, or with dry_run only shows how it matches."},

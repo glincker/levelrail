@@ -221,6 +221,8 @@ func auditOpKind(pattern string) string {
 		return "rows_edit"
 	case strings.HasSuffix(p, "/rows/import"):
 		return "rows_import"
+	case strings.HasSuffix(p, "/restore-table"):
+		return "table_restore"
 	case strings.HasSuffix(p, "/rows"):
 		return "rows"
 	case strings.HasSuffix(p, "/structure"), strings.HasSuffix(p, "/schema"), strings.HasSuffix(p, "/mongo/collections"),

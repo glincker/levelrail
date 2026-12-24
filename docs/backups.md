@@ -72,6 +72,26 @@ levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --confirm 
 
 The app is stopped during a volume restore and started again after it. For more options see [Restore and retention](/restore-and-retention). To restore the server itself, see [Control plane backup](/control-plane-backup#restoring).
 
+### Restore one table
+
+Bring back a single PostgreSQL table without touching today's data. The rows go into a new table next to the original, such as `orders_restored_20261224`. The original is never written.
+
+```bash
+# show the plan, change nothing
+levelrail-cli backups restore-table <database> public.orders --latest --dry-run
+
+# run it: asks for the database name, then waits for the row count
+levelrail-cli backups restore-table <database> public.orders --latest --wait
+```
+
+- The backup loads into a throwaway server first, so this needs free disk for a second copy of the database. It is refused when the disk is too small.
+- The new table keeps column names, types and `NOT NULL`. It has no foreign keys, indexes, defaults, checks, triggers or grants.
+- Row level security is on with no policy, so only the database's own user can read the copy.
+- Compare the two tables, copy back the rows you need, then drop the new table.
+- `backups table-restores <database>` lists the runs since the server last started. A restart stops a running restore. That normally leaves no new table, but look for one before you run it again. Its table comment names the restore that made it.
+- A table covered by masking rules is refused, because the rules would not cover the copy. If the table no longer exists, earlier versions of the rules count too. So is a table with a column that uses a domain. Restore the backup as a new database instead.
+- It needs a token or user that may write to the database, the same as an import.
+
 ## Azure Blob Storage
 
 Create the storage account and a container first, then add the target with the account name and one of its access keys. SAS tokens are not accepted.
