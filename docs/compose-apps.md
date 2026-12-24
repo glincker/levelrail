@@ -411,8 +411,10 @@ levelrail-cli apps backups schedule clear <app> <service>       # existing backu
 levelrail-cli apps backups runs <app> <service>
 levelrail-cli apps backups run <app> <service> --target ID      # back up now
 levelrail-cli apps backups restore <app> <service> <run>        # preview, then type the phrase
-levelrail-cli apps backups restore <app> <service> <run> --yes  # for scripts
+levelrail-cli apps backups restore <app> <service> <run> --yes --wait  # for scripts
 ```
+
+`restore --wait` blocks until the restore ends: exit 0 succeeded, 5 failed, 6 timed out (`--timeout`, default 5m; the restore keeps running on the server). It reads the outcome from the audit log, so the token needs the root ability, and it checks that before anything is replaced. If the control plane restarts during a restore no outcome is recorded and the wait times out.
 
 Without `--yes` and without a terminal the command sends no restore request. Postgres is replayed in one transaction after the `public` schema is reset, and the commit is only sent when the whole dump streamed cleanly and still matches its recorded checksum, so a damaged or cut-off dump rolls back. MySQL and MariaDB drop and recreate the service's named database (`MYSQL_DATABASE` or `MARIADB_DATABASE`) before the replay; a service without one is refused, because a server-wide dump would rewrite the system schema and root credentials. A stream that fails midway is reported as failed, but MySQL and MariaDB cannot roll back, so the safety dump is the way back. Only one restore per service runs at a time; a second answers 409. This is built and unit tested but has not run against a real database container and bucket. To load a dump by hand instead, download the object from the backup target (decrypt it first if the target encrypts dumps) and use:
 

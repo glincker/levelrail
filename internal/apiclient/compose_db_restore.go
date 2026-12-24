@@ -31,3 +31,27 @@ func (c *Client) RestoreComposeDBBackup(ctx context.Context, app, service, run s
 	err := c.do(ctx, http.MethodPost, path, req, &out)
 	return out, err
 }
+
+// ComposeDBRestoreOutcome returns "succeeded" or "failed" for the restore that safetyRunID names, or ""
+// while it runs. The server records it in the audit log only, so the token needs the root ability.
+func (c *Client) ComposeDBRestoreOutcome(ctx context.Context, app, service, run, safetyRunID string) (string, error) {
+	q := auditLogQuery(ListAuditLogOptions{
+		Path:   "/api/v1/apps/" + app + "/compose-db-services/" + service + "/backups/" + run + "/restore",
+		Method: http.MethodPost, Limit: 50,
+	})
+	entries, err := getJSON[[]struct {
+		Detail struct {
+			SafetyRun string `json:"safety_run"`
+			Outcome   string `json:"outcome"`
+		} `json:"detail"`
+	}](ctx, c, "/api/v1/audit-log?"+q.Encode())
+	if err != nil {
+		return "", err
+	}
+	for _, e := range entries {
+		if e.Detail.SafetyRun == safetyRunID {
+			return e.Detail.Outcome, nil
+		}
+	}
+	return "", nil
+}

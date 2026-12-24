@@ -290,6 +290,7 @@ func printUploadPlan(w io.Writer, quiet bool, inf upInference, plan sourceupload
 		return
 	}
 	_, _ = fmt.Fprintf(w, "deploy: %s as app %q (%s)\n", plan.Root, inf.Flags.name, inf.Stack.Label)
+	_, _ = fmt.Fprintf(w, "  port %s, build %s\n", portLabel(inf.Flags.port), buildDescription(inf))
 	_, _ = fmt.Fprintf(w, "  %d files, %s to upload (.gitignore, node_modules, .git and .env files are skipped)\n", len(plan.Files), humanBytes(plan.Total))
 	_, _ = fmt.Fprintln(w, "  largest files:")
 	for _, f := range plan.Largest(uploadTopFiles) {

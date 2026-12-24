@@ -14,16 +14,21 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // upResult is the --json shape and the data behind the final summary.
 type upResult struct {
 	App       string   `json:"app"`
 	Created   bool     `json:"created"`
+	Framework string   `json:"framework,omitempty"`
+	Build     string   `json:"build,omitempty"`
+	Port      int      `json:"port,omitempty"`
 	Databases []string `json:"databases,omitempty"`
 	Domain    string   `json:"domain,omitempty"`
 	URL       string   `json:"url,omitempty"`
@@ -37,6 +42,7 @@ type upResult struct {
 	CertificateKind string                   `json:"certificate_kind,omitempty"`
 	Failure         *apiclient.DeployFailure `json:"failure,omitempty"`
 	Error           string                   `json:"error,omitempty"`
+	elapsed         time.Duration
 }
 
 // runUp implements "up [dir]": infer an app from the directory, then create or update it, connect databases, build and add the domain.
@@ -123,7 +129,7 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	if exists {
 		inf.keepCurrentPort(existing.Port)
 	}
-	result := upResult{App: inf.Flags.name, Created: !exists, Domain: inf.Domain, DryRun: dryRun, Plan: inf.upCommands(prog, exists)}
+	result := upResult{App: inf.Flags.name, Created: !exists, Framework: inf.Stack.Label, Build: buildLabel(inf), Port: inf.Flags.port, Domain: inf.Domain, DryRun: dryRun, Plan: inf.upCommands(prog, exists)}
 	if !jsonOut {
 		printUpInference(stderr, prog, inf, exists)
 	}
@@ -158,12 +164,10 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	}
 	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		if waited {
-			if result.Status == apiclient.DeployOutcomeHealthy && result.URL != "" {
-				_, _ = fmt.Fprintf(stdout, "%s\n", result.URL)
-			}
-			printUpWaitVerdict(stderr, &result)
+			printUpWaitVerdict(stderr, prog, &result)
 			if result.Status == apiclient.DeployOutcomeHealthy {
 				printGitSourceHint(ctx, client, prog, result.App, gitSrc.detectedGit, lookupEnv, stderr)
+				printUpURL(stdout, stderr, prog, &result)
 			}
 			return
 		}
@@ -211,12 +215,16 @@ func printUpInference(w io.Writer, prog string, inf upInference, exists bool) {
 		_, _ = fmt.Fprintf(w, "  note: %s\n", n)
 	}
 	f := inf.Flags
-	rows := [][2]string{
-		{"name", f.name}, {"port", portLabel(f.port)}, {"build", buildLabel(inf)},
+	var rows [][2]string
+	if inf.Stack.Label != "" {
+		rows = append(rows, [2]string{"framework", inf.Stack.Label})
+	}
+	rows = append(rows, [][2]string{
+		{"name", f.name}, {"port", portLabel(f.port)}, {"build", buildDescription(inf)},
 		{"repo", f.repo}, {"ref", f.ref}, {"image repo", f.imageRepo},
 		{"replicas", numLabel(f.replicas, "1")}, {"strategy", orDefault(f.strategy, "blue-green")},
 		{"domain", orDefault(inf.Domain, "automatic URL")}, {"resources", resourcesLabel(inf.Resources)},
-	}
+	}...)
 	if f.baseDirectory != "" {
 		rows = append(rows, [2]string{"base directory", f.baseDirectory})
 	}
@@ -261,6 +269,20 @@ func buildLabel(inf upInference) string {
 		}
 	}
 	return ""
+}
+
+// buildDescription adds what the build type means for someone deploying for the first time.
+func buildDescription(inf upInference) string {
+	switch b := buildLabel(inf); {
+	case b == spec.BuildRailpack:
+		return b + " (no Dockerfile needed)"
+	case b == spec.BuildDockerfile && inf.SpecPath == "":
+		return b + " (" + orDefault(inf.Flags.dockerfile, "Dockerfile") + ")"
+	case b == spec.BuildStatic && inf.SpecPath == "" && inf.Stack.BuildCommand == "":
+		return b + " (files served as they are)"
+	default:
+		return b
+	}
 }
 
 func numLabel(n int, def string) string {
@@ -503,6 +525,8 @@ builds from the directory's git remote "origin" and adds the domain.
 It then follows the first deploy until the app is healthy and exits like
 "deploy": 0 healthy, %[6]d not healthy, %[7]d timed out. --no-wait returns
 as soon as the build is started. The branch must be pushed first.
+Build output and progress go to stderr; the app URL is the last line and the
+only thing on stdout.
 A directory without a git remote is uploaded instead, like "%[1]s deploy dir",
 honoring .gitignore, after one line saying how many files and MB (only when none
 of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref, --secret or

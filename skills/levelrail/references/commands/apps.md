@@ -417,7 +417,7 @@ Usage:
   levelrail-cli apps backups schedule resume <app> <service> [flags]
   levelrail-cli apps backups runs <app> <service> [flags]
   levelrail-cli apps backups run <app> <service> --target ID [--wait] [--timeout 5m] [flags]
-  levelrail-cli apps backups restore <app> <service> <run> [--yes] [flags]
+  levelrail-cli apps backups restore <app> <service> <run> [--yes] [--wait] [--timeout 5m] [flags]
 
 services lists detected database services and their schedules. schedule
 clear keeps existing backup objects. run --wait blocks until the backup
@@ -427,11 +427,15 @@ Replaces a compose database service's live data from one succeeded backup
 run (postgres, mysql, mariadb). A safety dump of the current data is taken
 first and the restore is abandoned if that dump fails. The command prints
 a preview and asks you to type the confirm phrase; without --yes and
-without a terminal it sends no restore request.
+without a terminal it sends no restore request. restore --wait blocks until
+the restore ends, with the same exit codes as run --wait. A timeout only
+stops the waiting, the restore keeps running on the server.
 
 Flags:
   --yes     confirm without prompting (for scripts)
   --dry-run show the run and the service data it would replace, send no restore, exit 0
+  --wait    with run or restore, block until it finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout with --wait, give up and exit 6 after this long (default 5m)
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)
@@ -455,7 +459,7 @@ Usage:
   levelrail-cli apps backups schedule resume <app> <service> [flags]
   levelrail-cli apps backups runs <app> <service> [flags]
   levelrail-cli apps backups run <app> <service> --target ID [--wait] [--timeout 5m] [flags]
-  levelrail-cli apps backups restore <app> <service> <run> [--yes] [flags]
+  levelrail-cli apps backups restore <app> <service> <run> [--yes] [--wait] [--timeout 5m] [flags]
 
 services lists detected database services and their schedules. schedule
 clear keeps existing backup objects. run --wait blocks until the backup
@@ -465,11 +469,15 @@ Replaces a compose database service's live data from one succeeded backup
 run (postgres, mysql, mariadb). A safety dump of the current data is taken
 first and the restore is abandoned if that dump fails. The command prints
 a preview and asks you to type the confirm phrase; without --yes and
-without a terminal it sends no restore request.
+without a terminal it sends no restore request. restore --wait blocks until
+the restore ends, with the same exit codes as run --wait. A timeout only
+stops the waiting, the restore keeps running on the server.
 
 Flags:
   --yes     confirm without prompting (for scripts)
   --dry-run show the run and the service data it would replace, send no restore, exit 0
+  --wait    with run or restore, block until it finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout with --wait, give up and exit 6 after this long (default 5m)
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

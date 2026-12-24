@@ -394,7 +394,7 @@ var Tree = map[string]*Node{
 		"webhook":    {Subs: map[string]*Node{"list": nil, "add": nil, "rotate": nil, "pause": nil, "resume": nil, "delete": nil, "test": nil}},
 	}},
 	"mcp-clients":        {Subs: map[string]*Node{"create": nil, "list": nil, "delete": nil}},
-	"monitors":           {Subs: map[string]*Node{"create": nil, "list": nil, "results": nil, "update": nil, "rotate-token": nil, "delete": nil, "pause": nil, "resume": nil}},
+	"monitors":           {Subs: map[string]*Node{"create": nil, "list": nil, "results": nil, "edit": nil, "update": nil, "rotate-token": nil, "delete": nil, "pause": nil, "resume": nil}},
 	"connections":        {Subs: map[string]*Node{"list": nil, "show": nil, "catalog": nil, "bind": nil, "unbind": nil, "bindings": nil, "compatible": nil}},
 	"fields":             nil,
 	"channels":           {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "deliveries": nil, "quiet-hours": nil}},

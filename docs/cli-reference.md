@@ -150,7 +150,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `migrate` | agent, app-session-cutover, app-session-cutover-verify, app-session-events, app-session-volumes, caprover, checklist, coolify, cutover, db-copy, db-status, dokploy, exit-report, hub, plan, server, status, step, volumes |
 | `mobile` | devices, pair |
 | `models` | benchmark, cache, catalog, delete, deploy, endpoint, fit, get, gpus, keys, list, logs, metrics, preflight, residency, restart, rotate-key, sleep, swap-group, usage, wake |
-| `monitors` | create, delete, list, pause, results, resume, rotate-token, update |
+| `monitors` | create, delete, edit, list, pause, results, resume, rotate-token, update |
 | `nas` | delete, health, history, list, set |
 | `network` | mesh |
 | `network-devices` | add, delete, list, update |
@@ -561,7 +561,7 @@ levelrail-cli apps moves get <name> <id> [flags]
 - `apps previews redeploy` rebuilds one preview at its recorded head commit (or the image it runs); `--sha` must match that commit, `--wait` behaves like `create --wait`. `stop` stops its containers without removing it and `wake` starts it again; the expiry clock keeps running. All three need deploy access.
 - `apps previews create --wait` waits until the preview is healthy, then prints its URL (`--json` includes `url`): exit 0 healthy, 5 failed or held for approval, 6 timed out.
 - `environments promote --dry-run` (alias of `--preview`) shows what each target app would change and sends no promotion; `--idempotency-key KEY` makes a retried CI run apply once (default derived from project, environments and CI run id). `--dry-run` with `--wait` is a usage error.
-- `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out.
+- `environments promote --wait` waits for every promoted app to be healthy (`--timeout`, default 5m): exit 0, 5 failed, 6 timed out, 7 when an app was blocked or is held for approval and so was not promoted (the same code as `apps deploy --wait`). The reason for each one goes to stderr. Apps that are unchanged or have no match in the target do not count.
 - `environments env copy <to-env> --from ENV --key K [--key K] [--overwrite] [--dry-run]` copies chosen shared env keys between two environments of a project. Existing target keys are skipped unless `--overwrite`; secret keys stay secret and no value is printed.
 - `environments promotions <env> [--limit N] [--cursor C]` lists what was promoted into an environment, newest first.
 - `environments undo-promotion <env> <promotion-id>` restores each app's previous image from that record. `--dry-run` prints the per-app plan, `--confirm` is required for a protected environment (which then raises approvals), `--idempotency-key KEY` applies a retried run once, `--wait` (with `--timeout`) waits for the restored apps. An undone or superseded promotion exits non-zero with the reason.
@@ -771,7 +771,7 @@ levelrail-cli apps backups schedule pause <app> <service>
 levelrail-cli apps backups schedule resume <app> <service>
 levelrail-cli apps backups runs <app> <service>
 levelrail-cli apps backups run <app> <service> --target ID [--wait] [--timeout 5m]
-levelrail-cli apps backups restore <app> <service> <run> [--yes]
+levelrail-cli apps backups restore <app> <service> <run> [--yes] [--wait] [--timeout 5m]
 levelrail-cli apps build-cache show <name>|--global
 levelrail-cli apps build-cache set <name>|--global --target ID [--mode min|max] [--disable]
 levelrail-cli apps build-cache clear <name>
@@ -1553,12 +1553,14 @@ levelrail-cli monitors create --name NAME --kind http --url URL [--method GET] [
 levelrail-cli monitors create --name NAME --kind tcp --host HOST --port PORT [--interval 60s] [--timeout 5s]
 levelrail-cli monitors list
 levelrail-cli monitors results <id> [--window 24h] [--limit N]
-levelrail-cli monitors update <id> [--status-link=true|false] [--link-confirm N] [--link-recovery 2m]
+levelrail-cli monitors edit <id> [--name NAME] [--url URL] [--interval 60s] [--timeout 5s] [any other create flag except --kind] [--clear-headers]
+levelrail-cli monitors edit <id> [--status-link=true|false] [--link-confirm N] [--link-recovery 2m]
 levelrail-cli monitors rotate-token <id>
 levelrail-cli monitors delete <id>
 ```
 
 - `--header` values are stored encrypted and never returned; only header names are listed.
+- `monitors edit` (alias `update`) changes only the flags you give and keeps the history and the ping URL. `--header` replaces every stored header, `--clear-headers` removes them, and a `--url` on another origin needs the headers again. The kind cannot change.
 - `--expect` takes comma separated codes or ranges and defaults to `200-399`. Redirects are not followed unless `--follow-redirects` is set.
 - Interval floors, the timeout cap and the monitor count limit come from the control plane `APP_MONITOR_*` settings, and an error names the setting.
 - Targets on private or loopback addresses are refused unless the control plane allows private outbound targets.

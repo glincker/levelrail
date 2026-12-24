@@ -78,6 +78,7 @@ func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
 		return inf, fmt.Errorf("detect stack in %s: %w", dir, err)
 	}
 	inf.Stack = stack
+	inf.Sources["framework"] = srcDetected
 	inf.Git = detectedGit{RepoURL: git.RepoURL, Ref: git.Ref}
 
 	if path, derr := spec.DiscoverPath(dir, ""); derr == nil {
@@ -269,7 +270,6 @@ func (inf *upInference) applyDetection(f upFlags, git gitSource) error {
 		return newValidationError("%s is a Docker Compose project; deploy it with \"compose deploy\" or \"apps deploy-compose\"", inf.Dir)
 	}
 	inf.Sources["build"] = srcDetected
-	inf.Notes = append(inf.Notes, "detected "+st.Label)
 	inf.Notes = append(inf.Notes, st.Notes...)
 	inf.Static = st.Build == stackdetect.BuildStatic
 	inf.Flags = createFlags{buildType: st.Build, baseDirectory: git.RelDir}

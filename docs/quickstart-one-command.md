@@ -33,7 +33,7 @@ levelrail-cli up --with postgres
 
 Before it creates anything, `up` asks the remote whether your branch is there at your latest commit. If not, it stops, names the branch and prints the fix, `git push -u origin <branch>`. Pass `--allow-unpushed` to build what the remote has anyway. When the check cannot run (no git, a detached HEAD, an unreachable remote), `up` warns and continues.
 
-`up` then follows the first deploy and exits when the app is healthy: 0 healthy, 7 not healthy (the failure reason is printed), 6 still running when `--timeout` ran out (default 15m, the deploy keeps going). A new domain's certificate may still be pending, and `up` says so. Pass `--no-wait` to return as soon as the build is started and follow it yourself with `levelrail-cli apps deploys wait`.
+`up` then follows the first deploy and exits when the app is healthy: 0 healthy, 7 not healthy (the failure reason is printed), 6 still running when `--timeout` ran out (default 15m, the deploy keeps going). A new domain's certificate may still be pending, and `up` says so. While it waits, `up` streams the build output. The app URL is the last line and the only thing on stdout, so `URL=$(levelrail-cli up --yes)` works in a script. When the deploy fails, `up` prints the reason and the command that shows the app logs. Pass `--no-wait` to return as soon as the build is started and follow it yourself with `levelrail-cli apps deploys wait`.
 </Step>
 <Step title="Open the app">
 ```bash
@@ -83,10 +83,10 @@ This output comes from a sample Node.js project with a `main` branch pushed to G
 
 ```text
 up: .
-  note: detected Node.js (Express)
+  framework       Node.js (Express)                        (detected)
   name            shop                                     (detected)
   port            3000                                     (detected)
-  build           railpack                                 (detected)
+  build           railpack (no Dockerfile needed)          (detected)
   repo            https://github.com/acme/shop.git         (git remote)
   ref             main                                     (git remote)
   image repo      shop                                     (default)

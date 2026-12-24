@@ -27,7 +27,8 @@ Flags:
   --force                promote even if a source app is unhealthy
   --approve-batch BATCH  approve every promotion in a batch
   --idempotency-key KEY  a retried run with the same key is applied once (default: from project, envs and CI run id)
-  --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --wait                 block until every promoted app is healthy; exit 0 healthy, 5 failed, 6 timed out,
+                         7 when an app was blocked or is held for approval, so it was not promoted
   --timeout string       with --wait, give up and exit 6 after this long (default 5m)
 `, prog)
 }
@@ -117,11 +118,27 @@ func runEnvironmentsPromote(prog string, args []string, stdout, stderr io.Writer
 	return code
 }
 
-// waitPromotedApps waits for each promoted target app, returning the worst exit code.
+// waitPromotedApps waits for each promoted target app, returning the worst exit code. An app that was
+// held back never deployed, so it must not let a CI job go green.
 func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, prior map[string]string, timeout time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
 	deadline := time.Now().Add(timeout)
 	worst := exitOK
+	held := false
 	for _, r := range rows {
+		switch r.Status {
+		case "failed":
+			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(r.Reason, "the promotion failed"))
+			worst = exitDeployFailed
+			continue
+		case "blocked", "pending_approval":
+			why := r.Reason
+			if r.Status == "pending_approval" {
+				why = "it needs approval first"
+			}
+			_, _ = fmt.Fprintf(stderr, "not promoted: %s: %s\n", r.TargetApp, orDefault(why, "it was blocked"))
+			held = true
+			continue
+		}
 		if r.Status != "promoted" || r.TargetApp == "" {
 			continue
 		}
@@ -129,6 +146,9 @@ func waitPromotedApps(client *Client, rows []apiclient.EnvironmentPromoteApp, pr
 		if rc != exitOK && (worst == exitOK || rc == exitDeployFailed) {
 			worst = rc
 		}
+	}
+	if held && worst == exitOK {
+		return exitDeployNotHealthy
 	}
 	return worst
 }

@@ -56,6 +56,7 @@ Results are written in batches, with the hourly rollup updated in the same trans
 ```
 levelrail-cli monitors create --name "Site" --kind http --url https://example.com/health
 levelrail-cli monitors results mon_1a2b3c4d5e6f7a8b --window 6h
+levelrail-cli monitors edit mon_1a2b3c4d5e6f7a8b --url https://example.com/ready --interval 30s
 ```
 
 ## Settings
@@ -162,7 +163,7 @@ levelrail-cli incidents postmortem publish <id>
 
 A monitor can open a public status page incident while it is confirmed down and resolve it on recovery. It is off by default, so existing monitors do not change.
 
-- Turn it on with the "Open status page incidents" checkbox, `levelrail-cli monitors create --status-link`, or `levelrail-cli monitors update <id> --status-link`. The API field is `status_link` (`PATCH /api/v1/monitors/{id}`).
+- Turn it on with the "Open status page incidents" checkbox, `levelrail-cli monitors create --status-link`, or `levelrail-cli monitors edit <id> --status-link`. The API field is `status_link` (`PATCH /api/v1/monitors/{id}`).
 - The incident lists the status page components of kind monitor that target this monitor, with the impact from `APP_MONITOR_LINK_IMPACT` (minor or major, default major). Add the monitor as a component to see its state change.
 - One incident per outage: a repeated down never opens a second one, and a monitor that flaps back inside the recovery period keeps the same incident.
 - Confirmation: `APP_MONITOR_LINK_CONFIRM_FAILURES` (default 1) failed checks, or `--link-confirm` per monitor. Recovery: `APP_MONITOR_LINK_RECOVERY_PERIOD` (default 2m) of continuous health, or `--link-recovery` per monitor. `APP_MONITOR_LINK_SWEEP_INTERVAL` (default 30s) sets how often both are re-evaluated.

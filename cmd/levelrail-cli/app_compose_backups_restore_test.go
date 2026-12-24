@@ -69,3 +69,38 @@ func TestComposeBackupsRestore_DryRunSendsNoPost(t *testing.T) {
 		t.Errorf("missing backup code = %d, want %d", code, exitAPIError)
 	}
 }
+
+func TestComposeBackupsRestore_WaitReportsOutcome(t *testing.T) {
+	for name, tc := range map[string]struct {
+		audit    string
+		status   int
+		want     int
+		restores int
+	}{
+		"succeeded":  {`[{"id":"a2","status_code":202},{"id":"a1","detail":{"safety_run":"csr_s","outcome":"succeeded"}}]`, http.StatusOK, exitOK, 1},
+		"failed":     {`[{"detail":{"safety_run":"csr_s","outcome":"failed"}}]`, http.StatusOK, exitDeployFailed, 1},
+		"other run":  {`[{"detail":{"safety_run":"csr_old","outcome":"succeeded"}}]`, http.StatusOK, exitDeployTimeout, 1},
+		"unreadable": {`{"error":"forbidden"}`, http.StatusForbidden, exitAPIError, 0},
+	} {
+		restores := 0
+		restore := composeRestoreServer(t, &restores)
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/api/v1/audit-log" {
+				restore.Config.Handler.ServeHTTP(w, r)
+				return
+			}
+			if got := r.URL.Query().Get("path"); got != "/api/v1/apps/shop/compose-db-services/db/backups/csr_1/restore" {
+				t.Errorf("audit path = %q", got)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(tc.status)
+			_, _ = w.Write([]byte(tc.audit))
+		}))
+		t.Cleanup(srv.Close)
+		var stdout, stderr bytes.Buffer
+		code := runAppsBackupsRestore("levelrail-cli-test", []string{"--api-url", srv.URL, "--token", "x", "--yes", "--wait", "--timeout", "300ms", "shop", "db", "csr_1"}, &stdout, &stderr, envMap(), strings.NewReader(""))
+		if code != tc.want || restores != tc.restores {
+			t.Errorf("%s: code = %d want %d, restores = %d want %d, stderr = %s", name, code, tc.want, restores, tc.restores, stderr.String())
+		}
+	}
+}
