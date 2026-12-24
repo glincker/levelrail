@@ -237,12 +237,14 @@ func (d *schemaDoc) result(path, kind string, node schemaNode) explainResult {
 	return res
 }
 
-func runExplain(prog string, args []string, stdout, stderr io.Writer, _ func(string) (string, bool)) int {
+func runExplain(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs := flag.NewFlagSet(prog+" explain", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonOut := fs.Bool("json", false, "print the result as JSON to stdout and nothing else")
 	outputFlag, queryFlag := bindOutputQueryFlags(fs)
+	file := fs.String("file", "", "read error text from a file, or - for stdin")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, explainUsage(prog)) }
+	args, texts := splitExplainText(args)
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
@@ -254,27 +256,39 @@ func runExplain(prog string, args []string, stdout, stderr io.Writer, _ func(str
 		_, _ = fmt.Fprintf(stderr, "%s: %s\n", prog, err)
 		return exitValidation
 	}
-	if fs.NArg() > 1 {
+	texts = append(fs.Args(), texts...)
+	if len(texts) > 1 || (*file != "" && len(texts) > 0) {
 		_, _ = fmt.Fprint(stderr, explainUsage(prog))
 		return exitUsage
 	}
-	if rc, handled := explainErrorCode(prog, fs.Arg(0), *jsonOut, stdout, stderr); handled {
+	arg := ""
+	if len(texts) == 1 {
+		arg = texts[0]
+	}
+	if *file != "" || isExplainText(arg) {
+		in, err := readExplainInput(*file, arg, lookupEnv)
+		if err != nil {
+			return reportError(stdout, stderr, *jsonOut, err)
+		}
+		return runExplainText(prog, in, format, *queryFlag, stdout, stderr, lookupEnv)
+	}
+	if rc, handled := explainErrorCode(prog, arg, *jsonOut, stdout, stderr); handled {
 		return rc
 	}
 	doc, err := loadSchemaDoc()
 	if err != nil {
 		return reportError(stdout, stderr, *jsonOut, err)
 	}
-	res, err := doc.explain(fs.Arg(0))
+	res, err := doc.explain(arg)
 	if err != nil {
-		if appRes, ok := explainAppPath(fs.Arg(0)); ok {
+		if appRes, ok := explainAppPath(arg); ok {
 			res, err = appRes, nil
-		} else if hint := appPathError(fs.Arg(0), doc.kinds()); hint != nil {
+		} else if hint := appPathError(arg, doc.kinds()); hint != nil {
 			err = hint
 		}
 	}
 	if err != nil {
-		if rc, handled := unknownErrorCode(prog, fs.Arg(0), *jsonOut, stdout, stderr); handled {
+		if rc, handled := unknownErrorCode(prog, arg, *jsonOut, stdout, stderr); handled {
 			return rc
 		}
 		return reportError(stdout, stderr, *jsonOut, err)
@@ -317,6 +331,7 @@ func explainUsage(prog string) string {
   %[1]s explain <kind[.field[.field...]]> [flags]
   %[1]s explain <app.yaml path> [flags]
   %[1]s explain [error-code] [flags]
+  %[1]s explain "<error text>" | --file <log> | - [flags]
 
 Documents a resource kind or one of its fields from the embedded resource
 schema, for example "%[1]s explain app.spec.service". Works offline.
@@ -327,7 +342,14 @@ lists the top level fields.
 An error code from a failed command, such as plan_stale, prints what it means,
 why it happens and the next command. With no argument the known codes are listed.
 
+Pasted error text (quoted, so it contains a space), a file or a pipe prints the
+likely cause, the fix and the matching line, for example
+"docker logs web 2>&1 | %[1]s explain -". It works offline and sends nothing.
+Secret-looking values are masked. Only the last 1 MiB is read
+(LEVELRAIL_EXPLAIN_MAX_BYTES). Exit 1 when no known cause matches.
+
 Flags:
+  --file string     read error text from a file, or - for stdin
   --json            print the result as JSON, nothing else
   --output string   output format (json, yaml, table, text, jsonpath=..., and more)
   --query string    JMESPath expression to filter the result before printing
