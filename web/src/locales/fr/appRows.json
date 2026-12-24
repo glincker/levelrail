@@ -161,7 +161,8 @@
     "stopTitle": "Arrêter « {{name}} » ?",
     "stopDescription": "Les conteneurs en cours sont supprimés jusqu’au prochain démarrage de l’app. Sa configuration, ses variables d’environnement et ses domaines sont conservés.",
     "cancel": "Annuler",
-    "stopApp": "Arrêter l’app"
+    "stopApp": "Arrêter l’app",
+    "rollback": "Revenir en arrière"
   },
   "registryLogin": {
     "title": "Identifiants du registre",
@@ -188,5 +189,18 @@
   "listFilter": {
     "search": "Rechercher des applications",
     "clear": "Effacer"
+  },
+  "sort": {
+    "label": "Trier",
+    "name": "Nom de A à Z",
+    "nameDesc": "Nom de Z à A",
+    "health": "Problèmes d’abord",
+    "loadedOnly": "Tri limité aux {{count}} applications chargées. Chargez-en plus pour inclure le reste."
+  },
+  "callout": {
+    "title_one": "{{count}} application en échec",
+    "title_other": "{{count}} applications en échec",
+    "show": "Voir les échecs",
+    "title_many": "{{count}} applications en échec"
   }
 }

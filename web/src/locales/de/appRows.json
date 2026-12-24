@@ -161,7 +161,8 @@
     "stopTitle": "„{{name}}“ stoppen?",
     "stopDescription": "Laufende Container werden entfernt, bis du die App wieder startest. Konfiguration, Umgebungsvariablen und Domains bleiben erhalten.",
     "cancel": "Abbrechen",
-    "stopApp": "App stoppen"
+    "stopApp": "App stoppen",
+    "rollback": "Zurückrollen"
   },
   "registryLogin": {
     "title": "Registry-Anmeldung",
@@ -188,5 +189,17 @@
   "listFilter": {
     "search": "Apps suchen",
     "clear": "Zurücksetzen"
+  },
+  "sort": {
+    "label": "Sortieren",
+    "name": "Name A bis Z",
+    "nameDesc": "Name Z bis A",
+    "health": "Probleme zuerst",
+    "loadedOnly": "Sortiert innerhalb der {{count}} geladenen Apps. Mehr laden, um den Rest einzubeziehen."
+  },
+  "callout": {
+    "title_one": "{{count}} App ist fehlgeschlagen",
+    "title_other": "{{count}} Apps sind fehlgeschlagen",
+    "show": "Fehlerhafte anzeigen"
   }
 }

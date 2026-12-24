@@ -205,7 +205,8 @@
       "list": "列表视图"
     },
     "open": "打开 {{domain}}",
-    "clearSearch": "清除搜索"
+    "clearSearch": "清除搜索",
+    "logs": "{{name}} 的日志"
   },
   "widgets": {
     "attention": "推荐的下一步",

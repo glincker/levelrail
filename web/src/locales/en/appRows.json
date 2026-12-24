@@ -161,7 +161,8 @@
     "stopTitle": "Stop “{{name}}”?",
     "stopDescription": "Running containers are removed until you start the app again. Its config, env, and domains are kept.",
     "cancel": "Cancel",
-    "stopApp": "Stop app"
+    "stopApp": "Stop app",
+    "rollback": "Roll back"
   },
   "registryLogin": {
     "title": "Registry login",
@@ -188,5 +189,17 @@
   "listFilter": {
     "search": "Search apps",
     "clear": "Clear"
+  },
+  "sort": {
+    "label": "Sort",
+    "name": "Name A to Z",
+    "nameDesc": "Name Z to A",
+    "health": "Problems first",
+    "loadedOnly": "Sorted within the {{count}} loaded apps. Load more to include the rest."
+  },
+  "callout": {
+    "title_one": "{{count}} app is failing",
+    "title_other": "{{count}} apps are failing",
+    "show": "Show failing"
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
@@ -11,6 +11,7 @@ import {
   RocketGlassIcon,
   RotateCwGlassIcon,
   TerminalGlassIcon,
+  Undo2GlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -34,11 +35,17 @@ import PublishDialog from './tunnelPublish/PublishDialog'
 import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 
+// Reuses the bulk review dialog: dry run first, then a typed confirmation.
+const RollbackDialog = lazy(() =>
+  import('./apps/BulkActionsBar').then((m) => ({ default: m.BulkDialog })),
+)
+
 export function AppRowActions({ app }: { app: AppListEntry }) {
   const { t } = useTranslation('appRows')
   const navigate = useNavigate()
   const [confirmStop, setConfirmStop] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
+  const [rollbackNames, setRollbackNames] = useState<string[] | null>(null)
   const { t: tp } = useTranslation('tunnelPublish')
   const restartApp = useRestartApp()
   const stopApp = useStopApp()
@@ -118,6 +125,10 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             <RocketGlassIcon size="1.4em" />
             {t('rowActions.redeploy')}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setRollbackNames([app.name])}>
+            <Undo2GlassIcon size="1.4em" />
+            {t('rowActions.rollback')}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setPublishOpen(true)}>
             <GlobeGlassIcon size="1.4em" />
             {tp('menu')}
@@ -149,6 +160,16 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      {rollbackNames ? (
+        <Suspense fallback={null}>
+          <RollbackDialog
+            action="rollback"
+            value=""
+            names={rollbackNames}
+            onClose={() => setRollbackNames(null)}
+          />
+        </Suspense>
+      ) : null}
       {publishOpen ? (
         <PublishDialog
           app={app.name}

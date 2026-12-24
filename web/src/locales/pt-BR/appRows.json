@@ -161,7 +161,8 @@
     "stopTitle": "Parar “{{name}}”?",
     "stopDescription": "Os contêineres em execução são removidos até você iniciar o app novamente. Configuração, variáveis de ambiente e domínios são mantidos.",
     "cancel": "Cancelar",
-    "stopApp": "Parar app"
+    "stopApp": "Parar app",
+    "rollback": "Reverter"
   },
   "registryLogin": {
     "title": "Login do registro",
@@ -188,5 +189,18 @@
   "listFilter": {
     "search": "Buscar apps",
     "clear": "Limpar"
+  },
+  "sort": {
+    "label": "Ordenar",
+    "name": "Nome de A a Z",
+    "nameDesc": "Nome de Z a A",
+    "health": "Problemas primeiro",
+    "loadedOnly": "Ordenado entre os {{count}} apps carregados. Carregue mais para incluir os demais."
+  },
+  "callout": {
+    "title_one": "{{count}} app está falhando",
+    "title_other": "{{count}} apps estão falhando",
+    "show": "Ver com falha",
+    "title_many": "{{count}} apps estão falhando"
   }
 }

@@ -1,7 +1,12 @@
 import { ExternalAppsCard } from '../../components/externalApps/ExternalAppsCard'
 import { useExternalApps } from '../../queries/externalApps'
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from '@tanstack/react-router'
 import { pollMs } from '../../lib/pollTier'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import {
@@ -51,6 +56,9 @@ const BaseImageRebuildBanner = lazy(() =>
 const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
 )
+const FailingAppsCallout = lazy(
+  () => import('../../components/apps/FailingAppsCallout'),
+)
 const SavedViewsMenu = lazy(() => import('../../components/SavedViewsMenu'))
 const ImportBundleDialog = lazy(
   () => import('../../components/apps/ImportBundleDialog'),
@@ -69,15 +77,22 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { AppsListBody, ListHeader } from '../../components/apps/AppsListBody'
 import { AppsGroupBySelect } from '../../components/apps/AppsGroupBySelect'
+import { AppsSortSelect } from '../../components/apps/AppsSortSelect'
 import { loadGroupBy, storeGroupBy, type GroupBy } from '../../lib/appsGroup'
 import { filtersActive, type AppListFilters } from '../../lib/appViews'
 import {
   appFiltersFromSearch,
   appsSearchFrom,
+  loadSortBy,
+  loadStoredSearch,
   loadViewMode,
   parseAppsSearch,
+  sortLoadedApps,
+  storeSearch,
+  storeSortBy,
   storeViewMode,
   type AppsSearch,
+  type SortBy,
   type StatusFilter,
   type ViewMode,
 } from '../../lib/appsListView'
@@ -94,6 +109,14 @@ import { useLabelMatches } from '../../queries/resourceLabels'
 export const Route = createFileRoute('/apps/')({
   validateSearch: (search: Record<string, unknown>): AppsSearch =>
     parseAppsSearch(search),
+  // A bare /apps visit reopens the last filtered view; chips keep it visible.
+  beforeLoad: ({ search }) => {
+    if (Object.keys(search).length > 0) return
+    const last = loadStoredSearch()
+    if (Object.keys(last).length === 0) return
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw redirect({ to: '/apps', search: last, replace: true })
+  },
   loaderDeps: ({ search }) => ({ status: search.status ?? null }),
   // Only the rows block the first paint; counts and static sites fill in after.
   loader: ({ context: { queryClient }, deps, location }) => {
@@ -128,6 +151,7 @@ function AppListPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const filters = useMemo(() => appFiltersFromSearch(search), [search])
   const writeSearch = (next: AppsSearch) => {
+    storeSearch(next)
     void navigate({ search: next, replace: true })
   }
   const setFilters = (next: AppListFilters) => {
@@ -182,12 +206,16 @@ function AppListPage() {
     writeSearch(appsSearchFrom(filters, status, next))
   }
   const labelMatches = useLabelMatches('apps', labelSelector)
+  const [sortBy, setSortBy] = useState<SortBy>(loadSortBy)
   const filteredApps = useMemo(
     () =>
-      labelMatches.data
-        ? apps.filter((app) => labelMatches.data.has(app.name))
-        : apps,
-    [apps, labelMatches.data],
+      sortLoadedApps(
+        labelMatches.data
+          ? apps.filter((app) => labelMatches.data.has(app.name))
+          : apps,
+        sortBy,
+      ),
+    [apps, labelMatches.data, sortBy],
   )
 
   const setStatus = (next: StatusFilter) => {
@@ -224,6 +252,7 @@ function AppListPage() {
     filteredApps.every((app) => selected.includes(app.name))
   const narrowed = filtersActive(filters) || status !== null
   const { t: tf } = useTranslation('uiShared')
+  const { t: tr } = useTranslation('appRows')
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -383,6 +412,15 @@ function AppListPage() {
         </span>
       ) : null}
       {totalApps > 0 ? (
+        <AppsSortSelect
+          value={sortBy}
+          onChange={(next) => {
+            storeSortBy(next)
+            setSortBy(next)
+          }}
+        />
+      ) : null}
+      {totalApps > 0 ? (
         <AppsGroupBySelect
           value={groupBy}
           onChange={(next) => {
@@ -435,6 +473,16 @@ function AppListPage() {
             active={status}
             onChange={setStatus}
           />
+          {counts && counts.failing > 0 && status !== 'failing' ? (
+            <Suspense fallback={null}>
+              <FailingAppsCallout
+                count={counts.failing}
+                onShow={() => {
+                  setStatus('failing')
+                }}
+              />
+            </Suspense>
+          ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <div className="min-w-0 flex-1 basis-56">
               <AppsFilterBar
@@ -462,6 +510,11 @@ function AppListPage() {
             total={totalApps}
             onClearAll={clearAll}
           />
+          {sortBy !== 'name' && apps.length < filteredTotal ? (
+            <p className="text-xs text-muted-foreground" role="status">
+              {tr('sort.loadedOnly', { count: apps.length })}
+            </p>
+          ) : null}
           <ListKeyboardHint open={hintOpen} onClose={closeHint} />
         </div>
       ) : null}

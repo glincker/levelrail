@@ -225,7 +225,8 @@
       "list": "Vista de lista"
     },
     "open": "Abrir {{domain}}",
-    "clearSearch": "Borrar búsqueda"
+    "clearSearch": "Borrar búsqueda",
+    "logs": "Registros de {{name}}"
   },
   "widgets": {
     "attention": "Próximos pasos recomendados",

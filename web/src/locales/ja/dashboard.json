@@ -205,7 +205,8 @@
       "list": "リスト表示"
     },
     "open": "{{domain}} を開く",
-    "clearSearch": "検索をクリア"
+    "clearSearch": "検索をクリア",
+    "logs": "{{name}} のログ"
   },
   "widgets": {
     "attention": "おすすめの次のステップ",

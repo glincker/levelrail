@@ -158,7 +158,8 @@
     "stopTitle": "「{{name}}」を停止しますか?",
     "stopDescription": "実行中のコンテナは、アプリを再開するまで削除されます。設定、環境変数、ドメインは保持されます。",
     "cancel": "キャンセル",
-    "stopApp": "アプリを停止"
+    "stopApp": "アプリを停止",
+    "rollback": "ロールバック"
   },
   "registryLogin": {
     "title": "レジストリのログイン",
@@ -185,5 +186,16 @@
   "listFilter": {
     "search": "アプリを検索",
     "clear": "クリア"
+  },
+  "sort": {
+    "label": "並べ替え",
+    "name": "名前 A から Z",
+    "nameDesc": "名前 Z から A",
+    "health": "問題のあるもの順",
+    "loadedOnly": "読み込み済みの {{count}} 件のアプリ内で並べ替えています。残りを含めるには追加で読み込んでください。"
+  },
+  "callout": {
+    "title_other": "{{count}} 件のアプリが失敗しています",
+    "show": "失敗中を表示"
   }
 }

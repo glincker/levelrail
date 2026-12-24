@@ -161,7 +161,8 @@
     "stopTitle": "¿Detener «{{name}}»?",
     "stopDescription": "Los contenedores en ejecución se eliminan hasta que inicies la app de nuevo. Su configuración, variables de entorno y dominios se conservan.",
     "cancel": "Cancelar",
-    "stopApp": "Detener app"
+    "stopApp": "Detener app",
+    "rollback": "Revertir"
   },
   "registryLogin": {
     "title": "Acceso al registro",
@@ -188,5 +189,18 @@
   "listFilter": {
     "search": "Buscar apps",
     "clear": "Borrar"
+  },
+  "sort": {
+    "label": "Ordenar",
+    "name": "Nombre de A a Z",
+    "nameDesc": "Nombre de Z a A",
+    "health": "Problemas primero",
+    "loadedOnly": "Ordenado entre las {{count}} apps cargadas. Carga más para incluir el resto."
+  },
+  "callout": {
+    "title_one": "{{count}} app está fallando",
+    "title_other": "{{count}} apps están fallando",
+    "show": "Ver las que fallan",
+    "title_many": "{{count}} apps están fallando"
   }
 }

@@ -245,7 +245,8 @@
       "list": "Visualização em lista"
     },
     "open": "Abrir {{domain}}",
-    "clearSearch": "Limpar busca"
+    "clearSearch": "Limpar busca",
+    "logs": "Logs de {{name}}"
   },
   "widgets": {
     "attention": "Próximos passos recomendados",

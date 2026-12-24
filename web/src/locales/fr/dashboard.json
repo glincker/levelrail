@@ -245,7 +245,8 @@
       "list": "Vue en liste"
     },
     "open": "Ouvrir {{domain}}",
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "logs": "Journaux de {{name}}"
   },
   "widgets": {
     "attention": "Prochaines étapes recommandées",

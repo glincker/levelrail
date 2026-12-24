@@ -267,7 +267,8 @@
       "list": "Список"
     },
     "open": "Открыть {{domain}}",
-    "clearSearch": "Очистить поиск"
+    "clearSearch": "Очистить поиск",
+    "logs": "Логи {{name}}"
   },
   "widgets": {
     "attention": "Рекомендуемые следующие шаги",

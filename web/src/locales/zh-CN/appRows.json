@@ -158,7 +158,8 @@
     "stopTitle": "停止“{{name}}”?",
     "stopDescription": "运行中的容器会被移除,直到你再次启动应用。其配置、环境变量和域名会保留。",
     "cancel": "取消",
-    "stopApp": "停止应用"
+    "stopApp": "停止应用",
+    "rollback": "回滚"
   },
   "registryLogin": {
     "title": "镜像仓库登录",
@@ -185,5 +186,16 @@
   "listFilter": {
     "search": "搜索应用",
     "clear": "清除"
+  },
+  "sort": {
+    "label": "排序",
+    "name": "名称 A 到 Z",
+    "nameDesc": "名称 Z 到 A",
+    "health": "问题优先",
+    "loadedOnly": "仅在已加载的 {{count}} 个应用中排序。加载更多以包含其余应用。"
+  },
+  "callout": {
+    "title_other": "{{count}} 个应用出现故障",
+    "show": "查看故障应用"
   }
 }
