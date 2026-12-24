@@ -20,7 +20,7 @@ func seedSQLSchedule(t *testing.T, db *DB, name string) DatabaseSQLSchedule {
 func TestSQLRunClaims(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	s := seedSQLSchedule(t, db, "a")
 	due := s.LastDue.Add(time.Minute)
 	claim := func(at time.Time) (DatabaseSQLRun, bool) {
@@ -71,7 +71,7 @@ func TestSQLRunClaims(t *testing.T) {
 func TestSQLScheduleLimitsAndDatabaseDelete(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	s := seedSQLSchedule(t, db, "a")
 	dup := s
 	if _, err := db.CreateDatabaseSQLSchedule(ctx, dup, 2); !errors.Is(err, ErrSQLScheduleExists) {
@@ -102,7 +102,7 @@ func TestSQLScheduleLimitsAndDatabaseDelete(t *testing.T) {
 func TestSQLRunInDoubtPausesWrites(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	for _, tc := range []struct {
 		name   string
 		writes bool

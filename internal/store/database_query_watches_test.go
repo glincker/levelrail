@@ -12,7 +12,7 @@ import (
 func TestQueryWatchDeleteIsOwnerScoped(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	w, err := db.SaveDatabaseQueryWatch(ctx, DatabaseQueryWatch{
 		DatabaseName: "shop", SavedQueryID: "sq_1", PrincipalType: PrincipalTypeUser, PrincipalID: "alice",
 		Interval: time.Minute, Comparator: "above", Threshold: 3, Enabled: true,
@@ -48,9 +48,9 @@ func TestDeleteDesiredDatabaseDropsItsWatches(t *testing.T) {
 	}
 }
 
-func seedWatchDatabase(t *testing.T, db *DB, name string) {
+func seedWatchDatabase(t *testing.T, db *DB) {
 	t.Helper()
-	if err := db.SaveDesiredDatabase(context.Background(), DesiredDatabase{Name: name, Engine: EnginePostgres, Version: "16"}); err != nil {
+	if err := db.SaveDesiredDatabase(context.Background(), DesiredDatabase{Name: "shop", Engine: EnginePostgres, Version: "16"}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -66,7 +66,7 @@ func saveWatchFor(t *testing.T, db *DB, database, query string, threshold float6
 func TestRecordQueryWatchRunRejectsOlderSettingsVersion(t *testing.T) {
 	db := openTestDB(t)
 	ctx := context.Background()
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	old, err := saveWatchFor(t, db, "shop", "sq_1", 5, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -99,7 +99,7 @@ func TestSaveQueryWatchHonoursCapAndDeletion(t *testing.T) {
 	if _, err := saveWatchFor(t, db, "ghost", "sq_x", 1, 5); !errors.Is(err, ErrDatabaseNotFound) {
 		t.Fatalf("watch on a missing database: %v, want ErrDatabaseNotFound", err)
 	}
-	seedWatchDatabase(t, db, "shop")
+	seedWatchDatabase(t, db)
 	var wg sync.WaitGroup
 	results := make([]error, 6)
 	for i := range results {
