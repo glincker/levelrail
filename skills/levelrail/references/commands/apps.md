@@ -1094,6 +1094,7 @@ Subcommands: disable, enable, status
 Usage:
   levelrail-cli apps errors list <app> [--status open|resolved|ignored] [--since 24h] [--limit N] [flags]
   levelrail-cli apps errors get <app> <fingerprint> [flags]       the issue and its latest event's stack trace
+  levelrail-cli apps errors why <app> <fingerprint> [--markdown] [flags]   the deploy and commits that likely caused it
   levelrail-cli apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   levelrail-cli apps errors ignore <app> <fingerprint> [flags]
   levelrail-cli apps errors reopen <app> <fingerprint> [flags]
@@ -1116,6 +1117,7 @@ Subcommands: get, ignore, list, reopen, resolve, sourcemaps
 Usage:
   levelrail-cli apps errors list <app> [--status open|resolved|ignored] [--since 24h] [--limit N] [flags]
   levelrail-cli apps errors get <app> <fingerprint> [flags]       the issue and its latest event's stack trace
+  levelrail-cli apps errors why <app> <fingerprint> [--markdown] [flags]   the deploy and commits that likely caused it
   levelrail-cli apps errors resolve <app> <fingerprint> [flags]   a later event reopens it as a regression
   levelrail-cli apps errors ignore <app> <fingerprint> [flags]
   levelrail-cli apps errors reopen <app> <fingerprint> [flags]

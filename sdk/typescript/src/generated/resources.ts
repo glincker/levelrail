@@ -565,6 +565,8 @@ export function createResources(op: Bind) {
       enableTracing: op("handleEnableTracing"),
       /** Compares environment variables between two sources. Requires `read`. GET /api/v1/apps/{name}/env-diff */
       envDiff: op("handleEnvDiff"),
+      /** The deploy live when an error first appeared and its commits, those changing a file in the stack trace first. Requires `read`. GET /api/v1/apps/{name}/errors/{fingerprint}/suspects */
+      errorSuspects: op("handleErrorSuspects"),
       /** One-off exec: AbilityRoot, not AbilityDeploy, because it can read the plaintext env secrets that no other r... Requires `root`. POST /api/v1/apps/{name}/exec */
       execApp: op("handleExecApp"),
       /** Compose export (leave-anytime): AbilityRead like the app view itself, since it carries only non-secret env;... Requires `read`. GET /api/v1/apps/{name}/export */

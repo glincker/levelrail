@@ -115,6 +115,8 @@ var demoReadDenylist = []string{
 	"/api/v1/bitbucket-app/callback",
 	"/api/v1/bitbucket-app/connect",
 	"/api/v1/apps/{name}/git-source/commits",
+	"/api/v1/apps/{name}/deploys/release-notes",
+	"/api/v1/apps/{name}/errors/{fingerprint}/suspects",
 	"/api/v1/auth/oauth/{provider}/start",
 	"/api/v1/auth/oauth/{provider}/link/start",
 	"/api/v1/auth/oauth/{provider}/callback",

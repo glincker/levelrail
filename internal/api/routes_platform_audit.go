@@ -60,6 +60,8 @@ func (rt *Router) registerAuditRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/error-tracking", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleDisableErrorTracking))
 	mux.HandleFunc("GET /api/v1/apps/{name}/errors", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListErrors))
 	mux.HandleFunc("GET /api/v1/apps/{name}/errors/{fingerprint}", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetError))
+	// The deploy live when an error first appeared and its commits, those changing a file in the stack trace first.
+	mux.HandleFunc("GET /api/v1/apps/{name}/errors/{fingerprint}/suspects", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleErrorSuspects))
 	mux.HandleFunc("PATCH /api/v1/apps/{name}/errors/{fingerprint}", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePatchError))
 	mux.HandleFunc("GET /api/v1/apps/{name}/sourcemaps", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListSourceMaps))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/sourcemaps", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePutSourceMap))

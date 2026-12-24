@@ -1,6 +1,6 @@
 package runtimesettings
 
-// Keys for the error tracking event-ID dedup window and source map storage.
+// Keys for the error tracking event-ID dedup window, source map storage and suspect commits.
 const (
 	KeyErrorsDedupHours        = "errors.dedup_hours"
 	KeyErrorsDedupMax          = "errors.dedup_max"
@@ -8,6 +8,9 @@ const (
 	KeyErrorsSourceMapReleases = "errors.sourcemap_releases"
 	KeyErrorsSourceMapAppBytes = "errors.sourcemap_app_max_bytes"
 	KeyErrorsSourceMapFiles    = "errors.sourcemap_files"
+	KeyErrorsSuspectCommits    = "errors.suspect_commits"
+	KeyErrorsSuspectHistory    = "errors.suspect_history"
+	KeyErrorsSuspectTimeout    = "errors.suspect_timeout_seconds"
 )
 
 func init() {
@@ -41,4 +44,19 @@ func init() {
 		Title:       "Source maps: files per release",
 		Description: "Most source map files one release may hold. From 1 to 10000.",
 	}, 1, 10000)
+	registerLimit(Definition{
+		Key: KeyErrorsSuspectCommits, Category: CategoryObservability, Default: "20", Env: "APP_ERROR_SUSPECT_COMMITS", Apply: ApplyLive,
+		Title:       "Likely cause: commits checked",
+		Description: "Most commits of a deploy listed for one error, each costing one git provider request. From 1 to 100.",
+	}, 1, 100)
+	registerLimit(Definition{
+		Key: KeyErrorsSuspectHistory, Category: CategoryObservability, Default: "100", Env: "APP_ERROR_SUSPECT_HISTORY", Apply: ApplyLive,
+		Title:       "Likely cause: history read",
+		Description: "Commits read back from a deploy to find the previous deploy's commit. From 10 to 100. Some git providers return fewer.",
+	}, 10, 100)
+	registerLimit(Definition{
+		Key: KeyErrorsSuspectTimeout, Category: CategoryObservability, Default: "10", Env: "APP_ERROR_SUSPECT_TIMEOUT_SECONDS", Apply: ApplyLive,
+		Title:       "Likely cause: git time limit",
+		Description: "Seconds the git provider lookups for one error may take. From 1 to 60.",
+	}, 1, 60)
 }

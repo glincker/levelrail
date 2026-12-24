@@ -76,5 +76,30 @@
     "files_one": "{{count}} arquivo",
     "files_other": "{{count}} arquivos",
     "files_many": "{{count}} arquivos"
+  },
+  "suspects": {
+    "title": "Causa provável",
+    "copy": "Copiar como issue",
+    "deploy": "Deploy {{ref}}",
+    "live": "No ar",
+    "byRelease": "O erro informou esta versão",
+    "byTime": "No ar quando o erro apareceu pela primeira vez",
+    "likely": "Provável",
+    "files": "Altera {{files}}",
+    "loadError": "Não foi possível encontrar a causa provável: {{message}}",
+    "notes": {
+      "no_deploy": "Nenhum deploy registrado estava no ar quando este erro apareceu.",
+      "deploy_in_progress": "Outro deploy estava em andamento quando este erro apareceu, então ele pode pertencer a esse deploy.",
+      "no_previous": "Este é o deploy registrado mais antigo, então não há com o que comparar.",
+      "same_commit": "Este deploy usa o mesmo commit do anterior. Verifique as configurações e variáveis.",
+      "no_commit": "Um dos dois deploys não tem commit registrado, então não é possível listar os commits.",
+      "no_source": "Este app não tem uma origem Git conectada, então não é possível listar os commits.",
+      "history_unavailable": "O provedor Git não retornou o histórico de commits.",
+      "out_of_range": "O commit do deploy anterior não está no histórico recente, então não é possível listar os commits.",
+      "files_unavailable": "Não foi possível ler os arquivos alterados no provedor Git, então os commits estão apenas em ordem de data.",
+      "no_stack_files": "O stack trace não cita nenhum arquivo deste app, então os commits estão apenas em ordem de data.",
+      "no_match": "Nenhum commit listado altera um arquivo do stack trace.",
+      "commits_truncated": "Somente os commits mais recentes deste deploy são listados."
+    }
   }
 }

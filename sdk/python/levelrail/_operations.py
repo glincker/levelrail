@@ -1043,6 +1043,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleEnvironmentEnvUsage": Operation("GET", "/api/v1/environments/{id}/env/usage", False, False),
     "handleEnvironmentPromote": Operation("POST", "/api/v1/projects/{id}/environments/promote", True, False),
     "handleEnvironmentPromotePreview": Operation("GET", "/api/v1/projects/{id}/environments/promote-preview", False, False),
+    "handleErrorSuspects": Operation("GET", "/api/v1/apps/{name}/errors/{fingerprint}/suspects", False, False),
     "handleEvaluateFeatureFlag": Operation("GET", "/api/v1/flags/evaluate/{key}", False, False),
     "handleEvaluateOAuthSSO": Operation("POST", "/api/v1/sso/oidc/{provider}/evaluate", True, False),
     "handleExecApp": Operation("POST", "/api/v1/apps/{name}/exec", True, False),

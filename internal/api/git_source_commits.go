@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -43,6 +44,17 @@ type gitCommitsCache struct {
 	mu  sync.Mutex
 	ttl time.Duration
 	m   map[string]gitCommitsBundle
+}
+
+// gitCredentialKey names which credentials ctx may use for gs, without the
+// secret, so a cached answer never crosses to a caller with less access.
+func gitCredentialKey(ctx context.Context, gs *store.GitSource) string {
+	_, inRequest := callerTeamScope(ctx)
+	return fmt.Sprintf("%s\x00app_auth=%t\x00shared=%t\x00request=%t", gs.ConnectionID, gs.AppAuth, gitHubAppTokenAllowed(ctx), inRequest)
+}
+
+func gitCommitsKey(ctx context.Context, app string, gs *store.GitSource, branch string) string {
+	return strings.Join([]string{app, gs.RepoURL, branch, gitCredentialKey(ctx, gs)}, "\x00")
 }
 
 func newGitCommitsCache() *gitCommitsCache {
@@ -166,7 +178,7 @@ func (rt *Router) handleListGitSourceCommits(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	key := name + "\x00" + gs.RepoURL + "\x00" + branch
+	key := gitCommitsKey(ctx, name, gs, branch)
 	bundle, hit := rt.gitCommits.get(key)
 	if !hit || r.URL.Query().Get("refresh") == "1" {
 		token := rt.tokenForRepo(ctx, name, gs.RepoURL, gitHubAppTokenAllowed(ctx))

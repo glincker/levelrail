@@ -414,6 +414,7 @@ export const operations = {
   handleListErrors: ["GET","/api/v1/apps/{name}/errors",0,0],
   handleGetError: ["GET","/api/v1/apps/{name}/errors/{fingerprint}",0,0],
   handlePatchError: ["PATCH","/api/v1/apps/{name}/errors/{fingerprint}",1,0],
+  handleErrorSuspects: ["GET","/api/v1/apps/{name}/errors/{fingerprint}/suspects",0,0],
   handleExecApp: ["POST","/api/v1/apps/{name}/exec",1,0],
   handleGetExecAccess: ["GET","/api/v1/apps/{name}/exec-access",0,0],
   handleSetExecAccess: ["PUT","/api/v1/apps/{name}/exec-access",1,0],

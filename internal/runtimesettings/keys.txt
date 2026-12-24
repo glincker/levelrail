@@ -813,6 +813,9 @@ errors.sourcemap_app_max_bytes
 errors.sourcemap_files
 errors.sourcemap_max_bytes
 errors.sourcemap_releases
+errors.suspect_commits
+errors.suspect_history
+errors.suspect_timeout_seconds
 events.changes_buffer
 events.changes_heartbeat
 events.changes_max_streams_per_caller

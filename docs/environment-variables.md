@@ -1204,6 +1204,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ERROR_SOURCEMAP_FILES` | [`errors.sourcemap_files`](/runtime-settings-observability#errors) | `500` |
 | `APP_ERROR_SOURCEMAP_MAX_BYTES` | [`errors.sourcemap_max_bytes`](/runtime-settings-observability#errors) | `20971520` |
 | `APP_ERROR_SOURCEMAP_RELEASES` | [`errors.sourcemap_releases`](/runtime-settings-observability#errors) | `10` |
+| `APP_ERROR_SUSPECT_COMMITS` | [`errors.suspect_commits`](/runtime-settings-observability#errors) | `20` |
+| `APP_ERROR_SUSPECT_HISTORY` | [`errors.suspect_history`](/runtime-settings-observability#errors) | `100` |
+| `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` | [`errors.suspect_timeout_seconds`](/runtime-settings-observability#errors) | `10` |
 | `APP_CHANGES_STREAM_BUFFER` | [`events.changes_buffer`](/runtime-settings-observability#events) | `64` |
 | `APP_CHANGES_STREAM_HEARTBEAT` | [`events.changes_heartbeat`](/runtime-settings-observability#events) | `20s` |
 | `APP_CHANGES_STREAM_MAX_PER_CALLER` | [`events.changes_max_streams_per_caller`](/runtime-settings-observability#events) | `4` |

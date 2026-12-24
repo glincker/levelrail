@@ -1035,6 +1035,7 @@ var Operations = map[string]Operation{
 	"handleEnvironmentEnvUsage":                {Method: "GET", Path: "/api/v1/environments/{id}/env/usage", HasBody: false, Stream: false},
 	"handleEnvironmentPromote":                 {Method: "POST", Path: "/api/v1/projects/{id}/environments/promote", HasBody: true, Stream: false},
 	"handleEnvironmentPromotePreview":          {Method: "GET", Path: "/api/v1/projects/{id}/environments/promote-preview", HasBody: false, Stream: false},
+	"handleErrorSuspects":                      {Method: "GET", Path: "/api/v1/apps/{name}/errors/{fingerprint}/suspects", HasBody: false, Stream: false},
 	"handleEvaluateFeatureFlag":                {Method: "GET", Path: "/api/v1/flags/evaluate/{key}", HasBody: false, Stream: false},
 	"handleEvaluateOAuthSSO":                   {Method: "POST", Path: "/api/v1/sso/oidc/{provider}/evaluate", HasBody: true, Stream: false},
 	"handleExecApp":                            {Method: "POST", Path: "/api/v1/apps/{name}/exec", HasBody: true, Stream: false},

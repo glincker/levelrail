@@ -76,5 +76,30 @@
     "files_one": "{{count}} archivo",
     "files_other": "{{count}} archivos",
     "files_many": "{{count}} archivos"
+  },
+  "suspects": {
+    "title": "Causa probable",
+    "copy": "Copiar como incidencia",
+    "deploy": "Despliegue {{ref}}",
+    "live": "Activo",
+    "byRelease": "El error informó de esta versión",
+    "byTime": "Activo cuando apareció el error por primera vez",
+    "likely": "Probable",
+    "files": "Cambia {{files}}",
+    "loadError": "No se pudo encontrar la causa probable: {{message}}",
+    "notes": {
+      "no_deploy": "Ningún despliegue registrado estaba activo cuando apareció este error.",
+      "deploy_in_progress": "Había otro despliegue en curso cuando apareció este error, así que puede pertenecer a ese.",
+      "no_previous": "Es el despliegue registrado más antiguo, así que no hay con qué compararlo.",
+      "same_commit": "Este despliegue usa el mismo commit que el anterior. Revisa sus ajustes y variables.",
+      "no_commit": "Uno de los dos despliegues no tiene un commit registrado, así que no se pueden listar los commits.",
+      "no_source": "Esta aplicación no tiene un origen de Git conectado, así que no se pueden listar los commits.",
+      "history_unavailable": "El proveedor de Git no devolvió el historial de commits.",
+      "out_of_range": "El commit del despliegue anterior no está en el historial reciente, así que no se pueden listar los commits.",
+      "files_unavailable": "No se pudieron leer los archivos cambiados del proveedor de Git, así que los commits solo siguen el orden de fecha.",
+      "no_stack_files": "La traza no nombra ningún archivo de esta aplicación, así que los commits solo siguen el orden de fecha.",
+      "no_match": "Ningún commit listado cambia un archivo de la traza.",
+      "commits_truncated": "Solo se listan los commits más recientes de este despliegue."
+    }
   }
 }

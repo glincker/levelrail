@@ -856,6 +856,7 @@ type Router struct {
 	repoLayoutSource             repoLayoutSourceFunc     // nil uses defaultRepoLayoutSource; tests serve a fake tree
 	repoPreview                  repoPreviewState         // lazily built repository preview builder
 	gitCommits                   *gitCommitsCache         // brief provider-side cache for the deploy sheet's commits list
+	suspectGit                   suspectGitCache          // provider answers behind the error suspects panel
 	gitConn                      gitConnectionStore       // nil is valid: provider connection health is then not recorded
 	gitRel                       gitReliabilityStore      // nil is valid: webhook registration and poll bookkeeping are then not recorded
 	retryRegistryNext            map[string]time.Time     // guarded by gitEnqueueMu: when the last automatic retry per registry host is due

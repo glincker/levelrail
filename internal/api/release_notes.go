@@ -181,7 +181,7 @@ func (rt *Router) commitsForRange(ctx context.Context, app, fromSHA, toSHA strin
 	if requireHTTPOrHTTPSScheme(gs.RepoURL) != nil {
 		return []repolayout.Commit{}, releaseNotesNoSource
 	}
-	key := app + "\x00" + gs.RepoURL + "\x00" + gs.Branch
+	key := gitCommitsKey(ctx, app, gs, gs.Branch)
 	bundle, hit := rt.gitCommits.get(key)
 	if !hit {
 		token := rt.tokenForRepo(ctx, app, gs.RepoURL, gitHubAppTokenAllowed(ctx))

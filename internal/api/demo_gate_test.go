@@ -205,6 +205,15 @@ func TestDemoReadDenylistMatchesRegisteredRoutes(t *testing.T) {
 	}
 }
 
+func TestDemoDeniesReadsThatCallTheGitProvider(t *testing.T) {
+	e := newDemoTestEnv(t)
+	for _, target := range []string{"/api/v1/apps/web/errors/fp/suspects", "/api/v1/apps/web/deploys/release-notes?from=a"} {
+		if rec := e.do(http.MethodGet, target, nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+			t.Errorf("GET %s = %d %s, want 403 %s", target, rec.Code, rec.Body, demoCodeDisabled)
+		}
+	}
+}
+
 func TestDemoReadElevation(t *testing.T) {
 	e := newDemoTestEnv(t)
 	tests := []struct {

@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 476 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 479 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -373,6 +373,9 @@ description: The 476 runtime settings in the Observability area, with defaults, 
 | `errors.sourcemap_files` | `500` | Most source map files one release may hold. From 1 to 10000. | int; value must be between 1 and 10000; seed `APP_ERROR_SOURCEMAP_FILES` |
 | `errors.sourcemap_max_bytes` | `20971520` | Largest source map upload accepted, in bytes. From 1024 to 104857600. | int; value must be between 1024 and 104857600; seed `APP_ERROR_SOURCEMAP_MAX_BYTES` |
 | `errors.sourcemap_releases` | `10` | Releases with source maps kept per app. From 1 to 500. The oldest are removed on the next upload. | int; value must be between 1 and 500; seed `APP_ERROR_SOURCEMAP_RELEASES` |
+| `errors.suspect_commits` | `20` | Most commits of a deploy listed for one error, each costing one git provider request. From 1 to 100. | int; value must be between 1 and 100; seed `APP_ERROR_SUSPECT_COMMITS` |
+| `errors.suspect_history` | `100` | Commits read back from a deploy to find the previous deploy's commit. From 10 to 100. Some git providers return fewer. | int; value must be between 10 and 100; seed `APP_ERROR_SUSPECT_HISTORY` |
+| `errors.suspect_timeout_seconds` | `10` | Seconds the git provider lookups for one error may take. From 1 to 60. | int; value must be between 1 and 60; seed `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` |
 
 ## events
 

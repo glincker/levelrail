@@ -75,5 +75,30 @@
     "emptyBody": "在项目目录中运行，版本号需与 SDK 上报的一致。",
     "files_one": "{{count}} 个文件",
     "files_other": "{{count}} 个文件"
+  },
+  "suspects": {
+    "title": "可能的原因",
+    "copy": "复制为 Issue",
+    "deploy": "部署 {{ref}}",
+    "live": "运行中",
+    "byRelease": "错误报告了此版本",
+    "byTime": "错误首次出现时正在运行",
+    "likely": "可能",
+    "files": "更改了 {{files}}",
+    "loadError": "无法找到可能的原因：{{message}}",
+    "notes": {
+      "no_deploy": "此错误首次出现时，没有已记录的部署在运行。",
+      "deploy_in_progress": "此错误首次出现时另一个部署正在进行，因此可能属于那个部署。",
+      "no_previous": "这是最早记录的部署，没有可比较的对象。",
+      "same_commit": "此部署与上一个部署使用相同的提交。请检查其设置和变量。",
+      "no_commit": "两个部署中有一个没有记录提交，因此无法列出提交。",
+      "no_source": "此应用未连接 Git 源，因此无法列出提交。",
+      "history_unavailable": "Git 提供商未返回提交历史。",
+      "out_of_range": "上一个部署的提交不在近期历史中，因此无法列出提交。",
+      "files_unavailable": "无法从 Git 提供商读取更改的文件，因此提交仅按日期排序。",
+      "no_stack_files": "堆栈跟踪中没有此应用的文件，因此提交仅按日期排序。",
+      "no_match": "列出的提交都没有更改堆栈跟踪中的文件。",
+      "commits_truncated": "仅列出此部署的最新提交。"
+    }
   }
 }

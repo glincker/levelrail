@@ -1011,6 +1011,7 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/env/notes | AbilityRead | handleListEnvNotes |
 | PUT | /api/v1/apps/{name}/env/notes/{key} | AbilityWrite | handlePutEnvNote |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/errors/{fingerprint}/suspects | AbilityRead | handleErrorSuspects |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

@@ -75,5 +75,30 @@
     "emptyBody": "Run this from your project, with the release your SDK reports.",
     "files_one": "{{count}} file",
     "files_other": "{{count}} files"
+  },
+  "suspects": {
+    "title": "Likely cause",
+    "copy": "Copy as issue",
+    "deploy": "Deploy {{ref}}",
+    "live": "Live",
+    "byRelease": "The error reported this release",
+    "byTime": "Live when the error first appeared",
+    "likely": "Likely",
+    "files": "Changes {{files}}",
+    "loadError": "Could not find the likely cause: {{message}}",
+    "notes": {
+      "no_deploy": "No recorded deploy was live when this error first appeared.",
+      "deploy_in_progress": "Another deploy was in progress when this error first appeared, so it may belong to that one.",
+      "no_previous": "This is the oldest recorded deploy, so there is nothing to compare it with.",
+      "same_commit": "This deploy runs the same commit as the one before it. Look at its settings and variables instead.",
+      "no_commit": "One of the two deploys has no recorded commit, so commits cannot be listed.",
+      "no_source": "This app has no connected git source, so commits cannot be listed.",
+      "history_unavailable": "The git provider did not return the commit history.",
+      "out_of_range": "The previous deploy's commit is not in the recent history of this one, so commits cannot be listed.",
+      "files_unavailable": "The changed files could not be read from the git provider, so commits are in date order only.",
+      "no_stack_files": "The stack trace names no file of this app, so commits are in date order only.",
+      "no_match": "No listed commit changes a file in the stack trace.",
+      "commits_truncated": "Only the newest commits of this deploy are listed."
+    }
   }
 }

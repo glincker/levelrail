@@ -89,11 +89,33 @@ An event joins an issue by fingerprint, in this order:
 
 An issue is `open`, `resolved` or `ignored`. A resolved issue that receives a new event reopens and is flagged as a regression. Each issue records the SDK `release` and the deploy that was newest when its last event arrived.
 
+## Find the deploy that likely caused an error
+
+An open issue has a **Likely cause** section. It shows the deploy that was live when the error first appeared and the commits that deploy brought in. Commits that change a file in the stack trace come first and are marked **Likely**. It is a comparison by time and file name, not proof, so read the commit before you act on it.
+
+- When the first event is still stored and its `release` names a deploy (a commit SHA, `name@sha`, an image tag or a deploy id), that deploy is used instead of the time. An old browser tab reports the build it loaded.
+- **Roll back** appears while that deploy is still live, for people who may deploy. It returns to the deploy before it.
+- **Copy as issue** copies Markdown with the title, the deploy, the commits and the stack trace. Request data is left out.
+- Commits need a connected GitHub, GitLab or Gitea repository. Without one the deploy is still shown, with a note that says what is missing. File matching also needs a connection that can read the repository.
+- Viewing it needs read access to the app. Known secret values are masked in commit text.
+
+```bash
+levelrail-cli apps errors why web <fingerprint>
+levelrail-cli apps errors why web <fingerprint> --markdown > issue.md
+```
+
+| Setting | Default | Variable |
+| --- | --- | --- |
+| `errors.suspect_commits`, commits listed and checked | 20 | `APP_ERROR_SUSPECT_COMMITS` |
+| `errors.suspect_history`, commits read back to find the previous deploy | 100 | `APP_ERROR_SUSPECT_HISTORY` |
+| `errors.suspect_timeout_seconds`, time for the git lookups | 10 | `APP_ERROR_SUSPECT_TIMEOUT_SECONDS` |
+
 ## CLI
 
 ```bash
 levelrail-cli apps errors list web --status open --since 24h
 levelrail-cli apps errors get web <fingerprint>
+levelrail-cli apps errors why web <fingerprint>
 levelrail-cli apps errors resolve web <fingerprint>
 levelrail-cli apps errors ignore web <fingerprint>
 levelrail-cli apps errors sourcemaps list web

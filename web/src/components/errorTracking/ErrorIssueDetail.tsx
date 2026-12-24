@@ -1,11 +1,15 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { toast } from '@/components/ui/toast'
 import { useErrorIssue, useSetErrorStatus } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
 import { SourceMapHint } from './SourceMapHint'
 import { StackTrace } from './StackTrace'
+
+const SuspectCommits = lazy(() => import('./SuspectCommits'))
 
 /** ErrorIssueDetail shows an issue's latest event stack and its actions. */
 export function ErrorIssueDetail({
@@ -104,6 +108,9 @@ export function ErrorIssueDetail({
             : ''}
         </span>
       </div>
+      <Suspense fallback={<ListSkeleton rows={2} />}>
+        <SuspectCommits app={app} fingerprint={fingerprint} />
+      </Suspense>
       <h4 className="text-xs font-medium text-muted-foreground">
         {t('detail.stack')}
       </h4>

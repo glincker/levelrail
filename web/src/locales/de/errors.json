@@ -75,5 +75,30 @@
     "emptyBody": "Führen Sie dies im Projekt aus, mit dem Release, das Ihr SDK meldet.",
     "files_one": "{{count}} Datei",
     "files_other": "{{count}} Dateien"
+  },
+  "suspects": {
+    "title": "Wahrscheinliche Ursache",
+    "copy": "Als Issue kopieren",
+    "deploy": "Deployment {{ref}}",
+    "live": "Live",
+    "byRelease": "Der Fehler hat dieses Release gemeldet",
+    "byTime": "Live, als der Fehler zuerst auftrat",
+    "likely": "Wahrscheinlich",
+    "files": "Ändert {{files}}",
+    "loadError": "Die wahrscheinliche Ursache konnte nicht ermittelt werden: {{message}}",
+    "notes": {
+      "no_deploy": "Als dieser Fehler zuerst auftrat, war kein erfasstes Deployment live.",
+      "deploy_in_progress": "Als dieser Fehler zuerst auftrat, lief ein weiteres Deployment. Er kann also dazu gehören.",
+      "no_previous": "Dies ist das älteste erfasste Deployment, daher gibt es keinen Vergleich.",
+      "same_commit": "Dieses Deployment nutzt denselben Commit wie das vorherige. Prüfen Sie stattdessen Einstellungen und Variablen.",
+      "no_commit": "Für eines der beiden Deployments ist kein Commit erfasst, daher können keine Commits aufgelistet werden.",
+      "no_source": "Diese App hat keine verbundene Git-Quelle, daher können keine Commits aufgelistet werden.",
+      "history_unavailable": "Der Git-Anbieter hat den Commit-Verlauf nicht geliefert.",
+      "out_of_range": "Der Commit des vorherigen Deployments liegt nicht im jüngsten Verlauf, daher können keine Commits aufgelistet werden.",
+      "files_unavailable": "Die geänderten Dateien konnten nicht vom Git-Anbieter gelesen werden. Commits sind nur nach Datum sortiert.",
+      "no_stack_files": "Der Stacktrace nennt keine Datei dieser App. Commits sind nur nach Datum sortiert.",
+      "no_match": "Kein aufgelisteter Commit ändert eine Datei aus dem Stacktrace.",
+      "commits_truncated": "Nur die neuesten Commits dieses Deployments sind aufgelistet."
+    }
   }
 }

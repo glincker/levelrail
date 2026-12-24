@@ -76,5 +76,30 @@
     "files_one": "{{count}} fichier",
     "files_other": "{{count}} fichiers",
     "files_many": "{{count}} fichiers"
+  },
+  "suspects": {
+    "title": "Cause probable",
+    "copy": "Copier comme ticket",
+    "deploy": "Déploiement {{ref}}",
+    "live": "En ligne",
+    "byRelease": "L'erreur a signalé cette version",
+    "byTime": "En ligne à la première apparition de l'erreur",
+    "likely": "Probable",
+    "files": "Modifie {{files}}",
+    "loadError": "Impossible de trouver la cause probable : {{message}}",
+    "notes": {
+      "no_deploy": "Aucun déploiement enregistré n'était en ligne à la première apparition de cette erreur.",
+      "deploy_in_progress": "Un autre déploiement était en cours à la première apparition de cette erreur, elle peut donc lui appartenir.",
+      "no_previous": "C'est le plus ancien déploiement enregistré, il n'y a donc rien à comparer.",
+      "same_commit": "Ce déploiement utilise le même commit que le précédent. Vérifiez plutôt ses paramètres et variables.",
+      "no_commit": "L'un des deux déploiements n'a pas de commit enregistré, les commits ne peuvent donc pas être listés.",
+      "no_source": "Cette application n'a pas de source Git connectée, les commits ne peuvent donc pas être listés.",
+      "history_unavailable": "Le fournisseur Git n'a pas renvoyé l'historique des commits.",
+      "out_of_range": "Le commit du déploiement précédent n'est pas dans l'historique récent, les commits ne peuvent donc pas être listés.",
+      "files_unavailable": "Les fichiers modifiés n'ont pas pu être lus chez le fournisseur Git, les commits sont donc seulement triés par date.",
+      "no_stack_files": "La trace ne nomme aucun fichier de cette application, les commits sont donc seulement triés par date.",
+      "no_match": "Aucun commit listé ne modifie un fichier de la trace.",
+      "commits_truncated": "Seuls les commits les plus récents de ce déploiement sont listés."
+    }
   }
 }
