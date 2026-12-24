@@ -905,6 +905,15 @@ levelrail-cli supply-chain policy get|set <project-id> [off|warn|enforce|inherit
 
 `hook` and `heartbeat` call the token-in-the-path routes without an API login; pass the secret as the last argument or in `APP_HOOK_TOKEN`, and an HTTP error exits non-zero (timeout from `APP_HOOK_TIMEOUT`, default 30s). `lint-migration` exits 1 when it finds a risky statement and `preflight` exits 1 on a failed check, so a CI step can gate on either. `preflight` checks an app that does not exist yet; use `apps preflight <name>` for an existing one.
 
+### Log files inside the container
+
+```
+levelrail-cli apps log-files <name>
+levelrail-cli apps log-files <name> --path <file> [--lines N] [--follow]
+```
+
+Lists the log files an app writes inside its running container, or prints the last lines of one, with secrets masked. It needs the same access as `apps exec`. System and secret paths and links that leave their folder are refused.
+
 ### Alerts, connections and templates
 
 ```

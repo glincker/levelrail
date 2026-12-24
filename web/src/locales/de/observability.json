@@ -488,5 +488,16 @@
       "database": "Für diese Datenbank wurde im gewählten Zeitraum keine Ausgabe erfasst."
     },
     "clear": "Filter zurücksetzen"
+  },
+  "logFiles": {
+    "tab": "Dateien",
+    "explain": "Was eine App in eine Datei schreibt, erscheint nicht in den Logs. Wählen Sie eine Datei, um ihre letzten Zeilen zu lesen.",
+    "pathLabel": "Dateipfad im Container",
+    "show": "Anzeigen",
+    "follow": "Verfolgen",
+    "none": "Es wurden keine Logdateien gefunden. Geben Sie den Pfad oben ein.",
+    "noFind": "In diesem Image können keine Dateien gesucht werden. Geben Sie den Pfad oben ein.",
+    "truncated": "Nur das Ende der Datei wird angezeigt.",
+    "empty": "Die Datei ist leer."
   }
 }

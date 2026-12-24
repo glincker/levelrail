@@ -1009,6 +1009,8 @@ export function createResources(op: Bind) {
       listGuestLinks: op("handleListGuestLinks"),
       /** Previously-built image tags for this app's repo, so the deploy trigger form can offer a dropdown instead of... Requires `read`. GET /api/v1/apps/{name}/images */
       listImages: op("handleListImages"),
+      /** Lists the log files found inside the running container. Requires `root`. GET /api/v1/apps/{name}/log-files */
+      listLogFiles: op("handleListLogFiles"),
       /** List PR Preview Env Requires `read`. GET /api/v1/apps/{name}/previews/{number}/env */
       listPRPreviewEnv: op("handleListPRPreviewEnv"),
       /** List Pipeline Required Checks Requires `read`. GET /api/v1/apps/{name}/pipeline-checks */
@@ -1567,6 +1569,8 @@ export function createResources(op: Bind) {
       streamPipelineRunLogs: op("handleStreamPipelineRunLogs"),
       /** Supply Chain Override Requires `write`. POST /api/v1/apps/{name}/supply-chain/override */
       supplyChainOverride: op("handleSupplyChainOverride"),
+      /** Returns the last lines of one file in the running container, with secrets masked. Requires `root`. GET /api/v1/apps/{name}/log-files/tail */
+      tailLogFile: op("handleTailLogFile"),
       /** Teardown Preview Environment Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/teardown */
       teardownPreviewEnvironment: op("handleTeardownPreviewEnvironment"),
       /** Sends one immediate test message through the rule's own channel, never grouped, delayed or counted toward r... Requires `write`. POST /api/v1/apps/{name}/alerts/{id}/test */

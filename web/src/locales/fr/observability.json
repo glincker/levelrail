@@ -492,5 +492,16 @@
       "database": "Aucune sortie capturée pour cette base de données sur la période choisie."
     },
     "clear": "Effacer les filtres"
+  },
+  "logFiles": {
+    "tab": "Fichiers",
+    "explain": "Ce qu'une application écrit dans un fichier n'apparaît pas dans les journaux. Choisissez un fichier pour lire ses dernières lignes.",
+    "pathLabel": "Chemin du fichier dans le conteneur",
+    "show": "Afficher",
+    "follow": "Suivre",
+    "none": "Aucun fichier journal trouvé. Saisissez le chemin ci-dessus.",
+    "noFind": "Cette image ne permet pas de chercher des fichiers. Saisissez le chemin ci-dessus.",
+    "truncated": "Seule la fin du fichier est affichée.",
+    "empty": "Le fichier est vide."
   }
 }

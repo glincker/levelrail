@@ -492,5 +492,16 @@
       "database": "Nenhuma saída deste banco foi capturada no intervalo escolhido."
     },
     "clear": "Limpar filtros"
+  },
+  "logFiles": {
+    "tab": "Arquivos",
+    "explain": "O que um app grava em um arquivo não aparece nos logs. Escolha um arquivo para ler as últimas linhas.",
+    "pathLabel": "Caminho do arquivo dentro do contêiner",
+    "show": "Mostrar",
+    "follow": "Acompanhar",
+    "none": "Nenhum arquivo de log foi encontrado. Digite o caminho acima.",
+    "noFind": "Não é possível procurar arquivos nesta imagem. Digite o caminho acima.",
+    "truncated": "Apenas o final do arquivo é mostrado.",
+    "empty": "O arquivo está vazio."
   }
 }

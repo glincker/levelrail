@@ -190,6 +190,7 @@ Usage:
   levelrail-cli apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   levelrail-cli apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
   levelrail-cli apps container-files <name> | put|mkdir|rm <name> <path>   list and change files in the running container
+  levelrail-cli apps log-files <name> [--path <file>] [--follow]          read log files inside the running container
   levelrail-cli apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   levelrail-cli apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   levelrail-cli apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist

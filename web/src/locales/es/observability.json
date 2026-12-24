@@ -488,5 +488,16 @@
       "database": "No se capturó salida de esta base de datos en el intervalo elegido."
     },
     "clear": "Borrar filtros"
+  },
+  "logFiles": {
+    "tab": "Archivos",
+    "explain": "Lo que una app escribe en un archivo no aparece en los registros. Elija un archivo para leer sus últimas líneas.",
+    "pathLabel": "Ruta del archivo dentro del contenedor",
+    "show": "Mostrar",
+    "follow": "Seguir",
+    "none": "No se encontraron archivos de registro. Escriba la ruta arriba.",
+    "noFind": "En esta imagen no se pueden buscar archivos. Escriba la ruta arriba.",
+    "truncated": "Solo se muestra el final del archivo.",
+    "empty": "El archivo está vacío."
   }
 }

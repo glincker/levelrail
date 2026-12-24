@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 277 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 279 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -305,6 +305,13 @@ description: The 277 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `linking.enabled` | `false` | Allows links between this server and other Levelrail servers. Off unless you turn it on. When on, a separate restricted process runs only while a link or an open invitation exists. Turning it off closes every link connection within seconds. It needs the decision engine on a Linux server. Weakening it asks for confirmation. | bool; any valid bool; seed `LEVELRAIL_CORE_LINK_MODE` |
+
+## log_files
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `log_files.copy_max_mb` | `20` | Images without the tail command are read by copying the whole file. Files larger than this many megabytes are refused, from 1 to 256. | int; value must be between 1 and 256 |
+| `log_files.tail_max_kb` | `512` | How many kilobytes from the end of a log file one view reads, from 16 to 8192. | int; value must be between 16 and 8192 |
 
 ## mcp
 

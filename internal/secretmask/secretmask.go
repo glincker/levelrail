@@ -57,6 +57,7 @@ func New() *Registry {
 	r := &Registry{primaries: make(map[string]struct{}), forms: make(map[string]string), max: maxPrimaries()}
 	empty := []string{}
 	r.sorted.Store(&empty)
+	r.nlList.Store(&empty)
 	return r
 }
 
@@ -242,6 +243,10 @@ func spansMatched(list []string, s string, matched *[]string) [][2]int {
 			from += i + 1
 		}
 	}
+	return mergeSpans(spans)
+}
+
+func mergeSpans(spans [][2]int) [][2]int {
 	if len(spans) == 0 {
 		return nil
 	}

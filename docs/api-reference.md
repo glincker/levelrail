@@ -1020,6 +1020,8 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/debug-copies/{id} | AbilityRoot | handleDeleteDebugCopy |
 | GET | /api/v1/apps/{name}/repo-fix | AbilityReadSensitive | handleRepoFixPreview |
 | POST | /api/v1/apps/{name}/repo-fix/pull-request | AbilityWriteSensitive | handleRepoFixOpenPR |
+| GET | /api/v1/apps/{name}/log-files | AbilityRoot | handleListLogFiles |
+| GET | /api/v1/apps/{name}/log-files/tail | AbilityRoot | handleTailLogFile |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |

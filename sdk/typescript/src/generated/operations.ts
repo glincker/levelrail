@@ -537,6 +537,8 @@ export const operations = {
   handleGetAppLogDrain: ["GET","/api/v1/apps/{name}/log-drain",0,0],
   handleSetAppLogDrain: ["PUT","/api/v1/apps/{name}/log-drain",1,0],
   handleClearAppLogDrain: ["DELETE","/api/v1/apps/{name}/log-drain",0,0],
+  handleListLogFiles: ["GET","/api/v1/apps/{name}/log-files",0,0],
+  handleTailLogFile: ["GET","/api/v1/apps/{name}/log-files/tail",0,0],
   handleGetLogPipeline: ["GET","/api/v1/apps/{name}/log-pipeline",0,0],
   handleSetLogPipeline: ["PUT","/api/v1/apps/{name}/log-pipeline",1,0],
   handleDeleteLogPipeline: ["DELETE","/api/v1/apps/{name}/log-pipeline",0,0],

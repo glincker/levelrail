@@ -399,7 +399,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 				return
 			}
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "session:"+pinned.userID); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "session:"+pinned.userID); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -441,7 +441,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 
 		if userID, ok := rt.currentSessionUserID(r); ok {
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "session:"+userID); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "session:"+userID); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -476,7 +476,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		token, ok := bearerToken(r)
 		if !ok {
 			if rt.apiRateLimit != nil {
-				if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "ip:"+clientIP(r)); !allowed {
+				if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "ip:"+clientIP(r)); !allowed {
 					writeRateLimited(w, retryAfter)
 					return
 				}
@@ -489,7 +489,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 		// before the lookup below, so a leaked token gets throttled even
 		// while repeatedly hitting an already-revoked or expired record.
 		if rt.apiRateLimit != nil {
-			if allowed, retryAfter := rt.apiRateLimit.admit(w, required, "token:"+hashToken(token)); !allowed {
+			if allowed, retryAfter := rt.apiRateLimit.admit(w, rateLimitAbility(r, required), "token:"+hashToken(token)); !allowed {
 				writeRateLimited(w, retryAfter)
 				return
 			}
@@ -636,16 +636,20 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 
 	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 	next(rec, r)
-	if rec.status < http.StatusBadRequest && !tagOnly {
+	succeeded := rec.status < http.StatusBadRequest
+	if succeeded && !tagOnly && rec.auditOnceKey == "" {
 		rt.markSearchDirty()
 		// Any audited mutation may change an app's status, so drop cached buckets.
 		rt.statusBuckets.invalidate()
+	}
+	if succeeded && rec.auditOnceKey != "" && auditedRecently(actorType+"\x00"+actorID+"\x00"+rec.auditOnceKey) {
+		return
 	}
 
 	// The handler already ran, so a disconnect must not lose its row.
 	ctx := context.WithoutCancel(r.Context())
 	actorName := rt.auditActorName(ctx, actorType, actorID, tokenName)
-	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditDetail)
+	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditAction, rec.auditDetail)
 }
 
 // callerHasAbility reports whether r's caller holds ability, the same
