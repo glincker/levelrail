@@ -98,6 +98,7 @@ levelrail-cli databases query main --sql "select * from orders where total > 100
 levelrail-cli databases query main --sql "update users set plan = 'free' where id = 7" --write --confirm main
 levelrail-cli databases engine-stats search-main
 levelrail-cli databases advisor main --severity warn
+levelrail-cli databases advisor main --sql    # print only the suggested SQL, nothing is run
 levelrail-cli databases diff production staging
 levelrail-cli databases diff production staging --sql > migration.sql
 levelrail-cli databases diff production staging --exit-code

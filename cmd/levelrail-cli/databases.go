@@ -244,7 +244,7 @@ func databasesUsage(prog string) string {
   %[1]s databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
   %[1]s databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   %[1]s databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
-  %[1]s databases advisor <name> [--severity warn] [flags]  read-only Postgres performance findings with suggested fixes as text (needs query access)
+  %[1]s databases advisor <name> [--severity warn] [--sql] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
   %[1]s databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   %[1]s databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items
   %[1]s databases mongo collections|find <name> ...  read-only MongoDB collections and documents
