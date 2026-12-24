@@ -5,6 +5,8 @@ import type { ProjectTemplate } from '../../queries/projectTemplates'
 import type { Monitor, MonitorResults } from '../../types/monitor'
 import type { ComposeStack } from '../../types/compose'
 import type {
+  InterpretationPart,
+  SearchAlternative,
   SearchHit,
   SearchKind,
   SearchResponse,
@@ -241,16 +243,81 @@ function hits(data: ScenarioData): SearchHit[] {
   ]
 }
 
+const VERBS = ['restart', 'deploy', 'logs']
+const STATES = ['down', 'failed']
+const KIND_WORDS: Partial<Record<string, SearchKind>> = {
+  app: 'app',
+  apps: 'app',
+  database: 'database',
+  databases: 'database',
+  domain: 'domain',
+  domains: 'domain',
+}
+
+function partType(word: string): InterpretationPart['type'] {
+  if (VERBS.includes(word)) return 'verb'
+  if (STATES.includes(word)) return 'state'
+  return KIND_WORDS[word] ? 'kind' : 'text'
+}
+
+function alternativesFor(
+  words: string[],
+  all: SearchHit[],
+): SearchAlternative[] {
+  const first = words[0]
+  if (!first) return []
+  const close = all.find((h) =>
+    h.title.toLowerCase().startsWith(first.slice(0, 3)),
+  )
+  return [
+    ...(close ? [{ type: 'closest' as const, query: close.title }] : []),
+    ...(words.length > 1
+      ? [{ type: 'fewer_words' as const, query: first }]
+      : []),
+    { type: 'logs', query: words.join(' ') },
+  ]
+}
+
 function search(data: ScenarioData, q: URLSearchParams): SearchResponse {
   const words = (q.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean)
-  const kind = q.get('kind')
-  const found = hits(data).filter(
+  const parts = words.map((value, i) => ({
+    type: partType(value),
+    value,
+    without: words.filter((_, j) => j !== i).join(' '),
+  }))
+  const verb = parts.find((p) => p.type === 'verb')?.value
+  const state = parts.find((p) => p.type === 'state')?.value
+  const objectKind = KIND_WORDS[words.find((w) => KIND_WORDS[w]) ?? '']
+  const terms = parts.filter((p) => p.type === 'text').map((p) => p.value)
+  const kind = q.get('kind') ?? objectKind
+  const all = hits(data)
+  const found = all.filter(
     (h) =>
       (!kind || h.kind === kind) &&
-      words.every((w) => h.title.toLowerCase().includes(w)),
+      (!state || h.subtitle?.toLowerCase().includes(state)) &&
+      terms.every((w) => h.title.toLowerCase().includes(w)),
   )
   const limit = Number(q.get('limit') ?? 20) || 20
-  return { hits: found.slice(0, limit), total: found.length }
+  const sentence = parts.some((p) => p.type !== 'text')
+  return {
+    hits: found.slice(0, limit),
+    total: found.length,
+    ...(sentence
+      ? {
+          interpretation: {
+            verb,
+            state,
+            object_kind: objectKind,
+            object: terms.join(' ') || undefined,
+            intent_ref: verb && found.length === 1 ? found[0]?.ref : undefined,
+            parts,
+          },
+        }
+      : {}),
+    ...(found.length === 0
+      ? { alternatives: alternativesFor(words, all) }
+      : {}),
+  }
 }
 
 export function workloadRead(data: ScenarioData, url: URL): unknown {

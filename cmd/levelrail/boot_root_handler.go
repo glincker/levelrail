@@ -57,6 +57,7 @@ type rootDeps struct {
 	telemetryDB         *telemetry.DB
 	alertingDB          *alerting.DB
 	secretsManager      *secrets.Manager
+	cloudflareHub       *cloudflarehub.Service
 	masterKeyFilePath   string
 	webhookHandler      http.Handler
 	client              *docker.Client
@@ -283,7 +284,9 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
 		opts = append(opts, api.WithCloudflareDNSSecrets(secretsManager))
-		opts = append(opts, api.WithCloudflareHub(cloudflarehub.New(db, secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound)))
+		if d.cloudflareHub != nil {
+			opts = append(opts, api.WithCloudflareHub(d.cloudflareHub))
+		}
 		opts = append(opts, api.WithHetznerHub(hetznerhub.New(secretsManager)))
 		opts = append(opts, api.WithAWSHub(awshub.New(secretsManager, cloudconn.NewAWSProvider(cloudconn.AWSOptions{}))))
 		opts = append(opts, api.WithDigitalOceanHub(dohub.New(secretsManager, secrets.ErrValueNotFound)))

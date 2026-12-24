@@ -160,6 +160,8 @@
       "strategy": "部署策略",
       "replicas": "副本数",
       "volumes": "卷",
+      "bind_mounts": "主机目录",
+      "published_ports": "发布的端口",
       "labels": "标签"
     }
   },

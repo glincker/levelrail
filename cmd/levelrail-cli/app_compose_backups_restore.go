@@ -41,7 +41,9 @@ first and the restore is abandoned if that dump fails. The command prints
 a preview and asks you to type the confirm phrase; without --yes and
 without a terminal it sends no restore request. restore --wait blocks until
 the restore ends, with the same exit codes as run --wait. A timeout only
-stops the waiting, the restore keeps running on the server.
+stops the waiting, the restore keeps running on the server. restore --wait reads
+the outcome from the audit log, so it needs a token with the root ability; that
+is checked first, and without it nothing is sent.
 
 Flags:
   --yes     confirm without prompting (for scripts)
@@ -120,6 +122,13 @@ func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer,
 		return reportError(stdout, stderr, jsonOut, backupNotFoundError(run))
 	}
 
+	if waitLimit > 0 {
+		// Prove the outcome is readable before anything is sent, so a denied caller starts nothing.
+		if _, err := client.ComposeDBRestoreOutcome(ctx, app, service, run, ""); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("nothing was restored, --wait reads the outcome from the audit log (needs the root ability): %w", err))
+		}
+	}
+
 	// The preview changes nothing server side, so it is safe before any confirmation.
 	pv, err := client.RestoreComposeDBBackup(ctx, app, service, run, apiclient.ComposeDBRestoreRequest{Preview: true})
 	if err != nil {
@@ -141,12 +150,6 @@ func runAppsBackupsRestore(prog string, args []string, stdout, stderr io.Writer,
 		}
 	}
 
-	if waitLimit > 0 {
-		// Prove the outcome is readable before live data is replaced.
-		if _, err := client.ComposeDBRestoreOutcome(ctx, app, service, run, ""); err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("nothing was restored, --wait reads the outcome from the audit log: %w", err))
-		}
-	}
 	started, err := client.RestoreComposeDBBackup(ctx, app, service, run, apiclient.ComposeDBRestoreRequest{Confirm: pv.ConfirmPhrase})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s/%s: %w", app, service, err))

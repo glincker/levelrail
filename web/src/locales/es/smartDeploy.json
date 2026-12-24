@@ -161,6 +161,8 @@
       "strategy": "Estrategia de despliegue",
       "replicas": "Réplicas",
       "volumes": "Volúmenes",
+      "bind_mounts": "Directorios del host",
+      "published_ports": "Puertos publicados",
       "labels": "Etiquetas"
     }
   },

@@ -244,10 +244,11 @@ func (s *bootState) wireRouter() {
 	secretsManager := s.secretsManager
 	telemetryDB := s.telemetryDB
 	webhookHandler := s.webhookHandler
+	s.cloudflareHub = s.newCloudflareHub()
 	apiHandler, apiRouter := rootHandler(rootDeps{
 		pendingStages: s.pending.List, ctx: ctx,
 		logger: logger, b: b, db: db, telemetryDB: telemetryDB, alertingDB: alertingDB,
-		secretsManager: secretsManager, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
+		secretsManager: secretsManager, cloudflareHub: s.cloudflareHub, masterKeyFilePath: masterKeyFilePath, webhookHandler: webhookHandler,
 		client: client, builder: builder, buildClient: s.buildClient, deployRecorder: deployRecorder, logBroadcaster: logBroadcaster,
 		deployDispatcher: deployDispatcher, actionLinks: s.actionLinks, failureSummaries: s.failureSummaries, backupRunner: backupRunner, backupVerifyRunner: backupVerifyRunner,
 		agentRegistry: agentRegistry, agentCAFingerprint: agentCA.Fingerprint(), agentCANotAfter: agentCA.NotAfter(), emailSender: emailSender,
@@ -588,7 +589,7 @@ func (s *bootState) startReconciler() {
 		},
 		dns01BehindNAT: s.apiRouter.ServerBehindNAT,
 		dns01Zone:      s.apiRouter.AutoDNS01Zone,
-		dns01HubToken:  hubDNSToken(db, s.secretsManager),
+		dns01HubToken:  hubDNSToken(s.cloudflareHub),
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},

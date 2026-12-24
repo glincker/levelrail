@@ -568,7 +568,7 @@ func appsUsage(prog string) string {
   %[1]s apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   %[1]s apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   %[1]s apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
-  %[1]s apps backups restore <app> <service> <run> [--yes]   restore a compose database service from a backup run
+  %[1]s apps backups restore <app> <service> <run> [--yes] [--wait]   restore a compose database service from a backup run
   %[1]s apps build-cache <verb> [flags]   show/set/clear/remove the BuildKit remote cache on a storage destination
   %[1]s apps build-settings <verb> [flags]  show/set builder, Dockerfile path, target stage, no-cache and provider
   %[1]s apps build-stats <name> [--limit N]   build duration trend (p50, p95) and cache hits

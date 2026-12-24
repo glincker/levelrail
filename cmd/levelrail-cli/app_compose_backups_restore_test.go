@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -83,9 +84,11 @@ func TestComposeBackupsRestore_WaitReportsOutcome(t *testing.T) {
 		"unreadable": {`{"error":"forbidden"}`, http.StatusForbidden, exitAPIError, 0},
 	} {
 		restores := 0
+		var posts atomic.Int32
 		restore := composeRestoreServer(t, &restores)
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path != "/api/v1/audit-log" {
+				posts.Add(1)
 				restore.Config.Handler.ServeHTTP(w, r)
 				return
 			}
@@ -101,6 +104,9 @@ func TestComposeBackupsRestore_WaitReportsOutcome(t *testing.T) {
 		code := runAppsBackupsRestore("levelrail-cli-test", []string{"--api-url", srv.URL, "--token", "x", "--yes", "--wait", "--timeout", "300ms", "shop", "db", "csr_1"}, &stdout, &stderr, envMap(), strings.NewReader(""))
 		if code != tc.want || restores != tc.restores {
 			t.Errorf("%s: code = %d want %d, restores = %d want %d, stderr = %s", name, code, tc.want, restores, tc.restores, stderr.String())
+		}
+		if name == "unreadable" && posts.Load() != 0 {
+			t.Errorf("denied caller sent %d preview or restore requests", posts.Load())
 		}
 	}
 }

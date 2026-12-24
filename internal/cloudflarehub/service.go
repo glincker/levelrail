@@ -14,7 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// SecretService and SecretKey name the token inside the secrets manager.
+// SecretService and SecretKey name the primary token inside the secrets manager.
 const (
 	SecretService = "cloudflare-hub" //nolint:gosec // a secrets-manager namespace name, not a credential
 	SecretKey     = "token"
@@ -52,8 +52,12 @@ func NormalizeToken(raw string) (string, error) {
 // Store is the persistence the service needs.
 type Store interface {
 	GetCloudflareHub(ctx context.Context) (*store.CloudflareHub, error)
-	SaveCloudflareHub(ctx context.Context, h store.CloudflareHub) error
-	DeleteCloudflareHub(ctx context.Context) error
+	GetCloudflareAccount(ctx context.Context, id string) (*store.CloudflareAccount, error)
+	ListCloudflareAccounts(ctx context.Context) ([]store.CloudflareAccount, error)
+	SaveCloudflareAccount(ctx context.Context, a store.CloudflareAccount) error
+	RenameCloudflareAccount(ctx context.Context, id, name string) error
+	SetCloudflareAccountZones(ctx context.Context, id string, zones []string, at time.Time) error
+	DeleteCloudflareAccount(ctx context.Context, id string) error
 	SetSecretExpiry(ctx context.Context, app, key string, expiresAt *time.Time) error
 }
 
@@ -61,6 +65,7 @@ type Store interface {
 type Secrets interface {
 	SetValue(ctx context.Context, serviceName, envKey, plaintext string) error
 	Resolve(ctx context.Context, serviceName, envKey string) (string, error)
+	DeleteValue(ctx context.Context, serviceName, envKey string) error
 	DeleteAll(ctx context.Context, serviceName string) error
 }
 
@@ -74,13 +79,14 @@ type Status struct {
 	Rotated bool `json:"-"`
 }
 
-// Service connects, rechecks and disconnects the Cloudflare token.
+// Service connects, rechecks and disconnects Cloudflare tokens. Methods without an account act on the primary one.
 type Service struct {
-	mu        sync.Mutex // serializes token writes (connect, roll, disconnect)
+	mu        sync.Mutex // serializes token writes (connect, roll, disconnect) and lookups by zone
 	store     Store
 	secrets   Secrets
 	inspector *Inspector
 	notFound  error
+	zonesTTL  func(context.Context) time.Duration
 }
 
 // WithSecretNotFound sets the store's missing value error, so a rotation can tell an
@@ -125,62 +131,77 @@ func rights(c Check) []string {
 func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	st, rotated, err := s.connectLocked(ctx, store.CloudflarePrimaryAccountID, "", raw, allowNarrower)
+	if err != nil {
+		st.Rotated = rotated
+		return st, err
+	}
+	st, err = s.Status(ctx)
+	st.Rotated = rotated
+	return st, err
+}
+
+// connectLocked checks the token and stores it for one account. The status is only filled for a
+// refused token.
+func (s *Service) connectLocked(ctx context.Context, id, name, raw string, allowNarrower bool) (Status, bool, error) {
 	token, err := NormalizeToken(raw)
 	if err != nil {
-		return Status{}, err
+		return Status{}, false, err
 	}
 	chk, err := s.inspector.Inspect(ctx, token)
 	if err != nil {
-		return Status{}, err
+		return Status{}, false, err
 	}
 	if !chk.Valid {
-		return Status{Help: HelpData(), Check: &chk}, ErrInvalidToken
+		return Status{Help: HelpData(), Check: &chk}, false, ErrInvalidToken
 	}
-	prevHub, hubErr := s.store.GetCloudflareHub(ctx)
-	hubMissing := errors.Is(hubErr, store.ErrCloudflareHubNotFound)
+	prev, prevErr := s.store.GetCloudflareAccount(ctx, id)
+	missing := errors.Is(prevErr, store.ErrCloudflareAccountNotFound)
 	switch {
-	case hubErr != nil && !hubMissing && !allowNarrower:
+	case prevErr != nil && !missing && !allowNarrower:
 		// The stored rights cannot be read, so the narrower check cannot run either.
-		return Status{}, fmt.Errorf("cloudflarehub: read stored hub: %w", hubErr)
-	case hubErr == nil:
+		return Status{}, false, fmt.Errorf("cloudflarehub: read stored hub: %w", prevErr)
+	case prevErr == nil:
 		var old Check
-		if err := json.Unmarshal([]byte(prevHub.LastCheck), &old); err != nil {
-			if prevHub.LastCheck != "" && !allowNarrower {
-				return Status{}, fmt.Errorf("cloudflarehub: stored check is unreadable, recheck first or allow a narrower token: %w", err)
+		if err := json.Unmarshal([]byte(prev.LastCheck), &old); err != nil {
+			if prev.LastCheck != "" && !allowNarrower {
+				return Status{}, false, fmt.Errorf("cloudflarehub: stored check is unreadable, recheck first or allow a narrower token: %w", err)
 			}
 		} else if err := hubs.Guard(rights(old), rights(chk), allowNarrower); err != nil {
-			return Status{}, err
+			return Status{}, false, err
 		}
 	}
-	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: s.secrets, Service: SecretService, Key: SecretKey, Token: token,
+	key := accountSecretKey(id)
+	rotated, err := hubs.Apply(ctx, hubs.Rotation{Secrets: accountSlot{Secrets: s.secrets, key: key}, Service: SecretService, Key: key, Token: token,
 		// Without the sentinel, only a hub with no row counts as having no token, so a read
 		// failure on a connected hub stops the rotation instead of wiping the token.
 		Missing: func(e error) bool {
 			if s.notFound != nil {
 				return errors.Is(e, s.notFound)
 			}
-			return hubMissing
+			return missing
 		},
-		Save: func(ctx context.Context) error { return s.record(ctx, chk) },
+		Save: func(ctx context.Context) error { return s.record(ctx, id, name, chk) },
 		Undo: func(ctx context.Context) error {
-			if hubErr != nil {
+			if prevErr != nil {
 				return nil
 			}
 			var exp *time.Time
-			if !prevHub.ExpiresAt.IsZero() {
-				exp = &prevHub.ExpiresAt
+			if !prev.ExpiresAt.IsZero() {
+				exp = &prev.ExpiresAt
 			}
-			if err := s.store.SaveCloudflareHub(ctx, *prevHub); err != nil {
+			if err := s.store.SaveCloudflareAccount(ctx, *prev); err != nil {
 				return err
 			}
-			return s.store.SetSecretExpiry(ctx, SecretService, SecretKey, exp)
+			return s.store.SetSecretExpiry(ctx, SecretService, key, exp)
 		}})
-	if err != nil {
-		return Status{Rotated: rotated}, err
+	if err != nil && missing && !rotated {
+		// The token is gone again, so a row written before the failure must not stay.
+		if derr := s.store.DeleteCloudflareAccount(context.WithoutCancel(ctx), id); derr != nil {
+			err = errors.Join(err, derr)
+		}
 	}
-	st, err := s.Status(ctx)
-	st.Rotated = rotated
-	return st, err
+	return Status{}, rotated, err
 }
 
 // Recheck re-runs the inspection with the stored token. It holds the write lock so a
@@ -203,7 +224,7 @@ func (s *Service) recheckLocked(ctx context.Context) (Status, error) {
 	if err != nil {
 		return Status{}, err
 	}
-	if err := s.record(ctx, chk); err != nil {
+	if err := s.record(ctx, store.CloudflarePrimaryAccountID, "", chk); err != nil {
 		return Status{}, err
 	}
 	return s.Status(ctx)
@@ -216,13 +237,15 @@ func mapNotFound(err error) error {
 	return err
 }
 
-// record saves the check and feeds the expiry into the existing secret expiry alerts.
-func (s *Service) record(ctx context.Context, chk Check) error {
+// record saves the check and feeds the expiry into the existing secret expiry alerts. An empty
+// name keeps the stored one.
+func (s *Service) record(ctx context.Context, id, name string, chk Check) error {
 	raw, err := json.Marshal(chk)
 	if err != nil {
 		return fmt.Errorf("cloudflarehub: encode check: %w", err)
 	}
-	h := store.CloudflareHub{SecretRef: SecretService + "/" + SecretKey, TokenType: chk.TokenType, AccountID: chk.AccountID,
+	key := accountSecretKey(id)
+	h := store.CloudflareHub{SecretRef: SecretService + "/" + key, TokenType: chk.TokenType, AccountID: chk.AccountID,
 		LastCheck: string(raw), CheckedAt: chk.CheckedAt}
 	if chk.ExpiresAt != nil {
 		h.ExpiresAt = *chk.ExpiresAt
@@ -230,10 +253,10 @@ func (s *Service) record(ctx context.Context, chk Check) error {
 	if chk.NotBefore != nil {
 		h.NotBefore = *chk.NotBefore
 	}
-	if err := s.store.SaveCloudflareHub(ctx, h); err != nil {
+	if err := s.store.SaveCloudflareAccount(ctx, store.CloudflareAccount{ID: id, Name: name, CloudflareHub: h}); err != nil {
 		return err
 	}
-	if err := s.store.SetSecretExpiry(ctx, SecretService, SecretKey, chk.ExpiresAt); err != nil {
+	if err := s.store.SetSecretExpiry(ctx, SecretService, key, chk.ExpiresAt); err != nil {
 		return fmt.Errorf("cloudflarehub: set token expiry: %w", err)
 	}
 	return nil
@@ -259,10 +282,7 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 func (s *Service) Disconnect(ctx context.Context) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := s.secrets.DeleteAll(ctx, SecretService); err != nil {
-		return fmt.Errorf("cloudflarehub: delete token: %w", err)
-	}
-	return s.store.DeleteCloudflareHub(ctx)
+	return s.removeLocked(ctx, store.CloudflarePrimaryAccountID)
 }
 
 // TokenFor returns the hub token when a feature's own credential is empty. It answers ""
@@ -278,6 +298,11 @@ func (s *Service) TokenFor(ctx context.Context, feature string) (string, error) 
 	if err != nil {
 		return "", err
 	}
+	return s.usableToken(ctx, *h, SecretKey, feature)
+}
+
+// usableToken resolves the token under key when the last check allows the feature, "" otherwise.
+func (s *Service) usableToken(ctx context.Context, h store.CloudflareHub, key, feature string) (string, error) {
 	var chk Check
 	if json.Unmarshal([]byte(h.LastCheck), &chk) != nil || !chk.Valid {
 		return "", nil
@@ -287,7 +312,7 @@ func (s *Service) TokenFor(ctx context.Context, feature string) (string, error) 
 	}
 	for _, f := range chk.Features {
 		if f.Feature == feature && f.Enabled {
-			return s.secrets.Resolve(ctx, SecretService, SecretKey)
+			return s.secrets.Resolve(ctx, SecretService, key)
 		}
 	}
 	return "", nil

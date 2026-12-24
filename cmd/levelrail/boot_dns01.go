@@ -11,7 +11,6 @@ import (
 	ingressreconcile "github.com/glincker/levelrail/internal/reconcile/ingress"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secrets"
-	"github.com/glincker/levelrail/internal/store"
 )
 
 // setupDNS01Check lets the settings API refuse enabling DNS-01 for every host while no provider is connected.
@@ -32,7 +31,7 @@ func (s *bootState) setupDNS01Check() {
 		ingressreconcile.WithRoute53DNSCredentials(sec),
 		ingressreconcile.WithGoogleCloudDNSKey(sec),
 		ingressreconcile.WithDNSTokens(sec),
-		ingressreconcile.WithHubDNSToken(hubDNSToken(db, sec)),
+		ingressreconcile.WithHubDNSToken(hubDNSToken(s.cloudflareHub)),
 		ingressreconcile.WithAutoDNS01(nil, s.apiRouter.AutoDNS01Zone),
 		delegationLimitsOption(s.apiRouter.RuntimeSettings),
 	}
@@ -59,12 +58,22 @@ func delegationLimitsOption(settings func() *runtimesettings.Service) ingressrec
 	})
 }
 
-// hubDNSToken reads the connected Cloudflare account's token, "" unless its last check allowed DNS edits.
-func hubDNSToken(db *store.DB, sec *secrets.Manager) func(context.Context) (string, error) {
-	if sec == nil {
+// newCloudflareHub builds the Cloudflare service the API and DNS-01 share; nil without a master key.
+func (s *bootState) newCloudflareHub() *cloudflarehub.Service {
+	if s.secretsManager == nil {
 		return nil
 	}
-	hub := cloudflarehub.New(db, sec, nil)
+	return cloudflarehub.New(s.db, s.secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound).
+		WithZonesTTL(func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyCloudflareAccountZonesTTL)
+		})
+}
+
+// hubDNSToken reads the connected Cloudflare account's token, "" unless its last check allowed DNS edits.
+func hubDNSToken(hub *cloudflarehub.Service) func(context.Context) (string, error) {
+	if hub == nil {
+		return nil
+	}
 	return func(ctx context.Context) (string, error) { return hub.TokenFor(ctx, cloudflarehub.FeatureDNS) }
 }
 

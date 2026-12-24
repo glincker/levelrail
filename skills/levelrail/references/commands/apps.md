@@ -139,7 +139,7 @@ Usage:
   levelrail-cli apps sbom <app> [deploy-id] [--download]   show a deploy's software bill of materials
   levelrail-cli apps scan <verb> <app> [flags]    enable/disable/status/run/gate/override vulnerability scanning
   levelrail-cli apps cache <show|clear> <name>    show or clear one app's BuildKit build cache on the builder
-  levelrail-cli apps backups restore <app> <service> <run> [--yes]   restore a compose database service from a backup run
+  levelrail-cli apps backups restore <app> <service> <run> [--yes] [--wait]   restore a compose database service from a backup run
   levelrail-cli apps build-cache <verb> [flags]   show/set/clear/remove the BuildKit remote cache on a storage destination
   levelrail-cli apps build-settings <verb> [flags]  show/set builder, Dockerfile path, target stage, no-cache and provider
   levelrail-cli apps build-stats <name> [--limit N]   build duration trend (p50, p95) and cache hits
@@ -429,7 +429,9 @@ first and the restore is abandoned if that dump fails. The command prints
 a preview and asks you to type the confirm phrase; without --yes and
 without a terminal it sends no restore request. restore --wait blocks until
 the restore ends, with the same exit codes as run --wait. A timeout only
-stops the waiting, the restore keeps running on the server.
+stops the waiting, the restore keeps running on the server. restore --wait reads
+the outcome from the audit log, so it needs a token with the root ability; that
+is checked first, and without it nothing is sent.
 
 Flags:
   --yes     confirm without prompting (for scripts)
@@ -471,7 +473,9 @@ first and the restore is abandoned if that dump fails. The command prints
 a preview and asks you to type the confirm phrase; without --yes and
 without a terminal it sends no restore request. restore --wait blocks until
 the restore ends, with the same exit codes as run --wait. A timeout only
-stops the waiting, the restore keeps running on the server.
+stops the waiting, the restore keeps running on the server. restore --wait reads
+the outcome from the audit log, so it needs a token with the root ability; that
+is checked first, and without it nothing is sent.
 
 Flags:
   --yes     confirm without prompting (for scripts)

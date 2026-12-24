@@ -163,6 +163,8 @@
       "strategy": "Стратегия деплоя",
       "replicas": "Реплики",
       "volumes": "Тома",
+      "bind_mounts": "Каталоги хоста",
+      "published_ports": "Опубликованные порты",
       "labels": "Метки"
     }
   },

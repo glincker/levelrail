@@ -162,6 +162,8 @@
       "strategy": "Stratégie de deploy",
       "replicas": "Réplicas",
       "volumes": "Volumes",
+      "bind_mounts": "Répertoires de l'hôte",
+      "published_ports": "Ports publiés",
       "labels": "Libellés"
     }
   },

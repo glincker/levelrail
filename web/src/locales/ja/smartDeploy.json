@@ -160,6 +160,8 @@
       "strategy": "デプロイ戦略",
       "replicas": "レプリカ",
       "volumes": "ボリューム",
+      "bind_mounts": "ホストディレクトリ",
+      "published_ports": "公開ポート",
       "labels": "ラベル"
     }
   },

@@ -4620,6 +4620,9 @@ type AuditLogEntryResource struct {
 	// self-reported MCP client name and version.
 	AgentName   string `json:"agent_name,omitempty"`
 	AgentClient string `json:"agent_client,omitempty"`
+	// Action and Detail are set on lifecycle rows only.
+	Action string          `json:"action,omitempty"`
+	Detail json.RawMessage `json:"detail,omitempty"`
 }
 
 // ListAuditLogOptions is ListAuditLog's and DownloadAuditLogCSV's shared

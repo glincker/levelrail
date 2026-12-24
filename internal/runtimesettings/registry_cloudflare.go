@@ -31,6 +31,8 @@ const (
 	KeyCloudflareTokenTTLMaxDays = "cloudflare.token_ttl_max_days"
 	// KeyCloudflareHubReadCacheMaxEntries caps how many reads the hub keeps in memory per kind; the oldest go first.
 	KeyCloudflareHubReadCacheMaxEntries = "cloudflare.hub_read_cache_max_entries"
+	// KeyCloudflareAccountZonesTTL is how long the zones listed for each connected account pick the account for a domain.
+	KeyCloudflareAccountZonesTTL = "cloudflare.account_zones_ttl"
 	// KeyCloudflareAnalyticsMaxDays caps the span of one zone analytics query.
 	KeyCloudflareAnalyticsMaxDays = "cloudflare.analytics_max_days"
 	// KeyCloudflareAnalyticsHourlyMaxDays caps the span an hourly zone analytics query may cover.
@@ -149,6 +151,12 @@ func init() {
 		Env: "APP_CLOUDFLARE_HUB_READ_CACHE_MAX_ENTRIES", Apply: ApplyLive, CheckValue: intRangeCheck(16, 100000),
 		Title:       "Cloudflare hub read cache size",
 		Description: "How many zone names and analytics ranges the hub keeps in memory at once, from 16 to 100000. The oldest entry is dropped first.",
+	})
+	Register(Definition{
+		Key: KeyCloudflareAccountZonesTTL, Category: CategoryNetworking, Kind: KindDuration, Default: "15m",
+		Apply: ApplyLive, CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:       "Cloudflare account zone list lifetime",
+		Description: "How long the zones listed for each connected Cloudflare account are used to pick the account for a domain before they are listed again, from 1m to 24h. Replacing a token clears its list at once.",
 	})
 	Register(Definition{
 		Key: KeyCloudflareAnalyticsMaxDays, Category: CategoryNetworking, Kind: KindInt, Default: "30",

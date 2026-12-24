@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 230 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 231 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -46,6 +46,7 @@ description: The 230 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `cloudflare.account_zones_ttl` | `15m` | How long the zones listed for each connected Cloudflare account are used to pick the account for a domain before they are listed again, from 1m to 24h. Replacing a token clears its list at once. | duration; value must be a duration between 1m0s and 24h0m0s |
 | `cloudflare.activity_export_max_rows` | `10000` | The most rows one hub activity export (CSV or NDJSON) streams, from 100 to 1000000. A cut export is flagged in its response headers. | int; value must be between 100 and 1000000; seed `APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS` |
 | `cloudflare.activity_page_max` | `100` | The most rows one page of the hub activity feed returns, from 10 to 1000. A larger limit in the request is cut to this. | int; value must be between 10 and 1000; seed `APP_CLOUDFLARE_ACTIVITY_PAGE_MAX` |
 | `cloudflare.activity_saved_filters_max` | `20` | How many saved activity filters each user may keep, from 1 to 200. Saving past it is refused until one is deleted. | int; value must be between 1 and 200; seed `APP_CLOUDFLARE_ACTIVITY_SAVED_FILTERS_MAX` |

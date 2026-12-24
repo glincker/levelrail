@@ -166,6 +166,10 @@ type DeployAttemptSnapshot struct {
 	// Without ProcessesRecorded the attempt predates the capture.
 	Processes         map[string]spec.Process `json:"processes,omitempty"`
 	ProcessesRecorded bool                    `json:"processes_recorded,omitempty"`
+	// Without MountsRecorded the attempt predates the capture of host mounts and extra ports.
+	BindMounts     []ServiceBindMount `json:"bind_mounts,omitempty"`
+	PublishedPorts []PublishedPort    `json:"published_ports,omitempty"`
+	MountsRecorded bool               `json:"mounts_recorded,omitempty"`
 }
 
 // NewDeployAttemptSnapshot builds svc's config snapshot at the moment a
@@ -229,6 +233,10 @@ func NewDeployAttemptSnapshot(svc DesiredService) DeployAttemptSnapshot {
 		Strategy:    svc.Strategy,
 		Volumes:     svc.Volumes,
 		Labels:      svc.Labels,
+
+		BindMounts:     svc.BindMounts,
+		PublishedPorts: svc.PublishedPorts,
+		MountsRecorded: true,
 	}
 	// Only a save that replaces the definitions knows them here; the store records the rest.
 	if svc.ProcessUpdate != nil {
