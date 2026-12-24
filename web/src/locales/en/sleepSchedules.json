@@ -3,6 +3,7 @@
   "rules": "A schedule runs with the current permissions of the person or token that created it. It never wakes anything that was stopped by hand. Apps need sleep when idle turned on.",
   "loading": "Loading schedules...",
   "empty": "No schedules yet. Pick a preset below.",
+  "emptyAction": "Create a schedule",
   "preset": {
     "nights": "Nights",
     "weekends": "Weekends off",

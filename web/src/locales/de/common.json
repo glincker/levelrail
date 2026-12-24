@@ -1633,6 +1633,7 @@
     "domainRow": "{{requests}} Anfragen, {{visitors}} Besucher",
     "partial": "Die Daten beginnen {{when}}, später als dieses Fenster, daher können die Zahlen unvollständig sein.",
     "empty": "Noch keine Anfragen in diesem Fenster.",
+    "emptyAction": "Domains prüfen",
     "loadError": "Besucherzahlen sind momentan nicht verfügbar.",
     "retry": "Erneut versuchen",
     "viewTraffic": "Datenverkehrsdetails",

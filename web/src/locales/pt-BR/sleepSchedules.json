@@ -3,6 +3,7 @@
   "rules": "Um agendamento roda com as permissões atuais da pessoa ou do token que o criou. Ele nunca acorda nada parado manualmente. Os apps precisam da suspensão por inatividade ativada.",
   "loading": "Carregando agendamentos...",
   "empty": "Nenhuma agenda ainda. Escolha um modelo abaixo.",
+  "emptyAction": "Criar um agendamento",
   "preset": {
     "nights": "Noites",
     "weekends": "Fins de semana off",

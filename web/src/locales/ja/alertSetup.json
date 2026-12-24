@@ -123,6 +123,7 @@
     "window": "期間",
     "loading": "読み込み中",
     "empty": "この期間に記録はありません。",
+    "widen": "{{window}} さかのぼる",
     "probable": "推定される原因（最初のイベント）："
   },
   "presets": {

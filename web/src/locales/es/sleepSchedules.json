@@ -3,6 +3,7 @@
   "rules": "Una programación se ejecuta con los permisos actuales de la persona o el token que la creó. Nunca despierta nada detenido a mano. Las apps necesitan la suspensión por inactividad activada.",
   "loading": "Cargando programaciones...",
   "empty": "Aún no hay horarios. Elige una plantilla abajo.",
+  "emptyAction": "Crear una programación",
   "preset": {
     "nights": "Noches",
     "weekends": "Fines de semana libres",

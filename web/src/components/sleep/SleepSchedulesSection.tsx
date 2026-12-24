@@ -1,5 +1,5 @@
 import { Summary } from '@/components/ui/summary'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
@@ -178,6 +178,7 @@ export default function SleepSchedulesSection() {
   const t = useUntypedNamespaceT('sleepSchedules')
   const [open, setOpen] = useState(false)
   const canDeploy = useCanDeploy()
+  const editorRef = useRef<HTMLDivElement>(null)
   const [template, setTemplate] = useState<SleepSchedule | undefined>()
   const [editing, setEditing] = useState<SleepSchedule | undefined>()
   const { data, error, isPending } = useSleepSchedules(open)
@@ -201,7 +202,23 @@ export default function SleepSchedulesSection() {
               {t('loading')}
             </p>
           ) : data.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('empty')}</p>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <span>{t('empty')}</span>
+              {canDeploy ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    editorRef.current
+                      ?.querySelector<HTMLElement>('button, input, select')
+                      ?.focus()
+                  }}
+                >
+                  {t('emptyAction')}
+                </Button>
+              ) : null}
+            </div>
           ) : (
             <ul className="divide-y divide-border">
               {data.map((s) => (
@@ -219,22 +236,24 @@ export default function SleepSchedulesSection() {
             </ul>
           )}
           {canDeploy && !error ? (
-            <Suspense
-              fallback={
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t('loading')}
-                </p>
-              }
-            >
-              <SleepScheduleEditor
-                key={editing ? `edit-${editing.id}` : (template?.id ?? 'new')}
-                template={template}
-                editing={editing}
-                onDone={() => {
-                  setEditing(undefined)
-                }}
-              />
-            </Suspense>
+            <div ref={editorRef}>
+              <Suspense
+                fallback={
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {t('loading')}
+                  </p>
+                }
+              >
+                <SleepScheduleEditor
+                  key={editing ? `edit-${editing.id}` : (template?.id ?? 'new')}
+                  template={template}
+                  editing={editing}
+                  onDone={() => {
+                    setEditing(undefined)
+                  }}
+                />
+              </Suspense>
+            </div>
           ) : null}
         </div>
       ) : null}

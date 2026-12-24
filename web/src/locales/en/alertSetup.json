@@ -123,6 +123,7 @@
     "window": "Time window",
     "loading": "Loading",
     "empty": "Nothing recorded in this window.",
+    "widen": "Look back {{window}}",
     "probable": "Probable cause (earliest event):"
   },
   "presets": {

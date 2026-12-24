@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
+import { buttonVariants } from '@/components/ui/button'
+import { useGitSource } from '../../queries/gitSources'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useDomainUrl } from './useAppUrl'
@@ -18,6 +20,8 @@ const DOT: Record<string, string> = {
 export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('appOverview')
   const toUrl = useDomainUrl()
+  const source = useGitSource(name)
+  const offerSetup = !source.isLoading && !source.data?.preview_enabled
   const rows = [...(usePreviewEnvironments(name).data ?? [])]
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
     .slice(0, SHOWN)
@@ -39,7 +43,18 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
         </Link>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('previews.none')}</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('previews.none')}</span>
+          {offerSetup ? (
+            <Link
+              to="/apps/$name/source"
+              params={{ name }}
+              className={buttonVariants({ variant: 'outline', size: 'xs' })}
+            >
+              {t('previews.setup')}
+            </Link>
+          ) : null}
+        </div>
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((p) => (

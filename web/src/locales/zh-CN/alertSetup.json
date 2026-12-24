@@ -123,6 +123,7 @@
     "window": "时间范围",
     "loading": "加载中",
     "empty": "此时间范围内没有记录。",
+    "widen": "回看 {{window}}",
     "probable": "可能的原因（最早的事件）："
   },
   "presets": {

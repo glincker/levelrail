@@ -152,6 +152,9 @@
     "title": "Deployments",
     "viewAll": "Alle anzeigen",
     "none": "Noch keine Deploys.",
+    "deployNow": "Jetzt bereitstellen",
+    "createApp": "App erstellen",
+    "createDatabase": "Datenbank erstellen",
     "col": {
       "commit": "Commit",
       "message": "Nachricht",
@@ -171,6 +174,7 @@
   "previews": {
     "title": "Letzte Previews",
     "none": "Noch keine Preview-Umgebungen.",
+    "setup": "Vorschauen einrichten",
     "all": "Alle Previews",
     "pr": "PR #{{number}}"
   },

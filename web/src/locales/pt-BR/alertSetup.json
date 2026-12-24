@@ -123,6 +123,7 @@
     "window": "Janela de tempo",
     "loading": "Carregando",
     "empty": "Nada registrado nesta janela.",
+    "widen": "Ver os últimos {{window}}",
     "probable": "Causa provável (evento mais antigo):"
   },
   "presets": {

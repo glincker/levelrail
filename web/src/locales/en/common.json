@@ -1633,6 +1633,7 @@
     "domainRow": "{{requests}} requests, {{visitors}} visitors",
     "partial": "Data starts {{when}}, later than this window, so the numbers may be partial.",
     "empty": "No requests in this window yet.",
+    "emptyAction": "Check domains",
     "loadError": "Visitor numbers are unavailable right now.",
     "retry": "Retry",
     "viewTraffic": "Traffic details",

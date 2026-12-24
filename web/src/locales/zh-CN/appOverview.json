@@ -151,6 +151,9 @@
     "title": "部署记录",
     "viewAll": "查看全部",
     "none": "暂无部署。",
+    "deployNow": "立即部署",
+    "createApp": "创建应用",
+    "createDatabase": "创建数据库",
     "col": {
       "commit": "提交",
       "message": "信息",
@@ -170,6 +173,7 @@
   "previews": {
     "title": "最近的预览",
     "none": "暂无预览环境。",
+    "setup": "设置预览环境",
     "all": "全部预览",
     "pr": "PR #{{number}}"
   },

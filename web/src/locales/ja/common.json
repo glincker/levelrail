@@ -1632,6 +1632,7 @@
     "domainRow": "リクエスト{{requests}}件、訪問者{{visitors}}人",
     "partial": "データは{{when}}から始まり、この期間より後のため、数値が不完全な場合があります。",
     "empty": "この期間にはまだリクエストがありません。",
+    "emptyAction": "ドメインを確認",
     "loadError": "訪問者数は現在利用できません。",
     "retry": "再試行",
     "viewTraffic": "トラフィックの詳細",

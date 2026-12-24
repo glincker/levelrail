@@ -80,10 +80,12 @@ export function AppDeploys({
   name,
   attempts,
   appDown = false,
+  onDeploy,
 }: Readonly<{
   name: string
   attempts: DeployAttempt[]
   appDown?: boolean
+  onDeploy?: () => void
 }>) {
   const { t } = useTranslation('appOverview')
   const navigate = useNavigate()
@@ -112,7 +114,14 @@ export function AppDeploys({
         </Link>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('deploys.none')}</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('deploys.none')}</span>
+          {onDeploy ? (
+            <Button size="xs" onClick={onDeploy}>
+              {t('deploys.deployNow')}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <Table density="compact">
           <TableHeader>

@@ -1636,6 +1636,7 @@
     "domainRow": "{{requests}} requêtes, {{visitors}} visiteurs",
     "partial": "Les données commencent {{when}}, après le début de cette période, les chiffres peuvent donc être partiels.",
     "empty": "Aucune requête sur cette période pour l'instant.",
+    "emptyAction": "Vérifier les domaines",
     "loadError": "Les chiffres des visiteurs sont indisponibles pour le moment.",
     "retry": "Réessayer",
     "viewTraffic": "Détails du trafic",

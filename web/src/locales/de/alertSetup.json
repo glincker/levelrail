@@ -123,6 +123,7 @@
     "window": "Zeitfenster",
     "loading": "Lädt",
     "empty": "In diesem Zeitfenster wurde nichts aufgezeichnet.",
+    "widen": "{{window}} zurückblicken",
     "probable": "Wahrscheinliche Ursache (frühestes Ereignis):"
   },
   "presets": {

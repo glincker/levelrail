@@ -3,6 +3,7 @@
   "rules": "Ein Zeitplan läuft mit den aktuellen Rechten der Person oder des Tokens, die ihn erstellt haben. Er weckt nie etwas, das von Hand gestoppt wurde. Bei Apps muss Schlafen bei Inaktivität aktiv sein.",
   "loading": "Zeitpläne werden geladen...",
   "empty": "Noch keine Zeitpläne. Wählen Sie unten eine Vorlage.",
+  "emptyAction": "Zeitplan erstellen",
   "preset": {
     "nights": "Nächte",
     "weekends": "Wochenende frei",

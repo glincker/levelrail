@@ -1633,6 +1633,7 @@
     "domainRow": "{{requests}} solicitudes, {{visitors}} visitantes",
     "partial": "Los datos empiezan {{when}}, después del inicio de esta ventana, así que las cifras pueden ser parciales.",
     "empty": "Aún no hay solicitudes en esta ventana.",
+    "emptyAction": "Revisar dominios",
     "loadError": "Las cifras de visitantes no están disponibles ahora.",
     "retry": "Reintentar",
     "viewTraffic": "Detalle de tráfico",

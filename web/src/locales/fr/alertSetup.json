@@ -123,6 +123,7 @@
     "window": "Fenêtre de temps",
     "loading": "Chargement",
     "empty": "Rien d'enregistré sur cette période.",
+    "widen": "Remonter sur {{window}}",
     "probable": "Cause probable (premier événement) :"
   },
   "presets": {

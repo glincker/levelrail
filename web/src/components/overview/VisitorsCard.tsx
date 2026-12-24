@@ -1,10 +1,10 @@
 import { Summary } from '@/components/ui/summary'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { UsersGlassIcon } from '@thesvg/ui-react'
 import { Sparkline } from '@/components/kit'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { formatDate } from '../../lib/format'
 import { VisitorsExportButton } from '../trafficDetail/VisitorsSection'
 import {
@@ -56,7 +56,13 @@ function TopList({ title, rows }: { title: string; rows: VisitorCount[] }) {
   )
 }
 
-export function VisitorsBody({ data }: { data: AppVisitors }) {
+export function VisitorsBody({
+  data,
+  emptyAction,
+}: {
+  data: AppVisitors
+  emptyAction?: ReactNode
+}) {
   const { t } = useTranslation('common')
   const [trend, setTrend] = useState<TrendMode>('humans')
   const partial = isPartialData(data)
@@ -64,7 +70,10 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
 
   if (data.requests === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t('visitors.empty')}</p>
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        <span>{t('visitors.empty')}</span>
+        {emptyAction}
+      </div>
     )
   }
   return (
@@ -299,7 +308,18 @@ export function VisitorsCard({
           </Button>
         </div>
       ) : (
-        <VisitorsBody data={data} />
+        <VisitorsBody
+          data={data}
+          emptyAction={
+            <Link
+              to="/apps/$name/domains"
+              params={{ name: appName }}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('visitors.emptyAction')}
+            </Link>
+          }
+        />
       )}
     </section>
   )

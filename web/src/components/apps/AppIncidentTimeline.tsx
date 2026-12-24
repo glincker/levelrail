@@ -5,6 +5,7 @@ import { Display } from '@/components/ui/typography'
 import { useAppIncidentTimeline } from '../../queries/appIncidentTimeline'
 
 const WINDOWS = ['1h', '6h', '24h', '7d'] as const
+const WIDEST = '7d'
 
 // One sorted view of alerts, deploys, events and node changes, to read what changed first.
 export function AppIncidentTimeline({ appName }: { appName: string }) {
@@ -48,9 +49,14 @@ export function AppIncidentTimeline({ appName }: { appName: string }) {
           {error.message}
         </p>
       ) : data.entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('incidentTimeline.empty')}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <span>{t('incidentTimeline.empty')}</span>
+          {from === WIDEST ? null : (
+            <Button size="sm" variant="outline" onClick={() => setFrom(WIDEST)}>
+              {t('incidentTimeline.widen', { window: WIDEST })}
+            </Button>
+          )}
+        </div>
       ) : (
         <>
           {data.probable_cause ? (

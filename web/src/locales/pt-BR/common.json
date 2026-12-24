@@ -1644,6 +1644,7 @@
     "domainRow": "{{requests}} requisições, {{visitors}} visitantes",
     "partial": "Os dados começam {{when}}, depois desta janela, então os números podem estar parciais.",
     "empty": "Nenhuma requisição nesta janela ainda.",
+    "emptyAction": "Verificar domínios",
     "loadError": "Os números de visitantes estão indisponíveis agora.",
     "retry": "Tentar novamente",
     "viewTraffic": "Detalhes do tráfego",

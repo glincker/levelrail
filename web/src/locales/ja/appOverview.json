@@ -151,6 +151,9 @@
     "title": "デプロイメント",
     "viewAll": "すべて表示",
     "none": "デプロイはまだありません。",
+    "deployNow": "今すぐデプロイ",
+    "createApp": "アプリを作成",
+    "createDatabase": "データベースを作成",
     "col": {
       "commit": "コミット",
       "message": "メッセージ",
@@ -170,6 +173,7 @@
   "previews": {
     "title": "最近のプレビュー",
     "none": "プレビュー環境はまだありません。",
+    "setup": "プレビューを設定",
     "all": "すべてのプレビュー",
     "pr": "PR #{{number}}"
   },

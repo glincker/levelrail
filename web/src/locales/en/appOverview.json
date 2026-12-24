@@ -152,6 +152,9 @@
     "title": "Deployments",
     "viewAll": "View all",
     "none": "No deploys yet.",
+    "deployNow": "Deploy now",
+    "createApp": "Create an app",
+    "createDatabase": "Create a database",
     "col": {
       "commit": "Commit",
       "message": "Message",
@@ -171,6 +174,7 @@
   "previews": {
     "title": "Recent previews",
     "none": "No preview environments yet.",
+    "setup": "Set up previews",
     "all": "All previews",
     "pr": "PR #{{number}}"
   },

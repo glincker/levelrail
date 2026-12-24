@@ -1632,6 +1632,7 @@
     "domainRow": "{{requests}} 次请求，{{visitors}} 位访客",
     "partial": "数据从 {{when}} 开始，晚于此窗口，因此数字可能不完整。",
     "empty": "此窗口内还没有请求。",
+    "emptyAction": "检查域名",
     "loadError": "访客数据目前不可用。",
     "retry": "重试",
     "viewTraffic": "流量详情",

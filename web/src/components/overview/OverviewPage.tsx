@@ -384,6 +384,7 @@ export function OverviewPage({
             name={app.name}
             attempts={attempts}
             appDown={appIsDown(conditions, serverOutcome)}
+            onDeploy={() => setDeployTab('existing-image')}
           />
           {/* In the column, not below the grid, so the tall side column leaves no gap. */}
           {main.map((id) => (

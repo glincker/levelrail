@@ -3,6 +3,7 @@
   "rules": "Une planification s’exécute avec les droits actuels de la personne ou du jeton qui l’a créée. Elle ne réveille jamais ce qui a été arrêté à la main. La mise en veille sur inactivité doit être activée pour les applications.",
   "loading": "Chargement des planifications...",
   "empty": "Aucun horaire. Choisissez un modèle ci-dessous.",
+  "emptyAction": "Créer une planification",
   "preset": {
     "nights": "Nuits",
     "weekends": "Week-ends off",
