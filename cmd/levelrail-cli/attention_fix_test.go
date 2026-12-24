@@ -53,3 +53,37 @@ func TestAttentionFix_Drill(t *testing.T) {
 		})
 	}
 }
+
+func TestAttentionFix_ScheduledTask(t *testing.T) {
+	feed := func(exec string) string {
+		return `{"items":[{"id":"scheduled_task_failing:t1","kind":"scheduled_task_failing","subject":"web","severity":"warning",` +
+			`"params":{"app":"web","task_id":"t1","name":"nightly","failures":"3","exec":"` + exec + `"}}]}`
+	}
+	for name, tc := range map[string]struct {
+		exec    string
+		yes     bool
+		started bool
+	}{
+		"runs once with --yes":  {"on", true, true},
+		"refuses without --yes": {"on", false, false},
+		"refuses with exec off": {"off", true, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var seen []string
+			url := actionServer(t, map[string]string{
+				"GET /api/v1/attention/feed":                   feed(tc.exec),
+				"POST /api/v1/apps/web/jobs/t1/run":            `{"id":"t1","run_id":"r1"}`,
+				"POST /api/v1/apps/web/scheduled-tasks/t1/run": `{"id":"t1","run_id":"r1"}`,
+			}, &seen)
+			args := []string{"attention", "fix", "scheduled_task_failing:t1", "--api-url", url, "--token", "t"}
+			if tc.yes {
+				args = append(args, "--yes")
+			}
+			code, out, errOut := runCLI(args...)
+			started := strings.Contains(strings.Join(seen, ","), "/run")
+			if started != tc.started || (code == exitOK) != tc.started {
+				t.Fatalf("code %d out %q err %q seen %v", code, out, errOut, seen)
+			}
+		})
+	}
+}

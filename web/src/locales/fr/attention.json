@@ -154,7 +154,10 @@
     "tokenGroupExpiredDetail": "{{names}}. Les requêtes avec ces tokens sont rejetées. Supprimez-les de la liste des tokens.",
     "tokenGroupExpiredInUseDetail": "{{names}}. Un client peut encore en dépendre. Remplacez-les et mettez à jour cet appelant.",
     "buildQueuePausedTitle": "La file de builds est en pause",
-    "buildQueueDrainingTitle": "La file de builds se vide"
+    "buildQueueDrainingTitle": "La file de builds se vide",
+    "taskFailingTitle": "Une tâche planifiée de {{name}} échoue sans cesse",
+    "taskFailingDetail_one": "La tâche {{task}} a échoué {{count}} fois.",
+    "taskFailingDetail_other": "La tâche {{task}} a échoué {{count}} fois de suite."
   },
   "channel": {
     "notifyDeviceLogin": "Notifier quand une connexion CLI est en attente",

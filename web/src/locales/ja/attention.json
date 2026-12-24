@@ -133,7 +133,9 @@
     "tokenGroupExpiredDetail": "{{names}}。これらを使うリクエストは拒否されます。トークン一覧から削除してください。",
     "tokenGroupExpiredInUseDetail": "{{names}}。クライアントがまだ依存している可能性があります。置き換えて呼び出し元を更新してください。",
     "buildQueuePausedTitle": "ビルドキューは一時停止中です",
-    "buildQueueDrainingTitle": "ビルドキューは排出中です"
+    "buildQueueDrainingTitle": "ビルドキューは排出中です",
+    "taskFailingTitle": "{{name}} のスケジュールされたタスクが失敗し続けています",
+    "taskFailingDetail_other": "タスク {{task}} が {{count}} 回連続で失敗しました。"
   },
   "channel": {
     "notifyDeviceLogin": "CLIログインが待機しているときに通知",

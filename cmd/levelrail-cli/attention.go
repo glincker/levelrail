@@ -138,7 +138,8 @@ invitations. A token only sees what its abilities allow.
 Exit code is 1 if any item is critical, 0 otherwise.
 
 Each item carries a runnable command. "attention fix <id>" retries a failed
-deploy, starts an overdue backup or applies a safe automatic fix; for anything
+deploy, starts an overdue backup, runs a failing scheduled task once (with
+--yes) or applies a safe automatic fix; for anything
 else it prints the next command. IDs are in the JSON output.
 
 Flags:

@@ -50,6 +50,8 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 					return attentionBackup(ctx, c, prog, stderr, it, f)
 				case attention.KindRestoreDrillFailed:
 					return attentionDrill(ctx, c, prog, stderr, it, f)
+				case attention.KindScheduledTaskFailing:
+					return attentionRunTask(ctx, c, prog, stderr, it, f)
 				case "doctor":
 					return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
 				case "disk":
@@ -122,6 +124,34 @@ func attentionDrill(ctx context.Context, c *Client, prog string, stderr io.Write
 			Next: prog + " databases drill history " + attention.ShellArg(it.Subject)})
 	}
 	return nil, nil, newValidationError("%s has no successful backup to drill", it.Subject)
+}
+
+// attentionRunTask runs a failing scheduled task once. The server decides who may.
+func attentionRunTask(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {
+	app, id := it.Params["app"], it.Params["task_id"]
+	if app == "" || id == "" {
+		return noAttentionFix(it, it.Command)
+	}
+	if it.Params["exec"] == "off" {
+		return nil, nil, newValidationError("exec is disabled for app %q, so its tasks cannot be run", app)
+	}
+	_, _ = fmt.Fprintf(stderr, "run task %s of app %s once, it failed %s runs in a row\n", it.Params["name"], app, it.Params["failures"])
+	if f.dryRun {
+		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+	}
+	if !f.yes {
+		return nil, nil, newValidationError("re-run with --yes to run the task")
+	}
+	res, err := c.RunScheduledTask(ctx, app, id)
+	if err != nil {
+		return nil, nil, fmt.Errorf("run task of %q: %w", app, err)
+	}
+	detail := "run started"
+	if res.RunID != "" {
+		detail = "run " + res.RunID + " started"
+	}
+	return actionOutput(actionResult{ID: it.ID, Status: actionStarted, Detail: detail,
+		Next: prog + " jobs logs " + attention.ShellArg(app) + " " + attention.ShellArg(id)})
 }
 
 // attentionDoctorFix applies the one safe automatic fix for a check, after showing its plan.

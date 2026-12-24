@@ -232,6 +232,20 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             ? t('items.gitTokenExpiringDetail', { date: shortDate(p.at) })
             : f.detail,
         }
+      case 'scheduled_task_failing':
+        return {
+          ...base,
+          title: t('items.taskFailingTitle', { name: p.app ?? f.subject }),
+          detail: t('items.taskFailingDetail', {
+            task: p.name ?? '',
+            count: Number.parseInt(p.failures ?? '1', 10) || 1,
+          }),
+          task: {
+            app: p.app ?? f.subject,
+            id: p.task_id ?? '',
+            canRun: p.can_run === 'true',
+          },
+        }
       case 'data_copy':
         return {
           ...base,

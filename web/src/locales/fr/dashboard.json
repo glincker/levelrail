@@ -3,7 +3,9 @@
     "askAi": "Demander à l'IA",
     "review": "Examiner",
     "retryCopy": "Relancer la copie",
-    "openDatabase": "Ouvrir la base de données"
+    "openDatabase": "Ouvrir la base de données",
+    "runAgain": "Relancer",
+    "openTasks": "Ouvrir les tâches"
   },
   "fleet": {
     "reserved": {
@@ -553,7 +555,10 @@
       "noTarget": "{{name}} n'a pas de destination de sauvegarde. Ouvrez la base de données et définissez-en une.",
       "noBackup": "{{name}} n'a pas encore de sauvegarde réussie à tester.",
       "slow": "Toujours en cours. Ouvrez {{name}} pour suivre.",
-      "notRecorded": "Le serveur n’a rien enregistré pour cette exécution. Consultez les journaux du serveur."
+      "notRecorded": "Le serveur n’a rien enregistré pour cette exécution. Consultez les journaux du serveur.",
+      "taskStarted": "Une tâche de {{name}} est en cours",
+      "taskDone": "La tâche de {{name}} a réussi",
+      "taskFailed": "La tâche de {{name}} a échoué : {{error}}"
     },
     "critical": "Critique",
     "warning": "Avertissement",
@@ -599,7 +604,8 @@
       "capacity": "Peu de disque ou de mémoire libre.",
       "node": "Le serveur ne répond plus.",
       "cert": "Les visiteurs peuvent voir un avertissement de sécurité.",
-      "generic": "Les détails indiquent ce que le serveur a signalé."
+      "generic": "Les détails indiquent ce que le serveur a signalé.",
+      "task": "Une tâche planifiée échoue sans cesse."
     },
     "action": {
       "backupNow": "Sauvegarder",
@@ -612,7 +618,8 @@
       "seeCheck": "Voir la vérification",
       "backup": "Configurer les sauvegardes",
       "review": "Examiner",
-      "retryCopy": "Relancer la copie"
+      "retryCopy": "Relancer la copie",
+      "runTask": "Relancer"
     }
   },
   "rail": {

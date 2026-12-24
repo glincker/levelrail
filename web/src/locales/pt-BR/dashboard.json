@@ -3,7 +3,9 @@
     "askAi": "Perguntar à IA",
     "review": "Revisar",
     "retryCopy": "Tentar a cópia novamente",
-    "openDatabase": "Abrir banco de dados"
+    "openDatabase": "Abrir banco de dados",
+    "runAgain": "Executar novamente",
+    "openTasks": "Abrir tarefas"
   },
   "fleet": {
     "reserved": {
@@ -553,7 +555,10 @@
       "noTarget": "{{name}} não tem destino de backup. Abra o banco de dados e defina um.",
       "noBackup": "{{name}} ainda não tem um backup bem-sucedido para testar.",
       "slow": "Ainda em andamento. Abra {{name}} para acompanhar.",
-      "notRecorded": "O servidor não registrou nada desta execução. Verifique os logs do servidor."
+      "notRecorded": "O servidor não registrou nada desta execução. Verifique os logs do servidor.",
+      "taskStarted": "Uma tarefa de {{name}} está em execução",
+      "taskDone": "A tarefa de {{name}} foi concluída",
+      "taskFailed": "A tarefa de {{name}} falhou: {{error}}"
     },
     "critical": "Crítico",
     "warning": "Aviso",
@@ -599,7 +604,8 @@
       "capacity": "Pouco disco ou memória livre.",
       "node": "O servidor parou de se comunicar.",
       "cert": "Visitantes podem ver um aviso de segurança.",
-      "generic": "Os detalhes mostram o que o servidor relatou."
+      "generic": "Os detalhes mostram o que o servidor relatou.",
+      "task": "Uma tarefa agendada continua falhando."
     },
     "action": {
       "backupNow": "Fazer backup",
@@ -612,7 +618,8 @@
       "seeCheck": "Ver verificação",
       "backup": "Configurar backups",
       "review": "Revisar",
-      "retryCopy": "Repetir cópia"
+      "retryCopy": "Repetir cópia",
+      "runTask": "Executar novamente"
     }
   },
   "rail": {

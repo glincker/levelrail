@@ -1418,6 +1418,7 @@ sandboxes.max_active_per_user
 sandboxes.max_active_total
 sandboxes.max_ttl_seconds
 sandboxes.sweep_interval_seconds
+scheduled_tasks.attention_failures
 scheduled_tasks.history_keep
 scheduled_tasks.max_output_bytes
 schedules.overview_days

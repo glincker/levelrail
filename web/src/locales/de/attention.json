@@ -144,7 +144,10 @@
     "tokenGroupExpiredDetail": "{{names}}. Anfragen mit ihnen werden abgelehnt. Entfernen Sie sie aus der Token-Liste.",
     "tokenGroupExpiredInUseDetail": "{{names}}. Ein Client könnte noch davon abhängen. Ersetzen Sie sie und aktualisieren Sie den Aufrufer.",
     "buildQueuePausedTitle": "Build-Warteschlange ist pausiert",
-    "buildQueueDrainingTitle": "Build-Warteschlange läuft aus"
+    "buildQueueDrainingTitle": "Build-Warteschlange läuft aus",
+    "taskFailingTitle": "Eine geplante Aufgabe von {{name}} schlägt immer wieder fehl",
+    "taskFailingDetail_one": "Aufgabe {{task}} ist {{count}} Mal fehlgeschlagen.",
+    "taskFailingDetail_other": "Aufgabe {{task}} ist {{count}} Mal in Folge fehlgeschlagen."
   },
   "channel": {
     "notifyDeviceLogin": "Benachrichtigen, wenn eine CLI-Anmeldung wartet",

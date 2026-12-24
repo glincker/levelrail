@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 591 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 592 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -752,6 +752,12 @@ description: The 591 runtime settings in the Deploys area, with defaults, ranges
 | `sandboxes.max_active_total` | `50` | How many live sandboxes the control plane keeps at once, from 0 to 10000. 0 means no limit. | int; value must be between 0 and 10000; seed `APP_SANDBOXES_MAX_ACTIVE_TOTAL` |
 | `sandboxes.max_ttl_seconds` | `604800` | Longest lifetime in seconds a sandbox may have from now, at creation and on every extend, from 60 to 2592000. | int; value must be between 60 and 2592000; seed `APP_SANDBOXES_MAX_TTL_SECONDS` |
 | `sandboxes.sweep_interval_seconds` | `60` | How often in seconds the control plane removes expired sandboxes, from 5 to 86400. Applies from the next pass. | int; value must be between 5 and 86400; seed `APP_SANDBOXES_SWEEP_INTERVAL_SECONDS` |
+
+## scheduled_tasks
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `scheduled_tasks.attention_failures` | `3` | An enabled task that failed this many runs in a row shows in Needs attention. From 1 to 1000. | int; value must be between 1 and 1000; seed `APP_SCHEDULED_TASK_ATTENTION_FAILURES` |
 
 ## schedules
 

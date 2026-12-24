@@ -75,6 +75,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.restoreScheduleAttentionItems(r, abilities)...)
 	items = append(items, rt.fixitStandingAttentionItems(r, abilities)...)
 	items = append(items, rt.announcementAttentionItems(r, abilities, now)...)
+	items = append(items, rt.scheduledTaskAttentionItems(r, abilities)...)
 	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
 }
 

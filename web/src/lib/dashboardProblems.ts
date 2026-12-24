@@ -32,6 +32,7 @@ export type WhyKey =
   | 'backup'
   | 'tokens'
   | 'capacity'
+  | 'task'
   | 'node'
   | 'cert'
   | 'generic'
@@ -48,6 +49,7 @@ export type ActionKey =
   | 'retryCopy'
   | 'backupNow'
   | 'drill'
+  | 'runTask'
 
 export interface Problem {
   id: string
@@ -198,6 +200,16 @@ function singleProblem(
     }
   }
   switch (item.kind) {
+    case 'scheduled_task_failing':
+      return {
+        ...fallback,
+        resource: 'app',
+        why: 'task',
+        action:
+          primary.spec.kind === 'run-task'
+            ? { key: 'runTask', spec: primary.spec }
+            : fallback.action,
+      }
     case 'backup_unprotected':
       return {
         ...fallback,

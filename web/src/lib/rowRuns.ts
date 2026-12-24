@@ -13,6 +13,11 @@ import {
   startBackupDrill,
 } from '../queries/backupProtection'
 import { fetchDatabase } from '../queries/databases'
+import {
+  fetchJobRun,
+  runScheduledTaskNow,
+  scheduledTaskKeys,
+} from '../queries/scheduledTasks'
 
 const POLL_MS = Number(import.meta.env.VITE_ROW_RUN_POLL_MS) || 3_000
 const WAIT_MS = Number(import.meta.env.VITE_ROW_RUN_WAIT_MS) || 15 * 60_000
@@ -130,6 +135,68 @@ export async function runRowAction(
       attentionFeedKeys.all,
       backupHistoryKeys.list(name),
       backupProtectionKeys.all,
+    ]) {
+      void queryClient.invalidateQueries({ queryKey })
+    }
+  }
+}
+
+/** Runs a failing scheduled task once and reports how this run ended. */
+export async function runTaskAction(
+  app: string,
+  taskId: string,
+  queryClient: QueryClient,
+  t: TFunction<'dashboard'>,
+): Promise<void> {
+  const key = `run-task:${taskId}`
+  if (running.has(key)) return
+  running.add(key)
+  const name = app
+  const progress = toast.add({
+    title: t('problems.run.taskStarted', { name }),
+    type: 'loading',
+    timeout: 0,
+  })
+  try {
+    const { run_id: runId } = await runScheduledTaskNow(app, taskId)
+    if (!runId) {
+      toast.add({ title: t('problems.run.slow', { name }), type: 'info' })
+      return
+    }
+    const outcome = await follow(async () => {
+      const run = await fetchJobRun(app, taskId, runId)
+      if (run.status === 'running') return undefined
+      return {
+        ok: run.status === 'success',
+        error: run.message || run.status,
+      }
+    }, t('problems.run.notRecorded'))
+    if (!outcome) {
+      toast.add({ title: t('problems.run.slow', { name }), type: 'info' })
+      return
+    }
+    toast.add(
+      outcome.ok
+        ? { title: t('problems.run.taskDone', { name }), type: 'success' }
+        : {
+            title: t('problems.run.taskFailed', {
+              name,
+              error: outcome.error ?? '',
+            }),
+            type: 'error',
+          },
+    )
+  } catch (error) {
+    toast.add({
+      title: error instanceof Error ? error.message : String(error),
+      type: 'error',
+    })
+  } finally {
+    running.delete(key)
+    toast.close(progress)
+    for (const queryKey of [
+      attentionFeedKeys.all,
+      scheduledTaskKeys.all(app),
     ]) {
       void queryClient.invalidateQueries({ queryKey })
     }

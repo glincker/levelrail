@@ -3,7 +3,9 @@
     "askAi": "KI fragen",
     "review": "Prüfen",
     "retryCopy": "Kopie wiederholen",
-    "openDatabase": "Datenbank öffnen"
+    "openDatabase": "Datenbank öffnen",
+    "runAgain": "Erneut ausführen",
+    "openTasks": "Aufgaben öffnen"
   },
   "fleet": {
     "reserved": {
@@ -523,7 +525,10 @@
       "noTarget": "{{name}} hat kein Sicherungsziel. Öffnen Sie die Datenbank und legen Sie eines fest.",
       "noBackup": "{{name}} hat noch keine erfolgreiche Sicherung zum Testen.",
       "slow": "Läuft noch. Öffnen Sie {{name}}, um den Stand zu verfolgen.",
-      "notRecorded": "Der Server hat für diesen Lauf nichts aufgezeichnet. Prüfen Sie die Serverprotokolle."
+      "notRecorded": "Der Server hat für diesen Lauf nichts aufgezeichnet. Prüfen Sie die Serverprotokolle.",
+      "taskStarted": "Eine Aufgabe von {{name}} läuft",
+      "taskDone": "Die Aufgabe von {{name}} war erfolgreich",
+      "taskFailed": "Die Aufgabe von {{name}} ist fehlgeschlagen: {{error}}"
     },
     "critical": "Kritisch",
     "warning": "Warnung",
@@ -569,7 +574,8 @@
       "capacity": "Freier Speicher oder Arbeitsspeicher ist knapp.",
       "node": "Der Server meldet sich nicht mehr.",
       "cert": "Besucher sehen womöglich eine Sicherheitswarnung.",
-      "generic": "Die Meldung des Servers steht in den Details."
+      "generic": "Die Meldung des Servers steht in den Details.",
+      "task": "Eine geplante Aufgabe schlägt immer wieder fehl."
     },
     "action": {
       "backupNow": "Jetzt sichern",
@@ -582,7 +588,8 @@
       "seeCheck": "Prüfung ansehen",
       "backup": "Backups einrichten",
       "review": "Prüfen",
-      "retryCopy": "Kopie wiederholen"
+      "retryCopy": "Kopie wiederholen",
+      "runTask": "Erneut ausführen"
     }
   },
   "rail": {

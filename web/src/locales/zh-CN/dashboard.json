@@ -3,7 +3,9 @@
     "askAi": "询问 AI",
     "review": "查看",
     "retryCopy": "重试复制",
-    "openDatabase": "打开数据库"
+    "openDatabase": "打开数据库",
+    "runAgain": "重新运行",
+    "openTasks": "打开任务"
   },
   "fleet": {
     "reserved": {
@@ -492,7 +494,10 @@
       "noTarget": "{{name}} 没有备份目标。请打开数据库进行设置。",
       "noBackup": "{{name}} 还没有可测试的成功备份。",
       "slow": "仍在运行。打开 {{name}} 查看进度。",
-      "notRecorded": "服务器没有记录本次运行。请检查服务器日志。"
+      "notRecorded": "服务器没有记录本次运行。请检查服务器日志。",
+      "taskStarted": "{{name}} 的任务正在运行",
+      "taskDone": "{{name}} 的任务已成功",
+      "taskFailed": "{{name}} 的任务失败：{{error}}"
     },
     "critical": "严重",
     "warning": "警告",
@@ -538,7 +543,8 @@
       "capacity": "可用磁盘或内存不足。",
       "node": "服务器已停止上报。",
       "cert": "访问者可能会看到安全警告。",
-      "generic": "详情中有服务器上报的内容。"
+      "generic": "详情中有服务器上报的内容。",
+      "task": "某个定时任务持续失败。"
     },
     "action": {
       "backupNow": "立即备份",
@@ -551,7 +557,8 @@
       "seeCheck": "查看检查",
       "backup": "设置备份",
       "review": "查看",
-      "retryCopy": "重试复制"
+      "retryCopy": "重试复制",
+      "runTask": "重新运行"
     }
   },
   "rail": {

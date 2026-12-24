@@ -144,7 +144,10 @@
     "tokenGroupExpiredDetail": "{{names}}. Requests using them are rejected. Remove them from the token list.",
     "tokenGroupExpiredInUseDetail": "{{names}}. A client may still depend on them. Replace them and update that caller.",
     "buildQueuePausedTitle": "Build queue is paused",
-    "buildQueueDrainingTitle": "Build queue is draining"
+    "buildQueueDrainingTitle": "Build queue is draining",
+    "taskFailingTitle": "A scheduled task of {{name}} keeps failing",
+    "taskFailingDetail_one": "Task {{task}} failed {{count}} run.",
+    "taskFailingDetail_other": "Task {{task}} failed {{count}} runs in a row."
   },
   "channel": {
     "notifyDeviceLogin": "Notify when a CLI login is waiting",

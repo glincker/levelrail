@@ -927,6 +927,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_SANDBOXES_MAX_ACTIVE_TOTAL` | [`sandboxes.max_active_total`](/runtime-settings-deploys#sandboxes) | `50` |
 | `APP_SANDBOXES_MAX_TTL_SECONDS` | [`sandboxes.max_ttl_seconds`](/runtime-settings-deploys#sandboxes) | `604800` |
 | `APP_SANDBOXES_SWEEP_INTERVAL_SECONDS` | [`sandboxes.sweep_interval_seconds`](/runtime-settings-deploys#sandboxes) | `60` |
+| `APP_SCHEDULED_TASK_ATTENTION_FAILURES` | [`scheduled_tasks.attention_failures`](/runtime-settings-deploys#scheduled_tasks) | `3` |
 | `SCHEDULE_OVERVIEW_DAYS` | [`schedules.overview_days`](/runtime-settings-deploys#schedules) | `7` |
 | `SCHEDULE_OVERVIEW_PER_ITEM` | [`schedules.overview_per_item`](/runtime-settings-deploys#schedules) | `25` |
 | `APP_SLEEP_BULK_MAX_TARGETS` | [`sleep.bulk.max_targets`](/runtime-settings-deploys#sleep) | `50` |

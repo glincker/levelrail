@@ -110,6 +110,8 @@ export interface AttentionItem {
   copy?: AttentionCopyMeta
   // Set when the server named the cause; the title already carries it.
   fix?: { label: string; to: string }
+  // A failing scheduled task, for running it again in place.
+  task?: { app: string; id: string; canRun: boolean }
 }
 
 // A data copy item: the failure in plain words, the raw error on request,

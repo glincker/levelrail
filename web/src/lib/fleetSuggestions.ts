@@ -16,6 +16,7 @@ export type ActionSpec =
   | { kind: 'copy-retry'; database: string }
   | { kind: 'backup-now'; database: string }
   | { kind: 'drill-now'; database: string }
+  | { kind: 'run-task'; app: string; taskId: string }
   | { kind: 'system' }
   | { kind: 'cleanup' }
   | { kind: 'ask-ai'; message: string }
@@ -127,6 +128,24 @@ function actionsFor(
               kind: 'path',
               to: target.to,
             }),
+          ]
+        }
+        if (item.task) {
+          const open = act(t('needsAttention.openTasks'), {
+            kind: 'path',
+            to: target.to,
+          })
+          if (!item.task.canRun || !item.task.id) {
+            return [{ ...open, primary: true }]
+          }
+          const { app, id: taskId } = item.task
+          return [
+            act(
+              t('needsAttention.runAgain'),
+              { kind: 'run-task', app, taskId },
+              true,
+            ),
+            open,
           ]
         }
         if (item.copy?.database) {

@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   database: vi.fn(),
   drills: vi.fn(),
   startDrill: vi.fn(),
+  runTask: vi.fn(),
+  jobRun: vi.fn(),
 }))
 vi.mock('@/components/ui/toast', () => ({
   toast: { add: mocks.add, close: mocks.close },
@@ -26,6 +28,11 @@ vi.mock('../queries/backupProtection', () => ({
   backupProtectionKeys: { all: ['protection'] },
   fetchBackupDrills: mocks.drills,
   startBackupDrill: mocks.startDrill,
+}))
+vi.mock('../queries/scheduledTasks', () => ({
+  scheduledTaskKeys: { all: (app: string) => ['tasks', app] },
+  runScheduledTaskNow: mocks.runTask,
+  fetchJobRun: mocks.jobRun,
 }))
 vi.mock('../queries/databases', () => ({ fetchDatabase: mocks.database }))
 
@@ -79,5 +86,28 @@ describe('runRowAction', () => {
       type: 'error',
     })
     expect(mocks.startDrill).not.toHaveBeenCalled()
+  })
+})
+
+describe('runTaskAction', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    Object.values(mocks).forEach((m) => m.mockClear())
+  })
+
+  it('reports the outcome of the run it started', async () => {
+    mocks.runTask.mockResolvedValue({ run_id: 'r2' })
+    mocks.jobRun
+      .mockResolvedValueOnce({ status: 'running' })
+      .mockResolvedValue({ status: 'failed' })
+    const { runTaskAction } = await import('./rowRuns')
+    const done = runTaskAction('web', 't1', client, t)
+    await vi.runAllTimersAsync()
+    await done
+    expect(mocks.jobRun).toHaveBeenLastCalledWith('web', 't1', 'r2')
+    expect(mocks.add.mock.calls.at(-1)?.[0]).toMatchObject({
+      title: 'problems.run.taskFailed',
+      type: 'error',
+    })
   })
 })

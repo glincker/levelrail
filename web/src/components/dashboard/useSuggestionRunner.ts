@@ -46,6 +46,11 @@ export function useSuggestionRunner(): (spec: ActionSpec) => void {
           runRowAction(spec.kind, spec.database, queryClient, t),
         )
         return
+      case 'run-task':
+        void import('../../lib/rowRuns').then(({ runTaskAction }) =>
+          runTaskAction(spec.app, spec.taskId, queryClient, t),
+        )
+        return
       case 'cleanup':
         void navigate({ to: '/settings/cleanup', search: { tab: 'disk' } })
         return

@@ -258,3 +258,28 @@ describe('database rows run their fix', () => {
     expect(row?.actions[0]?.spec).toEqual({ kind: spec, database: 'db1' })
   })
 })
+
+describe('failing scheduled task', () => {
+  const failing = (canRun: boolean): AttentionItem => ({
+    id: 'scheduled_task_failing:t1',
+    kind: 'scheduled_task_failing',
+    severity: 'warning',
+    title: 'A scheduled task of web keeps failing',
+    detail: 'Task nightly failed 3 runs in a row.',
+    target: { kind: 'path', to: '/apps/web/scheduled-tasks' },
+    task: { app: 'web', id: 't1', canRun },
+  })
+
+  it('offers Run again only to a caller who may run tasks', () => {
+    const specs = (canRun: boolean) =>
+      attentionToSuggestions([failing(canRun)], t)[0]?.actions.map(
+        (a) => a.spec,
+      )
+    expect(specs(true)?.[0]).toEqual({
+      kind: 'run-task',
+      app: 'web',
+      taskId: 't1',
+    })
+    expect(specs(false)?.some((s) => s.kind === 'run-task')).toBe(false)
+  })
+})

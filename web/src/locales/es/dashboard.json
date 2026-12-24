@@ -3,7 +3,9 @@
     "askAi": "Preguntar a la IA",
     "review": "Revisar",
     "retryCopy": "Reintentar la copia",
-    "openDatabase": "Abrir la base de datos"
+    "openDatabase": "Abrir la base de datos",
+    "runAgain": "Ejecutar de nuevo",
+    "openTasks": "Abrir tareas"
   },
   "fleet": {
     "reserved": {
@@ -523,7 +525,10 @@
       "noTarget": "{{name}} no tiene destino de respaldo. Abre la base de datos y define uno.",
       "noBackup": "{{name}} todavía no tiene un respaldo correcto para probar.",
       "slow": "Sigue en curso. Abre {{name}} para seguirlo.",
-      "notRecorded": "El servidor no registró nada de esta ejecución. Revisa los registros del servidor."
+      "notRecorded": "El servidor no registró nada de esta ejecución. Revisa los registros del servidor.",
+      "taskStarted": "Se está ejecutando una tarea de {{name}}",
+      "taskDone": "La tarea de {{name}} terminó bien",
+      "taskFailed": "La tarea de {{name}} falló: {{error}}"
     },
     "critical": "Crítico",
     "warning": "Advertencia",
@@ -569,7 +574,8 @@
       "capacity": "Queda poco disco o memoria libre.",
       "node": "El servidor dejó de informar.",
       "cert": "Los visitantes pueden ver una advertencia de seguridad.",
-      "generic": "Los detalles muestran lo que informó el servidor."
+      "generic": "Los detalles muestran lo que informó el servidor.",
+      "task": "Una tarea programada falla una y otra vez."
     },
     "action": {
       "backupNow": "Respaldar ahora",
@@ -582,7 +588,8 @@
       "seeCheck": "Ver la comprobación",
       "backup": "Configurar copias",
       "review": "Revisar",
-      "retryCopy": "Reintentar copia"
+      "retryCopy": "Reintentar copia",
+      "runTask": "Ejecutar de nuevo"
     }
   },
   "rail": {

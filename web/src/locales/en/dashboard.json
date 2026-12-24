@@ -3,7 +3,9 @@
     "askAi": "Ask AI",
     "review": "Review",
     "retryCopy": "Retry the copy",
-    "openDatabase": "Open database"
+    "openDatabase": "Open database",
+    "runAgain": "Run again",
+    "openTasks": "Open tasks"
   },
   "fleet": {
     "reserved": {
@@ -523,7 +525,10 @@
       "noTarget": "{{name}} has no backup target. Open the database and set one.",
       "noBackup": "{{name}} has no successful backup to test yet.",
       "slow": "Still running. Open {{name}} to follow it.",
-      "notRecorded": "The server recorded nothing for this run. Check the server logs."
+      "notRecorded": "The server recorded nothing for this run. Check the server logs.",
+      "taskStarted": "A task of {{name}} is running",
+      "taskDone": "The task of {{name}} succeeded",
+      "taskFailed": "The task of {{name}} failed: {{error}}"
     },
     "critical": "Critical",
     "warning": "Warning",
@@ -569,7 +574,8 @@
       "capacity": "Free disk or memory is low.",
       "node": "The server stopped reporting in.",
       "cert": "Visitors may see a security warning.",
-      "generic": "Details has what the server reported."
+      "generic": "Details has what the server reported.",
+      "task": "A scheduled task keeps failing."
     },
     "action": {
       "backupNow": "Back up now",
@@ -582,7 +588,8 @@
       "seeCheck": "See the check",
       "backup": "Set up backups",
       "review": "Review",
-      "retryCopy": "Retry copy"
+      "retryCopy": "Retry copy",
+      "runTask": "Run again"
     }
   },
   "rail": {

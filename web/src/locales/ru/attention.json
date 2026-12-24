@@ -166,7 +166,12 @@
     "tokenGroupExpiredDetail": "{{names}}. Запросы с ними отклоняются. Удалите их из списка токенов.",
     "tokenGroupExpiredInUseDetail": "{{names}}. От них всё ещё может зависеть клиент. Замените их и обновите этого клиента.",
     "buildQueuePausedTitle": "Очередь сборок приостановлена",
-    "buildQueueDrainingTitle": "Очередь сборок разгружается"
+    "buildQueueDrainingTitle": "Очередь сборок разгружается",
+    "taskFailingTitle": "Запланированная задача {{name}} постоянно завершается ошибкой",
+    "taskFailingDetail_one": "Задача {{task}}: {{count}} неудачный запуск подряд.",
+    "taskFailingDetail_few": "Задача {{task}}: неудачных запусков подряд: {{count}}.",
+    "taskFailingDetail_many": "Задача {{task}}: неудачных запусков подряд: {{count}}.",
+    "taskFailingDetail_other": "Задача {{task}}: неудачных запусков подряд: {{count}}."
   },
   "channel": {
     "notifyDeviceLogin": "Уведомлять, когда вход через CLI ожидает",
