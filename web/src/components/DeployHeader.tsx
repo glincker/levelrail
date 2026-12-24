@@ -177,8 +177,8 @@ export function DeployHeader({
           }
         >
           {t(`deployRail.pace.${pace.kind}`, {
-            diff: formatDurationMs(pace.diffMs),
-            last: formatDurationMs(pace.lastMs),
+            diff: formatDurationMs(pace.diffMs) ?? '',
+            last: formatDurationMs(pace.lastMs) ?? '',
           })}
         </p>
       ) : null}
