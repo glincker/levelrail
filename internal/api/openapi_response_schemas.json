@@ -1599,6 +1599,9 @@
         "reason": {
           "type": "string"
         },
+        "registry_pull_denied": {
+          "type": "boolean"
+        },
         "rerun_of": {
           "type": "string"
         },

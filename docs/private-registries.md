@@ -57,6 +57,21 @@ Turn on the `registry.match_credentials_by_host` setting to let such an app use 
 
 A host match does not skip the image scan. The scanner gets no registry credential, so for a private image the [scan gate](/supply-chain) follows its usual failure policy.
 
+## Fix an expired login and redeploy
+
+After a registry token expires, replace it and redeploy the apps it broke in one command:
+
+```bash
+levelrail-cli registry-credentials update <id> --name my-registry --registry-host ghcr.io --username me --password-stdin --redeploy-failed
+levelrail-cli registry-credentials refresh <id> --redeploy-failed   # ECR, Artifact Registry, ACR
+```
+
+The command tests the saved login first and stops if it fails. It then lists each app with this credential attached whose newest deploy failed with [`registry_auth_failed`](/deploy-failures#registry_auth_failed) because the image pull itself was refused, with its current image and the image to run, asks once, and redeploys them one at a time. Add `--yes` to skip the question, or `--dry-run` to see the list and change nothing.
+
+Not redeployed, only listed with the next command: failures where only the logs mention a refused login, `image_pull_failed` (the tag may be wrong) and builds that failed on the login (rebuild them). A protected environment still needs its own confirmation, and an approval rule still needs a second person. Apps that only match this credential by registry host are not listed.
+
+Without `--redeploy-failed`, `update` and `refresh` name the affected apps and print the command.
+
 ## Docker Hub
 
 Add Docker Hub under Integrations with your Docker Hub user name and an access token. Levelrail checks the token with Docker Hub when you save it and refuses one Docker Hub rejects.

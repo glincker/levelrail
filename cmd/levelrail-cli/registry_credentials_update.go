@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/glincker/levelrail/internal/attention"
 )
 
 // Full replace; with neither password flag the stored one is kept.
@@ -18,6 +20,8 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 	var passwordStdin bool
 	fs.BoolVar(&passwordStdin, "password-stdin", false, "read the new password from stdin or a prompt")
 	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry the operator already knows; omit to keep it, pass an empty value to clear it")
+	var redeploy redeployFlags
+	redeploy.register(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, registryCredentialsUpdateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -48,7 +52,11 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 		expiresAtPtr = &parsed
 	}
 
-	if passwordStdin {
+	if err := redeploy.validate(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+
+	if passwordStdin && !redeploy.dryRun {
 		if password != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("use --password or --password-stdin, not both"))
 		}
@@ -63,6 +71,21 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	ctx := context.Background()
+
+	if redeploy.dryRun {
+		results, err := redeployAfterLoginFix(ctx, client, prog, id, redeploy, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := renderResult(stdout, of.Format, of.Query, results, func() {
+			_, _ = fmt.Fprintln(stdout, "dry run: nothing changed")
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return redeployExitCode(results)
+	}
 
 	if !flagWasSet(fs, "expires-at") {
 		stored, gerr := client.GetRegistryCredential(context.Background(), id)
@@ -79,13 +102,11 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("update registry credential %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
-		_, _ = fmt.Fprintf(stdout, "registry credential %q (id %s) updated\n", updated.Name, updated.ID)
-	}); err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
-		return exitCodeForError(err)
-	}
-	return exitOK
+	line := fmt.Sprintf("registry credential %q (id %s) updated\n", updated.Name, updated.ID)
+	hint := fmt.Sprintf("%s registry-credentials update %s --name %s --registry-host %s --username %s --redeploy-failed",
+		prog, attention.ShellArg(id), attention.ShellArg(name), attention.ShellArg(registryHost), attention.ShellArg(username))
+	return finishRegistryLoginChange(ctx, client, prog, id, hint, line, updated, redeploy,
+		cliOutput{stdout: stdout, stderr: stderr, format: of.Format, query: of.Query, json: jsonOut})
 }
 
 func registryCredentialsUpdateUsage(prog string) string {
@@ -104,6 +125,9 @@ Flags:
   --password string         new registry password or token, omit to keep the existing one
   --password-stdin          read the new password from stdin or a prompt
   --expires-at string       optional RFC3339 expiry, omit to keep it
+  --redeploy-failed         test the login, then redeploy the apps whose deploy failed on it
+  --yes                     with --redeploy-failed: do not ask before redeploying
+  --dry-run                 with --redeploy-failed: list the apps and change nothing
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string        named credentials profile to read (overrides APP_PROFILE, default "default")

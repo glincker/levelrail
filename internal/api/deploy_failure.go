@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/diagnose"
@@ -101,6 +102,25 @@ func completedSince(conds []reconcile.Condition, t time.Time) bool {
 		}
 	}
 	return false
+}
+
+const imagePullMarker = "docker: pull image"
+
+// registryPullDenied reads only the control plane's own error text. Failure.Code also
+// matches app log lines, so it cannot prove the registry refused a pull.
+func registryPullDenied(a store.DeployAttempt, conds []reconcile.Condition, newest bool) bool {
+	text := a.Error
+	if newest {
+		if c := rolloutFailureCondition(a, conds); c != nil {
+			// Hook and readiness messages can carry app output, a create failure does not.
+			if c.Reason != "CreateFailed" {
+				return false
+			}
+			text = c.Message
+		}
+	}
+	i := strings.Index(text, imagePullMarker)
+	return i >= 0 && reconcile.PullReason(text[i:]) == "RegistryAuthDenied"
 }
 
 // classifyAttempt classifies attempt with the full signal set: build or
@@ -199,6 +219,7 @@ func (rt *Router) handleGetDeploy(w http.ResponseWriter, r *http.Request) {
 	res.Status = presentedDeployStatus(a.Status, res.Outcome)
 	if f, ok := rt.classifyAttempt(ctx, a, conds, idx == 0); ok {
 		res.Failure = f
+		res.RegistryPullDenied = registryPullDenied(a, conds, idx == 0)
 	}
 	if rt.deployExits != nil {
 		if e, err := rt.deployExits.GetDeployExit(ctx, name, a.ID); err != nil {

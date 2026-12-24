@@ -4774,6 +4774,8 @@ type DeployAttemptResource struct {
 	VulnCounts   *VulnCounts `json:"vuln_counts,omitempty"`
 	// Failure classifies why the deploy failed or is blocked; absent otherwise.
 	Failure *DeployFailure `json:"failure,omitempty"`
+	// RegistryPullDenied is the server's proof that the image pull was refused.
+	RegistryPullDenied bool `json:"registry_pull_denied,omitempty"`
 	// Outcome is in_progress, healthy, failed, canceled, superseded or
 	// blocked; OutcomeReason is the one-line why.
 	Outcome       string `json:"outcome,omitempty"`
