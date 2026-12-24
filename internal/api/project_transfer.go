@@ -408,6 +408,11 @@ func (rt *Router) prepareProjectImport(w http.ResponseWriter, r *http.Request, t
 	ctx := r.Context()
 	var req projectImportRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyProjectsImportMaxBytes)))).Decode(&req); err != nil || len(req.Archive) == 0 {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			writeError(w, http.StatusRequestEntityTooLarge, "the archive is larger than the upload limit (setting "+runtimesettings.KeyProjectsImportMaxBytes+")")
+			return nil, false
+		}
 		writeError(w, http.StatusBadRequest, "archive is required and must be base64 of a .lrx file")
 		return nil, false
 	}

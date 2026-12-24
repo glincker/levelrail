@@ -299,6 +299,7 @@ export const NAMESPACES = [
   'gitSource',
   'gitConnect',
   'projectExport',
+  'projectImport',
   'projectClone',
   'projectRestorePoints',
   'gitBotIdentity',

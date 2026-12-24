@@ -1,0 +1,32 @@
+{
+  "trigger": "Importar",
+  "title": "Importar proyecto",
+  "description": "Cree un proyecto a partir de un archivo .lrx. Verá el plan completo antes de que cambie nada.",
+  "file": "Archivo del proyecto (.lrx)",
+  "name": "Nombre del proyecto",
+  "passphrase": "Frase de contraseña del archivo",
+  "cliHint": "Cree un archivo en la instancia de origen con la CLI:",
+  "review": "Revisar",
+  "reviewing": "Comprobando el archivo...",
+  "import": "Importar proyecto",
+  "importing": "Creando el proyecto...",
+  "changed": "Hay cambios desde la última revisión. Revise de nuevo.",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "notArchive": "Este archivo no es un archivo de proyecto .lrx. La exportación de Docker Compose no se puede importar aquí.",
+  "failed": "El archivo no se importó",
+  "plan": {
+    "source": "De {{project}}, versión {{version}}",
+    "conflicts": "Conflictos que bloquean la importación: {{n}}",
+    "warnings": "Notas del archivo",
+    "creates": "Se creará: {{n}}",
+    "more": "Y {{n}} más",
+    "manual": "Pendiente de su parte"
+  },
+  "done": {
+    "title": "{{project}} importado",
+    "partial": "{{project}} importado con problemas",
+    "counts": "Creados: {{applied}}. No creados: {{problems}}.",
+    "open": "Abrir proyecto"
+  }
+}

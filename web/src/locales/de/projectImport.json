@@ -1,0 +1,32 @@
+{
+  "trigger": "Importieren",
+  "title": "Projekt importieren",
+  "description": "Erstellen Sie ein Projekt aus einem .lrx-Archiv. Sie sehen den vollständigen Plan, bevor sich etwas ändert.",
+  "file": "Projektarchiv (.lrx)",
+  "name": "Projektname",
+  "passphrase": "Passphrase des Archivs",
+  "cliHint": "Erstellen Sie auf der Quellinstanz ein Archiv mit der CLI:",
+  "review": "Prüfen",
+  "reviewing": "Archiv wird geprüft...",
+  "import": "Projekt importieren",
+  "importing": "Projekt wird erstellt...",
+  "changed": "Seit der letzten Prüfung geändert. Bitte erneut prüfen.",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "notArchive": "Diese Datei ist kein .lrx-Projektarchiv. Der Docker-Compose-Export kann hier nicht importiert werden.",
+  "failed": "Das Archiv wurde nicht importiert",
+  "plan": {
+    "source": "Aus {{project}}, Version {{version}}",
+    "conflicts": "Konflikte, die den Import blockieren: {{n}}",
+    "warnings": "Hinweise aus dem Archiv",
+    "creates": "Wird erstellt: {{n}}",
+    "more": "Und {{n}} weitere",
+    "manual": "Das bleibt für Sie zu tun"
+  },
+  "done": {
+    "title": "{{project}} importiert",
+    "partial": "{{project}} mit Problemen importiert",
+    "counts": "Erstellt: {{applied}}. Nicht erstellt: {{problems}}.",
+    "open": "Projekt öffnen"
+  }
+}
