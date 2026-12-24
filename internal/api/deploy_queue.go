@@ -169,7 +169,7 @@ func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService
 		return "", err
 	}
 	now := time.Now()
-	meta := commitMetaFrom(ctx)
+	meta := commitMetaFrom(withRefBranch(ctx, hr.Branch))
 	if err := rt.deployAttempts.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: svc.Name, Image: image, CommitSHA: hr.CommitSHA, Source: source,
 		Status: store.DeployAttemptStatusQueued, StartedAt: now, QueuedAt: &now,

@@ -59,6 +59,7 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 		return "", fmt.Errorf("resolve latest commit for %q@%q: %w", serviceName, branch, err)
 	}
 
+	ctx = withRefBranch(ctx, branch)
 	targeted := *gs
 	targeted.Branch = branch
 	gated := ciGateApplies(targeted, sha)

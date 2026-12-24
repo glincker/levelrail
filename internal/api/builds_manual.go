@@ -73,6 +73,9 @@ type manualBuildRun struct {
 // beginManualBuild records the attempt row and wires cancellation into the
 // pipeline request. The caller holds buildStartMu.
 func (rt *Router) beginManualBuild(ctx context.Context, existing store.DesiredService, buildReq deploy.Request, buildType, source, framework, freezeNote string, allowPrivate bool) manualBuildRun {
+	if source == store.DeployAttemptSourceManual && buildType != spec.BuildImage {
+		ctx = withRefBranch(ctx, buildReq.CommitSHA)
+	}
 	id, progress, finish, setCommit := rt.beginBuildDeployAttempt(ctx, buildReq, existing, source, framework)
 	buildReq.AttemptID = id
 	if id != "" {

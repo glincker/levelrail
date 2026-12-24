@@ -176,7 +176,7 @@ func TestQueue_SecondBuildWaitsThenRunsInOrder(t *testing.T) {
 		byID[a.ID] = a
 	}
 	q := byID[second.ID]
-	if q.Status != "queued" || q.QueuePosition != 1 || q.BlockedBy != first.ID || q.QueuedAt == nil {
+	if q.Status != "queued" || q.QueuePosition != 1 || q.BlockedBy != first.ID || q.QueuedAt == nil || q.Branch != "feature" {
 		t.Fatalf("listed queued attempt = %+v", q)
 	}
 

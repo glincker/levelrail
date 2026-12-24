@@ -704,6 +704,9 @@ func TestHandleTriggerBuild_RecordsDeployAttempt_Succeeded(t *testing.T) {
 	if a.CommitSHA != "main" {
 		t.Errorf("CommitSHA = %q, want %q", a.CommitSHA, "main")
 	}
+	if a.Branch != "main" {
+		t.Errorf("Branch = %q, want the requested ref", a.Branch)
+	}
 	if a.Source != store.DeployAttemptSourceManual {
 		t.Errorf("Source = %q, want %q", a.Source, store.DeployAttemptSourceManual)
 	}

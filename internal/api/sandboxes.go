@@ -564,6 +564,7 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 			return fmt.Errorf("resolve ref: %w", err)
 		}
 	}
+	ctx = withRefBranch(ctx, ref)
 	status, msg := rt.deployFromGitSourceAs(ctx, name, *gs, sha, sha, rt.nextOrder(ctx, name, sha, "", time.Time{}), store.DeployAttemptSourceManual)
 	if status >= http.StatusBadRequest {
 		return fmt.Errorf("deploy status %d: %s", status, strings.TrimSpace(msg))

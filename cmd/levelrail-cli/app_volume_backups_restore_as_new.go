@@ -279,6 +279,10 @@ func composeStackOf(ctx context.Context, client *Client, app string) (string, er
 		var apiErr *apiclient.APIError
 		switch {
 		case err == nil:
+			// The server answers for a plain app too: itself as the only service, with no revision.
+			if stack.Revision == 0 && candidate == app {
+				break
+			}
 			for _, s := range stack.Services {
 				if s.Name == app {
 					return candidate, nil

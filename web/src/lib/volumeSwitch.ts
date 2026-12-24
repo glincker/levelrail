@@ -127,6 +127,8 @@ async function inComposeStack(app: string): Promise<boolean> {
         `${appPath(candidate)}/compose`,
         { fallbackMessage: 'load compose stack failed' },
       )
+      // The server answers for a plain app too: itself as the only service, with no revision.
+      if (!stack.revision && candidate === app) continue
       if (stack.services.some((s) => s.name === app)) return true
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {

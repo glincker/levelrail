@@ -133,6 +133,31 @@ func TestComposeStack_DeployStatusRollbackDown(t *testing.T) {
 	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/rollback", "", http.StatusNotFound)
 }
 
+// Clients tell a plain app from a stack by this answer: itself as the only service, no revision.
+func TestGetComposeStack_PlainApp(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps", `{"name":"plain","image":"nginx:1.27","port":80}`, http.StatusCreated)
+	var got map[string]any
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/plain/compose", "", http.StatusOK), &got)
+	services, _ := got["services"].([]any)
+	if _, has := got["revision"]; has || got["app_id"] != "plain" || len(services) != 1 {
+		t.Fatalf("plain app answer = %v", got)
+	}
+	if svc, _ := services[0].(map[string]any); svc["name"] != "plain" {
+		t.Errorf("service = %v, want the app itself", svc)
+	}
+
+	composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/solo/compose", "services:\n  web:\n    image: nginx:1.27\n", http.StatusOK)
+	composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/solo-web/compose", "", http.StatusNotFound)
+	var stack composeStackResource
+	_ = json.Unmarshal(composeDo(t, rt, cookie, http.MethodGet, "/api/v1/apps/solo/compose", "", http.StatusOK), &stack)
+	if stack.Revision != 1 || len(stack.Services) != 1 || stack.Services[0].Name != "solo-web" {
+		t.Errorf("one service stack = %+v", stack)
+	}
+}
+
 func TestComposeStack_RollbackWithoutEarlierRevision(t *testing.T) {
 	t.Parallel()
 	rt, db := newTestRouter(t)

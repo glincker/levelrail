@@ -324,7 +324,7 @@ func (rt *Router) replayGitDeploy(ctx context.Context, attemptID, name string, r
 	if req, err = rt.openHeldBuildArgs(name, req); err != nil {
 		return err
 	}
-	ctx = replayContext(ctx, req)
+	ctx = withRefBranch(replayContext(ctx, req), req.Branch)
 	var order *store.DeployOrder
 	if req.Retry != nil && req.Sequence > 0 {
 		// A retry keeps its original place in the order, so it cannot overtake a newer deploy.

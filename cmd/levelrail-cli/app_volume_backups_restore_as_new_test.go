@@ -179,7 +179,8 @@ func (s *volumeSwitchServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		maps.Copy(app, s.app)
 		reply(app)
 	case "/compose":
-		w.WriteHeader(http.StatusNotFound)
+		// What the server answers for a plain app, pinned by TestGetComposeStack_PlainApp.
+		reply(plainComposeAnswer("web"))
 	case "/volumes/data/restore-to":
 		var req map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&req)
@@ -221,6 +222,44 @@ func (s *volumeSwitchServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(append([]map[string]any{own}, s.extra...))
 	default:
 		reply(map[string]any{"target_id": "t1", "schedule": "0 3 * * *", "paused": s.paused})
+	}
+}
+
+func plainComposeAnswer(app string) map[string]any {
+	return map[string]any{"app_id": app, "phase": "running", "services": []map[string]any{{"key": app, "name": app, "ready": "True"}}}
+}
+
+func TestComposeStackOf(t *testing.T) {
+	member := func(revision int) map[string]any {
+		return map[string]any{"app_id": "shop", "phase": "running", "revision": revision, "services": []map[string]any{{"key": "web", "name": "shop-web", "ready": "True"}}}
+	}
+	previewCopy := member(0)
+	delete(previewCopy, "revision")
+	tests := map[string]struct {
+		app, want string
+		answers   map[string]any
+	}{
+		"plain app":                         {"shop-web", "", map[string]any{"shop-web": plainComposeAnswer("shop-web")}},
+		"plain app beside a like-named one": {"shop-web", "", map[string]any{"shop-web": plainComposeAnswer("shop-web"), "shop": plainComposeAnswer("shop")}},
+		"stack service":                     {"shop-web", "shop", map[string]any{"shop": member(3)}},
+		"stack without a revision":          {"shop-web", "shop", map[string]any{"shop": previewCopy}},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				answer, ok := tc.answers[strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/v1/apps/"), "/compose")]
+				if !ok {
+					w.WriteHeader(http.StatusNotFound)
+					return
+				}
+				_ = json.NewEncoder(w).Encode(answer)
+			}))
+			defer srv.Close()
+			got, err := composeStackOf(t.Context(), NewClient(srv.URL, ""), tc.app)
+			if err != nil || got != tc.want {
+				t.Fatalf("composeStackOf(%q) = %q, %v, want %q", tc.app, got, err, tc.want)
+			}
+		})
 	}
 }
 

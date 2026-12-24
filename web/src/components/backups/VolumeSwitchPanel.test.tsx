@@ -37,6 +37,8 @@ interface ServerOptions {
   olderKeepsRunning?: boolean
   /** Docker volumes no container mounts, when not simply all unused ones. */
   unused?: string[]
+  /** The compose answer, when the app is not a plain one. */
+  compose?: Record<string, unknown>
 }
 
 /** An app "web" whose volume "data" was restored into RESTORED; a restart makes its volumes live. */
@@ -53,6 +55,7 @@ function stubServer({
   oldKeepsRunning = false,
   olderKeepsRunning = false,
   unused,
+  compose,
 }: ServerOptions = {}) {
   const state = {
     volumes: [{ name: 'data', container_path: '/data' }] as Volume[],
@@ -104,7 +107,15 @@ function stubServer({
         return json([
           { id: 'vcr_1', status: 'succeeded', new_volume_name: RESTORED },
         ])
-      if (path === '/compose') return json({ error: 'not found' }, 404)
+      // The server's answer for a plain app: itself as the only service, no revision.
+      if (path === '/compose')
+        return json(
+          compose ?? {
+            app_id: 'web',
+            phase: 'running',
+            services: [{ key: 'web', name: 'web', ready: 'True' }],
+          },
+        )
       if (path.endsWith('/volumes/orphaned'))
         return json(
           (
@@ -262,6 +273,18 @@ describe('VolumeSwitchPanel', () => {
       'saved changes that are not applied yet',
     ],
     ['a stopped app', { app: { suspended: true } }, 'is stopped'],
+    [
+      'a service of a compose stack',
+      {
+        compose: {
+          app_id: 'web',
+          phase: 'running',
+          revision: 2,
+          services: [{ key: 'web', name: 'web', ready: 'True' }],
+        },
+      },
+      'belongs to a compose stack',
+    ],
     [
       'an app whose stack cannot be read',
       { status: { 'GET /compose': 403 } },
