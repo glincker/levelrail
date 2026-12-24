@@ -12,6 +12,7 @@ import (
 	"github.com/glincker/levelrail/internal/dnsrecords"
 	"github.com/glincker/levelrail/internal/landns"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -63,6 +64,9 @@ func (rt *Router) lanDNSManager() *landns.Manager {
 		}
 		if sec := rt.secrets; sec != nil {
 			d.SetSecret = func(ctx context.Context, service, key, value string) error {
+				if err := secrets.AppNamespace(service); err != nil {
+					return err
+				}
 				return sec.SetValueGuarded(ctx, service, key, value, true)
 			}
 			d.ResolveSecret, d.DeleteSecrets = sec.Resolve, sec.DeleteAll

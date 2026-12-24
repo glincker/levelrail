@@ -126,6 +126,9 @@ func carrySensitivity(out, overrides map[string]bool, from, to, value string) {
 }
 
 func (rt *Router) resolveForRename(w http.ResponseWriter, r *http.Request, name, key string) (string, []byte, bool) {
+	if refuseReservedApp(w, name) {
+		return "", nil, false
+	}
 	resolver, canResolve := rt.secrets.(envValueResolver)
 	reader, canRead := rt.apps.(secretCiphertextReader)
 	if !canResolve || !canRead {

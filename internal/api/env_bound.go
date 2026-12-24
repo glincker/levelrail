@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -386,6 +387,9 @@ func (rt *Router) boundDatabaseURL(ctx context.Context, d *store.DesiredDatabase
 
 // boundRedisPassword is "" and shown for a database created without a password, as the app sees it.
 func (rt *Router) boundRedisPassword(ctx context.Context, dbName string) (string, bool) {
+	if secrets.AppNamespace(dbName) != nil {
+		return "", false
+	}
 	exists, err := rt.secrets.Exists(ctx, dbName, database.RedisPasswordEnvKey)
 	if err != nil || !exists {
 		return "", err == nil
