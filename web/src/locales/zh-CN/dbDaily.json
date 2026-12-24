@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "显示密码",
+    "hide": "隐藏密码",
+    "hint": "密码显示期间，复制的内容会包含密码。30 秒后自动隐藏。",
+    "failed": "无法显示密码"
+  },
+  "row": {
+    "logs": "日志",
+    "backups": "备份与恢复",
+    "connectApp": "连接到应用"
+  },
+  "backup": {
+    "failed": "上次备份失败",
+    "done": "已备份",
+    "none": "尚无备份"
+  },
+  "header": {
+    "dataSize": "数据大小",
+    "logs": "日志",
+    "lastFailed": "上次尝试失败",
+    "openBackups": "打开备份"
+  }
+}

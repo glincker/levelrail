@@ -353,6 +353,7 @@ export const NAMESPACES = [
   'settingsSections',
   'quickDatabase',
   'hostedImport',
+  'dbDaily',
 ] as const
 
 void i18n

@@ -3,7 +3,7 @@ import { Sparkline } from '@/components/kit'
 import { growthRows } from '@/lib/databaseGrowth'
 import { formatSize } from '@/lib/format'
 import { useDatabaseGrowth } from '../../queries/databaseGrowth'
-import type { DatabaseListEntry } from '../../types/databaseDetail'
+import type { DatabaseResource } from '../../types/databaseDetail'
 
 const ENGINES = new Set(['postgres', 'mysql', 'mariadb'])
 const STALE_MS = 5 * 60 * 1000
@@ -51,7 +51,7 @@ function Trend({ name }: { name: string }) {
 export function DatabaseSizeTrend({
   database,
 }: {
-  database: DatabaseListEntry
+  database: DatabaseResource
 }) {
   if (
     database.external ||

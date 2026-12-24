@@ -132,13 +132,20 @@ export function NoTargetsConfigured() {
 export function TriggerBackupRowView({
   pickerId,
   trigger,
+  defaultTargetId,
 }: {
   pickerId: string
   trigger: UseMutationResult<unknown, ApiError, string>
+  defaultTargetId?: string
 }) {
   const targetsQuery = useBackupTargetsOptional()
   const targets = targetsQuery.data ?? []
-  const [targetId, setTargetId] = useState<string>('')
+  const [picked, setTargetId] = useState<string>('')
+  // Prefill with the scheduled target, or the only one there is.
+  const fallback =
+    targets.find((x) => x.id === defaultTargetId)?.id ??
+    (targets.length === 1 ? targets[0]?.id : undefined)
+  const targetId = picked || fallback || ''
 
   if (targetsQuery.isLoading) {
     return <Skeleton className="h-16 w-full" />
@@ -214,12 +221,14 @@ export function TriggerBackupRowView({
   )
 }
 
-function TriggerBackupRow({ databaseName }: { databaseName: string }) {
+function TriggerBackupRow({ database }: { database: DatabaseResource }) {
+  const databaseName = database.name
   const triggerBackup = useTriggerBackup(databaseName)
   return (
     <TriggerBackupRowView
       pickerId="backup-target-picker"
       trigger={triggerBackup}
+      defaultTargetId={database.backup_target_id}
     />
   )
 }
@@ -555,7 +564,7 @@ export function BackupsSection({ database }: { database: DatabaseResource }) {
         <Suspense fallback={null}>
           <BackupScheduleForm database={database} />
         </Suspense>
-        <TriggerBackupRow databaseName={databaseName} />
+        <TriggerBackupRow database={database} />
         <RestoreTestRow databaseName={databaseName} />
         <DrillScheduleRow databaseName={databaseName} />
         <BackupHistoryTable databaseName={databaseName} />

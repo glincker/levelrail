@@ -1,0 +1,24 @@
+{
+  "reveal": {
+    "show": "Mostrar senha",
+    "hide": "Ocultar senha",
+    "hint": "Enquanto ela é exibida, os textos copiados incluem a senha. Ela é ocultada após 30 segundos.",
+    "failed": "Não foi possível mostrar a senha"
+  },
+  "row": {
+    "logs": "Logs",
+    "backups": "Backups e restauração",
+    "connectApp": "Conectar a um app"
+  },
+  "backup": {
+    "failed": "O último backup falhou",
+    "done": "Backup feito",
+    "none": "Nenhum backup ainda"
+  },
+  "header": {
+    "dataSize": "Tamanho dos dados",
+    "logs": "Logs",
+    "lastFailed": "A última tentativa falhou",
+    "openBackups": "Abrir backups"
+  }
+}

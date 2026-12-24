@@ -19,6 +19,7 @@ import { useDatabaseSleepActions } from '../../../queries/databaseSleep'
 import type { DatabaseResource } from '../../../types/databaseDetail'
 import type { ReconcileCondition } from '../../../types/deploy'
 import { ConnectDrawer } from '../ConnectDrawer'
+import { DatabaseSizeTrend } from '../DatabaseSizeTrend'
 import { DatabaseAlertsChip } from '../monitoring/DatabaseAlertsChip'
 
 const TONE_BY_STATE: Record<HealthState, Tone> = {
@@ -71,6 +72,7 @@ export function StatusHeader({
   conditions: ReconcileCondition[]
 }) {
   const { t } = useTranslation('databases')
+  const { t: td } = useTranslation('dbDaily')
   const health = databaseHealth(database, conditions)
   const hasBackups = engineHasBackups(database.engine)
   const history = useBackupHistory(database.name)
@@ -78,6 +80,8 @@ export function StatusHeader({
   const { wake } = useDatabaseSleepActions(database.name)
   const change = lastDatabaseChange(conditions)
   const lastOk = history.data?.find((b) => b.status === 'succeeded')
+  const lastFailed = history.data?.[0]?.status === 'failed'
+  const sized = ['postgres', 'mysql', 'mariadb'].includes(database.engine)
 
   function runStart() {
     start.mutate(database.name, {
@@ -137,6 +141,16 @@ export function StatusHeader({
               )}
             </p>
           </div>
+          {health.action !== 'logs' && !database.provision_state ? (
+            <Link
+              to="/databases/$name/logs"
+              params={{ name: database.name }}
+              className={`ml-auto ${buttonVariants({ variant: 'outline', size: 'sm' })}`}
+            >
+              <ScrollGlassIcon size="1.4em" aria-hidden="true" />
+              {td('header.logs')}
+            </Link>
+          ) : null}
           {health.action === 'connect' ? (
             <ConnectDrawer database={database} />
           ) : null}
@@ -170,6 +184,11 @@ export function StatusHeader({
               {database.version}
             </span>
           </Stat>
+          {sized && !database.provision_state ? (
+            <Stat label={td('header.dataSize')}>
+              <DatabaseSizeTrend database={database} />
+            </Stat>
+          ) : null}
           {hasBackups ? (
             <>
               <Stat label={t('status.lastBackup')}>
@@ -182,6 +201,16 @@ export function StatusHeader({
                     {t('status.noBackupYet')}
                   </span>
                 )}
+                {lastFailed ? (
+                  <Link
+                    to="/databases/$name/overview"
+                    params={{ name: database.name }}
+                    hash="backups"
+                    className="block text-xs text-destructive hover:underline"
+                  >
+                    {td('header.lastFailed')}. {td('header.openBackups')}
+                  </Link>
+                ) : null}
               </Stat>
               <Stat label={t('status.backupSize')}>
                 {lastOk?.size_bytes ? (
