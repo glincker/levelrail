@@ -61,7 +61,7 @@ Reveal is a separate, audited action:
 | `POST /api/v1/auth/step-up` | a signed-in dashboard session only |
 | `POST /api/v1/apps/{name}/env/reveal` with `{"key": "API_SECRET"}` | `read:sensitive`, plus a step-up |
 | `POST /api/v1/apps/{name}/secrets/{key}/reveal` | `read:sensitive`, plus a step-up |
-| `POST /api/v1/apps/{name}/env/export` with `{"format": "dotenv"}` or `"json"` | `read:sensitive`, plus an export step-up |
+| `POST /api/v1/apps/{name}/env/export` with `{"format": "dotenv"}` or `"json"` | `read:sensitive`, plus an export step-up. The password and URL of a linked database are included only when you also have `root` on that database; otherwise they stay masked and the file names the database. They always need a step-up, whatever the reveal setting, and count toward the per minute database reveal limit (`APP_DB_REVEAL_PER_MINUTE`). The access keys of a bound bucket need `write:sensitive` on every app that uses the bucket and, for a bucket on a storage destination, membership of the default team |
 | `GET /api/v1/apps/{name}/env/export?values=masked` or `values=none` | `read`, no step-up, values masked or dropped |
 
 Step-up proves it is still you at the keyboard:
@@ -140,6 +140,22 @@ levelrail-cli env run your-app -- npm run dev
 By default only plain variables are passed. Secret and masked variables are withheld. To pass them too, turn the setting on once with `levelrail-cli env run --enable-secrets` (undo with `--disable-secrets`), then add `--include-secrets`; it asks for your password like `env pull`. On a protected context `env run` always asks for the typed context name.
 
 The command gets a small part of your environment (PATH, HOME, USER, LANG, LC_*, TERM, TMPDIR, SHELL and the Windows system variables), never the CLI's own LEVELRAIL_* and APP_* variables, so it cannot read your CLI token. Variable names must be letters, digits and underscores; invalid names, values with NUL bytes and loader variables (PATH, LD_*, DYLD_*) from the server are skipped. `--verbose` prints variable names and counts, never values. `--keep-env` passes your whole shell environment instead, so every other credential in your shell becomes readable by the command; use it only for commands you trust.
+
+### Use the app's databases too
+
+```bash
+levelrail-cli env run your-app --with-databases -- npm run dev
+levelrail-cli env run your-app --branch main-dev -- npm run dev   # a database branch instead of the original
+```
+
+On the server the app's variables name hosts such as `db-main` that your computer cannot reach. `--with-databases` opens a port on `127.0.0.1` for each managed database the app uses, points URLs, `host:port` values and host and port variables at those ports, runs your command and closes the ports when it ends. It needs the same access as `databases tunnel`, and each tunnel is written to the audit log.
+
+- Without `--include-secrets` the linked host, port, user and database name are set, and the password and URL are withheld and named.
+- `--branch NAME` uses that database branch, with its own login. Repeat it when the app uses several databases. With `--include-secrets` it asks for your password again to read the branch's password.
+- If the app or a database is in a protected or production environment, the command names it and asks before it opens anything or reads secret values. It also asks when an environment is not visible to you. A database that only a secret value names is found after the secrets are read, and is asked about then. In a script, pass `--yes`.
+- A database that serves TLS uses its own certificate. Clients that only require encryption work; a client that checks the certificate must trust it first, because the address is now `127.0.0.1`. Certificate checks are never turned off for you.
+- Tunnels reach databases on the control plane server. External databases keep their own address.
+- PostgreSQL read copies are not opened: read variables point at the main database.
 
 ## Credential scan on save
 

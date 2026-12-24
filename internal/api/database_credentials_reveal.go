@@ -14,6 +14,7 @@ import (
 const (
 	dbRevealStepUpApp   = "database-credentials"
 	dbRevealAuditAction = "database.credentials.reveal"
+	dbRevealPattern     = "POST /api/v1/databases/{name}/credentials/reveal"
 	envDBRevealPerMin   = "APP_DB_REVEAL_PER_MINUTE"
 	defaultDBRevealRate = 5
 )
@@ -79,6 +80,9 @@ func (rt *Router) handleRevealDatabaseCredentials(w http.ResponseWriter, r *http
 }
 
 func (rt *Router) recordDBRevealAudit(r *http.Request, name, userID string) {
+	if rt.auditLog == nil {
+		return
+	}
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: database reveal audit id failed", slog.String("database", name))

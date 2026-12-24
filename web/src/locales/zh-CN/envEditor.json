@@ -177,6 +177,12 @@
     "title": "预览、分支和环境对比",
     "description": "仅供预览部署和按分支构建使用的值，以及与其他环境的对比。"
   },
+  "runLocally": {
+    "title": "在本地运行",
+    "description": "使用此应用的变量在您的电脑上运行命令。请将 npm run dev 替换为您自己的命令。",
+    "withDatabases": "使用此应用的变量在您的电脑上运行命令，并在命令结束前为每个关联的数据库打开一个本地端口。请将 npm run dev 替换为您自己的命令。",
+    "secrets": "不包含密钥值。先用 levelrail-cli env run --enable-secrets 启用一次，再添加 --include-secrets。系统会要求输入密码，且不会向磁盘写入任何内容。"
+  },
   "bound": {
     "title": "已连接的资源",
     "description": "容器启动时根据数据库链接和存储桶绑定注入的变量。在此只读；请在数据库或存储桶上更改。",

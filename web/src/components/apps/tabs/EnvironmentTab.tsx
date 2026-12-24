@@ -10,6 +10,7 @@ import { SecretLeaksSection } from '../../env/SecretLeaksSection'
 import { SecretRotationSection } from '../../env/SecretRotationSection'
 import { AppFilesCard } from '../../AppFilesCard'
 import { EnvHealthCard } from '../../env/EnvHealthCard'
+import { RunLocallyCard } from '../../env/RunLocallyCard'
 import { EnvActivityPanel } from '../../EnvActivityPanel'
 import { PreviewEnvOverridesEditor } from '../../PreviewEnvOverridesEditor'
 import { BranchEnvOverridesEditor } from '../../BranchEnvOverridesEditor'
@@ -45,6 +46,7 @@ export function EnvironmentTab({ name }: { name: string }) {
           }}
         />
       </Suspense>
+      <RunLocallyCard appName={app.name} />
       <SecretLeaksSection appName={app.name} />
       <SecretRotationSection appName={app.name} />
       <AppFilesCard appName={app.name} />

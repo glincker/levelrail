@@ -177,6 +177,12 @@
     "title": "Comparación de vista previa, rama y entorno",
     "description": "Valores usados solo por los despliegues de vista previa y las compilaciones por rama, además de una comparación con otros entornos."
   },
+  "runLocally": {
+    "title": "Ejecutar en local",
+    "description": "Ejecuta un comando en tu equipo con las variables de esta app. Cambia npm run dev por tu propio comando.",
+    "withDatabases": "Ejecuta un comando en tu equipo con las variables de esta app y abre un puerto local a cada base de datos vinculada hasta que termina. Cambia npm run dev por tu propio comando.",
+    "secrets": "Los valores secretos se omiten. Actívalos una vez con levelrail-cli env run --enable-secrets y añade --include-secrets. Se te pide la contraseña y no se escribe nada en el disco."
+  },
   "bound": {
     "title": "Recursos conectados",
     "description": "Variables inyectadas al arrancar el contenedor desde vínculos de bases de datos y bindings de buckets. Aquí son de solo lectura; cámbialas en la base de datos o el bucket.",

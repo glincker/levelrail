@@ -23,6 +23,7 @@ const (
 type exportEntry struct {
 	Key, Value, Type string
 	Masked           bool
+	Note             string
 }
 
 type envExportRequest struct {
@@ -57,6 +58,7 @@ func renderEnvExport(w http.ResponseWriter, app, format string, entries []export
 			Value  string `json:"value"`
 			Type   string `json:"type"`
 			Masked bool   `json:"masked,omitempty"`
+			Note   string `json:"note,omitempty"`
 		}
 		out := make([]jsonEntry, len(entries))
 		for i, e := range entries {
@@ -71,6 +73,8 @@ func renderEnvExport(w http.ResponseWriter, app, format string, entries []export
 		switch {
 		case e.Type == envTypeVault:
 			b.WriteString("# " + e.Key + " is read from Vault at deploy time\n")
+		case e.Masked && e.Note != "":
+			b.WriteString("# " + e.Key + " is masked: " + e.Note + "\n")
 		case e.Masked && e.Type == envTypeBound:
 			b.WriteString("# " + e.Key + " is injected at container start from a database link or bucket binding\n")
 		case e.Masked:
@@ -108,13 +112,13 @@ func (rt *Router) redactedExportEntries(r *http.Request, svc *store.DesiredServi
 	for k := range svc.VaultEnv {
 		out = append(out, exportEntry{Key: k, Type: envTypeVault})
 	}
-	return append(out, boundExportEntries(rt.boundEnvEntries(r.Context(), svc, false))...)
+	return append(out, boundExportEntries(rt.boundEnvEntries(r.Context(), svc, boundReveal{}))...)
 }
 
 func boundExportEntries(bound []boundEnvEntry) []exportEntry {
 	out := make([]exportEntry, 0, len(bound))
 	for _, b := range bound {
-		out = append(out, exportEntry{Key: b.Key, Value: b.Value, Type: envTypeBound, Masked: b.Masked})
+		out = append(out, exportEntry{Key: b.Key, Value: b.Value, Type: envTypeBound, Masked: b.Masked, Note: b.note})
 	}
 	return out
 }
@@ -194,7 +198,11 @@ func (rt *Router) handleExportEnvRevealed(w http.ResponseWriter, r *http.Request
 	for k := range svc.VaultEnv {
 		entries = append(entries, exportEntry{Key: k, Type: envTypeVault})
 	}
-	entries = append(entries, boundExportEntries(rt.boundEnvEntries(r.Context(), svc, true))...)
+	bound, ok := rt.revealedBoundEntries(w, r, svc, actor, req.StepUp)
+	if !ok {
+		return
+	}
+	entries = append(entries, boundExportEntries(bound)...)
 	rt.saveEnvAudit(r.Context(), r, actor, auditActionEnvExported, "apps/"+name+"/env/export ("+format+")", http.StatusOK)
 	rt.logger.Info("api: env exported with values", slog.String("name", name), slog.String("actor_id", actor.id), slog.String("method", actor.method), slog.Int("keys", len(entries)))
 	renderEnvExport(w, name, format, entries)

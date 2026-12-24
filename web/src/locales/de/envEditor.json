@@ -177,6 +177,12 @@
     "title": "Vorschau, Branch und Umgebungsvergleich",
     "description": "Werte, die nur von Vorschau-Deployments und Builds pro Branch verwendet werden, sowie ein Vergleich mit anderen Umgebungen."
   },
+  "runLocally": {
+    "title": "Lokal ausführen",
+    "description": "Führt einen Befehl auf deinem Computer mit den Variablen dieser App aus. Ersetze npm run dev durch deinen eigenen Befehl.",
+    "withDatabases": "Führt einen Befehl auf deinem Computer mit den Variablen dieser App aus und öffnet bis zum Ende einen lokalen Port zu jeder verknüpften Datenbank. Ersetze npm run dev durch deinen eigenen Befehl.",
+    "secrets": "Geheime Werte werden ausgelassen. Schalte sie einmal mit levelrail-cli env run --enable-secrets frei und füge dann --include-secrets hinzu. Du wirst nach deinem Passwort gefragt und nichts wird auf die Festplatte geschrieben."
+  },
   "bound": {
     "title": "Verbundene Ressourcen",
     "description": "Variablen, die beim Container-Start aus Datenbankverknüpfungen und Bucket-Bindungen eingefügt werden. Hier nur lesbar, ändern Sie sie an der Datenbank oder am Bucket.",
