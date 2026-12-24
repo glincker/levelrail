@@ -10,6 +10,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/healthpreset"
 	"github.com/glincker/levelrail/kit/probe"
 )
@@ -211,7 +212,7 @@ func runAppsHealthSet(prog string, args []string, stdout, stderr io.Writer, look
 	if readyTimeout > 0 {
 		health.ReadyTimeout = readyTimeout.Nanoseconds()
 	}
-	result, err := client.SetAppHealth(context.Background(), name, health)
+	result, err := client.SetAppHealth(apiclient.WithIfMatch(context.Background(), current.Revision), name, health)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set health for app %q: %w", name, err))
 	}
@@ -263,7 +264,7 @@ func runAppsHealthClear(prog string, args []string, stdout, stderr io.Writer, lo
 	default:
 		health.Readiness, health.Liveness, health.Startup = nil, nil, nil
 	}
-	result, err := client.SetAppHealth(context.Background(), name, health)
+	result, err := client.SetAppHealth(apiclient.WithIfMatch(context.Background(), current.Revision), name, health)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("clear %s for app %q: %w", which, name, err))
 	}

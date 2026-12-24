@@ -750,7 +750,8 @@ levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 - `usage report|settings|budgets` shows cost showback and manages prices and budgets, see [usage and cost](/usage-and-cost). `usage report --csv` prints the export. `budget set|delete project|team ID` is an alias for `usage budgets`. `budget show|set|clear APP` manages a per-app egress and cost cap, see [spend caps](/spend-caps).
 - `advisor findings|summary|apply|dismiss|snooze|restore|enable|disable` drives the beta [resource advisor](/resource-advisor). `advisor apply ID` only previews; add `--yes` to apply.
 - `apps vitals` prints the 7 day p75 of LCP, INP, CLS, TTFB and FCP overall and per route.
-- `apps next-cache set NAME redis|none` sets where a Next.js app keeps its page cache. `redis` shares it across replicas through the linked Redis database and adds `LEVELRAIL_NEXT_CACHE_URL` on every path that saves the app, not only on a build deploy. Containers pick it up on the next restart or deploy.
+- `apps next-cache set NAME redis|none` sets where a Next.js app keeps its page cache. `redis` shares it across replicas through the linked Redis database and adds `LEVELRAIL_NEXT_CACHE_URL` on every path that saves the app, not only on a build deploy. Containers pick it up on the next restart or deploy, or at once with `--apply`.
+- `env restore`, `apps env rename`, `apps revert`, `apps next-cache set`, `databases link` and `apps volumes attach` take `--apply` to restart the app at once; `apps revert-to` already uses `--apply` to make the change, so it takes `--restart`. Without it they print the command to run. With `--json` the result carries `applied`. If the restart is refused, the change stays saved and the command exits non-zero. A stopped app is not restarted: the change applies when it next starts.
 - `apps health-score` gives a synthesized pass, warn or fail readiness verdict across deploy health, security, resilience and observability.
 - `apps log-drain` forwards container logs to an external HTTP or syslog sink, in addition to the built-in node-local log store. An http drain can send one auth header: `--header-name NAME --header-value-file FILE`. The value is stored encrypted, never shown again, and a blank value on a later update keeps it.
 - `apps scheduled-tasks` runs a command inside the app's running container on a cron schedule. The command is a real argv with no shell; put `--` before it when the command takes flags.
@@ -763,7 +764,7 @@ levelrail-cli apps health set <name> --probe readiness|liveness (--path PATH | -
 levelrail-cli apps health clear <name> [--probe readiness|liveness] [flags]
 levelrail-cli apps health discover <name>
 levelrail-cli apps volumes get <name> [flags]
-levelrail-cli apps volumes attach <name> --name NAME --path PATH [flags]
+levelrail-cli apps volumes attach <name> --name NAME --path PATH [--apply] [flags]
 levelrail-cli apps volumes export <app> <volume> --out FILE.tar.gz [flags]
 levelrail-cli apps volumes import <app> <volume> --in FILE.tar.gz [--force] [flags]
 levelrail-cli apps volumes detach <name> --name NAME [flags]
@@ -788,7 +789,7 @@ levelrail-cli apps build-limits show|set|reset
 levelrail-cli apps build-cache remove <name>|--global
 ```
 
-- `apps health set` sets one probe and keeps the other. A probe is an HTTP(S) check or a command run inside the container (exit 0 is healthy). `--preset` fills path, interval, timeout and failures from a shortcut (`healthz`, `health`, `api-health`, `ping`, `status`, `up`, `actuator`, `readyz`; the list is served by `GET /api/v1/health-presets`, which the dashboard buttons also read); explicit flags win. `apps health discover` probes well-known paths and reports what each one did.
+- `apps health set` sets one probe and keeps the other. A probe is an HTTP(S) check or a command run inside the container (exit 0 is healthy). `--preset` fills path, interval, timeout and failures from a shortcut (`healthz`, `health`, `api-health`, `ping`, `status`, `up`, `actuator`, `readyz`; the list is served by `GET /api/v1/health-presets`, which the dashboard buttons also read); explicit flags win. `apps health discover` probes well-known paths and reports what each one did. `apps health set` and `apps health clear --probe` refuse to write if the health config changed after they read it; run the command again.
 - `apps volumes` manages named Docker volumes outside a redeploy. The name is lowercase letters, numbers and hyphens starting with a letter; the path is where it mounts in the container.
 - `apps storage set` attaches a connected bucket as object storage and injects its credentials as `S3_*` env vars at container create time. See [Object storage](/object-storage).
 - `apps build-cache` configures the BuildKit remote cache on a storage destination. `--global` applies to every app without its own setting. `clear` is bounded per call; run it again while it reports more to delete. A cache problem never fails a build.
@@ -804,7 +805,7 @@ levelrail-cli apps env note <name> <KEY> <text> [flags]
 levelrail-cli apps env get <name> <KEY> [--reveal] [flags]
 levelrail-cli apps env diff <app-a> <app-b> [flags]
 levelrail-cli apps env convert-to-secret <name> <KEY> [flags]
-levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]
+levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [--apply] [flags]
 levelrail-cli apps secrets list <name> [flags]
 levelrail-cli apps secrets set <name> <key> <value> [--apply] [flags]
 levelrail-cli apps secrets set <name> --env-file <path> [flags]

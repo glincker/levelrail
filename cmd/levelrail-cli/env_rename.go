@@ -13,12 +13,14 @@ type envRenameResult struct {
 	From    string `json:"from"`
 	To      string `json:"to"`
 	Renamed bool   `json:"renamed"`
+	Applied bool   `json:"applied"`
 }
 
 func runAppsEnvRename(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps env rename", "print the result as JSON", stderr)
 	var appFlag string
-	var overwriteLocked bool
+	var overwriteLocked, apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app now so the new name takes effect")
 	fs.StringVar(&appFlag, "app", "", "app name (alternative to the positional <name>)")
 	fs.BoolVar(&overwriteLocked, "overwrite-locked", false, "also rename a locked secret; it stays locked under the new name")
 	fs.Usage = func() {
@@ -40,11 +42,25 @@ func runAppsEnvRename(prog string, args []string, stdout, stderr io.Writer, look
 	name, from, to := rest[0], rest[1], rest[2]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	req := apiclient.EnvApplyRequest{Rename: map[string]string{from: to}, OverwriteLocked: overwriteLocked}
-	if _, err := client.ApplyAppEnv(context.Background(), name, req); err != nil {
+	ctx := context.Background()
+	if _, err := client.ApplyAppEnv(ctx, name, req); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("rename %s to %s on app %q: %w", from, to, name, err))
 	}
 	res := envRenameResult{App: name, From: from, To: to, Renamed: true}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
-		_, _ = fmt.Fprintf(stdout, "%s on %s is now %s\nRestart the app to apply it: %s apps restart %s\n", from, name, to, prog, name)
-	})
+	msg, code := "", exitOK
+	if apply {
+		msg, res.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
+	}
+	if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		_, _ = fmt.Fprintf(stdout, "%s on %s is now %s\n", from, name, to)
+		switch {
+		case msg != "":
+			_, _ = fmt.Fprintln(stdout, msg)
+		case !apply:
+			_, _ = fmt.Fprintf(stdout, "Restart the app to apply it: %s (or pass --apply)\n", applyCommand(ctx, client, prog, name))
+		}
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }

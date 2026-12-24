@@ -29,6 +29,7 @@ levelrail-cli apps diff web --from 24h --to 1h
 ```
 levelrail-cli apps revert-to web --time 2h          # plan only
 levelrail-cli apps revert-to web --time 2h --apply  # apply
+levelrail-cli apps revert-to web --time 2h --apply --restart  # apply and restart now
 ```
 
 `POST /api/v1/apps/{name}/at/revert?t=` resolves the revision in force at `t` and uses the same plan as `apps revert`. It is a dry run unless `dry_run=false`. It needs write access on the app and is audited. Only env, scale, resources, domains and health change; the image, databases and volumes are not touched, and secret values are not restored. Env changes apply on the next restart or deploy.

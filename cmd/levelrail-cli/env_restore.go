@@ -6,12 +6,16 @@ import (
 	"io"
 	"strconv"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runEnvRestore implements "env restore <app> <revision> --confirm <app>". History is kept: the restore is a new revision.
 func runEnvRestore(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenP, apiURLP, profileP, jsonOutP, outputP, queryP := apiFlagSet(prog, "env restore", "print the result as JSON to stdout and nothing else", stderr)
 	var confirm string
+	var apply bool
+	fs.BoolVar(&apply, "apply", false, "restart the app now so the restored variables take effect")
 	fs.StringVar(&confirm, "confirm", "", "the app name again, required to restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, envRestoreUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, apiURLP, profileP, jsonOutP, outputP, queryP}, prog, stderr)
@@ -32,14 +36,32 @@ func runEnvRestore(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return reportError(stdout, stderr, jsonOut, newValidationError("restoring env replaces the app's variables: pass --confirm %s to proceed", name))
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.RestoreEnvRevision(context.Background(), name, rev, confirm)
+	ctx := context.Background()
+	res, err := client.RestoreEnvRevision(ctx, name, rev, confirm)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore env revision %d of app %q: %w", rev, name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+	out := struct {
+		apiclient.EnvRevisionRestore
+		Applied bool `json:"applied"`
+	}{EnvRevisionRestore: res}
+	msg, code := "", exitOK
+	if apply {
+		msg, out.Applied, code = restartAfterWrite(ctx, client, prog, name, "", stderr)
+	}
+	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
 		printEnvNameDiff(stdout, res.Added, res.Changed, res.Removed)
-		_, _ = fmt.Fprintf(stdout, "restored revision %d of app %q as new revision %d; restart the app to apply\n", res.Restored, name, res.Revision)
-	})
+		_, _ = fmt.Fprintf(stdout, "restored revision %d of app %q as new revision %d\n", res.Restored, name, res.Revision)
+		switch {
+		case msg != "":
+			_, _ = fmt.Fprintln(stdout, msg)
+		case !apply:
+			_, _ = fmt.Fprintf(stdout, "restart the app to apply: %s (or pass --apply)\n", applyCommand(ctx, client, prog, name))
+		}
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }
 
 // printEnvNameDiff prints variable names only, never values.
@@ -65,6 +87,7 @@ are printed. The change reaches the running container at the next restart.
 
 Flags:
   --confirm string   the app name again, required
+  --apply            restart the app now
   --token string     API token
   --api-url string   control plane base URL
   --profile string   named credentials profile to read

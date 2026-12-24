@@ -1575,12 +1575,12 @@ Subcommands: set
 
 ```
 Usage:
-  levelrail-cli apps next-cache set <name> redis|none
+  levelrail-cli apps next-cache set <name> redis|none [--apply]
 
 Sets where a Next.js app keeps its page and data cache. "redis" shares one cache
 across replicas through the app's linked Redis database (REDIS_URL); "none" uses
 each replica's own in-process cache. The change reaches containers on the next
-restart or deploy.
+restart or deploy; --apply restarts the app now.
 
 Common flags:
   --token string     API token (default: the credentials file or the API token env var)

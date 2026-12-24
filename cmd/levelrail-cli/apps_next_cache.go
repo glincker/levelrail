@@ -2,18 +2,21 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func appsNextCacheUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps next-cache set <name> redis|none
+  %[1]s apps next-cache set <name> redis|none [--apply]
 
 Sets where a Next.js app keeps its page and data cache. "redis" shares one cache
 across replicas through the app's linked Redis database (REDIS_URL); "none" uses
 each replica's own in-process cache. The change reaches containers on the next
-restart or deploy.
+restart or deploy; --apply restarts the app now.
 %[2]s`, prog, commonFlagsHelp)
 }
 
@@ -35,7 +38,10 @@ func runAppsNextCache(prog string, args []string, stdout, stderr io.Writer, look
 }
 
 func runNextCacheSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, code, ok := parseCLICall(prog, "apps next-cache set", appsNextCacheUsage(prog), args, stdout, stderr, lookupEnv, nil)
+	var apply bool
+	c, code, ok := parseCLICall(prog, "apps next-cache set", appsNextCacheUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.BoolVar(&apply, "apply", false, "restart the app now")
+	})
 	if !ok {
 		return code
 	}
@@ -57,7 +63,24 @@ func runNextCacheSet(prog string, args []string, stdout, stderr io.Writer, looku
 	if err != nil {
 		return c.fail(fmt.Errorf("set next.cache for app %q: %w", name, err))
 	}
-	return c.render(updated, func() {
-		_, _ = fmt.Fprintf(stdout, "app %q next.cache set to %s; restart or redeploy to apply\n", name, mode)
-	})
+	out := struct {
+		apiclient.AppResource
+		Applied bool `json:"applied"`
+	}{AppResource: updated}
+	msg, applyCode := "", exitOK
+	if apply {
+		msg, out.Applied, applyCode = restartAfterWrite(ctx, c.client, prog, name, "", stderr)
+	}
+	if rc := c.render(out, func() {
+		_, _ = fmt.Fprintf(stdout, "app %q next.cache set to %s\n", name, mode)
+		switch {
+		case msg != "":
+			_, _ = fmt.Fprintln(stdout, msg)
+		case !apply:
+			_, _ = fmt.Fprintf(stdout, "restart or redeploy to apply: %s (or pass --apply)\n", applyCommand(ctx, c.client, prog, name))
+		}
+	}); rc != exitOK {
+		return rc
+	}
+	return applyCode
 }

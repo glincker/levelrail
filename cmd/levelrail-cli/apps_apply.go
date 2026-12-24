@@ -62,6 +62,46 @@ func afterConfigWriteReason(ctx context.Context, client *Client, prog, name stri
 	return exitOK
 }
 
+// restartAfterWrite restarts the app because the user asked for it. An empty
+// pending list is not proof that nothing changed (an app with no applied
+// snapshot hides config changes), so it falls back to a plain restart. A
+// stopped app is left alone: msg then says why and applied is false.
+func restartAfterWrite(ctx context.Context, client *Client, prog, name, reason string, errOut io.Writer) (msg string, applied bool, code int) {
+	pending, err := client.GetPendingChanges(ctx, name)
+	if err == nil && pending.Pending {
+		if _, err = client.ApplyPendingChangesFor(ctx, name, reason); err == nil {
+			msg = fmt.Sprintf("applying %d pending change(s) to app %q: restarting it (%s)", pendingChangeCount(pending), name, describePendingChanges(pending))
+		}
+	} else if appStopped(ctx, client, name) {
+		return fmt.Sprintf("app %q is stopped: the change applies when it next starts", name), false, exitOK
+	} else if _, err = client.RestartApp(ctx, name); err == nil {
+		msg = fmt.Sprintf("restarting app %q to apply the change", name)
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(errOut, "the change was saved, but app %q was not restarted: %v\nretry with: %s apps restart %s\n", name, err, prog, name)
+		return "", false, exitCodeForError(err)
+	}
+	return msg, true, exitOK
+}
+
+// appStopped is false on a failed lookup so the restart still reports the real error.
+func appStopped(ctx context.Context, client *Client, name string) bool {
+	app, err := client.GetApp(ctx, name)
+	return err == nil && app.Suspended
+}
+
+// applyCommand is the command that brings a saved change to the running app.
+// "apps apply" does nothing when the server sees nothing pending, so it is not offered then.
+func applyCommand(ctx context.Context, client *Client, prog, name string) string {
+	if pending, err := client.GetPendingChanges(ctx, name); err == nil && !pending.Pending {
+		if appStopped(ctx, client, name) {
+			return prog + " apps start " + name
+		}
+		return prog + " apps restart " + name
+	}
+	return prog + " apps apply " + name
+}
+
 type appsApplyResult struct {
 	App     string                    `json:"app"`
 	Applied bool                      `json:"applied"`

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 	"time"
 )
 
@@ -148,17 +150,27 @@ func runAppsVolumesAttach(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach volume %q to app %q: %w", volName, name, err))
 	}
+	ctx := context.Background()
+	applied, code := false, exitOK
 	if apply {
-		if code := afterConfigWriteReason(context.Background(), client, prog, name, true, "attach volume "+volName, stderr, stderr); code != exitOK {
-			return code
+		var msg string
+		if msg, applied, code = restartAfterWrite(ctx, client, prog, name, "attach volume "+volName, stderr); msg != "" {
+			_, _ = fmt.Fprintln(stderr, msg)
 		}
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, result, func() {
+	out := struct {
+		apiclient.SetAppVolumesResponse
+		Applied bool `json:"applied"`
+	}{result, applied}
+	if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
 		printAppVolumesHuman(stdout, result.Volumes)
 		if !apply {
-			_, _ = fmt.Fprintf(stdout, "the new mount applies at the next container create: run %s apps apply %s\n", prog, name)
+			_, _ = fmt.Fprintf(stdout, "the new mount applies at the next container create: run %s\n", applyCommand(ctx, client, prog, name))
 		}
-	})
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }
 
 func runAppsVolumesDetach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
