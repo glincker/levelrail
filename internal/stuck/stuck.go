@@ -8,8 +8,6 @@ import (
 	"sort"
 	"strings"
 	"time"
-
-	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 // Resource kinds Explain understands.
@@ -94,6 +92,8 @@ type Input struct {
 	Ctx        Context
 	Now        time.Time
 	Threshold  time.Duration
+	// DockerDown matches lowercase text saying Docker is unreachable. Injected so this package stays a leaf.
+	DockerDown func(lower string) bool
 }
 
 // Action is one typed next step.
@@ -136,7 +136,7 @@ type row struct {
 	reasons     []string
 	patterns    []string
 	ctxMatch    func(Context) (string, bool)
-	textMatch   func(lower string) bool
+	textMatch   func(in Input, lower string) bool
 	actions     func(in Input) []Action
 }
 
@@ -183,7 +183,7 @@ func logsRetryRecheck(in Input) []Action {
 var table = []row{
 	{
 		code: CauseDockerUnreachable, title: "Docker is not reachable on this server",
-		textMatch:   diagnose.DockerListUnreachable,
+		textMatch:   func(in Input, lower string) bool { return in.DockerDown != nil && in.DockerDown(lower) },
 		explanation: "Levelrail cannot talk to Docker, so nothing can be listed, started or replaced. Start Docker, then re-check.",
 		patterns:    []string{"cannot connect to the docker daemon", "docker daemon is not running", "connecting to the docker daemon"},
 		actions:     func(Input) []Action { return []Action{recheck()} },
@@ -368,7 +368,7 @@ func rank(in Input) []Cause {
 		patternHit := false
 		for _, t := range texts {
 			low := strings.ToLower(t.text)
-			if r.textMatch != nil && r.textMatch(low) ||
+			if r.textMatch != nil && r.textMatch(in, low) ||
 				slices.ContainsFunc(r.patterns, func(p string) bool { return strings.Contains(low, p) }) {
 				patternHit = true
 				evidence = append(evidence, t.source+": "+clip(t.text))

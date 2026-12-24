@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/dbprovision"
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/diskguard"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/standalone"
@@ -41,8 +42,9 @@ func (rt *Router) handleDiagnoseStuck(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	in := stuck.Input{
 		Kind: kind, Name: name, Now: time.Now(),
-		Threshold: envDurationOr(envStuckThreshold, defaultStuckThreshold),
-		Ctx:       stuck.Context{Href: map[string]string{}},
+		Threshold:  envDurationOr(envStuckThreshold, defaultStuckThreshold),
+		Ctx:        stuck.Context{Href: map[string]string{}},
+		DockerDown: diagnose.DockerListUnreachable,
 	}
 	var controller, nodeID string
 	switch kind {

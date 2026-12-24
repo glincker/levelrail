@@ -3,6 +3,8 @@ package stuck
 import (
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 func TestExplain(t *testing.T) {
@@ -73,7 +75,7 @@ func TestExplainUsesClassifiedCrashCause(t *testing.T) {
 }
 
 func TestExplainDockerUnreachable(t *testing.T) {
-	rep := Explain(Input{Kind: KindApp, Conditions: []Condition{{
+	rep := Explain(Input{Kind: KindApp, DockerDown: diagnose.DockerListUnreachable, Conditions: []Condition{{
 		Type: "Ready", Status: "False", Reason: "InspectFailed",
 		Message: `docker: list containers with prefix "": connection refused`,
 	}}})
@@ -83,7 +85,7 @@ func TestExplainDockerUnreachable(t *testing.T) {
 }
 
 func TestExplainListingErrorWithoutConnectionFailure(t *testing.T) {
-	rep := Explain(Input{Kind: KindApp, Conditions: []Condition{{
+	rep := Explain(Input{Kind: KindApp, DockerDown: diagnose.DockerListUnreachable, Conditions: []Condition{{
 		Type: "Ready", Status: "False", Reason: "InspectFailed",
 		Message: `docker: list containers with prefix "": context deadline exceeded`,
 	}}})
