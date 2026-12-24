@@ -61,8 +61,8 @@ it('ignores the error of a replaced socket once the new one is connected', () =>
       <AppTerminal name="web" debugCopyId="dbg1" />
     </StrictMode>,
   )
-  const [replaced, current] = FakeSocket.all
   expect(FakeSocket.all).toHaveLength(2)
+  const [replaced, current] = FakeSocket.all as [FakeSocket, FakeSocket]
   act(() => {
     // Closing a socket that is still connecting makes the browser fire error.
     replaced.onerror?.()
