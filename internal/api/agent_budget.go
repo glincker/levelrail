@@ -83,6 +83,7 @@ var agentDeployRoutes = []string{
 	"POST /api/v1/apps/{name}/deploy-spec",
 	"POST /api/v1/apps/{name}/compose",
 	"POST /api/v1/apps/{name}/compose/redeploy",
+	"POST /api/v1/apps/{name}/compose/upload",
 	"POST /api/v1/apps/{name}/compose/rollback",
 	"POST /api/v1/apps/{name}/compose-source/deploy",
 	"POST /api/v1/apps/{name}/template-upgrade",
@@ -244,7 +245,7 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		RequesterUserID: human, RequesterRecorded: true,
 		CreatedAt: store.FormatAuditTime(t), ExpiresAt: store.FormatAuditTime(t.Add(rt.effectiveDeployApprovalTTL())),
 		Reason:      reason,
-		HeldAgentID: holder, HeldMethod: req.Method, HeldPath: req.Path, HeldRequestHash: hash,
+		HeldAgentID: holder, HeldMethod: req.Method, HeldPath: heldRequestPath(req, r), HeldRequestHash: hash,
 	}
 	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
 		// A racing identical request won the unique open-hold index: hand back its approval.
@@ -254,7 +255,7 @@ func (rt *Router) holdOrRelease(ctx context.Context, rec *store.APIToken, req ag
 		return agentBudgetVerdict{}, fmt.Errorf("api: hold agent action: %w", err)
 	}
 	rt.notifyApprovalRequested(ctx, a)
-	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", req.Method, req.Path, id))
+	rt.auditSystemEvent(ctx, "agent:"+rec.AgentName, "agent.action.held", fmt.Sprintf("%s %s held as %s", a.HeldMethod, a.HeldPath, id))
 	return agentBudgetVerdict{Held: &a}, nil
 }
 

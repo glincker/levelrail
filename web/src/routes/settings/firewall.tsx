@@ -26,6 +26,7 @@ import type {
 } from '../../types/firewallRule'
 import { DoctorCheckRow } from '@/components/DoctorCheckRow'
 import { HostFirewallCard } from '@/components/HostFirewallCard'
+import { ProtectionLine } from '@/components/reach/ProtectionLine'
 import { ExposureCard } from '@/components/exposure/ExposureCard'
 import { DataListRow } from '@/components/ui/data-list-row'
 import {
@@ -97,6 +98,7 @@ function FirewallPage() {
       description={t('firewallPage.description')}
       actions={<AddFirewallRuleDialog />}
     >
+      <ProtectionLine />
       <HostFirewallCard />
       <ExposureCard />
 

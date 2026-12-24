@@ -710,6 +710,18 @@ func (c *Client) NetworkAliases(ctx context.Context, name, containerID string) (
 	return resp.NetworkSettings.Networks[name].Aliases, nil
 }
 
+// ContainerNetworks returns every network containerID is on, with its aliases there.
+func (c *Client) ContainerNetworks(ctx context.Context, containerID string) ([]ContainerNetworkDetail, error) {
+	resp, err := c.cli.ContainerInspect(ctx, containerID)
+	if err != nil {
+		return nil, fmt.Errorf("docker: inspect container %q for its networks: %w", containerID, err)
+	}
+	if resp.NetworkSettings == nil {
+		return nil, nil
+	}
+	return networkDetails(resp.NetworkSettings.Networks), nil
+}
+
 func (c *Client) connectNetwork(ctx context.Context, name, containerID string, settings *dockernetwork.EndpointSettings) error {
 	inspect, err := c.cli.NetworkInspect(ctx, name, dockernetwork.InspectOptions{})
 	if err != nil {

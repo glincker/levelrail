@@ -31,7 +31,8 @@ Usage:
   levelrail-cli git export <app> --repo <owner/repo> [--path levelrail.yaml] [--drift-only] [flags]   write an app as levelrail.yaml
   levelrail-cli git pr open <owner/repo> --head <branch> --title <text> [--base <branch>] [--body <text>]
 
-Writes go to a branch, never the default branch. Flags for put and commit:
+Writes go to a branch, never the default branch. get, put, commit and pr open also take
+--provider gitlab|gitea|forgejo (default github) and --connection <id>. Flags for put and commit:
   --branch <name>   branch to write (default: a new one under the configured prefix)
   --base <name>     branch a new branch starts from (default: the default branch)
   --pr              open a pull request after the commit

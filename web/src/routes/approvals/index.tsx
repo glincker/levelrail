@@ -15,7 +15,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { DeployApprovalStatusBadge } from '@/components/deploy/DeployApprovalStatusBadge'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { isAgentHeld } from '../../lib/agentOperator'
+import { heldTarget, isAgentHeld } from '../../lib/agentOperator'
 import {
   Select,
   SelectContent,
@@ -71,6 +71,7 @@ function RequestedBy({
 }: Readonly<{ approval: DeployApprovalResource }>) {
   const { t } = useTranslation('agentIdentities')
   if (!isAgentHeld(approval)) return <>{approval.requested_by_name}</>
+  const { path, provider, connection } = heldTarget(approval)
   return (
     <span className="flex flex-col gap-0.5">
       <span className="flex items-center gap-1.5">
@@ -84,8 +85,18 @@ function RequestedBy({
         })}
       </span>
       <span className="font-mono text-xs text-muted-foreground">
-        {approval.held_method} {approval.held_path}
+        {approval.held_method} {path}
       </span>
+      {provider ? (
+        <span className="text-xs text-muted-foreground">
+          {connection === undefined
+            ? t('held.forge', { provider })
+            : t('held.forgeAccount', {
+                provider,
+                connection: connection ?? t('held.defaultAccount'),
+              })}
+        </span>
+      ) : null}
     </span>
   )
 }

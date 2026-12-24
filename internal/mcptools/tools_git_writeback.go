@@ -52,7 +52,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 		Name:        "git_file_get",
 		Description: "Read a file from a connected repository.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitFileGetInput) (*mcp.CallToolResult, apiclient.GitFile, error) {
-		f, err := client.GetGitFile(ctx, in.Owner, in.Repo, in.Ref, in.Path)
+		f, err := client.GetGitFile(ctx, apiclient.GitForge{}, in.Owner, in.Repo, in.Ref, in.Path)
 		if err != nil {
 			return nil, apiclient.GitFile{}, fmt.Errorf("read %s from %s/%s: %w", in.Path, in.Owner, in.Repo, err)
 		}
@@ -63,7 +63,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 		Name:        "git_file_put",
 		Description: "Commit one file to a branch as the bot, optionally with a pull request. Refuses secrets and the default branch; may be held for approval.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitFilePutInput) (*mcp.CallToolResult, apiclient.GitCommitResult, error) {
-		res, err := client.CommitGitChanges(ctx, in.Owner, in.Repo, apiclient.GitCommitRequest{
+		res, err := client.CommitGitChanges(ctx, apiclient.GitForge{}, in.Owner, in.Repo, apiclient.GitCommitRequest{
 			Base: in.Base, Branch: in.Branch, Message: in.Message, OpenPR: in.OpenPR,
 			Changes: []apiclient.GitChange{{Path: in.Path, Content: in.Content}},
 		})
@@ -77,7 +77,7 @@ func registerGitWritebackTools(server *mcp.Server, client *apiclient.Client) {
 		Name:        "git_pr_open",
 		Description: "Open a pull request from an existing branch.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in gitPROpenInput) (*mcp.CallToolResult, apiclient.GitPullRequest, error) {
-		pr, err := client.OpenGitPullRequest(ctx, in.Owner, in.Repo, apiclient.GitPullRequestRequest{Head: in.Head, Base: in.Base, Title: in.Title, Body: in.Body})
+		pr, err := client.OpenGitPullRequest(ctx, apiclient.GitForge{}, in.Owner, in.Repo, apiclient.GitPullRequestRequest{Head: in.Head, Base: in.Base, Title: in.Title, Body: in.Body})
 		if err != nil {
 			return nil, apiclient.GitPullRequest{}, fmt.Errorf("open pull request in %s/%s: %w", in.Owner, in.Repo, err)
 		}

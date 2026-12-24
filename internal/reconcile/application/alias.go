@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -28,6 +29,10 @@ const aliasRestoreRequeue = time.Second
 // reasonNameRestoreFailed is a rollback target that could not get its network names back.
 const reasonNameRestoreFailed = "NameRestoreFailed"
 
+// errNamesUnread means nobody could tell which names a container has, unlike a
+// restore that was needed and failed.
+var errNamesUnread = errors.New("network names could not be read")
+
 // ServiceAlias is the name sibling containers on desired's per-app network
 // reach it by.
 func ServiceAlias(desired *store.DesiredService) string { return serviceAlias(desired) }
@@ -36,19 +41,125 @@ func ServiceAlias(desired *store.DesiredService) string { return serviceAlias(de
 // its service names. A rollback gives them back, which reconnects cs and moves
 // its published port, so traffic should not reach cs before that.
 func NameWithheld(ctx context.Context, rt any, appID string, cs docker.ContainerState) (bool, error) {
-	aliaser, ok := rt.(docker.NetworkAliasRuntime)
-	if !ok || appID == "" {
+	if appID == "" {
 		return false, nil
 	}
+	aliaser, ok := networkAliaser(rt)
+	if !ok {
+		return withheldByInspect(ctx, rt, appID, cs)
+	}
+	cs, err := withNetworks(ctx, aliaser, cs)
+	if err != nil {
+		return false, err
+	}
+	return nameWithheld(ctx, aliaser, appID, cs)
+}
+
+// nameWithheld is NameWithheld for a container whose networks are known.
+func nameWithheld(ctx context.Context, aliaser docker.NetworkAliasRuntime, appID string, cs docker.ContainerState) (bool, error) {
 	i := slices.IndexFunc(cs.Networks, func(n docker.ContainerNetwork) bool { return strings.HasSuffix(n.Name, appNetworkInfix+appID) })
 	if i < 0 {
 		return false, nil
 	}
 	aliases, err := aliaser.NetworkAliases(ctx, cs.Networks[i].Name, cs.ID)
 	if err != nil {
-		return false, fmt.Errorf("read aliases of %q: %w", cs.Name, err)
+		return false, fmt.Errorf("%w: aliases of %q: %w", errNamesUnread, cs.Name, err)
 	}
 	return slices.Contains(aliases, heldReleaseAlias), nil
+}
+
+// withheldByInspect is NameWithheld for a node whose agent can no longer read or
+// set aliases, such as one downgraded while it held a release.
+func withheldByInspect(ctx context.Context, rt any, appID string, cs docker.ContainerState) (bool, error) {
+	inspector, ok := rt.(docker.ContainerDetailInspector)
+	owner := cs.Labels[appspec.InstanceLabelKey]
+	if !ok || owner == "" {
+		return false, nil
+	}
+	details, err := inspector.InspectContainerDetails(ctx, docker.DetailQuery{
+		NamePrefix: cs.Name, LabelKey: appspec.InstanceLabelKey, LabelValue: owner, IDs: []string{cs.ID}, SkipImageDigests: true,
+	})
+	if errors.Is(err, docker.ErrDetailUnsupported) {
+		return false, nil
+	}
+	i := slices.IndexFunc(details, func(d docker.ContainerDetail) bool { return d.ID == cs.ID })
+	if i < 0 {
+		if err == nil {
+			err = errors.New("the node did not report the container")
+		}
+		return false, fmt.Errorf("%w: inspect %q: %w", errNamesUnread, cs.Name, err)
+	}
+	return slices.ContainsFunc(details[i].Networks, func(n docker.ContainerNetworkDetail) bool {
+		return strings.HasSuffix(n.Name, appNetworkInfix+appID) && slices.Contains(n.Aliases, heldReleaseAlias)
+	}), nil
+}
+
+// networkAliaser returns rt's alias support, false for a runtime or an older agent without it.
+func networkAliaser(rt any) (docker.NetworkAliasRuntime, bool) {
+	if a, ok := rt.(docker.NetworkAliasRuntime); ok {
+		return a, true
+	}
+	if n, ok := rt.(docker.NodeNetworkAliasRuntime); ok && n.NodeNetworkAliasesSupported() {
+		return &nodeAliaser{rt: n, read: make(map[string][]docker.ContainerNetworkDetail)}, true
+	}
+	return nil, false
+}
+
+// nodeAliaser is one operation's view of a remote node. It keeps what it read,
+// so the networks and the aliases of a container cost one call to the agent.
+type nodeAliaser struct {
+	rt   docker.NodeNetworkAliasRuntime
+	read map[string][]docker.ContainerNetworkDetail
+}
+
+func (n *nodeAliaser) networks(ctx context.Context, containerID string) ([]docker.ContainerNetworkDetail, error) {
+	if got, ok := n.read[containerID]; ok {
+		return got, nil
+	}
+	got, err := n.rt.NodeContainerNetworks(ctx, containerID)
+	if err != nil {
+		return nil, err
+	}
+	n.read[containerID] = got
+	return got, nil
+}
+
+// NetworkAliases implements docker.NetworkAliasRuntime.
+func (n *nodeAliaser) NetworkAliases(ctx context.Context, network, containerID string) ([]string, error) {
+	networks, err := n.networks(ctx, containerID)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range networks {
+		if d.Name == network {
+			return d.Aliases, nil
+		}
+	}
+	return nil, nil
+}
+
+// NetworkConnectAliased implements docker.NetworkAliasRuntime.
+func (n *nodeAliaser) NetworkConnectAliased(ctx context.Context, network, containerID string, aliases []string) error {
+	delete(n.read, containerID)
+	return n.rt.NodeNetworkConnectAliased(ctx, network, containerID, aliases)
+}
+
+// withNetworks fills in the networks a remote node leaves out of cs. Without them
+// every container there would look like it lost its app network.
+func withNetworks(ctx context.Context, aliaser docker.NetworkAliasRuntime, cs docker.ContainerState) (docker.ContainerState, error) {
+	n, ok := aliaser.(*nodeAliaser)
+	if !ok {
+		return cs, nil
+	}
+	networks, err := n.networks(ctx, cs.ID)
+	if err != nil {
+		return cs, fmt.Errorf("%w: networks of %q: %w", errNamesUnread, cs.Name, err)
+	}
+	cs.Networks = make([]docker.ContainerNetwork, 0, len(networks))
+	for _, d := range networks {
+		cs.Networks = append(cs.Networks, docker.ContainerNetwork{Name: d.Name, IPAddress: d.IP})
+	}
+	return cs, nil
 }
 
 // withholdNames takes the service names away from every running stale container
@@ -56,7 +167,7 @@ func NameWithheld(ctx context.Context, rt any, appID string, cs docker.Container
 // cannot edit an endpoint's aliases, so the container is reconnected, which moves
 // its published port: until settled, ingress may still dial it and it is left alone.
 func (c *Controller) withholdNames(ctx context.Context, all, due []docker.ContainerState, targets []string, desired *store.DesiredService, settled bool) error {
-	aliaser, ok := c.runtime.(docker.NetworkAliasRuntime)
+	aliaser, ok := networkAliaser(c.runtime)
 	if !ok || desired == nil || desired.AppID == "" {
 		return nil
 	}
@@ -68,6 +179,11 @@ func (c *Controller) withholdNames(ctx context.Context, all, due []docker.Contai
 	var errs []error
 	for _, cs := range c.filterStale(all, targets) {
 		if !cs.Running || leaving[cs.ID] {
+			continue
+		}
+		cs, err := withNetworks(ctx, aliaser, cs)
+		if err != nil {
+			errs = append(errs, err)
 			continue
 		}
 		if onNetwork(cs, network) {
@@ -93,16 +209,73 @@ func (c *Controller) withholdNames(ctx context.Context, all, due []docker.Contai
 	return errors.Join(errs...)
 }
 
+// settleNames makes sure target answers to its service names before it serves. It
+// returns the state to go on with, nil when the container has to be created again.
+func (c *Controller) settleNames(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService) (*docker.ContainerState, replicaOutcome, error) {
+	serving := c.drain.isServing(c.serviceName, releaseOf(target))
+	if _, ok := networkAliaser(c.runtime); !ok {
+		if serving {
+			return state, replicaOutcome{}, nil
+		}
+		return c.recreateWithheld(ctx, target, state, desired)
+	}
+	restored, err := c.restoreNames(ctx, *state, desired)
+	if serving && errors.Is(err, errNamesUnread) {
+		// Not evaluated, not failed: the serving release keeps its names, and the next pass asks again.
+		slog.Warn("reconcile: network names of the serving release not checked", slog.String("service", c.serviceName), slog.String("container", target), slog.String("error", err.Error()))
+		return state, replicaOutcome{}, nil
+	}
+	if err != nil {
+		return nil, replicaOutcome{reason: reasonNameRestoreFailed}, fmt.Errorf("restore network names of %q: %w", target, err)
+	}
+	if !restored {
+		return state, replicaOutcome{}, nil
+	}
+	c.namesRequeue.Store(true)
+	// The reconnect gave it a new published port.
+	if state, err = c.runtime.InspectByName(ctx, target); err != nil {
+		return nil, replicaOutcome{reason: "InspectFailed"}, fmt.Errorf("re-inspect %q after reconnecting it: %w", target, err)
+	}
+	return state, replicaOutcome{}, nil
+}
+
+// recreateWithheld removes a rollback target whose names were withheld on a node
+// that can no longer give them back; a new container is created with them.
+func (c *Controller) recreateWithheld(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService) (*docker.ContainerState, replicaOutcome, error) {
+	failed := replicaOutcome{reason: reasonNameRestoreFailed}
+	withheld, err := NameWithheld(ctx, c.runtime, desired.AppID, *state)
+	if err != nil {
+		return nil, failed, fmt.Errorf("restore network names of %q: %w", target, err)
+	}
+	if !withheld {
+		return state, replicaOutcome{}, nil
+	}
+	if !c.imageLocal(ctx, desired.Image) {
+		return nil, failed, fmt.Errorf("restore network names of %q: the node's agent cannot set them and image %q is gone, so the container was kept", target, desired.Image)
+	}
+	if state.Running {
+		_ = c.stopContainer(ctx, state.ID)
+	}
+	if err := c.removeContainer(ctx, state.ID); err != nil {
+		return nil, failed, fmt.Errorf("remove %q to give it its network names back: %w", target, err)
+	}
+	return nil, replicaOutcome{}, nil
+}
+
 // restoreNames gives a held release its service names back before it serves
 // again, and reports whether it had to reconnect the container.
 func (c *Controller) restoreNames(ctx context.Context, cs docker.ContainerState, desired *store.DesiredService) (bool, error) {
-	aliaser, ok := c.runtime.(docker.NetworkAliasRuntime)
+	aliaser, ok := networkAliaser(c.runtime)
 	if !ok || desired.AppID == "" {
 		return false, nil
 	}
+	cs, err := withNetworks(ctx, aliaser, cs)
+	if err != nil {
+		return false, err
+	}
 	network := NetworkName(c.networkPrefix, desired.AppID)
 	if onNetwork(cs, network) {
-		withheld, err := NameWithheld(ctx, c.runtime, desired.AppID, cs)
+		withheld, err := nameWithheld(ctx, aliaser, desired.AppID, cs)
 		if err != nil || !withheld {
 			return false, err
 		}
@@ -130,7 +303,7 @@ func (c *Controller) coverNotReady(ctx context.Context, targets []string, desire
 // restoreFallbackNames gives the newest running previous release, the one
 // ingress falls back to, its names back. It is a no-op while they are in place.
 func (c *Controller) restoreFallbackNames(ctx context.Context, targets []string, desired *store.DesiredService) {
-	if _, ok := c.runtime.(docker.NetworkAliasRuntime); !ok || desired.AppID == "" || len(targets) == 0 || desired.Suspended || desired.RunsToCompletion() {
+	if _, ok := networkAliaser(c.runtime); !ok || desired.AppID == "" || len(targets) == 0 || desired.Suspended || desired.RunsToCompletion() {
 		return
 	}
 	all, err := c.listPrefix(ctx, c.serviceName+"-")

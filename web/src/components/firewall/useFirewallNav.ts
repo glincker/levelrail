@@ -1,9 +1,17 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import type { FwField, FwRange } from '../../queries/firewallEdge'
+import type {
+  FwField,
+  FwRange,
+  FwSelection,
+  FwSource,
+} from '../../queries/firewallEdge'
+import { parseSource } from './trafficScope'
 import type { RuleSeed } from './useFirewallActions'
 
 export interface FirewallSearch {
   scope?: string
+  app?: string
+  source?: FwSource
   range?: FwRange
 }
 
@@ -33,7 +41,12 @@ export function validateFirewallSearch(
       ? search.scope
       : undefined
   const range = RANGES.find((r) => r === search.range)
-  return { scope, range }
+  const app =
+    !scope && typeof search.app === 'string' && search.app !== ''
+      ? search.app
+      : undefined
+  const source = scope || app ? undefined : parseSource(search.source)
+  return { scope, app, source, range }
 }
 
 export function validateRuleSearch(
@@ -57,11 +70,28 @@ export function useFirewallNav() {
   const search: RuleSearch = useSearch({ strict: false })
   const scope = search.scope ?? ''
   const range: FwRange = search.range ?? '1h'
+  const selection: FwSelection = scope
+    ? { scope }
+    : search.app
+      ? { app: search.app }
+      : { source: search.source ?? 'apps' }
   const keep = { scope: scope || undefined, range }
 
   return {
     scope,
     range,
+    selection,
+    setSelection: (next: FwSelection) =>
+      void navigate({
+        to: '.',
+        search: (prev: FirewallSearch) => ({
+          ...prev,
+          scope: next.scope,
+          app: next.app,
+          source: next.source === 'apps' ? undefined : next.source,
+        }),
+        replace: true,
+      }),
     seed:
       search.field && search.value
         ? ({ field: search.field, value: search.value } satisfies RuleSeed)

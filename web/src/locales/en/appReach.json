@@ -1,0 +1,126 @@
+{
+  "title": "Who can reach this app",
+  "description": "Every domain and published port, and who gets through.",
+  "presets": "Change who can reach this app",
+  "loadError": "Could not read who can reach this app.",
+  "retry": "Try again",
+  "applied": "Access changed.",
+  "undo": "Undo",
+  "undone": "The earlier access is back.",
+  "reach": {
+    "nobody": "Nobody",
+    "machine": "This machine only",
+    "local": "Local network",
+    "addresses": "Listed addresses",
+    "internet": "Internet",
+    "unknown": "Not known"
+  },
+  "summary": {
+    "none": "No domain and no published port, so nothing outside reaches it.",
+    "localInstance": "This is a local instance. Only this machine can open the app.",
+    "behindNat": "Open to everyone your router, cloud or tunnel lets through to this server.",
+    "nobody": "A firewall rule blocks everyone.",
+    "machine": "Only this machine can open the app.",
+    "local": "Only your local network can open the app.",
+    "addresses": "Only the addresses you listed can open the app.",
+    "internet": "Anyone on the internet can open the app.",
+    "unknown": "Some port rules could not be read, so treat the app as open."
+  },
+  "preset": {
+    "public": {
+      "title": "Public",
+      "help": "Everyone can open the app. Removes the address limit and the sign-in."
+    },
+    "local": {
+      "title": "Local network only",
+      "help": "Only visitors with a private network address can open the app's domains."
+    },
+    "addresses": {
+      "title": "Only these addresses",
+      "help": "Only the addresses and ranges you list can open the app's domains."
+    },
+    "login": {
+      "title": "Login required",
+      "help": "Everyone signs in before the app's domains open."
+    }
+  },
+  "row": {
+    "port": "Port {{port}}/{{protocol}}",
+    "skips": "Skips the web firewall and the sign-in",
+    "signIn": "Sign-in",
+    "automatic": "Automatic address",
+    "wildcard": "Wildcard, cannot be limited by address",
+    "customRules": "A custom rule also lets some requests in",
+    "openPaths": "Open to everyone: {{paths}}",
+    "otherAllowed_one": "{{count}} more address from a rule for every domain",
+    "otherAllowed_other": "{{count}} more addresses from rules for every domain"
+  },
+  "dialog": {
+    "addresses": "Addresses to let in",
+    "moreAddresses": "More addresses to let in",
+    "addressesHelp": "One IP address or range per line.",
+    "openPaths": "Paths that stay open for everyone",
+    "openPathsHelp": "For webhooks from outside services, such as /webhooks/*. One per line.",
+    "keepMe": "Always let my own address in",
+    "preview": "Preview changes",
+    "loading": "Checking what would change",
+    "apply": "Apply",
+    "applying": "Applying",
+    "cancel": "Cancel",
+    "after": "After this change",
+    "unchanged": "The app is already set up this way.",
+    "rules": "Firewall rules: {{added}} added, {{removed}} removed.",
+    "signInOn": "Sign-in is turned on.",
+    "signInOff": "Sign-in is turned off.",
+    "callerAdded": "Your address {{address}} is added so you keep access."
+  },
+  "blocked": {
+    "no_domain": "Add a domain first. Presets protect domains.",
+    "local_instance": "This is a local instance. Its domains already open on this machine only.",
+    "proxy_hides_addresses": "A proxy in front hides visitor addresses. List it as a trusted proxy first.",
+    "docker_hides_addresses": "This server runs in a container on a Docker engine that hides visitor addresses, so everyone would look local.",
+    "visitors_look_local": "You or recent visitors arrive through a tunnel or proxy on this server, so addresses do not tell visitors apart. List it as a trusted proxy, or open the dashboard from another machine.",
+    "dashboard_domain": "One of these domains also serves the dashboard.",
+    "wildcard_only": "A wildcard domain cannot be limited by address.",
+    "no_addresses": "Add at least one address.",
+    "self_lockout": "Your own address is not on the list and you would lose access.",
+    "rule_limit": "This would exceed the firewall rule limit.",
+    "sign_in_unavailable": "Set the platform primary domain first. The sign-in page is served from it.",
+    "sign_in_inherited": "The sign-in comes from the parent app. Change it there."
+  },
+  "warn": {
+    "ports_skip_firewall": "The published ports above stay reachable. Close them under Port and exposure.",
+    "wildcard_not_covered": "Wildcard domains are not covered.",
+    "earlier_rule_allows": "A firewall rule placed earlier still lets other visitors in.",
+    "earlier_rule_blocks": "A firewall rule placed earlier blocks everyone.",
+    "webhooks_blocked": "Webhooks from outside services stop unless you keep their path open.",
+    "sign_in_blocks_webhooks": "Webhooks and API clients cannot sign in, so their calls stop.",
+    "caller_unknown": "Your visitor address is not known here. Check that you are on the list.",
+    "check_proxy_addresses": "If a router or another proxy rewrites addresses, outside visitors can look local.",
+    "ipv6_looks_public": "Home devices that connect over IPv6 use a public address and are blocked.",
+    "deploy_urls_not_covered": "Separate URLs of kept deploys are not covered."
+  },
+  "protection": {
+    "webOn_one": "The web firewall checks every request to your domains, with {{count}} rule on.",
+    "webOn_other": "The web firewall checks every request to your domains, with {{count}} rules on.",
+    "webIdle": "The web firewall is running, but no rule, bot or ban protection is on.",
+    "hostContainer": "This server runs in a container, so the host's own firewall cannot be read from here.",
+    "hostMac": "The macOS firewall is not read or changed here.",
+    "hostWindows": "The Windows firewall is not read or changed here.",
+    "hostOther": "The host firewall is only managed on Linux.",
+    "hostOff": "No host firewall is filtering traffic.",
+    "hostUfw": "The host firewall (ufw) is on. Docker published ports can pass around it.",
+    "hostForeign": "The host firewall ({{backend}}) is on and managed outside this dashboard.",
+    "managedVm": "Apps run in a managed VM that forwards only the dashboard and web ports to this machine.",
+    "localInstance": "Domains listen on this machine only, so every visitor shows as a loopback address.",
+    "clients": {
+      "real": "Rules see the address that connects to this server. If a router or proxy rewrites it, visitors look local.",
+      "loopback": "Domains listen on this machine only.",
+      "trusted_proxy": "Visitor addresses come from your trusted proxy.",
+      "proxy_hidden": "A proxy in front hides visitor addresses until you list it as trusted, so address rules cannot tell visitors apart.",
+      "docker_hidden": "The Docker engine here hides visitor addresses, so address rules cannot tell visitors apart."
+    },
+    "openPorts_one": "{{count}} app port skips the web firewall.",
+    "openPorts_other": "{{count}} app ports skip the web firewall."
+  }
+}

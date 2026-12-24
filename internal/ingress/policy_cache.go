@@ -14,6 +14,7 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 
+	"github.com/glincker/levelrail/internal/edgefw"
 	"github.com/glincker/levelrail/internal/trafficpolicy"
 )
 
@@ -244,6 +245,7 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 	host := requestHost(r)
 	if reason := bypassReason(r, rule); reason != "" {
 		m.store.record(host, cacheBypass)
+		markCacheOutcome(r, edgefw.CacheBypass)
 		m.store.recordReasons(host, reason)
 		w.Header().Set(CacheStatusHeader, cacheBypass)
 		return next.ServeHTTP(w, r)
@@ -274,6 +276,7 @@ func (m *cacheModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next cad
 		defer m.store.endRefresh(key)
 	}
 	m.store.record(host, cacheMiss)
+	markCacheOutcome(r, edgefw.CacheMiss)
 
 	now := m.store.now()
 	var old *cacheEntry
@@ -346,6 +349,11 @@ func clearHeader(h http.Header) {
 
 func (m *cacheModule) serveCached(w http.ResponseWriter, r *http.Request, host string, e *cacheEntry, outcome string) {
 	m.store.record(host, outcome)
+	if outcome == cacheStale {
+		markCacheOutcome(r, edgefw.CacheStale)
+	} else {
+		markCacheOutcome(r, edgefw.CacheHit)
+	}
 	n := serveEntry(w, r, e, outcome, m.store.now())
 	m.store.recordBytes(host, true, n)
 }

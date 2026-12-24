@@ -91,7 +91,11 @@ func TestAppIaCGitExportHoldsAgentToken(t *testing.T) {
 	if len(prov.commits) != 0 || len(prov.prs) != 0 {
 		t.Fatalf("held export reached the provider: commits=%d prs=%d", len(prov.commits), len(prov.prs))
 	}
-	if n := len(heldApprovals(t, db)); n != 1 {
-		t.Fatalf("held approvals = %d, want 1", n)
+	held := heldApprovals(t, db)
+	if len(held) != 1 {
+		t.Fatalf("held approvals = %d, want 1", len(held))
+	}
+	if want := "/api/v1/apps/web/iac/export?provider=github"; held[0].HeldPath != want {
+		t.Fatalf("held path = %q, want %q", held[0].HeldPath, want)
 	}
 }

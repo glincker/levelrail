@@ -473,6 +473,10 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// Exposure: port, direct host port and its tagged firewall rule. The write
 	// opens a host port, so it is AbilityWriteSensitive like firewall rules.
 	mux.HandleFunc("GET /api/v1/apps/{name}/urls", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppURLs))
+	// Who can reach an app over its domains and published ports, read from the live rules and bindings.
+	mux.HandleFunc("GET /api/v1/apps/{name}/reach", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppReach))
+	// Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/reach/plan", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePlanAppReach))
 	mux.HandleFunc("GET /api/v1/apps/{name}/exposure", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAppExposure))
 	mux.HandleFunc("POST /api/v1/apps/{name}/exposure/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePreviewAppExposure))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/exposure", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetAppExposure))

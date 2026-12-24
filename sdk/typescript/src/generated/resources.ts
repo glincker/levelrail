@@ -531,6 +531,8 @@ export function createResources(op: Bind) {
       deployCompose: op("handleDeployCompose"),
       /** Deploy Compose Source Requires `deploy`. POST /api/v1/apps/{name}/compose-source/deploy */
       deployComposeSource: op("handleDeployComposeSource"),
+      /** Deploys a compose project sent as a multipart zip or gzip tar, building its build: services. Requires `deploy`. POST /api/v1/apps/{name}/compose/upload */
+      deployComposeUpload: op("handleDeployComposeUpload"),
       /** Multi-service fan-out (handleDeploySpec's own doc comment, apps_multi.go): one app.yaml's services: map, bu... Requires `deploy`. POST /api/v1/apps/{name}/deploy-spec */
       deploySpec: op("handleDeploySpec"),
       /** Removes the provider; no credential was copied to the app. Requires `root`. DELETE /api/v1/apps/{name}/email */
@@ -671,6 +673,8 @@ export function createResources(op: Bind) {
       getAppProcesses: op("handleGetAppProcesses"),
       /** Get App Protection Requires `read`. GET /api/v1/apps/{name}/protection */
       getAppProtection: op("handleGetAppProtection"),
+      /** Who can reach an app over its domains and published ports, read from the live rules and bindings. Requires `read`. GET /api/v1/apps/{name}/reach */
+      getAppReach: op("handleGetAppReach"),
       /** Get App Restart Schedule Requires `read`. GET /api/v1/apps/{name}/restart-schedule */
       getAppRestartSchedule: op("handleGetAppRestartSchedule"),
       /** Scheduled deploys (app_schedule.go): a per-app cron schedule that redeploys the latest commit on a branch,... Requires `read`. GET /api/v1/apps/{name}/schedule */
@@ -1129,6 +1133,8 @@ export function createResources(op: Bind) {
       pinVolumeBackup: op("handlePinVolumeBackup"),
       /** Handles GET .../pipelines/{pname}/insights. Requires `read`. GET /api/v1/apps/{name}/pipelines/{pname}/insights */
       pipelineInsights: op("handlePipelineInsights"),
+      /** Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing. Requires `read`. GET /api/v1/apps/{name}/reach/plan */
+      planAppReach: op("handlePlanAppReach"),
       /** Preflight checks (preflight.go): read-only probes of an existing app's stored config (AbilityRead, resource... Requires `read`. POST /api/v1/apps/{name}/preflight */
       preflightApp: op("handlePreflightApp"),
       /** Preview App Exposure Requires `read`. POST /api/v1/apps/{name}/exposure/preview */

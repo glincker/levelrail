@@ -254,12 +254,7 @@ func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.In
 			in.GitConnected = true
 		}
 	}
-	if apps, err := rt.apps.ListDesiredServices(ctx); err != nil {
-		rt.logger.Warn("api: setup guide: list apps failed", slog.String("error", err.Error()))
-		in.Unavailable[setupguide.StepFirstApp] = true
-	} else {
-		in.Apps = len(apps)
-	}
+	rt.collectSetupGuideApps(ctx, in)
 	if rt.nodes != nil {
 		if nodes, err := rt.nodes.ListNodes(ctx); err != nil {
 			rt.logger.Warn("api: setup guide: list nodes failed", slog.String("error", err.Error()))
@@ -277,6 +272,22 @@ func (rt *Router) collectSetupGuideSource(ctx context.Context, in *setupguide.In
 		in.Unavailable[setupguide.StepFirstDatabase] = true
 	} else {
 		in.Databases = len(dbs)
+	}
+}
+
+// collectSetupGuideApps counts containers and static sites, since either is a first deploy.
+func (rt *Router) collectSetupGuideApps(ctx context.Context, in *setupguide.Input) {
+	apps, appsErr := rt.apps.ListDesiredServices(ctx)
+	if appsErr != nil {
+		rt.logger.Warn("api: setup guide: list apps failed", slog.String("error", appsErr.Error()))
+	}
+	sites, sitesErr := rt.staticSites.ListStaticSites(ctx)
+	if sitesErr != nil {
+		rt.logger.Warn("api: setup guide: list static sites failed", slog.String("error", sitesErr.Error()))
+	}
+	in.Apps = len(apps) + len(sites)
+	if in.Apps == 0 && (appsErr != nil || sitesErr != nil) {
+		in.Unavailable[setupguide.StepFirstApp] = true
 	}
 }
 

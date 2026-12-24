@@ -183,10 +183,27 @@ export function draftFromRule(r: FwRuleInput): RuleDraft {
   }
 }
 
+const APP_SCOPE = 'app:'
+
+export function appScope(app: string): string {
+  return APP_SCOPE + app
+}
+
+/** The app an "app:NAME" scope names, or null for a host or an empty scope. */
+export function scopedApp(scope?: string): string | null {
+  return scope?.startsWith(APP_SCOPE) ? scope.slice(APP_SCOPE.length) : null
+}
+
+/** Only actions that stop a request have something to try first. */
+export function canTry(action: string): boolean {
+  return action === 'deny' || action === 'challenge' || action === 'rate_limit'
+}
+
 export function ruleFromDraft(
   d: RuleDraft,
   scope: string,
   enabled: boolean,
+  dryRun = false,
 ): FwRuleInput {
   const rule: FwRuleInput = {
     name: d.name.trim(),
@@ -206,6 +223,7 @@ export function ruleFromDraft(
     rule.rate_count = Number(d.params.rate_count)
     rule.rate_window_seconds = Number(d.params.rate_window_seconds)
   }
+  if (dryRun && canTry(d.action)) rule.dry_run = true
   return rule
 }
 
@@ -213,8 +231,9 @@ export function ruleJson(
   d: RuleDraft,
   scope: string,
   enabled: boolean,
+  dryRun = false,
 ): string {
-  return JSON.stringify(ruleFromDraft(d, scope, enabled), null, 2)
+  return JSON.stringify(ruleFromDraft(d, scope, enabled, dryRun), null, 2)
 }
 
 export function conditionText(c: FwCondition): string {
@@ -264,6 +283,7 @@ export function toRuleInput(r: FwRule): FwRuleInput {
     action: r.action,
     rate_count: r.rate_count,
     rate_window_seconds: r.rate_window_seconds,
+    dry_run: r.dry_run,
   }
 }
 

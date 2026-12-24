@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"errors"
 	"testing"
 )
@@ -33,7 +34,7 @@ func TestExtractRefusesEscapingEntries(t *testing.T) {
 	}
 	for _, h := range cases {
 		dest := t.TempDir()
-		_, err := Extract(tgz(t, h, "x"), dest, Limits{})
+		_, err := Extract(context.Background(), tgz(t, h, "x"), dest, Limits{})
 		if !errors.Is(err, ErrUnsafeArchive) {
 			t.Errorf("%q: want ErrUnsafeArchive, got %v", h.Name, err)
 		}

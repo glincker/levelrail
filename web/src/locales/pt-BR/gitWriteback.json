@@ -4,7 +4,8 @@
   "repo": {
     "label": "Repositório",
     "change": "Alterar",
-    "pick": "Escolha um repositório"
+    "pick": "Escolha um repositório",
+    "host": "Servidor Git"
   },
   "tree": {
     "title": "Arquivos",
@@ -53,7 +54,9 @@
     "body": "Commits e pull requests precisam da permissão de escrita em conteúdo e em pull requests. Aceite a atualização de permissões no GitHub e tente novamente.",
     "settings": "Abrir configurações da GitHub App",
     "docs": "Ler o guia",
-    "deployKey": "Uma deploy key com permissão de escrita também funciona no lugar do App."
+    "deployKey": "Uma deploy key com permissão de escrita também funciona no lugar do App.",
+    "connectionTitle": "A conta conectada não pode gravar",
+    "connections": "Abrir conexões Git"
   },
   "refused": {
     "title": "Commit recusado",

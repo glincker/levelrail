@@ -538,3 +538,38 @@ func TestExecute_WatchEvents_RelaysUntilContextCancelled(t *testing.T) {
 	default:
 	}
 }
+
+// aliasExecRuntime adds the optional alias support docker.Client has.
+type aliasExecRuntime struct {
+	*execRuntime
+	networks map[string][]docker.ContainerNetworkDetail
+	aliases  []string
+}
+
+func (f *aliasExecRuntime) ContainerNetworks(_ context.Context, id string) ([]docker.ContainerNetworkDetail, error) {
+	return f.networks[id], nil
+}
+
+func (f *aliasExecRuntime) NetworkAliases(context.Context, string, string) ([]string, error) {
+	return nil, errors.New("unused")
+}
+
+func (f *aliasExecRuntime) NetworkConnectAliased(_ context.Context, network, id string, aliases []string) error {
+	f.networkConnectArgs, f.aliases = [2]string{network, id}, aliases
+	return nil
+}
+
+func TestExecute_NetworkAliasesUnsupportedRuntime(t *testing.T) {
+	rt := newExecRuntime()
+	for _, req := range []*agentpb.AgentRequest{
+		{Op: &agentpb.AgentRequest_ContainerNetworks{ContainerNetworks: &agentpb.ContainerNetworksRequest{ContainerId: "c1"}}},
+		{Op: &agentpb.AgentRequest_NetworkConnect{NetworkConnect: &agentpb.NetworkConnectRequest{Network: "n", ContainerId: "c1", Aliases: []string{"web"}}}},
+	} {
+		if resp := Execute(context.Background(), rt, req, nil); resp.GetError() != ErrNetworkAliasesUnsupported.Error() {
+			t.Errorf("%T: error = %q, want unsupported", req.GetOp(), resp.GetError())
+		}
+	}
+	if rt.networkConnectArgs != [2]string{} {
+		t.Errorf("connected %v without the aliases it was asked for", rt.networkConnectArgs)
+	}
+}

@@ -44,12 +44,16 @@ func (c githubWritebackConnector) connect(ctx context.Context, owner, repo strin
 	return &gitwriteback.GitHub{HTTP: client.HTTP, API: client.APIBaseURL(instanceURL)}, tok, nil
 }
 
-func (rt *Router) connectWriteback(ctx context.Context, owner, repo string, write bool) (gitwriteback.Provider, string, error) {
-	var c gitWritebackConnector = githubWritebackConnector{rt: rt}
+// writebackConnector is the GitHub App connector; tests replace it.
+func (rt *Router) writebackConnector() gitWritebackConnector {
 	if rt.gitWriteback != nil {
-		c = rt.gitWriteback
+		return rt.gitWriteback
 	}
-	prov, tok, err := c.connect(ctx, owner, repo, write)
+	return githubWritebackConnector{rt: rt}
+}
+
+func (rt *Router) connectWriteback(ctx context.Context, owner, repo string, write bool) (gitwriteback.Provider, string, error) {
+	prov, tok, err := rt.writebackConnector().connect(ctx, owner, repo, write)
 	if err != nil && appUnavailable(err) {
 		if ssh, ok := rt.sshWritebackProvider(ctx, owner, repo); ok {
 			return ssh, "", nil
@@ -61,16 +65,20 @@ func (rt *Router) connectWriteback(ctx context.Context, owner, repo string, writ
 // writebackError maps a connector or provider failure to a response.
 func (rt *Router) writebackError(w http.ResponseWriter, logMsg string, err error) {
 	switch {
+	case errors.Is(err, errGitConnNone), errors.Is(err, store.ErrGitConnectionNotFound), errors.Is(err, errGitConnNotAuthorized):
+		rt.writeGitConnTokenError(w, logMsg, err)
 	case errors.Is(err, gitwriteback.ErrNotFound):
 		writeError(w, http.StatusNotFound, "not found in the repository")
 	case errors.Is(err, gitwriteback.ErrNeedsWriteApp):
-		writeError(w, http.StatusConflict, "the GitHub App or access token needs contents and pull request write access: accept the permission update on GitHub, or connect a token that has it")
+		writeError(w, http.StatusConflict, "the GitHub App, access token or connected account lacks write access: accept the permission update on GitHub, or reconnect with a token that can write")
 	case errors.Is(err, gitwriteback.ErrPullRequestUnsupported):
 		writeError(w, http.StatusNotImplemented, "a deploy key can push a branch but cannot open a pull request: open it on the git host")
 	case errors.Is(err, errGitHubAppNotConnected), errors.Is(err, errGitHubAppNotInstalled):
 		rt.writeGitHubAppTokenError(w, logMsg, err)
 	default:
-		rt.internalError(w, logMsg, err)
+		if !rt.writeGitConnError(w, err) {
+			rt.internalError(w, logMsg, err)
+		}
 	}
 }
 
@@ -94,18 +102,21 @@ func writebackRepo(r *http.Request) gitwriteback.Repo {
 
 // handleGitFileGet reads one file of a connected repository at a branch, tag or commit.
 func (rt *Router) handleGitFileGet(w http.ResponseWriter, r *http.Request) {
-	repo := writebackRepo(r)
+	forge, repo, ok := writebackTarget(w, r)
+	if !ok {
+		return
+	}
 	p := r.URL.Query().Get("path")
 	if p == "" {
 		writeError(w, http.StatusBadRequest, "path is required")
 		return
 	}
-	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, false)
+	cred, err := rt.connectForge(r.Context(), forge, repo, false)
 	if err != nil {
 		rt.writebackError(w, "api: git file: connect failed", err)
 		return
 	}
-	f, err := prov.GetFile(r.Context(), tok, repo, r.URL.Query().Get("ref"), p)
+	f, err := cred.prov.GetFile(r.Context(), cred.tok, repo, r.URL.Query().Get("ref"), p)
 	if err != nil {
 		rt.writebackError(w, "api: git file: read failed", err)
 		return
@@ -123,13 +134,16 @@ func (rt *Router) handleGitAuthor(w http.ResponseWriter, r *http.Request) {
 
 // handleGitTree lists the entries of one directory of a connected repository.
 func (rt *Router) handleGitTree(w http.ResponseWriter, r *http.Request) {
-	repo := writebackRepo(r)
-	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, false)
+	forge, repo, ok := writebackTarget(w, r)
+	if !ok {
+		return
+	}
+	cred, err := rt.connectForge(r.Context(), forge, repo, false)
 	if err != nil {
 		rt.writebackError(w, "api: git tree: connect failed", err)
 		return
 	}
-	entries, err := prov.ListDir(r.Context(), tok, repo, r.URL.Query().Get("ref"), r.URL.Query().Get("path"))
+	entries, err := cred.prov.ListDir(r.Context(), cred.tok, repo, r.URL.Query().Get("ref"), r.URL.Query().Get("path"))
 	if err != nil {
 		rt.writebackError(w, "api: git tree: list failed", err)
 		return
@@ -165,28 +179,27 @@ type gitRefusalResponse struct {
 
 // handleGitCommit commits file changes to a branch under the bot identity, refusing credentials and the default branch, and can open a pull request.
 func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
-	repo := writebackRepo(r)
+	forge, repo, ok := writebackTarget(w, r)
+	if !ok {
+		return
+	}
 	body, ok := decodeJSON[gitCommitBody](w, r, rt.maxBodyBytes(r.Context()))
 	if !ok {
 		return
 	}
-	if resp, ok := rt.commitAndOpenPR(w, r, repo, body); ok {
+	if resp, ok := rt.commitAndOpenPR(w, r, forge, repo, body); ok {
 		writeJSON(w, http.StatusCreated, resp)
 	}
 }
 
 // commitAndOpenPR runs the shared write path. On any failure it has already written the response and reports false.
-func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, repo gitwriteback.Repo, body gitCommitBody) (gitCommitResponse, bool) {
-	if body.Branch == "" {
-		_, lim := rt.writebackSettings(r.Context(), repo)
-		body.Branch = lim.BranchPrefix + time.Now().UTC().Format("20060102-150405")
-	}
-	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, true)
+func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, forge writebackForge, repo gitwriteback.Repo, body gitCommitBody) (gitCommitResponse, bool) {
+	cred, err := rt.connectForge(r.Context(), forge, repo, true)
 	if err != nil {
 		rt.writebackError(w, "api: git commit: connect failed", err)
 		return gitCommitResponse{}, false
 	}
-	return rt.writeAndOpenPR(w, r, repo, body, gitWriteCredential{prov: prov, tok: tok, via: "github_app", anyDeployKey: true})
+	return rt.writeAndOpenPR(w, r, repo, body, cred)
 }
 
 // gitWriteCredential is the connection one write uses.
@@ -194,6 +207,8 @@ type gitWriteCredential struct {
 	prov gitwriteback.Provider
 	tok  string
 	via  string
+	// forge names the provider and the resolved connection for the audit trail.
+	forge writebackForge
 	// anyDeployKey lets a refused write fall back to a deploy key stored for the
 	// same repository by any app. Off for writes bound to one app's connection.
 	anyDeployKey bool
@@ -202,6 +217,9 @@ type gitWriteCredential struct {
 // writeAndOpenPR commits with cred and opens the pull request when asked.
 func (rt *Router) writeAndOpenPR(w http.ResponseWriter, r *http.Request, repo gitwriteback.Repo, body gitCommitBody, cred gitWriteCredential) (gitCommitResponse, bool) {
 	id, lim := rt.writebackSettings(r.Context(), repo)
+	if body.Branch == "" {
+		body.Branch = lim.BranchPrefix + time.Now().UTC().Format("20060102-150405")
+	}
 	prov, tok := cred.prov, cred.tok
 	req := gitwriteback.CommitRequest{Repo: repo, Base: body.Base, Branch: body.Branch, Message: body.Message, Changes: body.Changes, Author: id, BaseSHA: body.baseSHA}
 	out, err := gitwriteback.Write(r.Context(), prov, tok, req, lim, secretscan.DefaultLimits())
@@ -218,12 +236,15 @@ func (rt *Router) writeAndOpenPR(w http.ResponseWriter, r *http.Request, repo gi
 		return gitCommitResponse{}, false
 	}
 	if len(out.Refusals) > 0 {
-		rt.auditGitWrite(r, "git.commit.refused", map[string]any{"repo": repo.Owner + "/" + repo.Name, "branch": body.Branch, "files": paths, "refusals": out.Refusals, "findings": out.Findings})
+		detail := cred.forge.auditDetail(repo)
+		detail["branch"], detail["files"], detail["refusals"], detail["findings"] = body.Branch, paths, out.Refusals, out.Findings
+		rt.auditGitWrite(r, "git.commit.refused", detail)
 		writeJSON(w, http.StatusUnprocessableEntity, gitRefusalResponse{Error: "commit refused", Refusals: out.Refusals, Findings: out.Findings})
 		return gitCommitResponse{}, false
 	}
 	resp := gitCommitResponse{CommitResult: out.Result, Via: cred.via}
-	detail := map[string]any{"repo": repo.Owner + "/" + repo.Name, "branch": out.Result.Branch, "base": out.Result.Base, "commit_sha": out.Result.CommitSHA, "files": paths}
+	detail := cred.forge.auditDetail(repo)
+	detail["branch"], detail["base"], detail["commit_sha"], detail["files"] = out.Result.Branch, out.Result.Base, out.Result.CommitSHA, paths
 	if viaKey {
 		resp.Via, detail["via"] = "deploy_key", "deploy_key"
 	}
@@ -264,7 +285,10 @@ type gitPullBody struct {
 
 // handleGitPullOpen opens a pull request from an existing branch.
 func (rt *Router) handleGitPullOpen(w http.ResponseWriter, r *http.Request) {
-	repo := writebackRepo(r)
+	forge, repo, ok := writebackTarget(w, r)
+	if !ok {
+		return
+	}
 	body, ok := decodeJSON[gitPullBody](w, r, rt.maxBodyBytes(r.Context()))
 	if !ok {
 		return
@@ -273,17 +297,19 @@ func (rt *Router) handleGitPullOpen(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "head and title are required")
 		return
 	}
-	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, true)
+	cred, err := rt.connectForge(r.Context(), forge, repo, true)
 	if err != nil {
 		rt.writebackError(w, "api: git pull: connect failed", err)
 		return
 	}
-	pr, err := prov.OpenPullRequest(r.Context(), tok, gitwriteback.PullRequestRequest{Repo: repo, Head: body.Head, Base: body.Base, Title: body.Title, Body: body.Body})
+	pr, err := cred.prov.OpenPullRequest(r.Context(), cred.tok, gitwriteback.PullRequestRequest{Repo: repo, Head: body.Head, Base: body.Base, Title: body.Title, Body: body.Body})
 	if err != nil {
 		rt.writebackError(w, "api: git pull: open failed", err)
 		return
 	}
-	rt.auditGitWrite(r, "git.pr.open", map[string]any{"repo": repo.Owner + "/" + repo.Name, "head": pr.Head, "base": pr.Base, "pr": pr.Number})
+	detail := cred.forge.auditDetail(repo)
+	detail["head"], detail["base"], detail["pr"] = pr.Head, pr.Base, pr.Number
+	rt.auditGitWrite(r, "git.pr.open", detail)
 	writeJSON(w, http.StatusCreated, pr)
 }
 

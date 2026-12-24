@@ -6,7 +6,7 @@ description: Deploy a Docker Compose file as one app and manage it: per-service 
 
 A compose app is one app built from a Docker Compose file. Every service in the file becomes a member service of the app with its own containers, logs, metrics and status. All of them share a private network where they reach each other by service name. The reconciler handles each service on its own: a broken service never blocks a sibling that does not depend on it, and a container you kill by hand comes back on the next pass.
 
-You can deploy a compose app three ways.
+You can deploy a compose app four ways.
 
 <Tabs>
 <Tab title="Dashboard">
@@ -19,6 +19,11 @@ Open **New resource**, pick **Docker Compose**, then paste or upload the file. A
 Run `levelrail-cli compose deploy <app> -f compose.yaml`.
 
 </Tab>
+<Tab title="Local folder">
+
+Run `levelrail-cli compose deploy <app> --dir .` in the project folder. Services with `build:` are built on the server. See [Deploy a compose project from a local folder](#deploy-a-compose-project-from-a-local-folder).
+
+</Tab>
 <Tab title="Template">
 
 Open a template page and fill in its settings, or run `levelrail-cli templates install <id>`.
@@ -27,7 +32,7 @@ Open a template page and fill in its settings, or run `levelrail-cli templates i
 </Tabs>
 
 <Note>
-A pasted compose file uses pre-built images. To build services with `build:` or mount files from a repository, [connect the app to its git repository](#deploy-a-compose-app-from-a-git-repository).
+A pasted compose file uses pre-built images. To build services with `build:` or use files next to the compose file, [send the project folder](#deploy-a-compose-project-from-a-local-folder) or [connect the app to its git repository](#deploy-a-compose-app-from-a-git-repository).
 </Note>
 
 ## Deploy a stack
@@ -70,7 +75,7 @@ Each deploy is saved as a numbered revision. Deploying the same app name again u
 
 | Compose key | Behavior |
 | --- | --- |
-| `image` | Required. `build:` is rejected in a pasted file; connect a git repository for that. |
+| `image` | Required. `build:` is rejected in a pasted file; send the project folder or connect a git repository for that. |
 | `ports` | The first container port is the one ingress routes to. A TCP host port is never published from compose. A UDP entry, `HOST:CONTAINER/udp` in short form or `protocol: udp` in long form, is published directly on the host (local node only), and TCP and UDP on the same number are separate ports. See [UDP published ports](/udp-ports). |
 | `x-levelrail-domains` | Maps a service to a domain. HTTPS is issued automatically once DNS points at the server. |
 | `volumes` | Named volumes become Docker volumes scoped to the app and service. A named volume is per service by default. Mark a top-level volume `x-levelrail-shared: true` and every service of the app that lists it mounts one shared volume, as in Docker Compose, with `:ro` honored. The first service by name owns it. Replicated services and services pinned to different nodes keep a separate volume each (a warning names the second case). Unmarked volumes keep their existing per-service names, even when several services list them. An absolute host path is a bind mount and needs the `root` ability, for example `- /srv/cfg:/usr/share/nginx/html:ro` (read-only). Bind mounts work through `apps deploy-compose <name> --file`; `apps create --file` takes named volumes only. |
@@ -427,6 +432,30 @@ docker exec -i <container> sh -c 'MYSQL_PWD="${MYSQL_ROOT_PASSWORD:-$MARIADB_ROO
 ## Imported stacks
 
 `migrate coolify` and `migrate dokploy` stage multi-service stacks from those platforms as compose apps. Imported files are treated as untrusted: they go through the same parser and host-access rules as a pasted file, so a rejected key keeps the stack blocked with the same reason, and the importer never fetches anything over the network for them. Staged files land under `--stage-dir` with owner-only permissions; deploy them with `levelrail-cli compose deploy <app> -f <path>`.
+
+## Deploy a compose project from a local folder
+
+Send a project folder from your computer when it is not in a repository yet, or to try a change before you push it. The server builds the `build:` services and deploys the stack.
+
+```bash
+levelrail-cli compose deploy shop --dir . --dry-run            # list what would be sent
+levelrail-cli compose deploy shop --dir .                      # upload, build and deploy
+levelrail-cli compose deploy shop --dir . -f deploy/stack.yml  # another compose file in the folder
+levelrail-cli compose deploy shop --dir . --env-file values.txt --wait
+```
+
+- Without `-f`, the first of `compose.yaml`, `compose.yml`, `docker-compose.yaml` and `docker-compose.yml` is used. With `--dir`, `-f` is a path inside the folder.
+- `build:`, single file mounts, `configs:` and `env_file:` work as described for [git deploys](#build-services-from-the-repository), with the same limits and the same secret scan.
+- Running the command again updates the stack. Build output is streamed to your terminal and kept in the deploy's log from the second deploy on.
+- Files matched by `.gitignore`, dependency folders, symbolic links and editor config are not sent.
+- Env files, private keys and credential files are never sent, and no flag changes that. The command names the ones it held back, and the server refuses an upload that holds one. An `env_file:` entry that points at a held back file is skipped with a note in the log.
+- Put the values for `${VAR}` in a file and pass it with `--env-file`. That file is read on your computer and is not part of the upload, whatever its name is.
+- The upload is limited by the `deploy.upload_max_bytes` runtime setting, and the build and deploy by `compose.repo_deploy_timeout`. The archive is deleted when the deploy ends. At most `compose.upload_max_concurrent` folder deploys run at once, and none starts while the server is low on disk space.
+- Freeze windows, the emergency lock, app protection and your access to the stack are checked again right before the new version is saved, for the stack and each of its services.
+- A stack in a protected environment refuses a folder deploy. Deploy it from its git repository, so the deploy goes through approval.
+- `--profile-name` and `--node` do not work with `--dir`.
+
+The API is `POST /api/v1/apps/{name}/compose/upload` (deploy ability) with a `multipart/form-data` body: an optional `request` part with JSON (`compose_path`, `variables`), then an `archive` part with a zip or a gzip compressed tar. Send `Accept: application/x-ndjson` to get log lines while it builds. The last line has `done`, `status` and `body`, and `status` is the real result.
 
 ## Deploy a compose app from a git repository
 

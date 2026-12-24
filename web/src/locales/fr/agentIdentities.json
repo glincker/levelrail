@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "Agent suspendu",
-    "context": "{{agent}} a atteint sa limite : {{reason}}"
+    "context": "{{agent}} a atteint sa limite : {{reason}}",
+    "forgeAccount": "Écrit sur {{provider}} avec le compte {{connection}}",
+    "forge": "Écrit sur {{provider}}",
+    "defaultAccount": "compte par défaut"
   }
 }

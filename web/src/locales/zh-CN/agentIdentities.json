@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "智能体已暂停",
-    "context": "{{agent}}已达到上限：{{reason}}"
+    "context": "{{agent}}已达到上限：{{reason}}",
+    "forgeAccount": "写入 {{provider}}，账户：{{connection}}",
+    "forge": "写入 {{provider}}",
+    "defaultAccount": "默认账户"
   }
 }

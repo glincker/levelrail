@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -135,6 +136,7 @@ func TestWithholdNames_LeavesOtherContainersAlone(t *testing.T) {
 // nameHold is a two release setup: v2 is current, v1 is held next to it.
 type nameHold struct {
 	rt      *aliasRuntime
+	via     docker.Runtime // what the controller talks to, rt unless a test puts a node in between
 	v1, v2  string
 	id1     string
 	desired *store.DesiredService
@@ -160,7 +162,7 @@ func newNameHold(t *testing.T, drain time.Duration, opts ...Option) *nameHold {
 		h.rt.aliases[cs.ID] = []string{"web"}
 		h.rt.setExitState(name, &docker.ExitState{Running: true})
 	}
-	h.id1 = h.rt.containers[h.v1].ID
+	h.id1, h.via = h.rt.containers[h.v1].ID, h.rt
 	h.desired.AppID, h.desired.Image = "web", "img:v2"
 	st := &historyStore{fakeStore: fakeStore{svc: h.desired}, attempts: []store.DeployAttempt{
 		{ID: "d2", Image: "img:v2", Status: store.DeployAttemptStatusSucceeded},
@@ -170,7 +172,7 @@ func newNameHold(t *testing.T, drain time.Duration, opts ...Option) *nameHold {
 	tracker.moved("web", h.v1)
 	h.pass = func() reconcile.Result {
 		o := append(gateOptions(&fakeGateRecorder{}, 1, 0, drain), WithDrainTracker(tracker), WithPreviousReleaseHold(5*time.Minute))
-		c := New("web", st, h.rt, append(o, opts...)...)
+		c := New("web", st, h.via, append(o, opts...)...)
 		c.now = func() time.Time { return h.clock }
 		res, _ := c.Reconcile(context.Background())
 		return res
@@ -244,5 +246,230 @@ func TestReconnectAs_DropsThePassSnapshot(t *testing.T) {
 	}
 	if all, _ = c.listPrefix(ctx, "web-"); len(all) != 1 || !onNetwork(all[0], network) {
 		t.Errorf("listing after a reconnect = %+v, want the new network", all)
+	}
+}
+
+// nodeRuntime is an aliasRuntime behind an agent: names are read and set
+// through the node calls only.
+type nodeRuntime struct {
+	*fakeRuntime
+	host     *aliasRuntime
+	oldAgent bool
+	readErr  error
+	reads    int
+}
+
+func (r *nodeRuntime) NetworkDisconnect(ctx context.Context, network, id string, force bool) error {
+	return r.host.NetworkDisconnect(ctx, network, id, force)
+}
+
+func (r *nodeRuntime) NodeNetworkAliasesSupported() bool { return !r.oldAgent }
+
+func (r *nodeRuntime) NodeContainerNetworks(_ context.Context, id string) ([]docker.ContainerNetworkDetail, error) {
+	r.reads++
+	if r.readErr != nil {
+		return nil, r.readErr
+	}
+	r.host.mu.Lock()
+	defer r.host.mu.Unlock()
+	var out []docker.ContainerNetworkDetail
+	for _, cs := range r.host.containers {
+		if cs.ID != id {
+			continue
+		}
+		for _, n := range cs.Networks {
+			out = append(out, docker.ContainerNetworkDetail{Name: n.Name, Aliases: r.host.aliases[id]})
+		}
+	}
+	return out, nil
+}
+
+func (r *nodeRuntime) NodeNetworkConnectAliased(ctx context.Context, network, id string, aliases []string) error {
+	return r.host.NetworkConnectAliased(ctx, network, id, aliases)
+}
+
+func (r *nodeRuntime) InspectContainerDetails(ctx context.Context, q docker.DetailQuery) ([]docker.ContainerDetail, error) {
+	var out []docker.ContainerDetail
+	for _, id := range q.IDs {
+		networks, err := r.NodeContainerNetworks(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, docker.ContainerDetail{ID: id, Networks: networks})
+	}
+	return out, nil
+}
+
+// nodeHold is one held and one current release on a remote node.
+func nodeHold(network string) (rt *nodeRuntime, held docker.ContainerState, current string) {
+	host := &aliasRuntime{fakeRuntime: newFakeRuntime(0), aliases: map[string][]string{}}
+	name := ContainerName("web", "img:v1", "")
+	host.seed(name, true)
+	host.containers[name].Networks = []docker.ContainerNetwork{{Name: network}}
+	id := host.containers[name].ID
+	host.aliases[id] = []string{"web"}
+	return &nodeRuntime{fakeRuntime: host.fakeRuntime, host: host}, docker.ContainerState{ID: id, Name: name, Running: true}, ContainerName("web", "img:v2", "")
+}
+
+func TestHeldReleaseOnRemoteNode_LosesNameAndGetsItBack(t *testing.T) {
+	ctx, desired := context.Background(), &store.DesiredService{Name: "web", AppID: "web", InternalDNSNames: []string{"api"}}
+	rt, held, current := nodeHold(NetworkName("", "web"))
+	c := New("web", &fakeStore{}, rt)
+	withhold := func() error {
+		return c.withholdNames(ctx, []docker.ContainerState{held}, nil, []string{current}, desired, true)
+	}
+
+	// The connect fails after the disconnect: the next pass has to finish it.
+	rt.host.failNext = true
+	if err := withhold(); err == nil {
+		t.Fatal("want the failed reconnect reported")
+	}
+	for range 2 {
+		if err := withhold(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := rt.host.aliases[held.ID]; !slices.Equal(got, []string{heldReleaseAlias}) || rt.host.reconnects != 1 {
+		t.Fatalf("held aliases = %v after %d reconnects, want no service name after one", got, rt.host.reconnects)
+	}
+	if withheld, err := NameWithheld(ctx, rt, "web", held); err != nil || !withheld {
+		t.Fatalf("NameWithheld() = %v, %v", withheld, err)
+	}
+
+	before := rt.reads
+	if restored, err := c.restoreNames(ctx, held, desired); err != nil || !restored {
+		t.Fatalf("restoreNames() = %v, %v", restored, err)
+	}
+	if rt.reads != before+1 {
+		t.Errorf("restoring took %d reads from the agent, want 1", rt.reads-before)
+	}
+	if got := rt.host.aliases[held.ID]; !slices.Equal(got, []string{"web", "api"}) {
+		t.Errorf("restored aliases = %v", got)
+	}
+	if restored, err := c.restoreNames(ctx, held, desired); err != nil || restored {
+		t.Errorf("second restoreNames() = %v, %v, want a no-op", restored, err)
+	}
+}
+
+func TestHeldReleaseOnRemoteNode_LeftAlone(t *testing.T) {
+	desired := &store.DesiredService{Name: "web", AppID: "web"}
+	for _, tc := range []struct {
+		name, network string
+		oldAgent      bool
+		readErr       error
+	}{
+		{"older agent", NetworkName("", "web"), true, nil},
+		{"networks unknown", NetworkName("", "web"), false, errors.New("node is slow")},
+		{"host network", "host", false, nil},
+		{"another app's network", NetworkName("", "other"), false, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, held, current := nodeHold(tc.network)
+			rt.oldAgent, rt.readErr = tc.oldAgent, tc.readErr
+			c := New("web", &fakeStore{}, rt)
+			err := c.withholdNames(context.Background(), []docker.ContainerState{held}, nil, []string{current}, desired, true)
+			if (err != nil) != (tc.readErr != nil) {
+				t.Errorf("withholdNames() error = %v", err)
+			}
+			restored, err := c.restoreNames(context.Background(), held, desired)
+			if restored || (err != nil) != (tc.readErr != nil) {
+				t.Errorf("restoreNames() = %v, %v", restored, err)
+			}
+			if got := rt.host.aliases[held.ID]; !slices.Equal(got, []string{"web"}) || rt.host.reconnects != 0 {
+				t.Errorf("aliases = %v, reconnects = %d, want it untouched", got, rt.host.reconnects)
+			}
+			if tc.oldAgent && rt.reads != 0 {
+				t.Error("an older agent was asked")
+			}
+		})
+	}
+}
+
+func readyReason(res reconcile.Result) string {
+	for _, cond := range res.Conditions {
+		if cond.Type == reconcile.ConditionTypeReady {
+			return cond.Reason
+		}
+	}
+	return ""
+}
+
+func TestRemoteNames_FailedReadOnlyBlocksARollback(t *testing.T) {
+	h := newNameHold(t, 0)
+	node := &nodeRuntime{fakeRuntime: h.rt.fakeRuntime, host: h.rt}
+	h.via = node
+	h.pass()
+	h.clock = h.clock.Add(2 * time.Second)
+	if h.pass(); !h.withheld() {
+		t.Fatal("setup: names not withheld")
+	}
+
+	node.readErr = errors.New("node is slow")
+	reads := node.reads
+	if res := h.pass(); !isReady(res) || node.reads == reads {
+		t.Fatalf("serving release: ready = %v (%s), reads = %d, want it ready after a failed read", isReady(res), readyReason(res), node.reads-reads)
+	}
+
+	h.desired.Image = "img:v1"
+	if res := h.pass(); isReady(res) || readyReason(res) != reasonNameRestoreFailed {
+		t.Fatalf("rollback target, failed read: ready = %v (%s)", isReady(res), readyReason(res))
+	}
+	node.readErr, h.rt.failNext = nil, true
+	if res := h.pass(); isReady(res) || readyReason(res) != reasonNameRestoreFailed {
+		t.Fatalf("rollback target, failed reconnect: ready = %v (%s)", isReady(res), readyReason(res))
+	}
+	if res := h.pass(); !isReady(res) || !slices.Contains(h.rt.aliases[h.id1], "web") {
+		t.Fatalf("rollback target: ready = %v (%s), aliases = %v", isReady(res), readyReason(res), h.rt.aliases[h.id1])
+	}
+}
+
+func TestRollbackOnAgentWithoutAliases_RecreatesAWithheldTarget(t *testing.T) {
+	for _, tc := range []struct {
+		name                 string
+		namesBack            bool
+		readErr              error
+		wantReady, wantFresh bool
+	}{
+		{"names withheld", false, nil, true, true},
+		{"names in place", true, nil, true, false},
+		{"inspect fails", false, errors.New("node is slow"), false, false},
+		{"agent cannot inspect", false, docker.ErrDetailUnsupported, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newNameHold(t, 0)
+			for _, name := range []string{h.v1, h.v2} {
+				h.rt.containers[name].Labels = map[string]string{appspec.InstanceLabelKey: "cp-1"}
+			}
+			node := &nodeRuntime{fakeRuntime: h.rt.fakeRuntime, host: h.rt}
+			h.via = node
+			h.pass()
+			h.clock = h.clock.Add(2 * time.Second)
+			if h.pass(); !h.withheld() {
+				t.Fatal("setup: names not withheld")
+			}
+
+			node.oldAgent = true
+			reads := node.reads
+			if res := h.pass(); !isReady(res) || node.reads != reads {
+				t.Fatalf("serving release: ready = %v, %d reads, want none", isReady(res), node.reads-reads)
+			}
+			if tc.namesBack {
+				h.rt.aliases[h.id1] = []string{"web"}
+			}
+			node.readErr = tc.readErr
+			h.desired.Image = "img:v1"
+			res := h.pass()
+			if isReady(res) != tc.wantReady {
+				t.Fatalf("ready = %v (%s), want %v", isReady(res), readyReason(res), tc.wantReady)
+			}
+			cs := h.rt.containers[h.v1]
+			if cs == nil || !cs.Running || (cs.ID != h.id1) != tc.wantFresh {
+				t.Fatalf("rollback target = %+v, want a new container: %v", cs, tc.wantFresh)
+			}
+			id := cs.ID
+			if h.pass(); h.rt.containers[h.v1].ID != id {
+				t.Error("recreated again while nothing changed")
+			}
+		})
 	}
 }

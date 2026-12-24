@@ -17,23 +17,15 @@ import {
   useFirewallSettings,
   useSaveFirewallSettings,
   type FwMode,
-  type FwSettings,
   type FwSettingsInput,
 } from '../../queries/firewallEdge'
 import { AiBotListDialog } from './AiBotListDialog'
+import { settingsInput } from './firewallSettings'
 import { LoadError } from './LoadError'
+import { VerifiedClientsDialog } from './VerifiedClientsDialog'
 import { useFirewallLabels } from './useFirewallLabels'
 
 const MODES: FwMode[] = ['off', 'log', 'challenge', 'block']
-
-function input(s: FwSettings): FwSettingsInput {
-  return {
-    bot_mode: s.bot_mode,
-    ai_bot_mode: s.ai_bot_mode,
-    ai_bot_agents: s.ai_bot_agents,
-    bans_enabled: s.bans_enabled,
-  }
-}
 
 /** BotManagementCard sets how the curated bad bot and AI crawler lists are enforced, and automatic bans. */
 export function BotManagementCard({ banNote }: { banNote?: string }) {
@@ -42,11 +34,12 @@ export function BotManagementCard({ banNote }: { banNote?: string }) {
   const { data, error, refetch } = useFirewallSettings()
   const save = useSaveFirewallSettings()
   const [editing, setEditing] = useState(false)
+  const [editingVerified, setEditingVerified] = useState(false)
 
   function apply(change: Partial<FwSettingsInput>, after?: () => void) {
     if (!data) return
     save.mutate(
-      { ...input(data), ...change },
+      { ...settingsInput(data), ...change },
       {
         onSuccess: () => {
           toast.add({ title: t('bots.saved'), type: 'success' })
@@ -125,6 +118,27 @@ export function BotManagementCard({ banNote }: { banNote?: string }) {
               </div>
             </SettingRow>
             <SettingRow
+              title={t('verified.title')}
+              description={t('verified.help')}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Switch
+                  checked={data.verified_bots}
+                  disabled={save.isPending}
+                  aria-label={t('verified.title')}
+                  onCheckedChange={(on) => apply({ verified_bots: on })}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setEditingVerified(true)}
+                >
+                  {t('verified.manage')}
+                </Button>
+              </div>
+            </SettingRow>
+            <SettingRow
               title={t('bots.bans')}
               description={banNote ?? t('bots.bansHelp')}
             >
@@ -132,7 +146,14 @@ export function BotManagementCard({ banNote }: { banNote?: string }) {
                 checked={data.bans_enabled}
                 disabled={save.isPending}
                 aria-label={t('bots.bans')}
-                onCheckedChange={(on) => apply({ bans_enabled: on })}
+                onCheckedChange={(on) =>
+                  // Blocking scanners works through bans, so it steps back with them.
+                  apply(
+                    !on && data.scanner_mode === 'block'
+                      ? { bans_enabled: on, scanner_mode: 'suggest' }
+                      : { bans_enabled: on },
+                  )
+                }
               />
             </SettingRow>
           </SettingRows>
@@ -141,6 +162,14 @@ export function BotManagementCard({ banNote }: { banNote?: string }) {
           {t('bots.verifiedNote')}
         </p>
       </CardContent>
+      {data && editingVerified ? (
+        <VerifiedClientsDialog
+          onClose={() => setEditingVerified(false)}
+          settings={data}
+          pending={save.isPending}
+          onSave={(verified_clients) => apply({ verified_clients })}
+        />
+      ) : null}
       {data && editing ? (
         <AiBotListDialog
           open

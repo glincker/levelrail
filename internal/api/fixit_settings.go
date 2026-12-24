@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -160,7 +162,9 @@ func (rt *Router) dashboardHTTPSFix() fixit.Fix {
 			}
 			return fixit.Applicability{
 				Failing: true,
-				Detail:  fmt.Sprintf("dashboard URL is %s but the primary domain has certificates on", orNotSet(cur)),
+				// A new target is a new problem, so it does not inherit old failures.
+				Signature: "dashboard_https:" + want,
+				Detail:    fmt.Sprintf("dashboard URL is %s but the primary domain has certificates on", orNotSet(cur)),
 				Changes: []fixit.Change{
 					{Label: "Check that " + want + " answers with a valid certificate"},
 					{Label: "Save " + want + " as the dashboard URL"},
@@ -175,7 +179,7 @@ func (rt *Router) dashboardHTTPSFix() fixit.Fix {
 			if err != nil || want == "" {
 				return err
 			}
-			if err := probeDashboardHTTPS(ctx, want); err != nil {
+			if err := rt.probeDashboardHTTPS(ctx, want); err != nil {
 				return err
 			}
 			return rt.setDashboardURLFromFix(ctx, want, in.Params)
@@ -204,22 +208,45 @@ func orNotSet(u string) string {
 	return u
 }
 
-// probeDashboardHTTPS proves the https URL reaches this control plane with a
-// trusted certificate before the setting can lock plain-http sign-in out.
-func probeDashboardHTTPS(ctx context.Context, base string) error {
+// dashboardProbeTransport is a seam for tests; nil means the default transport.
+var dashboardProbeTransport http.RoundTripper
+
+// probeDashboardHTTPS proves the https URL reaches this instance, not merely a
+// server that answers. Every failure is ErrNotReady: nothing was changed.
+func (rt *Router) probeDashboardHTTPS(ctx context.Context, base string) error {
+	notReady := func(format string, args ...any) error {
+		return fmt.Errorf("%w: "+format, append([]any{fixit.ErrNotReady}, args...)...)
+	}
+	if rt.instance == nil {
+		return notReady("this server has no instance identity to check %s against", base)
+	}
+	own, err := rt.instanceInfo(ctx)
+	if err != nil {
+		return fmt.Errorf("instance identity: %w", err)
+	}
 	ctx, cancel := context.WithTimeout(ctx, dashboardURLProbeTimeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v1/brand", nil) //nolint:gosec // base is the operator-configured dashboard URL
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/v1/instance", nil) //nolint:gosec // base is the operator-configured dashboard URL
 	if err != nil {
 		return err
 	}
-	resp, err := (&http.Client{Timeout: dashboardURLProbeTimeout}).Do(req) //nolint:gosec // base is the operator's own primary domain
-	if err != nil {
-		return fmt.Errorf("%s is not answering over https yet (certificate issued and DNS pointing here?): %w", base, err)
+	client := &http.Client{
+		Transport: dashboardProbeTransport,
+		Timeout:   dashboardURLProbeTimeout,
+		// A redirect would let another host answer for this one.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	_ = resp.Body.Close()
+	resp, err := client.Do(req) //nolint:gosec // base is the operator's own primary domain
+	if err != nil {
+		return notReady("%s is not answering over https yet (certificate issued and DNS pointing here?): %v", base, err)
+	}
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s answered %d, not this dashboard", base, resp.StatusCode)
+		return notReady("%s answered %d, not this dashboard", base, resp.StatusCode)
+	}
+	var got instanceResource
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&got); err != nil || got.InstanceID == "" || got.InstanceID != own.InstanceID {
+		return notReady("%s is answered by a different server, not this one", base)
 	}
 	return nil
 }

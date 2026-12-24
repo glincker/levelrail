@@ -298,7 +298,7 @@ func (rt *Router) rollbackTemplateUpgrade(w http.ResponseWriter, r *http.Request
 	var added []string
 	resp, ok := rt.deployComposeBody(w, r, appID, []byte(st.latest.Compose), composeDeployOpts{
 		profiles: st.latest.Profiles, source: store.ComposeRevisionSourceRollback, templateID: st.latest.TemplateID, variables: variables,
-		capGrants: grants, dropUngrantedCaps: st.latest.TemplateID != "", addedCaps: &added,
+		capGrants: grants, dropUngrantedCaps: st.latest.TemplateID != "", addedCaps: &added, sameStack: true,
 	})
 	return resp, added, ok
 }

@@ -60,10 +60,13 @@ func (c fwCall) emit(stdout, stderr io.Writer, v any, plain func()) int {
 
 func firewallIngressUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s firewall ingress status [--scope HOST] [--range 1h|6h|24h]
+  %[1]s firewall ingress status [--scope HOST | --app APP] [--source apps|platform|other] [--range 1h|6h|24h]
+  %[1]s firewall ingress breakdown [--app APP] [--source apps|platform|other] [--range 1h|6h|24h]
   %[1]s firewall ingress rules list
   %[1]s firewall ingress rules add --name N --action allow|deny|challenge|log|rate_limit --when "FIELD OP VALUE" [--when ...] [flags]
   %[1]s firewall ingress rules update <id> [same flags as add]
+  %[1]s firewall ingress rules preview [<id>] [same flags as add]
+  %[1]s firewall ingress rules promote <id>
   %[1]s firewall ingress rules delete <id>
   %[1]s firewall ingress rules move <id> --to POSITION
   %[1]s firewall ingress block <ip-or-cidr> [--scope HOST] [--note TEXT] [--force]
@@ -72,15 +75,23 @@ func firewallIngressUsage(prog string) string {
   %[1]s firewall ingress bans lift <ip>
   %[1]s firewall ingress bots show
   %[1]s firewall ingress bots set [--bots off|log|challenge|block] [--ai-bots off|log|challenge|block] [--ai-agents a,b,c] [--bans on|off]
-  %[1]s firewall ingress attack-mode on [--minutes N] [--challenge]
+  %[1]s firewall ingress scanners list
+  %[1]s firewall ingress scanners dismiss <ip>
+  %[1]s firewall ingress scanners set [--mode off|suggest|block] [--paths /a,/b]
+  %[1]s firewall ingress verified list|on|off
+  %[1]s firewall ingress verified add --name N --user-agent TEXT [--dns DOMAIN,...] [--ranges CIDR,...]
+  %[1]s firewall ingress verified remove <name>
+  %[1]s firewall ingress attack-mode on [--for 1h|6h|24h] [--challenge]
   %[1]s firewall ingress attack-mode off
-  %[1]s firewall ingress traffic [--scope HOST]
+  %[1]s firewall ingress traffic [--scope HOST | --app APP] [--source apps|platform|other]
   %[1]s firewall ingress audit [--limit N]
 
 The ingress firewall filters web requests before they reach an app. It is
 separate from the host firewall commands above, which manage ports on the
 server itself. Rules run in order; allow ends evaluation, deny and challenge
 end it, log and rate_limit let the request continue unless the limit trips.
+Use --app NAME to cover every domain of one app, --scope HOST for one host, and
+--try to count what a rule would stop before you promote it.
 A condition is FIELD OP VALUE, for example "path starts_with /admin",
 "header:X-Env equals prod", "ip in_cidr 203.0.113.0/24" or "query:debug exists".
 Fields: path host method header:NAME query:NAME user_agent ip country.
@@ -100,6 +111,8 @@ func runFirewallIngress(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitOK
 	case "status":
 		return runFwStatus(prog, rest, stdout, stderr, lookupEnv)
+	case "breakdown":
+		return runFwBreakdown(prog, rest, stdout, stderr, lookupEnv)
 	case "rules":
 		return runFwRules(prog, rest, stdout, stderr, lookupEnv)
 	case "block":
@@ -110,6 +123,10 @@ func runFirewallIngress(prog string, args []string, stdout, stderr io.Writer, lo
 		return runFwBans(prog, rest, stdout, stderr, lookupEnv)
 	case "bots":
 		return runFwBots(prog, rest, stdout, stderr, lookupEnv)
+	case "scanners":
+		return runFwScanners(prog, rest, stdout, stderr, lookupEnv)
+	case "verified":
+		return runFwVerified(prog, rest, stdout, stderr, lookupEnv)
 	case "attack-mode":
 		return runFwAttack(prog, rest, stdout, stderr, lookupEnv)
 	case "traffic":
@@ -123,16 +140,17 @@ func runFirewallIngress(prog string, args []string, stdout, stderr io.Writer, lo
 }
 
 func runFwStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var scope, rng string
+	var filter apiclient.FirewallEdgeFilter
+	var rng string
 	c, code, ok := parseFirewallCall(prog, args, stderr, lookupEnv, fwSpec{label: "firewall ingress status", summary: "Shows the ingress firewall state and request outcomes.",
 		define: func(fs *flag.FlagSet) {
-			fs.StringVar(&scope, "scope", "", "limit to one host (default: every host)")
+			defineFwFilter(fs, &filter)
 			fs.StringVar(&rng, "range", "1h", "time range: 1h, 6h or 24h")
 		}})
 	if !ok {
 		return code
 	}
-	st, err := c.client.FirewallEdgeStatus(bg(), scope, rng)
+	st, err := c.client.FirewallEdgeStatus(bg(), filter, rng)
 	if err != nil {
 		return c.fail(stdout, stderr, "firewall status", err)
 	}
@@ -145,6 +163,8 @@ func runFwStatus(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			st.RulesEnabled, st.RulesTotal, st.BotMode, st.AIBotMode, st.BansEnabled, st.Bans, attack)
 		_, _ = fmt.Fprintf(stdout, "last %s: allowed %d, denied %d, challenged %d, logged %d, rate limited %d\n", st.Range,
 			st.Totals["allowed"], st.Totals["denied"], st.Totals["challenged"], st.Totals["logged"], st.Totals["rate_limited"])
+		_, _ = fmt.Fprintf(stdout, "by type: page %d, api %d, asset %d, bot %d, monitor %d\n",
+			st.Classes["page"], st.Classes["api"], st.Classes["asset"], st.Classes["bot"], st.Classes["monitor"])
 		if st.Suggestion.Suggested {
 			_, _ = fmt.Fprintf(stdout, "blocked traffic is %d per minute (threshold %d): consider attack mode\n", st.Suggestion.PerMinute, st.Suggestion.Threshold)
 		}
@@ -163,7 +183,11 @@ func printFwRules(out io.Writer, rules []apiclient.FirewallEdgeRule) {
 		if scope == "" {
 			scope = "all"
 		}
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%t\t%s\t%s\t%s\t%s\t%d\n", r.Position, r.ID, r.Enabled, r.Action, scope, r.Name, whenText(r.Conditions), r.Hits.Total)
+		action := string(r.Action)
+		if r.DryRun {
+			action += " (trying)"
+		}
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%t\t%s\t%s\t%s\t%s\t%d\n", r.Position, r.ID, r.Enabled, action, scope, r.Name, whenText(r.Conditions), r.Hits.Total)
 	}
 	_ = tw.Flush()
 }
@@ -222,13 +246,13 @@ func runFwBans(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 }
 
 func runFwTraffic(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var scope string
+	var filter apiclient.FirewallEdgeFilter
 	c, code, ok := parseFirewallCall(prog, args, stderr, lookupEnv, fwSpec{label: "firewall ingress traffic", summary: "Shows the busiest clients, paths and user agents of the last hour (approximate, in memory only).",
-		define: func(fs *flag.FlagSet) { fs.StringVar(&scope, "scope", "", "limit to one host") }})
+		define: func(fs *flag.FlagSet) { defineFwFilter(fs, &filter) }})
 	if !ok {
 		return code
 	}
-	tr, err := c.client.FirewallEdgeTraffic(bg(), scope)
+	tr, err := c.client.FirewallEdgeTraffic(bg(), filter)
 	if err != nil {
 		return c.fail(stdout, stderr, "firewall traffic", err)
 	}

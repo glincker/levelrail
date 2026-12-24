@@ -270,7 +270,7 @@ func (inf *upInference) applyDetection(f upFlags, git gitSource) error {
 	case !st.Detected():
 		return newValidationError("could not tell how to build %s: add a Dockerfile, a package.json, go.mod or similar, or an app.yaml", inf.Dir)
 	case st.Build == stackdetect.BuildCompose:
-		return newValidationError("%s is a Docker Compose project; deploy it with \"compose deploy\" or \"apps deploy-compose\"", inf.Dir)
+		return newValidationError("%s is a Docker Compose project; deploy the folder with \"compose deploy APP --dir %s\"", inf.Dir, inf.Dir)
 	}
 	inf.Sources["build"] = srcDetected
 	inf.Notes = append(inf.Notes, st.Notes...)

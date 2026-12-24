@@ -208,6 +208,7 @@ export const NAMESPACES = [
   'costs',
   'costIdle',
   'resources',
+  'appReach',
   'appReplicas',
   'deployBisect',
   'deployTimeline',

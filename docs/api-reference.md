@@ -1030,6 +1030,9 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/migration-rehearsals | AbilityRoot | handleCreateMigrationRehearsal |
 | GET | /api/v1/apps/{name}/migration-rehearsals | AbilityRoot | handleListMigrationRehearsals |
 | GET | /api/v1/apps/{name}/migration-rehearsals/{id} | AbilityRoot | handleGetMigrationRehearsal |
+| POST | /api/v1/apps/{name}/compose/upload | AbilityDeploy | handleDeployComposeUpload |
+| GET | /api/v1/apps/{name}/reach | AbilityRead | handleGetAppReach |
+| GET | /api/v1/apps/{name}/reach/plan | AbilityRead | handlePlanAppReach |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -3494,6 +3497,11 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/accounts | AbilityRoot | handleAddCloudflareAccount |
 | PATCH | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRenameCloudflareAccount |
 | DELETE | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRemoveCloudflareAccount |
+| GET | /api/v1/firewall/edge/breakdown | AbilityRead | handleFirewallEdgeBreakdown |
+| POST | /api/v1/firewall/edge/rules/preview | AbilityReadSensitive | handlePreviewFirewallEdgeRule |
+| GET | /api/v1/firewall/edge/scanners | AbilityReadSensitive | handleListFirewallEdgeScanners |
+| DELETE | /api/v1/firewall/edge/scanners/{ip} | AbilityDeploy | handleDismissFirewallEdgeScanner |
+| GET | /api/v1/firewall/protection | AbilityRead | handleFirewallProtection |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

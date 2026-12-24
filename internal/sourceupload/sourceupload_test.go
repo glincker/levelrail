@@ -104,7 +104,7 @@ func TestPackExtractRoundTripIsDeterministic(t *testing.T) {
 		t.Fatal("same tree packed to different bytes")
 	}
 	dest := t.TempDir()
-	st, err := Extract(bytes.NewReader(a), dest, Limits{})
+	st, err := Extract(context.Background(), bytes.NewReader(a), dest, Limits{})
 	if err != nil || st.Files != 3 {
 		t.Fatalf("extract = %+v, %v", st, err)
 	}
@@ -167,6 +167,8 @@ func TestExtractRejectsUnsafeArchives(t *testing.T) {
 		{"fifo", []entry{{name: "f", typ: tar.TypeFifo}}, Limits{}, ErrUnsafeArchive},
 		{"backslash name", []entry{{name: `..\evil`, typ: tar.TypeReg, body: "x"}}, Limits{}, ErrUnsafeArchive},
 		{"too many files", []entry{{name: "a", typ: tar.TypeReg, body: "x"}, {name: "b", typ: tar.TypeReg, body: "x"}, {name: "c", typ: tar.TypeReg, body: "x"}}, Limits{MaxFiles: 2}, ErrTooLarge},
+		{"too many directory entries", []entry{{name: "a", typ: tar.TypeDir}, {name: "b", typ: tar.TypeDir}, {name: "c", typ: tar.TypeDir}}, Limits{MaxFiles: 2}, ErrTooLarge},
+		{"one file that implies too many directories", []entry{{name: "a/b/c/f", typ: tar.TypeReg, body: "x"}}, Limits{MaxFiles: 2}, ErrTooLarge},
 		{"decompression bomb", []entry{{name: "big", typ: tar.TypeReg, size: 4 << 20}}, Limits{MaxBytes: 1 << 20}, ErrTooLarge},
 		{"single file over cap", []entry{{name: "big", typ: tar.TypeReg, size: 2 << 20}}, Limits{MaxFileBytes: 1 << 20}, ErrTooLarge},
 	}
@@ -178,10 +180,10 @@ func TestExtractRejectsUnsafeArchives(t *testing.T) {
 			if err := os.Mkdir(dest, 0o750); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := Extract(bytes.NewReader(arc), dest, tc.lim); !errors.Is(err, tc.target) {
+			if _, err := Extract(context.Background(), bytes.NewReader(arc), dest, tc.lim); !errors.Is(err, tc.target) {
 				t.Fatalf("Extract err = %v, want %v", err, tc.target)
 			}
-			if _, err := Inspect(bytes.NewReader(arc), tc.lim); !errors.Is(err, tc.target) {
+			if _, err := Inspect(context.Background(), bytes.NewReader(arc), tc.lim); !errors.Is(err, tc.target) {
 				t.Fatalf("Inspect err = %v, want %v", err, tc.target)
 			}
 			if _, err := os.Stat(filepath.Join(parent, "evil")); err == nil {
@@ -191,8 +193,28 @@ func TestExtractRejectsUnsafeArchives(t *testing.T) {
 	}
 }
 
+func TestExtractCountsSharedDirectoriesOnce(t *testing.T) {
+	arc := makeArchive(t, []entry{{name: "a", typ: tar.TypeDir}, {name: "a/b", typ: tar.TypeDir}, {name: "a/b/x", typ: tar.TypeReg, body: "x"}, {name: "a/b/y", typ: tar.TypeReg, body: "y"}})
+	if st, err := Extract(context.Background(), bytes.NewReader(arc), t.TempDir(), Limits{MaxFiles: 2}); err != nil || st.Files != 2 {
+		t.Fatalf("Extract = %+v, %v", st, err)
+	}
+}
+
+func TestExtractStopsWhenContextEnds(t *testing.T) {
+	arc := makeArchive(t, []entry{{name: "a/f", typ: tar.TypeReg, body: "x"}})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	dest := t.TempDir()
+	if _, err := Extract(ctx, bytes.NewReader(arc), dest, Limits{}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Extract err = %v, want canceled", err)
+	}
+	if left, err := os.ReadDir(dest); err != nil || len(left) != 0 {
+		t.Fatalf("canceled extract wrote %v, %v", left, err)
+	}
+}
+
 func TestExtractRejectsNonGzip(t *testing.T) {
-	if _, err := Inspect(strings.NewReader("not an archive"), Limits{}); err == nil {
+	if _, err := Inspect(context.Background(), strings.NewReader("not an archive"), Limits{}); err == nil {
 		t.Fatal("expected an error")
 	}
 }
@@ -203,11 +225,11 @@ func TestStorePutDedupeListCleanup(t *testing.T) {
 	s.now = func() time.Time { return now }
 	arc := packTree(t, map[string]string{"Dockerfile": "FROM scratch", "a.txt": "a"})
 
-	m, deduped, err := s.Put("web", bytes.NewReader(arc), 0)
+	m, deduped, err := s.Put(context.Background(), "web", bytes.NewReader(arc), 0)
 	if err != nil || deduped || m.Files != 2 || !ValidHash(m.Hash) {
 		t.Fatalf("Put = %+v deduped=%v err=%v", m, deduped, err)
 	}
-	m2, deduped, err := s.Put("web", bytes.NewReader(arc), 0)
+	m2, deduped, err := s.Put(context.Background(), "web", bytes.NewReader(arc), 0)
 	if err != nil || !deduped || m2.Hash != m.Hash {
 		t.Fatalf("second Put = %+v deduped=%v err=%v", m2, deduped, err)
 	}
@@ -218,7 +240,7 @@ func TestStorePutDedupeListCleanup(t *testing.T) {
 		t.Fatalf("Usage = %d, %v, want %d", n, err, m.Size)
 	}
 	dest := t.TempDir()
-	if st, err := s.Extract("web", m.Hash, dest); err != nil || st.Files != 2 {
+	if st, err := s.Extract(context.Background(), "web", m.Hash, dest); err != nil || st.Files != 2 {
 		t.Fatalf("Extract = %+v, %v", st, err)
 	}
 
@@ -250,7 +272,7 @@ func TestStoreRejects(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, _, err := s.Put(tc.app, bytes.NewReader(tc.body), tc.max); !errors.Is(err, tc.want) {
+			if _, _, err := s.Put(context.Background(), tc.app, bytes.NewReader(tc.body), tc.max); !errors.Is(err, tc.want) {
 				t.Fatalf("err = %v, want %v", err, tc.want)
 			}
 		})
@@ -266,7 +288,7 @@ func TestStoreRejects(t *testing.T) {
 func TestExtractCreatesTraversableDirs(t *testing.T) {
 	arc := packTree(t, map[string]string{"src/deep/x.txt": "hello"})
 	dest := t.TempDir()
-	if _, err := Extract(bytes.NewReader(arc), dest, Limits{}); err != nil {
+	if _, err := Extract(context.Background(), bytes.NewReader(arc), dest, Limits{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range []string{"src", "src/deep"} {

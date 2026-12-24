@@ -1,0 +1,129 @@
+{
+  "title": "Qui peut accéder à cette app",
+  "description": "Chaque domaine et port publié, et qui peut passer.",
+  "presets": "Changer qui peut accéder à cette app",
+  "loadError": "Impossible de lire qui peut accéder à cette app.",
+  "retry": "Réessayer",
+  "applied": "Accès modifié.",
+  "undo": "Annuler la modification",
+  "undone": "L'accès précédent est rétabli.",
+  "reach": {
+    "nobody": "Personne",
+    "machine": "Cette machine seulement",
+    "local": "Réseau local",
+    "addresses": "Adresses listées",
+    "internet": "Internet",
+    "unknown": "Inconnu"
+  },
+  "summary": {
+    "none": "Aucun domaine ni port publié, rien n'y accède de l'extérieur.",
+    "localInstance": "C'est une instance locale. Seule cette machine peut ouvrir l'app.",
+    "behindNat": "Ouverte à tous ceux que votre routeur, cloud ou tunnel laisse arriver à ce serveur.",
+    "nobody": "Une règle de pare-feu bloque tout le monde.",
+    "machine": "Seule cette machine peut ouvrir l'app.",
+    "local": "Seul votre réseau local peut ouvrir l'app.",
+    "addresses": "Seules les adresses listées peuvent ouvrir l'app.",
+    "internet": "Tout internet peut ouvrir l'app.",
+    "unknown": "Certaines règles de port sont illisibles, considérez l'app comme ouverte."
+  },
+  "preset": {
+    "public": {
+      "title": "Publique",
+      "help": "Tout le monde peut ouvrir l'app. Retire la limite d'adresses et la connexion."
+    },
+    "local": {
+      "title": "Réseau local seulement",
+      "help": "Seuls les visiteurs avec une adresse de réseau privé peuvent ouvrir les domaines de l'app."
+    },
+    "addresses": {
+      "title": "Seulement ces adresses",
+      "help": "Seules les adresses et plages listées peuvent ouvrir les domaines de l'app."
+    },
+    "login": {
+      "title": "Connexion obligatoire",
+      "help": "Chacun se connecte avant d'ouvrir les domaines de l'app."
+    }
+  },
+  "row": {
+    "port": "Port {{port}}/{{protocol}}",
+    "skips": "Contourne le pare-feu web et la connexion",
+    "signIn": "Connexion",
+    "automatic": "Adresse automatique",
+    "wildcard": "Joker, impossible à limiter par adresse",
+    "customRules": "Une règle personnalisée laisse aussi passer des requêtes",
+    "openPaths": "Ouvert à tous : {{paths}}",
+    "otherAllowed_one": "{{count}} autre adresse via une règle pour tous les domaines",
+    "otherAllowed_other": "{{count}} autres adresses via des règles pour tous les domaines",
+    "otherAllowed_many": "{{count}} autres adresses via des règles pour tous les domaines"
+  },
+  "dialog": {
+    "addresses": "Adresses autorisées",
+    "moreAddresses": "Autres adresses autorisées",
+    "addressesHelp": "Une adresse IP ou plage par ligne.",
+    "openPaths": "Chemins qui restent ouverts à tous",
+    "openPathsHelp": "Pour les webhooks de services externes, comme /webhooks/*. Un par ligne.",
+    "keepMe": "Toujours autoriser ma propre adresse",
+    "preview": "Voir les changements",
+    "loading": "Vérification des changements",
+    "apply": "Appliquer",
+    "applying": "Application en cours",
+    "cancel": "Annuler",
+    "after": "Après ce changement",
+    "unchanged": "L'app est déjà configurée ainsi.",
+    "rules": "Règles de pare-feu : {{added}} ajoutées, {{removed}} retirées.",
+    "signInOn": "La connexion est activée.",
+    "signInOff": "La connexion est désactivée.",
+    "callerAdded": "Votre adresse {{address}} est ajoutée pour garder votre accès."
+  },
+  "blocked": {
+    "no_domain": "Ajoutez d'abord un domaine. Les préréglages protègent les domaines.",
+    "local_instance": "C'est une instance locale. Ses domaines s'ouvrent déjà sur cette machine seulement.",
+    "proxy_hides_addresses": "Un proxy en amont masque les adresses des visiteurs. Déclarez-le d'abord comme proxy de confiance.",
+    "docker_hides_addresses": "Ce serveur tourne dans un conteneur sur un moteur Docker qui masque les adresses, tout le monde semblerait local.",
+    "visitors_look_local": "Vous ou des visiteurs récents passez par un tunnel ou un proxy sur ce serveur, les adresses ne distinguent donc pas les visiteurs. Déclarez-le comme proxy de confiance ou ouvrez le tableau de bord depuis une autre machine.",
+    "dashboard_domain": "Un de ces domaines sert aussi le tableau de bord.",
+    "wildcard_only": "Un domaine joker ne peut pas être limité par adresse.",
+    "no_addresses": "Ajoutez au moins une adresse.",
+    "self_lockout": "Votre propre adresse n'est pas dans la liste, vous perdriez l'accès.",
+    "rule_limit": "La limite de règles du pare-feu serait dépassée.",
+    "sign_in_unavailable": "Définissez d'abord le domaine principal de la plateforme. La page de connexion en dépend.",
+    "sign_in_inherited": "La connexion vient de l'app parente. Modifiez-la là-bas."
+  },
+  "warn": {
+    "ports_skip_firewall": "Les ports publiés ci-dessus restent accessibles. Fermez-les dans Port et exposition.",
+    "wildcard_not_covered": "Les domaines joker ne sont pas couverts.",
+    "earlier_rule_allows": "Une règle de pare-feu antérieure laisse encore passer d'autres visiteurs.",
+    "earlier_rule_blocks": "Une règle de pare-feu antérieure bloque tout le monde.",
+    "webhooks_blocked": "Les webhooks de services externes s'arrêtent si leur chemin ne reste pas ouvert.",
+    "sign_in_blocks_webhooks": "Les webhooks et clients API ne peuvent pas se connecter, leurs appels s'arrêtent.",
+    "caller_unknown": "Votre adresse de visiteur est inconnue ici. Vérifiez que vous êtes dans la liste.",
+    "check_proxy_addresses": "Si un routeur ou un autre proxy réécrit les adresses, des visiteurs externes peuvent sembler locaux.",
+    "ipv6_looks_public": "Les appareils de la maison en IPv6 utilisent une adresse publique et sont bloqués.",
+    "deploy_urls_not_covered": "Les URL propres aux déploiements conservés ne sont pas couvertes."
+  },
+  "protection": {
+    "webOn_one": "Le pare-feu web vérifie chaque requête vers vos domaines, avec {{count}} règle active.",
+    "webOn_other": "Le pare-feu web vérifie chaque requête vers vos domaines, avec {{count}} règles actives.",
+    "webIdle": "Le pare-feu web tourne, mais aucune règle ni protection contre les bots ou bannissement n'est active.",
+    "hostContainer": "Ce serveur tourne dans un conteneur, le pare-feu de l'hôte n'est pas lisible d'ici.",
+    "hostMac": "Le pare-feu de macOS n'est ni lu ni modifié ici.",
+    "hostWindows": "Le pare-feu de Windows n'est ni lu ni modifié ici.",
+    "hostOther": "Le pare-feu de l'hôte n'est géré que sous Linux.",
+    "hostOff": "Aucun pare-feu de l'hôte ne filtre le trafic.",
+    "hostUfw": "Le pare-feu de l'hôte (ufw) est actif. Les ports publiés par Docker peuvent le contourner.",
+    "hostForeign": "Le pare-feu de l'hôte ({{backend}}) est actif et géré hors de ce tableau de bord.",
+    "managedVm": "Les apps tournent dans une VM gérée qui ne transmet que le tableau de bord et les ports web à cette machine.",
+    "localInstance": "Les domaines n'écoutent que sur cette machine, chaque visiteur apparaît donc avec une adresse de bouclage.",
+    "clients": {
+      "real": "Les règles voient l'adresse qui se connecte à ce serveur. Si un routeur ou proxy la réécrit, les visiteurs semblent locaux.",
+      "loopback": "Les domaines n'écoutent que sur cette machine.",
+      "trusted_proxy": "Les adresses des visiteurs viennent de votre proxy de confiance.",
+      "proxy_hidden": "Un proxy en amont masque les adresses tant qu'il n'est pas déclaré de confiance, les règles ne distinguent donc pas les visiteurs.",
+      "docker_hidden": "Le moteur Docker masque ici les adresses, les règles ne distinguent donc pas les visiteurs."
+    },
+    "openPorts_one": "{{count}} port d'app contourne le pare-feu web.",
+    "openPorts_other": "{{count}} ports d'apps contournent le pare-feu web.",
+    "webOn_many": "Le pare-feu web vérifie chaque requête vers vos domaines, avec {{count}} règles actives.",
+    "openPorts_many": "{{count}} ports d'apps contournent le pare-feu web."
+  }
+}

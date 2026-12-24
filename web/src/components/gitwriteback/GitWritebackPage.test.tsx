@@ -45,6 +45,7 @@ async function editAndSubmit() {
     <WritebackEditor
       owner="acme"
       repo="app"
+      source={{ provider: 'github' }}
       path="README.md"
       author={AUTHOR}
       onDone={() => {}}
@@ -73,6 +74,7 @@ describe('git write-back', () => {
       <WritebackEditor
         owner="acme"
         repo="app"
+        source={{ provider: 'github' }}
         path="README.md"
         author={AUTHOR}
         onDone={() => {}}
@@ -100,6 +102,31 @@ describe('git write-back', () => {
     expect(
       screen.getByRole('link', { name: 'Open GitHub App settings' }),
     ).toHaveAttribute('href', '/settings/github-app')
+  })
+
+  it('sends the host and account, and points a 409 at git connections', async () => {
+    mockApi({ status: 409, body: { error: 'no write access' } })
+    await renderInRouter(
+      <WritebackEditor
+        owner="acme"
+        repo="app"
+        source={{ provider: 'gitlab', connectionId: 'c1' }}
+        path="README.md"
+        author={AUTHOR}
+        onDone={() => {}}
+      />,
+    )
+    await userEvent.type(await screen.findByLabelText('File content'), ' more')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Commit and open PR' }),
+    )
+    expect(
+      await screen.findByRole('link', { name: 'Open git connections' }),
+    ).toHaveAttribute('href', '/settings/git-connections')
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/git/repos/acme/app/commits?provider=gitlab&connection=c1',
+      expect.anything(),
+    )
   })
 
   it('flags the branch field and hides secret values on a 422', async () => {

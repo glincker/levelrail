@@ -51,6 +51,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/export",
 	"GET /api/v1/external-databases/{name}",
 	"GET /api/v1/firewall/edge/bans",
+	"GET /api/v1/firewall/edge/breakdown",
+	"GET /api/v1/firewall/edge/scanners",
 	"GET /api/v1/firewall/edge/traffic",
 	"GET /api/v1/git-connections",
 	"GET /api/v1/git-connections/{id}",

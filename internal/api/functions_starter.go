@@ -70,7 +70,7 @@ func (rt *Router) handleStageFunctionStarter(w http.ResponseWriter, r *http.Requ
 	}
 	rt.CleanupUploads(r.Context())
 	limit := int64(rt.runtimeSettings.Limit(r.Context(), runtimesettings.KeyUploadMaxBytes))
-	meta, deduped, err := st.Put(name, bytes.NewReader(archive), limit)
+	meta, deduped, err := st.Put(r.Context(), name, bytes.NewReader(archive), limit)
 	if err != nil {
 		rt.internalError(w, "api: function starter: store failed", err, slog.String("name", name))
 		return

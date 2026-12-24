@@ -18,6 +18,7 @@ import {
   writebackFileQueryOptions,
   type WritebackAuthor,
   type WritebackCommitResult,
+  type WritebackSource,
 } from '@/queries/gitWriteback'
 import {
   HeldCard,
@@ -29,6 +30,7 @@ import {
 export interface WritebackEditorProps {
   owner: string
   repo: string
+  source: WritebackSource
   path: string
   author: WritebackAuthor | undefined
   onDone: () => void
@@ -38,20 +40,23 @@ export interface WritebackEditorProps {
 export function WritebackEditor({
   owner,
   repo,
+  source,
   path,
   author,
   onDone,
 }: Readonly<WritebackEditorProps>) {
   const { t } = useTranslation('gitWriteback')
   const [base, setBase] = useState('')
-  const file = useQuery(writebackFileQueryOptions(owner, repo, '', path))
+  const file = useQuery(
+    writebackFileQueryOptions(owner, repo, '', path, source),
+  )
   const [edited, setEdited] = useState<string | null>(null)
   const [message, setMessage] = useState(() => defaultCommitMessage(path))
   const [seed] = useState(() => Date.now())
   const [branchEdit, setBranchEdit] = useState<string | null>(null)
   const branch =
     branchEdit ?? (author ? defaultBranchName(author.branch_prefix, seed) : '')
-  const commit = useWritebackCommit(owner, repo)
+  const commit = useWritebackCommit(owner, repo, source)
   const [result, setResult] = useState<WritebackCommitResult | null>(null)
   const [held, setHeld] = useState(false)
   const [failure, setFailure] = useState<WritebackFailure | null>(null)
@@ -190,7 +195,9 @@ export function WritebackEditor({
         </Button>
       </div>
       {held ? <HeldCard /> : null}
-      {failure?.kind === 'needs-app' ? <NeedsAppCard /> : null}
+      {failure?.kind === 'needs-app' ? (
+        <NeedsAppCard provider={source.provider} message={failure.message} />
+      ) : null}
       {failure?.kind === 'refused' ? <RefusedCard failure={failure} /> : null}
       {failure?.kind === 'not-found' || failure?.kind === 'error' ? (
         <Alert variant="danger">

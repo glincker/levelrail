@@ -41,6 +41,8 @@ type Plan struct {
 	Total int64
 	// EditorSkipped lists files left out as editor or agent config.
 	EditorSkipped []string
+	// SecretSkipped lists env and key files the ignore rules left out.
+	SecretSkipped []string
 }
 
 // EditorSkippedSummary returns the skipped count and up to limit file paths,
@@ -90,6 +92,9 @@ func Scan(ctx context.Context, root string, opts Options) (Plan, error) {
 		if set.excluded(rel, d.IsDir()) {
 			if d.IsDir() {
 				return filepath.SkipDir
+			}
+			if LooksSecret(rel) {
+				plan.SecretSkipped = append(plan.SecretSkipped, rel)
 			}
 			return nil
 		}

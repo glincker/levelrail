@@ -6,6 +6,7 @@ import { appNetworkQueryOptions } from '../../../queries/appNetwork'
 import { AppNetworkPanel } from '../../../components/AppNetworkPanel'
 import { AppEgressPolicyCard } from '../../../components/AppEgressPolicyCard'
 import { AppExposurePanel } from '../../../components/AppExposurePanel'
+import { WhoCanReachCard } from '../../../components/reach/WhoCanReachCard'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -44,6 +45,7 @@ function NetworkSection() {
   return (
     <div className="space-y-6">
       <AppNetworkPanel app={app} />
+      <WhoCanReachCard appName={name} />
       <AppExposurePanel appName={name} />
       <AppEgressPolicyCard appName={name} />
       <Suspense fallback={null}>

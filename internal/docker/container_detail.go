@@ -14,6 +14,7 @@ import (
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/filters"
+	dockernetwork "github.com/docker/docker/api/types/network"
 )
 
 // HealthOutputMaxBytes bounds the probe output line carried per container:
@@ -181,14 +182,7 @@ func detailFromInspect(ctx context.Context, resp container.InspectResponse, labe
 			}
 		}
 		sort.Slice(d.Ports, func(i, j int) bool { return d.Ports[i].ContainerPort < d.Ports[j].ContainerPort })
-		for name, ep := range ns.Networks {
-			if ep == nil {
-				continue
-			}
-			aliases := append([]string{}, ep.Aliases...)
-			d.Networks = append(d.Networks, ContainerNetworkDetail{Name: name, IP: ep.IPAddress, Aliases: aliases})
-		}
-		sort.Slice(d.Networks, func(i, j int) bool { return d.Networks[i].Name < d.Networks[j].Name })
+		d.Networks = append(d.Networks, networkDetails(ns.Networks)...)
 	}
 	for _, m := range resp.Mounts {
 		src := m.Source
@@ -219,4 +213,16 @@ func lastLine(s string, limit int) string {
 		s = s[i+1:]
 	}
 	return CutUTF8(s, limit)
+}
+
+func networkDetails(endpoints map[string]*dockernetwork.EndpointSettings) []ContainerNetworkDetail {
+	out := make([]ContainerNetworkDetail, 0, len(endpoints))
+	for name, ep := range endpoints {
+		if ep == nil {
+			continue
+		}
+		out = append(out, ContainerNetworkDetail{Name: name, IP: ep.IPAddress, Aliases: append([]string{}, ep.Aliases...)})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
 }

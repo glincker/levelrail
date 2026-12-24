@@ -1,6 +1,7 @@
 package sourceupload
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -61,7 +62,7 @@ func (s *Store) appDir(app string) (string, error) {
 // Put streams r into the store, enforcing maxBytes on the compressed size and
 // validating the archive before it becomes visible. deduped is true when the
 // same content already existed for the app.
-func (s *Store) Put(app string, r io.Reader, maxBytes int64) (meta Meta, deduped bool, err error) {
+func (s *Store) Put(ctx context.Context, app string, r io.Reader, maxBytes int64) (meta Meta, deduped bool, err error) {
 	dir, err := s.appDir(app)
 	if err != nil {
 		return Meta{}, false, err
@@ -93,7 +94,7 @@ func (s *Store) Put(app string, r io.Reader, maxBytes int64) (meta Meta, deduped
 	if _, err := tmp.Seek(0, io.SeekStart); err != nil {
 		return Meta{}, false, fmt.Errorf("sourceupload: rewind: %w", err)
 	}
-	stats, err := Inspect(tmp, s.limits)
+	stats, err := Inspect(ctx, tmp, s.limits)
 	if err != nil {
 		return Meta{}, false, err
 	}
@@ -157,13 +158,13 @@ func (s *Store) Open(app, hash string) (*os.File, error) {
 }
 
 // Extract unpacks a stored upload under dest.
-func (s *Store) Extract(app, hash, dest string) (Stats, error) {
+func (s *Store) Extract(ctx context.Context, app, hash, dest string) (Stats, error) {
 	f, err := s.Open(app, hash)
 	if err != nil {
 		return Stats{}, err
 	}
 	defer func() { _ = f.Close() }()
-	return Extract(f, dest, s.limits)
+	return Extract(ctx, f, dest, s.limits)
 }
 
 // List returns an app's stored uploads, newest first.

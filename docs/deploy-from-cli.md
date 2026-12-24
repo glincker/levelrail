@@ -11,7 +11,7 @@ After this guide one command deploys the current directory to your Levelrail ser
 
 `levelrail-cli deploy` packs a directory on your machine, uploads it to the control plane, builds it there and follows the deploy until the app is healthy. You need no git remote, no registry and no SSH access. It is the quickest way to try an app that is not in a repository yet.
 
-The directory needs a `Dockerfile` or a stack Levelrail detects (Node, Go, Python, Java and others, built with Railpack). Docker Compose projects are not supported by this command yet. For a static site, see [Drop deploy](/drop-deploy): `levelrail-cli deploy ./site --static` or a `.zip`.
+The directory needs a `Dockerfile` or a stack Levelrail detects (Node, Go, Python, Java and others, built with Railpack). For a Docker Compose project, use [`levelrail-cli compose deploy <app> --dir .`](/compose-apps#deploy-a-compose-project-from-a-local-folder). For a static site, see [Drop deploy](/drop-deploy): `levelrail-cli deploy ./site --static` or a `.zip`.
 
 ## How do I deploy a directory? {#deploy-a-directory}
 

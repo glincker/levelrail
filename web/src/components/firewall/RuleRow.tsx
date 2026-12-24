@@ -6,7 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { ActionMenu, type ActionMenuItem } from '@/components/kit/ActionMenu'
 import { Sparkline, StatusPill } from '@/components/kit'
 import type { FwRule } from '../../queries/firewallEdge'
-import { conditionText } from './firewallRuleModel'
+import { conditionText, scopedApp } from './firewallRuleModel'
 import { ACTION_TONE, formatCount } from './firewallFormat'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -30,6 +30,8 @@ export function RuleRow({
 }) {
   const { t } = useTranslation('firewall')
   const when = rule.conditions.map(conditionText).join(' AND ')
+  const app = scopedApp(rule.scope)
+  const scope = app ? t('editor.scopeApp', { app }) : rule.scope
   return (
     <div
       data-list-row
@@ -55,11 +57,14 @@ export function RuleRow({
           {when}
         </p>
       </div>
-      {rule.scope ? (
+      {scope ? (
         <span className="max-w-40 truncate font-mono text-xs text-muted-foreground">
-          <ClipReveal text={rule.scope} />
-          {rule.scope}
+          <ClipReveal text={scope} />
+          {scope}
         </span>
+      ) : null}
+      {rule.dry_run ? (
+        <StatusPill tone="info" label={t('rules.trying')} size="sm" />
       ) : null}
       <StatusPill
         tone={ACTION_TONE[rule.action]}

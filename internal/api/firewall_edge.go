@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/netip"
+	"slices"
 	"sync"
 	"time"
 
@@ -29,6 +30,7 @@ type EdgeFirewallStore interface {
 	ReorderEdgeFirewallRules(ctx context.Context, ids []string) error
 	GetEdgeFirewallSettings(ctx context.Context) (string, error)
 	SetEdgeFirewallSettings(ctx context.Context, settings string) error
+	ListEdgeFirewallAppHosts(ctx context.Context) (map[string][]string, error)
 }
 
 // edgeFirewallDeps serializes firewall writes so the stored rules and the
@@ -52,9 +54,11 @@ const (
 	auditFirewallIPBlocked      = "firewall.ip_blocked"
 	auditFirewallIPAllowed      = "firewall.ip_allowed"
 	auditFirewallBanLifted      = "firewall.ban_lifted"
-	auditFirewallSettings       = "firewall.settings_changed"
-	auditFirewallAttackOn       = "firewall.attack_mode_on"
-	auditFirewallAttackOff      = "firewall.attack_mode_off"
+	// A dismissed suggestion hides the client for a day.
+	auditFirewallScannerDismissed = "firewall.scanner_dismissed"
+	auditFirewallSettings         = "firewall.settings_changed"
+	auditFirewallAttackOn         = "firewall.attack_mode_on"
+	auditFirewallAttackOff        = "firewall.attack_mode_off"
 )
 
 func newFirewallRuleID() (string, error) {
@@ -69,7 +73,7 @@ func ruleFromRow(row store.EdgeFirewallRule) (edgefw.Rule, error) {
 	r := edgefw.Rule{
 		ID: row.ID, Name: row.Name, Note: row.Note, Scope: row.Scope, Enabled: row.Enabled, Position: row.Position,
 		Action: edgefw.Action(row.Action), RateCount: row.RateCount, RateWindowSeconds: row.RateWindowSeconds,
-		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt,
+		CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt, DryRun: row.DryRun,
 	}
 	if err := json.Unmarshal([]byte(row.Conditions), &r.Conditions); err != nil {
 		return edgefw.Rule{}, fmt.Errorf("api: decode firewall rule %q conditions: %w", row.ID, err)
@@ -85,7 +89,7 @@ func rowFromRule(r edgefw.Rule) (store.EdgeFirewallRule, error) {
 	return store.EdgeFirewallRule{
 		ID: r.ID, Name: r.Name, Note: r.Note, Scope: r.Scope, Enabled: r.Enabled, Position: r.Position,
 		Action: string(r.Action), Conditions: string(raw), RateCount: r.RateCount, RateWindowSeconds: r.RateWindowSeconds,
-		CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt,
+		CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, DryRun: r.DryRun,
 	}, nil
 }
 
@@ -136,12 +140,16 @@ func (rt *Router) syncEdgeFirewall(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if err := rt.RefreshEdgeFirewallHosts(ctx); err != nil {
+		return err
+	}
 	d.engine.SetRules(rules)
 	d.engine.SetSettings(settings)
 	return nil
 }
 
 func (rt *Router) auditFirewall(r *http.Request, action string, detail map[string]string) {
+	rt.keepDashboardOpen(r)
 	a := rt.accessActor(r)
 	id, err := store.NewAuditEntryID()
 	if err != nil {
@@ -182,6 +190,11 @@ func (rt *Router) ruleResource(r edgefw.Rule, now time.Time) edgeFirewallRuleRes
 }
 
 func writeFirewallValidation(w http.ResponseWriter, err error) bool {
+	var lock *dashboardLockoutError
+	if errors.As(err, &lock) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": lock.Error(), "code": "dashboard_lockout"})
+		return true
+	}
 	var ve *edgefw.ValidationError
 	if !errors.As(err, &ve) {
 		return false
@@ -224,7 +237,7 @@ func (rt *Router) decodeFirewallRule(w http.ResponseWriter, r *http.Request) (ed
 
 // selfLockout reports an IP-list deny rule whose range holds the caller.
 func selfLockout(r *http.Request, rule edgefw.Rule) (string, bool) {
-	if a, ok := rule.IPList(); !ok || a != edgefw.ActionDeny {
+	if a, ok := rule.IPList(); !ok || a != edgefw.ActionDeny || rule.DryRun {
 		return "", false
 	}
 	me, err := netip.ParseAddr(clientIP(r))
@@ -324,12 +337,15 @@ func (rt *Router) createFirewallRule(r *http.Request, rule edgefw.Rule, front bo
 // handleCreateFirewallEdgeRule handles POST /api/v1/firewall/edge/rules.
 func (rt *Router) handleCreateFirewallEdgeRule(w http.ResponseWriter, r *http.Request) {
 	rule, ok := rt.decodeFirewallRule(w, r)
-	if !ok || rt.lockoutRefused(w, r, rule) {
+	if !ok {
 		return
 	}
 	d := &rt.edgeFW
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if rt.addRefused(w, r, rule, false) {
+		return
+	}
 	saved, err := rt.createFirewallRule(r, rule, false)
 	if err != nil {
 		if !writeFirewallValidation(w, err) {
@@ -337,20 +353,23 @@ func (rt *Router) handleCreateFirewallEdgeRule(w http.ResponseWriter, r *http.Re
 		}
 		return
 	}
-	rt.auditFirewall(r, auditFirewallRuleCreated, map[string]string{"id": saved.ID, "name": saved.Name, "action": string(saved.Action), "scope": saved.Scope})
+	rt.auditFirewall(r, auditFirewallRuleCreated, map[string]string{"id": saved.ID, "name": saved.Name, "action": string(saved.Action), "scope": saved.Scope, "dry_run": fmt.Sprint(saved.DryRun)})
 	writeJSON(w, http.StatusCreated, rt.ruleResource(saved, time.Now()))
 }
 
 // handleUpdateFirewallEdgeRule handles PUT /api/v1/firewall/edge/rules/{id}.
 func (rt *Router) handleUpdateFirewallEdgeRule(w http.ResponseWriter, r *http.Request) {
 	rule, ok := rt.decodeFirewallRule(w, r)
-	if !ok || rt.lockoutRefused(w, r, rule) {
+	if !ok {
 		return
 	}
 	d := &rt.edgeFW
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	rule.ID = r.PathValue("id")
+	if rt.updateRefused(w, r, rule) {
+		return
+	}
 	rule.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
 	row, err := rowFromRule(rule)
 	if err != nil {
@@ -379,7 +398,7 @@ func (rt *Router) handleUpdateFirewallEdgeRule(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: decode firewall rule failed", err)
 		return
 	}
-	rt.auditFirewall(r, auditFirewallRuleUpdated, map[string]string{"id": out.ID, "name": out.Name, "action": string(out.Action), "enabled": fmt.Sprint(out.Enabled)})
+	rt.auditFirewall(r, auditFirewallRuleUpdated, map[string]string{"id": out.ID, "name": out.Name, "action": string(out.Action), "enabled": fmt.Sprint(out.Enabled), "dry_run": fmt.Sprint(out.DryRun)})
 	writeJSON(w, http.StatusOK, rt.ruleResource(out, time.Now()))
 }
 
@@ -396,6 +415,12 @@ func (rt *Router) handleDeleteFirewallEdgeRule(w http.ResponseWriter, r *http.Re
 	}
 	if err != nil {
 		rt.internalError(w, "api: get firewall rule failed", err)
+		return
+	}
+	if err := rt.checkRuleChange(r, func(rules []edgefw.Rule) []edgefw.Rule {
+		return slices.DeleteFunc(rules, func(e edgefw.Rule) bool { return e.ID == id })
+	}); err != nil {
+		rt.firewallWriteFailed(w, "api: check firewall rule failed", err)
 		return
 	}
 	if err := d.store.DeleteEdgeFirewallRule(r.Context(), id); err != nil {
@@ -431,6 +456,15 @@ func (rt *Router) handleReorderFirewallEdgeRules(w http.ResponseWriter, r *http.
 			return
 		}
 		seen[id] = true
+	}
+	if err := rt.checkRuleChange(r, func(rules []edgefw.Rule) []edgefw.Rule {
+		for i := range rules {
+			rules[i].Position = slices.Index(req.IDs, rules[i].ID) + 1
+		}
+		return rules
+	}); err != nil {
+		rt.firewallWriteFailed(w, "api: check firewall order failed", err)
+		return
 	}
 	if err := d.store.ReorderEdgeFirewallRules(r.Context(), req.IDs); err != nil {
 		if errors.Is(err, store.ErrEdgeFirewallRuleNotFound) {
@@ -468,12 +502,12 @@ func (rt *Router) handleFirewallIPEntry(action edgefw.Action, audit string) http
 			}
 			return
 		}
-		if rt.lockoutRefused(w, r, rule) {
-			return
-		}
 		d := &rt.edgeFW
 		d.mu.Lock()
 		defer d.mu.Unlock()
+		if rt.addRefused(w, r, rule, true) {
+			return
+		}
 		saved, err := rt.createFirewallRule(r, rule, true)
 		if err != nil {
 			if !writeFirewallValidation(w, err) {

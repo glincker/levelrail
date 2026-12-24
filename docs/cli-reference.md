@@ -2716,6 +2716,7 @@ levelrail-cli cloud spend <account> --instance-type T [--region R]
 
 ```
 levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [--wait] [--timeout D] [flags]
+levelrail-cli compose deploy <app> --dir DIR [-f FILE] [--env-file FILE] [--dry-run] [--yes] [--wait] [--timeout D] [flags]
 levelrail-cli compose list [flags]
 levelrail-cli compose preview -f compose.yaml [--profile-name P]... [flags]
 levelrail-cli compose status <app> [flags]
@@ -2729,6 +2730,7 @@ levelrail-cli compose schedules add <app> <service> --schedule CRON [--name N] [
 levelrail-cli compose schedules run|runs|pause|resume|rm <app> <service> <id|name> [flags]
 ```
 - `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`. `--wait` polls every service until it is running or failed and exits 5 if one fails or is still pending after `--timeout` (default 5m, env `LEVELRAIL_APPLY_WAIT_TIMEOUT`, poll pause `LEVELRAIL_APPLY_WAIT_INTERVAL`); with `--json` the output is `{"result": ..., "wait": [...]}`.
+- `deploy --dir` uploads a project folder, builds its `build:` services on the server and deploys the stack. Env files, private keys and credential files are never sent. `--dry-run` lists the files and changes nothing, and `--yes` skips the prompt. See [Deploy a compose project from a local folder](/compose-apps#deploy-a-compose-project-from-a-local-folder).
 - `list` (alias `ls`) shows every app deployed from a compose file with its phase, service count and latest revision.
 - `preview` asks the server to parse and check a file without saving anything, lists each service with its generated and required env vars, and exits with code 2 when the file would be rejected.
 - `status` prints the stack phase and each service's ready state with the reconciler's reason.

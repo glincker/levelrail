@@ -1,15 +1,18 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { useFirewallRules, useFirewallStatus } from '../../queries/firewallEdge'
+import { domainsQueryOptions } from '../../queries/domains'
 import { AttackModeCard } from './AttackModeCard'
 import { BansTable } from './BansTable'
 import { BotManagementCard } from './BotManagementCard'
 import { CustomRulesCard } from './CustomRulesCard'
 import { DomainLimitsCard } from './DomainLimitsCard'
-import { isIpListRule } from './firewallRuleModel'
+import { isIpListRule, scopedApp } from './firewallRuleModel'
 import { IpListCard } from './IpListCard'
 import { LoadError } from './LoadError'
+import { ScannersCard } from './ScannersCard'
 import { TopListSkeleton } from './TopList'
 import type { FirewallActions } from './useFirewallActions'
 
@@ -28,6 +31,7 @@ export function RulesView({
   const { t } = useTranslation('firewall')
   const { data: rules, error, refetch } = useFirewallRules()
   const status = useFirewallStatus('', '1h')
+  const domains = useQuery(domainsQueryOptions())
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -44,8 +48,9 @@ export function RulesView({
     )
   }
 
+  const scopeApp = domains.data?.find((d) => d.domain === scope)?.service_name
   const applies = (r: { scope?: string }) =>
-    !scope || !r.scope || r.scope === scope
+    !scope || !r.scope || r.scope === scope || scopedApp(r.scope) === scopeApp
   const visible = rules.filter(applies)
   const blocks = visible.filter((r) => isIpListRule(r) === 'deny')
   const bypass = visible.filter((r) => isIpListRule(r) === 'allow')
@@ -69,6 +74,7 @@ export function RulesView({
             onNew={onNewRule}
             onEdit={onEditRule}
           />
+          <ScannersCard actions={actions} />
           <BansTable retention={ban} />
           {scope ? <DomainLimitsCard domain={scope} /> : null}
         </div>

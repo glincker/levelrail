@@ -180,10 +180,11 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	imageWarning := ""
 	if imageChanged {
 		candidate := desired
+		// An empty project would let a team app borrow an instance-owned login.
+		candidate.ProjectID = existing.ProjectID
 		candidate.RegistryCredentialID = credentialID
-		var found bool
-		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, candidate); !found {
-			writeImageNotFound(w, desired.Image)
+		var ok bool
+		if imageWarning, ok = rt.admitImage(w, r, *existing, candidate); !ok {
 			return
 		}
 	}

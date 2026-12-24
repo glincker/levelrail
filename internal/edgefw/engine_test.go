@@ -557,3 +557,39 @@ func BenchmarkEvaluate(b *testing.B) {
 		e.Evaluate(r, t0)
 	}
 }
+
+func TestAccessPresetOpenPathKeepsProtections(t *testing.T) {
+	e := newEngine()
+	open := rule("open", 1, ActionAllow, cond(FieldPath, OpStartsWith, "/hooks/"))
+	open.Note = AccessPresetNote + "web."
+	plain := rule("plain", 2, ActionAllow, cond(FieldPath, OpStartsWith, "/plain/"))
+	e.SetRules([]Rule{open, plain, rule("close", 3, ActionDeny, cond(FieldPath, OpGlob, "*"))})
+	until := t0.Add(time.Hour)
+	bots := DefaultSettings()
+	bots.AIBotMode = ModeBlock
+	attack := DefaultSettings()
+	attack.AttackUntil, attack.AttackChallenge = &until, true
+
+	if v := e.Evaluate(req("/hooks/x", "curl", "198.51.100.9"), t0); v.Action != "" {
+		t.Fatalf("a later rule reached the open path: %+v", v)
+	}
+	e.SetSettings(bots)
+	if v := e.Evaluate(req("/hooks/x", "GPTBot", "198.51.100.9"), t0); v.Reason != ReasonAIBot {
+		t.Errorf("bot on an open path: %+v", v)
+	}
+	if v := e.Evaluate(req("/plain/x", "GPTBot", "198.51.100.9"), t0); v.Action != ActionAllow {
+		t.Errorf("an ordinary allow rule must still skip every check: %+v", v)
+	}
+	e.SetSettings(attack)
+	if v := e.Evaluate(req("/hooks/x", "curl", "198.51.100.9"), t0); v.Reason != ReasonAttack {
+		t.Errorf("attack mode on an open path: %+v", v)
+	}
+	e.SetSettings(DefaultSettings())
+	lim := DefaultLimits()
+	lim.BanStrikes = 1
+	e.Bans.SetLimits(lim)
+	e.Bans.Strike(netip.MustParseAddr("198.51.100.66"), "rule", t0)
+	if v := e.Evaluate(req("/hooks/x", "curl", "198.51.100.66"), t0.Add(time.Second)); v.Reason != ReasonBan {
+		t.Errorf("banned client on an open path: %+v", v)
+	}
+}

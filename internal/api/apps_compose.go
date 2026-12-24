@@ -216,6 +216,16 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		writeError(w, http.StatusConflict, msgNameUnavailable)
 		return composeDeployResponse{}, false
 	}
+	// The route checked the name before the lock, so another team's stack may hold it by now.
+	if len(previousServices) > 0 && !opts.noCaller && !opts.approved && !opts.sameStack {
+		ability := AbilityDeploy
+		if opts.suspended {
+			ability = AbilityWrite
+		}
+		if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusNotFound, "app not found"), appRef(name)) {
+			return composeDeployResponse{}, false
+		}
+	}
 	file.InterpVars = appInterpVars(previousServices)
 	// Prompted command values never join InterpVars, so env, labels, user and
 	// working_dir cannot read them.

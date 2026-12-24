@@ -503,6 +503,7 @@ func appsUsage(prog string) string {
   %[1]s apps cdn get|set|resync <name> [flags]    per app Cloudflare proxy setting, with a safe re-sync of existing DNS records
   %[1]s apps abuse get|set|dry-run <name> [flags]   per app rate limit and deny lists, log_only first, with a replay of recent traffic
   %[1]s apps access <name> [--slow-ms N] [--min-status N] [flags]   recent edge requests with request and trace ids
+  %[1]s apps access <name> who|public|local|only|login [--address CIDR] [--open-path P] [--preview] [flags]   who can reach the app, and presets that change it
   %[1]s apps auto-host <name> [--on|--off]   show or stop the automatic hostname and its certificate (saves certificate budget)
   %[1]s apps runtime show|set <name>         container options (tmpfs, ulimits, init, stop timeout, hosts, dns, sysctls, pids)
   %[1]s apps visitors <name> [--domain D] [--window 1h|24h|7d|30d]   privacy-safe visitors, requests, status classes, top pages and referrers

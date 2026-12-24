@@ -113,12 +113,23 @@ type ContainerState struct {
 }
 
 // NetworkAliasRuntime is an optional Runtime capability for DNS aliases on a
-// network. Remote node transports do not implement it.
+// network. Remote node transports implement NodeNetworkAliasRuntime instead.
 type NetworkAliasRuntime interface {
 	// NetworkAliases returns containerID's aliases on network, empty when not attached.
 	NetworkAliases(ctx context.Context, network, containerID string) ([]string, error)
 	// NetworkConnectAliased is NetworkConnect with DNS aliases for the new endpoint.
 	NetworkConnectAliased(ctx context.Context, network, containerID string, aliases []string) error
+}
+
+// NodeNetworkAliasRuntime is the same capability on a remote node. Its names differ on purpose: users
+// of NetworkAliasRuntime trust ContainerState.Networks, which a remote transport leaves empty.
+type NodeNetworkAliasRuntime interface {
+	// NodeNetworkAliasesSupported is false for an agent too old to be asked.
+	NodeNetworkAliasesSupported() bool
+	// NodeContainerNetworks returns every network containerID is on, with its aliases there.
+	NodeContainerNetworks(ctx context.Context, containerID string) ([]ContainerNetworkDetail, error)
+	// NodeNetworkConnectAliased is NetworkConnect with DNS aliases for the new endpoint.
+	NodeNetworkConnectAliased(ctx context.Context, network, containerID string, aliases []string) error
 }
 
 // ContainerNetwork is one network attachment of a container.

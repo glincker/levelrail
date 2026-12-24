@@ -72,6 +72,15 @@ Not redeployed, only listed with the next command: failures where only the logs 
 
 Without `--redeploy-failed`, `update` and `refresh` name the affected apps and print the command.
 
+## A tag that does not exist
+
+Creating an app, updating its image or deploying a named image first asks the registry about the tag. When the registry answers that there is no such tag, the request is refused with `image_not_found` and nothing is saved. The message names up to three existing tags, for example `closest tags: 1.29, 1.28, latest`. Levelrail never swaps the tag for you.
+
+- An unreachable, rate limited or unclear registry never blocks the request.
+- A "no such tag" answer from a login that worked, attached or matched by host, refuses. It is only a warning when the server's own pull could differ: the login could not be used, a saved credential matches the host but was not used, an image mirror applies, or the app runs on a remote server.
+- The check and the tag list share `apps.image_check_timeout_seconds`. A tag list that fails or is too slow only drops the suggestion.
+- Tags are only listed with a stored login you may use, never with a token issued by the built-in registry. Very long tag lists give no suggestion.
+
 ## Docker Hub
 
 Add Docker Hub under Integrations with your Docker Hub user name and an access token. Levelrail checks the token with Docker Hub when you save it and refuses one Docker Hub rejects.

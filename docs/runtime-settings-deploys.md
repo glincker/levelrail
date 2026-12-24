@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 607 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 608 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -304,6 +304,7 @@ description: The 607 runtime settings in the Deploys area, with defaults, ranges
 | `compose.repo_deploy_timeout` | `10m` | How long one push deploy of a compose app from git may take to fetch the repository and apply the file, from 30s to 2h. It runs apart from the webhook request, so a forge timeout never stops it halfway. | duration; value must be a duration between 30s and 2h0m0s; seed `APP_COMPOSE_REPO_DEPLOY_TIMEOUT` |
 | `compose.repo_file_max_bytes` | `524288` | Largest compose file a compose app deployed from a git repository may read from the checkout, in bytes. From 1024 to 4194304. A larger file fails the deploy. | int; value must be between 1024 and 4194304; seed `APP_COMPOSE_REPO_FILE_MAX_BYTES` |
 | `compose.repo_max_builds` | `20` | Most services with build: that one compose file deployed from a git repository may have, from 1 to 100. A file with more fails the deploy before anything is built. | int; value must be between 1 and 100; seed `APP_COMPOSE_REPO_MAX_BUILDS` |
+| `compose.upload_max_concurrent` | `2` | How many compose folder uploads may be received, built or applied at the same time across all apps, from 1 to 20. Each one keeps its unpacked project on disk until it ends; one more is refused with HTTP 429. A change applies to the next upload. | int; value must be between 1 and 20; seed `APP_COMPOSE_UPLOAD_MAX_CONCURRENT` |
 
 ## containers
 

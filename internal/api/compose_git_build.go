@@ -59,9 +59,14 @@ func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.
 		rt.logger.Error("api: compose git source: list services failed", slog.String("error", err.Error()), slog.String("name", name))
 		return repoComposeResult{}, http.StatusInternalServerError, "internal error"
 	}
-	commit := checkoutCommit(dir, ref)
+	return rt.buildRepoCompose(ctx, name, gs.ComposePath, dir, checkoutCommit(dir, ref), body, members, appInterpVars(members), nil)
+}
+
+// buildRepoCompose is resolveRepoCompose for source that may not be a git checkout.
+// tee, when set, also receives every progress event.
+func (rt *Router) buildRepoCompose(ctx context.Context, name, composePath, dir, commit string, body []byte, members []store.DesiredService, vars map[string]string, tee func(build.ProgressEvent)) (repoComposeResult, int, string) {
 	resolved, err := compose.ResolveRepo(body, compose.RepoSource{
-		Root: dir, ComposePath: gs.ComposePath, Vars: appInterpVars(members),
+		Root: dir, ComposePath: composePath, Vars: vars,
 		ImageFor: func(service string) string { return name + "-" + service + ":" + commit },
 	})
 	if err != nil {
@@ -79,6 +84,13 @@ func (rt *Router) resolveRepoCompose(ctx context.Context, name string, gs store.
 	}
 	progress, done := rt.composeBuildProgress(ctx)
 	defer done()
+	if tee != nil {
+		record := progress
+		progress = func(ev build.ProgressEvent) {
+			record(ev)
+			tee(ev)
+		}
+	}
 	for _, n := range resolved.Notes {
 		progress(build.ProgressEvent{Step: "compose", Log: "note: " + n, Stream: "stderr"})
 	}

@@ -211,7 +211,7 @@ func (rt *Router) stagePagesSourceURL(ctx context.Context, name, raw string) (ha
 	default:
 		return "", false, badSourceURL("source_url is not a .zip or .tar.gz archive")
 	}
-	meta, deduped, err := st.Put(name, body, limit)
+	meta, deduped, err := st.Put(ctx, name, body, limit)
 	if err != nil {
 		return "", false, archiveError(err)
 	}

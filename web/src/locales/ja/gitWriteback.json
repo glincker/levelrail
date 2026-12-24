@@ -4,7 +4,8 @@
   "repo": {
     "label": "リポジトリ",
     "change": "変更",
-    "pick": "リポジトリを選択"
+    "pick": "リポジトリを選択",
+    "host": "Git ホスト"
   },
   "tree": {
     "title": "ファイル",
@@ -53,7 +54,9 @@
     "body": "コミットとプルリクエストには、contents と pull request の書き込み権限が必要です。GitHub で権限の更新を承認してから、もう一度お試しください。",
     "settings": "GitHub App の設定を開く",
     "docs": "ガイドを読む",
-    "deployKey": "書き込み権限を持つデプロイキーでも、App の代わりに利用できます。"
+    "deployKey": "書き込み権限を持つデプロイキーでも、App の代わりに利用できます。",
+    "connectionTitle": "接続中のアカウントには書き込み権限がありません",
+    "connections": "Git 接続を開く"
   },
   "refused": {
     "title": "コミットが拒否されました",

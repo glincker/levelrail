@@ -4,9 +4,11 @@ tag: "Beta"
 description: Read files from a connected repository and commit changes to a branch or pull request under a bot identity, with a secret scan and an audit entry on every write.
 ---
 
-Levelrail can write to a repository you connected through the GitHub App. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
+Levelrail can write to a repository you connected on GitHub, GitLab, Gitea or Forgejo. A change always lands on a branch, and you can open a pull request from it in the same call. It never pushes to the default branch.
 
 ## What you need
+
+For GitHub:
 
 - The GitHub App is connected and installed on the account that owns the repository.
 - The App has contents and pull request write access. Apps registered before this feature only asked for read access: GitHub shows an update request on the App, accept it. Until then a write answers 409 with that message.
@@ -14,6 +16,15 @@ Levelrail can write to a repository you connected through the GitHub App. A chan
 ### Deploy key instead of the App
 
 With no GitHub App access, or while the App still lacks write access, Levelrail falls back to the SSH deploy key of an app whose source is the same repository (an `ssh` repo URL with a deploy key and a pinned host key, see the git source settings). The deploy key needs write access on the repository. The same bot identity, secret scan, limits and audit entry apply. A deploy key can push a branch but cannot open a pull request: the response carries `pr_note` and the audit entry says `via: deploy_key`. Open the pull request on the git host.
+
+### GitLab, Gitea and Forgejo
+
+Connect the account under Settings, Git connections, with a token or OAuth grant that may write (GitLab: the `api` scope and at least Developer on the project; Gitea and Forgejo: repository write). Name the host on each call: `?provider=gitlab`, `gitea` or `forgejo`, plus `&connection=<id>` to use an account other than the default. Without `provider` the call means GitHub. These calls never fall back to a deploy key.
+
+- A GitLab pull request is a merge request. Projects in subgroups work: the owner part is the whole group path.
+- GitLab records the bot as the commit author, and the connected account as the committer.
+- Gitea must be 1.20 or newer.
+- The export to git and the failed build fix stay GitHub only.
 
 ## Identity
 
@@ -40,6 +51,13 @@ levelrail-cli git commit acme/web --message "chore: bump config" --change app/co
 levelrail-cli git pr open acme/web --head levelrail/20261212-101500 --title "Update setup docs"
 ```
 
+For another host add `--provider`, and `--connection <id>` for a non default account:
+
+```sh
+levelrail-cli git file get acme/platform/web docs/setup.md --provider gitlab
+levelrail-cli git commit acme/web --provider forgejo --message "chore: bump config" --change app/config.yml=./config.yml --pr
+```
+
 Every command accepts `--json`.
 
 ## API
@@ -63,6 +81,8 @@ An app can be written to the repository as `levelrail.yaml`, see [Export an app 
 The repository page shows the file tree, opens a file in an editor, and commits the change to a branch with an optional pull request. It shows the bot author before you commit. If the GitHub App has no write access yet, the page says so and links to the App settings on GitHub, and a deploy key can stand in.
 
 ## MCP tools
+
+These write to GitHub only.
 
 | Tool | Purpose |
 | --- | --- |
@@ -99,4 +119,4 @@ Every commit, refusal and pull request writes an audit entry with the actor, the
 
 ## Not covered yet
 
-Gitea and GitLab repositories, signed commits, and opening a pull request through a deploy key.
+Bitbucket and Azure DevOps repositories, signed commits, and opening a pull request through a deploy key.

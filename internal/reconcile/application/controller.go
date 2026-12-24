@@ -1394,16 +1394,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	}
 
 	if state != nil {
-		restored, err := c.restoreNames(ctx, *state, desired)
-		if err != nil {
-			return replicaOutcome{reason: reasonNameRestoreFailed}, fmt.Errorf("restore network names of %q: %w", target, err)
-		}
-		if restored {
-			c.namesRequeue.Store(true)
-			// The reconnect gave it a new published port.
-			if state, err = c.runtime.InspectByName(ctx, target); err != nil {
-				return replicaOutcome{reason: "InspectFailed"}, fmt.Errorf("re-inspect %q after reconnecting it: %w", target, err)
-			}
+		var out replicaOutcome
+		if state, out, err = c.settleNames(ctx, target, state, desired); err != nil {
+			return out, err
 		}
 	}
 

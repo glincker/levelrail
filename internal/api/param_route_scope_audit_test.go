@@ -404,6 +404,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"DELETE /api/v1/firewall-rules/{id}":                                                    "requireAbility, handler checks scope: handleDeleteFirewallRule",
 	"DELETE /api/v1/firewall/edge/bans/{ip}":                                                "requireAbility, handler checks scope: handleLiftFirewallEdgeBan",
 	"DELETE /api/v1/firewall/edge/rules/{id}":                                               "requireAbility, handler checks scope: handleDeleteFirewallEdgeRule",
+	"DELETE /api/v1/firewall/edge/scanners/{ip}":                                            "requireAbility deploy, instance wide, limitedCallerRefused answers 403 to callers limited to some apps: handleDismissFirewallEdgeScanner",
 	"DELETE /api/v1/firewall/exposure/restrictions/{protocol}/{port}":                       "requireAbility, handler checks scope: handleExposureUnrestrict",
 	"DELETE /api/v1/function-invocations/{id}":                                              "requireAbility, handler checks scope: handleDeleteFunctionInvocation",
 	"DELETE /api/v1/git-connections/{id}":                                                   "requireAbility, handler checks scope: handleDisconnectGitConnection",

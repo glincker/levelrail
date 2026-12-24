@@ -109,6 +109,9 @@ func (s *statusRecorder) Flush() {
 	}
 }
 
+// Unwrap lets http.ResponseController reach the connection, so a long upload can move its read deadline.
+func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
 // Hijack keeps the connection reachable through this wrapper, which the
 // terminal route's WebSocket upgrade needs and which wrapping an
 // http.ResponseWriter would otherwise hide.

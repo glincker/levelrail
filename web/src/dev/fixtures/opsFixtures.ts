@@ -2,6 +2,8 @@
 import type { CostMonthly } from '../../queries/costMonthly'
 import type {
   FwBan,
+  FwBreakdown,
+  FwNumbers,
   FwOutcome,
   FwRule,
   FwSeriesPoint,
@@ -51,6 +53,7 @@ function fwStatus(empty: boolean): FwStatus {
     range: '24h',
     totals: empty ? ZERO : OUTCOMES,
     reasons: empty ? [] : [{ reason: 'rule:block-scanners', count: 212 }],
+    classes: fwNumbers(empty ? 0 : 18_753).classes,
     attack_suggestion: {
       suggested: false,
       per_minute: 0,
@@ -66,6 +69,75 @@ function fwStatus(empty: boolean): FwStatus {
       ban_strikes: 5,
       ban_window: '10m',
     },
+  }
+}
+
+function fwNumbers(requests: number, cached = 0): FwNumbers {
+  const part = (share: number) => Math.round(requests * share)
+  return {
+    requests,
+    blocked: part(0.02),
+    bots: part(0.11),
+    errors: part(0.004),
+    client_errors: part(0.01),
+    classes: {
+      page: part(0.3),
+      api: part(0.25),
+      asset: part(0.3),
+      bot: part(0.11),
+      monitor: part(0.04),
+      prefetch: 0,
+      ignored: 0,
+      other: 0,
+    },
+    cached,
+    origin: requests - part(0.02) - cached,
+    cache_hit_rate: cached > 0 ? 0.78 : 0,
+  }
+}
+
+function fwBreakdown(data: ScenarioData): FwBreakdown {
+  const apps = data.apps.slice(0, 5).map((a, i) => {
+    const requests = 9_000 - i * 1_700
+    const cached = i === 0 ? 4_200 : 0
+    return {
+      app: a.name,
+      cache_enabled: i === 0,
+      domains: [
+        {
+          domain: `${a.name}.example.com`,
+          cache_enabled: i === 0,
+          ...fwNumbers(requests, cached),
+        },
+      ],
+      ...fwNumbers(requests, cached),
+    }
+  })
+  const quiet = apps.length === 0
+  return {
+    range: '24h',
+    from: ago(hours(24)),
+    totals: fwNumbers(quiet ? 0 : 18_753, quiet ? 0 : 4_200),
+    apps,
+    platform: quiet
+      ? undefined
+      : {
+          cache_enabled: false,
+          domains: [
+            {
+              domain: 'levelrail.example.com',
+              part: 'dashboard',
+              cache_enabled: false,
+              ...fwNumbers(2_400),
+            },
+          ],
+          ...fwNumbers(2_400),
+        },
+    unknown: quiet
+      ? undefined
+      : { cache_enabled: false, domains: [], ...fwNumbers(310) },
+    dashboard_on_edge: !quiet,
+    limited: false,
   }
 }
 
@@ -151,6 +223,14 @@ const FW_SETTINGS: FwSettings = {
   attack_challenge: false,
   default_ai_bot_agents: ['GPTBot', 'CCBot'],
   max_ai_bot_agents: 50,
+  verified_bots: true,
+  verified_clients: [],
+  default_verified_clients: [],
+  max_verified_clients: 20,
+  scanner_mode: 'suggest',
+  scanner_paths: [],
+  default_scanner_paths: ['/.env', '/wp-login.php'],
+  max_scanner_paths: 100,
 }
 
 function costExplore(data: ScenarioData, url: URL): CostExploration {
@@ -264,6 +344,8 @@ export function opsRead(data: ScenarioData, url: URL): unknown {
   switch (path) {
     case '/firewall/edge/status':
       return fwStatus(empty)
+    case '/firewall/edge/breakdown':
+      return fwBreakdown(data)
     case '/firewall/edge/series':
       return fwSeries(empty)
     case '/firewall/edge/traffic':

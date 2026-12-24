@@ -102,7 +102,8 @@
     "shield_rate": "Domain rate limit",
     "shield_concurrency": "Domain connection cap",
     "shield_bot": "Domain bot list",
-    "shield_body": "Domain body size limit"
+    "shield_body": "Domain body size limit",
+    "scanner": "Scanner detection"
   },
   "actions": {
     "failed": "That did not work",
@@ -215,7 +216,10 @@
     "enabledFor": "Enabled: {{name}}",
     "actionsFor": "Actions for {{name}}",
     "hitsTitle": "Matches since the control plane started",
-    "hitsSpark": "Matches over the last hour for {{name}}"
+    "hitsSpark": "Matches over the last hour for {{name}}",
+    "trying": "Trying",
+    "promote": "Start enforcing",
+    "promoted": "The rule is now enforced"
   },
   "ipList": {
     "blockTitle": "IP blocking",
@@ -260,7 +264,7 @@
     "listCount_one": "{{count}} entry",
     "listCount_other": "{{count}} entries",
     "listTooMany": "At most {{max}} entries.",
-    "verifiedNote": "Matching is by user agent only. Crawler identity is not verified, so a client can pretend to be a browser or a well-known bot."
+    "verifiedNote": "The two lists match by user agent only, which a client can fake. Verified bots must also prove their address."
   },
   "attack": {
     "title": "Danger zone",
@@ -268,19 +272,20 @@
     "switchTitle": "Attack mode",
     "switchHelp": "Tightens rate and connection limits and refuses the bad bot list on every host. Optionally challenges every visitor with a browser check.",
     "duration": "Duration",
-    "minutes_one": "{{count}} minute",
-    "minutes_other": "{{count}} minutes",
     "challenge": "Challenge every visitor",
     "turnOn": "Turn on attack mode",
     "turnOff": "Turn off",
     "endsIn": "Ends",
     "confirmTitle": "Turn on attack mode?",
-    "confirmHelp": "It stays on for {{minutes}} minutes unless you turn it off sooner.",
     "consequenceLimits": "Every client gets a low request rate and connection limit.",
     "consequenceBots": "Bots on the bad bot list are refused.",
     "consequenceChallenge": "Every visitor must pass a short browser check, including API clients.",
     "onToast": "Attack mode is on",
-    "offToast": "Attack mode is off"
+    "offToast": "Attack mode is off",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "confirmHelpHours_one": "It turns itself off after {{count}} hour unless you stop it sooner.",
+    "confirmHelpHours_other": "It turns itself off after {{count}} hours unless you stop it sooner."
   },
   "limits": {
     "title": "Limits for {{domain}}",
@@ -301,7 +306,8 @@
       "ban_lifted": "Ban lifted",
       "settings_changed": "Bot settings changed",
       "attack_mode_on": "Attack mode turned on",
-      "attack_mode_off": "Attack mode turned off"
+      "attack_mode_off": "Attack mode turned off",
+      "scanner_dismissed": "Scanner suggestion dismissed"
     }
   },
   "editor": {
@@ -318,7 +324,10 @@
     "namePlaceholder": "Block old admin paths",
     "notePlaceholder": "What this rule is for",
     "scope": "Applies to",
-    "scopeHelp": "All hosts, or one host."
+    "scopeHelp": "All hosts, every domain of one app, or one host.",
+    "scopeApp": "App: {{app}}",
+    "try": "Try it first",
+    "tryHelp": "Only counts what the rule would stop. Start enforcing it from the rule menu when the matches look right."
   },
   "validation": {
     "nameRequired": "Give the rule a name of up to 80 characters.",
@@ -372,5 +381,96 @@
     "deleteTitle_one": "Delete {{count}} entry?",
     "deleteTitle_other": "Delete {{count}} entries?",
     "deleteHelp": "Traffic is no longer filtered by them. This cannot be undone."
+  },
+  "scope": {
+    "label": "Show traffic for",
+    "allApps": "All apps",
+    "platform": "Levelrail itself",
+    "other": "Unknown hosts and direct IP",
+    "everything": "Everything",
+    "otherDomains": "Other domains",
+    "wholeApp": "{{app}}, all domains"
+  },
+  "class": {
+    "legend": "Requests by type",
+    "page": "Pages",
+    "api": "API",
+    "asset": "Assets",
+    "bot": "Bots",
+    "monitor": "Monitors",
+    "other": "Other"
+  },
+  "breakdown": {
+    "title": "Traffic by app",
+    "description": "Apps are compared on their own. Levelrail's own traffic has its own row and is never part of an app's numbers.",
+    "limitedDescription": "Only the apps you can see are counted.",
+    "empty": "No domains are routed yet. Add a domain to an app to see its traffic here.",
+    "source": "Source",
+    "requests": "Requests",
+    "blocked": "Blocked",
+    "bots": "Bots",
+    "errors": "Errors",
+    "cache": "Cache",
+    "hits": "{{percent}}% hits",
+    "cachedVsOrigin": "{{cached}} cached, {{origin}} from the app",
+    "turnOnCache": "Turn on",
+    "turnOnCacheFor": "Turn on the cache for {{app}}",
+    "cacheOff": "Off",
+    "domainsOf": "Domains of {{name}}",
+    "overflow": "More hosts",
+    "overflowHint": "Counted together. Raise firewall.stat_hosts to count more hosts separately.",
+    "platformHint": "Dashboard, API and webhooks",
+    "direct": "Direct IP",
+    "directHint": "Requests to the server address without a domain",
+    "unknown": "Unknown hosts",
+    "unknownHint": "Domains that point here but belong to no app, often scanners",
+    "dashboardQuiet": "No dashboard traffic came through the edge in this range. Requests to the dashboard's own port, or through a tunnel that points straight at it, are not counted here.",
+    "dashboardOff": "No dashboard domain is routed on this server, so dashboard traffic does not pass the edge and is not counted here."
+  },
+  "preview": {
+    "run": "Preview matches",
+    "matched_one": "Would have matched {{count}} of the last {{scanned}} requests.",
+    "matched_other": "Would have matched {{count}} of the last {{scanned}} requests.",
+    "matchedOk_one": "{{count}} of them got a normal answer, so check that it is not a real visitor.",
+    "matchedOk_other": "{{count}} of them got a normal answer, so check that they are not real visitors.",
+    "samples": "Matching requests",
+    "unsupported": "Past requests do not keep this: {{fields}}. Turn on Try it first and watch the matches instead."
+  },
+  "verified": {
+    "title": "Verified bots and monitors",
+    "help": "Search crawlers and your own monitors skip challenges, bans and the bad bot list once their address is proven.",
+    "manage": "Manage",
+    "dialogHelp": "The user agent must match and the address must prove itself, by DNS in both directions or by a listed range.",
+    "name": "Name",
+    "agent": "User agent contains",
+    "proof": "Domains or address ranges",
+    "proofHelp": "The domain its addresses resolve to, or the ranges its operator publishes.",
+    "invalid": "Enter a name, at least 3 characters of the user agent, and a domain or address range.",
+    "add": "Add",
+    "remove": "Remove",
+    "removeFor": "Remove {{name}}",
+    "shipped": "Shipped",
+    "done": "Done"
+  },
+  "scanners": {
+    "title": "Likely scanners",
+    "help": "Clients that probe known bad paths or hit many missing pages. Suggestions only, unless you choose to block.",
+    "mode": "Scanner detection",
+    "suggest": "Suggest",
+    "block": "Block for a while",
+    "editPaths": "Edit paths",
+    "probes_one": "{{count}} probe",
+    "probes_other": "{{count}} probes",
+    "missing_one": "{{count}} missing page",
+    "missing_other": "{{count}} missing pages",
+    "blockFor": "Block {{ip}}",
+    "note": "Scanner",
+    "dismiss": "Dismiss",
+    "dismissFor": "Dismiss {{ip}} for a day",
+    "emptyTitle": "No scanners seen",
+    "emptyHelp": "A client that behaves like a scanner is listed here, with a button to block it.",
+    "pathsTitle": "Probe paths",
+    "pathsHelp": "One path per line. A client that asks for several of them is listed as a scanner.",
+    "pathsInvalid": "Each line starts with / and has 4 to 128 characters, at most {{max}} lines."
   }
 }

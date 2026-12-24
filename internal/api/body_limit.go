@@ -20,7 +20,7 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		enginePrefix = rt.authEngine.Prefix()
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) || isContainerFileWrite(r) {
+		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isComposeUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) || isContainerFileWrite(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -68,6 +68,16 @@ func isSourceUpload(r *http.Request) bool {
 	}
 	app, tail, ok := strings.Cut(rest, "/")
 	return ok && app != "" && tail == "uploads"
+}
+
+// isComposeUpload is bounded by the upload size setting in the handler, after auth.
+func isComposeUpload(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/apps/")
+	if !ok || r.Method != http.MethodPost {
+		return false
+	}
+	app, tail, ok := strings.Cut(rest, "/")
+	return ok && app != "" && tail == "compose/upload"
 }
 
 // isAssetObjectUpload streams to a temp file and is capped by assets.upload_max_bytes after auth, so the generic backstop must not apply.

@@ -60,6 +60,7 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 	}
 
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
+	withheldDial := ""
 	state, inspectErr := rt.InspectByName(ctx, target)
 	if inspectErr != nil {
 		c.logger.WarnContext(ctx, "ingress: inspecting remote service container failed, keeping the last known backend",
@@ -71,7 +72,10 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 			return "", reason, false
 		}
 		if targetReady {
-			return c.rememberRemoteDial(svc, d), "", true
+			if !c.nameWithheld(ctx, rt, svc, state) {
+				return c.rememberRemoteDial(svc, d), "", true
+			}
+			withheldDial = d
 		}
 	}
 
@@ -84,6 +88,9 @@ func (c *Controller) dialForRemoteService(ctx context.Context, svc store.Desired
 		if d, reason := meshDial(primary, path.Address); reason == "" {
 			return c.rememberRemoteDial(svc, d), "", true
 		}
+	}
+	if withheldDial != "" {
+		return c.rememberRemoteDial(svc, withheldDial), "", true
 	}
 	// The node answered and nothing runs, so an old address may now be another app's.
 	c.remoteDials.forget(svc.Name)

@@ -4,7 +4,8 @@
   "repo": {
     "label": "Repository",
     "change": "Change",
-    "pick": "Pick a repository"
+    "pick": "Pick a repository",
+    "host": "Git host"
   },
   "tree": {
     "title": "Files",
@@ -53,7 +54,9 @@
     "body": "Commits and pull requests need contents and pull request write permission. Accept the permission update on GitHub, then try again.",
     "settings": "Open GitHub App settings",
     "docs": "Read the guide",
-    "deployKey": "A deploy key with write access also works instead of the App."
+    "deployKey": "A deploy key with write access also works instead of the App.",
+    "connectionTitle": "The connected account cannot write",
+    "connections": "Open git connections"
   },
   "refused": {
     "title": "Commit refused",

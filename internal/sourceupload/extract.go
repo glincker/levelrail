@@ -3,6 +3,7 @@ package sourceupload
 import (
 	"archive/tar"
 	"compress/gzip"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -16,6 +17,7 @@ import (
 var ErrUnsafeArchive = errors.New("sourceupload: unsafe archive entry")
 
 // Limits cap what an archive may expand to. Zero fields use the defaults.
+// MaxFiles caps files and, separately, the directories they need.
 type Limits struct {
 	MaxFiles     int
 	MaxBytes     int64
@@ -48,16 +50,16 @@ type Stats struct {
 }
 
 // Inspect validates every entry and counts files and bytes without writing anything.
-func Inspect(r io.Reader, lim Limits) (Stats, error) {
-	return walk(r, "", lim)
+func Inspect(ctx context.Context, r io.Reader, lim Limits) (Stats, error) {
+	return walk(ctx, r, "", lim)
 }
 
 // Extract unpacks r under dest, refusing anything but regular files and directories.
-func Extract(r io.Reader, dest string, lim Limits) (Stats, error) {
+func Extract(ctx context.Context, r io.Reader, dest string, lim Limits) (Stats, error) {
 	if dest == "" {
 		return Stats{}, errors.New("sourceupload: extract destination is required")
 	}
-	return walk(r, dest, lim)
+	return walk(ctx, r, dest, lim)
 }
 
 func cleanEntry(name string) (string, error) {
@@ -79,14 +81,50 @@ func cleanEntry(name string) (string, error) {
 	return clean, nil
 }
 
-func walk(r io.Reader, dest string, lim Limits) (Stats, error) {
+// ctxReader stops a long unpack once its context ends.
+type ctxReader struct {
+	ctx context.Context
+	r   io.Reader
+}
+
+func (c ctxReader) Read(p []byte) (int, error) {
+	if err := c.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return c.r.Read(p)
+}
+
+// dirSet counts the distinct directories an archive needs, implied parents included.
+type dirSet struct {
+	seen map[string]bool
+	max  int
+}
+
+// add records rel, a cleaned path, and its parents before any of them is created.
+func (d dirSet) add(rel string) error {
+	for rel != "." && !d.seen[rel] {
+		if len(d.seen) >= d.max {
+			return fmt.Errorf("%w: more than %d directories", ErrTooLarge, d.max)
+		}
+		d.seen[rel] = true
+		cut := strings.LastIndexByte(rel, '/')
+		if cut < 0 {
+			break
+		}
+		rel = rel[:cut]
+	}
+	return nil
+}
+
+func walk(ctx context.Context, r io.Reader, dest string, lim Limits) (Stats, error) {
 	lim = lim.withDefaults()
 	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return Stats{}, fmt.Errorf("sourceupload: not a gzip archive: %w", err)
 	}
 	defer func() { _ = gz.Close() }()
-	tr := tar.NewReader(gz)
+	tr := tar.NewReader(ctxReader{ctx, gz})
+	dirs := dirSet{seen: map[string]bool{}, max: lim.MaxFiles}
 	var st Stats
 	for {
 		hdr, err := tr.Next()
@@ -102,6 +140,9 @@ func walk(r io.Reader, dest string, lim Limits) (Stats, error) {
 		}
 		switch hdr.Typeflag {
 		case tar.TypeDir:
+			if err := dirs.add(name); err != nil {
+				return st, err
+			}
 			if dest != "" {
 				if err := mkBuildDirs(dest, name); err != nil {
 					return st, fmt.Errorf("sourceupload: create directory %q: %w", name, err)
@@ -113,6 +154,9 @@ func walk(r io.Reader, dest string, lim Limits) (Stats, error) {
 			}
 			if hdr.Size < 0 || hdr.Size > lim.MaxFileBytes || st.Bytes+hdr.Size > lim.MaxBytes {
 				return st, fmt.Errorf("%w: expands past %d bytes", ErrTooLarge, lim.MaxBytes)
+			}
+			if err := dirs.add(path.Dir(name)); err != nil {
+				return st, err
 			}
 			n, err := copyEntry(tr, dest, name, hdr.Size, hdr.Mode)
 			if err != nil {

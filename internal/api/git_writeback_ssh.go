@@ -45,16 +45,26 @@ func (rt *Router) sshWritebackProvider(ctx context.Context, owner, repo string) 
 		if !ok || !strings.EqualFold(o, owner) || !strings.EqualFold(r, repo) {
 			continue
 		}
-		auth, err := gitsshkey.DeployKeyAuth(ctx, rt.gitSourceSecrets, store.GitSourceSecretsKey(s.ServiceName))
-		if err != nil {
-			continue
+		if prov, ok := rt.sshSourceProvider(ctx, s.ServiceName, s.RepoURL); ok {
+			return prov, true
 		}
-		if pk, ok := auth.(*gitssh.PublicKeys); ok {
-			pk.User = gitsshkey.User(s.RepoURL)
-		}
-		return &gitwriteback.SSH{URL: s.RepoURL, Auth: auth}, true
 	}
 	return nil, false
+}
+
+// sshSourceProvider pushes to one app's ssh source with that app's own deploy key.
+func (rt *Router) sshSourceProvider(ctx context.Context, serviceName, repoURL string) (gitwriteback.Provider, bool) {
+	if rt.gitSourceSecrets == nil {
+		return nil, false
+	}
+	auth, err := gitsshkey.DeployKeyAuth(ctx, rt.gitSourceSecrets, store.GitSourceSecretsKey(serviceName))
+	if err != nil {
+		return nil, false
+	}
+	if pk, ok := auth.(*gitssh.PublicKeys); ok {
+		pk.User = gitsshkey.User(repoURL)
+	}
+	return &gitwriteback.SSH{URL: repoURL, Auth: auth}, true
 }
 
 // appUnavailable is true when GitHub App access cannot serve the request at all.

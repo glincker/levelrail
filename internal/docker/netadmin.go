@@ -24,6 +24,7 @@ const (
 type NetworkDetail struct {
 	ID       string
 	Name     string
+	Driver   string
 	Labels   map[string]string
 	Subnets  []string
 	Created  time.Time
@@ -117,7 +118,9 @@ func (c *Client) DescribeNetworks(ctx context.Context, prefix string) ([]Network
 // needAttached declines is reported with Attached zero, taken from the list.
 func (c *Client) DescribeNetworksSelective(ctx context.Context, prefix string, needAttached func(name string, labels map[string]string) bool) ([]NetworkDetail, error) {
 	f := filters.NewArgs()
-	f.Add("name", prefix)
+	if prefix != "" {
+		f.Add("name", prefix)
+	}
 	list, err := c.cli.NetworkList(ctx, dockernetwork.ListOptions{Filters: f})
 	if err != nil {
 		return nil, fmt.Errorf("docker: list networks with prefix %q: %w", prefix, err)
@@ -137,7 +140,7 @@ func (c *Client) DescribeNetworksSelective(ctx context.Context, prefix string, n
 				return nil, fmt.Errorf("docker: inspect network %q: %w", n.Name, err)
 			}
 		}
-		d := NetworkDetail{ID: insp.ID, Name: insp.Name, Labels: insp.Labels, Created: insp.Created, Attached: len(insp.Containers)}
+		d := NetworkDetail{ID: insp.ID, Name: insp.Name, Driver: insp.Driver, Labels: insp.Labels, Created: insp.Created, Attached: len(insp.Containers)}
 		for _, s := range networkSubnets(insp) {
 			d.Subnets = append(d.Subnets, s.String())
 		}

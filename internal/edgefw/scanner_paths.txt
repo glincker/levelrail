@@ -1,0 +1,36 @@
+# Paths automated scanners ask for and ordinary visitors do not.
+# One entry per line, found anywhere in the request path, ignoring case.
+/.env
+/.git/
+/.aws/
+/.ssh/
+/.svn/
+/.hg/
+/.docker/
+/.ds_store
+/.htpasswd
+/wp-login.php
+/wp-admin
+/wp-includes/
+/wp-content/plugins
+/wlwmanifest.xml
+/xmlrpc.php
+/phpmyadmin
+/adminer.php
+/phpinfo
+/server-status
+/cgi-bin/
+/vendor/phpunit
+/boaform
+/hnap1
+/actuator/env
+/actuator/heapdump
+/_ignition/execute-solution
+/telescope/requests
+/solr/admin
+/manager/html
+/geoserver
+/shell.php
+/backup.sql
+/dump.sql
+/id_rsa

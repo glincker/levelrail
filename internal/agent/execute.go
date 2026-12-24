@@ -146,7 +146,7 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		resp.Result = emptyResult()
 
 	case *agentpb.AgentRequest_NetworkConnect:
-		if err := rt.NetworkConnect(ctx, op.NetworkConnect.GetNetwork(), op.NetworkConnect.GetContainerId()); err != nil {
+		if err := executeNetworkConnect(ctx, rt, op.NetworkConnect); err != nil {
 			resp.Error = err.Error()
 			return resp
 		}
@@ -268,6 +268,14 @@ func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, 
 		}
 		resp.Result = &agentpb.AgentResponse_ListVolumes{ListVolumes: out}
 
+	case *agentpb.AgentRequest_ContainerNetworks:
+		out, err := executeContainerNetworks(ctx, rt, op.ContainerNetworks)
+		if err != nil {
+			resp.Error = err.Error()
+			return resp
+		}
+		resp.Result = &agentpb.AgentResponse_ContainerNetworks{ContainerNetworks: out}
+
 	case *agentpb.AgentRequest_ListNetworksByPrefix:
 		networks, err := rt.ListNetworksByPrefix(ctx, op.ListNetworksByPrefix.GetPrefix())
 		if err != nil {
@@ -364,4 +372,32 @@ func removeContainer(ctx context.Context, rt docker.Runtime, req *agentpb.Remove
 		return vr.RemoveWithVolumes(ctx, req.GetId(), req.GetForce())
 	}
 	return rt.Remove(ctx, req.GetId(), req.GetForce())
+}
+
+type containerNetworkLister interface {
+	ContainerNetworks(ctx context.Context, containerID string) ([]docker.ContainerNetworkDetail, error)
+}
+
+// executeNetworkConnect refuses aliases it cannot set: a container connected without them would look done.
+func executeNetworkConnect(ctx context.Context, rt docker.Runtime, req *agentpb.NetworkConnectRequest) error {
+	if len(req.GetAliases()) == 0 {
+		return rt.NetworkConnect(ctx, req.GetNetwork(), req.GetContainerId())
+	}
+	aliaser, ok := rt.(docker.NetworkAliasRuntime)
+	if !ok {
+		return ErrNetworkAliasesUnsupported
+	}
+	return aliaser.NetworkConnectAliased(ctx, req.GetNetwork(), req.GetContainerId(), req.GetAliases())
+}
+
+func executeContainerNetworks(ctx context.Context, rt docker.Runtime, req *agentpb.ContainerNetworksRequest) (*agentpb.ContainerNetworksResponse, error) {
+	lister, ok := rt.(containerNetworkLister)
+	if !ok {
+		return nil, ErrNetworkAliasesUnsupported
+	}
+	networks, err := lister.ContainerNetworks(ctx, req.GetContainerId())
+	if err != nil {
+		return nil, err
+	}
+	return &agentpb.ContainerNetworksResponse{Networks: containerNetworksToPB(networks)}, nil
 }

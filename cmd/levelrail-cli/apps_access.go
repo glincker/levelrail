@@ -12,9 +12,12 @@ import (
 )
 
 func runAppsAccess(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if isAccessReachCall(args) {
+		return runAppsAccessReach(prog, args, stdout, stderr, lookupEnv)
+	}
 	var o apiclient.AccessOptions
 	label := "apps access"
-	usage := fmt.Sprintf("Usage:\n  %s %s <app> [flags]\n\nRecent edge requests for an app, newest first, kept in memory on the control plane.\n\nFlags:\n  --slow-ms float    only requests at least this slow\n  --min-status int   only responses with at least this status (500 for errors)\n  --path string      only paths starting with this prefix\n  --since string     RFC3339 start\n  --limit int        at most this many (default 100)\n%s", prog, label, commonFlagsHelp)
+	usage := fmt.Sprintf("Usage:\n  %[1]s %[2]s <app> [flags]\n  %[1]s %[2]s <app> who|public|local|only|login [flags]   who can reach the app, and one step presets\n\nRecent edge requests for an app, newest first, kept in memory on the control plane.\n\nFlags:\n  --slow-ms float    only requests at least this slow\n  --min-status int   only responses with at least this status (500 for errors)\n  --path string      only paths starting with this prefix\n  --since string     RFC3339 start\n  --limit int        at most this many (default 100)\n%[3]s", prog, label, commonFlagsHelp)
 	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.Float64Var(&o.MinMillis, "slow-ms", 0, "minimum duration in milliseconds")
 		fs.IntVar(&o.MinStatus, "min-status", 0, "minimum response status")

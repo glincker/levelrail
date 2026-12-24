@@ -53,11 +53,16 @@ export function classifyWritebackError(err: unknown): WritebackFailure {
   }
 }
 
+/** nested keeps GitLab subgroups in the owner part. */
 export function splitRepo(
   fullName: string,
+  nested = false,
 ): { owner: string; repo: string } | null {
-  const [owner, repo, ...rest] = fullName.split('/')
-  if (!owner || !repo || rest.length > 0) return null
+  const parts = fullName.split('/')
+  const repo = parts.pop()
+  const owner = parts.join('/')
+  if (!owner || !repo || parts.some((p) => !p)) return null
+  if (!nested && parts.length > 1) return null
   return { owner, repo }
 }
 

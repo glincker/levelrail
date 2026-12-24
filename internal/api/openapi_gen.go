@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3265 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3273 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -250,6 +250,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/compose/services/{service}/restart", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRestartApp", Description: "Restarts an app's containers without changing its image."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/compose/services/{service}/start", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartApp", Description: "Starts a stopped app."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/compose/services/{service}/stop", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStopApp", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/compose/upload", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployComposeUpload", Description: "Deploys a compose project sent as a multipart zip or gzip tar, building its build: services."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/connectable-databases", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListConnectableDatabases", Description: "Scoped to the app's project when it has one; a suggestion only, since POST still accepts any existing database."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/connections", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppConnections", Description: "Multi-connection app-to-database (apps_connections.go): the DatabaseEnv-map-backed sibling of PUT/DELETE .../database just above, for an app that connects to more than one managed database. Same AbilityWrite tier and \"config write, not a deploy trigger\" reasoning; GET is AbilityRead like any other app-detail read."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/connections", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateAppConnection", Description: "Replaces an existing entry for env_var; validates database and field before saving, so failures surface at request time."},
@@ -551,6 +552,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/publish-lock", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeletePublishLock", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/publish-lock", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPublishLock", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/publish-lock", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutPublishLock", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/reach", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppReach", Description: "Who can reach an app over its domains and published ports, read from the live rules and bindings."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/reach/plan", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePlanAppReach", Description: "Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/releases", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppReleases", Description: "Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. AbilityRead, same sensitivity as resource-recommendation above; empty while APP_RELEASE_BINDINGS is off."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListRepairs", Description: "Lists the repair proposals recorded for one app."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleOpenRepair", Description: ""},
@@ -2004,11 +2007,15 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/firewall/edge/bans", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListFirewallEdgeBans", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/firewall/edge/bans/{ip}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleLiftFirewallEdgeBan", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/edge/block", Ability: "AbilityDeploy", Group: "Other", Handler: "handleFirewallIPEntry", Description: ""},
+	{Method: "GET", Path: "/api/v1/firewall/edge/breakdown", Ability: "AbilityRead", Group: "Other", Handler: "handleFirewallEdgeBreakdown", Description: "Requests, blocked, bots, errors and cache hits per app and domain, with the platform's own traffic apart. Filter with ?app, ?scope (one host), ?source (apps, platform, other or all) and ?range (1h, 6h or 24h)."},
 	{Method: "GET", Path: "/api/v1/firewall/edge/rules", Ability: "AbilityRead", Group: "Other", Handler: "handleListFirewallEdgeRules", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/edge/rules", Ability: "AbilityDeploy", Group: "Other", Handler: "handleCreateFirewallEdgeRule", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/edge/rules/order", Ability: "AbilityDeploy", Group: "Other", Handler: "handleReorderFirewallEdgeRules", Description: ""},
+	{Method: "POST", Path: "/api/v1/firewall/edge/rules/preview", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handlePreviewFirewallEdgeRule", Description: "Which recent requests a rule would have matched, without saving it."},
 	{Method: "DELETE", Path: "/api/v1/firewall/edge/rules/{id}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDeleteFirewallEdgeRule", Description: ""},
 	{Method: "PUT", Path: "/api/v1/firewall/edge/rules/{id}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleUpdateFirewallEdgeRule", Description: ""},
+	{Method: "GET", Path: "/api/v1/firewall/edge/scanners", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListFirewallEdgeScanners", Description: "Clients that behave like scanners, suggested for blocking."},
+	{Method: "DELETE", Path: "/api/v1/firewall/edge/scanners/{ip}", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDismissFirewallEdgeScanner", Description: "Hides one likely scanner from the list for a day."},
 	{Method: "GET", Path: "/api/v1/firewall/edge/series", Ability: "AbilityRead", Group: "Other", Handler: "handleFirewallEdgeSeries", Description: ""},
 	{Method: "GET", Path: "/api/v1/firewall/edge/settings", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFirewallEdgeSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/firewall/edge/settings", Ability: "AbilityDeploy", Group: "Other", Handler: "handleSetFirewallEdgeSettings", Description: ""},
@@ -2022,6 +2029,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/firewall/host", Ability: "AbilityRead", Group: "Other", Handler: "handleHostFirewallStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/host/disable", Ability: "AbilityRoot", Group: "Other", Handler: "handleDisableHostFirewall", Description: ""},
 	{Method: "POST", Path: "/api/v1/firewall/host/enable", Ability: "AbilityRoot", Group: "Other", Handler: "handleEnableHostFirewall", Description: ""},
+	{Method: "GET", Path: "/api/v1/firewall/protection", Ability: "AbilityRead", Group: "Other", Handler: "handleFirewallProtection", Description: "What protects this install: web firewall, host firewall and whether visitor addresses can be trusted."},
 	{Method: "GET", Path: "/api/v1/fixes", Ability: "AbilityRead", Group: "Other", Handler: "handleListFixes", Description: ""},
 	{Method: "GET", Path: "/api/v1/fixes/standing", Ability: "AbilityRead", Group: "Other", Handler: "handleListFixStanding", Description: "Lists which safe fixes may apply without a click."},
 	{Method: "PUT", Path: "/api/v1/fixes/standing", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetFixStanding", Description: "A standing approval lets a fix change the host unattended, so only root grants it."},

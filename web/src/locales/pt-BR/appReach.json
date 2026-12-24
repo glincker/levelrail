@@ -1,0 +1,129 @@
+{
+  "title": "Quem pode acessar este app",
+  "description": "Cada domínio e porta publicada, e quem consegue passar.",
+  "presets": "Mudar quem pode acessar este app",
+  "loadError": "Não foi possível ler quem acessa este app.",
+  "retry": "Tentar de novo",
+  "applied": "Acesso alterado.",
+  "undo": "Desfazer",
+  "undone": "O acesso anterior voltou.",
+  "reach": {
+    "nobody": "Ninguém",
+    "machine": "Só esta máquina",
+    "local": "Rede local",
+    "addresses": "Endereços da lista",
+    "internet": "Internet",
+    "unknown": "Desconhecido"
+  },
+  "summary": {
+    "none": "Sem domínio e sem porta publicada, nada chega de fora.",
+    "localInstance": "Esta é uma instância local. Só esta máquina pode abrir o app.",
+    "behindNat": "Aberto a todos que seu roteador, nuvem ou túnel deixar chegar a este servidor.",
+    "nobody": "Uma regra do firewall bloqueia todos.",
+    "machine": "Só esta máquina pode abrir o app.",
+    "local": "Só sua rede local pode abrir o app.",
+    "addresses": "Só os endereços da lista podem abrir o app.",
+    "internet": "Qualquer pessoa na internet pode abrir o app.",
+    "unknown": "Algumas regras de porta não puderam ser lidas, trate o app como aberto."
+  },
+  "preset": {
+    "public": {
+      "title": "Público",
+      "help": "Todos podem abrir o app. Remove o limite de endereços e o login."
+    },
+    "local": {
+      "title": "Só rede local",
+      "help": "Só visitantes com endereço de rede privada podem abrir os domínios do app."
+    },
+    "addresses": {
+      "title": "Só estes endereços",
+      "help": "Só os endereços e faixas da lista podem abrir os domínios do app."
+    },
+    "login": {
+      "title": "Login obrigatório",
+      "help": "Todos entram com login antes de abrir os domínios do app."
+    }
+  },
+  "row": {
+    "port": "Porta {{port}}/{{protocol}}",
+    "skips": "Pula o firewall web e o login",
+    "signIn": "Login",
+    "automatic": "Endereço automático",
+    "wildcard": "Curinga, não pode ser limitado por endereço",
+    "customRules": "Uma regra própria também deixa passar algumas requisições",
+    "openPaths": "Aberto a todos: {{paths}}",
+    "otherAllowed_one": "Mais {{count}} endereço de uma regra para todos os domínios",
+    "otherAllowed_other": "Mais {{count}} endereços de regras para todos os domínios",
+    "otherAllowed_many": "Mais {{count}} endereços de regras para todos os domínios"
+  },
+  "dialog": {
+    "addresses": "Endereços permitidos",
+    "moreAddresses": "Mais endereços permitidos",
+    "addressesHelp": "Um endereço IP ou faixa por linha.",
+    "openPaths": "Caminhos que continuam abertos a todos",
+    "openPathsHelp": "Para webhooks de serviços externos, como /webhooks/*. Um por linha.",
+    "keepMe": "Sempre permitir meu próprio endereço",
+    "preview": "Ver mudanças",
+    "loading": "Verificando o que mudaria",
+    "apply": "Aplicar",
+    "applying": "Aplicando",
+    "cancel": "Cancelar",
+    "after": "Depois desta mudança",
+    "unchanged": "O app já está configurado assim.",
+    "rules": "Regras do firewall: {{added}} adicionadas, {{removed}} removidas.",
+    "signInOn": "O login é ativado.",
+    "signInOff": "O login é desativado.",
+    "callerAdded": "Seu endereço {{address}} é adicionado para você manter o acesso."
+  },
+  "blocked": {
+    "no_domain": "Adicione um domínio primeiro. As opções protegem domínios.",
+    "local_instance": "Esta é uma instância local. Seus domínios já abrem só nesta máquina.",
+    "proxy_hides_addresses": "Um proxy na frente esconde os endereços dos visitantes. Cadastre-o antes como proxy confiável.",
+    "docker_hides_addresses": "Este servidor roda em um contêiner em um motor Docker que esconde os endereços, então todos pareceriam locais.",
+    "visitors_look_local": "Você ou visitantes recentes chegam por um túnel ou proxy neste servidor, então os endereços não distinguem os visitantes. Cadastre-o como proxy confiável ou abra o painel em outra máquina.",
+    "dashboard_domain": "Um destes domínios também serve o painel.",
+    "wildcard_only": "Um domínio curinga não pode ser limitado por endereço.",
+    "no_addresses": "Adicione pelo menos um endereço.",
+    "self_lockout": "Seu próprio endereço não está na lista e você perderia o acesso.",
+    "rule_limit": "Isso passaria do limite de regras do firewall.",
+    "sign_in_unavailable": "Defina antes o domínio principal da plataforma. A página de login vem dele.",
+    "sign_in_inherited": "O login vem do app pai. Mude por lá."
+  },
+  "warn": {
+    "ports_skip_firewall": "As portas publicadas acima continuam acessíveis. Feche-as em Porta e exposição.",
+    "wildcard_not_covered": "Domínios curinga não são cobertos.",
+    "earlier_rule_allows": "Uma regra anterior do firewall ainda deixa outros visitantes entrarem.",
+    "earlier_rule_blocks": "Uma regra anterior do firewall bloqueia todos.",
+    "webhooks_blocked": "Webhooks de serviços externos param se você não deixar o caminho aberto.",
+    "sign_in_blocks_webhooks": "Webhooks e clientes de API não fazem login, então suas chamadas param.",
+    "caller_unknown": "Seu endereço de visitante não é conhecido aqui. Confira se você está na lista.",
+    "check_proxy_addresses": "Se um roteador ou outro proxy reescreve endereços, visitantes de fora podem parecer locais.",
+    "ipv6_looks_public": "Aparelhos de casa que conectam por IPv6 usam um endereço público e são bloqueados.",
+    "deploy_urls_not_covered": "URLs próprias de deploys mantidos não são cobertas."
+  },
+  "protection": {
+    "webOn_one": "O firewall web verifica cada requisição aos seus domínios, com {{count}} regra ativa.",
+    "webOn_other": "O firewall web verifica cada requisição aos seus domínios, com {{count}} regras ativas.",
+    "webIdle": "O firewall web está rodando, mas nenhuma regra nem proteção contra bots ou banimento está ativa.",
+    "hostContainer": "Este servidor roda em um contêiner, então o firewall do host não pode ser lido daqui.",
+    "hostMac": "O firewall do macOS não é lido nem alterado aqui.",
+    "hostWindows": "O firewall do Windows não é lido nem alterado aqui.",
+    "hostOther": "O firewall do host só é gerenciado no Linux.",
+    "hostOff": "Nenhum firewall do host filtra o tráfego.",
+    "hostUfw": "O firewall do host (ufw) está ativo. Portas publicadas pelo Docker podem contorná-lo.",
+    "hostForeign": "O firewall do host ({{backend}}) está ativo e é gerenciado fora deste painel.",
+    "managedVm": "Os apps rodam em uma VM gerenciada que encaminha só o painel e as portas web para esta máquina.",
+    "localInstance": "Os domínios escutam só nesta máquina, então todo visitante aparece com endereço de loopback.",
+    "clients": {
+      "real": "As regras veem o endereço que conecta a este servidor. Se um roteador ou proxy o reescreve, os visitantes parecem locais.",
+      "loopback": "Os domínios escutam só nesta máquina.",
+      "trusted_proxy": "Os endereços dos visitantes vêm do seu proxy confiável.",
+      "proxy_hidden": "Um proxy na frente esconde os endereços até ser marcado como confiável, então as regras não distinguem visitantes.",
+      "docker_hidden": "O motor Docker esconde os endereços aqui, então as regras não distinguem visitantes."
+    },
+    "openPorts_one": "{{count}} porta de app pula o firewall web.",
+    "openPorts_other": "{{count}} portas de apps pulam o firewall web.",
+    "webOn_many": "O firewall web verifica cada requisição aos seus domínios, com {{count}} regras ativas.",
+    "openPorts_many": "{{count}} portas de apps pulam o firewall web."
+  }
+}

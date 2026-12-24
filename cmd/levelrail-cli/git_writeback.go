@@ -19,7 +19,8 @@ func gitWritebackUsage(prog string) string {
   %[1]s git export <app> --repo <owner/repo> [--path levelrail.yaml] [--drift-only] [flags]   write an app as levelrail.yaml
   %[1]s git pr open <owner/repo> --head <branch> --title <text> [--base <branch>] [--body <text>]
 
-Writes go to a branch, never the default branch. Flags for put and commit:
+Writes go to a branch, never the default branch. get, put, commit and pr open also take
+--provider gitlab|gitea|forgejo (default github) and --connection <id>. Flags for put and commit:
   --branch <name>   branch to write (default: a new one under the configured prefix)
   --base <name>     branch a new branch starts from (default: the default branch)
   --pr              open a pull request after the commit
@@ -29,6 +30,20 @@ Writes go to a branch, never the default branch. Flags for put and commit:
 func splitRepo(s string) (owner, repo string, ok bool) {
 	owner, repo, ok = strings.Cut(s, "/")
 	return owner, repo, ok && owner != "" && repo != "" && !strings.Contains(repo, "/")
+}
+
+// splitForgeRepo is splitRepo that keeps GitLab subgroups in the owner part.
+func splitForgeRepo(forge apiclient.GitForge, s string) (owner, repo string, ok bool) {
+	i := strings.LastIndex(s, "/")
+	if forge.Provider != "gitlab" || i < 0 {
+		return splitRepo(s)
+	}
+	return s[:i], s[i+1:], i > 0 && i < len(s)-1
+}
+
+func bindGitForge(c *protectionCmd, f *apiclient.GitForge) {
+	c.fs.StringVar(&f.Provider, "provider", "", "git host: github (default), gitlab, gitea or forgejo")
+	c.fs.StringVar(&f.Connection, "connection", "", "connected account id for gitlab, gitea or forgejo (default: the default account)")
 }
 
 func runGitFile(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -50,15 +65,17 @@ func runGitFileGet(prog string, args []string, stdout, stderr io.Writer, lookupE
 	c := newProtectionCmd(prog, "git file get", gitWritebackUsage(prog), stdout, stderr, lookupEnv)
 	var ref string
 	c.fs.StringVar(&ref, "ref", "", "branch, tag or commit to read (default: the default branch)")
+	var forge apiclient.GitForge
+	bindGitForge(c, &forge)
 	rest, exit, ok := c.parse(args, 2)
 	if !ok {
 		return exit
 	}
-	owner, repo, valid := splitRepo(rest[0])
+	owner, repo, valid := splitForgeRepo(forge, rest[0])
 	if !valid {
 		return c.fail(fmt.Errorf("repository must look like owner/repo"))
 	}
-	f, err := c.client.GetGitFile(context.Background(), owner, repo, ref, rest[1])
+	f, err := c.client.GetGitFile(context.Background(), forge, owner, repo, ref, rest[1])
 	if err != nil {
 		return c.fail(fmt.Errorf("read %s: %w", rest[1], err))
 	}
@@ -104,13 +121,15 @@ func runGitFilePut(prog string, args []string, stdout, stderr io.Writer, lookupE
 	c := newProtectionCmd(prog, "git file put", gitWritebackUsage(prog), stdout, stderr, lookupEnv)
 	var g gitWriteFlags
 	var from string
+	var forge apiclient.GitForge
 	g.bind(c)
+	bindGitForge(c, &forge)
 	c.fs.StringVar(&from, "from", "", "local file to upload, or - for standard input (required)")
 	rest, exit, ok := c.parse(args, 2)
 	if !ok {
 		return exit
 	}
-	owner, repo, valid := splitRepo(rest[0])
+	owner, repo, valid := splitForgeRepo(forge, rest[0])
 	if !valid || from == "" {
 		return c.fail(fmt.Errorf("give owner/repo and --from <file>"))
 	}
@@ -118,7 +137,7 @@ func runGitFilePut(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err != nil {
 		return c.fail(fmt.Errorf("read %s: %w", from, err))
 	}
-	res, err := c.client.CommitGitChanges(context.Background(), owner, repo, g.request([]apiclient.GitChange{{Path: rest[1], Content: body}}))
+	res, err := c.client.CommitGitChanges(context.Background(), forge, owner, repo, g.request([]apiclient.GitChange{{Path: rest[1], Content: body}}))
 	if err != nil {
 		return c.fail(fmt.Errorf("commit: %w", err))
 	}
@@ -129,14 +148,16 @@ func runGitCommit(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	c := newProtectionCmd(prog, "git commit", gitWritebackUsage(prog), stdout, stderr, lookupEnv)
 	var g gitWriteFlags
 	var changes, deletes stringList
+	var forge apiclient.GitForge
 	g.bind(c)
+	bindGitForge(c, &forge)
 	c.fs.Var(&changes, "change", "repo path and local file as <path>=<file>, repeatable")
 	c.fs.Var(&deletes, "delete", "repo path to remove, repeatable")
 	rest, exit, ok := c.parse(args, 1)
 	if !ok {
 		return exit
 	}
-	owner, repo, valid := splitRepo(rest[0])
+	owner, repo, valid := splitForgeRepo(forge, rest[0])
 	if !valid {
 		return c.fail(fmt.Errorf("repository must look like owner/repo"))
 	}
@@ -155,7 +176,7 @@ func runGitCommit(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	for _, d := range deletes {
 		cs = append(cs, apiclient.GitChange{Path: d, Delete: true})
 	}
-	res, err := c.client.CommitGitChanges(context.Background(), owner, repo, g.request(cs))
+	res, err := c.client.CommitGitChanges(context.Background(), forge, owner, repo, g.request(cs))
 	if err != nil {
 		return c.fail(fmt.Errorf("commit: %w", err))
 	}
@@ -173,15 +194,17 @@ func runGitPR(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	c.fs.StringVar(&req.Base, "base", "", "branch to merge into (default: the default branch)")
 	c.fs.StringVar(&req.Title, "title", "", "pull request title (required)")
 	c.fs.StringVar(&req.Body, "body", "", "pull request description")
+	var forge apiclient.GitForge
+	bindGitForge(c, &forge)
 	rest, exit, ok := c.parse(args[1:], 1)
 	if !ok {
 		return exit
 	}
-	owner, repo, valid := splitRepo(rest[0])
+	owner, repo, valid := splitForgeRepo(forge, rest[0])
 	if !valid || req.Head == "" || req.Title == "" {
 		return c.fail(fmt.Errorf("give owner/repo, --head and --title"))
 	}
-	pr, err := c.client.OpenGitPullRequest(context.Background(), owner, repo, req)
+	pr, err := c.client.OpenGitPullRequest(context.Background(), forge, owner, repo, req)
 	if err != nil {
 		return c.fail(fmt.Errorf("open pull request: %w", err))
 	}

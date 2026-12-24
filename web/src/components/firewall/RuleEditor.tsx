@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { RuleBuilder } from '../rules/RuleBuilder'
 import { blankDraft, type RuleDraft, type RuleErrors } from '../rules/ruleModel'
@@ -17,14 +18,18 @@ import {
   type FwRule,
 } from '../../queries/firewallEdge'
 import {
+  appScope,
+  canTry,
   draftForValue,
   draftFromRule,
   mapServerErrors,
   ruleFromDraft,
   ruleJson,
+  scopedApp,
   validateDraft,
 } from './firewallRuleModel'
 import { LoadError } from './LoadError'
+import { RulePreview } from './RulePreview'
 import type { RuleSeed } from './useFirewallActions'
 import { useFirewallCatalog, useFirewallLabels } from './useFirewallLabels'
 
@@ -95,6 +100,7 @@ function EditorForm({
   const [serverErrors, setServerErrors] = useState<RuleErrors>({})
   const [error, setError] = useState<string | null>(null)
   const [lockout, setLockout] = useState(false)
+  const [dryRun, setDryRun] = useState(existing?.dry_run ?? false)
   const enabled = existing?.enabled ?? true
   const pending = create.isPending || update.isPending
 
@@ -107,7 +113,7 @@ function EditorForm({
   function submit(force = false) {
     setError(null)
     setServerErrors({})
-    const rule = ruleFromDraft(draft, scope, enabled)
+    const rule = ruleFromDraft(draft, scope, enabled, dryRun)
     const opts = {
       onSuccess: () => {
         toast.add({
@@ -135,7 +141,21 @@ function EditorForm({
   }
 
   const hosts = [...new Set((domains.data ?? []).map((d) => d.domain))].sort()
-  if (scope && !hosts.includes(scope)) hosts.unshift(scope)
+  const apps = [
+    ...new Set(
+      (domains.data ?? []).map((d) => d.service_name).filter((n) => n !== ''),
+    ),
+  ].sort()
+  const app = scopedApp(scope)
+  if (app && !apps.includes(app)) apps.unshift(app)
+  if (scope && !app && !hosts.includes(scope)) hosts.unshift(scope)
+  const invalid =
+    Object.keys(
+      validateDraft(
+        { ...draft, name: draft.name || 'preview' },
+        labels.messages,
+      ),
+    ).length > 0
 
   return (
     <>
@@ -146,7 +166,7 @@ function EditorForm({
         onChange={setDraft}
         validate={(d) => validateDraft(d, labels.messages)}
         serverErrors={serverErrors}
-        toCode={(d) => ruleJson(d, scope, enabled)}
+        toCode={(d) => ruleJson(d, scope, enabled, dryRun)}
         onSubmit={() => submit()}
         onCancel={onDone}
         submitLabel={existing ? t('editor.save') : t('editor.create')}
@@ -156,21 +176,52 @@ function EditorForm({
         namePlaceholder={t('editor.namePlaceholder')}
         notePlaceholder={t('editor.notePlaceholder')}
         extra={
-          <label className="block max-w-sm space-y-1.5 text-sm font-medium">
-            {t('editor.scope')}
-            <RuleSelect
-              className="w-full"
-              value={scope}
-              options={[
-                { value: '', label: t('page.allHosts') },
-                ...hosts.map((h) => ({ value: h, label: h })),
-              ]}
-              onChange={(e) => setScope(e.target.value)}
+          <div className="space-y-4">
+            <label className="block max-w-sm space-y-1.5 text-sm font-medium">
+              {t('editor.scope')}
+              <RuleSelect
+                className="w-full"
+                value={scope}
+                options={[
+                  { value: '', label: t('page.allHosts') },
+                  ...apps.map((a) => ({
+                    value: appScope(a),
+                    label: t('editor.scopeApp', { app: a }),
+                  })),
+                  ...hosts.map((h) => ({ value: h, label: h })),
+                ]}
+                onChange={(e) => setScope(e.target.value)}
+              />
+              <span className="block text-xs font-normal text-muted-foreground">
+                {t('editor.scopeHelp')}
+              </span>
+            </label>
+            {canTry(draft.action) ? (
+              <label className="flex items-start gap-3 text-sm font-medium">
+                <Switch
+                  checked={dryRun}
+                  onCheckedChange={setDryRun}
+                  aria-label={t('editor.try')}
+                />
+                <span>
+                  {t('editor.try')}
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {t('editor.tryHelp')}
+                  </span>
+                </span>
+              </label>
+            ) : null}
+            <RulePreview
+              disabled={invalid}
+              rule={() =>
+                ruleFromDraft(
+                  { ...draft, name: draft.name || 'preview' },
+                  scope,
+                  true,
+                )
+              }
             />
-            <span className="block text-xs font-normal text-muted-foreground">
-              {t('editor.scopeHelp')}
-            </span>
-          </label>
+          </div>
         }
       />
       <ConfirmDialog

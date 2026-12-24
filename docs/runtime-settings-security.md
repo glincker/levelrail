@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 281 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 282 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -267,6 +267,7 @@ description: The 281 runtime settings in the Security area, with defaults, range
 | --- | --- | --- | --- |
 | `firewall.confirm_window` | `60s` | How long a port restriction applied from the dashboard or CLI stays before it is rolled back unless someone confirms it, from 10s to 10m. The next restriction uses a changed value. | duration; value must be a duration between 10s and 10m0s; seed `APP_FIREWALL_CONFIRM_WINDOW` |
 | `firewall.ssh_ports` | `22` | TCP ports SSH listens on, which the host firewall switch keeps open and no app or restriction may take. Add the new port before you move SSH, and remove the old one after. Every change asks for confirmation, because a wrong port can lock you out. An active firewall gets the new ports the next time it is turned on. Weakening it asks for confirmation. | string_list; list at least one SSH port, or the firewall could lock you out; colon separated list; seed `APP_FIREWALL_SSH_PORTS` |
+| `firewall.stat_hosts` | `64` | How many app and platform hosts the Firewall page counts separately, from 8 to 1024. Each one uses about 130 KB of memory for 24 hours of counters. Hosts past the cap are added up together. A changed value applies to the next new host. | int; value must be between 8 and 1024; seed `APP_FIREWALL_MAX_STAT_HOSTS` |
 
 ## fixit
 

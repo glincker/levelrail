@@ -75,3 +75,15 @@ func TestEdgeFirewallSettings_SeededAndRoundTrip(t *testing.T) {
 		t.Fatalf("round trip = %q", s)
 	}
 }
+
+func TestListEdgeFirewallAppHosts_IncludesStaticSites(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveStaticSite(ctx, StaticSite{Name: "docs", Domains: []string{"docs.example.com"}, RootDir: "/srv/docs"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.ListEdgeFirewallAppHosts(ctx)
+	if err != nil || len(got["docs"]) != 1 || got["docs"][0] != "docs.example.com" {
+		t.Fatalf("hosts = %v %v", got, err)
+	}
+}

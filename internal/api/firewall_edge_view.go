@@ -25,7 +25,8 @@ func firewallWindow(r *http.Request) (time.Time, time.Time, string) {
 		key, d = "1h", time.Hour
 	}
 	now := time.Now()
-	return now.Add(-d), now, key
+	// Whole detail steps, so outcome, class and cache counts cover the same minutes.
+	return now.Add(-d).Truncate(edgefw.DetailStep).Add(edgefw.DetailStep), now, key
 }
 
 type firewallAttackResource struct {
@@ -54,6 +55,7 @@ type firewallStatusResource struct {
 	Range        string                  `json:"range"`
 	Totals       map[string]uint64       `json:"totals"`
 	Reasons      []edgefw.ReasonCountRow `json:"reasons"`
+	Classes      map[string]uint64       `json:"classes"`
 	Suggestion   firewallSuggestion      `json:"attack_suggestion"`
 	Retention    firewallRetention       `json:"retention"`
 }
@@ -93,7 +95,10 @@ func (rt *Router) attackSuggestion(now time.Time, st edgefw.Settings) firewallSu
 // handleFirewallEdgeStatus handles GET /api/v1/firewall/edge/status.
 func (rt *Router) handleFirewallEdgeStatus(w http.ResponseWriter, r *http.Request) {
 	from, to, key := firewallWindow(r)
-	scope := r.URL.Query().Get("scope")
+	f, ok := rt.firewallFilter(w, r)
+	if !ok {
+		return
+	}
 	d := &rt.edgeFW
 	rules, err := d.loadRules(r.Context())
 	if err != nil {
@@ -107,13 +112,18 @@ func (rt *Router) handleFirewallEdgeStatus(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	st := d.engine.CurrentSettings()
+	view := d.engine.Stats.View(f)
 	res := firewallStatusResource{
 		Active: true, RulesTotal: len(rules), RulesEnabled: enabled,
 		BotMode: st.BotMode, AIBotMode: st.AIBotMode, BansEnabled: st.BansEnabled,
 		Bans: len(d.engine.Bans.List(to)), GeoActive: ingress.DefaultGeoResolver().Status().Active, Range: key,
-		Totals: totalsMap(d.engine.Stats.Totals(scope, from, to)), Reasons: d.engine.Stats.Reasons(scope, from, to),
+		Totals: totalsMap(view.Totals(from, to)), Reasons: view.Reasons(from, to), Classes: view.Detail(from, to).ClassCounts(),
 		Suggestion: rt.attackSuggestion(to, st),
 		Attack:     firewallAttackResource{Active: st.AttackActive(to), Challenge: st.AttackChallenge},
+	}
+	if f.Allow != nil {
+		// Instance wide counts would tell a limited caller about other apps' traffic.
+		res.Suggestion, res.Bans = firewallSuggestion{Threshold: res.Suggestion.Threshold, WindowMins: res.Suggestion.WindowMins}, 0
 	}
 	if st.AttackUntil != nil && st.AttackActive(to) {
 		res.Attack.Until = st.AttackUntil.UTC().Format(time.RFC3339)
@@ -132,7 +142,11 @@ type firewallSeriesPoint struct {
 // handleFirewallEdgeSeries handles GET /api/v1/firewall/edge/series.
 func (rt *Router) handleFirewallEdgeSeries(w http.ResponseWriter, r *http.Request) {
 	from, to, _ := firewallWindow(r)
-	pts := rt.edgeFW.engine.Stats.Series(r.URL.Query().Get("scope"), from, to, 60)
+	f, ok := rt.firewallFilter(w, r)
+	if !ok {
+		return
+	}
+	pts := rt.edgeFW.engine.Stats.View(f).Series(from, to, 60)
 	out := make([]firewallSeriesPoint, 0, len(pts))
 	for _, p := range pts {
 		out = append(out, firewallSeriesPoint{Time: p.Time.Format(time.RFC3339), Counts: totalsMap(p.Counts)})
@@ -154,14 +168,21 @@ type firewallTrafficResource struct {
 
 // handleFirewallEdgeTraffic handles GET /api/v1/firewall/edge/traffic.
 func (rt *Router) handleFirewallEdgeTraffic(w http.ResponseWriter, r *http.Request) {
+	if rt.limitedCallerRefused(w, r) {
+		return
+	}
 	n := 10
 	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 && v <= 50 {
 		n = v
 	}
-	scope, now := r.URL.Query().Get("scope"), time.Now()
+	f, ok := rt.firewallFilter(w, r)
+	if !ok {
+		return
+	}
+	view, now := rt.edgeFW.engine.Stats.View(f), time.Now()
 	res := firewallTrafficResource{WindowMinutes: 60, Approximate: true, Tables: map[string][]firewallTopRow{}}
 	for _, dim := range []edgefw.Dimension{edgefw.DimIP, edgefw.DimDeniedIP, edgefw.DimUA, edgefw.DimPath, edgefw.DimHost} {
-		rows := rt.edgeFW.engine.Stats.Top(scope, dim, now, n)
+		rows := view.Top(dim, now, n)
 		out := make([]firewallTopRow, 0, len(rows))
 		for _, row := range rows {
 			out = append(out, firewallTopRow{Key: row.Key, Count: row.Count, Sparkline: row.Spark[:]})
@@ -180,7 +201,10 @@ type firewallBanResource struct {
 }
 
 // handleListFirewallEdgeBans handles GET /api/v1/firewall/edge/bans.
-func (rt *Router) handleListFirewallEdgeBans(w http.ResponseWriter, _ *http.Request) {
+func (rt *Router) handleListFirewallEdgeBans(w http.ResponseWriter, r *http.Request) {
+	if rt.limitedCallerRefused(w, r) {
+		return
+	}
 	bans := rt.edgeFW.engine.Bans.List(time.Now())
 	out := make([]firewallBanResource, 0, len(bans))
 	for _, b := range bans {

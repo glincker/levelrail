@@ -102,7 +102,8 @@
     "shield_rate": "ドメインのレート制限",
     "shield_concurrency": "ドメインの接続数上限",
     "shield_bot": "ドメインのボットリスト",
-    "shield_body": "ドメインの本文サイズ制限"
+    "shield_body": "ドメインの本文サイズ制限",
+    "scanner": "スキャナー検出"
   },
   "actions": {
     "failed": "うまくいきませんでした",
@@ -212,7 +213,10 @@
     "enabledFor": "有効: {{name}}",
     "actionsFor": "{{name}}の操作",
     "hitsTitle": "コントロールプレーンの起動以降の一致数",
-    "hitsSpark": "{{name}}の過去1時間の一致数"
+    "hitsSpark": "{{name}}の過去1時間の一致数",
+    "trying": "試行中",
+    "promote": "適用を開始",
+    "promoted": "ルールが適用されました"
   },
   "ipList": {
     "blockTitle": "IPのブロック",
@@ -254,7 +258,7 @@
     "listReset": "同梱のリストに戻す",
     "listCount_other": "エントリ{{count}}件",
     "listTooMany": "エントリは最大{{max}}件です。",
-    "verifiedNote": "照合はユーザーエージェントのみで行われます。クローラーの身元は検証されないため、クライアントがブラウザーや有名なボットを装うことができます。"
+    "verifiedNote": "2つのリストはユーザーエージェントだけで判定するため、クライアントが偽装できます。確認済みボットはアドレスの証明も必要です。"
   },
   "attack": {
     "title": "危険な操作",
@@ -262,18 +266,18 @@
     "switchTitle": "攻撃対応モード",
     "switchHelp": "すべてのホストで、レートと接続数の制限を厳しくし、悪質なボットのリストを拒否します。必要に応じて、すべての訪問者にブラウザーチェックを課します。",
     "duration": "期間",
-    "minutes_other": "{{count}}分",
     "challenge": "すべての訪問者にチャレンジ",
     "turnOn": "攻撃対応モードをオンにする",
     "turnOff": "オフにする",
     "endsIn": "終了",
     "confirmTitle": "攻撃対応モードをオンにしますか?",
-    "confirmHelp": "それより早くオフにしない限り、{{minutes}}分間オンのままです。",
     "consequenceLimits": "すべてのクライアントに、低いリクエストレートと接続数の制限がかかります。",
     "consequenceBots": "悪質なボットのリストにあるボットは、拒否されます。",
     "consequenceChallenge": "APIクライアントを含め、すべての訪問者が、短いブラウザーチェックを通過する必要があります。",
     "onToast": "攻撃対応モードをオンにしました",
-    "offToast": "攻撃対応モードをオフにしました"
+    "offToast": "攻撃対応モードをオフにしました",
+    "hours_other": "{{count}}時間",
+    "confirmHelpHours_other": "途中で止めない限り、{{count}}時間後に自動でオフになります。"
   },
   "limits": {
     "title": "{{domain}}の制限",
@@ -294,7 +298,8 @@
       "ban_lifted": "BANを解除",
       "settings_changed": "ボットの設定を変更",
       "attack_mode_on": "攻撃対応モードをオンにしました",
-      "attack_mode_off": "攻撃対応モードをオフにしました"
+      "attack_mode_off": "攻撃対応モードをオフにしました",
+      "scanner_dismissed": "スキャナーの提案を非表示にしました"
     }
   },
   "editor": {
@@ -311,7 +316,10 @@
     "namePlaceholder": "古い管理用パスをブロック",
     "notePlaceholder": "このルールの目的",
     "scope": "適用対象",
-    "scopeHelp": "すべてのホスト、または1つのホストです。"
+    "scopeHelp": "すべてのホスト、1つのアプリの全ドメイン、または1つのホスト。",
+    "scopeApp": "アプリ: {{app}}",
+    "try": "まず試す",
+    "tryHelp": "ルールが止めるはずのリクエストを数えるだけです。一致内容が正しければ、ルールのメニューから適用を開始します。"
   },
   "validation": {
     "nameRequired": "ルールに、80文字以内の名前を付けてください。",
@@ -359,5 +367,92 @@
     "bulkFailed_other": "{{count}}件の変更に失敗しました",
     "deleteTitle_other": "{{count}}件のエントリを削除しますか?",
     "deleteHelp": "それらによるトラフィックのフィルターは、行われなくなります。この操作は元に戻せません。"
+  },
+  "scope": {
+    "label": "表示するトラフィック",
+    "allApps": "すべてのアプリ",
+    "platform": "Levelrail 自体",
+    "other": "不明なホストと直接 IP",
+    "everything": "すべて",
+    "otherDomains": "その他のドメイン",
+    "wholeApp": "{{app}}(全ドメイン)"
+  },
+  "class": {
+    "legend": "種類別のリクエスト",
+    "page": "ページ",
+    "api": "API",
+    "asset": "アセット",
+    "bot": "ボット",
+    "monitor": "監視",
+    "other": "その他"
+  },
+  "breakdown": {
+    "title": "アプリ別トラフィック",
+    "description": "アプリだけを比較します。Levelrail 自体のトラフィックは別の行に表示され、アプリの数値には含まれません。",
+    "limitedDescription": "表示できるアプリだけを集計しています。",
+    "empty": "ルーティングされたドメインはまだありません。アプリにドメインを追加すると、ここにトラフィックが表示されます。",
+    "source": "送信先",
+    "requests": "リクエスト",
+    "blocked": "ブロック",
+    "bots": "ボット",
+    "errors": "エラー",
+    "cache": "キャッシュ",
+    "hits": "ヒット率 {{percent}}%",
+    "cachedVsOrigin": "キャッシュ {{cached}}、アプリ {{origin}}",
+    "turnOnCache": "有効にする",
+    "turnOnCacheFor": "{{app}} のキャッシュを有効にする",
+    "cacheOff": "オフ",
+    "domainsOf": "{{name}} のドメイン",
+    "overflow": "その他のホスト",
+    "overflowHint": "まとめて集計しています。個別に集計するホストを増やすには firewall.stat_hosts を上げてください。",
+    "platformHint": "ダッシュボード、API、Webhook",
+    "direct": "直接 IP",
+    "directHint": "ドメインなしでサーバーのアドレスに届いたリクエスト",
+    "unknown": "不明なホスト",
+    "unknownHint": "ここを指しているがどのアプリにも属さないドメイン。多くはスキャナーです",
+    "dashboardQuiet": "この期間にエッジを通ったダッシュボードのトラフィックはありません。ダッシュボード自身のポートや、そこへ直接つながるトンネル経由のリクエストは集計されません。",
+    "dashboardOff": "このサーバーにはダッシュボードのドメインがルーティングされていないため、そのトラフィックはエッジを通らず、ここでは集計されません。"
+  },
+  "preview": {
+    "run": "一致をプレビュー",
+    "matched_other": "直近{{scanned}}件のリクエストのうち{{count}}件が一致していました。",
+    "matchedOk_other": "そのうち{{count}}件は正常に応答されています。実際の訪問者でないか確認してください。",
+    "samples": "一致したリクエスト",
+    "unsupported": "過去のリクエストには次の情報が残りません: {{fields}}。「まず試す」をオンにして一致を確認してください。"
+  },
+  "verified": {
+    "title": "確認済みのボットと監視",
+    "help": "検索クローラーと自分の監視ツールは、アドレスが証明されるとチャレンジ、一時ブロック、不正ボットリストを通過します。",
+    "manage": "管理",
+    "dialogHelp": "ユーザーエージェントが一致し、双方向のDNSまたは登録済みの範囲でアドレスが証明される必要があります。",
+    "name": "名前",
+    "agent": "ユーザーエージェントに含まれる文字",
+    "proof": "ドメインまたはアドレス範囲",
+    "proofHelp": "アドレスの逆引き先ドメイン、または運営者が公開している範囲。",
+    "invalid": "名前、ユーザーエージェントの3文字以上、ドメインまたはアドレス範囲を入力してください。",
+    "add": "追加",
+    "remove": "削除",
+    "removeFor": "{{name}}を削除",
+    "shipped": "標準",
+    "done": "完了"
+  },
+  "scanners": {
+    "title": "スキャナーの可能性",
+    "help": "既知の危険なパスを探ったり、存在しないページを多数要求したりするクライアントです。ブロックを選ばない限り提案のみです。",
+    "mode": "スキャナー検出",
+    "suggest": "提案",
+    "block": "一時的にブロック",
+    "editPaths": "パスを編集",
+    "probes_other": "探索{{count}}回",
+    "missing_other": "存在しないページ{{count}}件",
+    "blockFor": "{{ip}}をブロック",
+    "note": "スキャナー",
+    "dismiss": "非表示",
+    "dismissFor": "{{ip}}を1日非表示にする",
+    "emptyTitle": "スキャナーは見つかっていません",
+    "emptyHelp": "スキャナーのように動作するクライアントが、ブロックボタンとともにここに表示されます。",
+    "pathsTitle": "探索パス",
+    "pathsHelp": "1行に1つのパス。複数を要求したクライアントはスキャナーとして表示されます。",
+    "pathsInvalid": "各行は / で始まる4から128文字で、最大{{max}}行です。"
   }
 }

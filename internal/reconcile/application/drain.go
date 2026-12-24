@@ -70,6 +70,17 @@ func (t *DrainTracker) settled(service, release string, deployed bool, at time.T
 	return !at.Before(cur.since.Add(aliasRestoreRequeue))
 }
 
+// isServing reports whether release is the one last seen taking service's traffic.
+// False after a restart, until a pass is ready.
+func (t *DrainTracker) isServing(service, release string) bool {
+	if t == nil {
+		return false
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return release != "" && t.serving[service] == release
+}
+
 // unsettle records that service is not ready, so ingress may be on an older release.
 func (t *DrainTracker) unsettle(service string) {
 	if t == nil {

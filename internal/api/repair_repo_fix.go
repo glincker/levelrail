@@ -280,7 +280,7 @@ func (rt *Router) repoFixCredential(r *http.Request, gs store.GitSource, instanc
 		if !mayShare {
 			return gitWriteCredential{}, false, errRepoFixSharedWrite
 		}
-		cred.via = "git_connection"
+		cred.via, cred.forge.connection = "git_connection", gs.ConnectionID
 	} else {
 		if gs.ConnectionID != "" || !gs.AppAuth || !gitHubAppTokenAllowed(ctx) || rt.githubAppSecrets == nil {
 			return gitWriteCredential{}, false, nil

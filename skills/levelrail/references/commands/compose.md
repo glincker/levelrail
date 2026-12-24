@@ -9,6 +9,7 @@ Subcommands: deploy, down, list, logs, ls, preview, redeploy, revisions, rollbac
 ```
 Usage:
   levelrail-cli compose deploy <app> -f compose.yaml [--env-file F] [--profile-name P] [--node N] [--wait]   deploy or update a stack (alias: up)
+  levelrail-cli compose deploy <app> --dir . [-f FILE] [--env-file F] [--dry-run]   upload a project folder, build its build: services and deploy it
   levelrail-cli compose list                                               every stack with its phase (alias: ls)
   levelrail-cli compose preview -f compose.yaml                            validate and show what would deploy
   levelrail-cli compose status <app>                                       per-service status and the stack phase

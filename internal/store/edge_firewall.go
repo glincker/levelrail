@@ -25,17 +25,18 @@ type EdgeFirewallRule struct {
 	RateWindowSeconds int
 	CreatedAt         string
 	UpdatedAt         string
+	DryRun            bool
 }
 
-const edgeFirewallColumns = `id, name, note, scope, enabled, position, action, conditions, rate_count, rate_window_seconds, created_at, updated_at`
+const edgeFirewallColumns = `id, name, note, scope, enabled, position, action, conditions, rate_count, rate_window_seconds, created_at, updated_at, dry_run`
 
 type edgeRowScanner interface{ Scan(dest ...any) error }
 
 func scanEdgeFirewallRule(s edgeRowScanner) (EdgeFirewallRule, error) {
 	var r EdgeFirewallRule
-	var enabled int
-	err := s.Scan(&r.ID, &r.Name, &r.Note, &r.Scope, &enabled, &r.Position, &r.Action, &r.Conditions, &r.RateCount, &r.RateWindowSeconds, &r.CreatedAt, &r.UpdatedAt)
-	r.Enabled = enabled != 0
+	var enabled, dryRun int
+	err := s.Scan(&r.ID, &r.Name, &r.Note, &r.Scope, &enabled, &r.Position, &r.Action, &r.Conditions, &r.RateCount, &r.RateWindowSeconds, &r.CreatedAt, &r.UpdatedAt, &dryRun)
+	r.Enabled, r.DryRun = enabled != 0, dryRun != 0
 	return r, err
 }
 
@@ -86,8 +87,8 @@ func (db *DB) CreateEdgeFirewallRule(ctx context.Context, r EdgeFirewallRule) (E
 			return EdgeFirewallRule{}, fmt.Errorf("store: next firewall position: %w", err)
 		}
 	}
-	_, err := db.ExecContext(ctx, `INSERT INTO edge_firewall_rules (`+edgeFirewallColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		r.ID, r.Name, r.Note, r.Scope, boolInt(r.Enabled), r.Position, r.Action, r.Conditions, r.RateCount, r.RateWindowSeconds, r.CreatedAt, r.UpdatedAt)
+	_, err := db.ExecContext(ctx, `INSERT INTO edge_firewall_rules (`+edgeFirewallColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		r.ID, r.Name, r.Note, r.Scope, boolInt(r.Enabled), r.Position, r.Action, r.Conditions, r.RateCount, r.RateWindowSeconds, r.CreatedAt, r.UpdatedAt, boolInt(r.DryRun))
 	if err != nil {
 		return EdgeFirewallRule{}, fmt.Errorf("store: create firewall rule: %w", err)
 	}
@@ -97,8 +98,8 @@ func (db *DB) CreateEdgeFirewallRule(ctx context.Context, r EdgeFirewallRule) (E
 // UpdateEdgeFirewallRule replaces the editable fields of the rule r.ID
 // names; its position and creation time stay.
 func (db *DB) UpdateEdgeFirewallRule(ctx context.Context, r EdgeFirewallRule) error {
-	res, err := db.ExecContext(ctx, `UPDATE edge_firewall_rules SET name = ?, note = ?, scope = ?, enabled = ?, action = ?, conditions = ?, rate_count = ?, rate_window_seconds = ?, updated_at = ? WHERE id = ?`,
-		r.Name, r.Note, r.Scope, boolInt(r.Enabled), r.Action, r.Conditions, r.RateCount, r.RateWindowSeconds, r.UpdatedAt, r.ID)
+	res, err := db.ExecContext(ctx, `UPDATE edge_firewall_rules SET name = ?, note = ?, scope = ?, enabled = ?, action = ?, conditions = ?, rate_count = ?, rate_window_seconds = ?, updated_at = ?, dry_run = ? WHERE id = ?`,
+		r.Name, r.Note, r.Scope, boolInt(r.Enabled), r.Action, r.Conditions, r.RateCount, r.RateWindowSeconds, r.UpdatedAt, boolInt(r.DryRun), r.ID)
 	if err != nil {
 		return fmt.Errorf("store: update firewall rule %q: %w", r.ID, err)
 	}
@@ -162,4 +163,28 @@ func (db *DB) SetEdgeFirewallSettings(ctx context.Context, settings string) erro
 		return fmt.Errorf("store: set firewall settings: %w", err)
 	}
 	return nil
+}
+
+// ListEdgeFirewallAppHosts returns every saved host of each app or static
+// site, environments included, for rules scoped to an app.
+func (db *DB) ListEdgeFirewallAppHosts(ctx context.Context) (map[string][]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT service_name, domain FROM service_domains
+		UNION SELECT service_name, domain FROM service_environment_domains
+		UNION SELECT static_site_name, domain FROM static_site_domains`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list firewall app hosts: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string][]string{}
+	for rows.Next() {
+		var app, host string
+		if err := rows.Scan(&app, &host); err != nil {
+			return nil, fmt.Errorf("store: scan firewall app host: %w", err)
+		}
+		out[app] = append(out[app], host)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: iterate firewall app hosts: %w", err)
+	}
+	return out, nil
 }

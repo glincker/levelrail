@@ -39,6 +39,8 @@ type composeDeployOpts struct {
 	databaseLinks map[string]map[string]store.DatabaseEnvRef
 	// nameLocked: the caller already holds composeGitLock then lockAppName for the name.
 	nameLocked bool
+	// sameStack: the caller checked under the lock that this is still the stack it was allowed to change.
+	sameStack  bool
 	isTrial    bool
 	profiles   []string
 	source     string

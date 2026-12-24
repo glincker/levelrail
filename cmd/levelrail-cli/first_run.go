@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -87,7 +88,27 @@ func runSetupFlow(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		offerAccessSetup(prog, target, profile, stdin, stdout, stderr, lookupEnv)
 	}
 	_, _ = fmt.Fprintf(stdout, "Next steps:\n  %[1]s doctor   check this machine and the server\n  %[1]s up       deploy the app in this folder\n  %[1]s ls       list your apps\n", prog)
+	if creds.Token != "" {
+		printFirstRunNextStep(prog, apiClientFromFlags(prog, target, creds.Token, profile, lookupEnv), stdout)
+	}
 	return exitOK
+}
+
+// printFirstRunNextStep adds what the checklist says is next; a server that cannot answer adds nothing.
+func printFirstRunNextStep(prog string, client *Client, out io.Writer) {
+	g, err := client.GetSetupGuide(context.Background())
+	if err != nil {
+		return
+	}
+	s, ok := findSetupStep(g, g.NextStep)
+	if !ok {
+		return
+	}
+	run := setupCommand(prog, s.ID)
+	if run == "" {
+		run = prog + " setup next"
+	}
+	_, _ = fmt.Fprintf(out, "On the setup checklist: %s\n  %s\n", setupTitle(s), run)
 }
 
 // printFirstRunLogo shows the medium logo once per machine, only at a terminal.

@@ -609,6 +609,51 @@ func (t *GRPCTransport) NetworkConnect(ctx context.Context, network, containerID
 	return err
 }
 
+// CapNetworkAliases means the agent reads a container's networks and connects with DNS
+// aliases. An older agent is never asked, so held releases on its node keep their names.
+const CapNetworkAliases = "network_aliases"
+
+// ErrNetworkAliasesUnsupported is returned when the node runtime cannot read or set network aliases.
+var ErrNetworkAliasesUnsupported = errors.New("agent: this node's container runtime cannot read or set network aliases")
+
+var _ docker.NodeNetworkAliasRuntime = (*GRPCTransport)(nil)
+
+// NodeNetworkAliasesSupported implements docker.NodeNetworkAliasRuntime.
+func (t *GRPCTransport) NodeNetworkAliasesSupported() bool { return t.caps.has(CapNetworkAliases) }
+
+// NodeContainerNetworks implements docker.NodeNetworkAliasRuntime.
+func (t *GRPCTransport) NodeContainerNetworks(ctx context.Context, containerID string) ([]docker.ContainerNetworkDetail, error) {
+	if !t.NodeNetworkAliasesSupported() {
+		return nil, ErrAgentLacksCapability
+	}
+	resp, err := t.mux.Call(ctx, &agentpb.AgentRequest{
+		Op: &agentpb.AgentRequest_ContainerNetworks{ContainerNetworks: &agentpb.ContainerNetworksRequest{ContainerId: containerID}},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("agent: read container networks: %w", err)
+	}
+	r := resp.GetContainerNetworks()
+	if r == nil {
+		return nil, errors.New("agent: read container networks: empty response")
+	}
+	out := make([]docker.ContainerNetworkDetail, 0, len(r.GetNetworks()))
+	for _, n := range r.GetNetworks() {
+		out = append(out, docker.ContainerNetworkDetail{Name: n.GetName(), IP: n.GetIp(), Aliases: n.GetAliases()})
+	}
+	return out, nil
+}
+
+// NodeNetworkConnectAliased implements docker.NodeNetworkAliasRuntime.
+func (t *GRPCTransport) NodeNetworkConnectAliased(ctx context.Context, network, containerID string, aliases []string) error {
+	if !t.NodeNetworkAliasesSupported() {
+		return ErrAgentLacksCapability
+	}
+	_, err := t.mux.Call(ctx, &agentpb.AgentRequest{
+		Op: &agentpb.AgentRequest_NetworkConnect{NetworkConnect: &agentpb.NetworkConnectRequest{Network: network, ContainerId: containerID, Aliases: aliases}},
+	})
+	return err
+}
+
 // NetworkDisconnect implements Transport (docker.Runtime).
 func (t *GRPCTransport) NetworkDisconnect(ctx context.Context, network, containerID string, force bool) error {
 	_, err := t.destructive(ctx, "network_disconnect", func(tok uint64, tg string) *agentpb.AgentRequest {

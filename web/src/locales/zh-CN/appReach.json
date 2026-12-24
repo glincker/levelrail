@@ -1,0 +1,126 @@
+{
+  "title": "谁可以访问此应用",
+  "description": "每个域名和已发布端口，以及谁能通过。",
+  "presets": "更改谁可以访问此应用",
+  "loadError": "无法读取谁可以访问此应用。",
+  "retry": "重试",
+  "applied": "访问设置已更改。",
+  "undo": "撤销",
+  "undone": "已恢复之前的访问设置。",
+  "reach": {
+    "nobody": "无人",
+    "machine": "仅本机",
+    "local": "本地网络",
+    "addresses": "列出的地址",
+    "internet": "互联网",
+    "unknown": "未知"
+  },
+  "summary": {
+    "none": "没有域名也没有已发布端口，外部无法访问。",
+    "localInstance": "这是本地实例。只有本机可以打开此应用。",
+    "behindNat": "对路由器、云或隧道放行到此服务器的所有人开放。",
+    "nobody": "有一条防火墙规则阻止了所有人。",
+    "machine": "只有本机可以打开此应用。",
+    "local": "只有您的本地网络可以打开此应用。",
+    "addresses": "只有您列出的地址可以打开此应用。",
+    "internet": "互联网上的任何人都可以打开此应用。",
+    "unknown": "部分端口规则无法读取，请将此应用视为开放。"
+  },
+  "preset": {
+    "public": {
+      "title": "公开",
+      "help": "所有人都可以打开应用。会移除地址限制和登录。"
+    },
+    "local": {
+      "title": "仅本地网络",
+      "help": "只有使用私有网络地址的访客可以打开应用的域名。"
+    },
+    "addresses": {
+      "title": "仅这些地址",
+      "help": "只有您列出的地址和网段可以打开应用的域名。"
+    },
+    "login": {
+      "title": "需要登录",
+      "help": "所有人必须先登录才能打开应用的域名。"
+    }
+  },
+  "row": {
+    "port": "端口 {{port}}/{{protocol}}",
+    "skips": "绕过 Web 防火墙和登录",
+    "signIn": "登录",
+    "automatic": "自动地址",
+    "wildcard": "通配符域名，无法按地址限制",
+    "customRules": "还有一条自定义规则放行部分请求",
+    "openPaths": "对所有人开放：{{paths}}",
+    "otherAllowed_one": "另有 {{count}} 个地址来自适用于所有域名的规则",
+    "otherAllowed_other": "另有 {{count}} 个地址来自适用于所有域名的规则"
+  },
+  "dialog": {
+    "addresses": "允许的地址",
+    "moreAddresses": "额外允许的地址",
+    "addressesHelp": "每行一个 IP 地址或网段。",
+    "openPaths": "对所有人保持开放的路径",
+    "openPathsHelp": "用于外部服务的 webhook，例如 /webhooks/*。每行一个。",
+    "keepMe": "始终允许我自己的地址",
+    "preview": "预览更改",
+    "loading": "正在检查将发生的更改",
+    "apply": "应用",
+    "applying": "正在应用",
+    "cancel": "取消",
+    "after": "更改之后",
+    "unchanged": "此应用已经是这样设置的。",
+    "rules": "防火墙规则：新增 {{added}} 条，移除 {{removed}} 条。",
+    "signInOn": "将开启登录。",
+    "signInOff": "将关闭登录。",
+    "callerAdded": "已加入您的地址 {{address}}，以便您保留访问权限。"
+  },
+  "blocked": {
+    "no_domain": "请先添加域名。预设用于保护域名。",
+    "local_instance": "这是本地实例。其域名本来就只能在本机打开。",
+    "proxy_hides_addresses": "前面的代理隐藏了访客地址。请先将其列为受信任代理。",
+    "docker_hides_addresses": "此服务器运行在容器中，所用的 Docker 引擎会隐藏访客地址，所有人都会显示为本地。",
+    "visitors_look_local": "您或最近的访客经由此服务器上的隧道或代理访问，因此无法按地址区分访客。请将其列为受信任代理，或从另一台机器打开仪表板。",
+    "dashboard_domain": "其中一个域名也用于仪表板。",
+    "wildcard_only": "通配符域名无法按地址限制。",
+    "no_addresses": "请至少添加一个地址。",
+    "self_lockout": "您自己的地址不在列表中，您会失去访问权限。",
+    "rule_limit": "这会超出防火墙规则数量上限。",
+    "sign_in_unavailable": "请先设置平台主域名。登录页面由它提供。",
+    "sign_in_inherited": "登录设置来自父应用。请在父应用中更改。"
+  },
+  "warn": {
+    "ports_skip_firewall": "上面的已发布端口仍可访问。请在端口与暴露中关闭。",
+    "wildcard_not_covered": "不涵盖通配符域名。",
+    "earlier_rule_allows": "一条更靠前的防火墙规则仍会放行其他访客。",
+    "earlier_rule_blocks": "一条更靠前的防火墙规则阻止了所有人。",
+    "webhooks_blocked": "除非保持路径开放，否则外部服务的 webhook 会中断。",
+    "sign_in_blocks_webhooks": "webhook 和 API 客户端无法登录，它们的调用会中断。",
+    "caller_unknown": "这里无法得知您的访客地址。请确认您在列表中。",
+    "check_proxy_addresses": "如果路由器或其他代理改写地址，外部访客可能显示为本地。",
+    "ipv6_looks_public": "家中通过 IPv6 连接的设备使用公网地址，会被阻止。",
+    "deploy_urls_not_covered": "不涵盖已保留部署的单独网址。"
+  },
+  "protection": {
+    "webOn_one": "Web 防火墙检查发往您域名的每个请求，已启用 {{count}} 条规则。",
+    "webOn_other": "Web 防火墙检查发往您域名的每个请求，已启用 {{count}} 条规则。",
+    "webIdle": "Web 防火墙正在运行，但没有启用任何规则、机器人防护或自动封禁。",
+    "hostContainer": "此服务器运行在容器中，无法从这里读取主机防火墙。",
+    "hostMac": "这里不会读取或更改 macOS 防火墙。",
+    "hostWindows": "这里不会读取或更改 Windows 防火墙。",
+    "hostOther": "主机防火墙仅在 Linux 上管理。",
+    "hostOff": "没有主机防火墙在过滤流量。",
+    "hostUfw": "主机防火墙 (ufw) 已开启。Docker 发布的端口可能绕过它。",
+    "hostForeign": "主机防火墙 ({{backend}}) 已开启，并在此仪表板之外管理。",
+    "managedVm": "应用运行在托管虚拟机中，它只向本机转发仪表板和 Web 端口。",
+    "localInstance": "域名只在本机监听，因此每个访客都显示为环回地址。",
+    "clients": {
+      "real": "规则看到的是连接到此服务器的地址。如果路由器或代理改写了它，访客会显示为本地。",
+      "loopback": "域名只在本机监听。",
+      "trusted_proxy": "访客地址来自您信任的代理。",
+      "proxy_hidden": "前面的代理在被列为受信任之前会隐藏访客地址，地址规则无法区分访客。",
+      "docker_hidden": "这里的 Docker 引擎隐藏了访客地址，地址规则无法区分访客。"
+    },
+    "openPorts_one": "{{count}} 个应用端口绕过 Web 防火墙。",
+    "openPorts_other": "{{count}} 个应用端口绕过 Web 防火墙。"
+  }
+}

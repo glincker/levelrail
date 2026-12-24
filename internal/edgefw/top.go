@@ -91,13 +91,13 @@ func (t *topSet) add(o Observation) {
 	}
 }
 
-func (t *topSet) rows(d Dimension, now time.Time, n int) []TopRow {
+// collect adds the last hour of dimension d to merged.
+func (t *topSet) collect(d Dimension, now time.Time, merged map[tkey]*[sparkSlots]uint32) {
 	di := dimIndex(d)
 	if di < 0 {
-		return []TopRow{}
+		return
 	}
 	cur := now.Unix() / slotSeconds
-	merged := map[tkey]*[sparkSlots]uint32{}
 	for back := int64(0); back < sparkSlots; back++ {
 		start := cur - back
 		sk := &t.dims[di][start%sparkSlots]
@@ -113,6 +113,9 @@ func (t *topSet) rows(d Dimension, now time.Time, n int) []TopRow {
 			arr[sparkSlots-1-int(back)] += e.n
 		}
 	}
+}
+
+func topRows(merged map[tkey]*[sparkSlots]uint32, n int) []TopRow {
 	rows := make([]TopRow, 0, len(merged))
 	for k, arr := range merged {
 		var total uint64

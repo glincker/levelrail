@@ -219,6 +219,20 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	if !spec.IsPendingImage(desired.Image) && !rt.policyAdmit(w, r, gate) {
 		return
 	}
+	imageWarning := ""
+	if !spec.IsPendingImage(desired.Image) {
+		// Ownership first, unclaimed: the lookup must not answer about another app's repository.
+		if st, msg := rt.checkFinalImageRepo(r.Context(), req.Name, rt.ownImageRepo(r.Context(), req.Name, desired.Image), false); st != 0 {
+			writeError(w, st, msg)
+			return
+		}
+		candidate := desired
+		candidate.NodeID = req.NodeID
+		var ok bool
+		if imageWarning, ok = rt.admitImage(w, r, store.DesiredService{}, candidate); !ok {
+			return
+		}
+	}
 	// Before admission: a registry round trip must not hold the port lock.
 	resolution, createTrace := rt.resolveCreateImage(r.Context(), &desired)
 
@@ -378,7 +392,13 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	rt.autoProtectNewVolumes(r.Context(), nil, []store.DesiredService{desired})
 	rt.changes.Publish(changeApps, req.Name)
 	rt.nudgeReconciler()
-	writeJSON(w, http.StatusCreated, req)
+	writeJSON(w, http.StatusCreated, appCreateResponse{appResource: req, Warning: imageWarning})
+}
+
+// appCreateResponse adds the unverified-image note to a created app.
+type appCreateResponse struct {
+	appResource
+	Warning string `json:"warning,omitempty"`
 }
 
 // resolveCreateImage pins desired's image the way a deploy does (registry

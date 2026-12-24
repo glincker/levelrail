@@ -5,11 +5,13 @@ import (
 	"log/slog"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/meshpath"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -155,5 +157,75 @@ func TestController_RemoteService_SlowNodeKeepsLastRoute(t *testing.T) {
 	}
 	if rp := proxyHandler(t, applier); rp.Upstreams[0].Dial != "10.181.0.2:32768" {
 		t.Fatalf("dial = %q, want the last known backend while the node is slow", rp.Upstreams[0].Dial)
+	}
+}
+
+// remoteAliasRuntime answers network lookups the way a node's agent does.
+type remoteAliasRuntime struct {
+	*fakeRuntime
+	held       string
+	downgraded bool
+}
+
+func (r *remoteAliasRuntime) NodeNetworkAliasesSupported() bool { return !r.downgraded }
+
+func (r *remoteAliasRuntime) InspectContainerDetails(ctx context.Context, q docker.DetailQuery) ([]docker.ContainerDetail, error) {
+	var out []docker.ContainerDetail
+	for _, id := range q.IDs {
+		networks, _ := r.NodeContainerNetworks(ctx, id)
+		out = append(out, docker.ContainerDetail{ID: id, Networks: networks})
+	}
+	return out, nil
+}
+
+func (r *remoteAliasRuntime) NodeContainerNetworks(_ context.Context, id string) ([]docker.ContainerNetworkDetail, error) {
+	alias := "nodes-web"
+	if id == r.held {
+		alias = "held.release"
+	}
+	return []docker.ContainerNetworkDetail{{Name: application.NetworkName("", "nodes-web"), Aliases: []string{alias}}}, nil
+}
+
+func (r *remoteAliasRuntime) NodeNetworkConnectAliased(context.Context, string, string, []string) error {
+	return nil
+}
+
+// Giving a remote rollback target its names back moves its port, so the other release serves until then.
+func TestController_RemoteRollback_HeldReleaseWithoutNamesWaits(t *testing.T) {
+	now := time.Now()
+	svc := remoteSvc()
+	svc.AppID = "nodes-web"
+	target, other := application.ContainerName(svc.Name, svc.Image, ""), application.ContainerName(svc.Name, "nginx:2", "")
+	for _, tt := range []struct {
+		name, held, want string
+		dropOther        bool
+		downgraded       bool
+	}{
+		{"names withheld", "target", "10.181.0.2:32002", false, false},
+		{"names restored", "", "10.181.0.2:32001", false, false},
+		{"nothing else serves", "target", "10.181.0.2:32001", true, false},
+		{"names withheld, agent lost alias support", "target", "10.181.0.2:32002", false, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			remote := newFakeRuntime()
+			seed := func(id, name string, port int, created time.Time) {
+				remote.containers[name] = &docker.ContainerState{ID: id, Name: name, Running: true, Created: created, Labels: map[string]string{spec.InstanceLabelKey: "cp-1"}, Ports: []docker.PortBinding{{ContainerPort: 80, HostPort: port, HostIP: "10.181.0.2"}}}
+			}
+			seed("target", target, 32001, now.Add(-2*time.Hour))
+			if !tt.dropOther {
+				seed("other", other, 32002, now.Add(-time.Hour))
+			}
+			st := &fakeStore{services: []store.DesiredService{svc}, attempts: map[string][]store.DeployAttempt{svc.Name: {attemptAt(svc.Image, now.Add(-time.Second))}}}
+			applier := &fakeApplier{}
+			c := New(st, newFakeRuntime(), applier, WithLogger(slog.New(slog.DiscardHandler)), WithLocalNodeID("node-1"),
+				WithNodeUpstreams(fakeNodes{rt: &remoteAliasRuntime{fakeRuntime: remote, held: tt.held, downgraded: tt.downgraded}, host: "10.181.0.2"}),
+				WithMeshPaths(&fakePaths{path: meshpath.Path{Usable: true, Address: "10.181.0.2"}}))
+			if _, err := c.Reconcile(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if got := proxyHandler(t, applier).Upstreams[0].Dial; got != tt.want {
+				t.Errorf("dial = %s, want %s", got, tt.want)
+			}
+		})
 	}
 }

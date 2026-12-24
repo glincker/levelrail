@@ -102,7 +102,8 @@
     "shield_rate": "域名速率限制",
     "shield_concurrency": "域名连接数上限",
     "shield_bot": "域名机器人列表",
-    "shield_body": "域名请求体大小限制"
+    "shield_body": "域名请求体大小限制",
+    "scanner": "扫描器检测"
   },
   "actions": {
     "failed": "操作没有成功",
@@ -212,7 +213,10 @@
     "enabledFor": "已启用：{{name}}",
     "actionsFor": "{{name}} 的操作",
     "hitsTitle": "控制平面启动以来的匹配次数",
-    "hitsSpark": "{{name}} 最近一小时的匹配次数"
+    "hitsSpark": "{{name}} 最近一小时的匹配次数",
+    "trying": "试运行中",
+    "promote": "开始执行",
+    "promoted": "规则现已生效"
   },
   "ipList": {
     "blockTitle": "IP 拦截",
@@ -254,7 +258,7 @@
     "listReset": "重置为内置列表",
     "listCount_other": "{{count}} 个条目",
     "listTooMany": "最多 {{max}} 个条目。",
-    "verifiedNote": "仅按 user agent 匹配。不验证爬虫身份，因此客户端可以假装成浏览器或知名机器人。"
+    "verifiedNote": "这两个列表只按用户代理匹配，客户端可以伪造。已验证的机器人还必须证明其地址。"
   },
   "attack": {
     "title": "危险区域",
@@ -262,18 +266,18 @@
     "switchTitle": "遇袭模式",
     "switchHelp": "收紧所有主机上的速率和连接数限制，并拒绝恶意机器人列表。可选择对每位访客进行浏览器检查质询。",
     "duration": "持续时间",
-    "minutes_other": "{{count}} 分钟",
     "challenge": "对每位访客进行质询",
     "turnOn": "开启遇袭模式",
     "turnOff": "关闭",
     "endsIn": "结束于",
     "confirmTitle": "开启遇袭模式？",
-    "confirmHelp": "它会保持开启 {{minutes}} 分钟，除非你提前关闭。",
     "consequenceLimits": "每个客户端的请求速率和连接数限制都会很低。",
     "consequenceBots": "恶意机器人列表中的机器人会被拒绝。",
     "consequenceChallenge": "每位访客都必须通过一个简短的浏览器检查，包括 API 客户端。",
     "onToast": "遇袭模式已开启",
-    "offToast": "遇袭模式已关闭"
+    "offToast": "遇袭模式已关闭",
+    "hours_other": "{{count}} 小时",
+    "confirmHelpHours_other": "除非你提前停止，否则它会在 {{count}} 小时后自动关闭。"
   },
   "limits": {
     "title": "{{domain}} 的限制",
@@ -294,7 +298,8 @@
       "ban_lifted": "封禁已解除",
       "settings_changed": "机器人设置已更改",
       "attack_mode_on": "已开启遇袭模式",
-      "attack_mode_off": "已关闭遇袭模式"
+      "attack_mode_off": "已关闭遇袭模式",
+      "scanner_dismissed": "已忽略扫描器建议"
     }
   },
   "editor": {
@@ -311,7 +316,10 @@
     "namePlaceholder": "拦截旧的管理路径",
     "notePlaceholder": "此规则的用途",
     "scope": "适用于",
-    "scopeHelp": "所有主机，或某一个主机。"
+    "scopeHelp": "所有主机、某个应用的全部域名，或单个主机。",
+    "scopeApp": "应用：{{app}}",
+    "try": "先试运行",
+    "tryHelp": "只统计规则会拦截的请求。确认匹配无误后，从规则菜单开始执行。"
   },
   "validation": {
     "nameRequired": "请为规则命名，最多 80 个字符。",
@@ -359,5 +367,92 @@
     "bulkFailed_other": "有 {{count}} 项更改失败",
     "deleteTitle_other": "删除 {{count}} 个条目？",
     "deleteHelp": "流量将不再被它们过滤。此操作无法撤销。"
+  },
+  "scope": {
+    "label": "显示流量",
+    "allApps": "所有应用",
+    "platform": "Levelrail 自身",
+    "other": "未知主机和直接 IP",
+    "everything": "全部",
+    "otherDomains": "其他域名",
+    "wholeApp": "{{app}},所有域名"
+  },
+  "class": {
+    "legend": "按类型统计的请求",
+    "page": "页面",
+    "api": "API",
+    "asset": "静态资源",
+    "bot": "机器人",
+    "monitor": "监控",
+    "other": "其他"
+  },
+  "breakdown": {
+    "title": "按应用统计的流量",
+    "description": "只比较应用。Levelrail 自身的流量单独一行,不会计入任何应用。",
+    "limitedDescription": "只统计你能看到的应用。",
+    "empty": "还没有路由任何域名。为应用添加域名后,流量会显示在这里。",
+    "source": "来源",
+    "requests": "请求",
+    "blocked": "已拦截",
+    "bots": "机器人",
+    "errors": "错误",
+    "cache": "缓存",
+    "hits": "命中 {{percent}}%",
+    "cachedVsOrigin": "缓存 {{cached}},应用 {{origin}}",
+    "turnOnCache": "开启",
+    "turnOnCacheFor": "为 {{app}} 开启缓存",
+    "cacheOff": "关闭",
+    "domainsOf": "{{name}} 的域名",
+    "overflow": "更多主机",
+    "overflowHint": "合并统计。调高 firewall.stat_hosts 可单独统计更多主机。",
+    "platformHint": "控制台、API 和 Webhook",
+    "direct": "直接 IP",
+    "directHint": "不带域名直接访问服务器地址的请求",
+    "unknown": "未知主机",
+    "unknownHint": "指向这里但不属于任何应用的域名,通常是扫描器",
+    "dashboardQuiet": "此时间段内没有控制台流量经过边缘。直接访问控制台端口,或通过直连该端口的隧道的请求,不在此统计。",
+    "dashboardOff": "此服务器没有路由控制台域名,因此控制台流量不经过边缘,也不在此统计。"
+  },
+  "preview": {
+    "run": "预览匹配",
+    "matched_other": "最近 {{scanned}} 个请求中会匹配 {{count}} 个。",
+    "matchedOk_other": "其中 {{count}} 个得到了正常响应，请确认它们不是真实访客。",
+    "samples": "匹配的请求",
+    "unsupported": "过去的请求不保留以下内容：{{fields}}。请打开“先试运行”并观察匹配情况。"
+  },
+  "verified": {
+    "title": "已验证的机器人和监控",
+    "help": "搜索爬虫和你自己的监控在地址得到证明后，会跳过质询、临时封禁和恶意机器人列表。",
+    "manage": "管理",
+    "dialogHelp": "用户代理必须匹配，并且地址必须通过双向 DNS 或列出的地址段得到证明。",
+    "name": "名称",
+    "agent": "用户代理包含",
+    "proof": "域名或地址段",
+    "proofHelp": "其地址解析到的域名，或运营方公布的地址段。",
+    "invalid": "请输入名称、至少 3 个字符的用户代理，以及域名或地址段。",
+    "add": "添加",
+    "remove": "移除",
+    "removeFor": "移除 {{name}}",
+    "shipped": "内置",
+    "done": "完成"
+  },
+  "scanners": {
+    "title": "疑似扫描器",
+    "help": "探测已知危险路径或请求大量不存在页面的客户端。除非你选择封禁，否则仅作建议。",
+    "mode": "扫描器检测",
+    "suggest": "建议",
+    "block": "暂时封禁",
+    "editPaths": "编辑路径",
+    "probes_other": "{{count}} 次探测",
+    "missing_other": "{{count}} 个不存在的页面",
+    "blockFor": "封禁 {{ip}}",
+    "note": "扫描器",
+    "dismiss": "忽略",
+    "dismissFor": "忽略 {{ip}} 一天",
+    "emptyTitle": "未发现扫描器",
+    "emptyHelp": "行为类似扫描器的客户端会显示在这里，并带有封禁按钮。",
+    "pathsTitle": "探测路径",
+    "pathsHelp": "每行一个路径。请求其中多个路径的客户端会被列为扫描器。",
+    "pathsInvalid": "每行以 / 开头，长度为 4 到 128 个字符，最多 {{max}} 行。"
   }
 }

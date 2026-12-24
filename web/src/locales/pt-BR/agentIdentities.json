@@ -166,6 +166,9 @@
   },
   "held": {
     "label": "Agente retido",
-    "context": "{{agent}} atingiu seu limite: {{reason}}"
+    "context": "{{agent}} atingiu seu limite: {{reason}}",
+    "forgeAccount": "Grava em {{provider}} com a conta {{connection}}",
+    "forge": "Grava em {{provider}}",
+    "defaultAccount": "conta padrão"
   }
 }
