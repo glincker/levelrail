@@ -687,6 +687,9 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 				if ferr := rt.appNameCheck(withPreviewSystem(cctx), n); ferr != nil {
 					return fmt.Errorf("preview service name %q: %w", n, ferr)
 				}
+				if herr := rt.clearStaleDeployHistory(cctx, n); herr != nil {
+					return herr
+				}
 			}
 			return nil
 		},

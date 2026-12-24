@@ -155,6 +155,9 @@ func TestDeploySpec_StaticService_NotLinkedAsAService(t *testing.T) {
 	if staticStore.saveCalls != 1 {
 		t.Errorf("SaveStaticSite called %d times, want 1", staticStore.saveCalls)
 	}
+	if staticStore.saved.Owner != "myapp" {
+		t.Errorf("site owner = %q, want the app group myapp", staticStore.saved.Owner)
+	}
 }
 
 // TestDeploySpec_StaticService_OutcomeImageNeverLeaksPath proves a static
@@ -885,6 +888,60 @@ func TestDeploySpec_PreviewDropsRuntimeOptionsProductionKeepsThem(t *testing.T) 
 			got := svcStore.savedByName["myapp-web"].Runtime
 			if kept := got != nil && len(got.CapAdd) == 1 && len(got.ExtraHosts) == 1 && len(got.Sysctls) == 1; kept != tc.want {
 				t.Fatalf("stored runtime = %+v, kept = %v, want %v", got, kept, tc.want)
+			}
+		})
+	}
+}
+
+type panicBuilder struct{ *fakeBuilder }
+
+func (panicBuilder) Build(context.Context, build.Request, func(build.ProgressEvent)) (*build.Result, error) {
+	panic("boom")
+}
+
+func TestDeploySpec_TrackServiceAlwaysFinishes(t *testing.T) {
+	ok := &fakeBuilder{result: &build.Result{Tag: "x:sha"}}
+	for name, tc := range map[string]struct {
+		builder  ImageBuilder
+		linkFail bool
+		wantErr  string
+	}{
+		"success":     {ok, false, ""},
+		"build fails": {&fakeBuilder{err: errors.New("no base image")}, false, "no base image"},
+		"link fails":  {ok, true, "link service to app"},
+		"panic":       {panicBuilder{ok}, false, "panicked"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			apps := newFakeAppStore()
+			if tc.linkFail {
+				apps.updateServiceAppFailOn, apps.updateServiceAppErr = "a-web", errors.New("locked")
+			}
+			finished, events := []error{}, 0
+			track := func(ctx context.Context, req Request) ServiceTrack {
+				if req.ServiceName != "a-web" {
+					t.Errorf("tracked %q", req.ServiceName)
+				}
+				return ServiceTrack{Ctx: ctx, AttemptID: "at1", Progress: func(build.ProgressEvent) { events++ }, Finish: func(err error) { finished = append(finished, err) }}
+			}
+			func() {
+				defer func() {
+					if (recover() != nil) != (name == "panic") {
+						t.Error("the panic must reach the caller, and only then")
+					}
+				}()
+				out, err := New(tc.builder, &fakeServiceStore{}, WithAppStore(apps)).DeploySpec(context.Background(), MultiRequest{
+					AppName: "a", SourceDir: "/src", CommitSHA: "s", ImageRepoBase: "a", TrackService: track,
+					Services: map[string]spec.Service{"web": multiServices()["web"]},
+				}, nil)
+				if err != nil || len(out) != 1 || (out[0].Err != nil) != (tc.wantErr != "") {
+					t.Errorf("outcomes = %+v, %v", out, err)
+				}
+			}()
+			if len(finished) != 1 || (finished[0] == nil) != (tc.wantErr == "") || (finished[0] != nil && !strings.Contains(finished[0].Error(), tc.wantErr)) {
+				t.Errorf("finished with %v, want one %q", finished, tc.wantErr)
+			}
+			if name == "success" && events == 0 {
+				t.Error("build progress did not reach the record")
 			}
 		})
 	}

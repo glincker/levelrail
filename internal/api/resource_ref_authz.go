@@ -397,10 +397,16 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		member[p.Name] = true
 	}
 	for _, n := range names {
-		if member[n] {
+		if member[n] && n != appName {
 			continue
 		}
 		if _, err := rt.apps.GetDesiredService(r.Context(), n); errors.Is(err, store.ErrServiceNotFound) {
+			if !rt.authorizeStaticSiteName(w, r, n) {
+				return false
+			}
+			if n == appName {
+				continue
+			}
 			taken, terr := rt.stackNameTaken(r.Context(), n)
 			if terr != nil {
 				rt.internalError(w, "api: service names: check stack name", terr)
@@ -417,6 +423,9 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		} else if err != nil {
 			rt.internalError(w, "api: service names: check existing service", err)
 			return false
+		}
+		if n == appName {
+			continue
 		}
 		if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusConflict, "an app named "+n+" already exists"), appRef(n)) {
 			return false

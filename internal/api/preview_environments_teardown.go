@@ -237,6 +237,18 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 		return []string{previewAppID + ":volumes"}
 	}
 
+	sites, err := rt.ownedStaticSites(ctx, app.ID)
+	if err != nil {
+		rt.logger.Error("api: teardown preview app: list static sites failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewAppID))
+		return []string{previewAppID + ":static"}
+	}
+	for _, name := range sites {
+		failed = append(failed, rt.teardownPreviewStatic(ctx, name)...)
+	}
+	if len(failed) > 0 {
+		return failed
+	}
+
 	if err := rt.appGroups.DeleteApp(ctx, app.ID); err != nil && !errors.Is(err, store.ErrAppNotFound) {
 		rt.logger.Error("api: teardown preview app: delete app row failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewAppID))
 		return []string{previewAppID}

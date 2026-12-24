@@ -16,7 +16,172 @@ import (
 // secret under a service name. An existing service passes (callers verify
 // ownership); a new name must not be reserved, a database, a stack or parked.
 func (rt *Router) admitNewServiceName(ctx context.Context, name string) error {
-	return rt.admitServiceNameWith(ctx, name, rt.appNameFree)
+	return rt.admitServiceNameWith(ctx, name, rt.deployNameFree)
+}
+
+// lookupStaticSite returns the site published under name, or nil when there is none.
+func (rt *Router) lookupStaticSite(ctx context.Context, name string) (*store.StaticSite, error) {
+	getter, ok := rt.staticSites.(staticSiteGetter)
+	if !ok {
+		return nil, nil
+	}
+	site, err := getter.GetStaticSite(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("check static site %q: %w", name, err)
+	}
+	return site, nil
+}
+
+// staticSiteExists reports whether a site is published under name.
+func (rt *Router) staticSiteExists(ctx context.Context, name string) (bool, error) {
+	site, err := rt.lookupStaticSite(ctx, name)
+	return site != nil, err
+}
+
+// previewGroupName matches the app group of a preview, "<x>-pr-<n>".
+var previewGroupName = regexp.MustCompile(`^.+-pr-[0-9]+$`)
+
+// staticSiteGroups lists the live app groups a site belongs to: its recorded owner, or for a row with
+// none every group whose name can produce it ("a" and "a-b" for "a-b-c"; for a preview only its own).
+func (rt *Router) staticSiteGroups(ctx context.Context, site store.StaticSite) ([]store.App, error) {
+	if rt.appGroups == nil {
+		return nil, errors.New("app groups are not configured")
+	}
+	var candidates []string
+	if site.Owner != "" {
+		candidates = []string{site.Owner}
+	} else {
+		preview := previewShapedName.MatchString(site.Name)
+		for i := 1; i <= len(site.Name); i++ {
+			if i < len(site.Name) && site.Name[i] != '-' {
+				continue
+			}
+			if !preview || previewGroupName.MatchString(site.Name[:i]) {
+				candidates = append(candidates, site.Name[:i])
+			}
+		}
+	}
+	var out []store.App
+	for _, name := range candidates {
+		app, err := rt.appGroups.GetAppByName(ctx, name)
+		if errors.Is(err, store.ErrAppNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("look up app group %q: %w", name, err)
+		}
+		out = append(out, app)
+	}
+	return out, nil
+}
+
+// authorizeStaticSiteName refuses a deploy over a published site with no app row that the caller
+// does not own. Callers have checked that name has no service.
+func (rt *Router) authorizeStaticSiteName(w http.ResponseWriter, r *http.Request, name string) bool {
+	site, err := rt.lookupStaticSite(r.Context(), name)
+	if err != nil {
+		rt.internalError(w, "api: service names: check static site", err)
+		return false
+	}
+	if site == nil {
+		return true
+	}
+	refs, err := rt.staticSiteOwnerRefs(r.Context(), *site)
+	if err != nil {
+		rt.internalError(w, "api: service names: resolve static site owner", err)
+		return false
+	}
+	return rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusConflict, "an app named "+name+" already exists"), refs...)
+}
+
+// staticSiteOwnerRefs is what a caller must hold to replace site. Member services prove a group's team;
+// the project of a group without any counts only when the site recorded that group as its owner.
+func (rt *Router) staticSiteOwnerRefs(ctx context.Context, site store.StaticSite) ([]resourceRef, error) {
+	groups, err := rt.staticSiteGroups(ctx, site)
+	if err != nil {
+		return nil, err
+	}
+	// No service has this name, so only an instance level caller passes this ref.
+	instanceOnly := []resourceRef{appRef(site.Name)}
+	if len(groups) == 0 {
+		return instanceOnly, nil
+	}
+	var refs []resourceRef
+	for _, g := range groups {
+		members, err := rt.appGroups.ListServicesByApp(ctx, g.ID)
+		if err != nil {
+			return nil, fmt.Errorf("list services of app group %q: %w", g.Name, err)
+		}
+		switch {
+		case len(members) > 0:
+			for _, m := range members {
+				refs = append(refs, appRef(m.Name))
+			}
+		case site.Owner != "" && g.ProjectID != "":
+			refs = append(refs, projectRef(g.ProjectID))
+		default:
+			return instanceOnly, nil
+		}
+	}
+	return refs, nil
+}
+
+// staticSiteForeign is authorizeStaticSiteName for a deploy with no caller, which acts for appName:
+// the site must be recorded as that app's, or have it as its only possible group, with services.
+func (rt *Router) staticSiteForeign(ctx context.Context, appName, name string) (bool, error) {
+	site, err := rt.lookupStaticSite(ctx, name)
+	if err != nil || site == nil {
+		return false, err
+	}
+	groups, err := rt.staticSiteGroups(ctx, *site)
+	if err != nil {
+		return false, err
+	}
+	if len(groups) != 1 || groups[0].Name != appName {
+		return true, nil
+	}
+	if site.Owner != "" {
+		return false, nil
+	}
+	members, err := rt.appGroups.ListServicesByApp(ctx, groups[0].ID)
+	if err != nil {
+		return false, fmt.Errorf("list services of app group %q: %w", appName, err)
+	}
+	return len(members) == 0, nil
+}
+
+// clearStaleDeployHistory drops deploy rows left under a name nothing holds, such as a first deploy
+// that failed, so the next owner never reads them. A queued or running deploy keeps the rows it is
+// still writing. The caller holds the name lock.
+func (rt *Router) clearStaleDeployHistory(ctx context.Context, name string) error {
+	d, ok := rt.deployAttempts.(interface {
+		DeleteDeployAttemptsForService(ctx context.Context, name string) error
+	})
+	if !ok {
+		return nil
+	}
+	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		return nil
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		return fmt.Errorf("check app %q: %w", name, err)
+	}
+	if exists, err := rt.staticSiteExists(ctx, name); err != nil || exists {
+		return err
+	}
+	pending, err := rt.pendingDeployServices(ctx)
+	if err != nil {
+		return fmt.Errorf("check deploys of %q: %w", name, err)
+	}
+	if pending[name] {
+		return nil
+	}
+	if err := d.DeleteDeployAttemptsForService(ctx, name); err != nil {
+		return fmt.Errorf("clear deploy history of %q: %w", name, err)
+	}
+	return nil
 }
 
 // checkNewServiceName is admitNewServiceName without the secret wipe, for hooks that run after values were written.
@@ -178,7 +343,11 @@ func (rt *Router) lockAdmitPreviewServices(ctx context.Context, previewName stri
 		if members[n] {
 			continue
 		}
-		if err := rt.appNameFree(withPreviewSystem(ctx), n); err != nil {
+		err := rt.deployNameFree(withPreviewSystem(ctx), n)
+		if err == nil {
+			err = rt.clearStaleDeployHistory(ctx, n)
+		}
+		if err != nil {
 			release()
 			return nil, fmt.Errorf("preview service name %q: %w", n, err)
 		}

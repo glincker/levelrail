@@ -89,7 +89,7 @@ type deploySpecResponse struct {
 }
 
 // Builds run in sequence and block the response, since no build-progress stream exists yet.
-// Per-service deploy_attempts history is not recorded; this is a known gap.
+// Each service still gets its own deploy attempt, with its build log.
 func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	if rt.builder == nil {
 		writeError(w, http.StatusNotImplemented, "manual build trigger is not configured on this control plane")
@@ -297,6 +297,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		ProjectID:         scopeProject,
 		AuthorizeProject:  rt.authorizeProjectAssignment,
 		AllowBindMounts:   rt.callerHasAbility(r, AbilityRoot),
+		TrackService:      rt.trackSpecService,
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -355,6 +356,30 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	rt.nudgeReconciler()
 	contractDone()
 	writeJSON(w, status, resp)
+}
+
+// trackSpecService records one deploy-spec service in the deploy history. History never blocks
+// the deploy: without a row the service deploys as before.
+func (rt *Router) trackSpecService(ctx context.Context, req deploy.Request) deploy.ServiceTrack {
+	svc, err := deploy.ToDesiredService(req.ServiceName, req.ImageRepo+":"+req.CommitSHA, req.Service)
+	if err != nil {
+		rt.logger.Warn("api: deploy spec: build deploy snapshot failed", slog.String("name", req.ServiceName), slog.String("error", err.Error()))
+		svc = store.DesiredService{Name: req.ServiceName}
+	}
+	id, progress, finish, _ := rt.beginBuildDeployAttempt(ctx, req, svc, store.DeployAttemptSourceManual, "")
+	t := deploy.ServiceTrack{Ctx: ctx, AttemptID: id, Progress: progress, Finish: finish}
+	if id == "" {
+		return t
+	}
+	if req.Service.Build.Type == spec.BuildImage {
+		// Nothing is built, so the tag a build would get does not exist and a rollback to it would fail.
+		if err := rt.deployAttempts.SetDeployAttemptCommit(ctx, id, req.Service.Build.Image, ""); err != nil {
+			rt.logger.Error("api: deploy spec: record service image failed", slog.String("attempt_id", id), slog.String("error", err.Error()))
+		}
+	}
+	t.Ctx = rt.cancels.Bind(ctx, id)
+	t.Commit = func() error { return rt.cancels.Commit(id) }
+	return t
 }
 
 // Shared with handleSetGitSource so the two never validate build types differently.
@@ -464,6 +489,12 @@ func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names 
 			default:
 				return fmt.Errorf("%w: %w", errFinalNamesInternal, err)
 			}
+		}
+	}
+	// Every name passed, and none of this deploy's own rows exist yet.
+	for _, n := range sorted {
+		if err := rt.clearStaleDeployHistory(r.Context(), n); err != nil {
+			return fmt.Errorf("%w: %w", errFinalNamesInternal, err)
 		}
 	}
 	return nil

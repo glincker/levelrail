@@ -448,7 +448,7 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	resp := map[string]any{"app_id": appID}
 	var removed, pending, volumes, volumeErrors []string
 	for _, s := range services {
-		teardownErr, err := rt.deleteApp(r.Context(), s.Name)
+		teardownErr, err := rt.deleteApp(withWholeAppDelete(r.Context()), s.Name)
 		if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			rt.internalError(w, "api: compose: down: delete service failed", err, slog.String("service", s.Name))
 			return

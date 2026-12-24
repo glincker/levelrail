@@ -359,7 +359,7 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 
 | Step | `with` keys | Effect |
 | --- | --- | --- |
-| `build` | `type` (`dockerfile` or `railpack`), `context`, `dockerfile`, `image`, `tag` | Builds an image from the run's commit with the same builder deploys use. Sets the output `image`. It does not deploy. |
+| `build` | `type` (`dockerfile` or `railpack`), `context`, `dockerfile`, `image`, `tag`, `files` | Builds an image from the run's commit with the same builder deploys use. Sets the output `image`. It does not deploy. `files` adds files from earlier steps, see [Build with files from earlier steps](#build-with-files-from-earlier-steps). |
 | `deploy` | `service`, `image`, `strategy`, `wait` | Points a service at an image and waits for it to become ready. `image` defaults to the `image` output of a needed job. `strategy` is `rolling`, `recreate`, or `blue-green`. |
 | `promote` | `from`, `to` | Deploys the image currently running in `from` to `to`. |
 | `rollback` | `service` | Redeploys the previous known-good image. |
@@ -392,6 +392,28 @@ Every step accepts `if`, `timeout`, `retries`, `continue_on_error`, `env`, and `
 `backup` and `run-job` are privileged. Their `with` values must be literals. Saving, manually starting, rerunning, retrying, or replaying a pipeline with them needs `root` on every `run-job` app and `write_sensitive` on every backed up database. Repository sync refuses such files, and the steps fail on pull request and held runs. If a `backup` step times out or is cancelled, the backup itself keeps running.
 
 Schedule, push, tag, merge group, and webhook runs have no caller, so the control plane records who last saved the pipeline and what its app and database names pointed to. At run start the run fails if that user or token is gone or lost the ability, or if a name now belongs to a different app or database. Pipelines saved before this was recorded fail the same way until saved again. A plain rerun is authorized against, and runs, the current definition.
+
+### Build with files from earlier steps
+
+`build` starts from a fresh clone of the run's commit. To use what an earlier step produced, such as a compiled bundle, name it in `with.files`:
+
+```yaml
+jobs:
+  image:
+    image: node:22
+    steps:
+      - run: npm ci && npm run build
+      - uses: build
+        with:
+          files: dist, public/version.json
+```
+
+The paths are relative to the workspace, one per line or separated by commas. They are copied over the clone before the build and replace files with the same name. Other files in the same directory stay. Files that a needed job stored as `artifacts` are in the workspace too, so they can be named here.
+
+- The job needs an `image`, because the files are read from its container.
+- `.dockerignore` still applies. If it lists `dist`, the Dockerfile cannot copy it.
+- Paths are literal: no globs, expressions, absolute paths, `..` or `.git`.
+- The artifact limits for unpacked size and file count apply. A file that contains a secret value of the job fails the step, so the secret does not end up in the image.
 
 ### Service containers
 
@@ -536,6 +558,45 @@ jobs:
 ```
 
 Templates are expanded when the file is parsed. A template can use another template and pass its own parameters down. Cycles are rejected. Nesting depth (`APP_PIPELINE_TEMPLATE_MAX_DEPTH`, default 5), expanded steps (`APP_PIPELINE_TEMPLATE_MAX_STEPS`, default 500) and substituted parameter bytes (`APP_PIPELINE_TEMPLATE_MAX_BYTES`, default 4 MiB) are capped per file. Permission checks run on the expanded steps.
+
+### Share jobs and templates between files
+
+A pipeline file in your repository can take jobs and templates from other files:
+
+```yaml [.pipelines/release.yaml]
+version: 1
+name: release
+on:
+  push:
+    branches: [main]
+include:
+  - shared/go.yaml
+jobs:
+  ship:
+    needs: [test]
+    steps:
+      - uses: build
+```
+
+```yaml [.pipelines/shared/go.yaml]
+templates:
+  go-test:
+    params: [pkg]
+    steps:
+      - run: go test ${{ inputs.pkg }}
+jobs:
+  test:
+    image: golang:1.23
+    steps:
+      - uses: template/go-test
+        with: { pkg: ./... }
+```
+
+- Paths are relative to the pipeline directory and cannot leave it. Keep shared files in a subdirectory: each file at the top of the directory is synced as a pipeline of its own.
+- An included file holds only `templates`, `jobs` and its own `include`. Triggers, stages and `env` stay in the main file. A job or template name that two files define is an error.
+- [Repository sync](#repository-sync) reads every file at the same commit, checks the merged result, and saves it as one definition. A run never reads the shared files again. Change a shared file and push, and every pipeline that includes it is updated.
+- The dashboard shows the merged definition. `levelrail-cli pipelines validate`, `save` and `run-local` merge the files from your disk. The dashboard editor and the API do not accept `include`, because they have no files to read.
+- YAML anchors are not supported in included files. Use a template. One pipeline can include 16 files (`APP_PIPELINE_INCLUDE_MAX_FILES`), and the merged definition can be 256 KiB.
 
 ### Expressions in scripts
 
@@ -938,7 +999,7 @@ Environment variables tune the engine: `APP_PIPELINE_MAX_PARALLEL_JOBS` (default
 
 - There is no pipeline-level `finally` block yet. For cleanup after a failure, end the job with a step that has `if: always()`.
 - Checkout and `build` need a git source connected to the app. Without one, container jobs run with an empty workspace.
-- The `build` step clones the repository itself instead of reading the job workspace, so files created by earlier steps are not part of the build context.
+- The `build` step clones the repository itself. Files created by earlier steps are part of the build only when `with.files` names them.
 - The `artifact-upload` and `artifact-download` steps are per node. Use the job-level `artifacts` list to hand files to a job on another node.
 - Artifacts are stored on the control plane's disk, not in S3, and are included in no backup.
 - Copy-out and copy-in have so far only run against fakes and a loopback mTLS session, never against a real Docker daemon. Still to be checked on a real node: a multi-gigabyte archive, a symlink and hard links produced inside a real image, file ownership after restore (entries keep the numeric uid and gid they had), and a rootless Docker.

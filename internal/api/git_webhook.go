@@ -899,6 +899,16 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 			if siblingReason != "" {
 				return errors.New(siblingReason)
 			}
+			for _, n := range names {
+				// The owner's own row for this push already exists.
+				if n == owner {
+					continue
+				}
+				if err := rt.claimFanoutName(ctx, appName, n); err != nil {
+					siblingReason = err.Error()
+					return err
+				}
+			}
 			return nil
 		},
 		SourceDir:     sourceDir,
@@ -936,6 +946,26 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 		rt.logger.Info("api: git push webhook: services fan-out: service deployed", slog.String("app_name", appName), slog.String("service_key", o.ServiceKey), slog.String("image", o.Image))
 	}
 	return failed, warnings, ""
+}
+
+// claimFanoutName refuses a sibling name that another project's static site holds, then drops history a freed name left.
+func (rt *Router) claimFanoutName(ctx context.Context, appName, name string) error {
+	defer lockAppName(name)()
+	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
+		return nil
+	}
+	foreign, err := rt.staticSiteForeign(ctx, appName, name)
+	if err == nil && !foreign {
+		err = rt.clearStaleDeployHistory(ctx, name)
+	}
+	if err != nil {
+		rt.logger.Error("api: git push webhook: claim service name failed", slog.String("name", name), slog.String("error", err.Error()))
+		return fmt.Errorf("service %q could not be checked before the deploy, retry later", name)
+	}
+	if foreign {
+		return fmt.Errorf("an app named %s already exists", name)
+	}
+	return nil
 }
 
 // Checks a push webhook against secret using the scheme the headers indicate: GitHub and Bitbucket sign the body (HMAC),

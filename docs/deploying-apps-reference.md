@@ -85,9 +85,8 @@ The data comes from `GET /api/v1/apps/{name}/timeline` and `GET /api/v1/apps/{na
 ## Known limits
 
 - **`apps rollback` needs a tag.** Use `apps deploys rollback-to` with a deploy ID to roll back without knowing the tag.
-- **No per-service history for `deploy-spec`.** It writes no deploy attempt per service, only the synchronous response. A per-service log is a known, deferred schema change.
 - **`GET /apps/{name}/deploys` is current reconcile status, not a log.** It keeps only the latest condition per controller and type. `GET .../deploy-attempts` is the append-only history.
-- **Compose and `deploy-spec` are synchronous.** Neither streams build progress the way a single-service build does, so a large multi-service spec is a slow HTTP request.
+- **Compose and `deploy-spec` are synchronous.** Neither streams build progress the way a single-service build does, so a large multi-service spec is a slow HTTP request. Each `deploy-spec` service gets its own entry in the deploy history as it starts, with its build log, so you can watch, cancel or roll back one service from its Deploys page.
 - `replace` cancellation of a scheduled task run is best effort.
 
 ## Troubleshooting

@@ -29,9 +29,9 @@ func savePipelinesToProject(c *pipelineCmd, client *Client, pos []string, nameOv
 	}
 	var saved []apiclient.ProjectPipelineResource
 	for _, f := range files {
-		data, err := os.ReadFile(f) //nolint:gosec // operator-supplied CLI argument
+		data, err := pipeline.ReadFile(f)
 		if err != nil {
-			return reportError(c.stdout, c.stderr, jsonOut, fmt.Errorf("read %s: %w", f, err))
+			return reportError(c.stdout, c.stderr, jsonOut, err)
 		}
 		def, issues := pipeline.Validate(data)
 		if len(issues) > 0 {

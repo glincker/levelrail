@@ -81,6 +81,7 @@ func (rt *Router) SweepOrphanPreviews(ctx context.Context) (OrphanSweepResult, e
 		rt.dropRotationPolicies(ctx, svc.Name)
 		rt.teardownServiceContainers(svc.Name, svc.NodeID)
 		if svc.AppID != "" {
+			rt.removeSitesOfEmptyApp(ctx, svc.AppID)
 			rt.deleteAppIfOrphaned(ctx, svc.AppID)
 		}
 		rt.logger.Info("api: removed orphaned preview service", slog.String("service", svc.Name))

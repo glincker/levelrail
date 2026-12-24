@@ -384,6 +384,9 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		// Name lock covers the window where a same-name create has saved its row but not yet linked it.
 		unlockSweep := lockAppName(name)
 		groupName := rt.appGroupName(ctx, existing.AppID)
+		if groupName == name || isWholeAppDelete(ctx) {
+			rt.removeSitesOfEmptyApp(ctx, existing.AppID)
+		}
 		orphaned := rt.deleteAppIfOrphaned(ctx, existing.AppID)
 		// The branch deploys of a multi-service app are kept under the app's name, not a service's.
 		groupGone := orphaned && groupName != "" && groupName != name

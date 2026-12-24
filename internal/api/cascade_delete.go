@@ -131,7 +131,7 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 	}
 	for _, svc := range scope.services {
 		// The gate runs under the app lock with the same checks a direct delete needs; a blocked app is skipped, so the parent stays.
-		teardownErr, err := rt.deleteAppGuarded(ctx, svc.Name, func(cur store.DesiredService) error {
+		teardownErr, err := rt.deleteAppGuarded(withWholeAppDelete(ctx), svc.Name, func(cur store.DesiredService) error {
 			if reason := rt.cascadeAppBlock(r, cur); reason != "" {
 				return errors.New(reason)
 			}

@@ -131,9 +131,9 @@ func preflightLocal(prog string, o runLocalOptions, plan *pipeline.LocalPlan, se
 
 func runLocal(prog string, o runLocalOptions, connect func() (pipeline.LocalDocker, error), signals <-chan os.Signal, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fail := func(err error) int { return reportError(stdout, stderr, o.jsonOut, err) }
-	data, err := os.ReadFile(o.file)
+	data, err := pipeline.ReadFile(o.file)
 	if err != nil {
-		return fail(fmt.Errorf("read %s: %w", o.file, err))
+		return fail(err)
 	}
 	plan, issues := pipeline.PlanLocal(data, o.job)
 	if len(issues) > 0 {

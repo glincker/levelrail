@@ -153,6 +153,8 @@ type Request struct {
 	// ServiceName identifies the service, matching the name the
 	// application controller (1.3) reconciles under.
 	ServiceName string
+	// AppID is the app group a DeploySpec deploys for, recorded as a static site's owner.
+	AppID string
 	// Service is the app.yaml service block: build config, port, env,
 	// resources, health.
 	Service spec.Service

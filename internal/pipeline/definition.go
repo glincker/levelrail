@@ -405,6 +405,9 @@ func (s Step) NeedsContainer() bool {
 	switch s.Kind() {
 	case KindRun, KindTest, KindArtifactUpload, KindArtifactDownload:
 		return true
+	case KindBuild:
+		// The files come out of the job container, so it must exist first.
+		return s.With["files"] != ""
 	}
 	return false
 }

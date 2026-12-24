@@ -224,9 +224,9 @@ func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer, 
 		return exitUsage
 	}
 	file := c.fs.Arg(0)
-	data, err := os.ReadFile(file) //nolint:gosec // the operator names their own local file
+	data, err := pipeline.ReadFile(file)
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read %s: %w", file, err))
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	def, issues := pipeline.Lint(data)
 	// Only a named owner needs the server; a plain lint stays offline.
@@ -353,9 +353,9 @@ func (e filterEdit) apply(data []byte) ([]byte, error) {
 }
 
 func savePipelineFile(ctx context.Context, client *Client, app, path, nameOverride string, edit filterEdit, stderr io.Writer) (apiclient.PipelineResource, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // operator-supplied CLI argument
+	data, err := pipeline.ReadFile(path)
 	if err != nil {
-		return apiclient.PipelineResource{}, fmt.Errorf("read %s: %w", path, err)
+		return apiclient.PipelineResource{}, err
 	}
 	if data, err = edit.apply(data); err != nil {
 		return apiclient.PipelineResource{}, fmt.Errorf("%s: %w", path, err)

@@ -260,6 +260,10 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: clear stale secrets", err, slog.String("name", name))
 		return
 	}
+	if err := rt.clearStaleDeployHistory(r.Context(), canaryName); err != nil {
+		rt.internalError(w, "api: start canary: clear stale history", err, slog.String("name", name))
+		return
+	}
 	clone := cloneDesiredService(*source, canaryName, nil)
 	clone.ProjectID = source.ProjectID
 	clone.Image = req.Image

@@ -58,11 +58,13 @@ func (db *DB) CreateAppIfAbsent(ctx context.Context, a App) error {
 }
 
 // ClaimApp stamps a project on an app that has none. Only one concurrent
-// claimant changes the row; callers re-read to see who won.
+// claimant changes the row; callers re-read to see who won. A group that owns a static
+// site is in use even with no service, so it is never claimed.
 func (db *DB) ClaimApp(ctx context.Context, id, projectID string) error {
 	_, err := db.ExecContext(ctx, `
 		UPDATE apps SET project_id = ?, updated_at = ?
 		WHERE id = ? AND (project_id IS NULL OR project_id = '')
+			AND NOT EXISTS (SELECT 1 FROM static_sites WHERE owner = apps.id)
 	`, projectID, time.Now().UTC().Format(time.RFC3339Nano), id)
 	if err != nil {
 		return fmt.Errorf("store: claim app %q: %w", id, err)
@@ -157,11 +159,12 @@ func (db *DB) DeleteApp(ctx context.Context, id string) error {
 	return nil
 }
 
-// DeleteAppIfOrphaned drops the app row only when no service references it,
+// DeleteAppIfOrphaned drops the app row only when no service references it and it owns no static site,
 // in one statement so a concurrent create cannot link between check and delete
 // (the FK cascade would otherwise delete the new service). Reports whether a row was removed.
 func (db *DB) DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error) {
-	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)`, id, id, id)
+	n, err := db.deleteAppRow(ctx, `DELETE FROM apps WHERE id = ? AND NOT EXISTS (SELECT 1 FROM desired_services WHERE app_id = ?)
+		AND NOT EXISTS (SELECT 1 FROM static_sites WHERE owner = ?)`, id, id, id, id)
 	if err != nil {
 		return false, fmt.Errorf("store: delete orphaned app %q: %w", id, err)
 	}

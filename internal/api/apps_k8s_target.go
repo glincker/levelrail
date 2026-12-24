@@ -217,6 +217,17 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 	if !rt.refuseDeniedNewName(w, r, req.Name) {
 		return
 	}
+	if site, serr := rt.staticSiteExists(ctx, req.Name); serr != nil {
+		rt.internalError(w, "api: create cluster app: check static site failed", serr, slog.String("name", req.Name))
+		return
+	} else if site {
+		rt.writeNameTaken(ctx, w, req.Name, "an app with this name already exists")
+		return
+	}
+	if err := rt.clearStaleDeployHistory(ctx, req.Name); err != nil {
+		rt.internalError(w, "api: create cluster app: clear stale history failed", err, slog.String("name", req.Name))
+		return
+	}
 	desired := req.toDesiredService()
 	desired.ProjectID = req.ProjectID
 	gate := desired

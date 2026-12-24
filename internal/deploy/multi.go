@@ -71,6 +71,51 @@ type MultiRequest struct {
 	CheckServices func(ctx context.Context, names []string) error
 	// ShapeService, when set, edits every service after compose expansion and before it deploys.
 	ShapeService func(*spec.Service)
+	// TrackService, when set, opens one service's deploy record right before its deploy.
+	TrackService func(ctx context.Context, req Request) ServiceTrack
+}
+
+// ServiceTrack ties one service's deploy to the record a caller keeps for it.
+type ServiceTrack struct {
+	// Ctx is what the service deploys under, so a cancel stops this service only.
+	Ctx       context.Context
+	AttemptID string
+	Commit    func() error
+	Progress  func(build.ProgressEvent)
+	// Finish is called exactly once, also when the deploy panics.
+	Finish func(error)
+}
+
+// deployTracked runs one service's deploy, and link after it, inside its record.
+func (p *Pipeline) deployTracked(ctx context.Context, req Request, track func(context.Context, Request) ServiceTrack, progress func(build.ProgressEvent), link func() error) (image string, err error) {
+	if track != nil {
+		t := track(ctx, req)
+		ctx, req.AttemptID, req.Commit = t.Ctx, t.AttemptID, t.Commit
+		outer := progress
+		progress = func(ev build.ProgressEvent) {
+			t.Progress(ev)
+			if outer != nil {
+				outer(ev)
+			}
+		}
+		done := false
+		defer func() {
+			if !done {
+				err = errors.New("deploy panicked")
+			}
+			t.Finish(err)
+		}()
+		image, err = p.Deploy(ctx, req, progress)
+		if err == nil {
+			err = link()
+		}
+		done = true
+		return image, err
+	}
+	if image, err = p.Deploy(ctx, req, progress); err != nil {
+		return "", err
+	}
+	return image, link()
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -220,8 +265,19 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			svcProgress = func(ev build.ProgressEvent) { progress(key, ev) }
 		}
 
-		image, deployErr := p.Deploy(ctx, Request{
+		// A static site has no service row to link: it is a StaticSite.
+		link := func() error { return nil }
+		if req.Services[key].Build.Type != spec.BuildStatic {
+			link = func() error {
+				if err := p.apps.UpdateServiceApp(ctx, svcName, appID); err != nil {
+					return fmt.Errorf("link service to app: %w", err)
+				}
+				return nil
+			}
+		}
+		image, deployErr := p.deployTracked(ctx, Request{
 			ServiceName: svcName,
+			AppID:       appID,
 			Service:     req.Services[key],
 			SourceDir:   req.SourceDir,
 			CommitSHA:   req.CommitSHA,
@@ -231,13 +287,12 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			PreviewParent:  req.PreviewParent,
 			CheckBaseImage: req.CheckBaseImage,
 			ProjectID:      p.appProjectID(ctx, req.AppName, req.ProjectID),
-		}, svcProgress)
+		}, req.TrackService, svcProgress, link)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})
 			continue
 		}
 
-		// A static site has no service row to link: it is a StaticSite.
 		// image here is deployStatic's own destination directory, a server
 		// filesystem path that must never reach a caller (API response or
 		// CLI table): report the commit it was built from instead.
@@ -245,11 +300,6 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Image: staticOutcomeImage(req.CommitSHA)})
 			continue
 		}
-		if linkErr := p.apps.UpdateServiceApp(ctx, svcName, appID); linkErr != nil {
-			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: fmt.Errorf("link service to app: %w", linkErr)})
-			continue
-		}
-
 		outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Image: image})
 	}
 	for i := range outcomes {

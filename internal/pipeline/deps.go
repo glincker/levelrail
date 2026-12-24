@@ -109,6 +109,8 @@ type BuildRequest struct {
 	Tag        string
 	// PullRequest marks a build of pull request code, which may not build on images of this server.
 	PullRequest bool
+	// AddFiles, when set, copies files made by earlier steps over the cloned source in dir.
+	AddFiles func(ctx context.Context, dir string) error
 }
 
 // DeployRequest is one deploy of an existing service to an image.

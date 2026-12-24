@@ -307,6 +307,12 @@ func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.Response
 				return false
 			}
 			if !taken {
+				if taken, terr = rt.staticSiteForeign(ctx, appName, n); terr != nil {
+					rt.internalError(w, "api: compose git source: check static site", terr)
+					return false
+				}
+			}
+			if !taken {
 				continue
 			}
 			rt.writeNameTaken(ctx, w, n, "an app named "+n+" already exists")

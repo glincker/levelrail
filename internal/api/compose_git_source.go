@@ -227,7 +227,25 @@ func (rt *Router) appNameFree(ctx context.Context, name string) error {
 	if err := rt.appNameCheck(ctx, name); err != nil {
 		return err
 	}
+	// A published site without an app row still belongs to whoever deployed it.
+	if exists, err := rt.staticSiteExists(ctx, name); err != nil {
+		return err
+	} else if exists {
+		return errAppNameTaken
+	}
 	// The caller holds the name lock, so values a deleted database or app left here are wiped before the new owner reads them.
+	if err := rt.clearStaleSecretNamespace(ctx, name); err != nil {
+		return err
+	}
+	return rt.clearStaleDeployHistory(ctx, name)
+}
+
+// deployNameFree is appNameFree for a name a running deploy writes: its history row may already
+// exist, and redeploying its own static site is not a conflict.
+func (rt *Router) deployNameFree(ctx context.Context, name string) error {
+	if err := rt.appNameCheck(ctx, name); err != nil {
+		return err
+	}
 	return rt.clearStaleSecretNamespace(ctx, name)
 }
 

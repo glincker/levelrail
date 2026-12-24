@@ -787,10 +787,31 @@ func (rt *Router) admitComposeNamespaces(w http.ResponseWriter, r *http.Request,
 			return false
 		}
 	}
+	fresh := names
 	if noCaller {
-		return rt.refuseForeignServiceNames(r.Context(), w, name, previous, names)
+		if !rt.refuseForeignServiceNames(r.Context(), w, name, previous, names) {
+			return false
+		}
+	} else {
+		if !rt.authorizeServiceNames(w, r, name, append([]string{name}, names...)) {
+			return false
+		}
+		// A push deploy already recorded its own row under the stack name, a caller's deploy has none.
+		if len(previous) == 0 {
+			fresh = append([]string{name}, names...)
+		}
 	}
-	return rt.authorizeServiceNames(w, r, name, names)
+	// The caller holds every name lock and nothing is written yet.
+	for _, n := range fresh {
+		if member[n] {
+			continue
+		}
+		if err := rt.clearStaleDeployHistory(r.Context(), n); err != nil {
+			rt.internalError(w, "api: deploy compose: clear stale history", err, slog.String("name", n))
+			return false
+		}
+	}
+	return true
 }
 
 func composeSecretStorageKey(kind, key string) string {

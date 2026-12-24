@@ -88,16 +88,24 @@ func (jr *jobRun) packPaths(ctx context.Context, cid string, paths []string, w *
 	gz := gzip.NewWriter(w)
 	tw := tar.NewWriter(gz)
 	pl := packLimits{MaxUnpacked: lim.MaxUnpackedBytes, MaxEntries: lim.MaxEntries, Secrets: jr.mask.values()}
+	if err := jr.packTar(ctx, cid, paths, tw, pl); err != nil {
+		return err
+	}
+	if err := tw.Close(); err != nil {
+		return err
+	}
+	return gz.Close()
+}
+
+// packTar writes every path into tw through one packer, so the caps cover all of them.
+func (jr *jobRun) packTar(ctx context.Context, cid string, paths []string, tw *tar.Writer, pl packLimits) error {
 	pk := newPacker(tw, pl)
 	for _, p := range paths {
 		if err := jr.packOne(ctx, cid, p, pk, pl.streamCap()); err != nil {
 			return err
 		}
 	}
-	if err := tw.Close(); err != nil {
-		return err
-	}
-	return gz.Close()
+	return nil
 }
 
 func (jr *jobRun) packOne(ctx context.Context, cid, p string, pk *packer, streamCap int64) error {

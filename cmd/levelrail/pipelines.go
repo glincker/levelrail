@@ -312,6 +312,12 @@ func (a *pipelineActions) Build(ctx context.Context, req pipeline.BuildRequest, 
 		return "", err
 	}
 	defer cleanup()
+	// Before BuildOnly, so its base image check reads the Dockerfile that is really built.
+	if req.AddFiles != nil {
+		if err := req.AddFiles(ctx, dir); err != nil {
+			return "", err
+		}
+	}
 	tag, err := a.builder.BuildOnly(ctx, deploy.BuildOnlyRequest{
 		App: req.App, Type: req.Type, SourceDir: dir, BaseDirectory: req.Context, Dockerfile: req.Dockerfile, Tag: req.Image + ":" + req.Tag,
 		CheckBaseImage: check, PullBase: req.PullRequest,
