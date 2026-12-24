@@ -7,11 +7,13 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/deploy/secretscan"
+	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/gitwriteback"
 	"github.com/glincker/levelrail/internal/repofix"
@@ -177,7 +179,7 @@ func (rt *Router) repoFixPlan(w http.ResponseWriter, r *http.Request, deployID s
 	if err != nil {
 		return fail("diagnose", err)
 	}
-	ev := repofix.EvidenceFrom(in, core.Diagnose(ctx, in).Causes)
+	ev := repoFixEvidence(in, core.Diagnose(ctx, in).Causes)
 	if !ev.Any() {
 		return none(repoFixNoCause)
 	}
@@ -362,4 +364,24 @@ func repoFixChanged(ctx context.Context, p repoFixPlan, commit string, f repofix
 		return !f.NewFile, nil
 	}
 	return err == nil && (f.NewFile || old.Content != f.Before), err
+}
+
+var noBuildPlanRe = regexp.MustCompile(`(?i)could(?:n't| not) determine how to build|failed to generate build plan|no provider (?:found|matched|detected)`)
+
+// repoFixEvidence reads the failure signals and the causes found in them.
+func repoFixEvidence(in diagnose.Input, causes []diagnose.Cause) repofix.Evidence {
+	var ev repofix.Evidence
+	for _, c := range causes {
+		switch c.Code {
+		case diagnose.CauseMissingStartCommand:
+			ev.MissingStart = true
+		case diagnose.CauseNodeVersion:
+			ev.NodeMajor, _ = diagnose.NodeMajorRequired(in)
+		}
+	}
+	if in.Attempt != nil && noBuildPlanRe.MatchString(in.Attempt.Error) {
+		ev.NoBuildPlan = true
+	}
+	ev.NoBuildPlan = ev.NoBuildPlan || slices.ContainsFunc(in.RecentLogLines, noBuildPlanRe.MatchString)
+	return ev
 }

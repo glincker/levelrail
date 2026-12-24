@@ -9,10 +9,8 @@ import (
 	"fmt"
 	"path"
 	"regexp"
-	"slices"
 	"strings"
 
-	"github.com/glincker/levelrail/internal/diagnose"
 	"github.com/glincker/levelrail/internal/frameworks"
 )
 
@@ -74,26 +72,6 @@ type Fix struct {
 	Title              string `json:"title"`
 	Before             string `json:"-"`
 	After              string `json:"-"`
-}
-
-var noBuildPlanRe = regexp.MustCompile(`(?i)could(?:n't| not) determine how to build|failed to generate build plan|no provider (?:found|matched|detected)`)
-
-// EvidenceFrom reads the failure signals and the causes found in them.
-func EvidenceFrom(in diagnose.Input, causes []diagnose.Cause) Evidence {
-	var ev Evidence
-	for _, c := range causes {
-		switch c.Code {
-		case diagnose.CauseMissingStartCommand:
-			ev.MissingStart = true
-		case diagnose.CauseNodeVersion:
-			ev.NodeMajor, _ = diagnose.NodeMajorRequired(in)
-		}
-	}
-	if in.Attempt != nil && noBuildPlanRe.MatchString(in.Attempt.Error) {
-		ev.NoBuildPlan = true
-	}
-	ev.NoBuildPlan = ev.NoBuildPlan || slices.ContainsFunc(in.RecentLogLines, noBuildPlanRe.MatchString)
-	return ev
 }
 
 // Any reports whether some rule could apply, so callers can skip reading the repository.

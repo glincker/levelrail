@@ -121,7 +121,7 @@ func (rt *Router) handleListServiceTemplates(w http.ResponseWriter, r *http.Requ
 	out := make([]serviceTemplateListItem, 0, len(tpls))
 	now, window := time.Now(), rt.proofWindow(r.Context())
 	for _, tpl := range tpls {
-		facts := factsFor(tpl.ID)
+		facts := factsFor(tpl)
 		if !filter.keep(facts) || !filter.keepTag(tpl.Tags()) {
 			continue
 		}
@@ -230,7 +230,7 @@ func (rt *Router) resolveTemplate(ctx context.Context, id string) (templateView,
 			Manifest:               publicManifest(tpl.Manifest),
 			Requirements:           catalog.ComputeRequirementsFor(tpl.Compose, tpl.Manifest),
 			NextSteps:              catalog.NextSteps(tpl.ID),
-			templateFacts:          factsFor(tpl.ID),
+			templateFacts:          factsFor(tpl),
 			ManagedDatabase:        managedDatabaseInfo(tpl.ID),
 		}, true, nil
 	}

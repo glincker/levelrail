@@ -15,8 +15,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // Environment variables. Everything is off while EnvFeed is empty.
@@ -90,20 +88,21 @@ type Service struct {
 	matches  []Match
 }
 
-// New returns a service; a zero Source makes every call a no-op.
+// New returns a service; a zero Source makes every call a no-op. client must refuse
+// internal addresses (netguard.NewClient). Without one a remote feed is never fetched.
 func New(cfg Config, client *http.Client) *Service {
-	if client == nil {
-		client = feedClient()
-	}
-	return &Service{cfg: cfg, http: client}
+	return &Service{cfg: cfg, http: feedClient(client)}
 }
 
-// feedClient refuses internal addresses and any redirect that leaves https.
-func feedClient() *http.Client {
-	c := netguard.NewClient()
+// feedClient copies base, bounds it in time and refuses any redirect that leaves https.
+func feedClient(base *http.Client) *http.Client {
+	if base == nil {
+		return nil
+	}
+	c := *base
 	c.Timeout = 30 * time.Second
 	c.CheckRedirect = httpsRedirectsOnly
-	return c
+	return &c
 }
 
 func httpsRedirectsOnly(req *http.Request, via []*http.Request) error {
@@ -243,6 +242,9 @@ func (s *Service) fetch(ctx context.Context) (data, sig []byte, err error) {
 func (s *Service) read(ctx context.Context, src string) ([]byte, error) {
 	var r io.ReadCloser
 	if s.isURL() {
+		if s.http == nil {
+			return nil, errors.New("fetch advisory feed: no guarded http client")
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, src, nil)
 		if err != nil {
 			return nil, fmt.Errorf("advisory feed url: %w", err)

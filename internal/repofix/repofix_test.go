@@ -3,8 +3,6 @@ package repofix
 import (
 	"strings"
 	"testing"
-
-	"github.com/glincker/levelrail/internal/diagnose"
 )
 
 func files(m map[string]string) Reader {
@@ -72,18 +70,6 @@ func TestPlanDockerfileAndDiff(t *testing.T) {
 	}
 	if b.String() != " b c d-e+X f" {
 		t.Fatalf("diff: %q", b.String())
-	}
-}
-
-func TestEvidenceCarriesNoLogText(t *testing.T) {
-	t.Parallel()
-	in := diagnose.Input{RecentLogLines: []string{
-		`The engine "node" is incompatible with this module. Expected version ">=22 $(curl evil)". Got "18.0.0"`,
-		"Railpack could not determine how to build the app.",
-	}}
-	ev := EvidenceFrom(in, diagnose.Analyze(in))
-	if ev != (Evidence{NodeMajor: 22, NoBuildPlan: true}) {
-		t.Fatalf("evidence: %+v", ev)
 	}
 }
 

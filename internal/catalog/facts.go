@@ -5,7 +5,6 @@ import (
 	"sync"
 
 	"github.com/glincker/levelrail/internal/compose"
-	"github.com/glincker/levelrail/internal/version"
 )
 
 // Trust levels. Every entry is at least listed.
@@ -75,9 +74,6 @@ type Marketplace struct {
 	NeedsDomain bool
 	// UpdatedAt is the date (YYYY-MM-DD) the template files last changed; empty when not recorded.
 	UpdatedAt string
-	// AddedIn is the release that first shipped the template; NewInVersion is true when that is the running one.
-	AddedIn      string
-	NewInVersion bool
 }
 
 // MarketplaceFor derives the marketplace facts of one template. A compose body
@@ -134,7 +130,6 @@ func marketplaceFor(t Template, meta TemplateMeta, hasMeta bool) Marketplace {
 	}
 	m.NeedsDomain = needsDomain(t)
 	m.UpdatedAt = UpdatedAtFor(t.ID)
-	m.AddedIn, m.NewInVersion = AddedIn(t, version.Version)
 	m.Arch = archStates(m.Images, rec, verified)
 	m.Trust = trustFor(m, rec, verified)
 	return m

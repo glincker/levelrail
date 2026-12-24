@@ -7,12 +7,15 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/advisoryfeed"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 const refreshTestFeed = `{"version":1,"entries":[{"id":"T-1","severity":"critical","summary":"s","fixed_in":"2","affected":[{"repository":"nginx","tags":["1"]}]}]}`
@@ -36,7 +39,7 @@ func useAdvisoryFeed(t *testing.T, feed string, sign bool) {
 	}
 	prevSvc := advisorySvc
 	advisoryOnce.Do(func() {})
-	advisorySvc = advisoryfeed.New(cfg, nil)
+	advisorySvc = newAdvisoryFeed(cfg)
 	t.Cleanup(func() { advisorySvc = prevSvc })
 }
 
@@ -108,5 +111,16 @@ func TestAdvisoryRefreshRefusals(t *testing.T) {
 				t.Fatalf("a refused refresh changed the image to %q", got.Image)
 			}
 		})
+	}
+}
+
+func TestAdvisoryFeedRefusesInternalAddresses(t *testing.T) {
+	t.Setenv(netguard.AllowPrivateEnv, "")
+	srv := httptest.NewServer(http.NotFoundHandler())
+	defer srv.Close()
+	key := base64.StdEncoding.EncodeToString(make([]byte, ed25519.PublicKeySize))
+	snap := newAdvisoryFeed(advisoryfeed.Config{Source: srv.URL, PubKey: key, MaxBytes: 1 << 20}).Snapshot(t.Context())
+	if !strings.Contains(snap.Error, netguard.ErrBlockedAddress.Error()) {
+		t.Fatalf("internal feed error = %q, want %q", snap.Error, netguard.ErrBlockedAddress)
 	}
 }

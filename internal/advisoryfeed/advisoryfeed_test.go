@@ -88,7 +88,7 @@ func TestServiceOffIsInert(t *testing.T) {
 func TestRemoteFeedWithoutKeyFailsClosed(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(testFeed)) }))
 	defer srv.Close()
-	s := New(Config{Source: srv.URL, MaxBytes: 1 << 20, Refresh: time.Hour}, nil).Snapshot(context.Background())
+	s := New(Config{Source: srv.URL, MaxBytes: 1 << 20, Refresh: time.Hour}, netguard.NewClient()).Snapshot(context.Background())
 	if len(s.Entries) != 0 || s.Error == "" || s.Signature != SigInvalid {
 		t.Fatalf("remote feed without a key must be rejected: %+v", s)
 	}
@@ -98,13 +98,16 @@ func TestFeedClientRefusesInternalAndPlainRedirects(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(testFeed)) }))
 	defer srv.Close()
 	t.Setenv(netguard.AllowPrivateEnv, "")
-	if _, err := New(Config{Source: srv.URL, MaxBytes: 1 << 20}, nil).read(t.Context(), srv.URL); !errors.Is(err, netguard.ErrBlockedAddress) {
+	if _, err := New(Config{Source: srv.URL, MaxBytes: 1 << 20}, netguard.NewClient()).read(t.Context(), srv.URL); !errors.Is(err, netguard.ErrBlockedAddress) {
 		t.Errorf("internal feed = %v, want ErrBlockedAddress", err)
 	}
 	t.Setenv(netguard.AllowPrivateEnv, "true")
 	hop := httptest.NewServer(http.RedirectHandler(srv.URL, http.StatusFound))
 	defer hop.Close()
-	if _, err := New(Config{Source: hop.URL, MaxBytes: 1 << 20}, nil).read(t.Context(), hop.URL); err == nil || !strings.Contains(err.Error(), "not https") {
+	if _, err := New(Config{Source: hop.URL, MaxBytes: 1 << 20}, netguard.NewClient()).read(t.Context(), hop.URL); err == nil || !strings.Contains(err.Error(), "not https") {
 		t.Errorf("redirect to http = %v, want a refusal", err)
+	}
+	if _, err := New(Config{Source: srv.URL, MaxBytes: 1 << 20}, nil).read(t.Context(), srv.URL); err == nil {
+		t.Error("a remote feed was fetched without a guarded client")
 	}
 }

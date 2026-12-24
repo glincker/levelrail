@@ -15,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 var (
@@ -22,11 +23,16 @@ var (
 	advisorySvc  *advisoryfeed.Service
 )
 
+// newAdvisoryFeed fetches through the guarded client, so a feed URL cannot reach internal addresses.
+func newAdvisoryFeed(cfg advisoryfeed.Config) *advisoryfeed.Service {
+	return advisoryfeed.New(cfg, netguard.NewClient())
+}
+
 // advisoryService is built from the environment on first use; with no feed
 // configured it stays inert and costs nothing per request.
 func advisoryService() *advisoryfeed.Service {
 	advisoryOnce.Do(func() {
-		advisorySvc = advisoryfeed.New(advisoryfeed.ConfigFromEnv(os.Getenv), nil)
+		advisorySvc = newAdvisoryFeed(advisoryfeed.ConfigFromEnv(os.Getenv))
 	})
 	return advisorySvc
 }
@@ -59,7 +65,7 @@ func (rt *Router) advisories(ctx context.Context) *advisoryfeed.Service {
 	savedAdvisory.mu.Lock()
 	defer savedAdvisory.mu.Unlock()
 	if savedAdvisory.svc == nil || savedAdvisory.cfg != cfg {
-		savedAdvisory.cfg, savedAdvisory.svc = cfg, advisoryfeed.New(cfg, nil)
+		savedAdvisory.cfg, savedAdvisory.svc = cfg, newAdvisoryFeed(cfg)
 	}
 	return savedAdvisory.svc
 }
