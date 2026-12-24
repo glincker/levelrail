@@ -89,6 +89,11 @@ levelrail-cli apps log-drain get <name>
 levelrail-cli apps log-drain set <name> [--type http|syslog] [--target TARGET] [--disabled]   # only supplied flags change; a new drain needs type and target
 levelrail-cli apps log-drain clear <name>
 ```
+
+`apps log-drain get` also shows delivery: the last batch sent, or why batches are failing, how many
+lines were lost and the command that corrects the drain. The record is kept in memory, so it reads
+`no data yet` after a restart or a drain change. After `logs.drain_failing_after` failed batches in a
+row (default 3) the app appears in the attention list until a batch gets through.
 </Accordion>
 <Accordion title="Alert rules">
 ```bash

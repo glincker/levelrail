@@ -7,7 +7,9 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fielddesc"
 )
 
@@ -196,5 +198,25 @@ func printLogDrainHuman(out io.Writer, d logDrainResource) {
 	}
 	if d.HeaderName != "" {
 		_, _ = fmt.Fprintf(out, "header: %s (value stored, not shown)\n", d.HeaderName)
+	}
+	printLogDrainDelivery(out, d.Delivery)
+}
+
+func printLogDrainDelivery(out io.Writer, d *apiclient.LogDrainDelivery) {
+	if d == nil {
+		return
+	}
+	last := "never"
+	if d.LastSuccessAt != nil {
+		last = d.LastSuccessAt.UTC().Format(time.RFC3339)
+	}
+	switch d.State {
+	case "failing":
+		_, _ = fmt.Fprintf(out, "delivery: failing, %s (%d batches in a row, %d lines dropped, last success %s)\nfix:    %s\n",
+			d.LastError, d.Failures, d.DroppedLines, last, d.Fix)
+	case "ok":
+		_, _ = fmt.Fprintf(out, "delivery: ok, last batch sent %s\n", last)
+	default:
+		_, _ = fmt.Fprintln(out, "delivery: no data yet")
 	}
 }

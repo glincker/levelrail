@@ -31,6 +31,8 @@ type logDrainResource struct {
 	TokenSet bool   `json:"token_set,omitempty"`
 	// Username is the basic auth user of an elasticsearch drain; empty means an API key is stored.
 	Username string `json:"username,omitempty"`
+	// Delivery is set on reads of an enabled drain.
+	Delivery *logDrainDelivery `json:"delivery,omitempty"`
 }
 
 // setLogDrainRequest is handleSetAppLogDrain's request body.
@@ -139,6 +141,7 @@ func (rt *Router) handleGetAppLogDrain(w http.ResponseWriter, r *http.Request) {
 
 	res := toLogDrainResource(name, *svc.LogDrain)
 	res.Target = rt.notifyTargetFor(r, "", res.Target)
+	res.Delivery = rt.logDrainDelivery(name, *svc.LogDrain)
 	writeJSON(w, http.StatusOK, res)
 }
 

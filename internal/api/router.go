@@ -275,6 +275,7 @@ type Router struct {
 	loadShed                loadShedder
 	slowRequests            slowRequestRing       // latest requests over the slow threshold, shown on the health page
 	presence                *telemetry.Presence   // nil is valid: touches are no-ops
+	logDrainHealth          logDrainHealthReader  // nil is valid: drain reads carry no delivery state
 	alertRules              AlertRules            // nil is valid: alert rule routes return 501, same shape as secrets/telemetry above
 	lb                      lbDeps                // zero value is valid: load balancer routes return 501
 	iac                     iacDeps               // zero value is valid: lazily builds the in-process handler apply calls

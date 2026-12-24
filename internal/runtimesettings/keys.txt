@@ -1059,6 +1059,7 @@ log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window
 log_rules.samples
+logs.drain_failing_after
 logs.drain_retry_attempts
 logs.drain_retry_backoff
 logs.export_max_lines

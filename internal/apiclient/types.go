@@ -401,6 +401,19 @@ type LogDrainResource struct {
 	TokenSet bool   `json:"token_set,omitempty"`
 	// Username is the basic auth user of an elasticsearch drain.
 	Username string `json:"username,omitempty"`
+	// Delivery is nil for a disabled drain or an older server.
+	Delivery *LogDrainDelivery `json:"delivery,omitempty"`
+}
+
+// LogDrainDelivery mirrors internal/api's logDrainDelivery. State is "no_data", "ok" or "failing".
+type LogDrainDelivery struct {
+	State         string     `json:"state"`
+	LastSuccessAt *time.Time `json:"last_success_at,omitempty"`
+	LastErrorAt   *time.Time `json:"last_error_at,omitempty"`
+	LastError     string     `json:"last_error,omitempty"`
+	Failures      int        `json:"failures,omitempty"`
+	DroppedLines  int64      `json:"dropped_lines,omitempty"`
+	Fix           string     `json:"fix,omitempty"`
 }
 
 // SetLogDrainRequest mirrors internal/api's setLogDrainRequest.

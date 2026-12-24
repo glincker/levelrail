@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 488 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 489 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -483,6 +483,7 @@ description: The 488 runtime settings in the Observability area, with defaults, 
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `logs.drain_failing_after` | `3` | How many log drain batches in a row must fail before the app shows up in the attention list. From 1 to 100. A drain that cannot be set up at all shows at once. | int; value must be between 1 and 100 |
 | `logs.drain_retry_attempts` | `4` | How many times a batch is sent to an Elasticsearch or OpenSearch log drain before it is dropped. From 1 to 10; the first send counts. | int; value must be between 1 and 10 |
 | `logs.drain_retry_backoff` | `500ms` | First wait before a failed Elasticsearch or OpenSearch log drain batch is sent again; it doubles on each retry. | duration; value must be a duration between 50ms and 1m0s |
 | `logs.export_max_lines` | `5000` | Most log lines one log download returns, newest kept. From 100 to 1000000. The next download uses a changed value. | int; value must be between 100 and 1000000; seed `APP_LOG_EXPORT_MAX_LINES` |

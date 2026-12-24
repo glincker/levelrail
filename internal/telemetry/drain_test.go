@@ -84,7 +84,7 @@ func TestDrainForwarder_ForwardsPublishedLines(t *testing.T) {
 
 	drainCtx, drainCancel := context.WithCancel(ctx)
 	defer drainCancel()
-	go forwarder.forwardOne(drainCtx, DrainConfig{ResourceID: "service:web", Type: DrainSinkHTTP, Target: "https://example.com", Enabled: true})
+	go forwarder.forwardOne(drainCtx, DrainConfig{ResourceID: "service:web", Type: DrainSinkHTTP, Target: "https://example.com", Enabled: true}, &drainState{})
 
 	// Give forwardOne's Subscribe call time to register before publishing,
 	// the same "subscriber must exist before Publish" ordering
@@ -117,7 +117,7 @@ func TestDrainForwarder_SinkBuildErrorDoesNotPanic(_ *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	forwarder.forwardOne(ctx, DrainConfig{ResourceID: "service:web", Type: DrainSinkHTTP, Target: "https://example.com", Enabled: true})
+	forwarder.forwardOne(ctx, DrainConfig{ResourceID: "service:web", Type: DrainSinkHTTP, Target: "https://example.com", Enabled: true}, &drainState{})
 }
 
 func waitForSubscriber(t *testing.T, b *LogBroadcaster, resourceID string) {

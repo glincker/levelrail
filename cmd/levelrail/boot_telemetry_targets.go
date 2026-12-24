@@ -302,17 +302,17 @@ func drainTargets(db *store.DB, secretResolver drainSecretResolver) func(context
 				if secretResolver != nil {
 					token, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
 					if err != nil {
-						slog.Warn("log drain token unavailable, drain skipped", slog.String("app", svc.Name))
-						continue
+						slog.Warn("log drain token unavailable, nothing is sent", slog.String("app", svc.Name))
+						cfg.CredentialUnavailable = true
 					}
 					cfg.Token = token
 				}
 			} else if name := svc.LogDrain.HeaderName; name != "" && secretResolver != nil {
 				value, err := secretResolver.Resolve(ctx, store.LogDrainSecretService(svc.Name), store.LogDrainSecretKey)
 				if err != nil {
-					// Skip the drain rather than send logs without the credential the receiver expects.
-					slog.Warn("log drain header unavailable, drain skipped", slog.String("app", svc.Name))
-					continue
+					// Never send logs without the credential the receiver expects.
+					slog.Warn("log drain header unavailable, nothing is sent", slog.String("app", svc.Name))
+					cfg.CredentialUnavailable = true
 				}
 				cfg.HeaderName, cfg.HeaderValue = name, value
 			}
