@@ -108,7 +108,7 @@ func (rt *Router) toPreviewEnvironmentResource(ctx context.Context, p store.Prev
 	return previewEnvironmentResource{
 		AppName: p.AppName, ExpiresAt: expiresAt, Extended: p.ExtendedUntil != "", IsFork: p.IsFork, HeadRepo: p.HeadRepo,
 		PRNumber: p.PRNumber, PreviewAppID: p.PreviewAppID, Branch: p.Branch, HeadSHA: p.HeadSHA,
-		Domain: p.Domain, Status: p.Status, StatusReason: p.StatusReason,
+		Domain: p.Domain, Status: p.Status, StatusReason: rt.currentPreviewReason(ctx, p),
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt, Stale: stale,
 		Stopped:            rt.previewStopped(ctx, p),
 		EphemeralDatabases: rt.listPreviewEphemeralDatabaseResources(ctx, p.ID),

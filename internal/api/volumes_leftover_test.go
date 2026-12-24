@@ -232,3 +232,50 @@ func TestDeleteApp_PerNodeDeleteDataReachesEveryReplicaNode(t *testing.T) {
 		}
 	}
 }
+
+// A rolled back major upgrade keeps its snapshot; deleting the database's data must take it too, and
+// never a volume of a database whose name merely starts the same.
+func TestDeleteDatabase_DeleteDataRemovesOnlyItsOwnUpgradeSnapshots(t *testing.T) {
+	ctx := context.Background()
+	vols := &fakeOrphanedVolumeManager{removeErr: map[string]error{"db-pg-data-pre8-mubusy": errors.New("volume is in use")}}
+	rt, db := newTestRouterWithOrphanedVolumeManager(t, vols)
+	rt.execRuntime = func(string) (docker.Runtime, error) { return &runningAppRuntime{}, nil }
+	cookie := loginTestSession(t, rt, db)
+	const other = "pg-data-pre8-x"
+	seedDatabaseForCoverage(t, db, "pg")
+	seedDatabaseForCoverage(t, db, other)
+	after := time.Now().Add(time.Second).UTC().Format(time.RFC3339Nano)
+	for _, u := range []store.MajorUpgrade{
+		{ID: "mu_mine", DatabaseName: "pg", StartedAt: after, SnapshotVolume: "db-pg-data-pre8-mumine"},
+		{ID: "mu_busy", DatabaseName: "pg", StartedAt: after, SnapshotVolume: "db-pg-data-pre8-mubusy"},
+		{ID: "mu_old", DatabaseName: "pg", StartedAt: "2000-01-01T00:00:00Z", SnapshotVolume: "db-pg-data-pre7-muold"},
+		{ID: "mu_other", DatabaseName: other, StartedAt: after, SnapshotVolume: "db-" + other + "-data-pre8-muother"},
+	} {
+		if err := db.StartMajorUpgrade(ctx, u); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.UpdateMajorUpgradePhase(ctx, u.ID, "snapshot", u.SnapshotVolume); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.FinishMajorUpgrade(ctx, u.ID, store.MajorUpgradeStatusRolledBack, "", after); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.CreateDBUpgradeRun(ctx, store.DBUpgradeRun{ID: "dbu_1", DatabaseName: "pg", Kind: "patch", Source: "manual", State: store.DBUpgradeStateFailed, SnapshotVolume: "db-pg-data-preupgrade-1", CreatedAt: after}); err != nil {
+		t.Fatal(err)
+	}
+
+	rec := do(t, rt, cookie, http.MethodDelete, "/api/v1/databases/pg?delete_data=true&confirm=pg", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "db-pg-data-pre8-mubusy") {
+		t.Fatalf("delete = %d %s, want the busy snapshot reported as kept", rec.Code, rec.Body.String())
+	}
+	want := "db-pg-data-pre8-mumine,db-pg-data-preupgrade-1,db-pg-data,db-pg-certs,db-pg-wal-archive"
+	if got := strings.Join(vols.removed, ","); got != want {
+		t.Fatalf("removed %q, want %q", got, want)
+	}
+	for id, recorded := range map[string]bool{"mu_mine": false, "mu_busy": true, "mu_old": true, "mu_other": true} {
+		if u, err := db.GetMajorUpgrade(ctx, id); err != nil || (u.SnapshotVolume != "") != recorded {
+			t.Errorf("%s snapshot record = %q, err = %v, want recorded %v", id, u.SnapshotVolume, err, recorded)
+		}
+	}
+}

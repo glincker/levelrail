@@ -605,9 +605,14 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var movedCopies []volumeTarget
+	var snapshots []upgradeSnapshot
 	if purge {
 		if movedCopies, err = rt.databaseMovedCopies(r.Context(), *existing); err != nil {
 			rt.internalError(w, "api: delete database: plan data removal failed", err, slog.String("name", name))
+			return
+		}
+		if snapshots, err = rt.databaseUpgradeSnapshots(r.Context(), *existing); err != nil {
+			rt.internalError(w, "api: delete database: plan snapshot removal failed", err, slog.String("name", name))
 			return
 		}
 	}
@@ -650,6 +655,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	rowGone = true
 	kept := rt.removeDataVolumes(context.WithoutCancel(r.Context()), "database/"+name, movedCopies)
+	kept = append(kept, rt.removeUpgradeSnapshots(context.WithoutCancel(r.Context()), name, snapshots)...)
 	rt.detachDatabaseRefs(r.Context(), w, r, name)
 	// Under the name lock, right after the row went: a same-name create cannot write what this erase removes.
 	var credErr error

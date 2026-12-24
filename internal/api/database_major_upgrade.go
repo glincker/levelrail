@@ -25,6 +25,7 @@ type MajorUpgradeStore interface {
 	ListMajorUpgrades(ctx context.Context, databaseName string) ([]store.MajorUpgrade, error)
 	GetMajorUpgrade(ctx context.Context, id string) (store.MajorUpgrade, error)
 	ListMajorUpgradeSnapshots(ctx context.Context) ([]store.MajorUpgrade, error)
+	ClearMajorUpgradeSnapshot(ctx context.Context, id string) error
 	ListDBUpgradeRuns(ctx context.Context, databaseName string, limit int) ([]store.DBUpgradeRun, error)
 }
 

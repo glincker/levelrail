@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -91,5 +93,33 @@ func TestStopThenWakePreview(t *testing.T) {
 	}
 	if rec := postPreviewAction(t, rt, cookie, 99, "stop", ""); rec.Code != http.StatusNotFound {
 		t.Fatalf("unknown pr: status = %d, want 404", rec.Code)
+	}
+}
+
+// The reason is saved while the container is still starting, so the answer must follow the container.
+func TestPreviewReason_NotRunningNoteGoesOnceTheContainerRuns(t *testing.T) {
+	rt, db, secret, _ := setUpPreviewApp(t)
+	cookie := loginTestSession(t, rt, db)
+	runtime := &fakeExecAppRuntime{}
+	rt.execRuntime = func(string) (docker.Runtime, error) { return runtime, nil }
+	sendPullRequestWebhook(rt, secret, githubPullRequestBody("opened", 42, "sha1", "main"))
+
+	reason := func() string {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/previews", ""))
+		var list []previewEnvironmentResource
+		if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil || len(list) != 1 {
+			t.Fatalf("previews = %s, err = %v", rec.Body.String(), err)
+		}
+		return list[0].StatusReason
+	}
+	before := reason()
+	rest, noted := strings.CutPrefix(before, previewNotRunningMessage)
+	if !noted {
+		t.Fatalf("reason while starting = %q", before)
+	}
+	runtime.inspectState = &docker.ContainerState{Running: true}
+	if got := reason(); got != strings.TrimPrefix(rest, "; ") {
+		t.Fatalf("reason while running = %q, want only the other notes of %q", got, before)
 	}
 }

@@ -390,12 +390,23 @@ func (rt *Router) previewContainerRunning(ctx context.Context, previewName strin
 	return running
 }
 
+const previewNotRunningMessage = "the preview container is not running yet"
+
 func previewNotRunningReason(existing string) string {
-	const msg = "the preview container is not running yet"
 	if existing == "" {
-		return msg
+		return previewNotRunningMessage
 	}
-	return msg + "; " + existing
+	return previewNotRunningMessage + "; " + existing
+}
+
+// currentPreviewReason drops the saved "not running yet" note once the container is up: the row is
+// written at deploy time, before the container starts, and nothing rewrites it afterwards.
+func (rt *Router) currentPreviewReason(ctx context.Context, p store.PreviewEnvironment) string {
+	rest, noted := strings.CutPrefix(p.StatusReason, previewNotRunningMessage)
+	if !noted || !rt.previewContainerRunning(ctx, p.PreviewAppID) {
+		return p.StatusReason
+	}
+	return strings.TrimPrefix(rest, "; ")
 }
 
 // finishPreviewFailed marks preview Failed with reason, logged but not

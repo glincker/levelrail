@@ -115,12 +115,14 @@ type NameCollision struct {
 func (db *DB) NameCollisions(ctx context.Context) ([]NameCollision, error) {
 	// Retained deploy copies and candidates share their app's app_id without making it a stack.
 	const ownCopies = ` AND s.name NOT IN (SELECT service_name FROM deploy_urls UNION ALL SELECT service_name FROM deploy_candidates)`
+	// A preview or branch deploy is one app: its own service and its helpers (the mail catcher) share an app_id.
+	const ownPreview = ` AND NOT (o.app_id = s.app_id AND s.app_id IN (SELECT preview_app_id FROM preview_environments UNION ALL SELECT deploy_app_id FROM branch_deploys))`
 	rows, err := db.QueryContext(ctx, `
 		SELECT d.name, 'app' FROM desired_databases d JOIN desired_services s ON s.name = d.name
 		UNION ALL
 		SELECT s.app_id, 'stack_database' FROM desired_services s JOIN desired_databases d ON d.name = s.app_id WHERE s.name <> s.app_id`+ownCopies+`
 		UNION ALL
-		SELECT s.app_id, 'stack_app' FROM desired_services s JOIN desired_services o ON o.name = s.app_id WHERE s.name <> s.app_id`+ownCopies)
+		SELECT s.app_id, 'stack_app' FROM desired_services s JOIN desired_services o ON o.name = s.app_id WHERE s.name <> s.app_id`+ownCopies+ownPreview)
 	if err != nil {
 		return nil, fmt.Errorf("store: list name collisions: %w", err)
 	}

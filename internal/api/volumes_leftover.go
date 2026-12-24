@@ -198,6 +198,9 @@ func (rt *Router) volumeUse(ctx context.Context, skipKind, skipName string) (vol
 		return u, fmt.Errorf("list major upgrade snapshots: %w", err)
 	}
 	for _, s := range snapshots {
+		if skipKind == store.NodeMoveKindDatabase && s.DatabaseName == skipName {
+			continue
+		}
 		hold(s.SnapshotVolume, anyNode)
 	}
 	moves, err := rt.finishedAndRunningMoves(ctx)
@@ -321,6 +324,68 @@ func (rt *Router) databaseMovedCopies(ctx context.Context, d store.DesiredDataba
 	return slices.DeleteFunc(moved, func(t volumeTarget) bool {
 		return t.node == current || !slices.Contains(names, t.name) || use.heldOn(t.name, t.node)
 	}), nil
+}
+
+// upgradeSnapshot is a pre-upgrade copy; majorID names the major upgrade row that records it, if any.
+type upgradeSnapshot struct {
+	volumeTarget
+	majorID string
+}
+
+// databaseUpgradeSnapshots is the pre-upgrade copies a data delete of the database also removes. Only the
+// upgrade records of this incarnation count: a name match alone could hit another database's volume.
+func (rt *Router) databaseUpgradeSnapshots(ctx context.Context, d store.DesiredDatabase) ([]upgradeSnapshot, error) {
+	created, err := time.Parse(time.RFC3339Nano, d.CreatedAt)
+	if err != nil {
+		return nil, nil
+	}
+	majors, err := rt.majorUpgrades.ListMajorUpgrades(ctx, d.Name)
+	if err != nil {
+		return nil, fmt.Errorf("list major upgrades: %w", err)
+	}
+	runs, err := rt.majorUpgrades.ListDBUpgradeRuns(ctx, d.Name, 0)
+	if err != nil {
+		return nil, fmt.Errorf("list upgrade runs: %w", err)
+	}
+	use, err := rt.volumeUse(ctx, store.NodeMoveKindDatabase, d.Name)
+	if err != nil {
+		return nil, err
+	}
+	var out []upgradeSnapshot
+	add := func(volume, startedAt, majorID string) {
+		started, err := time.Parse(time.RFC3339Nano, startedAt)
+		if err != nil || started.Before(created) || !strings.HasPrefix(volume, databaseVolumePrefix+d.Name+"-data-pre") {
+			return
+		}
+		// Upgrades only run on the control plane's own Docker, so that is where the copy is.
+		out = append(out, upgradeSnapshot{volumeTarget{name: volume, shared: use.heldOn(volume, "")}, majorID})
+	}
+	for _, u := range majors {
+		add(u.SnapshotVolume, u.StartedAt, u.ID)
+	}
+	for _, r := range runs {
+		add(r.SnapshotVolume, r.CreatedAt, "")
+	}
+	return out, nil
+}
+
+// removeUpgradeSnapshots removes the copies and forgets each one that is gone, so a new database of the
+// same name is never offered a rollback to it. It returns the ones still there.
+func (rt *Router) removeUpgradeSnapshots(ctx context.Context, name string, snapshots []upgradeSnapshot) []unremovedVolume {
+	var kept []unremovedVolume
+	for _, s := range snapshots {
+		if left := rt.removeDataVolumes(ctx, "database/"+name, []volumeTarget{s.volumeTarget}); len(left) > 0 {
+			kept = append(kept, left...)
+			continue
+		}
+		if s.majorID == "" {
+			continue
+		}
+		if err := rt.majorUpgrades.ClearMajorUpgradeSnapshot(ctx, s.majorID); err != nil {
+			rt.logger.Error("api: delete data: clear upgrade snapshot record failed", slog.String("name", name), slog.String("upgrade", s.majorID), slog.String("error", err.Error()))
+		}
+	}
+	return kept
 }
 
 // listVolumesOn reads the project volumes of one server; an error means it could not be checked.

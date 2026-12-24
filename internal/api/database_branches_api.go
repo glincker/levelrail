@@ -653,6 +653,10 @@ func (rt *Router) TeardownBranchDatabase(ctx context.Context, name string) error
 	if err != nil {
 		return fmt.Errorf("api: teardown branch %q: %w", name, err)
 	}
+	snapshots, err := rt.databaseUpgradeSnapshots(ctx, *d)
+	if err != nil {
+		return fmt.Errorf("api: teardown branch %q: %w", name, err)
+	}
 	if rt.execRuntime != nil {
 		if err := rt.recordDatabaseTeardown(ctx, name, d.NodeID, true); err != nil {
 			return err
@@ -661,6 +665,7 @@ func (rt *Router) TeardownBranchDatabase(ctx context.Context, name string) error
 	if err := rt.databases.DeleteDesiredDatabase(ctx, name); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
 		return err
 	}
+	rt.removeUpgradeSnapshots(ctx, name, snapshots)
 	rt.changes.Publish(changeDatabases, name)
 	rt.nudgeReconciler()
 	return rt.runDatabaseTeardown(ctx, name, d.NodeID, true)

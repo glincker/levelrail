@@ -79,6 +79,9 @@ func TestPreviewMailCatch_DeployRedeployAndTeardown(t *testing.T) {
 	if mail.Image != previewMailImage || mail.AppID != "web-pr-42" || mail.BindAddress != store.DefaultBindAddress || mail.Resources.MemoryBytes == 0 {
 		t.Fatalf("mail service = %+v", mail)
 	}
+	if got, err := db.NameCollisions(ctx); err != nil || len(got) != 0 {
+		t.Fatalf("a preview and its own mail catcher reported as a name clash: %v, %v", got, err)
+	}
 	// Without a master key the gate cannot be applied, so the inbox gets no public address.
 	if rt.secrets == nil && len(mail.Domains) != 0 {
 		t.Fatalf("ungated inbox got domains %v", mail.Domains)
