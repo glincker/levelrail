@@ -176,6 +176,7 @@ var Tree = map[string]*Node{
 		"promote":                 nil,
 		"network":                 nil,
 		"aliases":                 nil,
+		"open":                    nil,
 		"open-network":            nil,
 		"logs":                    nil,
 		"metrics":                 nil,

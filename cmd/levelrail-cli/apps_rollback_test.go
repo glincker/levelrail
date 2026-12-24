@@ -3,11 +3,14 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // TestRun_AppsRollback checks the wire request matches a deploy's, since rollback posts to /deploys too.
@@ -221,5 +224,40 @@ func TestRun_AppsRollback_RebuildOfSameImageSaysSo(t *testing.T) {
 	stderr := runCLIExpectValidationError(t, cliArgs(srv, "apps", "rollback", "web"))
 	if !strings.Contains(stderr, "runs the same image") || strings.Contains(stderr, "no earlier successful deploy") {
 		t.Errorf("stderr = %q, want the same-image message", stderr)
+	}
+}
+
+func TestRollbackOnTerminalShowsDiffAndAsks(t *testing.T) {
+	old := rollbackPrompts
+	rollbackPrompts = func(io.Reader) bool { return true }
+	t.Cleanup(func() { rollbackPrompts = old })
+
+	for _, tc := range []struct {
+		name, answer string
+		args         []string
+		wantDeploy   bool
+		wantAsk      bool
+	}{
+		{"no answer cancels", "\n", nil, false, true},
+		{"y goes ahead", "y\n", nil, true, true},
+		{"--yes is not asked", "", []string{"--yes"}, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bodies := map[string][]byte{}
+			srv := routeServer(t, map[string]any{
+				"GET /api/v1/apps/web":                 appResource{Name: "web", Image: "r/web:c2"},
+				"GET /api/v1/apps/web/deploys/compare": apiclient.DeployCompareResource{Changes: []apiclient.DeployCompareField{{Field: "image", From: "r/web:c2", To: "r/web:c1"}}},
+				"POST /api/v1/apps/web/deploys":        appResource{Name: "web", Image: "r/web:c1"},
+			}, bodies)
+			var out, errb bytes.Buffer
+			args := append(cliArgs(srv, "web", "--image", "r/web:c1"), tc.args...)
+			code := runAppsRollback("lr", args, &out, &errb, envMap(), strings.NewReader(tc.answer))
+			if _, sent := bodies["POST /api/v1/apps/web/deploys"]; sent != tc.wantDeploy || (code == exitOK) != tc.wantDeploy {
+				t.Errorf("sent = %v, exit = %d, want deploy %v\n%s", sent, code, tc.wantDeploy, errb.String())
+			}
+			if asked := strings.Contains(errb.String(), "[y/N]") && strings.Contains(errb.String(), "r/web:c2"); asked != tc.wantAsk {
+				t.Errorf("asked = %v, want %v\n%s", asked, tc.wantAsk, errb.String())
+			}
+		})
 	}
 }

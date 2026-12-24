@@ -9,6 +9,12 @@ Subcommands: silence, silences, unsilence
 ```
 Usage:
   levelrail-cli status [flags]
+  levelrail-cli status <app> [flags]
+  levelrail-cli status --apps [flags]
+
+With an app name, shows that app's health, the commit serving traffic, the
+last deploy and its URLs. --apps shows the same for every app, one per line,
+failed apps first. Without either, the server view:
 
 One-screen summary: server, apps by state, the last deploys and firing
 alerts, then the control plane's own configured signals (including whether
@@ -16,6 +22,7 @@ its local Docker daemon is reachable). A failing section prints
 "unavailable (reason)"; only an unreachable server fails the command.
 
 Flags:
+  --apps                   every app with its health, running commit, last deploy and URL
   --token string          API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
   --api-url string       control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

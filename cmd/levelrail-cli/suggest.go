@@ -445,9 +445,31 @@ func errorNextStepFor(status int, msg string) string {
 			return "check the zone with " + cliProg + " nodes zones"
 		case strings.Contains(msg, "node"):
 			return "check the node id with " + cliProg + " nodes list"
+		case strings.Contains(msg, "database"):
+			return "check the name with " + cliProg + " databases list"
+		case strings.Contains(msg, "project"):
+			return "check the name with " + cliProg + " projects list"
+		case strings.Contains(msg, "deploy attempt"), strings.Contains(msg, "deployment"):
+			return "check the deploy id with " + cliProg + " deploys list"
 		}
 	}
+	switch status {
+	case http.StatusConflict:
+		return "the current state blocks this change; look at it with " + cliProg + " status --apps, then retry"
+	case http.StatusTooManyRequests:
+		return "too many requests, wait a moment and run the same command again"
+	case http.StatusNotImplemented:
+		return "this server does not have that feature turned on, see " + cliProg + " doctor"
+	case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return "the server may be restarting: retry in a moment, then run " + cliProg + " doctor"
+	}
 	return errorNextStep(status)
+}
+
+// failedRolloutNext lists what to run after a failed rollout: the app view, then its errors.
+func failedRolloutNext(prog, name string) string {
+	app := shellWord(name)
+	return fmt.Sprintf("next: %[1]s status %[2]s\nnext: %[1]s logs %[2]s --level error --since 1h\n", prog, app)
 }
 
 // splitInlineNext separates a trailing ". next: ..." step from an error message

@@ -644,6 +644,7 @@ Usage:
   %[1]s git remote add|show|rotate|branch|revoke <app> [flags]   deploy with git push to your own server (beta)
   %[1]s apps rollback <name> [flags]   redeploy an older image (same endpoint as deploy)
   %[1]s apps restart <name> [flags]     recreate the running container, no image change
+  %[1]s apps open <name> [--print]   open the app's public URL in your browser
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps network <name> [flags]   show the live traffic path: container port, host port, running
   %[1]s apps aliases <name> [--set a,b | --clear]   extra DNS names for this app on shared private networks

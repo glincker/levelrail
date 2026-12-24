@@ -223,6 +223,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsCostEstimate(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "exposure", "ports":
 		return runAppsExposure(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "open":
+		return runOpen(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "open-network":
 		return runAppsOpenNetwork(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "aliases":
@@ -540,6 +542,7 @@ func appsUsage(prog string) string {
   %[1]s apps scale <name> web=2 worker=1 [flags]   set replicas per service
   %[1]s apps delete <name> [flags]      remove an app and stop its containers
   %[1]s apps tree <name> [flags]     show what an app consists of as a tree (--watch to redraw)
+  %[1]s apps open <name> [--print]   open the app's public URL in your browser
   %[1]s apps status <name> [flags]   show an app's current reconcile conditions
   %[1]s apps diagnose <name> [--deploy ID] [--apply-fix N] [flags]   explain a failed deploy or crashloop, optionally apply a fix
   %[1]s apps repair <name> [--session ID] [--approve N] [flags]   propose and apply a fix for a failed deploy

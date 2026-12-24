@@ -114,6 +114,14 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	}
 
 	if diff {
+		// A bare rollback has a known target, so its diff must name that and not the saved config.
+		if image == "" && cfg.knownImagesOnly && releaseID == "" {
+			previous, err := previousDeployImage(ctx, client, name)
+			if err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+			image = previous
+		}
 		return showPendingDeployDiff(ctx, client, name, image, stdout, stderr, jsonOut, of)
 	}
 
@@ -166,6 +174,12 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 		image = resolved
+	}
+
+	if cfg.knownImagesOnly && !confirm && !jsonOut && of.Format != outputJSON && rollbackPrompts(stdin) {
+		if err := confirmRollbackDiff(ctx, client, name, image, releaseID, stdin, stderr); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 
 	var waitTimeout time.Duration

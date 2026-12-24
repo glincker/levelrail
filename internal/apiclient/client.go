@@ -1211,14 +1211,30 @@ func (c *Client) QueryLogs(ctx context.Context, name string, from, to time.Time,
 // QueryLogsCollapsed is QueryLogs with the server-side read-time collapse of
 // repeated lines (collapse=1) when collapse is true.
 func (c *Client) QueryLogsCollapsed(ctx context.Context, name string, from, to time.Time, q string, collapse bool) ([]LogEntryResource, error) {
+	return c.QueryAppLogs(ctx, name, AppLogQuery{From: from, To: to, Text: q, Collapse: collapse})
+}
+
+// AppLogQuery narrows a stored-log search; Level is a minimum level name.
+type AppLogQuery struct {
+	From, To time.Time
+	Text     string
+	Level    string
+	Collapse bool
+}
+
+// QueryAppLogs calls GET /api/v1/apps/{name}/logs with every filter q sets.
+func (c *Client) QueryAppLogs(ctx context.Context, name string, q AppLogQuery) ([]LogEntryResource, error) {
 	query := url.Values{}
-	if collapse {
+	if q.Collapse {
 		query.Set("collapse", "1")
 	}
-	query.Set("from", from.UTC().Format(time.RFC3339))
-	query.Set("to", to.UTC().Format(time.RFC3339))
-	if q != "" {
-		query.Set("q", q)
+	query.Set("from", q.From.UTC().Format(time.RFC3339))
+	query.Set("to", q.To.UTC().Format(time.RFC3339))
+	if q.Text != "" {
+		query.Set("q", q.Text)
+	}
+	if q.Level != "" {
+		query.Set("level", q.Level)
 	}
 	var out logsResponse
 	err := c.do(ctx, http.MethodGet, "/api/v1/apps/"+PathEscape(name)+"/logs?"+query.Encode(), nil, &out)

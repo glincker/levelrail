@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"flag"
 	"fmt"
@@ -59,6 +60,9 @@ func waitForAppRollout(client deployAttemptFetcher, name, priorID string, timeou
 		reason = outcome.condition.Reason
 	}
 	_, _ = fmt.Fprintf(stderr, "%s of %q failed to converge (%s)\n", what, name, reason)
+	if !jsonOut {
+		_, _ = io.WriteString(stderr, failedRolloutNext(cliProg, name))
+	}
 	return exitDeployFailed
 }
 
@@ -77,6 +81,26 @@ func runAppsRollback(prog string, args []string, stdout, stderr io.Writer, looku
 		successFormat:   "app %q rolling back to image %q; reconcile is asynchronous, check \"%s apps status %s\"\n",
 		knownImagesOnly: true,
 	})
+}
+
+// rollbackPrompts is a variable so tests can stand in for a terminal; scripts are never asked.
+var rollbackPrompts = func(stdin io.Reader) bool { return !ciMode && isTerminal(stdin) }
+
+// confirmRollbackDiff shows what goes back, then asks. A diff the server cannot build is
+// reported but does not block, since rolling back is often urgent.
+func confirmRollbackDiff(ctx context.Context, client *Client, name, image, releaseID string, stdin io.Reader, stderr io.Writer) error {
+	target := "image " + image
+	if releaseID != "" {
+		target = "release " + releaseID
+	} else if cmp, err := client.PendingDeployDiff(ctx, name, image); err != nil {
+		_, _ = fmt.Fprintf(stderr, "could not load the diff: %v\n", err)
+	} else {
+		printDeployCompareHuman(stderr, cmp)
+	}
+	if !confirmed(bufio.NewReader(stdin), stderr, fmt.Sprintf("Roll back app %q to %s? [y/N] ", name, target)) {
+		return newValidationError("cancelled, nothing was rolled back (pass --yes to skip this question)")
+	}
+	return nil
 }
 
 // previousDeployImage is the newest succeeded deploy whose image differs from the one the app runs now.
@@ -214,6 +238,9 @@ refused, since a container that cannot be created takes the app offline.
 Exit 0 only means the server accepted the request, unless --wait is set;
 check "%[1]s apps status <name>" to confirm the rollback landed.
 
+On a terminal this first shows what would change and asks; --yes skips the
+question. Scripts, CI and --json are never asked.
+
 If the app is tagged with a protected environment, this fails unless
 --confirm (or --yes) is set or you type "yes" at the interactive prompt.
 
@@ -222,7 +249,7 @@ Flags:
   --confirm                  confirm rolling back into a protected environment, skipping the interactive prompt
   --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out, 7 held for approval
   --timeout duration      with --wait, give up and exit 6 after this long (default 5m)
-  --yes, -y                  same as --confirm
+  --yes, -y                  same as --confirm; also skips the diff and question shown on a terminal
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
   --with-data                restore the pre-deploy database snapshot into new databases, swap the app's links and roll back the code (--deploy ID picks the deploy to undo)
   --to string                alias of --deploy with --with-data

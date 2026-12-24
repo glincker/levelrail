@@ -127,14 +127,14 @@ func TestRun_AppsLogs_Follow_NotFound(t *testing.T) {
 	}
 }
 
-func TestRun_AppsLogs_Follow_ConflictsWithSince(t *testing.T) {
+func TestRun_AppsLogs_Follow_ConflictsWithFrom(t *testing.T) {
 	var stdout, stderr strings.Builder
-	got := run("levelrail-cli-test", []string{"apps", "logs", "web", "--follow", "--since", "1h"}, &stdout, &stderr, envMap())
+	got := run("levelrail-cli-test", []string{"apps", "logs", "web", "--follow", "--from", "2026-01-01T00:00:00Z"}, &stdout, &stderr, envMap())
 	if got != exitValidation {
 		t.Fatalf("exit = %d, want %d", got, exitValidation)
 	}
 	if !strings.Contains(stderr.String(), "cannot be combined") {
-		t.Errorf("stderr = %q, want a --follow/--since conflict error", stderr.String())
+		t.Errorf("stderr = %q, want a --follow/--from conflict error", stderr.String())
 	}
 }
 
@@ -164,5 +164,29 @@ func TestRun_AppsLogs_Follow_ConflictsWithQuery(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "cannot be combined") {
 		t.Errorf("stderr = %q, want a --follow/--query conflict error", stderr.String())
+	}
+}
+
+func TestRun_AppsLogs_Follow_SinceThenLiveWithGrepAndLevel(t *testing.T) {
+	at := time.Now().UTC().Add(-time.Minute).Truncate(time.Second)
+	old, live := at.Format(time.RFC3339Nano), at.Add(time.Second).Format(time.RFC3339Nano)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, "/stream") {
+			if got := r.URL.Query().Get("level"); got != "error" {
+				t.Errorf("level = %q, want the filter sent to the server", got)
+			}
+			_, _ = fmt.Fprintf(w, `{"entries":[{"timestamp":%q,"stream":"stderr","message":"ERROR db down","level":"error"},{"timestamp":%q,"stream":"stderr","message":"ERROR cache down","level":"error"}]}`, old, old)
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		for _, l := range [][2]string{{"ERROR db down", old}, {"ERROR cache down", old}, {"INFO db up", live}, {"ERROR db slow", live}} {
+			_, _ = fmt.Fprintf(w, "data: {\"line\":%q,\"stream\":\"stderr\",\"at\":%q}\n\n", l[0], l[1])
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	stdout := runFollowOnce(t, []string{"apps", "logs", "web", "-f", "--since", "1h", "--grep", "db", "--level", "error", "--api-url", srv.URL})
+	if want := "stderr ERROR db down\nstderr ERROR db slow\n"; stdout != want {
+		t.Errorf("stdout = %q, want %q", stdout, want)
 	}
 }

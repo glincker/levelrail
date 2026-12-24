@@ -40,6 +40,8 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&helper.Init, "init", "", "read the log of this init step instead of the app")
 	fs.StringVar(&helper.Sidecar, "sidecar", "", "read the log of this sidecar instead of the app")
 	fs.IntVar(&helper.Replica, "replica", 0, "which replica a sidecar log is read from, starting at 0")
+	var filterFlags logFilterFlags
+	filterFlags.register(fs)
 	var tail int
 	var follow, noFollow, collapse, download, timestamps bool
 	fs.BoolVar(&timestamps, "timestamps", false, "prefix each followed line with its time")
@@ -47,7 +49,7 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&service, "service", "", "only this service of a multi-service app (reads <app>-<service>)")
 	fs.BoolVar(&collapse, "collapse", false, "fold runs of identical consecutive lines into one entry with a count and first and last time (stored lines are untouched)")
 	fs.BoolVar(&noFollow, "no-follow", false, "print stored entries and exit even on a terminal (a terminal otherwise follows live)")
-	fs.StringVar(&since, "since", "", "how far back to search, e.g. \"1h\", \"30m\" (default: 1h, the server's own default window; mutually exclusive with --from and --follow)")
+	fs.StringVar(&since, "since", "", "how far back to search, e.g. \"1h\", \"30m\" (default: 1h, the server's own default window; mutually exclusive with --from); with --follow, print that much history first")
 	fs.StringVar(&from, "from", "", "RFC3339 start of the search window (overrides --since; mutually exclusive with --follow)")
 	fs.StringVar(&to, "to", "", "RFC3339 end of the search window (default: now; mutually exclusive with --follow)")
 	fs.StringVar(&until, "until", "", "alias for --to")
@@ -55,7 +57,7 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&query, "q", "", "search expression: words, \"exact phrase\", prefix*, OR, NOT, -word, parentheses; omitted means every log line in range (mutually exclusive with --follow)")
 	fs.IntVar(&tail, "tail", 0, "only show the last N entries (with --follow, how much recent output to start from)")
 	fs.IntVar(&tail, "n", 0, "shorthand for --tail")
-	fs.BoolVar(&follow, "follow", false, "stream new log lines live, like \"docker logs -f\"; runs until Ctrl+C, ignores --since/--from/--to/--q/--query")
+	fs.BoolVar(&follow, "follow", false, "stream new log lines live, like \"docker logs -f\"; runs until Ctrl+C, add --since to start from history; not with --from/--to/--q/--query")
 	fs.BoolVar(&follow, "f", false, "shorthand for --follow")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsLogsUsage(prog)) }
 
@@ -76,13 +78,21 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 	name := serviceAppName(appArg, service)
 
+	filter, err := filterFlags.build()
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if download && filter.active() {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--download exports lines unfiltered: use --file with --grep or --level"))
+	}
+
 	helperLog := helper.Init != "" || helper.Sidecar != ""
 	if helperLog && (helper.Init != "" && helper.Sidecar != "" || follow || since != "" || from != "" || to != "" || collapse) {
 		return reportError(stdout, stderr, jsonOut, newValidationError("pass one of --init or --sidecar, without --follow, --since, --from, --to or --collapse"))
 	}
 
 	// A terminal with no search flags wants the live tail; pipes and --json keep the stored-entries output.
-	searching := download || since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != ""
+	searching := download || since != "" || from != "" || to != "" || until != "" || outFile != "" || query != "" || tail != 0 || collapse || of.Query != "" || filter.active()
 	if !follow && !noFollow && !helperLog && !searching && !jsonOut && of.Format != outputJSON && stdoutIsTerminal(stdout) {
 		follow = true
 	}
@@ -94,11 +104,11 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	}
 
 	if follow {
-		if since != "" || from != "" || to != "" || query != "" || collapse || of.Query != "" {
-			return reportError(stdout, stderr, jsonOut, newValidationError("--follow is a live tail and cannot be combined with --since/--from/--to/--q/--collapse/--query"))
+		if from != "" || to != "" || query != "" || collapse || of.Query != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--follow is a live tail and cannot be combined with --from/--to/--q/--collapse/--query; use --since, --grep or --level"))
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-		return runAppsLogsFollow(client, name, stdout, stderr, followOptions{format: of.Format, tail: tail, timestamps: timestamps}, lookupEnv)
+		return runAppsLogsFollow(client, name, stdout, stderr, followOptions{format: of.Format, tail: tail, timestamps: timestamps, since: since, filter: filter}, lookupEnv)
 	}
 
 	fromTime, toTime, err := resolveTimeRange(timeRangeFlags{since: since, from: from, to: to}, time.Now())
@@ -124,14 +134,19 @@ func runAppsLogs(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		helper.Text, helper.Tail = query, tail
 		entries, err = client.QueryHelperLogs(context.Background(), name, helper)
 	} else {
-		entries, err = client.QueryLogsCollapsed(context.Background(), name, fromTime, toTime, query, collapse)
+		entries, err = client.QueryAppLogs(context.Background(), name, apiclient.AppLogQuery{From: fromTime, To: toTime, Text: query, Level: filter.level, Collapse: collapse})
 	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("query logs for app %q: %w", name, err))
 	}
-	entries = tailEntries(entries, tail)
+	found := len(entries)
+	entries = tailEntries(filter.entries(entries, helperLog), tail)
 	if len(entries) == 0 && !jsonOut && !helperLog {
-		hintBuildingDeploy(client, prog, name, stderr)
+		if found > 0 {
+			_, _ = fmt.Fprintf(stderr, "--grep matched none of %d stored lines; widen --since or loosen the pattern\n", found)
+		} else if !filter.active() {
+			hintBuildingDeploy(client, prog, name, stderr)
+		}
 	}
 
 	out := stdout
@@ -154,6 +169,9 @@ type followOptions struct {
 	format     outputFormat
 	tail       int
 	timestamps bool
+	// since prints stored history first, then the live tail takes over where it ended.
+	since  string
+	filter logFilter
 }
 
 // runAppsLogsFollow streams lines until Ctrl+C, reconnecting after a drop. JSON output is JSON Lines.
@@ -163,11 +181,10 @@ func runAppsLogsFollow(client *Client, name string, stdout, stderr io.Writer, op
 
 	// Only the first connection is trimmed; a reconnect needs the full backfill to cover the gap.
 	tail := opts.tail
-	err := followLogStream(ctx, stderr, logFollowWindow(lookupEnv), func(ctx context.Context, on func(logStreamEntry) error) error {
-		n := tail
-		tail = 0
-		return client.StreamLogsTail(ctx, name, n, on)
-	}, func(e logStreamEntry) error {
+	emit := func(e logStreamEntry) error {
+		if !opts.filter.match(e.Stream, e.Line) {
+			return nil
+		}
 		if opts.timestamps && opts.format != outputJSON {
 			if at, perr := time.Parse(time.RFC3339Nano, e.At); perr == nil {
 				if _, werr := fmt.Fprintf(stdout, "%s ", at.Format(time.RFC3339)); werr != nil {
@@ -176,7 +193,26 @@ func runAppsLogsFollow(client *Client, name string, stdout, stderr io.Writer, op
 			}
 		}
 		return printStreamEntry(stdout, opts.format, e)
-	})
+	}
+	var history []logStreamEntry
+	if opts.since != "" {
+		var herr error
+		if history, herr = followHistory(ctx, client, name, opts); herr != nil {
+			return reportError(stdout, stderr, opts.format == outputJSON, herr)
+		}
+		for _, e := range history {
+			if werr := emit(e); werr != nil {
+				return reportError(stdout, stderr, opts.format == outputJSON, werr)
+			}
+		}
+		// The whole backfill is needed: lines newer than the stored history must not be trimmed away.
+		tail = 0
+	}
+	err := followLogStream(ctx, stderr, logFollowWindow(lookupEnv), func(ctx context.Context, on func(logStreamEntry) error) error {
+		n := tail
+		tail = 0
+		return client.StreamLogsTail(ctx, name, n, on)
+	}, emit, history...)
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return reportError(stdout, stderr, opts.format == outputJSON, fmt.Errorf("stream logs for app %q: %w", name, err))
 	}
@@ -277,8 +313,11 @@ func retryableStreamError(err error) bool {
 // followLogStream reopens a live tail that ends for any reason but Ctrl+C. A first
 // connection that never opens fails at once; later drops retry within window.
 func followLogStream(ctx context.Context, stderr io.Writer, window time.Duration,
-	stream func(context.Context, func(logStreamEntry) error) error, emit func(logStreamEntry) error) error {
+	stream func(context.Context, func(logStreamEntry) error) error, emit func(logStreamEntry) error, seen ...logStreamEntry) error {
 	var filter replayFilter
+	for _, e := range seen {
+		filter.add(e)
+	}
 	var lostAt time.Time
 	delay := logFollowBackoffBase
 	connected := false
@@ -338,7 +377,9 @@ func appsLogsUsage(prog string) string {
 Searches an app's already-stored log entries (historical search). Add
 --follow (or -f) to stream new lines live instead, the same SSE
 connection the dashboard's live log viewer uses; it runs until Ctrl+C and
-does not accept --since/--from/--to/--q/--query. --tail sets how much recent
+does not accept --from/--to/--q/--query. With --since it prints that much
+history first. --grep and --level work on both, but --tail with --follow
+counts lines before they are filtered. --tail sets how much recent
 output it starts from and --timestamps prints each line's time. A dropped stream is
 reopened for up to APP_LOG_FOLLOW_RETRY_WINDOW (default 2m, 0 turns it off).
 
@@ -354,6 +395,8 @@ Flags:
   --from string            RFC3339 start of the search window (overrides --since)
   --to string                RFC3339 end of the search window (default: now)
   --until string           alias for --to
+  --grep string            only lines matching this regular expression ("(?i)" ignores case)
+  --level string           minimum level: trace, debug, info, warn, error or fatal (lines with no level are left out)
   --download                 download the log as plain text via the server export (honours the time range, -q and --file)
   --file string              write the entries to a new file instead of stdout
   --q string                  full-text search phrase (default: every line in range)

@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -226,5 +228,26 @@ func TestHelpTiers(t *testing.T) {
 	}
 	if code := run("lr", []string{"help", "advanced"}, &adv, &bytes.Buffer{}, envMap()); code != exitOK || !strings.Contains(adv.String(), "nodes join-token") {
 		t.Errorf("help advanced should print the full list, code=%d", code)
+	}
+}
+
+func TestAppsOpenLaunchesOnlyFromATerminal(t *testing.T) {
+	oldLaunch, oldTTY := launchURL, stdoutIsTerminal
+	t.Cleanup(func() { launchURL, stdoutIsTerminal = oldLaunch, oldTTY })
+	var opened []string
+	launchURL = func(_ context.Context, u string) error { opened = append(opened, u); return nil }
+	srv := routeServer(t, map[string]any{
+		"GET /api/v1/apps/web": appResource{Name: "web", Domains: []string{"*.a.test", "a.test"}},
+	}, nil)
+
+	runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web"))
+	stdoutIsTerminal = func(io.Writer) bool { return true }
+	runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web", "--print"))
+	if len(opened) != 0 {
+		t.Fatalf("opened = %v, want nothing for a pipe or --print", opened)
+	}
+	out, _ := runCLIExpectOK(t, cliArgs(srv, "apps", "open", "web"))
+	if len(opened) != 1 || !strings.HasSuffix(opened[0], "://a.test") || !strings.Contains(out, "a.test") {
+		t.Errorf("opened = %v, stdout = %q, want the first address that is not a wildcard", opened, out)
 	}
 }
