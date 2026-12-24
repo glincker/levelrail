@@ -145,6 +145,9 @@ func (rt *Router) runDatabaseStatement(w http.ResponseWriter, r *http.Request, m
 }
 
 func queryErrorText(err error) string {
+	if errors.Is(err, dbviewer.ErrOutcomeUnknown) {
+		return dbviewer.ErrOutcomeUnknown.Error()
+	}
 	var qe *dbviewer.QueryError
 	if errors.As(err, &qe) {
 		return qe.Message
@@ -158,6 +161,12 @@ func queryErrorText(err error) string {
 func queryErrorStatus(err error) int {
 	var qe *dbviewer.QueryError
 	switch {
+	case errors.Is(err, dbviewer.ErrOutcomeUnknown):
+		// Not 408: clients may resend that on their own, and the write may already be in.
+		if errors.Is(err, dbviewer.ErrTimeout) {
+			return http.StatusGatewayTimeout
+		}
+		return http.StatusBadGateway
 	case errors.As(err, &qe):
 		return http.StatusBadRequest
 	case errors.Is(err, dbviewer.ErrTimeout):

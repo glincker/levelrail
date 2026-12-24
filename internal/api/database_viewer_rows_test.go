@@ -137,3 +137,27 @@ func TestEditDatabaseRows_AuditCountsOnlyAppliedRows(t *testing.T) {
 		})
 	}
 }
+
+func TestDatabaseQueryWrite_OutcomeUnknown(t *testing.T) {
+	for name, tc := range map[string]struct {
+		err    error
+		status int
+	}{
+		"timeout": {dbviewer.ErrTimeout, http.StatusGatewayTimeout},
+		"killed":  {&docker.ExecExitError{ExitCode: 137}, http.StatusBadGateway},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, fake := newViewerTestRouter(t, store.EnginePostgres)
+			rt.execRuntime = func(string) (docker.Runtime, error) { return &editFailRuntime{fake, tc.err}, nil }
+			cookie := loginTestSession(t, rt, db)
+			rec := viewerDo(t, rt, cookie, http.MethodPost, "/api/v1/databases/main/query/write", `{"sql":"delete from t where id = 1","confirm":"main"}`)
+			if rec.Code != tc.status || !strings.Contains(rec.Body.String(), "outcome_unknown") {
+				t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			hist := viewerDo(t, rt, cookie, http.MethodGet, "/api/v1/databases/main/query-history", "")
+			if !strings.Contains(hist.Body.String(), "may or may not be applied") {
+				t.Errorf("history = %s", hist.Body.String())
+			}
+		})
+	}
+}

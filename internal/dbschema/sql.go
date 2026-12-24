@@ -232,6 +232,17 @@ const identPattern = `("(?:[^"]|"")+"|[\w$]+)`
 // referencesRe is anchored and skips quoted column names, so a column named like the keyword cannot match.
 var referencesRe = regexp.MustCompile(`^FOREIGN KEY \((?:"(?:[^"]|"")+"|[^")])*\)\s+REFERENCES\s+` + identPattern + `(?:\.` + identPattern + `)?\s*\(`)
 
+var typeNameRe = regexp.MustCompile(`^` + identPattern + `\.` + identPattern + `(?:\[\])?$`)
+
+// typeKey is the key of a schema qualified type name, or of its element type for an array; "" for a built-in one.
+func typeKey(name string) string {
+	m := typeNameRe.FindStringSubmatch(name)
+	if m == nil {
+		return ""
+	}
+	return key(unquoteIdent(m[1]), unquoteIdent(m[2]))
+}
+
 func unquoteIdent(s string) string {
 	if strings.HasPrefix(s, `"`) && strings.HasSuffix(s, `"`) && len(s) >= 2 {
 		return strings.ReplaceAll(s[1:len(s)-1], `""`, `"`)
@@ -321,7 +332,13 @@ func alterColumn(table string, a colAlter) []string {
 		if a.mayLoseData() {
 			note = dataLossNote
 		}
-		out = append(out, fmt.Sprintf("%s TYPE %s;%s", pre, a.to.Type, note))
+		if a.toEnum && a.to.Generated == "" {
+			out = append(out, alterToEnum(pre, a, note))
+			// The block above already set the default.
+			a.from.Default = a.to.Default
+		} else {
+			out = append(out, fmt.Sprintf("%s TYPE %s;%s", pre, a.to.Type, note))
+		}
 	}
 	if a.from.Default != a.to.Default && a.to.Generated == "" {
 		if a.to.Default == "" {
@@ -350,6 +367,24 @@ func alterColumn(table string, a colAlter) []string {
 		}
 	}
 	return out
+}
+
+// alterToEnum casts through text and is one block, because sorting must not part its lines:
+// the old default cannot be cast either, so it goes first and the new one comes last.
+func alterToEnum(pre string, a colAlter, note string) string {
+	via := "text"
+	if strings.HasSuffix(a.from.Type, "[]") && strings.HasSuffix(a.to.Type, "[]") {
+		via = "text[]"
+	}
+	var lines []string
+	if a.from.Default != "" {
+		lines = append(lines, pre+" DROP DEFAULT;")
+	}
+	lines = append(lines, fmt.Sprintf("%s TYPE %s USING %s::%s::%s;%s", pre, a.to.Type, quoteIdent(a.name), via, a.to.Type, note))
+	if a.to.Default != "" {
+		lines = append(lines, fmt.Sprintf("%s SET DEFAULT %s;", pre, a.to.Default))
+	}
+	return strings.Join(lines, "\n")
 }
 
 func identityWord(id string) string {

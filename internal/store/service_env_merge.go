@@ -135,6 +135,9 @@ func (db *DB) mergeEnvCore(ctx context.Context, name string, set map[string]stri
 	if _, err := conn.ExecContext(ctx, `UPDATE desired_services SET env = ?, env_dirty = 1, env_version = env_version + 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, string(nextJSON), name); err != nil {
 		return EnvMergeResult{}, fmt.Errorf("store: merge env for %q: write: %w", name, err)
 	}
+	if err := dropVariableNotes(ctx, conn, name, unset...); err != nil {
+		return EnvMergeResult{}, err
+	}
 	if _, err := conn.ExecContext(ctx, `COMMIT`); err != nil {
 		return EnvMergeResult{}, fmt.Errorf("store: merge env for %q: commit: %w", name, err)
 	}

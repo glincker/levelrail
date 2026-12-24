@@ -50,3 +50,34 @@ func TestDiffEnumOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestDiffColumnToEnumCasts(t *testing.T) {
+	snap := func(c Column) Snapshot {
+		s := enumSnap("a")
+		s.Enums = append(s.Enums, Enum{Schema: "App", Name: "Kind", Labels: []string{"x"}})
+		c.Name, c.Nullable = "m", true
+		s.Tables = []Table{{Schema: "public", Name: "t", Columns: []Column{c}}}
+		return s
+	}
+	const pre = `ALTER TABLE "public"."t" ALTER COLUMN "m"`
+	for name, tc := range map[string]struct {
+		from, to Column
+		want     string
+	}{
+		"text to enum": {Column{Type: "text"}, Column{Type: "public.mood"},
+			pre + ` TYPE public.mood USING "m"::text::public.mood;` + dataLossNote + "\n"},
+		"default is dropped first and set last": {Column{Type: "text", Default: "'a'::text"}, Column{Type: "public.mood", Default: "'a'::public.mood"},
+			pre + " DROP DEFAULT;\n" + pre + ` TYPE public.mood USING "m"::text::public.mood;` + dataLossNote + "\n" + pre + " SET DEFAULT 'a'::public.mood;\n"},
+		"quoted enum array": {Column{Type: "text[]"}, Column{Type: `"App"."Kind"[]`},
+			pre + ` TYPE "App"."Kind"[] USING "m"::text[]::"App"."Kind"[];` + dataLossNote + "\n"},
+		"enum to text needs no cast": {Column{Type: "public.mood"}, Column{Type: "text"}, pre + " TYPE text;" + dataLossNote + "\n"},
+		"shorter varchar keeps the server's length check": {Column{Type: "character varying(9)"}, Column{Type: "character varying(3)"},
+			pre + " TYPE character varying(3);" + dataLossNote + "\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := Diff(snap(tc.from), snap(tc.to)).SQL; got != Header+"\n"+tc.want {
+				t.Errorf("SQL =\n%s\nwant\n%s", got, tc.want)
+			}
+		})
+	}
+}

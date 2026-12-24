@@ -4,13 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
-	"encoding/xml"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"slices"
 	"strings"
@@ -39,7 +36,7 @@ const (
 var ErrRowChanged = errors.New("a row changed since it was loaded, or holds a value the viewer cannot show exactly; nothing was applied")
 
 // ErrOutcomeUnknown reports that the edit was sent but no answer came back, so it may have been committed.
-var ErrOutcomeUnknown = errors.New("the database did not answer in time, so the changes may or may not be applied; reload the table and check before trying again")
+var ErrOutcomeUnknown = errors.New("the database did not answer in time, so the changes may or may not be applied; check the data before trying again")
 
 // RowChange is one pending edit. Original is the full row as it was shown (update and
 // delete); Values are the new cells (update and insert). A nil cell is SQL NULL.
@@ -293,7 +290,7 @@ func (t Target) ApplyRowEdit(ctx context.Context, p RowEditPlan) ([]RowChange, e
 	}
 	rc, err := t.Exec.ExecWithInput(ctx, t.ContainerID, cmd, strings.NewReader(script))
 	if err != nil {
-		return nil, editError(ctx, err)
+		return nil, rowChanged(t.writeError(ctx, err))
 	}
 	defer func() { _ = rc.Close() }()
 	var res Result
@@ -303,37 +300,25 @@ func (t Target) ApplyRowEdit(ctx context.Context, p RowEditPlan) ([]RowChange, e
 	} else {
 		res, parseErr = parseXML(rc, t.Limits)
 	}
-	// The commit comes after the rows, so only the end of the stream says whether it happened.
-	if _, err := io.Copy(io.Discard, rc); err != nil {
-		return nil, editError(ctx, err)
+	rowsLost, err := t.settleWrite(ctx, rc, parseErr)
+	if err != nil {
+		return nil, rowChanged(err)
 	}
-	var badCSV *csv.ParseError
-	var badXML *xml.SyntaxError
-	switch {
-	case errors.As(parseErr, &badCSV), errors.As(parseErr, &badXML), res.Truncated:
+	if rowsLost || res.Truncated {
 		// The client finished cleanly, so the edit is in; only the way back is missing.
 		return nil, nil
-	case parseErr != nil:
-		return nil, editError(ctx, parseErr)
 	}
 	return p.reverse(t.Dialect, res), nil
 }
 
-// editError keeps the database's own refusal, which rolled back; anything else leaves the commit in doubt.
-func editError(ctx context.Context, err error) error {
-	err = wrapExecError(ctx, err)
+// rowChanged names the refusal the edit's own guard raises.
+func rowChanged(err error) error {
 	var qe *QueryError
-	switch {
-	case !errors.As(err, &qe):
-		return fmt.Errorf("%w: %w", ErrOutcomeUnknown, err)
-	case strings.Contains(qe.Message, rowChangedMarker), strings.HasPrefix(qe.Message, rowChangedMySQL):
+	if errors.As(err, &qe) && (strings.Contains(qe.Message, rowChangedMarker) || strings.HasPrefix(qe.Message, rowChangedMySQL)) {
 		return ErrRowChanged
 	}
 	return err
 }
-
-// postgresQuietLog keeps row values out of the server log, which readers may see. Only a superuser may set these.
-const postgresQuietLog = "SET log_min_error_statement = panic;\nSET log_min_duration_statement = -1;\nSET log_statement = 'none';\nSET log_error_verbosity = terse;\n"
 
 func (t Target) postgresEditScript(p RowEditPlan, sentinel string) string {
 	b := make([]byte, 8)
@@ -369,8 +354,7 @@ func (t Target) mysqlEditScript(p RowEditPlan) string {
 		names = append(names, t.quoteIdent(c.name))
 	}
 	var s strings.Builder
-	wait := max(1, int(t.Limits.Timeout.Seconds()))
-	fmt.Fprintf(&s, "SET SESSION innodb_lock_wait_timeout=%d;\nSET SESSION lock_wait_timeout=%d;\n", wait, wait)
+	s.WriteString(mysqlLockWaits(t.Limits.Timeout))
 	if t.Dialect == DialectMariaDB {
 		fmt.Fprintf(&s, "SET SESSION max_statement_time=%.3f;\n", t.Limits.Timeout.Seconds())
 	}

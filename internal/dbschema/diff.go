@@ -59,7 +59,10 @@ type Result struct {
 // Diff compares base with head: added means head has it and base does not.
 // When either read was cut short, an object that looks absent may exist, so no removal is reported.
 func Diff(base, head Snapshot) Result {
-	d := differ{truncated: base.Truncated || head.Truncated}
+	d := differ{truncated: base.Truncated || head.Truncated, headEnums: map[string]bool{}}
+	for _, e := range head.Enums {
+		d.headEnums[key(e.Schema, e.Name)] = true
+	}
 	d.schemas(base.Schemas, head.Schemas)
 	d.tables(base.Tables, head.Tables)
 	d.views(base.Views, head.Views)
@@ -110,6 +113,7 @@ type differ struct {
 	tableOps                   []tableOp
 	addedEnums, removedEnums   []Enum
 	changedEnums               []enumChange
+	headEnums                  map[string]bool
 }
 
 type enumChange struct{ old, now Enum }
@@ -131,6 +135,8 @@ type tableOp struct {
 type colAlter struct {
 	name     string
 	from, to Column
+	// toEnum marks a new type that is an enum: Postgres has no automatic cast to one.
+	toEnum bool
 }
 
 // unsupported is true when the column differs in a way the generator cannot express.
@@ -244,8 +250,8 @@ func (d *differ) columns(op *tableOp, base, head Table) {
 			op.addCols = append(op.addCols, c)
 			d.add(Change{Object: ObjectColumn, Kind: ChangeAdded, Schema: head.Schema, Table: head.Name, Name: c.Name, After: colSummary(c)})
 		case old != c:
-			op.alterCols = append(op.alterCols, colAlter{name: c.Name, from: old, to: c})
-			alter := colAlter{name: c.Name, from: old, to: c}
+			alter := colAlter{name: c.Name, from: old, to: c, toEnum: d.headEnums[typeKey(c.Type)]}
+			op.alterCols = append(op.alterCols, alter)
 			d.add(Change{Object: ObjectColumn, Kind: ChangeChanged, Schema: head.Schema, Table: head.Name, Name: c.Name, Before: colSummary(old), After: colSummary(c), Unsupported: alter.unsupported(), DataLoss: alter.mayLoseData()})
 		}
 	}

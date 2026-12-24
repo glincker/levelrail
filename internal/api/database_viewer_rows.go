@@ -84,12 +84,6 @@ func (rt *Router) handleEditDatabaseRows(w http.ResponseWriter, r *http.Request)
 	switch {
 	case errors.Is(err, dbviewer.ErrRowChanged):
 		status = http.StatusConflict
-	case errors.Is(err, dbviewer.ErrOutcomeUnknown):
-		// Not 408: clients may resend that on their own, and the edit may already be in.
-		status = http.StatusBadGateway
-		if errors.Is(err, dbviewer.ErrTimeout) {
-			status = http.StatusGatewayTimeout
-		}
 	case err != nil:
 		status = queryErrorStatus(err)
 	default:
@@ -102,9 +96,6 @@ func (rt *Router) handleEditDatabaseRows(w http.ResponseWriter, r *http.Request)
 	switch {
 	case status == http.StatusConflict:
 		writeCodedError(w, status, "row_changed", err.Error())
-	case errors.Is(err, dbviewer.ErrOutcomeUnknown):
-		rt.logger.Warn("api: database row edit outcome unknown", slog.String("database", desired.Name), slog.String("error", err.Error()))
-		writeCodedError(w, status, "outcome_unknown", dbviewer.ErrOutcomeUnknown.Error())
 	case err != nil:
 		rt.writeViewerError(w, "api: database row edit failed", desired.Name, err)
 	default:

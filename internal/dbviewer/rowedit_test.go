@@ -151,13 +151,18 @@ func TestRowEdit_FailuresAreNotReportedAsApplied(t *testing.T) {
 	}{
 		{"postgres conflict", DialectPostgres, &docker.ExecExitError{ExitCode: 3, Stderr: "psql:<stdin>:9: ERROR:  levelrail_row_changed\n"}, ErrRowChanged},
 		{"mysql conflict", DialectMySQL, &docker.ExecExitError{ExitCode: 1, Stderr: "ERROR 1242 (21000) at line 5: Subquery returns more than 1 row\n"}, ErrRowChanged},
+		{"psql lost its server", DialectPostgres, &docker.ExecExitError{ExitCode: 2, Stderr: "psql:<stdin>:9: FATAL:  terminating connection due to administrator command\npsql:<stdin>:9: server closed the connection unexpectedly\npsql:<stdin>:9: error: connection to server was lost\n"}, ErrOutcomeUnknown},
+		{"psql killed", DialectPostgres, &docker.ExecExitError{ExitCode: 137}, ErrOutcomeUnknown},
+		{"mysql lost its server", DialectMySQL, &docker.ExecExitError{ExitCode: 1, Stderr: "ERROR 2013 (HY000) at line 9: Lost connection to MySQL server during query\n"}, ErrOutcomeUnknown},
+		{"mysql killed", DialectMySQL, &docker.ExecExitError{ExitCode: 137}, ErrOutcomeUnknown},
+		{"mysql session killed", DialectMariaDB, &docker.ExecExitError{ExitCode: 1, Stderr: "ERROR 1927 (70100) at line 9: Connection was killed\n"}, ErrOutcomeUnknown},
 		{"lost connection", DialectPostgres, io.ErrUnexpectedEOF, io.ErrUnexpectedEOF},
 		{"lost connection leaves the commit in doubt", DialectPostgres, io.ErrUnexpectedEOF, ErrOutcomeUnknown},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			meta := pgMeta
-			if tc.d == DialectMySQL {
+			if tc.d != DialectPostgres {
 				meta = mysqlMeta([4]string{"id", "t", "", "int"}, [4]string{"name", "f", "", "varchar"}, [4]string{"slug", "f", "", "varchar"})
 			}
 			tg := editTarget(tc.d, &editExec{outs: []string{meta, ""}, fail: tc.fail})
@@ -215,7 +220,7 @@ func TestRowEdit_PostgresScriptHardening(t *testing.T) {
 			t.Fatal(err)
 		}
 		before, _, _ := strings.Cut(f.scripts[1], "BEGIN;")
-		for _, set := range []string{"log_min_error_statement = panic;", "log_min_duration_statement = -1;", "log_statement = 'none';", "log_error_verbosity = terse;"} {
+		for _, set := range []string{"log_min_messages = panic;", "log_min_error_statement = panic;", "log_min_duration_statement = -1;", "log_statement = 'none';", "log_error_verbosity = terse;"} {
 			// An external login may lack the right, and the failed SET would refuse every edit.
 			if strings.Contains(before, "SET "+set) == external {
 				t.Errorf("external %v: SET %s in %q", external, set, before)

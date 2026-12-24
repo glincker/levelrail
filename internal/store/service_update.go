@@ -263,6 +263,11 @@ func (db *DB) SetServiceVaultEnvVar(ctx context.Context, name, envVar string, re
 	`, string(updated), name); err != nil {
 		return fmt.Errorf("store: set vault env var for service %q: %w", name, err)
 	}
+	if ref == nil {
+		if err := dropVariableNotes(ctx, tx, name, envVar); err != nil {
+			return err
+		}
+	}
 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: set vault env var for service %q: commit: %w", name, err)
@@ -319,6 +324,11 @@ func (db *DB) SetServiceDatabaseEnvVar(ctx context.Context, name, envVar string,
 		UPDATE desired_services SET database_env = ?, env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, string(updated), name); err != nil {
 		return fmt.Errorf("store: set database env var for service %q: %w", name, err)
+	}
+	if ref == nil {
+		if err := dropVariableNotes(ctx, tx, name, envVar); err != nil {
+			return err
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

@@ -59,6 +59,11 @@ func (db *DB) SetServiceSecretEnvDeclared(ctx context.Context, name, key string,
 	if _, err := tx.ExecContext(ctx, `UPDATE desired_services SET secret_env = ?, env_version = env_version + 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, string(out), name); err != nil {
 		return false, fmt.Errorf("store: declare secret env for %q: update: %w", name, err)
 	}
+	if !declared {
+		if err := dropVariableNotes(ctx, tx, name, key); err != nil {
+			return false, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return false, fmt.Errorf("store: declare secret env for %q: commit: %w", name, err)
 	}
@@ -68,13 +73,24 @@ func (db *DB) SetServiceSecretEnvDeclared(ctx context.Context, name, key string,
 // DeleteSecretValue removes one stored secret value, reporting whether a row
 // existed. The service's DEK and other values are untouched.
 func (db *DB) DeleteSecretValue(ctx context.Context, serviceName, envKey string) (bool, error) {
-	res, err := db.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key = ?`, serviceName, envKey)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return false, fmt.Errorf("store: delete secret value %q/%q: begin: %w", serviceName, envKey, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key = ?`, serviceName, envKey)
 	if err != nil {
 		return false, fmt.Errorf("store: delete secret value %q/%q: %w", serviceName, envKey, err)
 	}
 	n, err := res.RowsAffected()
 	if err != nil {
 		return false, fmt.Errorf("store: delete secret value %q/%q: rows affected: %w", serviceName, envKey, err)
+	}
+	if err := dropVariableNotes(ctx, tx, serviceName, envKey); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return false, fmt.Errorf("store: delete secret value %q/%q: commit: %w", serviceName, envKey, err)
 	}
 	return n > 0, nil
 }

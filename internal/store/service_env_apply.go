@@ -292,6 +292,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 		string(envJSON), string(secretJSON), string(vaultJSON), name); err != nil {
 		return EnvApplyResult{}, wrap("write", err)
 	}
+	if err := dropVariableNotes(ctx, conn, name, slices.Concat(plan.Unset, plan.SecretDelete, plan.VaultClear)...); err != nil {
+		return EnvApplyResult{}, err
+	}
 	if _, err := conn.ExecContext(ctx, `COMMIT`); err != nil {
 		return EnvApplyResult{}, wrap("commit", err)
 	}

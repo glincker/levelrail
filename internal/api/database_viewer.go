@@ -109,6 +109,9 @@ func (rt *Router) databaseViewerLimits(ctx context.Context) dbviewer.Limits {
 func (rt *Router) writeViewerError(w http.ResponseWriter, context, name string, err error) {
 	var qe *dbviewer.QueryError
 	switch {
+	case errors.Is(err, dbviewer.ErrOutcomeUnknown):
+		rt.logger.Warn(context, slog.String("name", name), slog.String("error", err.Error()))
+		writeCodedError(w, queryErrorStatus(err), "outcome_unknown", dbviewer.ErrOutcomeUnknown.Error())
 	case errors.As(err, &qe):
 		writeError(w, http.StatusBadRequest, qe.Message)
 	case errors.Is(err, dbviewer.ErrTimeout):

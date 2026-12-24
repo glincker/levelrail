@@ -44,6 +44,25 @@ func (db *DB) SaveVariableNote(ctx context.Context, app, key, note string) error
 	return nil
 }
 
+// dropVariableNotes removes the notes of deleted keys, in the transaction that wrote the new env. A key
+// that still has another home, as when it becomes a secret or a vault reference, keeps its note.
+func dropVariableNotes(ctx context.Context, e execer, app string, keys ...string) error {
+	for _, key := range keys {
+		if _, err := e.ExecContext(ctx, `
+			DELETE FROM app_variable_notes WHERE app_name = ?1 AND key = ?2 AND NOT EXISTS (
+				SELECT 1 FROM desired_services AS s WHERE s.name = ?1 AND (
+					EXISTS (SELECT 1 FROM json_each(COALESCE(NULLIF(s.env, ''), '{}')) AS j WHERE j.key = ?2)
+					OR EXISTS (SELECT 1 FROM json_each(COALESCE(NULLIF(s.vault_env, ''), '{}')) AS j WHERE j.key = ?2)
+					OR EXISTS (SELECT 1 FROM json_each(COALESCE(NULLIF(s.database_env, ''), '{}')) AS j WHERE j.key = ?2)
+					OR EXISTS (SELECT 1 FROM json_each(COALESCE(NULLIF(s.secret_env, ''), '[]')) AS j
+						WHERE CASE j.type WHEN 'object' THEN json_extract(j.value, '$.name') ELSE j.value END = ?2)))
+			AND NOT EXISTS (SELECT 1 FROM service_secret_values WHERE service_name = ?1 AND env_key = ?2)`, app, key); err != nil {
+			return fmt.Errorf("store: drop variable notes of %q: %w", app, err)
+		}
+	}
+	return nil
+}
+
 // CopyVariableNotes carries one app's notes onto another, keeping notes the target already has.
 func (db *DB) CopyVariableNotes(ctx context.Context, from, to string) error {
 	_, err := db.ExecContext(ctx, `
