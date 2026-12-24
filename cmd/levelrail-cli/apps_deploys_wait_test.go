@@ -174,3 +174,41 @@ func TestRun_AppsDeploy_Wait(t *testing.T) {
 		t.Errorf("stdout = %q, want one result document for dep_2 (%v)", out.String(), err)
 	}
 }
+
+func TestRun_WaitHeldForApprovalIsNotSuccess(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/promote/preview"):
+			_, _ = w.Write([]byte(`{"target_app":"web-prod"}`))
+		case r.Method == http.MethodPost:
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{"pending_approval":{"id":"dap_1"}}`))
+		case strings.HasSuffix(r.URL.Path, "/deploy-attempts"):
+			_, _ = w.Write([]byte(`[]`))
+		default:
+			_, _ = w.Write([]byte(`{"name":"web","image":"img:1"}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	for name, args := range map[string][]string{
+		"deploy":  {"apps", "deploy", "web", "--image", "img:2", "--confirm"},
+		"promote": {"apps", "promote", "web", "--to", "env_prod", "--confirm"},
+	} {
+		for _, wait := range []bool{false, true} {
+			want, argv := exitOK, append([]string{}, args...)
+			if wait {
+				want, argv = exitDeployNotHealthy, append(argv, "--wait")
+			}
+			var out, errb bytes.Buffer
+			got := run("levelrail-cli-test", append(argv, "--json", "--api-url", srv.URL), &out, &errb, envMap())
+			if got != want {
+				t.Errorf("%s wait=%v: exit = %d, want %d (stderr=%q)", name, wait, got, want, errb.String())
+			}
+			if !strings.Contains(out.String(), "dap_1") {
+				t.Errorf("%s wait=%v: stdout = %q, want the approval", name, wait, out.String())
+			}
+		}
+	}
+}

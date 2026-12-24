@@ -203,9 +203,14 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if wait {
 			_, _ = fmt.Fprintln(stderr, "not waiting: the deploy needs approval first")
 		}
-		return writeScheduledTaskResult(stdout, stderr, of, approval, func() {
+		code := writeScheduledTaskResult(stdout, stderr, of, approval, func() {
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		})
+		// Nothing was deployed, so a CI job that asked to wait must not go green.
+		if wait && code == exitOK {
+			return exitDeployNotHealthy
+		}
+		return code
 	}
 
 	updated := *result.AppResource
@@ -316,7 +321,8 @@ Flags:
                              Use with --image, or with --latest --branch NAME (see "apps schedule list")
   --override-freeze          deploy even though a deploy freeze window is active (a named freeze needs root)
   --override-reason string   required with --override-freeze, recorded on the deploy
-  --wait                     block until the deploy finishes; exit %[5]d failed, %[6]d timeout (not with --at or --diff)
+  --wait                     block until the deploy finishes; exit %[5]d failed or held for approval,
+                             %[6]d timeout (not with --at or --diff)
   --timeout string           with --wait, give up after this long (default 10m)
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
   --token string          API token (default: %[2]s env var, then the credentials file)

@@ -193,7 +193,7 @@ func imageRepoOf(ref string) string {
 
 // registerRollbackWaitFlags adds --wait and --timeout, which only rollback takes; appsRollbackUsage documents them.
 func registerRollbackWaitFlags(fs *flag.FlagSet, wait *bool, timeout *string) {
-	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out")
+	fs.BoolVar(wait, "wait", false, "block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out, 7 held for approval")
 	fs.StringVar(timeout, "timeout", "5m", "with --wait, give up and exit 6 after this long")
 }
 
@@ -220,7 +220,7 @@ If the app is tagged with a protected environment, this fails unless
 Flags:
   --image string          older, already-built image reference to roll back to (default: the previous successful deploy)
   --confirm                  confirm rolling back into a protected environment, skipping the interactive prompt
-  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out
+  --wait                  block until the rollback deploy is healthy; exit 0 healthy, 5 failed, 6 timed out, 7 held for approval
   --timeout duration      with --wait, give up and exit 6 after this long (default 5m)
   --yes, -y                  same as --confirm
   --release string           roll back to this release id of the app, from "releases list" (server needs APP_RELEASE_BINDINGS=on)
@@ -228,7 +228,7 @@ Flags:
   --to string                alias of --deploy with --with-data
   --confirm NAME             with --with-data: type the app name to confirm
   --dry-run                  with --with-data: show what would be lost and change nothing
-  --wait                     block until the rollback deploy is healthy: exit 0 healthy, %[5]d failed, %[6]d timed out
+  --wait                     block until the rollback deploy is healthy: exit 0 healthy, %[5]d failed, %[6]d timed out, %[7]d held for approval
   --timeout string           with --wait, give up after this long (Go duration, default 5m)
   --diff                     show what this rollback would change against the last successful deploy, then exit without rolling back
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
@@ -239,5 +239,5 @@ Flags:
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
-`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployFailed, exitDeployTimeout)
+`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployFailed, exitDeployTimeout, exitDeployNotHealthy)
 }

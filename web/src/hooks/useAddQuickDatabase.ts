@@ -7,6 +7,7 @@ import {
   appConnectionKeys,
   createAppConnection,
 } from '../queries/appConnections'
+import { appKeys, restartApp } from '../queries/apps'
 import { databaseEnginesQueryOptions } from '../queries/databaseEngines'
 import { createDatabase, databaseKeys } from '../queries/databases'
 import type { AppDetail } from '../types/appDetail'
@@ -17,9 +18,33 @@ export function useAddQuickDatabase() {
   const navigate = useNavigate()
   const [pending, setPending] = useState(false)
 
+  // Env is read when the container is created, so a running app needs a new one.
+  async function restart(appName: string): Promise<void> {
+    try {
+      const updated = await restartApp(appName)
+      queryClient.setQueryData(appKeys.detail(appName), updated)
+    } catch (error) {
+      await i18n.loadNamespaces('deploys')
+      const id = toast.add({
+        title: i18n.t('pendingChanges.title', { ns: 'deploys' }),
+        description: error instanceof Error ? error.message : '',
+        type: 'warning',
+        timeout: 0,
+        actionProps: toastAction(
+          i18n.t('pendingChanges.restart', { ns: 'deploys' }),
+          () => {
+            toast.close(id)
+            void restart(appName)
+          },
+        ),
+      })
+    }
+  }
+
   async function add(
     app: Pick<AppDetail, 'name' | 'node_id' | 'project_id'>,
     db: { engine: string; name: string },
+    options: { restart?: boolean } = {},
   ): Promise<void> {
     setPending(true)
     let created = ''
@@ -38,6 +63,7 @@ export function useAddQuickDatabase() {
       })
       created = resource.name
       await createAppConnection(app.name, { database: created, field: 'url' })
+      if (options.restart) await restart(app.name)
     } catch (error) {
       const values = {
         ns: 'quickDatabase',

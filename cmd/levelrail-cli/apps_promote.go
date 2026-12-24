@@ -95,6 +95,10 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}
+		// Nothing was deployed, so a CI job that asked to wait must not go green.
+		if *waitP {
+			return exitDeployNotHealthy
+		}
 		return exitOK
 	}
 
@@ -223,7 +227,7 @@ Flags:
   --release string           promote this release id of the app instead of its bound one
   --force                    promote even if the source is unhealthy or its last deploy failed
   --override-soak            promote before the source passed the minimum healthy time (audited)
-  --wait                     block until the target app is healthy (exit 5 failed, 6 timed out)
+  --wait                     block until the target app is healthy (exit 5 failed, 6 timed out, 7 held for approval)
   --timeout duration         how long --wait waits
   --preview                 show what would change, don't apply it
   --dry-run                 alias for --preview

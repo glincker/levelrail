@@ -416,10 +416,12 @@ export function CreateAppFields({
             return
           }
           void addDatabase
-            .add(created, {
-              engine: database.draft.engine,
-              name: database.name,
-            })
+            .add(
+              created,
+              { engine: database.draft.engine, name: database.name },
+              // An image app can be running before the link exists.
+              { restart: true },
+            )
             .then(finish)
         },
       },
