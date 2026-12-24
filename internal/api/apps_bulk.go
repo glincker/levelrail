@@ -478,6 +478,11 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 		if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
 			return bulkStatusSkipped, "needs approval: delete it individually to go through approval"
 		}
+		if denied, err := rt.siteDeniedWithApp(r, svc); err != nil {
+			return fail("delete", err)
+		} else if denied != "" {
+			return bulkStatusSkipped, deniedSiteMessage(denied)
+		}
 		if _, err := rt.deleteApp(ctx, svc.Name); err != nil {
 			return fail("delete", err)
 		}

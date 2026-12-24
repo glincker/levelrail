@@ -833,7 +833,7 @@ func (rt *Router) requireAppOrStack(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: load app failed", err, slog.String("name", name))
 		return false
 	}
-	taken, err := rt.stackNameTaken(r.Context(), name)
+	taken, err := rt.composeStackExists(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: check stack name failed", err, slog.String("name", name))
 		return false

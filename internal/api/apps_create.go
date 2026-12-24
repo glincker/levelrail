@@ -159,7 +159,12 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A compose stack's name has no service row; taking it would hand the stack to the creator's team.
-	if taken, merr := rt.stackNameTaken(r.Context(), req.Name); merr != nil {
+	groupCtx, gerr := rt.siteGroupContext(r, req.Name)
+	if gerr != nil {
+		rt.internalError(w, "api: create app: check static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if taken, merr := rt.stackNameTaken(groupCtx, req.Name); merr != nil {
 		rt.internalError(w, "api: create app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {
@@ -244,7 +249,11 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// desired_services, so this ordering is safe even though the service
 	// row below doesn't exist yet.
 	// The checks above ran unlocked; a clone or compose deploy may have taken the name since.
-	if ferr := rt.appNameFree(r.Context(), req.Name); errors.Is(ferr, errAppNameTaken) {
+	if groupCtx, gerr = rt.siteGroupContext(r, req.Name); gerr != nil {
+		rt.internalError(w, "api: create app: recheck static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if ferr := rt.appNameFree(groupCtx, req.Name); errors.Is(ferr, errAppNameTaken) {
 		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
 		return
 	} else if ferr != nil {

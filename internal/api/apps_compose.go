@@ -437,6 +437,9 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	app := store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}
 	if opts.preview != nil {
 		app.ProjectID = opts.preview.project
+	} else if app.ProjectID, err = rt.composeGroupProject(r.Context(), name, previousServices); err != nil {
+		rt.internalError(w, "api: deploy compose: load app failed", err, slog.String("name", name))
+		return composeDeployResponse{}, false
 	}
 	if err := rt.appCompose.SaveApp(r.Context(), app); err != nil {
 		rt.internalError(w, "api: deploy compose: save app failed", err, slog.String("name", name))
@@ -812,6 +815,24 @@ func (rt *Router) admitComposeNamespaces(w http.ResponseWriter, r *http.Request,
 		}
 	}
 	return true
+}
+
+// composeGroupProject is the project a redeploy keeps on the app group: static sites of the group are
+// authorized by it once no service is left. A leftover empty group gives none.
+func (rt *Router) composeGroupProject(ctx context.Context, name string, previous []store.DesiredService) (string, error) {
+	app, err := rt.appGroups.GetAppByName(ctx, name)
+	if errors.Is(err, store.ErrAppNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("look up app group %q: %w", name, err)
+	}
+	if len(previous) == 0 {
+		if refs, err := rt.siteGroupRefs(ctx, name); err != nil || len(refs) == 0 {
+			return "", err
+		}
+	}
+	return app.ProjectID, nil
 }
 
 func composeSecretStorageKey(kind, key string) string {

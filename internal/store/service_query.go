@@ -201,6 +201,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	if err := syncProjectOfLastMember(ctx, tx, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: %w", name, err)
+	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM desired_services WHERE name = ?`, name)
 	if err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)

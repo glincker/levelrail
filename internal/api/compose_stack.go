@@ -445,6 +445,17 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	going := make(map[string]bool, len(services))
+	for _, s := range services {
+		going[s.Name] = true
+	}
+	if denied, err := rt.siteDeniedWithServices(r, appID, going); err != nil {
+		rt.internalError(w, "api: compose: down: check static sites failed", err, slog.String("app", appID))
+		return
+	} else if denied != "" {
+		writeError(w, http.StatusForbidden, deniedSiteMessage(denied))
+		return
+	}
 	resp := map[string]any{"app_id": appID}
 	var removed, pending, volumes, volumeErrors []string
 	for _, s := range services {

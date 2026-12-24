@@ -291,6 +291,13 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 // refuseForeignServiceNames is authorizeServiceNames for a deploy with no caller:
 // any existing app outside this stack is a 409, never an ownership lookup.
 func (rt *Router) refuseForeignServiceNames(ctx context.Context, w http.ResponseWriter, appName string, previous []store.DesiredService, names []string) bool {
+	if held, err := rt.siteGroupTaken(ctx, appName); err != nil {
+		rt.internalError(w, "api: compose git source: check static sites of the app", err)
+		return false
+	} else if held {
+		rt.writeNameTaken(ctx, w, appName, "an app named "+appName+" already exists")
+		return false
+	}
 	member := map[string]bool{appName: true}
 	for _, p := range previous {
 		member[p.Name] = true

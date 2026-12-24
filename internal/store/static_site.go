@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -34,6 +36,48 @@ type StaticSite struct {
 	KeepAppDomains bool
 	// Owner is the app group that deployed the site, "" when unknown. Saving "" keeps the stored owner.
 	Owner string
+}
+
+var (
+	previewSiteName  = regexp.MustCompile(`^.+-pr-[0-9]+(-.+)?$`)
+	previewGroupName = regexp.MustCompile(`^.+-pr-[0-9]+$`)
+)
+
+// StaticSiteGroupNames lists every app group name that can produce a site called name: "a", "a-b" and
+// "a-b-c" for "a-b-c", and for a preview only the preview's own group.
+func StaticSiteGroupNames(name string) []string {
+	preview := previewSiteName.MatchString(name)
+	var out []string
+	for i := 1; i <= len(name); i++ {
+		if i < len(name) && name[i] != '-' {
+			continue
+		}
+		if !preview || previewGroupName.MatchString(name[:i]) {
+			out = append(out, name[:i])
+		}
+	}
+	return out
+}
+
+// groupHoldsStaticSite reports whether app group id owns a site, or may own one with no recorded owner.
+// A site named like a service belongs to that service.
+func groupHoldsStaticSite(ctx context.Context, tx *sql.Tx, id string) (bool, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT name, owner FROM static_sites
+		WHERE owner = ? OR (owner = '' AND name NOT IN (SELECT name FROM desired_services))`, id)
+	if err != nil {
+		return false, fmt.Errorf("static sites of app %q: %w", id, err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var name, owner string
+		if err := rows.Scan(&name, &owner); err != nil {
+			return false, fmt.Errorf("static sites of app %q: %w", id, err)
+		}
+		if owner == id || slices.Contains(StaticSiteGroupNames(name), id) {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
 }
 
 // SaveStaticSite creates or fully replaces a static site's desired

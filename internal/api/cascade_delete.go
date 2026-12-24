@@ -19,6 +19,8 @@ type cascadeScope struct {
 	databases    []store.DesiredDatabase
 	environments []string
 	projects     []string
+	// siteGroups are apps of the project with no service left that still own static sites.
+	siteGroups []store.App
 }
 
 // cascadeResponse reports how far a cascading delete got. The container
@@ -61,6 +63,9 @@ func (rt *Router) projectScope(ctx context.Context, projectID string) (cascadeSc
 	if scope.databases, err = rt.databases.ListDesiredDatabasesByProject(ctx, projectID); err != nil {
 		return scope, fmt.Errorf("list databases in project: %w", err)
 	}
+	if scope.siteGroups, err = rt.projectSiteGroups(ctx, projectID); err != nil {
+		return scope, err
+	}
 	envs, err := rt.environments.ListEnvironmentsByProject(ctx, projectID)
 	if err != nil {
 		return scope, fmt.Errorf("list environments in project: %w", err)
@@ -74,6 +79,66 @@ func (rt *Router) projectScope(ctx context.Context, projectID string) (cascadeSc
 		scope.services = append(scope.services, es.services...)
 	}
 	return scope, nil
+}
+
+// projectSiteGroups lists the project's apps that hold only static sites; no service row names them.
+func (rt *Router) projectSiteGroups(ctx context.Context, projectID string) ([]store.App, error) {
+	if rt.appGroups == nil || rt.staticSites == nil {
+		return nil, nil
+	}
+	apps, err := rt.appGroups.ListApps(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list app groups in project: %w", err)
+	}
+	var out []store.App
+	for _, app := range apps {
+		if app.ProjectID != projectID {
+			continue
+		}
+		members, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+		if err != nil {
+			return nil, fmt.Errorf("list services of app group %q: %w", app.Name, err)
+		}
+		if len(members) > 0 {
+			continue
+		}
+		sites, err := rt.ownedStaticSites(ctx, app.ID)
+		if err != nil {
+			return nil, err
+		}
+		if len(sites) > 0 {
+			out = append(out, app)
+		}
+	}
+	return out, nil
+}
+
+// deleteSiteGroup removes the static sites of an app group and then the group, with the access checks
+// of a direct site delete. All sites are checked before the first one goes.
+func (rt *Router) deleteSiteGroup(r *http.Request, app store.App) error {
+	ctx := r.Context()
+	defer lockAppName(app.Name)()
+	members, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+	if err != nil {
+		return fmt.Errorf("list services: %w", err)
+	}
+	if len(members) > 0 {
+		return errors.New("a service was added to this app, retry")
+	}
+	names, denied, err := rt.deniedOwnedSite(r, app.ID)
+	if err != nil {
+		return err
+	}
+	if denied != "" {
+		return errors.New(deniedSiteMessage(denied))
+	}
+	for _, name := range names {
+		if err := rt.removeStaticSite(ctx, name); err != nil {
+			return err
+		}
+	}
+	rt.dropEmptySiteGroup(ctx, app.ID)
+	return nil
 }
 
 func (rt *Router) organizationScope(ctx context.Context, orgID string) (cascadeScope, error) {
@@ -94,6 +159,7 @@ func (rt *Router) organizationScope(ctx context.Context, orgID string) (cascadeS
 		scope.databases = append(scope.databases, ps.databases...)
 		scope.environments = append(scope.environments, ps.environments...)
 		scope.projects = append(scope.projects, ps.projects...)
+		scope.siteGroups = append(scope.siteGroups, ps.siteGroups...)
 	}
 	return scope, nil
 }
@@ -135,6 +201,13 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 			if reason := rt.cascadeAppBlock(r, cur); reason != "" {
 				return errors.New(reason)
 			}
+			denied, err := rt.siteDeniedWithServices(r, cur.AppID, inScope)
+			if err != nil {
+				return err
+			}
+			if denied != "" {
+				return errors.New(deniedSiteMessage(denied))
+			}
 			return nil
 		})
 		switch {
@@ -150,6 +223,13 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 		if teardownErr != nil {
 			resp.TeardownPending = append(resp.TeardownPending, svc.Name)
 		}
+	}
+	for _, app := range scope.siteGroups {
+		if err := rt.deleteSiteGroup(r, app); err != nil {
+			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "app", Name: app.Name, Error: err.Error()})
+			continue
+		}
+		resp.DeletedApps = append(resp.DeletedApps, app.Name)
 	}
 	for _, d := range rt.childrenFirst(ctx, scope.databases) {
 		if outside := rt.databaseUsersOutside(ctx, d.Name, inScope); len(outside) > 0 {

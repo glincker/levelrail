@@ -207,7 +207,12 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		return
 	}
 	// A compose stack's name has no service row; taking it would hand the stack to the creator's team.
-	if taken, merr := rt.stackNameTaken(ctx, req.Name); merr != nil {
+	groupCtx, gerr := rt.siteGroupContext(r, req.Name)
+	if gerr != nil {
+		rt.internalError(w, "api: create cluster app: check static sites failed", gerr, slog.String("name", req.Name))
+		return
+	}
+	if taken, merr := rt.stackNameTaken(groupCtx, req.Name); merr != nil {
 		rt.internalError(w, "api: create cluster app: check stack name failed", merr, slog.String("name", req.Name))
 		return
 	} else if taken {

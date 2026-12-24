@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
@@ -107,19 +108,31 @@ func (rt *Router) handleDeleteStaticSite(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: delete static site: app lookup", err, slog.String("name", name))
 		return
 	}
+	groups, err := rt.staticSiteGroups(r.Context(), *site)
+	if err != nil {
+		rt.internalError(w, "api: delete static site: app groups", err, slog.String("name", name))
+		return
+	}
 	if err := rt.removeStaticSite(r.Context(), name); err != nil {
 		rt.internalError(w, "api: delete static site failed", err, slog.String("name", name))
 		return
 	}
-	// The site may have been all that kept its app group.
-	if site.Owner != "" && rt.deleteAppIfOrphaned(r.Context(), site.Owner) {
-		rt.deleteComposeBackupsFor(r.Context(), site.Owner)
-		if err := rt.dropComposeVariables(context.WithoutCancel(r.Context()), site.Owner); err != nil {
-			rt.logger.Warn("api: delete static site: drop app variables failed", slog.String("error", err.Error()), slog.String("app_id", site.Owner))
-		}
+	for _, g := range groups {
+		rt.dropEmptySiteGroup(r.Context(), g.ID)
 	}
 	rt.nudgeReconciler()
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// dropEmptySiteGroup removes an app group whose last static site just went, with what is keyed by its id.
+func (rt *Router) dropEmptySiteGroup(ctx context.Context, appID string) {
+	if !rt.deleteAppIfOrphaned(ctx, appID) {
+		return
+	}
+	rt.deleteComposeBackupsFor(ctx, appID)
+	if err := rt.dropComposeVariables(context.WithoutCancel(ctx), appID); err != nil {
+		rt.logger.Warn("api: delete static site: drop app variables failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+	}
 }
 
 type wholeAppDeleteKey struct{}
@@ -135,7 +148,8 @@ func isWholeAppDelete(ctx context.Context) bool {
 	return v
 }
 
-// ownedStaticSites names the sites that record appID as their owner.
+// ownedStaticSites names the sites that record appID as their owner, plus those with no recorded owner
+// that only appID can have deployed, such as a preview's.
 func (rt *Router) ownedStaticSites(ctx context.Context, appID string) ([]string, error) {
 	if rt.staticSites == nil {
 		return nil, nil
@@ -146,11 +160,80 @@ func (rt *Router) ownedStaticSites(ctx context.Context, appID string) ([]string,
 	}
 	var out []string
 	for _, s := range sites {
+		if s.Owner == "" && slices.Equal(store.StaticSiteGroupNames(s.Name), []string{appID}) {
+			if _, err := rt.apps.GetDesiredService(ctx, s.Name); errors.Is(err, store.ErrServiceNotFound) {
+				out = append(out, s.Name)
+			} else if err != nil {
+				return nil, fmt.Errorf("check app %q: %w", s.Name, err)
+			}
+		}
 		if s.Owner == appID {
 			out = append(out, s.Name)
 		}
 	}
 	return out, nil
+}
+
+// deniedOwnedSite runs the access checks of a direct site delete over every site appID owns. It returns
+// the owned sites and the first one the caller may not delete, or "".
+func (rt *Router) deniedOwnedSite(r *http.Request, appID string) (names []string, denied string, err error) {
+	ctx := r.Context()
+	if names, err = rt.ownedStaticSites(ctx, appID); err != nil {
+		return nil, "", err
+	}
+	for _, name := range names {
+		site, err := rt.lookupStaticSite(ctx, name)
+		if err != nil {
+			return nil, "", err
+		}
+		if site == nil {
+			continue
+		}
+		refs, err := rt.staticSiteOwnerRefs(ctx, *site)
+		if err != nil {
+			return nil, "", err
+		}
+		ref, err := rt.firstDeniedRef(r, AbilityWriteSensitive, append(refs, staticSiteRef(name), appRef(name)))
+		if err != nil {
+			return nil, "", fmt.Errorf("check access to static site %q: %w", name, err)
+		}
+		if ref != nil {
+			return names, name, nil
+		}
+	}
+	return names, "", nil
+}
+
+func deniedSiteMessage(site string) string {
+	return "you may not delete static site " + site + ", which goes with this app"
+}
+
+// siteDeniedWithServices is deniedOwnedSite for a delete of the services in going, which takes the
+// sites of appID only when it leaves the app without a member.
+func (rt *Router) siteDeniedWithServices(r *http.Request, appID string, going map[string]bool) (string, error) {
+	if appID == "" || rt.appGroups == nil {
+		return "", nil
+	}
+	members, err := rt.appGroups.ListServicesByApp(r.Context(), appID)
+	if err != nil {
+		return "", fmt.Errorf("list services of app group %q: %w", appID, err)
+	}
+	for _, m := range members {
+		if !going[m.Name] {
+			return "", nil
+		}
+	}
+	_, denied, err := rt.deniedOwnedSite(r, appID)
+	return denied, err
+}
+
+// siteDeniedWithApp is siteDeniedWithServices for a delete of svc alone, which takes the sites only
+// when svc has its app group's name.
+func (rt *Router) siteDeniedWithApp(r *http.Request, svc store.DesiredService) (string, error) {
+	if svc.AppID == "" || rt.appGroupName(r.Context(), svc.AppID) != svc.Name {
+		return "", nil
+	}
+	return rt.siteDeniedWithServices(r, svc.AppID, map[string]bool{svc.Name: true})
 }
 
 // removeSitesOfEmptyApp removes the static sites of a deleted app once no service is left in it. A

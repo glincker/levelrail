@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 
 	"github.com/glincker/levelrail/internal/spec"
@@ -41,9 +42,6 @@ func (rt *Router) staticSiteExists(ctx context.Context, name string) (bool, erro
 	return site != nil, err
 }
 
-// previewGroupName matches the app group of a preview, "<x>-pr-<n>".
-var previewGroupName = regexp.MustCompile(`^.+-pr-[0-9]+$`)
-
 // staticSiteGroups lists the live app groups a site belongs to: its recorded owner, or for a row with
 // none every group whose name can produce it ("a" and "a-b" for "a-b-c"; for a preview only its own).
 func (rt *Router) staticSiteGroups(ctx context.Context, site store.StaticSite) ([]store.App, error) {
@@ -54,15 +52,7 @@ func (rt *Router) staticSiteGroups(ctx context.Context, site store.StaticSite) (
 	if site.Owner != "" {
 		candidates = []string{site.Owner}
 	} else {
-		preview := previewShapedName.MatchString(site.Name)
-		for i := 1; i <= len(site.Name); i++ {
-			if i < len(site.Name) && site.Name[i] != '-' {
-				continue
-			}
-			if !preview || previewGroupName.MatchString(site.Name[:i]) {
-				candidates = append(candidates, site.Name[:i])
-			}
-		}
+		candidates = store.StaticSiteGroupNames(site.Name)
 	}
 	var out []store.App
 	for _, name := range candidates {
@@ -129,6 +119,117 @@ func (rt *Router) staticSiteOwnerRefs(ctx context.Context, site store.StaticSite
 	return refs, nil
 }
 
+// siteGroupRefs is what a caller must hold to join name when it is an app group with no service that
+// still holds static sites: joining it would hand those sites over. It is empty for any other name.
+func (rt *Router) siteGroupRefs(ctx context.Context, name string) ([]resourceRef, error) {
+	if rt.appGroups == nil || rt.staticSites == nil {
+		return nil, nil
+	}
+	app, err := rt.appGroups.GetAppByName(ctx, name)
+	if errors.Is(err, store.ErrAppNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("look up app group %q: %w", name, err)
+	}
+	members, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+	if err != nil {
+		return nil, fmt.Errorf("list services of app group %q: %w", name, err)
+	}
+	if len(members) > 0 {
+		return nil, nil
+	}
+	sites, err := rt.staticSites.ListStaticSites(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list static sites of app group %q: %w", name, err)
+	}
+	var refs []resourceRef
+	for _, site := range sites {
+		if site.Owner != app.ID {
+			if site.Owner != "" || !slices.Contains(store.StaticSiteGroupNames(site.Name), app.ID) {
+				continue
+			}
+			// A site named like a service belongs to that service.
+			if _, err := rt.apps.GetDesiredService(ctx, site.Name); err == nil {
+				continue
+			} else if !errors.Is(err, store.ErrServiceNotFound) {
+				return nil, fmt.Errorf("check app %q: %w", site.Name, err)
+			}
+		}
+		siteRefs, err := rt.staticSiteOwnerRefs(ctx, site)
+		if err != nil {
+			return nil, err
+		}
+		refs = append(refs, siteRefs...)
+	}
+	return refs, nil
+}
+
+type siteGroupCheckedKey struct{}
+
+// withSiteGroupChecked marks name as a static site group this caller may join.
+func withSiteGroupChecked(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, siteGroupCheckedKey{}, name)
+}
+
+// siteGroupTaken reports whether name is a group siteGroupRefs protects, unless ctx was marked for it.
+func (rt *Router) siteGroupTaken(ctx context.Context, name string) (bool, error) {
+	if checked, _ := ctx.Value(siteGroupCheckedKey{}).(string); checked == name {
+		return false, nil
+	}
+	refs, err := rt.siteGroupRefs(ctx, name)
+	return len(refs) > 0, err
+}
+
+// siteGroupContext is r's context, marked when the caller owns the static sites of group name, so
+// the owner can add a service to it while anyone else finds the name taken.
+func (rt *Router) siteGroupContext(r *http.Request, name string) (context.Context, error) {
+	ctx := r.Context()
+	refs, err := rt.siteGroupRefs(ctx, name)
+	if err != nil || len(refs) == 0 {
+		return ctx, err
+	}
+	denied, err := rt.firstDeniedRef(r, AbilityDeploy, refs)
+	if err != nil || denied != nil {
+		return ctx, err
+	}
+	return withSiteGroupChecked(ctx, name), nil
+}
+
+// staticSiteOwners resolves name, a published site with no app row, to the owners of the app group it
+// records. A site with no recorded owner gives none, which leaves it to instance members.
+func (rt *Router) staticSiteOwners(ctx context.Context, name string) ([]resourceOwnerRef, error) {
+	site, err := rt.lookupStaticSite(ctx, name)
+	if err != nil || site == nil || site.Owner == "" {
+		return nil, err
+	}
+	refs, err := rt.staticSiteOwnerRefs(ctx, *site)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]resourceOwnerRef, 0, len(refs))
+	for _, ref := range refs {
+		o := resourceOwnerRef{name: ref.id, policyResource: string(ref.kind) + ":" + ref.id}
+		if ref.kind == refKindProject {
+			owner, err := rt.ownerOfObject(ctx, "project", ref.id)
+			if errors.Is(err, store.ErrProjectNotFound) {
+				return nil, nil
+			}
+			if err != nil {
+				return nil, err
+			}
+			o.owner, o.name = &owner, name
+		} else if o.owner, err = rt.ownerForResource(ctx, resourcePrefixApp, ref.id); err != nil {
+			return nil, err
+		}
+		if o.owner == nil {
+			return nil, nil
+		}
+		out = append(out, o)
+	}
+	return out, nil
+}
+
 // staticSiteForeign is authorizeStaticSiteName for a deploy with no caller, which acts for appName:
 // the site must be recorded as that app's, or have it as its only possible group, with services.
 func (rt *Router) staticSiteForeign(ctx context.Context, appName, name string) (bool, error) {
@@ -186,7 +287,8 @@ func (rt *Router) clearStaleDeployHistory(ctx context.Context, name string) erro
 
 // checkNewServiceName is admitNewServiceName without the secret wipe, for hooks that run after values were written.
 func (rt *Router) checkNewServiceName(ctx context.Context, name string) error {
-	return rt.admitServiceNameWith(ctx, name, rt.appNameCheck)
+	// The deploy checked the group it joins with its own app name, see authorizeServiceNames.
+	return rt.admitServiceNameWith(withSiteGroupChecked(ctx, name), name, rt.appNameCheck)
 }
 
 func (rt *Router) admitServiceNameWith(ctx context.Context, name string, free func(context.Context, string) error) error {

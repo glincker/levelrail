@@ -268,6 +268,8 @@ func (rt *Router) ownerForResource(ctx context.Context, prefix, name string) (*s
 type resourceOwnerRef struct {
 	owner *store.ResourceOwner
 	name  string
+	// policyResource, when set, is one more resource whose explicit denies apply.
+	policyResource string
 }
 
 // withOtherMemberOwners adds the owners of other services sharing name's app
@@ -295,10 +297,16 @@ func (rt *Router) withOtherMemberOwners(ctx context.Context, prefix, name string
 }
 
 // ownersForResource resolves an app with no row of its own, a compose app,
-// through its member services: a caller must be allowed for every one. A nil
-// owner (unlisted members included) leaves the app to instance members only.
+// through its member services, and a static site through
+// the group it records: a caller must be allowed for every one. A nil owner
+// (unlisted members included) leaves the app to instance members only.
 func (rt *Router) ownersForResource(ctx context.Context, prefix, name string) ([]resourceOwnerRef, error) {
 	owner, err := rt.ownerForResource(ctx, prefix, name)
+	if err == nil && owner == nil && prefix == resourcePrefixStaticSite && rt.teamDB() != nil {
+		if owners, serr := rt.staticSiteOwners(ctx, name); serr != nil || len(owners) > 0 {
+			return owners, serr
+		}
+	}
 	if err != nil || prefix != resourcePrefixApp || rt.teamDB() == nil {
 		return []resourceOwnerRef{{owner: owner, name: name}}, err
 	}
@@ -309,6 +317,10 @@ func (rt *Router) ownersForResource(ctx context.Context, prefix, name string) ([
 	if err != nil {
 		if !errors.Is(err, store.ErrServiceNotFound) {
 			rt.logger.Warn("api: owners: list compose members failed", slog.String("name", name), slog.String("error", err.Error()))
+			return []resourceOwnerRef{{name: name}}, nil
+		}
+		if owners, err := rt.staticSiteOwners(ctx, name); err != nil || len(owners) > 0 {
+			return owners, err
 		}
 		return []resourceOwnerRef{{name: name}}, nil
 	}

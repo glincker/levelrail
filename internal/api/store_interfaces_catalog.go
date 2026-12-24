@@ -15,6 +15,7 @@ type AppGroupLister interface {
 	DeleteAppIfOrphaned(ctx context.Context, id string) (bool, error)
 	SaveApp(ctx context.Context, a store.App) error
 	GetAppByName(ctx context.Context, name string) (store.App, error)
+	ListApps(ctx context.Context) ([]store.App, error)
 }
 
 // AppComposeStore is the store surface POST /api/v1/apps/{name}/compose

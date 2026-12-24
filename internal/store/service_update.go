@@ -52,17 +52,34 @@ func (db *DB) moveServiceNode(ctx context.Context, name, nodeID string) error {
 
 // UpdateServiceProject reassigns svc to projectID, the only writer of
 // project_id (see SaveDesiredService). Empty is stored as SQL NULL because
-// the column is nullable, unlike node_id.
+// the column is nullable, unlike node_id. The app group follows its members in the same transaction.
 func (db *DB) UpdateServiceProject(ctx context.Context, name, projectID string) error {
-	if err := db.updateServiceRow(ctx, "update project", name, `
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var appID string
+	err = tx.QueryRowContext(ctx, `
 		UPDATE desired_services SET project_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, sql.NullString{String: projectID, Valid: projectID != ""}, name); err != nil {
-		return err
+		RETURNING COALESCE(app_id, '')
+	`, sql.NullString{String: projectID, Valid: projectID != ""}, name).Scan(&appID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrServiceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
+	}
+	if err := syncAppProject(ctx, tx, appID); err != nil {
+		return fmt.Errorf("store: update project for service %q: %w", name, err)
 	}
 	// Claims follow the app to its new team, so a later release is held for that team.
-	if _, err := db.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
+	if _, err := tx.ExecContext(ctx, `UPDATE service_domains SET team_id = (SELECT COALESCE(p.org_id, '`+DefaultTeamID+`')
 		FROM desired_services r LEFT JOIN projects p ON p.id = r.project_id WHERE r.name = ?) WHERE service_name = ?`, name, name); err != nil {
 		return fmt.Errorf("store: update project of %q: retag domains: %w", name, err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: update project for service %q: commit: %w", name, err)
 	}
 	return db.noteAppChange(ctx, name)
 }

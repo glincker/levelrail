@@ -392,6 +392,15 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		rt.internalError(w, "api: service names: list members", err)
 		return false
 	}
+	// Joining a group with no service left would take over the static sites it holds.
+	groupRefs, err := rt.siteGroupRefs(r.Context(), appName)
+	if err != nil {
+		rt.internalError(w, "api: service names: check static sites of the app", err)
+		return false
+	}
+	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusConflict, "an app named "+appName+" already exists"), groupRefs...) {
+		return false
+	}
 	member := map[string]bool{appName: true}
 	for _, p := range previous {
 		member[p.Name] = true

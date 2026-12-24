@@ -203,8 +203,17 @@ func (rt *Router) composeMembers(ctx context.Context, appID string) ([]store.Des
 	return members, nil
 }
 
-// stackNameTaken reports whether name is a compose app, whose name has no service row of its own.
+// stackNameTaken reports whether name is an app without a service row of its own: a compose app, or a
+// group that only holds static sites.
 func (rt *Router) stackNameTaken(ctx context.Context, name string) (bool, error) {
+	if taken, err := rt.composeStackExists(ctx, name); err != nil || taken {
+		return taken, err
+	}
+	return rt.siteGroupTaken(ctx, name)
+}
+
+// composeStackExists reports whether name is a compose app or a reserved deleted one.
+func (rt *Router) composeStackExists(ctx context.Context, name string) (bool, error) {
 	if rt.deletedNameReserved(ctx, name) {
 		return true, nil
 	}
@@ -243,7 +252,8 @@ func (rt *Router) appNameFree(ctx context.Context, name string) error {
 // deployNameFree is appNameFree for a name a running deploy writes: its history row may already
 // exist, and redeploying its own static site is not a conflict.
 func (rt *Router) deployNameFree(ctx context.Context, name string) error {
-	if err := rt.appNameCheck(ctx, name); err != nil {
+	// The deploy checked the group it joins with its own app name, see authorizeServiceNames.
+	if err := rt.appNameCheck(withSiteGroupChecked(ctx, name), name); err != nil {
 		return err
 	}
 	return rt.clearStaleSecretNamespace(ctx, name)

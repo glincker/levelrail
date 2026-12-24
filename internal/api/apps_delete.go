@@ -27,6 +27,16 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
+	// Checked for the requester; an approved replay has no caller of its own.
+	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && r.Context().Value(riskyApprovedKey{}) == nil {
+		if denied, derr := rt.siteDeniedWithApp(r, *svc); derr != nil {
+			rt.internalError(w, "api: delete app: check static sites failed", derr, slog.String("name", name))
+			return
+		} else if denied != "" {
+			writeError(w, http.StatusForbidden, deniedSiteMessage(denied))
+			return
+		}
+	}
 	// The approval hold goes first so an opted-in project parks the delete; an approved replay skips both.
 	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp) {
 		return

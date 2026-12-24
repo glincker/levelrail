@@ -955,6 +955,9 @@ func (rt *Router) claimFanoutName(ctx context.Context, appName, name string) err
 		return nil
 	}
 	foreign, err := rt.staticSiteForeign(ctx, appName, name)
+	if err == nil && !foreign && name != appName {
+		foreign, err = rt.siteGroupTaken(ctx, name)
+	}
 	if err == nil && !foreign {
 		err = rt.clearStaleDeployHistory(ctx, name)
 	}
