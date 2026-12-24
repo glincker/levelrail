@@ -99,6 +99,8 @@ export function createResources(op: Bind) {
       deployStepStream: op("handleDeployStepStream"),
       /** Deploy Timeline Stream Requires `read`. GET /api/v1/deployments/{id}/timeline/stream */
       deployTimelineStream: op("handleDeployTimelineStream"),
+      /** Before and after pictures (deploy_visual_compare.go): the stored thumbnails of two deploys, how much of the... Requires `read`. GET /api/v1/apps/{name}/deploys/visual-compare */
+      deployVisualCompare: op("handleDeployVisualCompare"),
       /** Deployments Stream Requires `read`. GET /api/v1/deployments/stream */
       deploymentsStream: op("handleDeploymentsStream"),
       /** Deployments Summary Requires `read`. GET /api/v1/deployments/summary */

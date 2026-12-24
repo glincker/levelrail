@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 602 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 604 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -648,6 +648,8 @@ description: The 602 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `preview.browser_cpu_millis` | `1000` | CPU cap for the headless browser container in thousandths of a core (1000 is one core), from 100 to 8000. A change applies to the next browser start. | int; value must be between 100 and 8000; seed `APP_PREVIEW_BROWSER_CPU_MILLIS` |
 | `preview.browser_memory_mb` | `512` | Memory cap in MB for the headless browser container, from 128 to 8192. A change applies to the next browser start. | int; value must be between 128 and 8192; seed `APP_PREVIEW_MEMORY_MB` |
+| `preview.compare_min_change_percent` | `1` | Percent of the picture that must differ before the deploy compare page says the page changed, from 0 to 100. Smaller differences, such as a clock or a counter, are reported as no visible change. | int; value must be between 0 and 100; seed `APP_PREVIEW_COMPARE_MIN_CHANGE_PERCENT` |
+| `preview.compare_tolerance` | `24` | When two deploy pictures are compared, a pixel counts as changed only if a color channel differs by more than this, from 0 to 255. Raise it if picture compression shows up as a change. | int; value must be between 0 and 255; seed `APP_PREVIEW_COMPARE_TOLERANCE` |
 | `preview.compose_max_cpu_millis` | `4000` | CPU limits of all services in one compose preview added together, from 100 to 256000 millicores (1000 is one core). | int; value must be between 100 and 256000; seed `APP_PREVIEW_COMPOSE_MAX_CPU_MILLIS` |
 | `preview.compose_max_memory_mib` | `4096` | Memory limits of all services in one compose preview added together, from 64 to 1048576 MiB. | int; value must be between 64 and 1048576; seed `APP_PREVIEW_COMPOSE_MAX_MEMORY_MIB` |
 | `preview.compose_max_services` | `10` | Most services one pull request preview of a compose app may start, from 1 to 100. A larger file fails the preview. | int; value must be between 1 and 100; seed `APP_PREVIEW_COMPOSE_MAX_SERVICES` |

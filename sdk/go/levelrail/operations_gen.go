@@ -885,6 +885,7 @@ var Operations = map[string]Operation{
 	"handleDeploySpec":                         {Method: "POST", Path: "/api/v1/apps/{name}/deploy-spec", HasBody: true, Stream: false},
 	"handleDeployStepStream":                   {Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/steps", HasBody: false, Stream: true},
 	"handleDeployTimelineStream":               {Method: "GET", Path: "/api/v1/deployments/{id}/timeline/stream", HasBody: false, Stream: true},
+	"handleDeployVisualCompare":                {Method: "GET", Path: "/api/v1/apps/{name}/deploys/visual-compare", HasBody: false, Stream: false},
 	"handleDeploymentsStream":                  {Method: "GET", Path: "/api/v1/deployments/stream", HasBody: false, Stream: true},
 	"handleDeploymentsSummary":                 {Method: "GET", Path: "/api/v1/deployments/summary", HasBody: false, Stream: false},
 	"handleDeploymentsTimeline":                {Method: "GET", Path: "/api/v1/deployments/timeline", HasBody: false, Stream: false},

@@ -1,0 +1,18 @@
+{
+  "title": "O que mudou na página",
+  "loading": "Carregando imagens",
+  "failed": "Não foi possível comparar as imagens.",
+  "retry": "Tentar novamente",
+  "changed": "A página mudou: {{percent}}%",
+  "unchanged": "Nenhuma mudança visível",
+  "before": "Antes",
+  "after": "Depois",
+  "view": "Modo de exibição",
+  "slider": "Controle deslizante",
+  "sideBySide": "Lado a lado",
+  "sliderAlt": "A página antes e depois deste deploy, separada por um divisor",
+  "divider": "Mover o divisor entre antes e depois",
+  "hint": "A comparação usa miniaturas, então encontra quebras de layout, não pixels isolados. As áreas marcadas são diferentes.",
+  "noPicture": "Pelo menos um destes deploys não tem imagem, então não há o que comparar.",
+  "notComparable": "Estas imagens mostram conteúdos ou caminhos diferentes, por isso não são comparadas."
+}

@@ -1246,6 +1246,8 @@ policy.image_trusted_signers
 policy.proven_restore_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
+preview.compare_min_change_percent
+preview.compare_tolerance
 preview.compose_max_cpu_millis
 preview.compose_max_memory_mib
 preview.compose_max_services

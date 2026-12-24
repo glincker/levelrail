@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-250 of 3251 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+251 of 3252 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 
@@ -10,6 +10,7 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 
 | Method | Path | Ability |
 | --- | --- | --- |
+| GET | `/api/v1/apps/{name}/deploys/visual-compare` | AbilityRead |
 | GET | `/api/v1/apps/{name}/previews/{number}/compare` | AbilityRead |
 | GET | `/api/v1/apps/{name}/previews/{number}/guest-links` | AbilityRoot |
 | POST | `/api/v1/apps/{name}/previews/{number}/guest-links` | AbilityRoot |
@@ -29,4 +30,3 @@ The count is matched by path literals in the CLI sources, so it can over-report 
 | GET | `/internal/diagnostic` | Public |
 | GET | `/oauth/authorize` | Public |
 | GET | `/public/status` | Public |
-| GET | `/public/status.atom` | Public |

@@ -893,6 +893,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleDeploySpec": Operation("POST", "/api/v1/apps/{name}/deploy-spec", True, False),
     "handleDeployStepStream": Operation("GET", "/api/v1/apps/{name}/deploys/{deployId}/steps", False, True),
     "handleDeployTimelineStream": Operation("GET", "/api/v1/deployments/{id}/timeline/stream", False, True),
+    "handleDeployVisualCompare": Operation("GET", "/api/v1/apps/{name}/deploys/visual-compare", False, False),
     "handleDeploymentsStream": Operation("GET", "/api/v1/deployments/stream", False, True),
     "handleDeploymentsSummary": Operation("GET", "/api/v1/deployments/summary", False, False),
     "handleDeploymentsTimeline": Operation("GET", "/api/v1/deployments/timeline", False, False),

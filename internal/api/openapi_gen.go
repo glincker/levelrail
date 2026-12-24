@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3251 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3252 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -292,6 +292,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/compare", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCompareDeploys", Description: "Deploy comparison (deploy_compare.go): a before/after diff between two attempts, or one attempt against the app's current live state when ?to is omitted. ?pending=true defaults from to the last successful deploy and drops env values, the diff shown before a deploy. AbilityRead, same sensitivity as the deploy-attempts list."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/from-cache", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployFromCache", Description: "Rebuilds the app from the local source cache without contacting the git host, so a deploy still works during a host outage."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/release-notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleReleaseNotes", Description: "Release notes (release_notes.go): the commits between two deploys, grouped by conventional-commit type, plus a markdown rendering."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/visual-compare", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeployVisualCompare", Description: "Before and after pictures (deploy_visual_compare.go): the stored thumbnails of two deploys, how much of the page differs and where."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetDeploy", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploys/{deployId}/build-report", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleNextBuildReport", Description: "Next.js route table and warnings parsed from one deploy attempt's stored build log."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/deploys/{deployId}/cancel", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCancelDeploy", Description: ""},

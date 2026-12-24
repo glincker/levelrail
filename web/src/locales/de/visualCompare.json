@@ -1,0 +1,18 @@
+{
+  "title": "Was sich auf der Seite geändert hat",
+  "loading": "Bilder werden geladen",
+  "failed": "Die Bilder konnten nicht verglichen werden.",
+  "retry": "Erneut versuchen",
+  "changed": "Seite geändert: {{percent}} %",
+  "unchanged": "Keine sichtbare Änderung",
+  "before": "Vorher",
+  "after": "Nachher",
+  "view": "Bildansicht",
+  "slider": "Schieberegler",
+  "sideBySide": "Nebeneinander",
+  "sliderAlt": "Die Seite vor und nach diesem Deploy, durch eine Trennlinie geteilt",
+  "divider": "Trennlinie zwischen vorher und nachher verschieben",
+  "hint": "Verglichen werden kleine Vorschaubilder. So fallen Layoutfehler auf, nicht einzelne Pixel. Markierte Bereiche unterscheiden sich.",
+  "noPicture": "Mindestens einer dieser Deploys hat kein Bild, daher gibt es nichts zu vergleichen.",
+  "notComparable": "Diese Bilder zeigen verschiedene Inhalte oder Pfade und werden daher nicht verglichen."
+}

@@ -18,6 +18,7 @@ export const NAMESPACES = [
   'gitRepos',
   'gitWriteback',
   'deploys',
+  'visualCompare',
   'settings',
   'settingsIac',
   'settingsEmail',

@@ -1027,6 +1027,7 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/candidate | AbilityDeploy | handleDiscardDeployCandidate |
 | POST | /api/v1/apps/{name}/candidate/promote | AbilityDeploy | handlePromoteDeployCandidate |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
+| GET | /api/v1/apps/{name}/deploys/visual-compare | AbilityRead | handleDeployVisualCompare |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 

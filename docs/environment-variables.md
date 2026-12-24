@@ -868,6 +868,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PLACEMENT_SCORE_MODE` | [`placement.score_mode`](/runtime-settings-deploys#placement) | `spread` |
 | `APP_PREVIEW_BROWSER_CPU_MILLIS` | [`preview.browser_cpu_millis`](/runtime-settings-deploys#preview) | `1000` |
 | `APP_PREVIEW_MEMORY_MB` | [`preview.browser_memory_mb`](/runtime-settings-deploys#preview) | `512` |
+| `APP_PREVIEW_COMPARE_MIN_CHANGE_PERCENT` | [`preview.compare_min_change_percent`](/runtime-settings-deploys#preview) | `1` |
+| `APP_PREVIEW_COMPARE_TOLERANCE` | [`preview.compare_tolerance`](/runtime-settings-deploys#preview) | `24` |
 | `APP_PREVIEW_COMPOSE_MAX_CPU_MILLIS` | [`preview.compose_max_cpu_millis`](/runtime-settings-deploys#preview) | `4000` |
 | `APP_PREVIEW_COMPOSE_MAX_MEMORY_MIB` | [`preview.compose_max_memory_mib`](/runtime-settings-deploys#preview) | `4096` |
 | `APP_PREVIEW_COMPOSE_MAX_SERVICES` | [`preview.compose_max_services`](/runtime-settings-deploys#preview) | `10` |

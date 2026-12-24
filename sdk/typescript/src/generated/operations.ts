@@ -283,6 +283,7 @@ export const operations = {
   handleCompareDeploys: ["GET","/api/v1/apps/{name}/deploys/compare",0,0],
   handleDeployFromCache: ["POST","/api/v1/apps/{name}/deploys/from-cache",1,0],
   handleReleaseNotes: ["GET","/api/v1/apps/{name}/deploys/release-notes",0,0],
+  handleDeployVisualCompare: ["GET","/api/v1/apps/{name}/deploys/visual-compare",0,0],
   handleGetDeploy: ["GET","/api/v1/apps/{name}/deploys/{deployId}",0,0],
   handleNextBuildReport: ["GET","/api/v1/apps/{name}/deploys/{deployId}/build-report",0,0],
   handleCancelDeploy: ["POST","/api/v1/apps/{name}/deploys/{deployId}/cancel",1,0],
