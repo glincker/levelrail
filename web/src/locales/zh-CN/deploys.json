@@ -1148,5 +1148,11 @@
     "longRunning": "运行时间过长",
     "showAll": "显示全部 {{count}} 项",
     "showLess": "收起"
+  },
+  "notifyTest": {
+    "send": "发送测试",
+    "sending": "正在发送",
+    "ok": "测试消息已发送",
+    "failed": "测试失败:{{message}}"
   }
 }

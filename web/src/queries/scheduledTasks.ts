@@ -116,6 +116,8 @@ export function useJobRun(appName: string, taskId: string, runId: string) {
   return useQuery({
     queryKey: scheduledTaskKeys.run(appName, taskId, runId),
     queryFn: () => fetchJobRun(appName, taskId, runId),
+    // Closed log dialogs pass no task id, so they must not request anything.
+    enabled: taskId !== '' && runId !== '',
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? POLL_2000_MS : false,
   })

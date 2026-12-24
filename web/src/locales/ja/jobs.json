@@ -68,7 +68,8 @@
     "starting": "開始中...",
     "started": "ジョブを開始しました。",
     "startedWithId": "ジョブを開始しました(実行{{id}})。",
-    "running": "実行中..."
+    "running": "実行中...",
+    "viewOutput": "出力を表示"
   },
   "toggle": {
     "label": "{{name}}を有効にする"

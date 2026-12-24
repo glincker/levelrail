@@ -1162,5 +1162,11 @@
     "longRunning": "Long running",
     "showAll": "Show all {{count}}",
     "showLess": "Show less"
+  },
+  "notifyTest": {
+    "send": "Send test",
+    "sending": "Sending",
+    "ok": "Test message sent",
+    "failed": "Test failed: {{message}}"
   }
 }

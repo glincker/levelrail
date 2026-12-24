@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import {
@@ -12,6 +12,8 @@ import { DeleteDeployNotifyTargetDialog } from './DeleteDeployNotifyTargetDialog
 import { useDeployNotifyTargets } from '../queries/deployNotify'
 import type { DeployNotifyTarget } from '../types/deployNotify'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const ChannelTestButton = lazy(() => import('./ChannelTestButton'))
 
 // Deploy-outcome notifications section for the app detail page (wave-2
 // roadmap item #5), wired against GET/POST/DELETE
@@ -110,10 +112,17 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
             getRowId={(target) => target.id}
             ariaLabel={t('tableLabels.deployNotifyTargets')}
             renderActions={(target) => (
-              <DeleteDeployNotifyTargetDialog
-                appName={appName}
-                target={target}
-              />
+              <span className="flex flex-wrap items-center justify-end gap-2">
+                {target.channel_id ? (
+                  <Suspense fallback={null}>
+                    <ChannelTestButton channelId={target.channel_id} />
+                  </Suspense>
+                ) : null}
+                <DeleteDeployNotifyTargetDialog
+                  appName={appName}
+                  target={target}
+                />
+              </span>
             )}
           />
         )}

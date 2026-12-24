@@ -68,7 +68,8 @@
     "starting": "启动中...",
     "started": "任务已启动。",
     "startedWithId": "任务已启动（运行 {{id}}）。",
-    "running": "运行中..."
+    "running": "运行中...",
+    "viewOutput": "查看输出"
   },
   "toggle": {
     "label": "启用 {{name}}"

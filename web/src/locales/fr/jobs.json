@@ -68,7 +68,8 @@
     "starting": "Démarrage...",
     "started": "Job démarré.",
     "startedWithId": "Job démarré (exécution {{id}}).",
-    "running": "En cours..."
+    "running": "En cours...",
+    "viewOutput": "Voir la sortie"
   },
   "toggle": {
     "label": "Activer {{name}}"

@@ -1109,5 +1109,11 @@
     "longRunning": "長時間実行中",
     "showAll": "{{count}} 件すべて表示",
     "showLess": "表示を減らす"
+  },
+  "notifyTest": {
+    "send": "テストを送信",
+    "sending": "送信中",
+    "ok": "テストメッセージを送信しました",
+    "failed": "テストに失敗しました: {{message}}"
   }
 }

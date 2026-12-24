@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 268 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 272 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -309,6 +309,15 @@ description: The 268 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `mcp.default_token_scope` | `read_only` | Scope given to a new API token or MCP client token created without explicit abilities: read_only (view only) or read_write (also change config). A token can still be created with explicit abilities. Existing tokens keep their scope. The environment variable only seeds the default. Weakening it asks for confirmation. | string; one of read_only, read_write; seed `APP_MCP_DEFAULT_TOKEN_SCOPE` |
+
+## networking
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `networking.export_allow_private` | `false` | Lets log, audit and metric exports and event hooks reach private and loopback addresses, for a collector on the same network. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` |
+| `networking.import_allow_loopback` | `false` | Lets a platform import read a source on a loopback address of this server. The import request must also ask for it. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_LOOPBACK` |
+| `networking.import_allow_private` | `false` | Lets a platform import read a source on a private address. The import request must also ask for it. Metadata and link-local addresses stay refused. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` |
+| `networking.notify_allow_private` | `false` | Lets notification channels and every other guarded outbound request that shares this switch, such as exports and model endpoints, reach private and loopback addresses. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` |
 
 ## nodes
 

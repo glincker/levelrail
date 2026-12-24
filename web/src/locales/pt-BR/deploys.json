@@ -1169,5 +1169,11 @@
     "longRunning": "Demorando",
     "showAll": "Mostrar todas as {{count}}",
     "showLess": "Mostrar menos"
+  },
+  "notifyTest": {
+    "send": "Enviar teste",
+    "sending": "Enviando",
+    "ok": "Mensagem de teste enviada",
+    "failed": "O teste falhou: {{message}}"
   }
 }

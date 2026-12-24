@@ -68,7 +68,8 @@
     "starting": "Wird gestartet...",
     "started": "Job gestartet.",
     "startedWithId": "Job gestartet (Ausführung {{id}}).",
-    "running": "Läuft..."
+    "running": "Läuft...",
+    "viewOutput": "Ausgabe ansehen"
   },
   "toggle": {
     "label": "{{name}} aktivieren"
