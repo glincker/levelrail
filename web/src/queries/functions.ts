@@ -93,6 +93,8 @@ export interface DeployFunctionInput {
   directory: string
   /** A prebuilt registry reference; when set, nothing is cloned or built. */
   image?: string
+  /** A built-in starter id; when set, no repository is needed. */
+  starter?: string
   port: number
   idleMinutes: number
   routeDomain?: string
@@ -123,6 +125,26 @@ export async function setFunctionRoute(
       await readErrorMessage(res, `set function route failed: ${res.status}`),
     )
   }
+}
+
+/** Stores a built-in starter as an upload of the function and returns its hash. */
+async function stageStarter(name: string, starter: string): Promise<string> {
+  const res = await fetch(
+    `/api/v1/functions/${encodeURIComponent(name)}/starter`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ starter }),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `prepare starter failed: ${res.status}`),
+    )
+  }
+  const body = (await res.json()) as { upload: { hash: string } }
+  return body.upload.hash
 }
 
 async function setSleepHold(name: string, idleMinutes: number): Promise<void> {
@@ -170,6 +192,16 @@ export async function deployFunction(
       ref: '',
       buildType: 'image',
       image: input.image,
+    })
+    return
+  }
+  if (input.starter) {
+    await triggerBuild(input.name, {
+      repoUrl: '',
+      ref: '',
+      uploadHash: await stageStarter(input.name, input.starter),
+      imageRepo: input.name,
+      buildType: 'railpack',
     })
     return
   }

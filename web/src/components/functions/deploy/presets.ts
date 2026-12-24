@@ -11,7 +11,7 @@ import {
   WebhookGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
-import type { IdleChoice } from './logic'
+import type { FunctionSource, IdleChoice } from './logic'
 
 export type PresetId =
   | 'go'
@@ -91,13 +91,22 @@ export function findPreset(id: string): Preset {
   return PRESETS.find((p) => p.id === id) ?? PRESETS[0]!
 }
 
+// Ideas need secrets before they are useful, so only plain starters deploy as is by default.
+const DEFAULT_SOURCE: Record<PresetKind, FunctionSource> = {
+  starter: 'starter',
+  idea: 'repo',
+  repo: 'repo',
+  image: 'image',
+}
+
 const KNOWN_IDLE: IdleChoice[] = ['5', '10', '60', '1440']
 
 /** What a preset sets before the user touches anything. */
 export function presetDefaults(preset: Preset, runtimePort?: number) {
   const asChoice = String(preset.idleMinutes) as IdleChoice
   return {
-    source: preset.kind === 'image' ? ('image' as const) : ('repo' as const),
+    source: DEFAULT_SOURCE[preset.kind],
+    starter: preset.runtime ? preset.id : undefined,
     name: preset.suggestedName,
     port: String(runtimePort ?? preset.port),
     idleChoice: KNOWN_IDLE.includes(asChoice) ? asChoice : ('custom' as const),

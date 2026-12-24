@@ -2949,6 +2949,7 @@ var Operations = map[string]Operation{
 	"handleStackUnpin":                         {Method: "DELETE", Path: "/api/v1/stacks/{name}/pin", HasBody: false, Stream: false},
 	"handleStageAppImport":                     {Method: "POST", Path: "/api/v1/migration/apps/sessions/{id}/stage", HasBody: true, Stream: false},
 	"handleStageDatabaseParams":                {Method: "PUT", Path: "/api/v1/databases/{name}/params", HasBody: true, Stream: false},
+	"handleStageFunctionStarter":               {Method: "POST", Path: "/api/v1/functions/{name}/starter", HasBody: true, Stream: false},
 	"handleStaleSecrets":                       {Method: "GET", Path: "/api/v1/secrets/stale", HasBody: false, Stream: false},
 	"handleStandaloneCandidates":               {Method: "GET", Path: "/api/v1/domains/standalone/candidates", HasBody: false, Stream: false},
 	"handleStartApp":                           {Method: "POST", Path: "/api/v1/apps/{name}/compose/services/{service}/start", HasBody: true, Stream: false},

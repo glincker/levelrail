@@ -63,6 +63,7 @@
     "back": "Voltar",
     "next": "Continuar",
     "submit": "Fazer deploy",
+    "now": "Implantar agora",
     "submitting": "Fazendo deploy",
     "stepLabel": "Etapa {{current}} de {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Onde está o código?",
       "headingImage": "Qual imagem de container?",
+      "choice": "Como implantar",
+      "choiceStarter": "Usar este modelo",
+      "choiceRepo": "Usar meu repositório",
+      "directBody": "Estes arquivos são compilados e implantados como estão, sem repositório git. Mude para o seu próprio repositório quando quiser alterar o código.",
+      "directEnv": "Até você definir as variáveis obrigatórias no ambiente da função, ela recusa as requisições.",
       "starterTitle": "Código inicial para começar",
       "starterBody": "Copie estes arquivos para um novo repositório e envie. Depois escolha esse repositório abaixo.",
       "utilityBody": "Um handler completo e testado. Copie os arquivos para um novo repositório e envie, depois escolha esse repositório abaixo.",

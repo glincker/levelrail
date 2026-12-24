@@ -11,6 +11,27 @@ waits through the cold start and is then answered, so API callers see one slower
 response instead of an error page. It runs on your own server next to your other
 apps, with the same logs, metrics, secrets, domains and rollbacks.
 
+## Deploy a starter without a repository
+
+The fastest way to a live function needs no git repository. In the dashboard open
+Functions, press Deploy function, pick Go, Node.js or Python and press **Deploy
+now**. From a terminal:
+
+```
+levelrail-cli functions deploy hello --starter node
+```
+
+`--starter` takes `node`, `python`, `go` or one of the ready-made starters, such
+as `url-shortener`. The control plane stores the starter's own files as an upload
+of the function and builds them with Railpack. A starter that needs variables is
+deployed too, and the command names the ones still to set. An app that is not a
+function is refused, so a starter cannot replace its code. To change the handler
+later, put the files in a repository and deploy with `--repo`.
+
+The API is `POST /api/v1/functions/{name}/starter` with `{"starter":"node"}` on an
+app that already sleeps with request hold. It returns `upload.hash`, which goes
+into `upload_hash` of `POST /api/v1/apps/{name}/builds`.
+
 ## From a handler to a live URL
 
 Start from a starter handler (Node, Python or Go, about ten lines each):
@@ -34,8 +55,10 @@ Deploy function button:
 1. **What to run.** Pick a starter (Go, Node.js, Python), an idea that prefills
    the runtime, sleep period and a suggested name (webhook receiver, scheduled
    job runner, form to email, URL shortener, chat bot), your own repository, or a
-   container image. Ideas show copyable starter code to push first.
-2. **Where the code is.** Choose from the repositories of your connected git
+   container image.
+2. **Where the code is.** Starters and ideas can be deployed as they are ("Use
+   this starter", the default for Go, Node.js and Python) or from your own
+   repository, with the code to copy. For a repository, choose from the repositories of your connected git
    providers (search, most recently updated first) or paste a URL, then pick a
    branch. The build is checked and the detected framework is shown. For an image,
    enter the reference with a tag.
@@ -303,6 +326,8 @@ levelrail-cli functions deploy links --repo <git url> \
   --env ADMIN_TOKEN=change-me
 levelrail-cli functions kv enable links
 ```
+
+To run one unchanged, skip the repository: `functions deploy links --starter url-shortener`.
 
 Set secrets such as `ADMIN_TOKEN` or `WEBHOOK_SECRET` in the function's
 Environment and secrets tab rather than `--env`, which stores them as plain

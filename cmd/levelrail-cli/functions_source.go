@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -17,6 +19,7 @@ import (
 
 type functionSourceFlags struct {
 	repo, ref, dir string
+	starter        string
 	wait           time.Duration
 }
 
@@ -28,18 +31,14 @@ func deployFunctionFromRepo(ctx context.Context, client *Client, name string, po
 		repo = detected.RepoURL
 	}
 	if repo == "" {
-		_, _ = fmt.Fprintln(stderr, "functions deploy needs --image, or --repo (a git URL, auto-detected from the origin remote of the current directory)")
+		_, _ = fmt.Fprintln(stderr, "functions deploy needs --starter, --image, or --repo (a git URL, auto-detected from the origin remote of the current directory)")
 		return exitUsage
 	}
 	ref := resolveRef(src.ref, detected.Ref)
 
 	if _, err := client.GetApp(ctx, name); err != nil {
-		env := map[string]string{"PORT": fmt.Sprint(port)}
-		for k, v := range envs {
-			env[k] = v
-		}
-		if _, err := client.CreateApp(ctx, appResource{Name: name, Image: pendingImageTag(name), Port: port, Env: env}); err != nil {
-			return reportError(stdout, stderr, jsonOut, fmt.Errorf("create function %q: %w", name, err))
+		if err := createPendingFunction(ctx, client, name, port, envs); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
 		}
 	}
 	req := buildTriggerRequest{
@@ -48,9 +47,60 @@ func deployFunctionFromRepo(ctx context.Context, client *Client, name string, po
 		ImageRepo: name,
 		Build:     buildTriggerRequestBuild{Type: spec.BuildRailpack, BaseDirectory: src.dir},
 	}
+	return buildFunction(ctx, client, name, idle, src, req, repo, of, stdout, stderr, jsonOut)
+}
+
+// deployFunctionFromStarter creates a new function from a starter built into the server, with no git repository.
+func deployFunctionFromStarter(ctx context.Context, client *Client, name string, port int, idle time.Duration, envs map[string]string, src functionSourceFlags, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
+	_, err := client.GetApp(ctx, name)
+	var apiErr *apiclient.APIError
+	switch {
+	case errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound:
+		if err := createPendingFunction(ctx, client, name, port, envs); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if _, err := client.SetAppSleepHold(ctx, name, int(idle.Minutes()), true); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("function %q was created but sleep could not be set: %w", name, err))
+		}
+	case err != nil:
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get function %q: %w", name, err))
+	default:
+		// The server refuses an app that is not a function, so its code cannot be replaced by a starter.
+		_, _ = fmt.Fprintf(stderr, "using existing function %q (--port and --env were not changed)\n", name)
+	}
+	staged, err := client.StageFunctionStarter(ctx, name, src.starter)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stage starter %q for %q: %w", src.starter, name, err))
+	}
+	for _, key := range staged.RequiredEnv {
+		if _, ok := envs[key]; !ok {
+			_, _ = fmt.Fprintf(stderr, "note: this starter needs %s, set it in the function's environment\n", key)
+		}
+	}
+	req := buildTriggerRequest{
+		UploadHash: staged.Upload.Hash,
+		ImageRepo:  name,
+		Build:      buildTriggerRequestBuild{Type: spec.BuildRailpack},
+	}
+	return buildFunction(ctx, client, name, idle, src, req, "the "+src.starter+" starter", of, stdout, stderr, jsonOut)
+}
+
+func createPendingFunction(ctx context.Context, client *Client, name string, port int, envs map[string]string) error {
+	env := map[string]string{"PORT": fmt.Sprint(port)}
+	for k, v := range envs {
+		env[k] = v
+	}
+	if _, err := client.CreateApp(ctx, appResource{Name: name, Image: pendingImageTag(name), Port: port, Env: env}); err != nil {
+		return fmt.Errorf("create function %q: %w", name, err)
+	}
+	return nil
+}
+
+// buildFunction triggers req, waits for it, turns on sleep with request hold and prints the result.
+func buildFunction(ctx context.Context, client *Client, name string, idle time.Duration, src functionSourceFlags, req buildTriggerRequest, origin string, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {
 	attempt, err := client.TriggerBuild(ctx, name, req)
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("build function %q from %s: %w", name, repo, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("build function %q from %s: %w", name, origin, err))
 	}
 	if src.wait > 0 {
 		res, err := client.WaitForDeploy(ctx, name, attempt.ID, apiclient.WaitOptions{Interval: 2 * time.Second, Window: src.wait})
@@ -73,7 +123,11 @@ func deployFunctionFromRepo(ctx context.Context, client *Client, name string, po
 	}
 	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: publicURL(ctx, client, app)}
 	return writeScheduledTaskResult(stdout, stderr, of, row, func() {
-		_, _ = fmt.Fprintf(stdout, "function %q built from %s and live, sleeps after %dm idle\n", name, repo, row.IdleMinutes)
+		state := "and live"
+		if src.wait <= 0 {
+			state = "(build started)"
+		}
+		_, _ = fmt.Fprintf(stdout, "function %q built from %s %s, sleeps after %dm idle\n", name, origin, state, row.IdleMinutes)
 		if row.URL != "" {
 			_, _ = fmt.Fprintf(stdout, "url: %s\n", row.URL)
 		}

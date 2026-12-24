@@ -2957,6 +2957,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleStackUnpin": Operation("DELETE", "/api/v1/stacks/{name}/pin", False, False),
     "handleStageAppImport": Operation("POST", "/api/v1/migration/apps/sessions/{id}/stage", True, False),
     "handleStageDatabaseParams": Operation("PUT", "/api/v1/databases/{name}/params", True, False),
+    "handleStageFunctionStarter": Operation("POST", "/api/v1/functions/{name}/starter", True, False),
     "handleStaleSecrets": Operation("GET", "/api/v1/secrets/stale", False, False),
     "handleStandaloneCandidates": Operation("GET", "/api/v1/domains/standalone/candidates", False, False),
     "handleStartApp": Operation("POST", "/api/v1/apps/{name}/compose/services/{service}/start", True, False),

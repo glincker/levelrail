@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3221 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3222 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2024,6 +2024,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/functions/{name}/route", Ability: "AbilityDeploy", Group: "Other", Handler: "handleSetFunctionRoute", Description: ""},
 	{Method: "GET", Path: "/api/v1/functions/{name}/settings", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFunctionSettings", Description: "Function controls: request timeout and concurrency limit, deploy versions, and rollback or pin through the app rollback."},
 	{Method: "PUT", Path: "/api/v1/functions/{name}/settings", Ability: "AbilityDeploy", Group: "Other", Handler: "handlePutFunctionSettings", Description: ""},
+	{Method: "POST", Path: "/api/v1/functions/{name}/starter", Ability: "AbilityDeploy", Group: "Other", Handler: "handleStageFunctionStarter", Description: "Function starter: store a built-in starter as an upload of the function, so it deploys without a git repository."},
 	{Method: "GET", Path: "/api/v1/functions/{name}/triggers", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFunctionTriggers", Description: "Function triggers: signed webhook per function, async invocation queue with retries, dead-letter list and retry."},
 	{Method: "DELETE", Path: "/api/v1/functions/{name}/triggers/webhook", Ability: "AbilityDeploy", Group: "Other", Handler: "handleDeleteFunctionWebhook", Description: ""},
 	{Method: "PUT", Path: "/api/v1/functions/{name}/triggers/webhook", Ability: "AbilityDeploy", Group: "Other", Handler: "handlePutFunctionWebhook", Description: ""},

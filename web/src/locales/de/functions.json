@@ -63,6 +63,7 @@
     "back": "Zurück",
     "next": "Weiter",
     "submit": "Deployen",
+    "now": "Jetzt bereitstellen",
     "submitting": "Wird deployt",
     "stepLabel": "Schritt {{current}} von {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Wo liegt der Code?",
       "headingImage": "Welches Container-Image?",
+      "choice": "Art der Bereitstellung",
+      "choiceStarter": "Diesen Starter verwenden",
+      "choiceRepo": "Mein Repository verwenden",
+      "directBody": "Diese Dateien werden unverändert gebaut und bereitgestellt, ganz ohne Git-Repository. Wechseln Sie zu Ihrem eigenen Repository, wenn Sie den Code ändern möchten.",
+      "directEnv": "Bis Sie die erforderlichen Variablen in der Umgebung der Funktion setzen, weist sie Anfragen ab.",
       "starterTitle": "Starter-Code für den Anfang",
       "starterBody": "Kopieren Sie diese Dateien in ein neues Repository und pushen Sie es. Wählen Sie dieses Repository dann unten aus.",
       "utilityBody": "Ein vollständiger, getesteter Handler. Kopieren Sie die Dateien in ein neues Repository und pushen Sie es, wählen Sie dieses Repository dann unten aus.",

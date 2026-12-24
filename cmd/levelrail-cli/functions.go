@@ -20,6 +20,7 @@ const functionsUsage = `Usage:
   %[1]s functions init <starter> [dir]            write a tested utility: url-shortener, webhook-receiver, form-to-email, scheduled-job-runner, chat-bot
   %[1]s functions kv enable|list|get|put|delete <name> ...   the function's key-value store
   %[1]s functions deploy <name> --repo <repo URL> [--ref main] [--dir sub/dir] [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
+  %[1]s functions deploy <name> --starter <node|python|go|starter>   deploy a built-in starter, no git repository needed
   %[1]s functions deploy <name> --image <ref> [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
   %[1]s functions deploy <name> ... --domain example.com --path /hello   also serve it at example.com/hello
   %[1]s functions list [--window 1h|24h|7d]       state, calls and p95 duration
@@ -100,6 +101,7 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 	replay := fs.String("replay", "", "id of a recorded call with stored input to repeat (invoke)")
 	insecure := fs.Bool("insecure", false, "skip TLS verification, for a local self-signed certificate (invoke)")
 	repo := fs.String("repo", "", "repository URL of the handler, built with Railpack (deploy)")
+	starter := fs.String("starter", "", "built-in starter to deploy without a git repository: node, python, go or a starter id (deploy)")
 	ref := fs.String("ref", "", "branch, tag or commit to build, default the current branch (deploy)")
 	dir := fs.String("dir", "", "directory inside the repo that holds the handler (deploy)")
 	wait := fs.Duration("wait", 10*time.Minute, "wait this long for the build to go live, 0 to return at once (deploy)")
@@ -160,13 +162,20 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if *routeDomain != "" && (*path == "/" || *path == "") {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--domain needs --path below /, for example --path /hello"))
 		}
+		if *starter != "" && (*image != "" || *repo != "" || *ref != "" || *dir != "") {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--starter cannot be combined with --image, --repo, --ref or --dir"))
+		}
 		if code := preflightFunctionDeploy(ctx, client, *idle, stdout, stderr, jsonOut); code != exitOK {
 			return code
 		}
 		var code int
-		if *image == "" {
-			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, wait: *wait}, of, stdout, stderr, jsonOut)
-		} else {
+		src := functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, starter: *starter, wait: *wait}
+		switch {
+		case *starter != "":
+			code = deployFunctionFromStarter(ctx, client, name, *port, *idle, envs, src, of, stdout, stderr, jsonOut)
+		case *image == "":
+			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, src, of, stdout, stderr, jsonOut)
+		default:
 			code = deployFunction(ctx, client, name, *image, *port, *idle, envs, of, stdout, stderr, jsonOut)
 		}
 		if code != exitOK || *routeDomain == "" {

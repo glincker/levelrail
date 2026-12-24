@@ -1743,6 +1743,7 @@ export const operations = {
   handleDeleteFunctionRoute: ["DELETE","/api/v1/functions/{name}/route",0,0],
   handleGetFunctionSettings: ["GET","/api/v1/functions/{name}/settings",0,0],
   handlePutFunctionSettings: ["PUT","/api/v1/functions/{name}/settings",1,0],
+  handleStageFunctionStarter: ["POST","/api/v1/functions/{name}/starter",1,0],
   handleGetFunctionTriggers: ["GET","/api/v1/functions/{name}/triggers",0,0],
   handlePutFunctionWebhook: ["PUT","/api/v1/functions/{name}/triggers/webhook",1,0],
   handleDeleteFunctionWebhook: ["DELETE","/api/v1/functions/{name}/triggers/webhook",0,0],

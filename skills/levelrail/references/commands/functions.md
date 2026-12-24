@@ -12,6 +12,7 @@ Usage:
   levelrail-cli functions init <starter> [dir]            write a tested utility: url-shortener, webhook-receiver, form-to-email, scheduled-job-runner, chat-bot
   levelrail-cli functions kv enable|list|get|put|delete <name> ...   the function's key-value store
   levelrail-cli functions deploy <name> --repo <repo URL> [--ref main] [--dir sub/dir] [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
+  levelrail-cli functions deploy <name> --starter <node|python|go|starter>   deploy a built-in starter, no git repository needed
   levelrail-cli functions deploy <name> --image <ref> [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
   levelrail-cli functions deploy <name> ... --domain example.com --path /hello   also serve it at example.com/hello
   levelrail-cli functions list [--window 1h|24h|7d]       state, calls and p95 duration
@@ -63,6 +64,7 @@ Usage:
   levelrail-cli functions init <starter> [dir]            write a tested utility: url-shortener, webhook-receiver, form-to-email, scheduled-job-runner, chat-bot
   levelrail-cli functions kv enable|list|get|put|delete <name> ...   the function's key-value store
   levelrail-cli functions deploy <name> --repo <repo URL> [--ref main] [--dir sub/dir] [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
+  levelrail-cli functions deploy <name> --starter <node|python|go|starter>   deploy a built-in starter, no git repository needed
   levelrail-cli functions deploy <name> --image <ref> [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
   levelrail-cli functions deploy <name> ... --domain example.com --path /hello   also serve it at example.com/hello
   levelrail-cli functions list [--window 1h|24h|7d]       state, calls and p95 duration

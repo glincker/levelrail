@@ -63,6 +63,7 @@
     "back": "Back",
     "next": "Continue",
     "submit": "Deploy",
+    "now": "Deploy now",
     "submitting": "Deploying",
     "stepLabel": "Step {{current}} of {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Where is the code?",
       "headingImage": "Which container image?",
+      "choice": "How to deploy",
+      "choiceStarter": "Use this starter",
+      "choiceRepo": "Use my repository",
+      "directBody": "These files are built and deployed as they are, no git repository needed. Switch to your own repository when you want to change the code.",
+      "directEnv": "Until you set the required variables in the function's environment, it turns requests away.",
       "starterTitle": "Starter code to begin with",
       "starterBody": "Copy these files into a new repository and push it. Then pick that repository below.",
       "utilityBody": "A complete, tested handler. Copy the files into a new repository and push it, then pick that repository below.",

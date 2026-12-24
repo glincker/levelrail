@@ -3452,6 +3452,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/fixes/standing | AbilityRoot | handleSetFixStanding |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
+| POST | /api/v1/functions/{name}/starter | AbilityDeploy | handleStageFunctionStarter |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

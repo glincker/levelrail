@@ -63,6 +63,7 @@
     "back": "Atrás",
     "next": "Continuar",
     "submit": "Desplegar",
+    "now": "Desplegar ahora",
     "submitting": "Desplegando",
     "stepLabel": "Paso {{current}} de {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "¿Dónde está el código?",
       "headingImage": "¿Qué imagen de contenedor?",
+      "choice": "Cómo desplegar",
+      "choiceStarter": "Usar esta plantilla",
+      "choiceRepo": "Usar mi repositorio",
+      "directBody": "Estos archivos se compilan y despliegan tal cual, sin repositorio git. Cambia a tu propio repositorio cuando quieras modificar el código.",
+      "directEnv": "Hasta que definas las variables obligatorias en el entorno de la función, rechazará las solicitudes.",
       "starterTitle": "Código inicial para empezar",
       "starterBody": "Copia estos archivos en un repositorio nuevo y súbelo. Luego elige ese repositorio abajo.",
       "utilityBody": "Un handler completo y probado. Copia los archivos en un repositorio nuevo y súbelo, y luego elige ese repositorio abajo.",

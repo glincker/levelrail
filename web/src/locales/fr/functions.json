@@ -63,6 +63,7 @@
     "back": "Retour",
     "next": "Continuer",
     "submit": "Déployer",
+    "now": "Déployer maintenant",
     "submitting": "Déploiement",
     "stepLabel": "Étape {{current}} sur {{total}}",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "Où se trouve le code ?",
       "headingImage": "Quelle image de conteneur ?",
+      "choice": "Mode de déploiement",
+      "choiceStarter": "Utiliser ce modèle",
+      "choiceRepo": "Utiliser mon dépôt",
+      "directBody": "Ces fichiers sont compilés et déployés tels quels, sans dépôt git. Passez à votre propre dépôt quand vous voulez modifier le code.",
+      "directEnv": "Tant que les variables requises ne sont pas définies dans l'environnement de la fonction, elle refuse les requêtes.",
       "starterTitle": "Code de démarrage pour commencer",
       "starterBody": "Copiez ces fichiers dans un nouveau dépôt et poussez-le. Choisissez ensuite ce dépôt ci-dessous.",
       "utilityBody": "Un handler complet et testé. Copiez les fichiers dans un nouveau dépôt et poussez-le, puis choisissez ce dépôt ci-dessous.",

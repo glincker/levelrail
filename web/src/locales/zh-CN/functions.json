@@ -63,6 +63,7 @@
     "back": "返回",
     "next": "继续",
     "submit": "部署",
+    "now": "立即部署",
     "submitting": "部署中",
     "stepLabel": "第 {{current}} 步，共 {{total}} 步",
     "steps": {
@@ -123,6 +124,11 @@
     "source": {
       "headingRepo": "代码在哪里？",
       "headingImage": "使用哪个容器镜像？",
+      "choice": "部署方式",
+      "choiceStarter": "使用此入门代码",
+      "choiceRepo": "使用我的仓库",
+      "directBody": "这些文件会按原样构建和部署，无需 Git 仓库。想修改代码时，请切换到您自己的仓库。",
+      "directEnv": "在函数环境中设置必需的变量之前，它会拒绝请求。",
       "starterTitle": "用作起点的示例代码",
       "starterBody": "把这些文件复制到新仓库并推送。然后在下方选择该仓库。",
       "utilityBody": "完整且经过测试的处理程序。把这些文件复制到新仓库并推送，然后在下方选择该仓库。",

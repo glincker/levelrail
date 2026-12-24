@@ -8,6 +8,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/functions", rt.requireAbility(AbilityRead, rt.handleListFunctions))
 	mux.HandleFunc("GET /api/v1/functions/runtimes", rt.requireAbility(AbilityRead, rt.handleFunctionRuntimes))
 	mux.HandleFunc("GET /api/v1/functions/starters", rt.requireAbility(AbilityRead, rt.handleFunctionStarters))
+	// Function starter: store a built-in starter as an upload of the function, so it deploys without a git repository.
+	mux.HandleFunc("POST /api/v1/functions/{name}/starter", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleStageFunctionStarter))
 	// Function controls: request timeout and concurrency limit, deploy versions, and rollback or pin through the app rollback.
 	mux.HandleFunc("GET /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetFunctionSettings))
 	mux.HandleFunc("PUT /api/v1/functions/{name}/settings", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutFunctionSettings))
