@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/distribution/reference"
 	"github.com/docker/docker/api/types/events"
 	"github.com/docker/docker/api/types/filters"
 )
@@ -154,13 +153,4 @@ func lifecycleFrom(msg events.Message) (LifecycleEvent, bool) {
 		return LifecycleEvent{}, false
 	}
 	return ev, true
-}
-
-// RegistryHost returns the registry domain a reference pulls from.
-func RegistryHost(ref string) string {
-	named, err := reference.ParseNormalizedNamed(ref)
-	if err != nil {
-		return ""
-	}
-	return reference.Domain(named)
 }

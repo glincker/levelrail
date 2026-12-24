@@ -68,7 +68,10 @@
     "useSettings": "Add the {{provider}} credentials in settings, or copy the records instead.",
     "replace": "Replace token",
     "replaceTitle": "Replace the Cloudflare token?",
-    "replaceWarning": "This replaces the stored token. Domains on the old account stop being managed."
+    "replaceWarning": "This replaces the stored token. Domains on the old account stop being managed.",
+    "addAccount": "Add another account",
+    "addNote": "Adds a Cloudflare account. Nothing is replaced.",
+    "storedFirst": "The stored DNS token is still used first for DNS records."
   },
   "review": {
     "host": "Mail host",
@@ -177,6 +180,8 @@
     "slow": "Done. DNS is still updating.",
     "exists": "The record is already there. Waiting for DNS.",
     "noProvider": "No connected account can write records for this zone.",
-    "changed": "The plan changed since you reviewed it. Review it again."
+    "changed": "The plan changed since you reviewed it. Review it again.",
+    "refused": "Not published: {{reason}}",
+    "exposes": "Publishes {{target}} to the public internet."
   }
 }

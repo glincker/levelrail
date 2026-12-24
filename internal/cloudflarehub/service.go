@@ -87,6 +87,12 @@ type Service struct {
 	inspector *Inspector
 	notFound  error
 	zonesTTL  func(context.Context) time.Duration
+	// zonesRetry spaces out listings for unknown domains and failing accounts.
+	zonesRetry func(context.Context) time.Duration
+	// listing lets one lookup list zones at a time; missAt and zoneFails are guarded by mu.
+	listing   chan struct{}
+	missAt    time.Time
+	zoneFails map[string]zoneFailure
 }
 
 // WithSecretNotFound sets the store's missing value error, so a rotation can tell an
@@ -101,7 +107,7 @@ func New(s Store, sec Secrets, in *Inspector) *Service {
 	if in == nil {
 		in = NewInspector()
 	}
-	return &Service{store: s, secrets: sec, inspector: in}
+	return &Service{store: s, secrets: sec, inspector: in, listing: make(chan struct{}, 1), zoneFails: map[string]zoneFailure{}}
 }
 
 // Connect validates the token and stores it, refusing a narrower replacement.
@@ -129,6 +135,14 @@ func rights(c Check) []string {
 
 // ConnectWith is Connect with the choice to let a narrower token replace the stored one.
 func (s *Service) ConnectWith(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
+	st, err := s.connectPrimary(ctx, raw, allowNarrower)
+	if err == nil {
+		s.listNewAccounts(ctx)
+	}
+	return st, err
+}
+
+func (s *Service) connectPrimary(ctx context.Context, raw string, allowNarrower bool) (Status, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st, rotated, err := s.connectLocked(ctx, store.CloudflarePrimaryAccountID, "", raw, allowNarrower)
@@ -208,8 +222,12 @@ func (s *Service) connectLocked(ctx context.Context, id, name, raw string, allow
 // slow check of an old token never records over a newer token's check.
 func (s *Service) Recheck(ctx context.Context) (Status, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.recheckLocked(ctx)
+	st, err := s.recheckLocked(ctx)
+	s.mu.Unlock()
+	if err == nil {
+		s.listNewAccounts(ctx)
+	}
+	return st, err
 }
 
 func (s *Service) recheckLocked(ctx context.Context) (Status, error) {
@@ -256,6 +274,8 @@ func (s *Service) record(ctx context.Context, id, name string, chk Check) error 
 	if err := s.store.SaveCloudflareAccount(ctx, store.CloudflareAccount{ID: id, Name: name, CloudflareHub: h}); err != nil {
 		return err
 	}
+	// A new token deserves a new try.
+	delete(s.zoneFails, id)
 	if err := s.store.SetSecretExpiry(ctx, SecretService, key, chk.ExpiresAt); err != nil {
 		return fmt.Errorf("cloudflarehub: set token expiry: %w", err)
 	}

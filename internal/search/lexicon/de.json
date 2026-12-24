@@ -25,14 +25,17 @@
     "und",
     "oder",
     "bitte",
-    "ich"
+    "ich",
+    "neu",
+    "erneut"
   ],
   "phrases": {
     "neu starten": "restart",
     "nicht erreichbar": "down",
     "funktioniert nicht": "failing",
     "läuft nicht": "failing",
-    "letzte woche": "last-week"
+    "letzte woche": "last-week",
+    "starte neu": "restart"
   },
   "verbs": {
     "deployen": "deploy",
@@ -46,7 +49,6 @@
     "stoppen": "stop",
     "anhalten": "stop",
     "zurückrollen": "rollback",
-    "zurücksetzen": "rollback",
     "hinzufügen": "add",
     "füge": "add",
     "lösche": "remove",
@@ -55,8 +57,6 @@
     "entferne": "remove",
     "erstelle": "create",
     "erstellen": "create",
-    "neu": "create",
-    "neue": "create",
     "sichern": "backup",
     "sicherung": "backup",
     "protokolle": "logs",
@@ -65,7 +65,10 @@
     "öffne": "show",
     "warum": "diagnose",
     "wieso": "diagnose",
-    "weshalb": "diagnose"
+    "weshalb": "diagnose",
+    "deploye": "deploy",
+    "sichere": "backup",
+    "anzeigen": "show"
   },
   "states": {
     "kaputt": "failing",
@@ -87,7 +90,9 @@
     "datenbanken": "database",
     "knoten": "node",
     "domäne": "domain",
-    "domänen": "domain"
+    "domänen": "domain",
+    "projekt": "project",
+    "zertifikat": "certificate"
   },
   "plurals": [
     "datenbanken"

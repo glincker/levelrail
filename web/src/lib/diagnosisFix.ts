@@ -9,8 +9,8 @@ export class StaleFixError extends Error {
 }
 
 // Applies a fix's changes to a fresh copy of the app, refusing when the
-// current value differs from the one the diagnosis saw. Only the four
-// field kinds the server emits are supported.
+// current value differs from the one the diagnosis saw. Only the field
+// kinds the server emits are supported.
 export function patchApp(
   app: AppDetail,
   changes: DiagnosisChange[],
@@ -52,6 +52,17 @@ function applyChange(app: AppDetail, change: DiagnosisChange, to: string) {
     probe.path = to
     return
   }
+  if (field === 'command') {
+    if (to.trim() === '') {
+      throw new Error('A start command is required.')
+    }
+    if (app.command?.length) {
+      throw new StaleFixError('a start command is already set')
+    }
+    // Shell form so the user's own quoting and arguments work as typed.
+    app.command = ['sh', '-c', to]
+    return
+  }
   if (field.startsWith('env.')) {
     const key = field.slice('env.'.length)
     if ((app.env?.[key] ?? '') !== from) {
@@ -61,6 +72,49 @@ function applyChange(app: AppDetail, change: DiagnosisChange, to: string) {
     return
   }
   throw new Error(`Unsupported fix field ${field}.`)
+}
+
+const CONNECTION_PREFIX = 'connection.'
+
+// The env var a "connect a database" fix injects, undefined for other fixes.
+export function connectionEnvVar(changes: DiagnosisChange[]) {
+  return changes
+    .find((c) => c.field.startsWith(CONNECTION_PREFIX))
+    ?.field.slice(CONNECTION_PREFIX.length)
+}
+
+export type EnvBinding =
+  | { kind: 'none' }
+  | { kind: 'database'; value: string }
+  | { kind: 'secret' }
+  // The server masks this value, so a change to it cannot be noticed here.
+  | { kind: 'hidden' }
+  | { kind: 'value'; value: string; raw: string }
+
+// What the app has under envVar today, so a connect shows what it replaces.
+export function envBinding(app: AppDetail, envVar: string): EnvBinding {
+  const linked =
+    app.database_env?.[envVar]?.database ??
+    (app.database_attachment?.env_var === envVar
+      ? app.database_attachment.database_name
+      : undefined)
+  if (linked) return { kind: 'database', value: linked }
+  if (app.env_meta?.[envVar]?.value_redacted) return { kind: 'hidden' }
+  const raw = app.env?.[envVar]
+  if (raw) return { kind: 'value', value: maskedValue(raw), raw }
+  if (app.secret_env?.includes(envVar)) return { kind: 'secret' }
+  return { kind: 'none' }
+}
+
+// Only the scheme and host of a URL: a path can carry a token too.
+function maskedValue(value: string): string {
+  try {
+    const u = new URL(value)
+    if (u.host) return `${u.protocol}//${u.host}`
+  } catch {
+    // Not a URL, so nothing of it is safe to show.
+  }
+  return '***'
 }
 
 function toInt(value: string, field: string): number {

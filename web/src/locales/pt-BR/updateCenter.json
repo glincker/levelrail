@@ -80,5 +80,33 @@
   "to": {
     "newerImage": "imagem mais nova",
     "inPreview": "escolher na prévia"
+  },
+  "bulk": {
+    "button": "Aplicar tudo de baixo risco ({{total}})",
+    "title": "Aplicar atualizações de baixo risco",
+    "subtitle": "As atualizações são executadas uma por vez. Bancos de dados reiniciam e apps são reimplantados.",
+    "restartsDatabase": "Reinicia o banco de dados",
+    "redeploysApp": "Reimplanta o app",
+    "skipped": "Não incluídas",
+    "checking": "Verificando o plano",
+    "confirm": "Aplicar ({{total}})",
+    "stop": "Parar depois desta",
+    "close": "Fechar",
+    "changed": "Mudou desde que este plano foi exibido.",
+    "status": {
+      "waiting": "Aguardando",
+      "running": "Atualizando",
+      "done": "Atualizado",
+      "failed": "Falhou",
+      "skipped": "Não aplicada",
+      "pending": "Ainda em execução",
+      "unknown": "Iniciada, resultado desconhecido",
+      "notAttempted": "Não tentada"
+    }
+  },
+  "agent": {
+    "title": "Atualizar o agente em {{name}}?",
+    "body": "{{current}} -> {{target}}. Ignora a janela de manutenção e qualquer retenção. O agente reinicia e volta à versão anterior se a atualização falhar.",
+    "queued": "Na fila. O nó atualiza na próxima verificação."
   }
 }

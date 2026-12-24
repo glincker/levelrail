@@ -125,5 +125,22 @@
     "refused": "自動適用を拒否",
     "stopped": "自動適用を停止",
     "label": "自動で適用: {{title}}"
+  },
+  "connect": {
+    "open": "データベースを接続",
+    "database": "データベース",
+    "choose": "データベースを選択",
+    "loading": "読み込み中...",
+    "none": "接続できるマネージドデータベースがまだありません。先に作成してください。",
+    "adds": "{{envVar}} を追加します。",
+    "replacesValue": "{{envVar}} を置き換えます。現在の値は {{value}} です。",
+    "replacesDatabase": "{{envVar}} を置き換えます。現在は {{value}} に接続されています。",
+    "replacesSecret": "{{envVar}} として保存されたシークレットを置き換えます。",
+    "replacesHidden": "{{envVar}} を置き換えます。現在の値は非表示のため、その間に変更されても検出されません。",
+    "redeploy": "接続後に再デプロイ",
+    "confirm": "接続",
+    "connecting": "接続中...",
+    "done": "データベースを接続しました。",
+    "freeSpace": "ディスク容量を空ける"
   }
 }

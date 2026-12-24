@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import {
@@ -26,6 +27,40 @@ import {
   type UpdateCenterSearch,
 } from './filters'
 import { UpdateClassSection } from './UpdateClassSection'
+
+const BulkApplyDialog = lazy(() => import('./BulkApplyDialog'))
+
+function BulkApply({ data }: { data: UpdateCenter }) {
+  const { t } = useTranslation('updateCenter')
+  const [open, setOpen] = useState(false)
+  const total = data.classes
+    .flatMap((c) => c.items)
+    .filter((i) => i.bulk).length
+  if (total === 0 && !open) return null
+  return (
+    <>
+      <Button
+        size="sm"
+        className="self-start"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        {t('bulk.button', { total })}
+      </Button>
+      {open ? (
+        <Suspense fallback={null}>
+          <BulkApplyDialog
+            data={data}
+            onClose={() => {
+              setOpen(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  )
+}
 
 interface Props {
   search: UpdateCenterSearch
@@ -187,6 +222,7 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
               search={search}
               onSearchChange={onSearchChange}
             />
+            <BulkApply data={query.data} />
             {classes.length === 0 ? (
               <EmptyState
                 compact

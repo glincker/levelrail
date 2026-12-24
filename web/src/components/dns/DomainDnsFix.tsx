@@ -10,7 +10,12 @@ import {
   domainDnsFixKeys,
   planDnsFix,
 } from '../../queries/domainDnsFix'
-import { isPlanChanged, usePublishTunnel } from '../../queries/tunnelPublish'
+import {
+  isPlanChanged,
+  isPublishRefused,
+  usePublishPreview,
+  usePublishTunnel,
+} from '../../queries/tunnelPublish'
 import { useBoundedRecheck } from './useBoundedRecheck'
 import { detectDnsProvider } from '../../queries/domainDns'
 import { DnsConnectPopover } from './DnsConnectPopover'
@@ -49,6 +54,8 @@ export function DomainDnsFix({
     staleTime: 60_000,
     retry: false,
   }).data
+  // The plan drops publish errors, so the refusal and target come from here.
+  const preview = usePublishPreview(app, domain, available)
   const publish = usePublishTunnel()
   const [confirming, setConfirming] = useState(false)
   const [done, setDone] = useState(false)
@@ -99,10 +106,17 @@ export function DomainDnsFix({
       </p>
     )
   }
-  if (planQ.isLoading) {
+  if (planQ.isLoading || preview.isLoading) {
     return (
       <p role="status" className="text-sm text-muted-foreground">
         {t('loading')}
+      </p>
+    )
+  }
+  if (isPublishRefused(preview.error)) {
+    return (
+      <p role="alert" className="text-sm text-tone-warning">
+        {t('fix.refused', { reason: preview.error.message })}
       </p>
     )
   }
@@ -166,6 +180,11 @@ export function DomainDnsFix({
           <li key={n}>{n}</li>
         ))}
       </ul>
+      {plan.method === 'tunnel' && preview.data?.target ? (
+        <p className="text-xs break-all text-muted-foreground">
+          {t('fix.exposes', { target: preview.data.target })}
+        </p>
+      ) : null}
       {confirming ? (
         <p role="alert" className="text-xs text-tone-warning">
           {t(plan.replaceConnector ? 'fix.warnConnector' : 'fix.warn')}

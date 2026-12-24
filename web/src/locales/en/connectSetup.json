@@ -109,6 +109,21 @@
     "automaticCard": "Automatic (recommended)",
     "automaticCaption": "The scheduler picks the best ready node."
   },
+  "registryFix": {
+    "noLogin": "The pull of {{image}} from {{host}} failed and this app has no registry login attached.",
+    "hasLogin": "The pull of {{image}} from {{host}} failed while this app used the login {{login}}.",
+    "plan": "Adding or picking a login attaches it to {{app}} (now: {{login}}) and redeploys {{image}}.",
+    "none": "none",
+    "add": "Add login",
+    "use": "Use {{name}} and redeploy",
+    "working": "Attaching the login and redeploying...",
+    "done": "Login {{name}} attached and a redeploy started.",
+    "approval": "Login {{name}} attached. The redeploy is waiting for approval.",
+    "changed": "This app changed since these values were shown, so nothing was attached. Check them and try again.",
+    "wrongHost": "Login {{name}} is saved, but it is for another registry, so it was not attached.",
+    "attachFailed": "Login {{name}} is saved, but attaching it failed: {{error}}",
+    "redeployFailed": "Login {{name}} is attached, but the redeploy failed: {{error}}"
+  },
   "deployNext": {
     "title": "Recommended next step",
     "logs": {

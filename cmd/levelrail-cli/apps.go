@@ -27,6 +27,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
 		return runAppsGet(prog, args[1:], stdout, stderr, lookupEnv)
+	case "registry-login":
+		return runAppsRegistryLogin(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
 	case "deploy":
 		return runAppsDeploy(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "wait":

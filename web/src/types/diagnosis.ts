@@ -25,7 +25,9 @@ export type DiagnosisFixKind = 'patch' | 'input' | 'manual'
 
 // One field edit a fix proposes, on the app resource's own JSON paths:
 // "port", "health.readiness.path", "resources.memory_bytes", "env.NAME",
-// plus "git_source.build_path", which edits the git source's Dockerfile path.
+// "command", plus "git_source.build_path", which edits the git source's
+// Dockerfile path. "connection.NAME" on a manual fix means: connect a managed
+// database and inject its URL as NAME.
 export interface DiagnosisChange {
   field: string
   from: string

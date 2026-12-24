@@ -151,6 +151,8 @@ export interface AppDetail {
   /** Per-variable sensitivity; a sensitive value in env reads back masked. */
   env_meta?: Record<string, EnvVarMeta>
   secrets_write_only?: boolean
+  // Start command override, empty or omitted runs the image's own.
+  command?: string[]
   /** Names of env vars backed by encrypted secret storage (values never returned). */
   secret_env?: string[]
   resources?: ServiceResources | null

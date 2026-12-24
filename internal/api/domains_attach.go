@@ -252,12 +252,11 @@ func (rt *Router) handleAttachDomain(w http.ResponseWriter, r *http.Request) {
 		writeCloudflareError(w, http.StatusConflict, "domain_in_use", "another app already serves this hostname")
 		return
 	}
-	zones, _, err := rt.visibleCloudflareZones(r, "dns")
+	zone, inCF, err := rt.cloudflareZoneFor(r, req.Hostname)
 	if err != nil {
 		rt.internalError(w, "api: attach domain: cloudflare visibility", err)
 		return
 	}
-	zone, inCF := matchCloudflareZone(req.Hostname, zones)
 	if !inCF {
 		rt.attachManual(w, r, req)
 		return
@@ -286,7 +285,7 @@ func (rt *Router) attachCloudflare(w http.ResponseWriter, r *http.Request, req d
 	if tunnel && !rt.requireCloudflareGrant(w, r, store.CloudflareActionTunnelsWrite, cloudflareTunnelsScope(r)) {
 		return
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureDNS)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureDNS, req.Hostname)
 	if !ok {
 		return
 	}
@@ -296,7 +295,7 @@ func (rt *Router) attachCloudflare(w http.ResponseWriter, r *http.Request, req d
 	var tc *cloudflarehub.TunnelClient
 	var tun cloudflarehub.Tunnel
 	if tunnel {
-		if tc, ok = rt.cloudflareTunnelClient(w, r, false); !ok {
+		if tc, ok = rt.cloudflareTunnelClientFor(w, r, req.Hostname, false); !ok {
 			return
 		}
 		defer lockTunnelWrites()()
@@ -533,12 +532,11 @@ func (rt *Router) handleDetachDomain(w http.ResponseWriter, r *http.Request) {
 // detachDNSPlan resolves the zone and the records to remove; false means an answer was written.
 func (rt *Router) detachDNSPlan(w http.ResponseWriter, r *http.Request, host string, force, dry bool, resp *domainDetachResponse) (*cloudflarehub.Console, cloudflarehub.ZoneRef, []cloudflarehub.DNSRecord, bool) {
 	none := cloudflarehub.ZoneRef{}
-	zones, _, err := rt.visibleCloudflareZones(r, "dns")
+	zone, found, err := rt.cloudflareZoneFor(r, host)
 	if err != nil {
 		rt.internalError(w, "api: detach domain: cloudflare visibility", err)
 		return nil, none, nil, false
 	}
-	zone, found := matchCloudflareZone(host, zones)
 	if !found {
 		resp.Steps = append(resp.Steps, domainAttachStep{ID: "dns_record", Status: "skipped", Detail: "the zone is not in a connected Cloudflare account"})
 		return nil, none, nil, true
@@ -546,7 +544,7 @@ func (rt *Router) detachDNSPlan(w http.ResponseWriter, r *http.Request, host str
 	if !rt.requireCloudflareGrant(w, r, store.CloudflareActionDNSWrite, store.CloudflareScope{Zone: zone.ID, Area: "dns"}) {
 		return nil, none, nil, false
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureDNS)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureDNS, host)
 	if !ok {
 		return nil, none, nil, false
 	}

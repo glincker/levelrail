@@ -109,6 +109,21 @@
     "automaticCard": "Automatique (recommandé)",
     "automaticCaption": "Le planificateur choisit le meilleur node prêt."
   },
+  "registryFix": {
+    "noLogin": "Le téléchargement de {{image}} depuis {{host}} a échoué et cette application n'a aucun identifiant de registre.",
+    "hasLogin": "Le téléchargement de {{image}} depuis {{host}} a échoué alors que cette application utilise l'identifiant {{login}}.",
+    "plan": "L'identifiant ajouté ou choisi est associé à {{app}} (actuel : {{login}}), puis {{image}} est redéployée.",
+    "none": "aucun",
+    "add": "Ajouter un identifiant",
+    "use": "Utiliser {{name}} et redéployer",
+    "working": "Association de l'identifiant et redéploiement...",
+    "done": "Identifiant {{name}} associé et redéploiement lancé.",
+    "approval": "Identifiant {{name}} associé. Le redéploiement attend une approbation.",
+    "changed": "L'application a changé depuis l'affichage de ces valeurs, rien n'a donc été associé. Vérifiez-les et réessayez.",
+    "wrongHost": "L'identifiant {{name}} est enregistré, mais il concerne un autre registre et n'a pas été associé.",
+    "attachFailed": "L'identifiant {{name}} est enregistré, mais son association a échoué : {{error}}",
+    "redeployFailed": "L'identifiant {{name}} est associé, mais le redéploiement a échoué : {{error}}"
+  },
   "deployNext": {
     "title": "Prochaine étape recommandée",
     "logs": {

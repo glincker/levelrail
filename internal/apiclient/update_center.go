@@ -30,6 +30,8 @@ type UpdateCenterItem struct {
 	// Backup and CanApply mirror the server's per item answers.
 	Backup   UpdateCenterBackup `json:"backup"`
 	CanApply bool               `json:"can_apply,omitempty"`
+	Bulk     bool               `json:"bulk,omitempty"`
+	Skip     string             `json:"skip,omitempty"`
 }
 
 // UpdateCenterClass groups pending updates of one kind.

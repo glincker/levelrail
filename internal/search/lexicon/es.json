@@ -27,7 +27,9 @@
     "no funciona": "failing",
     "la semana pasada": "last-week",
     "semana pasada": "last-week",
-    "copia de seguridad": "backup"
+    "copia de seguridad": "backup",
+    "de nuevo": "de",
+    "base de datos": "base-de-datos"
   },
   "verbs": {
     "despliega": "deploy",
@@ -55,8 +57,6 @@
     "borrar": "remove",
     "crea": "create",
     "crear": "create",
-    "nuevo": "create",
-    "nueva": "create",
     "respalda": "backup",
     "respaldo": "backup",
     "registros": "logs",
@@ -65,7 +65,11 @@
     "ver": "show",
     "abre": "show",
     "diagnostica": "diagnose",
-    "diagnosticar": "diagnose"
+    "diagnosticar": "diagnose",
+    "apaga": "stop",
+    "apagar": "stop",
+    "deten": "stop",
+    "redespliega": "deploy"
   },
   "states": {
     "caído": "failing",
@@ -80,7 +84,8 @@
     "funcionando": "running",
     "activo": "running",
     "detenido": "stopped",
-    "parado": "stopped"
+    "parado": "stopped",
+    "parada": "stopped"
   },
   "kinds": {
     "sitio": "app",
@@ -94,7 +99,9 @@
     "dominio": "domain",
     "dominios": "domain",
     "despliegues": "deployment",
-    "despliegue": "deployment"
+    "despliegue": "deployment",
+    "proyecto": "project",
+    "certificado": "certificate"
   },
   "time": {
     "hoy": {

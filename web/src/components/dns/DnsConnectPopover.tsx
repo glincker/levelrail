@@ -14,6 +14,11 @@ import {
   cloudflareDnsSettingsQueryOptions,
   useUpdateCloudflareDnsSettings,
 } from '@/queries/cloudflareDns'
+import {
+  useAddCloudflareAccount,
+  useCloudflareAccounts,
+} from '@/queries/cloudflareAccounts'
+import { grantsMeQueryOptions } from '@/queries/cloudflareGrants'
 
 /** Pastes a scoped token once through the existing settings route; the token is cleared on submit and never shown back. */
 export function DnsConnectPopover({
@@ -43,6 +48,17 @@ export function DnsConnectPopover({
   })
   // One token is stored; when that cannot be read, confirm to be safe.
   const replaces = stored.isError || Boolean(stored.data?.has_token)
+  const me = useQuery({
+    ...grantsMeQueryOptions(),
+    enabled: open && supported,
+  })
+  const isRoot = me.data?.root === true
+  const accounts = useCloudflareAccounts(open && supported && isRoot)
+  const add = useAddCloudflareAccount()
+  // Root gets another account instead of an overwrite once any token is connected.
+  const adds = isRoot && (replaces || Boolean(accounts.data?.accounts.length))
+  const loading = stored.isLoading || me.isLoading || accounts.isLoading
+  const busy = save.isPending || add.isPending
 
   const send = () => {
     const value = token.trim()
@@ -62,10 +78,18 @@ export function DnsConnectPopover({
     )
   }
 
+  const addAccount = () => {
+    const value = token.trim()
+    setToken('')
+    setFailed(false)
+    add.mutate({ name: '', token: value }, { onSuccess: () => setOpen(false) })
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!token.trim() || stored.isPending) return
-    if (replaces) setConfirming(true)
+    if (!token.trim() || loading || busy) return
+    if (adds) addAccount()
+    else if (replaces) setConfirming(true)
     else send()
   }
 
@@ -92,9 +116,19 @@ export function DnsConnectPopover({
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
               />
-              {replaces && (
+              {adds ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('connect.addNote')}{' '}
+                  {replaces ? t('connect.storedFirst') : null}
+                </p>
+              ) : replaces ? (
                 <p className="text-xs text-tone-warning">
                   {t('connect.replaceWarning')}
+                </p>
+              ) : null}
+              {add.error && (
+                <p role="alert" className="text-xs text-tone-danger">
+                  {add.error.message}
                 </p>
               )}
               {failed && (
@@ -102,17 +136,32 @@ export function DnsConnectPopover({
                   {t('connect.failed')}
                 </p>
               )}
-              <Button
-                type="submit"
-                size="sm"
-                disabled={!token.trim() || save.isPending || stored.isPending}
-              >
-                {save.isPending
-                  ? t('connect.saving')
-                  : replaces
-                    ? t('connect.replace')
-                    : t('connect.save')}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={!token.trim() || busy || loading}
+                >
+                  {busy
+                    ? t('connect.saving')
+                    : adds
+                      ? t('connect.addAccount')
+                      : replaces
+                        ? t('connect.replace')
+                        : t('connect.save')}
+                </Button>
+                {adds && replaces ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={!token.trim() || busy || loading}
+                    onClick={() => setConfirming(true)}
+                  >
+                    {t('connect.replace')}
+                  </Button>
+                ) : null}
+              </div>
             </form>
           ) : (
             <p className="text-xs text-muted-foreground">

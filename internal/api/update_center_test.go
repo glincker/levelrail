@@ -198,3 +198,71 @@ func TestLatestSuccess(t *testing.T) {
 		t.Errorf("latestSuccess = %v", got)
 	}
 }
+
+func TestDecideDatabaseUpdate(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC)
+	fresh, old := now.Add(-time.Hour), now.Add(-72*time.Hour)
+	patch := dbupgrade.Target{Version: "16.11", Kind: dbupgrade.KindPatch, Automatic: true}
+	cat, err := dbupgrade.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	advise := func(engine, version string) func(*databaseUpdateInput) {
+		return func(in *databaseUpdateInput) {
+			in.overview.Advice = dbupgrade.Advisor{Catalog: cat}.Advise(engine, version, now)
+			// Security has its own rule; these rows are about the engine and the tag.
+			for i := range in.overview.Advice.Targets {
+				in.overview.Advice.Targets[i].Security = false
+			}
+		}
+	}
+	major := dbupgrade.Target{Version: "18.1", Kind: dbupgrade.KindMajor}
+	base := func() databaseUpdateInput {
+		return databaseUpdateInput{overview: dbupgrade.Overview{Advice: dbupgrade.Advice{Targets: []dbupgrade.Target{patch, major}}},
+			mayApply: true, backupAt: &fresh, backupFresh: 26 * time.Hour, now: now}
+	}
+	for name, tc := range map[string]struct {
+		edit           func(*databaseUpdateInput)
+		canApply, bulk bool
+		skip           string
+	}{
+		"patch":      {func(*databaseUpdateInput) {}, true, true, ""},
+		"old copy":   {func(in *databaseUpdateInput) { in.backupAt = &old }, true, false, "no successful backup"},
+		"no copy":    {func(in *databaseUpdateInput) { in.backupAt = nil }, true, false, "no successful backup"},
+		"urgent":     {func(in *databaseUpdateInput) { in.urgent = true }, true, false, "security or end of life"},
+		"blocked":    {func(in *databaseUpdateInput) { in.overview.Blockers = []string{"the database is stopped"} }, false, false, "stopped"},
+		"no access":  {func(in *databaseUpdateInput) { in.mayApply = false }, false, false, "your access"},
+		"params":     {func(in *databaseUpdateInput) { in.badParams = []string{"work_mem"} }, false, false, "work_mem"},
+		"mysql":      {advise("mysql", "8.0.40"), true, false, "MySQL upgrades its data dictionary"},
+		"floating":   {advise("postgres", "16"), true, false, "the tag floats"},
+		"major only": {func(in *databaseUpdateInput) { in.overview.Advice.Targets = []dbupgrade.Target{major} }, false, false, "major"},
+	} {
+		in := base()
+		tc.edit(&in)
+		got := decideDatabaseUpdate(in)
+		if got.canApply != tc.canApply || got.bulk != tc.bulk || !strings.Contains(got.skip, tc.skip) || got.target == major.Version ||
+			(got.lowRisk && (name == "mysql" || name == "floating")) {
+			t.Errorf("%s = %+v", name, got)
+		}
+	}
+}
+
+func TestUpdateCenterDatabaseCanApply(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	cat, err := dbupgrade.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.SetDatabaseUpgrader(&dbupgrade.Manager{Store: db, Advisor: dbupgrade.Advisor{Catalog: cat, EOLWarn: dbupgrade.DefaultEOLWarn}, Runner: &dbupgrade.Runner{Store: db, Catalog: cat}})
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "pg", Engine: "postgres", Version: "16.10"}); err != nil {
+		t.Fatal(err)
+	}
+	root, _ := getUpdateCenter(t, rt, authedRequest(t, loginTestSession(t, rt, db), http.MethodGet, "/api/v1/update-center", ""))
+	items := updateClassByName(t, root, updateClassDatabases).Items
+	if len(items) != 1 || items[0].Target != "16.11" || items[0].CanApply || items[0].Bulk || !strings.Contains(items[0].Skip, "backup target") {
+		t.Fatalf("databases = %+v", items)
+	}
+}

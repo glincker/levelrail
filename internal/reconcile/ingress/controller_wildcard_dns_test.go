@@ -300,3 +300,44 @@ func TestController_Reconcile_ProviderPerZone(t *testing.T) {
 		}
 	}
 }
+
+func TestController_Reconcile_HubDNSUsesTheAccountOfEachZone(t *testing.T) {
+	desired := store.DesiredService{Name: "web", Image: "img:v1", Port: 80, Domains: []string{"*.one.dev", "*.two.dev", "*.broken.dev"}}
+	rt := newFakeRuntime()
+	rt.seedRunning(application.ContainerName(desired.Name, desired.Image, ""), 34567)
+	st := &fakeStore{services: []store.DesiredService{desired}, settings: store.IngressSettings{ACMEEnabled: true, ACMEEmail: "ops@example.com"}}
+	applier := &fakeApplier{}
+	opts := []Option{
+		WithHubDNSToken(func(context.Context) (string, error) { return "hub-test-one", nil }),
+		WithHubDNSTokenFor(func(_ context.Context, host string) (string, error) {
+			switch host {
+			case "one.dev":
+				return "hub-test-one", nil
+			case "two.dev":
+				return "hub-test-two", nil
+			}
+			return "", errors.New("lookup failed")
+		}),
+		WithAutoDNS01(nil, func(context.Context, string, string) domainreach.Zone { return domainreach.ZoneManaged }),
+	}
+	if _, err := New(st, rt, applier, opts...).Reconcile(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, p := range applier.lastCfg.Apps.TLS.Automation.Policies {
+		iss, ok := p.Issuers[0].(ingress.ACMEIssuer)
+		if !ok || iss.Challenges == nil || iss.Challenges.DNS == nil {
+			continue
+		}
+		cf, _ := iss.Challenges.DNS.Provider.(ingress.CloudflareDNSProvider)
+		for _, h := range p.Subjects {
+			got[h] = cf.APIToken
+		}
+	}
+	if len(got) != 2 || got["*.one.dev"] != "hub-test-one" || got["*.two.dev"] != "hub-test-two" {
+		t.Fatalf("DNS-01 accounts per host = %v", got)
+	}
+	if !DNS01Covers(t.Context(), st, "*.two.dev", opts...) || DNS01Covers(t.Context(), st, "*.broken.dev", opts...) {
+		t.Error("DNS01Covers must follow the account lookup")
+	}
+}

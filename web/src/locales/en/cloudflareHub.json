@@ -1346,5 +1346,24 @@
       "pending": "Pending",
       "inactive": "Inactive"
     }
+  },
+  "accounts": {
+    "title": "Accounts",
+    "add": "Add account",
+    "primary": "Primary",
+    "zones": "Zones: {{count}}",
+    "rename": "Rename",
+    "renameNamed": "Rename {{name}}",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "addTitle": "Add a Cloudflare account",
+    "addSubtitle": "Nothing is replaced. Each domain uses the account that holds its zone.",
+    "nameLabel": "Name",
+    "nameOptional": "Optional",
+    "renameTitle": "Rename account",
+    "save": "Save",
+    "saving": "Saving...",
+    "removeTitle": "Remove {{name}}?",
+    "removeConsequence": "Levelrail forgets this token and stops managing the domains of this account."
   }
 }

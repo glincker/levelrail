@@ -1,0 +1,136 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/attention"
+)
+
+// diskCheckID is the doctor check behind the data directory disk item.
+const diskCheckID = "disk_space"
+
+type attentionFixFlags struct {
+	dryRun, yes bool
+	target      string
+}
+
+func runAttentionFix(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 247aa30d5279
+	return runAPICmd(prog, attentionFixCommand(prog, stderr), args, stdout, stderr, lookupEnv)
+}
+
+func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
+	var f attentionFixFlags
+	return apiCmd{
+		label: "attention fix",
+		usage: attentionUsage,
+		args:  1,
+		setup: func(fs *flag.FlagSet) {
+			fs.BoolVar(&f.dryRun, "dry-run", false, "show what would happen and change nothing")
+			fs.BoolVar(&f.yes, "yes", false, "confirm a fix that deletes, restarts or replaces something")
+			fs.StringVar(&f.target, "target", "", "backup target id (default: the only configured target)")
+		},
+		run: func(ctx context.Context, c *Client, args []string) (any, func(io.Writer), error) {
+			items, err := attention.Collect(ctx, c)
+			if err != nil {
+				return nil, nil, err
+			}
+			for _, it := range items {
+				if it.ID != args[0] {
+					continue
+				}
+				switch it.Kind {
+				case "deploy":
+					return attentionRetry(ctx, c, prog, stderr, it, f)
+				case attention.KindBackupOverdue:
+					return attentionBackup(ctx, c, prog, stderr, it, f)
+				case "doctor":
+					return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
+				case "disk":
+					return attentionDoctorFix(ctx, c, prog, stderr, it, diskCheckID, f)
+				}
+				return noAttentionFix(it, it.Command)
+			}
+			return nil, nil, newValidationError("%q is not in the attention list, run \"%s attention --json\" for current ids", args[0], prog)
+		},
+	}
+}
+
+func noAttentionFix(it attention.Item, next string) (any, func(io.Writer), error) {
+	return actionOutput(actionResult{ID: it.ID, Status: actionNone, Detail: "no automatic fix: " + it.Action, Next: next})
+}
+
+func attentionRetry(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {
+	failed, err := c.ListFailedDeploys(ctx, "24h")
+	if err != nil {
+		return nil, nil, fmt.Errorf("list failed deploys: %w", err)
+	}
+	for _, d := range failed {
+		if d.ServiceName == it.Subject {
+			return retryFailedDeploy(ctx, c, prog, stderr, it.ID, d, f.dryRun, f.yes)
+		}
+	}
+	return nil, nil, newValidationError("%s has no current failed deploy", it.Subject)
+}
+
+func attentionBackup(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {
+	target := f.target
+	if target == "" {
+		id, err := soleBackupTarget(ctx, c, prog)
+		if err != nil {
+			return nil, nil, err
+		}
+		target = id
+	}
+	_, _ = fmt.Fprintf(stderr, "back up database %s to target %s\n", it.Subject, target)
+	if f.dryRun {
+		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+	}
+	b, err := c.TriggerBackup(ctx, it.Subject, target)
+	if err != nil {
+		return nil, nil, fmt.Errorf("start backup of %q: %w", it.Subject, err)
+	}
+	return actionOutput(actionResult{ID: it.ID, Status: actionStarted, Detail: "backup " + b.ID + " started",
+		Next: prog + " backups list " + attention.ShellArg(it.Subject)})
+}
+
+// attentionDoctorFix applies the one safe automatic fix for a check, after showing its plan.
+func attentionDoctorFix(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, check string, f attentionFixFlags) (any, func(io.Writer), error) {
+	fixes, err := c.ListFixes(ctx, "", false)
+	if err != nil {
+		return nil, nil, fmt.Errorf("list fixes: %w", err)
+	}
+	var matches []apiclient.Fix
+	for _, x := range fixes {
+		if check != "" && x.CheckID == check && x.Kind == "auto" && x.Risk == "safe" && x.Param == nil && x.Blocked == "" {
+			matches = append(matches, x)
+		}
+	}
+	if len(matches) != 1 {
+		return noAttentionFix(it, prog+" fixes list")
+	}
+	plan, err := c.PreviewFix(ctx, matches[0].ID)
+	if err != nil {
+		return nil, nil, fmt.Errorf("preview fix: %w", err)
+	}
+	printFixDetail(stderr, plan)
+	// The preview can find the fix no longer safe to run on its own.
+	if plan.Kind != "auto" || plan.Risk != "safe" || plan.Blocked != "" {
+		return noAttentionFix(it, prog+" fixes preview "+attention.ShellArg(plan.ID))
+	}
+	if f.dryRun {
+		return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+	}
+	if !f.yes {
+		return nil, nil, newValidationError("re-run with --yes to apply the plan above")
+	}
+	res, err := c.ApplyFix(ctx, plan.ID, nil)
+	if err != nil {
+		return nil, nil, fmt.Errorf("apply fix: %w", err)
+	}
+	return actionOutput(actionResult{ID: it.ID, Status: actionDone, Detail: res.Outcome + ": " + res.Detail})
+}

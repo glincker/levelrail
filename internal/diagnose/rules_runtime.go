@@ -135,13 +135,24 @@ func ruleMissingEnv(in Input, lines []line) *Cause {
 		Explanation: "The app exited because it expected environment variables that are not configured: " + strings.Join(names, ", ") + ".",
 		Confidence:  ConfidenceHigh,
 		Evidence:    ev,
-		Fixes: []Fix{{
+		Fixes: append([]Fix{{
 			Label:    "Set " + strings.Join(names, ", "),
 			Kind:     FixInput,
 			Changes:  changes,
 			Redeploy: true,
-		}},
+		}}, databaseConnectFixes(names)...),
 	}
+}
+
+// databaseConnectFixes offers a managed database for each missing connection URL.
+func databaseConnectFixes(names []string) []Fix {
+	var out []Fix
+	for _, n := range names {
+		if databaseEnvRe.MatchString(n) {
+			out = append(out, connectFix(n))
+		}
+	}
+	return out
 }
 
 func zodRequiredNear(lines []line, i int) bool {

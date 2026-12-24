@@ -109,6 +109,21 @@
     "automaticCard": "Automatisch (empfohlen)",
     "automaticCaption": "Der Scheduler wählt den besten bereiten Node."
   },
+  "registryFix": {
+    "noLogin": "Das Abrufen von {{image}} von {{host}} ist fehlgeschlagen und diese App hat keine Registry-Anmeldung.",
+    "hasLogin": "Das Abrufen von {{image}} von {{host}} ist fehlgeschlagen, obwohl diese App die Anmeldung {{login}} verwendet.",
+    "plan": "Eine hinzugefügte oder gewählte Anmeldung wird an {{app}} angehängt (jetzt: {{login}}) und {{image}} wird neu bereitgestellt.",
+    "none": "keine",
+    "add": "Anmeldung hinzufügen",
+    "use": "{{name}} verwenden und neu bereitstellen",
+    "working": "Anmeldung wird angehängt und neu bereitgestellt...",
+    "done": "Anmeldung {{name}} angehängt und neue Bereitstellung gestartet.",
+    "approval": "Anmeldung {{name}} angehängt. Die Bereitstellung wartet auf Genehmigung.",
+    "changed": "Die App wurde seit der Anzeige dieser Werte geändert, daher wurde nichts angehängt. Bitte prüfen und erneut versuchen.",
+    "wrongHost": "Anmeldung {{name}} ist gespeichert, gehört aber zu einer anderen Registry und wurde nicht angehängt.",
+    "attachFailed": "Anmeldung {{name}} ist gespeichert, das Anhängen ist aber fehlgeschlagen: {{error}}",
+    "redeployFailed": "Anmeldung {{name}} ist angehängt, die neue Bereitstellung ist aber fehlgeschlagen: {{error}}"
+  },
   "deployNext": {
     "title": "Empfohlener nächster Schritt",
     "logs": {

@@ -155,7 +155,10 @@ export function useImageWarningToast() {
   }
 }
 
-export async function updateApp(app: AppDetail): Promise<UpdatedApp> {
+// The server keeps every field the body leaves out, so a caller may send only what it changes.
+export async function updateApp(
+  app: Partial<AppDetail> & Pick<AppDetail, 'name'>,
+): Promise<UpdatedApp> {
   const res = await fetch(`/api/v1/apps/${encodeURIComponent(app.name)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

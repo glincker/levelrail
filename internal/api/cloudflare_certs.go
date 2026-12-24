@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -421,7 +422,7 @@ func (rt *Router) handleIssueCloudflareOriginCert(w http.ResponseWriter, r *http
 		rt.internalError(w, "api: cloudflare origin cert: check domain", err)
 		return
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureSSL)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureSSL, req.Hosts[0])
 	if !ok {
 		return
 	}
@@ -608,7 +609,7 @@ func (rt *Router) handleRevokeCloudflareOriginCert(w http.ResponseWriter, r *htt
 	if !rt.requireHubStepUp(w, r, hubProviderCloudflare, true, cloudflareCertRevokeReason) {
 		return
 	}
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureSSL)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureSSL, certZoneHost(cert.Hosts))
 	if !ok {
 		return
 	}
@@ -683,12 +684,79 @@ func (rt *Router) proxiedHostsWithoutOrigin(ctx context.Context, c *cloudflarehu
 			covered = covered || cloudflarehub.CoversHost(p, rec.Name)
 		}
 		if !covered {
+			if covered, err = rt.operatorCertTrustedByEdge(ctx, rec.Name, now); err != nil {
+				return nil, nil, err
+			}
+		}
+		if !covered {
 			missing = append(missing, rec.Name)
 		}
 	}
 	sort.Strings(proxied)
 	sort.Strings(missing)
 	return proxied, missing, nil
+}
+
+// originTrustRoots overrides the system roots in tests.
+var originTrustRoots *x509.CertPool
+
+// operatorCertTrustedByEdge reports whether the uploaded or library certificate served for host
+// would pass Full (strict): matching name, in date, and from a public CA or the Cloudflare Origin CA.
+func (rt *Router) operatorCertTrustedByEdge(ctx context.Context, host string, now time.Time) (bool, error) {
+	if rt.domainTLSCert == nil {
+		return false, nil
+	}
+	_, uploaded, err := rt.domainTLSCert.GetDomainTLSCert(ctx, host)
+	if err != nil {
+		return false, err
+	}
+	ref := store.DomainTLSCertSecretsKey(host)
+	if !uploaded {
+		s, ok := rt.domainTLSCert.(tlsLibraryStore)
+		if !ok {
+			return false, nil
+		}
+		lib, err := rt.tlsLibraryMatchable(ctx, s)
+		if err != nil {
+			return false, err
+		}
+		match, ok := ingress.SelectLibraryCert(tlsLibraryHostName(host), false, lib)
+		if !ok {
+			return false, nil
+		}
+		c, found, err := s.GetTLSLibraryCert(ctx, match.ID)
+		if err != nil || !found {
+			return false, err
+		}
+		ref = c.Active.SecretRef
+	}
+	return edgeTrustsChain(rt.tlsLibraryChain(ctx, ref), host, now), nil
+}
+
+func edgeTrustsChain(chainPEM, host string, now time.Time) bool {
+	var certs []*x509.Certificate
+	for block, rest := pem.Decode([]byte(chainPEM)); block != nil; block, rest = pem.Decode(rest) {
+		if c, err := x509.ParseCertificate(block.Bytes); err == nil {
+			certs = append(certs, c)
+		}
+	}
+	if len(certs) == 0 {
+		return false
+	}
+	leaf := certs[0]
+	if leaf.VerifyHostname(host) != nil || now.Before(leaf.NotBefore) || now.After(leaf.NotAfter) {
+		return false
+	}
+	// Origin CA roots are in no system pool, so that issuer is recognised by name.
+	if strings.Contains(strings.ToLower(leaf.Issuer.String()), "cloudflare origin") {
+		return true
+	}
+	inter := x509.NewCertPool()
+	for _, c := range certs[1:] {
+		inter.AddCert(c)
+	}
+	_, err := leaf.Verify(x509.VerifyOptions{Roots: originTrustRoots, Intermediates: inter, CurrentTime: now})
+	return err == nil
 }
 
 func (rt *Router) handlePutCloudflareSSLMode(w http.ResponseWriter, r *http.Request) {

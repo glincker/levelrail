@@ -982,12 +982,12 @@ func BootstrapAdmin(ctx context.Context, s AuthStore, username, password string)
 func (rt *Router) withDomainClaimCaller(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet || r.Method == http.MethodHead {
-			next(w, r)
+			next(w, r.WithContext(withCloudflareCaller(r.Context(), func() bool { return rt.callerIsRoot(r) })))
 			return
 		}
 		// Resolved here, not lazily: the store asks inside a write transaction, where a lookup would wait on its lock.
 		root := rt.callerIsRoot(r)
-		ctx := store.WithDomainClaimCaller(r.Context(), func() bool { return root }, defaultProjectFor(r, ""))
+		ctx := store.WithDomainClaimCaller(withCloudflareCaller(r.Context(), func() bool { return root }), func() bool { return root }, defaultProjectFor(r, ""))
 		next(w, r.WithContext(store.WithPlatformHosts(ctx, rt.platformHostSet)))
 	}
 }

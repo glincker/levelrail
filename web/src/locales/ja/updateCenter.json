@@ -80,5 +80,33 @@
   "to": {
     "newerImage": "新しいイメージ",
     "inPreview": "プレビューで選択"
+  },
+  "bulk": {
+    "button": "低リスクをすべて適用 ({{total}})",
+    "title": "低リスクの更新を適用",
+    "subtitle": "更新は 1 件ずつ実行されます。データベースは再起動し、アプリは再デプロイされます。",
+    "restartsDatabase": "データベースを再起動します",
+    "redeploysApp": "アプリを再デプロイします",
+    "skipped": "対象外",
+    "checking": "計画を確認しています",
+    "confirm": "適用 ({{total}})",
+    "stop": "この更新の後で停止",
+    "close": "閉じる",
+    "changed": "この計画を表示した後に変更されました。",
+    "status": {
+      "waiting": "待機中",
+      "running": "更新中",
+      "done": "更新済み",
+      "failed": "失敗",
+      "skipped": "未適用",
+      "pending": "実行中",
+      "unknown": "開始済み、結果は不明",
+      "notAttempted": "未実行"
+    }
+  },
+  "agent": {
+    "title": "{{name}} のエージェントを更新しますか?",
+    "body": "{{current}} -> {{target}}。メンテナンス時間帯と保留を無視します。エージェントは再起動し、更新に失敗した場合は元に戻ります。",
+    "queued": "予約しました。ノードは次回の確認時に更新されます。"
   }
 }

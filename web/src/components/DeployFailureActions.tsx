@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { DeployFailure } from '../types/deployFailure'
@@ -9,6 +10,12 @@ import {
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { HealthCheckFix } from './HealthCheckFix'
 import { Button } from '@/components/ui/button'
+
+const RegistryLoginFix = lazy(() =>
+  import('./deployDetail/RegistryLoginFix').then((m) => ({
+    default: m.RegistryLoginFix,
+  })),
+)
 
 function RetryButton({ appName, image }: { appName: string; image: string }) {
   const { t } = useTranslation('gitBuild')
@@ -54,6 +61,17 @@ export function DeployFailureActions({
       </a>
       {(alwaysRetry || isUnknownFailure(failure.code)) && image ? (
         <RetryButton appName={appName} image={image} />
+      ) : null}
+      {failure.code === 'registry_auth_failed' ||
+      failure.code === 'image_pull_failed' ? (
+        <Suspense fallback={null}>
+          <RegistryLoginFix
+            appName={appName}
+            image={image}
+            code={failure.code}
+            rerunOf={failure.deploy_id}
+          />
+        </Suspense>
       ) : null}
       <HealthCheckFix
         code={failure.code}

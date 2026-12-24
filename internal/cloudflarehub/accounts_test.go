@@ -25,9 +25,17 @@ type zoneCF struct {
 	// pending names zones reported as not active yet; down fails the listing of a token.
 	pending map[string]bool
 	down    string
+	// onList runs, without the lock, before a zone listing is answered.
+	onList func(token string)
 }
 
 func (z *zoneCF) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	z.mu.Lock()
+	hook := z.onList
+	z.mu.Unlock()
+	if hook != nil && r.URL.Path == "/zones" && r.URL.Query().Get("page") != "" {
+		hook(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+	}
 	z.mu.Lock()
 	defer z.mu.Unlock()
 	names, ok := z.zones[strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")]
@@ -253,5 +261,110 @@ func TestZoneListingsExpireAndFailClosed(t *testing.T) {
 	}
 	if got, err := svc.TokenForZone(ctx, FeatureDNS, "example.com"); !errors.Is(err, ErrNoAccountForZone) || got != "" {
 		t.Fatalf("account %s served a zone it does not hold: %v", second.Name, err)
+	}
+}
+
+func TestFailingAccountKeepsOthersWorking(t *testing.T) {
+	cf := &zoneCF{zones: map[string][]string{"tok-ok-one": {"example.com"}, "tok-bad-two": {"sub.example.com", "other.dev"}}}
+	svc, db, _ := newAccountsService(t, cf)
+	ttl, wait := time.Hour, time.Hour
+	svc.WithZonesTTL(func(context.Context) time.Duration { return ttl }).WithZonesRetry(func(context.Context) time.Duration { return wait })
+	ctx := t.Context()
+	if _, err := svc.Connect(ctx, "tok-ok-one"); err != nil {
+		t.Fatal(err)
+	}
+	second, err := svc.AddAccount(ctx, "Client", "tok-bad-two")
+	if err != nil || len(second.Zones) != 2 {
+		t.Fatalf("add: %+v, %v", second, err)
+	}
+	lists := func() int {
+		cf.mu.Lock()
+		defer cf.mu.Unlock()
+		return cf.lists
+	}
+	before := lists()
+	for range 3 {
+		if _, err := svc.StoredAccountForZone(ctx, FeatureDNS, "nobody.org"); !errors.Is(err, ErrNoAccountForZone) {
+			t.Fatalf("stored lookup: %v", err)
+		}
+	}
+	if got := lists(); got != before {
+		t.Fatalf("a stored lookup listed zones %d times", got-before)
+	}
+	for range 3 {
+		if _, err := svc.TokenForZone(ctx, FeatureDNS, "nobody.org"); !errors.Is(err, ErrNoAccountForZone) {
+			t.Fatalf("unknown zone: %v", err)
+		}
+	}
+	if got := lists(); got != before+2 {
+		t.Fatalf("unknown domains listed zones %d times, want once per account", got-before)
+	}
+
+	cf.mu.Lock()
+	cf.down = "tok-bad-two"
+	cf.mu.Unlock()
+	ttl = 0
+	if got, err := svc.TokenForZone(ctx, FeatureDNS, "www.example.com"); err != nil || got != "tok-ok-one" {
+		t.Fatalf("a failing account broke another zone: %v", err)
+	}
+	if _, err := svc.TokenForZone(ctx, FeatureDNS, "app.sub.example.com"); err == nil || errors.Is(err, ErrNoAccountForZone) {
+		t.Fatalf("the failing account's zone: %v", err)
+	}
+
+	// An expired token is not asked, and its zones do not fall to the parent zone's account.
+	row, err := db.GetCloudflareAccount(ctx, second.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row.ExpiresAt = time.Now().Add(-time.Hour)
+	if err := db.SaveCloudflareAccount(ctx, *row); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := svc.TokenForZone(ctx, FeatureDNS, "www.example.com"); err != nil || got != "tok-ok-one" {
+		t.Fatalf("an expired, never listed account broke another zone: %v", err)
+	}
+	if err := db.SetCloudflareAccountZones(ctx, second.ID, []string{"sub.example.com"}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if a, err := svc.AccountForZone(ctx, FeatureDNS, "app.sub.example.com"); err != nil || a.Token != "" || a.ID != second.ID {
+		t.Fatalf("expired holder: %s, %v", a.ID, err)
+	}
+}
+
+func TestTokenReplacedWhileItsZonesAreListed(t *testing.T) {
+	cf := &zoneCF{zones: map[string][]string{"tok-swap-one": {"example.com"}, "tok-swap-two": {"old.dev"}, "tok-swap-new": {"new.dev"}}}
+	svc, _, sec := newAccountsService(t, cf)
+	ttl := time.Hour
+	svc.WithZonesTTL(func(context.Context) time.Duration { return ttl })
+	ctx := t.Context()
+	if _, err := svc.Connect(ctx, "tok-swap-one"); err != nil {
+		t.Fatal(err)
+	}
+	second, err := svc.AddAccount(ctx, "Client", "tok-swap-two")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var once sync.Once
+	cf.mu.Lock()
+	cf.onList = func(token string) {
+		if token != "tok-swap-two" {
+			return
+		}
+		// Deadlocks when zones are listed under the write lock.
+		once.Do(func() {
+			svc.mu.Lock()
+			defer svc.mu.Unlock()
+			if err := sec.SetValue(context.Background(), SecretService, accountSecretKey(second.ID), "tok-swap-new"); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	cf.mu.Unlock()
+	ttl = 0
+	if got, err := svc.TokenForZone(ctx, FeatureDNS, "old.dev"); !errors.Is(err, ErrNoAccountForZone) || got != "" {
+		t.Fatalf("the old token's zones were kept: %v", err)
+	}
+	if got, err := svc.TokenForZone(ctx, FeatureDNS, "new.dev"); err != nil || got != "tok-swap-new" {
+		t.Fatalf("the new token's zones were not read: %v", err)
 	}
 }

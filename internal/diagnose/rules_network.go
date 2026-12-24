@@ -23,7 +23,18 @@ var listenLogRes = []*regexp.Regexp{
 
 var healthNeedles = []string{"readiness probe", "timed out waiting for", "connection refused", "unhealthy", "health check failed", "healthcheck"}
 
-func healthFailing(lines []line) (line, bool) { return firstContains(lines, healthNeedles...) }
+// healthFailing skips lines about an unreachable database: they are not the readiness probe.
+func healthFailing(in Input, lines []line) (line, bool) {
+	for _, l := range lines {
+		if _, dependency := parseDependency(in, l); dependency {
+			continue
+		}
+		if hl, ok := firstContains([]line{l}, healthNeedles...); ok {
+			return hl, true
+		}
+	}
+	return line{}, false
+}
 
 func ruleWrongPort(in Input, lines []line) *Cause {
 	f := in.Facts
@@ -42,7 +53,7 @@ func ruleWrongPort(in Input, lines []line) *Cause {
 		conf = ConfidenceHigh
 		ev = append(ev, Signal{Source: "container_sockets", Excerpt: fmt.Sprintf("listening on %v, configured port is %d", f.ListeningPorts, f.Port)})
 	default:
-		hl, failing := healthFailing(lines)
+		hl, failing := healthFailing(in, lines)
 		if !failing {
 			return nil
 		}
@@ -81,7 +92,7 @@ var (
 )
 
 func ruleHealthcheck(in Input, lines []line) *Cause {
-	hl, ok := healthFailing(lines)
+	hl, ok := healthFailing(in, lines)
 	if !ok {
 		return nil
 	}
@@ -132,7 +143,7 @@ func ruleProcessCrashed(in Input, lines []line) *Cause {
 	if !ok {
 		return nil
 	}
-	_, failing := healthFailing(lines)
+	_, failing := firstContains(lines, healthNeedles...)
 	exited := in.Facts.HasExit && in.Facts.ExitCode != 0
 	looping := in.Crashloop != nil && in.Crashloop.Firing
 	if !failing && !exited && !looping {

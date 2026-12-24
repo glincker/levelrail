@@ -41,7 +41,17 @@ func runAppsDiagnose(prog string, args []string, stdout, stderr io.Writer, looku
 	if applyFix > 0 {
 		return applyDiagnosisFix(ctx, client, prog, name, diagnosis, applyFix, inputs, redeploy, stdout, stderr, jsonOut)
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, diagnosis, func() { printDiagnosisHuman(stdout, diagnosis) })
+	return writeScheduledTaskResult(stdout, stderr, of, diagnosis, func() {
+		printDiagnosisHuman(stdout, diagnosis)
+		if len(connectEnvNames(diagnosis)) == 0 {
+			return
+		}
+		var current map[string]string
+		if app, err := client.GetApp(ctx, name); err == nil {
+			current = app.Env
+		}
+		printConnectCommands(stdout, prog, name, diagnosis, current)
+	})
 }
 
 func applyDiagnosisFix(ctx context.Context, client *Client, prog, name string, d diagnosisResource, n int, inputs map[string]string, redeploy bool, stdout, stderr io.Writer, jsonOut bool) int {

@@ -50,3 +50,91 @@ func TestParseQueryDropsFillerWords(t *testing.T) {
 		t.Errorf("all filler query = %v", got)
 	}
 }
+
+func TestParseLexiconWords(t *testing.T) {
+	now := time.Date(2026, 3, 10, 15, 30, 0, 0, time.UTC)
+	cases := []struct {
+		q, locale string
+		verb      search.Verb
+		state     search.State
+		kind      search.Kind
+		object    string
+	}{
+		{"blog neu", "de", "", "", "", "blog"},
+		{"neue blog", "de", "", "", "", "neue"},
+		{"starte neu blog", "de", "restart", "", "", "blog"},
+		{"blog zurücksetzen", "de", "", "", "", "blog"},
+		{"deploye blog", "de", "deploy", "", "", "blog"},
+		{"sichere blog", "de", "backup", "", "", "blog"},
+		{"blog anzeigen", "de", "show", "", "", "blog"},
+		{"blog erneut deployen", "de", "deploy", "", "", "blog"},
+		{"zeige projekt", "de", "show", "", "project", ""},
+		{"zeige zertifikat", "de", "show", "", "certificate", ""},
+		{"nuevo blog", "es", "", "", "", "nuevo"},
+		{"nueva blog", "es", "", "", "", "nueva"},
+		{"reinicia de nuevo blog", "es", "restart", "", "", "blog"},
+		{"apaga blog", "es", "stop", "", "", "blog"},
+		{"apagar blog", "es", "stop", "", "", "blog"},
+		{"deten blog", "es", "stop", "", "", "blog"},
+		{"redespliega blog", "es", "deploy", "", "", "blog"},
+		{"borra base de datos", "es", "remove", "", "database", ""},
+		{"blog parada", "es", "", "stopped", "", "blog"},
+		{"muestra proyecto", "es", "show", "", "project", ""},
+		{"muestra certificado", "es", "show", "", "certificate", ""},
+		{"nouveau blog", "fr", "", "", "", "nouveau"},
+		{"nouvelle blog", "fr", "", "", "", "nouvelle"},
+		{"relance à nouveau blog", "fr", "restart", "", "", "blog"},
+		{"restaure blog", "fr", "", "", "", "restaure"},
+		{"restaurer blog", "fr", "", "", "", "restaurer"},
+		{"revenir en arrière blog", "fr", "rollback", "", "", "blog"},
+		{"blog arrete", "fr", "stop", "", "", "blog"},
+		{"stoppe blog", "fr", "stop", "", "", "blog"},
+		{"redéployer blog", "fr", "deploy", "", "", "blog"},
+		{"supprime base de données", "fr", "remove", "", "database", ""},
+		{"blog ne marche pas", "fr", "", "failing", "", "blog"},
+		{"affiche projet", "fr", "show", "", "project", ""},
+		{"novo blog", "pt-BR", "", "", "", "novo"},
+		{"nova blog", "pt-BR", "", "", "", "nova"},
+		{"reinicie de novo blog", "pt-BR", "restart", "", "", "blog"},
+		{"cópia blog", "pt-BR", "", "", "", "cópia"},
+		{"cópia de segurança blog", "pt-BR", "backup", "", "", "blog"},
+		{"apague banco de dados", "pt-BR", "remove", "", "database", ""},
+		{"desligue blog", "pt-BR", "stop", "", "", "blog"},
+		{"desligar blog", "pt-BR", "stop", "", "", "blog"},
+		{"mostre projeto", "pt-BR", "show", "", "project", ""},
+		{"mostre certificado", "pt-BR", "show", "", "certificate", ""},
+		{"новый blog", "ru", "", "", "", "новый"},
+		{"новое blog", "ru", "", "", "", "новое"},
+		{"перезагрузить blog", "ru", "restart", "", "", "blog"},
+		{"выключи blog", "ru", "stop", "", "", "blog"},
+		{"удали базу данных", "ru", "remove", "", "database", ""},
+		{"база данных упала", "ru", "", "failing", "database", ""},
+		{"покажи мне blog", "ru", "show", "", "", "blog"},
+		{"покажи проект", "ru", "show", "", "project", ""},
+		{"покажи сертификат", "ru", "show", "", "certificate", ""},
+		{"重新部署blog", "zh-CN", "deploy", "", "", "blog"},
+		{"停掉blog", "zh-CN", "stop", "", "", "blog"},
+		{"关掉blog", "zh-CN", "stop", "", "", "blog"},
+		{"删掉blog", "zh-CN", "remove", "", "", "blog"},
+		{"回退blog", "zh-CN", "rollback", "", "", "blog"},
+		{"blog不正常", "zh-CN", "", "failing", "", "blog"},
+		{"blog无法启动", "zh-CN", "", "failing", "", "blog"},
+		{"blog启动失败", "zh-CN", "", "failed", "", "blog"},
+		{"查看项目", "zh-CN", "show", "", "project", ""},
+		{"查看证书", "zh-CN", "show", "", "certificate", ""},
+		{"blogを再デプロイ", "ja", "deploy", "", "", "blog"},
+		{"blogを新規作成", "ja", "create", "", "", "blog"},
+		{"blogを止めてください", "ja", "stop", "", "", "blog"},
+		{"blogが起動しない", "ja", "", "failing", "", "blog"},
+		{"blogが起動できない", "ja", "", "failing", "", "blog"},
+		{"blogがエラー", "ja", "", "failed", "", "blog"},
+		{"プロジェクトを表示", "ja", "show", "", "project", ""},
+		{"証明書を表示", "ja", "show", "", "certificate", ""},
+	}
+	for _, c := range cases {
+		got := search.Parse(c.q, now, time.UTC, c.locale)
+		if got.Verb != c.verb || got.State != c.state || got.ObjectKind != c.kind || got.Object != c.object {
+			t.Errorf("Parse(%q, %s) = %+v", c.q, c.locale, got)
+		}
+	}
+}

@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Dashboard paths an item links to.
@@ -140,6 +142,63 @@ func fromFeed(f apiclient.AttentionFeedItem) Item {
 	}
 	decorate(&it)
 	return it
+}
+
+func codeParams(code string) map[string]string {
+	if code == "" {
+		return nil
+	}
+	return map[string]string{"code": code}
+}
+
+// ShellArg quotes s for a POSIX shell when it needs it.
+func ShellArg(s string) string {
+	plain := s != "" && !strings.HasPrefix(s, "~") && strings.IndexFunc(s, func(r rune) bool {
+		return r > unicode.MaxASCII || (!unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune("-_./:@~", r))
+	}) < 0
+	if plain {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// commandFor returns the CLI next step for an item, or "" when there is none.
+func commandFor(it Item) string {
+	// A control character could disguise what a pasted command does.
+	if strings.IndexFunc(it.Subject, unicode.IsControl) >= 0 {
+		return ""
+	}
+	name := ShellArg(it.Subject)
+	var args string
+	switch it.Kind {
+	case "deploy", "doctor", "disk", KindBackupOverdue:
+		args = "attention fix " + ShellArg(it.ID)
+	case "app":
+		args = "apps diagnose " + name
+	case "node", "node_cert", "node_agent", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity:
+		args = "nodes get " + name
+	case "certificate", "cert_renewal", "certificate_revoked", "certificate_ocsp":
+		args = "domains diagnose " + name
+	case KindRestoreDrillFailed:
+		args = "databases drill history " + name
+	case KindDataCopy:
+		args = "databases get " + name
+	case KindDBEOL, KindDBUpgradeFailed:
+		args = "databases upgrades " + name
+	case KindDBSecurityUpdates:
+		args = "databases upgrades"
+	case KindApproval:
+		args = "deploy-approvals list --service " + name
+	case KindLoginApproval, KindLoginCode:
+		args = "auth sign-in-requests list"
+	case KindTokenExpiring, KindTokenExpired, KindTokenExpiredInUse, KindTokenUnused:
+		args = "tokens list"
+	case "update":
+		args = "upgrade check"
+	default:
+		return ""
+	}
+	return brand.DefaultClientCommand() + " " + args
 }
 
 // deviceLoginResolvedItems lists recent expired and denied CLI logins as

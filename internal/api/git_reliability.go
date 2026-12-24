@@ -120,7 +120,7 @@ func (rt *Router) gitSourceWebhookStatus(ctx context.Context, name string) webho
 }
 
 type gitWebhookRegistrationResource struct {
-	// State is registered, registering, missing (never attempted) or failed.
+	// State is registered, found (already there, no valid delivery yet), registering, missing (never attempted) or failed.
 	State string `json:"state"`
 	Error string `json:"error,omitempty"`
 	// MissingPermission names the provider permission to grant when the failure is a permission one.
@@ -161,7 +161,7 @@ func (rt *Router) gitSourceResourceFor(ctx context.Context, g store.GitSource, h
 		return res
 	}
 	if rel.WebhookState != "" {
-		res.WebhookRegistration = &gitWebhookRegistrationResource{State: rel.WebhookState, Error: rel.WebhookError, MissingPermission: missingHookPermission(rel.WebhookError), ChangedAt: timePtrUTC(rel.WebhookChangedAt)}
+		res.WebhookRegistration = &gitWebhookRegistrationResource{State: provenWebhookState(rel), Error: rel.WebhookError, MissingPermission: missingHookPermission(rel.WebhookError), ChangedAt: timePtrUTC(rel.WebhookChangedAt)}
 	} else {
 		res.WebhookRegistration = &gitWebhookRegistrationResource{State: gitWebhookStateMissing}
 	}
@@ -173,6 +173,14 @@ func (rt *Router) gitSourceResourceFor(ctx context.Context, g store.GitSource, h
 		LastPolledAt: timePtrUTC(rel.LastPolledAt), LastWebhookAt: timePtrUTC(rel.LastWebhookAt), LastSeenHead: rel.LastSeenHead, Error: rel.PollError,
 	}
 	return res
+}
+
+// provenWebhookState turns a found webhook into a registered one once a signed delivery arrived.
+func provenWebhookState(rel store.GitSourceReliability) string {
+	if rel.WebhookState == store.GitWebhookFound && rel.LastWebhookAt.After(rel.WebhookChangedAt) {
+		return store.GitWebhookRegistered
+	}
+	return rel.WebhookState
 }
 
 func clipError(err error) string {
@@ -193,6 +201,10 @@ func (rt *Router) recordWebhookRegistration(ctx context.Context, name string, re
 	if regErr != nil {
 		state, msg = store.GitWebhookFailed, clipError(regErr)
 	}
+	rt.setWebhookState(ctx, name, state, msg)
+}
+
+func (rt *Router) setWebhookState(ctx context.Context, name, state, msg string) {
 	if err := rt.gitRel.SetGitSourceWebhookState(ctx, name, state, msg, time.Now()); err != nil {
 		rt.logger.Warn("api: record webhook registration failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
@@ -208,6 +220,11 @@ const (
 func missingHookPermission(errText string) string {
 	if strings.Contains(errText, "lacks the repository hooks permission") {
 		return hooksPermissionName
+	}
+	for _, perm := range webhookPermissions {
+		if strings.Contains(errText, webhookPermissionText(perm)) {
+			return perm
+		}
 	}
 	return ""
 }
@@ -291,7 +308,7 @@ func (rt *Router) createGitSourceHook(ctx context.Context, gs store.GitSource, h
 func repoHostAndPath(repoURL string) (host, path string) {
 	r, err := reporef.Parse(repoURL)
 	if err != nil {
-		return "", ""
+		return azureRepoHostAndPath(repoURL)
 	}
 	return r.Host, r.Path()
 }
@@ -366,23 +383,12 @@ func (rt *Router) registerHookOnConnection(ctx context.Context, gs store.GitSour
 }
 
 func (rt *Router) registerHookOnProvider(ctx context.Context, provider string, gs store.GitSource, path, hookURL, secret string) error {
-	adapter, ok := rt.gitAdapter(provider)
-	if !ok {
-		return errWebhookNoProvider
-	}
-	conn, token, err := rt.gitTokenForRepo(ctx, provider, gs.RepoURL, gs.ConnectionID)
+	t, err := rt.webhookTargetFor(ctx, provider, gs, path)
 	if err != nil {
-		return fmt.Errorf("register webhook: %w", err)
+		return err
 	}
-	repo := path
-	if provider == gitProviderGitLab {
-		repo, err = rt.gitlabProjectIDFor(ctx, conn, path)
-		if err != nil {
-			return fmt.Errorf("register webhook: %w", err)
-		}
-	}
-	if err := adapter.webhook(ctx, conn, token, repo, hookURL, secret); err != nil {
-		return fmt.Errorf("register webhook: %w", err)
+	if err := t.adapter.webhook(ctx, t.conn, t.token, t.repo, hookURL, secret); err != nil {
+		return fmt.Errorf("register webhook: %w", webhookPermissionError(t.adapter, err))
 	}
 	return nil
 }

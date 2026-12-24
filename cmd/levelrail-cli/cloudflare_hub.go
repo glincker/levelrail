@@ -26,6 +26,8 @@ func runCloudflare(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 	if len(args) > 0 {
 		switch args[0] {
+		case "accounts":
+			return runCloudflareAccounts(prog, args[1:], stdout, stderr, lookupEnv)
 		case "activity":
 			return runCloudflareActivity(prog, args[1:], stdout, stderr, lookupEnv)
 		case "access":
@@ -73,6 +75,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare test                          re-check the stored token
   %[1]s cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   %[1]s cloudflare disconnect                    delete the stored token
+  %[1]s cloudflare accounts list|add|rename|remove   Root only: more than one Cloudflare account, picked by zone (see cloudflare accounts help)
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   %[1]s cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   %[1]s cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export

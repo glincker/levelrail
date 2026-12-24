@@ -590,6 +590,8 @@ func (s *bootState) startReconciler() {
 		dns01BehindNAT: s.apiRouter.ServerBehindNAT,
 		dns01Zone:      s.apiRouter.AutoDNS01Zone,
 		dns01HubToken:  hubDNSToken(s.cloudflareHub),
+
+		dns01HubTokenFor: hubDNSTokenFor(s.cloudflareHub),
 		dns01AllHosts: func(c context.Context) bool {
 			return s.apiRouter.RuntimeSettings().Bool(c, runtimesettings.KeyIngressDNS01AllHosts)
 		},

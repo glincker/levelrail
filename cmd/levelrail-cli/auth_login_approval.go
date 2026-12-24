@@ -149,6 +149,11 @@ func (c *authSessionClient) awaitApproval(ctx context.Context, prog string, logi
 
 // twoFactorRequiredError stops a password sign-in that still owes a second factor and names the flows that can finish it.
 func twoFactorRequiredError(prog, done string) error {
+	if ciMode {
+		return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
+			"%s, but two-factor authentication is on and CI cannot answer it: use the OIDC exchange (%s apps ci token <app> --provider github|gitlab|circleci, see docs/use-any-ci.md), or set %s to a scoped API token that expires (%s tokens create --name ci --preset deployer --expires-in-days 30)",
+			done, prog, envLevelrailToken, prog)}
+	}
 	return &apiError{StatusCode: http.StatusUnauthorized, Message: fmt.Sprintf(
 		"%s, but two-factor authentication is on: use %s auth login --device, or %s auth login --code XXXX-XXXX with a code from the dashboard's \"Connect your CLI\" card", done, prog, prog)}
 }

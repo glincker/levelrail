@@ -31,6 +31,7 @@ const (
 
 func inboxUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
+  %[1]s inbox do <id> [--approve|--reject] [--match NN] [--reason TEXT] [--step-up] [--yes] [--dry-run]
   %[1]s inbox list [--unread] [--kind alert|approval|deploy|upgrade] [--archived] [--limit N]
   %[1]s inbox read (--id ID)... | --all
   %[1]s inbox archive (--id ID)... [--restore] | (--resolved | --read) [--older-than 72h]
@@ -41,14 +42,19 @@ The inbox gathers alerts, approval requests (sign-in and deploy), failed
 deploys and failed database upgrades. Read and archive state is yours alone.
 Only stored alert items can be deleted; approvals, failed deploys and failed
 upgrades are derived live and can only be archived. Deleting needs --yes.
-Approve or retry from the dashboard inbox page or with the commands the
-title points to.
+"inbox do <id>" retries a failed deploy, or approves or rejects a deploy
+approval or a new browser sign-in. For other entries it prints the next
+command. A retry that would replace a different running image needs --yes. A
+retry into a protected environment is refused with the command that confirms it.
+The server applies the step-up and self-approval rules.
 `, prog)
 }
 
 func runInbox(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) > 0 {
 		switch args[0] {
+		case "do":
+			return runAPICmd(prog, inboxDoCommand(prog, stderr), args[1:], stdout, stderr, lookupEnv)
 		case "list":
 			return runAPICmd(prog, inboxFeedListCommand(), args[1:], stdout, stderr, lookupEnv)
 		case "read":

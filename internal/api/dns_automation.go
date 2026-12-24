@@ -126,7 +126,7 @@ func (rt *Router) resolveDNSTarget(ctx context.Context, domain string) (*dnsTarg
 	if t, err := rt.pluginDNSTarget(ctx, domain); t != nil || err != nil {
 		return t, err
 	}
-	token, err := rt.cloudflareDNSToken(ctx)
+	token, err := rt.cloudflareDNSToken(ctx, domain)
 	if err != nil {
 		return nil, err
 	}

@@ -28,6 +28,9 @@ func buildAttentionItems(in attentionInput) []attentionItem { return attention.B
 // runAttention implements "attention": the CLI side of the dashboard's
 // Status page. Exit code is 1 when any item is critical.
 func runAttention(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "fix" {
+		return runAttentionFix(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "attention", "print attention items as a JSON array to stdout and nothing else", stderr)
 	allProfilesP := registerAllProfiles(fs)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, attentionUsage(prog)) }
@@ -86,13 +89,13 @@ func printAttentionHuman(out io.Writer, items []attentionItem) {
 	// The severity column is padded by hand so ANSI bytes never reach tabwriter's width math.
 	var buf bytes.Buffer
 	tw := tabwriter.NewWriter(&buf, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "KIND\tSUBJECT\tDETAIL\tNEXT")
+	_, _ = fmt.Fprintln(tw, "KIND\tSUBJECT\tDETAIL\tNEXT\tRUN")
 	for _, it := range items {
 		detail := it.Detail
 		if it.Fixable {
 			detail += " [fixable: apps diagnose " + it.Subject + "]"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", it.Kind, it.Subject, detail, it.Action)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", it.Kind, it.Subject, detail, it.Action, orDash(it.Command))
 	}
 	_ = tw.Flush()
 	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
@@ -120,6 +123,7 @@ func severityCell(st termStyle, sev string) string {
 func attentionUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s attention [flags]
+  %[1]s attention fix <id> [--dry-run] [--yes] [--target ID]
 
 Lists everything that needs attention right now: failing apps, failed
 deploys from the last 24 hours, low disk space (warn under 10 percent free,
@@ -129,6 +133,10 @@ doctor warnings or failures, CLI logins waiting, expired or denied, API
 tokens about to expire, failed data copies, overdue backups and pending
 invitations. A token only sees what its abilities allow.
 Exit code is 1 if any item is critical, 0 otherwise.
+
+Each item carries a runnable command. "attention fix <id>" retries a failed
+deploy, starts an overdue backup or applies a safe automatic fix; for anything
+else it prints the next command. IDs are in the JSON output.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

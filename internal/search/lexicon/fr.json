@@ -29,7 +29,11 @@
     "en panne": "failing",
     "hors ligne": "offline",
     "la semaine dernière": "last-week",
-    "semaine dernière": "last-week"
+    "semaine dernière": "last-week",
+    "à nouveau": "à",
+    "revenir en arrière": "rollback",
+    "base de données": "base-de-données",
+    "ne marche pas": "failing"
   },
   "verbs": {
     "déploie": "deploy",
@@ -53,8 +57,6 @@
     "arrêter": "stop",
     "arrete": "stop",
     "arreter": "stop",
-    "restaure": "rollback",
-    "restaurer": "rollback",
     "ajoute": "add",
     "ajouter": "add",
     "supprime": "remove",
@@ -64,8 +66,6 @@
     "crée": "create",
     "créer": "create",
     "creer": "create",
-    "nouveau": "create",
-    "nouvelle": "create",
     "sauvegarde": "backup",
     "sauvegarder": "backup",
     "journaux": "logs",
@@ -74,7 +74,9 @@
     "montre": "show",
     "ouvre": "show",
     "pourquoi": "diagnose",
-    "diagnostiquer": "diagnose"
+    "diagnostiquer": "diagnose",
+    "stoppe": "stop",
+    "redéployer": "deploy"
   },
   "states": {
     "cassé": "failing",
@@ -85,8 +87,7 @@
     "échec": "failed",
     "fonctionne": "running",
     "actif": "running",
-    "arrêté": "stopped",
-    "arrete": "stopped"
+    "arrêté": "stopped"
   },
   "kinds": {
     "application": "app",
@@ -98,7 +99,8 @@
     "domaine": "domain",
     "domaines": "domain",
     "déploiements": "deployment",
-    "déploiement": "deployment"
+    "déploiement": "deployment",
+    "projet": "project"
   },
   "time": {
     "aujourd'hui": {

@@ -80,6 +80,8 @@
     "urlFixHint": "Définissez une URL publique pour les webhooks ci-dessous, puis enregistrez à nouveau le webhook.",
     "registration": {
       "registered": "Webhook enregistré chez le fournisseur.",
+      "found": "Webhook trouvé, pas encore vérifié.",
+      "foundHint": "La prochaine livraison de l'hébergeur Git le vérifiera.",
       "failed": "Le webhook n'a pas été enregistré chez le fournisseur : {{error}}",
       "registering": "Enregistrement",
       "done": "Webhook enregistré.",

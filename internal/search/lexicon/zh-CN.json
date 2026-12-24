@@ -39,7 +39,12 @@
     "为什么": "diagnose",
     "为何": "diagnose",
     "排查": "diagnose",
-    "诊断": "diagnose"
+    "诊断": "diagnose",
+    "重新部署": "deploy",
+    "停掉": "stop",
+    "关掉": "stop",
+    "删掉": "remove",
+    "回退": "rollback"
   },
   "states": {
     "挂了": "failing",
@@ -52,7 +57,10 @@
     "运行中": "running",
     "正常": "running",
     "已停止": "stopped",
-    "停了": "stopped"
+    "停了": "stopped",
+    "不正常": "failing",
+    "无法启动": "failing",
+    "启动失败": "failed"
   },
   "kinds": {
     "网站": "app",
@@ -61,7 +69,9 @@
     "数据库": "database",
     "节点": "node",
     "域名": "domain",
-    "部署记录": "deployment"
+    "部署记录": "deployment",
+    "项目": "project",
+    "证书": "certificate"
   },
   "time": {
     "今天": {

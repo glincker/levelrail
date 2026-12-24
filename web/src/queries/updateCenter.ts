@@ -31,6 +31,8 @@ export interface UpdateItem {
   link: string
   backup: { state: UpdateBackupState; at?: string }
   can_apply?: boolean
+  bulk?: boolean
+  skip?: string
 }
 
 export interface UpdateClass {

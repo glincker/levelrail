@@ -68,7 +68,10 @@
     "useSettings": "请在设置中添加 {{provider}} 凭据,或改为复制记录。",
     "replace": "替换令牌",
     "replaceTitle": "替换 Cloudflare 令牌？",
-    "replaceWarning": "这将替换已保存的令牌。旧账户中的域名将不再受管理。"
+    "replaceWarning": "这将替换已保存的令牌。旧账户中的域名将不再受管理。",
+    "addAccount": "添加另一个账户",
+    "addNote": "添加一个 Cloudflare 账户。不会替换任何内容。",
+    "storedFirst": "DNS 记录仍优先使用已保存的 DNS 令牌。"
   },
   "review": {
     "host": "邮件主机",
@@ -171,6 +174,8 @@
     "slow": "已完成。DNS 仍在更新。",
     "exists": "记录已存在。正在等待 DNS 生效。",
     "noProvider": "没有已连接的账户可以写入此区域的记录。",
-    "changed": "计划在您查看后已更改。请重新查看。"
+    "changed": "计划在您查看后已更改。请重新查看。",
+    "refused": "未发布：{{reason}}",
+    "exposes": "将 {{target}} 发布到公共互联网。"
   }
 }

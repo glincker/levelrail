@@ -36,6 +36,8 @@ type Item struct {
 	// Fixable is set on deploy and app items whose diagnosis carries a
 	// one-click fix.
 	Fixable bool `json:"fixable,omitempty"`
+	// Command is a runnable CLI next step, empty when only the dashboard can act.
+	Command string `json:"command,omitempty"`
 	// ID is stable across polls for the same condition. Title is one plain
 	// line, Action the next step, Link a dashboard path to do it in.
 	ID     string            `json:"id"`
@@ -334,10 +336,12 @@ func Build(in Input) []Item {
 		switch c.Status {
 		case "fail":
 			it := newItem(Critical, "doctor", c.Name, c.Message)
+			it.Params = codeParams(c.Code)
 			it.Tier, it.Group = Assess(Signal{Kind: c.Code, Severity: Critical, Status: c.Status, Class: ClassIncident, Message: c.Message})
 			items = append(items, it)
 		case "warn":
 			it := newItem(Warning, "doctor", c.Name, c.Message)
+			it.Params = codeParams(c.Code)
 			it.Class = DoctorClass(c.Code, c.Status)
 			it.Tier, it.Group = Assess(Signal{Kind: c.Code, Severity: Warning, Status: c.Status, Class: it.Class, Message: c.Message})
 			items = append(items, it)
@@ -352,6 +356,7 @@ func Build(in Input) []Item {
 	}
 	for i := range items {
 		stamp(&items[i])
+		items[i].Command = commandFor(items[i])
 	}
 	sort.SliceStable(items, func(i, j int) bool {
 		si, sj := severityRank(items[i].Severity), severityRank(items[j].Severity)

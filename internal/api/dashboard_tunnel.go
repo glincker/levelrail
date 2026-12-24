@@ -136,14 +136,13 @@ func (rt *Router) planDashboardTunnel(w http.ResponseWriter, r *http.Request, tc
 		writeCloudflareError(w, http.StatusConflict, "dashboard_loopback", "the dashboard listens on loopback only, so the connector cannot reach it: change its listen address first")
 		return p, false
 	}
-	zones, _, err := rt.visibleCloudflareZones(r, "dns")
+	zone, ok, err := rt.cloudflareZoneFor(r, req.Hostname)
 	if err != nil {
 		rt.internalError(w, "api: dashboard tunnel: cloudflare zones", err)
 		return p, false
 	}
-	zone, ok := matchCloudflareZone(req.Hostname, zones)
 	if !ok {
-		writeCloudflareError(w, http.StatusBadRequest, "invalid_hostname", "no zone of the connected Cloudflare account holds this hostname")
+		writeCloudflareError(w, http.StatusBadRequest, "invalid_hostname", "no zone of a connected Cloudflare account holds this hostname")
 		return p, false
 	}
 	owner, err := rt.attachDomainOwner(ctx, req.Hostname)
@@ -314,7 +313,7 @@ func (rt *Router) handleDashboardTunnel(w http.ResponseWriter, r *http.Request) 
 	}
 	req.Hostname = host
 	req.DryRun = wantsDryRun(r, req.DryRun)
-	tc, ok := rt.cloudflareTunnelClient(w, r, true)
+	tc, ok := rt.cloudflareTunnelClientFor(w, r, host, true)
 	if !ok {
 		return
 	}
@@ -408,7 +407,7 @@ func (rt *Router) saveDashboardURL(r *http.Request, p *dashboardTunnelPlan) {
 var errDashboardAnswered = errors.New("response already written")
 
 func (rt *Router) writeDashboardRecord(w http.ResponseWriter, r *http.Request, p dashboardTunnelPlan) error {
-	c, ok := rt.cloudflareConsole(w, r, cloudflarehub.FeatureDNS)
+	c, ok := rt.cloudflareConsoleFor(w, r, cloudflarehub.FeatureDNS, p.resp.Hostname)
 	if !ok {
 		return errDashboardAnswered
 	}

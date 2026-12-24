@@ -32,6 +32,7 @@ func (s *bootState) setupDNS01Check() {
 		ingressreconcile.WithGoogleCloudDNSKey(sec),
 		ingressreconcile.WithDNSTokens(sec),
 		ingressreconcile.WithHubDNSToken(hubDNSToken(s.cloudflareHub)),
+		ingressreconcile.WithHubDNSTokenFor(hubDNSTokenFor(s.cloudflareHub)),
 		ingressreconcile.WithAutoDNS01(nil, s.apiRouter.AutoDNS01Zone),
 		delegationLimitsOption(s.apiRouter.RuntimeSettings),
 	}
@@ -66,15 +67,33 @@ func (s *bootState) newCloudflareHub() *cloudflarehub.Service {
 	return cloudflarehub.New(s.db, s.secretsManager, nil).WithSecretNotFound(secrets.ErrValueNotFound).
 		WithZonesTTL(func(c context.Context) time.Duration {
 			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyCloudflareAccountZonesTTL)
+		}).
+		WithZonesRetry(func(c context.Context) time.Duration {
+			return s.apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyCloudflareAccountZonesRetry)
 		})
 }
 
-// hubDNSToken reads the connected Cloudflare account's token, "" unless its last check allowed DNS edits.
+// hubDNSToken says whether any connected Cloudflare account may edit DNS; hubDNSTokenFor names the one per host.
 func hubDNSToken(hub *cloudflarehub.Service) func(context.Context) (string, error) {
 	if hub == nil {
 		return nil
 	}
-	return func(ctx context.Context) (string, error) { return hub.TokenFor(ctx, cloudflarehub.FeatureDNS) }
+	return func(ctx context.Context) (string, error) {
+		accounts, err := hub.AccountsWith(ctx, cloudflarehub.FeatureDNS)
+		if err != nil || len(accounts) == 0 {
+			return "", err
+		}
+		return accounts[0].Token, nil
+	}
+}
+
+func hubDNSTokenFor(hub *cloudflarehub.Service) func(context.Context, string) (string, error) {
+	if hub == nil {
+		return nil
+	}
+	return func(ctx context.Context, host string) (string, error) {
+		return hub.TokenForZone(ctx, cloudflarehub.FeatureDNS, host)
+	}
 }
 
 // startCloudflareIPsRefresh keeps the Cloudflare range list current; every knob is re-read from stored settings each round.

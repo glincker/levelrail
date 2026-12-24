@@ -109,6 +109,21 @@
     "automaticCard": "Automático (recomendado)",
     "automaticCaption": "O agendador escolhe o melhor node pronto."
   },
+  "registryFix": {
+    "noLogin": "Não foi possível baixar {{image}} de {{host}} e este app não tem login de registro vinculado.",
+    "hasLogin": "Não foi possível baixar {{image}} de {{host}}, mesmo com o login {{login}}.",
+    "plan": "O login adicionado ou escolhido é vinculado a {{app}} (atual: {{login}}) e {{image}} é implantada novamente.",
+    "none": "nenhum",
+    "add": "Adicionar login",
+    "use": "Usar {{name}} e reimplantar",
+    "working": "Vinculando o login e reimplantando...",
+    "done": "Login {{name}} vinculado e nova implantação iniciada.",
+    "approval": "Login {{name}} vinculado. A nova implantação aguarda aprovação.",
+    "changed": "O app mudou desde que estes valores foram exibidos, então nada foi vinculado. Confira e tente novamente.",
+    "wrongHost": "O login {{name}} foi salvo, mas é de outro registro e não foi vinculado.",
+    "attachFailed": "O login {{name}} foi salvo, mas não foi possível vinculá-lo: {{error}}",
+    "redeployFailed": "O login {{name}} está vinculado, mas a nova implantação falhou: {{error}}"
+  },
   "deployNext": {
     "title": "Próximo passo recomendado",
     "logs": {

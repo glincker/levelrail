@@ -132,6 +132,23 @@ func TestManagerUpgradeNow(t *testing.T) {
 	}
 }
 
+// lateRunStore hides active runs from the pre-check, as when another caller inserts right after it.
+type lateRunStore struct{ *fakeStore }
+
+func (lateRunStore) ListActiveDBUpgradeRuns(context.Context) ([]store.DBUpgradeRun, error) {
+	return nil, nil
+}
+
+func TestManagerUpgradeNowLosesInsertRace(t *testing.T) {
+	now := time.Date(2026, 10, 10, 12, 0, 0, 0, time.UTC)
+	m, s := newTestManager(t, now, store.DesiredDatabase{Name: "main", Engine: "postgres", Version: "16.9", BackupTargetID: "tgt"})
+	s.runs["dbu_busy"] = store.DBUpgradeRun{ID: "dbu_busy", DatabaseName: "main", State: store.DBUpgradeStateUpgrading}
+	m.Store = lateRunStore{s}
+	if _, err := m.UpgradeNow(context.Background(), "main", "16.11", "admin"); !errors.Is(err, ErrConflict) || len(s.runs) != 1 {
+		t.Fatalf("UpgradeNow() error = %v with %d runs, want ErrConflict and 1", err, len(s.runs))
+	}
+}
+
 func TestManagerPolicyAndOverview(t *testing.T) {
 	now := time.Date(2026, 10, 10, 12, 0, 0, 0, time.UTC)
 	m, s := newTestManager(t, now, store.DesiredDatabase{Name: "main", Engine: "postgres", Version: "16.9"})

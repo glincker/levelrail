@@ -127,15 +127,30 @@ func DockerListUnreachable(lower string) bool {
 		func(p string) bool { return strings.Contains(lower, p) })
 }
 
+// dockerUnreachable only blames Docker when the failed connection is to Docker itself:
+// apps log refused connections to their own databases too.
+func dockerUnreachable(lower string) bool {
+	if DockerListUnreachable(lower) {
+		return true
+	}
+	for line := range strings.Lines(lower) {
+		if (strings.Contains(line, "connection refused") || strings.Contains(line, "dial unix")) &&
+			slices.ContainsFunc([]string{"docker.sock", ":2375", ":2376"}, func(p string) bool { return strings.Contains(line, p) }) {
+			return true
+		}
+	}
+	return false
+}
+
 // signatures is checked in order; the first match becomes Result's
 // primary Explanation/Suggestion/Confidence, ordered roughly from most
 // fundamental (nothing else can be evaluated) to most specific to least.
 var signatures = []signature{
 	{
 		reason:      "docker_daemon_unreachable",
-		matches:     DockerListUnreachable,
-		anchor:      dockerList,
-		patterns:    []string{"cannot connect to the docker daemon", "dial unix", "connect: connection refused", "the docker daemon is not running"},
+		matches:     dockerUnreachable,
+		anchor:      "docker",
+		patterns:    []string{"cannot connect to the docker daemon", "the docker daemon is not running"},
 		confidence:  ConfidenceHigh,
 		explanation: "Docker is not reachable: the control plane cannot reach the Docker daemon, so no container can be listed or started.",
 		suggestion:  "Confirm the Docker daemon is running and reachable on the target node, then retry the deploy.",

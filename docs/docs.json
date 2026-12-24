@@ -275,6 +275,7 @@
               "build-center",
               "deployment-hub",
               "hubs/inventory",
+              "hubs/cloudflare-accounts",
               "hubs/hetzner",
               "scheduled-deploys",
               "pr-comment-commands",

@@ -264,3 +264,31 @@ func TestClient_CreateCommitBuildStatus_ErrorResponse(t *testing.T) {
 		t.Fatal("CreateCommitBuildStatus() error = nil, want an error for a 404 response")
 	}
 }
+
+func TestClient_RepoWebhookLookupAndDelete(t *testing.T) {
+	const hooks = "/repositories/acme/widgets/hooks"
+	var deleted []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			deleted = append(deleted, r.URL.Path)
+		case r.URL.Path == hooks:
+			_, _ = w.Write([]byte(`{"values":[{"uuid":"{a}","url":"https://other/h"},{"uuid":"{b}","url":"https://cp/h"}]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client(), APIBaseURL: srv.URL}
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/none": false} {
+		if got, err := c.HasRepoWebhook(t.Context(), "tok", "acme/widgets", hookURL); err != nil || got != want {
+			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
+		}
+		if err := c.DeleteRepoWebhook(t.Context(), "tok", "acme/widgets", hookURL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(deleted) != 1 || deleted[0] != "/repositories/acme/widgets/hooks/{b}" {
+		t.Errorf("deleted = %v, want only our hook", deleted)
+	}
+}

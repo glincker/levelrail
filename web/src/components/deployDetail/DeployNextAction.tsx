@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   KeyGlassIcon,
@@ -8,6 +8,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { NextActionKind } from '../../lib/deployNextAction'
+import type { RegistryLoginFixProps } from './RegistryLoginFix'
+
+const RegistryLoginFix = lazy(() =>
+  import('./RegistryLoginFix').then((m) => ({ default: m.RegistryLoginFix })),
+)
 
 // Single recommended step for a failed deploy; the other actions stay in the row below.
 export function DeployNextAction({
@@ -17,6 +22,7 @@ export function DeployNextAction({
   onLogs,
   onRollback,
   retryControl,
+  registry,
 }: {
   kind: NextActionKind
   pending: boolean
@@ -25,6 +31,7 @@ export function DeployNextAction({
   onRollback: () => void
   // The retry split button, so retry and rebuild live in one place.
   retryControl: ReactNode
+  registry?: Omit<RegistryLoginFixProps, 'fallback'>
 }) {
   const t = useUntypedNamespaceT('connectSetup')
   const icon =
@@ -36,6 +43,12 @@ export function DeployNextAction({
       <KeyGlassIcon size="1.4em" aria-hidden="true" />
     )
   const label = t(`deployNext.${kind}.action`, { image: rollbackImage ?? '' })
+  const registryLink = (
+    <Button size="sm" render={<Link to="/settings/registry-credentials" />}>
+      {icon}
+      {label}
+    </Button>
+  )
   return (
     <div
       role="group"
@@ -51,10 +64,13 @@ export function DeployNextAction({
       {kind === 'retry' || kind === 'fix' ? (
         retryControl
       ) : kind === 'registry' ? (
-        <Button size="sm" render={<Link to="/settings/registry-credentials" />}>
-          {icon}
-          {label}
-        </Button>
+        registry ? (
+          <Suspense fallback={registryLink}>
+            <RegistryLoginFix {...registry} fallback={registryLink} />
+          </Suspense>
+        ) : (
+          registryLink
+        )
       ) : (
         <Button
           type="button"

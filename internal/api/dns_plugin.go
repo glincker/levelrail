@@ -109,7 +109,7 @@ func (rt *Router) pluginDNSTarget(ctx context.Context, domain string) (*dnsTarge
 	if name == "" {
 		return nil, nil
 	}
-	token, err := rt.cloudflareDNSToken(ctx)
+	token, err := rt.cloudflareDNSToken(ctx, domain)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +140,7 @@ type dnsPluginTestResult struct {
 
 // testDNSPlugin lists zones through the plugin with the stored credential.
 func (rt *Router) testDNSPlugin(ctx context.Context, name string) dnsPluginTestResult {
-	token, err := rt.cloudflareDNSToken(ctx)
+	token, err := rt.cloudflareDNSToken(ctx, "")
 	if err != nil || token == "" {
 		return dnsPluginTestResult{Message: "connect the Cloudflare DNS credential first, the plugin uses it for each call"}
 	}

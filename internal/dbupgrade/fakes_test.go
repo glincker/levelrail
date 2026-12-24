@@ -65,6 +65,11 @@ func (s *fakeStore) CreateDBUpgradeRun(ctx context.Context, r store.DBUpgradeRun
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	for _, other := range s.runs {
+		if other.DatabaseName == r.DatabaseName && !store.DBUpgradeTerminal(other.State) {
+			return store.ErrDBUpgradeActive
+		}
+	}
 	s.runs[r.ID] = cloneRun(r)
 	return nil
 }

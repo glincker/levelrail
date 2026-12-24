@@ -21,6 +21,8 @@ const (
 	CauseImagePullFailed  = "IMAGE_PULL_FAILED"
 	CauseBuildOutOfDisk   = "BUILD_OUT_OF_DISK"
 
+	CauseDependencyUnreachable = "DEPENDENCY_UNREACHABLE"
+
 	CauseWrongDockerfilePath = "WRONG_DOCKERFILE_PATH"
 )
 
@@ -101,6 +103,7 @@ var rules = []rule{
 	ruleBuildOutOfDisk,
 	ruleWrongDockerfilePath,
 	ruleBuildStepFailed,
+	ruleDependency,
 	ruleProcessCrashed,
 	ruleExecFormat,
 	ruleCommandNotFound,

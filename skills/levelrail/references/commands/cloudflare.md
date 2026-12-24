@@ -14,6 +14,7 @@ Usage:
   levelrail-cli cloudflare test                          re-check the stored token
   levelrail-cli cloudflare roll [--yes]                  roll the stored user token at Cloudflare and store the new value
   levelrail-cli cloudflare disconnect                    delete the stored token
+  levelrail-cli cloudflare accounts list|add|rename|remove   Root only: more than one Cloudflare account, picked by zone (see cloudflare accounts help)
   levelrail-cli cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   levelrail-cli cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   levelrail-cli cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export

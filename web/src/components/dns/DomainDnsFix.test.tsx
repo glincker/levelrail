@@ -106,16 +106,44 @@ describe('DomainDnsFix', () => {
         return json({
           advice: { recommended: 'tunnel' },
           tunnel_name: 'apps',
+          target: 'http://192.0.2.10:5000',
           plan_hash: 't1',
           changes: [{ id: 'dns_record', action: 'create' }],
         })
       }),
     )
     show()
+    expect(
+      await screen.findByText(
+        'Publishes http://192.0.2.10:5000 to the public internet.',
+      ),
+    ).toBeVisible()
     await userEvent.click(
       await screen.findByRole('button', { name: 'Publish through tunnel' }),
     )
     expect(await screen.findByText('Done. Checking DNS.')).toBeInTheDocument()
     expect(writes).toMatchObject([{ plan_hash: 't1' }])
+  })
+
+  it('shows why publishing is refused and offers no record', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        const json = (b: unknown, status = 200) =>
+          new Response(JSON.stringify(b), { status })
+        if (url.includes('dns-provider')) return json({ connected: true })
+        if (url.includes('/domains/publish'))
+          return json(
+            { error: 'target_refused', message: 'add a sign-in first' },
+            409,
+          )
+        return json({ plans: [{ dns: [{ planned: 'created', record }] }] })
+      }),
+    )
+    show()
+    expect(
+      await screen.findByText('Not published: add a sign-in first'),
+    ).toBeVisible()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

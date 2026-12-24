@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -88,11 +87,10 @@ func (rt *Router) resolveDNSZoneProviders(ctx context.Context) (map[string]dnszo
 				return nil, fmt.Errorf("api: resolve cloudflare dns token: %w", err)
 			}
 		}
-		if token == "" {
-			token = rt.hubTokenFallback(ctx, cloudflarehub.FeatureDNS)
-		}
 		if token != "" {
 			out[dnszones.ProviderCloudflare] = dnszones.NewCloudflare(token)
+		} else if p := rt.hubZoneProvider(ctx); p != nil {
+			out[dnszones.ProviderCloudflare] = p
 		}
 	}
 	r53, err := rt.resolveRoute53ZoneProvider(ctx)
@@ -317,6 +315,20 @@ func (rt *Router) handleListDNSZones(w http.ResponseWriter, r *http.Request) {
 			views[i].Source, views[i].ManagedBy, views[i].CloudflareZoneID = sourceCloudflare, hubProviderCloudflare, views[i].ID
 		}
 		resp.Zones = append(resp.Zones, views...)
+		if more, err := rt.addedAccountZones(r.Context(), cfZones); err != nil {
+			rt.dnsDebug("dns zones: added cloudflare accounts", err)
+			if resp.ProviderErrors == nil {
+				resp.ProviderErrors = map[string]string{}
+			}
+			resp.ProviderErrors[hubProviderCloudflare] = "the zones of an added Cloudflare account could not be listed"
+		} else {
+			// No CloudflareZoneID: the hub zone pages show the primary account only.
+			more := rt.zoneViews(r.Context(), more)
+			for i := range more {
+				more[i].Source, more[i].ManagedBy = sourceCloudflare, hubProviderCloudflare
+			}
+			resp.Zones = append(resp.Zones, more...)
+		}
 		if p == nil && len(views) > 0 {
 			resp.Provider = hubProviderCloudflare
 		}
@@ -349,7 +361,7 @@ func (rt *Router) handleCreateDNSZone(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, dnsNoProviderMessage)
 		return
 	}
-	if cf, isCF := p.(*dnszones.Cloudflare); isCF && req.AccountID != "" {
+	if cf := createZoneClient(p); cf != nil && req.AccountID != "" {
 		cf.AccountID = req.AccountID
 	}
 	if zones, err := p.ListZones(r.Context()); err == nil {

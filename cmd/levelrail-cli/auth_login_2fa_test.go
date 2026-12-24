@@ -41,3 +41,24 @@ func TestSessionLogin_TwoFactorPromptsAndVerifies(t *testing.T) {
 		})
 	}
 }
+
+func TestTwoFactorRequiredError_NamesCIFlows(t *testing.T) {
+	old := ciMode
+	t.Cleanup(func() { ciMode = old })
+
+	ciMode = true
+	msg := twoFactorRequiredError("lr", "signed in").Error()
+	for _, want := range []string{"apps ci token", "docs/use-any-ci.md", envLevelrailToken, "--expires-in-days"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("CI message lacks %q: %s", want, msg)
+		}
+	}
+	if strings.Contains(msg, "--device") {
+		t.Errorf("CI message offers an interactive flow: %s", msg)
+	}
+
+	ciMode = false
+	if msg := twoFactorRequiredError("lr", "signed in").Error(); !strings.Contains(msg, "--device") {
+		t.Errorf("terminal message lacks --device: %s", msg)
+	}
+}

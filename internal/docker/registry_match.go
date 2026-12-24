@@ -1,15 +1,8 @@
 package docker
 
-import "strings"
+import "github.com/glincker/levelrail/internal/imageref"
 
-// CredentialFitsImage reports whether a login stored for registryHost may be sent when
-// pulling or querying image. A credential saved without a host is not restricted.
+// CredentialFitsImage reports whether a login stored for registryHost may be used for image.
 func CredentialFitsImage(registryHost, image string) bool {
-	// ref: 7be3e0a75916
-	want := Normalize(registryHost)
-	// A host that was typed but normalizes to nothing must not become "any registry".
-	if want == "" && strings.TrimSpace(registryHost) != "" {
-		return false
-	}
-	return want == "" || want == NormalizeImage(RegistryHost(image))
+	return imageref.CredentialFitsImage(registryHost, image)
 }

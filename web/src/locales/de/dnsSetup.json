@@ -68,7 +68,10 @@
     "useSettings": "Fügen Sie die Zugangsdaten von {{provider}} in den Einstellungen hinzu oder kopieren Sie stattdessen die Records.",
     "replace": "Token ersetzen",
     "replaceTitle": "Cloudflare-Token ersetzen?",
-    "replaceWarning": "Das gespeicherte Token wird ersetzt. Domains im alten Konto werden nicht mehr verwaltet."
+    "replaceWarning": "Das gespeicherte Token wird ersetzt. Domains im alten Konto werden nicht mehr verwaltet.",
+    "addAccount": "Weiteres Konto hinzufügen",
+    "addNote": "Fügt ein Cloudflare-Konto hinzu. Nichts wird ersetzt.",
+    "storedFirst": "Für DNS-Einträge wird weiterhin zuerst das gespeicherte DNS-Token verwendet."
   },
   "review": {
     "host": "Mail-Host",
@@ -177,6 +180,8 @@
     "slow": "Fertig. DNS wird noch aktualisiert.",
     "exists": "Der Eintrag ist bereits vorhanden. Warte auf DNS.",
     "noProvider": "Kein verbundenes Konto kann Einträge für diese Zone schreiben.",
-    "changed": "Der Plan hat sich seit der Prüfung geändert. Bitte erneut prüfen."
+    "changed": "Der Plan hat sich seit der Prüfung geändert. Bitte erneut prüfen.",
+    "refused": "Nicht veröffentlicht: {{reason}}",
+    "exposes": "Macht {{target}} öffentlich im Internet erreichbar."
   }
 }

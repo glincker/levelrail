@@ -80,6 +80,8 @@
     "urlFixHint": "下でWebhook用のパブリックURLを設定してから、Webhookをもう一度登録してください。",
     "registration": {
       "registered": "プロバイダーにWebhookを登録しました。",
+      "found": "Webhookが見つかりました。まだ検証されていません。",
+      "foundHint": "Gitホストからの次の配信で検証されます。",
       "failed": "プロバイダーにWebhookを登録できませんでした: {{error}}",
       "registering": "登録中",
       "done": "Webhookを登録しました。",

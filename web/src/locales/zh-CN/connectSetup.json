@@ -109,6 +109,21 @@
     "automaticCard": "自动(推荐)",
     "automaticCaption": "调度器会选择最合适的就绪节点。"
   },
+  "registryFix": {
+    "noLogin": "从 {{host}} 拉取 {{image}} 失败，且此应用没有绑定镜像仓库登录。",
+    "hasLogin": "此应用使用登录 {{login}}，但从 {{host}} 拉取 {{image}} 仍然失败。",
+    "plan": "添加或选择的登录将绑定到 {{app}}（当前：{{login}}），并重新部署 {{image}}。",
+    "none": "无",
+    "add": "添加登录",
+    "use": "使用 {{name}} 并重新部署",
+    "working": "正在绑定登录并重新部署...",
+    "done": "已绑定登录 {{name}} 并开始重新部署。",
+    "approval": "已绑定登录 {{name}}。重新部署正在等待审批。",
+    "changed": "显示这些值之后应用已发生变化，因此未绑定任何内容。请检查后重试。",
+    "wrongHost": "登录 {{name}} 已保存，但它属于另一个镜像仓库，因此未绑定。",
+    "attachFailed": "登录 {{name}} 已保存，但绑定失败：{{error}}",
+    "redeployFailed": "登录 {{name}} 已绑定，但重新部署失败：{{error}}"
+  },
   "deployNext": {
     "title": "推荐的下一步",
     "logs": {

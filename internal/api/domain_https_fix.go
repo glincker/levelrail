@@ -654,14 +654,15 @@ func (rt *Router) httpsStrictApply(r *http.Request, domain string, f *httpsFindi
 		return nil
 	}
 	ctx := r.Context()
-	token, err := rt.cloudflareHub.TokenFor(ctx, cloudflarehub.FeatureSSL)
-	if err != nil || token == "" {
+	acct, err := rt.cloudflareAccountFor(ctx, cloudflarehub.FeatureSSL, domain)
+	if errors.Is(err, cloudflarehub.ErrNoAccountForZone) {
+		return nil
+	}
+	// The zone security route the fix calls serves the primary account only.
+	if err != nil || acct.Token == "" || !acct.Primary {
 		return err
 	}
-	console := cloudflarehub.NewConsole(token)
-	if cloudflareConsoleBase != "" {
-		console = console.WithBase(cloudflareConsoleBase)
-	}
+	console := cloudflareConsoleWith(acct.Token)
 	for name := strings.TrimPrefix(domain, "*."); strings.Contains(name, "."); _, name, _ = strings.Cut(name, ".") {
 		z, err := console.Zone(ctx, name)
 		if errors.Is(err, cloudflarehub.ErrNotFound) {

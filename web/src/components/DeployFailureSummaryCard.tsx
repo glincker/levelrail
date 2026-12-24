@@ -243,6 +243,12 @@ export function DeployFailureSummaryCard({
           onLogs={onViewLogs}
           onRollback={rollBack}
           retryControl={retrySplit}
+          registry={{
+            appName,
+            image: attempt.image,
+            code: summary.cause?.id,
+            rerunOf: attempt.id,
+          }}
         />
         <div className="flex flex-wrap items-center gap-2">
           {next === 'logs' ? null : (

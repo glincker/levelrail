@@ -3453,6 +3453,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/fixes/standing | AbilityRead | handleListFixStanding |
 | PUT | /api/v1/fixes/standing | AbilityRoot | handleSetFixStanding |
 | POST | /api/v1/functions/{name}/starter | AbilityDeploy | handleStageFunctionStarter |
+| GET | /api/v1/cloudflare/accounts | AbilityRoot | handleListCloudflareAccounts |
+| POST | /api/v1/cloudflare/accounts | AbilityRoot | handleAddCloudflareAccount |
+| PATCH | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRenameCloudflareAccount |
+| DELETE | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRemoveCloudflareAccount |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

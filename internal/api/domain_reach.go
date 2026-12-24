@@ -198,7 +198,8 @@ func (rt *Router) autoDNS01ZoneList(ctx context.Context, provider string) ([]dns
 	}
 	lctx, cancel := context.WithTimeout(ctx, rt.runtimeSettings.Duration(ctx, runtimesettings.KeyIngressAutoDNS01LookupTimeout))
 	defer cancel()
-	list, err := rt.listProviderZones(lctx, provider)
+	// The list is shared by every caller, so it is read as the server, not as this caller.
+	list, err := rt.listProviderZones(asCloudflareSystem(lctx), provider)
 	hit.missed = err != nil
 	if err != nil {
 		rt.dnsDebug("auto dns01 zone lookup", err)

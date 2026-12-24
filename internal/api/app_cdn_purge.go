@@ -129,7 +129,7 @@ func (rt *Router) purgeAppCacheRecord(ctx context.Context, app, trigger string) 
 		rec.Provider = cdnProviderName(z.client)
 		rec.Zones = append(rec.Zones, strings.TrimSuffix(name, "."))
 		rec.Hosts += len(z.hosts)
-		if err := rt.purgeClient(ctx, z.client).PurgeHosts(ctx, name, z.hosts); err != nil {
+		if err := rt.purgeClient(ctx, name, z.client).PurgeHosts(ctx, name, z.hosts); err != nil {
 			errs = append(errs, fmt.Errorf("zone %s: %w", strings.TrimSuffix(name, "."), err))
 		}
 	}
@@ -171,13 +171,19 @@ func (rt *Router) recordZonePurges(h *cdn.History, names []string, zones map[str
 }
 
 // purgeClient prefers the hub token with the Cache Purge permission over the
-// DNS token, so purge works when the DNS token was scoped to DNS only.
-func (rt *Router) purgeClient(ctx context.Context, c cdnZoneClient) cdnZoneClient {
+// DNS token, so purge works when the DNS token was scoped to DNS only. c already
+// belongs to the zone's account, so a failed lookup keeps it.
+func (rt *Router) purgeClient(ctx context.Context, zone string, c cdnZoneClient) cdnZoneClient {
 	if cdnProviderName(c) != cdn.ProviderCloudflare {
 		return c
 	}
-	if tok := rt.hubTokenFallback(ctx, cloudflarehub.FeatureCachePurge); tok != "" {
-		return &dnsrecords.CloudflareAPI{Token: tok}
+	acct, err := rt.cloudflareAccountFor(ctx, cloudflarehub.FeatureCachePurge, zone)
+	if err != nil {
+		rt.dnsDebug("cdn purge: cloudflare account lookup", err)
+		return c
+	}
+	if acct.Token != "" {
+		return &dnsrecords.CloudflareAPI{Token: acct.Token}
 	}
 	return c
 }

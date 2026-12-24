@@ -80,6 +80,8 @@
     "urlFixHint": "Set a public URL for webhooks below, then register the webhook again.",
     "registration": {
       "registered": "Webhook registered on the provider.",
+      "found": "Webhook found, not verified yet.",
+      "foundHint": "The next delivery from the git host verifies it.",
       "failed": "The webhook was not registered on the provider: {{error}}",
       "registering": "Registering",
       "done": "Webhook registered.",

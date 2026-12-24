@@ -109,6 +109,21 @@
     "automaticCard": "Automático (recomendado)",
     "automaticCaption": "El planificador elige el mejor nodo listo."
   },
+  "registryFix": {
+    "noLogin": "No se pudo descargar {{image}} desde {{host}} y esta app no tiene ningún acceso de registro asociado.",
+    "hasLogin": "No se pudo descargar {{image}} desde {{host}} aunque esta app usa el acceso {{login}}.",
+    "plan": "El acceso que añada o elija se asocia a {{app}} (ahora: {{login}}) y se vuelve a desplegar {{image}}.",
+    "none": "ninguno",
+    "add": "Añadir acceso",
+    "use": "Usar {{name}} y volver a desplegar",
+    "working": "Asociando el acceso y volviendo a desplegar...",
+    "done": "Acceso {{name}} asociado y nuevo despliegue iniciado.",
+    "approval": "Acceso {{name}} asociado. El nuevo despliegue espera aprobación.",
+    "changed": "La app cambió desde que se mostraron estos valores, así que no se asoció nada. Revíselos e inténtelo de nuevo.",
+    "wrongHost": "El acceso {{name}} se guardó, pero es de otro registro y no se asoció.",
+    "attachFailed": "El acceso {{name}} se guardó, pero no se pudo asociar: {{error}}",
+    "redeployFailed": "El acceso {{name}} está asociado, pero el nuevo despliegue falló: {{error}}"
+  },
   "deployNext": {
     "title": "Siguiente paso recomendado",
     "logs": {

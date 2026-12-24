@@ -191,6 +191,17 @@ export function GitSourceReliability({
           </AlertDescription>
         </Alert>
       ) : null}
+      {reg?.state === 'found' ? (
+        <p
+          data-testid="webhook-state"
+          className="text-xs text-muted-foreground"
+        >
+          <span className="font-medium text-foreground">
+            {t('reliability.registration.found')}
+          </span>{' '}
+          {t('reliability.registration.foundHint')}
+        </p>
+      ) : null}
       {reg?.state === 'registered' ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">

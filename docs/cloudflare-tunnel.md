@@ -131,7 +131,7 @@ If passkeys are registered on the current dashboard host, a new URL stops them w
 
 ## Publish an app through a tunnel
 
-Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It needs a connected Cloudflare account. In the dashboard, open the app, then **Domains**, and use **Publish through Cloudflare tunnel**. It is also available in the CLI and API. In the CLI, `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created.
+Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It needs a connected Cloudflare account. In the dashboard, open the app, then **Domains**, and use **Publish through Cloudflare tunnel**. It is also available in the CLI and API. In the CLI, `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created. Publishing also works for static sites and proxied domains, see [Private app tunnel](/app-tunnel#make-it-public-instead).
 
 ```bash
 levelrail-cli domains publish app.example.com --app myapp --dry-run

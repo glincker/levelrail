@@ -1346,5 +1346,24 @@
       "pending": "Pendiente",
       "inactive": "Inactiva"
     }
+  },
+  "accounts": {
+    "title": "Cuentas",
+    "add": "Añadir cuenta",
+    "primary": "Principal",
+    "zones": "Zonas: {{count}}",
+    "rename": "Renombrar",
+    "renameNamed": "Renombrar {{name}}",
+    "remove": "Quitar",
+    "removeNamed": "Quitar {{name}}",
+    "addTitle": "Añadir una cuenta de Cloudflare",
+    "addSubtitle": "No se reemplaza nada. Cada dominio usa la cuenta que contiene su zona.",
+    "nameLabel": "Nombre",
+    "nameOptional": "Opcional",
+    "renameTitle": "Renombrar cuenta",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "removeTitle": "¿Quitar {{name}}?",
+    "removeConsequence": "Levelrail olvida este token y deja de gestionar los dominios de esta cuenta."
   }
 }

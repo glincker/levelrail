@@ -22,6 +22,8 @@ export interface PublishResult {
   advice: { recommended: 'tunnel' | 'direct' | ''; reason: string }
   manual?: boolean
   service: string
+  /** Where a proxied domain forwards to. */
+  target?: string
   tunnel_name?: string
   dry_run: boolean
   changes: PublishChange[]
@@ -54,6 +56,11 @@ export interface PublishedHost {
 
 export const isPlanChanged = (e: unknown) =>
   e instanceof ApiError && e.code === 'plan_changed'
+
+// Refusals about the hostname itself, where a plain DNS record must not be offered instead.
+export const isPublishRefused = (e: unknown): e is ApiError =>
+  e instanceof ApiError &&
+  (e.code === 'target_refused' || e.code === 'domain_in_use')
 
 export const tunnelPublishKeys = {
   published: (app: string) => ['tunnel-publish', 'published', app] as const,

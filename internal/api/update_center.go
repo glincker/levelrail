@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dbupgrade"
 	"github.com/glincker/levelrail/internal/nodeinsight"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -65,6 +66,9 @@ type updateCenterItem struct {
 	Backup updateBackup `json:"backup"`
 	// CanApply is set when the caller may run the existing apply route for this item.
 	CanApply bool `json:"can_apply,omitempty"`
+	// Bulk marks an item "apply all low risk" may include; Skip says why it may not.
+	Bulk bool   `json:"bulk,omitempty"`
+	Skip string `json:"skip,omitempty"`
 }
 
 type updateCenterClass struct {
@@ -216,6 +220,7 @@ func (rt *Router) updateCenterPlatform(r *http.Request, c *updateCenterClass) er
 	c.add(updateCenterItem{
 		ID: updateClassPlatform, Name: "control plane", Current: version.Version, Target: rel.Tag,
 		Risk: updateRiskMedium, Undo: undo, Backup: restorePointBackup(undo), Link: c.Link,
+		Skip: "the control plane is updated on its own",
 	})
 	return nil
 }
@@ -255,6 +260,10 @@ func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) erro
 			OS: orDefault(n.AgentOS, runtime.GOOS), Arch: orDefault(n.AgentArch, runtime.GOARCH),
 			Online: n.Status == store.NodeStatusOnline, Schedulable: n.Schedulable})
 	}
+	canRoot, err := rt.authorizeRefPredicate(r, AbilityRoot)
+	if err != nil {
+		return err
+	}
 	for _, n := range nodeinsight.BuildSkew(version.Version, in).Nodes {
 		switch {
 		case n.NeedsUpdate:
@@ -262,7 +271,12 @@ func (rt *Router) updateCenterAgents(r *http.Request, c *updateCenterClass) erro
 			if !n.Online {
 				risk = updateRiskMedium
 			}
+			apply, err := canRoot(nodeRef(n.ID))
+			if err != nil {
+				return err
+			}
 			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Current: n.Version, Target: version.Version, Risk: risk, Detail: n.Class,
+				CanApply: apply, Skip: "an agent update skips its maintenance window and hold, so start it on its own",
 				Backup: updateBackup{State: backupStateNoData},
 				Undo:   updateUndo{undoNone, "agent updates have no restore point"}, Link: "/nodes/" + url.PathEscape(n.ID)})
 		case n.Class == nodeinsight.SkewUnknown:
@@ -341,6 +355,7 @@ func (rt *Router) updateCenterOS(r *http.Request, c *updateCenterClass) error {
 				risk = updateRiskHigh
 			}
 			c.add(updateCenterItem{ID: n.ID, Name: n.Name, Risk: risk, Backup: updateBackup{State: backupStateNo},
+				Skip:   "OS packages are patched on their own",
 				Detail: strconv.Itoa(st.Total) + " package update(s), " + strconv.Itoa(st.Security) + " security",
 				Undo:   updateUndo{undoNone, "OS package updates cannot be undone from here"}, Link: "/nodes/" + url.PathEscape(n.ID)})
 		}
@@ -357,6 +372,12 @@ func (rt *Router) updateCenterDatabases(r *http.Request, c *updateCenterClass) e
 	if err != nil {
 		return err
 	}
+	canWrite, err := rt.authorizeRefPredicate(r, AbilityWriteSensitive)
+	if err != nil {
+		return err
+	}
+	_, agent := rt.restrictedAgent(r)
+	window := rt.runtimeSettings.Duration(r.Context(), runtimesettings.KeyAlertsDatabaseBackupWindow)
 	for _, d := range sum.Items {
 		eol := d.Support == dbupgrade.SupportEOL
 		switch {
@@ -365,10 +386,19 @@ func (rt *Router) updateCenterDatabases(r *http.Request, c *updateCenterClass) e
 			if d.Security || eol {
 				risk = updateRiskHigh
 			}
-			c.add(updateCenterItem{ID: d.Database, Name: d.Database, Current: d.Engine + " " + d.Version, Risk: risk, Backup: rt.databaseBackupState(r.Context(), d.Database),
+			it := updateCenterItem{ID: d.Database, Name: d.Database, Current: d.Engine + " " + d.Version, Risk: risk, Backup: rt.databaseBackupState(r.Context(), d.Database),
 				Detail: strconv.Itoa(d.Available) + " newer version(s), support: " + d.Support,
 				Undo:   updateUndo{undoBackup, "an upgrade run takes a backup first; restoring it loses later writes"},
-				Link:   "/databases/" + url.PathEscape(d.Database)})
+				Link:   "/databases/" + url.PathEscape(d.Database)}
+			// Agents never apply a database restart from this list.
+			apply := false
+			if !agent {
+				if apply, err = canWrite(databaseRef(d.Database)); err != nil {
+					return err
+				}
+			}
+			rt.planDatabaseUpdate(r.Context(), &it, d.Security || eol, apply, window)
+			c.add(it)
 		case d.Support == dbupgrade.SupportUnknown:
 			c.Unknown++
 		default:
@@ -428,6 +458,7 @@ func (rt *Router) updateCenterImages(r *http.Request, c *updateCenterClass) erro
 			}
 			c.add(updateCenterItem{ID: a.Name, Name: a.Name, Current: a.Image, Risk: updateRiskUnknown, Detail: u.LastResult,
 				CanApply: apply, Backup: rt.volumeBackupState(ctx, []store.DesiredService{a}),
+				Skip: "the risk of a newer image is unknown",
 				Undo: updateUndo{undoRedeploy, "redeploy the previous image; volume data is not restored"},
 				Link: "/apps/" + url.PathEscape(a.Name)})
 		default:
@@ -481,6 +512,16 @@ func (rt *Router) updateCenterTemplates(r *http.Request, c *updateCenterClass) e
 			}
 			it.CanApply = apply && len(st.plan.Blockers) == 0
 			it.Backup = rt.appBackupState(r.Context(), id)
+			switch {
+			case len(st.plan.Blockers) > 0:
+				it.Skip = "blocked: open the app to see why"
+			case !apply:
+				it.Skip = "your access cannot deploy this app"
+			case !bulkEligible(st.plan):
+				it.Skip = "not low risk: upgrade this app on its own"
+			default:
+				it.Bulk = true
+			}
 			c.add(it)
 		}
 	}

@@ -80,6 +80,8 @@
     "urlFixHint": "请在下方设置 Webhook 的公网 URL，然后重新注册 Webhook。",
     "registration": {
       "registered": "Webhook 已在提供商上注册。",
+      "found": "已发现 Webhook，尚未验证。",
+      "foundHint": "Git 托管平台的下一次投递将完成验证。",
       "failed": "Webhook 未能在提供商上注册：{{error}}",
       "registering": "注册中",
       "done": "Webhook 已注册。",

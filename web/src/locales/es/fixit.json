@@ -126,5 +126,22 @@
     "refused": "Auto rechazado",
     "stopped": "Auto detenido",
     "label": "Aplicar automáticamente: {{title}}"
+  },
+  "connect": {
+    "open": "Conectar una base de datos",
+    "database": "Base de datos",
+    "choose": "Elige una base de datos",
+    "loading": "Cargando...",
+    "none": "Todavía no hay ninguna base de datos gestionada. Crea una primero.",
+    "adds": "Añade {{envVar}}.",
+    "replacesValue": "Sustituye {{envVar}}, que ahora vale {{value}}.",
+    "replacesDatabase": "Sustituye {{envVar}}, ahora conectada a {{value}}.",
+    "replacesSecret": "Sustituye el secreto guardado como {{envVar}}.",
+    "replacesHidden": "Reemplaza {{envVar}}. Su valor actual está oculto, así que no se detecta si cambia mientras tanto.",
+    "redeploy": "Volver a desplegar tras conectar",
+    "confirm": "Conectar",
+    "connecting": "Conectando...",
+    "done": "Base de datos conectada.",
+    "freeSpace": "Liberar espacio en disco"
   }
 }

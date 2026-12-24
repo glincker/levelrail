@@ -1,12 +1,26 @@
 import { useId, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { WrenchGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
-import { formatChangeValue } from '../lib/diagnosisFix'
-import { useApplyDiagnosisFix, useDiagnosis } from '../queries/diagnosis'
+import {
+  connectionEnvVar,
+  envBinding,
+  formatChangeValue,
+} from '../lib/diagnosisFix'
+import { useConnectableDatabases } from '../queries/appConnections'
+import { appDetailQueryOptions } from '../queries/apps'
+import {
+  useApplyDiagnosisFix,
+  useConnectDatabaseFix,
+  useDiagnosis,
+} from '../queries/diagnosis'
 import type { DiagnosisCause, DiagnosisFix } from '../types/diagnosis'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
@@ -58,6 +72,11 @@ function CauseCard({
           <FixRow appName={appName} fix={fix} />
         </li>
       ))}
+      {cause.code === 'BUILD_OUT_OF_DISK' ? (
+        <li>
+          <FreeSpaceLink />
+        </li>
+      ) : null}
     </ul>
   )
   if (fixesOnly) return fixes
@@ -114,12 +133,162 @@ function Hint({ text }: { text: string }) {
   )
 }
 
+function FreeSpaceLink() {
+  const { t } = useTranslation('fixit')
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      nativeButton={false}
+      render={<Link to="/settings/cleanup" search={{ tab: 'disk' }} />}
+    >
+      {t('connect.freeSpace')}
+    </Button>
+  )
+}
+
+function ConnectRow({
+  appName,
+  fix,
+  envVar,
+}: {
+  appName: string
+  fix: DiagnosisFix
+  envVar: string
+}) {
+  const { t } = useTranslation('fixit')
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="rounded bg-muted/50 px-2 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-foreground">{fix.label}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {t('connect.open')}
+        </Button>
+      </div>
+      {fix.hint ? <Hint text={fix.hint} /> : null}
+      {open ? (
+        <ConnectForm
+          appName={appName}
+          envVar={envVar}
+          onDone={() => setOpen(false)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function ConnectForm({
+  appName,
+  envVar,
+  onDone,
+}: {
+  appName: string
+  envVar: string
+  onDone: () => void
+}) {
+  const { t } = useTranslation('fixit')
+  const [database, setDatabase] = useState('')
+  const [redeploy, setRedeploy] = useState(true)
+  const redeployId = useId()
+  const databases = useConnectableDatabases(appName)
+  const app = useQuery(appDetailQueryOptions(appName))
+  const connect = useConnectDatabaseFix(appName)
+
+  if (databases.isError || app.isError) {
+    return (
+      <p className="mt-2 text-xs text-destructive">
+        {(databases.error ?? app.error)?.message}
+      </p>
+    )
+  }
+  if (!databases.data || !app.data) {
+    return <p className="mt-2 text-xs">{t('connect.loading')}</p>
+  }
+  if (databases.data.length === 0) {
+    return <p className="mt-2 text-xs">{t('connect.none')}</p>
+  }
+  const shown = envBinding(app.data, envVar)
+  const onConnect = () => {
+    connect.mutate(
+      { database, envVar, shown, redeploy },
+      {
+        onSuccess: () => {
+          toast.add({ title: t('connect.done'), type: 'success' })
+          onDone()
+        },
+        onError: (error) => toast.add({ title: error.message, type: 'error' }),
+      },
+    )
+  }
+  return (
+    <div className="mt-2 space-y-2">
+      <NativeSelect
+        aria-label={t('connect.database')}
+        value={database}
+        onChange={(e) => setDatabase(e.target.value)}
+      >
+        <option value="">{t('connect.choose')}</option>
+        {databases.data.map((d) => (
+          <option key={d.name} value={d.name}>
+            {d.name} ({d.engine})
+          </option>
+        ))}
+      </NativeSelect>
+      <p className="break-all text-xs text-muted-foreground">
+        {shown.kind === 'none'
+          ? t('connect.adds', { envVar })
+          : shown.kind === 'secret'
+            ? t('connect.replacesSecret', { envVar })
+            : shown.kind === 'hidden'
+              ? t('connect.replacesHidden', { envVar })
+              : t(
+                  shown.kind === 'database'
+                    ? 'connect.replacesDatabase'
+                    : 'connect.replacesValue',
+                  { envVar, value: shown.value },
+                )}
+      </p>
+      <label
+        htmlFor={redeployId}
+        className="flex items-center gap-2 text-xs text-foreground"
+      >
+        <Checkbox
+          id={redeployId}
+          checked={redeploy}
+          onCheckedChange={(v) => setRedeploy(v === true)}
+        />
+        {t('connect.redeploy')}
+      </label>
+      <Button
+        type="button"
+        size="sm"
+        disabled={!database || connect.isPending}
+        onClick={onConnect}
+      >
+        {connect.isPending ? t('connect.connecting') : t('connect.confirm')}
+      </Button>
+    </div>
+  )
+}
+
 function FixRow({ appName, fix }: { appName: string; fix: DiagnosisFix }) {
   const [open, setOpen] = useState(false)
   const [inputs, setInputs] = useState<Record<string, string>>({})
   const [redeploy, setRedeploy] = useState(true)
   const redeployId = useId()
   const apply = useApplyDiagnosisFix(appName)
+
+  const connectEnv = connectionEnvVar(fix.changes)
+  if (connectEnv) {
+    return <ConnectRow appName={appName} fix={fix} envVar={connectEnv} />
+  }
 
   if (fix.kind === 'manual') {
     return (

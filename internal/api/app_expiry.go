@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -66,7 +67,7 @@ func init() {
 		Key: KeyAppExpiryDeleteEnabled, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindBool,
 		Default: "false", Apply: runtimesettings.ApplyLive,
 		Title:       "App expiry deletes apps",
-		Description: "Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period.",
+		Description: "Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period. Apps in a project that requires approval for deletes are stopped but never deleted.",
 	})
 	runtimesettings.Register(runtimesettings.Definition{
 		Key: KeyAppExpiryClaimTTL, Category: runtimesettings.CategoryDeploys, Kind: runtimesettings.KindDuration,
@@ -431,6 +432,26 @@ func (rt *Router) appExpiryStopKeepReason(ctx context.Context, svc store.Desired
 	return "", nil
 }
 
+// appExpiryApprovalKeepReason keeps an app whose project wants a second admin for deletes.
+// An unreadable list is an error, so the next sweep retries.
+func (rt *Router) appExpiryApprovalKeepReason(ctx context.Context, svc store.DesiredService) (string, error) {
+	if svc.EnvironmentID == "" || rt.environments == nil || rt.runtimeSettings == nil {
+		return "", nil
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if err != nil {
+		return "", err
+	}
+	ids, err := rt.runtimeSettings.ListChecked(ctx, runtimesettings.KeyApprovalsRiskyProjects)
+	if err != nil {
+		return "", fmt.Errorf("read approval projects: %w", err)
+	}
+	if env.ProjectID != "" && slices.Contains(ids, env.ProjectID) {
+		return "project requires approval for deletes", nil
+	}
+	return "", nil
+}
+
 // appExpiryKeepReason says why the sweep must not delete svc, or "" when it may.
 // Data, bind mounts, databases and dependents keep unless delete_data.
 func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredService, e store.AppExpiry) (string, error) {
@@ -438,6 +459,9 @@ func (rt *Router) appExpiryKeepReason(ctx context.Context, svc store.DesiredServ
 		return store.AppExpiryKeptStarted, nil
 	}
 	if reason, err := rt.appExpiryStopKeepReason(ctx, svc, e); reason != "" || err != nil {
+		return reason, err
+	}
+	if reason, err := rt.appExpiryApprovalKeepReason(ctx, svc); reason != "" || err != nil {
 		return reason, err
 	}
 	if e.DeleteData {

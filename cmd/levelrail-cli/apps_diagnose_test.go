@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -64,5 +66,24 @@ func TestRunAppsDiagnose_MissingName(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "requires exactly one") {
 		t.Errorf("stderr = %q, want a missing-name usage error", stderr.String())
+	}
+}
+
+func TestPrintConnectCommands(t *testing.T) {
+	d := diagnosisResource{}
+	if err := json.Unmarshal([]byte(`{"causes":[{"code":"DEPENDENCY_UNREACHABLE","fixes":[{"n":1,"kind":"manual","changes":[{"field":"connection.DATABASE_URL"}]}]}]}`), &d); err != nil {
+		t.Fatal(err)
+	}
+	current := url.URL{Scheme: "postgres", User: url.UserPassword("u", "pw"), Host: "localhost:5432", Path: "/tok3n", RawQuery: "k=v"}
+	var out strings.Builder
+	printConnectCommands(&out, "lr", "web", d, map[string]string{"DATABASE_URL": current.String()})
+	got := out.String()
+	for _, want := range []string{"lr apps connect web <database> --env-var DATABASE_URL", "overrides the value now set for DATABASE_URL: postgres://localhost:5432\n"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("output %q lacks %q", got, want)
+		}
+	}
+	if strings.Contains(got, "pw") {
+		t.Errorf("output %q leaks the password", got)
 	}
 }

@@ -78,6 +78,8 @@ type TunnelPublished struct {
 	MadeDomain   bool   `json:"made_domain"`
 	MadeRoute    bool   `json:"made_route"`
 	MadeDNS      bool   `json:"made_dns"`
+	// Account is the connected Cloudflare account that holds the tunnel; empty means the primary.
+	Account string `json:"account,omitempty"`
 }
 
 // GetFixitSetting returns a stored setting value.

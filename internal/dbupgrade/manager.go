@@ -124,8 +124,8 @@ func (m *Manager) scheduleOne(ctx context.Context, db store.DesiredDatabase) err
 		return err
 	}
 	_, err = m.createRun(ctx, db, target, store.DBUpgradeSourceAuto, "", policy)
-	if errors.Is(err, store.ErrDatabaseMoving) {
-		return nil // The next tick tries again once the move ended.
+	if errors.Is(err, store.ErrDatabaseMoving) || errors.Is(err, store.ErrDBUpgradeActive) {
+		return nil // The next tick tries again once the move or the other run ended.
 	}
 	return err
 }
@@ -153,7 +153,9 @@ func (m *Manager) createRun(ctx context.Context, db store.DesiredDatabase, targe
 		RevertOnFailure: p.RevertOnFailure, Notify: p.Notify, RequestedBy: by,
 		Timings: map[string]string{store.DBUpgradeStatePending: now}, CreatedAt: now, PhaseStartedAt: now,
 	}
-	if err := m.Store.CreateDBUpgradeRun(ctx, run); err != nil {
+	if err := m.Store.CreateDBUpgradeRun(ctx, run); errors.Is(err, store.ErrDBUpgradeActive) {
+		return store.DBUpgradeRun{}, fmt.Errorf("%w: %w", ErrConflict, err)
+	} else if err != nil {
 		return store.DBUpgradeRun{}, fmt.Errorf("create run: %w", err)
 	}
 	m.log().Info("dbupgrade: run created", slog.String("run", run.ID), slog.String("database", db.Name),

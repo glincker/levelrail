@@ -352,7 +352,7 @@ description: The 584 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.ai_failure_summary_max_lines` | `80` | How many trailing log lines, after redaction, are sent to the AI provider for a failed deploy. From 10 to 400. | int; value must be between 10 and 400 |
 | `deploy.ai_failure_summary_timeout` | `20s` | How long the failure notification waits for the AI summary before it is sent without one. From 2s to 2m. | duration; value must be a duration between 2s and 2m0s |
 | `deploy.app_expiry_claim_ttl` | `1h0m0s` | How long a delete claim on an expired app may stay before the sweep treats it as abandoned and releases it. Between 5m and 24h. | duration; value must be between 5m0s and 24h0m0s |
-| `deploy.app_expiry_delete_enabled` | `false` | Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period. | bool; any valid bool |
+| `deploy.app_expiry_delete_enabled` | `false` | Off by default: expired apps are only noticed and stopped. Turn on to let the sweep delete them after the grace period. Apps in a project that requires approval for deletes are stopped but never deleted. | bool; any valid bool |
 | `deploy.app_expiry_grace_hours` | `168` | Hours an expired app stays stopped before the sweep may delete it. Between 1 hour and 90 days. Clearing the expiry in that window cancels the delete. | int; value must be between 1 and 2160 |
 | `deploy.app_expiry_max_horizon_days` | `90` | Furthest in the future an app expiry may be set. | int; value must be between 1 and 3650 |
 | `deploy.app_expiry_max_per_sweep` | `20` | Most apps one expiry sweep notifies, stops or deletes. The rest wait for the next sweep. | int; value must be between 1 and 500 |

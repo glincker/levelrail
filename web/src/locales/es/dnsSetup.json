@@ -68,7 +68,10 @@
     "useSettings": "Añade las credenciales de {{provider}} en los ajustes o copia los registros en su lugar.",
     "replace": "Reemplazar token",
     "replaceTitle": "¿Reemplazar el token de Cloudflare?",
-    "replaceWarning": "Esto reemplaza el token guardado. Los dominios de la cuenta anterior dejan de gestionarse."
+    "replaceWarning": "Esto reemplaza el token guardado. Los dominios de la cuenta anterior dejan de gestionarse.",
+    "addAccount": "Añadir otra cuenta",
+    "addNote": "Añade una cuenta de Cloudflare. No se reemplaza nada.",
+    "storedFirst": "Para los registros DNS se sigue usando primero el token DNS guardado."
   },
   "review": {
     "host": "Host de correo",
@@ -177,6 +180,8 @@
     "slow": "Listo. El DNS aún se está actualizando.",
     "exists": "El registro ya existe. Esperando al DNS.",
     "noProvider": "Ninguna cuenta conectada puede escribir registros en esta zona.",
-    "changed": "El plan cambió desde que lo revisaste. Revísalo de nuevo."
+    "changed": "El plan cambió desde que lo revisaste. Revísalo de nuevo.",
+    "refused": "No publicado: {{reason}}",
+    "exposes": "Publica {{target}} en la internet pública."
   }
 }

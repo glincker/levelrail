@@ -198,7 +198,7 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusNotImplemented, "cloudflare tunnel is not configured on this control plane (no master key set)")
 		return
 	}
-	tc, ok := rt.cloudflareTunnelClient(w, r, true)
+	tc, account, ok := rt.cloudflareTunnelAccountFor(w, r, host, true)
 	if !ok {
 		return
 	}
@@ -208,6 +208,7 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	p.entry.Account = account
 	p.out.PlanHash = tunnelPlanHash(p)
 	if req.DryRun {
 		unlock()
@@ -410,13 +411,12 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 		rt.internalError(w, msg, err)
 		return p, false
 	}
-	zones, _, err := rt.visibleCloudflareZones(r, "dns")
+	zone, ok, err := rt.cloudflareZoneFor(r, req.Hostname)
 	if err != nil {
 		return fail("api: publish: cloudflare zones", err)
 	}
-	zone, ok := matchCloudflareZone(req.Hostname, zones)
 	if !ok {
-		writeCloudflareError(w, http.StatusBadRequest, "invalid_hostname", "no zone of the connected Cloudflare account holds this hostname")
+		writeCloudflareError(w, http.StatusBadRequest, "invalid_hostname", "no zone of a connected Cloudflare account holds this hostname")
 		return p, false
 	}
 	held, ok := rt.checkPublishHost(w, r, req.AppID, req.Hostname)
@@ -652,7 +652,7 @@ func (rt *Router) removePublished(w http.ResponseWriter, r *http.Request, entry 
 		}
 	}
 	if entry.MadeRoute {
-		tc, ok := rt.cloudflareTunnelClient(w, r, false)
+		tc, ok := rt.cloudflareTunnelClientByID(w, r, entry.Account)
 		if !ok {
 			return false
 		}
@@ -717,6 +717,9 @@ func (rt *Router) handleListPublished(w http.ResponseWriter, r *http.Request) {
 	out := tunnelPublishedList{Published: []store.TunnelPublished{}}
 	for _, e := range all {
 		if e.AppID == app {
+			if !mayUseAddedAccounts(r.Context()) {
+				e.Account = ""
+			}
 			out.Published = append(out.Published, e)
 		}
 	}

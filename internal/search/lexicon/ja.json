@@ -34,7 +34,10 @@
     "見せて": "show",
     "なぜ": "diagnose",
     "どうして": "diagnose",
-    "原因": "diagnose"
+    "原因": "diagnose",
+    "再デプロイ": "deploy",
+    "新規作成": "create",
+    "止めて": "stop"
   },
   "states": {
     "ダウン": "failing",
@@ -45,7 +48,10 @@
     "稼働中": "running",
     "実行中": "running",
     "起動中": "running",
-    "停止中": "stopped"
+    "停止中": "stopped",
+    "起動しない": "failing",
+    "起動できない": "failing",
+    "エラー": "failed"
   },
   "kinds": {
     "サイト": "app",
@@ -54,7 +60,9 @@
     "データベース": "database",
     "ノード": "node",
     "ドメイン": "domain",
-    "デプロイ履歴": "deployment"
+    "デプロイ履歴": "deployment",
+    "プロジェクト": "project",
+    "証明書": "certificate"
   },
   "time": {
     "今日": {

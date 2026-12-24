@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -105,6 +106,47 @@ func TestDBUpgradePolicyDefaultAndOverride(t *testing.T) {
 	}
 	if err := db.DeleteDBUpgradePolicy(ctx, DBUpgradePlatformDefault); err == nil {
 		t.Error("deleting the platform default succeeded")
+	}
+}
+
+func TestCreateDBUpgradeRunRefusesSecondActive(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	run := func(id, name string) DBUpgradeRun {
+		return DBUpgradeRun{ID: id, DatabaseName: name, Engine: EnginePostgres, FromVersion: "16.4", ToVersion: "16.11",
+			Kind: "patch", Source: DBUpgradeSourceManual, State: DBUpgradeStatePending, CreatedAt: "2026-10-05T00:00:00Z"}
+	}
+	errs := make(chan error, 8)
+	for i := range cap(errs) {
+		go func() { errs <- db.CreateDBUpgradeRun(ctx, run(fmt.Sprintf("dbu_%d", i), "main")) }()
+	}
+	created := 0
+	for range cap(errs) {
+		switch err := <-errs; {
+		case err == nil:
+			created++
+		case !errors.Is(err, ErrDBUpgradeActive):
+			t.Errorf("second run = %v, want ErrDBUpgradeActive", err)
+		}
+	}
+	if created != 1 {
+		t.Fatalf("created %d active runs, want 1", created)
+	}
+	if err := db.CreateDBUpgradeRun(ctx, run("dbu_other", "other")); err != nil {
+		t.Errorf("another database: %v", err)
+	}
+	active, err := db.ListActiveDBUpgradeRuns(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range active {
+		r.State = DBUpgradeStateFailed
+		if err := db.UpdateDBUpgradeRun(ctx, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.CreateDBUpgradeRun(ctx, run("dbu_next", "main")); err != nil {
+		t.Errorf("after the first finished: %v", err)
 	}
 }
 

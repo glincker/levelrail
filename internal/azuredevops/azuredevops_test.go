@@ -82,3 +82,33 @@ func TestClientUserReposBranches(t *testing.T) {
 		t.Fatal("bad token accepted")
 	}
 }
+
+func TestRepoWebhookLookupAndDelete(t *testing.T) {
+	const hooks = "/acme/_apis/hooks/subscriptions"
+	var deleted []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodDelete:
+			deleted = append(deleted, r.URL.Path)
+		case r.URL.Path == hooks:
+			_, _ = w.Write([]byte(`{"value":[{"id":"s0","publisherInputs":{"projectId":"p1","repository":"r2"},"consumerInputs":{"url":"https://cp/h"}},{"id":"s1","publisherInputs":{"projectId":"p1","repository":""},"consumerInputs":{"url":"https://cp/h"}},{"id":"s2","publisherInputs":{"projectId":"p1","repository":"r1"},"consumerInputs":{"url":"https://cp/h"}}]}`))
+		case r.URL.Path == "/acme/Shop/_apis/git/repositories/app":
+			_, _ = w.Write([]byte(`{"id":"r1","name":"app","project":{"id":"p1","name":"Shop"}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{HTTP: srv.Client()}
+	for hookURL, want := range map[string]bool{"https://cp/h": true, "https://cp/none": false} {
+		if got, err := c.HasRepoWebhook(t.Context(), srv.URL+"/acme", "pat", "Shop/app", hookURL); err != nil || got != want {
+			t.Errorf("exists(%s) = %v, %v, want %v", hookURL, got, err, want)
+		}
+		if err := c.DeleteRepoWebhook(t.Context(), srv.URL+"/acme", "pat", "Shop/app", hookURL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(deleted) != 1 || deleted[0] != "/acme/_apis/hooks/subscriptions/s2" {
+		t.Errorf("deleted = %v, want only our hook", deleted)
+	}
+}

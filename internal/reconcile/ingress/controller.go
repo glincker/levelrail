@@ -316,6 +316,8 @@ type Controller struct {
 	dnsTokens CloudflareDNSTokenResolver
 	// hubDNSToken is read every pass, only when no other DNS-01 provider is enabled; nil means off.
 	hubDNSToken func(context.Context) (string, error)
+	// hubDNSTokenFor names the token of the account that holds host's zone; nil means hubDNSToken serves every zone.
+	hubDNSTokenFor func(ctx context.Context, host string) (string, error)
 	// behindNAT and dnsZone let detection pick DNS-01; see WithAutoDNS01.
 	behindNAT func(context.Context) bool
 	dnsZone   func(ctx context.Context, provider, host string) domainreach.Zone
@@ -644,6 +646,11 @@ func WithHubDNSToken(fn func(context.Context) (string, error)) Option {
 	return func(c *Controller) { c.hubDNSToken = fn }
 }
 
+// WithHubDNSTokenFor picks the connected account per host. An error or "" keeps the host off DNS-01.
+func WithHubDNSTokenFor(fn func(ctx context.Context, host string) (string, error)) Option {
+	return func(c *Controller) { c.hubDNSTokenFor = fn }
+}
+
 // WithDNS01AllHosts supplies the live DNS-01-for-every-host switch, resolved on each pass.
 func WithDNS01AllHosts(fn func(context.Context) bool) Option {
 	return func(c *Controller) { c.dns01AllHosts = fn }
@@ -795,7 +802,10 @@ func DNSProviderConnected(ctx context.Context, svcStore ServiceStore, opts ...Op
 func DNS01Covers(ctx context.Context, svcStore ServiceStore, host string, opts ...Option) bool {
 	c := New(svcStore, nil, nil, opts...)
 	list, fromHub := c.resolveDNSProviders(ctx)
-	return len(list) > 0 && (!fromHub || c.hubManages(ctx, host))
+	if len(list) == 0 || !fromHub {
+		return len(list) > 0
+	}
+	return c.hubManages(ctx, host) && (c.hubDNSTokenFor == nil || c.hubProviderPicker(ctx)(host) != nil)
 }
 
 // WithRoute53DNSCredentials enables Route53 DNS-01 for wildcard domains
@@ -1609,6 +1619,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		c.noteMissingDNS01(ctx, claimedHosts, acmeOn)
 	case fromHub:
 		dnsAllowed = func(host string) bool { return c.hubManages(ctx, host) }
+		if c.hubDNSTokenFor != nil {
+			dnsProviderFor = c.hubProviderPicker(ctx)
+			dnsAllowed = func(host string) bool { return c.hubManages(ctx, host) && dnsProviderFor(host) != nil }
+		}
 		dnsGap = func(host string) string {
 			if dnsAllowed(host) {
 				return ""
@@ -1666,7 +1680,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
 	auto := c.newAutoDNS01(ctx, settings, dnsProvider, ownCertHosts(tlsCertOverrides, routesOpts.TLSLibrary))
-	if auto != nil {
+	// Every hub account is the same provider, so detection needs no pick there.
+	if auto != nil && !fromHub {
 		auto.pick = dnsProviderFor
 	}
 	routesOpts.InternalTLSHosts = c.applyReach(ctx, claimedHosts, routesOpts.InternalTLSHosts, auto)
@@ -1850,6 +1865,28 @@ func (c *Controller) otherDNSProviderEnabled(ctx context.Context) bool {
 func (c *Controller) hubManages(ctx context.Context, host string) bool {
 	return c.dnsZone != nil &&
 		c.dnsZone(ctx, dnszones.ProviderCloudflare, strings.TrimPrefix(strings.ToLower(host), "*.")) == domainreach.ZoneManaged
+}
+
+// hubProviderPicker returns the provider holding the token of the account with host's zone, asked
+// once per host. Nil means no account answered, and the caller must not use another one.
+func (c *Controller) hubProviderPicker(ctx context.Context) func(host string) ingress.DNS01Provider {
+	picked := map[string]ingress.DNS01Provider{}
+	return func(host string) ingress.DNS01Provider {
+		key := strings.TrimPrefix(strings.ToLower(host), "*.")
+		if p, ok := picked[key]; ok {
+			return p
+		}
+		var p ingress.DNS01Provider
+		token, err := c.hubDNSTokenFor(ctx, key)
+		switch {
+		case err != nil:
+			c.logger.WarnContext(ctx, "ingress: no cloudflare account could be chosen, the host is kept off DNS-01 this pass", slog.String("host", key))
+		case token != "":
+			p = ingress.CloudflareDNSProvider{Name: dnszones.ProviderCloudflare, APIToken: token}
+		}
+		picked[key] = p
+		return p
+	}
 }
 
 // resolveHubDNSProvider fails to nil like the others, so a hub problem never blocks the pass.
