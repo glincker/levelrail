@@ -335,4 +335,9 @@ func TestAgentSafetySettingWrite_Auth(t *testing.T) {
 	if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+"linking.anything") {
 		t.Fatal("agents must not write linking settings")
 	}
+	for _, key := range []string{"backup.sftp_allow_private_networks", "backup.webdav_allow_private_networks", "git.ssh_scan_allow_internal"} {
+		if !agentSafetySettingWrite(http.MethodPut, runtimeSettingsPath+key) || !agentSafetySettingWrite(http.MethodDelete, runtimeSettingsPath+key) {
+			t.Errorf("agents must not write %s", key)
+		}
+	}
 }

@@ -128,6 +128,10 @@ var (
 		"linking.",                         // whether other servers can link to this one, and how
 		"networking.lan_open_",             // temporary network openings, including the one without a subnet limit
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
+		// Opt-ins that let backups and SSH host key scans reach private addresses.
+		"backup.sftp_allow_private_networks",
+		"backup.webdav_allow_private_networks",
+		"git.ssh_scan_allow_internal",
 	}
 )
 
