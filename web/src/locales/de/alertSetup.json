@@ -154,5 +154,13 @@
       }
     },
     "description": "Beginnen Sie mit einer gängigen Regel oder wählen Sie Eigene für eine der neun Arten. Jede Regel benachrichtigt gleich, sobald sie auslöst."
+  },
+  "held": {
+    "label": "Zurückgehalten",
+    "reason": {
+      "quietHours": "Nicht gesendet: Für den Kanal gilt gerade die Ruhezeit.",
+      "rateLimit": "Nicht gesendet: Der Kanal hat sein Sendelimit erreicht.",
+      "other": "Absichtlich nicht gesendet. Der Kanal ist nicht ausgefallen."
+    }
   }
 }

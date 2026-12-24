@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RestoreGlassIcon, SendGlassIcon } from '@thesvg/ui-react'
+import {
+  PauseGlassIcon,
+  RestoreGlassIcon,
+  SendGlassIcon,
+} from '@thesvg/ui-react'
 import {
   DialogDescription,
   DialogTitle,
@@ -19,7 +23,11 @@ import {
   useNotificationDeliveries,
   useTestExistingNotificationChannel,
 } from '../queries/notificationChannels'
-import type { NotificationChannel } from '../types/notificationChannel'
+import {
+  deliveryOutcome,
+  heldReason,
+  type NotificationChannel,
+} from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { NotificationDeliveryTimeline } from './NotificationDeliveryTimeline'
@@ -55,7 +63,7 @@ export function NotificationDeliveryHistoryDialog({
 }: {
   channel: NotificationChannel
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'alertSetup'])
   const [open, setOpen] = useState(false)
   const [failedOnly, setFailedOnly] = useState(false)
   const test = useTestExistingNotificationChannel()
@@ -63,8 +71,11 @@ export function NotificationDeliveryHistoryDialog({
     channel.id,
     open,
   )
-  const failedCount = data?.filter((d) => !d.success).length ?? 0
-  const rows = failedOnly ? data?.filter((d) => !d.success) : data
+  const failedCount =
+    data?.filter((d) => deliveryOutcome(d) === 'failed').length ?? 0
+  const rows = failedOnly
+    ? data?.filter((d) => deliveryOutcome(d) === 'failed')
+    : data
 
   const triggerLabel = (trigger: string): string => {
     const known = TRIGGERS.find((id) => id === trigger)
@@ -141,20 +152,35 @@ export function NotificationDeliveryHistoryDialog({
                     >
                       {formatRelativeTime(delivery.created_at)}
                     </span>
-                    <Badge variant="outline">
-                      {triggerLabel(delivery.trigger)}
-                    </Badge>
-                    {delivery.success ? (
-                      <Badge variant="success">
-                        {t('deliveryHistory.delivered')}
+                    {deliveryOutcome(delivery) === 'held' ? (
+                      <Badge variant="outline">
+                        <PauseGlassIcon className="size-4" aria-hidden="true" />
+                        {t('alertSetup:held.label')}
                       </Badge>
                     ) : (
-                      <Badge variant="destructive">
-                        {t('deliveryHistory.failed')}
-                      </Badge>
+                      <>
+                        <Badge variant="outline">
+                          {triggerLabel(delivery.trigger)}
+                        </Badge>
+                        {delivery.success ? (
+                          <Badge variant="success">
+                            {t('deliveryHistory.delivered')}
+                          </Badge>
+                        ) : (
+                          <Badge variant="destructive">
+                            {t('deliveryHistory.failed')}
+                          </Badge>
+                        )}
+                      </>
                     )}
                   </div>
-                  {!delivery.success && delivery.error ? (
+                  {deliveryOutcome(delivery) === 'held' ? (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {t(
+                        `alertSetup:held.reason.${heldReason(delivery.error)}`,
+                      )}
+                    </p>
+                  ) : !delivery.success && delivery.error ? (
                     <p className="mt-1.5 truncate text-xs text-destructive">
                       <ClipReveal text={delivery.error} />
                       {truncateError(delivery.error)}

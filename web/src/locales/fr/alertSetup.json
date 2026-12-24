@@ -154,5 +154,13 @@
       }
     },
     "description": "Partez d'une règle courante, ou choisissez Personnalisée pour l'un des neuf types. Chaque règle notifie de la même façon quand elle se déclenche."
+  },
+  "held": {
+    "label": "Retenue",
+    "reason": {
+      "quietHours": "Non envoyée : le canal est en heures calmes.",
+      "rateLimit": "Non envoyée : le canal a atteint sa limite d’envoi.",
+      "other": "Non envoyée volontairement. Le canal n’est pas en échec."
+    }
   }
 }

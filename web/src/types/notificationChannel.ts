@@ -80,3 +80,17 @@ export interface NotificationDelivery {
   error?: string
   created_at: string
 }
+
+// A held alert was not sent on purpose, so it must never read as a channel failure.
+export type DeliveryOutcome = 'ok' | 'held' | 'failed'
+
+export function deliveryOutcome(d: NotificationDelivery): DeliveryOutcome {
+  if (d.success) return 'ok'
+  return d.trigger === 'alert-held' ? 'held' : 'failed'
+}
+
+// Matches the wording of internal/alerting's routed-hold errors.
+export function heldReason(error = ''): 'quietHours' | 'rateLimit' | 'other' {
+  if (error.includes('quiet hours')) return 'quietHours'
+  return error.includes('rate limit') ? 'rateLimit' : 'other'
+}

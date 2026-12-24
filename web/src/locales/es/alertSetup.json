@@ -154,5 +154,13 @@
       }
     },
     "description": "Empieza con una regla común o elige Personalizada para escoger cualquiera de los nueve tipos. Todas las reglas avisan igual cuando se disparan."
+  },
+  "held": {
+    "label": "Retenida",
+    "reason": {
+      "quietHours": "No enviada: el canal está en horas de silencio.",
+      "rateLimit": "No enviada: el canal alcanzó su límite de envíos.",
+      "other": "No se envió a propósito. El canal no falló."
+    }
   }
 }
