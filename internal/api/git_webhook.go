@@ -215,12 +215,30 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, fmt.Sprintf("ignored: push is for %s, this app tracks %s\n", pushed, repoIdentity(gs.RepoURL))
 	}
 
+	status, message = rt.processPushEvent(ctx, name, gs, body, ev)
+	if ev.TagPush == nil {
+		return status, message
+	}
+	// Report the half this source deploys from, or whichever half failed.
+	tagStatus, tagMessage := rt.processPushEvent(ctx, name, gs, body, *ev.TagPush)
+	release := effectiveGitSourceTriggerMode(gs.TriggerMode) == spec.TriggerModeRelease
+	if tagStatus >= http.StatusBadRequest || (release && status < http.StatusBadRequest) {
+		return tagStatus, tagMessage
+	}
+	return status, message
+}
+
+// processPushEvent runs pipelines and the deploy trigger for one pushed ref.
+func (rt *Router) processPushEvent(ctx context.Context, name string, gs store.GitSource, body []byte, ev webhook.PushEvent) (status int, message string) {
 	if msg := rt.unsignedPushRefusal(ctx, name, ev); msg != "" {
 		return http.StatusOK, msg
 	}
 	rt.firePipelinePushEvent(ctx, name, ev)
 	if rt.buildOnlyApp(ctx, name) {
 		return http.StatusOK, buildOnlyWebhookMessage
+	}
+	if strings.HasPrefix(ev.Ref, "refs/tags/") && (ev.Deleted || ev.After == zeroGitSHA) {
+		return http.StatusOK, "ignored: the tag was deleted, nothing to deploy\n"
 	}
 	ctx = withPushCommitMeta(ctx, ev)
 

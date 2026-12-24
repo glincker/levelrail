@@ -350,7 +350,24 @@
     "result": "响应",
     "warm": "热启动",
     "stored": "已保存输入以便重放",
-    "truncated": "请求体已在大小限制处被截断。"
+    "truncated": "请求体已在大小限制处被截断。",
+    "mode": "调用方式",
+    "modeSync": "等待响应",
+    "modeAsync": "异步并重试",
+    "headersAsync": "异步调用只发送 Content-Type 标头。",
+    "queue": "加入队列",
+    "async": {
+      "title": "异步调用",
+      "queued": "排队中",
+      "running": "运行中",
+      "done": "已送达",
+      "dead": "失败",
+      "attempts": "第 {{attempts}} 次，共 {{max}} 次",
+      "next": "下次尝试 {{date}}",
+      "lastStatus": "最近状态 {{code}}",
+      "gone": "此调用已不在队列历史中。",
+      "retry": "立即重试"
+    }
   },
   "banner": {
     "title": "函数",

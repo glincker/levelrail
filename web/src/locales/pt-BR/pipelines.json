@@ -93,7 +93,16 @@
     "expires": "Expira",
     "download": "Baixar",
     "downloadLabel": "Baixar o artefato de {{job}}",
-    "retention": "Mantido até {{date}}"
+    "retention": "Mantido até {{date}}",
+    "view": "Ver arquivos",
+    "viewLabel": "Ver os arquivos de {{job}}",
+    "viewerTitle": "Arquivos de {{job}}",
+    "viewerNote": "Somente texto e imagens. Arquivos HTML e SVG mostram o código-fonte.",
+    "files": "Arquivos",
+    "noFiles": "Este artefato não contém arquivos.",
+    "moreFiles": "Só os primeiros {{count}} arquivos são listados. Baixe o artefato para ver o restante.",
+    "truncated": "Cortado no limite da prévia. Baixe o artefato para ver o arquivo completo.",
+    "close": "Fechar"
   },
   "webhook": {
     "button": "Webhook",

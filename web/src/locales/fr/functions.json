@@ -350,7 +350,24 @@
     "result": "Réponse",
     "warm": "Chaud",
     "stored": "Entrée stockée pour relecture",
-    "truncated": "Le corps a été coupé à la limite de taille."
+    "truncated": "Le corps a été coupé à la limite de taille.",
+    "mode": "Type d'appel",
+    "modeSync": "Attendre la réponse",
+    "modeAsync": "Asynchrone avec reprises",
+    "headersAsync": "Un appel asynchrone n'envoie que l'en-tête Content-Type.",
+    "queue": "Mettre en file",
+    "async": {
+      "title": "Appel asynchrone",
+      "queued": "En file",
+      "running": "En cours",
+      "done": "Livré",
+      "dead": "Échoué",
+      "attempts": "Tentative {{attempts}} sur {{max}}",
+      "next": "Prochaine tentative {{date}}",
+      "lastStatus": "Dernier statut {{code}}",
+      "gone": "Cet appel n'est plus dans l'historique de la file.",
+      "retry": "Réessayer maintenant"
+    }
   },
   "banner": {
     "title": "Functions",

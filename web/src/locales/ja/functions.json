@@ -350,7 +350,24 @@
     "result": "レスポンス",
     "warm": "ウォーム",
     "stored": "再送用に入力を保存しました",
-    "truncated": "本文がサイズの上限で切り詰められました。"
+    "truncated": "本文がサイズの上限で切り詰められました。",
+    "mode": "呼び出し方法",
+    "modeSync": "応答を待つ",
+    "modeAsync": "再試行付き非同期",
+    "headersAsync": "非同期呼び出しでは Content-Type ヘッダーのみ送信します。",
+    "queue": "キューに追加",
+    "async": {
+      "title": "非同期呼び出し",
+      "queued": "待機中",
+      "running": "実行中",
+      "done": "配信済み",
+      "dead": "失敗",
+      "attempts": "試行 {{attempts}} / {{max}}",
+      "next": "次の試行 {{date}}",
+      "lastStatus": "最後のステータス {{code}}",
+      "gone": "この呼び出しはキュー履歴に残っていません。",
+      "retry": "今すぐ再試行"
+    }
   },
   "banner": {
     "title": "関数",

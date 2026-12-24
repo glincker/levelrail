@@ -93,7 +93,16 @@
     "expires": "过期时间",
     "download": "下载",
     "downloadLabel": "下载 {{job}} 的制品",
-    "retention": "保留至 {{date}}"
+    "retention": "保留至 {{date}}",
+    "view": "查看文件",
+    "viewLabel": "查看 {{job}} 的文件",
+    "viewerTitle": "{{job}} 的文件",
+    "viewerNote": "仅支持文本和图片。HTML 和 SVG 文件显示源代码。",
+    "files": "文件",
+    "noFiles": "此制品不包含文件。",
+    "moreFiles": "仅列出前 {{count}} 个文件。下载制品可查看其余文件。",
+    "truncated": "已按预览上限截断。下载制品可获取完整文件。",
+    "close": "关闭"
   },
   "webhook": {
     "button": "Webhook",

@@ -93,7 +93,16 @@
     "expires": "Expires",
     "download": "Download",
     "downloadLabel": "Download the artifact of {{job}}",
-    "retention": "Kept until {{date}}"
+    "retention": "Kept until {{date}}",
+    "view": "View files",
+    "viewLabel": "View the files of {{job}}",
+    "viewerTitle": "Files of {{job}}",
+    "viewerNote": "Text and images only. HTML and SVG files show their source.",
+    "files": "Files",
+    "noFiles": "This artifact holds no files.",
+    "moreFiles": "Only the first {{count}} files are listed. Download the artifact for the rest.",
+    "truncated": "Cut at the preview limit. Download the artifact for the full file.",
+    "close": "Close"
   },
   "webhook": {
     "button": "Webhook",

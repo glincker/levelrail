@@ -317,7 +317,7 @@ How each provider handles `release` mode:
 | --- | --- | --- |
 | **GitHub** | Yes. A push to `refs/tags/<name>` deploys the tag's commit. | Yes. The release is checked out by its tag ref, and the image is tagged with the release's tag name (`/` replaced with `-`). |
 | **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Not supported. GitLab's separate Releases event is not subscribed to. |
-| **Bitbucket** | Not supported. See the [known limits](#known-limits). | Not supported. |
+| **Bitbucket** (beta) | Yes, on Bitbucket Cloud and Data Center. Bitbucket reports every ref of one `git push` in a single delivery: a branch and a tag pushed together are both handled, and when several tags arrive at once only the newest deploys. | Not supported. |
 | **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Not supported. Gitea's own `release` event is not subscribed to. |
 
 ### Path filters
@@ -710,11 +710,6 @@ The `root` tier covers routes that read or write credential material itself, the
 ## Known limits
 
 <AccordionGroup>
-<Accordion title="Bitbucket tag pushes do not trigger release mode">
-
-Bitbucket's `repo:push` payload marks each change as a branch or a tag, but the webhook parser discards that and always treats the change as a branch. A Bitbucket tag push is therefore never recognized, so `release` mode never deploys from Bitbucket. This fails closed: a tag push simply does not deploy.
-
-</Accordion>
 <Accordion title="Private repositories picked from a connection use that connection's token">
 
 An app connected with `use-as-source` clones and polls with the connection's token, so no deploy token is needed and `has_token` stays false. The token is sent only to the connection's own host. A stored deploy token still takes precedence. A repository pasted by URL needs its own deploy token.

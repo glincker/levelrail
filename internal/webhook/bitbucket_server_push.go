@@ -36,18 +36,19 @@ type bitbucketServerPushPayload struct {
 }
 
 // ParseBitbucketServerPushEvent decodes a repo:refs_changed payload into a
-// PushEvent. The first branch update or add wins; tag and delete changes carry
-// nothing to deploy and yield ErrPushEventFieldsMissing when nothing else is left.
+// PushEvent. The first branch update wins and the last tag rides along in
+// TagPush, or is the event itself when no branch moved. Deletes are skipped.
 func ParseBitbucketServerPushEvent(body []byte) (PushEvent, error) {
 	var p bitbucketServerPushPayload
 	if err := json.Unmarshal(body, &p); err != nil {
 		return PushEvent{}, fmt.Errorf("webhook: malformed bitbucket server payload: %w", err)
 	}
+	var branch, tag *PushEvent
 	for _, c := range p.Changes {
-		if c.Type == "DELETE" || c.ToHash == "" || c.ToHash == bitbucketServerNullHash || !strings.HasPrefix(c.Ref.ID, "refs/heads/") {
+		if c.Type == "DELETE" || c.ToHash == "" || c.ToHash == bitbucketServerNullHash {
 			continue
 		}
-		ev := PushEvent{Ref: c.Ref.ID, After: c.ToHash}
+		ev := &PushEvent{Ref: c.Ref.ID, After: c.ToHash}
 		if c.FromHash != bitbucketServerNullHash {
 			ev.Before = c.FromHash
 		}
@@ -57,7 +58,12 @@ func ParseBitbucketServerPushEvent(body []byte) (PushEvent, error) {
 		if len(p.Repository.Links.Self) > 0 && p.Repository.Links.Self[0].Href != "" {
 			ev.RepoURLs = []string{p.Repository.Links.Self[0].Href}
 		}
-		return ev, nil
+		switch {
+		case strings.HasPrefix(c.Ref.ID, "refs/tags/"):
+			tag = ev
+		case branch == nil && strings.HasPrefix(c.Ref.ID, "refs/heads/"):
+			branch = ev
+		}
 	}
-	return PushEvent{}, ErrPushEventFieldsMissing
+	return joinBranchAndTag(branch, tag)
 }

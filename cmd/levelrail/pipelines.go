@@ -184,6 +184,7 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 	}
 	if artifacts != nil {
 		apiRouter.SetPipelineArtifactFiles(artifacts)
+		apiRouter.SetPipelineArtifactPreviewLimits(int64(envInt("APP_PIPELINE_ARTIFACT_PREVIEW_MAX_BYTES", 0)), envInt("APP_PIPELINE_ARTIFACT_PREVIEW_MAX_FILES", 0))
 		apiRouter.SetArtifactRetention(db)
 		cleanup.Default.Register(cleanup.PipelineArtifactTarget(artifactRetention{db: db, files: artifacts}, apiRouter.RuntimeSettings()))
 	}

@@ -165,6 +165,50 @@ describe('PipelineArtifactsPanel', () => {
     expect(screen.getByText('1.5 KiB')).toBeInTheDocument()
   })
 
+  it('shows an HTML file as source, never as markup', async () => {
+    const html = '<img src=x onerror="alert(1)">'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          jsonResponse(
+            url.includes('?view=files')
+              ? {
+                  files: [{ path: 'out/a.html', size_bytes: 30 }],
+                  truncated: false,
+                }
+              : url.includes('?file=')
+                ? {
+                    path: 'out/a.html',
+                    size_bytes: 30,
+                    kind: 'text',
+                    content_type: 'text/plain; charset=utf-8',
+                    truncated: false,
+                    text: html,
+                  }
+                : [
+                    {
+                      id: 'a1',
+                      job: 'build',
+                      name: 'build',
+                      size_bytes: 1536,
+                      sha256: 'a'.repeat(64),
+                      created_at: '2026-10-16T10:00:00Z',
+                      expires_at: '2026-10-23T10:00:00Z',
+                    },
+                  ],
+          ),
+        ),
+      ),
+    )
+    wrap(<PipelineArtifactsPanel app="web" runId="r1" />)
+    await userEvent.click(
+      await screen.findByRole('button', { name: /View the files of build/ }),
+    )
+    expect(await screen.findByText(html)).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'out/a.html' })).toBeNull()
+  })
+
   it('explains an empty list', async () => {
     vi.stubGlobal(
       'fetch',

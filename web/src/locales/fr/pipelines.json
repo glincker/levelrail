@@ -93,7 +93,16 @@
     "expires": "Expire",
     "download": "Télécharger",
     "downloadLabel": "Télécharger l'artefact de {{job}}",
-    "retention": "Conservé jusqu'au {{date}}"
+    "retention": "Conservé jusqu'au {{date}}",
+    "view": "Voir les fichiers",
+    "viewLabel": "Voir les fichiers de {{job}}",
+    "viewerTitle": "Fichiers de {{job}}",
+    "viewerNote": "Texte et images uniquement. Les fichiers HTML et SVG affichent leur source.",
+    "files": "Fichiers",
+    "noFiles": "Cet artefact ne contient aucun fichier.",
+    "moreFiles": "Seuls les {{count}} premiers fichiers sont listés. Téléchargez l'artefact pour voir le reste.",
+    "truncated": "Coupé à la limite d'aperçu. Téléchargez l'artefact pour obtenir le fichier complet.",
+    "close": "Fermer"
   },
   "webhook": {
     "button": "Webhook",

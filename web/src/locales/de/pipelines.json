@@ -93,7 +93,16 @@
     "expires": "Läuft ab",
     "download": "Herunterladen",
     "downloadLabel": "Das Artefakt von {{job}} herunterladen",
-    "retention": "Aufbewahrt bis {{date}}"
+    "retention": "Aufbewahrt bis {{date}}",
+    "view": "Dateien ansehen",
+    "viewLabel": "Dateien von {{job}} ansehen",
+    "viewerTitle": "Dateien von {{job}}",
+    "viewerNote": "Nur Text und Bilder. HTML- und SVG-Dateien zeigen ihren Quelltext.",
+    "files": "Dateien",
+    "noFiles": "Dieses Artefakt enthält keine Dateien.",
+    "moreFiles": "Nur die ersten {{count}} Dateien sind aufgeführt. Laden Sie das Artefakt für den Rest herunter.",
+    "truncated": "An der Vorschaugrenze gekürzt. Laden Sie das Artefakt für die ganze Datei herunter.",
+    "close": "Schließen"
   },
   "webhook": {
     "button": "Webhook",

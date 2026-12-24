@@ -964,6 +964,7 @@ type Router struct {
 	imageSigning                 ImageSigningStore                                          // nil is valid: the image signing routes return 501
 	imageSigRegistry             func(image string) (imagesig.Registry, error)              // nil uses the HTTP registry client; tests set it
 	pipelineArtifactFiles        PipelineArtifactFiles                                      // nil is valid: artifact downloads return 501
+	artifactPreview              artifactPreviewLimits                                      // zero values mean the defaults
 	pipelineWebhookMaxBody       int64                                                      // inbound pipeline webhook body cap in bytes, 0 means the default
 	pipelineWebhookKeep          int                                                        // deliveries kept per pipeline, 0 means the default
 	pipelineEvents               PipelineEvents                                             // nil is valid: git events start no pipelines

@@ -350,7 +350,24 @@
     "result": "Antwort",
     "warm": "Warm",
     "stored": "Eingabe zur Wiederholung gespeichert",
-    "truncated": "Der Body wurde an der Größengrenze abgeschnitten."
+    "truncated": "Der Body wurde an der Größengrenze abgeschnitten.",
+    "mode": "Aufrufart",
+    "modeSync": "Auf Antwort warten",
+    "modeAsync": "Asynchron mit Wiederholungen",
+    "headersAsync": "Ein asynchroner Aufruf sendet nur den Content-Type-Header.",
+    "queue": "Aufruf einreihen",
+    "async": {
+      "title": "Asynchroner Aufruf",
+      "queued": "Eingereiht",
+      "running": "Läuft",
+      "done": "Zugestellt",
+      "dead": "Fehlgeschlagen",
+      "attempts": "Versuch {{attempts}} von {{max}}",
+      "next": "Nächster Versuch {{date}}",
+      "lastStatus": "Letzter Status {{code}}",
+      "gone": "Dieser Aufruf ist nicht mehr im Warteschlangenverlauf.",
+      "retry": "Jetzt wiederholen"
+    }
   },
   "banner": {
     "title": "Funktionen",

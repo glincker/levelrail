@@ -350,7 +350,24 @@
     "result": "Respuesta",
     "warm": "En caliente",
     "stored": "Entrada guardada para reenviarla",
-    "truncated": "El cuerpo se cortó en el límite de tamaño."
+    "truncated": "El cuerpo se cortó en el límite de tamaño.",
+    "mode": "Tipo de llamada",
+    "modeSync": "Esperar la respuesta",
+    "modeAsync": "Asíncrona con reintentos",
+    "headersAsync": "Una llamada asíncrona solo envía la cabecera Content-Type.",
+    "queue": "Poner en cola",
+    "async": {
+      "title": "Llamada asíncrona",
+      "queued": "En cola",
+      "running": "En ejecución",
+      "done": "Entregada",
+      "dead": "Fallida",
+      "attempts": "Intento {{attempts}} de {{max}}",
+      "next": "Próximo intento {{date}}",
+      "lastStatus": "Último estado {{code}}",
+      "gone": "Esta llamada ya no está en el historial de la cola.",
+      "retry": "Reintentar ahora"
+    }
   },
   "banner": {
     "title": "Funciones",

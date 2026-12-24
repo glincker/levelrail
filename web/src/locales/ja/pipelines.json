@@ -93,7 +93,16 @@
     "expires": "有効期限",
     "download": "ダウンロード",
     "downloadLabel": "{{job}} のアーティファクトをダウンロード",
-    "retention": "{{date}} まで保持"
+    "retention": "{{date}} まで保持",
+    "view": "ファイルを表示",
+    "viewLabel": "{{job}} のファイルを表示",
+    "viewerTitle": "{{job}} のファイル",
+    "viewerNote": "テキストと画像のみ。HTML と SVG はソースを表示します。",
+    "files": "ファイル",
+    "noFiles": "このアーティファクトにファイルはありません。",
+    "moreFiles": "最初の {{count}} 件のみ表示しています。残りはアーティファクトをダウンロードしてください。",
+    "truncated": "プレビュー上限で切り詰めました。全体はアーティファクトをダウンロードしてください。",
+    "close": "閉じる"
   },
   "webhook": {
     "button": "Webhook",

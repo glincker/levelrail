@@ -18,8 +18,8 @@ const bitbucketEventKeyHeader = "repo:push"
 // (https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/#Push).
 // Structurally unrelated to GitHub's and GitLab's shared ref/after
 // fields (ParsePushEvent's own doc comment): Bitbucket nests one entry
-// per updated ref under push.changes, each carrying a bare branch name
-// (not a refs/heads/-prefixed ref) and the new head commit's hash, not
+// per updated ref under push.changes, each carrying a bare ref name plus
+// its type (not a refs/heads/-prefixed ref) and the new head commit's hash, not
 // "after". New is a pointer: a branch-delete change reports New as
 // null, which this package must recognize rather than panic on.
 type bitbucketPushPayload struct {
@@ -45,6 +45,7 @@ type bitbucketPushChange struct {
 
 type bitbucketPushRef struct {
 	Name   string              `json:"name"`
+	Type   string              `json:"type"`
 	Target bitbucketPushTarget `json:"target"`
 }
 
@@ -53,52 +54,74 @@ type bitbucketPushTarget struct {
 	Date string `json:"date"`
 }
 
-// ParseBitbucketPushEvent decodes body as a Bitbucket repo:push webhook
-// payload, normalizing it into the same PushEvent shape ParsePushEvent
-// produces for GitHub/GitLab: Ref gets Bitbucket's bare branch name
-// prefixed with "refs/heads/" so Config.TargetRef's own comparison
-// keeps working unchanged regardless of which provider sent the push.
-// Picks the first change carrying a non-null New (the common case is
-// exactly one), and fails with ErrPushEventFieldsMissing if every
-// change in the payload is a branch delete (New null throughout): there
-// is no commit to deploy in that case, the same "nothing meaningful to
-// act on" reasoning that error already carries for a GitHub/GitLab
-// payload missing ref or after.
+// bitbucketTagType is the ref type Bitbucket Cloud gives a tag; anything else
+// (branch, or no type at all) is a branch.
+const bitbucketTagType = "tag"
+
+func (r *bitbucketPushRef) fullRef() string {
+	if r.Type == bitbucketTagType {
+		return "refs/tags/" + r.Name
+	}
+	return "refs/heads/" + r.Name
+}
+
+// ParseBitbucketPushEvent decodes a repo:push payload into the PushEvent shape
+// the other forges produce, with a full refs/heads/ or refs/tags/ ref. The first
+// updated branch wins and the newest tag rides along in TagPush, or is the event
+// itself when no branch moved. A delivery of only deletes yields a Deleted event.
 func ParseBitbucketPushEvent(body []byte) (PushEvent, error) {
 	var payload bitbucketPushPayload
 	if err := json.Unmarshal(body, &payload); err != nil {
 		return PushEvent{}, fmt.Errorf("webhook: malformed bitbucket payload: %w", err)
 	}
+	var names, urls []string
+	if n := payload.Repository.FullName; n != "" {
+		names = []string{n}
+	}
+	if u := payload.Repository.Links.HTML.Href; u != "" {
+		urls = []string{u}
+	}
+	var branch, tag, deleted *PushEvent
 	for _, change := range payload.Push.Changes {
-		if change.New == nil || change.New.Name == "" || change.New.Target.Hash == "" {
+		if change.New == nil {
+			if deleted == nil && change.Old != nil && change.Old.Name != "" {
+				deleted = &PushEvent{Ref: change.Old.fullRef(), Before: change.Old.Target.Hash, Deleted: true, RepoNames: names, RepoURLs: urls}
+			}
 			continue
 		}
-		ev := PushEvent{Ref: "refs/heads/" + change.New.Name, After: change.New.Target.Hash, Forced: change.Forced}
+		if change.New.Name == "" || change.New.Target.Hash == "" {
+			continue
+		}
+		ev := &PushEvent{Ref: change.New.fullRef(), After: change.New.Target.Hash, Forced: change.Forced, RepoNames: names, RepoURLs: urls}
 		if change.Old != nil {
 			ev.Before = change.Old.Target.Hash
 		}
 		if t, err := time.Parse(time.RFC3339, change.New.Target.Date); err == nil {
 			ev.HeadCommitAt = t
 		}
-		if n := payload.Repository.FullName; n != "" {
-			ev.RepoNames = []string{n}
+		switch {
+		case change.New.Type == bitbucketTagType:
+			if tag == nil || !ev.HeadCommitAt.Before(tag.HeadCommitAt) {
+				tag = ev
+			}
+		case branch == nil:
+			branch = ev
 		}
-		if u := payload.Repository.Links.HTML.Href; u != "" {
-			ev.RepoURLs = []string{u}
-		}
-		return ev, nil
 	}
-	for _, change := range payload.Push.Changes {
-		if change.New == nil && change.Old != nil && change.Old.Name != "" {
-			ev := PushEvent{Ref: "refs/heads/" + change.Old.Name, Before: change.Old.Target.Hash, Deleted: true}
-			if n := payload.Repository.FullName; n != "" {
-				ev.RepoNames = []string{n}
-			}
-			if u := payload.Repository.Links.HTML.Href; u != "" {
-				ev.RepoURLs = []string{u}
-			}
-			return ev, nil
-		}
+	if branch == nil && tag == nil && deleted != nil {
+		return *deleted, nil
+	}
+	return joinBranchAndTag(branch, tag)
+}
+
+// joinBranchAndTag folds the refs of one batched delivery into a single event.
+func joinBranchAndTag(branch, tag *PushEvent) (PushEvent, error) {
+	switch {
+	case branch != nil:
+		branch.TagPush = tag
+		return *branch, nil
+	case tag != nil:
+		return *tag, nil
 	}
 	return PushEvent{}, ErrPushEventFieldsMissing
 }

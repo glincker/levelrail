@@ -350,7 +350,24 @@
     "result": "Response",
     "warm": "Warm",
     "stored": "Input stored for replay",
-    "truncated": "The body was cut at the size limit."
+    "truncated": "The body was cut at the size limit.",
+    "mode": "Call type",
+    "modeSync": "Wait for response",
+    "modeAsync": "Async with retries",
+    "headersAsync": "An async call sends only the Content-Type header.",
+    "queue": "Queue call",
+    "async": {
+      "title": "Async call",
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Delivered",
+      "dead": "Failed",
+      "attempts": "Attempt {{attempts}} of {{max}}",
+      "next": "Next attempt {{date}}",
+      "lastStatus": "Last status {{code}}",
+      "gone": "This call is no longer in the queue history.",
+      "retry": "Retry now"
+    }
   },
   "banner": {
     "title": "Functions",
