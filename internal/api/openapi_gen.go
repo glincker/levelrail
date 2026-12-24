@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3241 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3245 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -893,6 +893,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/settings/google-cloud-dns/test", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleTestGoogleCloudDNS", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/heartbeat", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetHeartbeat", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/heartbeat", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutHeartbeat", Description: "Takes the URLs write-only: they are stored as secrets and only their hosts are ever returned."},
+	{Method: "GET", Path: "/api/v1/settings/lan-dns", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetLANDNS", Description: "App names in a Pi-hole, AdGuard Home or Technitium server. Root: it names private hosts; the credential is never returned."},
+	{Method: "POST", Path: "/api/v1/settings/lan-dns/connect", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleConnectLANDNS", Description: "Reads the DNS server and returns the plan; writes only with confirm and the plan_hash of that plan."},
+	{Method: "POST", Path: "/api/v1/settings/lan-dns/disconnect", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDisconnectLANDNS", Description: "Previews or removes the entries Levelrail created, then deletes the credential; force forgets an unreachable server."},
+	{Method: "POST", Path: "/api/v1/settings/lan-dns/sync", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSyncLANDNS", Description: "Previews or runs one sync now; entries Levelrail did not create are never changed."},
 	{Method: "GET", Path: "/api/v1/settings/oauth", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListOAuthSettings", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/oauth/{provider}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateOAuthProviderSettings", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/object-storage", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetObjectStorageSettings", Description: "Reports whether built-in object storage is on and running."},

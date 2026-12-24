@@ -1,6 +1,6 @@
 ---
 title: "Networking runtime settings"
-description: The 235 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
+description: The 238 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-networking"
 ---
 
@@ -293,6 +293,9 @@ description: The 235 runtime settings in the Networking area, with defaults, ran
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `networking.lan_dns_max_backoff` | `30m` | The wait doubles after each failed sync up to this, so a wrong password does not lock the DNS server. From 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_LAN_DNS_MAX_BACKOFF` |
+| `networking.lan_dns_requests_per_minute` | `12` | How many connect, sync and disconnect requests may contact the local DNS server each minute, from 1 to 600. Scheduled syncs do not count. | int; value must be between 1 and 600; seed `APP_LAN_DNS_REQUESTS_PER_MINUTE` |
+| `networking.lan_dns_sync_interval` | `1m` | How often app names are compared with the connected local DNS server, from 15s to 24h. | duration; value must be a duration between 15s and 24h0m0s; seed `APP_LAN_DNS_SYNC_INTERVAL` |
 | `networking.lan_open_allow_unrestricted` | `false` | Only for hosts that cannot enforce a subnet limit, such as macOS. When on, an app can be opened on the private network address after an extra confirmation, and anyone on that network can reach it over plain HTTP. Do not use it on public Wi-Fi. Never applies on Linux. Turning it off closes such openings. Weakening it asks for confirmation. | bool; any valid bool |
 | `networking.lan_open_default_duration` | `1h0m0s` | How long a temporary network opening lasts when no duration is given. Never longer than the maximum. | duration; value must be between 1m0s and 24h0m0s |
 | `networking.lan_open_max_duration` | `8h0m0s` | Longest a temporary network opening may be requested for. | duration; value must be between 1m0s and 24h0m0s |

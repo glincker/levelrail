@@ -658,6 +658,7 @@ func (s *bootState) startSchedulers() {
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	apiRouter.StartCloudflareSync(ctx)
+	startLANDNS(ctx, logger, apiRouter)
 	apiRouter.StartCertRenewalWatch(ctx)
 	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {

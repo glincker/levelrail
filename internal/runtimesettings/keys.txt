@@ -1095,6 +1095,10 @@ network.gc_max_removals
 networking.export_allow_private
 networking.import_allow_loopback
 networking.import_allow_private
+networking.lan_dns_allow_private
+networking.lan_dns_max_backoff
+networking.lan_dns_requests_per_minute
+networking.lan_dns_sync_interval
 networking.lan_open_allow_unrestricted
 networking.lan_open_unrestricted_max_duration
 networking.notify_allow_private

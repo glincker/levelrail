@@ -407,6 +407,10 @@ Endpoints for:
 | DELETE | /api/v1/settings/tailscale | AbilityRoot | handleDisconnectTailscale |
 | PUT | /api/v1/settings/tailscale/serve | AbilityRoot | handleTailscaleServe |
 | DELETE | /api/v1/settings/tailscale/serve | AbilityRoot | handleTailscaleUnserve |
+| GET | /api/v1/settings/lan-dns | AbilityRoot | handleGetLANDNS |
+| POST | /api/v1/settings/lan-dns/connect | AbilityRoot | handleConnectLANDNS |
+| POST | /api/v1/settings/lan-dns/sync | AbilityRoot | handleSyncLANDNS |
+| POST | /api/v1/settings/lan-dns/disconnect | AbilityRoot | handleDisconnectLANDNS |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |

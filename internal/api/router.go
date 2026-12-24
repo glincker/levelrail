@@ -1005,6 +1005,7 @@ type Router struct {
 	certReset                    certResetGate
 	doctorHTTPSPort              int                  // 0 means "use defaultDoctorHTTPSPort (443)", set via WithDoctorIngressPorts
 	webhookBodies                webhookBodySeen      // recent signed webhook bodies, replay guard
+	lanDNS                       lanDNSState          // see lan_dns.go
 	ddnsMgr                      *ddns.Manager        // nil serves 501 on /settings/ddns
 	heartbeatSvc                 *heartbeat.Service   // nil serves 501 on /settings/heartbeat
 	jobPings                     *heartbeat.JobPinger // nil rejects per-job heartbeat URLs

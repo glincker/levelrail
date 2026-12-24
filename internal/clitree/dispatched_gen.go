@@ -593,6 +593,7 @@ var DispatchedVerbs = []string{
 	"labels",
 	"ladder",
 	"lan",
+	"lan-dns",
 	"launchd",
 	"layers",
 	"layout",

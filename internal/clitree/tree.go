@@ -282,6 +282,7 @@ var Tree = map[string]*Node{
 		"connect":              nil,
 		"preview-domain":       {Subs: map[string]*Node{"status": nil, "set": nil, "clear": nil, "check": nil}},
 		"lan":                  {Subs: map[string]*Node{"status": nil, "set": nil, "clear": nil}},
+		"lan-dns":              {Subs: map[string]*Node{"status": nil, "connect": nil, "sync": nil, "disconnect": nil}},
 		"reach":                {Subs: map[string]*Node{"show": nil, "set": nil}},
 		"list":                 nil,
 		"cloudflare-dns":       {Subs: map[string]*Node{"get": nil, "set": nil, "clear": nil}},

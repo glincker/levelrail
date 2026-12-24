@@ -58,6 +58,9 @@ func (rt *Router) validateDNSAutomationFields(ctx context.Context, upd ingressSe
 	if err := validateHostname(base); err != nil {
 		return "apps_base_domain: " + err.Error(), nil
 	}
+	if rt.lanDNSCovers(ctx, base) {
+		return "", nil
+	}
 	if z := rt.zoneLookup(ctx, "app."+base); !z.Found {
 		return "apps_base_domain must be inside a zone your DNS provider manages: " + z.Message, z.Zones
 	}
@@ -101,6 +104,9 @@ func (rt *Router) attachAppsBaseDomain(ctx context.Context, req *appResource) st
 // domain is root-configured, so the app creator does not need root; a
 // wildcard record, when the policy asks for one, already covers the host.
 func (rt *Router) dnsForAutoDomain(ctx context.Context, r *http.Request, app, host string) *domainDNSResult {
+	if rt.lanDNSOnly(ctx, host) {
+		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "the connected local DNS server gets this name at its next sync"}
+	}
 	policy := rt.effectiveAutomation(ctx, r, nil)
 	if policy.WildcardForBaseDomain {
 		return &domainDNSResult{Domain: host, DNS: dnsResultSkipped, Message: "covered by the wildcard record for the apps base domain"}

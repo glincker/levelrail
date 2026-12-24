@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 276 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 277 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -319,6 +319,7 @@ description: The 276 runtime settings in the Security area, with defaults, range
 | `networking.export_allow_private` | `false` | Lets log, audit and metric exports and event hooks reach private and loopback addresses, for a collector on the same network. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` |
 | `networking.import_allow_loopback` | `false` | Lets a platform import read a source on a loopback address of this server. The import request must also ask for it. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_LOOPBACK` |
 | `networking.import_allow_private` | `false` | Lets a platform import read a source on a private address. The import request must also ask for it. Metadata and link-local addresses stay refused. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` |
+| `networking.lan_dns_allow_private` | `false` | Lets the local DNS connection reach a Pi-hole, AdGuard Home or Technitium server on a private or loopback address. Metadata and link-local addresses stay refused. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_LAN_DNS_ALLOW_PRIVATE_NETWORKS` |
 | `networking.notify_allow_private` | `false` | Lets notification channels and every other guarded outbound request that shares this switch, such as exports and model endpoints, reach private and loopback addresses. The next connection uses a changed value. Weakening it asks for confirmation. | bool; any valid bool; seed `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` |
 
 ## nodes

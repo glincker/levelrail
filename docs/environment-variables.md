@@ -180,6 +180,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.export_allow_private`](/runtime-settings-security#networking) | `false` |
 | `APP_IMPORT_ALLOW_LOOPBACK` | [`networking.import_allow_loopback`](/runtime-settings-security#networking) | `false` |
 | `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.import_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_LAN_DNS_ALLOW_PRIVATE_NETWORKS` | [`networking.lan_dns_allow_private`](/runtime-settings-security#networking) | `false` |
 | `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` | [`networking.notify_allow_private`](/runtime-settings-security#networking) | `false` |
 | `APP_NODES_PATCH_ADOPT_LIMIT` | [`nodes.patch_adopt_limit`](/runtime-settings-security#nodes) | `20` |
 | `APP_NODES_PATCH_APPLY_TIMEOUT` | [`nodes.patch_apply_timeout`](/runtime-settings-security#nodes) | `30m` |
@@ -447,6 +448,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NETWORK_DEVICES_CHECK_WORKERS` | [`network.devices.check_workers`](/runtime-settings-networking#network) | `8` |
 | `APP_NETWORK_DEVICES_MAX` | [`network.devices.max`](/runtime-settings-networking#network) | `100` |
 | `APP_NETWORK_GC_MAX_REMOVALS` | [`network.gc_max_removals`](/runtime-settings-networking#network) | `20` |
+| `APP_LAN_DNS_MAX_BACKOFF` | [`networking.lan_dns_max_backoff`](/runtime-settings-networking#networking) | `30m` |
+| `APP_LAN_DNS_REQUESTS_PER_MINUTE` | [`networking.lan_dns_requests_per_minute`](/runtime-settings-networking#networking) | `12` |
+| `APP_LAN_DNS_SYNC_INTERVAL` | [`networking.lan_dns_sync_interval`](/runtime-settings-networking#networking) | `1m` |
 | `APP_PAGES_IMAGE_RESIZE` | [`pages.image_resize`](/runtime-settings-networking#pages) | `false` |
 | `APP_PAGES_IMAGE_RESIZE_CACHE_BYTES` | [`pages.image_resize_cache_bytes`](/runtime-settings-networking#pages) | `67108864` |
 | `APP_PAGES_IMAGE_RESIZE_MAX_PIXELS` | [`pages.image_resize_max_pixels`](/runtime-settings-networking#pages) | `40000000` |

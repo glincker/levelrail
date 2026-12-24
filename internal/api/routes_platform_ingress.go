@@ -160,6 +160,14 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/settings/ingress/lan", rt.requireAbility(AbilityRead, rt.handleGetLANDomain))
 	mux.HandleFunc("POST /api/v1/settings/ingress/lan/setup", rt.requireAbility(AbilityRoot, rt.handleSetupLANDomain))
 	mux.HandleFunc("DELETE /api/v1/settings/ingress/lan", rt.requireAbility(AbilityRoot, rt.handleDisableLANDomain))
+	// App names in a Pi-hole, AdGuard Home or Technitium server. Root: it names private hosts; the credential is never returned.
+	mux.HandleFunc("GET /api/v1/settings/lan-dns", rt.requireAbility(AbilityRoot, rt.handleGetLANDNS))
+	// Reads the DNS server and returns the plan; writes only with confirm and the plan_hash of that plan.
+	mux.HandleFunc("POST /api/v1/settings/lan-dns/connect", rt.requireAbility(AbilityRoot, rt.handleConnectLANDNS))
+	// Previews or runs one sync now; entries Levelrail did not create are never changed.
+	mux.HandleFunc("POST /api/v1/settings/lan-dns/sync", rt.requireAbility(AbilityRoot, rt.handleSyncLANDNS))
+	// Previews or removes the entries Levelrail created, then deletes the credential; force forgets an unreachable server.
+	mux.HandleFunc("POST /api/v1/settings/lan-dns/disconnect", rt.requireAbility(AbilityRoot, rt.handleDisconnectLANDNS))
 	mux.HandleFunc("GET /api/v1/settings/previews/domain/status", rt.requireAbility(AbilityRead, rt.handlePreviewDomainStatus))
 	mux.HandleFunc("POST /api/v1/settings/previews/domain/setup", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainSetup))
 	mux.HandleFunc("DELETE /api/v1/settings/previews/domain", rt.requireAbility(AbilityRoot, rt.handlePreviewDomainDisable))

@@ -360,9 +360,15 @@ func (rt *Router) auditPreviewDomain(r *http.Request, action, domain string, sta
 
 // auditNamedChange writes a root audit row under a named action.
 func (rt *Router) auditNamedChange(r *http.Request, action, path string, status int) {
+	rt.auditNamedDetail(r, action, path, status, "")
+}
+
+// auditNamedDetail is auditNamedChange with a detail. It also records a change whose client has gone.
+func (rt *Router) auditNamedDetail(r *http.Request, action, path string, status int, detail string) {
 	if rt.auditLog == nil {
 		return
 	}
+	r = r.WithContext(context.WithoutCancel(r.Context()))
 	a := rt.accessActor(r)
 	id, err := store.NewAuditEntryID()
 	if err != nil {
@@ -373,9 +379,9 @@ func (rt *Router) auditNamedChange(r *http.Request, action, path string, status 
 		ID: id, ActorType: a.kind, ActorID: a.id, ActorName: a.name,
 		Ability: AbilityRoot, Method: r.Method, Path: path, StatusCode: status,
 		RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
-		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action,
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action, Detail: detail,
 	}
-	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil && !errors.Is(err, context.Canceled) {
+	if err := rt.auditLog.SaveAuditEntry(r.Context(), entry); err != nil {
 		rt.logger.Warn("api: audit save failed", slog.String("error", err.Error()))
 	}
 }

@@ -343,6 +343,7 @@ export const NAMESPACES = [
   'dbOverview',
   'previewDomain',
   'lanDomain',
+  'lanDns',
   'ingressSettings',
   'certRotate',
   'certExport',

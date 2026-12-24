@@ -348,6 +348,7 @@ func TestAgentSafetySettingWrite_EdgeAndNetworkKeys(t *testing.T) {
 		runtimesettings.KeyIngressTrustedProxies, runtimesettings.KeyIngressTrustedProxyPreset, runtimesettings.KeyIngressGeoIPDatabase,
 		runtimesettings.KeyIngressBotAgents, runtimesettings.KeyFirewallSSHPorts, runtimesettings.KeyAdvisoryFeed, runtimesettings.KeyAdvisoryFeedKey,
 		runtimesettings.KeyExportAllowPrivate, runtimesettings.KeyImportAllowPrivate, runtimesettings.KeyImportAllowLoopback, runtimesettings.KeyNotifyAllowPrivate,
+		runtimesettings.KeyLANDNSAllowPrivate,
 	} {
 		for _, m := range []string{http.MethodPut, http.MethodDelete} {
 			if !agentSafetySettingWrite(m, runtimeSettingsPath+key) {

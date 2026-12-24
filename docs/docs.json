@@ -328,6 +328,7 @@
               "standalone-domains",
               "domains",
               "dynamic-dns",
+              "lan-dns",
               "dns",
               "dns-zones",
               "dns-visibility",

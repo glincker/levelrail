@@ -14,6 +14,7 @@ var privateNetworkSettings = map[string]string{
 	platformimport.AllowPrivateEnv:  runtimesettings.KeyImportAllowPrivate,
 	platformimport.AllowLoopbackEnv: runtimesettings.KeyImportAllowLoopback,
 	netguard.AllowPrivateEnv:        runtimesettings.KeyNotifyAllowPrivate,
+	lanDNSAllowPrivateEnv:           runtimesettings.KeyLANDNSAllowPrivate,
 }
 
 // attachPrivateNetworkSource lets a saved setting decide each private network opt-in per dial.

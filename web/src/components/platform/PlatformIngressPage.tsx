@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { certificatesQueryOptions } from '../../queries/certificates'
@@ -16,6 +17,8 @@ import {
   SettingsPageIndex,
   SettingsSectionList,
 } from '../settingsKit/settingsPage'
+
+const LanDnsCard = lazy(() => import('./LanDnsCard'))
 
 export function PlatformIngressPage() {
   const { t } = useTranslation('ingressSettings')
@@ -44,6 +47,11 @@ export function PlatformIngressPage() {
           </section>
           <div id={LAN_DOMAIN_ANCHOR} className="contents">
             <LanDomainCard id={`${LAN_DOMAIN_ANCHOR}-section`} />
+          </div>
+          <div id="lan-dns" className="contents">
+            <Suspense fallback={null}>
+              <LanDnsCard id="lan-dns-section" />
+            </Suspense>
           </div>
           <div id={PLATFORM_ANCHORS.ddns} className="contents">
             <DdnsSettingsCard id={`${PLATFORM_ANCHORS.ddns}-section`} />
