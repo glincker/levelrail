@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"time"
 
 	"github.com/go-git/go-git/v5/plumbing/transport"
@@ -24,7 +25,9 @@ type GuardOptions struct {
 	// Allow lists internal IPs or CIDRs a fetch may reach, like ScanHostKey's.
 	Allow func() []string
 	// AllowPrivate opens loopback, private and CGNAT ranges; metadata stays refused.
-	AllowPrivate   func() bool
+	AllowPrivate func() bool
+	// NeverAllowed reports addresses that neither option above unlocks.
+	NeverAllowed   func(netip.Addr) bool
 	ResolveTimeout time.Duration
 	// Next is the real ssh transport; tests replace it to observe sessions.
 	Next transport.Transport
@@ -89,7 +92,7 @@ func (g *guardedTransport) pin(ep *transport.Endpoint, auth transport.AuthMethod
 	}
 	allow := g.allow()
 	for _, a := range addrs {
-		if err := checkScanAddr(a, allow); err != nil {
+		if err := checkScanAddr(a, allow, g.o.NeverAllowed); err != nil {
 			return nil, err
 		}
 	}

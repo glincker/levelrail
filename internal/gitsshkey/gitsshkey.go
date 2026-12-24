@@ -247,9 +247,13 @@ var cgnat = netip.MustParsePrefix("100.64.0.0/10")
 
 // checkScanAddr refuses loopback, link-local (including cloud metadata),
 // private, CGNAT, multicast and unspecified addresses unless allow lists a
-// CIDR or IP covering it. Metadata, multicast and unspecified are never allowable.
-func checkScanAddr(addr netip.Addr, allow []string) error {
+// CIDR or IP covering it. Metadata, multicast and unspecified are never allowable,
+// nor is any address never reports; a nil never leaves only the checks here.
+func checkScanAddr(addr netip.Addr, allow []string, never func(netip.Addr) bool) error {
 	addr = addr.Unmap()
+	if never != nil && never(addr) {
+		return fmt.Errorf("%w: %s is a link-local or metadata address", ErrBlockedScanTarget, addr)
+	}
 	if !addr.IsValid() || addr.IsUnspecified() || addr.IsMulticast() || addr.IsLinkLocalMulticast() {
 		return fmt.Errorf("%w: %s", ErrBlockedScanTarget, addr)
 	}
@@ -273,7 +277,7 @@ func checkScanAddr(addr netip.Addr, allow []string) error {
 
 // scanControl runs after DNS resolution on every dial, so a name that
 // resolves or rebinds to an internal address is refused too.
-func scanControl(allow []string) func(network, address string, c syscall.RawConn) error {
+func scanControl(allow []string, never func(netip.Addr) bool) func(network, address string, c syscall.RawConn) error {
 	return func(_, address string, _ syscall.RawConn) error {
 		host, _, err := net.SplitHostPort(address)
 		if err != nil {
@@ -283,15 +287,16 @@ func scanControl(allow []string) func(network, address string, c syscall.RawConn
 		if err != nil {
 			return err
 		}
-		return checkScanAddr(ip, allow)
+		return checkScanAddr(ip, allow, never)
 	}
 }
 
 // ScanHostKey fetches the server's host key for an explicit trust on first
 // use. The caller records the returned key and shows its fingerprint. allow
-// lists internal CIDRs or IPs the operator permits scanning.
-func ScanHostKey(ctx context.Context, hostPort string, timeout time.Duration, allow []string) (string, error) {
-	d := net.Dialer{Timeout: timeout, Control: scanControl(allow)}
+// lists internal CIDRs or IPs the operator permits scanning; never reports
+// addresses no allow entry unlocks.
+func ScanHostKey(ctx context.Context, hostPort string, timeout time.Duration, allow []string, never func(netip.Addr) bool) (string, error) {
+	d := net.Dialer{Timeout: timeout, Control: scanControl(allow, never)}
 	conn, err := d.DialContext(ctx, "tcp", hostPort)
 	if err != nil {
 		return "", fmt.Errorf("gitsshkey: dial %s: %w", hostPort, err)

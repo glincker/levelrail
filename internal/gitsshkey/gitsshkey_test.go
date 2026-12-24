@@ -88,36 +88,44 @@ func TestHost(t *testing.T) {
 func TestCheckScanAddr(t *testing.T) {
 	blocked := []string{"127.0.0.1", "::1", "10.1.2.3", "172.16.0.9", "192.168.1.1", "fd00::1", "169.254.169.254", "fe80::1", "0.0.0.0", "100.64.0.1", "::ffff:127.0.0.1", "224.0.0.1"}
 	for _, in := range blocked {
-		if err := checkScanAddr(netip.MustParseAddr(in), nil); !errors.Is(err, ErrBlockedScanTarget) {
+		if err := checkScanAddr(netip.MustParseAddr(in), nil, nil); !errors.Is(err, ErrBlockedScanTarget) {
 			t.Errorf("%s not blocked: %v", in, err)
 		}
 	}
-	if err := checkScanAddr(netip.MustParseAddr("140.82.112.3"), nil); err != nil {
+	if err := checkScanAddr(netip.MustParseAddr("140.82.112.3"), nil, nil); err != nil {
 		t.Errorf("public address blocked: %v", err)
 	}
 	allow := []string{"10.1.0.0/16", "192.168.1.1"}
 	for _, in := range []string{"10.1.2.3", "192.168.1.1"} {
-		if err := checkScanAddr(netip.MustParseAddr(in), allow); err != nil {
+		if err := checkScanAddr(netip.MustParseAddr(in), allow, nil); err != nil {
 			t.Errorf("%s should be allowed: %v", in, err)
 		}
 	}
-	if err := checkScanAddr(netip.MustParseAddr("10.2.0.1"), allow); err == nil {
+	if err := checkScanAddr(netip.MustParseAddr("10.2.0.1"), allow, nil); err == nil {
 		t.Error("address outside the allowlist was permitted")
 	}
-	if err := checkScanAddr(netip.MustParseAddr("169.254.169.254"), []string{"169.254.0.0/16"}); err == nil {
+	if err := checkScanAddr(netip.MustParseAddr("169.254.169.254"), []string{"169.254.0.0/16"}, nil); err == nil {
 		t.Error("metadata address must never be allowable")
+	}
+	never := func(a netip.Addr) bool { return a == netip.MustParseAddr("fd00:ec2::254") }
+	all := []string{"0.0.0.0/0", "::/0"}
+	if err := checkScanAddr(netip.MustParseAddr("fd00:ec2::254"), all, never); !errors.Is(err, ErrBlockedScanTarget) {
+		t.Errorf("never predicate must win over the allowlist: %v", err)
+	}
+	if err := checkScanAddr(netip.MustParseAddr("fd00::1"), all, never); err != nil {
+		t.Errorf("private address outside the predicate should be allowed: %v", err)
 	}
 }
 
 func TestScanControlRefusesInternal(t *testing.T) {
-	ctrl := scanControl(nil)
+	ctrl := scanControl(nil, nil)
 	if err := ctrl("tcp4", "127.0.0.1:22", nil); !errors.Is(err, ErrBlockedScanTarget) {
 		t.Fatalf("loopback dial allowed: %v", err)
 	}
 	if err := ctrl("tcp4", "203.0.113.5:22", nil); err != nil {
 		t.Fatalf("public dial refused: %v", err)
 	}
-	if _, err := ScanHostKey(context.Background(), "127.0.0.1:1", time.Second, nil); !errors.Is(err, ErrBlockedScanTarget) {
+	if _, err := ScanHostKey(context.Background(), "127.0.0.1:1", time.Second, nil, nil); !errors.Is(err, ErrBlockedScanTarget) {
 		t.Fatalf("ScanHostKey reached loopback: %v", err)
 	}
 }

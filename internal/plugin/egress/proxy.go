@@ -282,7 +282,7 @@ func (p *Proxy) dial(ctx context.Context, host string, port int) (net.Conn, stri
 	}
 	sawAllowed := false
 	for _, a := range addrs {
-		if !p.cfg.AllowPrivate && netguard.IsBlocked(a) {
+		if netguard.Refused(a, p.cfg.AllowPrivate) {
 			continue
 		}
 		sawAllowed = true
@@ -298,9 +298,6 @@ func (p *Proxy) dial(ctx context.Context, host string, port int) (net.Conn, stri
 }
 
 func (p *Proxy) checkAddress(address string) error {
-	if p.cfg.AllowPrivate {
-		return nil
-	}
 	h, _, err := net.SplitHostPort(address)
 	if err != nil {
 		return err
@@ -309,7 +306,7 @@ func (p *Proxy) checkAddress(address string) error {
 	if err != nil {
 		return err
 	}
-	if netguard.IsBlocked(ip) {
+	if netguard.Refused(ip, p.cfg.AllowPrivate) {
 		return fmt.Errorf("%w: %s", netguard.ErrBlockedAddress, ip)
 	}
 	return nil

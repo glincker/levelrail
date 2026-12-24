@@ -121,6 +121,9 @@ func TestBuildCacheEndpointGuard(t *testing.T) {
 		{name: "host resolving to private blocked", endpoint: "https://minio.internal", addrs: []string{"10.0.0.5"}, wantErr: true},
 		{name: "public host ok", endpoint: "https://s3.example.com", addrs: []string{"93.184.216.34"}},
 		{name: "private allowed by env", endpoint: "http://127.0.0.1:9000", allow: true},
+		{name: "literal metadata blocked with private allowed", endpoint: "http://169.254.169.254", allow: true, wantErr: true},
+		{name: "host resolving to metadata blocked with private allowed", endpoint: "https://minio.internal", addrs: []string{"10.0.0.5", "fd00:ec2::254"}, allow: true, wantErr: true},
+		{name: "host resolving to private allowed by env", endpoint: "https://minio.internal", addrs: []string{"10.0.0.5"}, allow: true},
 		{name: "userinfo rejected", endpoint: "https://user@s3.example.com", addrs: []string{"93.184.216.34"}, wantErr: true},
 	}
 	for _, tt := range tests {

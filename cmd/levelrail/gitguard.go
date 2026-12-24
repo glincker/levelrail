@@ -40,6 +40,7 @@ func installGitNetguard(fallback *runtimesettings.Service) {
 	gitsshkey.InstallGuard(gitsshkey.GuardOptions{
 		Allow:          gitSSHAllowList,
 		AllowPrivate:   func() bool { return envTrue(gitAllowPrivateEnv) || netguard.AllowPrivate() },
+		NeverAllowed:   netguard.NeverAllowed,
 		ResolveTimeout: envDuration(gitSSHResolveTimeoutEnv, 10*time.Second),
 	})
 }
