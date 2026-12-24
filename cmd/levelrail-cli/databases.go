@@ -185,6 +185,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesLinks(prog, rest, stdout, stderr, lookupEnv)
 	case "switch":
 		return runDatabasesSwitch(prog, rest, stdout, stderr, lookupEnv)
+	case "retire":
+		return runDatabasesRetire(prog, rest, stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown databases subcommand %q\n\n", prog, sub)
 		_, _ = fmt.Fprint(stderr, databasesUsage(prog))
@@ -211,6 +213,7 @@ func databasesUsage(prog string) string {
   %[1]s databases link <name> <app> [--env-var VAR] [--field F] [flags]  connect an app: injects the connection env var
   %[1]s databases links <name> [flags]  list the apps connected to a database
   %[1]s databases switch <from> <to> [--app NAME[:VAR]]... [--dry-run] [flags]  move apps to another database, such as a restored copy
+  %[1]s databases retire <name> [--dry-run] [flags]  back up and stop a database that has no known use, never deletes it
   %[1]s databases probe <name> [flags]  re-check an external database's connectivity
   %[1]s databases import-csv <name> [<schema>.]<table> --in FILE|- [--map FILE_COLUMN=TABLE_COLUMN] [--dry-run] [--yes] [flags]  add the rows of a CSV file to a PostgreSQL, MySQL or MariaDB table
   %[1]s databases import-hosted <name> (--from-env VAR | --from-stdin) [--writes-frozen] [--allow-large] [--create-missing-roles] [--dry-run] [flags]  copy a hosted Postgres (Heroku) into this database

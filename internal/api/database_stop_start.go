@@ -19,19 +19,27 @@ import (
 var errCloneFilling = errors.New("a restore is still filling this database, wait for it to finish")
 
 // handleStopDatabase handles POST /api/v1/databases/{name}/stop: sets
-// Suspended, the database counterpart to handleStopApp. No request
-// body. The reconciler (not this handler) is what actually removes the
+// Suspended, the database counterpart to handleStopApp. The body is
+// optional, see stopDatabaseRequest. The reconciler (not this handler) is what actually removes the
 // container, on its next pass; see
 // internal/reconcile/database's own Suspended handling in Reconcile.
 // Unlike delete, this keeps the desired database row (and its data
 // volume) exactly as they are.
 func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	var req stopDatabaseRequest
+	if err := decodeJSONBody(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, errBadBody)
+		return
+	}
 	release, ok := rt.holdDatabase(w, r, name)
 	if !ok {
 		return
 	}
 	defer release()
+	if req != (stopDatabaseRequest{}) && rt.refuseUnlessUnused(w, r, name, req) {
+		return
+	}
 
 	if err := rt.setDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")

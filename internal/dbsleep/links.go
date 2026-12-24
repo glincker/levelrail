@@ -207,3 +207,8 @@ func (s *Service) LinksAmong(ctx context.Context, name string, apps []store.Desi
 	}
 	return linkedApps, unknownApps, nil
 }
+
+// Mentions reports whether text holds a host name that reaches the database.
+func (s *Service) Mentions(name, text string) bool {
+	return namesAnyHost(text, databaseHosts(s.Runtime.Hosts(name), name, s.MeshZone))
+}

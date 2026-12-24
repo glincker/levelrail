@@ -91,6 +91,10 @@ A new target is one file and one registration line, about 30 lines for a table w
 
 A target that cannot use a cutoff (it deletes by count or by status) implements `Target` directly: `Measure`, `Preview(days)` and `Run(days, opts)`, honouring `opts.DryRun`, `opts.MaxRows` and the context.
 
+## Unused databases
+
+`levelrail-cli unused` (`GET /api/v1/unused-report`) also lists running databases with no known use, and says why each other database is kept. `levelrail-cli databases retire <name>` backs one up and stops it, and never deletes it. See [Back up and stop a database nothing uses](/managing-databases#back-up-and-stop-a-database-nothing-uses).
+
 ## Not covered yet
 
 Registry blob garbage collection, remote node stores, log size caps and scheduled VACUUM are not part of the cleanup center. Security audit tables, the auth library audit events and upgrade history are not covered: their floors and append-only rules stay as they are.

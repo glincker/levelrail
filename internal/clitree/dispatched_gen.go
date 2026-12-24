@@ -938,6 +938,7 @@ var DispatchedVerbs = []string{
 	"resume",
 	"resync",
 	"retention",
+	"retire",
 	"retry",
 	"reveal",
 	"reveal-gate-password",

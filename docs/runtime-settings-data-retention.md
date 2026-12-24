@@ -257,7 +257,7 @@ description: The 137 runtime settings in the Data retention area, with defaults,
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
-| `unused.idle_days` | `30` | Days an app must have been stopped or asleep, with no deploy, before the unused report lists it, from 1 to 3650. The report only lists; nothing is deleted. | int; value must be between 1 and 3650 |
+| `unused.idle_days` | `30` | Days an app must have been stopped or asleep, with no deploy, before the unused report lists it, and days a running database must have had no use, from 1 to 3650. The report only lists; nothing is deleted. | int; value must be between 1 and 3650 |
 
 ## vitals
 

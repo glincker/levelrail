@@ -264,6 +264,27 @@ Delete stops and removes the container and the database record, but **keeps the 
 
 If apps still connect to the database, delete is refused with a `409` naming them. The dashboard then offers "Delete anyway" and the CLI takes `--force`.
 
+### Back up and stop a database nothing uses
+
+After you move apps to another database, the old one keeps running and using memory. `levelrail-cli unused` lists running databases with no known use, and `databases retire` backs one up and stops it:
+
+```bash
+levelrail-cli unused
+levelrail-cli databases retire <name> --dry-run
+levelrail-cli databases retire <name>
+```
+
+`retire` shows the plan, asks you to type the name, takes a new backup, pins it, and stops the database only if the backup succeeded. It never deletes: `databases start <name>` brings the database back with its data. In a script, pass `--confirm <name> --plan ID` with the id from `--dry-run`.
+
+A database is listed only when all of this holds for the last `unused.idle_days` days (a runtime setting, default 30):
+
+- No app links to it or names its address in env values, secrets, shared variables, commands or files. Stopped apps count as use.
+- It is not part of a stack, has no public port, no scheduled SQL, watched query, login, branch, read copy or preview, and no scheduled task, pipeline or external database record names it.
+- No client connection was sampled and no rows were written. One connection during one of Levelrail's own backups is ignored, as long as minute metrics are still kept (30 days by default). Older than that, any connection counts as use, so a longer `unused.idle_days` can keep databases that have scheduled backups off the list.
+- Its server has no other logical database with data in it. A backup covers only the main database, so such a server is kept.
+
+For every other database the report says why it is kept. Connections are measured only for PostgreSQL, so other engines are never listed. An app with a secret from an external provider cannot be checked, so it keeps every database off the list. You need access to every app: with less, the report says so and lists no database. A client that connects only for a moment between two samples can be missed, so read the plan before you confirm.
+
 ### Filter the list and act on many databases
 
 The Databases page has a search box, engine toggles and a status strip (Healthy, Needs attention, Reconciling, Stopped) whose counts double as quick filters. The filters live in the URL (`?q=orders&engine=postgres,redis&status=stopped`), so a filtered list can be bookmarked or shared. On a narrow screen the engine toggles fold behind a Filters button.
