@@ -86,7 +86,9 @@
       "failedToast": "无法注册 Webhook。",
       "grant": "请先授予此权限，然后修复：",
       "missing": "Webhook 尚未在提供方注册。",
-      "repair": "修复 Webhook"
+      "repair": "修复 Webhook",
+      "reregister": "重新注册 Webhook",
+      "openSettings": "打开提供商设置"
     },
     "poll": {
       "last": "上次检查于 {{time}}。",
@@ -102,5 +104,12 @@
       "revoked": "账户 {{label}} 已在提供商上被移除。请重新连接以再次使用此来源。",
       "reconnect": "重新连接 {{provider}}"
     }
+  },
+  "autoDeploy": {
+    "label": "推送时部署",
+    "failed": "无法更改自动部署设置。",
+    "push": "已开启：每次推送到 {{branch}} 都会部署。",
+    "release": "已开启：推送标签或发布版本时部署。",
+    "off": "已关闭：推送不会触发部署。请通过控制台、CLI 或 API 部署。"
   }
 }

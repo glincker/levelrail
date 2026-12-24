@@ -86,7 +86,9 @@
       "failedToast": "Não foi possível registrar o webhook.",
       "grant": "Conceda esta permissão e depois repare:",
       "missing": "O webhook ainda não foi registrado no provedor.",
-      "repair": "Reparar webhook"
+      "repair": "Reparar webhook",
+      "reregister": "Registrar o webhook novamente",
+      "openSettings": "Abrir configurações do provedor"
     },
     "poll": {
       "last": "Última verificação {{time}}.",
@@ -102,5 +104,12 @@
       "revoked": "A conta {{label}} foi removida no provedor. Reconecte-a para usar esta origem novamente.",
       "reconnect": "Reconectar {{provider}}"
     }
+  },
+  "autoDeploy": {
+    "label": "Implantar ao fazer push",
+    "failed": "Não foi possível alterar as implantações automáticas.",
+    "push": "Ativado: cada push em {{branch}} implanta.",
+    "release": "Ativado: um push de tag ou uma release publicada implanta.",
+    "off": "Desativado: pushes não implantam. Implante pelo painel, pela CLI ou pela API."
   }
 }

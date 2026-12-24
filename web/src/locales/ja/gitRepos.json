@@ -86,7 +86,9 @@
       "failedToast": "Webhookを登録できませんでした。",
       "grant": "この権限を付与してから修復してください:",
       "missing": "このWebhookはまだプロバイダーに登録されていません。",
-      "repair": "Webhookを修復"
+      "repair": "Webhookを修復",
+      "reregister": "Webhook を再登録",
+      "openSettings": "プロバイダー設定を開く"
     },
     "poll": {
       "last": "最終確認 {{time}}。",
@@ -102,5 +104,12 @@
       "revoked": "アカウント{{label}}はプロバイダー側で削除されました。このソースを再び使うには、再接続してください。",
       "reconnect": "{{provider}}を再接続"
     }
+  },
+  "autoDeploy": {
+    "label": "プッシュでデプロイ",
+    "failed": "自動デプロイを変更できませんでした。",
+    "push": "オン: {{branch}} へのプッシュのたびにデプロイします。",
+    "release": "オン: タグのプッシュか公開されたリリースでデプロイします。",
+    "off": "オフ: プッシュではデプロイしません。ダッシュボード、CLI、API からデプロイしてください。"
   }
 }

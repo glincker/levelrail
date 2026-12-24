@@ -86,7 +86,9 @@
       "failedToast": "Could not register the webhook.",
       "missing": "The webhook has not been registered on the provider yet.",
       "grant": "Grant this permission, then repair:",
-      "repair": "Repair webhook"
+      "repair": "Repair webhook",
+      "reregister": "Re-register webhook",
+      "openSettings": "Open provider settings"
     },
     "poll": {
       "last": "Last checked {{time}}.",
@@ -102,5 +104,12 @@
       "revoked": "The account {{label}} was removed on the provider. Reconnect it to use this source again.",
       "reconnect": "Reconnect {{provider}}"
     }
+  },
+  "autoDeploy": {
+    "label": "Deploy on push",
+    "failed": "Could not change automatic deploys.",
+    "push": "On: every push to {{branch}} deploys.",
+    "release": "On: a tag push or published release deploys.",
+    "off": "Off: pushes do not deploy. Deploy from the dashboard, CLI or API."
   }
 }

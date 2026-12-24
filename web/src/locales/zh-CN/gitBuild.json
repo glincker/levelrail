@@ -274,5 +274,17 @@
     "copyFailed": "无法复制诊断",
     "ask": "询问助手",
     "seed": "应用 {{app}} 的部署 {{deploy}} 为什么失败？请查看日志和诊断并给出修复建议。"
+  },
+  "rootPicker": {
+    "browse": "浏览文件夹",
+    "title": "选择根目录",
+    "up": "上一级",
+    "use": "使用此文件夹",
+    "loading": "正在加载文件夹",
+    "errorHint": "无法列出仓库内容。仍可在上方手动输入路径。",
+    "retry": "重试",
+    "settings": "GitHub 设置",
+    "search": "查找文件夹",
+    "empty": "此处没有文件夹。"
   }
 }

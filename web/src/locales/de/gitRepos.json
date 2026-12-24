@@ -86,7 +86,9 @@
       "failedToast": "Der Webhook konnte nicht registriert werden.",
       "grant": "Erteilen Sie diese Berechtigung und reparieren Sie dann:",
       "missing": "Der Webhook wurde beim Anbieter noch nicht registriert.",
-      "repair": "Webhook reparieren"
+      "repair": "Webhook reparieren",
+      "reregister": "Webhook neu registrieren",
+      "openSettings": "Anbietereinstellungen öffnen"
     },
     "poll": {
       "last": "Zuletzt geprüft {{time}}.",
@@ -102,5 +104,12 @@
       "revoked": "Das Konto {{label}} wurde beim Anbieter entfernt. Verbinden Sie es neu, um diese Quelle wieder zu verwenden.",
       "reconnect": "{{provider}} neu verbinden"
     }
+  },
+  "autoDeploy": {
+    "label": "Bei Push deployen",
+    "failed": "Automatische Deployments konnten nicht geändert werden.",
+    "push": "An: Jeder Push auf {{branch}} löst ein Deployment aus.",
+    "release": "An: Ein Tag-Push oder ein veröffentlichtes Release löst ein Deployment aus.",
+    "off": "Aus: Pushes lösen kein Deployment aus. Deployen Sie über Dashboard, CLI oder API."
   }
 }

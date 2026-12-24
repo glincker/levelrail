@@ -274,5 +274,17 @@
     "copyFailed": "Could not copy the diagnosis",
     "ask": "Ask the assistant",
     "seed": "Why did deploy {{deploy}} of app {{app}} fail? Check its logs and diagnosis and suggest a fix."
+  },
+  "rootPicker": {
+    "browse": "Browse folders",
+    "title": "Choose the root directory",
+    "up": "Up",
+    "use": "Use this folder",
+    "loading": "Loading folders",
+    "errorHint": "Could not list the repository. You can still type the path above.",
+    "retry": "Try again",
+    "settings": "GitHub settings",
+    "search": "Find a folder",
+    "empty": "No folders here."
   }
 }

@@ -274,5 +274,17 @@
     "copyFailed": "Die Diagnose konnte nicht kopiert werden",
     "ask": "Assistenten fragen",
     "seed": "Warum ist Deployment {{deploy}} der App {{app}} fehlgeschlagen? Prüfe Logs und Diagnose und schlage eine Lösung vor."
+  },
+  "rootPicker": {
+    "browse": "Ordner durchsuchen",
+    "title": "Stammverzeichnis wählen",
+    "up": "Nach oben",
+    "use": "Diesen Ordner verwenden",
+    "loading": "Ordner werden geladen",
+    "errorHint": "Das Repository konnte nicht aufgelistet werden. Sie können den Pfad oben weiterhin eingeben.",
+    "retry": "Erneut versuchen",
+    "settings": "GitHub-Einstellungen",
+    "search": "Ordner suchen",
+    "empty": "Keine Ordner vorhanden."
   }
 }

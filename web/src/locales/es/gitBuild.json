@@ -274,5 +274,17 @@
     "copyFailed": "No se pudo copiar el diagnóstico",
     "ask": "Preguntar al asistente",
     "seed": "¿Por qué falló el despliegue {{deploy}} de la app {{app}}? Revisa sus registros y diagnóstico y propón una solución."
+  },
+  "rootPicker": {
+    "browse": "Explorar carpetas",
+    "title": "Elegir el directorio raíz",
+    "up": "Subir",
+    "use": "Usar esta carpeta",
+    "loading": "Cargando carpetas",
+    "errorHint": "No se pudo listar el repositorio. Puede escribir la ruta arriba.",
+    "retry": "Reintentar",
+    "settings": "Ajustes de GitHub",
+    "search": "Buscar una carpeta",
+    "empty": "No hay carpetas aquí."
   }
 }

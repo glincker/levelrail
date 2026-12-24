@@ -14,6 +14,7 @@ import {
 import { useFixForCheck } from '../queries/fixit'
 import type { GitSourceResource } from '../types/gitSource'
 import { FixAction } from './fixit/FixAction'
+import { GitAutoDeployToggle } from './GitAutoDeployToggle'
 
 function when(iso?: string): string {
   if (!iso) return ''
@@ -51,6 +52,29 @@ export function GitSourceReliability({
   const poll = source.poll
   const registering = reg?.state === 'registering'
   const queryClient = useQueryClient()
+  const permissionProvider =
+    source.connection?.provider ??
+    (source.repo_url.includes('github.com') ? 'github' : null)
+
+  function reregister() {
+    register.mutate(undefined, {
+      onSuccess: (r) => {
+        if (r.webhook_registration?.state === 'registered') {
+          toast.add({
+            title: t('reliability.registration.done'),
+            type: 'success',
+          })
+        }
+      },
+      onError: (e) => {
+        toast.add({
+          title: t('reliability.registration.failedToast'),
+          description: e.message,
+          type: 'error',
+        })
+      },
+    })
+  }
 
   useEffect(() => {
     if (!registering) return
@@ -64,6 +88,7 @@ export function GitSourceReliability({
 
   return (
     <div className="space-y-2" data-testid="git-source-reliability">
+      <GitAutoDeployToggle appName={appName} source={source} />
       {source.connection &&
       !['ok', 'rate_limited'].includes(source.connection.state) ? (
         <Alert variant="destructive">
@@ -140,42 +165,50 @@ export function GitSourceReliability({
                 </code>
               </p>
             ) : null}
-            <Button
-              type="button"
-              size="sm"
-              disabled={register.isPending}
-              onClick={() => {
-                register.mutate(undefined, {
-                  onSuccess: (r) => {
-                    if (r.webhook_registration?.state === 'registered') {
-                      toast.add({
-                        title: t('reliability.registration.done'),
-                        type: 'success',
-                      })
-                    }
-                  },
-                  onError: (e) => {
-                    toast.add({
-                      title: t('reliability.registration.failedToast'),
-                      description: e.message,
-                      type: 'error',
-                    })
-                  },
-                })
-              }}
-            >
-              <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-              {register.isPending
-                ? t('reliability.registration.registering')
-                : t('reliability.registration.repair')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={register.isPending}
+                onClick={reregister}
+              >
+                <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+                {register.isPending
+                  ? t('reliability.registration.registering')
+                  : t('reliability.registration.repair')}
+              </Button>
+              {reg.missing_permission && permissionProvider ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  render={<a href={gitSettingsPath(permissionProvider)} />}
+                  nativeButton={false}
+                >
+                  {t('reliability.registration.openSettings')}
+                </Button>
+              ) : null}
+            </div>
           </AlertDescription>
         </Alert>
       ) : null}
       {reg?.state === 'registered' ? (
-        <p className="text-xs text-muted-foreground">
-          {t('reliability.registration.registered')}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            {t('reliability.registration.registered')}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={register.isPending}
+            onClick={reregister}
+          >
+            <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+            {register.isPending
+              ? t('reliability.registration.registering')
+              : t('reliability.registration.reregister')}
+          </Button>
+        </div>
       ) : null}
       {poll ? (
         <p className="text-xs text-muted-foreground">

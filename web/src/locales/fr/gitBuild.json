@@ -274,5 +274,17 @@
     "copyFailed": "Impossible de copier le diagnostic",
     "ask": "Demander à l’assistant",
     "seed": "Pourquoi le déploiement {{deploy}} de l’application {{app}} a-t-il échoué ? Consultez ses journaux et son diagnostic et proposez un correctif."
+  },
+  "rootPicker": {
+    "browse": "Parcourir les dossiers",
+    "title": "Choisir le répertoire racine",
+    "up": "Remonter",
+    "use": "Utiliser ce dossier",
+    "loading": "Chargement des dossiers",
+    "errorHint": "Impossible de lister le dépôt. Vous pouvez toujours saisir le chemin ci-dessus.",
+    "retry": "Réessayer",
+    "settings": "Paramètres GitHub",
+    "search": "Rechercher un dossier",
+    "empty": "Aucun dossier ici."
   }
 }

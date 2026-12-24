@@ -86,7 +86,9 @@
       "failedToast": "Impossible d'enregistrer le webhook.",
       "grant": "Accordez cette autorisation, puis réparez :",
       "missing": "Le webhook n'a pas encore été enregistré chez le fournisseur.",
-      "repair": "Réparer le webhook"
+      "repair": "Réparer le webhook",
+      "reregister": "Réenregistrer le webhook",
+      "openSettings": "Ouvrir les paramètres du fournisseur"
     },
     "poll": {
       "last": "Dernière vérification {{time}}.",
@@ -102,5 +104,12 @@
       "revoked": "Le compte {{label}} a été supprimé chez le fournisseur. Reconnectez-le pour utiliser à nouveau cette source.",
       "reconnect": "Reconnecter {{provider}}"
     }
+  },
+  "autoDeploy": {
+    "label": "Déployer à chaque push",
+    "failed": "Impossible de modifier les déploiements automatiques.",
+    "push": "Activé : chaque push sur {{branch}} déploie.",
+    "release": "Activé : le push d'un tag ou une release publiée déploie.",
+    "off": "Désactivé : les push ne déploient pas. Déployez depuis le tableau de bord, la CLI ou l'API."
   }
 }

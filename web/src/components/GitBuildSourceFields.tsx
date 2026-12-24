@@ -32,6 +32,7 @@ import { DetectionStatus } from './DetectionStatus'
 import type { FormInput, FormOutput } from '../lib/createAppFromGit'
 import { RegistryImagePicker } from './RegistryImagePicker'
 import { BuildArgsFields } from './GitBuildArgsFields'
+import { RootDirectoryPickerSlot } from './RootDirectoryPickerSlot'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // GitBuildSourceFields is CreateAppFromGitFields' git-source input
@@ -410,6 +411,17 @@ export function GitBuildSourceFields({
                   <FieldDescription>
                     {t('sourceFields.baseDirectoryHelp')}
                   </FieldDescription>
+                  <RootDirectoryPickerSlot
+                    repoUrl={watch('repoUrl')}
+                    branch={watch('ref') ?? ''}
+                    value={watch('baseDirectory') ?? ''}
+                    disabled={disabled}
+                    onChange={(directory) =>
+                      setValue('baseDirectory', directory, {
+                        shouldDirty: true,
+                      })
+                    }
+                  />
                 </Field>
               </div>
 
