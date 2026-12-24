@@ -11,7 +11,7 @@ import {
   RocketGlassIcon,
   RotateCwGlassIcon,
   TerminalGlassIcon,
-  Undo2GlassIcon,
+  UndoGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -126,7 +126,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             {t('rowActions.redeploy')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setRollbackNames([app.name])}>
-            <Undo2GlassIcon size="1.4em" />
+            <UndoGlassIcon size="1.4em" />
             {t('rowActions.rollback')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setPublishOpen(true)}>
