@@ -105,3 +105,14 @@ func TestScrubNodes(t *testing.T) {
 		t.Errorf("scrub wrong: %v", m)
 	}
 }
+
+func TestRedactTextKeepsAuthProse(t *testing.T) {
+	for _, s := range []string{"no basic auth credentials", "Basic authentication required"} {
+		if got := RedactText(s); got != s {
+			t.Errorf("RedactText(%q) = %q", s, got)
+		}
+	}
+	if got := RedactText("Basic dXNlcjpwYXNz"); strings.Contains(got, "dXNlcjpwYXNz") {
+		t.Errorf("credential not masked: %q", got)
+	}
+}

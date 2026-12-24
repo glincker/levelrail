@@ -164,3 +164,14 @@ func TestScrubPatterns(t *testing.T) {
 		})
 	}
 }
+
+func TestMaskPatternsKeepsAuthProse(t *testing.T) {
+	for _, s := range []string{"no basic auth credentials", "Basic authentication required"} {
+		if got := MaskPatterns(s); got != s {
+			t.Errorf("MaskPatterns(%q) = %q", s, got)
+		}
+	}
+	if got := MaskPatterns("Basic dXNlcjpwYXNz"); strings.Contains(got, "dXNlcjpwYXNz") {
+		t.Errorf("credential not masked: %q", got)
+	}
+}

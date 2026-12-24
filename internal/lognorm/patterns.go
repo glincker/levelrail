@@ -20,7 +20,7 @@ var (
 func MaskPatterns(s string) string {
 	s = pemRe.ReplaceAllString(s, secretmask.Marker)
 	s = jwtRe.ReplaceAllString(s, secretmask.Marker)
-	s = authHeadRe.ReplaceAllString(s, "$1 "+secretmask.Marker)
+	s = secretmask.ReplaceSchemeValues(authHeadRe, s, "$1 "+secretmask.Marker)
 	s = urlCredRe.ReplaceAllString(s, "${1}"+secretmask.Marker+"@")
 	return querySecret.ReplaceAllString(s, "${1}"+secretmask.Marker)
 }

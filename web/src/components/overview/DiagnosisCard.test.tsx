@@ -233,3 +233,56 @@ describe('DiagnosisCard', () => {
     expect(mutate).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('DiagnosisCard database fix', () => {
+  it.each(['crashlooping', 'deploy_failed'] as const)(
+    'names the database cause and offers to connect one when %s',
+    (state) => {
+      stuck = report({
+        causes: [
+          {
+            code: 'CRASHLOOP',
+            title: 'The container keeps crashing',
+            explanation: 'It exits.',
+            confidence: 'high',
+            evidence: [],
+            actions: [],
+          },
+        ],
+      })
+      failure = { ...failure, state }
+      diagnosis = {
+        explanation: '',
+        suggestion: '',
+        confidence: 'high',
+        matched_signals: [],
+        causes: [
+          {
+            code: 'DEPENDENCY_UNREACHABLE',
+            title: 'App cannot reach its database',
+            explanation: 'Could not reach localhost:5432.',
+            confidence: 'high',
+            evidence: [],
+            fixes: [
+              {
+                n: 1,
+                label: 'Connect a database as DATABASE_URL',
+                kind: 'manual',
+                changes: [
+                  { field: 'connection.DATABASE_URL', from: '', to: '' },
+                ],
+              },
+            ],
+          },
+        ],
+      }
+      view()
+      expect(
+        screen.getByText('App cannot reach its database'),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: fixitEn.connect.open }),
+      ).toBeInTheDocument()
+    },
+  )
+})

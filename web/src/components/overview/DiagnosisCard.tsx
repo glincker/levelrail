@@ -149,9 +149,9 @@ export function DiagnosisCard({
               ))}
             </ul>
           ) : null}
-          {crash ? (
+          {failing ? (
             <div className="mt-2">
-              <DiagnosisFixes appName={appName} deployId={deployId} fixesOnly />
+              <DiagnosisFixes appName={appName} deployId={deployId} />
             </div>
           ) : null}
         </div>

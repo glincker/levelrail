@@ -30,12 +30,9 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 export function DiagnosisFixes({
   appName,
   deployId,
-  fixesOnly = false,
 }: {
   appName: string
   deployId?: string
-  // Embedded in a card that already shows the cause and evidence.
-  fixesOnly?: boolean
 }) {
   const { data } = useDiagnosis(appName, deployId, true)
   const causes = data?.causes ?? []
@@ -45,12 +42,7 @@ export function DiagnosisFixes({
   return (
     <div className="space-y-3" data-testid="diagnosis-causes">
       {causes.map((cause) => (
-        <CauseCard
-          key={cause.code}
-          appName={appName}
-          cause={cause}
-          fixesOnly={fixesOnly}
-        />
+        <CauseCard key={cause.code} appName={appName} cause={cause} />
       ))}
     </div>
   )
@@ -59,14 +51,12 @@ export function DiagnosisFixes({
 function CauseCard({
   appName,
   cause,
-  fixesOnly,
 }: {
   appName: string
   cause: DiagnosisCause
-  fixesOnly: boolean
 }) {
   const fixes = (
-    <ul className={fixesOnly ? 'space-y-2' : 'mt-3 space-y-2'}>
+    <ul className="mt-3 space-y-2">
       {cause.fixes.map((fix) => (
         <li key={fix.n}>
           <FixRow appName={appName} fix={fix} />
@@ -79,7 +69,6 @@ function CauseCard({
       ) : null}
     </ul>
   )
-  if (fixesOnly) return fixes
   return (
     <div className="rounded-lg border border-border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">

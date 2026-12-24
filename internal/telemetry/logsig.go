@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/glincker/levelrail/internal/secretmask"
 )
 
 const (
@@ -45,7 +47,7 @@ var (
 // key=value secrets, bearer tokens, URL passwords and well known key shapes.
 func RedactLine(s string) string {
 	s = secretKV.ReplaceAllString(s, "${1}${2}***")
-	s = secretBear.ReplaceAllString(s, "${1} ***")
+	s = secretmask.ReplaceSchemeValues(secretBear, s, "${1} ***")
 	s = secretURI.ReplaceAllString(s, "${1}***${2}")
 	return secretKnown.ReplaceAllString(s, "***")
 }
