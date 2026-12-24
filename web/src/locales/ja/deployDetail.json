@@ -523,5 +523,10 @@
       "noCredential": "公開イメージのためログイン不要",
       "other": "不要"
     }
+  },
+  "liveUrl": {
+    "title": "アプリが公開されました",
+    "copy": "URL をコピー",
+    "addDomain": "ドメインを追加"
   }
 }

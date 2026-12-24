@@ -528,5 +528,10 @@
       "noCredential": "公共镜像，无需登录",
       "other": "无需执行"
     }
+  },
+  "liveUrl": {
+    "title": "应用已上线",
+    "copy": "复制 URL",
+    "addDomain": "添加域名"
   }
 }

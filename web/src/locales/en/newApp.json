@@ -794,5 +794,15 @@
     "short": "Copy link",
     "copy": "Copy a link to this view",
     "copied": "Link copied"
+  },
+  "envPaste": {
+    "open": "Paste dotenv file",
+    "label": "Variables in KEY=value lines",
+    "cancel": "Cancel",
+    "badKey": "Variable names use letters, numbers and underscores, and cannot start with a number.",
+    "add_one": "Add {{count}} variable",
+    "add_other": "Add {{count}} variables",
+    "added": "Added variables",
+    "remove": "Remove {{key}}"
   }
 }

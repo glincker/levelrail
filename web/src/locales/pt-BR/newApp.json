@@ -802,5 +802,16 @@
     "short": "Copiar link",
     "copy": "Copiar um link para esta visualização",
     "copied": "Link copiado"
+  },
+  "envPaste": {
+    "open": "Colar arquivo dotenv",
+    "label": "Variáveis em linhas KEY=value",
+    "cancel": "Cancelar",
+    "badKey": "Os nomes usam letras, números e sublinhados, e não podem começar com um número.",
+    "add_one": "Adicionar {{count}} variável",
+    "add_many": "Adicionar {{count}} variáveis",
+    "add_other": "Adicionar {{count}} variáveis",
+    "added": "Variáveis adicionadas",
+    "remove": "Remover {{key}}"
   }
 }

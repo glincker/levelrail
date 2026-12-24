@@ -531,5 +531,10 @@
       "noCredential": "image publique, sans connexion",
       "other": "inutile"
     }
+  },
+  "liveUrl": {
+    "title": "Votre application est en ligne",
+    "copy": "Copier l’URL",
+    "addDomain": "Ajouter un domaine"
   }
 }

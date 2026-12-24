@@ -794,5 +794,15 @@
     "short": "Link kopieren",
     "copy": "Link zu dieser Ansicht kopieren",
     "copied": "Link kopiert"
+  },
+  "envPaste": {
+    "open": "Dotenv-Datei einfügen",
+    "label": "Variablen als KEY=value-Zeilen",
+    "cancel": "Abbrechen",
+    "badKey": "Variablennamen bestehen aus Buchstaben, Ziffern und Unterstrichen und beginnen nicht mit einer Ziffer.",
+    "add_one": "{{count}} Variable hinzufügen",
+    "add_other": "{{count}} Variablen hinzufügen",
+    "added": "Hinzugefügte Variablen",
+    "remove": "{{key}} entfernen"
   }
 }

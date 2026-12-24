@@ -1,6 +1,6 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { CircleCheckGlassIcon, DatabaseGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,13 @@ const ImportPlanPreview = lazy(() =>
   import('./ImportPlanPreview').then((m) => ({ default: m.ImportPlanPreview })),
 )
 
+const CustomEnvList = lazy(() => import('./CustomEnvList'))
+const DatabaseSection = lazy(() =>
+  import('./import/DatabaseSection').then((m) => ({
+    default: m.DatabaseSection,
+  })),
+)
+
 const BUILD_TYPES: GitSourceBuildType[] = ['railpack', 'dockerfile', 'static']
 
 /**
@@ -66,6 +73,7 @@ export function FindingsStep({
   onNext: () => void
 }) {
   const { t } = useTranslation('newApp')
+  const [addingDb, setAddingDb] = useState(false)
   const analysis = useMemo(() => normalizeAnalysis(rawAnalysis), [rawAnalysis])
   const set = <K extends keyof NewAppEdits>(key: K, value: NewAppEdits[K]) => {
     onEdits({ ...edits, [key]: value })
@@ -271,6 +279,34 @@ export function FindingsStep({
         </section>
       ) : null}
 
+      {analysis.databases.length > 0 ? null : addingDb ||
+        edits.databases.length > 0 ? (
+        <Suspense fallback={null}>
+          <DatabaseSection
+            analysis={analysis}
+            appName={edits.name}
+            initial={edits.databases[0]}
+            defaultOpen
+            onChange={(databases) => {
+              // null means nothing chosen yet, which must not drop an earlier pick.
+              if (databases) set('databases', databases)
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setAddingDb(true)
+          }}
+        >
+          <DatabaseGlassIcon aria-hidden="true" className="size-5" />
+          {t('importDatabase.title')}
+        </Button>
+      )}
+
       <section className="space-y-3" aria-labelledby="f-env">
         <h3 id="f-env" className="text-sm font-semibold">
           {t('findings.env.title')}
@@ -309,6 +345,15 @@ export function FindingsStep({
             </CollapsiblePanel>
           </Collapsible>
         ) : null}
+        <Suspense fallback={null}>
+          <CustomEnvList
+            declared={new Set(analysis.env.map((k) => k.key))}
+            env={edits.env}
+            onChange={(env) => {
+              set('env', env)
+            }}
+          />
+        </Suspense>
         <p className="text-xs text-muted-foreground">
           {t('findings.env.noValues')}
         </p>

@@ -44,18 +44,27 @@ export function DatabaseSection({
   analysis,
   appName,
   onChange,
+  initial,
+  defaultOpen = false,
 }: {
   analysis: ImportAnalysis
   appName: string
+  /** A pick made before this card was last unmounted. */
+  initial?: DatabaseEdit
+  defaultOpen?: boolean
   onChange: (databases: DatabaseEdit[] | null) => void
 }) {
   const { t } = useTranslation('newApp')
   const detected = analysis.databases[0]
-  const [open, setOpen] = useState(detected !== undefined)
+  const [open, setOpen] = useState(
+    defaultOpen || detected !== undefined || initial !== undefined,
+  )
   const [mode, setMode] = useState<Mode>('new')
-  const [engine, setEngine] = useState<string | null>(detected?.engine ?? null)
+  const [engine, setEngine] = useState<string | null>(
+    initial?.engine ?? detected?.engine ?? null,
+  )
   const [cleared, setCleared] = useState(false)
-  const [userName, setUserName] = useState<string | null>(null)
+  const [userName, setUserName] = useState<string | null>(initial?.name ?? null)
   const [userBackups, setUserBackups] = useState<boolean | null>(null)
   const [existingName, setExistingName] = useState('')
 

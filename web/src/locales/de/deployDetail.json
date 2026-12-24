@@ -527,5 +527,10 @@
       "noCredential": "öffentliches Image, keine Anmeldung",
       "other": "nicht nötig"
     }
+  },
+  "liveUrl": {
+    "title": "Deine App ist online",
+    "copy": "URL kopieren",
+    "addDomain": "Domain hinzufügen"
   }
 }

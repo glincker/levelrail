@@ -80,6 +80,10 @@ const DeployStatusCard = lazy(() =>
   ),
 )
 
+const DeployLiveUrl = lazy(
+  () => import('../../../../../components/deployDetail/DeployLiveUrl'),
+)
+
 // Sources whose deploy pulls an image as is: no build runs.
 const IMAGE_ONLY_SOURCES: ReadonlySet<string> = new Set([
   'image',
@@ -365,6 +369,12 @@ function DeployLogsPage() {
         </section>
       ) : null}
       {statusCard}
+      {isLatestAttempt &&
+      ['live', 'published', 'deployed'].includes(rail.outcome) ? (
+        <Suspense fallback={null}>
+          <DeployLiveUrl app={app} />
+        </Suspense>
+      ) : null}
 
       <StreamDropBanner
         transport={transport}

@@ -532,5 +532,10 @@
       "noCredential": "public image, no sign-in",
       "other": "not needed"
     }
+  },
+  "liveUrl": {
+    "title": "Your app is live",
+    "copy": "Copy URL",
+    "addDomain": "Add a domain"
   }
 }

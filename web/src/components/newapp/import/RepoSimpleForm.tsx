@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { DraftBanner } from '../../DraftBanner'
 import { useDraft } from '../../../hooks/useDraft'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +26,12 @@ import {
   validateAppName,
   type SimpleFormValues,
 } from '../../../lib/repoImport'
-import type { DatabaseEdit, NewAppEdits } from '../../../lib/newApp'
+import {
+  ENV_KEY_PATTERN,
+  SECRET_KEY,
+  type DatabaseEdit,
+  type NewAppEdits,
+} from '../../../lib/newApp'
 import { DatabaseSection } from './DatabaseSection'
 import type { ImportAnalysis } from '../../../queries/importAnalyze'
 import { DeployOptions } from './DeployOptions'
@@ -36,7 +41,8 @@ import {
 } from '../../../lib/deployOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
-const SECRET_KEY = /secret|token|password|passwd|key|credential/i
+const EnvPaste = lazy(() => import('../EnvPaste'))
+
 const BUILD_TYPES = ['railpack', 'dockerfile', 'static'] as const
 
 interface ExtraVar {
@@ -96,7 +102,11 @@ export function RepoSimpleForm({
   const domainError =
     customOpen && customDomain.trim() !== '' && !isValidDomain(customDomain)
   const missing = needed.filter((k) => (env[k.key] ?? '').trim() === '')
-  const valid = nameError === null && !domainError && missing.length === 0
+  const badKey = extra.some(
+    (v) => v.key.trim() !== '' && !ENV_KEY_PATTERN.test(v.key.trim()),
+  )
+  const valid =
+    nameError === null && !domainError && missing.length === 0 && !badKey
 
   const builder = t(
     `import.builders.${advanced.buildType ?? analysis.build.type}`,
@@ -108,6 +118,18 @@ export function RepoSimpleForm({
     customOpen && customDomain.trim() !== ''
       ? customDomain.trim()
       : t('import.form.freeAddress')
+
+  function addPasted(entries: { key: string; value: string }[]) {
+    const required = new Set(needed.map((k) => k.key))
+    const filled = { ...env }
+    const rows = new Map(extra.map((x) => [x.key.trim(), x]))
+    entries.forEach(({ key, value }, i) => {
+      if (required.has(key)) filled[key] = value
+      else rows.set(key, { id: Date.now() + i, key, value })
+    })
+    draft.update({ env: filled })
+    setExtra([...rows.values()])
+  }
 
   function submit() {
     setSubmitted(true)
@@ -238,6 +260,14 @@ export function RepoSimpleForm({
         <PlusGlassIcon aria-hidden="true" className="size-5" />
         {t('import.form.addVar')}
       </Button>
+      <Suspense fallback={null}>
+        <EnvPaste onAdd={addPasted} />
+      </Suspense>
+      {badKey ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {t('envPaste.badKey')}
+        </p>
+      ) : null}
 
       <DatabaseSection
         analysis={analysis}

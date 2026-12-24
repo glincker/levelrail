@@ -532,5 +532,10 @@
       "noCredential": "imagen pública, sin inicio de sesión",
       "other": "no necesario"
     }
+  },
+  "liveUrl": {
+    "title": "Tu app está en línea",
+    "copy": "Copiar URL",
+    "addDomain": "Añadir un dominio"
   }
 }

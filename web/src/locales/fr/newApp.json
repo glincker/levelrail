@@ -802,5 +802,16 @@
     "short": "Copier le lien",
     "copy": "Copier un lien vers cette vue",
     "copied": "Lien copié"
+  },
+  "envPaste": {
+    "open": "Coller un fichier dotenv",
+    "label": "Variables en lignes KEY=value",
+    "cancel": "Annuler",
+    "badKey": "Les noms utilisent des lettres, des chiffres et des tirets bas, sans commencer par un chiffre.",
+    "add_one": "Ajouter {{count}} variable",
+    "add_many": "Ajouter {{count}} variables",
+    "add_other": "Ajouter {{count}} variables",
+    "added": "Variables ajoutées",
+    "remove": "Retirer {{key}}"
   }
 }

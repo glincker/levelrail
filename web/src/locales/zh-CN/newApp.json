@@ -786,5 +786,14 @@
     "short": "复制链接",
     "copy": "复制此视图的链接",
     "copied": "链接已复制"
+  },
+  "envPaste": {
+    "open": "粘贴 dotenv 文件",
+    "label": "KEY=value 格式的变量",
+    "cancel": "取消",
+    "badKey": "变量名只能包含字母、数字和下划线，且不能以数字开头。",
+    "add_other": "添加 {{count}} 个变量",
+    "added": "已添加的变量",
+    "remove": "移除 {{key}}"
   }
 }
