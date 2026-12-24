@@ -210,3 +210,16 @@ func TestDeleteAuditEntriesOlderThan(t *testing.T) {
 		t.Fatalf("ListAuditEntries() = %+v, want only aud_recent left", got)
 	}
 }
+
+func TestSaveAuditEntry_IgnoresCallerCancellation(t *testing.T) {
+	db := openTestDB(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := db.SaveAuditEntry(ctx, testAuditEntry("aud_cancelled", "2026-01-01T00:00:00Z")); err != nil {
+		t.Fatalf("SaveAuditEntry() with a cancelled caller error = %v", err)
+	}
+	got, err := db.ListAuditEntries(context.Background(), 50, nil, AuditEntryFilter{})
+	if err != nil || len(got) != 1 {
+		t.Fatalf("ListAuditEntries() = %+v, err = %v, want the saved row", got, err)
+	}
+}

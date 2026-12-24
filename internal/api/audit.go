@@ -179,6 +179,9 @@ func (rt *Router) recordAuditProject(ctx context.Context, r *http.Request, requi
 
 // recordAuditDetail is recordAuditProject plus a handler supplied detail object.
 func (rt *Router) recordAuditDetail(ctx context.Context, r *http.Request, required, actorType, actorID, actorName string, status int, projectID, detail string) {
+	ctx, cancel := store.AuditSaveContext(ctx)
+	defer cancel()
+	r = r.WithContext(context.WithoutCancel(r.Context()))
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: generate audit entry id failed", slog.String("error", err.Error()))

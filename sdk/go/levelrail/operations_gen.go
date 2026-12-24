@@ -2480,6 +2480,7 @@ var Operations = map[string]Operation{
 	"handleRedeliverWebhook":                   {Method: "POST", Path: "/api/v1/webhook-deliveries/{id}/redeliver", HasBody: true, Stream: false},
 	"handleRedeployCompose":                    {Method: "POST", Path: "/api/v1/apps/{name}/compose/redeploy", HasBody: true, Stream: false},
 	"handleRedeployPreviewEnvironment":         {Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/redeploy", HasBody: true, Stream: false},
+	"handleRedisWrite":                         {Method: "POST", Path: "/api/v1/databases/{name}/redis/write", HasBody: true, Stream: false},
 	"handleRefreshBackupProtection":            {Method: "POST", Path: "/api/v1/backups/protection/refresh", HasBody: true, Stream: false},
 	"handleRefreshCloudSpend":                  {Method: "POST", Path: "/api/v1/cloud-accounts/{id}/spend/refresh", HasBody: true, Stream: false},
 	"handleRefreshDatabaseCatalog":             {Method: "POST", Path: "/api/v1/database-catalog/refresh", HasBody: true, Stream: false},

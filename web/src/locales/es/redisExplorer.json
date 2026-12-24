@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "Solo lectura. Desbloquea la escritura arriba para editar o eliminar una clave.",
+    "unlocked": "La escritura está desbloqueada. Los cambios se aplican al instante y quedan en el registro de auditoría."
+  },
+  "clients": {
+    "title": "Clientes conectados",
+    "titleCount_one": "{{count}} cliente conectado",
+    "titleCount_other": "{{count}} clientes conectados",
+    "refresh": "Actualizar",
+    "note": "Primero los más inactivos. Cada carga queda en el registro de auditoría porque muestra direcciones.",
+    "empty": "No hay clientes conectados.",
+    "seconds": "{{value}} s",
+    "truncated": "La lista se cortó en el límite de filas.",
+    "col": {
+      "addr": "Dirección",
+      "user": "Usuario",
+      "db": "Base de datos",
+      "cmd": "Último comando",
+      "age": "Conectado",
+      "idle": "Inactivo",
+      "flags": "Indicadores"
+    }
+  },
+  "expiry": {
+    "title": "Definir caducidad",
+    "open": "Definir caducidad",
+    "amount": "Caduca en",
+    "unit": "Unidad",
+    "units": {
+      "seconds": "Segundos",
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Días"
+    },
+    "note": "La clave se elimina cuando termina este tiempo.",
+    "remove": "Quitar caducidad",
+    "save": "Definir caducidad"
+  },
+  "edit": {
+    "title": "Editar valor",
+    "open": "Editar valor",
+    "label": "Valor",
+    "note": "La caducidad no cambia. No se guarda si el valor cambió desde que lo abriste.",
+    "cancel": "Cancelar",
+    "save": "Guardar valor",
+    "blocked": "Este valor no se puede editar aquí porque está cortado, es binario o usa finales de línea de Windows."
+  },
+  "delete": {
+    "title": "¿Eliminar esta clave?",
+    "open": "Eliminar clave",
+    "description": "{{key}} y su valor se eliminan al instante. No se puede deshacer.",
+    "confirm": "Eliminar clave"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "Nur Lesen. Schreibzugriff oben freigeben, um einen Schlüssel zu bearbeiten oder zu löschen.",
+    "unlocked": "Schreibzugriff ist frei. Änderungen gelten sofort und stehen im Audit-Log."
+  },
+  "clients": {
+    "title": "Verbundene Clients",
+    "titleCount_one": "{{count}} verbundener Client",
+    "titleCount_other": "{{count}} verbundene Clients",
+    "refresh": "Aktualisieren",
+    "note": "Am längsten inaktive zuerst. Jeder Abruf steht im Audit-Log, weil er Client-Adressen zeigt.",
+    "empty": "Keine verbundenen Clients.",
+    "seconds": "{{value}} s",
+    "truncated": "Die Liste wurde am Zeilenlimit gekürzt.",
+    "col": {
+      "addr": "Adresse",
+      "user": "Benutzer",
+      "db": "Datenbank",
+      "cmd": "Letzter Befehl",
+      "age": "Verbunden",
+      "idle": "Inaktiv",
+      "flags": "Flags"
+    }
+  },
+  "expiry": {
+    "title": "Ablauf setzen",
+    "open": "Ablauf setzen",
+    "amount": "Läuft ab in",
+    "unit": "Einheit",
+    "units": {
+      "seconds": "Sekunden",
+      "minutes": "Minuten",
+      "hours": "Stunden",
+      "days": "Tage"
+    },
+    "note": "Der Schlüssel wird nach dieser Zeit gelöscht.",
+    "remove": "Ablauf entfernen",
+    "save": "Ablauf setzen"
+  },
+  "edit": {
+    "title": "Wert bearbeiten",
+    "open": "Wert bearbeiten",
+    "label": "Wert",
+    "note": "Der Ablauf bleibt unverändert. Speichern bricht ab, wenn sich der Wert seit dem Öffnen geändert hat.",
+    "cancel": "Abbrechen",
+    "save": "Wert speichern",
+    "blocked": "Dieser Wert ist hier nicht bearbeitbar, weil er gekürzt oder binär ist oder Windows-Zeilenenden nutzt."
+  },
+  "delete": {
+    "title": "Diesen Schlüssel löschen?",
+    "open": "Schlüssel löschen",
+    "description": "{{key}} und der Wert werden sofort entfernt. Das kann nicht rückgängig gemacht werden.",
+    "confirm": "Schlüssel löschen"
+  }
+}

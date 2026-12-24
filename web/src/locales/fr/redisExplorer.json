@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "Lecture seule. Déverrouillez l'écriture ci-dessus pour modifier ou supprimer une clé.",
+    "unlocked": "L'écriture est déverrouillée. Les changements s'appliquent aussitôt et figurent dans le journal d'audit."
+  },
+  "clients": {
+    "title": "Clients connectés",
+    "titleCount_one": "{{count}} client connecté",
+    "titleCount_other": "{{count}} clients connectés",
+    "refresh": "Actualiser",
+    "note": "Les plus inactifs d'abord. Chaque chargement figure dans le journal d'audit car il montre des adresses.",
+    "empty": "Aucun client connecté.",
+    "seconds": "{{value}} s",
+    "truncated": "La liste a été coupée à la limite de lignes.",
+    "col": {
+      "addr": "Adresse",
+      "user": "Utilisateur",
+      "db": "Base",
+      "cmd": "Dernière commande",
+      "age": "Connecté",
+      "idle": "Inactif",
+      "flags": "Indicateurs"
+    }
+  },
+  "expiry": {
+    "title": "Définir l'expiration",
+    "open": "Définir l'expiration",
+    "amount": "Expire dans",
+    "unit": "Unité",
+    "units": {
+      "seconds": "Secondes",
+      "minutes": "Minutes",
+      "hours": "Heures",
+      "days": "Jours"
+    },
+    "note": "La clé est supprimée à la fin de ce délai.",
+    "remove": "Retirer l'expiration",
+    "save": "Définir l'expiration"
+  },
+  "edit": {
+    "title": "Modifier la valeur",
+    "open": "Modifier la valeur",
+    "label": "Valeur",
+    "note": "L'expiration ne change pas. L'enregistrement s'arrête si la valeur a changé depuis l'ouverture.",
+    "cancel": "Annuler",
+    "save": "Enregistrer la valeur",
+    "blocked": "Cette valeur n'est pas modifiable ici car elle est coupée, binaire ou utilise des fins de ligne Windows."
+  },
+  "delete": {
+    "title": "Supprimer cette clé ?",
+    "open": "Supprimer la clé",
+    "description": "{{key}} et sa valeur sont supprimées aussitôt. Cette action est irréversible.",
+    "confirm": "Supprimer la clé"
+  }
+}

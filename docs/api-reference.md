@@ -1010,8 +1010,8 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | GET | /api/v1/apps/{name}/env/notes | AbilityRead | handleListEnvNotes |
 | PUT | /api/v1/apps/{name}/env/notes/{key} | AbilityWrite | handlePutEnvNote |
-| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/errors/{fingerprint}/suspects | AbilityRead | handleErrorSuspects |
+| GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
 
@@ -1287,6 +1287,7 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
 | GET | /api/v1/databases/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | POST | /api/v1/databases/{name}/restart | AbilityWriteSensitive | handleRestartDatabase |
+| POST | /api/v1/databases/{name}/redis/write | AbilityRoot | handleRedisWrite |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

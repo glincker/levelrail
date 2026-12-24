@@ -1,5 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -12,16 +12,22 @@ import { cn } from '@/lib/utils'
 import { PickedSummary } from './explorer/TableTree'
 import { useCopy } from './explorer/useCopy'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useWriteUnlock } from '../../hooks/useWriteUnlock'
 import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { useRedisKey, useRedisKeys } from '../../queries/databaseViewer'
 import type { RedisKey } from '../../types/databaseViewer'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
-// Read-only key browser for Redis-compatible engines. Pages through SCAN
-// server-side; nothing here can write.
+// Own chunk: only loads once writes are unlocked.
+const RedisKeyActions = lazy(() => import('./RedisKeyActions'))
+
+// Key browser for Redis-compatible engines. Pages through SCAN server-side;
+// key changes appear only while writes are unlocked.
 export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databases')
   const { t: tStrip } = useTranslation('dbExplorerStrip')
+  const { t: tRedis } = useTranslation('redisExplorer')
+  const write = useWriteUnlock(databaseName)
   const copy = useCopy()
   const [patternInput, setPatternInput] = useState('*')
   const [pattern, setPattern] = useState('*')
@@ -112,7 +118,7 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
     <div className="space-y-3">
       {tabs}
       <p className="text-xs text-muted-foreground">
-        {t('viewer.keys.readOnlyNote')}
+        {write.unlocked ? tRedis('note.unlocked') : tRedis('note.locked')}
       </p>
       <form
         className="flex items-end gap-2"
@@ -273,7 +279,23 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
                   {value.error.message}
                 </p>
               ) : value.data ? (
-                <RedisValuePanel value={value.data} />
+                <>
+                  {write.unlocked ? (
+                    <Suspense fallback={<Skeleton className="h-8 w-full" />}>
+                      <RedisKeyActions
+                        key={selected}
+                        databaseName={databaseName}
+                        keyName={selected}
+                        value={value.data}
+                        onDeleted={() => {
+                          setSelected(null)
+                          setListOpen(false)
+                        }}
+                      />
+                    </Suspense>
+                  ) : null}
+                  <RedisValuePanel value={value.data} />
+                </>
               ) : null}
             </div>
           )}

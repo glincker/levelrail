@@ -1,8 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRedisInfo, useRedisSlowlog } from '../../queries/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+
+const RedisClientsPanel = lazy(() => import('./RedisClientsPanel'))
 
 // Allow listed INFO sections and a slowlog table. Slowlog arguments are
 // never sent by the server, only the command name and sizes.
@@ -49,6 +52,10 @@ export function RedisInfoPanel({ databaseName }: { databaseName: string }) {
           </div>
         )}
       </section>
+
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <RedisClientsPanel databaseName={databaseName} />
+      </Suspense>
 
       <section className="space-y-2">
         <h2 className="text-sm font-medium">{t('viewer.keys.slowlogTitle')}</h2>

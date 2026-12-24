@@ -121,7 +121,8 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	if status == 0 {
 		status = http.StatusOK
 	}
-	ctx := context.WithoutCancel(r.Context())
+	ctx, cancel := store.AuditSaveContext(r.Context())
+	defer cancel()
 	ev := dbaudit.Event{
 		At: time.Now(), DatabaseName: auditPathName(r, n), Ability: ability, Action: string(auditStoredAction(action)),
 		OpKind: auditOpKind(r.Pattern), Fingerprint: n.Fingerprint, StatementText: n.Text, RowsReturned: n.Rows,
@@ -137,7 +138,7 @@ func (rt *Router) recordExplorerAudit(r *http.Request, aw *auditWriter, n *audit
 	if ev.Fingerprint == "" {
 		ev.Fingerprint = routeFingerprint(r)
 	}
-	pt, pid, _, err := rt.callerPrincipal(r)
+	pt, pid, _, err := rt.callerPrincipal(r.WithContext(ctx))
 	if err != nil {
 		// No principal means a flood of unauthenticated requests could fill the trail; count, do not store.
 		rt.dbAudit.CountUnauthenticated()

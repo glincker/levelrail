@@ -1443,6 +1443,7 @@ export const operations = {
   handleGetRedisClients: ["GET","/api/v1/databases/{name}/redis/clients",0,0],
   handleGetRedisInfo: ["GET","/api/v1/databases/{name}/redis/info",0,0],
   handleGetRedisSlowlog: ["GET","/api/v1/databases/{name}/redis/slowlog",0,0],
+  handleRedisWrite: ["POST","/api/v1/databases/{name}/redis/write",1,0],
   handleRunDatabasePromotion: ["POST","/api/v1/databases/{name}/replica/run",1,0],
   handleDatabaseReplicaStatus: ["GET","/api/v1/databases/{name}/replica/status",0,0],
   handleDatabaseResourceRecommendation: ["GET","/api/v1/databases/{name}/resource-recommendation",0,0],

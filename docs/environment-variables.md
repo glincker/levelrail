@@ -2072,6 +2072,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | `APP_CHANGELOG_FILE` | ``./CHANGELOG.md`` | Path to the changelog shown in the what's-new panel. A missing file is not an error, and the panel is empty. Control plane. |
 | `APP_CLI_BINARY` | computed | Path to the CLI binary the control plane console runs. Unset looks for it next to the control plane binary, never on PATH. Control plane. |
 | `APP_AUDIT_ANCHOR_DIR` | computed | Local directory where audit log anchors, which are checkpoints of the audit log, are written. Control plane. |
+| `APP_AUDIT_SAVE_TIMEOUT` | `15s` | Longest wait to save one audit log or database query history row. The save continues when the client disconnects. Duration. Control plane. |
 
 ## Startup and restarts
 

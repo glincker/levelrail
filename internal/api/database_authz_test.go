@@ -33,7 +33,7 @@ var explorerHandlers = []string{
 	"handleClearDatabaseQueryHistory", "handleListDatabaseSavedQueries", "handleSaveDatabaseQuery",
 	"handleDeleteDatabaseSavedQuery", "handleGetDatabaseEngineStats",
 	"handleGetDynamoTables", "handleDynamoQuery", "handleDynamoScan",
-	"handleGetRedisInfo", "handleGetRedisSlowlog", "handleGetRedisClients",
+	"handleGetRedisInfo", "handleGetRedisSlowlog", "handleGetRedisClients", "handleRedisWrite",
 	"handleGetDatabaseAdvisor",
 }
 

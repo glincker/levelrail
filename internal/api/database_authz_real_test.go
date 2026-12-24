@@ -21,6 +21,7 @@ func explorerRoutes(n string) []dbRoute {
 		{"GET", b + "/explorer/capabilities"}, {"GET", b + "/keys"}, {"GET", b + "/key"},
 		{"GET", b + "/mongo/collections"}, {"POST", b + "/mongo/find"},
 		{"GET", b + "/dynamo/tables"}, {"POST", b + "/dynamo/query"}, {"POST", b + "/dynamo/scan"},
+		{"POST", b + "/redis/write"},
 		{"GET", b + "/query-history"}, {"DELETE", b + "/query-history"},
 		{"GET", b + "/saved-queries"}, {"POST", b + "/saved-queries"}, {"DELETE", b + "/saved-queries/q1"},
 		{"GET", b + "/engine-stats"}, {"GET", b + "/advisor"}, {"GET", b + "/branches/x/schema-diff"},

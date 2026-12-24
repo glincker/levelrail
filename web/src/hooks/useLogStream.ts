@@ -153,7 +153,7 @@ export function parseRunStatus(raw: string): AppRunStatus | null {
   return null
 }
 
-function parseEventPayload(raw: string): ParsedLogEvent {
+export function parseEventPayload(raw: string): ParsedLogEvent {
   try {
     const parsed: unknown = JSON.parse(raw)
     if (isRawLogEventPayload(parsed)) {

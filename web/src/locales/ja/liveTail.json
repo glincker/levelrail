@@ -1,0 +1,24 @@
+{
+  "mode": "表示",
+  "addApp": "アプリを追加",
+  "full": "上限は {{count}} 個です",
+  "filter": "行を絞り込む",
+  "pause": "一時停止",
+  "resume": "再開（新着 {{count}} 件）",
+  "retry": "再試行",
+  "remove": "{{app}} の追跡を停止",
+  "label": "ライブログ",
+  "empty": "最大 {{count}} 個のアプリを追加して、ログをまとめて追跡できます。",
+  "noMatch": "条件に一致する行はありません。",
+  "waiting": "最初の行を待っています。",
+  "modes": {
+    "search": "検索",
+    "live": "ライブ"
+  },
+  "state": {
+    "connecting": "接続中",
+    "open": "ライブ",
+    "reconnecting": "再接続中",
+    "closed": "停止"
+  }
+}

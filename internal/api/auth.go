@@ -642,8 +642,10 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 		rt.statusBuckets.invalidate()
 	}
 
-	actorName := rt.auditActorName(r.Context(), actorType, actorID, tokenName)
-	rt.recordAuditDetail(r.Context(), r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditDetail)
+	// The handler already ran, so a disconnect must not lose its row.
+	ctx := context.WithoutCancel(r.Context())
+	actorName := rt.auditActorName(ctx, actorType, actorID, tokenName)
+	rt.recordAuditDetail(ctx, r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID, rec.auditDetail)
 }
 
 // callerHasAbility reports whether r's caller holds ability, the same

@@ -2488,6 +2488,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleRedeliverWebhook": Operation("POST", "/api/v1/webhook-deliveries/{id}/redeliver", True, False),
     "handleRedeployCompose": Operation("POST", "/api/v1/apps/{name}/compose/redeploy", True, False),
     "handleRedeployPreviewEnvironment": Operation("POST", "/api/v1/apps/{name}/previews/{number}/redeploy", True, False),
+    "handleRedisWrite": Operation("POST", "/api/v1/databases/{name}/redis/write", True, False),
     "handleRefreshBackupProtection": Operation("POST", "/api/v1/backups/protection/refresh", True, False),
     "handleRefreshCloudSpend": Operation("POST", "/api/v1/cloud-accounts/{id}/spend/refresh", True, False),
     "handleRefreshDatabaseCatalog": Operation("POST", "/api/v1/database-catalog/refresh", True, False),

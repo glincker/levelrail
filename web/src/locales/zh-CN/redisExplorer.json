@@ -1,0 +1,55 @@
+{
+  "note": {
+    "locked": "只读。请先在上方解锁写入，再编辑或删除键。",
+    "unlocked": "写入已解锁。更改立即生效，并记录在审计日志中。"
+  },
+  "clients": {
+    "title": "已连接的客户端",
+    "titleCount_one": "{{count}} 个已连接的客户端",
+    "titleCount_other": "{{count}} 个已连接的客户端",
+    "refresh": "刷新",
+    "note": "空闲最久的在前。由于会显示客户端地址，每次加载都会记录在审计日志中。",
+    "empty": "没有已连接的客户端。",
+    "seconds": "{{value}} 秒",
+    "truncated": "列表已按行数上限截断。",
+    "col": {
+      "addr": "地址",
+      "user": "用户",
+      "db": "数据库",
+      "cmd": "最近命令",
+      "age": "已连接",
+      "idle": "空闲",
+      "flags": "标志"
+    }
+  },
+  "expiry": {
+    "title": "设置过期时间",
+    "open": "设置过期时间",
+    "amount": "过期时间",
+    "unit": "单位",
+    "units": {
+      "seconds": "秒",
+      "minutes": "分钟",
+      "hours": "小时",
+      "days": "天"
+    },
+    "note": "时间到后该键会被删除。",
+    "remove": "移除过期时间",
+    "save": "设置过期时间"
+  },
+  "edit": {
+    "title": "编辑值",
+    "open": "编辑值",
+    "label": "值",
+    "note": "过期时间保持不变。如果打开后值已变化，则不会保存。",
+    "cancel": "取消",
+    "save": "保存值",
+    "blocked": "此值已截断、为二进制或使用 Windows 换行符，因此无法在此编辑。"
+  },
+  "delete": {
+    "title": "删除此键？",
+    "open": "删除键",
+    "description": "{{key}} 及其值会立即删除，且无法撤销。",
+    "confirm": "删除键"
+  }
+}

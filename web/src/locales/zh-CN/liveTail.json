@@ -1,0 +1,24 @@
+{
+  "mode": "视图",
+  "addApp": "添加应用",
+  "full": "最多 {{count}} 个应用",
+  "filter": "筛选日志行",
+  "pause": "暂停",
+  "resume": "继续（{{count}} 条新日志）",
+  "retry": "重试",
+  "remove": "停止跟踪 {{app}}",
+  "label": "实时日志",
+  "empty": "最多添加 {{count}} 个应用，一起跟踪它们的日志。",
+  "noMatch": "没有匹配的日志行。",
+  "waiting": "正在等待第一行日志。",
+  "modes": {
+    "search": "搜索",
+    "live": "实时"
+  },
+  "state": {
+    "connecting": "连接中",
+    "open": "实时",
+    "reconnecting": "重新连接中",
+    "closed": "已停止"
+  }
+}
