@@ -2012,10 +2012,12 @@ type SessionLinkResource struct {
 // settable at create time as an explicit placement override, the same
 // boundary AppResource's own NodeID field documents.
 type DatabaseResource struct {
-	Name    string `json:"name"`
-	Engine  string `json:"engine"`
-	Version string `json:"version"`
-	NodeID  string `json:"node_id,omitempty"`
+	Name string `json:"name"`
+	// InstanceID is set by GetDatabase only and differs after a delete and recreate under the same name.
+	InstanceID string `json:"instance_id,omitempty"`
+	Engine     string `json:"engine"`
+	Version    string `json:"version"`
+	NodeID     string `json:"node_id,omitempty"`
 	// TLS and Auth are request-only create options for Redis, Valkey and KeyDB:
 	// tls is required, optional or off; auth is auto or none.
 	TLS  string `json:"tls,omitempty"`

@@ -982,6 +982,9 @@
         "external": {
           "$ref": "#/components/schemas/ExternalDatabaseResource"
         },
+        "instance_id": {
+          "type": "string"
+        },
         "managed_by_stack": {
           "type": "string"
         },

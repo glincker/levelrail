@@ -1142,6 +1142,7 @@ var DispatchedVerbs = []string{
 	"swap-group",
 	"swarm",
 	"sweep",
+	"switch",
 	"sync",
 	"system",
 	"system-check-run",

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,8 +29,10 @@ type databaseResource struct {
 	// ManagedByStack is response-only: the owning stack, omitted when none.
 	ManagedByStack string `json:"managed_by_stack,omitempty"`
 	Name           string `json:"name"`
-	Engine         string `json:"engine"`
-	Version        string `json:"version"`
+	// InstanceID is response-only, on GET of one database: it differs after a delete and recreate under the same name.
+	InstanceID string `json:"instance_id,omitempty"`
+	Engine     string `json:"engine"`
+	Version    string `json:"version"`
 	// VersionResolution is response-only: set when the request omitted the version or sent "latest".
 	VersionResolution *versionResolution `json:"version_resolution,omitempty"`
 	NodeID            string             `json:"node_id,omitempty"`
@@ -535,7 +538,7 @@ func (rt *Router) handleGetDatabase(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, store.ErrDatabaseNotFound) {
 		if ext, eerr := rt.externalDatabases.GetExternalDatabase(r.Context(), name); eerr == nil {
 			writeJSON(w, http.StatusOK, databaseListResource{
-				databaseResource: databaseResource{Name: ext.Name, Engine: ext.Engine, NodeID: ext.NodeID, ProjectID: ext.ProjectID},
+				databaseResource: databaseResource{Name: ext.Name, InstanceID: ext.CreatedAt, Engine: ext.Engine, NodeID: ext.NodeID, ProjectID: ext.ProjectID},
 				Status:           externalStatusSummary(ext.HealthStatus),
 				External:         ptrTo(rt.toExternalDatabaseResource(r.Context(), *ext)),
 			})
@@ -551,6 +554,7 @@ func (rt *Router) handleGetDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	res := rt.toDatabaseResourceWithStatus(r.Context(), *d)
 	res.ManagedByStack = rt.loadStackOwners(r.Context()).of("Database", "Database/"+d.Name)
+	res.InstanceID = cmp.Or(d.InstanceID, d.CreatedAt)
 	if d.Suspended {
 		if res.Sleeping, err = rt.databaseAsleep(r.Context(), d.Name); err != nil {
 			rt.internalError(w, "api: get database: sleep state", err, slog.String("name", name))
