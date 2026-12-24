@@ -26,6 +26,9 @@ export interface Monitor {
   // Secret ping path, returned once by create.
   ping_path?: string
   created_at: string
+  status_link?: boolean
+  link_confirm_failures?: number
+  link_recovery_seconds?: number
   locations?: string[]
   state?: 'up' | 'suspect' | 'down' | 'recovering' | 'degraded' | 'unknown'
   consecutive_failures?: number
@@ -77,4 +80,11 @@ export interface CreateMonitorInput {
   port?: number
   status_link?: boolean
   locations?: string[]
+}
+
+// Absent fields keep their stored value; the kind cannot change.
+export type UpdateMonitorInput = Partial<Omit<CreateMonitorInput, 'kind'>> & {
+  enabled?: boolean
+  link_confirm_failures?: number
+  link_recovery_seconds?: number
 }

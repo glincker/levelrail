@@ -8,12 +8,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
 import { suggestMonitorName } from '@/lib/monitors'
-import { useCreateMonitor } from '../../queries/monitors'
+import { ModalFooter } from '@/components/ui/modal-shell'
+import { useCreateMonitor, useUpdateMonitor } from '../../queries/monitors'
 import type {
   CreateMonitorInput,
   Monitor,
   MonitorKind,
+  UpdateMonitorInput,
 } from '../../types/monitor'
 import {
   CONTROL_PLANE,
@@ -80,25 +83,75 @@ export function PingPanel({
   )
 }
 
-export function MonitorForm({ onDone }: { onDone: () => void }) {
+function numberText(n: number | undefined): string {
+  return n ? String(n) : ''
+}
+
+// changedFields keeps an edit to what the user touched, so untouched settings are never rewritten.
+function changedFields(
+  monitor: Monitor,
+  input: CreateMonitorInput,
+): UpdateMonitorInput {
+  const out: UpdateMonitorInput = {}
+  if (input.name !== monitor.name) out.name = input.name
+  if (input.interval_seconds !== monitor.interval_seconds)
+    out.interval_seconds = input.interval_seconds
+  if (monitor.kind !== 'heartbeat' && input.timeout_ms !== monitor.timeout_ms)
+    out.timeout_ms = input.timeout_ms
+  if ((input.url ?? '') !== (monitor.url ?? '')) out.url = input.url
+  if ((input.host ?? '') !== (monitor.host ?? '')) out.host = input.host
+  if ((input.port ?? 0) !== (monitor.port ?? 0)) out.port = input.port
+  // Zero means the server default, which is how a cleared field is sent.
+  if ((input.grace_seconds ?? 0) !== (monitor.grace_seconds ?? 0))
+    out.grace_seconds = input.grace_seconds ?? 0
+  if ((input.warn_days ?? 0) !== (monitor.warn_days ?? 0))
+    out.warn_days = input.warn_days ?? 0
+  if ((input.crit_days ?? 0) !== (monitor.crit_days ?? 0))
+    out.crit_days = input.crit_days ?? 0
+  if ((input.status_link ?? false) !== (monitor.status_link ?? false)) {
+    out.status_link = input.status_link ?? false
+    out.link_confirm_failures = monitor.link_confirm_failures ?? 0
+    out.link_recovery_seconds = monitor.link_recovery_seconds ?? 0
+  }
+  const before = monitor.locations?.length ? monitor.locations : [CONTROL_PLANE]
+  const after = input.locations ?? [CONTROL_PLANE]
+  if ([...before].sort().join() !== [...after].sort().join())
+    out.locations = after
+  return out
+}
+
+// With a monitor the form edits it inside a modal; without one it creates.
+export function MonitorForm({
+  monitor,
+  onDone,
+}: {
+  monitor?: Monitor
+  onDone: () => void
+}) {
   const { t } = useTranslation('monitors')
   const create = useCreateMonitor()
-  const [kind, setKind] = useState<MonitorKind>('http')
-  const [url, setUrl] = useState('')
-  const [host, setHost] = useState('')
-  const [port, setPort] = useState('')
-  const [name, setName] = useState('')
-  const [nameTouched, setNameTouched] = useState(false)
+  const update = useUpdateMonitor()
+  const pending = create.isPending || update.isPending
+  const [kind, setKind] = useState<MonitorKind>(monitor?.kind ?? 'http')
+  const [url, setUrl] = useState(monitor?.url ?? '')
+  const [host, setHost] = useState(monitor?.host ?? '')
+  const [port, setPort] = useState(numberText(monitor?.port))
+  const [name, setName] = useState(monitor?.name ?? '')
+  const [nameTouched, setNameTouched] = useState(Boolean(monitor))
   const [interval, setIntervalValue] = useState(
-    String(DEFAULT_INTERVAL_SECONDS),
+    String(monitor?.interval_seconds ?? DEFAULT_INTERVAL_SECONDS),
   )
-  const [timeout, setTimeoutValue] = useState(String(DEFAULT_TIMEOUT_MS))
-  const [grace, setGrace] = useState('')
-  const [warnDays, setWarnDays] = useState('')
-  const [critDays, setCritDays] = useState('')
+  const [timeout, setTimeoutValue] = useState(
+    String(monitor?.timeout_ms ?? DEFAULT_TIMEOUT_MS),
+  )
+  const [grace, setGrace] = useState(numberText(monitor?.grace_seconds))
+  const [warnDays, setWarnDays] = useState(numberText(monitor?.warn_days))
+  const [critDays, setCritDays] = useState(numberText(monitor?.crit_days))
   const [created, setCreated] = useState<Monitor | null>(null)
-  const [statusLink, setStatusLink] = useState(false)
-  const [locations, setLocations] = useState<string[]>([CONTROL_PLANE])
+  const [statusLink, setStatusLink] = useState(monitor?.status_link ?? false)
+  const [locations, setLocations] = useState<string[]>(
+    monitor?.locations?.length ? monitor.locations : [CONTROL_PLANE],
+  )
   const remoteKind = kind === 'http' || kind === 'tcp'
   // An empty selection would silently fall back to a control plane check.
   const noLocation = remoteKind && locations.length === 0
@@ -130,6 +183,29 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
       ...(kind === 'tls' && warnDays ? { warn_days: Number(warnDays) } : {}),
       ...(kind === 'tls' && critDays ? { crit_days: Number(critDays) } : {}),
     }
+    if (monitor) {
+      const changes = changedFields(monitor, input)
+      if (Object.keys(changes).length === 0) {
+        onDone()
+        return
+      }
+      update.mutate(
+        { id: monitor.id, input: changes },
+        {
+          onSuccess: (m) => {
+            toast.add({
+              title: t('edit.done', { name: m.name }),
+              type: 'success',
+            })
+            onDone()
+          },
+          onError: (err) => {
+            setError(t('edit.error', { message: err.message }))
+          },
+        },
+      )
+      return
+    }
     create.mutate(input, {
       onSuccess: (m) => {
         toast.add({
@@ -145,18 +221,36 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
     })
   }
 
+  const idleLabel = monitor ? t('edit.save') : t('form.save')
+  const pendingLabel = monitor ? t('edit.saving') : t('form.saving')
+  const submit = (
+    <Button
+      type="submit"
+      size="sm"
+      disabled={pending || noLocation}
+      aria-describedby={noLocation ? LOCATIONS_ERROR_ID : undefined}
+    >
+      {pending ? pendingLabel : idleLabel}
+    </Button>
+  )
+
   if (created) return <PingPanel monitor={created} onDone={onDone} />
 
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-3"
+      className={cn(
+        'flex flex-wrap items-end gap-3',
+        !monitor && 'rounded-lg border border-border bg-card p-3',
+      )}
     >
       <div className="space-y-1">
         <Label htmlFor="monitor-kind">{t('form.kind')}</Label>
         <NativeSelect
           id="monitor-kind"
           value={kind}
+          disabled={Boolean(monitor)}
+          title={monitor ? t('edit.kindHint') : undefined}
           onChange={(e) => {
             const next = parseKind(e.target.value)
             setKind(next)
@@ -326,14 +420,7 @@ export function MonitorForm({ onDone }: { onDone: () => void }) {
       {remoteKind ? (
         <LocationPicker value={locations} onChange={setLocations} />
       ) : null}
-      <Button
-        type="submit"
-        size="sm"
-        disabled={create.isPending || noLocation}
-        aria-describedby={noLocation ? LOCATIONS_ERROR_ID : undefined}
-      >
-        {create.isPending ? t('form.saving') : t('form.save')}
-      </Button>
+      {monitor ? <ModalFooter>{submit}</ModalFooter> : submit}
       {error ? (
         <p role="alert" className="basis-full text-xs text-destructive">
           {error}

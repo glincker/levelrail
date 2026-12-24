@@ -23,13 +23,14 @@ const secretRotationCutoffLayout = "2006-01-02T15:04:05.000Z"
 // strictly before cutoff. Used by GET /api/v1/system/doctor's
 // stale_secrets check (internal/api/doctor.go) to surface one aggregate
 // "N secrets need rotation" count instead of an operator having to check
-// every app and every shared-env scope individually.
+// every app and every shared-env scope individually. Variables kept with old
+// compose revisions are left out here and in ListStaleSecrets: nobody can rotate them.
 func (db *DB) CountStaleSecrets(ctx context.Context, cutoff time.Time) (int, error) {
 	cutoffStr := cutoff.UTC().Format(secretRotationCutoffLayout)
 	var n int
 	err := db.QueryRowContext(ctx, `
 		SELECT
-			(SELECT COUNT(*) FROM service_secret_values WHERE updated_at < ?) +
+			(SELECT COUNT(*) FROM service_secret_values WHERE updated_at < ? AND service_name NOT GLOB '_cp/compose-variables/*') +
 			(SELECT COUNT(*) FROM project_env_vars WHERE is_secret = 1 AND updated_at < ?) +
 			(SELECT COUNT(*) FROM organization_env_vars WHERE is_secret = 1 AND updated_at < ?) +
 			(SELECT COUNT(*) FROM environment_env_vars WHERE is_secret = 1 AND updated_at < ?)

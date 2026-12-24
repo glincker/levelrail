@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -31,6 +33,7 @@ type Store interface {
 type Secrets interface {
 	SetValue(ctx context.Context, serviceName, envKey, plaintext string) error
 	Resolve(ctx context.Context, serviceName, envKey string) (string, error)
+	DeleteValue(ctx context.Context, serviceName, envKey string) error
 	DeleteAll(ctx context.Context, serviceName string) error
 }
 
@@ -56,6 +59,42 @@ type Service struct {
 	localNode      string
 
 	unknownRoundsFn func() int
+	locks           idLocks
+}
+
+// idLocks is one mutex per monitor id, dropped once nobody holds or waits for it.
+type idLocks struct {
+	mu sync.Mutex
+	m  map[string]*idLock
+}
+
+type idLock struct {
+	mu   sync.Mutex
+	refs int
+}
+
+// lock blocks until id is free and returns its unlock.
+func (l *idLocks) lock(id string) func() {
+	l.mu.Lock()
+	if l.m == nil {
+		l.m = map[string]*idLock{}
+	}
+	e := l.m[id]
+	if e == nil {
+		e = &idLock{}
+		l.m[id] = e
+	}
+	e.refs++
+	l.mu.Unlock()
+	e.mu.Lock()
+	return func() {
+		e.mu.Unlock()
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		if e.refs--; e.refs == 0 {
+			delete(l.m, id)
+		}
+	}
 }
 
 // UnknownNotifier hears that a monitor could not be judged for the threshold of rounds (unknown true)
@@ -190,7 +229,10 @@ func (s *Service) probe(ctx context.Context, m Monitor) {
 		s.probeHeartbeat(ctx, m)
 		return
 	}
-	headers, err := s.resolveHeaders(ctx, m)
+	m, headers, err := s.probeTarget(ctx, m)
+	if errors.Is(err, errNoProbe) {
+		return
+	}
 	if err != nil {
 		r := Result{MonitorID: m.ID, At: s.now().Unix(), Reason: ReasonSecretMissing}
 		s.batcher.Add(r)
@@ -209,6 +251,27 @@ func (s *Service) probe(ctx context.Context, m Monitor) {
 		return
 	}
 	s.tracker.Observe(m, r)
+}
+
+// errNoProbe means the monitor was removed or paused after its round was queued.
+var errNoProbe = errors.New("monitors: nothing to probe")
+
+// probeTarget returns the definition and header values to probe with. A queued copy can be older than
+// the stored values, so a monitor with headers is read again together with them.
+func (s *Service) probeTarget(ctx context.Context, queued Monitor) (Monitor, map[string]string, error) {
+	if len(queued.Spec.HeaderNames) == 0 {
+		return queued, nil, nil
+	}
+	defer s.locks.lock(queued.ID)()
+	m, err := s.store.GetMonitor(ctx, queued.ID)
+	if errors.Is(err, ErrNotFound) || err == nil && !m.Enabled {
+		return queued, nil, errNoProbe
+	}
+	if err != nil {
+		return queued, nil, err
+	}
+	headers, err := s.resolveHeaders(ctx, m)
+	return m, headers, err
 }
 
 func (s *Service) resolveHeaders(ctx context.Context, m Monitor) (map[string]string, error) {
@@ -308,20 +371,28 @@ type CreateInput struct {
 	Headers map[string]string
 }
 
-// Create validates, stores and schedules a monitor.
-func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
-	m := in.Monitor
-	m.Spec.HeaderNames = nil
-	headers := map[string]string{}
-	for k, v := range in.Headers {
-		if len(v) > s.cfg.HeaderMaxBytes {
-			return Monitor{}, fmt.Errorf("%w: header value too long (APP_MONITOR_HEADER_MAX_BYTES)", ErrInvalid)
-		}
-		name := http.CanonicalHeaderKey(k)
-		headers[name] = v
-		m.Spec.HeaderNames = append(m.Spec.HeaderNames, name)
+// canonicalHeaders returns the header values by canonical name, plus the sorted names.
+func (s *Service) canonicalHeaders(in map[string]string) (map[string]string, []string, error) {
+	if len(in) > 0 && s.secrets == nil {
+		return nil, nil, errInvalidf("the secrets store is not available, headers cannot be stored")
 	}
-	sort.Strings(m.Spec.HeaderNames)
+	headers := make(map[string]string, len(in))
+	for k, v := range in {
+		if len(v) > s.cfg.HeaderMaxBytes {
+			return nil, nil, errInvalidf("header value too long (APP_MONITOR_HEADER_MAX_BYTES)")
+		}
+		headers[http.CanonicalHeaderKey(k)] = v
+	}
+	var names []string
+	for name := range headers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return headers, names, nil
+}
+
+// admit normalizes m and applies every check a definition must pass, including the target address guard.
+func (s *Service) admit(ctx context.Context, m Monitor) (Monitor, error) {
 	m = Normalize(m)
 	m.Spec.Locations = s.canonicalLocations(m.Spec.Locations)
 	if err := Validate(m, s.cfg); err != nil {
@@ -330,11 +401,22 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
 	if err := ValidateTarget(ctx, m); err != nil {
 		return Monitor{}, err
 	}
+	return m, nil
+}
+
+// Create validates, stores and schedules a monitor.
+func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
+	m := in.Monitor
+	headers, names, err := s.canonicalHeaders(in.Headers)
+	if err != nil {
+		return Monitor{}, err
+	}
+	m.Spec.HeaderNames = names
+	if m, err = s.admit(ctx, m); err != nil {
+		return Monitor{}, err
+	}
 	if m.Kind == KindHeartbeat && s.hb == nil {
 		return Monitor{}, fmt.Errorf("%w: heartbeat monitors are not available on this server", ErrInvalid)
-	}
-	if len(headers) > 0 && s.secrets == nil {
-		return Monitor{}, fmt.Errorf("%w: the secrets store is not available, headers cannot be stored", ErrInvalid)
 	}
 	n, err := s.store.CountMonitors(ctx)
 	if err != nil {
@@ -375,6 +457,131 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Monitor, error) {
 	return m, nil
 }
 
+// Update replaces the definition of a stored monitor and reschedules it. edit builds the new definition
+// from the stored one under the monitor's lock, so concurrent changes never mix. History, kind and the
+// heartbeat token stay. Nil Headers keeps the stored values; a non-nil map replaces them all.
+func (s *Service) Update(ctx context.Context, id string, edit func(cur Monitor) (CreateInput, error)) (Monitor, error) {
+	defer s.locks.lock(id)()
+	cur, err := s.store.GetMonitor(ctx, id)
+	if err != nil {
+		return Monitor{}, err
+	}
+	in, err := edit(cur)
+	if err != nil {
+		return Monitor{}, err
+	}
+	m := in.Monitor
+	if m.Kind != cur.Kind {
+		return Monitor{}, errInvalidf("kind cannot be changed, create a new monitor")
+	}
+	m.ID, m.CreatedAt, m.PingToken, m.Spec.HeaderNames = cur.ID, cur.CreatedAt, "", cur.Spec.HeaderNames
+	var headers map[string]string
+	if in.Headers != nil {
+		if headers, m.Spec.HeaderNames, err = s.canonicalHeaders(in.Headers); err != nil {
+			return Monitor{}, err
+		}
+	} else if len(cur.Spec.HeaderNames) > 0 && !sameOrigin(cur.Spec.URL, m.Spec.URL) {
+		// Values are write only, so an edit must not send them to a host they were not entered for.
+		return Monitor{}, errInvalidf("the url points at another origin, send the headers again or clear them")
+	}
+	if m, err = s.admit(ctx, m); err != nil {
+		return Monitor{}, err
+	}
+	// A client that goes away must not leave the change half stored.
+	ctx = context.WithoutCancel(ctx)
+	if in.Headers == nil {
+		err = s.store.SaveMonitor(ctx, m)
+	} else {
+		err = s.saveWithHeaders(ctx, cur, m, headers)
+	}
+	if err != nil {
+		return Monitor{}, err
+	}
+	s.reschedule(m)
+	return m, nil
+}
+
+// saveWithHeaders swaps the definition and its header values. The old values go first and the new ones
+// come last, so a crash at any step leaves a value missing, never one paired with the wrong url.
+func (s *Service) saveWithHeaders(ctx context.Context, cur, next Monitor, headers map[string]string) error {
+	old := map[string]string{}
+	if s.secrets != nil {
+		for _, name := range cur.Spec.HeaderNames {
+			// An unreadable value cannot be put back, but must not block replacing it.
+			if v, err := s.secrets.Resolve(ctx, secretService(cur.ID), headerKey(name)); err == nil {
+				old[name] = v
+			}
+		}
+	}
+	err := s.deleteHeaders(ctx, cur)
+	if err == nil {
+		err = s.store.SaveMonitor(ctx, next)
+	}
+	if err == nil {
+		err = s.setHeaders(ctx, next.ID, headers)
+	}
+	if err == nil {
+		return nil
+	}
+	undo := s.deleteHeaders(ctx, next)
+	if undo == nil {
+		undo = s.store.SaveMonitor(ctx, cur)
+	}
+	if undo == nil {
+		undo = s.setHeaders(ctx, cur.ID, old)
+	}
+	if undo != nil {
+		s.logger.Error("monitors: undo a failed edit failed, send the headers again", slog.String("monitor", cur.ID), slog.String("error", undo.Error()))
+	}
+	return err
+}
+
+func (s *Service) setHeaders(ctx context.Context, id string, headers map[string]string) error {
+	for name, v := range headers {
+		if err := s.secrets.SetValue(ctx, secretService(id), headerKey(name), v); err != nil {
+			return fmt.Errorf("monitors: store header: %w", err)
+		}
+	}
+	return nil
+}
+
+func (s *Service) deleteHeaders(ctx context.Context, m Monitor) error {
+	if s.secrets == nil {
+		return nil
+	}
+	for _, name := range m.Spec.HeaderNames {
+		if err := s.secrets.DeleteValue(ctx, secretService(m.ID), headerKey(name)); err != nil {
+			return fmt.Errorf("monitors: delete header: %w", err)
+		}
+	}
+	return nil
+}
+
+// sameOrigin compares scheme, host and port, with default ports filled in.
+func sameOrigin(a, b string) bool {
+	ua, errA := url.Parse(a)
+	ub, errB := url.Parse(b)
+	if errA != nil || errB != nil {
+		return false
+	}
+	port := func(u *url.URL) string {
+		if p := u.Port(); p != "" {
+			return p
+		}
+		return map[string]string{"http": "80", "https": "443"}[u.Scheme]
+	}
+	return ua.Scheme == ub.Scheme && strings.EqualFold(ua.Hostname(), ub.Hostname()) && port(ua) == port(ub)
+}
+
+// reschedule applies a stored change to the running schedule.
+func (s *Service) reschedule(m Monitor) {
+	s.sched.Add(m, s.now())
+	if !m.Enabled {
+		// A paused monitor runs no rounds, so an open unknown alert would never clear.
+		s.trackUnknown(m, false)
+	}
+}
+
 // StatusLink is the per-monitor status page link setting.
 type StatusLink struct {
 	Enabled         bool
@@ -384,6 +591,7 @@ type StatusLink struct {
 
 // SetStatusLink changes only the status page link settings of a stored monitor.
 func (s *Service) SetStatusLink(ctx context.Context, id string, l StatusLink) (Monitor, error) {
+	defer s.locks.lock(id)()
 	m, err := s.store.GetMonitor(ctx, id)
 	if err != nil {
 		return Monitor{}, err
@@ -400,6 +608,7 @@ func (s *Service) SetStatusLink(ctx context.Context, id string, l StatusLink) (M
 
 // SetEnabled pauses or resumes a stored monitor and updates the schedule at once.
 func (s *Service) SetEnabled(ctx context.Context, id string, enabled bool) (Monitor, error) {
+	defer s.locks.lock(id)()
 	m, err := s.store.GetMonitor(ctx, id)
 	if err != nil {
 		return Monitor{}, err
@@ -408,11 +617,7 @@ func (s *Service) SetEnabled(ctx context.Context, id string, enabled bool) (Moni
 	if err := s.store.SaveMonitor(ctx, m); err != nil {
 		return Monitor{}, err
 	}
-	s.sched.Add(m, s.now())
-	if !enabled {
-		// A paused monitor runs no rounds, so an open unknown alert would never clear.
-		s.trackUnknown(m, false)
-	}
+	s.reschedule(m)
 	return m, nil
 }
 
@@ -434,6 +639,7 @@ func (s *Service) Get(ctx context.Context, id string) (Monitor, error) {
 
 // Delete removes a monitor, its history and its stored header values.
 func (s *Service) Delete(ctx context.Context, id string) error {
+	defer s.locks.lock(id)()
 	if err := s.store.DeleteMonitor(ctx, id); err != nil {
 		return err
 	}

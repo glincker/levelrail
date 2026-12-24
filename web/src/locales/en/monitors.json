@@ -67,6 +67,16 @@
     "pending": "Deleting...",
     "done": "Monitor {{name}} deleted"
   },
+  "edit": {
+    "action": "Edit {{name}}",
+    "title": "Edit monitor {{name}}",
+    "description": "History and the ping URL are kept. The next check uses the new settings.",
+    "kindHint": "The type cannot change. Create a new monitor instead.",
+    "save": "Save",
+    "saving": "Saving...",
+    "done": "Monitor {{name}} updated",
+    "error": "Could not update the monitor: {{message}}"
+  },
   "pause": {
     "action": "Pause {{name}}"
   },

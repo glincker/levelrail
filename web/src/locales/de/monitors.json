@@ -67,6 +67,16 @@
     "pending": "Wird gelöscht...",
     "done": "Monitor {{name}} gelöscht"
   },
+  "edit": {
+    "action": "{{name}} bearbeiten",
+    "title": "Monitor {{name}} bearbeiten",
+    "description": "Verlauf und Ping-URL bleiben erhalten. Die nächste Prüfung nutzt die neuen Einstellungen.",
+    "kindHint": "Der Typ kann nicht geändert werden. Erstellen Sie einen neuen Monitor.",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "done": "Monitor {{name}} aktualisiert",
+    "error": "Der Monitor konnte nicht aktualisiert werden: {{message}}"
+  },
   "pause": {
     "action": "{{name}} pausieren"
   },

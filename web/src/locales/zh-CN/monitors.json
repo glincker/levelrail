@@ -67,6 +67,16 @@
     "pending": "删除中...",
     "done": "监控 {{name}} 已删除"
   },
+  "edit": {
+    "action": "编辑 {{name}}",
+    "title": "编辑监控 {{name}}",
+    "description": "历史记录和 ping URL 会保留。下次检查将使用新设置。",
+    "kindHint": "类型无法更改，请新建监控。",
+    "save": "保存",
+    "saving": "保存中...",
+    "done": "监控 {{name}} 已更新",
+    "error": "无法更新监控：{{message}}"
+  },
   "pause": {
     "action": "暂停 {{name}}"
   },

@@ -7,7 +7,7 @@ func (rt *Router) registerMonitorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/monitors", rt.requireAbilityForResource(AbilityRead, monitorsResource, rt.handleListMonitors))
 	// Create an http or tcp uptime monitor. Header values are stored encrypted and never returned.
 	mux.HandleFunc("POST /api/v1/monitors", rt.requireAbilityForResource(AbilityWrite, monitorsResource, rt.handleCreateMonitor))
-	// Change a monitor's status page link, or pause and resume it with the enabled flag.
+	// Edit a monitor in place, keeping its history and ping URL. Absent fields stay as they are and the kind cannot change.
 	mux.HandleFunc("PATCH /api/v1/monitors/{id}", rt.requireAbilityForResource(AbilityWrite, monitorsResource, rt.handleUpdateMonitorLink))
 	// Delete a monitor with its results and rollups.
 	mux.HandleFunc("DELETE /api/v1/monitors/{id}", rt.requireAbilityForResource(AbilityWrite, monitorsResource, rt.handleDeleteMonitor))

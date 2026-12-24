@@ -22,7 +22,7 @@ func (db *DB) ListStaleSecrets(ctx context.Context, cutoff time.Time, limit int)
 	c := cutoff.UTC().Format(secretRotationCutoffLayout)
 	rows, err := db.QueryContext(ctx, `
 		SELECT scope, owner, env_key, updated_at FROM (
-			SELECT 'app' AS scope, service_name AS owner, env_key, updated_at FROM service_secret_values WHERE updated_at < ?
+			SELECT 'app' AS scope, service_name AS owner, env_key, updated_at FROM service_secret_values WHERE updated_at < ? AND service_name NOT GLOB '_cp/compose-variables/*'
 			UNION ALL
 			SELECT 'project', project_id, key, updated_at FROM project_env_vars WHERE is_secret = 1 AND updated_at < ?
 			UNION ALL

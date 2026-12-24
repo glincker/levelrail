@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/monitor"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -104,6 +106,64 @@ func TestMonitors_PatchEnabledPausesAndResumes(t *testing.T) {
 	}
 	if r := apiDo(t, rt, cookie, http.MethodPatch, "/api/v1/monitors/mon_missing", `{"enabled":false}`); r.Code != http.StatusNotFound {
 		t.Errorf("missing = %d, want 404", r.Code)
+	}
+}
+
+func TestMonitors_PatchDefinition(t *testing.T) {
+	t.Setenv(netguard.AllowPrivateEnv, "false")
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	cfg, err := monitor.ConfigFromEnv(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	vault := secrets.NewManager(db, mk)
+	rt.SetMonitors(monitor.New(monitor.Options{Config: cfg, Store: db, Secrets: vault, Logger: slog.New(slog.NewTextHandler(discardWriter{}, nil))}))
+	rec := apiDo(t, rt, cookie, http.MethodPost, "/api/v1/monitors", `{"name":"site","kind":"http","url":"https://1.1.1.1/a","interval_seconds":60,"timeout_ms":3000,"headers":{"X-Probe":"probe-value"}}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	id := between(rec.Body.String(), `"id":"`, `"`)
+	ctx := context.Background()
+	if err := db.InsertResults(ctx, []monitor.Result{{MonitorID: id, At: time.Now().Unix(), OK: true}}); err != nil {
+		t.Fatal(err)
+	}
+	header := func() string {
+		v, _ := vault.Resolve(ctx, "_cp/monitor-"+id, "hdr:X-Probe")
+		return v
+	}
+	for _, c := range []struct {
+		name, body string
+		code       int
+		url        string
+		header     string
+	}{
+		{"path and interval", `{"url":"https://1.1.1.1/b","interval_seconds":120}`, http.StatusOK, "https://1.1.1.1/b", "probe-value"},
+		{"blocked address", `{"url":"http://127.0.0.1/","headers":{}}`, http.StatusBadRequest, "https://1.1.1.1/b", "probe-value"},
+		{"other origin keeps headers", `{"url":"https://1.0.0.1/b"}`, http.StatusBadRequest, "https://1.1.1.1/b", "probe-value"},
+		{"kind", `{"kind":"tcp"}`, http.StatusBadRequest, "https://1.1.1.1/b", "probe-value"},
+		{"below floor", `{"interval_seconds":1}`, http.StatusBadRequest, "https://1.1.1.1/b", "probe-value"},
+		{"unknown node", `{"locations":["no-such-node"],"headers":{}}`, http.StatusBadRequest, "https://1.1.1.1/b", "probe-value"},
+		{"other origin clears headers", `{"url":"https://1.0.0.1/b","headers":{}}`, http.StatusOK, "https://1.0.0.1/b", ""},
+	} {
+		r := apiDo(t, rt, cookie, http.MethodPatch, "/api/v1/monitors/"+id, c.body)
+		if r.Code != c.code || strings.Contains(r.Body.String(), "probe-value") {
+			t.Errorf("%s = %d %s, want %d", c.name, r.Code, r.Body.String(), c.code)
+		}
+		m, err := db.GetMonitor(ctx, id)
+		if err != nil || m.Spec.URL != c.url || m.Interval != 2*time.Minute || m.Name != "site" {
+			t.Errorf("%s: stored = %+v, %v", c.name, m, err)
+		}
+		if got := header(); got != c.header {
+			t.Errorf("%s: stored header = %q, want %q", c.name, got, c.header)
+		}
+	}
+	if res, err := db.ListResults(ctx, id, 0, 10); err != nil || len(res) != 1 {
+		t.Errorf("history after edits = %d rows, %v; want it kept", len(res), err)
 	}
 }
 

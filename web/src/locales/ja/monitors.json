@@ -67,6 +67,16 @@
     "pending": "削除中...",
     "done": "モニター{{name}}を削除しました"
   },
+  "edit": {
+    "action": "{{name}}を編集",
+    "title": "モニター{{name}}を編集",
+    "description": "履歴とping URLは保持されます。次回のチェックから新しい設定が使われます。",
+    "kindHint": "種類は変更できません。新しいモニターを作成してください。",
+    "save": "保存",
+    "saving": "保存中...",
+    "done": "モニター{{name}}を更新しました",
+    "error": "モニターを更新できませんでした: {{message}}"
+  },
   "pause": {
     "action": "{{name}}を一時停止"
   },

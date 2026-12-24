@@ -7,11 +7,13 @@ import {
   InboxGlassIcon,
   RefreshCwGlassIcon,
   PauseGlassIcon,
+  PencilGlassIcon,
   PlayGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import {
   deriveMonitorState,
@@ -28,7 +30,7 @@ import {
   useMonitorResults,
   useMonitors,
   useRotateMonitorToken,
-  useSetMonitorEnabled,
+  useUpdateMonitor,
 } from '../../queries/monitors'
 import { useNodeListOptional } from '../../queries/nodes'
 import { CONTROL_PLANE } from './LocationPicker'
@@ -53,11 +55,13 @@ export function MonitorRow({
   onDelete,
   onRotate,
   onToggle,
+  onEdit,
 }: {
   monitor: Monitor
   onDelete: (m: Monitor) => void
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
+  onEdit?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
   const ref = useRef<HTMLLIElement>(null)
@@ -120,6 +124,19 @@ export function MonitorRow({
       >
         {uptime === undefined ? t('notAvailable') : `${uptime.toFixed(1)}%`}
       </span>
+      {onEdit ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t('edit.action', { name: monitor.name })}
+          onClick={() => {
+            onEdit(monitor)
+          }}
+        >
+          <PencilGlassIcon className="size-5" aria-hidden="true" />
+        </Button>
+      ) : null}
       {onToggle ? (
         <Button
           type="button"
@@ -190,11 +207,13 @@ export function MonitorsList({
   onDelete,
   onRotate,
   onToggle,
+  onEdit,
 }: {
   monitors: Monitor[]
   onDelete: (m: Monitor) => void
   onRotate?: (m: Monitor) => void
   onToggle?: (m: Monitor) => void
+  onEdit?: (m: Monitor) => void
 }) {
   const { t } = useTranslation('monitors')
   if (monitors.length === 0) {
@@ -222,6 +241,7 @@ export function MonitorsList({
         <span className="w-14 text-right">{t('columns.uptime')}</span>
         <span className="size-8" />
         {onToggle ? <span className="size-8" /> : null}
+        {onEdit ? <span className="size-8" /> : null}
         {onRotate ? <span className="size-8" /> : null}
       </li>
       {monitors.map((m) => (
@@ -231,6 +251,7 @@ export function MonitorsList({
           onDelete={onDelete}
           onRotate={onRotate}
           onToggle={onToggle}
+          onEdit={onEdit}
         />
       ))}
     </ul>
@@ -244,7 +265,8 @@ export function MonitorsSection() {
   const del = useDeleteMonitor()
   const [adding, setAdding] = useState(false)
   const rotate = useRotateMonitorToken()
-  const setEnabled = useSetMonitorEnabled()
+  const setEnabled = useUpdateMonitor()
+  const [editing, setEditing] = useState<Monitor | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Monitor | null>(null)
   const [pendingRotate, setPendingRotate] = useState<Monitor | null>(null)
   const [rotated, setRotated] = useState<Monitor | null>(null)
@@ -285,9 +307,10 @@ export function MonitorsSection() {
           monitors={query.data ?? []}
           onDelete={setPendingDelete}
           onRotate={setPendingRotate}
+          onEdit={setEditing}
           onToggle={(m) => {
             setEnabled.mutate(
-              { id: m.id, enabled: !m.enabled },
+              { id: m.id, input: { enabled: !m.enabled } },
               {
                 onError: (e) => {
                   toast.add({ title: e.message, type: 'error' })
@@ -305,6 +328,25 @@ export function MonitorsSection() {
           }}
         />
       ) : null}
+      <ModalShell
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null)
+        }}
+        size="md"
+        title={t('edit.title', { name: editing?.name ?? '' })}
+        subtitle={t('edit.description')}
+      >
+        {editing ? (
+          <MonitorForm
+            key={editing.id}
+            monitor={editing}
+            onDone={() => {
+              setEditing(null)
+            }}
+          />
+        ) : null}
+      </ModalShell>
       <ConfirmDialog
         open={pendingRotate !== null}
         onOpenChange={(open) => {

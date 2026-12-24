@@ -361,6 +361,9 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		if orphaned {
 			// Compose schedules are keyed by app id; a recreated app of the same name must not inherit them.
 			rt.deleteComposeBackupsFor(ctx, existing.AppID)
+			if err := rt.dropComposeVariables(context.WithoutCancel(ctx), existing.AppID); err != nil {
+				credErr = errors.Join(credErr, err)
+			}
 		}
 		if orphaned && finalizer != nil && teardownErr == nil {
 			nctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rt.deleteTeardownTimeout())

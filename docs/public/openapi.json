@@ -192154,7 +192154,7 @@
         "x-required-ability": "write"
       },
       "patch": {
-        "description": "Change a monitor's status page link, or pause and resume it with the enabled flag.\n\nRequires the `write` ability.",
+        "description": "Edit a monitor in place, keeping its history and ping URL. Absent fields stay as they are and the kind cannot change.\n\nRequires the `write` ability.",
         "operationId": "handleUpdateMonitorLink",
         "parameters": [
           {
@@ -192244,7 +192244,7 @@
             ]
           }
         ],
-        "summary": "Change a monitor's status page link, or pause and resume it with the enabled flag.",
+        "summary": "Edit a monitor in place, keeping its history and ping URL.",
         "tags": [
           "Other"
         ],

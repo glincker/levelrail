@@ -143,6 +143,7 @@ func (rt *Router) recordComposeRevision(r *http.Request, appID string, body []by
 		rt.logger.Error("api: compose: record revision failed", slog.String("error", err.Error()), slog.String("app", appID))
 		return 0
 	}
+	rt.saveComposeVariables(r.Context(), appID, n, opts.variables)
 	return n
 }
 

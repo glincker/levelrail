@@ -66,10 +66,11 @@ func NewChecker(cfg Config) *Checker {
 	marked := probemark.Transport(base.Transport)
 	return &Checker{
 		cfg: cfg,
-		follow: &http.Client{Transport: marked, CheckRedirect: func(_ *http.Request, via []*http.Request) error {
+		follow: &http.Client{Transport: marked, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) > cfg.MaxRedirects {
 				return errTooManyRedirects
 			}
+			dropStoredHeaders(req, via[0], cfg.UserAgent)
 			return nil
 		}},
 		noFollow: &http.Client{Transport: marked, CheckRedirect: func(*http.Request, []*http.Request) error {
@@ -77,6 +78,23 @@ func NewChecker(cfg Config) *Checker {
 		}},
 		dialer: &net.Dialer{Control: guardControl},
 		now:    time.Now,
+	}
+}
+
+type storedHeadersKey struct{}
+
+// dropStoredHeaders keeps a monitor's header values on the origin they were entered for. The client
+// copies custom headers to every hop, and Authorization and Cookie to subdomains and other ports.
+func dropStoredHeaders(req, first *http.Request, userAgent string) {
+	if sameOrigin(req.URL.String(), first.URL.String()) {
+		return
+	}
+	names, _ := req.Context().Value(storedHeadersKey{}).([]string)
+	for _, name := range names {
+		req.Header.Del(name)
+	}
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", userAgent)
 	}
 }
 
@@ -180,6 +198,11 @@ func classifyTLS(err error) string {
 }
 
 func (c *Checker) checkHTTP(ctx context.Context, m Monitor, headers map[string]string, res *Result) {
+	names := make([]string, 0, len(headers))
+	for k := range headers {
+		names = append(names, k)
+	}
+	ctx = context.WithValue(ctx, storedHeadersKey{}, names)
 	req, err := http.NewRequestWithContext(ctx, m.Spec.Method, m.Spec.URL, nil)
 	if err != nil {
 		res.Reason = ReasonBadRequest

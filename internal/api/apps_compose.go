@@ -248,6 +248,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		})
 		return composeDeployResponse{}, false
 	}
+	if len(previousServices) == 0 && opts.preview == nil {
+		if err := rt.dropComposeVariables(r.Context(), name); err != nil {
+			rt.internalError(w, "api: deploy compose: clear old variables failed", err, slog.String("name", name))
+			return composeDeployResponse{}, false
+		}
+	}
 	pending := &pendingComposeSecrets{rt: rt}
 	secretEnv, unresolved, err := compose.ResolveMagicVars(file, rt.generateComposeSecret(r.Context(), name, pending), rt.persistComposeSecret(r.Context(), name, pending))
 	if err != nil {
