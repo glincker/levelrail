@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/authengine"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -31,6 +32,10 @@ func (rt *Router) handleGateCheck(w http.ResponseWriter, r *http.Request) {
 	req, err := parseGateRequest(r)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid gate request")
+		return
+	}
+	if r.Header.Get(ingress.GateHeaderMode) == ingress.GateModePreviewGuest {
+		rt.previewGuestCheck(w, r, req)
 		return
 	}
 	ctx := r.Context()

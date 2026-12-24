@@ -123,25 +123,8 @@ func (rt *Router) handleCreateGuestLink(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	ctx := r.Context()
-	var req createGuestLinkRequest
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
-		return
-	}
-	label := strings.TrimSpace(req.Label)
-	if label == "" || len(label) > maxGuestLinkLabelLen || strings.ContainsAny(label, gateRuleSubjectNotAllowed) {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("label is required, up to %d characters", maxGuestLinkLabelLen))
-		return
-	}
-	ttl, err := parseAuthGateDuration(req.ExpiresIn)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, "expires_in is required, for example 24h or 7d")
-		return
-	}
-	if maxTTL := guestLinkMaxTTL(); ttl > maxTTL {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("expires_in must be at most %s", maxTTL))
+	req, ok := decodeGuestLinkRequest(w, r)
+	if !ok {
 		return
 	}
 	state, err := rt.appLoginGateState(ctx, svc)
@@ -162,10 +145,48 @@ func (rt *Router) handleCreateGuestLink(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, "no domain of this app uses its sign-in")
 		return
 	}
-	now := time.Now()
-	links, err := rt.gate.ListGuestLinks(ctx, svc.Name)
+	rt.issueGuestLink(w, r, svc.Name, domain, req, false)
+}
+
+type guestLinkRequest struct {
+	label string
+	ttl   time.Duration
+}
+
+// decodeGuestLinkRequest reads and checks the body, writing the error response itself.
+func decodeGuestLinkRequest(w http.ResponseWriter, r *http.Request) (guestLinkRequest, bool) {
+	var req createGuestLinkRequest
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return guestLinkRequest{}, false
+	}
+	label := strings.TrimSpace(req.Label)
+	if label == "" || len(label) > maxGuestLinkLabelLen || strings.ContainsAny(label, gateRuleSubjectNotAllowed) {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("label is required, up to %d characters", maxGuestLinkLabelLen))
+		return guestLinkRequest{}, false
+	}
+	ttl, err := parseAuthGateDuration(req.ExpiresIn)
 	if err != nil {
-		rt.internalError(w, "api: guest links: list failed", err, slog.String("name", svc.Name))
+		writeError(w, http.StatusBadRequest, "expires_in is required, for example 24h or 7d")
+		return guestLinkRequest{}, false
+	}
+	if maxTTL := guestLinkMaxTTL(); ttl > maxTTL {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("expires_in must be at most %s", maxTTL))
+		return guestLinkRequest{}, false
+	}
+	return guestLinkRequest{label: label, ttl: ttl}, true
+}
+
+// issueGuestLink mints a link that opens domain for app and answers with its URL, once.
+// applyIngress waits for the route to accept the link before the URL is handed out.
+func (rt *Router) issueGuestLink(w http.ResponseWriter, r *http.Request, app, domain string, req guestLinkRequest, applyIngress bool) {
+	ctx := r.Context()
+	now := time.Now()
+	links, err := rt.gate.ListGuestLinks(ctx, app)
+	if err != nil {
+		rt.internalError(w, "api: guest links: list failed", err, slog.String("name", app))
 		return
 	}
 	live := 0
@@ -190,12 +211,20 @@ func (rt *Router) handleCreateGuestLink(w http.ResponseWriter, r *http.Request) 
 	}
 	_, _, actor, _ := rt.currentActor(r)
 	link := store.GuestLink{
-		ID: "gl_" + hex.EncodeToString(idBytes), App: svc.Name, Label: label, TokenHash: hash,
-		CreatedBy: actor, CreatedAt: now, ExpiresAt: now.Add(ttl),
+		ID: "gl_" + hex.EncodeToString(idBytes), App: app, Label: req.label, TokenHash: hash,
+		CreatedBy: actor, CreatedAt: now, ExpiresAt: now.Add(req.ttl),
 	}
-	if err := rt.gate.CreateGuestLink(ctx, link); err != nil {
-		rt.internalError(w, "api: guest links: save failed", err, slog.String("name", svc.Name))
+	err = rt.gate.CreateGuestLink(ctx, link)
+	if errors.Is(err, store.ErrGuestLinkAppGone) {
+		writeError(w, http.StatusConflict, "this app was removed meanwhile, so no guest link was made")
 		return
+	}
+	if err != nil {
+		rt.internalError(w, "api: guest links: save failed", err, slog.String("name", app))
+		return
+	}
+	if applyIngress {
+		rt.applyAccessChange(ctx, domain)
 	}
 	writeJSON(w, http.StatusCreated, createGuestLinkResponse{
 		guestLinkResource: toGuestLinkResource(link, now),

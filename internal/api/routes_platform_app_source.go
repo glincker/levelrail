@@ -152,6 +152,11 @@ func (rt *Router) registerAppSourceRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListPRPreviewEnv))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/env", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetPRPreviewEnv))
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/previews/{number}/env/{id}", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleDeletePRPreviewEnv))
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/compare", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleComparePreview))
+	// Preview guest links let someone past the preview's password (preview_guest_links.go).
+	mux.HandleFunc("GET /api/v1/apps/{name}/previews/{number}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleListPreviewGuestLinks))
+	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/guest-links", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleCreatePreviewGuestLink))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/previews/{number}/guest-links/{id}", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleRevokePreviewGuestLink))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/extend", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleExtendPreviewEnvironment))
 	mux.HandleFunc("POST /api/v1/apps/{name}/previews/{number}/approve", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleApprovePreviewEnvironment))
 

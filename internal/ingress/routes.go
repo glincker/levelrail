@@ -76,6 +76,8 @@ type ProxyRoute struct {
 	WAF *WAFConfig
 	// AuthGate, if non-nil, sends every request to an auth service first.
 	AuthGate *AuthGate
+	// PreviewGuest, if non-nil, lets a preview guest link stand in for BasicAuth and AuthGate.
+	PreviewGuest *AuthGate
 	// ErrorPages, if non-empty, replaces the response for each listed
 	// status code with the operator's own HTML, covering both a status
 	// the backend itself returns (via ReverseProxyHandler.HandleResponse)
@@ -1001,20 +1003,13 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 	}
 	handle = applyUpstreamTimeouts(handle, r.ReadTimeout, r.WriteTimeout)
 	handle = applyDomainTuning(handle, r.Tuning)
-	if r.AuthGate != nil {
-		// After WAF, rate limit and basic auth, before cache and the proxy.
-		gate, err := r.AuthGate.handlers()
-		if err != nil {
-			return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
-		}
-		handle = append(gate, handle...)
+	// Prepended, not appended: Caddy runs a route's handlers in order, so authentication
+	// must answer before reverse_proxy ever dials the backend. It sits after WAF and rate limit.
+	access, err := accessHandlers(r.BasicAuth, r.AuthGate, r.PreviewGuest)
+	if err != nil {
+		return nil, fmt.Errorf("ingress: build routes config: route %d auth gate: %w", i, err)
 	}
-	if r.BasicAuth != nil {
-		// Prepended, not appended: Caddy runs a route's handlers in
-		// order, so authentication must short-circuit with 401 before
-		// reverse_proxy ever dials the backend.
-		handle = append([]any{NewBasicAuthHandler(r.BasicAuth.Username, r.BasicAuth.Password)}, handle...)
-	}
+	handle = append(access, handle...)
 	if r.WAF != nil {
 		// Prepended ahead of BasicAuth too: a malicious or excessive
 		// request should be rejected or throttled before this route

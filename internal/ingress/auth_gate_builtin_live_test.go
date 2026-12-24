@@ -18,7 +18,7 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 	skipUnderLoad(t)
 	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get(GateHeaderSecret) != "s3cret" || r.Header.Get(GateHeaderHost) != "app.test" || r.Header.Get(GateHeaderProto) != "http" ||
-			r.Header.Get(GateHeaderClientIP) != "127.0.0.1" || r.URL.Path != "/api/v1/gate/check" || r.URL.Query().Get("_gate_token") != "T" {
+			r.Header.Get(GateHeaderClientIP) != "127.0.0.1" || r.Header.Get(GateHeaderMode) != "" || r.URL.Path != "/api/v1/gate/check" || r.URL.Query().Get("_gate_token") != "T" {
 			http.Error(w, fmt.Sprintf("bad subrequest %v %v", r.URL, r.Header), http.StatusTeapot)
 			return
 		}
@@ -36,7 +36,7 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 		URL: auth.URL + "/api/v1/gate", CheckPath: "/check", CopyHeaders: []string{"X-User", "X-Email", "X-Name"}, Timeout: time.Second,
 		SetHeaders: map[string]string{
 			GateHeaderSecret: "s3cret", GateHeaderHost: "{http.request.host}",
-			GateHeaderProto: "{http.request.scheme}", GateHeaderClientIP: "{http.request.remote.host}",
+			GateHeaderProto: "{http.request.scheme}", GateHeaderClientIP: "{http.request.remote.host}", GateHeaderMode: "",
 		},
 	}
 	cfg, err := BuildRoutesConfig(RoutesOptions{
@@ -58,6 +58,7 @@ func TestAuthGate_LiveSubrequestHeaders(t *testing.T) {
 	req.Host = "app.test"
 	req.Header.Set(GateHeaderSecret, "spoofed")
 	req.Header.Set(GateHeaderHost, "evil.test")
+	req.Header.Set(GateHeaderMode, GateModePreviewGuest)
 	req.Header.Set("X-User", "mallory")
 	req.Header.Set("X_User", "mallory")
 	resp, err := http.DefaultClient.Do(req)

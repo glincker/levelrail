@@ -208,7 +208,17 @@ func (db *DB) ListPreviewEnvironmentsByAppPage(ctx context.Context, appName stri
 // and a StatusReason, keeping the row so the manual teardown action has
 // something to retry.
 func (db *DB) DeletePreviewEnvironment(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM preview_environments WHERE id = ?`, id)
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete preview environment %q: %w", id, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// A reopened pull request reuses the app id, so its old guest links must not come back.
+	// One transaction with the delete, so no link is saved in between.
+	if _, err := tx.ExecContext(ctx, `UPDATE app_guest_links SET revoked_at = ? WHERE revoked_at = '' AND app IN (SELECT preview_app_id FROM preview_environments WHERE id = ?)`, gateTime(time.Now()), id); err != nil {
+		return fmt.Errorf("store: end guest links of preview %q: %w", id, err)
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM preview_environments WHERE id = ?`, id)
 	if err != nil {
 		return fmt.Errorf("store: delete preview environment %q: %w", id, err)
 	}
@@ -218,6 +228,9 @@ func (db *DB) DeletePreviewEnvironment(ctx context.Context, id string) error {
 	}
 	if n == 0 {
 		return ErrPreviewEnvironmentNotFound
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete preview environment %q: %w", id, err)
 	}
 	return nil
 }

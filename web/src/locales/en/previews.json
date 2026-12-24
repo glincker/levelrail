@@ -243,5 +243,38 @@
       "deploys": "Deploys",
       "previews": "Previews"
     }
+  },
+  "share": {
+    "button": "Share",
+    "label": "Share the preview for pull request {{number}}",
+    "title": "Share the preview of PR #{{number}}",
+    "description": "Anyone with the link can open this preview until it expires. They need no password and get no dashboard access.",
+    "done": "Done"
+  },
+  "compare": {
+    "button": "Compare",
+    "label": "Compare the preview for pull request {{number}} with production",
+    "title": "PR #{{number}} against production",
+    "description": "Variables are listed by name only. Values are never read.",
+    "what": "Setting",
+    "commit": "Commit",
+    "imageSize": "Image size",
+    "memory": "Memory limit",
+    "cpu": "CPU limit",
+    "replicas": "Replicas",
+    "variable": "Variable",
+    "production": "Production",
+    "preview": "Preview",
+    "missing": "Missing",
+    "unknown": "Unknown",
+    "noLimit": "No limit",
+    "noVariables": "Neither side has variables.",
+    "close": "Close",
+    "kind": {
+      "literal": "Plain",
+      "secret": "Secret",
+      "database": "Database",
+      "vault": "Vault"
+    }
   }
 }

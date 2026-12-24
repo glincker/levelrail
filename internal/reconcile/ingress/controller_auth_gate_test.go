@@ -96,6 +96,9 @@ func TestAuthGatesByDomain_Builtin(t *testing.T) {
 	if g.SetHeaders[ingress.GateHeaderSecret] != "s3cret" || g.SetHeaders[ingress.GateHeaderHost] != "{http.request.host}" {
 		t.Errorf("subrequest headers = %v", g.SetHeaders)
 	}
+	if mode, set := g.SetHeaders[ingress.GateHeaderMode]; !set || mode != "" {
+		t.Errorf("mode header = %q (set %v), want it always set and empty", mode, set)
+	}
 	if err := g.Validate(); err != nil {
 		t.Errorf("builtin gate does not compile: %v", err)
 	}

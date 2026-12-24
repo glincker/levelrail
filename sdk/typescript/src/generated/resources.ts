@@ -365,6 +365,8 @@ export function createResources(op: Bind) {
       closeAppLAN: op("handleCloseAppLAN"),
       /** Close Repair Requires `deploy`. POST /api/v1/apps/{name}/repairs/{id}/close */
       closeRepair: op("handleCloseRepair"),
+      /** Compares one preview with production by commit, image size, variable names and resources, never values. Requires `read`. GET /api/v1/apps/{name}/previews/{number}/compare */
+      comparePreview: op("handleComparePreview"),
       /** Same tier as DELETE /apps/{name}; ?volumes=true also needs write-sensitive, checked in the handler. Requires `write`. DELETE /api/v1/apps/{name}/compose */
       composeDown: op("handleComposeDown"),
       /** Removes a file or an empty folder, or a whole folder with recursive=true. Requires `root`. DELETE /api/v1/apps/{name}/container-files */
@@ -409,6 +411,8 @@ export function createResources(op: Bind) {
       createPipelineStatusLink: op("handleCreatePipelineStatusLink"),
       /** Create Preview From Image Requires `deploy`. POST /api/v1/apps/{name}/previews */
       createPreviewFromImage: op("handleCreatePreviewFromImage"),
+      /** Makes a link that opens one preview until it expires, without its password. Requires `root`. POST /api/v1/apps/{name}/previews/{number}/guest-links */
+      createPreviewGuestLink: op("handleCreatePreviewGuestLink"),
       /** Create Scan Exception Requires `write`. POST /api/v1/apps/{name}/supply-chain/exceptions */
       createScanException: op("handleCreateScanException"),
       /** One-shot scheduled deploys by id (scheduled_deploys.go): create and cancel need the deploy ability, reads n... Requires `deploy`. POST /api/v1/apps/{name}/scheduled-deploys */
@@ -1021,6 +1025,8 @@ export function createResources(op: Bind) {
       listPipelines: op("handleListPipelines"),
       /** List Preview Environments Requires `read`. GET /api/v1/apps/{name}/previews */
       listPreviewEnvironments: op("handleListPreviewEnvironments"),
+      /** Preview guest links let someone past the preview's password (preview_guest_links.go). Requires `root`. GET /api/v1/apps/{name}/previews/{number}/guest-links */
+      listPreviewGuestLinks: op("handleListPreviewGuestLinks"),
       /** List Previews Requires `read`. GET /api/v1/apps/{name}/preview/history */
       listPreviews: op("handleListPreviews"),
       /** Lists the repair proposals recorded for one app. Requires `read`. GET /api/v1/apps/{name}/repairs */
@@ -1269,6 +1275,8 @@ export function createResources(op: Bind) {
       revokeGuestLink: op("handleRevokeGuestLink"),
       /** Handles DELETE .../pipeline-runs/{id}/status-link. Requires `deploy`. DELETE /api/v1/apps/{name}/pipeline-runs/{id}/status-link */
       revokePipelineStatusLinks: op("handleRevokePipelineStatusLinks"),
+      /** Ends one link of the preview and its sessions at once. Requires `root`. DELETE /api/v1/apps/{name}/previews/{number}/guest-links/{id} */
+      revokePreviewGuestLink: op("handleRevokePreviewGuestLink"),
       /** Rollback Compose Requires `deploy`. POST /api/v1/apps/{name}/compose/rollback */
       rollbackCompose: op("handleRollbackCompose"),
       /** Swaps the secret; the old URL stops working at once. Requires `write:sensitive`. POST /api/v1/apps/{name}/build-hooks/{id}/rotate */

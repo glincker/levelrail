@@ -130,6 +130,7 @@ type GateStore interface {
 	CreateGuestSession(ctx context.Context, s store.GuestSession, now time.Time, maxLive int) (bool, error)
 	GetGuestSession(ctx context.Context, tokenHash string) (store.GuestSession, store.GuestLink, bool, error)
 	PruneGuestData(ctx context.Context, now, cutoff time.Time) error
+	PreviewAppForHost(ctx context.Context, host string) (app string, found bool, err error)
 }
 
 // SetGate enables the built-in auth gate provider. An empty secret leaves

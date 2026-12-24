@@ -35,6 +35,9 @@ const (
 	GateHeaderHost     = "X-Gate-Host"
 	GateHeaderProto    = "X-Gate-Proto"
 	GateHeaderClientIP = "X-Gate-Client-Ip"
+	// GateHeaderMode set to GateModePreviewGuest asks only about preview guest links.
+	GateHeaderMode       = "X-Gate-Mode"
+	GateModePreviewGuest = "preview-guest"
 )
 
 // Copying these would either break the proxied request or strip the very

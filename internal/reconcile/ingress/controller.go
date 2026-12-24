@@ -1460,6 +1460,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if wakeRoutes, err = c.applyAuthGatesToWake(ctx, wakeRoutes, loginGatedHosts(gatedApps, services, envDomainSets, claimedHosts)); err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain auth gates: %w", err)
 	}
+	attachPreviewGuests(routes, wakeRoutes, c.previewGuestGates(ctx))
 	wakeRoutes = c.applyAsleepPolicies(ctx, wakeRoutes, asleepAccess{basicAuth: authByDomain, waf: wafByDomain, hidden: hiddenByDomain}, settings, tlsCertOverrides)
 
 	var staticRoutes []ingress.StaticRoute

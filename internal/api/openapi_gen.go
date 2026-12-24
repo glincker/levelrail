@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3230 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3234 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2967,10 +2967,14 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/previews", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListPreviewEnvironments", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleCreatePreviewFromImage", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/approve", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleApprovePreviewEnvironment", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/previews/{number}/compare", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleComparePreview", Description: "Compares one preview with production by commit, image size, variable names and resources, never values."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/previews/{number}/env", Ability: "AbilityRead", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListPRPreviewEnv", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/env", Ability: "AbilityWriteSensitive", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleSetPRPreviewEnv", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/previews/{number}/env/{id}", Ability: "AbilityWrite", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleDeletePRPreviewEnv", Description: "Handles DELETE .../previews/{number}/env/{id}."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/extend", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleExtendPreviewEnvironment", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/previews/{number}/guest-links", Ability: "AbilityRoot", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleListPreviewGuestLinks", Description: "Preview guest links let someone past the preview's password (preview_guest_links.go)."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/guest-links", Ability: "AbilityRoot", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleCreatePreviewGuestLink", Description: "Makes a link that opens one preview until it expires, without its password."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/previews/{number}/guest-links/{id}", Ability: "AbilityRoot", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleRevokePreviewGuestLink", Description: "Ends one link of the preview and its sessions at once."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/redeploy", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleRedeployPreviewEnvironment", Description: "Rebuilds one preview at its recorded head commit (or recorded image) through the normal deploy path."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/stop", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleStopPreviewEnvironment", Description: "Suspends every service of one preview and keeps its row and TTL."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/previews/{number}/teardown", Ability: "AbilityDeploy", Group: "Secrets / Git Source / Webhooks / Preview Environments", Handler: "handleTeardownPreviewEnvironment", Description: ""},

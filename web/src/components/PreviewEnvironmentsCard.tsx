@@ -27,6 +27,7 @@ import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
 import { PreviewRunControls } from './PreviewRunControls'
 import { PreviewLogsLink } from './PreviewLogsLink'
+import { PreviewRowTools } from './PreviewRowTools'
 import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
 import { useGitSource } from '../queries/gitSources'
@@ -522,6 +523,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       />
                     ) : null}
                     <PreviewLogsLink previewApp={preview.preview_app_id} />
+                    <PreviewRowTools appName={app.name} preview={preview} />
                     {preview.status === 'active' ||
                     preview.status === 'deploying' ? (
                       <ExtendPreviewButton

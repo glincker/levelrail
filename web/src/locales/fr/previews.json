@@ -244,5 +244,38 @@
       "deploys": "Déploiements",
       "previews": "Aperçus"
     }
+  },
+  "share": {
+    "button": "Partager",
+    "label": "Partager l'aperçu de la pull request {{number}}",
+    "title": "Partager l'aperçu de la PR #{{number}}",
+    "description": "Toute personne disposant du lien peut ouvrir cet aperçu jusqu'à son expiration, sans mot de passe ni accès au tableau de bord.",
+    "done": "Terminé"
+  },
+  "compare": {
+    "button": "Comparer",
+    "label": "Comparer l'aperçu de la pull request {{number}} avec la production",
+    "title": "PR #{{number}} face à la production",
+    "description": "Seuls les noms des variables sont affichés. Les valeurs ne sont jamais lues.",
+    "what": "Paramètre",
+    "commit": "Commit",
+    "imageSize": "Taille de l'image",
+    "memory": "Limite de mémoire",
+    "cpu": "Limite de CPU",
+    "replicas": "Réplicas",
+    "variable": "Variable",
+    "production": "Production",
+    "preview": "Aperçu",
+    "missing": "Absente",
+    "unknown": "Inconnu",
+    "noLimit": "Aucune limite",
+    "noVariables": "Aucun des deux côtés n'a de variables.",
+    "close": "Fermer",
+    "kind": {
+      "literal": "Texte brut",
+      "secret": "Secret",
+      "database": "Base de données",
+      "vault": "Vault"
+    }
   }
 }

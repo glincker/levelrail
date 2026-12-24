@@ -1077,6 +1077,10 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/previews/{number}/redeploy | AbilityDeploy | handleRedeployPreviewEnvironment |
 | POST | /api/v1/apps/{name}/previews/{number}/stop | AbilityDeploy | handleStopPreviewEnvironment |
 | POST | /api/v1/apps/{name}/previews/{number}/wake | AbilityDeploy | handleWakePreviewEnvironment |
+| GET | /api/v1/apps/{name}/previews/{number}/compare | AbilityRead | handleComparePreview |
+| GET | /api/v1/apps/{name}/previews/{number}/guest-links | AbilityRoot | handleListPreviewGuestLinks |
+| POST | /api/v1/apps/{name}/previews/{number}/guest-links | AbilityRoot | handleCreatePreviewGuestLink |
+| DELETE | /api/v1/apps/{name}/previews/{number}/guest-links/{id} | AbilityRoot | handleRevokePreviewGuestLink |
 
 ## Telemetry
 

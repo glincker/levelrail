@@ -242,5 +242,38 @@
       "deploys": "デプロイ",
       "previews": "プレビュー"
     }
+  },
+  "share": {
+    "button": "共有",
+    "label": "プルリクエスト {{number}} のプレビューを共有",
+    "title": "PR #{{number}} のプレビューを共有",
+    "description": "リンクを知っている人は、期限までこのプレビューを開けます。パスワードは不要で、ダッシュボードにはアクセスできません。",
+    "done": "完了"
+  },
+  "compare": {
+    "button": "比較",
+    "label": "プルリクエスト {{number}} のプレビューを本番と比較",
+    "title": "PR #{{number}} と本番の比較",
+    "description": "変数は名前だけを表示します。値は読み取りません。",
+    "what": "項目",
+    "commit": "コミット",
+    "imageSize": "イメージサイズ",
+    "memory": "メモリ上限",
+    "cpu": "CPU 上限",
+    "replicas": "レプリカ数",
+    "variable": "変数",
+    "production": "本番",
+    "preview": "プレビュー",
+    "missing": "なし",
+    "unknown": "不明",
+    "noLimit": "上限なし",
+    "noVariables": "どちらにも変数はありません。",
+    "close": "閉じる",
+    "kind": {
+      "literal": "平文",
+      "secret": "シークレット",
+      "database": "データベース",
+      "vault": "Vault"
+    }
   }
 }

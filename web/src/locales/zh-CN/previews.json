@@ -242,5 +242,38 @@
       "deploys": "部署",
       "previews": "预览"
     }
+  },
+  "share": {
+    "button": "分享",
+    "label": "分享拉取请求 {{number}} 的预览",
+    "title": "分享 PR #{{number}} 的预览",
+    "description": "持有链接的人在过期前都可以打开此预览，无需密码，也无法访问控制台。",
+    "done": "完成"
+  },
+  "compare": {
+    "button": "对比",
+    "label": "将拉取请求 {{number}} 的预览与生产环境对比",
+    "title": "PR #{{number}} 与生产环境对比",
+    "description": "仅列出变量名称，从不读取变量值。",
+    "what": "设置",
+    "commit": "提交",
+    "imageSize": "镜像大小",
+    "memory": "内存限制",
+    "cpu": "CPU 限制",
+    "replicas": "副本数",
+    "variable": "变量",
+    "production": "生产环境",
+    "preview": "预览",
+    "missing": "缺失",
+    "unknown": "未知",
+    "noLimit": "无限制",
+    "noVariables": "两侧都没有变量。",
+    "close": "关闭",
+    "kind": {
+      "literal": "明文",
+      "secret": "密钥",
+      "database": "数据库",
+      "vault": "Vault"
+    }
   }
 }

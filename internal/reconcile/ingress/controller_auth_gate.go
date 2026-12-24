@@ -141,6 +141,8 @@ func builtinAuthGate(row store.DomainAuthGate, b builtinGate, timeout time.Durat
 			ingress.GateHeaderHost:     "{http.request.host}",
 			ingress.GateHeaderProto:    "{http.request.scheme}",
 			ingress.GateHeaderClientIP: "{http.request.remote.host}",
+			// Set even when empty, so a client cannot pick the mode.
+			ingress.GateHeaderMode: "",
 		},
 	}
 }
