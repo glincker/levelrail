@@ -348,6 +348,11 @@ func (l *loopbackDoer) Do(ctx context.Context, method, path string, body, out an
 	if rec.status < 200 || rec.status >= 300 {
 		return &iac.StatusError{Status: rec.status, Message: errorMessage(rec.body.Bytes(), rec.status)}
 	}
+	// A request parked for approval answers 202 but changed nothing, so it must not count as applied.
+	var held heldActionResponse
+	if rec.status == http.StatusAccepted && json.Unmarshal(rec.body.Bytes(), &held) == nil && held.Held {
+		return &iac.StatusError{Status: http.StatusConflict, Message: held.Message}
+	}
 	if out != nil && rec.body.Len() > 0 {
 		if err := json.Unmarshal(rec.body.Bytes(), out); err != nil {
 			return fmt.Errorf("decode response: %w", err)
