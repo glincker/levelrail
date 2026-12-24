@@ -60,7 +60,16 @@
     "toastPendingTitle": "Beförderung wartet auf Freigabe.",
     "toastPendingDescription": "Die Zielumgebung ist geschützt: Eine andere, ausreichend berechtigte Person muss zustimmen, bevor sie läuft.",
     "toastDoneTitle": "„{{app}}“ auf „{{target}}“ befördert.",
-    "toastDoneDescription": "Läuft jetzt mit {{image}}."
+    "toastDoneDescription": "Läuft jetzt mit {{image}}.",
+    "summaryImage": "Image",
+    "summaryCommit": "Commit",
+    "commitUnknown": "unbekannt",
+    "envAdd": "Neue Env-Variablen",
+    "envRemove": "Zu entfernende Env-Variablen",
+    "envDiffer": "Abweichende Env-Variablen",
+    "secretSource": "Secrets nur in der Quelle",
+    "secretTarget": "Secrets nur im Ziel",
+    "envSame": "Env-Variablen stimmen überein."
   },
   "autoPromote": {
     "title": "Nach Beobachtungszeit automatisch übernehmen",

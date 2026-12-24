@@ -17,6 +17,7 @@ import { digestOfImage, unpinnedImage } from '../lib/imageDigest'
 import { PinnedDigestBadge } from './PinnedDigestBadge'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
 import { canDecideApproval } from '../lib/deployApprovalStatus'
+import type { DeployApprovalResource } from '../types/deployApproval'
 
 // PendingDeployApprovalBanner surfaces a blocked deploy/promote directly
 // on the app it targets, not just in the /approvals queue: the
@@ -37,8 +38,17 @@ import { canDecideApproval } from '../lib/deployApprovalStatus'
 // dashboard session has no per-request principal identity to compare
 // against ahead of time).
 export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
-  const { t } = useTranslation('deploys')
   const pending = useDeployApprovalsOptional('pending', appName)
+  const approval = pending.data?.[0]
+  return approval ? <DeployApprovalNotice approval={approval} /> : null
+}
+
+export function DeployApprovalNotice({
+  approval,
+  showApp = false,
+}: Readonly<{ approval: DeployApprovalResource; showApp?: boolean }>) {
+  const { t } = useTranslation('deploys')
+  const appName = approval.service_name
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
 
@@ -51,15 +61,15 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
     })
   })
 
-  const approval = pending.data?.[0]
-  const digest = approval ? digestOfImage(approval.image) : ''
-  if (!approval || !canDecideApproval(approval.status)) {
+  const digest = digestOfImage(approval.image)
+  const destructive =
+    approval.action === 'delete_app' || approval.action === 'restore_app'
+  if (!canDecideApproval(approval.status)) {
     return null
   }
 
   // The server asks for a fresh step-up per app; the gate asks inline and retries once.
   function handleApprove() {
-    if (!approval) return
     const current = approval
     errorTitle.current = 'approvalBanner.approveError'
     void gate.guard(
@@ -88,7 +98,6 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
   }
 
   function handleReject() {
-    if (!approval) return
     const current = approval
     errorTitle.current = 'approvalBanner.rejectError'
     void gate.guard(
@@ -112,20 +121,44 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
           aria-hidden="true"
         />
         <div className="text-sm">
+          {showApp ? (
+            <Link
+              to="/apps/$name/overview"
+              params={{ name: appName }}
+              className="font-medium underline underline-offset-2"
+            >
+              {appName}
+            </Link>
+          ) : null}
           <p className="font-medium">
-            {t(
-              approval.action === 'promote'
-                ? 'approvalBanner.titlePromote'
-                : 'approvalBanner.titleDeploy',
-            )}{' '}
-            <span className="break-all font-mono">
-              {unpinnedImage(approval.image)}
-            </span>
-            {digest ? (
-              <PinnedDigestBadge digest={digest} className="mx-1" />
-            ) : null}{' '}
-            {t('approvalBanner.awaiting')}
+            {destructive ? (
+              t(`approvalPrompt.change.${approval.action}`, {
+                image: unpinnedImage(approval.image),
+              })
+            ) : (
+              <>
+                {t(
+                  approval.action === 'promote'
+                    ? 'approvalBanner.titlePromote'
+                    : 'approvalBanner.titleDeploy',
+                )}{' '}
+                <span className="break-all font-mono">
+                  {unpinnedImage(approval.image)}
+                </span>
+                {digest ? (
+                  <PinnedDigestBadge digest={digest} className="mx-1" />
+                ) : null}{' '}
+                {t('approvalBanner.awaiting')}
+              </>
+            )}
           </p>
+          {approval.source_service_name ? (
+            <p className="text-muted-foreground">
+              {t('approvalBanner.from', {
+                source: approval.source_service_name,
+              })}
+            </p>
+          ) : null}
           <p className="text-muted-foreground">
             {t('approvalBanner.requestedBy', {
               name: approval.requested_by_name,

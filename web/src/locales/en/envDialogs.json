@@ -60,7 +60,16 @@
     "toastPendingTitle": "Promotion is pending approval.",
     "toastPendingDescription": "The target environment is protected: a different, sufficiently privileged user must approve it before it runs.",
     "toastDoneTitle": "Promoted “{{app}}” onto “{{target}}”.",
-    "toastDoneDescription": "Now running {{image}}."
+    "toastDoneDescription": "Now running {{image}}.",
+    "summaryImage": "Image",
+    "summaryCommit": "Commit",
+    "commitUnknown": "unknown",
+    "envAdd": "Env keys to add",
+    "envRemove": "Env keys to remove",
+    "envDiffer": "Env keys that differ",
+    "secretSource": "Secrets only on source",
+    "secretTarget": "Secrets only on target",
+    "envSame": "Env keys match."
   },
   "autoPromote": {
     "title": "Auto-promote after soak",

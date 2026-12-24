@@ -35,6 +35,7 @@ import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { PromotePlan } from './PromotePlan'
+import { PromoteSummary } from './PromoteSummary'
 import { AutoPromoteCard } from './AutoPromoteCard'
 import {
   EMPTY_PROMOTE_OPTIONS,
@@ -252,17 +253,8 @@ export function PromoteAppDialog({
                       <p className="text-muted-foreground">
                         {tx('promote.noop')}
                       </p>
-                    ) : (
-                      <p className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                        <span className="text-muted-foreground">
-                          {preview.data.to.image || tx('promote.noImage')}
-                        </span>
-                        <span aria-hidden="true">&rarr;</span>
-                        <span className="text-foreground">
-                          {preview.data.from.image}
-                        </span>
-                      </p>
-                    )}
+                    ) : null}
+                    <PromoteSummary preview={preview.data} />
                     {needsOverride ? (
                       <p role="status" className="text-xs text-tone-warning">
                         {tx('promote.needsOverride')}

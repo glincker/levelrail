@@ -821,7 +821,9 @@
     "approving": "Approbation...",
     "viewQueue": "Voir la file",
     "progress": "{{received}} approbateurs distincts sur {{required}} jusqu'ici. Le deploy s'exécute quand le dernier approuve.",
-    "recorded": "Approbation enregistrée : {{received}} approbateurs distincts sur {{required}}."
+    "recorded": "Approbation enregistrée : {{received}} approbateurs distincts sur {{required}}.",
+    "from": "Depuis {{source}}.",
+    "listTitle": "En attente d’approbation"
   },
   "interruption": {
     "interrupted": "Interrompu : le plan de contrôle a redémarré pendant ce déploiement",
@@ -1115,7 +1117,8 @@
   },
   "promoteAll": {
     "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité.",
-    "contractWarning": "Avertissement du contrat env : {{keys}}"
+    "contractWarning": "Avertissement du contrat env : {{keys}}",
+    "envKeys": "Variables différentes"
   },
   "lane": {
     "title": "En construction",
@@ -1133,5 +1136,11 @@
     "sending": "Envoi",
     "ok": "Message de test envoyé",
     "failed": "Échec du test : {{message}}"
+  },
+  "held": {
+    "approval": "Une autre personne autorisée à déployer doit l’approuver avant son exécution.",
+    "approvalLink": "Approuver ou rejeter",
+    "freeze": "Il s’exécute automatiquement à la fin de la période de gel. Annulez-le dans le menu de la ligne pour l’abandonner.",
+    "freezeLink": "Voir les périodes de gel"
   }
 }

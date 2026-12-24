@@ -809,7 +809,9 @@
     "approving": "正在批准...",
     "viewQueue": "查看队列",
     "progress": "目前已有 {{required}} 位不同批准者中的 {{received}} 位。最后一位批准时部署才会运行。",
-    "recorded": "已记录批准:{{required}} 位不同批准者中的 {{received}} 位。"
+    "recorded": "已记录批准:{{required}} 位不同批准者中的 {{received}} 位。",
+    "from": "来自 {{source}}。",
+    "listTitle": "等待审批"
   },
   "interruption": {
     "interrupted": "已中断：此部署运行期间控制平面重启了",
@@ -1137,7 +1139,8 @@
     "batch": "批次 {{id}}",
     "approve": "批准批次",
     "approved": "批次已批准",
-    "contractWarning": "环境变量契约警告:{{keys}}"
+    "contractWarning": "环境变量契约警告:{{keys}}",
+    "envKeys": "值不同的环境变量"
   },
   "lane": {
     "title": "正在构建",
@@ -1154,5 +1157,11 @@
     "sending": "正在发送",
     "ok": "测试消息已发送",
     "failed": "测试失败:{{message}}"
+  },
+  "held": {
+    "approval": "需要另一位有部署权限的用户批准后才会执行。",
+    "approvalLink": "批准或拒绝",
+    "freeze": "冻结时段结束后会自动执行。如需放弃，请在行菜单中取消。",
+    "freezeLink": "查看冻结时段"
   }
 }

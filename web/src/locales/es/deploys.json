@@ -815,7 +815,9 @@
     "approving": "Aprobando...",
     "viewQueue": "Ver cola",
     "progress": "{{received}} de {{required}} aprobadores distintos por ahora. El despliegue se ejecuta cuando apruebe el último.",
-    "recorded": "Aprobación registrada: {{received}} de {{required}} aprobadores distintos."
+    "recorded": "Aprobación registrada: {{received}} de {{required}} aprobadores distintos.",
+    "from": "Desde {{source}}.",
+    "listTitle": "Pendiente de aprobación"
   },
   "interruption": {
     "interrupted": "Interrumpido: el plano de control se reinició mientras se ejecutaba este despliegue",
@@ -1151,7 +1153,8 @@
     "batch": "Lote {{id}}",
     "approve": "Aprobar lote",
     "approved": "Lote aprobado",
-    "contractWarning": "Aviso del contrato de env: {{keys}}"
+    "contractWarning": "Aviso del contrato de env: {{keys}}",
+    "envKeys": "Variables distintas"
   },
   "lane": {
     "title": "Compilando ahora",
@@ -1169,5 +1172,11 @@
     "sending": "Enviando",
     "ok": "Mensaje de prueba enviado",
     "failed": "La prueba falló: {{message}}"
+  },
+  "held": {
+    "approval": "Otra persona con permiso de despliegue debe aprobarlo antes de que se ejecute.",
+    "approvalLink": "Aprobar o rechazar",
+    "freeze": "Se ejecuta solo cuando termina la ventana de congelación. Para descartarlo, cancélalo en el menú de la fila.",
+    "freezeLink": "Revisar ventanas de congelación"
   }
 }

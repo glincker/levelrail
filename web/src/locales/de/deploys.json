@@ -815,7 +815,9 @@
     "approving": "Wird genehmigt...",
     "viewQueue": "Warteschlange ansehen",
     "progress": "Bisher {{received}} von {{required}} verschiedenen Genehmigern. Der Deploy läuft, wenn der letzte genehmigt.",
-    "recorded": "Genehmigung festgehalten: {{received}} von {{required}} verschiedenen Genehmigern."
+    "recorded": "Genehmigung festgehalten: {{received}} von {{required}} verschiedenen Genehmigern.",
+    "from": "Von {{source}}.",
+    "listTitle": "Wartet auf Freigabe"
   },
   "interruption": {
     "interrupted": "Unterbrochen: Die Steuerungsebene wurde während dieses Deploys neu gestartet",
@@ -1108,7 +1110,8 @@
   },
   "promoteAll": {
     "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
-    "contractWarning": "Env-Vertragswarnung: {{keys}}"
+    "contractWarning": "Env-Vertragswarnung: {{keys}}",
+    "envKeys": "Abweichende Env-Variablen"
   },
   "lane": {
     "title": "Wird gebaut",
@@ -1126,5 +1129,11 @@
     "sending": "Wird gesendet",
     "ok": "Testnachricht gesendet",
     "failed": "Test fehlgeschlagen: {{message}}"
+  },
+  "held": {
+    "approval": "Eine andere Person mit Deploy-Recht muss ihn freigeben, bevor er läuft.",
+    "approvalLink": "Freigeben oder ablehnen",
+    "freeze": "Er läuft automatisch, sobald das Freeze-Fenster endet. Zum Verwerfen im Zeilenmenü abbrechen.",
+    "freezeLink": "Freeze-Fenster ansehen"
   }
 }

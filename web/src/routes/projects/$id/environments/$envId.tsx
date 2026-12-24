@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { Suspense, lazy, useRef } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -36,6 +36,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { ManagedByStackBanner } from '../../../../components/stacks/ManagedByStackNotice'
+
+const EnvironmentApprovals = lazy(() =>
+  import('../../../../components/environments/EnvironmentApprovals').then(
+    (m) => ({ default: m.EnvironmentApprovals }),
+  ),
+)
 
 // Environment detail route: the one place an operator can see every app
 // tagged with a specific staging/production-style label, plus jump to a
@@ -155,6 +161,9 @@ function EnvironmentDetailPage() {
       }
     >
       <ManagedByStackBanner stack={environment.managed_by_stack} />
+      <Suspense fallback={null}>
+        <EnvironmentApprovals environmentId={envId} />
+      </Suspense>
       <EnvironmentEnvEditor environmentId={envId} />
       <SharedEnvSecretsCard scope="environment" id={envId} />
       <AllowedBuildersCard environmentId={envId} />

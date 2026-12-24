@@ -55,7 +55,16 @@
     "toastPendingTitle": "提升正在等待批准。",
     "toastPendingDescription": "目标环境受保护：需要另一位权限足够的用户批准后才会执行。",
     "toastDoneTitle": "已将“{{app}}”提升到“{{target}}”。",
-    "toastDoneDescription": "现在运行 {{image}}。"
+    "toastDoneDescription": "现在运行 {{image}}。",
+    "summaryImage": "镜像",
+    "summaryCommit": "提交",
+    "commitUnknown": "未知",
+    "envAdd": "将添加的环境变量",
+    "envRemove": "将删除的环境变量",
+    "envDiffer": "值不同的环境变量",
+    "secretSource": "仅源环境有的密钥",
+    "secretTarget": "仅目标环境有的密钥",
+    "envSame": "环境变量一致。"
   },
   "autoPromote": {
     "title": "观察期后自动晋级",

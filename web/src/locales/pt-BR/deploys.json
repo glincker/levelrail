@@ -821,7 +821,9 @@
     "approving": "Aprovando...",
     "viewQueue": "Ver fila",
     "progress": "{{received}} de {{required}} aprovadores distintos até agora. O deploy executa quando o último aprovar.",
-    "recorded": "Aprovação registrada: {{received}} de {{required}} aprovadores distintos."
+    "recorded": "Aprovação registrada: {{received}} de {{required}} aprovadores distintos.",
+    "from": "De {{source}}.",
+    "listTitle": "Aguardando aprovação"
   },
   "interruption": {
     "interrupted": "Interrompido: o plano de controle reiniciou enquanto este deploy rodava",
@@ -1157,7 +1159,8 @@
     "batch": "Lote {{id}}",
     "approve": "Aprovar lote",
     "approved": "Lote aprovado",
-    "contractWarning": "Aviso do contrato de env: {{keys}}"
+    "contractWarning": "Aviso do contrato de env: {{keys}}",
+    "envKeys": "Variáveis diferentes"
   },
   "lane": {
     "title": "Compilando agora",
@@ -1175,5 +1178,11 @@
     "sending": "Enviando",
     "ok": "Mensagem de teste enviada",
     "failed": "O teste falhou: {{message}}"
+  },
+  "held": {
+    "approval": "Outra pessoa com permissão de deploy precisa aprovar antes da execução.",
+    "approvalLink": "Aprovar ou rejeitar",
+    "freeze": "Ele roda sozinho quando a janela de congelamento terminar. Para descartar, cancele no menu da linha.",
+    "freezeLink": "Ver janelas de congelamento"
   }
 }

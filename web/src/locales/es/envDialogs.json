@@ -65,7 +65,16 @@
     "toastPendingTitle": "La promoción espera aprobación.",
     "toastPendingDescription": "El entorno de destino está protegido: otra persona con permisos suficientes debe aprobarla antes de ejecutarse.",
     "toastDoneTitle": "«{{app}}» promovida a «{{target}}».",
-    "toastDoneDescription": "Ahora ejecuta {{image}}."
+    "toastDoneDescription": "Ahora ejecuta {{image}}.",
+    "summaryImage": "Imagen",
+    "summaryCommit": "Commit",
+    "commitUnknown": "desconocido",
+    "envAdd": "Variables a añadir",
+    "envRemove": "Variables a quitar",
+    "envDiffer": "Variables distintas",
+    "secretSource": "Secretos solo en el origen",
+    "secretTarget": "Secretos solo en el destino",
+    "envSame": "Las variables coinciden."
   },
   "autoPromote": {
     "title": "Promover automáticamente tras observación",

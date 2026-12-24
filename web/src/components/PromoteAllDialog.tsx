@@ -260,6 +260,19 @@ export function PromoteAllDialog({
                 </Label>
               </div>
             ) : null}
+            {data.env_diff.length > 0 ? (
+              <ul
+                aria-label={t('promoteAll.envKeys')}
+                className="max-h-24 space-y-0.5 overflow-auto font-mono text-xs"
+              >
+                {data.env_diff.map((e) => (
+                  <li key={e.key} className="break-all">
+                    {e.key}{' '}
+                    <span className="text-muted-foreground">{e.status}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {needsConfirm ? (
               <div className="flex items-center gap-2">
                 <Checkbox

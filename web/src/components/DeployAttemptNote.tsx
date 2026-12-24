@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { InfoTip } from './kit'
 import { StatusReasonTip } from './StatusReasonTip'
@@ -24,6 +25,27 @@ function attemptNote(attempt: DeployAttempt): string | undefined {
   return attempt.reason === POLLED_REASON ? undefined : attempt.reason
 }
 
+// What the operator can do about a deploy that is parked rather than failed.
+function HeldNextStep({ attempt }: { attempt: DeployAttempt }) {
+  const { t } = useTranslation('deploys')
+  const approval = attempt.status === 'awaiting_approval'
+  const freeze =
+    attempt.status === 'held' &&
+    (attempt.wait_reason?.startsWith('freeze window') ?? false)
+  if (!approval && !freeze) return null
+  return (
+    <p className="mt-0.5 text-xs text-muted-foreground">
+      {t(approval ? 'held.approval' : 'held.freeze')}{' '}
+      <Link
+        to={approval ? '/approvals' : '/settings/deploy-freezes'}
+        className="text-foreground underline underline-offset-2"
+      >
+        {t(approval ? 'held.approvalLink' : 'held.freezeLink')}
+      </Link>
+    </p>
+  )
+}
+
 export function DeployAttemptNote({ attempt }: { attempt: DeployAttempt }) {
   const { t } = useTranslation('common')
   const { t: td } = useTranslation('deploys')
@@ -35,22 +57,25 @@ export function DeployAttemptNote({ attempt }: { attempt: DeployAttempt }) {
   const note = kind
     ? td(`interruption.${kind}`)
     : (copyNote ?? attemptNote(attempt))
-  if (!note) return null
+  if (!note) return <HeldNextStep attempt={attempt} />
   return (
-    <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-      {note}
-      {attempt.status === 'queued' ? (
-        <InfoTip label={t('deployNote.queueLabel')}>
-          {t('deployNote.queueBody')}
-        </InfoTip>
-      ) : null}
-      {kind ? (
-        <InfoTip label={td('interruption.retry')}>
-          {td('interruption.retry')}
-        </InfoTip>
-      ) : note === attempt.reason ? (
-        <StatusReasonTip code={attempt.reason} />
-      ) : null}
-    </p>
+    <>
+      <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+        {note}
+        {attempt.status === 'queued' ? (
+          <InfoTip label={t('deployNote.queueLabel')}>
+            {t('deployNote.queueBody')}
+          </InfoTip>
+        ) : null}
+        {kind ? (
+          <InfoTip label={td('interruption.retry')}>
+            {td('interruption.retry')}
+          </InfoTip>
+        ) : note === attempt.reason ? (
+          <StatusReasonTip code={attempt.reason} />
+        ) : null}
+      </p>
+      <HeldNextStep attempt={attempt} />
+    </>
   )
 }

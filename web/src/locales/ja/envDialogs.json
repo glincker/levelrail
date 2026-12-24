@@ -55,7 +55,16 @@
     "toastPendingTitle": "昇格は承認待ちです。",
     "toastPendingDescription": "対象環境は保護されています。実行前に、十分な権限を持つ別のユーザーの承認が必要です。",
     "toastDoneTitle": "「{{app}}」を「{{target}}」に昇格しました。",
-    "toastDoneDescription": "現在 {{image}} を実行中です。"
+    "toastDoneDescription": "現在 {{image}} を実行中です。",
+    "summaryImage": "イメージ",
+    "summaryCommit": "コミット",
+    "commitUnknown": "不明",
+    "envAdd": "追加される環境変数",
+    "envRemove": "削除される環境変数",
+    "envDiffer": "値が異なる環境変数",
+    "secretSource": "コピー元のみのシークレット",
+    "secretTarget": "コピー先のみのシークレット",
+    "envSame": "環境変数は一致しています。"
   },
   "autoPromote": {
     "title": "監視期間後に自動昇格",

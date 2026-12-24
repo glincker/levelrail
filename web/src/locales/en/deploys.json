@@ -815,7 +815,9 @@
     "approving": "Approving...",
     "viewQueue": "View queue",
     "progress": "{{received}} of {{required}} distinct approvers so far. The deploy runs when the last one approves.",
-    "recorded": "Approval recorded: {{received}} of {{required}} distinct approvers."
+    "recorded": "Approval recorded: {{received}} of {{required}} distinct approvers.",
+    "from": "From {{source}}.",
+    "listTitle": "Waiting for approval"
   },
   "interruption": {
     "interrupted": "Interrupted: the control plane restarted while this deploy was running",
@@ -1150,7 +1152,8 @@
     "batch": "Batch {{id}}",
     "approve": "Approve batch",
     "approved": "Batch approved",
-    "contractWarning": "Env contract warning: {{keys}}"
+    "contractWarning": "Env contract warning: {{keys}}",
+    "envKeys": "Env keys that differ"
   },
   "lane": {
     "title": "Building now",
@@ -1168,5 +1171,11 @@
     "sending": "Sending",
     "ok": "Test message sent",
     "failed": "Test failed: {{message}}"
+  },
+  "held": {
+    "approval": "Another person with deploy access has to approve it before it runs.",
+    "approvalLink": "Approve or reject",
+    "freeze": "It runs by itself when the freeze window ends. Cancel it from the row menu to drop it.",
+    "freezeLink": "Review freeze windows"
   }
 }

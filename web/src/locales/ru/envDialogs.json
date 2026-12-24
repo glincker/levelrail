@@ -70,7 +70,16 @@
     "toastPendingTitle": "Повышение ожидает одобрения.",
     "toastPendingDescription": "Целевое окружение защищено: другой пользователь с достаточными правами должен одобрить его до запуска.",
     "toastDoneTitle": "«{{app}}» повышено до «{{target}}».",
-    "toastDoneDescription": "Теперь запущен {{image}}."
+    "toastDoneDescription": "Теперь запущен {{image}}.",
+    "summaryImage": "Образ",
+    "summaryCommit": "Коммит",
+    "commitUnknown": "неизвестно",
+    "envAdd": "Переменные будут добавлены",
+    "envRemove": "Переменные будут удалены",
+    "envDiffer": "Переменные различаются",
+    "secretSource": "Секреты только в источнике",
+    "secretTarget": "Секреты только в цели",
+    "envSame": "Переменные совпадают."
   },
   "autoPromote": {
     "title": "Автопродвижение после наблюдения",

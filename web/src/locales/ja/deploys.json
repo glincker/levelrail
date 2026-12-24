@@ -809,7 +809,9 @@
     "approving": "承認中...",
     "viewQueue": "キューを表示",
     "progress": "これまでに {{required}} 人中 {{received}} 人の異なる承認者が承認しました。最後の承認者が承認するとデプロイが実行されます。",
-    "recorded": "承認を記録しました: {{required}} 人中 {{received}} 人の異なる承認者。"
+    "recorded": "承認を記録しました: {{required}} 人中 {{received}} 人の異なる承認者。",
+    "from": "コピー元: {{source}}",
+    "listTitle": "承認待ち"
   },
   "interruption": {
     "interrupted": "中断: このデプロイの実行中にコントロールプレーンが再起動しました",
@@ -1098,7 +1100,8 @@
   },
   "promoteAll": {
     "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
-    "contractWarning": "環境変数コントラクトの警告: {{keys}}"
+    "contractWarning": "環境変数コントラクトの警告: {{keys}}",
+    "envKeys": "値が異なる環境変数"
   },
   "lane": {
     "title": "ビルド中",
@@ -1115,5 +1118,11 @@
     "sending": "送信中",
     "ok": "テストメッセージを送信しました",
     "failed": "テストに失敗しました: {{message}}"
+  },
+  "held": {
+    "approval": "実行するには、デプロイ権限を持つ別のユーザーの承認が必要です。",
+    "approvalLink": "承認または却下",
+    "freeze": "フリーズ期間が終わると自動で実行されます。取りやめる場合は行のメニューからキャンセルしてください。",
+    "freezeLink": "フリーズ期間を確認"
   }
 }
