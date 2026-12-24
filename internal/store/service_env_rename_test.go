@@ -93,3 +93,69 @@ func TestEnvRename_KeepsSensitiveMarkOnOldName(t *testing.T) {
 		t.Fatalf("overrides = %v, %v", s.SensitiveOverrides, err)
 	}
 }
+
+func TestEnvRename_RotationInProgressRefused(t *testing.T) {
+	expiry := time.Now().Add(time.Hour)
+	for label, tc := range map[string]struct {
+		policy SecretRotationPolicy
+		want   error
+	}{
+		"restart pending without a grace window": {SecretRotationPolicy{EnvKey: "TOKEN", State: SecretRotationPending}, ErrEnvRenameRotating},
+		"grace window open":                      {SecretRotationPolicy{EnvKey: "TOKEN", State: SecretRotationIdle, PreviousExpiresAt: expiry}, ErrEnvRenameRotating},
+		"idle":                                   {SecretRotationPolicy{EnvKey: "TOKEN", State: SecretRotationIdle}, nil},
+	} {
+		t.Run(label, func(t *testing.T) {
+			db := openTestDB(t)
+			plan := seedRenameSecret(t, db)
+			seedRotation(t, db, tc.policy)
+			if tc.want != nil {
+				assertRenameRefused(t, db, plan, tc.want)
+				return
+			}
+			if _, err := db.ApplyEnvPlan(context.Background(), "web", plan); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestEnvRename_GraceCopyRefused(t *testing.T) {
+	ctx := context.Background()
+	for label, open := range map[string]bool{"window open": true, "no window": false} {
+		t.Run(label, func(t *testing.T) {
+			db := openTestDB(t)
+			seedRenameSecret(t, db)
+			if err := db.SaveSecretValue(ctx, "web", "TOKEN_PREVIOUS", []byte("old")); err != nil {
+				t.Fatal(err)
+			}
+			p := SecretRotationPolicy{EnvKey: "TOKEN", State: SecretRotationIdle}
+			if open {
+				p.PreviousExpiresAt = time.Now().Add(time.Hour)
+			}
+			seedRotation(t, db, p)
+			plan := EnvPlan{
+				Rename: map[string]string{"TOKEN_PREVIOUS": "KEPT"}, SecretSet: map[string][]byte{"KEPT": []byte("resealed")},
+				SecretDelete: []string{"TOKEN_PREVIOUS"}, RenameSource: map[string][]byte{"TOKEN_PREVIOUS": []byte("old")},
+			}
+			if open {
+				assertRenameRefused(t, db, plan, ErrEnvRenameRotating)
+			} else if _, err := db.ApplyEnvPlan(ctx, "web", plan); err != nil {
+				t.Fatal(err)
+			}
+			if ok, _ := db.HasSecretValue(ctx, "web", "TOKEN_PREVIOUS"); ok != open {
+				t.Fatalf("grace copy present = %v, want %v", ok, open)
+			}
+		})
+	}
+}
+
+func seedRotation(t *testing.T, db *DB, p SecretRotationPolicy) {
+	t.Helper()
+	p.ServiceName, p.IntervalDays = "web", 30
+	if err := db.UpsertSecretRotationPolicy(context.Background(), p, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveSecretRotationProgress(context.Background(), p, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+}

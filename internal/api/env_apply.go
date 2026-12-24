@@ -251,7 +251,7 @@ func (rt *Router) writeEnvApplyError(w http.ResponseWriter, name string, req env
 	case errors.Is(err, store.ErrEnvRenameOverridden):
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this variable has a preview, branch or pull request value under its old name; remove that value first, then rename")
 	case errors.Is(err, store.ErrEnvRenameRotating):
-		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this secret was just rotated and its previous value is still kept; rename it after the grace period ends")
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this secret is being rotated or its previous value is still kept; rename it after the rotation and its grace period end")
 	case errors.Is(err, store.ErrEnvRenameBrokered):
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "a credential broker route uses the old or the new name; change or remove that route first, then rename")
 	case errors.Is(err, store.ErrEnvRenameTargetStored):

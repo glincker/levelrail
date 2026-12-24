@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -124,5 +125,41 @@ func TestAppBrokerPutRefusesBadHeaderNames(t *testing.T) {
 		if rec.Code != http.StatusBadRequest {
 			t.Errorf("header %q = %d, want 400", h, rec.Code)
 		}
+	}
+}
+
+// A rename that finishes while the route is being saved must not leave the
+// route pointing at the old name.
+func TestAppBrokerPutReadsAppUnderNameLock(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedWebAppForTest(t, db)
+	rt.appBrokers = db
+	have := map[string]bool{"OPENAI_KEY": true}
+	rt.secrets = fakeBrokerSecrets{have: have}
+	req := authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/credential-brokers",
+		`{"name":"openai","upstream":"https://api.openai.com/v1","header":"Authorization","stored_key":"OPENAI_KEY"}`)
+
+	unlock := lockAppName("web")
+	defer unlock()
+	rec := httptest.NewRecorder()
+	done := make(chan struct{})
+	go func() {
+		rt.Handler().ServeHTTP(rec, req)
+		close(done)
+	}()
+	select {
+	case <-done:
+		t.Fatalf("route saved while the app lock was held: %d", rec.Code)
+	case <-time.After(150 * time.Millisecond):
+	}
+	delete(have, "OPENAI_KEY")
+	unlock()
+	<-done
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400 for the renamed key", rec.Code)
+	}
+	if rows, _ := db.ListAppBrokers(context.Background(), "web"); len(rows) != 0 {
+		t.Fatalf("routes = %+v, want none", rows)
 	}
 }

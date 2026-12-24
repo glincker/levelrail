@@ -105,6 +105,8 @@ func (rt *Router) handleSetAppBroker(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "stored_key is required")
 		return
 	}
+	// Held until the route is saved, so a rename cannot move the key in between.
+	defer lockAppName(app)()
 	svc, err := rt.apps.GetDesiredService(r.Context(), app)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")

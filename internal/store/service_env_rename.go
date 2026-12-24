@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-// ErrEnvRenameRotating is returned when a renamed secret still has a previous value in its grace window.
-var ErrEnvRenameRotating = errors.New("store: secret has a rotation grace window open")
+// ErrEnvRenameRotating is returned when a rotation of the secret is unfinished or its previous value is still kept.
+var ErrEnvRenameRotating = errors.New("store: secret has a rotation in progress or a grace window open")
 
 // ErrEnvRenameOverridden is returned when a preview, branch or pull request value is still set under the old name.
 var ErrEnvRenameOverridden = errors.New("store: variable has preview values")
@@ -38,6 +38,13 @@ func txCheckRenames(ctx context.Context, conn *sql.Conn, name string, plan EnvPl
 		if routes > 0 {
 			return fmt.Errorf("%w: %s", ErrEnvRenameBrokered, from)
 		}
+		rotating, err := txRenameRotating(ctx, conn, name, from)
+		if err != nil {
+			return err
+		}
+		if rotating {
+			return fmt.Errorf("%w: %s", ErrEnvRenameRotating, from)
+		}
 		held, _, err := txSecretLocked(ctx, conn, name, to)
 		if err != nil {
 			return fmt.Errorf("read new name: %w", err)
@@ -58,6 +65,23 @@ func txCheckRenames(ctx context.Context, conn *sql.Conn, name string, plan EnvPl
 		}
 	}
 	return nil
+}
+
+// rotationGraceSuffix names the copy a rotation keeps, as envrules.PreviousSuffix does.
+const rotationGraceSuffix = "_PREVIOUS"
+
+// txRenameRotating reports a rotation that still tracks key by name: one in
+// progress, one with its grace window open, or one whose grace copy is key.
+func txRenameRotating(ctx context.Context, conn *sql.Conn, name, key string) (bool, error) {
+	var n int
+	err := conn.QueryRowContext(ctx, `SELECT count(*) FROM secret_rotation_policies
+		WHERE service_name = ?1 AND ((env_key = ?2 AND (state = ?3 OR previous_expires_at <> ''))
+			OR (env_key || ?4 = ?2 AND previous_expires_at <> ''))`,
+		name, key, SecretRotationPending, rotationGraceSuffix).Scan(&n)
+	if err != nil {
+		return false, fmt.Errorf("read rotation policy: %w", err)
+	}
+	return n > 0, nil
 }
 
 // txRenameOverridden reports a preview value under key. A rename would leave
@@ -89,14 +113,6 @@ func txCarryRenames(ctx context.Context, conn *sql.Conn, name string, plan EnvPl
 		}
 		if overridden {
 			return fmt.Errorf("%w: %s", ErrEnvRenameOverridden, from)
-		}
-		var grace string
-		err = conn.QueryRowContext(ctx, `SELECT previous_expires_at FROM secret_rotation_policies WHERE service_name = ? AND env_key = ?`, name, from).Scan(&grace)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("read rotation policy: %w", err)
-		}
-		if grace != "" {
-			return fmt.Errorf("%w: %s", ErrEnvRenameRotating, from)
 		}
 		if _, err := conn.ExecContext(ctx, `
 			UPDATE service_secret_values AS n SET locked = o.locked, build_time = o.build_time, expires_at = o.expires_at, updated_at = o.updated_at
