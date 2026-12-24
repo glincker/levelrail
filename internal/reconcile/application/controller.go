@@ -271,6 +271,7 @@ type Controller struct {
 	gateway                ObjectGateway               // built-in object storage
 	modelAttachments       ModelAttachmentStore        // nil is valid: attached models are just skipped
 	appEmailEnv            AppEmailEnv                 // nil is valid: no SMTP_* env is injected
+	systemEnv              SystemEnvSource             // zero is valid: no LEVELRAIL_* env is set, see WithSystemEnv
 	brokerSrc              BrokerSource                // nil is valid: no credential broker, see WithCredentialBroker
 	brokerSettings         BrokerSettings
 	imageFallbacks         func(ctx context.Context) []string // nil is valid: no registry fallbacks, see WithImageMirrorFallbacks
@@ -1931,6 +1932,8 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		spec.OnPull = ct.onPull
 	}
 	waitPrePull()
+	// After the fingerprint, which must not see these, and late: an image deploy saves its history row after desired state.
+	spec.Env = c.withSystemEnv(ctx, desired, desired.Image, spec.Env)
 	if !c.mayCreate(ctx, desired) {
 		return fmt.Errorf("create %q: %w", name, errSuperseded)
 	}

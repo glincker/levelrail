@@ -104,6 +104,8 @@ type dynamicSourceDeps struct {
 	publicHost string
 	// livePublicHosts reads the server address each pass, plus the earlier ones still routed.
 	livePublicHosts func(context.Context) (string, []string)
+	// appPublicURL is the address LEVELRAIL_APP_URL carries; nil leaves it unset.
+	appPublicURL func(ctx context.Context, service string) string
 	// Lets a second instance on the same host run its ingress on other ports.
 	ingressHTTPSAddr string
 	ingressHTTPAddr  string
@@ -484,6 +486,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithDatabaseAttachments(deps.db),
 		application.WithModelAttachments(deps.db, newModelHostResolver().BaseURL),
 		application.WithAppEmailEnv(appEmailEnv(deps)),
+		application.WithSystemEnv(systemEnvSource(deps)),
 		application.WithCredentialBroker(deps.db, brokerSettingsFor(deps)),
 		application.WithImageMirrorFallbacks(func(ctx context.Context) []string {
 			if s := deps.settingsService(); s != nil {

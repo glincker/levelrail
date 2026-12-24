@@ -30,10 +30,21 @@ const minRedactedLen = 4
 // its published ports, labels or restart behavior. command is the exact
 // argv (the image entrypoint is replaced), the same contract as exec mode.
 func (c *Controller) BuildJobSpec(ctx context.Context, desired *store.DesiredService, name string, command []string, res *docker.Resources) (JobSpec, error) {
+	return c.buildJobSpec(ctx, desired, desired.Image, name, command, res)
+}
+
+// buildJobSpec takes releaseImage apart from desired.Image, so an init container
+// with its own image still reports the app's release.
+func (c *Controller) buildJobSpec(ctx context.Context, desired *store.DesiredService, releaseImage, name string, command []string, res *docker.Resources) (JobSpec, error) {
 	if len(command) == 0 {
 		return JobSpec{}, fmt.Errorf("build job spec: command is required")
 	}
-	return c.buildContainerSpec(ctx, desired, name, command, res)
+	built, err := c.buildContainerSpec(ctx, desired, name, command, res)
+	if err != nil {
+		return JobSpec{}, err
+	}
+	built.Spec.Env = c.withSystemEnv(ctx, desired, releaseImage, built.Spec.Env)
+	return built, nil
 }
 
 // buildContainerSpec is BuildJobSpec with an optional command: empty keeps

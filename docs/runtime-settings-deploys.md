@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 592 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 593 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -406,6 +406,7 @@ description: The 592 runtime settings in the Deploys area, with defaults, ranges
 | `deploy.rollout_allowance_seconds` | `900` | Seconds a deploy may keep working after its build timeout, covering fetch and rollout, before it is failed as stalled. Time spent waiting to build does not count. 0 never fails a deploy for running long; a change applies to the next check. | int; value must be between 0 and 86400; seed `APP_DEPLOY_ROLLOUT_ALLOWANCE_SECONDS` |
 | `deploy.stable_window` | `10s` | How long a new container must stay running with no restart or OOM kill before it takes traffic, from 1s to 10m. Applies on the next deploy; a per-app override still wins. | duration; value must be a duration between 1s and 10m0s; seed `APP_DEPLOY_STABLE_WINDOW` |
 | `deploy.stop_first_default` | `true` | When on, a deploy of one replica with a writable volume or bind mount stops the old release before the new one starts, so two writers never share the data. Turn off to overlap by default and avoid the short downtime. An app's own volume_overlap or x-levelrail-volume-overlap choice always wins. | bool; any valid bool; seed `APP_DEPLOY_STOP_FIRST_DEFAULT` |
+| `deploy.system_env` | `true` | Sets LEVELRAIL_GIT_COMMIT, LEVELRAIL_GIT_BRANCH, LEVELRAIL_DEPLOY_ID, LEVELRAIL_APP_URL and LEVELRAIL_ENVIRONMENT in every new app container. A value Levelrail does not know is left unset, and a variable you set on the app keeps its value. Running containers are not touched: a change applies with the next deploy. | bool; any valid bool; seed `APP_DEPLOY_SYSTEM_ENV` |
 | `deploy.upload_max_bytes` | `536870912` | Largest compressed source archive in bytes that a folder deploy (deploy, up without a git remote) may upload; a bigger one is refused with HTTP 413. Between 1 KiB and 1 TiB. A change applies to the next upload. Weakening it asks for confirmation. | int; value must be between 1024 and 1099511627776; seed `APP_UPLOAD_MAX_BYTES` |
 | `deploy.watch_window` | `5m` | How long a new release is watched for restarts and 5xx before it counts as healthy, from 0 (no watch) to 24h. Auto-rollback needs the previous release held for this long. Applies to the next evaluation; a per-app override still wins. | duration; value must be a duration between 0s and 24h0m0s; seed `APP_DEPLOY_WATCH_WINDOW` |
 

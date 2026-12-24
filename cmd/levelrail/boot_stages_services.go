@@ -574,6 +574,7 @@ func (s *bootState) startReconciler() {
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
 		livePublicHosts:              s.apiRouter.AutoHostAddresses,
+		appPublicURL:                 s.apiRouter.AppPublicURL,
 		ingressHTTPSAddr:             ingressHTTPSAddr(),
 		ingressHTTPAddr:              ingressHTTPAddr(),
 		httpRedirect:                 httpRedirectEnabled(ingressHTTPAddr(), edge.inherited, s.ingressDriver.OwnsPort, logger),
