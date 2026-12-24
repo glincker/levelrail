@@ -93,6 +93,8 @@ func toDeploySpecService(svc spec.Service) deploySpecService {
 			BaseDirectory:      svc.Build.BaseDirectory,
 			Image:              svc.Build.Image,
 			RegistryCredential: svc.Build.RegistryCredential,
+			Command:            svc.Build.Command,
+			Publish:            svc.Build.Publish,
 		},
 		Domains:  svc.Domains,
 		Port:     svc.Port,

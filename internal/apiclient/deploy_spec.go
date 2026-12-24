@@ -34,6 +34,9 @@ type DeploySpecServiceBuild struct {
 	BaseDirectory      string `json:"baseDirectory,omitempty"`
 	Image              string `json:"image,omitempty"`
 	RegistryCredential string `json:"registryCredential,omitempty"`
+	// Command and Publish build a static site from source; empty serves committed files.
+	Command string `json:"command,omitempty"`
+	Publish string `json:"publish,omitempty"`
 }
 
 // DeploySpecServiceEnv mirrors internal/spec.EnvVar's JSON shape. Unlike

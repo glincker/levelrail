@@ -66,7 +66,7 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 		res.Hash = fromHash
-		if err := ensureUploadApp(ctx, client, inf, nil, &res, say); err != nil {
+		if err := ensureUploadApp(ctx, client, inf, newDeployEnv(), &res, say); err != nil {
 			return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 		}
 		return finishUploadDeploy(ctx, client, prog, inf, fromHash, nil, o.timeout, o.urlWait, &res, stdout, stderr, of, jsonOut, nil)
@@ -125,7 +125,7 @@ func runDeployStatic(prog, src string, o staticOpts, newClient func() *Client, s
 		return exitUsage
 	}
 	client := newClient()
-	if err := ensureUploadApp(ctx, client, inf, nil, &res, say); err != nil {
+	if err := ensureUploadApp(ctx, client, inf, newDeployEnv(), &res, say); err != nil {
 		return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 	}
 	hash, err := upload(client)

@@ -36,7 +36,7 @@ type upFlags struct {
 	port, replicas    int
 	cpu               float64
 	with              []string
-	secrets           map[string]string
+	env               *deployEnv
 	upload            bool
 }
 
@@ -51,6 +51,7 @@ type upInference struct {
 	Stack     stackdetect.Stack
 	SpecPath  string
 	Flags     createFlags
+	Env       map[string]string
 	FileSpec  *spec.Spec
 	Git       detectedGit
 	Static    bool
@@ -100,7 +101,9 @@ func inferUp(dir string, f upFlags, git gitSource) (upInference, error) {
 	if !inf.Static {
 		inf.Flags.imageRepo, inf.Sources["image repo"] = inf.Flags.name, srcDefault
 	}
-	inf.Flags.secrets = f.secrets
+	if f.env != nil {
+		inf.Env, inf.Flags.secrets = f.env.plain, f.env.secrets
+	}
 	if f.dockerfile != "" {
 		inf.Flags.dockerfile, inf.Sources["dockerfile"] = f.dockerfile, srcFlag
 	}
@@ -277,9 +280,12 @@ func (inf *upInference) applyDetection(f upFlags, git gitSource) error {
 		inf.Flags.dockerfile = strings.TrimPrefix(st.Path, "./")
 	}
 	if inf.Static {
-		inf.FileSpec = &spec.Spec{Version: 1, Services: map[string]spec.Service{
-			st.Name: {Build: spec.Build{Type: spec.BuildStatic, Path: st.Path}},
-		}}
+		build := spec.Build{Type: spec.BuildStatic, Path: st.Path}
+		if st.BuildCommand != "" {
+			// The server refuses build.path next to build.command: the publish directory replaces it.
+			build = spec.Build{Type: spec.BuildStatic, Command: st.BuildCommand, Publish: st.Publish}
+		}
+		inf.FileSpec = &spec.Spec{Version: 1, Services: map[string]spec.Service{st.Name: {Build: build}}}
 		inf.Flags.file, inf.Flags.service = "(detected)", st.Name
 	}
 	inf.Flags.name, inf.Sources["name"] = st.Name, srcDetected
@@ -390,12 +396,18 @@ func (inf upInference) upCommands(prog string, appExists bool) []string {
 	case inf.Static:
 		out = append(out, fmt.Sprintf("%s apps deploy-spec %s --file %s --repo-url %s --ref %s", prog, f.name, filepath.Base(inf.specFile()), f.repo, f.ref))
 	case appExists:
+		for _, key := range slices.Sorted(maps.Keys(inf.Env)) {
+			out = append(out, fmt.Sprintf("%s env set %s %s=<value>", prog, f.name, key))
+		}
 		for _, key := range slices.Sorted(maps.Keys(f.secrets)) {
 			out = append(out, fmt.Sprintf("%s apps secrets set %s %s <value>", prog, f.name, key))
 		}
 		out = append(out, fmt.Sprintf("%s apps builds trigger %s --repo %s --ref %s", prog, f.name, f.repo, f.ref))
 	default:
 		out = append(out, inf.createCommand(prog))
+		for _, key := range slices.Sorted(maps.Keys(inf.Env)) {
+			out = append(out, fmt.Sprintf("%s env set %s %s=<value>", prog, f.name, key))
+		}
 	}
 	if inf.Resources != nil {
 		out = append(out, inf.scaleCommand(prog))
@@ -445,6 +457,9 @@ func (inf upInference) createCommand(prog string) string {
 	}
 	if f.strategy != "" {
 		fmt.Fprintf(&b, " --strategy %s", f.strategy)
+	}
+	for _, key := range slices.Sorted(maps.Keys(f.secrets)) {
+		fmt.Fprintf(&b, " --secret %s=<value>", key)
 	}
 	return b.String()
 }

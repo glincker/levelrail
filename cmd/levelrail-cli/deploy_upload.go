@@ -93,12 +93,12 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	var port int
 	var dryRun, yes, static, waitURL, watch bool
 	var watchTimeout string
-	env, buildEnv := stringMapFlag{}, stringMapFlag{}
+	vars, buildEnv := newDeployEnv(), stringMapFlag{}
 	var include []string
 	fs.StringVar(&appName, "app", "", "app to deploy to (default: the directory name, created on the first deploy)")
 	fs.StringVar(&name, "name", "", "same as --app")
 	fs.IntVar(&port, "port", 0, "container port (default: the app spec, the Dockerfile or the detected framework)")
-	fs.Var(env, "env", "runtime env var as KEY=VALUE, repeatable (stored on the app, visible in its env list)")
+	vars.bind(fs)
 	fs.Var(buildEnv, "build-env", "Dockerfile build argument as KEY=VALUE, repeatable (other builds read --env at build time)")
 	fs.Func("include", "upload a path the ignore rules would skip, for example .env; repeatable", func(s string) error {
 		include = append(include, s)
@@ -142,6 +142,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if appName == "" {
 		appName = name
 	}
+	if err := vars.validate(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	timeout, err := parseDurationOrZero(timeoutStr)
 	if err != nil || timeout <= 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", timeoutStr))
@@ -160,6 +163,9 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if staticDrop {
 		if len(buildEnv) > 0 {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--build-env does not apply to a static site, there is no build"))
+		}
+		if len(vars.secrets) > 0 || vars.file != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--secret and --env-file do not apply to a static site, it has no running container"))
 		}
 		opts := staticOpts{appName: appName, fromHash: fromHash, include: include, timeout: timeout, maxBytes: maxBytes, dryRun: dryRun, yes: yes, urlWait: urlWait}
 		newClient := func() *Client { return apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv) }
@@ -199,12 +205,20 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, uploadScanError(err, maxBytes))
 		}
+		vars.dropEnvFile(&plan, include)
 		if len(plan.Files) == 0 {
 			return reportError(stdout, stderr, jsonOut, newValidationError("nothing to upload in %s: every file is ignored", dir))
 		}
 		res.Files, res.Bytes = len(plan.Files), plan.Total
 		printUploadPlan(stderr, jsonOut, inf, plan, dryRun)
 		if dryRun {
+			// No server is asked on a dry run, so the app counts as new here.
+			if err := vars.addFile(ctx, nil, deployEnvTarget{dir: dir}, say); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+			if need := vars.missing(ctx, nil, deployEnvTarget{dir: dir}); len(need) > 0 {
+				say("  has no value here (a new app needs one, an existing app only warns): %s", neededNames(need))
+			}
 			for _, f := range plan.Files {
 				res.FileList = append(res.FileList, f.Path)
 			}
@@ -226,7 +240,10 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 			return exitUsage
 		}
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-		if err := ensureUploadApp(ctx, client, inf, env, &res, say); err != nil {
+		if err := prepareUploadEnv(ctx, client, inf, vars, true, canAskEnv(stdin, yes, jsonOut), stdin, stderr, say); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if err := ensureUploadApp(ctx, client, inf, vars, &res, say); err != nil {
 			return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 		}
 		hash, err := packAndUpload(ctx, client, inf.Flags.name, plan, maxBytes, &res, stderr, jsonOut)
@@ -247,7 +264,11 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
-	if err := ensureUploadApp(ctx, client, inf, env, &res, say); err != nil {
+	// The rebuilt upload may differ from this directory, so its example file is not consulted.
+	if err := prepareUploadEnv(ctx, client, inf, vars, false, false, stdin, stderr, say); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if err := ensureUploadApp(ctx, client, inf, vars, &res, say); err != nil {
 		return reportError(stdout, stderr, jsonOut, rollbackCreatedApp(ctx, client, prog, &res, err))
 	}
 	res.Hash = fromHash
@@ -308,7 +329,28 @@ func printUploadPlan(w io.Writer, quiet bool, inf upInference, plan sourceupload
 	}
 }
 
-func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env map[string]string, res *deployUploadResult, say func(string, ...any)) error {
+// prepareUploadEnv resolves every variable of this deploy before the app is touched.
+func prepareUploadEnv(ctx context.Context, client *Client, inf upInference, vars *deployEnv, checkNeeded, interactive bool, stdin io.Reader, stderr io.Writer, say func(string, ...any)) error {
+	if vars.empty() && (!checkNeeded || len(projectNeededEnv(inf.Dir, nil)) == 0) {
+		return nil
+	}
+	app, exists, err := lookupApp(ctx, client, inf.Flags.name)
+	if err != nil {
+		return fmt.Errorf("look up app %q: %w", inf.Flags.name, err)
+	}
+	target := deployEnvTarget{dir: inf.Dir, app: app, exists: exists}
+	if err := vars.addFile(ctx, client, target, say); err != nil {
+		return err
+	}
+	if checkNeeded {
+		if err := vars.fillMissing(inf.Flags.name, exists, vars.missing(ctx, client, target), interactive, stdin, stderr, say); err != nil {
+			return err
+		}
+	}
+	return vars.check()
+}
+
+func ensureUploadApp(ctx context.Context, client *Client, inf upInference, vars *deployEnv, res *deployUploadResult, say func(string, ...any)) error {
 	name := inf.Flags.name
 	existing, exists, err := lookupApp(ctx, client, name)
 	if err != nil {
@@ -316,8 +358,11 @@ func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env m
 	}
 	if !exists {
 		body := appResource{Name: name, Image: pendingImageTag(name), Port: inf.Flags.port}
-		if len(env) > 0 {
-			body.Env = map[string]string(env)
+		if len(vars.plain) > 0 {
+			body.Env = vars.plain
+		}
+		if len(vars.secrets) > 0 {
+			body.Secrets = vars.secrets
 		}
 		if _, err := client.CreateApp(ctx, body); err != nil {
 			return fmt.Errorf("create app %q: %w", name, err)
@@ -326,22 +371,14 @@ func ensureUploadApp(ctx context.Context, client *Client, inf upInference, env m
 		say("created app %q on port %d", name, inf.Flags.port)
 		return nil
 	}
-	if len(env) == 0 {
-		return nil
+	if len(vars.plain) > 0 {
+		existing.Env = mergedEnv(existing.Env, vars.plain)
+		if _, err := client.UpdateApp(ctx, name, existing); err != nil {
+			return fmt.Errorf("update env of app %q: %w", name, err)
+		}
+		say("updated %d env var(s) on app %q", len(vars.plain), name)
 	}
-	merged := map[string]string{}
-	for k, v := range existing.Env {
-		merged[k] = v
-	}
-	for k, v := range env {
-		merged[k] = v
-	}
-	existing.Env = merged
-	if _, err := client.UpdateApp(ctx, name, existing); err != nil {
-		return fmt.Errorf("update env of app %q: %w", name, err)
-	}
-	say("updated %d env var(s) on app %q", len(env), name)
-	return nil
+	return setAppSecrets(ctx, client, name, vars.secrets, say)
 }
 
 func packAndUpload(ctx context.Context, client *Client, app string, plan sourceupload.Plan, maxBytes int64, res *deployUploadResult, stderr io.Writer, quiet bool) (string, error) {
@@ -531,6 +568,11 @@ later deploys update it. Files matching .gitignore, plus node_modules, .git,
 build caches and .env or key files, are never uploaded unless --include names
 them. The file count and the largest files are shown before anything is sent.
 
+Names left blank in .env.example (or .env.sample, .env.template, .env.dist) that
+the app does not have yet are asked for on a terminal, hidden when they look
+secret. Without a terminal, or with --yes, the deploy stops and lists them.
+That is for a new app: one that already exists only gets a warning.
+
 Static sites need no build: "%[1]s deploy ./site --static" or "%[1]s deploy site.zip"
 publishes the folder or zip as is (_redirects, _headers and a 404.html are honored).
 A folder or zip wrapped in one top-level directory is unwrapped for you.
@@ -545,6 +587,9 @@ Flags:
   --name string         same as --app
   --port int            container port (default: Dockerfile EXPOSE or detected framework)
   --env KEY=VALUE       runtime env var, repeatable
+  --secret KEY=VALUE    secret env var, repeatable, stored encrypted
+  --env-file PATH       set the variables of a .env file; sensitive names become secrets, flags win over the file, and it is not uploaded
+  --allow-missing-env   deploy even when a variable the project needs has no value
   --build-env KEY=VALUE Dockerfile build argument, repeatable (other builds: use --env, it is read at build time)
   --include PATH        upload a normally ignored path, repeatable
   --upload-hash HASH    rebuild an earlier upload that is still stored: the full digest or a unique prefix of 8+ characters (default retention 7 days)

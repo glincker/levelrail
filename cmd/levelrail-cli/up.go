@@ -6,11 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"os"
 	"reflect"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -51,7 +49,7 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	var f upFlags
 	var dryRun, yes, allowUnpushed, noWait, noUpload bool
 	var timeoutStr string
-	f.secrets = map[string]string{}
+	f.env = newDeployEnv()
 	fs.StringVar(&f.name, "name", "", "app name (default: the directory name)")
 	fs.IntVar(&f.port, "port", 0, "container port (default: from the app spec, the Dockerfile or the detected framework)")
 	fs.StringVar(&f.domain, "domain", "", "domain to add once the app is live (default: none, the app keeps its automatic URL)")
@@ -67,7 +65,7 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	fs.StringVar(&f.dockerfile, "dockerfile", "", "Dockerfile path relative to the project directory (overrides levelrail-definition.json)")
 	fs.StringVar(&f.image, "image", "", "skip levelrail-definition.json and detect the stack (value unused; use deploy --image for a prebuilt image)")
 	fs.StringVar(&f.ref, "ref", "", "git branch to build (default: the current branch, then main)")
-	fs.Var(stringMapFlag(f.secrets), "secret", "secret env var as KEY=VALUE, repeatable, for a required secret the app spec declares")
+	f.env.bind(fs)
 	fs.BoolVar(&dryRun, "dry-run", false, "print the inferred settings and the exact commands, change nothing")
 	fs.BoolVar(&allowUnpushed, "allow-unpushed", false, "build even when the remote branch lacks your local commit")
 	fs.BoolVar(&noUpload, "no-upload", false, "never upload the folder; require a git remote or --repo instead")
@@ -98,6 +96,9 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		return reportError(stdout, stderr, jsonOut, newValidationError("--strategy must be rolling, recreate or blue-green, got %q", f.strategy))
 	}
 
+	if err := f.env.validate(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	timeout, err := parseDurationOrZero(timeoutStr)
 	if err != nil || timeout <= 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--timeout must be a valid positive duration, got %q", timeoutStr))
@@ -129,6 +130,18 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	if exists {
 		inf.keepCurrentPort(existing.Port)
 	}
+	say := func(format string, a ...any) {
+		if !jsonOut {
+			_, _ = fmt.Fprintf(stderr, format+"\n", a...)
+		}
+	}
+	target := inf.envTarget(existing, exists)
+	if inf.Static && (len(f.env.plain) > 0 || f.env.file != "") {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--env and --env-file do not apply to a static site, it has no running container"))
+	}
+	if err := f.env.addFile(ctx, client, target, say); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	result := upResult{App: inf.Flags.name, Created: !exists, Framework: inf.Stack.Label, Build: buildLabel(inf), Port: inf.Flags.port, Domain: inf.Domain, DryRun: dryRun, Plan: inf.upCommands(prog, exists)}
 	if !jsonOut {
 		printUpInference(stderr, prog, inf, exists)
@@ -137,6 +150,9 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		result.RepoNote = repoReachabilityNote(ctx, dir, prog, inf)
 		if result.RepoNote != "" && !jsonOut {
 			_, _ = fmt.Fprintf(stderr, "note: %s\n", result.RepoNote)
+		}
+		if need := inf.missingEnv(ctx, client, f.env, target); len(need) > 0 {
+			say("has no value for: %s", neededNames(need))
 		}
 		return writeScheduledTaskResult(stdout, stderr, of, result, func() {})
 	}
@@ -151,6 +167,16 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	}
 	if chk.Problem != "" && !allowUnpushed {
 		return reportError(stdout, stderr, jsonOut, newValidationError("%s", chk.Problem))
+	}
+
+	if err := f.env.fillMissing(inf.Flags.name, exists, inf.missingEnv(ctx, client, f.env, target), canAskEnv(stdin, yes, jsonOut), stdin, stderr, say); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if err := f.env.check(); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if exists {
+		inf.relaxRequiredSecrets()
 	}
 
 	if err := executeUp(ctx, client, prog, inf, existing, exists, &result, stderr, jsonOut); err != nil {
@@ -180,6 +206,42 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 		return code
 	}
 	return upWaitExit(result.Status)
+}
+
+// envTarget describes the app for the variable check, with the spec service when there is one.
+func (inf upInference) envTarget(app appResource, exists bool) deployEnvTarget {
+	t := deployEnvTarget{dir: inf.Dir, app: app, exists: exists}
+	if inf.FileSpec != nil {
+		if svc, ok := inf.FileSpec.Services[inf.Flags.service]; ok {
+			t.svc = &svc
+		}
+	}
+	for _, db := range inf.DBs {
+		if db.EnvVar != "" {
+			t.provided = append(t.provided, db.EnvVar)
+		}
+	}
+	return t
+}
+
+// missingEnv is empty for a static site, which has no container to read variables.
+func (inf upInference) missingEnv(ctx context.Context, client *Client, env *deployEnv, t deployEnvTarget) []neededEnv {
+	if inf.Static {
+		return nil
+	}
+	return env.missing(ctx, client, t)
+}
+
+// relaxRequiredSecrets drops the create-time rule for an app that exists: its secrets
+// are already stored, and the variable check has just named any that are not.
+func (inf upInference) relaxRequiredSecrets() {
+	if inf.FileSpec == nil {
+		return
+	}
+	for k, v := range inf.FileSpec.Services[inf.Flags.service].Env {
+		v.Required = false
+		inf.FileSpec.Services[inf.Flags.service].Env[k] = v
+	}
 }
 
 func lookupApp(ctx context.Context, client *Client, name string) (appResource, bool, error) {
@@ -340,6 +402,9 @@ func (inf upInference) createPlan() (createPlan, error) {
 	if len(f.secrets) > 0 {
 		plan.CreateBody.Secrets = f.secrets
 	}
+	if len(inf.Env) > 0 {
+		plan.CreateBody.Env = mergedEnv(plan.CreateBody.Env, inf.Env)
+	}
 	if inf.Resources != nil {
 		plan.CreateBody.Resources = inf.Resources
 	}
@@ -431,17 +496,17 @@ func updateExistingApp(ctx context.Context, client *Client, app appResource, pla
 	if res := inf.Resources; res != nil && !reflect.DeepEqual(res, app.Resources) {
 		app.Resources, changed = res, append(changed, "resources")
 	}
+	if len(inf.Env) > 0 {
+		app.Env, changed = mergedEnv(app.Env, inf.Env), append(changed, fmt.Sprintf("%d env var(s)", len(inf.Env)))
+	}
 	if len(changed) > 0 {
 		if _, err := client.UpdateApp(ctx, app.Name, app); err != nil {
 			return fmt.Errorf("update app %q: %w", app.Name, err)
 		}
 		say("updated app %q: %s", app.Name, strings.Join(changed, ", "))
 	}
-	for _, key := range slices.Sorted(maps.Keys(inf.Flags.secrets)) {
-		if err := client.SetSecret(ctx, app.Name, key, inf.Flags.secrets[key], false); err != nil {
-			return fmt.Errorf("set secret %s on app %q, no build was started: %w", key, app.Name, err)
-		}
-		say("set secret %s on %q", key, app.Name)
+	if err := setAppSecrets(ctx, client, app.Name, inf.Flags.secrets, say); err != nil {
+		return err
 	}
 	if len(changed) == 0 && len(inf.Flags.secrets) == 0 {
 		say("app %q already exists, settings unchanged", app.Name)
@@ -529,13 +594,17 @@ Build output and progress go to stderr; the app URL is the last line and the
 only thing on stdout.
 A directory without a git remote is uploaded instead, like "%[1]s deploy dir",
 honoring .gitignore, after one line saying how many files and MB (only when none
-of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref, --secret or
---no-wait is given). --dry-run prints that line and uploads nothing; --no-upload
+of --with, --domain, --replicas, --strategy, --memory, --cpu, --ref or --no-wait
+is given). --dry-run prints that line and uploads nothing; --no-upload
 refuses the upload and asks for a git remote or --repo.
 Running it again updates the same app and rebuilds; nothing is duplicated.
-A given --port or --secret is applied to the existing app before the build;
+A given --port, --env, --env-file or --secret is applied to the existing app before the build;
 without --port the app keeps its current port.
-Every value is printed with where it came from. Precedence: flag, app
+Required secrets of the app spec and names left blank in .env.example that the
+app does not have yet are asked for on a terminal, hidden when they look secret.
+Without a terminal, or with --yes, up stops and lists them. For an app that
+already exists, missing .env.example names only give a warning.
+Every inferred value is printed with where it came from. Precedence: flag, app
 spec, detection, default.
 
 Flags:
@@ -551,7 +620,10 @@ Flags:
   --cpu float         CPU limit in cores, e.g. 0.5
   --repo string       git repository URL (default: the remote "origin")
   --ref string        git branch (default: the current branch, then main)
-  --secret KEY=VALUE  secret env var, repeatable, for a required secret the spec declares
+  --env KEY=VALUE     runtime env var, repeatable
+  --secret KEY=VALUE  secret env var, repeatable, stored encrypted
+  --env-file PATH     set the variables of a .env file; sensitive names become secrets
+  --allow-missing-env deploy even when a variable the project needs has no value
   --no-upload         never upload the folder; require a git remote or --repo
   --allow-unpushed    build even when the remote branch lacks your local commit
   --no-wait           return once the build is started instead of waiting for a healthy deploy
@@ -574,7 +646,7 @@ Example:
 // upUploadCompatible reports whether every flag given has an equivalent in the upload deploy.
 func upUploadCompatible(f upFlags, noWait bool) bool {
 	return len(f.with) == 0 && f.domain == "" && f.replicas == 0 && f.strategy == "" && f.memory == "" && f.cpu == 0 &&
-		f.ref == "" && len(f.secrets) == 0 && !noWait
+		f.ref == "" && !noWait
 }
 
 // upAsDeployArgs rebuilds the command line for "deploy [dir]" from the flags "up" already parsed.
@@ -603,6 +675,9 @@ func upAsDeployArgs(f upFlags, dir string, dryRun, yes bool, timeout, token, api
 	}
 	if yes {
 		args = append(args, "--yes")
+	}
+	if f.env != nil {
+		args = append(args, f.env.asArgs()...)
 	}
 	return append(args, dir)
 }

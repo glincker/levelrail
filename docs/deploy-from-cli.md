@@ -101,7 +101,28 @@ levelrail-cli deploy --dry-run
 levelrail-cli deploy --env LOG_LEVEL=info --build-env NODE_ENV=production
 ```
 
-`--env` sets runtime variables on the app and is repeatable. `--build-env` passes Dockerfile `ARG` values to the build and is repeatable. It is refused up front, before anything is created or uploaded, for a build that has no Dockerfile; those builds read `--env` at build time (for example `NEXT_PUBLIC_*` values are inlined). For secrets use `levelrail-cli apps secrets set`, not `--env`, because env values are visible in the app's env list.
+`--env` sets runtime variables on the app and is repeatable. `--build-env` passes Dockerfile `ARG` values to the build and is repeatable. It is refused up front, before anything is created or uploaded, for a build that has no Dockerfile; those builds read `--env` at build time (for example `NEXT_PUBLIC_*` values are inlined). For secrets use `--secret KEY=VALUE` or `levelrail-cli apps secrets set`, not `--env`, because env values are visible in the app's env list. A value typed on the command line can stay in your shell history, so prefer the prompt or a file.
+
+To set many at once, pass a file:
+
+```bash
+levelrail-cli deploy --env-file .env
+```
+
+Names that look sensitive are stored as secrets and the rest as plain variables. A name the app already has keeps its kind. `--env` and `--secret` win over the file, empty entries are skipped, and only names are printed. The file itself is left out of the upload unless `--include` names it.
+
+### Variables the app needs {#variables-the-app-needs}
+
+Before anything is uploaded, `deploy` and `up` read `.env.example` (also `.env.sample`, `.env.template`, `env.example` and `.env.dist`). A name with a blank or placeholder value counts as needed, and `up` adds the secrets your `app.yaml` marks as required. Names the app already has, or gets from a connection, its environment, project or organization, are left out.
+
+For a new app:
+
+- On a terminal you are asked for each missing one. Input is hidden for names that look secret, and those are stored as secrets. Press Enter to leave one unset.
+- Without a terminal, or with `--yes` or `--json`, the command stops before it changes anything and lists every missing name with the flag that sets it.
+
+For an app that already exists, missing names from the example file only print a warning on stderr and the deploy goes on, so a CI job keeps working when `.env.example` gains a name. A required secret from `app.yaml` that has no value is still asked for, or stops the command.
+
+Pass `--allow-missing-env` to deploy without them.
 
 ## What are the size limits and how long are uploads kept? {#size-limits-and-retention}
 
