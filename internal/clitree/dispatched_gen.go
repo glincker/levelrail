@@ -1212,6 +1212,7 @@ var DispatchedVerbs = []string{
 	"under-attack",
 	"undo",
 	"undo-promotion",
+	"undrain",
 	"uninstall",
 	"unlink",
 	"unlock",

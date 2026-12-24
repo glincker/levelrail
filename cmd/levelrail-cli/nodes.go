@@ -43,6 +43,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesWake(prog, rest, stdout, stderr, lookupEnv)
 	case "uncordon":
 		return runNodesUncordon(prog, rest, stdout, stderr, lookupEnv)
+	case "undrain":
+		return runNodesUndrain(prog, rest, stdout, stderr, lookupEnv)
 	case "drain":
 		return runNodesDrain(prog, rest, stdout, stderr, lookupEnv)
 	case "build-pool":
@@ -193,6 +195,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes uncordon <id> [flags]                                  mark a node schedulable again
   %[1]s nodes drain <id> [--target ID] [--wait] [flags]              cordon, then move every database and app off a node
   %[1]s nodes drains <id> [flags]                                    show a node's drains and their moves
+  %[1]s nodes undrain <id> [--bring-back] [--dry-run] [flags]        reopen a drained node and move things back
   %[1]s nodes resources <id> [flags]                                 list the apps and databases placed on a node
   %[1]s nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   %[1]s nodes moves [--kind K] [--resource N] [flags]                list node moves

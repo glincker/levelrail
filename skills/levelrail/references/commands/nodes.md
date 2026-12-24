@@ -23,6 +23,7 @@ Usage:
   levelrail-cli nodes uncordon <id> [flags]                                  mark a node schedulable again
   levelrail-cli nodes drain <id> [--target ID] [--wait] [flags]              cordon, then move every database and app off a node
   levelrail-cli nodes drains <id> [flags]                                    show a node's drains and their moves
+  levelrail-cli nodes undrain <id> [--bring-back] [--dry-run] [flags]        reopen a drained node and move things back
   levelrail-cli nodes resources <id> [flags]                                 list the apps and databases placed on a node
   levelrail-cli nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   levelrail-cli nodes moves [--kind K] [--resource N] [flags]                list node moves
