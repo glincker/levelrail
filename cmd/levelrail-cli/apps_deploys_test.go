@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 func TestRun_AppsDeploysList(t *testing.T) {
@@ -323,5 +325,18 @@ func TestRun_AppsDeploysLogs_Help(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "apps deploys logs") {
 		t.Errorf("stderr = %q, want usage text", stderr.String())
+	}
+}
+
+// The stored status is "succeeded" from the moment the request is accepted, so a
+// deploy whose container is not up yet must read as rolling out.
+func TestPrintDeployAttemptsHuman_RollingOut(t *testing.T) {
+	now := time.Now()
+	var out bytes.Buffer
+	printDeployAttemptsHuman(&out, []deployAttemptResource{
+		{ID: "dep_2", Image: "web:2", Status: "succeeded", Outcome: apiclient.DeployOutcomeInProgress, StartedAt: now, FinishedAt: &now},
+	})
+	if got := out.String(); !strings.Contains(got, "rolling_out") || strings.Contains(got, "succeeded") {
+		t.Fatalf("table = %q, want rolling_out instead of succeeded", got)
 	}
 }

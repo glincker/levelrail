@@ -152,6 +152,7 @@ func attempt(i int, status, sha string) store.DeployAttempt {
 		ID: "da_" + sha + strconv.Itoa(i), ServiceName: "web", Image: "web:" + sha, CommitSHA: sha,
 		Status: status, StartedAt: t0.Add(time.Duration(i) * time.Hour),
 		ImageDigest: "sha256:" + sha, DigestReason: store.DigestReasonResolved,
+		RolloutState: store.RolloutStateSuperseded,
 	}
 }
 
@@ -596,5 +597,21 @@ func TestURLCopiesModeSwitch(t *testing.T) {
 	stored = "bogus"
 	if got := s.effectiveMode(ctx); got != ModePrivate {
 		t.Fatalf("invalid stored value fell back to %q, want the env seed", got)
+	}
+}
+
+// A deploy whose image never pulled keeps the status written at trigger time; it
+// must not get a retained copy, which would show up as a service nobody created.
+func TestSyncNeverServedDeployGetsNoCopy(t *testing.T) {
+	f := urlCopiesFixture()
+	a := attempt(2, store.DeployAttemptStatusSucceeded, "")
+	a.ID, a.Image, a.ImageDigest, a.RolloutState = "dep_kaa9zz", "web:bad", "sha256:bad", ""
+	f.attempts["web"] = append(f.attempts["web"], a)
+	stored, hostCalls := "", 0
+	if err := urlCopiesSyncer(f, &stored, &hostCalls).Sync(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := f.rows["web-depkaa9"]; ok || len(f.rows) != 1 {
+		t.Fatalf("rows = %+v, want only the copy of the deploy that served", f.rows)
 	}
 }

@@ -307,9 +307,29 @@ func (e *Engine) nudgeOnly() {
 // NudgeController closes name's breaker and requests an immediate pass, for a
 // change (such as a new probe) that makes retrying a failing controller worthwhile now.
 func (e *Engine) NudgeController(name string) {
-	e.guard.Reset(name)
+	e.resetBackoff(name)
 	e.markControllerDirty(name)
 	e.nudgeOnly()
+}
+
+// resetBackoff drops everything that delays name because of earlier failures.
+func (e *Engine) resetBackoff(name string) {
+	e.guard.Reset(name)
+	e.retry.reset(name)
+	e.scheduleRequeue(name, 0)
+}
+
+type revised struct {
+	Controller
+	revision string
+}
+
+func (r revised) Revision() string { return r.revision }
+
+// WithRevision tags c with the desired-state revision it was built from. When
+// the revision moves, failures of the old one no longer hold the new one back.
+func WithRevision(c Controller, revision string) Controller {
+	return revised{Controller: c, revision: revision}
 }
 
 // SetStore attaches persistence for reconcile status. Call it once before
@@ -353,6 +373,9 @@ func (e *Engine) ReconcileAll(ctx context.Context) {
 	n += len(dynamic)
 	for _, c := range dynamic {
 		live[c.Name()] = struct{}{}
+		if r, ok := c.(interface{ Revision() string }); ok && e.guard.Revise(c.Name(), r.Revision()) {
+			e.resetBackoff(c.Name())
+		}
 		if e.idleSkippable(c, dirty, eventDriven) {
 			continue
 		}

@@ -2,6 +2,7 @@ package reconcile
 
 import (
 	"context"
+	"errors"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -65,4 +66,31 @@ func TestRun_FirstEventSchedulesLaterPass(t *testing.T) {
 	events <- docker.Event{}
 	// Event pass plus the debounced pass that sees ports published after it.
 	waitPasses(t, c, 3)
+}
+
+// A retry of a deploy that kept failing must run on the next pass, not when the
+// breaker opened by the earlier failures runs out.
+func TestReconcileAll_NewRevisionClosesBreaker(t *testing.T) {
+	c := &countingController{name: "application/web", err: errors.New("pull failed")}
+	rev := "1"
+	e := NewEngine(testLogger())
+	e.SetGuard(NewGuard(GuardConfig{BreakerFailures: 2, BreakerBase: time.Hour, BreakerMax: time.Hour}))
+	e.SetSource(func(context.Context) ([]Controller, error) { return []Controller{WithRevision(c, rev)}, nil })
+	for range 5 {
+		e.ReconcileAll(context.Background())
+	}
+	if got := c.calls.Load(); got != 2 {
+		t.Fatalf("runs with an unchanged revision = %d, want 2 before the breaker opens", got)
+	}
+	rev = "2"
+	e.ReconcileAll(context.Background())
+	if got := c.calls.Load(); got != 3 {
+		t.Fatalf("runs after a new revision = %d, want 3", got)
+	}
+	for range 5 {
+		e.ReconcileAll(context.Background())
+	}
+	if got := c.calls.Load(); got != 4 {
+		t.Fatalf("runs = %d, want the breaker to open again after 2 failures of the new revision", got)
+	}
 }

@@ -144,6 +144,12 @@ func Key(a store.DeployAttempt) string {
 	return b.String()
 }
 
+// served reports whether a's own container ever took traffic. The status alone
+// cannot tell: it reads succeeded from the moment the deploy is accepted.
+func served(a store.DeployAttempt) bool {
+	return a.RolloutState == store.RolloutStateServing || a.RolloutState == store.RolloutStateSuperseded
+}
+
 // Plan picks the newest keep successful attempts whose content can still be
 // redeployed (a registry digest or a rollback pin). Two attempts of the same
 // commit share one URL, the newest. Image GC is untouched: it only frees what
@@ -177,8 +183,12 @@ func Plan(app store.DesiredService, attempts []store.DeployAttempt, pins []store
 		if !safe {
 			continue
 		}
+		live := a.Image == app.Image || ref == app.Image
+		if !live && !served(a) {
+			continue
+		}
 		seen[key] = true
-		out = append(out, Wanted{Attempt: a, Key: key, ServiceName: ServiceName(app.Name, key), Pin: pin, Ref: ref, Live: a.Image == app.Image || ref == app.Image})
+		out = append(out, Wanted{Attempt: a, Key: key, ServiceName: ServiceName(app.Name, key), Pin: pin, Ref: ref, Live: live})
 	}
 	return out
 }

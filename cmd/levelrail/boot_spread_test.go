@@ -291,3 +291,43 @@ func TestSpreadBootCanaryCloneStaysPlain(t *testing.T) {
 		t.Fatal("spreadWanted = true for a canary clone, want false")
 	}
 }
+
+// Saving the same image again (a deploy retry) or restarting must give the app a
+// new revision, so the engine drops the failure backoff.
+func TestServiceRevisionChangesOnRetryAndRestart(t *testing.T) {
+	deps := spreadBootDeps(t)
+	ctx := context.Background()
+	rev := func() string {
+		t.Helper()
+		svcs, err := deps.db.ListDesiredServices(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, ok := withServiceRevisions(appControllersFor(ctx, deps, svcs), svcs)[0].(interface{ Revision() string })
+		if !ok {
+			t.Fatal("app controller carries no revision")
+		}
+		return r.Revision()
+	}
+	svc := store.DesiredService{Name: "web", Image: "img:1", Port: 80}
+	if err := deps.db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatal(err)
+	}
+	first := rev()
+	if again := rev(); again != first {
+		t.Fatalf("revision moved without a write: %q to %q", first, again)
+	}
+	if err := deps.db.SaveDesiredService(ctx, svc); err != nil {
+		t.Fatal(err)
+	}
+	retried := rev()
+	if retried == first {
+		t.Fatal("a same image deploy kept the revision")
+	}
+	if err := deps.db.RestartService(ctx, "web"); err != nil {
+		t.Fatal(err)
+	}
+	if rev() == retried {
+		t.Fatal("a restart kept the revision")
+	}
+}

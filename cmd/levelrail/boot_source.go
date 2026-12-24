@@ -197,7 +197,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 
 		controllers := make([]reconcile.Controller, 0, len(services)+len(databases)+len(nodes)+2)
-		controllers = append(controllers, appControllersFor(ctx, deps, services)...)
+		controllers = append(controllers, withServiceRevisions(appControllersFor(ctx, deps, services), services)...)
 		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, databaseCopyControllersFor(ctx, deps, databases)...)
 		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
@@ -660,6 +660,21 @@ func nodeRecentlyRecovered(ctx context.Context, deps dynamicSourceDeps, nodeID s
 	}
 	events, err := deps.db.ListNodeStatusEvents(ctx, nodeID, 1)
 	return err == nil && len(events) == 1 && events[0].ToStatus == store.NodeStatusOnline && time.Since(events[0].CreatedAt) < window
+}
+
+// withServiceRevisions tags each app's controller with the revision of its row, so a retry,
+// restart or edit runs at once instead of waiting out the backoff of earlier failures.
+func withServiceRevisions(controllers []reconcile.Controller, services []store.DesiredService) []reconcile.Controller {
+	revs := make(map[string]string, len(services))
+	for _, svc := range services {
+		revs[application.ControllerName(svc.Name)] = fmt.Sprintf("%s/%d/%s/%t/%s", svc.Incarnation, svc.Rev, svc.RestartNonce, svc.Suspended, svc.NodeID)
+	}
+	for i, c := range controllers {
+		if rev, ok := revs[c.Name()]; ok {
+			controllers[i] = reconcile.WithRevision(c, rev)
+		}
+	}
+	return controllers
 }
 
 // appControllersFor builds one application.Controller per service,

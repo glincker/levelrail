@@ -474,8 +474,13 @@ func printDeployAttemptsHuman(out io.Writer, attempts []deployAttemptResource) {
 		if a.WaitReason != "" {
 			reason = a.WaitReason
 		}
+		status := a.Status
+		// Stored as succeeded once accepted; nothing serves until the rollout ends.
+		if status == "succeeded" && a.Outcome == apiclient.DeployOutcomeInProgress {
+			status = "rolling_out"
+		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
-			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, a.Status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
+			a.ID, unpinnedImage(a.Image), shortDigest(a.ImageDigest, a.DigestReason), a.Source, status, dashIfEmpty(a.RolloutState), dashIfEmpty(reason), framework, a.StartedAt.Format(time.RFC3339), finished, dashIfEmpty(a.Trigger), dashIfEmpty(a.Branch), dashIfEmpty(a.Author), attemptErrorText(a))
 	}
 	_ = tw.Flush()
 }

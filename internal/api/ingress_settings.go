@@ -627,7 +627,7 @@ func (rt *Router) automaticDomains(r *http.Request, canSee func(string) bool) []
 	if _, ok := ingress.SSLIPHost(rt.autoHostAddress(r.Context())); !ok && res.Default().Provider != ingress.ProviderCustom {
 		return nil
 	}
-	svcs, err := rt.apps.ListDesiredServices(r.Context())
+	svcs, err := rt.listPublicApps(r.Context())
 	if err != nil {
 		rt.logger.Warn("api: list domains: automatic hostnames skipped", slog.String("error", err.Error()))
 		return nil
