@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -38,15 +37,8 @@ func (rt *Router) handleEditDatabaseRows(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	var req databaseRowEditRequest
-	r.Body = http.MaxBytesReader(w, r.Body, int64(target.Limits.MaxBytes+queryBodyMargin))
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			writeError(w, http.StatusRequestEntityTooLarge, "the changes are too large")
-			return
-		}
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	req, ok := decodeJSON[databaseRowEditRequest](w, r, int64(target.Limits.MaxBytes+queryBodyMargin))
+	if !ok {
 		return
 	}
 	if !req.DryRun && req.Confirm != desired.Name {
