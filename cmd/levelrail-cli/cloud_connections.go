@@ -49,6 +49,8 @@ func runCloud(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runCloudAccounts(prog, args[1:], stdout, stderr, lookupEnv)
 	case "instances":
 		return runCloudInstances(prog, args[1:], stdout, stderr, lookupEnv)
+	case "grants":
+		return runCloudGrants(prog, args[1:], stdout, stderr, lookupEnv)
 	case "spend":
 		return runCloudSpend(prog, args[1:], stdout, stderr, lookupEnv)
 	case "aws":

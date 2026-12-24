@@ -29,6 +29,8 @@ func runAppsPreviews(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsPreviewsTeardown(prog, args[1:], stdout, stderr, lookupEnv)
 	case "open":
 		return runAppsPreviewsOpen(prog, args[1:], stdout, stderr, lookupEnv)
+	case "compare":
+		return runAppsPreviewsCompare(prog, args[1:], stdout, stderr, lookupEnv)
 	case "logs":
 		return runAppsPreviewsLogs(prog, args[1:], stdout, stderr, lookupEnv)
 	case "extend":
@@ -69,6 +71,7 @@ func appsPreviewsUsage(prog string) string {
   %[1]s apps previews stop <app-name> <pr-number> [flags]    stop one preview without removing it
   %[1]s apps previews wake <app-name> <pr-number> [flags]    start a stopped preview again
   %[1]s apps previews open <app-name> <pr-number> [--print]   open one PR's preview URL in the browser
+  %[1]s apps previews compare <app-name> <pr-number> [flags]   commit, image size, variables and limits next to production
   %[1]s apps previews logs <app-name> <pr-number> [--follow]   print or stream one preview's container logs
   %[1]s apps previews extend <app-name> <pr-number> --hours N [flags]   keep one preview past its TTL
   %[1]s apps previews settings <app-name> [flags]            show or change lifecycle, resource, database and exposure policy
@@ -418,4 +421,53 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func runAppsPreviewsCompare(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	const label = "apps previews compare"
+	usage := fmt.Sprintf("Usage:\n  %s %s <app-name> <pr-number> [flags]\n\nShows one preview next to production. Variable names only, never values.\n%s", prog, label, commonFlagsHelp)
+	var pos []string
+	for len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		pos, args = append(pos, args[0]), args[1:]
+	}
+	c, code, ok := parseCLICall(prog, label, usage, args, stdout, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	pos = append(pos, c.fs.Args()...)
+	if len(pos) != 2 {
+		_, _ = fmt.Fprint(stderr, usage)
+		return exitUsage
+	}
+	pr, err := strconv.Atoi(pos[1])
+	if err != nil {
+		return c.invalid("pr number must be an integer")
+	}
+	res, err := c.client.ComparePreview(context.Background(), pos[0], pr)
+	if err != nil {
+		return c.fail(fmt.Errorf("compare preview of %q pr #%d: %w", pos[0], pr, err))
+	}
+	return c.render(res, func() { printPreviewComparison(c.stdout, res) })
+}
+
+func printPreviewComparison(out io.Writer, res apiclient.PreviewComparison) {
+	a, b := res.Production, res.Preview
+	tw := tabwriter.NewWriter(out, 0, 4, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "\tPRODUCTION\tPREVIEW")
+	_, _ = fmt.Fprintf(tw, "commit\t%s\t%s\n", orDash(a.CommitSHA), orDash(b.CommitSHA))
+	_, _ = fmt.Fprintf(tw, "image\t%s\t%s\n", orDash(a.Image), orDash(b.Image))
+	_, _ = fmt.Fprintf(tw, "image bytes\t%d\t%d\n", a.ImageBytes, b.ImageBytes)
+	_, _ = fmt.Fprintf(tw, "memory bytes\t%d\t%d\n", a.MemoryBytes, b.MemoryBytes)
+	_, _ = fmt.Fprintf(tw, "nano cpus\t%d\t%d\n", a.NanoCPUs, b.NanoCPUs)
+	_, _ = fmt.Fprintf(tw, "replicas\t%d\t%d\n", a.Replicas, b.Replicas)
+	_ = tw.Flush()
+	if len(res.Variables) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(out)
+	_, _ = fmt.Fprintln(tw, "VARIABLE\tPRODUCTION\tPREVIEW")
+	for _, v := range res.Variables {
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", v.Name, orDash(v.Production), orDash(v.Preview))
+	}
+	_ = tw.Flush()
 }

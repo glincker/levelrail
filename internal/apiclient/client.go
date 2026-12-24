@@ -1913,6 +1913,85 @@ func (c *Client) RevokeGuestLink(ctx context.Context, name, id string) error {
 	return c.do(ctx, http.MethodDelete, guestLinksPath(name)+"/"+PathEscape(id), nil, nil)
 }
 
+func previewPath(app string, pr int) string {
+	return "/api/v1/apps/" + PathEscape(app) + "/previews/" + strconv.Itoa(pr)
+}
+
+// ListPreviewGuestLinks calls GET /api/v1/apps/{name}/previews/{number}/guest-links.
+func (c *Client) ListPreviewGuestLinks(ctx context.Context, app string, pr int) ([]GuestLinkResource, error) {
+	var out []GuestLinkResource
+	err := c.do(ctx, http.MethodGet, previewPath(app, pr)+"/guest-links", nil, &out)
+	return out, err
+}
+
+// CreatePreviewGuestLink calls POST /api/v1/apps/{name}/previews/{number}/guest-links.
+func (c *Client) CreatePreviewGuestLink(ctx context.Context, app string, pr int, req CreateGuestLinkRequest) (CreatedGuestLink, error) {
+	var out CreatedGuestLink
+	err := c.do(ctx, http.MethodPost, previewPath(app, pr)+"/guest-links", req, &out)
+	return out, err
+}
+
+// RevokePreviewGuestLink calls DELETE /api/v1/apps/{name}/previews/{number}/guest-links/{id}.
+func (c *Client) RevokePreviewGuestLink(ctx context.Context, app string, pr int, id string) error {
+	return c.do(ctx, http.MethodDelete, previewPath(app, pr)+"/guest-links/"+PathEscape(id), nil, nil)
+}
+
+// PreviewCompareSide is one side of a preview comparison; 0 means unknown or no limit.
+type PreviewCompareSide struct {
+	App         string `json:"app"`
+	CommitSHA   string `json:"commit_sha,omitempty"`
+	Image       string `json:"image"`
+	ImageBytes  int64  `json:"image_bytes"`
+	MemoryBytes int64  `json:"memory_bytes"`
+	NanoCPUs    int64  `json:"nano_cpus"`
+	Replicas    int    `json:"replicas"`
+}
+
+// PreviewCompareVariable names a variable and how each side stores it, never its value.
+type PreviewCompareVariable struct {
+	Name       string `json:"name"`
+	Production string `json:"production,omitempty"`
+	Preview    string `json:"preview,omitempty"`
+}
+
+// PreviewComparison is one preview next to production.
+type PreviewComparison struct {
+	Production PreviewCompareSide       `json:"production"`
+	Preview    PreviewCompareSide       `json:"preview"`
+	Variables  []PreviewCompareVariable `json:"variables"`
+}
+
+// ComparePreview calls GET /api/v1/apps/{name}/previews/{number}/compare.
+func (c *Client) ComparePreview(ctx context.Context, app string, pr int) (PreviewComparison, error) {
+	var out PreviewComparison
+	err := c.do(ctx, http.MethodGet, previewPath(app, pr)+"/compare", nil, &out)
+	return out, err
+}
+
+// ComposeStackListItem is one app deployed from a compose file.
+type ComposeStackListItem struct {
+	AppID      string `json:"app_id"`
+	Phase      string `json:"phase"`
+	Revision   int    `json:"revision"`
+	Services   int    `json:"services"`
+	DeployedAt string `json:"deployed_at,omitempty"`
+	TemplateID string `json:"template_id,omitempty"`
+}
+
+// ListComposeStacks calls GET /api/v1/compose.
+func (c *Client) ListComposeStacks(ctx context.Context) ([]ComposeStackListItem, error) {
+	var out []ComposeStackListItem
+	err := c.do(ctx, http.MethodGet, "/api/v1/compose", nil, &out)
+	return out, err
+}
+
+// AuditAnchorHead calls GET /api/v1/audit-log/anchor, the signed chain head.
+func (c *Client) AuditAnchorHead(ctx context.Context) (AuditAnchor, error) {
+	var out AuditAnchor
+	err := c.do(ctx, http.MethodGet, "/api/v1/audit-log/anchor", nil, &out)
+	return out, err
+}
+
 func domainAuthGatePath(name, domain string) string {
 	return "/api/v1/apps/" + PathEscape(name) + "/domains/" + PathEscape(domain) + "/auth-gate"
 }

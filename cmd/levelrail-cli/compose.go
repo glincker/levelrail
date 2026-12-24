@@ -24,6 +24,8 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return exitOK
 	case "deploy", "up":
 		return runComposeDeploy(prog, args[1:], stdout, stderr, lookupEnv)
+	case "list", "ls":
+		return runComposeList(prog, args[1:], stdout, stderr, lookupEnv)
 	case "preview":
 		return runComposePreview(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":
@@ -50,6 +52,7 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 func composeUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s compose deploy <app> -f compose.yaml [--env-file F] [--profile-name P] [--node N] [--wait]   deploy or update a stack (alias: up)
+  %[1]s compose list                                               every stack with its phase (alias: ls)
   %[1]s compose preview -f compose.yaml                            validate and show what would deploy
   %[1]s compose status <app>                                       per-service status and the stack phase
   %[1]s compose revisions <app>                                    deploy history, newest first
@@ -61,6 +64,29 @@ func composeUsage(prog string) string {
 
 Run "%[1]s compose <subcommand> -h" for a subcommand's own flags.
 `, prog)
+}
+
+func runComposeList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	cmd, code, ok := parseComposeCmd(prog, "compose list", "compose list [flags]", args, 0, stderr, lookupEnv, nil)
+	if !ok {
+		return code
+	}
+	stacks, err := cmd.client.ListComposeStacks(context.Background())
+	if err != nil {
+		return reportError(stdout, stderr, cmd.json, fmt.Errorf("list compose stacks: %w", err))
+	}
+	return renderOrFail(stdout, stderr, cmd.of, stacks, func() {
+		if len(stacks) == 0 {
+			_, _ = fmt.Fprintln(stdout, "no compose stacks")
+			return
+		}
+		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "APP\tPHASE\tSERVICES\tREVISION\tDEPLOYED")
+		for _, s := range stacks {
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%s\n", s.AppID, s.Phase, s.Services, s.Revision, orDash(s.DeployedAt))
+		}
+		_ = tw.Flush()
+	})
 }
 
 // composeCmd is a parsed compose subcommand: its client, output flags and positional args.

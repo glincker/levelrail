@@ -857,6 +857,8 @@ levelrail-cli apps git-source delete <name> [flags]
 levelrail-cli apps webhook-deliveries list <app-name> [flags]
 levelrail-cli apps webhook-deliveries replay <app-name> <delivery-id> [flags]
 levelrail-cli apps previews list [app-name] [flags]
+levelrail-cli apps previews compare <app-name> <pr-number> [flags]
+levelrail-cli apps guest-link list|create|revoke <app-name> [--preview N] [flags]
 levelrail-cli apps previews limits [app-name] [flags]
 levelrail-cli apps previews enable <app-name> [flags]
 levelrail-cli apps previews disable <app-name> [flags]
@@ -876,7 +878,7 @@ levelrail-cli apps previews sweep [flags]
 - `git remote add <app>` and `git remote rotate <app>` issue the git push deploy remote (beta, `git-push`); `--apply` (with optional `--dir PATH`) sets the remote in a local repository instead of printing the token line; by default the token stays out of `.git/config` and is read from `LEVELRAIL_GIT_TOKEN` at push time (`--credential-helper` is an accepted no-op alias); `--store-token-in-config` writes it into `.git/config` instead, stored unencrypted in the repo config.
 - `apps git-source` connects a repo for auto deploy on push; `settings` sets push path filters, forge status reporting and deploy trigger patterns (`--tag-pattern v*` in release mode, `--branch-pattern main,release/*` in push mode, see Deploy trigger patterns in the app spec reference) and whether builds fetch git submodules and LFS objects (`--submodules`, `--lfs`, https only, capped by the `git.submodules_*` runtime settings); `rotate-secret` mints a fresh webhook secret, shown once.
 - `apps webhook-deliveries` lists recent inbound webhook requests, verified or not. `replay` re-runs a stored delivery's payload and can trigger a real build and deploy.
-- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy, plus trigger filters (target and head branch globs, any-of labels). `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
+- `apps previews` manages preview environments per pull request, see [Preview environments per pull request](/previews). `previews` is the same command at the top level. `extend` keeps one preview past its TTL; `settings` shows or changes the lifecycle, resource, database and exposure policy, plus trigger filters (target and head branch globs, any-of labels). `limits` shows or changes preview caps, fork policy and TTL; `approve` deploys a held fork pull request once; `teardown` removes one PR's preview now; `compare` shows one preview next to production (commit, image size, limits and variable names, never values); `apps guest-link ... --preview N` lists, creates and revokes links that open one password protected preview; `sweep` tears down every stale preview across all apps now; `pr-status` toggles the PR comment and commit status per preview deploy.
 
 ### Supply chain
 
@@ -2279,6 +2281,8 @@ levelrail-cli audit-purge [flags]
 
 `audit-verify` walks the audit log's hash chain and signed checkpoints and prints any entry that was edited, removed or cut off the end. It exits 1 when a check fails and needs a root token. `audit-verify --anchor <file-or-https-url>` also reads an off-box anchor export (the `audit-anchors.jsonl` file or a JSON array of anchors, see [Security](/security#audit-log-anchor)) and checks that the live chain still holds every anchored head. It exits 1 when an anchored head was rewritten, rolled back or removed, and `--json` then prints `{"chain": ..., "anchor": ...}`. `APP_AUDIT_ANCHOR_FETCH_TIMEOUT` bounds a remote export read.
 
+`audit-verify --anchor-head` prints the signed chain head as one JSON line. Keep it off the server and pass the file to `--anchor` later.
+
 `tokens create` and `auth login` default to a 90 day lifetime. A token that never expires needs `tokens create --no-expiry` from a root caller, and the security policy's maximum lifetime still overrides it.
 
 ## Attention
@@ -2688,10 +2692,24 @@ levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>
 
 `--wait` on `templates deploy` and `templates install` polls every service until it is running or failed, as described for `compose deploy` below.
 
+## Cloud access, events and prices
+
+```
+levelrail-cli cloud grants list <account>
+levelrail-cli cloud grants add <account> --principal-type user|team --principal-id ID --actions A,B [--resource-kind account|compartment|instance --resource-ref R] [--expires-in 720h]
+levelrail-cli cloud grants update <account> <grant> [--actions A,B] [--expires-in 720h]
+levelrail-cli cloud grants rm <account> <grant>
+levelrail-cli cloud instances events <account> <instance>
+levelrail-cli cloud spend <account> --instance-type T [--region R]
+```
+
+`grants` shares a connected cloud account, or one compartment or instance in it, with a user or team. You can only pass on actions you hold yourself. `instances events` lists what the provider recorded for one machine in the recent window. `spend --instance-type` prints the hourly and monthly estimate before you create anything.
+
 ## Compose
 
 ```
 levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [--wait] [--timeout D] [flags]
+levelrail-cli compose list [flags]
 levelrail-cli compose preview -f compose.yaml [--profile-name P]... [flags]
 levelrail-cli compose status <app> [flags]
 levelrail-cli compose revisions <app> [flags]
@@ -2704,6 +2722,7 @@ levelrail-cli compose schedules add <app> <service> --schedule CRON [--name N] [
 levelrail-cli compose schedules run|runs|pause|resume|rm <app> <service> <id|name> [flags]
 ```
 - `deploy` deploys or updates a stack and records a numbered revision; `-f -` reads stdin. `--profile-name` enables services behind compose `profiles:`. `--wait` polls every service until it is running or failed and exits 5 if one fails or is still pending after `--timeout` (default 5m, env `LEVELRAIL_APPLY_WAIT_TIMEOUT`, poll pause `LEVELRAIL_APPLY_WAIT_INTERVAL`); with `--json` the output is `{"result": ..., "wait": [...]}`.
+- `list` (alias `ls`) shows every app deployed from a compose file with its phase, service count and latest revision.
 - `preview` asks the server to parse and check a file without saving anything, lists each service with its generated and required env vars, and exits with code 2 when the file would be rejected.
 - `status` prints the stack phase and each service's ready state with the reconciler's reason.
 - `logs` merges recent lines from every service, or hands one service to `apps logs` with `--service`, where `-f` follows it.
