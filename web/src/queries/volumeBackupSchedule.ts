@@ -9,6 +9,7 @@
 // schedule into: this is a real, standalone GET/PUT/DELETE sub-resource
 // with its own query key, not a patch onto the app detail cache.
 
+import { backupCoverageKeys } from './backupCoverage'
 import {
   queryOptions,
   useMutation,
@@ -170,6 +171,9 @@ export function useClearVolumeBackupSchedule(
       )
       void queryClient.invalidateQueries({
         queryKey: volumeBackupScheduleKeys.detail(appName, volumeName),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: backupCoverageKeys.all,
       })
     },
   })

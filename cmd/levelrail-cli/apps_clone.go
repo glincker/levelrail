@@ -14,9 +14,10 @@ func runAppsClone(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps clone", "print the cloned app as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsCloneUsage(prog)) }
 
-	var copySecrets, preview bool
+	var copySecrets, withData, preview bool
 	var domainSuffix, envID string
 	fs.BoolVar(&copySecrets, "copy-secrets", false, "copy secret values (re-encrypted for the new app; needs read:sensitive)")
+	fs.BoolVar(&withData, "with-data", false, "copy volume data; the clone starts once the copy ends (needs write:sensitive)")
 	fs.StringVar(&domainSuffix, "domain-suffix", "", "derive domains by adding -SUFFIX to each source domain's first label (default: no domains)")
 	fs.StringVar(&envID, "environment", "", "environment ID in the source's project to place the clone in")
 	fs.BoolVar(&preview, "preview", false, "show what would and would not be copied, change nothing")
@@ -47,7 +48,7 @@ func runAppsClone(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	}
 	name, newName := rest[0], rest[1]
 
-	req := apiclient.CloneAppRequest{NewName: newName, CopySecrets: copySecrets, EnvironmentID: envID}
+	req := apiclient.CloneAppRequest{NewName: newName, CopySecrets: copySecrets, EnvironmentID: envID, CopyData: withData}
 	if domainSuffix != "" {
 		req.Domains, req.DomainSuffix = "suffix", domainSuffix
 	}
@@ -68,11 +69,14 @@ Duplicates <name>'s desired state (image, port, env, secret names,
 resources, health checks, strategy, replicas, hooks, volume definitions,
 project) under <new-name>. Domains are left empty unless --domain-suffix
 derives new ones; secret values are copied only with --copy-secrets;
-volume data is never copied (volumes start empty); the clone starts on the
-local node. Fails with a conflict if <new-name> already exists.
+volumes start empty unless --with-data copies them, which puts the clone on
+the source's node and starts it once the copy ends. A source that is running
+may be copied mid write. Without --with-data the clone starts on the local
+node. Fails with a conflict if <new-name> already exists.
 
 Flags:
   --copy-secrets            copy secret values, re-encrypted for the new app (needs read:sensitive)
+  --with-data               copy volume data (needs write:sensitive)
   --domain-suffix string    derive domains by adding -SUFFIX to each first label
   --environment string      environment ID (of the source's project) for the clone
   --preview                 show what would and would not be copied

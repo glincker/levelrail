@@ -825,6 +825,7 @@ export function useStartApp() {
 // deliberately don't). Rejects a newName that already exists with a 409,
 // the same conflict shape createApp above already surfaces.
 export interface CloneAppOptions {
+  copyData?: boolean
   copySecrets?: boolean
   domainSuffix?: string
 }
@@ -834,6 +835,7 @@ export interface ClonePreview {
   will_copy: string[]
   will_not_copy: string[]
   secret_names: string[]
+  data_volumes?: string[]
   source_domains: string[]
 }
 
@@ -873,6 +875,7 @@ export async function cloneApp(
       copy_secrets: options.copySecrets || undefined,
       domains: suffix ? 'suffix' : undefined,
       domain_suffix: suffix || undefined,
+      copy_data: options.copyData || undefined,
     }),
   })
   if (!res.ok) {

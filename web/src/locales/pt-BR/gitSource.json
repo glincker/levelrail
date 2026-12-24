@@ -333,5 +333,10 @@
       "deploy_paths": "Caminhos de implantação",
       "paths_ignored": "Caminhos ignorados"
     }
+  },
+  "connectFailed": {
+    "title": "App \"{{name}}\" criado, mas o repositório não foi conectado",
+    "description": "Os pushes não serão implantados até você conectá-lo. {{reason}}",
+    "action": "Conectar repositório"
   }
 }

@@ -226,6 +226,9 @@ export function OverviewPage({
       <div className="space-y-6">
         {isStatic ? <DropDeployCard appName={app.name} /> : null}
         {uploadAttempt && !isStatic ? (
+          <DropDeployCard appName={app.name} source />
+        ) : null}
+        {uploadAttempt && !isStatic ? (
           <UploadSourceCard
             appName={app.name}
             attempt={uploadAttempt}

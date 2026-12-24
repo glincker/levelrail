@@ -58,6 +58,7 @@ import type { ScenarioData } from './scenarios'
 import { NO_FIXTURE } from './noFixture'
 import { databaseRead } from './databaseReads'
 import { dialogRead } from './dialogReads'
+import type { ClonePreview } from '../../queries/apps'
 import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
@@ -506,6 +507,19 @@ export function isAbsentRead(path: string): boolean {
 }
 
 // Reads keyed by app, domain, database or project name.
+// Only the first app owns a volume, matching the storage inventory fixture.
+function clonePreview(data: ScenarioData, name: string): ClonePreview {
+  const app = data.apps.find((a) => a.name === name)
+  return {
+    source: name,
+    will_copy: ['image, port and command', 'plain environment variables'],
+    will_not_copy: ['domains', 'volume data (unless copy_data is set)'],
+    secret_names: [],
+    data_volumes: app && app === data.apps[0] ? ['uploads'] : [],
+    source_domains: app?.domains ?? [],
+  }
+}
+
 function scopedRead(data: ScenarioData, path: string): unknown {
   const m = /^\/api\/v1\/(apps|databases|projects)\/([^/]+)\/(.+)$/.exec(path)
   if (!m) return dialogRead(path) ?? NO_FIXTURE
@@ -531,6 +545,8 @@ function scopedRead(data: ScenarioData, path: string): unknown {
       return []
     case 'timeline':
       return { items: [] }
+    case 'clone/preview':
+      return clonePreview(data, name)
     case 'restart-schedule':
       return restartSchedule(name)
     case 'network':

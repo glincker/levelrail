@@ -53,9 +53,8 @@ func (rt *Router) registerAppRuntimeRoutes(mux *http.ServeMux) {
 	// {name} wildcard on GET /api/v1/apps/{name} in routes.go.
 	mux.HandleFunc("GET /api/v1/apps-metrics", rt.requireAbility(AbilityRead, rt.handleBatchAppMetrics))
 	mux.HandleFunc("GET /api/v1/apps/resource-usage", rt.requireAbility(AbilityRead, rt.handleAppResourceUsage))
-	// Live log tail (additive to the historical search route just above,
-	// see handleLiveLogStream's own doc comment): AbilityRead, the same
-	// passive-visibility boundary as every other view of telemetry data
+	// Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).
+	// AbilityRead, the same passive-visibility boundary as every other view of telemetry data
 	// in this router, including the deploy-log stream at
 	// GET .../deploys/{deployId}/logs above.
 	mux.HandleFunc("GET /api/v1/apps/{name}/logs/stream", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.withStreamReauth(appResourceFromPath, rt.handleLiveLogStream)))

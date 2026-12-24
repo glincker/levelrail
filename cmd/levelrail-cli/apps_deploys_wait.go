@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -56,13 +57,25 @@ func runAppsDeploysWait(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	res, err := client.WaitForDeploy(context.Background(), name, deployID, apiclient.WaitOptions{Interval: poll, Window: timeout})
+	return waitAndReport(prog, client, deployWaitTarget{name: name, deployID: deployID, implicitLatest: implicitLatest, timeout: timeout, poll: poll}, stdout, stderr, jsonOut, of, lookupEnv)
+}
+
+type deployWaitTarget struct {
+	name, deployID string
+	implicitLatest bool
+	timeout, poll  time.Duration
+}
+
+// waitAndReport blocks on one deploy and prints the result; "apps deploys wait" and "apps deploy --wait" share it.
+func waitAndReport(prog string, client *Client, t deployWaitTarget, stdout, stderr io.Writer, jsonOut bool, of outputFlags, lookupEnv func(string) (string, bool)) int {
+	name, timeout := t.name, t.timeout
+	res, err := client.WaitForDeploy(context.Background(), name, t.deployID, apiclient.WaitOptions{Interval: t.poll, Window: timeout, Progress: deployProgress(stderr, name, lookupEnv)})
 	if err != nil && !errors.Is(err, context.Canceled) {
 		return reportError(stdout, stderr, jsonOut, err)
 	}
 
 	frozenReason := ""
-	if implicitLatest && res.Done && res.Deploy.Outcome == apiclient.DeployOutcomeHealthy {
+	if t.implicitLatest && res.Done && res.Deploy.Outcome == apiclient.DeployOutcomeHealthy {
 		frozenReason = activeFreezeReason(client, name)
 	}
 	out := deploysWaitResult{App: name, DeployID: res.Deploy.ID, Status: res.Deploy.Outcome, Failure: res.Deploy.Failure, Deploy: res.Deploy}
@@ -90,6 +103,93 @@ func runAppsDeploysWait(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitDeployNotHealthy
 	}
 }
+
+const (
+	// envDeployWaitProgress spaces the "still waiting" lines; status changes always print.
+	envDeployWaitProgress     = "APP_DEPLOY_WAIT_PROGRESS_INTERVAL"
+	defaultDeployWaitProgress = 30 * time.Second
+)
+
+// deployProgress keeps a CI log moving while a wait blocks, on stderr only.
+func deployProgress(w io.Writer, name string, lookupEnv func(string) (string, bool)) func(apiclient.DeployAttemptResource) {
+	every := envDurationOr(lookupEnv, envDeployWaitProgress, defaultDeployWaitProgress)
+	start := time.Now()
+	last, lastAt := "", start
+	return func(d apiclient.DeployAttemptResource) {
+		state := d.Status
+		if d.Phase != "" && d.Phase != d.Status {
+			state += ", phase " + d.Phase
+		}
+		if d.WaitReason != "" {
+			state += ", " + d.WaitReason
+		}
+		switch {
+		case state != last:
+			_, _ = fmt.Fprintf(w, "deploy %s of %q: %s\n", d.ID, name, state)
+		case time.Since(lastAt) >= every:
+			_, _ = fmt.Fprintf(w, "still waiting on deploy %s of %q after %s: %s\n", d.ID, name, time.Since(start).Round(time.Second), state)
+		default:
+			return
+		}
+		last, lastAt = state, time.Now()
+	}
+}
+
+// deployWaiter is "apps deploy --wait"; nil means return once the deploy is accepted.
+type deployWaiter struct {
+	prog      string
+	client    *Client
+	name      string
+	timeout   time.Duration
+	stdout    io.Writer
+	stderr    io.Writer
+	jsonOut   bool
+	of        outputFlags
+	lookupEnv func(string) (string, bool)
+}
+
+func (w *deployWaiter) human() bool {
+	return w.of.Query == "" && (w.of.Format == outputTable || w.of.Format == "")
+}
+
+// wait follows deployID. Machine output carries only this result, so stdout stays one document.
+func (w *deployWaiter) wait(deployID string) int {
+	return waitAndReport(w.prog, w.client, deployWaitTarget{name: w.name, deployID: deployID, timeout: w.timeout, poll: deployWaitPoll}, w.stdout, w.stderr, w.jsonOut, w.of, w.lookupEnv)
+}
+
+// waitNewer waits for the attempt an image deploy creates after priorID, then follows it.
+func (w *deployWaiter) waitNewer(priorID string) int {
+	ctx, cancel := context.WithTimeout(context.Background(), w.timeout)
+	defer cancel()
+	start := time.Now()
+	for {
+		attempts, err := w.client.ListDeployAttempts(ctx, w.name)
+		if err == nil && len(attempts) > 0 && attempts[0].ID != priorID {
+			left := *w
+			left.timeout = max(w.timeout-time.Since(start), time.Second)
+			return left.wait(attempts[0].ID)
+		}
+		select {
+		case <-ctx.Done():
+			_, _ = fmt.Fprintf(w.stderr, "timed out after %s waiting for a new deploy of %q to appear\n", w.timeout, w.name)
+			return exitDeployTimeout
+		case <-time.After(deployWaitPoll):
+		}
+	}
+}
+
+// accepted prints the trigger result of a source build, then waits on it when asked.
+func accepted(w *deployWaiter, stdout, stderr io.Writer, of outputFlags, value any, deployID string, plain func()) int {
+	if w == nil {
+		return writeScheduledTaskResult(stdout, stderr, of, value, plain)
+	}
+	if w.human() {
+		plain()
+	}
+	return w.wait(deployID)
+}
+
+var deployWaitPoll = 2 * time.Second
 
 // activeFreezeReason returns why name is inside a deploy freeze window now,
 // or "" when it is not or the lookup failed.
@@ -136,6 +236,9 @@ deploy; pass the deploy id to wait on that deploy regardless.
 
 Exit codes: 0 healthy, %[5]d failed, canceled, superseded or blocked, %[6]d
 timeout.
+
+Progress goes to stderr: a line per status change, plus one every
+APP_DEPLOY_WAIT_PROGRESS_INTERVAL (default 30s) while nothing changes.
 
 Flags:
   --timeout string          give up after this long (Go duration, default 10m)

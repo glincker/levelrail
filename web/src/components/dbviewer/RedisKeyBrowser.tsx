@@ -1,5 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,9 @@ import { Badge } from '@/components/ui/badge'
 import { RedisInfoPanel } from './RedisInfoPanel'
 import { RedisValuePanel } from './RedisValuePanel'
 import { cn } from '@/lib/utils'
+import { PickedSummary } from './explorer/TableTree'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { useRedisKey, useRedisKeys } from '../../queries/databaseViewer'
 import type { RedisKey } from '../../types/databaseViewer'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -22,6 +25,18 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [tab, setTab] = useState<'keys' | 'info'>('keys')
   const [typeFilter, setTypeFilter] = useState('')
+  const compact = useMediaQuery(BELOW_LG_QUERY)
+  const [listOpen, setListOpen] = useState(false)
+  const [picks, setPicks] = useState(0)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (picks > 0) headingRef.current?.focus()
+  }, [picks])
+  useEffect(() => {
+    if (listOpen) listRef.current?.focus()
+  }, [listOpen])
+  const folded = compact && selected !== null && !listOpen
 
   const scan = useRedisKeys(databaseName, pattern)
   const value = useRedisKey(databaseName, selected)
@@ -134,7 +149,19 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
       </form>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-2">
+        {folded ? (
+          <PickedSummary
+            name={selected}
+            onChange={() => {
+              setListOpen(true)
+            }}
+          />
+        ) : null}
+        <div
+          ref={listRef}
+          tabIndex={-1}
+          className={cn('space-y-2 outline-none', folded && 'hidden')}
+        >
           {scan.isLoading ? (
             <Skeleton className="h-48 w-full" />
           ) : scan.error ? (
@@ -158,6 +185,8 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
                     )}
                     onClick={() => {
                       setSelected(k.key)
+                      setListOpen(false)
+                      if (compact) setPicks((n) => n + 1)
                     }}
                   >
                     <span className="truncate font-mono text-xs">
@@ -197,20 +226,26 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
             <p className="text-sm text-muted-foreground">
               {t('viewer.keys.selectKey')}
             </p>
-          ) : value.isLoading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : value.error ? (
-            <p className="text-sm text-destructive" role="alert">
-              {value.error.message}
-            </p>
-          ) : value.data ? (
+          ) : (
             <div className="space-y-2">
-              <p className="break-all font-mono text-sm font-medium">
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="break-all font-mono text-sm font-medium"
+              >
                 {selected}
-              </p>
-              <RedisValuePanel value={value.data} />
+              </h2>
+              {value.isLoading ? (
+                <Skeleton className="h-24 w-full" />
+              ) : value.error ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {value.error.message}
+                </p>
+              ) : value.data ? (
+                <RedisValuePanel value={value.data} />
+              ) : null}
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     </div>

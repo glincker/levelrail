@@ -5,5 +5,17 @@
   },
   "retry": "Tentar de novo",
   "logs": "Abrir logs",
-  "overview": "Abrir visão geral"
+  "overview": "Abrir visão geral",
+  "clearFilters": "Limpar filtros e ordenação",
+  "deleteSaved": {
+    "title": "Excluir a instrução salva {{name}}?",
+    "body": "A instrução salva é removida e não pode ser restaurada.",
+    "watch": "O monitoramento dela também é excluído, e os alertas param.",
+    "confirm": "Excluir instrução"
+  },
+  "clearHistory": {
+    "title": "Limpar o histórico de consultas?",
+    "body": "Todas as instruções recentes deste banco de dados são removidas.",
+    "confirm": "Limpar histórico"
+  }
 }

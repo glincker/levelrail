@@ -408,7 +408,16 @@
   },
   "cascadeDelete": {
     "label": "Also delete everything inside",
-    "hint": "Removes every app and database in it, and their containers. Volumes are kept. If something cannot be removed, nothing else is lost and you can run this again."
+    "hint": "Removes every app and database in it, and their containers. Volumes are kept. If something cannot be removed, nothing else is lost and you can run this again.",
+    "loading": "Listing what is inside...",
+    "loadFailed": "Could not list what is inside: {{error}}",
+    "empty": "Nothing is inside.",
+    "listLabel": "What will be deleted",
+    "kind": {
+      "app": "App",
+      "database": "Database"
+    },
+    "typeName": "Type {{name}} to confirm"
   },
   "loginHelp": {
     "lockedOut": "Locked out? On the server, run",
@@ -443,6 +452,10 @@
     "add_domain": {
       "title": "No domain yet",
       "button": "Add a domain"
+    },
+    "enable_volume_backups": {
+      "title": "Back up the data in {{name}}",
+      "button": "Set up backup"
     },
     "enable_backups": {
       "title": "A database has no backup schedule",
@@ -1090,7 +1103,9 @@
       "success": "Registry credential \"{{name}}\" deleted.",
       "consequence0": "Any service referencing this credential fails to pull a private image on its next deploy.",
       "consequence1": "This cannot be undone.",
-      "error": "Could not delete \"{{name}}\"."
+      "error": "Could not delete \"{{name}}\".",
+      "unused": "No app uses it.",
+      "usedBy": "Used by {{apps}}. Each fails to pull its private image on its next deploy."
     },
     "model": {
       "trigger": "Delete",
@@ -1991,7 +2006,8 @@
     "detach": "Detach",
     "detaching": "Detaching...",
     "none": "No database attached. Attach an existing managed database to inject its connection value as an env var, with no copying of host, port or password.",
-    "noDatabases": "No managed databases yet. Create one from the Databases page first.",
+    "noDatabases": "No managed databases yet.",
+    "newDatabase": "New database",
     "collision": "This app already has an env var named <code>{{envVar}}</code>. Attaching this database will silently override it at container start.",
     "choose": "Choose a managed database",
     "attach": "Attach",
@@ -2015,5 +2031,25 @@
       "database": "Database name"
     },
     "specNote": "Matches the <code>{{syntax}}</code> env var syntax of app.yaml, for an app without a hand-edited spec file."
+  },
+  "deleteProject": {
+    "trigger": "Delete",
+    "title": "Delete “{{name}}”?",
+    "description": "This removes the project label only. Any apps or databases filed under it keep running exactly as they are, they just become project-less again. This cannot be undone from here.",
+    "cascadeDescription": "This deletes the project and the apps and databases listed below, with their containers. Volumes are kept. This cannot be undone from here.",
+    "cancel": "Cancel",
+    "confirm": "Delete project",
+    "pending": "Deleting...",
+    "deleted": "Project \"{{name}}\" deleted."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Delete {{name}}",
+    "title": "Delete “{{name}}”?",
+    "description": "Any app tagged with this environment keeps running exactly as it is, it just becomes untagged again. This cannot be undone from here.",
+    "cascadeDescription": "This deletes the environment and the apps and databases listed below, with their containers. Volumes are kept. This cannot be undone from here.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "pending": "Deleting...",
+    "deleted": "Environment \"{{name}}\" deleted."
   }
 }

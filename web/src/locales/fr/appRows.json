@@ -160,5 +160,15 @@
     "stopDescription": "Les conteneurs en cours sont supprimés jusqu’au prochain démarrage de l’app. Sa configuration, ses variables d’environnement et ses domaines sont conservés.",
     "cancel": "Annuler",
     "stopApp": "Arrêter l’app"
+  },
+  "healthEditor": {
+    "title": "Vérifications de santé",
+    "readinessProbe": "Sonde de disponibilité",
+    "livenessProbe": "Sonde de vivacité",
+    "startupProbe": "Sonde de démarrage",
+    "sameAsReadiness": "Comme la disponibilité",
+    "save": "Enregistrer les vérifications",
+    "saving": "Enregistrement...",
+    "saved": "Vérifications enregistrées."
   }
 }

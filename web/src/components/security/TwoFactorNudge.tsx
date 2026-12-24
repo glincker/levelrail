@@ -220,11 +220,19 @@ export function TwoFactorNudgeDialog({
   return (
     <ModalShell
       open={open}
-      // A stray click or focus change must not snooze the prompt for a day.
-      keepOpenOnOutsidePress
-      // Escape and the close button count as "remind me later".
-      onOpenChange={(next) => {
-        if (!next) onRemind()
+      onOpenChange={(next, details) => {
+        if (next) return
+        // A stray click or a focus change (password manager, another window) must not
+        // silently snooze the prompt for a day. Only a deliberate dismissal counts.
+        if (
+          details.reason === 'outside-press' ||
+          details.reason === 'focus-out'
+        ) {
+          details.cancel()
+          return
+        }
+        // Escape and the close button count as "remind me later".
+        onRemind()
       }}
       size="md"
       focusBody

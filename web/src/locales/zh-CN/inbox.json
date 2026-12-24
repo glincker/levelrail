@@ -111,7 +111,10 @@
       "approvalDetail": "{{action}} {{image}}，由 {{who}} 请求",
       "deployTitle": "{{app}} 的部署失败",
       "upgradeSucceeded": "已成功升级到 {{version}}",
-      "upgradeDetail": "已从 {{from}} 升级到 {{to}}"
+      "upgradeDetail": "已从 {{from}} 升级到 {{to}}",
+      "previewApprovalTitle": "{{app}} PR #{{number}} 的预览等待审批",
+      "previewFailedTitle": "{{app}} PR #{{number}} 的预览失败",
+      "previewDetail": "分支 {{branch}}"
     },
     "count_other": "{{count}} 项，{{unread}} 条未读",
     "countMore_other": "{{count}}+ 项，{{unread}} 条未读",

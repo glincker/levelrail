@@ -328,5 +328,10 @@
       "deploy_paths": "Rutas de despliegue",
       "paths_ignored": "Rutas ignoradas"
     }
+  },
+  "connectFailed": {
+    "title": "Aplicación \"{{name}}\" creada, pero el repositorio no se conectó",
+    "description": "Los push no se desplegarán hasta que lo conectes. {{reason}}",
+    "action": "Conectar repositorio"
   }
 }

@@ -410,7 +410,11 @@
     "description": "This removes the node from the registry only. It does not drain the node or stop its agent. If the agent is still running, it stays connected and its workloads keep running.",
     "confirm": "Delete node",
     "deleting": "Deleting...",
-    "deleted": "Node \"{{name}}\" deleted."
+    "deleted": "Node \"{{name}}\" deleted.",
+    "blockedTitle": "\"{{name}}\" still runs workloads",
+    "blockedDescription": "Drain the server first. These apps and databases are placed on it.",
+    "blockedList": "Workloads on this server",
+    "drainFirst": "Drain first"
   },
   "sshVerify": {
     "verifyButton": "Verify server",

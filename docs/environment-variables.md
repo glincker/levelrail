@@ -2347,3 +2347,6 @@ See [Volume files](/volume-files). Control plane and agent.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_LOG_MASK_IDLE_FLUSH` | `250ms` | Live log streams hold the last few lines back so a secret split across two lines is still masked. This is how long a held tail waits for the next line before it is sent anyway, so a multi-line secret whose lines arrive more than this apart is not masked. Only registered multi-line values cause lines to be held. Go duration, positive values only. Control plane. |
+| `APP_LOG_STREAM_PING_INTERVAL` | `15s` | Keep-alive comment on quiet app, database and deploy log streams, so a proxy or tunnel idle timeout does not cut them. Go duration, positive values only. Control plane. |
+| `APP_LOG_FOLLOW_RETRY_WINDOW` | `2m` | How long `apps logs --follow` and `databases logs --follow` keep reconnecting a dropped stream before exiting with an error. `0` turns reconnecting off. Go duration. CLI. |
+| `APP_DEPLOY_WAIT_PROGRESS_INTERVAL` | `30s` | How often `apps deploys wait` and `apps deploy --wait` say on stderr that they are still waiting. Status changes always print. Go duration, positive values only. CLI. |

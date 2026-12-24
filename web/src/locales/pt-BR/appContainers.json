@@ -121,5 +121,7 @@
     "logs": "Logs",
     "loading": "Carregando logs",
     "empty": "Nenhuma saída de log mantida para este contêiner."
-  }
+  },
+  "logs": "Logs",
+  "logsFor": "Logs de {{container}}"
 }

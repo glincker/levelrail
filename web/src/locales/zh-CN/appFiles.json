@@ -65,7 +65,26 @@
       "wiping": "正在清空...",
       "wiped": "{{name}} 已清空",
       "stepUp": "请确认密码以清空此卷。",
-      "noLimit": "本地卷没有大小上限。需要更多空间时，请检查节点的可用磁盘（growth-check），或将数据迁移到更大的磁盘。"
+      "noLimit": "本地卷没有大小上限。需要更多空间时，请检查节点的可用磁盘（growth-check），或将数据迁移到更大的磁盘。",
+      "download": "下载",
+      "upload": "上传数据"
+    },
+    "import": {
+      "title": "上传数据到 {{name}}",
+      "description": "接受 tar.gz 压缩包，例如从这里下载的文件。",
+      "stopFirst": "{{app}} 正在运行。请先停止应用再上传。",
+      "stop": "停止应用",
+      "stopping": "正在停止...",
+      "file": "压缩包（tar.gz）",
+      "overwrite": "替换卷中已有的文件",
+      "overwriteHint": "需要启用 volumes.import_overwrite 设置。填充空卷时请保持关闭。",
+      "progress": "上传进度",
+      "network": "上传未到达服务器。请检查网络连接后重试。",
+      "done": "上传完成。已恢复条目数：{{entries}}。",
+      "start": "启动应用",
+      "close": "关闭",
+      "submit": "上传",
+      "uploading": "正在上传..."
     }
   }
 }

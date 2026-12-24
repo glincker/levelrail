@@ -81,6 +81,13 @@ function sameSchedule(a: ScheduleEntry, b: ScheduleEntry): boolean {
   )
 }
 
+/** Detail route for a target, or null for kinds that have no page. */
+export function targetRoute(resourceType: string) {
+  if (resourceType === 'app') return '/apps/$name' as const
+  if (resourceType === 'database') return '/databases/$name' as const
+  return null
+}
+
 /** Runs sorted by start, each with the other runs that overlap it on a shared target. */
 export function findRuns(
   items: ScheduleEntry[],

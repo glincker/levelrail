@@ -1,0 +1,28 @@
+{
+  "title": "新しいデータベース",
+  "subtitle": "{{app}} と同じ場所に作成して接続します。",
+  "engine": "エンジン",
+  "name": "データベース名",
+  "submit": "作成して接続",
+  "creating": "作成中...",
+  "connecting": "接続中...",
+  "connectAgain": "もう一度接続",
+  "cancel": "キャンセル",
+  "done": "完了",
+  "linkFailed": "データベースは作成されましたが、接続できませんでした: {{error}}",
+  "provisioning": "{{name}} を {{envVar}} として接続しました。起動を待っています...",
+  "ready": "{{name}} は稼働中で、{{envVar}} として接続されています。",
+  "problem": {
+    "required": "名前を入力してください。",
+    "reserved": "この名前はエンジンで予約されています。",
+    "taken": "同じ名前のデータベースがすでにあります。"
+  },
+  "section": "データベース",
+  "add": "データベースを追加",
+  "afterCreate": {
+    "createFailed": "{{app}} は作成されましたが、データベースは作成できませんでした: {{error}}",
+    "linkFailed": "{{app}} は作成されましたが、{{name}} を接続できませんでした: {{error}}",
+    "retry": "アプリはそのままです。アプリの統合タブから再試行してください。",
+    "open": "統合を開く"
+  }
+}

@@ -440,7 +440,12 @@
     "portFromImage": "L'image déclare le port {{ports}}.",
     "portNotExposed": "L'image déclare le port {{ports}}, pas {{port}}. Vérifiez que votre application écoute sur {{port}}.",
     "registryAdd": "Ajouter un identifiant de registre",
-    "registryAttached": "L'identifiant {{name}} servira à télécharger cette image. Cette vérification lit anonymement, l'avertissement peut donc rester."
+    "registryAttached": "L'identifiant {{name}} servira à télécharger cette image. Cette vérification lit anonymement, l'avertissement peut donc rester.",
+    "nameFormat": "Utilisez des lettres minuscules, des chiffres et des traits d’union, en commençant par une lettre.",
+    "nameTooLong": "Utilisez 63 caractères au maximum.",
+    "namePreviewSuffix": "Les noms finissant par -pr-<number> sont réservés aux aperçus de pull requests.",
+    "nameCanarySuffix": "Les noms finissant par --canary sont réservés aux versions canary.",
+    "nameUse": "Utiliser {{name}}"
   },
   "upload": {
     "title": "Déployer depuis votre ordinateur",
@@ -456,6 +461,23 @@
     "hideToken": "Je les ai copiés, masquer",
     "createFailed": "Impossible de créer un token : {{reason}}",
     "openTokens": "En créer un dans les Paramètres"
+  },
+  "zipApp": {
+    "cardTitle": "Reconstruire à partir d'un nouveau zip",
+    "cardDescription": "Envoyez un nouveau .zip du code source pour le construire et le déployer.",
+    "file": "Code source en .zip",
+    "name": "Nom de l'application",
+    "port": "Port",
+    "build": "Construction",
+    "auto": "Détection automatique",
+    "dockerfile": "Dockerfile",
+    "create": "Créer et construire",
+    "rebuild": "Envoyer et reconstruire",
+    "hint": "Tout le contenu du zip est envoyé : excluez les secrets et les dossiers de dépendances.",
+    "notZip": "Choisissez un fichier .zip.",
+    "tooLarge": "Ce zip dépasse les limites d'envoi. Retirez les gros fichiers inutiles ou demandez à un administrateur de relever les limites.",
+    "done": "Envoi reçu et construction lancée. Suivez le résultat dans l'historique des déploiements.",
+    "orCli": "Ou utilisez la CLI depuis le dossier de votre projet."
   },
   "drop": {
     "cardTitle": "Publier en déposant un dossier",
@@ -668,7 +690,7 @@
     },
     "computer": {
       "title": "Depuis votre ordinateur",
-      "hint": "Déployez un dossier avec la CLI."
+      "hint": "Importez un zip ou utilisez la CLI."
     }
   },
   "deployButton": {

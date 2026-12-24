@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import { imageChanges, lineDiff } from './lineDiff'
+
+const before = `services:
+  web:
+    image: nginx:1.25
+  db:
+    image: "postgres:16"
+`
+const after = before.replace('nginx:1.25', 'nginx:1.27')
+
+describe('lineDiff', () => {
+  it('lists the removed and added lines of one image change', () => {
+    expect(lineDiff(before, after)).toEqual([
+      { type: 'removed', text: '    image: nginx:1.25' },
+      { type: 'added', text: '    image: nginx:1.27' },
+    ])
+    expect(imageChanges(before, after)).toEqual([
+      { service: 'web', from: 'nginx:1.25', to: 'nginx:1.27' },
+    ])
+  })
+
+  it('reports nothing for identical files', () => {
+    expect(lineDiff(before, before)).toEqual([])
+    expect(imageChanges(before, before)).toEqual([])
+  })
+})

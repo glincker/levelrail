@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FailedDeploy } from '../../queries/failedDeploys'
 import type { DeployApprovalResource } from '../../types/deployApproval'
+import type { PreviewEnvironment } from '../../types/previewEnvironment'
 import {
   buildNotifications,
   groupNotifications,
@@ -47,6 +48,12 @@ describe('notifications', () => {
     ])
   })
 
+  it('links a failed deploy to that failure', () => {
+    expect(list.find((n) => n.id === 'deploy:d1')?.href).toBe(
+      '/deploy-events/d1',
+    )
+  })
+
   it('counts unread and marks all read', () => {
     expect(unreadCount(list, new Set())).toBe(3)
     expect(unreadCount(list, new Set(['deploy:d1']))).toBe(2)
@@ -63,6 +70,30 @@ describe('notifications', () => {
       ],
     })
     expect(unreadCount(next, read)).toBe(1)
+  })
+})
+
+describe('preview notifications', () => {
+  it('lists held and failed previews and links to the app', () => {
+    const preview = {
+      app_name: 'shop',
+      preview_app_id: 'shop-pr-7',
+      pr_number: 7,
+      branch: 'feat/cart',
+      head_sha: 'abc',
+    }
+    const out = buildNotifications({
+      previews: [
+        { ...preview, status: 'awaiting_approval' },
+        { ...preview, preview_app_id: 'shop-pr-8', status: 'failed' },
+        { ...preview, preview_app_id: 'shop-pr-9', status: 'active' },
+      ] as PreviewEnvironment[],
+      t: (key) => key,
+    })
+    expect(out.map((n) => [n.group, n.href])).toEqual([
+      ['approvals', '/apps/shop/previews'],
+      ['deploys', '/apps/shop/previews'],
+    ])
   })
 })
 

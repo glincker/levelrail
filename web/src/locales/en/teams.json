@@ -114,7 +114,9 @@
     "submit": "Join team",
     "joined": "You joined the team",
     "invalid": "This invite is invalid, expired, revoked or already used. Ask the team admin for a new one.",
-    "missing": "This link has no invite token."
+    "missing": "This link has no invite token.",
+    "haveAccount": "I already have an account",
+    "emailHint": "An invite sent to an email address always uses that address."
   },
   "quota": {
     "title": "Quotas",

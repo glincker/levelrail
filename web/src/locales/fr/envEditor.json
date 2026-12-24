@@ -33,7 +33,9 @@
     "vaultKey": "Champ",
     "hidesIn": "Se masque dans {{seconds}} s",
     "replacePlaceholder": "Nouvelle valeur",
-    "valuePlaceholder": "Valeur"
+    "valuePlaceholder": "Valeur",
+    "retype": "Saisissez à nouveau la valeur",
+    "retypeBlocked": "Avant la vérification, saisissez à nouveau la valeur ou retirez la variable : {{keys}}."
   },
   "sensitive": {
     "badge": "Sensible",

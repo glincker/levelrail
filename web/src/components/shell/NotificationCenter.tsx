@@ -16,6 +16,7 @@ import { pollUnlessMissing } from '../../lib/pollUnlessMissing'
 import { useActivityEvents } from '../../queries/activity'
 import { useDeployApprovalsOptional } from '../../queries/deployApprovals'
 import { failedDeploysQueryOptions } from '../../queries/failedDeploys'
+import { previewsOverviewQueryOptions } from '../../queries/previewsOverview'
 import { useAttentionItems } from '../../queries/attention'
 import {
   buildNotifications,
@@ -38,7 +39,13 @@ export function NotificationCenter() {
     retry: false,
     refetchInterval: pollUnlessMissing(30_000),
   })
+  const previews = useQuery({
+    ...previewsOverviewQueryOptions(),
+    retry: false,
+    refetchInterval: pollUnlessMissing(30_000),
+  })
   const attention = useAttentionItems()
+  const { t: tInbox } = useTranslation('inbox', { useSuspense: false })
   const { t: tShell } = useTranslation('common', { useSuspense: false })
   const { ids, set } = useReadIds()
   const { isSnoozed } = useSnoozed()
@@ -48,6 +55,8 @@ export function NotificationCenter() {
     approvals: approvals.data,
     activity: activity.events,
     attention: attention.items,
+    previews: previews.data?.previews,
+    t: (key, o) => tInbox(key, { ...o, defaultValue: key }),
   })
   const snoozedSetup = full.filter((n) => n.snoozeId && isSnoozed(n.snoozeId))
   const list = showSnoozed

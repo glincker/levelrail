@@ -79,6 +79,19 @@ export function useComposeRevisions(appId: string, enabled: boolean) {
   })
 }
 
+export function useComposeRevision(appId: string, revision?: number) {
+  return useQuery({
+    queryKey: [...composeKeys.revisions(appId), revision] as const,
+    queryFn: () =>
+      request<ComposeRevision>(
+        `${appPath(appId)}/revisions/${String(revision)}`,
+        {},
+        'load compose revision failed',
+      ),
+    enabled: revision !== undefined,
+  })
+}
+
 export function useComposePreview(body: string, profiles: string[]) {
   const joined = profiles.join(',')
   return useQuery({
@@ -124,6 +137,25 @@ export function useRedeployCompose(appId: string) {
       },
       'redeploy failed',
     ),
+  )
+}
+
+export type ComposeServiceVerb = 'start' | 'stop' | 'restart'
+
+export function useComposeServiceAction(appId: string) {
+  return useStackMutation(
+    async (vars: { service: string; verb: ComposeServiceVerb }) => {
+      const res = await fetch(
+        `${appPath(appId)}/services/${encodeURIComponent(vars.service)}/${vars.verb}`,
+        { method: 'POST' },
+      )
+      if (!res.ok) {
+        throw new ApiError(
+          res.status,
+          await readErrorMessage(res, `${vars.verb} failed`),
+        )
+      }
+    },
   )
 }
 

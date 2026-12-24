@@ -214,5 +214,28 @@
       "not_covered": "non couvert",
       "pending_approval": "en attente d'approbation"
     }
+  },
+  "serviceActions": {
+    "menu": "Actions pour {{service}}",
+    "restart": "Redémarrer",
+    "stop": "Arrêter",
+    "start": "Démarrer",
+    "restarted": "Redémarrage de {{service}}",
+    "stopped": "Arrêt de {{service}}",
+    "started": "Démarrage de {{service}}",
+    "stopTitle": "Arrêter {{service}} ?",
+    "stopDescription": "Le service reste arrêté jusqu'à ce que vous le redémarriez.",
+    "stopDependents": "Ces services en dépendent : {{names}}",
+    "stopConfirm": "Arrêter le service"
+  },
+  "rollbackDiff": {
+    "loading": "Comparaison des fichiers...",
+    "failed": "Impossible de comparer les fichiers : {{message}}",
+    "none": "Aucun changement de fichier",
+    "images": "Changements d'images",
+    "image": "{{service}} : {{from}} vers {{to}}",
+    "imageAdded": "{{service}} : ajoute {{to}}",
+    "imageRemoved": "{{service}} : retire {{from}}",
+    "lines": "Voir les changements du fichier ({{added}} ajoutées, {{removed}} supprimées)"
   }
 }

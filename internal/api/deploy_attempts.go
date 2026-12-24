@@ -530,7 +530,7 @@ type cacheWarningSetter interface {
 type sseLogEvent struct {
 	Line   string `json:"line"`
 	Stream string `json:"stream"`
-	// At is additive and live-only; older consumers ignore it.
+	// At is additive; older consumers ignore it.
 	At string `json:"at,omitempty"`
 }
 
@@ -636,7 +636,7 @@ func (rt *Router) serveFinishedDeployLog(ctx context.Context, w http.ResponseWri
 	flusher.Flush()
 
 	rt.followTraceLog(ctx, w, flusher, deployID, true, sent)
-	<-ctx.Done()
+	pingUntilDone(ctx, w, flusher)
 }
 
 // serveLiveDeployLog serves deployID's in-progress log: Snapshot's
@@ -684,10 +684,14 @@ func (rt *Router) serveLiveDeployLog(w http.ResponseWriter, r *http.Request, dep
 
 	traceTick := time.NewTicker(durationEnv(EnvTracePollInterval, time.Second))
 	defer traceTick.Stop()
+	ping := newLogPingTicker()
+	defer ping.Stop()
 	for {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-ping.C:
+			writeLogPing(w, flusher)
 		case <-masked.Idle():
 			masked.Flush()
 			flusher.Flush()
@@ -705,7 +709,7 @@ func (rt *Router) serveLiveDeployLog(w http.ResponseWriter, r *http.Request, dep
 				masked.Flush()
 				flusher.Flush()
 				rt.followTraceLog(r.Context(), w, flusher, deployID, true, sent)
-				<-r.Context().Done()
+				pingUntilDone(r.Context(), w, flusher)
 				return
 			}
 			masked.Write(sseLogEvent{Line: ev.Line, Stream: ev.Stream, At: eventAt(ev.At)})

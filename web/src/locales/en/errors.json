@@ -26,7 +26,8 @@
     "last1": "Last hour",
     "last24": "Last 24 hours",
     "last168": "Last 7 days",
-    "last720": "Last 30 days"
+    "last720": "Last 30 days",
+    "search": "Search titles"
   },
   "list": {
     "empty": "No errors in this window. Once your SDK reports one it shows up here.",
@@ -39,7 +40,8 @@
     "deploy": "Deploy {{id}}",
     "emptyTitle": "No errors",
     "emptyOff": "Error tracking is off for this app, so nothing is collected. Turn it on to get a DSN.",
-    "emptyAction": "Set up error tracking"
+    "emptyAction": "Set up error tracking",
+    "noMatch": "No issue title matches the search."
   },
   "level": {
     "fatal": "Fatal",

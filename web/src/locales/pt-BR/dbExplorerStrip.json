@@ -43,5 +43,11 @@
     "fingerprint": "Impressão digital",
     "empty": "Nenhuma instrução registrada ainda.",
     "error": "Não foi possível carregar a atividade."
+  },
+  "picker": {
+    "change": "Alterar"
+  },
+  "results": {
+    "tableLabel": "Resultados da consulta"
   }
 }

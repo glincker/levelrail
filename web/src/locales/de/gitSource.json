@@ -328,5 +328,10 @@
       "deploy_paths": "Deploy-Pfade",
       "paths_ignored": "Ignorierte Pfade"
     }
+  },
+  "connectFailed": {
+    "title": "App „{{name}}“ erstellt, aber das Repository wurde nicht verbunden",
+    "description": "Pushes werden erst nach dem Verbinden deployt. {{reason}}",
+    "action": "Repository verbinden"
   }
 }

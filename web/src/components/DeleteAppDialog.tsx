@@ -9,7 +9,9 @@ import { toast } from '@/components/ui/toast'
 import { useQuery } from '@tanstack/react-query'
 import { appDetailQueryOptions, useDeleteApp } from '../queries/apps'
 import { useBackupCoverage } from '../queries/backupCoverage'
+import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
+import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
 
 // One app's delete action, split out of the detail route the same way
 // DeleteDatabaseDialog is split out of routes/databases/$name.tsx. DELETE
@@ -37,6 +39,15 @@ export function DeleteAppDialog({
   const detail = useQuery({ ...appDetailQueryOptions(name), enabled: open })
   const coverage = useBackupCoverage()
   const volumes = detail.data?.volumes?.length ?? 0
+  const backup = useDeleteBackupGate(
+    name,
+    (detail.data?.volumes ?? []).map((v) => ({
+      kind: 'volume' as const,
+      app: name,
+      name: v.name,
+    })),
+    open,
+  )
   // Backups are kept by retention days unless the owner also deletes the data.
   const retention = deleteData ? 0 : (coverage.data?.defaults.retain_days ?? 0)
 
@@ -45,6 +56,7 @@ export function DeleteAppDialog({
     if (!next) {
       deleteApp.reset()
       setDeleteData(false)
+      backup.setWaived(false)
     }
   }
 
@@ -78,7 +90,9 @@ export function DeleteAppDialog({
         pendingLabel={t('deleteApp.deleting')}
         pending={deleteApp.isPending}
         error={deleteApp.isError ? deleteApp.error.message : null}
+        confirmDisabled={backup.blocked}
         onConfirm={() => {
+          if (backup.blocked) return
           deleteApp.mutate(
             { name, deleteData },
             {
@@ -110,6 +124,7 @@ export function DeleteAppDialog({
           checked={deleteData}
           onCheckedChange={setDeleteData}
         />
+        <DeleteBackupPanel gate={backup} />
       </ConfirmDialog>
     </>
   )

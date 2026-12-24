@@ -43,5 +43,11 @@
     "fingerprint": "Fingerprint",
     "empty": "No statements recorded yet.",
     "error": "Could not load the statement activity."
+  },
+  "picker": {
+    "change": "Change"
+  },
+  "results": {
+    "tableLabel": "Query results"
   }
 }

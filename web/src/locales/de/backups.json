@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Erneut versuchen",
+    "started": "Backup gestartet."
+  },
   "volumeRestoreNote": "Die App wird angehalten, während Dateien ersetzt werden, und danach wieder gestartet. Schlägt die Wiederherstellung fehl, werden die aktuellen Dateien zurückgespielt.",
   "health": {
     "title": "Backup-Zustand",
@@ -383,7 +387,14 @@
     "label": "Auch die Daten löschen",
     "databaseHint": "Entfernt das Daten-Volume zusammen mit der Datenbank. Ohne dies bleibt das Volume erhalten und wird auf der Seite Backups unter Verwaiste Daten aufgeführt.",
     "appHint": "Entfernt die Volumes der App zusammen mit der App. Ohne dies bleiben sie erhalten und werden auf der Seite Backups unter Verwaiste Daten aufgeführt.",
-    "warning": "Die Daten werden zerstört und lassen sich nicht wiederherstellen, sofern kein Backup existiert."
+    "warning": "Die Daten werden zerstört und lassen sich nicht wiederherstellen, sofern kein Backup existiert.",
+    "lastBackup": "Letztes erfolgreiches Backup: {{when}}",
+    "noBackup": "Noch kein erfolgreiches Backup.",
+    "backupNow": "Jetzt sichern",
+    "running": "Backup läuft. Löschen wird nach Abschluss freigegeben.",
+    "succeeded": "Backup abgeschlossen.",
+    "failed": "Backup fehlgeschlagen.",
+    "waive": "Ohne dieses Backup löschen"
   },
   "firstRun": {
     "title": "Backups einrichten",

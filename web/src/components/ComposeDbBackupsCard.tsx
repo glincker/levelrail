@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -51,6 +51,12 @@ import type {
 import { ComposeDbRestoreDialog } from './ComposeDbRestoreDialog'
 import { CronScheduleFields } from './CronScheduleFields'
 import { formatDateTime } from '@/lib/formatDate'
+
+const CreateBackupTargetDialog = lazy(() =>
+  import('./CreateBackupTargetDialog').then((m) => ({
+    default: m.CreateBackupTargetDialog,
+  })),
+)
 
 function toFieldValues(svc: ComposeDbService): ScheduleFormValues {
   return {
@@ -430,15 +436,18 @@ export function ComposeDbBackupsCard({ appName }: { appName: string }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {canWrite && targets.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('composeDb.noTargets')}{' '}
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>{t('composeDb.noTargets')}</span>
+            <Suspense fallback={null}>
+              <CreateBackupTargetDialog />
+            </Suspense>
             <Link
               to="/settings/backup-targets"
-              className="text-primary underline underline-offset-2"
+              className="text-xs underline underline-offset-2"
             >
               {t('composeDb.connectTarget')}
             </Link>
-          </p>
+          </div>
         ) : null}
         <ul className="divide-y divide-border">
           {list.map((svc) => (

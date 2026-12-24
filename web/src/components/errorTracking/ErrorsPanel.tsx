@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -15,17 +16,21 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { errorsPanelState } from '../../lib/appTabState'
+import {
+  DEFAULT_ERROR_STATUS,
+  DEFAULT_ERROR_WINDOW,
+  ERROR_STATUSES as STATUSES,
+  ERROR_WINDOWS as WINDOWS,
+  parseErrorsSearch,
+  type ErrorsSearch,
+} from '../../lib/errorsSearch'
 import { useErrorIssues, useErrorTracking } from '../../queries/errorTracking'
-import type { ErrorFilters } from '../../queries/errorTracking'
 import type { ErrorStatus } from '../../types/errorTracking'
 import { ErrorIssueDetail } from './ErrorIssueDetail'
 import { ErrorTrackingSetupCard } from './ErrorTrackingSetupCard'
 import { SourceMapList } from './SourceMapList'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
-
-const STATUSES = ['all', 'open', 'resolved', 'ignored'] as const
-const WINDOWS = ['1', '24', '168', '720'] as const
 
 type BadgeVariant = 'destructive' | 'warning' | 'info' | 'muted'
 
@@ -47,11 +52,27 @@ function whenNs(ns: number): string {
 }
 
 /** ErrorsPanel is the app's Errors section: setup, filters, issues, detail. */
-export function ErrorsPanel({ app }: { app: string }) {
+export function ErrorsPanel({
+  app,
+  search,
+  onSearch,
+}: {
+  app: string
+  search?: ErrorsSearch
+  onSearch?: (next: ErrorsSearch) => void
+}) {
   const { t } = useTranslation('errors')
-  const [status, setStatus] = useState<ErrorFilters['status']>('open')
-  const [windowHours, setWindowHours] = useState<string>('24')
-  const [selected, setSelected] = useState<string | null>(null)
+  const [local, setLocal] = useState<ErrorsSearch>({})
+  const view = search ?? local
+  const update = (patch: Partial<ErrorsSearch>) => {
+    const next = parseErrorsSearch({ ...view, ...patch })
+    if (onSearch) onSearch(next)
+    else setLocal(next)
+  }
+  const status = view.status ?? DEFAULT_ERROR_STATUS
+  const windowHours = view.window ?? DEFAULT_ERROR_WINDOW
+  const query = view.q ?? ''
+  const selected = view.issue ?? null
   const tracking = useErrorTracking(app)
   const list = useErrorIssues(app, {
     status,
@@ -63,8 +84,13 @@ export function ErrorsPanel({ app }: { app: string }) {
     trackingOn: tracking.data?.enabled ?? false,
     listLoading: list.isPending,
     issueCount: list.data?.length ?? 0,
-    filtersChanged: status !== 'open' || windowHours !== '24',
+    filtersChanged:
+      status !== DEFAULT_ERROR_STATUS || windowHours !== DEFAULT_ERROR_WINDOW,
   })
+  const needle = query.trim().toLowerCase()
+  const issues = (list.data ?? []).filter(
+    (i) => i.fingerprint === selected || i.title.toLowerCase().includes(needle),
+  )
 
   return (
     <div className="space-y-4">
@@ -82,9 +108,7 @@ export function ErrorsPanel({ app }: { app: string }) {
                   <Select
                     value={status}
                     onValueChange={(v) => {
-                      if (STATUSES.some((s) => s === v)) {
-                        setStatus(v as ErrorFilters['status'])
-                      }
+                      update({ status: STATUSES.find((s) => s === v) })
                     }}
                   >
                     <SelectTrigger className="w-44">
@@ -104,7 +128,7 @@ export function ErrorsPanel({ app }: { app: string }) {
                   <Select
                     value={windowHours}
                     onValueChange={(v) => {
-                      if (typeof v === 'string') setWindowHours(v)
+                      update({ window: WINDOWS.find((w) => w === v) })
                     }}
                   >
                     <SelectTrigger className="w-44">
@@ -118,6 +142,17 @@ export function ErrorsPanel({ app }: { app: string }) {
                       ))}
                     </SelectContent>
                   </Select>
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                  {t('filters.search')}
+                  <Input
+                    type="search"
+                    value={query}
+                    className="w-56"
+                    onChange={(e) => {
+                      update({ q: e.target.value })
+                    }}
+                  />
                 </label>
               </div>
             ) : null}
@@ -139,16 +174,24 @@ export function ErrorsPanel({ app }: { app: string }) {
                 description={t('list.empty')}
               />
             ) : null}
-            {list.data && list.data.length > 0 ? (
+            {list.data && list.data.length > 0 && issues.length === 0 ? (
+              <p className="text-sm text-muted-foreground" role="status">
+                {t('list.noMatch')}
+              </p>
+            ) : null}
+            {issues.length > 0 ? (
               <ul className="divide-y divide-border">
-                {list.data.map((issue) => (
+                {issues.map((issue) => (
                   <li key={issue.fingerprint}>
                     <button
                       type="button"
                       onClick={() => {
-                        setSelected((cur) =>
-                          cur === issue.fingerprint ? null : issue.fingerprint,
-                        )
+                        update({
+                          issue:
+                            selected === issue.fingerprint
+                              ? undefined
+                              : issue.fingerprint,
+                        })
                       }}
                       aria-expanded={selected === issue.fingerprint}
                       className={cn(

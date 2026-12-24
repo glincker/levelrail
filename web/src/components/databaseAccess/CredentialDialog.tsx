@@ -65,6 +65,7 @@ export function CredentialDialog({
       }}
       size="md"
       focusBody
+      keepOpenOnOutsidePress={credential !== null}
     >
       <div className="grid gap-4">
         {credential ? (

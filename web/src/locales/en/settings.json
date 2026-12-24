@@ -1379,6 +1379,17 @@
         "title": "Connect ACR",
         "body": "Uses your Azure connection. Enter the registry host, for example myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Update",
+      "title": "Update {{name}}",
+      "description": "Change the login details. Apps refer to it by name, so renaming it breaks those references.",
+      "password": "New password or token",
+      "passwordHint": "Leave empty to keep the stored one.",
+      "cancel": "Cancel",
+      "save": "Save and test",
+      "saving": "Saving...",
+      "saved": "Registry credential \"{{name}}\" updated."
     }
   },
   "backupCopies": {
@@ -1642,7 +1653,10 @@
       "pending": "Pending",
       "copyLink": "Copy link",
       "copied": "Invite link copied.",
-      "linkGone": "The link was only shown when the invite was created. Revoke and invite again.",
+      "linkGone": "The link was only shown when the invite was created. Use New link to get another.",
+      "newLink": "New link",
+      "newLinkFailed": "Could not create a new link for {{email}}: {{error}}",
+      "newLinkRevoked": "The old invite for {{email}} is revoked, but a new one could not be created: {{error}}",
       "revoke": "Revoke"
     }
   },
@@ -3834,6 +3848,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Load older",
+  "alertHistoryLoadingOlder": "Loading...",
   "githubConnect": {
     "confirm": {
       "title": "Connect {{account}}?",

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -56,6 +55,10 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	if cfg.knownImagesOnly {
 		registerRollbackWaitFlags(fs, &wait, &waitTimeoutStr)
 	}
+	if cfg.fromSource {
+		fs.BoolVar(&wait, "wait", false, "block until the deploy finishes; same exit codes as \"apps deploys wait\"")
+		fs.StringVar(&waitTimeoutStr, "timeout", "10m", "with --wait, give up after this long")
+	}
 	if cfg.knownImagesOnly {
 		fs.StringVar(&releaseID, "release", "", "roll back to this release id of the app, from \"releases list\" (needs release bindings enabled on the server)")
 	}
@@ -72,11 +75,6 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 	}
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, cfg.usage(prog)) }
 
-	if cfg.fromSource && hasWaitFlag(args) {
-		_, _ = fmt.Fprintf(stderr, "%s: %s has no --wait flag; it returns once the deploy is accepted. Deploy, then block on the result with \"%s apps deploys wait <name>\"\n", prog, cfg.cmdLabel, prog)
-		return exitUsage
-	}
-
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -89,6 +87,18 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+
+	var waiter *deployWaiter
+	if wait && cfg.fromSource {
+		if at != "" || diff {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--wait cannot be combined with --at or --diff"))
+		}
+		d, derr := parseOpTimeout(waitTimeoutStr)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		waiter = &deployWaiter{prog: prog, client: client, name: name, timeout: d, stdout: stdout, stderr: stderr, jsonOut: jsonOut, of: of, lookupEnv: lookupEnv}
+	}
 
 	if at != "" {
 		if diff || src.fromCache || src.commit != "" || (image != "") == src.latest {
@@ -111,13 +121,13 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if image != "" || src.latest || src.branch != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--from-cache takes only an optional --commit"))
 		}
-		return deployFromCache(prog, client, name, src.commit, extra, stdout, stderr, jsonOut, of)
+		return deployFromCache(prog, client, name, src.commit, extra, waiter, stdout, stderr, jsonOut, of)
 	}
 	if src.dockerfile != "" || src.dockerfileFile != "" {
 		if image != "" || src.commit != "" || src.latest || src.branch != "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--dockerfile and --dockerfile-file cannot be combined with --image, --commit, --latest or --branch"))
 		}
-		return deployFromInline(prog, client, name, src, stdin, stdout, stderr, jsonOut, of)
+		return deployFromInline(prog, client, name, src, waiter, stdin, stdout, stderr, jsonOut, of)
 	}
 	if len(src.contextFiles) > 0 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--context-file needs --dockerfile or --dockerfile-file"))
@@ -129,7 +139,7 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if cur, gerr := client.GetApp(ctx, name); gerr == nil {
 			printDeployPause(stderr, cur.DeployPause)
 		}
-		return deployFromSource(prog, client, name, src, stdout, stderr, jsonOut, of)
+		return deployFromSource(prog, client, name, src, waiter, stdout, stderr, jsonOut, of)
 	}
 	if image == "" && extra.pull {
 		current, err := client.GetApp(ctx, name)
@@ -190,19 +200,29 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 
 	if result.PendingApproval != nil {
 		approval := *result.PendingApproval
+		if wait {
+			_, _ = fmt.Fprintln(stderr, "not waiting: the deploy needs approval first")
+		}
 		return writeScheduledTaskResult(stdout, stderr, of, approval, func() {
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		})
 	}
 
 	updated := *result.AppResource
-	code := writeScheduledTaskResult(stdout, stderr, of, updated, func() {
+	render := writeScheduledTaskResult
+	if waiter != nil && !waiter.human() {
+		render = func(io.Writer, io.Writer, outputFlags, any, func()) int { return exitOK }
+	}
+	code := render(stdout, stderr, of, updated, func() {
 		_, _ = fmt.Fprintf(stderr, cfg.successFormat, updated.Name, updated.Image, prog, updated.Name)
 		printAppHuman(stdout, updated)
 		if priorImage != "" && priorImage != updated.Image {
 			_, _ = fmt.Fprint(stderr, undoHint(prog, "apps", "rollback", updated.Name, "--image", priorImage))
 		}
 	})
+	if waiter != nil && code == exitOK {
+		return waiter.waitNewer(priorAttempt)
+	}
 	if wait && code == exitOK {
 		return waitForAppRollout(client, name, priorAttempt, waitTimeout, "rollback", stdout, stderr, jsonOut)
 	}
@@ -226,15 +246,6 @@ func printDeployPause(w io.Writer, p *apiclient.DeployPause) {
 		line += fmt.Sprintf("; domain requests are held up to %ds", p.HoldSeconds)
 	}
 	_, _ = fmt.Fprintln(w, line)
-}
-
-func hasWaitFlag(args []string) bool {
-	for _, a := range args {
-		if a == "--wait" || a == "-wait" || strings.HasPrefix(a, "--wait=") {
-			return true
-		}
-	}
-	return false
 }
 
 // missingDeployImageError says what the deploy lacks and the exact next command, using the app's saved config when it can be read.
@@ -272,8 +283,9 @@ func appsDeployUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps deploy <name> --image IMAGE [flags]
 
-Points an existing app's desired image at IMAGE and returns immediately;
-the next reconcile converges the running container to it. Redeploying an
+Points an existing app's desired image at IMAGE and returns once accepted
+(--wait blocks until it finishes); the next reconcile converges the running
+container to it. Redeploying an
 older, already-known image tag with this same command is what a
 rollback is (there is no separate rollback endpoint); "%[1]s apps
 rollback <name> --image <older-tag>" does exactly this, framed for that
@@ -304,6 +316,8 @@ Flags:
                              Use with --image, or with --latest --branch NAME (see "apps schedule list")
   --override-freeze          deploy even though a deploy freeze window is active (a named freeze needs root)
   --override-reason string   required with --override-freeze, recorded on the deploy
+  --wait                     block until the deploy finishes; exit %[5]d failed, %[6]d timeout (not with --at or --diff)
+  --timeout string           with --wait, give up after this long (default 10m)
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
@@ -312,5 +326,5 @@ Flags:
   --output string          output format: json, ndjson, yaml, table, wide, text or name (default table; --json is shorthand for --output json)
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
-`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+`, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL, exitDeployNotHealthy, exitDeployTimeout)
 }

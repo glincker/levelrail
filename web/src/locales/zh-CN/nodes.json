@@ -406,7 +406,11 @@
     "description": "这只会从注册表中移除该节点。它不会排空该节点，也不会停止其 agent。如果 agent 仍在运行，它会保持连接，其工作负载也会继续运行。",
     "confirm": "删除节点",
     "deleting": "删除中...",
-    "deleted": "节点“{{name}}”已删除。"
+    "deleted": "节点“{{name}}”已删除。",
+    "blockedTitle": "\"{{name}}\" 上仍有工作负载在运行",
+    "blockedDescription": "请先排空服务器。以下应用和数据库部署在其上。",
+    "blockedList": "此服务器上的工作负载",
+    "drainFirst": "先排空"
   },
   "sshVerify": {
     "verifyButton": "验证服务器",

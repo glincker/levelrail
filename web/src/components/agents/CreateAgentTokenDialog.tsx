@@ -59,6 +59,7 @@ export function CreateAgentTokenDialog() {
       open={open}
       onOpenChange={handleOpenChange}
       size="sm"
+      keepOpenOnOutsidePress={created !== null}
       trigger={
         <DialogTrigger render={<Button />}>Create agent token</DialogTrigger>
       }

@@ -65,7 +65,26 @@
       "wiping": "Wiping...",
       "wiped": "{{name}} was wiped",
       "stepUp": "Confirm your password to wipe this volume.",
-      "noLimit": "Local volumes have no size limit. For more room, check the node's free disk (growth-check) or move the data to a bigger disk."
+      "noLimit": "Local volumes have no size limit. For more room, check the node's free disk (growth-check) or move the data to a bigger disk.",
+      "download": "Download",
+      "upload": "Upload data"
+    },
+    "import": {
+      "title": "Upload data into {{name}}",
+      "description": "Takes a tar.gz archive, such as one downloaded from here.",
+      "stopFirst": "{{app}} is running. Stop it before uploading.",
+      "stop": "Stop app",
+      "stopping": "Stopping...",
+      "file": "Archive (tar.gz)",
+      "overwrite": "Replace files already in the volume",
+      "overwriteHint": "Needs the volumes.import_overwrite setting. Leave off to fill an empty volume.",
+      "progress": "Upload progress",
+      "network": "The upload did not reach the server. Check the connection and try again.",
+      "done": "Upload finished. Items restored: {{entries}}.",
+      "start": "Start app",
+      "close": "Close",
+      "submit": "Upload",
+      "uploading": "Uploading..."
     }
   }
 }

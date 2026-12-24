@@ -13,7 +13,7 @@ import { isDockerHubHost } from '../../lib/dockerHubHost'
 import {
   useDockerHubStatus,
   useRefreshDockerHubLimits,
-  useReplaceDockerHubToken,
+  useUpdateRegistryCredential,
   useRetestDockerHub,
 } from '../../queries/registryCredentials'
 import type { RegistryCredential } from '../../types/registryCredential'
@@ -135,7 +135,7 @@ function ReplaceTokenForm({
 }) {
   const { t } = useTranslation('dockerHubConnection')
   const [token, setToken] = useState('')
-  const replace = useReplaceDockerHubToken()
+  const replace = useUpdateRegistryCredential()
   const inputId = `dockerhub-token-${credential.id}`
 
   return (

@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Tentar novamente",
+    "started": "Backup iniciado."
+  },
   "volumeRestoreNote": "O app é parado enquanto os arquivos são substituídos e depois iniciado novamente. Se a restauração falhar, os arquivos atuais são recolocados.",
   "health": {
     "title": "Saúde dos backups",
@@ -391,7 +395,14 @@
     "label": "Excluir também os dados",
     "databaseHint": "Remove o volume de dados junto com o banco de dados. Sem isso, o volume é mantido e listado em Dados órfãos na página Backups.",
     "appHint": "Remove os volumes do app junto com o app. Sem isso, eles são mantidos e listados em Dados órfãos na página Backups.",
-    "warning": "Os dados são destruídos e não podem ser recuperados, a menos que exista um backup."
+    "warning": "Os dados são destruídos e não podem ser recuperados, a menos que exista um backup.",
+    "lastBackup": "Último backup bem-sucedido: {{when}}",
+    "noBackup": "Ainda não há backup bem-sucedido.",
+    "backupNow": "Fazer backup agora",
+    "running": "Fazendo backup. A exclusão é liberada quando terminar.",
+    "succeeded": "Backup concluído.",
+    "failed": "O backup falhou.",
+    "waive": "Excluir sem este backup"
   },
   "firstRun": {
     "title": "Configurar backups",

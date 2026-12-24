@@ -21,6 +21,7 @@ import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { InfoTip, RelativeTime } from './kit'
 import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
@@ -41,6 +42,7 @@ import { ApiError } from '../lib/apiError'
 import type { AppDetail } from '../types/appDetail'
 import type {
   PreviewDatabaseIsolation,
+  PreviewEnvironment,
   PreviewEnvironmentStatus,
   PreviewEphemeralDatabase,
 } from '../types/previewEnvironment'
@@ -236,6 +238,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
   const sweep = useSweepStalePreviewEnvironments()
   const previews = usePreviewEnvironments(app.name)
   const toUrl = useDomainUrl()
+  const { t } = useTranslation('previews')
 
   const connected = !!gitSource.data
   const enabled = gitSource.data?.preview_enabled ?? false
@@ -286,13 +289,13 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
     teardown.mutate(prNumber, {
       onSuccess: () => {
         toast.add({
-          title: `Preview for PR #${prNumber} torn down.`,
+          title: t('teardown.success', { number: prNumber }),
           type: 'success',
         })
       },
       onError: (error: ApiError) => {
         toast.add({
-          title: 'Could not tear down preview.',
+          title: t('teardown.error'),
           description: error.message,
           type: 'error',
         })
@@ -304,18 +307,35 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
     sweep.mutate(undefined, {
       onSuccess: (result) => {
         toast.add({
-          title: `Swept ${result.swept} stale preview environment(s) across all apps.`,
+          title: t('sweep.success', { count: result.swept }),
           type: 'success',
         })
       },
       onError: (error: ApiError) => {
         toast.add({
-          title: 'Could not sweep stale previews.',
+          title: t('sweep.error'),
           description: error.message,
           type: 'error',
         })
       },
     })
+  }
+
+  function teardownConsequences(
+    preview: PreviewEnvironment,
+  ): [string, ...string[]] {
+    const databases = (preview.ephemeral_databases ?? []).map(
+      (d) => d.database_name,
+    )
+    return [
+      t('teardown.removes', {
+        number: preview.pr_number,
+        branch: preview.branch,
+      }),
+      databases.length > 0
+        ? t('teardown.databases', { names: databases.join(', ') })
+        : t('teardown.noDatabases'),
+    ]
   }
 
   return (
@@ -327,17 +347,28 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
             Preview environments
           </CardTitle>
           {hasStale ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={sweep.isPending}
-              onClick={sweepStale}
-              title="Tears down every stale preview across all apps, not just this one."
-            >
-              <BroomGlassIcon size="1.4em" />
-              Sweep stale previews
-            </Button>
+            <ConfirmAction
+              trigger={(open) => (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={sweep.isPending}
+                  onClick={open}
+                >
+                  <BroomGlassIcon size="1.4em" />
+                  {t('sweep.button')}
+                </Button>
+              )}
+              title={t('sweep.title')}
+              consequences={[t('sweep.allApps'), t('sweep.databases')]}
+              confirmLabel={t('sweep.confirm')}
+              pending={sweep.isPending}
+              onConfirm={(close) => {
+                sweepStale()
+                close()
+              }}
+            />
           ) : null}
         </div>
       </CardHeader>
@@ -506,18 +537,30 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         stopped={preview.stopped === true}
                       />
                     ) : null}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={teardown.isPending}
-                      onClick={() => {
+                    <ConfirmAction
+                      trigger={(open) => (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={teardown.isPending}
+                          onClick={open}
+                        >
+                          <TrashGlassIcon size="1.4em" />
+                          {t('teardown.button')}
+                        </Button>
+                      )}
+                      title={t('teardown.title', {
+                        number: preview.pr_number,
+                      })}
+                      consequences={teardownConsequences(preview)}
+                      confirmLabel={t('teardown.button')}
+                      pending={teardown.isPending}
+                      onConfirm={(close) => {
                         tearDown(preview.pr_number)
+                        close()
                       }}
-                    >
-                      <TrashGlassIcon size="1.4em" />
-                      Tear down
-                    </Button>
+                    />
                   </div>
                   <PreviewPrEnvEditor
                     appName={app.name}

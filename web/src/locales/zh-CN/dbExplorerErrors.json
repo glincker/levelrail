@@ -5,5 +5,17 @@
   },
   "retry": "重试",
   "logs": "打开日志",
-  "overview": "打开概览"
+  "overview": "打开概览",
+  "clearFilters": "清除筛选和排序",
+  "deleteSaved": {
+    "title": "删除已保存的语句 {{name}}？",
+    "body": "已保存的语句将被删除且无法恢复。",
+    "watch": "它的监视也会一并删除，相关告警随之停止。",
+    "confirm": "删除语句"
+  },
+  "clearHistory": {
+    "title": "清除查询历史？",
+    "body": "此数据库的所有近期语句都会被删除。",
+    "confirm": "清除历史"
+  }
 }

@@ -16,6 +16,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast, toastAction } from '@/components/ui/toast'
 import { DisconnectConnectionDialog } from './ConnectionCard'
+import { QuickDatabaseButton } from './QuickDatabaseButton'
 import { useSetAppDatabase, useClearAppDatabase } from '../queries/apps'
 import { useDatabases } from '../queries/databases'
 import { expectedEnvVar } from '../lib/databaseCatalog'
@@ -303,6 +304,7 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                 </FieldDescription>
               </Field>
             )}
+            <QuickDatabaseButton app={app} link="attachment" />
           </div>
         )}
       </CardContent>

@@ -167,7 +167,6 @@ func domainsUsage(prog string) string {
   %[1]s domains tuning <verb> [flags]           proxy tuning presets: compression, streaming, websocket, timeouts
   %[1]s domains maintenance <verb> [flags]      take one of an app's domains in or out of maintenance mode
   %[1]s domains reach show|set <domain> [mode]  how visitors reach a domain: direct, tunnel or dns01
-  %[1]s domains reach check|forwarding          outside port check, router forwarding values
   %[1]s domains redirect <verb> [flags]         point one of an app's domains at a target URL
   %[1]s domains tls-cert <verb> [flags]         upload or clear a domain's own (BYO) TLS certificate
   %[1]s domains check <app> <domain> [flags]    run a real DNS lookup and report whether the domain reaches this control plane

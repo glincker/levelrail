@@ -1395,6 +1395,17 @@
         "title": "Conectar ACR",
         "body": "Usa sua conexão com o Azure. Informe o host do registry, por exemplo myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Atualizar",
+      "title": "Atualizar {{name}}",
+      "description": "Altere os dados de acesso. Os apps usam o nome como referência, então renomear quebra essas referências.",
+      "password": "Nova senha ou token",
+      "passwordHint": "Deixe vazio para manter o valor salvo.",
+      "cancel": "Cancelar",
+      "save": "Salvar e testar",
+      "saving": "Salvando...",
+      "saved": "Credencial de registro \"{{name}}\" atualizada."
     }
   },
   "backupCopies": {
@@ -1670,7 +1681,10 @@
       "pending": "Pendente",
       "copyLink": "Copiar link",
       "copied": "Link do convite copiado.",
-      "linkGone": "O link só foi exibido na criação. Revogue e convide novamente.",
+      "linkGone": "O link só foi exibido na criação. Use Novo link para obter outro.",
+      "newLink": "Novo link",
+      "newLinkFailed": "Não foi possível criar um novo link para {{email}}: {{error}}",
+      "newLinkRevoked": "O convite anterior de {{email}} foi revogado, mas não foi possível criar um novo: {{error}}",
       "revoke": "Revogar"
     }
   },
@@ -3879,6 +3893,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Carregar anteriores",
+  "alertHistoryLoadingOlder": "Carregando...",
   "githubConnect": {
     "confirm": {
       "title": "Conectar {{account}}?",

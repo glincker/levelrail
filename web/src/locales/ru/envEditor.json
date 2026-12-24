@@ -33,7 +33,9 @@
     "vaultKey": "Поле",
     "hidesIn": "Скроется через {{seconds}} с",
     "replacePlaceholder": "Новое значение",
-    "valuePlaceholder": "Значение"
+    "valuePlaceholder": "Значение",
+    "retype": "Введите значение еще раз",
+    "retypeBlocked": "Перед проверкой введите значение еще раз или удалите переменную: {{keys}}."
   },
   "sensitive": {
     "badge": "Чувствительное",

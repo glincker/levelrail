@@ -1,7 +1,7 @@
 // Query keys, fetchers and hooks for silences, maintenance windows and
 // alert history (internal/api/alert_noise.go).
 
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useInvalidatingMutation } from '../lib/useInvalidatingMutation'
 import { alertRuleKeys } from './alerts'
@@ -148,24 +148,53 @@ export function useDeleteMaintenanceWindow() {
   })
 }
 
-export function useAlertHistory(filter: AlertHistoryFilter) {
+const HISTORY_PAGE_SIZE = 50
+
+function useAlertHistoryRequest(filter: AlertHistoryFilter) {
   useEnvironmentScope()
   const scope = filter.scoped ? currentScope() : undefined
-  const params = new URLSearchParams()
-  if (scope) withScope(params, scope)
-  if (filter.outcome) params.set('outcome', filter.outcome)
-  if (filter.event) params.set('event', filter.event)
-  params.set('limit', String(filter.limit ?? 50))
+  const limit = filter.limit ?? HISTORY_PAGE_SIZE
   const path = filter.app
     ? `/api/v1/apps/${encodeURIComponent(filter.app)}/alert-history`
     : '/api/v1/alert-history'
-  return useQuery({
+  // before is exclusive: only entries strictly older than it come back.
+  const fetchPage = (before?: string) => {
+    const params = new URLSearchParams()
+    if (scope) withScope(params, scope)
+    if (filter.outcome) params.set('outcome', filter.outcome)
+    if (filter.event) params.set('event', filter.event)
+    params.set('limit', String(limit))
+    if (before) params.set('before', before)
+    return request<AlertHistoryEntry[]>(
+      `${path}?${params.toString()}`,
+      'list alert history',
+    )
+  }
+  return {
     queryKey: alertNoiseKeys.history({ ...filter, scope }),
-    queryFn: () =>
-      request<AlertHistoryEntry[]>(
-        `${path}?${params.toString()}`,
-        'list alert history',
-      ),
+    limit,
+    fetchPage,
+  }
+}
+
+export function useAlertHistory(filter: AlertHistoryFilter) {
+  const { queryKey, fetchPage } = useAlertHistoryRequest(filter)
+  return useQuery({
+    queryKey,
+    queryFn: () => fetchPage(),
+    refetchInterval: pollMs('steady'),
+  })
+}
+
+// Every loaded page refetches together, so polling leaves no gap between pages.
+export function useAlertHistoryPages(filter: AlertHistoryFilter) {
+  const { queryKey, limit, fetchPage } = useAlertHistoryRequest(filter)
+  return useInfiniteQuery({
+    queryKey: [...queryKey, 'pages'],
+    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) =>
+      last.length < limit ? undefined : last[last.length - 1]?.at,
     refetchInterval: pollMs('steady'),
   })
 }

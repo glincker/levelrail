@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PromoteSbomLink } from './PromoteSbomLink'
 import { RocketGlassIcon } from '@thesvg/ui-react'
@@ -27,12 +28,47 @@ import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'
 
+// Result rows that need the operator come first.
+const RESULT_ORDER = [
+  'failed',
+  'blocked',
+  'unmatched',
+  'pending_approval',
+  'promoted',
+  'unchanged',
+]
+
+function resultRank(status: string): number {
+  const at = RESULT_ORDER.indexOf(status)
+  return at === -1 ? RESULT_ORDER.length : at
+}
+
 // Warnings are env contract key names only, never values.
-export function PromoteAllRow({ plan: a }: { plan: PromoteAppPlan }) {
+export function PromoteAllRow({
+  plan: a,
+  linkTarget,
+  onNavigate,
+}: {
+  plan: PromoteAppPlan
+  /** Links the app name to the target app's deploys (results only). */
+  linkTarget?: boolean
+  onNavigate?: () => void
+}) {
   const { t } = useTranslation('deploys')
   return (
     <li className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-xs">{a.source_app}</span>
+      {linkTarget && a.target_app ? (
+        <Link
+          to="/apps/$name/deploys"
+          params={{ name: a.target_app }}
+          onClick={onNavigate}
+          className="font-mono text-xs underline underline-offset-4"
+        >
+          {a.target_app}
+        </Link>
+      ) : (
+        <span className="font-mono text-xs">{a.source_app}</span>
+      )}
       <Badge variant="outline">{a.status}</Badge>
       <span className="truncate font-mono text-xs text-muted-foreground">
         {a.from_image || '(none)'} to {a.to_image || '(none)'}
@@ -143,6 +179,20 @@ export function PromoteAllDialog({
         {result ? (
           <div role="status" className="space-y-2 text-sm">
             <p>{t('promoteAll.done', { count: result.promoted })}</p>
+            <ul className="max-h-60 space-y-1 overflow-auto">
+              {[...result.apps]
+                .sort((a, b) => resultRank(a.status) - resultRank(b.status))
+                .map((a) => (
+                  <PromoteAllRow
+                    key={`${a.source_app}-${a.target_app}`}
+                    plan={a}
+                    linkTarget
+                    onNavigate={() => {
+                      handleOpenChange(false)
+                    }}
+                  />
+                ))}
+            </ul>
             {result.pending > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="warning">

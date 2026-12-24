@@ -410,7 +410,11 @@
     "description": "Esto quita el nodo solo del registro. No lo drena ni detiene su agente: si el agente sigue en ejecución, permanece conectado y sus cargas siguen funcionando.",
     "confirm": "Eliminar nodo",
     "deleting": "Eliminando...",
-    "deleted": "Nodo \"{{name}}\" eliminado."
+    "deleted": "Nodo \"{{name}}\" eliminado.",
+    "blockedTitle": "\"{{name}}\" todavía ejecuta cargas",
+    "blockedDescription": "Vacía primero el servidor. Estas aplicaciones y bases de datos están en él.",
+    "blockedList": "Cargas en este servidor",
+    "drainFirst": "Vaciar primero"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",

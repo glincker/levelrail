@@ -309,7 +309,14 @@
     "accessDetails": "访问详情",
     "toastDeployed": "“{{name}}”已部署",
     "toastRunning_other": "现已运行 {{count}} 个服务。",
-    "services_other": "{{count}} 个服务正在启动"
+    "services_other": "{{count}} 个服务正在启动",
+    "progress": {
+      "starting": "正在启动: {{total}} 个服务中 {{ready}} 个已就绪",
+      "ready": "已就绪: 所有服务正在运行",
+      "failed": "{{service}} 启动失败",
+      "failedReason": "{{service}} 启动失败: {{reason}}",
+      "logs": "查看日志"
+    }
   },
   "access": {
     "title": "访问详情",

@@ -1,0 +1,28 @@
+{
+  "title": "Neue Datenbank",
+  "subtitle": "Wird neben {{app}} erstellt und damit verbunden.",
+  "engine": "Engine",
+  "name": "Datenbankname",
+  "submit": "Erstellen und verbinden",
+  "creating": "Wird erstellt...",
+  "connecting": "Wird verbunden...",
+  "connectAgain": "Erneut verbinden",
+  "cancel": "Abbrechen",
+  "done": "Fertig",
+  "linkFailed": "Die Datenbank existiert, konnte aber nicht verbunden werden: {{error}}",
+  "provisioning": "{{name}} ist als {{envVar}} verbunden. Warten auf den Start...",
+  "ready": "{{name}} läuft und ist als {{envVar}} verbunden.",
+  "problem": {
+    "required": "Geben Sie einen Namen ein.",
+    "reserved": "Dieser Name ist von der Engine reserviert.",
+    "taken": "Eine Datenbank mit diesem Namen existiert bereits."
+  },
+  "section": "Datenbank",
+  "add": "Datenbank hinzufügen",
+  "afterCreate": {
+    "createFailed": "{{app}} wurde erstellt, die Datenbank jedoch nicht: {{error}}",
+    "linkFailed": "{{app}} wurde erstellt, aber {{name}} konnte nicht verbunden werden: {{error}}",
+    "retry": "Die App bleibt bestehen. Versuchen Sie es im Tab Integrationen erneut.",
+    "open": "Integrationen öffnen"
+  }
+}

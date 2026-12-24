@@ -73,6 +73,7 @@ export function LiveDatabaseLogViewer({
       ) : null}
 
       <LogTerminal
+        resourceName={databaseName}
         lines={lines}
         isPaused={isPaused}
         pause={pause}

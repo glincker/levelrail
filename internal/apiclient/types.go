@@ -654,12 +654,12 @@ type LogEntryResource struct {
 
 // LogStreamEntry mirrors internal/api's sseLogEvent
 // (internal/api/deploy_attempts.go), the exact JSON payload
-// GET /api/v1/apps/{name}/logs/stream sends on each SSE "data:" line: no
-// timestamp, unlike LogEntryResource's historical shape, since a live
-// tail has no persisted-store round trip to attach one from.
+// GET /api/v1/apps/{name}/logs/stream sends on each SSE "data:" line. At is
+// RFC3339Nano, empty for synthesized lines and older servers.
 type LogStreamEntry struct {
 	Line   string `json:"line"`
 	Stream string `json:"stream"`
+	At     string `json:"at,omitempty"`
 }
 
 // logsResponse mirrors internal/api's logsResponse (internal/api/logs.go).
@@ -1390,6 +1390,7 @@ type CloneAppRequest struct {
 	Domains       string `json:"domains,omitempty"`
 	DomainSuffix  string `json:"domain_suffix,omitempty"`
 	EnvironmentID string `json:"environment_id,omitempty"`
+	CopyData      bool   `json:"copy_data,omitempty"`
 }
 
 // ImageResource mirrors internal/api's imageResource
@@ -2046,6 +2047,8 @@ type DatabaseResource struct {
 	PoolerEnabled bool `json:"pooler_enabled,omitempty"`
 	// Sleeping is response-only: suspended by database sleep.
 	Sleeping bool `json:"sleeping,omitempty"`
+	// Status is the list response's rollup; other database routes omit it.
+	Status *AppStatusSummary `json:"status,omitempty"`
 }
 
 // DatabaseEngineResource mirrors internal/api's databaseEngineResource

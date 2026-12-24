@@ -494,6 +494,7 @@ type ClonePreview struct {
 	WillCopy    []string `json:"will_copy"`
 	WillNotCopy []string `json:"will_not_copy"`
 	SecretNames []string `json:"secret_names"`
+	DataVolumes []string `json:"data_volumes"`
 	Domains     []string `json:"source_domains"`
 }
 
@@ -4678,6 +4679,15 @@ func (c *Client) QueryNodeMetrics(ctx context.Context, id, metric string, from, 
 // StreamDeployLog below.
 func (c *Client) StreamLogs(ctx context.Context, name string, onEntry func(LogStreamEntry) error) error {
 	return c.streamLogEvents(ctx, "/api/v1/apps/"+PathEscape(name)+"/logs/stream", onEntry)
+}
+
+// StreamLogsTail is StreamLogs with a backfill of at most tail lines; 0 keeps the server default.
+func (c *Client) StreamLogsTail(ctx context.Context, name string, tail int, onEntry func(LogStreamEntry) error) error {
+	path := "/api/v1/apps/" + PathEscape(name) + "/logs/stream"
+	if tail > 0 {
+		path += "?tail=" + strconv.Itoa(tail)
+	}
+	return c.streamLogEvents(ctx, path, onEntry)
 }
 
 // StreamDatabaseLogs calls GET /api/v1/databases/{name}/logs/stream

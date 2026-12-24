@@ -7,6 +7,8 @@ import { useBrand } from '../../hooks/useBrand'
 import { cliCommand } from '../../lib/cliCommand'
 import { useCreateToken } from '../../queries/tokens'
 import { CliCommandBox } from './CliCommandBox'
+import { ZipAppPublisher } from '../dropdeploy/ZipAppPublisher'
+import type { PublishDroppedSiteResult } from '../../queries/dropDeploy'
 
 const TOKEN_DAYS = 30
 const ENV_API_TOKEN = 'APP_API_TOKEN'
@@ -15,7 +17,11 @@ const ENV_API_TOKEN = 'APP_API_TOKEN'
  * Deploy a local directory with the CLI. One click mints a short-lived
  * token and shows the ready commands once; the plaintext lives only in state.
  */
-export function DeployFromComputer() {
+export function DeployFromComputer({
+  onPublished,
+}: {
+  onPublished?: (appName: string, result: PublishDroppedSiteResult) => void
+}) {
   const { t } = useTranslation('newApp')
   const brand = useBrand()
   const create = useCreateToken()
@@ -44,6 +50,10 @@ export function DeployFromComputer() {
         {t('upload.title')}
       </h3>
       <p className="text-sm text-muted-foreground">{t('upload.description')}</p>
+      <ZipAppPublisher onPublished={onPublished} />
+      <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+        {t('zipApp.orCli')}
+      </p>
       {token ? (
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">

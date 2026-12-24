@@ -55,5 +55,18 @@ export function findFirstErrorIndex(lines: LogLine[]): number {
 }
 
 export function logLinesToText(lines: LogLine[]): string {
-  return lines.map((l) => stripAnsiCodes(l.line)).join('\n')
+  return lines
+    .map((l) => {
+      const text = stripAnsiCodes(l.line)
+      return l.at === undefined
+        ? text
+        : `${new Date(l.at).toISOString()} ${text}`
+    })
+    .join('\n')
+}
+
+export function logFileName(now: Date, resourceName?: string): string {
+  const name = resourceName?.replace(/[^A-Za-z0-9._-]+/g, '-')
+  const stamp = now.toISOString().replace(/[:.]/g, '-')
+  return `${name ? `${name}-` : ''}logs-${stamp}.txt`
 }

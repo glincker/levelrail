@@ -328,5 +328,10 @@
       "deploy_paths": "Deploy paths",
       "paths_ignored": "Ignored paths"
     }
+  },
+  "connectFailed": {
+    "title": "App \"{{name}}\" created, but the repository was not connected",
+    "description": "Pushes will not deploy until you connect it. {{reason}}",
+    "action": "Connect repository"
   }
 }

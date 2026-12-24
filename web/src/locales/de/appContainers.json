@@ -113,5 +113,7 @@
     "logs": "Logs",
     "loading": "Logs werden geladen",
     "empty": "Für diesen Container ist keine Logausgabe gespeichert."
-  }
+  },
+  "logs": "Logs",
+  "logsFor": "Logs von {{container}}"
 }

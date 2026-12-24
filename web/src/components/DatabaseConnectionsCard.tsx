@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DatabaseGlassIcon,
   PlugGlassIcon,
@@ -20,6 +21,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { DisconnectConnectionDialog } from './ConnectionCard'
+import { QuickDatabaseButton } from './QuickDatabaseButton'
 import {
   useAppConnections,
   useConnectableDatabases,
@@ -138,6 +140,7 @@ function ConnectionRow({
 }
 
 export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
+  const { t } = useTranslation('common')
   const [selectedDatabase, setSelectedDatabase] = useState('')
   const [field, setField] = useState('url')
   const [envVar, setEnvVar] = useState('')
@@ -232,8 +235,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
         <div className="space-y-3 border-t border-border pt-4">
           {candidates.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No managed databases yet. Create one from the Databases page
-              first.
+              {t('databaseAttachment.noDatabases')}
             </p>
           ) : (
             <Field>
@@ -340,6 +342,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
               </FieldDescription>
             </Field>
           )}
+          <QuickDatabaseButton app={app} link="connection" />
         </div>
       </CardContent>
     </Card>

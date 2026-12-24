@@ -114,7 +114,9 @@
     "submit": "Unirse al equipo",
     "joined": "Te uniste al equipo",
     "invalid": "Esta invitación no es válida, expiró, fue revocada o ya se usó. Pide una nueva al administrador del equipo.",
-    "missing": "Este enlace no tiene token de invitación."
+    "missing": "Este enlace no tiene token de invitación.",
+    "haveAccount": "Ya tengo una cuenta",
+    "emailHint": "Una invitación enviada a una dirección de correo siempre usa esa dirección."
   },
   "quota": {
     "title": "Cuotas",

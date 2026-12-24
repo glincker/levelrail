@@ -424,7 +424,12 @@
     "portFromImage": "镜像声明的端口是 {{ports}}。",
     "portNotExposed": "镜像声明的端口是 {{ports}}，而不是 {{port}}。请确认应用监听的是 {{port}}。",
     "registryAdd": "添加镜像仓库登录",
-    "registryAttached": "拉取此镜像时将使用登录 {{name}}。此检查以匿名方式读取，因此警告可能仍然存在。"
+    "registryAttached": "拉取此镜像时将使用登录 {{name}}。此检查以匿名方式读取，因此警告可能仍然存在。",
+    "nameFormat": "请使用小写字母、数字和连字符，并以字母开头。",
+    "nameTooLong": "最多 63 个字符。",
+    "namePreviewSuffix": "以 -pr-<number> 结尾的名称保留给拉取请求预览。",
+    "nameCanarySuffix": "以 --canary 结尾的名称保留给金丝雀发布。",
+    "nameUse": "使用 {{name}}"
   },
   "upload": {
     "title": "从你的电脑部署",
@@ -440,6 +445,23 @@
     "hideToken": "我已复制，隐藏",
     "createFailed": "无法创建令牌：{{reason}}",
     "openTokens": "在“设置”中创建"
+  },
+  "zipApp": {
+    "cardTitle": "用新的 zip 重新构建",
+    "cardDescription": "上传源代码的新 .zip 文件以构建并部署。",
+    "file": "源代码 .zip",
+    "name": "应用名称",
+    "port": "端口",
+    "build": "构建方式",
+    "auto": "自动检测",
+    "dockerfile": "Dockerfile",
+    "create": "创建并构建",
+    "rebuild": "上传并重新构建",
+    "hint": "zip 中的所有内容都会上传，请勿包含密钥和依赖目录。",
+    "notZip": "请选择 .zip 文件。",
+    "tooLarge": "此 zip 超出上传限制。请删除不需要的大文件，或请管理员提高限制。",
+    "done": "已收到上传并开始构建。请在部署历史中查看结果。",
+    "orCli": "或在项目文件夹中使用 CLI。"
   },
   "drop": {
     "cardTitle": "通过拖放文件夹发布",
@@ -652,7 +674,7 @@
     },
     "computer": {
       "title": "从你的电脑",
-      "hint": "使用 CLI 部署文件夹。"
+      "hint": "上传 zip 或使用 CLI。"
     }
   },
   "deployButton": {

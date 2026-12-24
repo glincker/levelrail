@@ -164,14 +164,6 @@ func TestRun_AppsDeploy_NoImageExplainsNextCommand(t *testing.T) {
 	}
 }
 
-func TestRun_AppsDeploy_WaitFlagPointsToDeploysWait(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	code := run("levelrail-cli-test", []string{"apps", "deploy", "web", "--wait"}, &stdout, &stderr, envMap())
-	if code != exitUsage || !strings.Contains(stderr.String(), "apps deploys wait") {
-		t.Fatalf("code = %d stderr = %q", code, stderr.String())
-	}
-}
-
 func TestRun_AppsCreate_ImageDoesNotClaimStopped(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

@@ -309,7 +309,14 @@
     "accessDetails": "アクセスの詳細",
     "toastDeployed": "「{{name}}」をデプロイしました",
     "toastRunning_other": "{{count}}個のサービスが実行中です。",
-    "services_other": "{{count}}個のサービスを起動中"
+    "services_other": "{{count}}個のサービスを起動中",
+    "progress": {
+      "starting": "起動中: {{total}} 個中 {{ready}} 個のサービスが準備完了",
+      "ready": "準備完了: すべてのサービスが実行中です",
+      "failed": "{{service}} の起動に失敗しました",
+      "failedReason": "{{service}} の起動に失敗しました: {{reason}}",
+      "logs": "ログを表示"
+    }
   },
   "access": {
     "title": "アクセスの詳細",

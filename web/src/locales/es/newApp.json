@@ -432,7 +432,12 @@
     "portFromImage": "La imagen declara el puerto {{ports}}.",
     "portNotExposed": "La imagen declara el puerto {{ports}}, no el {{port}}. Comprueba que tu app escucha en {{port}}.",
     "registryAdd": "Añadir acceso al registro",
-    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir."
+    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir.",
+    "nameFormat": "Usa letras minúsculas, dígitos y guiones, empezando por una letra.",
+    "nameTooLong": "Usa 63 caracteres como máximo.",
+    "namePreviewSuffix": "Los nombres terminados en -pr-<number> están reservados para las vistas previas de pull requests.",
+    "nameCanarySuffix": "Los nombres terminados en --canary están reservados para las versiones canary.",
+    "nameUse": "Usar {{name}}"
   },
   "upload": {
     "title": "Desplegar desde tu computadora",
@@ -448,6 +453,23 @@
     "hideToken": "Ya los copié, ocultar",
     "createFailed": "No se pudo crear un token: {{reason}}",
     "openTokens": "Crea uno en Ajustes"
+  },
+  "zipApp": {
+    "cardTitle": "Recompilar desde un zip nuevo",
+    "cardDescription": "Sube un nuevo .zip del código fuente para compilarlo y desplegarlo.",
+    "file": "Código en .zip",
+    "name": "Nombre de la app",
+    "port": "Puerto",
+    "build": "Compilación",
+    "auto": "Detección automática",
+    "dockerfile": "Dockerfile",
+    "create": "Crear y compilar",
+    "rebuild": "Subir y recompilar",
+    "hint": "Se sube todo lo que hay en el zip, así que deja fuera secretos y carpetas de dependencias.",
+    "notZip": "Elige un archivo .zip.",
+    "tooLarge": "Este zip supera los límites de subida. Quita los archivos grandes que no necesites o pide a un administrador que amplíe los límites.",
+    "done": "Archivo recibido y compilación iniciada. Consulta el resultado en el historial de despliegues.",
+    "orCli": "O usa la CLI desde la carpeta de tu proyecto."
   },
   "drop": {
     "cardTitle": "Publicar soltando una carpeta",
@@ -660,7 +682,7 @@
     },
     "computer": {
       "title": "Desde tu computadora",
-      "hint": "Despliega una carpeta con la CLI."
+      "hint": "Sube un zip o usa la CLI."
     }
   },
   "deployButton": {

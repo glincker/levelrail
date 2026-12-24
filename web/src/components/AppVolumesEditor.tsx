@@ -257,9 +257,9 @@ export function AppVolumesEditor({
                 className="space-y-1 py-2 text-sm first:pt-0 last:pb-0"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono">
+                  <span className="flex min-w-0 flex-wrap gap-x-2 font-mono break-all">
                     {v.name}
-                    <span className="ml-2 text-muted-foreground">
+                    <span className="text-muted-foreground">
                       {v.container_path}
                     </span>
                   </span>
@@ -285,6 +285,11 @@ export function AppVolumesEditor({
               </li>
             ))}
           </ul>
+        ) : null}
+        {current.length > 0 ? (
+          <p className="mb-4 text-xs text-muted-foreground">
+            {t('volumes.actions.noLimit')}
+          </p>
         ) : null}
         <form
           onSubmit={(e) => {

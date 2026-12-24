@@ -129,6 +129,44 @@ export function useRevokeInvite() {
   })
 }
 
+export class ReplaceInviteError extends Error {
+  constructor(
+    message: string,
+    readonly revoked: boolean,
+  ) {
+    super(message)
+  }
+}
+
+// The link is shown only once, so a new one means revoke, then create again.
+export async function replaceInvite(
+  invite: InviteResource,
+): Promise<CreateInviteResponse> {
+  const fail = (revoked: boolean) => (err: unknown) => {
+    throw new ReplaceInviteError(
+      err instanceof Error ? err.message : String(err),
+      revoked,
+    )
+  }
+  await revokeInvite(invite.id).catch(fail(false))
+  return createInvite(
+    invite.role
+      ? { email: invite.email, role: invite.role }
+      : { email: invite.email, abilities: invite.abilities },
+  ).catch(fail(true))
+}
+
+export function useReplaceInvite() {
+  const queryClient = useQueryClient()
+  return useMutation<CreateInviteResponse, ReplaceInviteError, InviteResource>({
+    meta: { errorToast: false },
+    mutationFn: replaceInvite,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: inviteKeys.list() })
+    },
+  })
+}
+
 export interface InvitePreview {
   email: string
   role?: string

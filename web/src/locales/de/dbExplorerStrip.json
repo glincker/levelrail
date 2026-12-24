@@ -43,5 +43,11 @@
     "fingerprint": "Fingerabdruck",
     "empty": "Noch keine Anweisungen erfasst.",
     "error": "Aktivität konnte nicht geladen werden."
+  },
+  "picker": {
+    "change": "Ändern"
+  },
+  "results": {
+    "tableLabel": "Abfrageergebnisse"
   }
 }

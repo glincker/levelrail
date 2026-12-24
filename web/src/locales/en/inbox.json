@@ -113,7 +113,10 @@
       "approvalDetail": "{{action}} {{image}}, requested by {{who}}",
       "deployTitle": "Deploy of {{app}} failed",
       "upgradeSucceeded": "Upgrade to {{version}} succeeded",
-      "upgradeDetail": "Upgraded from {{from}} to {{to}}"
+      "upgradeDetail": "Upgraded from {{from}} to {{to}}",
+      "previewApprovalTitle": "Preview of {{app}} PR #{{number}} awaits approval",
+      "previewFailedTitle": "Preview of {{app}} PR #{{number}} failed",
+      "previewDetail": "Branch {{branch}}"
     },
     "count_one": "{{count}} item, {{unread}} unread",
     "count_other": "{{count}} items, {{unread}} unread",

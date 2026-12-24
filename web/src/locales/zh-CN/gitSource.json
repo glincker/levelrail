@@ -323,5 +323,10 @@
       "deploy_paths": "部署路径",
       "paths_ignored": "忽略路径"
     }
+  },
+  "connectFailed": {
+    "title": "应用“{{name}}”已创建，但仓库未连接",
+    "description": "连接之前，推送代码不会触发部署。{{reason}}",
+    "action": "连接仓库"
   }
 }

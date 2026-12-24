@@ -2,7 +2,11 @@ package apiclient
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -19,6 +23,8 @@ type WaitOptions struct {
 	Interval time.Duration
 	// Window caps how long this call blocks; zero means until ctx ends.
 	Window time.Duration
+	// Progress, when set, sees every successful read, the last one included.
+	Progress func(DeployAttemptResource)
 }
 
 // WaitResult is the last state WaitForDeploy observed.
@@ -28,10 +34,24 @@ type WaitResult struct {
 	Done bool
 }
 
+// transientError is a failed connection or a gateway answering for a restarting server.
+func transientError(err error) bool {
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		switch apiErr.StatusCode {
+		case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+			return true
+		}
+		return false
+	}
+	var urlErr *url.Error
+	return errors.As(err, &urlErr) || errors.Is(err, io.ErrUnexpectedEOF)
+}
+
 // WaitForDeploy polls one deploy until it is healthy, failed, canceled,
 // superseded or blocked, or the window elapses. An empty or "latest" deployID
 // is resolved once to a concrete id, so a newer deploy cannot take over the
-// wait.
+// wait. After one good read a short API outage is retried within the window.
 func (c *Client) WaitForDeploy(ctx context.Context, name, deployID string, opts WaitOptions) (WaitResult, error) {
 	if opts.Interval <= 0 {
 		opts.Interval = 2 * time.Second
@@ -49,15 +69,21 @@ func (c *Client) WaitForDeploy(ctx context.Context, name, deployID string, opts 
 	defer ticker.Stop()
 
 	var last DeployAttemptResource
+	seen := false
 	for {
 		d, err := c.GetDeploy(ctx, name, deployID)
-		if err != nil {
+		switch {
+		case err == nil:
+			last, seen = d, true
+			deployID = d.ID
+			if opts.Progress != nil {
+				opts.Progress(d)
+			}
+			if d.Outcome != "" && d.Outcome != DeployOutcomeInProgress {
+				return WaitResult{Deploy: d, Done: true}, nil
+			}
+		case !seen || ctx.Err() != nil || !transientError(err):
 			return WaitResult{Deploy: last}, fmt.Errorf("get deploy %q for app %q: %w", deployID, name, err)
-		}
-		last = d
-		deployID = d.ID
-		if d.Outcome != "" && d.Outcome != DeployOutcomeInProgress {
-			return WaitResult{Deploy: d, Done: true}, nil
 		}
 		select {
 		case <-ctx.Done():

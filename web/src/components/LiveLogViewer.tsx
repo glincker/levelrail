@@ -121,6 +121,7 @@ export function LiveLogViewer({
 
       {isDemo && lines.length === 0 ? <DemoSampleLogs /> : null}
       <LogTerminal
+        resourceName={appName}
         lines={lines}
         isPaused={isPaused}
         pause={pause}

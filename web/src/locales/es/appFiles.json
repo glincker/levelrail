@@ -65,7 +65,26 @@
       "wiping": "Vaciando...",
       "wiped": "{{name}} se ha vaciado",
       "stepUp": "Confirma tu contraseña para vaciar este volumen.",
-      "noLimit": "Los volúmenes locales no tienen límite de tamaño. Para más espacio, revisa el disco libre del nodo (growth-check) o mueve los datos a un disco más grande."
+      "noLimit": "Los volúmenes locales no tienen límite de tamaño. Para más espacio, revisa el disco libre del nodo (growth-check) o mueve los datos a un disco más grande.",
+      "download": "Descargar",
+      "upload": "Subir datos"
+    },
+    "import": {
+      "title": "Subir datos a {{name}}",
+      "description": "Admite un archivo tar.gz, como uno descargado desde aquí.",
+      "stopFirst": "{{app}} está en ejecución. Detenla antes de subir datos.",
+      "stop": "Detener aplicación",
+      "stopping": "Deteniendo...",
+      "file": "Archivo (tar.gz)",
+      "overwrite": "Reemplazar los archivos que ya hay en el volumen",
+      "overwriteHint": "Requiere el ajuste volumes.import_overwrite. Déjalo desactivado para llenar un volumen vacío.",
+      "progress": "Progreso de la subida",
+      "network": "La subida no llegó al servidor. Revisa la conexión e inténtalo de nuevo.",
+      "done": "Subida completada. Elementos restaurados: {{entries}}.",
+      "start": "Iniciar aplicación",
+      "close": "Cerrar",
+      "submit": "Subir",
+      "uploading": "Subiendo..."
     }
   }
 }

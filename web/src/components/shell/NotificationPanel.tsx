@@ -117,7 +117,7 @@ export function NotificationPanel({
                       <span className="min-w-0 flex-1">
                         <span
                           className={cn(
-                            'block truncate text-sm',
+                            'line-clamp-2 block text-sm break-words',
                             set.has(n.id)
                               ? 'text-muted-foreground'
                               : 'font-medium',

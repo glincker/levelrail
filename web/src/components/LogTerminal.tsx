@@ -12,6 +12,7 @@ import type { LogLine } from '../hooks/useLogStream'
 import {
   filterLogLines,
   findFirstErrorIndex,
+  logFileName,
   logLinesToText,
   type LogFilter,
 } from '../lib/logFilter'
@@ -63,6 +64,7 @@ export function LogTerminal({
   foldSteps = false,
   lineLink,
   linkedRange = null,
+  resourceName,
 }: {
   lines: LogLine[]
   isPaused: boolean
@@ -90,6 +92,8 @@ export function LogTerminal({
   lineLink?: (range: LineRange) => string
   /** Lines to highlight and scroll to, read from the URL on load. */
   linkedRange?: LineRange | null
+  /** Names the downloaded file, so logs of two apps can be told apart. */
+  resourceName?: string
 }) {
   const { t } = useTranslation('observability')
   const { t: tc } = useTranslation('common')
@@ -325,10 +329,10 @@ export function LogTerminal({
     )
     const a = document.createElement('a')
     a.href = url
-    a.download = `logs-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`
+    a.download = logFileName(new Date(), resourceName)
     a.click()
     URL.revokeObjectURL(url)
-  }, [lines])
+  }, [lines, resourceName])
 
   const body = (
     <div

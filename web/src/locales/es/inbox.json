@@ -113,7 +113,10 @@
       "approvalDetail": "{{action}} {{image}}, solicitado por {{who}}",
       "deployTitle": "Falló el despliegue de {{app}}",
       "upgradeSucceeded": "La actualización a {{version}} se completó",
-      "upgradeDetail": "Actualizado de {{from}} a {{to}}"
+      "upgradeDetail": "Actualizado de {{from}} a {{to}}",
+      "previewApprovalTitle": "La vista previa de {{app}} PR #{{number}} espera aprobación",
+      "previewFailedTitle": "Falló la vista previa de {{app}} PR #{{number}}",
+      "previewDetail": "Rama {{branch}}"
     },
     "count_one": "{{count}} elemento, {{unread}} sin leer",
     "count_other": "{{count}} elementos, {{unread}} sin leer",

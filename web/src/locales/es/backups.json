@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Reintentar",
+    "started": "Copia de seguridad iniciada."
+  },
   "volumeRestoreNote": "La aplicación se detiene mientras se reemplazan los archivos y luego vuelve a iniciarse. Si la restauración falla, se recuperan los archivos actuales.",
   "health": {
     "title": "Salud de los respaldos",
@@ -383,7 +387,14 @@
     "label": "Eliminar también los datos",
     "databaseHint": "Elimina el volumen de datos junto con la base de datos. Sin esto, el volumen se conserva y aparece en Datos huérfanos en la página de Respaldos.",
     "appHint": "Elimina los volúmenes de la aplicación junto con ella. Sin esto, se conservan y aparecen en Datos huérfanos en la página de Respaldos.",
-    "warning": "Los datos se destruyen y no se pueden recuperar a menos que exista un respaldo."
+    "warning": "Los datos se destruyen y no se pueden recuperar a menos que exista un respaldo.",
+    "lastBackup": "Último respaldo correcto: {{when}}",
+    "noBackup": "Todavía no hay un respaldo correcto.",
+    "backupNow": "Respaldar ahora",
+    "running": "Creando el respaldo. La eliminación se habilita al terminar.",
+    "succeeded": "Respaldo completado.",
+    "failed": "El respaldo falló.",
+    "waive": "Eliminar sin este respaldo"
   },
   "firstRun": {
     "title": "Configura los respaldos",

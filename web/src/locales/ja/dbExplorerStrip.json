@@ -43,5 +43,11 @@
     "fingerprint": "フィンガープリント",
     "empty": "記録された文はまだありません。",
     "error": "アクティビティを読み込めませんでした。"
+  },
+  "picker": {
+    "change": "変更"
+  },
+  "results": {
+    "tableLabel": "クエリ結果"
   }
 }

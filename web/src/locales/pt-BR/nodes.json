@@ -414,7 +414,11 @@
     "description": "Isso remove o node apenas do registro. Não drena o node nem para o agent dele. Se o agent ainda estiver rodando, ele continua conectado e suas cargas de trabalho continuam rodando.",
     "confirm": "Excluir node",
     "deleting": "Excluindo...",
-    "deleted": "Node \"{{name}}\" excluído."
+    "deleted": "Node \"{{name}}\" excluído.",
+    "blockedTitle": "\"{{name}}\" ainda executa cargas",
+    "blockedDescription": "Drene o servidor primeiro. Estes apps e bancos de dados estão nele.",
+    "blockedList": "Cargas neste servidor",
+    "drainFirst": "Drenar primeiro"
   },
   "sshVerify": {
     "verifyButton": "Verificar servidor",

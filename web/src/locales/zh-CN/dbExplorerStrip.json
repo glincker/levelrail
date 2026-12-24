@@ -43,5 +43,11 @@
     "fingerprint": "指纹",
     "empty": "尚无语句记录。",
     "error": "无法加载语句活动。"
+  },
+  "picker": {
+    "change": "更改"
+  },
+  "results": {
+    "tableLabel": "查询结果"
   }
 }

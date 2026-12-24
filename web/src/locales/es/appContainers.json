@@ -113,5 +113,7 @@
     "logs": "Registros",
     "loading": "Cargando registros",
     "empty": "No se conserva salida de registro de este contenedor."
-  }
+  },
+  "logs": "Registros",
+  "logsFor": "Registros de {{container}}"
 }

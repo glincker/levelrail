@@ -33,7 +33,9 @@
     "vaultKey": "Campo",
     "hidesIn": "Oculta em {{seconds}}s",
     "replacePlaceholder": "Novo valor",
-    "valuePlaceholder": "Valor"
+    "valuePlaceholder": "Valor",
+    "retype": "Digite o valor novamente",
+    "retypeBlocked": "Antes de revisar, digite o valor novamente ou remova: {{keys}}."
   },
   "sensitive": {
     "badge": "Sensível",

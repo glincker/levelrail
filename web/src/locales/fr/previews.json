@@ -203,5 +203,46 @@
     "keptDomains": "Ces domaines ont leur propre mot de passe et n'ont pas été modifiés : {{domains}}",
     "revealError": "Impossible de révéler le mot de passe.",
     "notGenerated": "Seul un mot de passe généré peut être révélé."
+  },
+  "teardown": {
+    "button": "Démonter",
+    "title": "Démonter l'aperçu de la PR #{{number}} ?",
+    "removes": "L'aperçu de la PR #{{number}} (branche {{branch}}) et son URL sont supprimés.",
+    "databases": "Bases de données d'aperçu supprimées avec leurs données : {{names}}",
+    "noDatabases": "Aucune base de données d'aperçu n'y est rattachée.",
+    "success": "Aperçu de la PR #{{number}} démonté.",
+    "error": "Impossible de démonter l'aperçu."
+  },
+  "sweep": {
+    "button": "Nettoyer les aperçus obsolètes",
+    "title": "Nettoyer les aperçus obsolètes de toutes les applications ?",
+    "allApps": "Les aperçus obsolètes de toutes les applications sont démontés, pas seulement ceux de celle-ci.",
+    "databases": "Leurs bases de données d'aperçu et leurs données sont aussi supprimées.",
+    "confirm": "Nettoyer toutes les applications",
+    "error": "Impossible de nettoyer les aperçus obsolètes.",
+    "success_one": "{{count}} aperçu obsolète supprimé dans toutes les applications.",
+    "success_many": "{{count}} d'aperçus obsolètes supprimés dans toutes les applications.",
+    "success_other": "{{count}} aperçus obsolètes supprimés dans toutes les applications."
+  },
+  "overview": {
+    "title": "Aperçus ouverts",
+    "liveOfLimit": "{{live}} aperçus actifs sur {{max}}",
+    "liveNoLimit": "{{live}} aperçus actifs, sans limite de plateforme",
+    "emptyTitle": "Aucun aperçu ouvert",
+    "emptyDescription": "Ouvrez une pull request sur un dépôt connecté avec les aperçus activés.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expire",
+    "status": {
+      "deploying": "Déploiement en cours",
+      "active": "Actif",
+      "failed": "Échec",
+      "awaiting_approval": "En attente d'approbation",
+      "limit_reached": "Non déployé (limite)"
+    },
+    "switch": {
+      "label": "Vue des déploiements",
+      "deploys": "Déploiements",
+      "previews": "Aperçus"
+    }
   }
 }

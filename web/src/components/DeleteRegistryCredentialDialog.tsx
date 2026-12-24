@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { toast } from '@/components/ui/toast'
 import { useDeleteRegistryCredential } from '../queries/registryCredentials'
+import { useRegistryCredentialUsage } from '../queries/registryVendors'
 import type { RegistryCredential } from '../types/registryCredential'
 
 export function DeleteRegistryCredentialDialog({
@@ -13,6 +14,7 @@ export function DeleteRegistryCredentialDialog({
 }) {
   const { t } = useTranslation('common')
   const deleteCredential = useDeleteRegistryCredential()
+  const apps = useRegistryCredentialUsage(credential.id).data?.services
 
   return (
     <ConfirmAction
@@ -29,10 +31,14 @@ export function DeleteRegistryCredentialDialog({
         name: credential.name,
       })}
       consequences={[
-        t('confirmAction.registryCredential.consequence0', {
-          defaultValue:
-            'Any service referencing this credential fails to pull a private image on its next deploy.',
-        }),
+        // Unknown usage keeps the generic warning instead of claiming none.
+        apps === undefined
+          ? t('confirmAction.registryCredential.consequence0')
+          : apps.length === 0
+            ? t('confirmAction.registryCredential.unused')
+            : t('confirmAction.registryCredential.usedBy', {
+                apps: apps.join(', '),
+              }),
         t('confirmAction.registryCredential.consequence1', {
           defaultValue: 'This cannot be undone.',
         }),

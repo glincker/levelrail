@@ -29,6 +29,7 @@ import { RestoreHistoryTableView } from './RestoreHistoryTable'
 import {
   BackupHistoryTableView,
   DownloadBackupLinkView,
+  RetryBackupButton,
   TriggerBackupRowView,
   useBackupHistoryPagination,
 } from './BackupsSection'
@@ -79,6 +80,7 @@ function VolumeBackupHistoryTable({
   volumeName: string
 }) {
   const targetsQuery = useBackupTargetsOptional()
+  const triggerBackup = useTriggerVolumeBackup(appName, volumeName)
   const { data, isLoading, error } = useVolumeBackupHistory(appName, volumeName)
   const firstPage = useMemo(() => data ?? [], [data])
   const pagination = useBackupHistoryPagination(
@@ -106,6 +108,14 @@ function VolumeBackupHistoryTable({
         void pagination.handleLoadMore()
       }}
       targetName={targetName}
+      renderRetry={(record) =>
+        targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+          <RetryBackupButton
+            targetId={record.target_id}
+            trigger={triggerBackup}
+          />
+        ) : null
+      }
       renderVerification={(record) => (
         <VolumeBackupVerificationBadge
           appName={appName}

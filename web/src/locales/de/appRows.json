@@ -160,5 +160,15 @@
     "stopDescription": "Laufende Container werden entfernt, bis du die App wieder startest. Konfiguration, Umgebungsvariablen und Domains bleiben erhalten.",
     "cancel": "Abbrechen",
     "stopApp": "App stoppen"
+  },
+  "healthEditor": {
+    "title": "Health Checks",
+    "readinessProbe": "Readiness-Probe",
+    "livenessProbe": "Liveness-Probe",
+    "startupProbe": "Startup-Probe",
+    "sameAsReadiness": "Wie Readiness",
+    "save": "Health Checks speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Health Checks gespeichert."
   }
 }

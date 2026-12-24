@@ -214,5 +214,28 @@
       "not_covered": "não coberto",
       "pending_approval": "aguardando aprovação"
     }
+  },
+  "serviceActions": {
+    "menu": "Ações de {{service}}",
+    "restart": "Reiniciar",
+    "stop": "Parar",
+    "start": "Iniciar",
+    "restarted": "Reiniciando {{service}}",
+    "stopped": "Parando {{service}}",
+    "started": "Iniciando {{service}}",
+    "stopTitle": "Parar {{service}}?",
+    "stopDescription": "O serviço fica desligado até você iniciá-lo novamente.",
+    "stopDependents": "Estes serviços dependem dele: {{names}}",
+    "stopConfirm": "Parar serviço"
+  },
+  "rollbackDiff": {
+    "loading": "Comparando arquivos...",
+    "failed": "Não foi possível comparar os arquivos: {{message}}",
+    "none": "Nenhuma mudança no arquivo",
+    "images": "Mudanças de imagem",
+    "image": "{{service}}: de {{from}} para {{to}}",
+    "imageAdded": "{{service}}: adiciona {{to}}",
+    "imageRemoved": "{{service}}: remove {{from}}",
+    "lines": "Mostrar mudanças no arquivo ({{added}} adicionadas, {{removed}} removidas)"
   }
 }

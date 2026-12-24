@@ -40,6 +40,7 @@ export interface EnvEditorToolbarProps {
   onExport: (format: ExportFormat, full: boolean) => void
   onWriteOnly: (value: boolean) => void
   onReview: () => void
+  reviewBlocked?: boolean
   onDiscard: () => void
   /** Name filter text; undefined hides the box. */
   filter?: string
@@ -200,7 +201,12 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
           >
             {t('toolbar.discard')}
           </Button>
-          <Button type="button" size="sm" onClick={props.onReview}>
+          <Button
+            type="button"
+            size="sm"
+            disabled={props.reviewBlocked}
+            onClick={props.onReview}
+          >
             {t('toolbar.review')}
           </Button>
         </div>

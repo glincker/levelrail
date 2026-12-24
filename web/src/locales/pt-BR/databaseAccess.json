@@ -64,7 +64,11 @@
     "deleteBody": "O login é removido e as sessões dele terminam. Tudo o que ele criou é mantido e passado para a função de admin.",
     "deleteConfirm": "Excluir usuário",
     "cancel": "Cancelar",
-    "rotateRestarted": "Reiniciados para receber a nova credencial: {{apps}}."
+    "rotateRestarted": "Reiniciados para receber a nova credencial: {{apps}}.",
+    "rotateConfirmTitle": "Rotacionar a senha de {{name}}?",
+    "rotateConsequence": "{{name}} recebe uma nova senha e as sessões abertas são encerradas. Os apps conectados podem reiniciar ou perder o acesso.",
+    "disableConfirmTitle": "Desativar {{name}}?",
+    "disableConsequence": "{{name}} não poderá mais entrar. Os apps conectados podem perder o acesso."
   },
   "create": {
     "title": "Criar um usuário de banco de dados",

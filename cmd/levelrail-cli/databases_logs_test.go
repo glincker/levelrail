@@ -68,7 +68,7 @@ func TestRun_DatabasesLogs_Follow(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"databases", "logs", "db", "--follow", "--api-url", srv.URL})
+	stdout := runFollowOnce(t, []string{"databases", "logs", "db", "--follow", "--api-url", srv.URL})
 	if gotPath != "/api/v1/databases/db/logs/stream" {
 		t.Errorf("path = %q, want /api/v1/databases/db/logs/stream", gotPath)
 	}

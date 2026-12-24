@@ -323,5 +323,10 @@
       "deploy_paths": "デプロイ対象パス",
       "paths_ignored": "無視するパス"
     }
+  },
+  "connectFailed": {
+    "title": "アプリ「{{name}}」を作成しましたが、リポジトリを接続できませんでした",
+    "description": "接続するまでプッシュしてもデプロイされません。{{reason}}",
+    "action": "リポジトリを接続"
   }
 }

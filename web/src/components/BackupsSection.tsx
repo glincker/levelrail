@@ -2,7 +2,11 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { UseMutationResult } from '@tanstack/react-query'
-import { DownloadGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
+import {
+  DownloadGlassIcon,
+  RestoreGlassIcon,
+  UploadGlassIcon,
+} from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -44,6 +48,12 @@ import { BackupVerificationBadge } from './BackupVerificationBadge'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { DatabaseResource } from '../types/databaseDetail'
+
+const CreateBackupTargetDialog = lazy(() =>
+  import('./CreateBackupTargetDialog').then((m) => ({
+    default: m.CreateBackupTargetDialog,
+  })),
+)
 
 // The preset-first schedule editor loads on its own to keep this section's chunk small.
 const BackupScheduleForm = lazy(() =>
@@ -101,9 +111,12 @@ export function NoTargetsConfigured() {
       <p className="text-sm text-muted-foreground">
         No backup targets connected yet.
       </p>
+      <Suspense fallback={null}>
+        <CreateBackupTargetDialog />
+      </Suspense>
       <Link
         to="/settings/backup-targets"
-        className="text-sm text-primary underline underline-offset-2"
+        className="text-xs text-muted-foreground underline underline-offset-2"
       >
         Connect a bucket in Settings
       </Link>
@@ -247,6 +260,35 @@ function DownloadBackupLink({
   )
 }
 
+// Starts the same backup again, on the target the failed attempt used.
+export function RetryBackupButton({
+  targetId,
+  trigger,
+}: {
+  targetId: string
+  trigger: UseMutationResult<unknown, ApiError, string>
+}) {
+  const { t } = useTranslation('backups')
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={trigger.isPending}
+      onClick={() => {
+        trigger.mutate(targetId, {
+          onSuccess: () => {
+            toast.add({ title: t('retryFailed.started'), type: 'success' })
+          },
+        })
+      }}
+    >
+      <RestoreGlassIcon className="size-5" aria-hidden="true" />
+      {t('retryFailed.button')}
+    </Button>
+  )
+}
+
 // useBackupHistoryPagination is the shared "load older entries" state
 // machine, plain component state rather than useInfiniteQuery, mirroring
 // routes/settings/audit-log.tsx's pattern for its own cursor-paginated
@@ -312,6 +354,7 @@ export function BackupHistoryTableView({
   renderVerification,
   renderActions,
   renderDeleteAction,
+  renderRetry,
 }: {
   isLoading: boolean
   error: Error | null
@@ -325,6 +368,8 @@ export function BackupHistoryTableView({
   renderVerification: (record: BackupHistoryRecord) => ReactNode
   renderActions: (record: BackupHistoryRecord) => ReactNode
   renderDeleteAction: (record: BackupHistoryRecord) => ReactNode
+  /** Called for the newest record only, when it failed and none is running. */
+  renderRetry: (record: BackupHistoryRecord) => ReactNode
 }) {
   const { t } = useTranslation('backups')
   const columns: ResponsiveColumn<BackupHistoryRecord>[] = [
@@ -398,6 +443,10 @@ export function BackupHistoryTableView({
     return <p className="text-sm text-muted-foreground">{emptyMessage}</p>
   }
 
+  const running = history.some((r) => r.status === 'running')
+  const retryId =
+    !running && history[0]?.status === 'failed' ? history[0].id : null
+
   return (
     <div className="flex flex-col gap-2">
       <ResponsiveTable
@@ -408,6 +457,7 @@ export function BackupHistoryTableView({
         flush
         renderActions={(record) => (
           <div className="flex flex-wrap items-center justify-end gap-2">
+            {record.id === retryId ? renderRetry(record) : null}
             {record.status === 'succeeded' ? renderActions(record) : null}
             {record.status === 'succeeded' ? (
               <PinBackupButton record={record} />
@@ -440,6 +490,7 @@ export function BackupHistoryTableView({
 
 function BackupHistoryTable({ databaseName }: { databaseName: string }) {
   const targetsQuery = useBackupTargetsOptional()
+  const triggerBackup = useTriggerBackup(databaseName)
   const { data, isLoading, error } = useBackupHistory(databaseName)
   const firstPage = useMemo(() => data ?? [], [data])
   const pagination = useBackupHistoryPagination(
@@ -467,6 +518,14 @@ function BackupHistoryTable({ databaseName }: { databaseName: string }) {
         void pagination.handleLoadMore()
       }}
       targetName={targetName}
+      renderRetry={(record) =>
+        targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+          <RetryBackupButton
+            targetId={record.target_id}
+            trigger={triggerBackup}
+          />
+        ) : null
+      }
       renderVerification={(record) => (
         <BackupVerificationBadge databaseName={databaseName} backup={record} />
       )}

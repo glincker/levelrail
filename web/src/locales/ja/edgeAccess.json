@@ -12,5 +12,13 @@
     "upstream": "アップストリームエラー",
     "emptyTitle": "リクエストはまだありません",
     "emptyAction": "ドメインを確認"
+  },
+  "actions": {
+    "logs": "ログ",
+    "logsFor": "{{request}} 前後のログ",
+    "trace": "トレース",
+    "traceFor": "{{request}} のトレース",
+    "copyId": "リクエスト ID をコピー",
+    "copied": "コピーしました"
   }
 }

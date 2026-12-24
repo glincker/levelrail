@@ -26,6 +26,8 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
+import { useAddQuickDatabase } from '../hooks/useAddQuickDatabase'
+import { useQuickDatabaseDraft } from '../hooks/useQuickDatabaseDraft'
 import { useCreateApp } from '../queries/apps'
 import { useNodeListOptional } from '../queries/nodes'
 import { useProjectListOptional } from '../queries/projects'
@@ -34,6 +36,8 @@ import { useFormDraft } from '../hooks/useFormDraft'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
 import { useAppForm } from '../hooks/useAppForm'
 import { useNameFree } from '../hooks/useNameFree'
+import { appNameMessage, appNameProblem } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 import {
   HEALTH_CHECK_DEFAULT_PATH,
   healthCheckFrom,
@@ -79,6 +83,11 @@ const DockerHubTagPopover = lazy(() =>
     default: m.DockerHubTagPopover,
   })),
 )
+const QuickDatabaseSection = lazy(() =>
+  import('./QuickDatabaseSection').then((m) => ({
+    default: m.QuickDatabaseSection,
+  })),
+)
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
 
@@ -121,7 +130,16 @@ function imageSlugFrom(imageRef: string): string {
 
 const createAppSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required'),
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Name is required')
+      .superRefine((value, ctx) => {
+        const problem = appNameProblem(value)
+        if (problem) {
+          ctx.addIssue({ code: 'custom', message: appNameMessage(problem) })
+        }
+      }),
     image: z.string().trim().min(1, 'Image is required'),
     port: z.coerce
       .number({ error: 'Port is required' })
@@ -312,6 +330,8 @@ export function CreateAppFields({
       ? String(portWatched).trim()
       : ''
   const portNum = Number(portRaw)
+  const database = useQuickDatabaseDraft(nameValue, open)
+  const addDatabase = useAddQuickDatabase()
   const portOutOfRange =
     portRaw !== '' &&
     (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535)
@@ -383,12 +403,24 @@ export function CreateAppFields({
       {
         onSuccess: (created) => {
           if (values.https) requestHttps(values.domain)
-          buildCreateResourceSuccessHandler({
-            resourceLabel: 'App',
-            clearDraft,
-            onCreated,
-            onNavigate: openCreatedApp,
-          })(created)
+          const finish = () => {
+            buildCreateResourceSuccessHandler({
+              resourceLabel: 'App',
+              clearDraft,
+              onCreated,
+              onNavigate: openCreatedApp,
+            })(created)
+          }
+          if (!database.draft.enabled || k8sTarget.enabled) {
+            finish()
+            return
+          }
+          void addDatabase
+            .add(created, {
+              engine: database.draft.engine,
+              name: database.name,
+            })
+            .then(finish)
         },
       },
     )
@@ -425,7 +457,19 @@ export function CreateAppFields({
             placeholder={t('fields.namePlaceholder')}
             {...register('name')}
           />
-          <FieldError errors={[formState.errors.name]} />
+          {appNameProblem(nameValue) ? (
+            <AppNameHint
+              value={nameValue}
+              onUse={(name) => {
+                setValue('name', name, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }}
+            />
+          ) : (
+            <FieldError errors={[formState.errors.name]} />
+          )}
           {nameTaken && !formState.errors.name ? (
             <FieldError>
               {t('fields.nameTaken', { name: nameValue.trim() })}
@@ -543,6 +587,18 @@ export function CreateAppFields({
           />
         )}
       />
+
+      {k8sTarget.enabled ? null : (
+        <Suspense fallback={null}>
+          <QuickDatabaseSection
+            draft={database.draft}
+            name={database.name}
+            problem={database.problem}
+            disabled={addDatabase.pending}
+            onChange={database.setDraft}
+          />
+        </Suspense>
+      )}
 
       <div className="space-y-4">
         <FieldSectionLabel>{t('fields.healthCheck')}</FieldSectionLabel>
@@ -745,10 +801,16 @@ export function CreateAppFields({
           type="submit"
           form={formId}
           disabled={
-            createApp.isPending || nameTaken || portOutOfRange || envBlocked
+            createApp.isPending ||
+            addDatabase.pending ||
+            (!k8sTarget.enabled && database.problem !== null) ||
+            nameTaken ||
+            appNameProblem(nameValue) !== null ||
+            portOutOfRange ||
+            envBlocked
           }
         >
-          {createApp.isPending
+          {createApp.isPending || addDatabase.pending
             ? t('fields.creating')
             : missing.length > 0
               ? t('fields.createMissing', { missing: missing.join(', ') })

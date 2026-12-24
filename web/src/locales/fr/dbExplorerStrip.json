@@ -43,5 +43,11 @@
     "fingerprint": "Empreinte",
     "empty": "Aucune instruction enregistrée pour l'instant.",
     "error": "Impossible de charger l'activité."
+  },
+  "picker": {
+    "change": "Modifier"
+  },
+  "results": {
+    "tableLabel": "Résultats de la requête"
   }
 }

@@ -413,7 +413,16 @@
   },
   "cascadeDelete": {
     "label": "Excluir também tudo o que está dentro",
-    "hint": "Remove todos os apps e bancos de dados dentro dele, e os containers deles. Os volumes são mantidos. Se algo não puder ser removido, nada mais é perdido e você pode executar isto novamente."
+    "hint": "Remove todos os apps e bancos de dados dentro dele, e os containers deles. Os volumes são mantidos. Se algo não puder ser removido, nada mais é perdido e você pode executar isto novamente.",
+    "loading": "Listando o conteúdo...",
+    "loadFailed": "Não foi possível listar o conteúdo: {{error}}",
+    "empty": "Não há nada dentro.",
+    "listLabel": "O que será excluído",
+    "kind": {
+      "app": "App",
+      "database": "Banco de dados"
+    },
+    "typeName": "Digite {{name}} para confirmar"
   },
   "loginHelp": {
     "lockedOut": "Ficou sem acesso? No servidor, execute",
@@ -448,6 +457,10 @@
     "add_domain": {
       "title": "Nenhum domínio ainda",
       "button": "Adicionar um domínio"
+    },
+    "enable_volume_backups": {
+      "title": "Faça backup dos dados de {{name}}",
+      "button": "Configurar backup"
     },
     "enable_backups": {
       "title": "Um banco de dados não tem agendamento de backup",
@@ -1098,7 +1111,9 @@
       "success": "Credencial de registry \"{{name}}\" excluída.",
       "consequence0": "Qualquer serviço que referencie esta credencial falha ao fazer pull de uma imagem privada no próximo deploy.",
       "consequence1": "Isto não pode ser desfeito.",
-      "error": "Não foi possível excluir \"{{name}}\"."
+      "error": "Não foi possível excluir \"{{name}}\".",
+      "unused": "Nenhum app a utiliza.",
+      "usedBy": "Usada por {{apps}}. Eles não conseguirão baixar a imagem privada no próximo deploy."
     },
     "model": {
       "trigger": "Excluir",
@@ -2002,7 +2017,8 @@
     "detach": "Desvincular",
     "detaching": "Desvinculando...",
     "none": "Nenhum banco de dados vinculado. Vincule um banco de dados gerenciado para injetar o valor de conexão como variável de ambiente, sem copiar host, porta ou senha.",
-    "noDatabases": "Ainda não há bancos de dados gerenciados. Crie um primeiro na página Bancos de dados.",
+    "noDatabases": "Ainda não há bancos de dados gerenciados.",
+    "newDatabase": "Novo banco de dados",
     "collision": "Este app já tem uma variável chamada <code>{{envVar}}</code>. Vincular este banco vai substituí-la sem aviso na inicialização do contêiner.",
     "choose": "Escolha um banco de dados gerenciado",
     "attach": "Vincular",
@@ -2026,5 +2042,25 @@
       "database": "Nome do banco"
     },
     "specNote": "Equivale à sintaxe <code>{{syntax}}</code> do app.yaml, para apps sem arquivo de especificação editado à mão."
+  },
+  "deleteProject": {
+    "trigger": "Excluir",
+    "title": "Excluir “{{name}}”?",
+    "description": "Isto remove apenas o rótulo do projeto. Os apps e bancos de dados dele continuam rodando como estão, apenas ficam sem projeto. Não é possível desfazer por aqui.",
+    "cascadeDescription": "Isto exclui o projeto e os apps e bancos de dados listados abaixo, com seus contêineres. Os volumes são mantidos. Não é possível desfazer por aqui.",
+    "cancel": "Cancelar",
+    "confirm": "Excluir projeto",
+    "pending": "Excluindo...",
+    "deleted": "Projeto \"{{name}}\" excluído."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Excluir {{name}}",
+    "title": "Excluir “{{name}}”?",
+    "description": "Os apps deste ambiente continuam rodando como estão, apenas ficam sem ambiente. Não é possível desfazer por aqui.",
+    "cascadeDescription": "Isto exclui o ambiente e os apps e bancos de dados listados abaixo, com seus contêineres. Os volumes são mantidos. Não é possível desfazer por aqui.",
+    "cancel": "Cancelar",
+    "confirm": "Excluir",
+    "pending": "Excluindo...",
+    "deleted": "Ambiente \"{{name}}\" excluído."
   }
 }

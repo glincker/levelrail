@@ -43,5 +43,11 @@
     "fingerprint": "Huella",
     "empty": "Aún no hay sentencias registradas.",
     "error": "No se pudo cargar la actividad."
+  },
+  "picker": {
+    "change": "Cambiar"
+  },
+  "results": {
+    "tableLabel": "Resultados de la consulta"
   }
 }

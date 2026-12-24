@@ -1,0 +1,33 @@
+{
+  "open": "导入托管数据库",
+  "title": "从托管 Postgres 导入",
+  "subtitle": "将数据复制到 {{name}}。",
+  "url": {
+    "label": "源连接 URL",
+    "hint": "postgres://user:password@host:port/database。仅发送一次，不会保存。"
+  },
+  "frozen": "我已停止向源写入",
+  "allowLarge": "即使超过大小限制也导入",
+  "createRoles": "在此数据库上创建缺失的角色",
+  "check": "检查源",
+  "checking": "检查中...",
+  "run": "开始导入",
+  "starting": "启动中...",
+  "cancel": "取消",
+  "close": "关闭",
+  "failed": "请求失败。",
+  "findings": "预检结果",
+  "ready": "可以从 {{source}} 导入",
+  "blocked": "请先解决 {{source}} 的阻塞项",
+  "replaces": "导入会替换 {{name}} 的内容。",
+  "severity": {
+    "ok": "正常",
+    "warn": "警告",
+    "block": "阻塞"
+  },
+  "status": {
+    "copying": "正在复制数据，可以关闭此窗口。",
+    "verified": "上次导入已验证。已检查表数：{{tables}}",
+    "failed": "上次导入失败：{{reason}}"
+  }
+}

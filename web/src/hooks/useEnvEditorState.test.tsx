@@ -92,6 +92,39 @@ describe('useEnvEditorState', () => {
     expect(hook.result.current.dirty).toBe(true)
   })
 
+  it('a restored new secret must be typed again, and is never stored', () => {
+    const hook = setup()
+    act(() => {
+      hook.result.current.addRow({
+        id: 'new',
+        key: 'API_KEY',
+        type: 'secret',
+        value: 'typed-secret',
+        sensitive: true,
+        origin: 'own',
+      })
+    })
+    expect(hook.result.current.retypeKeys).toEqual([])
+    hook.unmount()
+    expect(sessionStorage.getItem('env-draft:demo')).not.toContain(
+      'typed-secret',
+    )
+    expect(setup().result.current.retypeKeys).toEqual(['API_KEY'])
+  })
+
+  it('a restored draft keeps the version it was edited on', () => {
+    const first = setup()
+    editA(first)
+    first.unmount()
+    const stored = sessionStorage.getItem('env-draft:demo') ?? ''
+    sessionStorage.setItem(
+      'env-draft:demo',
+      stored.replace('"version":4', '"version":2'),
+    )
+    const hook = setup()
+    expect(hook.result.current.remoteChanged).toBe(true)
+  })
+
   it('a locked secret needs its tick before saving', () => {
     const hook = setup()
     const row = hook.result.current.rows.find((r) => r.key === 'TOKEN')

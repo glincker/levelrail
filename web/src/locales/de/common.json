@@ -408,7 +408,16 @@
   },
   "cascadeDelete": {
     "label": "Auch alles darin löschen",
-    "hint": "Entfernt jede App und jede Datenbank darin sowie deren Container. Volumes bleiben erhalten. Lässt sich etwas nicht entfernen, geht nichts anderes verloren und Sie können dies erneut ausführen."
+    "hint": "Entfernt jede App und jede Datenbank darin sowie deren Container. Volumes bleiben erhalten. Lässt sich etwas nicht entfernen, geht nichts anderes verloren und Sie können dies erneut ausführen.",
+    "loading": "Inhalt wird aufgelistet...",
+    "loadFailed": "Inhalt konnte nicht aufgelistet werden: {{error}}",
+    "empty": "Nichts enthalten.",
+    "listLabel": "Was gelöscht wird",
+    "kind": {
+      "app": "App",
+      "database": "Datenbank"
+    },
+    "typeName": "Zum Bestätigen {{name}} eingeben"
   },
   "loginHelp": {
     "lockedOut": "Ausgesperrt? Führen Sie auf dem Server aus:",
@@ -443,6 +452,10 @@
     "add_domain": {
       "title": "Noch keine Domain",
       "button": "Domain hinzufügen"
+    },
+    "enable_volume_backups": {
+      "title": "Daten in {{name}} sichern",
+      "button": "Backup einrichten"
     },
     "enable_backups": {
       "title": "Eine Datenbank hat keinen Backup-Zeitplan",
@@ -1090,7 +1103,9 @@
       "success": "Registry-Zugangsdaten \"{{name}}\" gelöscht.",
       "consequence0": "Jeder Dienst, der diese Zugangsdaten verwendet, kann beim nächsten Deployment kein privates Image mehr abrufen.",
       "consequence1": "Dies kann nicht rückgängig gemacht werden.",
-      "error": "\"{{name}}\" konnte nicht gelöscht werden."
+      "error": "\"{{name}}\" konnte nicht gelöscht werden.",
+      "unused": "Keine App verwendet diese Zugangsdaten.",
+      "usedBy": "Verwendet von {{apps}}. Deren privates Image kann beim nächsten Deployment nicht geladen werden."
     },
     "model": {
       "trigger": "Löschen",
@@ -1991,7 +2006,8 @@
     "detach": "Trennen",
     "detaching": "Wird getrennt...",
     "none": "Keine Datenbank verbunden. Verbinden Sie eine vorhandene verwaltete Datenbank, um ihren Verbindungswert als Umgebungsvariable zu injizieren, ohne Host, Port oder Passwort zu kopieren.",
-    "noDatabases": "Noch keine verwalteten Datenbanken. Erstellen Sie zuerst eine auf der Seite Datenbanken.",
+    "noDatabases": "Noch keine verwalteten Datenbanken.",
+    "newDatabase": "Neue Datenbank",
     "collision": "Diese App hat bereits eine Umgebungsvariable <code>{{envVar}}</code>. Das Verbinden überschreibt sie beim Containerstart stillschweigend.",
     "choose": "Verwaltete Datenbank wählen",
     "attach": "Verbinden",
@@ -2015,5 +2031,25 @@
       "database": "Datenbankname"
     },
     "specNote": "Entspricht der Variablensyntax <code>{{syntax}}</code> in app.yaml, für Apps ohne manuell bearbeitete Spec-Datei."
+  },
+  "deleteProject": {
+    "trigger": "Löschen",
+    "title": "„{{name}}“ löschen?",
+    "description": "Dadurch wird nur das Projektlabel entfernt. Zugehörige Apps und Datenbanken laufen unverändert weiter und gehören dann zu keinem Projekt mehr. Dies kann hier nicht rückgängig gemacht werden.",
+    "cascadeDescription": "Dadurch werden das Projekt und die unten aufgeführten Apps und Datenbanken samt Containern gelöscht. Volumes bleiben erhalten. Dies kann hier nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "confirm": "Projekt löschen",
+    "pending": "Wird gelöscht...",
+    "deleted": "Projekt \"{{name}}\" gelöscht."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "{{name}} löschen",
+    "title": "„{{name}}“ löschen?",
+    "description": "Apps mit dieser Umgebung laufen unverändert weiter und verlieren nur die Zuordnung. Dies kann hier nicht rückgängig gemacht werden.",
+    "cascadeDescription": "Dadurch werden die Umgebung und die unten aufgeführten Apps und Datenbanken samt Containern gelöscht. Volumes bleiben erhalten. Dies kann hier nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "confirm": "Löschen",
+    "pending": "Wird gelöscht...",
+    "deleted": "Umgebung \"{{name}}\" gelöscht."
   }
 }

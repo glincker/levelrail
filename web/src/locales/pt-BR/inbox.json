@@ -115,7 +115,10 @@
       "approvalDetail": "{{action}} {{image}}, solicitado por {{who}}",
       "deployTitle": "O deploy de {{app}} falhou",
       "upgradeSucceeded": "A atualização para {{version}} foi concluída",
-      "upgradeDetail": "Atualizado de {{from}} para {{to}}"
+      "upgradeDetail": "Atualizado de {{from}} para {{to}}",
+      "previewApprovalTitle": "A prévia de {{app}} PR #{{number}} aguarda aprovação",
+      "previewFailedTitle": "A prévia de {{app}} PR #{{number}} falhou",
+      "previewDetail": "Branch {{branch}}"
     },
     "count_one": "{{count}} item, {{unread}} não lidos",
     "count_many": "{{count}} itens, {{unread}} não lidos",

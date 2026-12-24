@@ -203,5 +203,44 @@
     "keptDomains": "以下域名设有自己的密码，未做更改：{{domains}}",
     "revealError": "无法显示密码。",
     "notGenerated": "只能显示自动生成的密码。"
+  },
+  "teardown": {
+    "button": "销毁",
+    "title": "要销毁 PR #{{number}} 的预览吗？",
+    "removes": "PR #{{number}}（分支 {{branch}}）的预览及其 URL 将被移除。",
+    "databases": "将连同数据一起删除的预览数据库：{{names}}",
+    "noDatabases": "它没有关联的预览数据库。",
+    "success": "PR #{{number}} 的预览已销毁。",
+    "error": "无法销毁预览。"
+  },
+  "sweep": {
+    "button": "清理过期预览",
+    "title": "要清理所有应用中的过期预览吗？",
+    "allApps": "将销毁所有应用的过期预览，而不仅是当前应用。",
+    "databases": "它们的预览数据库和数据也会一并删除。",
+    "confirm": "清理所有应用",
+    "error": "无法清理过期预览。",
+    "success_other": "已在所有应用中清理 {{count}} 个过期预览。"
+  },
+  "overview": {
+    "title": "开放中的预览",
+    "liveOfLimit": "{{live}} / {{max}} 个预览正在运行",
+    "liveNoLimit": "{{live}} 个预览正在运行，平台无上限",
+    "emptyTitle": "没有开放中的预览",
+    "emptyDescription": "在已启用预览的已连接仓库中发起拉取请求。",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "过期时间",
+    "status": {
+      "deploying": "部署中",
+      "active": "运行中",
+      "failed": "失败",
+      "awaiting_approval": "等待审批",
+      "limit_reached": "未部署（已达上限）"
+    },
+    "switch": {
+      "label": "部署视图",
+      "deploys": "部署",
+      "previews": "预览"
+    }
   }
 }

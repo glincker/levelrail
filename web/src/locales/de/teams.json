@@ -114,7 +114,9 @@
     "submit": "Team beitreten",
     "joined": "Sie sind dem Team beigetreten",
     "invalid": "Diese Einladung ist ungültig, abgelaufen, widerrufen oder bereits verwendet. Bitten Sie den Team-Admin um eine neue.",
-    "missing": "Dieser Link enthält kein Einladungs-Token."
+    "missing": "Dieser Link enthält kein Einladungs-Token.",
+    "haveAccount": "Ich habe bereits ein Konto",
+    "emailHint": "Eine an eine E-Mail-Adresse gesendete Einladung verwendet immer diese Adresse."
   },
   "quota": {
     "title": "Kontingente",

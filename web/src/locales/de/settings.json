@@ -1379,6 +1379,17 @@
         "title": "ACR verbinden",
         "body": "Nutzt Ihre Azure-Verbindung. Geben Sie den Registry-Host ein, zum Beispiel myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Aktualisieren",
+      "title": "{{name}} aktualisieren",
+      "description": "Anmeldedaten ändern. Apps verweisen über den Namen darauf, ein neuer Name bricht diese Verweise.",
+      "password": "Neues Passwort oder Token",
+      "passwordHint": "Leer lassen, um das gespeicherte zu behalten.",
+      "cancel": "Abbrechen",
+      "save": "Speichern und testen",
+      "saving": "Wird gespeichert...",
+      "saved": "Registry-Zugangsdaten \"{{name}}\" aktualisiert."
     }
   },
   "backupCopies": {
@@ -1642,7 +1653,10 @@
       "pending": "Ausstehend",
       "copyLink": "Link kopieren",
       "copied": "Einladungslink kopiert.",
-      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Widerrufen und neu einladen.",
+      "linkGone": "Der Link wurde nur beim Erstellen angezeigt. Mit „Neuer Link“ erhalten Sie einen weiteren.",
+      "newLink": "Neuer Link",
+      "newLinkFailed": "Für {{email}} konnte kein neuer Link erstellt werden: {{error}}",
+      "newLinkRevoked": "Die alte Einladung für {{email}} ist widerrufen, aber es konnte keine neue erstellt werden: {{error}}",
       "revoke": "Widerrufen"
     }
   },
@@ -3834,6 +3848,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Ältere laden",
+  "alertHistoryLoadingOlder": "Wird geladen...",
   "githubConnect": {
     "confirm": {
       "title": "{{account}} verbinden?",

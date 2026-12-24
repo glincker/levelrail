@@ -1,4 +1,4 @@
-import { isValidDomain } from './domainWizard'
+import { isValidDomain, normalizeDomainInput } from './domainWizard'
 
 export interface ParsedDomains {
   // Valid, unclaimed and not repeated: safe to submit.
@@ -15,14 +15,7 @@ export interface ParsedDomains {
 export function splitDomainInput(text: string): string[] {
   return text
     .split(/[\s,;]+/)
-    .map((token) =>
-      token
-        .trim()
-        .toLowerCase()
-        .replace(/^[a-z]+:\/\//, '')
-        .replace(/\/.*$/, '')
-        .replace(/\.$/, ''),
-    )
+    .map(normalizeDomainInput)
     .filter((token) => token !== '')
 }
 

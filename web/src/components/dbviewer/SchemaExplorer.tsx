@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -23,9 +23,12 @@ import {
   ExplorerReadError,
 } from './explorer/ExplorerStates'
 import { StructureView } from './explorer/StructureView'
-import { TableTree } from './explorer/TableTree'
+import { PickedSummary, TableTree } from './explorer/TableTree'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { TableDataView } from './TableDataView'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const SchemaMap = lazy(() => import('./explorer/SchemaMap'))
 
@@ -75,6 +78,17 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
   const [picked, setPicked] = useState<Selected | null>(null)
   const [tab, setTab] = useState('data')
   const [mode, setMode] = useState<'list' | 'diagram'>('list')
+  const compact = useMediaQuery(BELOW_LG_QUERY)
+  const [listOpen, setListOpen] = useState(false)
+  const [picks, setPicks] = useState(0)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (picks > 0) headingRef.current?.focus()
+  }, [picks])
+  useEffect(() => {
+    if (listOpen) listRef.current?.focus()
+  }, [listOpen])
 
   const selected = useMemo((): Selected | null => {
     if (picked) return picked
@@ -103,6 +117,8 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
     setPicked({ schema, table: name })
     setMode('list')
     writeLastTable(databaseName, tableKey(schema, name))
+    setListOpen(false)
+    if (compact) setPicks((n) => n + 1)
   }
 
   function openConsole() {
@@ -188,24 +204,45 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
     <div className="space-y-3">
       {modeToggle}
       <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <TableTree
-          schemas={data.schemas}
-          selectedKey={
-            selected ? tableKey(selected.schema, selected.table) : null
-          }
-          onSelect={open}
-          onRefresh={() => {
-            void refetch()
-          }}
-          refreshing={isFetching}
-          truncatedAt={data.truncated ? data.table_limit : undefined}
-        />
+        {compact && selected && table && !listOpen ? (
+          <PickedSummary
+            name={`${selected.schema}.${table.name}`}
+            onChange={() => {
+              setListOpen(true)
+            }}
+          />
+        ) : null}
+        <div
+          ref={listRef}
+          tabIndex={-1}
+          className={cn(
+            'min-w-0 outline-none',
+            compact && selected && table && !listOpen && 'hidden',
+          )}
+        >
+          <TableTree
+            schemas={data.schemas}
+            selectedKey={
+              selected ? tableKey(selected.schema, selected.table) : null
+            }
+            onSelect={open}
+            onRefresh={() => {
+              void refetch()
+            }}
+            refreshing={isFetching}
+            truncatedAt={data.truncated ? data.table_limit : undefined}
+          />
+        </div>
 
         <section className="min-w-0">
           {selected && table ? (
             <div className="space-y-3">
               <div>
-                <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)"
+                >
                   {selected.schema}.{table.name}
                 </h2>
                 <p className="text-xs text-muted-foreground">

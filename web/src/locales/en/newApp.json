@@ -432,7 +432,12 @@
     "portFromImage": "The image declares port {{ports}}.",
     "portNotExposed": "The image declares port {{ports}}, not {{port}}. Check that your app listens on {{port}}.",
     "registryAdd": "Add registry login",
-    "registryAttached": "Login {{name}} will be used to pull this image. This check reads anonymously, so the warning can stay."
+    "registryAttached": "Login {{name}} will be used to pull this image. This check reads anonymously, so the warning can stay.",
+    "nameFormat": "Use lowercase letters, digits and hyphens, starting with a letter.",
+    "nameTooLong": "Use 63 characters or fewer.",
+    "namePreviewSuffix": "Names ending in -pr-<number> are reserved for pull request previews.",
+    "nameCanarySuffix": "Names ending in --canary are reserved for canary releases.",
+    "nameUse": "Use {{name}}"
   },
   "upload": {
     "title": "Deploy from your computer",
@@ -448,6 +453,23 @@
     "hideToken": "I copied them, hide",
     "createFailed": "Could not create a token: {{reason}}",
     "openTokens": "Create one in Settings"
+  },
+  "zipApp": {
+    "cardTitle": "Rebuild from a new zip",
+    "cardDescription": "Upload a new .zip of the source to build and deploy it.",
+    "file": "Source .zip",
+    "name": "App name",
+    "port": "Port",
+    "build": "Build",
+    "auto": "Auto detect",
+    "dockerfile": "Dockerfile",
+    "create": "Create and build",
+    "rebuild": "Upload and rebuild",
+    "hint": "Everything in the zip is uploaded, so leave out secrets and dependency folders.",
+    "notZip": "Choose a .zip file.",
+    "tooLarge": "This zip is over the upload limits. Remove large files you do not need, or ask an admin to raise the limits.",
+    "done": "Upload received and the build started. Watch the deploy history for the result.",
+    "orCli": "Or use the CLI from your project folder."
   },
   "drop": {
     "cardTitle": "Publish by dropping a folder",
@@ -660,7 +682,7 @@
     },
     "computer": {
       "title": "From your computer",
-      "hint": "Deploy a folder with the CLI."
+      "hint": "Upload a zip or use the CLI."
     }
   },
   "deployButton": {

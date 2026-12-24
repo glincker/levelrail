@@ -52842,7 +52842,7 @@
     },
     "/api/v1/apps/{name}/logs/stream": {
       "get": {
-        "description": "Live log tail (additive to the historical search route just above, see handleLiveLogStream's own doc comment): AbilityRead, the same passive-visibility boundary as every other view of telemetry data in this router, including the deploy-log stream at GET .../deploys/{deployId}/logs above.\n\nRequires the `read` ability.",
+        "description": "Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200). AbilityRead, the same passive-visibility boundary as every other view of telemetry data in this router, including the deploy-log stream at GET .../deploys/{deployId}/logs above.\n\nRequires the `read` ability.",
         "operationId": "handleLiveLogStream",
         "parameters": [
           {
@@ -52921,7 +52921,7 @@
             ]
           }
         ],
-        "summary": "Live log tail (additive to the historical search route just above, see handleLiveLogStream's own doc comment): AbilityRead, the same passive-visibility boundary as every other view of telemetry data in this router, including the deploy-log stream at GET .../deploys/{deployId}/logs above.",
+        "summary": "Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).",
         "tags": [
           "Telemetry"
         ],
@@ -123790,7 +123790,7 @@
     },
     "/api/v1/databases/{name}/logs/stream": {
       "get": {
-        "description": "Requires the `read` ability.",
+        "description": "Streams one database's container logs over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).\n\nRequires the `read` ability.",
         "operationId": "handleLiveDatabaseLogStream",
         "parameters": [
           {
@@ -123869,7 +123869,7 @@
             ]
           }
         ],
-        "summary": "Live Database Log Stream",
+        "summary": "Streams one database's container logs over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).",
         "tags": [
           "Databases CRUD / Engines / Resources"
         ],
@@ -166970,7 +166970,7 @@
     },
     "/api/v1/imports/platform/databases/{name}/copy": {
       "post": {
-        "description": "Requires the `root` ability.",
+        "description": "Requires the `write:sensitive` ability.",
         "operationId": "handleCopyDatabaseData",
         "parameters": [
           {
@@ -167056,7 +167056,7 @@
         "security": [
           {
             "bearerAuth": [
-              "root"
+              "write:sensitive"
             ]
           }
         ],
@@ -167064,12 +167064,12 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "root"
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/imports/platform/databases/{name}/hosted/preflight": {
       "post": {
-        "description": "Requires the `root` ability.",
+        "description": "Requires the `write:sensitive` ability.",
         "operationId": "handleHostedPreflight",
         "parameters": [
           {
@@ -167155,7 +167155,7 @@
         "security": [
           {
             "bearerAuth": [
-              "root"
+              "write:sensitive"
             ]
           }
         ],
@@ -167163,12 +167163,12 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "root"
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/imports/platform/databases/{name}/hosted/run": {
       "post": {
-        "description": "Requires the `root` ability.",
+        "description": "Requires the `write:sensitive` ability.",
         "operationId": "handleHostedRun",
         "parameters": [
           {
@@ -167254,7 +167254,7 @@
         "security": [
           {
             "bearerAuth": [
-              "root"
+              "write:sensitive"
             ]
           }
         ],
@@ -167262,7 +167262,7 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "root"
+        "x-required-ability": "write:sensitive"
       }
     },
     "/api/v1/imports/platform/discover": {
@@ -191232,7 +191232,7 @@
     },
     "/api/v1/models/{name}/logs/stream": {
       "get": {
-        "description": "Requires the `read` ability.",
+        "description": "Streams one model server's container logs over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).\n\nRequires the `read` ability.",
         "operationId": "handleLiveModelLogStream",
         "parameters": [
           {
@@ -191311,7 +191311,7 @@
             ]
           }
         ],
-        "summary": "Live Model Log Stream",
+        "summary": "Streams one model server's container logs over SSE, where ?tail limits the backfilled lines (positive number, capped at 200).",
         "tags": [
           "AI Models / GPUs"
         ],

@@ -5,5 +5,17 @@
   },
   "retry": "Réessayer",
   "logs": "Ouvrir les journaux",
-  "overview": "Ouvrir l'aperçu"
+  "overview": "Ouvrir l'aperçu",
+  "clearFilters": "Effacer les filtres et le tri",
+  "deleteSaved": {
+    "title": "Supprimer l'instruction enregistrée {{name}} ?",
+    "body": "L'instruction enregistrée est supprimée définitivement.",
+    "watch": "Sa surveillance est aussi supprimée, ses alertes s'arrêtent.",
+    "confirm": "Supprimer l'instruction"
+  },
+  "clearHistory": {
+    "title": "Effacer l'historique des requêtes ?",
+    "body": "Toutes les instructions récentes de cette base de données sont supprimées.",
+    "confirm": "Effacer l'historique"
+  }
 }

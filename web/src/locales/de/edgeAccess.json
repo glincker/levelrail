@@ -12,5 +12,13 @@
     "upstream": "Upstream-Fehler",
     "emptyTitle": "Noch keine Anfragen",
     "emptyAction": "Domains prüfen"
+  },
+  "actions": {
+    "logs": "Logs",
+    "logsFor": "Logs rund um {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace zu {{request}}",
+    "copyId": "Anfrage-ID kopieren",
+    "copied": "Kopiert"
   }
 }

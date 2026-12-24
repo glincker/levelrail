@@ -157,5 +157,15 @@
     "stopDescription": "运行中的容器会被移除,直到你再次启动应用。其配置、环境变量和域名会保留。",
     "cancel": "取消",
     "stopApp": "停止应用"
+  },
+  "healthEditor": {
+    "title": "健康检查",
+    "readinessProbe": "就绪探针",
+    "livenessProbe": "存活探针",
+    "startupProbe": "启动探针",
+    "sameAsReadiness": "与就绪探针相同",
+    "save": "保存健康检查",
+    "saving": "保存中...",
+    "saved": "健康检查已保存。"
   }
 }

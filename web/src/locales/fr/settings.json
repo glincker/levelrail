@@ -1379,6 +1379,17 @@
         "title": "Connecter ACR",
         "body": "Utilise votre connexion Azure. Saisissez l'hôte du registre, par exemple myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Mettre à jour",
+      "title": "Mettre à jour {{name}}",
+      "description": "Modifiez les identifiants. Les applications les désignent par leur nom, donc les renommer rompt ces références.",
+      "password": "Nouveau mot de passe ou jeton",
+      "passwordHint": "Laissez vide pour garder celui enregistré.",
+      "cancel": "Annuler",
+      "save": "Enregistrer et tester",
+      "saving": "Enregistrement...",
+      "saved": "Identifiants de registre \"{{name}}\" mis à jour."
     }
   },
   "backupCopies": {
@@ -1649,7 +1660,10 @@
       "pending": "En attente",
       "copyLink": "Copier le lien",
       "copied": "Lien d’invitation copié.",
-      "linkGone": "Le lien n’a été affiché qu’à la création. Révoquez puis invitez de nouveau.",
+      "linkGone": "Le lien n’a été affiché qu’à la création. Utilisez Nouveau lien pour en obtenir un autre.",
+      "newLink": "Nouveau lien",
+      "newLinkFailed": "Impossible de créer un nouveau lien pour {{email}} : {{error}}",
+      "newLinkRevoked": "L’ancienne invitation de {{email}} est révoquée, mais aucune nouvelle n’a pu être créée : {{error}}",
       "revoke": "Révoquer"
     },
     "count_many": "{{count}} utilisateurs"
@@ -3845,6 +3859,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Charger les plus anciennes",
+  "alertHistoryLoadingOlder": "Chargement...",
   "githubConnect": {
     "confirm": {
       "title": "Connecter {{account}} ?",

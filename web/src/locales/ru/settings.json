@@ -1417,6 +1417,17 @@
         "title": "Подключить ACR",
         "body": "Использует ваше подключение Azure. Введите хост реестра, например myregistry.azurecr.io."
       }
+    },
+    "update": {
+      "action": "Обновить",
+      "title": "Обновить {{name}}",
+      "description": "Измените данные входа. Приложения ссылаются на них по имени, переименование разорвёт эти ссылки.",
+      "password": "Новый пароль или токен",
+      "passwordHint": "Оставьте пустым, чтобы сохранить текущий.",
+      "cancel": "Отмена",
+      "save": "Сохранить и проверить",
+      "saving": "Сохранение...",
+      "saved": "Учётные данные реестра \"{{name}}\" обновлены."
     }
   },
   "backupCopies": {
@@ -1706,7 +1717,10 @@
       "pending": "Ожидает",
       "copyLink": "Копировать ссылку",
       "copied": "Ссылка приглашения скопирована.",
-      "linkGone": "Ссылка показывалась только при создании. Отзовите и пригласите снова.",
+      "linkGone": "Ссылка показывалась только при создании. Нажмите «Новая ссылка», чтобы получить другую.",
+      "newLink": "Новая ссылка",
+      "newLinkFailed": "Не удалось создать новую ссылку для {{email}}: {{error}}",
+      "newLinkRevoked": "Старое приглашение для {{email}} отозвано, но новое создать не удалось: {{error}}",
       "revoke": "Отозвать"
     }
   },
@@ -3944,6 +3958,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Загрузить более ранние",
+  "alertHistoryLoadingOlder": "Загрузка...",
   "githubConnect": {
     "confirm": {
       "title": "Подключить {{account}}?",

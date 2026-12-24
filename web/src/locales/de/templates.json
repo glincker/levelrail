@@ -318,7 +318,14 @@
     "toastRunning_one": "{{count}} Dienst läuft jetzt.",
     "toastRunning_other": "{{count}} Dienste laufen jetzt.",
     "services_one": "{{count}} Dienst startet",
-    "services_other": "{{count}} Dienste starten"
+    "services_other": "{{count}} Dienste starten",
+    "progress": {
+      "starting": "Startet: {{ready}} von {{total}} Diensten bereit",
+      "ready": "Bereit: alle Dienste laufen",
+      "failed": "{{service}} konnte nicht starten",
+      "failedReason": "{{service}} konnte nicht starten: {{reason}}",
+      "logs": "Logs ansehen"
+    }
   },
   "access": {
     "title": "Zugriffsdetails",

@@ -17,6 +17,7 @@ import {
   type ExportFormat,
 } from '../../queries/envProtection'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
+import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
 import { parseEnvBlock } from '../../lib/envParse'
 import { useRevealedValues } from '../../hooks/useRevealedValues'
@@ -100,6 +101,9 @@ export function EnvironmentEditor({
   const [mode, setMode] = useState<'table' | 'bulk'>('table')
   const [filter, setFilter] = useState('')
   const [bulkText, setBulkText] = useState('')
+  const [bulkStart, setBulkStart] = useState('')
+  const guard = useUnsavedGuard(mode === 'bulk' && bulkText !== bulkStart)
+  const retypeBlocked = state.retypeKeys.length > 0
   const [adding, setAdding] = useState<{ key?: string } | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -252,7 +256,9 @@ export function EnvironmentEditor({
 
   const toggleMode = () => {
     if (mode === 'table') {
-      setBulkText(rowsToDotenv(state.rows, revealed.values))
+      const text = rowsToDotenv(state.rows, revealed.values)
+      setBulkText(text)
+      setBulkStart(text)
       setMode('bulk')
       return
     }
@@ -371,6 +377,7 @@ export function EnvironmentEditor({
             setSaveError(null)
             setReviewOpen(true)
           }}
+          reviewBlocked={retypeBlocked}
           onDiscard={state.discard}
           filter={canFilter && mode === 'table' ? filter : undefined}
           onFilter={setFilter}
@@ -382,6 +389,11 @@ export function EnvironmentEditor({
           {drop.over ? t('drop.release') : t('drop.hint')}
         </p>
         <EnvPolicyNotice settings={policy} />
+        {retypeBlocked ? (
+          <p role="status" className="text-sm text-warning">
+            {t('value.retypeBlocked', { keys: state.retypeKeys.join(', ') })}
+          </p>
+        ) : null}
         {focusNote ? (
           <p role="status" className="text-sm text-warning">
             {tc('focusNote', {
@@ -617,7 +629,7 @@ export function EnvironmentEditor({
       ) : null}
       <ReviewChangesDialog
         open={reviewOpen}
-        confirmDisabled={state.lockedBlocked}
+        confirmDisabled={state.lockedBlocked || retypeBlocked}
         changes={state.changes}
         saving={saving}
         error={saveError}
@@ -629,6 +641,7 @@ export function EnvironmentEditor({
         }}
         onOpenChange={setReviewOpen}
       />
+      {guard}
       <StepUpDialog
         scope={gate.pending?.scope ?? null}
         subject={gate.pending?.subject}

@@ -65,7 +65,26 @@
       "wiping": "Suppression...",
       "wiped": "{{name}} a été vidé",
       "stepUp": "Confirmez votre mot de passe pour vider ce volume.",
-      "noLimit": "Les volumes locaux n'ont pas de limite de taille. Pour plus de place, vérifiez le disque libre du nœud (growth-check) ou déplacez les données vers un disque plus grand."
+      "noLimit": "Les volumes locaux n'ont pas de limite de taille. Pour plus de place, vérifiez le disque libre du nœud (growth-check) ou déplacez les données vers un disque plus grand.",
+      "download": "Télécharger",
+      "upload": "Envoyer des données"
+    },
+    "import": {
+      "title": "Envoyer des données dans {{name}}",
+      "description": "Accepte une archive tar.gz, par exemple une archive téléchargée ici.",
+      "stopFirst": "{{app}} est en cours d'exécution. Arrêtez-la avant l'envoi.",
+      "stop": "Arrêter l'app",
+      "stopping": "Arrêt en cours...",
+      "file": "Archive (tar.gz)",
+      "overwrite": "Remplacer les fichiers déjà présents dans le volume",
+      "overwriteHint": "Nécessite le réglage volumes.import_overwrite. Laissez désactivé pour remplir un volume vide.",
+      "progress": "Progression de l'envoi",
+      "network": "L'envoi n'a pas atteint le serveur. Vérifiez la connexion et réessayez.",
+      "done": "Envoi terminé. Éléments restaurés : {{entries}}.",
+      "start": "Démarrer l'app",
+      "close": "Fermer",
+      "submit": "Envoyer",
+      "uploading": "Envoi en cours..."
     }
   }
 }

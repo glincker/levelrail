@@ -66,6 +66,7 @@ export function RotateTokenDialog({
       }}
       size="sm"
       focusBody
+      keepOpenOnOutsidePress={result !== null}
     >
       <div className="grid gap-4">
         {result ? (

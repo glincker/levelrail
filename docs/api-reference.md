@@ -2198,7 +2198,7 @@ Routes that do not fit an existing group.
 | GET | /api/v1/hooks/wake | Public | handleWakeHook |
 | GET | /api/v1/imports/platform/databases | AbilityRead | handleListDatabaseDataCopies |
 | GET | /api/v1/imports/platform/databases/{name} | AbilityRead | handleGetDatabaseDataCopy |
-| POST | /api/v1/imports/platform/databases/{name}/copy | AbilityRoot | handleCopyDatabaseData |
+| POST | /api/v1/imports/platform/databases/{name}/copy | AbilityWriteSensitive | handleCopyDatabaseData |
 | GET | /api/v1/migration/volumes | AbilityRead | handleVolumeGuide |
 | GET | /api/v1/migration/cutover | AbilityRead | handleCutoverReport |
 | GET | /api/v1/migration/cutover/verify | AbilityWriteSensitive | handleCutoverVerify |
@@ -2710,8 +2710,8 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cleanup/{id}/preview | AbilityRoot | handlePreviewCleanup |
 | POST | /api/v1/cleanup/{id}/run | AbilityRoot | handleRunCleanup |
 | PUT | /api/v1/cleanup/{id}/mode | AbilityRoot | handleSetCleanupMode |
-| POST | /api/v1/imports/platform/databases/{name}/hosted/preflight | AbilityRoot | handleHostedPreflight |
-| POST | /api/v1/imports/platform/databases/{name}/hosted/run | AbilityRoot | handleHostedRun |
+| POST | /api/v1/imports/platform/databases/{name}/hosted/preflight | AbilityWriteSensitive | handleHostedPreflight |
+| POST | /api/v1/imports/platform/databases/{name}/hosted/run | AbilityWriteSensitive | handleHostedRun |
 | GET | /api/v1/assets/buckets | AbilityRead | handleListAssetBuckets |
 | POST | /api/v1/assets/buckets | AbilityWriteSensitive | handleCreateAssetBucket |
 | GET | /api/v1/assets/buckets/{id} | AbilityRead | handleGetAssetBucket |

@@ -220,6 +220,7 @@ function DeployLogsPage() {
         </div>
         {lines.length > 0 ? (
           <LogTerminal
+            resourceName={name}
             lines={lines}
             isPaused={isPaused}
             pause={pause}

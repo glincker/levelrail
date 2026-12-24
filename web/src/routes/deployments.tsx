@@ -9,6 +9,9 @@ import {
 } from '../queries/deployments'
 import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
 import { DeploymentsPage } from '../components/deployments/DeploymentsPage'
+import { DeploymentsViewSwitch } from '../components/deployments/DeploymentsViewSwitch'
+import { PreviewsOverview } from '../components/deployments/PreviewsOverview'
+import { PageTemplate } from '../components/shell/PageTemplate'
 import { DeliveryMetricsCard } from '../components/deployments/DeliveryMetricsCard'
 import {
   DEFAULT_DELIVERY_WINDOW,
@@ -25,11 +28,12 @@ import {
 export const Route = createFileRoute('/deployments')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): UrlSearch & { dw?: DeliveryWindow } => {
+  ): UrlSearch & { dw?: DeliveryWindow; view?: 'previews' } => {
     const { d, ...filters } = parseDeploymentsSearch(search)
     const dw = parseDeliveryWindow(search.dw)
     return {
       ...toUrlSearch(filters, d),
+      ...(search.view === 'previews' ? { view: 'previews' as const } : {}),
       ...(dw === DEFAULT_DELIVERY_WINDOW ? {} : { dw }),
     }
   },
@@ -59,9 +63,23 @@ function DeploymentsRoute() {
   const goTo = useNavigate()
   const { t } = useTranslation('deploys')
   usePageTitle(t('page.title'))
+  if (search.view === 'previews') {
+    return (
+      <PageTemplate title={t('page.title')} width="wide">
+        <DeploymentsSectionTabs />
+        <DeploymentsViewSwitch previews />
+        <PreviewsOverview />
+      </PageTemplate>
+    )
+  }
   return (
     <DeploymentsPage
-      tabs={<DeploymentsSectionTabs />}
+      tabs={
+        <>
+          <DeploymentsSectionTabs />
+          <DeploymentsViewSwitch previews={false} />
+        </>
+      }
       metrics={
         <DeliveryMetricsCard
           window={search.dw ?? DEFAULT_DELIVERY_WINDOW}

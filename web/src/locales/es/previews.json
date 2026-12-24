@@ -203,5 +203,46 @@
     "keptDomains": "Estos dominios tienen su propia contraseña y no se han modificado: {{domains}}",
     "revealError": "No se pudo revelar la contraseña.",
     "notGenerated": "Solo se puede revelar una contraseña generada."
+  },
+  "teardown": {
+    "button": "Desmontar",
+    "title": "¿Desmontar la vista previa del PR #{{number}}?",
+    "removes": "Se eliminan la vista previa del PR #{{number}} (rama {{branch}}) y su URL.",
+    "databases": "Bases de datos de vista previa que se borran con sus datos: {{names}}",
+    "noDatabases": "No tiene bases de datos de vista previa.",
+    "success": "Vista previa del PR #{{number}} desmontada.",
+    "error": "No se pudo desmontar la vista previa."
+  },
+  "sweep": {
+    "button": "Limpiar vistas previas obsoletas",
+    "title": "¿Limpiar las vistas previas obsoletas de todas las apps?",
+    "allApps": "Se desmontan las vistas previas obsoletas de todas las apps, no solo de esta.",
+    "databases": "Sus bases de datos de vista previa y sus datos también se borran.",
+    "confirm": "Limpiar todas las apps",
+    "error": "No se pudieron limpiar las vistas previas obsoletas.",
+    "success_one": "{{count}} vista previa obsoleta eliminada en todas las apps.",
+    "success_many": "{{count}} de vistas previas obsoletas eliminadas en todas las apps.",
+    "success_other": "{{count}} vistas previas obsoletas eliminadas en todas las apps."
+  },
+  "overview": {
+    "title": "Vistas previas abiertas",
+    "liveOfLimit": "{{live}} de {{max}} vistas previas activas",
+    "liveNoLimit": "{{live}} vistas previas activas, sin límite de plataforma",
+    "emptyTitle": "No hay vistas previas abiertas",
+    "emptyDescription": "Abre un pull request en un repo conectado con las vistas previas activadas.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Caduca",
+    "status": {
+      "deploying": "Desplegando",
+      "active": "Activa",
+      "failed": "Fallida",
+      "awaiting_approval": "Esperando aprobación",
+      "limit_reached": "No desplegada (límite)"
+    },
+    "switch": {
+      "label": "Vista de despliegues",
+      "deploys": "Despliegues",
+      "previews": "Vistas previas"
+    }
   }
 }

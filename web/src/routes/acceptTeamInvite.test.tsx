@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { getStoredUsername } from '../lib/authStore'
+import { safeReturnPath } from '../lib/connectionState'
 import { AllI18n } from '../test/allI18n'
 import { Route } from './accept-team-invite'
 
@@ -12,6 +13,17 @@ vi.mock('@tanstack/react-router', () => ({
     useSearch: () => ({ token: 'tok' }),
   }),
   useNavigate: () => () => Promise.resolve(),
+  Link: ({
+    to,
+    search,
+    hash,
+    children,
+  }: {
+    to: string
+    search: { redirect: string }
+    hash: string
+    children: React.ReactNode
+  }) => <a href={`${to}?redirect=${search.redirect}#${hash}`}>{children}</a>,
 }))
 
 describe('accept team invite signed out', () => {
@@ -37,6 +49,32 @@ describe('accept team invite signed out', () => {
     await screen.findByLabelText(/email/i)
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(getStoredUsername()).toBe('new@example.com'))
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('accept team invite with an existing account', () => {
+  it('sends the visitor to sign in and back to this invite', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(null, { status: 401 }))),
+    )
+    const Page = Route.options.component as ComponentType
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <Page />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    const link = await screen.findByRole('link', {
+      name: 'I already have an account',
+    })
+    expect(link).toHaveAttribute(
+      'href',
+      '/login?redirect=/accept-team-invite#token=tok',
+    )
+    expect(safeReturnPath('/accept-team-invite')).toBe('/accept-team-invite')
     vi.unstubAllGlobals()
   })
 })

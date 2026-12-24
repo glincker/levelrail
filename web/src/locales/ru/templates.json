@@ -336,7 +336,14 @@
     "services_one": "{{count}} сервис запускается",
     "services_few": "{{count}} сервиса запускаются",
     "services_many": "{{count}} сервисов запускаются",
-    "services_other": "{{count}} сервиса запускаются"
+    "services_other": "{{count}} сервиса запускаются",
+    "progress": {
+      "starting": "Запуск: готово сервисов {{ready}} из {{total}}",
+      "ready": "Готово: все сервисы работают",
+      "failed": "Сервис {{service}} не запустился",
+      "failedReason": "Сервис {{service}} не запустился: {{reason}}",
+      "logs": "Открыть логи"
+    }
   },
   "access": {
     "title": "Данные доступа",

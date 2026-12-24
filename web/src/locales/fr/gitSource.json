@@ -333,5 +333,10 @@
       "deploy_paths": "Chemins de déploiement",
       "paths_ignored": "Chemins ignorés"
     }
+  },
+  "connectFailed": {
+    "title": "Application « {{name}} » créée, mais le dépôt n'a pas été connecté",
+    "description": "Les push ne déploieront rien tant qu'il n'est pas connecté. {{reason}}",
+    "action": "Connecter le dépôt"
   }
 }

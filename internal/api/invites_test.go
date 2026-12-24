@@ -172,6 +172,33 @@ func TestHandleCreateInvite_DuplicatePendingEmailConflicts(t *testing.T) {
 	}
 }
 
+func TestHandleCreateInvite_ReplacesExpiredInvite(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	admin := storeUserForTest(t, db, "admin3@example.com")
+
+	const oldToken = "stale-invite-token" //nolint:gosec // fake fixture, not a real credential
+	now := time.Now().UTC()
+	if err := db.SaveInvite(context.Background(), store.Invite{
+		ID: "inv_stale", Email: "back@example.com", Role: RoleViewer, Abilities: []string{AbilityRead},
+		TokenHash: hashToken(oldToken), CreatedBy: admin.ID, CreatedAt: now.Add(-8 * 24 * time.Hour), ExpiresAt: now.Add(-time.Hour),
+	}); err != nil {
+		t.Fatalf("seed expired invite: %v", err)
+	}
+
+	created := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(created, authedRequest(t, cookie, http.MethodPost, "/api/v1/invites", createInviteBody("back@example.com", RoleViewer)))
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create: status = %d, want %d, body = %s", created.Code, http.StatusCreated, created.Body.String())
+	}
+
+	accepted := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(accepted, httptest.NewRequest(http.MethodPost, "/api/v1/invites/accept", strings.NewReader(acceptInviteBody(oldToken, "a-new-strong-password"))))
+	if accepted.Code != http.StatusBadRequest {
+		t.Fatalf("old token: status = %d, want %d, body = %s", accepted.Code, http.StatusBadRequest, accepted.Body.String())
+	}
+}
+
 func TestHandleCreateInvite_MissingEmail(t *testing.T) {
 	rt, db := newTestRouter(t)
 	cookie := loginTestSession(t, rt, db)

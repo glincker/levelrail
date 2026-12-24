@@ -907,7 +907,10 @@
       "pending": "Pendiente",
       "copyLink": "Copiar enlace",
       "copied": "Enlace de invitación copiado.",
-      "linkGone": "El enlace solo se mostró al crear la invitación. Revócala e invita de nuevo.",
+      "linkGone": "El enlace solo se mostró al crear la invitación. Usa Nuevo enlace para obtener otro.",
+      "newLink": "Nuevo enlace",
+      "newLinkFailed": "No se pudo crear un enlace nuevo para {{email}}: {{error}}",
+      "newLinkRevoked": "La invitación anterior de {{email}} está revocada, pero no se pudo crear una nueva: {{error}}",
       "revoke": "Revocar"
     }
   },
@@ -2117,7 +2120,18 @@
       "usedByMany_other": "{{count}} servicios",
       "username": "Nombre de usuario"
     },
-    "title": "Credenciales de registro"
+    "title": "Credenciales de registro",
+    "update": {
+      "action": "Actualizar",
+      "title": "Actualizar {{name}}",
+      "description": "Cambia los datos de acceso. Las aplicaciones lo citan por nombre, así que renombrarlo rompe esas referencias.",
+      "password": "Nueva contraseña o token",
+      "passwordHint": "Déjalo vacío para conservar el guardado.",
+      "cancel": "Cancelar",
+      "save": "Guardar y probar",
+      "saving": "Guardando...",
+      "saved": "Credencial de registro \"{{name}}\" actualizada."
+    }
   },
   "aiControl": {
     "adminUnavailable": "El modo administrador requiere que la función experimental ai-control esté activada en el servidor.",
@@ -3834,6 +3848,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "Cargar anteriores",
+  "alertHistoryLoadingOlder": "Cargando...",
   "githubConnect": {
     "confirm": {
       "title": "¿Conectar {{account}}?",

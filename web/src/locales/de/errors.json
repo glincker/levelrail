@@ -26,7 +26,8 @@
     "last1": "Letzte Stunde",
     "last24": "Letzte 24 Stunden",
     "last168": "Letzte 7 Tage",
-    "last720": "Letzte 30 Tage"
+    "last720": "Letzte 30 Tage",
+    "search": "Titel durchsuchen"
   },
   "list": {
     "empty": "In diesem Zeitraum gibt es keine Fehler. Sobald Ihr SDK einen meldet, erscheint er hier.",
@@ -39,7 +40,8 @@
     "deploy": "Deployment {{id}}",
     "emptyTitle": "Keine Fehler",
     "emptyOff": "Die Fehlerverfolgung ist für diese App aus, daher wird nichts erfasst. Aktivieren Sie sie, um eine DSN zu erhalten.",
-    "emptyAction": "Fehlerverfolgung einrichten"
+    "emptyAction": "Fehlerverfolgung einrichten",
+    "noMatch": "Kein Titel passt zur Suche."
   },
   "level": {
     "fatal": "Fatal",

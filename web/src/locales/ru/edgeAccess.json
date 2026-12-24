@@ -12,5 +12,13 @@
     "upstream": "Ошибка апстрима",
     "emptyTitle": "Запросов пока нет",
     "emptyAction": "Проверить домены"
+  },
+  "actions": {
+    "logs": "Логи",
+    "logsFor": "Логи вокруг {{request}}",
+    "trace": "Трассировка",
+    "traceFor": "Трассировка {{request}}",
+    "copyId": "Копировать ID запроса",
+    "copied": "Скопировано"
   }
 }

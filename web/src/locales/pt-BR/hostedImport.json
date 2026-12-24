@@ -1,0 +1,33 @@
+{
+  "open": "Importar um banco hospedado",
+  "title": "Importar de um Postgres hospedado",
+  "subtitle": "Copia seus dados para {{name}}.",
+  "url": {
+    "label": "URL de conexão de origem",
+    "hint": "postgres://user:password@host:port/database. Enviada uma vez, nunca salva."
+  },
+  "frozen": "Parei as gravações na origem",
+  "allowLarge": "Importar mesmo acima do limite de tamanho",
+  "createRoles": "Criar os papéis ausentes neste banco",
+  "check": "Verificar origem",
+  "checking": "Verificando...",
+  "run": "Executar importação",
+  "starting": "Iniciando...",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "failed": "A solicitação falhou.",
+  "findings": "Resultados da pré-verificação",
+  "ready": "Pronto para importar de {{source}}",
+  "blocked": "Corrija os itens bloqueados de {{source}}",
+  "replaces": "A importação substitui o conteúdo de {{name}}.",
+  "severity": {
+    "ok": "OK",
+    "warn": "Aviso",
+    "block": "Bloqueado"
+  },
+  "status": {
+    "copying": "Copiando dados. Você pode fechar esta janela.",
+    "verified": "Última importação verificada. Tabelas conferidas: {{tables}}",
+    "failed": "A última importação falhou: {{reason}}"
+  }
+}

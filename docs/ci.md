@@ -720,7 +720,7 @@ overridable with `LEVELRAIL_PUSH_TEST_TIMEOUT`. The default `go test`
 timeout of 10 minutes is shorter than a whole internal/api run: 3,940 tests
 take about 7 minutes serial on a loaded laptop (about 0.1 s each; only 18 tests
 pass 1 s, 69 s together), so there is no single slow test to fix. CI splits the
-package into the four `api-N` shards, each well under its `-timeout=20m`, and
+package into the four `api-N` shards, each well under its `-timeout=10m`, and
 `test/e2e/reconcile` is a docker-lane package (live catalog deploys that pull images
 when a daemon is up, so a local run can pass 10 minutes) and CI gives it `-timeout=27m`;
 `scripts/verify.sh` passes `-timeout` (default 45m, `LEVELRAIL_VERIFY_TEST_TIMEOUT`).

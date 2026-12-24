@@ -72,3 +72,6 @@ export function formatRowEstimate(n: number): string {
   if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`
   return `${(n / 1_000_000).toFixed(1)}M`
 }
+
+// Matches Tailwind's lg breakpoint, where the explorers stack.
+export const BELOW_LG_QUERY = '(max-width: 1023px)'

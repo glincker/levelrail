@@ -160,5 +160,15 @@
     "stopDescription": "Running containers are removed until you start the app again. Its config, env, and domains are kept.",
     "cancel": "Cancel",
     "stopApp": "Stop app"
+  },
+  "healthEditor": {
+    "title": "Health checks",
+    "readinessProbe": "Readiness probe",
+    "livenessProbe": "Liveness probe",
+    "startupProbe": "Startup probe",
+    "sameAsReadiness": "Same as readiness",
+    "save": "Save health checks",
+    "saving": "Saving...",
+    "saved": "Health checks saved."
   }
 }

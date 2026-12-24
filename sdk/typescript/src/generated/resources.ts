@@ -1065,7 +1065,7 @@ export function createResources(op: Bind) {
       listVolumeRestoreHistory: op("handleListVolumeRestoreHistory"),
       /** Recent webhook deliveries (webhook_deliveries.go): real visibility into what a git provider actually sent,... Requires `read`. GET /api/v1/apps/{name}/webhook-deliveries */
       listWebhookDeliveries: op("handleListWebhookDeliveries"),
-      /** Live log tail (additive to the historical search route just above, see handleLiveLogStream's own doc commen... Requires `read`. GET /api/v1/apps/{name}/logs/stream */
+      /** Live app log tail over SSE, where ?tail limits the backfilled lines (positive number, capped at 200). Requires `read`. GET /api/v1/apps/{name}/logs/stream */
       liveLogStream: op("handleLiveLogStream"),
       /** Load Balancer Check Requires `write`. POST /api/v1/apps/{name}/loadbalancer/check */
       loadBalancerCheck: op("handleLoadBalancerCheck"),

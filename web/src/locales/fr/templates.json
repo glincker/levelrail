@@ -327,7 +327,14 @@
     "toastRunning_many": "{{count}} services en cours d'exécution.",
     "services_one": "{{count}} service en cours de démarrage",
     "services_other": "{{count}} services en cours de démarrage",
-    "services_many": "{{count}} services en cours de démarrage"
+    "services_many": "{{count}} services en cours de démarrage",
+    "progress": {
+      "starting": "Démarrage : {{ready}} services prêts sur {{total}}",
+      "ready": "Prêt : tous les services sont en cours d'exécution",
+      "failed": "{{service}} n'a pas démarré",
+      "failedReason": "{{service}} n'a pas démarré : {{reason}}",
+      "logs": "Voir les journaux"
+    }
   },
   "access": {
     "title": "Détails d'accès",

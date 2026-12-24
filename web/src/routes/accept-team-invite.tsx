@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -16,7 +16,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { setStoredUsername } from '../lib/authStore'
+import { clearStoredUsername, setStoredUsername } from '../lib/authStore'
 import { useAcceptTeamInvite } from '../queries/teams'
 
 interface AcceptTeamInviteSearch {
@@ -27,6 +27,28 @@ function validateSearch(
   search: Record<string, unknown>,
 ): AcceptTeamInviteSearch {
   return { token: typeof search.token === 'string' ? search.token : '' }
+}
+
+// The fragment form never reaches a server or access log.
+function tokenFromHash(hash: string): string {
+  return new URLSearchParams(hash.replace(/^#/, '')).get('token') ?? ''
+}
+
+// The token rides in the fragment, which login keeps and never sends or stores.
+function SignInLink({ token }: { token: string }) {
+  const { t } = useTranslation('teams')
+  return (
+    <Link
+      to="/login"
+      search={{ redirect: '/accept-team-invite' }}
+      hash={new URLSearchParams({ token }).toString()}
+      // A stale remembered name would make login skip its form.
+      onClick={clearStoredUsername}
+      className="text-sm font-medium underline"
+    >
+      {t('accept.haveAccount')}
+    </Link>
+  )
 }
 
 interface InvitePreview {
@@ -60,7 +82,8 @@ export const Route = createFileRoute('/accept-team-invite')({
 
 function AcceptTeamInvitePage() {
   const { t } = useTranslation('teams')
-  const { token } = Route.useSearch()
+  const { token: queryToken } = Route.useSearch()
+  const token = tokenFromHash(window.location.hash) || queryToken
   const navigate = useNavigate()
   const accept = useAcceptTeamInvite()
   const preview = useQuery({
@@ -141,7 +164,14 @@ function AcceptTeamInvitePage() {
                       onChange={(e) => {
                         setEmail(e.target.value)
                       }}
+                      aria-describedby="tinv-email-hint"
                     />
+                    <p
+                      id="tinv-email-hint"
+                      className="text-xs text-muted-foreground"
+                    >
+                      {t('accept.emailHint')}
+                    </p>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="tinv-name">
@@ -177,7 +207,17 @@ function AcceptTeamInvitePage() {
                     className="text-tone-warning"
                     size="1.7em"
                   />
-                  <AlertDescription>{accept.error.message}</AlertDescription>
+                  <AlertDescription>
+                    {accept.error.message}
+                    {notSignedIn &&
+                    accept.error instanceof ApiError &&
+                    accept.error.status === 409 ? (
+                      <>
+                        {' '}
+                        <SignInLink token={token} />
+                      </>
+                    ) : null}
+                  </AlertDescription>
                 </Alert>
               )}
               <Button
@@ -187,6 +227,11 @@ function AcceptTeamInvitePage() {
               >
                 {t('accept.submit')}
               </Button>
+              {notSignedIn ? (
+                <p className="text-center">
+                  <SignInLink token={token} />
+                </p>
+              ) : null}
             </form>
           )}
         </CardContent>

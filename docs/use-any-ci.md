@@ -23,6 +23,8 @@ levelrail-cli apps deploy my-app --image registry.example.com/team/my-app:"$TAG"
 levelrail-cli apps wait my-app --timeout 5m
 ```
 
+In one command, `apps deploy --wait --timeout 10m` follows the new deploy, prints progress on stderr and exits like `apps deploys wait`: 0 healthy, 7 failed, canceled, superseded or blocked, 6 timeout. A deploy held for approval returns at once and says so.
+
 `apps deploy` requires `--image` here; add `--confirm` to deploy into a protected environment. `apps wait` also takes `--attempt-id` and `--poll-interval` (default `3s`).
 
 On GitHub Actions, GitLab CI and CircleCI you can skip the stored token and use [OIDC](#oidc-support) instead. Elsewhere, create the token once and store it in your CI's secret store:

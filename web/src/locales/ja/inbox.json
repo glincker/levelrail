@@ -111,7 +111,10 @@
       "approvalDetail": "{{action}} {{image}}、申請者: {{who}}",
       "deployTitle": "{{app}}のデプロイに失敗しました",
       "upgradeSucceeded": "{{version}}へのアップグレードに成功しました",
-      "upgradeDetail": "{{from}}から{{to}}にアップグレードしました"
+      "upgradeDetail": "{{from}}から{{to}}にアップグレードしました",
+      "previewApprovalTitle": "{{app}} PR #{{number}} のプレビューは承認待ちです",
+      "previewFailedTitle": "{{app}} PR #{{number}} のプレビューが失敗しました",
+      "previewDetail": "ブランチ {{branch}}"
     },
     "count_other": "{{count}}件、未読{{unread}}件",
     "countMore_other": "{{count}}件以上、未読{{unread}}件",

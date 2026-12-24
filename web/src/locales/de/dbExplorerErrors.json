@@ -5,5 +5,17 @@
   },
   "retry": "Erneut versuchen",
   "logs": "Logs öffnen",
-  "overview": "Übersicht öffnen"
+  "overview": "Übersicht öffnen",
+  "clearFilters": "Filter und Sortierung zurücksetzen",
+  "deleteSaved": {
+    "title": "Gespeicherte Anweisung {{name}} löschen?",
+    "body": "Die gespeicherte Anweisung wird entfernt und kann nicht wiederhergestellt werden.",
+    "watch": "Die zugehörige Überwachung wird ebenfalls gelöscht, ihre Alarme enden.",
+    "confirm": "Anweisung löschen"
+  },
+  "clearHistory": {
+    "title": "Abfrageverlauf leeren?",
+    "body": "Alle letzten Anweisungen für diese Datenbank werden entfernt.",
+    "confirm": "Verlauf leeren"
+  }
 }

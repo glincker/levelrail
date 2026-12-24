@@ -4,6 +4,7 @@ export type RecommendationId =
   | 'failed_deploy'
   | 'add_domain'
   | 'enable_backups'
+  | 'enable_volume_backups'
   | 'add_health_check'
   | 'enable_previews'
 
@@ -19,6 +20,13 @@ export type Recommendation =
     }
   | {
       id: RecommendationId
+      to: '/backups'
+      params?: undefined
+      /** The volume with no schedule, so the fix can open in place. */
+      volume: string
+    }
+  | {
+      id: RecommendationId
       to: '/apps/$name/deploys/$deployId/logs'
       params: { name: string; deployId: string }
     }
@@ -30,6 +38,8 @@ export interface RecommendationInput {
   latestDeploy?: { id: string; status: string }
   /** Attached databases and whether each has a backup schedule. */
   databases?: readonly { name: string; hasSchedule: boolean }[]
+  /** The app's volumes and whether each has a backup schedule. */
+  volumes?: readonly { name: string; hasSchedule: boolean }[]
   /** A git source (the pull request flow) is connected. */
   hasGitSource?: boolean
   /** Undefined while unknown, so nothing is suggested from a guess. */
@@ -60,6 +70,14 @@ export function computeRecommendations(
       id: 'enable_backups',
       to: '/databases/$name',
       params: { name: unprotected.name },
+    })
+  }
+  const bare = input.volumes?.find((v) => !v.hasSchedule)
+  if (bare) {
+    out.push({
+      id: 'enable_volume_backups',
+      to: '/backups',
+      volume: bare.name,
     })
   }
   if (!input.hasHealthCheck) {

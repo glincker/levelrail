@@ -157,5 +157,15 @@
     "stopDescription": "実行中のコンテナは、アプリを再開するまで削除されます。設定、環境変数、ドメインは保持されます。",
     "cancel": "キャンセル",
     "stopApp": "アプリを停止"
+  },
+  "healthEditor": {
+    "title": "ヘルスチェック",
+    "readinessProbe": "Readiness プローブ",
+    "livenessProbe": "Liveness プローブ",
+    "startupProbe": "Startup プローブ",
+    "sameAsReadiness": "Readiness と同じ",
+    "save": "ヘルスチェックを保存",
+    "saving": "保存中...",
+    "saved": "ヘルスチェックを保存しました。"
   }
 }

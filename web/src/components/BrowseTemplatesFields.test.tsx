@@ -142,4 +142,48 @@ describe('BrowseTemplatesFields', () => {
       await screen.findByText(templatesEn.result.noCredentials),
     ).toBeInTheDocument()
   })
+
+  it('files a one-click deploy under the chosen project', async () => {
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : input.toString()
+        calls.push(`${init?.method ?? 'GET'} ${url}`)
+        if (url.endsWith('/projects')) {
+          return Promise.resolve(fakeJsonResponse([{ id: 'p1', name: 'Shop' }]))
+        }
+        if (url.endsWith('/service-templates/n8n/deploy')) {
+          return Promise.resolve(
+            fakeJsonResponse({
+              app_id: 'n8n-ab12c',
+              services: [{ name: 'n8n-ab12c', secret_env: [] }],
+            }),
+          )
+        }
+        if (url.endsWith('/service-templates')) {
+          return Promise.resolve(
+            fakeJsonResponse([
+              {
+                id: 'n8n',
+                name: 'n8n',
+                slogan: 'Build automations.',
+                category: 'Automation',
+                requires_configuration: false,
+              },
+            ]),
+          )
+        }
+        return Promise.resolve(fakeJsonResponse({}, 404))
+      }),
+    )
+    renderFields()
+    await userEvent.click(await screen.findByRole('combobox'))
+    await userEvent.click(await screen.findByRole('option', { name: 'Shop' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: templatesEn.card.deployNow }),
+    )
+    await screen.findByText(templatesEn.result.noCredentials)
+    expect(calls.some((c) => c.includes('n8n-ab12c/project'))).toBe(true)
+  })
 })

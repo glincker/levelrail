@@ -115,7 +115,9 @@
     "submit": "Entrar na equipe",
     "joined": "Você entrou na equipe",
     "invalid": "Este convite é inválido, expirou, foi revogado ou já foi usado. Peça um novo ao administrador da equipe.",
-    "missing": "Este link não tem token de convite."
+    "missing": "Este link não tem token de convite.",
+    "haveAccount": "Já tenho uma conta",
+    "emailHint": "Um convite enviado a um endereço de e-mail sempre usa esse endereço."
   },
   "quota": {
     "title": "Cotas",

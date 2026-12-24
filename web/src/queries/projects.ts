@@ -27,7 +27,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { appKeys, fetchApps } from './apps'
 import { projectHealth } from '../lib/projectHealth'
 import { useApiMutation } from './useApiMutation'
-import { databaseKeys } from './databases'
+import { databaseKeys, fetchDatabases } from './databases'
 
 export const projectKeys = {
   all: ['projects'] as const,
@@ -295,9 +295,50 @@ export function useDeleteProject() {
     mutationFn: deleteProject,
     onSuccess: (_data, { id }) => {
       queryClient.removeQueries({ queryKey: projectKeys.detail(id) })
+    },
+    // A partial delete (207) rejects but has already removed some members.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.list() })
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
       void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
     },
   })
+}
+
+export interface CascadeMember {
+  kind: 'app' | 'database'
+  name: string
+}
+
+export interface CascadeScope {
+  kind: 'project' | 'environment'
+  id: string
+}
+
+// Unscoped lists, so the header scope filter cannot hide what will be deleted.
+export function useCascadeMembers(scope: CascadeScope, enabled: boolean) {
+  const apps = useQuery({
+    queryKey: appKeys.list(),
+    queryFn: () => fetchApps(),
+    enabled,
+  })
+  const databases = useQuery({
+    queryKey: databaseKeys.list(),
+    queryFn: () => fetchDatabases(),
+    enabled,
+  })
+  const field = scope.kind === 'project' ? 'project_id' : 'environment_id'
+  const members: CascadeMember[] = [
+    ...(apps.data ?? [])
+      .filter((a) => a[field] === scope.id)
+      .map((a) => ({ kind: 'app' as const, name: a.name })),
+    ...(databases.data ?? [])
+      .filter((d) => d[field] === scope.id)
+      .map((d) => ({ kind: 'database' as const, name: d.name })),
+  ]
+  return {
+    members,
+    ready: apps.isSuccess && databases.isSuccess,
+    error: apps.error ?? databases.error,
+  }
 }

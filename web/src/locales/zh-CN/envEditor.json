@@ -33,7 +33,9 @@
     "vaultKey": "字段",
     "hidesIn": "{{seconds}} 秒后隐藏",
     "replacePlaceholder": "新值",
-    "valuePlaceholder": "值"
+    "valuePlaceholder": "值",
+    "retype": "请重新输入值",
+    "retypeBlocked": "查看更改前，请重新输入值或将其移除：{{keys}}。"
   },
   "sensitive": {
     "badge": "敏感",

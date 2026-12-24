@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -119,5 +120,57 @@ func TestCrashLoopLine(t *testing.T) {
 	}
 	if got := crashLoopLine(nil, true); !strings.Contains(got, "container crash") {
 		t.Errorf("crash without backoff got %q", got)
+	}
+}
+
+func TestDeployProgress_PrintsChangesAndSlowElapsedLines(t *testing.T) {
+	var buf bytes.Buffer
+	env := func(k string) (string, bool) { return "1ns", k == envDeployWaitProgress }
+	progress := deployProgress(&buf, "web", env)
+	progress(apiclient.DeployAttemptResource{ID: "d1", Status: "building"})
+	time.Sleep(time.Millisecond)
+	progress(apiclient.DeployAttemptResource{ID: "d1", Status: "building"})
+	progress(apiclient.DeployAttemptResource{ID: "d1", Status: "rolling_out", Phase: "running"})
+	for _, want := range []string{`deploy d1 of "web": building`, "still waiting on deploy d1", "rolling_out, phase running"} {
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("progress = %q, want %q", buf.String(), want)
+		}
+	}
+}
+
+func TestRun_AppsDeploy_Wait(t *testing.T) {
+	old := deployWaitPoll
+	deployWaitPoll = time.Millisecond
+	t.Cleanup(func() { deployWaitPoll = old })
+
+	created := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodPost:
+			created = true
+			_, _ = w.Write([]byte(`{"name":"web","image":"img:2"}`))
+		case r.URL.Path == "/api/v1/apps/web/deploys/dep_2":
+			_, _ = w.Write([]byte(`{"id":"dep_2","outcome":"failed","status":"failed"}`))
+		case strings.HasSuffix(r.URL.Path, "/deploy-attempts"):
+			if created {
+				_, _ = w.Write([]byte(`[{"id":"dep_2"},{"id":"dep_1"}]`))
+				return
+			}
+			_, _ = w.Write([]byte(`[{"id":"dep_1"}]`))
+		default:
+			_, _ = w.Write([]byte(`{"name":"web","image":"img:1"}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	var out, errb bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "deploy", "web", "--image", "img:2", "--wait", "--timeout", "20s", "--json", "--api-url", srv.URL}, &out, &errb, envMap())
+	if got != exitDeployNotHealthy {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitDeployNotHealthy, errb.String())
+	}
+	var res deploysWaitResult
+	if err := json.Unmarshal(out.Bytes(), &res); err != nil || res.DeployID != "dep_2" {
+		t.Errorf("stdout = %q, want one result document for dep_2 (%v)", out.String(), err)
 	}
 }

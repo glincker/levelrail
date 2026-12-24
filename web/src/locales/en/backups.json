@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Try again",
+    "started": "Backup started."
+  },
   "volumeRestoreNote": "The app is stopped while files are replaced, then started again. If the restore fails, the current files are put back.",
   "health": {
     "title": "Backup health",
@@ -388,7 +392,14 @@
     "label": "Also delete the data",
     "databaseHint": "Removes the data volume with the database. Without this, the volume is kept and listed under Orphaned data on the Backups page.",
     "appHint": "Removes the app's volumes with the app. Without this, they are kept and listed under Orphaned data on the Backups page.",
-    "warning": "The data is destroyed and cannot be recovered unless a backup exists."
+    "warning": "The data is destroyed and cannot be recovered unless a backup exists.",
+    "lastBackup": "Last good backup: {{when}}",
+    "noBackup": "No good backup yet.",
+    "backupNow": "Back up now",
+    "running": "Backing up. Delete unlocks when it finishes.",
+    "succeeded": "Backup finished.",
+    "failed": "Backup failed.",
+    "waive": "Delete without this backup"
   },
   "firstRun": {
     "title": "Set up backups",

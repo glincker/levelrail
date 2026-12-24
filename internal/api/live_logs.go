@@ -6,6 +6,7 @@ import (
 	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -64,8 +65,8 @@ func queryLiveBackfill(ctx context.Context, q TelemetryQuerier, resourceID strin
 // opening this view.
 const liveLogBackfillMaxLines = 200
 
-// handleLiveLogStream handles GET /api/v1/apps/{name}/logs/stream: an
-// SSE stream of one app's container log output, live; see
+// handleLiveLogStream streams one app's container logs over SSE, where ?tail
+// limits the backfilled lines (positive number, capped at 200). See
 // streamResourceLogs for the shared implementation and the
 // backfill-to-live handoff this depends on.
 func (rt *Router) handleLiveLogStream(w http.ResponseWriter, r *http.Request) {
@@ -75,6 +76,35 @@ func (rt *Router) handleLiveLogStream(w http.ResponseWriter, r *http.Request) {
 // liveLogStatusInterval is how often an open app log stream re-checks
 // whether its container is running, sending event: status on a change.
 const liveLogStatusInterval = 5 * time.Second
+
+// EnvLogStreamPing tunes the keep-alive comment on quiet log streams, so an
+// idle timeout in a proxy or tunnel does not cut them.
+const EnvLogStreamPing = "APP_LOG_STREAM_PING_INTERVAL"
+
+const defaultLogStreamPing = 15 * time.Second
+
+func newLogPingTicker() *time.Ticker {
+	return time.NewTicker(durationEnv(EnvLogStreamPing, defaultLogStreamPing))
+}
+
+func writeLogPing(w http.ResponseWriter, flusher http.Flusher) {
+	_, _ = fmt.Fprint(w, ": ping\n\n")
+	flusher.Flush()
+}
+
+// pingUntilDone holds a finished stream open until the client leaves.
+func pingUntilDone(ctx context.Context, w http.ResponseWriter, flusher http.Flusher) {
+	ping := newLogPingTicker()
+	defer ping.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ping.C:
+			writeLogPing(w, flusher)
+		}
+	}
+}
 
 // streamResourceLogs is the shared body behind handleLiveLogStream and
 // handleLiveDatabaseLogStream (database_logs.go). 501 if either
@@ -146,6 +176,16 @@ func (rt *Router) streamResourceLogsWithStatus(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	maxLines := liveLogBackfillMaxLines
+	if v := r.URL.Query().Get("tail"); v != "" {
+		n, perr := strconv.Atoi(v)
+		if perr != nil || n < 1 {
+			writeError(w, http.StatusBadRequest, "tail must be a positive number")
+			return
+		}
+		maxLines = min(maxLines, n)
+	}
+
 	if !rt.acquireLiveLogSlot(r.Context()) {
 		w.Header().Set("Retry-After", liveLogRetryAfter)
 		writeError(w, http.StatusTooManyRequests, "too many live log streams open; retry later")
@@ -208,7 +248,7 @@ func (rt *Router) streamResourceLogsWithStatus(w http.ResponseWriter, r *http.Re
 	}
 	masked := newMaskedSSE(w)
 	shown := 0
-	for _, e := range trimBackfill(entries, subscribeTime, liveLogBackfillMaxLines) {
+	for _, e := range trimBackfill(entries, subscribeTime, maxLines) {
 		// Backfill entries are processed through the same filter, in
 		// timestamp order, as the live loop below: see
 		// currentContainerFilter's own doc comment. No transition marker
@@ -218,7 +258,7 @@ func (rt *Router) streamResourceLogsWithStatus(w http.ResponseWriter, r *http.Re
 		if show, _ := containerFilter.admit(r.Context(), e.ContainerID); !show {
 			continue
 		}
-		masked.Write(sseLogEvent{Line: e.Message, Stream: e.Stream})
+		masked.Write(sseLogEvent{Line: e.Message, Stream: e.Stream, At: eventAt(e.Timestamp)})
 		shown++
 	}
 	if shown == 0 && statusKnown && !status.Running {
@@ -236,10 +276,14 @@ func (rt *Router) streamResourceLogsWithStatus(w http.ResponseWriter, r *http.Re
 		defer ticker.Stop()
 		statusTick = ticker.C
 	}
+	ping := newLogPingTicker()
+	defer ping.Stop()
 	for {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-ping.C:
+			writeLogPing(w, flusher)
 		case <-masked.Idle():
 			masked.Flush()
 			flusher.Flush()
@@ -276,7 +320,7 @@ func (rt *Router) streamResourceLogsWithStatus(w http.ResponseWriter, r *http.Re
 			if !show {
 				continue
 			}
-			masked.Write(sseLogEvent{Line: entry.Message, Stream: entry.Stream})
+			masked.Write(sseLogEvent{Line: entry.Message, Stream: entry.Stream, At: eventAt(entry.Timestamp)})
 			flusher.Flush()
 		}
 	}

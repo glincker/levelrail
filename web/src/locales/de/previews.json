@@ -203,5 +203,45 @@
     "keptDomains": "Diese Domains haben ein eigenes Passwort und wurden nicht geändert: {{domains}}",
     "revealError": "Das Passwort konnte nicht angezeigt werden.",
     "notGenerated": "Nur ein generiertes Passwort kann angezeigt werden."
+  },
+  "teardown": {
+    "button": "Entfernen",
+    "title": "Vorschau für PR #{{number}} entfernen?",
+    "removes": "Die Vorschau von PR #{{number}} (Branch {{branch}}) und ihre URL werden entfernt.",
+    "databases": "Vorschau-Datenbanken, die mit ihren Daten gelöscht werden: {{names}}",
+    "noDatabases": "Es sind keine Vorschau-Datenbanken angehängt.",
+    "success": "Vorschau für PR #{{number}} entfernt.",
+    "error": "Die Vorschau konnte nicht entfernt werden."
+  },
+  "sweep": {
+    "button": "Veraltete Vorschauen aufräumen",
+    "title": "Veraltete Vorschauen in allen Apps aufräumen?",
+    "allApps": "Veraltete Vorschauen aller Apps werden entfernt, nicht nur die dieser App.",
+    "databases": "Ihre Vorschau-Datenbanken und Daten werden ebenfalls gelöscht.",
+    "confirm": "Alle Apps aufräumen",
+    "error": "Veraltete Vorschauen konnten nicht aufgeräumt werden.",
+    "success_one": "{{count}} veraltete Vorschau in allen Apps entfernt.",
+    "success_other": "{{count}} veraltete Vorschauen in allen Apps entfernt."
+  },
+  "overview": {
+    "title": "Offene Vorschauen",
+    "liveOfLimit": "{{live}} von {{max}} Vorschauen aktiv",
+    "liveNoLimit": "{{live}} Vorschauen aktiv, kein Plattformlimit",
+    "emptyTitle": "Keine offenen Vorschauen",
+    "emptyDescription": "Öffne einen Pull Request in einem verbundenen Repo mit aktivierten Vorschauen.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Läuft ab",
+    "status": {
+      "deploying": "Wird bereitgestellt",
+      "active": "Aktiv",
+      "failed": "Fehlgeschlagen",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "limit_reached": "Nicht bereitgestellt (Limit)"
+    },
+    "switch": {
+      "label": "Ansicht der Bereitstellungen",
+      "deploys": "Deploys",
+      "previews": "Vorschauen"
+    }
   }
 }

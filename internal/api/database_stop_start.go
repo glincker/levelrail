@@ -10,7 +10,6 @@ import (
 	"github.com/glincker/levelrail/internal/dbsleep"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/database"
-	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -109,10 +108,6 @@ func (rt *Router) checkRebuildable(ctx context.Context, d *store.DesiredDatabase
 			return errors.New("secrets are not configured, so its password cannot be read")
 		}
 		return nil
-	}
-	// A control plane namespace is never read through a database name.
-	if secrets.AppNamespace(d.Name) != nil {
-		return errors.New("its name is reserved, so its secrets cannot be read")
 	}
 	if needed {
 		if v, err := rt.secrets.Resolve(ctx, d.Name, key); err != nil || v == "" {

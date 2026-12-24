@@ -3,9 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
+import { RoleGate } from '@/components/ui/RoleGate'
 import { ApiError } from '../lib/apiError'
-import { useWipeVolume, volumeWipeStepUp } from '../queries/volumeActions'
+import {
+  useWipeVolume,
+  volumeExportURL,
+  volumeWipeStepUp,
+} from '../queries/volumeActions'
 import { StepUpDialog } from './env/StepUpDialog'
+import { VolumeImportDialog } from './VolumeImportDialog'
 
 // The server refuses a wipe on a running app, so the dialog shows its reason.
 export function VolumeActions({
@@ -20,6 +26,7 @@ export function VolumeActions({
   const [wipeOpen, setWipeOpen] = useState(false)
   const [stepUp, setStepUp] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const runWipe = () => {
     setError(null)
@@ -47,6 +54,28 @@ export function VolumeActions({
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <RoleGate ability="write:sensitive">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<a href={volumeExportURL(app, volume)} download />}
+          >
+            {t('volumes.actions.download')}
+          </Button>
+        </RoleGate>
+        <RoleGate ability="write:sensitive">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setImportOpen(true)
+            }}
+          >
+            {t('volumes.actions.upload')}
+          </Button>
+        </RoleGate>
         <Button
           type="button"
           variant="outline"
@@ -58,10 +87,16 @@ export function VolumeActions({
         >
           {t('volumes.actions.wipe')}
         </Button>
-        <p className="text-xs text-muted-foreground">
-          {t('volumes.actions.noLimit')}
-        </p>
       </div>
+      {importOpen ? (
+        <VolumeImportDialog
+          app={app}
+          volume={volume}
+          onClose={() => {
+            setImportOpen(false)
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={wipeOpen}
         onOpenChange={setWipeOpen}

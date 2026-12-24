@@ -5,6 +5,7 @@ import {
   ModalHeader,
   ModalShell,
 } from '@/components/ui/modal-shell'
+import { RollbackImpactPanel } from '../RollbackImpactPanel'
 import type { PendingAction } from '../../hooks/useDeploymentActions'
 import { confirmCopy } from '../../lib/deploymentConfirmCopy'
 
@@ -40,6 +41,13 @@ export function ConfirmActionDialog({
                 {copy.description}
               </DialogDescription>
             </ModalHeader>
+            {action?.kind === 'rollback' && (
+              <RollbackImpactPanel
+                appName={action.deployment.app}
+                targetDeployId={action.deployment.id}
+                enabled
+              />
+            )}
             <ModalFooter>
               <Button variant="outline" onClick={onDismiss} disabled={busy}>
                 Keep as is

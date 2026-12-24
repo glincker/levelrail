@@ -115,7 +115,9 @@
     "submit": "Rejoindre l'équipe",
     "joined": "Vous avez rejoint l'équipe",
     "invalid": "Cette invitation est invalide, expirée, révoquée ou déjà utilisée. Demandez-en une nouvelle à l'admin de l'équipe.",
-    "missing": "Ce lien ne contient pas de token d'invitation."
+    "missing": "Ce lien ne contient pas de token d'invitation.",
+    "haveAccount": "J'ai déjà un compte",
+    "emailHint": "Une invitation envoyée à une adresse e-mail utilise toujours cette adresse."
   },
   "quota": {
     "title": "Quotas",

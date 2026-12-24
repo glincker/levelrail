@@ -12,5 +12,13 @@
     "upstream": "Erro de upstream",
     "emptyTitle": "Nenhuma requisição ainda",
     "emptyAction": "Verificar domínios"
+  },
+  "actions": {
+    "logs": "Logs",
+    "logsFor": "Logs próximos de {{request}}",
+    "trace": "Trace",
+    "traceFor": "Trace de {{request}}",
+    "copyId": "Copiar ID da requisição",
+    "copied": "Copiado"
   }
 }

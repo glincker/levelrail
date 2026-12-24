@@ -203,5 +203,45 @@
     "keptDomains": "These domains have their own password and were not changed: {{domains}}",
     "revealError": "Could not reveal the password.",
     "notGenerated": "Only a generated password can be revealed."
+  },
+  "teardown": {
+    "button": "Tear down",
+    "title": "Tear down the preview for PR #{{number}}?",
+    "removes": "The preview of PR #{{number}} (branch {{branch}}) and its URL are removed.",
+    "databases": "Preview databases deleted with their data: {{names}}",
+    "noDatabases": "No preview databases are attached to it.",
+    "success": "Preview for PR #{{number}} torn down.",
+    "error": "Could not tear down preview."
+  },
+  "sweep": {
+    "button": "Sweep stale previews",
+    "title": "Sweep stale previews in all apps?",
+    "allApps": "Stale previews of every app are torn down, not just this app.",
+    "databases": "Their preview databases and data are deleted too.",
+    "confirm": "Sweep all apps",
+    "error": "Could not sweep stale previews.",
+    "success_one": "Swept {{count}} stale preview across all apps.",
+    "success_other": "Swept {{count}} stale previews across all apps."
+  },
+  "overview": {
+    "title": "Open previews",
+    "liveOfLimit": "{{live}} of {{max}} previews live",
+    "liveNoLimit": "{{live}} previews live, no platform limit",
+    "emptyTitle": "No open previews",
+    "emptyDescription": "Open a pull request on a connected repo with previews enabled.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expires",
+    "status": {
+      "deploying": "Deploying",
+      "active": "Active",
+      "failed": "Failed",
+      "awaiting_approval": "Awaiting approval",
+      "limit_reached": "Not deployed (limit)"
+    },
+    "switch": {
+      "label": "Deployments view",
+      "deploys": "Deploys",
+      "previews": "Previews"
+    }
   }
 }

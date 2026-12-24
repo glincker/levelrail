@@ -26,7 +26,8 @@
     "last1": "Dernière heure",
     "last24": "24 dernières heures",
     "last168": "7 derniers jours",
-    "last720": "30 derniers jours"
+    "last720": "30 derniers jours",
+    "search": "Rechercher dans les titres"
   },
   "list": {
     "empty": "Aucune erreur dans cette période. Dès que votre SDK en signale une, elle apparaît ici.",
@@ -39,7 +40,8 @@
     "deploy": "Déploiement {{id}}",
     "emptyTitle": "Aucune erreur",
     "emptyOff": "Le suivi des erreurs est désactivé pour cette app, rien n'est donc collecté. Activez-le pour obtenir un DSN.",
-    "emptyAction": "Configurer le suivi des erreurs"
+    "emptyAction": "Configurer le suivi des erreurs",
+    "noMatch": "Aucun titre ne correspond à la recherche."
   },
   "level": {
     "fatal": "Fatale",

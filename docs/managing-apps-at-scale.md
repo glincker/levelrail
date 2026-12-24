@@ -84,8 +84,8 @@ A clone copies the image, port, command, plain env, secret names, vault referenc
 
 - Domains are never copied as is, because two apps must not answer the same host. By default the clone has none. `--domain-suffix stg` derives `web-stg.example.com` from `web.example.com`.
 - Secret values are copied only with `--copy-secrets`, and only if you hold `read:sensitive`. Each value is decrypted and encrypted again under the new app's own key and slot binding.
-- Volumes are recreated as new, empty volumes. Copying volume data (`--with-data`) is not supported.
-- Scheduled tasks, node placement and deploy history are not copied.
+- Volumes are recreated as new, empty volumes. `--with-data` copies the data of the volumes the app owns: it needs `write:sensitive` on both apps, refuses protected environments, keeps the clone on the source's node and starts it once the copy ends. A failed copy leaves the clone stopped. The source volume is read only, so a running source may be copied mid write; stop it first for a consistent copy.
+- Scheduled tasks and deploy history are not copied, and neither is node placement unless `--with-data` is set.
 
 ## Promote a release
 

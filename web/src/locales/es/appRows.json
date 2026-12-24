@@ -160,5 +160,15 @@
     "stopDescription": "Los contenedores en ejecución se eliminan hasta que inicies la app de nuevo. Su configuración, variables de entorno y dominios se conservan.",
     "cancel": "Cancelar",
     "stopApp": "Detener app"
+  },
+  "healthEditor": {
+    "title": "Comprobaciones de estado",
+    "readinessProbe": "Sonda de disponibilidad",
+    "livenessProbe": "Sonda de actividad",
+    "startupProbe": "Sonda de arranque",
+    "sameAsReadiness": "Igual que disponibilidad",
+    "save": "Guardar comprobaciones",
+    "saving": "Guardando...",
+    "saved": "Comprobaciones guardadas."
   }
 }

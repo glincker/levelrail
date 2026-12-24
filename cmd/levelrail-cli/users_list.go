@@ -37,13 +37,24 @@ func printUsersTable(out io.Writer, users []userResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tEMAIL\tROLE\tABILITIES\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tEMAIL\tROLE\tABILITIES\tSTATE\tLAST SIGN-IN\tCREATED")
 	for _, u := range users {
 		role := u.Role
 		if role == "" {
 			role = "custom"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%v\t%s\n", u.ID, u.Email, role, u.Abilities, u.CreatedAt.Format("2006-01-02"))
+		state := "active"
+		switch {
+		case u.Disabled:
+			state = "disabled"
+		case u.MustChangePassword:
+			state = "password change due"
+		}
+		lastLogin := "never"
+		if u.LastLoginAt != nil {
+			lastLogin = u.LastLoginAt.Format("2006-01-02")
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%v\t%s\t%s\t%s\n", u.ID, u.Email, role, u.Abilities, state, lastLogin, u.CreatedAt.Format("2006-01-02"))
 	}
 	_ = tw.Flush()
 }

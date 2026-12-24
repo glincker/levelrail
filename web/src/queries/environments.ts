@@ -5,6 +5,7 @@
 
 import { appKeys } from './apps'
 import { deleteWithCascade } from '../lib/cascadeDelete'
+import { databaseKeys } from './databases'
 import type { CascadeDeleteArgs } from '../lib/cascadeDelete'
 import {
   queryOptions,
@@ -214,10 +215,13 @@ export function useDeleteEnvironment(projectId: string) {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: deleteEnvironment,
-    onSuccess: () => {
+    // A partial delete (207) rejects but has already removed some members.
+    onSettled: () => {
       void queryClient.invalidateQueries({
         queryKey: environmentKeys.list(projectId),
       })
+      void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+      void queryClient.invalidateQueries({ queryKey: databaseKeys.list() })
     },
   })
 }

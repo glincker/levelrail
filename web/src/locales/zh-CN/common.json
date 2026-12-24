@@ -408,7 +408,16 @@
   },
   "cascadeDelete": {
     "label": "同时删除其中的所有内容",
-    "hint": "移除其中的每个应用和数据库及其容器。卷会保留。如果某项无法移除，其余内容不会丢失，你可以再次运行此操作。"
+    "hint": "移除其中的每个应用和数据库及其容器。卷会保留。如果某项无法移除，其余内容不会丢失，你可以再次运行此操作。",
+    "loading": "正在列出其中的内容...",
+    "loadFailed": "无法列出其中的内容：{{error}}",
+    "empty": "其中没有任何内容。",
+    "listLabel": "将被删除的内容",
+    "kind": {
+      "app": "应用",
+      "database": "数据库"
+    },
+    "typeName": "输入 {{name}} 以确认"
   },
   "loginHelp": {
     "lockedOut": "被锁在外面了？在服务器上运行",
@@ -443,6 +452,10 @@
     "add_domain": {
       "title": "还没有域名",
       "button": "添加域名"
+    },
+    "enable_volume_backups": {
+      "title": "为 {{name}} 中的数据做备份",
+      "button": "设置备份"
     },
     "enable_backups": {
       "title": "有数据库没有备份计划",
@@ -1089,7 +1102,9 @@
       "success": "镜像仓库凭据“{{name}}”已删除。",
       "consequence0": "引用此凭据的任何服务，在下次部署时将无法拉取私有镜像。",
       "consequence1": "此操作无法撤销。",
-      "error": "无法删除“{{name}}”。"
+      "error": "无法删除“{{name}}”。",
+      "unused": "没有应用使用它。",
+      "usedBy": "{{apps}} 正在使用。它们下次部署时将无法拉取私有镜像。"
     },
     "model": {
       "trigger": "删除",
@@ -1990,7 +2005,8 @@
     "detach": "解除绑定",
     "detaching": "正在解除...",
     "none": "尚未绑定数据库。绑定现有的托管数据库即可将连接值作为环境变量注入，无需复制主机、端口或密码。",
-    "noDatabases": "还没有托管数据库。请先在数据库页面创建一个。",
+    "noDatabases": "还没有托管数据库。",
+    "newDatabase": "新建数据库",
     "collision": "此应用已有名为 <code>{{envVar}}</code> 的环境变量。绑定此数据库会在容器启动时静默覆盖它。",
     "choose": "选择托管数据库",
     "attach": "绑定",
@@ -2014,5 +2030,25 @@
       "database": "数据库名"
     },
     "specNote": "相当于 app.yaml 中的 <code>{{syntax}}</code> 环境变量语法，适用于不手动编辑规格文件的应用。"
+  },
+  "deleteProject": {
+    "trigger": "删除",
+    "title": "删除“{{name}}”？",
+    "description": "此操作仅移除项目标签。其中的应用和数据库会照常运行，只是不再属于任何项目。无法在此撤销。",
+    "cascadeDescription": "此操作会删除项目以及下面列出的应用和数据库及其容器。卷会保留。无法在此撤销。",
+    "cancel": "取消",
+    "confirm": "删除项目",
+    "pending": "正在删除...",
+    "deleted": "项目“{{name}}”已删除。"
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "删除 {{name}}",
+    "title": "删除“{{name}}”？",
+    "description": "属于此环境的应用会照常运行，只是不再带有环境标记。无法在此撤销。",
+    "cascadeDescription": "此操作会删除环境以及下面列出的应用和数据库及其容器。卷会保留。无法在此撤销。",
+    "cancel": "取消",
+    "confirm": "删除",
+    "pending": "正在删除...",
+    "deleted": "环境“{{name}}”已删除。"
   }
 }

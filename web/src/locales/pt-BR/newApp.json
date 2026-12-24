@@ -440,7 +440,12 @@
     "portFromImage": "A imagem declara a porta {{ports}}.",
     "portNotExposed": "A imagem declara a porta {{ports}}, não a {{port}}. Verifique se o app escuta na {{port}}.",
     "registryAdd": "Adicionar login do registro",
-    "registryAttached": "O login {{name}} será usado para baixar esta imagem. Esta verificação lê de forma anônima, então o aviso pode continuar."
+    "registryAttached": "O login {{name}} será usado para baixar esta imagem. Esta verificação lê de forma anônima, então o aviso pode continuar.",
+    "nameFormat": "Use letras minúsculas, dígitos e hifens, começando com uma letra.",
+    "nameTooLong": "Use no máximo 63 caracteres.",
+    "namePreviewSuffix": "Nomes terminados em -pr-<number> são reservados para prévias de pull requests.",
+    "nameCanarySuffix": "Nomes terminados em --canary são reservados para versões canary.",
+    "nameUse": "Usar {{name}}"
   },
   "upload": {
     "title": "Fazer deploy a partir do seu computador",
@@ -456,6 +461,23 @@
     "hideToken": "Já copiei, ocultar",
     "createFailed": "Não foi possível criar um token: {{reason}}",
     "openTokens": "Crie um em Configurações"
+  },
+  "zipApp": {
+    "cardTitle": "Recompilar a partir de um novo zip",
+    "cardDescription": "Envie um novo .zip do código-fonte para compilar e implantar.",
+    "file": "Código em .zip",
+    "name": "Nome do app",
+    "port": "Porta",
+    "build": "Compilação",
+    "auto": "Detecção automática",
+    "dockerfile": "Dockerfile",
+    "create": "Criar e compilar",
+    "rebuild": "Enviar e recompilar",
+    "hint": "Tudo o que está no zip é enviado, então deixe de fora segredos e pastas de dependências.",
+    "notZip": "Escolha um arquivo .zip.",
+    "tooLarge": "Este zip excede os limites de envio. Remova arquivos grandes desnecessários ou peça a um administrador para aumentar os limites.",
+    "done": "Envio recebido e compilação iniciada. Acompanhe o resultado no histórico de implantações.",
+    "orCli": "Ou use a CLI na pasta do seu projeto."
   },
   "drop": {
     "cardTitle": "Publicar soltando uma pasta",
@@ -668,7 +690,7 @@
     },
     "computer": {
       "title": "Do seu computador",
-      "hint": "Faça deploy de uma pasta com a CLI."
+      "hint": "Envie um zip ou use a CLI."
     }
   },
   "deployButton": {

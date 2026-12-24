@@ -408,7 +408,16 @@
   },
   "cascadeDelete": {
     "label": "Supprimer aussi tout ce qu'il contient",
-    "hint": "Supprime chaque application et base de données qu'il contient, ainsi que leurs conteneurs. Les volumes sont conservés. Si un élément ne peut pas être supprimé, rien d'autre n'est perdu et vous pouvez relancer l'opération."
+    "hint": "Supprime chaque application et base de données qu'il contient, ainsi que leurs conteneurs. Les volumes sont conservés. Si un élément ne peut pas être supprimé, rien d'autre n'est perdu et vous pouvez relancer l'opération.",
+    "loading": "Inventaire du contenu...",
+    "loadFailed": "Impossible de lister le contenu : {{error}}",
+    "empty": "Il n'y a rien à l'intérieur.",
+    "listLabel": "Ce qui sera supprimé",
+    "kind": {
+      "app": "Application",
+      "database": "Base de données"
+    },
+    "typeName": "Saisissez {{name}} pour confirmer"
   },
   "loginHelp": {
     "lockedOut": "Bloqué ? Sur le serveur, lancez",
@@ -443,6 +452,10 @@
     "add_domain": {
       "title": "Aucun domaine pour l'instant",
       "button": "Ajouter un domaine"
+    },
+    "enable_volume_backups": {
+      "title": "Sauvegardez les données de {{name}}",
+      "button": "Configurer la sauvegarde"
     },
     "enable_backups": {
       "title": "Une base de données n'a pas de planification de sauvegarde",
@@ -1093,7 +1106,9 @@
       "success": "Identifiant de registre « {{name}} » supprimé.",
       "consequence0": "Tout service qui référence cet identifiant ne pourra plus récupérer d'image privée lors de son prochain déploiement.",
       "consequence1": "Cette action est irréversible.",
-      "error": "Impossible de supprimer « {{name}} »."
+      "error": "Impossible de supprimer « {{name}} ».",
+      "unused": "Aucune application ne les utilise.",
+      "usedBy": "Utilisés par {{apps}}. Leur image privée ne pourra plus être téléchargée au prochain déploiement."
     },
     "model": {
       "trigger": "Supprimer",
@@ -1994,7 +2009,8 @@
     "detach": "Détacher",
     "detaching": "Détachement...",
     "none": "Aucune base de données attachée. Attachez une base de données gérée pour injecter sa valeur de connexion en variable d’environnement, sans recopier hôte, port ni mot de passe.",
-    "noDatabases": "Aucune base de données gérée pour le moment. Créez-en une depuis la page Bases de données.",
+    "noDatabases": "Aucune base de données gérée pour le moment.",
+    "newDatabase": "Nouvelle base de données",
     "collision": "Cette application a déjà une variable <code>{{envVar}}</code>. Attacher cette base la remplacera sans avertissement au démarrage du conteneur.",
     "choose": "Choisir une base de données gérée",
     "attach": "Attacher",
@@ -2018,5 +2034,25 @@
       "database": "Nom de la base"
     },
     "specNote": "Équivaut à la syntaxe <code>{{syntax}}</code> d’app.yaml, pour une application sans fichier de spécification édité à la main."
+  },
+  "deleteProject": {
+    "trigger": "Supprimer",
+    "title": "Supprimer « {{name}} » ?",
+    "description": "Seule l'étiquette du projet est retirée. Les applications et bases de données qu'il contient continuent de fonctionner, sans projet. Cette action est irréversible ici.",
+    "cascadeDescription": "Le projet et les applications et bases de données listées ci-dessous sont supprimés, avec leurs conteneurs. Les volumes sont conservés. Cette action est irréversible ici.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer le projet",
+    "pending": "Suppression...",
+    "deleted": "Projet \"{{name}}\" supprimé."
+  },
+  "deleteEnvironment": {
+    "triggerLabel": "Supprimer {{name}}",
+    "title": "Supprimer « {{name}} » ?",
+    "description": "Les applications de cet environnement continuent de fonctionner, sans environnement. Cette action est irréversible ici.",
+    "cascadeDescription": "L'environnement et les applications et bases de données listées ci-dessous sont supprimés, avec leurs conteneurs. Les volumes sont conservés. Cette action est irréversible ici.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer",
+    "pending": "Suppression...",
+    "deleted": "Environnement \"{{name}}\" supprimé."
   }
 }

@@ -4,6 +4,8 @@ import type { InboxItem, InboxState } from '../queries/inbox'
 import type { SelfUpgradeAttempt } from '../queries/selfUpgrade'
 import type { SignInApprovalRequest } from '../queries/signIn'
 import type { DeployApprovalResource } from '../types/deployApproval'
+import type { PreviewEnvironment } from '../types/previewEnvironment'
+import { previewsNeedingYou } from './previewAttention'
 
 export type InboxKind = 'alert' | 'approval' | 'deploy' | 'upgrade'
 
@@ -54,6 +56,7 @@ export interface InboxSources {
   signIns?: SignInApprovalRequest[]
   feed?: AttentionFeedItem[]
   upgrades?: SelfUpgradeAttempt[]
+  previews?: PreviewEnvironment[]
   state?: InboxState
   t: (key: string, opts?: Record<string, string>) => string
 }
@@ -159,6 +162,30 @@ export function buildInboxEntries(src: InboxSources): InboxEntry[] {
             lastGoodImage: d.last_good_image,
           }
         : { type: 'link', to: `/apps/${d.service_name}/deploys` },
+    })
+  }
+  for (const n of previewsNeedingYou(src.previews ?? [])) {
+    const vars = {
+      app: n.preview.app_name,
+      number: String(n.preview.pr_number),
+      branch: n.preview.branch,
+    }
+    const failed = n.kind === 'failed'
+    mark({
+      id: n.id,
+      kind: failed ? 'deploy' : 'approval',
+      severity: failed ? 'critical' : 'warning',
+      title: src.t(
+        failed
+          ? 'page.entry.previewFailedTitle'
+          : 'page.entry.previewApprovalTitle',
+        vars,
+      ),
+      detail: src.t('page.entry.previewDetail', vars),
+      at: n.preview.updated_at,
+      href: n.href,
+      app: n.preview.app_name,
+      action: { type: 'link', to: n.href },
     })
   }
   for (const u of src.upgrades ?? []) {

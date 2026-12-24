@@ -1379,6 +1379,17 @@
         "title": "ACR に接続",
         "body": "Azure の接続を使用します。レジストリのホストを入力してください（例: myregistry.azurecr.io）。"
       }
+    },
+    "update": {
+      "action": "更新",
+      "title": "{{name}} を更新",
+      "description": "ログイン情報を変更します。アプリは名前で参照するため、名前を変えると参照が切れます。",
+      "password": "新しいパスワードまたはトークン",
+      "passwordHint": "空欄の場合は保存済みのものを使います。",
+      "cancel": "キャンセル",
+      "save": "保存してテスト",
+      "saving": "保存中...",
+      "saved": "レジストリ認証情報 \"{{name}}\" を更新しました。"
     }
   },
   "backupCopies": {
@@ -1642,7 +1653,10 @@
       "pending": "保留中",
       "copyLink": "リンクをコピー",
       "copied": "招待リンクをコピーしました。",
-      "linkGone": "リンクは招待作成時にのみ表示されます。取り消して再度招待してください。",
+      "linkGone": "リンクは招待作成時にのみ表示されます。「新しいリンク」で再発行してください。",
+      "newLink": "新しいリンク",
+      "newLinkFailed": "{{email}} の新しいリンクを作成できませんでした: {{error}}",
+      "newLinkRevoked": "{{email}} の以前の招待は取り消されましたが、新しい招待を作成できませんでした: {{error}}",
       "revoke": "取り消し"
     }
   },
@@ -3834,6 +3848,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "以前の履歴を読み込む",
+  "alertHistoryLoadingOlder": "読み込み中...",
   "githubConnect": {
     "confirm": {
       "title": "{{account}} を接続しますか?",

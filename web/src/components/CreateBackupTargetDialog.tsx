@@ -283,14 +283,15 @@ export function CreateBackupTargetDialog() {
 
   // A NAS destination is proven by a real write before anyone relies on it.
   function runNasTest(created: { id: string; name: string }) {
-    testTarget.mutate(created.id, {
-      onSuccess: () => {
+    // A promise, not mutate callbacks: an inline trigger unmounts once saved.
+    testTarget.mutateAsync(created.id).then(
+      () => {
         toast.add({
           title: tb('nasTarget.testOk', { name: created.name }),
           type: 'success',
         })
       },
-      onError: (error) => {
+      (error: Error) => {
         toast.add({
           title: tb('nasTarget.testFailed', {
             name: created.name,
@@ -299,7 +300,7 @@ export function CreateBackupTargetDialog() {
           type: 'error',
         })
       },
-    })
+    )
   }
 
   const onSubmit = handleSubmit((values) => {

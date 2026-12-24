@@ -1,4 +1,8 @@
 {
+  "retryFailed": {
+    "button": "Réessayer",
+    "started": "Sauvegarde lancée."
+  },
   "volumeRestoreNote": "L'application est arrêtée pendant le remplacement des fichiers, puis redémarrée. Si la restauration échoue, les fichiers actuels sont remis en place.",
   "health": {
     "title": "Santé des sauvegardes",
@@ -391,7 +395,14 @@
     "label": "Supprimer aussi les données",
     "databaseHint": "Supprime le volume de données avec la base de données. Sans cela, le volume est conservé et listé sous Données orphelines dans la page Sauvegardes.",
     "appHint": "Supprime les volumes de l'app avec l'app. Sans cela, ils sont conservés et listés sous Données orphelines dans la page Sauvegardes.",
-    "warning": "Les données sont détruites et ne peuvent pas être récupérées sauf s'il existe une sauvegarde."
+    "warning": "Les données sont détruites et ne peuvent pas être récupérées sauf s'il existe une sauvegarde.",
+    "lastBackup": "Dernière sauvegarde réussie : {{when}}",
+    "noBackup": "Aucune sauvegarde réussie pour l'instant.",
+    "backupNow": "Sauvegarder maintenant",
+    "running": "Sauvegarde en cours. La suppression sera disponible à la fin.",
+    "succeeded": "Sauvegarde terminée.",
+    "failed": "La sauvegarde a échoué.",
+    "waive": "Supprimer sans cette sauvegarde"
   },
   "firstRun": {
     "title": "Configurer les sauvegardes",

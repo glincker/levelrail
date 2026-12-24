@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Serves a finite SSE body then EOF, so the follow loop ends without a real Ctrl+C.
@@ -26,13 +28,65 @@ func sseLogTestServer(t *testing.T, gotPath *string, rawBody string) *httptest.S
 	return srv
 }
 
+// runFollowOnce turns reconnecting off, so a finite test stream ends the command.
+func runFollowOnce(t *testing.T, args []string) string {
+	t.Helper()
+	var out, errb bytes.Buffer
+	if got := run("levelrail-cli-test", args, &out, &errb, noRetryEnv()); got != exitOK {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitOK, errb.String())
+	}
+	return out.String()
+}
+
+func noRetryEnv() func(string) (string, bool) {
+	return func(k string) (string, bool) {
+		if k == envLogFollowRetryWindow {
+			return "0", true
+		}
+		return "", false
+	}
+}
+
+func TestRun_AppsLogs_Follow_ReconnectsWithoutReplayThenGivesUp(t *testing.T) {
+	oldBase, oldMax := logFollowBackoffBase, logFollowBackoffMax
+	logFollowBackoffBase, logFollowBackoffMax = time.Millisecond, 5*time.Millisecond
+	t.Cleanup(func() { logFollowBackoffBase, logFollowBackoffMax = oldBase, oldMax })
+
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		if calls > 2 {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = fmt.Fprint(w, `data: {"line":"one","stream":"stdout"}`+"\n\n")
+		if calls == 2 {
+			_, _ = fmt.Fprint(w, `data: {"line":"two","stream":"stdout"}`+"\n\n")
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	var out, errb bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "logs", "web", "--follow", "--api-url", srv.URL}, &out, &errb, envMap())
+	if got == exitOK {
+		t.Fatalf("exit = 0, want a failure once the app is gone (stderr=%q)", errb.String())
+	}
+	if out.String() != "stdout one\nstdout two\n" {
+		t.Errorf("stdout = %q, want each line once", out.String())
+	}
+	if !strings.Contains(errb.String(), "reconnecting") {
+		t.Errorf("stderr = %q, want a reconnect notice", errb.String())
+	}
+}
+
 func TestRun_AppsLogs_Follow(t *testing.T) {
 	var gotPath string
 	srv := sseLogTestServer(t, &gotPath,
 		`data: {"line":"starting up","stream":"stdout"}`+"\n\n"+
 			`data: {"line":"boom","stream":"stderr"}`+"\n\n")
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "logs", "web", "--follow", "--api-url", srv.URL})
+	stdout := runFollowOnce(t, []string{"apps", "logs", "web", "--follow", "--api-url", srv.URL})
 	if gotPath != "/api/v1/apps/web/logs/stream" {
 		t.Errorf("path = %q, want /api/v1/apps/web/logs/stream", gotPath)
 	}
@@ -48,7 +102,7 @@ func TestRun_AppsLogs_Follow_Short(t *testing.T) {
 	var gotPath string
 	srv := sseLogTestServer(t, &gotPath, `data: {"line":"hi","stream":"stdout"}`+"\n\n")
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "logs", "web", "-f", "--api-url", srv.URL})
+	stdout := runFollowOnce(t, []string{"apps", "logs", "web", "-f", "--api-url", srv.URL})
 	if !strings.Contains(stdout, "stdout hi") {
 		t.Errorf("stdout = %q, want the streamed line", stdout)
 	}
@@ -58,7 +112,7 @@ func TestRun_AppsLogs_Follow_JSON(t *testing.T) {
 	var gotPath string
 	srv := sseLogTestServer(t, &gotPath, `data: {"line":"hi","stream":"stdout"}`+"\n\n")
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "logs", "web", "--follow", "--json", "--api-url", srv.URL})
+	stdout := runFollowOnce(t, []string{"apps", "logs", "web", "--follow", "--json", "--api-url", srv.URL})
 	if !strings.Contains(stdout, `"line":"hi"`) || !strings.Contains(stdout, `"stream":"stdout"`) {
 		t.Errorf("stdout = %q, want one JSON-Lines object per entry", stdout)
 	}
@@ -84,14 +138,21 @@ func TestRun_AppsLogs_Follow_ConflictsWithSince(t *testing.T) {
 	}
 }
 
-func TestRun_AppsLogs_Follow_ConflictsWithTail(t *testing.T) {
-	var stdout, stderr strings.Builder
-	got := run("levelrail-cli-test", []string{"apps", "logs", "web", "--follow", "--tail", "10"}, &stdout, &stderr, envMap())
-	if got != exitValidation {
-		t.Fatalf("exit = %d, want %d", got, exitValidation)
+func TestRun_AppsLogs_Follow_TailAndTimestamps(t *testing.T) {
+	var gotQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotQuery = r.URL.RawQuery
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = fmt.Fprint(w, `data: {"line":"hi","stream":"stdout","at":"2026-01-02T03:04:05.5Z"}`+"\n\n")
+	}))
+	t.Cleanup(srv.Close)
+
+	stdout := runFollowOnce(t, []string{"apps", "logs", "web", "--follow", "--tail", "10", "--timestamps", "--api-url", srv.URL})
+	if gotQuery != "tail=10" {
+		t.Errorf("query = %q, want tail=10", gotQuery)
 	}
-	if !strings.Contains(stderr.String(), "cannot be combined") {
-		t.Errorf("stderr = %q, want a --follow/--tail conflict error", stderr.String())
+	if stdout != "2026-01-02T03:04:05Z stdout hi\n" {
+		t.Errorf("stdout = %q, want the line with its time", stdout)
 	}
 }
 

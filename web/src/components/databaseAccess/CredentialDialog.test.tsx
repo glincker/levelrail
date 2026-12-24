@@ -40,6 +40,9 @@ describe('CredentialDialog', () => {
     expect(screen.getByText('S3cretPassw0rdValue')).toBeTruthy()
     expect(screen.getByText(credential.internal_url)).toBeTruthy()
 
+    await userEvent.click(document.body)
+    expect(onClose).not.toHaveBeenCalled()
+
     await userEvent.click(
       screen.getByRole('button', { name: accessEn.credential.done }),
     )

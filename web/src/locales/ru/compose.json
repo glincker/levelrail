@@ -217,5 +217,28 @@
       "not_covered": "не охвачено",
       "pending_approval": "ожидает одобрения"
     }
+  },
+  "serviceActions": {
+    "menu": "Действия для {{service}}",
+    "restart": "Перезапустить",
+    "stop": "Остановить",
+    "start": "Запустить",
+    "restarted": "Перезапуск {{service}}",
+    "stopped": "Остановка {{service}}",
+    "started": "Запуск {{service}}",
+    "stopTitle": "Остановить {{service}}?",
+    "stopDescription": "Сервис будет выключен, пока вы не запустите его снова.",
+    "stopDependents": "От него зависят сервисы: {{names}}",
+    "stopConfirm": "Остановить сервис"
+  },
+  "rollbackDiff": {
+    "loading": "Сравнение файлов...",
+    "failed": "Не удалось сравнить файлы: {{message}}",
+    "none": "Изменений в файле нет",
+    "images": "Изменения образов",
+    "image": "{{service}}: {{from}} на {{to}}",
+    "imageAdded": "{{service}}: добавляется {{to}}",
+    "imageRemoved": "{{service}}: удаляется {{from}}",
+    "lines": "Показать изменения файла (добавлено: {{added}}, удалено: {{removed}})"
   }
 }

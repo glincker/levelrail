@@ -213,5 +213,28 @@
       "not_covered": "not covered",
       "pending_approval": "awaiting approval"
     }
+  },
+  "serviceActions": {
+    "menu": "Actions for {{service}}",
+    "restart": "Restart",
+    "stop": "Stop",
+    "start": "Start",
+    "restarted": "Restarting {{service}}",
+    "stopped": "Stopping {{service}}",
+    "started": "Starting {{service}}",
+    "stopTitle": "Stop {{service}}?",
+    "stopDescription": "The service stays off until you start it again.",
+    "stopDependents": "These services depend on it: {{names}}",
+    "stopConfirm": "Stop service"
+  },
+  "rollbackDiff": {
+    "loading": "Comparing files...",
+    "failed": "Could not compare the files: {{message}}",
+    "none": "No file changes",
+    "images": "Image changes",
+    "image": "{{service}}: {{from}} to {{to}}",
+    "imageAdded": "{{service}}: adds {{to}}",
+    "imageRemoved": "{{service}}: removes {{from}}",
+    "lines": "Show file changes ({{added}} added, {{removed}} removed)"
   }
 }

@@ -1379,6 +1379,17 @@
         "title": "连接 ACR",
         "body": "使用你的 Azure 连接。请输入镜像仓库主机，例如 myregistry.azurecr.io。"
       }
+    },
+    "update": {
+      "action": "更新",
+      "title": "更新 {{name}}",
+      "description": "修改登录信息。应用按名称引用它，改名会使这些引用失效。",
+      "password": "新密码或令牌",
+      "passwordHint": "留空则保留已保存的值。",
+      "cancel": "取消",
+      "save": "保存并测试",
+      "saving": "正在保存...",
+      "saved": "镜像仓库凭据 \"{{name}}\" 已更新。"
     }
   },
   "backupCopies": {
@@ -1642,7 +1653,10 @@
       "pending": "待接受",
       "copyLink": "复制链接",
       "copied": "邀请链接已复制。",
-      "linkGone": "链接仅在创建邀请时显示。请撤销后重新邀请。",
+      "linkGone": "链接仅在创建邀请时显示。请使用“新链接”重新获取。",
+      "newLink": "新链接",
+      "newLinkFailed": "无法为 {{email}} 创建新链接：{{error}}",
+      "newLinkRevoked": "{{email}} 的旧邀请已撤销，但无法创建新邀请：{{error}}",
       "revoke": "撤销"
     }
   },
@@ -3834,6 +3848,8 @@
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
+  "alertHistoryLoadOlder": "加载更早记录",
+  "alertHistoryLoadingOlder": "加载中...",
   "githubConnect": {
     "confirm": {
       "title": "连接 {{account}}?",

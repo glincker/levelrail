@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { UserPlusGlassIcon, UsersGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -57,19 +58,46 @@ function UsersTable({
     })
   }
 
-  function toggleLogin(user: DatabaseUser) {
+  function rotateUser(user: DatabaseUser, close: () => void) {
+    rotate.mutate(user.name, {
+      onSuccess: (cred) => {
+        close()
+        toast.add({
+          title: t('users.rotateToast'),
+          description: cred.restarted_apps?.length
+            ? t('users.rotateRestarted', {
+                apps: cred.restarted_apps.join(', '),
+              })
+            : undefined,
+          type: 'success',
+        })
+        onCredential(cred)
+      },
+      onError: (err) => {
+        close()
+        fail(err)
+      },
+    })
+  }
+
+  function toggleLogin(user: DatabaseUser, close?: () => void) {
     setLogin.mutate(
       { role: user.name, login: !user.can_login },
       {
-        onSuccess: () =>
+        onSuccess: () => {
+          close?.()
           toast.add({
             title: t(
               user.can_login ? 'users.disableToast' : 'users.enableToast',
               { name: user.name },
             ),
             type: 'success',
-          }),
-        onError: fail,
+          })
+        },
+        onError: (err) => {
+          close?.()
+          fail(err)
+        },
       },
     )
   }
@@ -157,40 +185,59 @@ function UsersTable({
           </span>
         ) : (
           <div className="flex justify-end gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={rotate.isPending}
-              onClick={() =>
-                rotate.mutate(user.name, {
-                  onSuccess: (cred) => {
-                    toast.add({
-                      title: t('users.rotateToast'),
-                      description: cred.restarted_apps?.length
-                        ? t('users.rotateRestarted', {
-                            apps: cred.restarted_apps.join(', '),
-                          })
-                        : undefined,
-                      type: 'success',
-                    })
-                    onCredential(cred)
-                  },
-                  onError: fail,
-                })
-              }
-            >
-              {t('users.rotate')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={setLogin.isPending}
-              onClick={() => {
-                toggleLogin(user)
+            <ConfirmAction
+              trigger={(open) => (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={rotate.isPending}
+                  onClick={open}
+                >
+                  {t('users.rotate')}
+                </Button>
+              )}
+              title={t('users.rotateConfirmTitle', { name: user.name })}
+              consequences={[t('users.rotateConsequence', { name: user.name })]}
+              confirmLabel={t('users.rotate')}
+              pending={rotate.isPending}
+              onConfirm={(close) => {
+                rotateUser(user, close)
               }}
-            >
-              {user.can_login ? t('users.disable') : t('users.enable')}
-            </Button>
+            />
+            {user.can_login ? (
+              <ConfirmAction
+                trigger={(open) => (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={setLogin.isPending}
+                    onClick={open}
+                  >
+                    {t('users.disable')}
+                  </Button>
+                )}
+                title={t('users.disableConfirmTitle', { name: user.name })}
+                consequences={[
+                  t('users.disableConsequence', { name: user.name }),
+                ]}
+                confirmLabel={t('users.disable')}
+                pending={setLogin.isPending}
+                onConfirm={(close) => {
+                  toggleLogin(user, close)
+                }}
+              />
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={setLogin.isPending}
+                onClick={() => {
+                  toggleLogin(user)
+                }}
+              >
+                {t('users.enable')}
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="sm"

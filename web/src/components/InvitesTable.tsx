@@ -4,6 +4,7 @@ import {
   CopyGlassIcon,
   EllipsisGlassIcon,
   MailGlassIcon,
+  RestoreGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { DataListRow } from '@/components/ui/data-list-row'
@@ -16,8 +17,11 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RevokeInviteDialog } from './RevokeInviteDialog'
-import type { InviteResource } from '../queries/invites'
+import { InviteCreatedModal } from './invite/InviteCreatedModal'
+import { useReplaceInvite } from '../queries/invites'
+import type { CreateInviteResponse, InviteResource } from '../queries/invites'
 import { formatDate } from '@/lib/formatDate'
 
 // InvitesTable renders the Users settings page's pending-invites list.
@@ -49,35 +53,86 @@ export function InvitesTable({
   ownUserID?: string
 }) {
   const { t } = useTranslation('settings')
+  // Held here, not in the row: revoking unmounts the old row.
+  const replace = useReplaceInvite()
+  const [created, setCreated] = useState<CreateInviteResponse | null>(null)
+  const [newLinks, setNewLinks] = useState<Record<string, string>>({})
+
+  function newLink(invite: InviteResource) {
+    replace.mutate(invite, {
+      onSuccess: (next) => {
+        setNewLinks((prev) => ({ ...prev, [next.id]: next.link }))
+        setCreated(next)
+      },
+    })
+  }
+
+  const feedback = (
+    <>
+      {replace.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {t(
+              replace.error.revoked
+                ? 'usersPage.invites.newLinkRevoked'
+                : 'usersPage.invites.newLinkFailed',
+              {
+                email: replace.variables.email,
+                error: replace.error.message,
+              },
+            )}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {created ? (
+        <InviteCreatedModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setCreated(null)
+          }}
+          invite={created}
+        />
+      ) : null}
+    </>
+  )
+
   if (invites.length === 0) {
     return (
-      <div className="flex items-center gap-3 py-4">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <MailGlassIcon className="size-5" />
+      <>
+        {feedback}
+        <div className="flex items-center gap-3 py-4">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <MailGlassIcon className="size-5" />
+          </div>
+          <div className="space-y-0.5">
+            <p className="text-sm font-medium text-foreground">
+              {t('usersPage.invites.empty')}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t('usersPage.invites.emptyBody')}
+            </p>
+          </div>
         </div>
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium text-foreground">
-            {t('usersPage.invites.empty')}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {t('usersPage.invites.emptyBody')}
-          </p>
-        </div>
-      </div>
+      </>
     )
   }
 
   return (
-    <ul aria-label={t('tables.invites')}>
-      {invites.map((invite) => (
-        <InviteRow
-          key={invite.id}
-          invite={invite}
-          link={links[invite.id]}
-          canRevoke={isRoot || invite.created_by === ownUserID}
-        />
-      ))}
-    </ul>
+    <>
+      {feedback}
+      <ul aria-label={t('tables.invites')}>
+        {invites.map((invite) => (
+          <InviteRow
+            key={invite.id}
+            invite={invite}
+            link={links[invite.id] ?? newLinks[invite.id]}
+            canRevoke={isRoot || invite.created_by === ownUserID}
+            replacing={replace.isPending}
+            onNewLink={newLink}
+          />
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -85,10 +140,14 @@ function InviteRow({
   invite,
   link,
   canRevoke,
+  replacing,
+  onNewLink,
 }: {
   invite: InviteResource
   link?: string
   canRevoke: boolean
+  replacing: boolean
+  onNewLink: (invite: InviteResource) => void
 }) {
   const { t } = useTranslation('settings')
   const [revokeOpen, setRevokeOpen] = useState(false)
@@ -150,6 +209,17 @@ function InviteRow({
                 <p className="max-w-56 px-2 py-1 text-xs text-muted-foreground">
                   {t('usersPage.invites.linkGone')}
                 </p>
+              ) : null}
+              {canRevoke ? (
+                <DropdownMenuItem
+                  disabled={replacing}
+                  onClick={() => {
+                    onNewLink(invite)
+                  }}
+                >
+                  <RestoreGlassIcon size="1.4em" />
+                  {t('usersPage.invites.newLink')}
+                </DropdownMenuItem>
               ) : null}
               {canRevoke ? (
                 <DropdownMenuItem

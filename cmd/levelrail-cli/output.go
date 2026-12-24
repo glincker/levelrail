@@ -762,7 +762,7 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tVERSION\tNODE\tTLS")
+	_, _ = fmt.Fprintln(tw, "NAME\tENGINE\tVERSION\tSTATE\tNODE\tTLS\tBACKUPS")
 	for _, d := range dbs {
 		node := d.NodeID
 		if node == "" {
@@ -772,9 +772,28 @@ func printDatabasesTable(out io.Writer, dbs []databaseResource) {
 		if d.TLSEnabled {
 			tls = "yes"
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, d.Version, node, tls)
+		backups := d.BackupSchedule
+		if backups == "" {
+			backups = "off"
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", d.Name, d.Engine, d.Version, databaseListState(d), node, tls, backups)
 	}
 	_ = tw.Flush()
+}
+
+// databaseState puts why a database is not running ahead of the health rollup.
+func databaseListState(d databaseResource) string {
+	switch {
+	case d.ProvisionState == "failed" || d.ProvisionState == "pending":
+		return d.ProvisionState
+	case d.Sleeping:
+		return "sleeping"
+	case d.Suspended:
+		return "stopped"
+	case d.Status != nil && d.Status.Label != "":
+		return d.Status.Label
+	}
+	return "-"
 }
 
 // attemptErrorText prefers the classified failure cause over the raw error, which can be gRPC text.

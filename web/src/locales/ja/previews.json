@@ -203,5 +203,44 @@
     "keptDomains": "次のドメインは独自のパスワードがあるため変更されていません: {{domains}}",
     "revealError": "パスワードを表示できませんでした。",
     "notGenerated": "表示できるのは自動生成されたパスワードのみです。"
+  },
+  "teardown": {
+    "button": "削除",
+    "title": "PR #{{number}} のプレビューを削除しますか？",
+    "removes": "PR #{{number}}（ブランチ {{branch}}）のプレビューと URL が削除されます。",
+    "databases": "データごと削除されるプレビュー用データベース: {{names}}",
+    "noDatabases": "プレビュー用データベースはありません。",
+    "success": "PR #{{number}} のプレビューを削除しました。",
+    "error": "プレビューを削除できませんでした。"
+  },
+  "sweep": {
+    "button": "古いプレビューを一掃",
+    "title": "すべてのアプリの古いプレビューを一掃しますか？",
+    "allApps": "このアプリだけでなく、全アプリの古いプレビューが削除されます。",
+    "databases": "それらのプレビュー用データベースとデータも削除されます。",
+    "confirm": "全アプリを一掃",
+    "error": "古いプレビューを一掃できませんでした。",
+    "success_other": "全アプリで古いプレビューを {{count}} 件削除しました。"
+  },
+  "overview": {
+    "title": "開いているプレビュー",
+    "liveOfLimit": "プレビュー {{live}} / {{max}} 件が稼働中",
+    "liveNoLimit": "プレビュー {{live}} 件が稼働中（プラットフォーム上限なし）",
+    "emptyTitle": "開いているプレビューはありません",
+    "emptyDescription": "プレビューを有効にした接続済みリポジトリでプルリクエストを開いてください。",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "期限",
+    "status": {
+      "deploying": "デプロイ中",
+      "active": "稼働中",
+      "failed": "失敗",
+      "awaiting_approval": "承認待ち",
+      "limit_reached": "未デプロイ（上限）"
+    },
+    "switch": {
+      "label": "デプロイの表示",
+      "deploys": "デプロイ",
+      "previews": "プレビュー"
+    }
   }
 }

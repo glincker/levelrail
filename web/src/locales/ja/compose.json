@@ -212,5 +212,28 @@
       "not_covered": "対象外",
       "pending_approval": "承認待ち"
     }
+  },
+  "serviceActions": {
+    "menu": "{{service}} の操作",
+    "restart": "再起動",
+    "stop": "停止",
+    "start": "開始",
+    "restarted": "{{service}} を再起動しています",
+    "stopped": "{{service}} を停止しています",
+    "started": "{{service}} を開始しています",
+    "stopTitle": "{{service}} を停止しますか?",
+    "stopDescription": "再び開始するまでサービスは停止したままです。",
+    "stopDependents": "次のサービスがこれに依存しています: {{names}}",
+    "stopConfirm": "サービスを停止"
+  },
+  "rollbackDiff": {
+    "loading": "ファイルを比較しています...",
+    "failed": "ファイルを比較できませんでした: {{message}}",
+    "none": "ファイルの変更はありません",
+    "images": "イメージの変更",
+    "image": "{{service}}: {{from}} から {{to}}",
+    "imageAdded": "{{service}}: {{to}} を追加",
+    "imageRemoved": "{{service}}: {{from}} を削除",
+    "lines": "ファイルの変更を表示 (追加 {{added}} 行、削除 {{removed}} 行)"
   }
 }

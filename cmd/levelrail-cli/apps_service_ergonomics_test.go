@@ -159,7 +159,7 @@ func TestAppsLogs_TerminalFollowsByDefault(t *testing.T) {
 			defer srv.Close()
 			var out, errb bytes.Buffer
 			args := append([]string{"apps", "logs", "shop", "--service", "web", "--api-url", srv.URL, "--token", "t"}, tc.args...)
-			run("levelrail-cli-test", args, &out, &errb, envMap())
+			run("levelrail-cli-test", args, &out, &errb, noRetryEnv())
 			if path != tc.wantPath {
 				t.Errorf("hit %q, want %q (stderr=%q)", path, tc.wantPath, errb.String())
 			}

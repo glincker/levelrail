@@ -5,5 +5,17 @@
   },
   "retry": "Reintentar",
   "logs": "Abrir registros",
-  "overview": "Abrir resumen"
+  "overview": "Abrir resumen",
+  "clearFilters": "Quitar filtros y orden",
+  "deleteSaved": {
+    "title": "¿Eliminar la sentencia guardada {{name}}?",
+    "body": "La sentencia guardada se elimina y no se puede recuperar.",
+    "watch": "Su vigilancia también se elimina, así que sus alertas cesan.",
+    "confirm": "Eliminar sentencia"
+  },
+  "clearHistory": {
+    "title": "¿Borrar el historial de consultas?",
+    "body": "Se eliminan todas las sentencias recientes de esta base de datos.",
+    "confirm": "Borrar historial"
+  }
 }

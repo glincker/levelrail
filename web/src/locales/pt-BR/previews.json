@@ -203,5 +203,46 @@
     "keptDomains": "Estes domínios têm senha própria e não foram alterados: {{domains}}",
     "revealError": "Não foi possível revelar a senha.",
     "notGenerated": "Somente uma senha gerada pode ser revelada."
+  },
+  "teardown": {
+    "button": "Desmontar",
+    "title": "Desmontar a prévia do PR #{{number}}?",
+    "removes": "A prévia do PR #{{number}} (branch {{branch}}) e a URL dela são removidas.",
+    "databases": "Bancos de dados de prévia apagados com os dados: {{names}}",
+    "noDatabases": "Não há bancos de dados de prévia ligados a ela.",
+    "success": "Prévia do PR #{{number}} desmontada.",
+    "error": "Não foi possível desmontar a prévia."
+  },
+  "sweep": {
+    "button": "Limpar prévias obsoletas",
+    "title": "Limpar prévias obsoletas de todos os apps?",
+    "allApps": "As prévias obsoletas de todos os apps são desmontadas, não só as deste.",
+    "databases": "Os bancos de dados de prévia e os dados delas também são apagados.",
+    "confirm": "Limpar todos os apps",
+    "error": "Não foi possível limpar as prévias obsoletas.",
+    "success_one": "{{count}} prévia obsoleta removida em todos os apps.",
+    "success_many": "{{count}} de prévias obsoletas removidas em todos os apps.",
+    "success_other": "{{count}} prévias obsoletas removidas em todos os apps."
+  },
+  "overview": {
+    "title": "Prévias abertas",
+    "liveOfLimit": "{{live}} de {{max}} prévias ativas",
+    "liveNoLimit": "{{live}} prévias ativas, sem limite da plataforma",
+    "emptyTitle": "Nenhuma prévia aberta",
+    "emptyDescription": "Abra um pull request em um repositório conectado com prévias ativadas.",
+    "row": "{{app}} PR #{{number}}",
+    "expires": "Expira",
+    "status": {
+      "deploying": "Implantando",
+      "active": "Ativa",
+      "failed": "Falhou",
+      "awaiting_approval": "Aguardando aprovação",
+      "limit_reached": "Não implantada (limite)"
+    },
+    "switch": {
+      "label": "Visão das implantações",
+      "deploys": "Deploys",
+      "previews": "Prévias"
+    }
   }
 }

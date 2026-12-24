@@ -84,6 +84,63 @@ afterEach(() => {
 })
 
 describe('ComposeStackPanel', () => {
+  it('shows which image a rollback changes', async () => {
+    const revision = (n: number, image: string) => ({
+      status: 200,
+      body: {
+        revision: n,
+        source: 'api',
+        created_at: '2026-01-01T00:00:00Z',
+        compose: `services:\n  api:\n    image: ${image}\n`,
+      },
+    })
+    stubFetch({
+      'GET /api/v1/apps/stack/compose': { status: 200, body: stack },
+      'GET /api/v1/apps/stack/compose/revisions': {
+        status: 200,
+        body: {
+          revisions: [revision(3, 'api:v2').body, revision(2, 'api:v1').body],
+        },
+      },
+      'GET /api/v1/apps/stack/compose/revisions/3': revision(3, 'api:v2'),
+      'GET /api/v1/apps/stack/compose/revisions/2': revision(2, 'api:v1'),
+    })
+    const user = userEvent.setup()
+    wrap(<ComposeStackPanel appId="stack" />)
+
+    await user.click(await screen.findByRole('button', { name: 'Roll back' }))
+    expect(await screen.findByText('api: api:v2 to api:v1')).toBeInTheDocument()
+  })
+
+  it('names the dependents before stopping one service', async () => {
+    const fetchMock = stubFetch({
+      'GET /api/v1/apps/stack/compose': { status: 200, body: stack },
+      'POST /api/v1/apps/stack/compose/services/db/stop': {
+        status: 200,
+        body: {},
+      },
+    })
+    const user = userEvent.setup()
+    wrap(<ComposeStackPanel appId="stack" />)
+
+    await screen.findAllByRole('button', { name: 'Actions for db' })
+    await user.click(
+      screen.getAllByRole('button', { name: 'Actions for db' })[0] as Element,
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Stop' }))
+    expect(
+      await screen.findByText('These services depend on it: api'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Stop service' }))
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/apps/stack/compose/services/db/stop',
+        { method: 'POST' },
+      )
+    })
+  })
+
   it('shows the phase, each service reason and healthy dependencies', async () => {
     stubFetch({
       'GET /api/v1/apps/stack/compose': { status: 200, body: stack },

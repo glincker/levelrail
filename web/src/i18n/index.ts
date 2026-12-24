@@ -350,6 +350,8 @@ export const NAMESPACES = [
   'sshKeys',
   'privateAccess',
   'settingsSections',
+  'quickDatabase',
+  'hostedImport',
 ] as const
 
 void i18n

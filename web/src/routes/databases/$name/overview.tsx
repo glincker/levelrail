@@ -175,7 +175,10 @@ function OverviewSection() {
           <DatabaseLinksCard database={database.name} />
         </div>
         <Suspense fallback={null}>
-          <DatabaseDataActionsCard database={database.name} />
+          <DatabaseDataActionsCard
+            database={database.name}
+            engine={database.engine}
+          />
         </Suspense>
       </div>
 

@@ -160,7 +160,7 @@ if [ "${#api[@]}" -gt 0 ]; then
 	for i in $(seq 1 "$api_shards"); do
 		save=false
 		[ "$i" -eq 1 ] && save=true
-		lane "api-$i" "$api_pkg" "$i/$api_shards" "-short -timeout=20m" api "$save" "$api_name_filter"
+		lane "api-$i" "$api_pkg" "$i/$api_shards" "-short -timeout=10m" api "$save" "$api_name_filter"
 		api_checks+=("Test (api-$i)")
 	done
 fi

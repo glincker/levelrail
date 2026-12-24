@@ -2,10 +2,11 @@ package secretmask
 
 import "strings"
 
-// Line is one log line with the stream it came from.
+// Line is one log line with the stream it came from. At is carried through untouched.
 type Line struct {
 	Stream string
 	Text   string
+	At     string
 }
 
 // LineCarry masks a sequence of log lines while catching a secret that spans
@@ -27,12 +28,15 @@ func NewLineCarryFor(reg *Registry) *LineCarry { return &LineCarry{reg: reg} }
 func (c *LineCarry) Pending() bool { return len(c.pend) > 0 }
 
 // Push adds a raw line and returns the masked lines that are now safe to emit.
-func (c *LineCarry) Push(stream, text string) []Line {
+func (c *LineCarry) Push(stream, text string) []Line { return c.PushAt(stream, text, "") }
+
+// PushAt is Push for a line that has a time.
+func (c *LineCarry) PushAt(stream, text, at string) []Line {
 	// Without a multi-line secret nothing can straddle lines, so skip the join and scan.
 	if len(c.pend) == 0 && c.reg.maxMultiLineLen() == 0 {
-		return []Line{{Stream: stream, Text: c.reg.Mask(text)}}
+		return []Line{{Stream: stream, Text: c.reg.Mask(text), At: at}}
 	}
-	c.pend = append(c.pend, Line{Stream: stream, Text: text})
+	c.pend = append(c.pend, Line{Stream: stream, Text: text, At: at})
 	return c.release(false)
 }
 
@@ -85,7 +89,7 @@ func (c *LineCarry) release(all bool) []Line {
 			}
 		}
 		if !joins || i == len(texts)-1 {
-			out = append(out, Line{Stream: c.pend[n].Stream, Text: c.reg.Mask(joined[groupStart:end])})
+			out = append(out, Line{Stream: c.pend[n].Stream, Text: c.reg.Mask(joined[groupStart:end]), At: c.pend[n].At})
 			groupStart = -1
 			n = i + 1
 		}

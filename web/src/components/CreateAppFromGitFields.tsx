@@ -1,11 +1,12 @@
 // build: b34c59f110b7
 
 import { absoluteUrl } from '@/lib/utils'
-import { useEffect, useRef, useState, useId } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,7 +16,9 @@ import {
   FieldLabel,
   FieldSectionLabel,
 } from '@/components/ui/field'
-import { toast } from '@/components/ui/toast'
+import { toast, toastAction } from '@/components/ui/toast'
+import { useAddQuickDatabase } from '../hooks/useAddQuickDatabase'
+import { useQuickDatabaseDraft } from '../hooks/useQuickDatabaseDraft'
 import { useCreateApp } from '../queries/apps'
 import { triggerBuild, type TriggerBuildInput } from '../queries/builds'
 import { deployKeys } from '../queries/deploys'
@@ -33,6 +36,8 @@ import {
   type FormInput,
   type FormOutput,
 } from '../lib/createAppFromGit'
+import { appNameProblem } from '../lib/appName'
+import { AppNameHint } from './AppNameHint'
 import { useFormDraft } from '../hooks/useFormDraft'
 import { useDetectedPort } from '../hooks/useAutoDetectFramework'
 import { healthCheckFrom } from '../lib/healthCheckDefaults'
@@ -55,6 +60,12 @@ import { GitRepoEnvFields } from './GitRepoEnvFields'
 import { useSecretsOff } from '../hooks/useSecretsOff'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
+
+const QuickDatabaseSection = lazy(() =>
+  import('./QuickDatabaseSection').then((m) => ({
+    default: m.QuickDatabaseSection,
+  })),
+)
 
 // Placeholder image tag POST /api/v1/apps is sent on step 1 of this
 // form's two-request sequence (create the app record, then trigger a
@@ -140,6 +151,7 @@ export function CreateAppFromGitFields({
 }) {
   const formId = useId()
   const navigate = useNavigate()
+  const { t } = useTranslation('gitSource')
   const queryClient = useQueryClient()
   const createApp = useCreateApp()
   // Whether step 1 (POST /api/v1/apps) has already succeeded for this
@@ -279,13 +291,34 @@ export function CreateAppFromGitFields({
     setValue('healthCheckPath', preset.health_path, opts)
   }
 
-  function runBuild(name: string, values: FormOutput) {
+  const database = useQuickDatabaseDraft(watch('name') ?? '', open)
+  const addDatabase = useAddQuickDatabase()
+
+  function warnNotConnected(name: string, reason: string) {
+    const openSource = () => {
+      void navigate({ to: '/apps/$name/source', params: { name } })
+    }
+    toast.add({
+      title: t('connectFailed.title', { name }),
+      description: t('connectFailed.description', { reason }),
+      type: 'warning',
+      timeout: 0,
+      actionProps: toastAction(t('connectFailed.action'), openSource),
+    })
+    openSource()
+  }
+
+  function runBuild(name: string, values: FormOutput, connectError?: string) {
     buildMutation.mutate(
       { name, input: buildInputFrom(values, detectedFramework) },
       {
         onSuccess: (result) => {
           clearDraft()
           onCreated()
+          if (connectError !== undefined) {
+            warnNotConnected(name, connectError)
+            return
+          }
           toast.add({
             title: `App "${name}" created, build triggered.`,
             description: 'Watching the build log now.',
@@ -313,11 +346,7 @@ export function CreateAppFromGitFields({
   // proceedAfterCreate runs the second and third of the three steps every
   // provider now gets (connectGitSourceFor's own doc comment): connect
   // the git source, then trigger the build. A failed connect does not
-  // block the build (onSettled, not onSuccess): the operator still gets a
-  // running app either way, just without auto-deploy-on-push until they
-  // reconnect it from the app's Overview page, the same degraded-but-
-  // working outcome GitSourceCard.tsx's own connect failure already
-  // leaves an existing app in.
+  // block the build; the user lands on the source page with the reason.
   function proceedAfterCreate(name: string, values: FormOutput) {
     const needsSource =
       values.buildType !== 'image' &&
@@ -327,8 +356,8 @@ export function CreateAppFromGitFields({
       connectSourceMutation.mutate(
         { name, values },
         {
-          onSettled: () => {
-            runBuild(name, values)
+          onSettled: (_result, error) => {
+            runBuild(name, values, error?.message)
           },
         },
       )
@@ -375,7 +404,19 @@ export function CreateAppFromGitFields({
       {
         onSuccess: (created) => {
           if (wantsHttps) requestHttps(values.domain)
-          proceedAfterCreate(created.name, values)
+          if (!database.draft.enabled || k8sTarget.enabled) {
+            proceedAfterCreate(created.name, values)
+            return
+          }
+          // Linked before the first build, so it starts with the variable.
+          void addDatabase
+            .add(created, {
+              engine: database.draft.engine,
+              name: database.name,
+            })
+            .then(() => {
+              proceedAfterCreate(created.name, values)
+            })
         },
       },
     )
@@ -385,6 +426,7 @@ export function CreateAppFromGitFields({
     !createdName && envRowsBlocked(rowsFor(watch('buildType')), secretsOff)
   const busy =
     createApp.isPending ||
+    addDatabase.pending ||
     connectSourceMutation.isPending ||
     buildMutation.isPending
   // Locks name/port/domain forever once the app record exists: none of
@@ -442,7 +484,16 @@ export function CreateAppFromGitFields({
             disabled={locked}
             {...register('name')}
           />
-          <FieldError errors={[formState.errors.name]} />
+          {!locked && appNameProblem(watch('name')) ? (
+            <AppNameHint
+              value={watch('name')}
+              onUse={(name) => {
+                setValue('name', name, { shouldValidate: true })
+              }}
+            />
+          ) : (
+            <FieldError errors={[formState.errors.name]} />
+          )}
         </Field>
       </div>
 
@@ -532,6 +583,18 @@ export function CreateAppFromGitFields({
         )}
       />
 
+      {locked || k8sTarget.enabled ? null : (
+        <Suspense fallback={null}>
+          <QuickDatabaseSection
+            draft={database.draft}
+            name={database.name}
+            problem={database.problem}
+            disabled={addDatabase.pending}
+            onChange={database.setDraft}
+          />
+        </Suspense>
+      )}
+
       {/* The target is immutable once the app record exists. */}
       {locked ? null : (
         <K8sTargetFields value={k8sTarget} onChange={setK8sTarget} />
@@ -571,8 +634,16 @@ export function CreateAppFromGitFields({
       ) : null}
 
       <ModalFooter>
-        <Button type="submit" form={formId} disabled={busy || envBlocked}>
-          {createApp.isPending
+        <Button
+          type="submit"
+          form={formId}
+          disabled={
+            busy ||
+            envBlocked ||
+            (!locked && !k8sTarget.enabled && database.problem !== null)
+          }
+        >
+          {createApp.isPending || addDatabase.pending
             ? 'Creating...'
             : connectSourceMutation.isPending
               ? 'Connecting...'

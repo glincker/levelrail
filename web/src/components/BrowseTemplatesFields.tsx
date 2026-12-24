@@ -25,7 +25,11 @@ import { TemplateDescription } from './templates/TemplateDescription'
 import { TemplateDeployResult } from './templates/TemplateDeployResult'
 import { TemplateRequirementsCard } from './templates/TemplateRequirementsCard'
 import { needsAcknowledgement } from '../lib/templateRequirements'
-import { useDeployTemplateNow } from '../hooks/useDeployTemplateNow'
+import {
+  useDeployTemplateNow,
+  useFileUnderProject,
+} from '../hooks/useDeployTemplateNow'
+import { CreateProjectSelect } from './projects/CreateProjectSelect'
 import { useDeployCompose } from '../queries/compose'
 import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
 import { TemplateComposeVariables } from './templates/TemplateComposeVariables'
@@ -121,8 +125,11 @@ export function BrowseTemplatesFields({
   const [promptValues, setPromptValues] = useState<Record<string, string>>({})
   const formId = useId()
   const deployCompose = useDeployCompose()
+  const [projectId, setProjectId] = useState<string>()
+  const fileUnder = useFileUnderProject()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
+    projectId,
   })
 
   const { register, handleSubmit, formState, reset, setValue, watch } = useForm<
@@ -167,11 +174,18 @@ export function BrowseTemplatesFields({
     const prompts = findSecretPrompts(values.compose)
     const env: Record<string, string> = {}
     for (const p of prompts) env[p.key] = promptValues[p.key] ?? ''
-    deployCompose.mutate({
-      name: values.name.trim(),
-      composeYaml: values.compose,
-      env: prompts.length > 0 ? env : undefined,
-    })
+    deployCompose.mutate(
+      {
+        name: values.name.trim(),
+        composeYaml: values.compose,
+        env: prompts.length > 0 ? env : undefined,
+      },
+      {
+        onSuccess: (result) => {
+          if (projectId) void fileUnder(result, projectId)
+        },
+      },
+    )
   })
 
   const composeText = watch('compose')
@@ -362,6 +376,12 @@ export function BrowseTemplatesFields({
               <FieldError errors={[formState.errors.name]} />
             </Field>
 
+            <CreateProjectSelect
+              id="template-app-project"
+              value={projectId}
+              onChange={setProjectId}
+            />
+
             <TemplateComposeVariables
               prompts={composePrompts}
               generated={composeGenerated}
@@ -422,6 +442,11 @@ export function BrowseTemplatesFields({
   // whichever category header landed just above it.
   return (
     <>
+      <CreateProjectSelect
+        id="template-grid-project"
+        value={projectId}
+        onChange={setProjectId}
+      />
       <ServiceTemplateGrid
         onSelect={setTemplateId}
         categories={categories}

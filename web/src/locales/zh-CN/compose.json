@@ -212,5 +212,28 @@
       "not_covered": "未覆盖",
       "pending_approval": "等待审批"
     }
+  },
+  "serviceActions": {
+    "menu": "{{service}} 的操作",
+    "restart": "重启",
+    "stop": "停止",
+    "start": "启动",
+    "restarted": "正在重启 {{service}}",
+    "stopped": "正在停止 {{service}}",
+    "started": "正在启动 {{service}}",
+    "stopTitle": "停止 {{service}}?",
+    "stopDescription": "该服务会保持停止，直到你再次启动。",
+    "stopDependents": "以下服务依赖它: {{names}}",
+    "stopConfirm": "停止服务"
+  },
+  "rollbackDiff": {
+    "loading": "正在比较文件...",
+    "failed": "无法比较文件: {{message}}",
+    "none": "文件无变化",
+    "images": "镜像变化",
+    "image": "{{service}}: {{from}} 改为 {{to}}",
+    "imageAdded": "{{service}}: 新增 {{to}}",
+    "imageRemoved": "{{service}}: 移除 {{from}}",
+    "lines": "显示文件变化 (新增 {{added}} 行，删除 {{removed}} 行)"
   }
 }

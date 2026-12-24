@@ -65,7 +65,26 @@
       "wiping": "Wird geleert...",
       "wiped": "{{name}} wurde geleert",
       "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren.",
-      "noLimit": "Lokale Volumes haben kein Größenlimit. Für mehr Platz den freien Speicher des Knotens prüfen (growth-check) oder die Daten auf einen größeren Datenträger verschieben."
+      "noLimit": "Lokale Volumes haben kein Größenlimit. Für mehr Platz den freien Speicher des Knotens prüfen (growth-check) oder die Daten auf einen größeren Datenträger verschieben.",
+      "download": "Herunterladen",
+      "upload": "Daten hochladen"
+    },
+    "import": {
+      "title": "Daten in {{name}} hochladen",
+      "description": "Erwartet ein tar.gz-Archiv, zum Beispiel eines, das hier heruntergeladen wurde.",
+      "stopFirst": "{{app}} läuft. Stoppe die App vor dem Hochladen.",
+      "stop": "App stoppen",
+      "stopping": "Wird gestoppt...",
+      "file": "Archiv (tar.gz)",
+      "overwrite": "Vorhandene Dateien im Volume ersetzen",
+      "overwriteHint": "Erfordert die Einstellung volumes.import_overwrite. Deaktiviert lassen, um ein leeres Volume zu füllen.",
+      "progress": "Fortschritt des Uploads",
+      "network": "Der Upload hat den Server nicht erreicht. Prüfe die Verbindung und versuche es erneut.",
+      "done": "Upload abgeschlossen. Wiederhergestellte Einträge: {{entries}}.",
+      "start": "App starten",
+      "close": "Schließen",
+      "submit": "Hochladen",
+      "uploading": "Wird hochgeladen..."
     }
   }
 }

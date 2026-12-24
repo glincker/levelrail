@@ -414,7 +414,11 @@
     "description": "Cela retire le node du registre uniquement. Cela ne draine pas le node et n'arrête pas son agent. Si l'agent est toujours en cours d'exécution, il reste connecté et ses charges continuent de fonctionner.",
     "confirm": "Supprimer le node",
     "deleting": "Suppression...",
-    "deleted": "Node \"{{name}}\" supprimé."
+    "deleted": "Node \"{{name}}\" supprimé.",
+    "blockedTitle": "\"{{name}}\" exécute encore des charges",
+    "blockedDescription": "Videz d'abord le serveur. Ces applications et bases de données y sont placées.",
+    "blockedList": "Charges sur ce serveur",
+    "drainFirst": "Vider d'abord"
   },
   "sshVerify": {
     "verifyButton": "Vérifier le serveur",
