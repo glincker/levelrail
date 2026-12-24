@@ -46,13 +46,31 @@ func (rt *Router) autoHostConfigured() bool {
 	return rt.publicHost != "" && rt.publicHostSource != ingress.PublicHostSourceDetected
 }
 
-// autoHostAddress is the address automatic hostnames are built from: the configured host, else the
-// saved address, else the last detected one, else the one found at startup. It never probes: only
+// savedAutoHost is the saved address when automatic hostnames can use it, else "". A local
+// install has no public names, so its host stays fixed.
+func (rt *Router) savedAutoHost(o store.ServerAddressOverride) string {
+	if strings.EqualFold(rt.publicHost, ingress.LocalHost) {
+		return ""
+	}
+	usable := func(ip string) bool {
+		parsed := net.ParseIP(ip)
+		return parsed != nil && ingress.IsPubliclyRoutable(parsed)
+	}
+	if usable(o.IPv4) {
+		return o.IPv4
+	}
+	// Some DNS providers have no IPv6 names, so an IPv6 address never replaces a configured IPv4 one.
+	if usable(o.IPv6) && splitFamilies([]string{rt.publicHost}).IPv4 == "" {
+		return o.IPv6
+	}
+	return ""
+}
+
+// autoHostAddress is the address automatic hostnames are built from: the saved address, else the
+// configured host, else the last detected one, else the one found at startup. It never probes: only
 // the reconciler refreshes detection, so the API shows the names that are really routed.
 func (rt *Router) autoHostAddress(ctx context.Context) string {
-	if rt.autoHostConfigured() {
-		return rt.publicHost
-	}
+	configured := rt.autoHostConfigured()
 	rt.autoHosts.mu.Lock()
 	last := rt.autoHosts.live
 	rt.autoHosts.mu.Unlock()
@@ -67,6 +85,14 @@ func (rt *Router) autoHostAddress(ctx context.Context) string {
 			return last
 		}
 		saved = serverAddressPair{IPv4: o.IPv4, IPv6: o.IPv6}
+		if configured {
+			if h := rt.savedAutoHost(o); h != "" {
+				return h
+			}
+		}
+	}
+	if configured {
+		return rt.publicHost
 	}
 	rt.autoDNS01.mu.Lock()
 	detected := rt.autoDNS01.ip
@@ -92,7 +118,7 @@ func (rt *Router) AutoHostAddresses(ctx context.Context) (live string, previous 
 	s := &rt.autoHosts
 	s.mu.Lock()
 	s.live = live
-	if !rt.autoHostConfigured() {
+	if !rt.autoHostConfigured() || live != rt.publicHost {
 		rt.recordAutoHostLocked(ctx, live)
 	}
 	s.mu.Unlock()
@@ -150,9 +176,9 @@ func (rt *Router) loadAutoHostHistoryLocked(ctx context.Context) {
 }
 
 // previousAutoHosts lists the startup address and the earlier ones, without live. A host the
-// operator configured has none.
+// operator configured has none until a saved address replaces it.
 func (rt *Router) previousAutoHosts(ctx context.Context, live string) []string {
-	if rt.autoHostConfigured() {
+	if rt.autoHostConfigured() && live == rt.publicHost {
 		return nil
 	}
 	rt.autoHosts.mu.Lock()

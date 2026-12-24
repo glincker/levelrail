@@ -63,15 +63,15 @@ func (rt *Router) advertisedPublicHost(ctx context.Context) string {
 	return ""
 }
 
-// liveServerHost is the configured host, else the saved address, else live
+// liveServerHost is the saved address, else the configured host, else live
 // detection. A host probed at startup only counts when the live probe is empty.
 func (rt *Router) liveServerHost(ctx context.Context) (host, source string) {
 	startup := rt.publicHostSource == ingress.PublicHostSourceDetected
+	if ips := rt.serverAddressOverrideIPs(ctx); len(ips) > 0 && !strings.EqualFold(rt.publicHost, ingress.LocalHost) {
+		return ips[0], serverAddressSourceOverride
+	}
 	if rt.publicHost != "" && !startup {
 		return rt.publicHost, rt.publicHostSource
-	}
-	if ips := rt.serverAddressOverrideIPs(ctx); len(ips) > 0 {
-		return ips[0], serverAddressSourceOverride
 	}
 	p := splitFamilies(rt.probedPublicIPs(ctx))
 	for _, ip := range []string{p.IPv4, p.IPv6} {

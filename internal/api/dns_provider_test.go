@@ -101,7 +101,13 @@ func TestAutoHostAddresses(t *testing.T) {
 
 	env := NewRouter(discardLogger(), testBrand(), db, WithPublicHost(startup), WithPublicHostSource("env"))
 	if live, prev := env.AutoHostAddresses(t.Context()); live != startup || len(prev) != 0 {
-		t.Errorf("a configured host must win, got %s %v", live, prev)
+		t.Errorf("without a usable saved address the configured host stays, got %s %v", live, prev)
+	}
+	if err := db.SetServerAddressOverride(t.Context(), store.ServerAddressOverride{IPv4: saved}); err != nil {
+		t.Fatal(err)
+	}
+	if live, prev := env.AutoHostAddresses(t.Context()); live != saved || !slices.Contains(prev, startup) {
+		t.Errorf("a saved address must replace the configured host and keep its names routed, got %s %v", live, prev)
 	}
 }
 

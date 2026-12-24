@@ -1075,8 +1075,12 @@ network.devices.check_timeout
 network.devices.check_workers
 network.devices.max
 network.gc_max_removals
+networking.export_allow_private
+networking.import_allow_loopback
+networking.import_allow_private
 networking.lan_open_allow_unrestricted
 networking.lan_open_unrestricted_max_duration
+networking.notify_allow_private
 nextjs.generate_actions_key
 nextjs.memory_floor_mb
 node_move.prepull

@@ -8,8 +8,6 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
-	"os"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -21,12 +19,7 @@ import (
 var ErrBlockedDestination = errors.New("dataexport: destination resolves to a blocked internal address")
 
 func allowPrivate() bool {
-	for _, name := range []string{AllowPrivateEnv, netguard.AllowPrivateEnv} {
-		if v, err := strconv.ParseBool(os.Getenv(name)); err == nil && v {
-			return true
-		}
-	}
-	return false
+	return netguard.Allowed(AllowPrivateEnv) || netguard.Allowed(netguard.AllowPrivateEnv)
 }
 
 // newHTTPClient returns an HTTP client that refuses internal addresses at

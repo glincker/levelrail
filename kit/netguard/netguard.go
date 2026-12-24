@@ -15,6 +15,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -45,8 +46,28 @@ var nat64Prefixes = []netip.Prefix{
 var sixToFour = netip.MustParsePrefix("2002::/16")
 
 // AllowPrivate reports whether AllowPrivateEnv is set to a true value.
-func AllowPrivate() bool {
-	v, err := strconv.ParseBool(os.Getenv(AllowPrivateEnv))
+func AllowPrivate() bool { return Allowed(AllowPrivateEnv) }
+
+var allowSource atomic.Pointer[func(name string) (allowed, known bool)]
+
+// SetAllowSource lets a live setting answer for an opt-in name before its env var is read.
+// known false falls through to the env var; nil removes the source.
+func SetAllowSource(fn func(name string) (allowed, known bool)) {
+	if fn == nil {
+		allowSource.Store(nil)
+		return
+	}
+	allowSource.Store(&fn)
+}
+
+// Allowed reports whether the opt-in called name is on, from the live source or its env var.
+func Allowed(name string) bool {
+	if fn := allowSource.Load(); fn != nil {
+		if allowed, known := (*fn)(name); known {
+			return allowed
+		}
+	}
+	v, err := strconv.ParseBool(os.Getenv(name))
 	return err == nil && v
 }
 
@@ -92,17 +113,12 @@ func control(_, address string, _ syscall.RawConn) error {
 	return controlAllowing(AllowPrivateEnv)(address)
 }
 
-func envEnabled(name string) bool {
-	v, err := strconv.ParseBool(os.Getenv(name))
-	return err == nil && v
-}
-
 // controlAllowing is control with a caller-chosen set of opt-in env vars:
 // any one of them being true lets the dial through.
 func controlAllowing(allowEnvs ...string) func(address string) error {
 	return func(address string) error {
 		for _, name := range allowEnvs {
-			if envEnabled(name) {
+			if Allowed(name) {
 				return nil
 			}
 		}

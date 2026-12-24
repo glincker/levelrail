@@ -175,6 +175,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IDENTITY_TOKEN_TTL` | [`identity.token_ttl`](/runtime-settings-security#identity) | `15m` |
 | `LEVELRAIL_CORE_LINK_MODE` | [`linking.enabled`](/runtime-settings-security#linking) | `false` |
 | `APP_MCP_DEFAULT_TOKEN_SCOPE` | [`mcp.default_token_scope`](/runtime-settings-security#mcp) | `read_only` |
+| `APP_EXPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.export_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_IMPORT_ALLOW_LOOPBACK` | [`networking.import_allow_loopback`](/runtime-settings-security#networking) | `false` |
+| `APP_IMPORT_ALLOW_PRIVATE_NETWORKS` | [`networking.import_allow_private`](/runtime-settings-security#networking) | `false` |
+| `APP_NOTIFY_ALLOW_PRIVATE_NETWORKS` | [`networking.notify_allow_private`](/runtime-settings-security#networking) | `false` |
 | `APP_NODES_PATCH_ADOPT_LIMIT` | [`nodes.patch_adopt_limit`](/runtime-settings-security#nodes) | `20` |
 | `APP_NODES_PATCH_APPLY_TIMEOUT` | [`nodes.patch_apply_timeout`](/runtime-settings-security#nodes) | `30m` |
 | `APP_NODES_PATCH_PREVIEW_TTL` | [`nodes.patch_preview_ttl`](/runtime-settings-security#nodes) | `10m` |
