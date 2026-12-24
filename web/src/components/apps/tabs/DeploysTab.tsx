@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import type { DeployTab } from '../../overview/DeploySheet'
 import { LazyDeploySheet } from '../../overview/LazyDeploySheet'
+import { PendingChangesNotice } from '../PendingChangesNotice'
 
 export function DeploysTab({ name }: { name: string }) {
   const { t } = useTranslation('common')
@@ -29,6 +30,7 @@ export function DeploysTab({ name }: { name: string }) {
   return (
     <div className="space-y-6">
       <BuildQueueBanner />
+      <PendingChangesNotice appName={name} />
       <AppHistoryTimeline
         appName={name}
         attempts={attempts}

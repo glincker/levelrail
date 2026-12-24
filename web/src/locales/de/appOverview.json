@@ -165,7 +165,8 @@
     "copied": "Kopiert",
     "live": "Live",
     "rollback": "Rollback",
-    "logs": "Logs"
+    "logs": "Logs",
+    "compare": "Vergleichen"
   },
   "previews": {
     "title": "Letzte Previews",
@@ -321,5 +322,12 @@
       "stop": "Stoppen:",
       "stopDetail": "entfernt die laufenden Container. Konfiguration, Umgebung und Domains bleiben erhalten."
     }
+  },
+  "runningNow": {
+    "label": "Läuft gerade",
+    "since": "Aktiv seit",
+    "replicas": "{{running}} von {{total}} Replikas laufen",
+    "healthy": "{{healthy}} von {{total}} fehlerfrei",
+    "restarts": "Neustarts: {{restarts}}"
   }
 }

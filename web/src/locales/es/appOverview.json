@@ -165,7 +165,8 @@
     "copied": "Copiado",
     "live": "En vivo",
     "rollback": "Rollback",
-    "logs": "Registros"
+    "logs": "Registros",
+    "compare": "Comparar"
   },
   "previews": {
     "title": "Vistas previas recientes",
@@ -321,5 +322,12 @@
       "stop": "Detener:",
       "stopDetail": "elimina los contenedores en ejecución. Se conservan configuración, entorno y dominios."
     }
+  },
+  "runningNow": {
+    "label": "En ejecución",
+    "since": "Activo desde",
+    "replicas": "{{running}} de {{total}} réplicas en ejecución",
+    "healthy": "{{healthy}} de {{total}} en buen estado",
+    "restarts": "Reinicios: {{restarts}}"
   }
 }

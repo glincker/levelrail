@@ -1,3 +1,4 @@
+import { Suspense, lazy, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -25,6 +26,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN = 5
+const RollbackQuickDialog = lazy(() => import('./RollbackQuickDialog'))
 
 function CopySha({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
   const { t } = useTranslation('appOverview')
@@ -73,7 +75,7 @@ function StateCell({
   )
 }
 
-/** Latest deploys as a compact table; a row opens the deploy logs, Rollback sits in the last cell. */
+/** Latest deploys as a compact table; a row opens the deploy logs, the last cell rolls back or compares. */
 export function AppDeploys({
   name,
   attempts,
@@ -86,6 +88,7 @@ export function AppDeploys({
   const { t } = useTranslation('appOverview')
   const navigate = useNavigate()
   const rows = attempts.slice(0, SHOWN)
+  const [target, setTarget] = useState<DeployAttempt | null>(null)
   const open = (deployId: string) =>
     void navigate({
       to: '/apps/$name/deploys/$deployId/logs',
@@ -202,17 +205,30 @@ export function AppDeploys({
                   >
                     {t('deploys.logs')}
                   </Link>
-                  {a.status === 'succeeded' && i > 0 && !a.live ? (
-                    <Link
-                      to="/apps/$name/deploys"
-                      params={{ name }}
-                      className={buttonVariants({
-                        variant: 'outline',
-                        size: 'xs',
-                      })}
-                    >
-                      {t('deploys.rollback')}
-                    </Link>
+                  {a.status === 'succeeded' &&
+                  i > 0 &&
+                  !a.live &&
+                  a.publish_state !== 'held' ? (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => setTarget(a)}
+                      >
+                        {t('deploys.rollback')}
+                      </Button>
+                      <Link
+                        to="/apps/$name/deploys/compare"
+                        params={{ name }}
+                        search={{ from: a.id }}
+                        className={cn(
+                          buttonVariants({ variant: 'ghost', size: 'xs' }),
+                          'max-sm:hidden',
+                        )}
+                      >
+                        {t('deploys.compare')}
+                      </Link>
+                    </>
                   ) : null}
                 </TableCell>
               </TableRow>
@@ -220,6 +236,15 @@ export function AppDeploys({
           </TableBody>
         </Table>
       )}
+      {target ? (
+        <Suspense fallback={null}>
+          <RollbackQuickDialog
+            appName={name}
+            attempt={target}
+            onClose={() => setTarget(null)}
+          />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

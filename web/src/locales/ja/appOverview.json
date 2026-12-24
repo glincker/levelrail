@@ -164,7 +164,8 @@
     "copied": "コピーしました",
     "live": "公開中",
     "rollback": "ロールバック",
-    "logs": "ログ"
+    "logs": "ログ",
+    "compare": "比較"
   },
   "previews": {
     "title": "最近のプレビュー",
@@ -318,5 +319,12 @@
       "stop": "停止:",
       "stopDetail": "実行中のコンテナを削除します。設定、環境変数、ドメインは保持されます。"
     }
+  },
+  "runningNow": {
+    "label": "現在の稼働状況",
+    "since": "稼働開始",
+    "replicas": "レプリカ {{running}}/{{total}} 稼働中",
+    "healthy": "正常 {{healthy}}/{{total}}",
+    "restarts": "再起動: {{restarts}}"
   }
 }

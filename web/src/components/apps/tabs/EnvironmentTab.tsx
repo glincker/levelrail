@@ -19,6 +19,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { PendingChangesNotice } from '../PendingChangesNotice'
 
 const EnvContractCard = lazy(() =>
   import('../../env/EnvContractCard').then((m) => ({
@@ -33,6 +34,8 @@ export function EnvironmentTab({ name }: { name: string }) {
 
   return (
     <div className="space-y-6">
+      {/* env_dirty has its own restart alert in the editor; this covers the rest. */}
+      {app.env_dirty ? null : <PendingChangesNotice appName={name} />}
       <EnvironmentEditor app={app} request={request} />
       <Suspense fallback={null}>
         <EnvContractCard

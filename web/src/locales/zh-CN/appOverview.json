@@ -164,7 +164,8 @@
     "copied": "已复制",
     "live": "线上",
     "rollback": "回滚",
-    "logs": "日志"
+    "logs": "日志",
+    "compare": "比较"
   },
   "previews": {
     "title": "最近的预览",
@@ -318,5 +319,12 @@
       "stop": "停止：",
       "stopDetail": "删除正在运行的容器。配置、环境变量和域名会保留。"
     }
+  },
+  "runningNow": {
+    "label": "当前运行",
+    "since": "启动于",
+    "replicas": "{{running}}/{{total}} 个副本运行中",
+    "healthy": "{{healthy}}/{{total}} 健康",
+    "restarts": "重启次数: {{restarts}}"
   }
 }

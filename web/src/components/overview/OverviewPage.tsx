@@ -67,6 +67,7 @@ const OverviewPreview = lazy(() => import('./OverviewPreview'))
 const VisitorsCard = lazy(() =>
   import('./VisitorsCard').then((m) => ({ default: m.VisitorsCard })),
 )
+const RunningNow = lazy(() => import('./RunningNow'))
 const AppRecentPreviews = lazy(() =>
   import('./AppRecentPreviews').then((m) => ({ default: m.AppRecentPreviews })),
 )
@@ -362,6 +363,11 @@ export function OverviewPage({
     <div className="space-y-3">
       {actions.confirmDialog}
       {hero}
+      {app.suspended ? null : (
+        <Suspense fallback={null}>
+          <RunningNow app={app} attempts={attempts} />
+        </Suspense>
+      )}
       {next}
       {top.map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>

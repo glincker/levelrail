@@ -165,7 +165,8 @@
     "copied": "Copied",
     "live": "Live",
     "rollback": "Rollback",
-    "logs": "Logs"
+    "logs": "Logs",
+    "compare": "Compare"
   },
   "previews": {
     "title": "Recent previews",
@@ -321,5 +322,12 @@
       "stop": "Stop:",
       "stopDetail": "removes the running containers. Config, environment and domains are kept."
     }
+  },
+  "runningNow": {
+    "label": "Running now",
+    "since": "Up since",
+    "replicas": "{{running}} of {{total}} replicas running",
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "restarts": "Restarts: {{restarts}}"
   }
 }
