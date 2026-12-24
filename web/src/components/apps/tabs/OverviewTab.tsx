@@ -40,6 +40,11 @@ const AppAnalysis = lazy(() =>
   })),
 )
 
+const AppBackingServices = lazy(() =>
+  import('../../apps/backing/AppBackingServices').then((m) => ({
+    default: m.AppBackingServices,
+  })),
+)
 const AppCloudflareCard = lazy(() => import('../../apps/AppCloudflareCard'))
 const KafkaViewPanel = lazy(() => import('../../apps/KafkaViewPanel'))
 const ResourceNotesCard = lazy(() =>
@@ -67,6 +72,9 @@ export function OverviewTab({ name }: { name: string }) {
       <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
       <NextStepsRow app={app} attempts={attempts} />
+      <Suspense fallback={null}>
+        <AppBackingServices app={app} />
+      </Suspense>
       {/* Identity and Restart lead on phones: the drift check and sleep promo follow the body. */}
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />

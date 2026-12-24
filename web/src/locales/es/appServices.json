@@ -29,5 +29,22 @@
       "failed": "Fallido",
       "skipped": "Omitido"
     }
+  },
+  "backing": {
+    "restartHint": "Reinicia la aplicación para aplicar el cambio.",
+    "restartNow": "Reiniciar aplicación",
+    "restarted": "{{app}} se está reiniciando.",
+    "backUpNow": "Hacer copia ahora",
+    "backupsRestore": "Copias y restauración",
+    "openDatabase": "Abrir base de datos",
+    "provisioning": "Aprovisionando. La variable se resuelve cuando esté en marcha.",
+    "failed": "Error de configuración",
+    "backupStarted": "Copia de {{name}} iniciada.",
+    "backupFailed": "No se pudo iniciar la copia.",
+    "title": "Servicios",
+    "addStorage": "Añadir almacenamiento",
+    "manage": "Gestionar servicios",
+    "variables": "Variables inyectadas",
+    "connectBucket": "Conectar un bucket"
   }
 }

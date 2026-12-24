@@ -29,5 +29,22 @@
       "failed": "失败",
       "skipped": "已跳过"
     }
+  },
+  "backing": {
+    "restartHint": "重启应用以使更改生效。",
+    "restartNow": "重启应用",
+    "restarted": "{{app}} 正在重启。",
+    "backUpNow": "立即备份",
+    "backupsRestore": "备份与恢复",
+    "openDatabase": "打开数据库",
+    "provisioning": "正在准备。运行后该变量即可解析。",
+    "failed": "设置失败",
+    "backupStarted": "已开始备份 {{name}}。",
+    "backupFailed": "无法开始备份。",
+    "title": "服务",
+    "addStorage": "添加存储",
+    "manage": "管理服务",
+    "variables": "注入的变量",
+    "connectBucket": "连接存储桶"
   }
 }

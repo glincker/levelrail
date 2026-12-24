@@ -29,5 +29,22 @@
       "failed": "Failed",
       "skipped": "Skipped"
     }
+  },
+  "backing": {
+    "restartHint": "Restart the app to apply the change.",
+    "restartNow": "Restart app",
+    "restarted": "{{app}} is restarting.",
+    "backUpNow": "Back up now",
+    "backupsRestore": "Backups and restore",
+    "openDatabase": "Open database",
+    "provisioning": "Provisioning. The variable resolves once it is running.",
+    "failed": "Setup failed",
+    "backupStarted": "Backup of {{name}} started.",
+    "backupFailed": "Could not start the backup.",
+    "title": "Services",
+    "addStorage": "Add storage",
+    "manage": "Manage services",
+    "variables": "Injected variables",
+    "connectBucket": "Connect a bucket"
   }
 }

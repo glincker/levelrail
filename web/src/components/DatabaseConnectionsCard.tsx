@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   DatabaseGlassIcon,
   PlugGlassIcon,
@@ -20,7 +21,9 @@ import {
 } from '@/components/ui/select'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
+import { offerRestart } from '../lib/offerRestart'
 import { DisconnectConnectionDialog } from './ConnectionCard'
+import { LazyConnectedDatabaseActions } from './apps/backing/LazyConnectedDatabaseActions'
 import { QuickDatabaseButton } from './QuickDatabaseButton'
 import {
   useAppConnections,
@@ -113,6 +116,9 @@ function ConnectionRow({
               the same node.
             </p>
           ) : null}
+          <LazyConnectedDatabaseActions
+            databaseName={connection.database_name}
+          />
         </div>
       </div>
       <DisconnectConnectionDialog
@@ -146,6 +152,7 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
   const [envVar, setEnvVar] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(false)
 
+  const queryClient = useQueryClient()
   const connectionsQuery = useAppConnections(app.name)
   const connectableQuery = useConnectableDatabases(app.name)
   const connections = connectionsQuery.data ?? []
@@ -165,11 +172,12 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
           setSelectedDatabase('')
           setEnvVar('')
           setShowAdvanced(false)
-          toast.add({
-            title: 'Database connected.',
-            description: `${app.name} now gets ${result.database_name} as ${result.env_var}.`,
-            type: 'success',
-          })
+          void offerRestart(
+            queryClient,
+            app.name,
+            'Database connected.',
+            `${app.name} gets ${result.database_name} as ${result.env_var}.`,
+          )
         },
         onError: (error) => {
           toast.add({
@@ -185,11 +193,12 @@ export function DatabaseConnectionsCard({ app }: { app: AppDetail }) {
   function handleDisconnect(targetEnvVar: string) {
     deleteConnection.mutate(targetEnvVar, {
       onSuccess: () => {
-        toast.add({
-          title: 'Connection removed.',
-          description: `${app.name} no longer gets ${targetEnvVar} injected.`,
-          type: 'success',
-        })
+        void offerRestart(
+          queryClient,
+          app.name,
+          'Connection removed.',
+          `${app.name} drops ${targetEnvVar}.`,
+        )
       },
       onError: (error) => {
         toast.add({

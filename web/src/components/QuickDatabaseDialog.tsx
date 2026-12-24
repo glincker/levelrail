@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Banner } from '@/components/ui/banner'
@@ -19,6 +19,7 @@ import {
   databaseStatusQueryOptions,
   useCreateDatabase,
 } from '../queries/databases'
+import { restartForServices } from '../lib/offerRestart'
 import { useDatabaseNameFree } from '../hooks/useDatabaseNameFree'
 import { ExistingVolumePrompt } from './ExistingVolumePrompt'
 import { QuickDatabaseFields } from './QuickDatabaseFields'
@@ -38,6 +39,8 @@ export function QuickDatabaseDialog({
 }) {
   const { t } = useTranslation('quickDatabase')
   const { t: tc } = useTranslation('common')
+  const { t: tSvc } = useTranslation('appServices')
+  const queryClient = useQueryClient()
   const formId = useId()
   const [engine, setEngine] = useState(DEFAULT_QUICK_ENGINE)
   const [name, setName] = useState(() => quickDatabaseName(app.name))
@@ -178,9 +181,21 @@ export function QuickDatabaseDialog({
         ) : null}
         <ModalFooter>
           {envVar ? (
-            <Button type="button" onClick={onClose}>
-              {t('done')}
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  void restartForServices(queryClient, app.name)
+                  onClose()
+                }}
+              >
+                {tSvc('backing.restartNow')}
+              </Button>
+              <Button type="button" onClick={onClose}>
+                {t('done')}
+              </Button>
+            </>
           ) : (
             <>
               <Button type="button" variant="ghost" onClick={onClose}>

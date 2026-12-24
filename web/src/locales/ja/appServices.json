@@ -29,5 +29,22 @@
       "failed": "失敗",
       "skipped": "スキップ"
     }
+  },
+  "backing": {
+    "restartHint": "変更を適用するにはアプリを再起動してください。",
+    "restartNow": "アプリを再起動",
+    "restarted": "{{app}} を再起動しています。",
+    "backUpNow": "今すぐバックアップ",
+    "backupsRestore": "バックアップと復元",
+    "openDatabase": "データベースを開く",
+    "provisioning": "準備中です。起動すると変数が解決されます。",
+    "failed": "セットアップに失敗しました",
+    "backupStarted": "{{name}} のバックアップを開始しました。",
+    "backupFailed": "バックアップを開始できませんでした。",
+    "title": "サービス",
+    "addStorage": "ストレージを追加",
+    "manage": "サービスを管理",
+    "variables": "注入される変数",
+    "connectBucket": "バケットを接続"
   }
 }

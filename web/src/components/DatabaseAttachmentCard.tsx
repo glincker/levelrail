@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useContext, useState } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,8 +14,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { toast, toastAction } from '@/components/ui/toast'
+import { toast } from '@/components/ui/toast'
+import { offerRestart } from '../lib/offerRestart'
 import { DisconnectConnectionDialog } from './ConnectionCard'
+import { LazyConnectedDatabaseActions } from './apps/backing/LazyConnectedDatabaseActions'
 import { QuickDatabaseButton } from './QuickDatabaseButton'
 import { useSetAppDatabase, useClearAppDatabase } from '../queries/apps'
 import { useDatabases } from '../queries/databases'
@@ -41,7 +43,8 @@ const fieldOptions = [
 
 export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
   const { t } = useTranslation('common')
-  const navigate = useNavigate()
+  // Context read, not useQueryClient: the card also renders without a provider.
+  const queryClient = useContext(QueryClientContext)
   const [selectedDatabase, setSelectedDatabase] = useState('')
   const [envVar, setEnvVar] = useState('')
   const [field, setField] = useState('url')
@@ -85,22 +88,16 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
       },
       {
         onSuccess: (result) => {
-          const attachedName = selectedDatabase
           setSelectedDatabase('')
-          toast.add({
-            title: t('databaseAttachment.attached'),
-            description: t('databaseAttachment.attachedBody', {
+          void offerRestart(
+            queryClient,
+            app.name,
+            t('databaseAttachment.attached'),
+            t('databaseAttachment.attachedBody', {
               app: app.name,
               envVar: result.env_var,
             }),
-            type: 'success',
-            actionProps: toastAction(t('actions.viewDatabase'), () => {
-              void navigate({
-                to: '/databases/$name',
-                params: { name: attachedName },
-              })
-            }),
-          })
+          )
         },
         onError: (error) => {
           toast.add({
@@ -117,11 +114,12 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
     clearAppDatabase.mutate(app.name, {
       onSuccess: () => {
         setConfirmOpen(false)
-        toast.add({
-          title: t('databaseAttachment.detached'),
-          description: t('databaseAttachment.detachedBody', { app: app.name }),
-          type: 'success',
-        })
+        void offerRestart(
+          queryClient,
+          app.name,
+          t('databaseAttachment.detached'),
+          t('databaseAttachment.detachedBody', { app: app.name }),
+        )
       },
       onError: (error) => {
         toast.add({
@@ -161,6 +159,11 @@ export function DatabaseAttachmentCard({ app }: { app: AppDetail }) {
                     components={code}
                   />
                 </p>
+                <div className="mt-2">
+                  <LazyConnectedDatabaseActions
+                    databaseName={attachment.database_name}
+                  />
+                </div>
               </div>
             </div>
             <DisconnectConnectionDialog
