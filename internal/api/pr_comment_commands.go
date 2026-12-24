@@ -460,7 +460,12 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if status != 0 {
 		return "Rollback not possible: " + codeSpan(msg) + "."
 	}
-	restored := deploy.RestoreAttempt(*existing, *target)
+	shared, err := deploy.SharedSecretKeys(ctx, rt.apps, *existing)
+	if err != nil {
+		rt.logger.Error("api: pr comment rollback: list shared secrets failed", slog.String("error", err.Error()), slog.String("app_name", name))
+		return "Rollback failed. See the deploy history in the dashboard."
+	}
+	restored := deploy.RestoreAttempt(*existing, *target, shared)
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}

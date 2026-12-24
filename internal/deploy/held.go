@@ -42,10 +42,14 @@ type HeldRequest struct {
 	// FreezeNote is set when a manual deploy overrode a freeze window, so the
 	// queue does not hold it behind that window again.
 	FreezeNote string `json:"freeze_note,omitempty"`
-	// Build is a queued manual build's original request body.
-	Build json.RawMessage `json:"build,omitempty"`
-	// BuildArgs are the trigger build args a replay passes to the build again.
-	BuildArgs map[string]string `json:"build_args,omitempty"`
+	// Build is a queued manual build's original request body. Its args, URLs and inline files can carry
+	// secrets, so it is sealed and cleared like BuildArgs below.
+	Build       json.RawMessage `json:"build,omitempty"`
+	BuildSealed []byte          `json:"build_sealed,omitempty"`
+	// BuildArgs are the trigger build args a replay passes to the build again. A stored row has them in
+	// plain text only when there was no master key or it predates sealing; the store removes both by JSON name.
+	BuildArgs       map[string]string `json:"build_args,omitempty"`
+	BuildArgsSealed []byte            `json:"build_args_sealed,omitempty"`
 	// PushMirror and HeldRef locate a held push: the mirror and the ref that
 	// keeps its commit until the hold is decided.
 	PushMirror string `json:"push_mirror,omitempty"`
@@ -64,6 +68,9 @@ type HeldRequest struct {
 	CapGrants         map[string][]string `json:"cap_grants,omitempty"`
 	DropUngrantedCaps bool                `json:"drop_ungranted_caps,omitempty"`
 	AllowBindMounts   bool                `json:"allow_bind_mounts,omitempty"`
+	// ComposeVariablesSealed holds the caller's ${VAR} values encrypted, so the approved file resolves the same
+	// way. The store removes it by this JSON name once the attempt is final.
+	ComposeVariablesSealed []byte `json:"compose_variables_sealed,omitempty"`
 	// ForceFresh builds without cache and pulls the base images again.
 	ForceFresh bool `json:"force_fresh,omitempty"`
 	// Retry is set on an automatic retry; it survives the attempt starting, so history can show it.

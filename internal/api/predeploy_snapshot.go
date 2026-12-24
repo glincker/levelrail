@@ -719,7 +719,12 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	// Refuse before any data is restored; the detached redeploy checks again under the app lock.
-	preview := deploy.RestoreSnapshot(*existing, target.Snapshot)
+	shared, err := deploy.SharedSecretKeys(r.Context(), rt.apps, *existing)
+	if err != nil {
+		rt.internalError(w, "api: rollback with data: list shared secrets failed", err, slog.String("name", name))
+		return
+	}
+	preview := deploy.RestoreSnapshot(*existing, target.Snapshot, shared)
 	if !rt.envContractDryRunGuard(w, r, existing, &preview) {
 		return
 	}
@@ -823,7 +828,12 @@ func (rt *Router) finishRollbackWithData(app string, target store.DeployAttempt,
 		rt.logger.Error("api: rollback with data: reload app failed", slog.String("app", app), slog.String("error", err.Error()))
 		return
 	}
-	restored := swapDatabaseLinks(deploy.RestoreAttempt(*current, target), swaps)
+	shared, err := deploy.SharedSecretKeys(ctx, rt.apps, *current)
+	if err != nil {
+		rt.logger.Error("api: rollback with data: list shared secrets failed", slog.String("app", app), slog.String("error", err.Error()))
+		return
+	}
+	restored := swapDatabaseLinks(deploy.RestoreAttempt(*current, target, shared), swaps)
 	if deploy.LocalOnlyRef(pin, ref) {
 		restored.PullPolicy = ""
 	}

@@ -97,7 +97,12 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 	req.releaseID = rt.rollbackReleaseID(r.Context(), *target)
 	restored := *existing
 	if r.URL.Query().Get("config") != "false" {
-		restored = deploy.RestoreAttempt(*existing, *target)
+		shared, err := deploy.SharedSecretKeys(r.Context(), rt.apps, *existing)
+		if err != nil {
+			rt.internalError(w, "api: rollback: list shared secrets failed", err, slog.String("name", target.ServiceName))
+			return
+		}
+		restored = deploy.RestoreAttempt(*existing, *target, shared)
 	} else {
 		deploy.MarkRollback(&restored, *target)
 		req.keepConfig = true

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Creates a new standalone volume and never touches the live one, so no --confirm gate is needed.
@@ -13,6 +15,7 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 	fs.StringVar(&backupID, "backup", "", "id of a previously succeeded backup to restore from (required)")
 	fs.StringVar(&newVolumeName, "new-volume-name", "", "name for the brand-new, standalone Docker volume (default: a generated name, see the started attempt's own new_volume_name)")
 	fs.StringVar(&newVolumeName, "new-volume", "", "alias of --new-volume-name (same flag as in \"backups volumes restore\")")
+	waitP, timeoutP := opWaitFlags(fs, "restore")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appVolumeBackupsRestoreAsNewUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -30,6 +33,10 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 		return reportError(stdout, stderr, jsonOut, newValidationError("--backup is required"))
 	}
 
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	started, err := client.TriggerVolumeCloneRestore(context.Background(), name, volume, triggerVolumeCloneRestoreRequest{
@@ -38,6 +45,15 @@ func runAppVolumeBackupsRestoreAsNew(prog string, args []string, stdout, stderr 
 	})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("restore %s/%s as new volume: %w", name, volume, err))
+	}
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "clone-restore", started, waitLimit,
+			func(r apiclient.VolumeCloneRestoreResource) listedAttempt {
+				return listedAttempt{r.ID, r.Status, r.Error}
+			},
+			func(ctx context.Context) ([]apiclient.VolumeCloneRestoreResource, error) {
+				return client.ListVolumeCloneRestores(ctx, name, volume)
+			})
 	}
 
 	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
@@ -59,6 +75,8 @@ Flags:
   --backup string             id of a previously succeeded backup to restore from (required)
   --new-volume-name string   name for the new Docker volume (default: a generated name)
   --new-volume string        alias of --new-volume-name
+  --wait                   block until it finishes; exit 0 succeeded, 5 failed, 6 timed out
+  --timeout string         with --wait, give up and exit 6 after this long (default 5m)
   --token string               API token (default: %[2]s env var, then the credentials file)
   --api-url string            control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string            named credentials profile to read (overrides APP_PROFILE, default "default")

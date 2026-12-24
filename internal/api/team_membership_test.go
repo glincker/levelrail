@@ -151,3 +151,25 @@ func TestTeamDefault_ManagedByInstanceAdminsOnly(t *testing.T) {
 		t.Errorf("delete default organization = %d, want 409", code)
 	}
 }
+
+func TestTeamInvites_ExistingMemberKeepsRole(t *testing.T) {
+	f := newTeamFixture(t)
+	viewer := f.members[store.TeamRoleViewer]
+	code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/teams/"+teamA+"/invites", `{"role":"developer","email":"Viewer@team-a.test"}`, withCookie(f.cookies[store.TeamRoleOwner]))
+	if code != http.StatusConflict || !strings.Contains(body, "as viewer") {
+		t.Errorf("invite of a member = %d %s, want 409 naming the viewer role", code, body)
+	}
+	if invites, err := f.db.ListTeamInvites(context.Background(), teamA); err != nil || len(invites) != 0 {
+		t.Errorf("invites = %d (%v), want none", len(invites), err)
+	}
+
+	_, link := createInvite(t, f, store.TeamRoleOwner, `{"role":"admin"}`)
+	code, body = teamDo(t, f.rt, http.MethodPost, "/api/v1/team-invites/accept", `{"token":"`+link.Token+`"}`, withCookie(f.cookies[store.TeamRoleViewer]))
+	var got acceptTeamInviteResponse
+	if err := json.Unmarshal([]byte(body), &got); err != nil || code != http.StatusOK || got.Role != store.TeamRoleViewer {
+		t.Errorf("accept = %d %s, want the held viewer role", code, body)
+	}
+	if role, err := f.db.TeamMemberRole(context.Background(), teamA, viewer.ID); err != nil || role != store.TeamRoleViewer {
+		t.Errorf("stored role = %q (%v), want viewer", role, err)
+	}
+}

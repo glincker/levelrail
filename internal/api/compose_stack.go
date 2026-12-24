@@ -50,6 +50,8 @@ type composeDeployOpts struct {
 	interpEnv map[string]string
 	// promptedArgs are install-form values for command placeholders; sealed per app, never interpolated.
 	promptedArgs map[string]string
+	// variables are caller supplied ${VAR} values; they win over the app's current env.
+	variables map[string]string
 	// suspended saves every service stopped, so an import never runs until asked.
 	suspended bool
 	// actor names a deploy with no request caller, such as git:<sha> for a push.

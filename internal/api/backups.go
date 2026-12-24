@@ -305,6 +305,11 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, msgBackupStoppedDatabase)
 		return
 	}
+	// A dump taken mid-import or mid-restore would capture half-written data and still record success.
+	if backup.CheckNoImport(backup.DatabaseBusyKey(name)) != nil {
+		writeError(w, http.StatusConflict, msgBackupBusyDatabase)
+		return
+	}
 
 	var req triggerBackupRequest
 	if !decodeReq(w, r, &req) {
@@ -344,7 +349,10 @@ func (rt *Router) handleTriggerBackup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-const msgBackupStoppedDatabase = "database is stopped, start it before taking a backup"
+const (
+	msgBackupStoppedDatabase = "database is stopped, start it before taking a backup"
+	msgBackupBusyDatabase    = "a restore, import, sleep or wake is running on this database, take the backup when it finishes"
+)
 
 const (
 	defaultBackupHistoryLimit = 50

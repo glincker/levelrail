@@ -148,6 +148,11 @@ func profilesQuery(profiles []string) string {
 
 // DeployComposeStackOnNode is DeployComposeStack pinned to a node by name, id or label selector.
 func (c *Client) DeployComposeStackOnNode(ctx context.Context, name string, composeYAML []byte, profiles []string, node string) (ComposeStackDeploy, error) {
+	return c.DeployComposeStackWithVariables(ctx, name, composeYAML, profiles, node, nil)
+}
+
+// DeployComposeStackWithVariables also sends values for the file's ${VAR} forms.
+func (c *Client) DeployComposeStackWithVariables(ctx context.Context, name string, composeYAML []byte, profiles []string, node string, variables map[string]string) (ComposeStackDeploy, error) {
 	var out ComposeStackDeploy
 	q := url.Values{}
 	if len(profiles) > 0 {
@@ -162,7 +167,27 @@ func (c *Client) DeployComposeStackOnNode(ctx context.Context, name string, comp
 	if len(q) > 0 {
 		path += "?" + q.Encode()
 	}
+	if len(variables) > 0 {
+		err := c.do(ctx, http.MethodPost, path, composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
+		return out, err
+	}
 	err := c.postYAML(ctx, path, composeYAML, &out)
+	return out, err
+}
+
+// composeVariablesBody is the JSON form of a compose deploy.
+type composeVariablesBody struct {
+	ComposeYAML string            `json:"compose_yaml"`
+	Variables   map[string]string `json:"variables"`
+}
+
+// DeployComposeWithVariables is DeployCompose with values for the file's ${VAR} forms.
+func (c *Client) DeployComposeWithVariables(ctx context.Context, name string, composeYAML []byte, variables map[string]string) (ComposeDeployResult, error) {
+	if len(variables) == 0 {
+		return c.DeployCompose(ctx, name, composeYAML)
+	}
+	var out ComposeDeployResult
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose", composeVariablesBody{ComposeYAML: string(composeYAML), Variables: variables}, &out)
 	return out, err
 }
 

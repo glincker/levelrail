@@ -41,6 +41,11 @@ func runAppsBackupsServices(prog string, args []string, stdout, stderr io.Writer
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%t\n", s.Service, s.Engine, sched, dashIfEmpty(s.TargetID), s.Retain, s.Enabled)
 		}
 		_ = tw.Flush()
+		for _, s := range items {
+			if s.SkipReason != "" {
+				_, _ = fmt.Fprintf(stdout, "%s: skipping scheduled backups, %s\n", s.Service, s.SkipReason)
+			}
+		}
 	})
 }
 
@@ -189,6 +194,7 @@ func runAppsBackupsRun(prog string, args []string, stdout, stderr io.Writer, loo
 	fs, tokenP, urlP, profileP, jsonP, outputP, queryP := apiFlagSet(prog, "apps backups run", "print the started run as JSON to stdout and nothing else", stderr)
 	var targetID string
 	fs.StringVar(&targetID, "target", "", "backup target id (required)")
+	waitP, timeoutP := opWaitFlags(fs, "backup")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsBackupsUsage(prog)) }
 	token, apiURL, profile, jsonOut, of, code, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenP, urlP, profileP, jsonP, outputP, queryP}, prog, stderr)
 	if !ok {
@@ -202,10 +208,23 @@ func runAppsBackupsRun(prog string, args []string, stdout, stderr io.Writer, loo
 	if targetID == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--target is required"))
 	}
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	client := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
 	run, err := client.TriggerComposeDBBackup(context.Background(), app, service, targetID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start backup of %s/%s: %w", app, service, err))
+	}
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "backup run", run, waitLimit,
+			func(r apiclient.ComposeDBBackupRunResource) listedAttempt {
+				return listedAttempt{r.ID, r.Status, r.Error}
+			},
+			func(ctx context.Context) ([]apiclient.ComposeDBBackupRunResource, error) {
+				return client.ListComposeDBBackupRuns(ctx, app, service)
+			})
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, run, func() {
 		_, _ = fmt.Fprintf(stdout, "backup of %s/%s started (run %s, status %s)\n", app, service, run.ID, run.Status)

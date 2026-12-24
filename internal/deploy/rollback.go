@@ -119,8 +119,7 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		resolution.apply(&next)
 		// A rollback's processes land in the same save as its image.
 		next.ProcessUpdate, next.SkipRelease = existing.ProcessUpdate, existing.SkipRelease
-		// Env changed since the snapshot was read: keep the latch so the new keys reach a container.
-		next.EnvDirty = !store.EnvColumnsEqual(existing, base)
+		next.EnvDirty = store.EnvChangedSince(existing, base)
 		// Template grants belong to the template's own image; another image must not inherit them.
 		if !docker.ImageIdentityMatches(existing.Image, image) {
 			next.GrantedCaps = nil

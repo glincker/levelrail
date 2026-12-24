@@ -27,11 +27,12 @@ func appsBackupsUsage(prog string) string {
   %[1]s apps backups schedule pause <app> <service> [flags]
   %[1]s apps backups schedule resume <app> <service> [flags]
   %[1]s apps backups runs <app> <service> [flags]
-  %[1]s apps backups run <app> <service> --target ID [flags]
+  %[1]s apps backups run <app> <service> --target ID [--wait] [--timeout 5m] [flags]
   %[1]s apps backups restore <app> <service> <run> [--yes] [flags]
 
 services lists detected database services and their schedules. schedule
-clear keeps existing backup objects.
+clear keeps existing backup objects. run --wait blocks until the backup
+finishes and exits 0 succeeded, 5 failed or 6 timed out.
 
 Replaces a compose database service's live data from one succeeded backup
 run (postgres, mysql, mariadb). A safety dump of the current data is taken

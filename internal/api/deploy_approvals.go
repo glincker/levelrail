@@ -959,6 +959,10 @@ func (rt *Router) HoldForApproval(ctx context.Context, env store.Environment, se
 	if rt.deploySafety == nil {
 		return "", errors.New("api: hold for approval: deploy safety store not configured")
 	}
+	req, err := rt.sealHeldBuildArgs(serviceName, req)
+	if err != nil {
+		return "", fmt.Errorf("api: hold %q for approval: %w", serviceName, err)
+	}
 	payload, err := json.Marshal(req)
 	if err != nil {
 		return "", fmt.Errorf("api: hold %q for approval: marshal: %w", serviceName, err)

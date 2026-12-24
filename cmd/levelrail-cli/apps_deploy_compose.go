@@ -14,8 +14,9 @@ import (
 // One compose file creates one app plus its member services in a single call.
 func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps deploy-compose", "print the full deploy result as JSON to stdout and nothing else", stderr)
-	var file string
+	var file, envFile string
 	fs.StringVar(&file, "file", "", "path to a Docker Compose YAML file (required)")
+	fs.StringVar(&envFile, "env-file", "", composeEnvFileHelp)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsDeployComposeUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -40,12 +41,17 @@ func runAppsDeployCompose(prog string, args []string, stdout, stderr io.Writer, 
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read %s: %w", file, readErr))
 	}
 
+	variables, err := readComposeVariables(envFile)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	result, err := client.DeployCompose(context.Background(), name, data)
+	result, err := client.DeployComposeWithVariables(context.Background(), name, data, variables)
 	if err != nil {
 		printComposeFileWarnings(stderr, file, data)
-		printMissingVariables(stderr, prog, name, err)
+		printMissingVariables(stderr, prog+" apps deploy-compose "+name+" --file "+file, err)
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("deploy compose to app %q: %w", name, err))
 	}
 	// The API's notices win; the local parse only covers an older server.
@@ -105,6 +111,7 @@ member service per compose service.
 
 Flags:
   --file string           path to a Docker Compose YAML file (required)
+  --env-file string       KEY=VALUE file with values for the ${VAR} forms in the compose file
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -116,13 +123,16 @@ Flags:
 }
 
 // printMissingVariables lists every unset required variable with its message
-// and the command that sets it. Names and messages only, never values.
-func printMissingVariables(stderr io.Writer, prog, app string, err error) {
+// and the flag that supplies it. Names and messages only, never values.
+func printMissingVariables(stderr io.Writer, deployCmd string, err error) {
 	var apiErr *apiclient.APIError
 	if !errors.As(err, &apiErr) {
 		return
 	}
 	for _, v := range apiErr.MissingVariables {
-		_, _ = fmt.Fprintf(stderr, "missing %s: %s\n  fix: %s apps env set %s %s=...\n", v.Name, v.Message, prog, app, v.Name)
+		_, _ = fmt.Fprintf(stderr, "missing %s: %s\n", v.Name, v.Message)
+	}
+	if len(apiErr.MissingVariables) > 0 {
+		_, _ = fmt.Fprintf(stderr, "fix: put them in a file as %s=... and run: %s --env-file FILE\n", apiErr.MissingVariables[0].Name, deployCmd)
 	}
 }

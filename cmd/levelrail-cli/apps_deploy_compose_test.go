@@ -224,7 +224,7 @@ func TestRun_AppsDeployCompose_MissingVariables(t *testing.T) {
 	if got == exitOK {
 		t.Fatalf("exit = %d, want non-zero", got)
 	}
-	for _, want := range []string{"missing API_KEY: set an api key", "levelrail apps env set myapp API_KEY=...", "missing DB_PASSWORD: set a database password", "levelrail apps env set myapp DB_PASSWORD=..."} {
+	for _, want := range []string{"missing API_KEY: set an api key", "missing DB_PASSWORD: set a database password", "API_KEY=...", "--env-file FILE"} {
 		if !strings.Contains(stderr.String(), want) {
 			t.Errorf("stderr missing %q: %s", want, stderr.String())
 		}

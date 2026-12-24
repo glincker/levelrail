@@ -480,11 +480,15 @@ func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.Des
 	// restarted with its old env behind the crash backoff. Recreate only when
 	// the app is broken or its env changed; a healthy unchanged app is left alone.
 	if updated.Image == existing.Image && recreate {
+		// Hashed before the restart, so a change made meanwhile never counts as applied.
+		mark := rt.newRecreateMark(ctx, updated)
 		if err := rt.apps.RestartService(ctx, existing.Name); err != nil {
 			return store.DesiredService{}, fmt.Errorf("deploy: recreate %q for redeploy: %w", existing.Name, err)
 		}
 		if fresh, err := rt.apps.GetDesiredService(ctx, existing.Name); err == nil {
 			updated = *fresh
+			mark.nonce = fresh.RestartNonce
+			rt.recreates.Store(existing.Name, mark)
 		}
 	}
 	if opts.release != nil {
@@ -688,7 +692,7 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 		next := base
 		next.Image = image
 		next.ProcessUpdate, next.SkipRelease = existing.ProcessUpdate, existing.SkipRelease
-		next.EnvDirty = !store.EnvColumnsEqual(existing, base)
+		next.EnvDirty = store.EnvChangedSince(existing, base)
 		// Template grants belong to the template's own image; another image must not inherit them.
 		if !docker.ImageIdentityMatches(existing.Image, image) {
 			next.GrantedCaps = nil
@@ -1019,6 +1023,7 @@ type recreateSignals struct {
 	latestFailed     bool
 	failingReason    string
 	envChanged       bool
+	configPending    bool
 }
 
 var recreateFailureReasons = map[string]bool{
@@ -1030,11 +1035,11 @@ var recreateFailureReasons = map[string]bool{
 }
 
 func (s recreateSignals) needed() bool {
-	return s.containerStopped || s.latestFailed || recreateFailureReasons[s.failingReason] || s.envChanged
+	return s.containerStopped || s.latestFailed || recreateFailureReasons[s.failingReason] || s.envChanged || s.configPending
 }
 
-// redeployNeedsRecreate gathers the signals from existing status helpers. The
-// env signal is the env_dirty latch; there is no cheaper spec-drift check.
+// redeployNeedsRecreate gathers the signals from existing status helpers.
+// Pending changes are the ones the app page shows, so a redeploy applies them.
 func (rt *Router) redeployNeedsRecreate(ctx context.Context, existing store.DesiredService) bool {
 	sig := recreateSignals{envChanged: existing.EnvDirty}
 	if st, ok := rt.appRunState(ctx, existing.Name); ok && !st.Running {
@@ -1048,5 +1053,19 @@ func (rt *Router) redeployNeedsRecreate(ctx context.Context, existing store.Desi
 			sig.latestFailed = list[0].Status == store.DeployAttemptStatusFailed
 		}
 	}
+	if sig.needed() {
+		return true
+	}
+	// A restored config arrives with the latch cleared, but the stored row still owes a restart.
+	stored, err := rt.apps.GetDesiredService(ctx, existing.Name)
+	if err == nil && stored != nil {
+		sig.envChanged = stored.EnvDirty
+	}
+	pending, err := rt.computePendingChanges(ctx, existing)
+	if err != nil {
+		rt.logger.Warn("api: redeploy: pending changes unknown", slog.String("name", existing.Name), slog.String("error", err.Error()))
+	}
+	// Drift stays visible until the new container is live; recreating again would only restart that rollout.
+	sig.configPending = pending.Pending && (stored == nil || !rt.recreateInFlight(ctx, existing, *stored))
 	return sig.needed()
 }

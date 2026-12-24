@@ -190,3 +190,8 @@ func (db *DB) DeleteBaseBackupHistory(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// LastBaseBackupStart is LastDatabaseBackupStart for physical base backups.
+func (db *DB) LastBaseBackupStart(ctx context.Context, d DesiredDatabase) (time.Time, bool, error) {
+	return db.lastOwnedStart(ctx, d, `SELECT instance_id, started_at FROM base_backup_history WHERE database_name = ? ORDER BY started_at DESC LIMIT 1`)
+}

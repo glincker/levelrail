@@ -75,3 +75,53 @@ func TestSharedEnvInUseMessageCountsHiddenApps(t *testing.T) {
 		t.Errorf("message = %q", got)
 	}
 }
+
+func TestSharedEnvChangeMarksInheritingApps(t *testing.T) {
+	rt, db, cookie := newTimelineRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-08-16T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "worker", Image: "worker:1", Port: 3000, Env: map[string]string{"REGION": "own", "API_KEY": "own"}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"web", "worker"} {
+		if err := db.UpdateServiceProject(ctx, name, "proj_1"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const env, secret = "/api/v1/projects/proj_1/env", "/api/v1/projects/proj_1/env/secrets/API_KEY"
+	for _, step := range []struct {
+		name, method, url, body string
+		web                     bool
+	}{
+		{"add variable", http.MethodPut, env, `{"REGION":"eu"}`, true},
+		{"same variables", http.MethodPut, env, `{"REGION":"eu"}`, false},
+		{"change variable", http.MethodPut, env, `{"REGION":"us"}`, true},
+		{"set secret", http.MethodPut, secret, `{"value":"one"}`, true},
+		{"same secret", http.MethodPut, secret, `{"value":"one"}`, false},
+		{"change secret", http.MethodPut, secret, `{"value":"two"}`, true},
+		{"delete secret", http.MethodDelete, secret + "?force=true", "", true},
+		{"remove variable", http.MethodPut, env + "?force=true", `{}`, true},
+	} {
+		for _, name := range []string{"web", "worker"} {
+			if err := db.RestartService(ctx, name); err != nil {
+				t.Fatal(err)
+			}
+		}
+		snapshotFor(t, db, nil)
+		before, _ := db.GetDesiredService(ctx, "web")
+		if rec := serve(rt, authedRequest(t, cookie, step.method, step.url, step.body)); rec.Code >= 300 {
+			t.Fatalf("%s = %d %s", step.name, rec.Code, rec.Body.String())
+		}
+		if got := pending(t, rt, cookie).Pending; got != step.web {
+			t.Errorf("%s: web pending = %v, want %v", step.name, got, step.web)
+		}
+		if after, _ := db.GetDesiredService(ctx, "web"); after.RestartNonce != before.RestartNonce {
+			t.Errorf("%s restarted the app", step.name)
+		}
+		if worker, _ := db.GetDesiredService(ctx, "worker"); worker.EnvDirty {
+			t.Errorf("%s marked worker, which overrides the key", step.name)
+		}
+	}
+}

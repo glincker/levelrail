@@ -7,10 +7,12 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -52,7 +54,7 @@ func (rt *Router) computePendingChanges(ctx context.Context, svc store.DesiredSe
 	var envKeys, secretKeys, configKeys []string
 	switch {
 	case applied != nil:
-		secretValues, unresolved := rt.declaredSecretValues(ctx, svc)
+		wantEnv, unresolved := rt.desiredEnvHashes(ctx, svc)
 		hashes := make(map[string]string, len(applied.EnvHashes))
 		for k, h := range applied.EnvHashes {
 			if !slices.Contains(unresolved, k) {
@@ -61,11 +63,6 @@ func (rt *Router) computePendingChanges(ctx context.Context, svc store.DesiredSe
 		}
 		snapshot := *applied
 		snapshot.EnvHashes = hashes
-		wantEnv := store.AppEnvHashes(svc.Name, svc.Env, secretValues)
-		maps.Copy(wantEnv, store.VaultEnvHashes(svc.Name, svc.VaultEnv))
-		for _, k := range unresolved {
-			delete(wantEnv, k)
-		}
 		drift := store.DiffApplied(&snapshot, wantEnv, store.AppliedFields(svc))
 		secretSet := append(slices.Collect(maps.Keys(svc.VaultEnv)), store.SecretEnvNames(svc.SecretEnv)...)
 		secretSet = append(secretSet, strings.Split(applied.Fields[store.AppliedFieldSecretKeys], ",")...)
@@ -103,6 +100,51 @@ func (rt *Router) computePendingChanges(ctx context.Context, svc store.DesiredSe
 	add(pendingKindConfig, configKeys, store.AppEventConfigChange)
 	res.Pending = len(res.Changes) > 0
 	return res, nil
+}
+
+// desiredEnvHashes hashes the env svc's next container gets from the app itself,
+// without the keys in unresolved.
+func (rt *Router) desiredEnvHashes(ctx context.Context, svc store.DesiredService) (hashes map[string]string, unresolved []string) {
+	secretValues, unresolved := rt.declaredSecretValues(ctx, svc)
+	hashes = store.AppEnvHashes(svc.Name, svc.Env, secretValues)
+	maps.Copy(hashes, store.VaultEnvHashes(svc.Name, svc.VaultEnv))
+	for _, k := range unresolved {
+		delete(hashes, k)
+	}
+	return hashes, unresolved
+}
+
+// recreateMark is what a redeploy recreated an app with: the restart nonce of
+// the new container and the hashed config it was made from.
+type recreateMark struct {
+	nonce      string
+	env        map[string]string
+	fields     map[string]string
+	unresolved []string
+}
+
+func (rt *Router) newRecreateMark(ctx context.Context, svc store.DesiredService) recreateMark {
+	env, unresolved := rt.desiredEnvHashes(ctx, svc)
+	return recreateMark{nonce: svc.RestartNonce, env: env, fields: store.AppliedFields(svc), unresolved: unresolved}
+}
+
+// recreateInFlight reports whether a redeploy already recreates stored's
+// container with want's config and that container is not live yet.
+func (rt *Router) recreateInFlight(ctx context.Context, want, stored store.DesiredService) bool {
+	v, ok := rt.recreates.Load(stored.Name)
+	events := rt.appEvents()
+	if !ok || events == nil {
+		return false
+	}
+	want.RestartNonce = stored.RestartNonce
+	if !reflect.DeepEqual(v, rt.newRecreateMark(ctx, want)) {
+		return false
+	}
+	applied, err := events.GetAppliedConfig(ctx, stored.Name)
+	if err != nil {
+		return false
+	}
+	return applied == nil || applied.Release != application.ContainerName(stored.Name, application.NameImage(stored), stored.RestartNonce)
 }
 
 // declaredSecretValues resolves the app's declared secrets for hashing only.

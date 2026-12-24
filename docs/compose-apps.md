@@ -62,6 +62,8 @@ levelrail-cli compose deploy shop -f compose.yaml  # deploy as app "shop"
 levelrail-cli compose status shop                  # per-service status
 ```
 
+A file that uses `${DB_PASSWORD:?}` needs that value on its first deploy. Put `DB_PASSWORD=...` in a file and add `--env-file FILE` to `compose deploy` or `apps deploy-compose`. Over the API, send JSON with `compose_yaml` and `variables`. The values fill the `${VAR}` forms in that deploy, and win over a plain env value the app already has. Send the file again on a later deploy when no service has an env var with that same name. A deploy held for approval keeps the values it was sent with. Use a generated `SERVICE_PASSWORD_*` value or an app secret when the value must be stored encrypted.
+
 Each deploy is saved as a numbered revision. Deploying the same app name again updates the stack in place. Services whose config changed are recreated, and services the new file no longer declares are removed.
 
 ### What each key does

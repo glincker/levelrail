@@ -161,6 +161,13 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, status, msg)
 		return
 	}
+	if held, err := rt.inviteeRole(r.Context(), teamID, req.Email); err != nil {
+		rt.internalError(w, "api: create team invite: check membership", err)
+		return
+	} else if held != "" {
+		writeError(w, http.StatusConflict, req.Email+" is already a member of this team as "+held+"; change the role in the member list instead")
+		return
+	}
 	plain, err := randomToken()
 	if err != nil {
 		rt.internalError(w, "api: create team invite: token", err)
@@ -183,6 +190,26 @@ func (rt *Router) handleCreateTeamInvite(w http.ResponseWriter, r *http.Request)
 	out.Token = plain
 	out.Link = rt.teamInviteLink(r, plain)
 	writeJSON(w, http.StatusCreated, out)
+}
+
+// inviteeRole is the role the account with email already holds in the team,
+// empty when there is no such account or membership.
+func (rt *Router) inviteeRole(ctx context.Context, teamID, email string) (string, error) {
+	if email == "" {
+		return "", nil
+	}
+	u, err := rt.auth.GetUserByEmail(ctx, email)
+	if errors.Is(err, store.ErrUserNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	role, err := rt.teamAdmin().TeamMemberRole(ctx, teamID, u.ID)
+	if errors.Is(err, store.ErrTeamMemberNotFound) {
+		return "", nil
+	}
+	return role, err
 }
 
 func inviteSubject(inv store.TeamInvite) string {
@@ -273,6 +300,7 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 		writeError(w, status, msg)
 		return
 	}
+	role := inv.Role
 	if user.created {
 		// Audited before the session step so a session failure cannot leave a created account without a row.
 		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": inv.Role})
@@ -280,18 +308,24 @@ func (rt *Router) handleAcceptTeamInvite(w http.ResponseWriter, r *http.Request)
 			rt.internalError(w, "api: accept team invite: session", err)
 			return
 		}
-	} else if err := db.AddTeamMember(r.Context(), inv.TeamID, user.ID, inv.Role); err != nil && !errors.Is(err, store.ErrTeamMemberExists) {
+	} else if err := db.AddTeamMember(r.Context(), inv.TeamID, user.ID, inv.Role); errors.Is(err, store.ErrTeamMemberExists) {
+		// An invite never changes an existing role, so report the one really held.
+		if role, err = db.TeamMemberRole(r.Context(), inv.TeamID, user.ID); err != nil {
+			rt.writeMembershipError(w, "accept team invite", err)
+			return
+		}
+	} else if err != nil {
 		rt.writeMembershipError(w, "accept team invite", err)
 		return
 	}
-	rt.recordTeamEvent(r, inv.TeamID, user.ID, "invite.accepted", user.Email, inv.Role)
+	rt.recordTeamEvent(r, inv.TeamID, user.ID, "invite.accepted", user.Email, role)
 	if !user.created {
-		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": inv.Role})
+		rt.recordAuthAudit(r, user.ID, accountEventTeamInviteAccepted, http.StatusOK, map[string]string{"team_id": inv.TeamID, "role": role})
 	}
 	if user.created && len(inv.ProjectIDs) > 0 {
 		rt.landOnInviteProject(r.Context(), user.ID, inv.ProjectIDs[0])
 	}
-	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: inv.Role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
+	writeJSON(w, http.StatusOK, acceptTeamInviteResponse{TeamID: inv.TeamID, Role: role, Email: user.Email, ProjectIDs: inv.ProjectIDs})
 }
 
 // precheckAccepter rejects a request that could never succeed before the

@@ -159,6 +159,12 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	unchanged, err := rt.sharedSecretUnchanged(r.Context(), scope, id, key, req.Value)
+	if err != nil {
+		rt.internalError(w, "api: set "+scope.label+" secret env var: load current failed", err, slog.String("id", id), slog.String("key", key))
+		return
+	}
+
 	// overwriteLocked is always true: shared env var secrets have no
 	// per-key lock concept (unlike per-app secrets' SetSecretLock), so
 	// there is never a guard here to bypass.
@@ -170,8 +176,22 @@ func (rt *Router) handleSetSharedEnvSecret(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: mark "+scope.label+" secret env var failed", err, slog.String("id", id), slog.String("key", key))
 		return
 	}
+	if !unchanged && !rt.sharedKeysMarked(w, r, scope.label, id, []string{key}) {
+		return
+	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// sharedSecretUnchanged reports whether key is already an active secret of the
+// scope holding value. A value that cannot be read counts as changed.
+func (rt *Router) sharedSecretUnchanged(ctx context.Context, scope sharedEnvSecretScope, id, key, value string) (bool, error) {
+	keys, err := scope.listKeys(ctx, id)
+	if err != nil || !slices.Contains(keys, key) {
+		return false, err
+	}
+	old, err := rt.secrets.Resolve(ctx, scope.namespace(id), key)
+	return err == nil && old == value, nil
 }
 
 // handleDeleteSharedEnvSecret handles DELETE
@@ -203,6 +223,9 @@ func (rt *Router) handleDeleteSharedEnvSecret(w http.ResponseWriter, r *http.Req
 
 	if err := scope.unmark(r.Context(), id, key); err != nil {
 		rt.internalError(w, "api: delete "+scope.label+" secret env var failed", err, slog.String("id", id), slog.String("key", key))
+		return
+	}
+	if slices.Contains(secretKeys, key) && !rt.sharedKeysMarked(w, r, scope.label, id, []string{key}) {
 		return
 	}
 

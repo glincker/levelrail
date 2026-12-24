@@ -166,6 +166,54 @@ func (rt *Router) sharedKeyUsages(r *http.Request, kind, id string, keys []strin
 	return out, nil
 }
 
+type envDirtyMarker interface {
+	MarkServicesEnvDirty(ctx context.Context, names []string) error
+}
+
+const sharedEnvNotMarkedMessage = "the change was saved, but the apps using it could not be marked for a restart; restart them to apply it"
+
+// markSharedKeysChanged latches a pending restart on every app of the scope
+// that inherits one of keys. It runs after the write, so it ignores a client
+// that hung up, and it restarts nothing itself.
+func (rt *Router) markSharedKeysChanged(ctx context.Context, kind, id string, keys []string) error {
+	marker, ok := rt.apps.(envDirtyMarker)
+	if !ok || len(keys) == 0 {
+		return nil
+	}
+	ctx = context.WithoutCancel(ctx)
+	svcs, err := rt.sharedScopeServices(ctx, kind, id)
+	if err != nil {
+		return fmt.Errorf("list scope apps: %w", err)
+	}
+	tiers := &sharedTierKeys{rt: rt, cache: map[string]map[string]bool{}}
+	var names []string
+	for _, svc := range svcs {
+		for _, key := range keys {
+			over, err := rt.sharedKeyOverridden(ctx, tiers, kind, svc, key)
+			if err != nil {
+				return fmt.Errorf("check app %q: %w", svc.Name, err)
+			}
+			if !over {
+				names = append(names, svc.Name)
+				break
+			}
+		}
+	}
+	return marker.MarkServicesEnvDirty(ctx, names)
+}
+
+// sharedKeysMarked is markSharedKeysChanged for a handler: false means it
+// already wrote the error.
+func (rt *Router) sharedKeysMarked(w http.ResponseWriter, r *http.Request, kind, id string, keys []string) bool {
+	err := rt.markSharedKeysChanged(r.Context(), kind, id, keys)
+	if err == nil {
+		return true
+	}
+	rt.logger.Error("api: mark apps after shared env change failed", slog.String("error", err.Error()), slog.String("scope", kind), slog.String("id", id))
+	writeError(w, http.StatusInternalServerError, sharedEnvNotMarkedMessage)
+	return false
+}
+
 func sharedEnvInUseMessage(used []sharedKeyUsage) string {
 	parts := make([]string, 0, len(used))
 	for _, u := range used {

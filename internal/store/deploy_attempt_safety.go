@@ -314,6 +314,42 @@ func (db *DB) ListHeldDeployAttempts(ctx context.Context) ([]DeployAttempt, erro
 	return out, nil
 }
 
+// dropHeldVariables removes variables, build args and a queued build body from a held request once nothing can replay it.
+const dropHeldVariables = `held_request = CASE WHEN json_valid(held_request)
+	THEN json_remove(held_request, '$.compose_variables_sealed', '$.build_args', '$.build_args_sealed',
+		'$.build', '$.build_sealed') ELSE held_request END`
+
+// dropHeldVariablesIf is dropHeldVariables behind one bound flag, for updates whose target status varies.
+const dropHeldVariablesIf = `held_request = CASE WHEN ? AND json_valid(held_request)
+	THEN json_remove(held_request, '$.compose_variables_sealed', '$.build_args', '$.build_args_sealed',
+		'$.build', '$.build_sealed') ELSE held_request END`
+
+// deployAttemptSettled reports whether status is final, so its held request is never replayed.
+func deployAttemptSettled(status string) bool {
+	switch status {
+	case DeployAttemptStatusSucceeded, DeployAttemptStatusFailed, DeployAttemptStatusSuperseded,
+		DeployAttemptStatusCanceled, DeployAttemptStatusRefused:
+		return true
+	}
+	return false
+}
+
+// dropSettledHeldBuildArgs clears build args and queued build bodies that older versions left on finished
+// attempts. Only settled statuses are listed, so a row that can still replay keeps its values.
+func (db *DB) dropSettledHeldBuildArgs(ctx context.Context) error {
+	_, err := db.ExecContext(ctx, `
+		UPDATE deploy_attempts SET `+dropHeldVariables+`
+		WHERE status IN (?, ?, ?, ?, ?)
+		AND CASE WHEN json_valid(held_request)
+			THEN COALESCE(json_type(held_request, '$.build_args'), json_type(held_request, '$.build')) END IS NOT NULL
+	`, DeployAttemptStatusSucceeded, DeployAttemptStatusFailed, DeployAttemptStatusSuperseded,
+		DeployAttemptStatusCanceled, DeployAttemptStatusRefused)
+	if err != nil {
+		return fmt.Errorf("store: clear build args on finished deploy attempts: %w", err)
+	}
+	return nil
+}
+
 // TransitionDeployAttempt moves an attempt from one status to another only
 // if it is still in from, so two releasers can never both act on it. A
 // terminal to status also stamps finished_at. Reports whether it moved.
@@ -325,9 +361,9 @@ func (db *DB) TransitionDeployAttempt(ctx context.Context, id, from, to, reason 
 		finished = sql.NullString{String: time.Now().UTC().Format(time.RFC3339Nano), Valid: true}
 	}
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, reason = ?, finished_at = COALESCE(?, finished_at)
+		UPDATE deploy_attempts SET status = ?, reason = ?, finished_at = COALESCE(?, finished_at), `+dropHeldVariablesIf+`
 		WHERE id = ? AND status = ?
-	`, to, reason, finished, id, from)
+	`, to, reason, finished, deployAttemptSettled(to), id, from)
 	if err != nil {
 		return false, fmt.Errorf("store: transition deploy attempt %q: %w", id, err)
 	}

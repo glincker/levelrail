@@ -37,7 +37,7 @@ type listLoadBalancersInput struct {
 func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_load_balancers",
-		Description: "List every load balancer with algorithm, state and healthy/total upstream counts. Use get_app_load_balancer_status for one app.",
+		Description: "List every load balancer with state and upstream counts.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listLoadBalancersInput) (*mcp.CallToolResult, apiclient.LoadBalancerList, error) {
 		res, err := client.ListLoadBalancers(ctx, apiclient.LoadBalancerListParams{State: in.State, Search: in.Search})
 		if err != nil {
@@ -81,7 +81,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "check_load_balancer",
-		Description: "Probe every upstream of an app's load balancer once now and record the results. Rate limited per app. Changes no configuration.",
+		Description: "Probe every upstream of an app's load balancer once now. Changes no configuration.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.LoadBalancerCheck, error) {
 		res, err := client.CheckLoadBalancer(ctx, in.Name)
 		if err != nil {

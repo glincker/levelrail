@@ -531,3 +531,23 @@ func (db *DB) pruneVolumeHistory(ctx context.Context, serviceName, volumeName st
 	}
 	return out, nil
 }
+
+// LastDatabaseBackupStart is when the newest backup attempt of this database started; false if it never ran.
+// Attempts of an earlier database with the same name do not count.
+func (db *DB) LastDatabaseBackupStart(ctx context.Context, d DesiredDatabase) (time.Time, bool, error) {
+	return db.lastOwnedStart(ctx, d, `SELECT instance_id, started_at FROM backup_history WHERE database_name = ? AND resource_kind = 'database' ORDER BY started_at DESC LIMIT 1`)
+}
+
+// lastOwnedStart reads the newest (instance_id, started_at) row and keeps it only when d owns it.
+func (db *DB) lastOwnedStart(ctx context.Context, d DesiredDatabase, query string) (time.Time, bool, error) {
+	var instanceID, startedAt string
+	err := db.QueryRowContext(ctx, query, d.Name).Scan(&instanceID, &startedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return time.Time{}, false, nil
+	}
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("store: last backup start of %q: %w", d.Name, err)
+	}
+	t, perr := time.Parse(time.RFC3339, startedAt)
+	return t, perr == nil && d.OwnsBackup(instanceID, startedAt), nil
+}

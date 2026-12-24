@@ -321,7 +321,13 @@ func (w *Watcher) trip(ctx context.Context, svc *store.DesiredService, attempt *
 		w.notify(ctx, svc.Name, svc.Image, fmt.Sprintf("%s: %s; no earlier release to roll back to", reason, message))
 		return
 	}
-	restored, ref, safe := deploy.RollbackDesired(*svc, *target, pin)
+	shared, err := deploy.SharedSecretKeys(ctx, w.Store, *svc)
+	if err != nil {
+		w.record(ctx, attempt, deploysafety.PhaseRollback, deploysafety.StatusFailed, reason, "automatic rollback could not start: "+err.Error())
+		w.notify(ctx, svc.Name, svc.Image, fmt.Sprintf("%s: %s; automatic rollback failed: %v", reason, message, err))
+		return
+	}
+	restored, ref, safe := deploy.RollbackDesired(*svc, *target, pin, shared)
 	rollbackDetail := fmt.Sprintf("%s: %s", reason, message)
 	if restored.RollbackNote != "" {
 		rollbackDetail += "; " + restored.RollbackNote

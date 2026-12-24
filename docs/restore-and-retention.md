@@ -85,6 +85,8 @@ levelrail-cli backups protect --dry-run              # prints the plan and the g
 levelrail-cli backups protect [--target ID]          # applies it, exits non-zero if an item was refused or failed
 ```
 
+A manual backup is refused with `409` while a restore, import, sleep or wake runs on that database, so it cannot capture half-written data. An in-place restore into a stopped database is refused too: start it first, or restore the backup as a new database. A restore that was running when the control plane restarted is marked failed and can be run again.
+
 ## Retention
 
 Retention has two independent dimensions, both optional:
@@ -95,7 +97,7 @@ Retention has two independent dimensions, both optional:
 They combine, so a backup is deleted when either rule would remove it. With `retain: 7` and `retain_days: 30`, you keep at most the 7 newest backups, and never anything older than 30 days. `0` disables a dimension, and `0` for both disables pruning.
 
 <Warning>
-Only succeeded backups are ever pruned. Running and failed attempts are kept regardless of age or count, since you may need a failed attempt's logs.
+These two rules only prune succeeded backups. Failed attempts expire separately, with the "Restore and drill history" cleanup window. The newest failure of each database, volume and compose service is always kept, and so are running attempts.
 </Warning>
 
 Pruning runs after every scheduled backup that succeeds, not after manual ones. A pruning failure is logged and does not fail the backup, which is already durably recorded. The dashboard's schedule form defaults a new database's "keep last N backups" to 7 and "delete backups older than (days)" to 0 (no age limit).

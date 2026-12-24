@@ -157,6 +157,26 @@ type Scheduler struct {
 	composeNextRun map[string]time.Time
 	// composeOrphanLogged remembers schedules of deleted apps already reported.
 	composeOrphanLogged map[string]struct{}
+	// caughtUp marks the schedule kinds already evaluated since boot. Only that first pass may catch up, so
+	// adding or resuming a schedule later never starts a run at once.
+	caughtUp map[scheduleKind]bool
+}
+
+// scheduleKind names one of the independent schedule lists a tick walks.
+type scheduleKind string
+
+const (
+	scheduleDatabase scheduleKind = "database"
+	scheduleBase     scheduleKind = "base"
+	scheduleVolume   scheduleKind = "volume"
+	scheduleCompose  scheduleKind = "compose"
+)
+
+func (s *Scheduler) markCaughtUp(kind scheduleKind) {
+	if s.caughtUp == nil {
+		s.caughtUp = make(map[scheduleKind]bool)
+	}
+	s.caughtUp[kind] = true
 }
 
 // NewScheduler builds a Scheduler ready to Tick or Run. logger defaults
@@ -247,9 +267,7 @@ func (s *Scheduler) log() *slog.Logger {
 	return slog.Default()
 }
 
-// Tick evaluates every currently scheduled database once. See this
-// struct's own doc comment for the overall shape and the missed-schedule
-// gap this deliberately leaves open. Errors from an individual database
+// Tick evaluates every currently scheduled database once. Errors from an individual database
 // (an invalid cron string, RunBackup itself failing, a retention prune
 // failing) are collected and joined, never stopping evaluation of the
 // remaining databases, the same "one broken resource must not block the
@@ -294,12 +312,10 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 		next, known := s.nextRun[d.Name]
 		if !known || next.IsZero() {
 			// First tick this database has been observed as scheduled:
-			// arm its next fire time without running immediately. See
-			// this struct's own doc comment for why a freshly-armed
-			// schedule never fires on sight, whether that is because the
-			// schedule was just created or because the control plane
-			// just started up.
+			// arm its next fire time without running immediately. On the
+			// first tick after boot a missed run is due on the next tick.
 			s.arm(s.nextRun, d.Name, d.Name, sched, now, !known)
+			s.catchUpDatabase(ctx, d, sched, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
@@ -317,6 +333,8 @@ func (s *Scheduler) Tick(ctx context.Context) error {
 			errs = append(errs, fmt.Errorf("database %q: %w", d.Name, rerr))
 		}
 	}
+
+	s.markCaughtUp(scheduleDatabase)
 
 	// Forget any database no longer in the scheduled set (schedule
 	// cleared, database deleted, or its backup target was removed out
@@ -380,6 +398,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 		next, known := s.baseNextRun[d.Name]
 		if !known || next.IsZero() {
 			s.arm(s.baseNextRun, d.Name, d.Name, sched, now, !known)
+			s.catchUpBase(ctx, d, sched, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
@@ -396,6 +415,7 @@ func (s *Scheduler) tickBaseBackups(ctx context.Context, now time.Time) error {
 		}
 		s.runScheduledBaseBackup(ctx, d, scheduledBackupContainerName(d.Name), targetID)
 	}
+	s.markCaughtUp(scheduleBase)
 	for name := range s.baseNextRun {
 		if _, ok := seen[name]; !ok {
 			delete(s.baseNextRun, name)
@@ -447,6 +467,7 @@ func (s *Scheduler) tickServiceVolumes(ctx context.Context, now time.Time) error
 		}
 	}
 
+	s.markCaughtUp(scheduleVolume)
 	for key := range s.volumeNextRun {
 		if _, ok := seen[key]; !ok {
 			delete(s.volumeNextRun, key)
@@ -647,8 +668,28 @@ func (s *Scheduler) Run(ctx context.Context, interval time.Duration) error {
 	return footprint.Every(ctx, "backup scheduler", ticker.Safe(interval, ticker.DefaultInterval), s.log(), s.Tick)
 }
 
-// catchUpVolume makes a run missed while the control plane was down due on the next tick.
-// A volume never backed up has no anchor and waits for its next cron time.
+// lastStart reports when a resource's newest backup attempt started; false if it never ran.
+type lastStart func(ctx context.Context) (time.Time, bool, error)
+
+// catchUp makes a run missed while the control plane was down due on the next tick.
+// A resource never backed up has no anchor and waits for its next cron time.
+func (s *Scheduler) catchUp(ctx context.Context, kind scheduleKind, m map[string]time.Time, key string, sched *cronexpr.Schedule, now time.Time, last lastStart) {
+	if s.caughtUp[kind] {
+		return
+	}
+	at, ran, err := last(ctx)
+	if err != nil {
+		s.log().Warn("backup: scheduler: read last run failed", slog.String("schedule_id", key), slog.String("error", err.Error()))
+		return
+	}
+	if !ran {
+		return
+	}
+	if due := sched.Next(at); !due.IsZero() && !due.After(now) {
+		m[key] = now
+	}
+}
+
 func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.ServiceVolumeBackupConfig, sched *cronexpr.Schedule, now time.Time) {
 	h, ok := s.Store.(interface {
 		LastVolumeBackupStart(ctx context.Context, serviceName, volumeName string) (time.Time, bool, error)
@@ -656,14 +697,33 @@ func (s *Scheduler) catchUpVolume(ctx context.Context, key string, v store.Servi
 	if !ok {
 		return
 	}
-	last, ran, err := h.LastVolumeBackupStart(ctx, v.ServiceName, v.VolumeName)
-	if err != nil {
-		s.log().Warn("backup: scheduler: read last volume run failed", slog.String("service_volume", key), slog.String("error", err.Error()))
+	s.catchUp(ctx, scheduleVolume, s.volumeNextRun, key, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+		return h.LastVolumeBackupStart(ctx, v.ServiceName, v.VolumeName)
+	})
+}
+
+func (s *Scheduler) catchUpDatabase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, now time.Time) {
+	h, ok := s.Store.(interface {
+		LastDatabaseBackupStart(ctx context.Context, d store.DesiredDatabase) (time.Time, bool, error)
+	})
+	if !ok {
 		return
 	}
-	if due := sched.Next(last); ran && !due.IsZero() && !due.After(now) {
-		s.volumeNextRun[key] = now
+	s.catchUp(ctx, scheduleDatabase, s.nextRun, d.Name, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+		return h.LastDatabaseBackupStart(ctx, d)
+	})
+}
+
+func (s *Scheduler) catchUpBase(ctx context.Context, d store.DesiredDatabase, sched *cronexpr.Schedule, now time.Time) {
+	h, ok := s.Store.(interface {
+		LastBaseBackupStart(ctx context.Context, d store.DesiredDatabase) (time.Time, bool, error)
+	})
+	if !ok {
+		return
 	}
+	s.catchUp(ctx, scheduleBase, s.baseNextRun, d.Name, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+		return h.LastBaseBackupStart(ctx, d)
+	})
 }
 
 func (s *Scheduler) hasRetentionPolicy(ctx context.Context, v store.ServiceVolumeBackupConfig) bool {

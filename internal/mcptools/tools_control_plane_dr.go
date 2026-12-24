@@ -34,7 +34,7 @@ func registerControlPlaneDRTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "list_control_plane_offbox_backups",
-		Description: "List the encrypted off-box control plane database backups, newest first: object key, size, creation time and upload completion.",
+		Description: "List the encrypted off-box control plane database backups, newest first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, controlPlaneOffboxBackupsOutput, error) {
 		list, err := client.ListControlPlaneOffboxBackups(ctx)
 		if err != nil {

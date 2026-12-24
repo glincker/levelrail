@@ -39,8 +39,8 @@ func (db *DB) finishPending(ctx context.Context, id, status, reason, by string, 
 	defer db.noteChange(ChangeDeploys)
 	reason = secretmask.Mask(reason)
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, reason = ?, superseded_by = ?, finished_at = ?
+		UPDATE deploy_attempts SET status = ?, reason = ?, superseded_by = ?, finished_at = ?, `+dropHeldVariablesIf+`
 		WHERE id = ? AND status = ?
-	`, status, reason, by, now.UTC().Format(time.RFC3339Nano), id, DeployAttemptStatusPending)
+	`, status, reason, by, now.UTC().Format(time.RFC3339Nano), deployAttemptSettled(status), id, DeployAttemptStatusPending)
 	return movedRows(res, err, "resolve pending deploy attempt", id)
 }

@@ -252,6 +252,8 @@ var toolTable = map[string]Meta{
 	"list_control_plane_offbox_backups":     {clsR, "backups", 0},
 	"get_control_plane_drill_status":        {clsR, "backups", unt},
 	"list_app_volume_backups":               {clsR, "backups", 0},
+	"list_database_backups":                 {clsR, "backups", 0},
+	"create_database_backup":                {clsM, "backups", 0},
 	"list_notification_channels":            {clsR, "notifications", sens},
 	"list_notification_deliveries":          {clsR, "notifications", unt},
 	"list_deploy_notify_targets":            {clsR, "notifications", sens},

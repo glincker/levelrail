@@ -248,7 +248,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "backups_health",
-		Description: "Backup protection per database and volume: state, last backup, last verified restore, encryption, target warnings. Unhealthy first.",
+		Description: "Backup protection per database and volume: last backup, last verified restore, target warnings. Unhealthy first.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, backupsHealthOutput, error) {
 		r, err := client.BackupHealth(ctx)
 		if err != nil {
@@ -353,7 +353,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_restore_proof",
-		Description: "Whether an app's data restored in a recent passed drill: state (proven, stale, failing, never, none), resources covered, last proven.",
+		Description: "Whether an app's data restored in a recent passed drill, resources covered, last proven.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.RestoreProof, error) {
 		proof, err := client.GetAppRestoreProof(ctx, in.Name)
 		if err != nil {

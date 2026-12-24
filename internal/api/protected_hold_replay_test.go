@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-git/go-git/v5/plumbing"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -53,25 +54,68 @@ func (e *pinnedHoldEnv) approveOnly(t *testing.T) {
 	}
 }
 
+// The trigger args reach the approved build sealed, plain without a master key, or plain from an older
+// row, and no form of them stays on the finished attempt.
 func TestHeldBuildHookReplaysTriggeredCommitWithArgs(t *testing.T) {
-	first, moved := strings.Repeat("1", 40), strings.Repeat("2", 40)
-	e := newPinnedHoldEnv(t, first)
-	hook := store.BuildHook{ID: "bh_1", ServiceName: "web", Name: "cms", Branch: "main"}
-	res := e.rt.executeBuildHook(context.Background(), hook, buildHookPayload{Title: "post one", Body: "text"})
-	if !strings.HasPrefix(res, "held: ") {
-		t.Fatalf("hook result = %q, want held", res)
-	}
-	e.head = moved
-	e.approveOnly(t)
-	if len(e.fetches) != 1 || e.fetches[0].sha != first {
-		t.Fatalf("fetches = %+v, want the commit seen at hold time %s", e.fetches, first)
-	}
-	b, _ := e.rt.builder.(*fakeBuilder)
-	b.mu.Lock()
-	args := b.lastReq.Service.Build.Args
-	b.mu.Unlock()
-	if args[buildHookArgTitle] != "post one" || args[buildHookArgBody] != "text" || args[buildHookArgBranch] != "main" || args[buildHookArgHook] != "cms" {
-		t.Fatalf("build args = %v, want the trigger args", args)
+	const body = "held-build-arg-value"
+	for _, mode := range []string{"sealed", "no master key", "row from an older version"} {
+		t.Run(mode, func(t *testing.T) {
+			first, moved := strings.Repeat("1", 40), strings.Repeat("2", 40)
+			ctx := context.Background()
+			e := newPinnedHoldEnv(t, first)
+			mk, err := secrets.GenerateMasterKey()
+			if err != nil {
+				t.Fatal(err)
+			}
+			keyed := secrets.NewManager(e.db, mk)
+			e.rt.secrets = nil
+			if mode == "sealed" {
+				e.rt.secrets = keyed
+			}
+			hook := store.BuildHook{ID: "bh_1", ServiceName: "web", Name: "cms", Branch: "main"}
+			res := e.rt.executeBuildHook(ctx, hook, buildHookPayload{Title: "post one", Body: body})
+			if !strings.HasPrefix(res, "held: ") {
+				t.Fatalf("hook result = %q, want held", res)
+			}
+			if mode == "row from an older version" {
+				e.rt.secrets = keyed
+			}
+			held := heldAttempts(t, e.db)
+			if len(held) != 1 || strings.Contains(held[0].HeldRequest, body) != (mode != "sealed") {
+				t.Fatalf("held = %d rows, want one with the args plain only when not sealed", len(held))
+			}
+			// A restart must keep the args of a row that will replay.
+			if _, err := e.db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			e.head = moved
+			e.approveOnly(t)
+			if len(e.fetches) != 1 || e.fetches[0].sha != first {
+				t.Fatalf("fetches = %+v, want the commit seen at hold time %s", e.fetches, first)
+			}
+			b, _ := e.rt.builder.(*fakeBuilder)
+			b.mu.Lock()
+			args := b.lastReq.Service.Build.Args
+			b.mu.Unlock()
+			if args[buildHookArgTitle] != "post one" || args[buildHookArgBody] != body || args[buildHookArgBranch] != "main" || args[buildHookArgHook] != "cms" {
+				t.Fatalf("build args = %v, want the trigger args", args)
+			}
+			done, err := e.db.GetDeployAttempt(ctx, held[0].ID)
+			if err != nil || strings.Contains(done.HeldRequest, "build_args") || !strings.Contains(done.HeldRequest, first) {
+				t.Fatalf("finished request err %v, want only the build args gone", err)
+			}
+			// Older versions left the args on finished rows; the boot recovery clears those.
+			if _, err := e.db.ExecContext(ctx, `UPDATE deploy_attempts SET held_request = ? WHERE id = ?`, held[0].HeldRequest, done.ID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.db.RecoverInterruptedDeployAttempts(ctx, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			old, err := e.db.GetDeployAttempt(ctx, done.ID)
+			if err != nil || strings.Contains(old.HeldRequest, body) {
+				t.Fatalf("old finished row still has the plain args or failed to load: %v", err)
+			}
+		})
 	}
 }
 

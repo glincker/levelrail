@@ -176,6 +176,7 @@ type Router struct {
 	hubScope     string
 
 	containerUploads containerUploadGate
+	recreates        sync.Map // app name to recreateMark, the last redeploy that recreated it
 	sshGuard         sshGuardState
 
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge

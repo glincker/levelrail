@@ -116,9 +116,16 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 		writeError(w, http.StatusConflict, approvalStateText(env)+hintComposeThroughApproval)
 		return false
 	}
+	sealed, err := rt.sealHeldVariables(name, opts.variables)
+	if err != nil {
+		rt.logger.Error("api: seal held compose variables failed", slog.String("name", name), slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "the variables could not be encrypted for approval, set them in the app's env and deploy without them")
+		return false
+	}
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindCompose, Compose: string(body), ComposeSource: opts.source, TemplateID: opts.templateID,
 		Profiles: opts.profiles, CapGrants: opts.capGrants, DropUngrantedCaps: opts.dropUngrantedCaps, AllowBindMounts: bindMounts,
+		ComposeVariablesSealed: sealed,
 	}
 	actor := ApprovalActor{Type: actorType, ID: actorID, Name: actorName}
 	_, status, msg := rt.holdIfProtected(r.Context(), name, hr, name+":compose", store.DeployAttemptSourceCompose, actor)
@@ -131,13 +138,96 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 	return false
 }
 
+// sealHeldVariables encrypts the ${VAR} values a compose hold stores. It fails without a master key, so
+// they are never saved in plain text.
+func (rt *Router) sealHeldVariables(app string, vars map[string]string) ([]byte, error) {
+	if len(vars) == 0 {
+		return nil, nil
+	}
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return nil, errors.New("secrets are not configured")
+	}
+	blob, err := sealer.SealEnvRevision(app, vars)
+	if err == nil && blob == nil {
+		err = errors.New("no master key")
+	}
+	return blob, err
+}
+
+func (rt *Router) openHeldVariables(app string, blob []byte) (map[string]string, error) {
+	if len(blob) == 0 {
+		return nil, nil
+	}
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return nil, errors.New("secrets are not configured")
+	}
+	return sealer.OpenEnvRevision(app, blob)
+}
+
+// heldBuildBodyKey names the queued build body inside its sealed blob.
+const heldBuildBodyKey = "body"
+
+// sealHeldBuildArgs encrypts the trigger build args and a queued build's body before req is stored. Without a
+// master key they stay plain, so builds keep working there; the store still clears them once the attempt is final.
+func (rt *Router) sealHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.HeldRequest, error) {
+	sealer, ok := rt.secrets.(envSnapshotSealer)
+	if !ok {
+		return req, nil
+	}
+	if len(req.BuildArgs) > 0 {
+		blob, err := sealer.SealEnvRevision(app, req.BuildArgs)
+		if err != nil {
+			return req, fmt.Errorf("seal held build args: %w", err)
+		}
+		if blob != nil {
+			req.BuildArgs, req.BuildArgsSealed = nil, blob
+		}
+	}
+	if len(req.Build) > 0 {
+		blob, err := sealer.SealEnvRevision(app, map[string]string{heldBuildBodyKey: string(req.Build)})
+		if err != nil {
+			return req, fmt.Errorf("seal queued build body: %w", err)
+		}
+		if blob != nil {
+			req.Build, req.BuildSealed = nil, blob
+		}
+	}
+	return req, nil
+}
+
+// openHeldBuildArgs is the reverse of sealHeldBuildArgs. A request stored in plain text passes through.
+func (rt *Router) openHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.HeldRequest, error) {
+	if len(req.BuildArgsSealed) > 0 {
+		args, err := rt.openHeldVariables(app, req.BuildArgsSealed)
+		if err != nil {
+			return req, fmt.Errorf("open held build args: %w", err)
+		}
+		req.BuildArgs, req.BuildArgsSealed = args, nil
+	}
+	if len(req.BuildSealed) > 0 {
+		body, err := rt.openHeldVariables(app, req.BuildSealed)
+		if err != nil {
+			return req, fmt.Errorf("open queued build body: %w", err)
+		}
+		req.Build, req.BuildSealed = json.RawMessage(body[heldBuildBodyKey]), nil
+	}
+	return req, nil
+}
+
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
+	variables, err := rt.openHeldVariables(name, req.ComposeVariablesSealed)
+	if err != nil {
+		return fmt.Errorf("open held compose variables: %w", err)
+	}
 	hreq := httptest.NewRequestWithContext(withSystemDeploy(ctx), http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,
 		dropUngrantedCaps: req.DropUngrantedCaps, actor: "approval:" + attemptID, approved: true, allowBindMounts: req.AllowBindMounts,
+		variables: variables,
 	})
 	if !ok {
 		return errors.New("compose deploy refused: " + importErrorText(rec.Body.Bytes()))

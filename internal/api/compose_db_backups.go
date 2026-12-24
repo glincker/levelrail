@@ -42,6 +42,8 @@ type composeDBServiceResource struct {
 	RetainDays int    `json:"retain_days,omitempty"`
 	Enabled    bool   `json:"enabled"`
 	Paused     bool   `json:"paused"`
+	// SkipReason says why the schedule is not running now, for a stopped service.
+	SkipReason string `json:"skip_reason,omitempty"`
 }
 
 type composeDBBackupScheduleRequest struct {
@@ -72,11 +74,17 @@ func composeDBScheduleResource(svc composeDBDetected, c *store.ComposeServiceBac
 		out.Schedule, out.TargetID = c.BackupSchedule, c.BackupTargetID
 		out.Retain, out.RetainDays, out.Enabled = c.BackupRetain, c.BackupRetainDays, c.Enabled
 		out.Paused = c.BackupPaused
+		if svc.suspended && out.Scheduled && c.Enabled && !c.BackupPaused {
+			out.SkipReason = backup.SkipReasonServiceStopped
+		}
 	}
 	return out
 }
 
-type composeDBDetected struct{ service, engine, image string }
+type composeDBDetected struct {
+	service, engine, image string
+	suspended              bool
+}
 
 // detectComposeDBServices lists the app's services whose image is a supported database engine.
 func (rt *Router) detectComposeDBServices(w http.ResponseWriter, r *http.Request, app string) ([]composeDBDetected, bool) {
@@ -95,7 +103,7 @@ func (rt *Router) detectComposeDBServices(w http.ResponseWriter, r *http.Request
 		if !ok {
 			continue
 		}
-		out = append(out, composeDBDetected{service: strings.TrimPrefix(s.Name, app+"-"), engine: engine, image: s.Image})
+		out = append(out, composeDBDetected{service: strings.TrimPrefix(s.Name, app+"-"), engine: engine, image: s.Image, suspended: s.Suspended})
 	}
 	return out, true
 }

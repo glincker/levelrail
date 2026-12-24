@@ -295,3 +295,14 @@ func (db *DB) CountScheduledComposeServiceBackups(ctx context.Context) (int, err
 	}
 	return n, nil
 }
+
+// LastComposeServiceBackupStart is when a compose service's newest backup attempt started; false if it never ran.
+func (db *DB) LastComposeServiceBackupStart(ctx context.Context, app, service string) (time.Time, bool, error) {
+	var at sql.NullString
+	err := db.QueryRowContext(ctx, `SELECT MAX(started_at) FROM compose_service_backup_runs WHERE app = ? AND service = ?`, app, service).Scan(&at)
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("store: last backup of compose service %q/%q: %w", app, service, err)
+	}
+	t, perr := time.Parse(time.RFC3339, at.String)
+	return t, at.Valid && perr == nil, nil
+}

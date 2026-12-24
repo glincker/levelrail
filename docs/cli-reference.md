@@ -526,7 +526,7 @@ levelrail-cli apps delete <name> [flags]
 
 ```
 levelrail-cli apps deploy <name> --image IMAGE [flags]
-levelrail-cli apps deploy-compose <name> --file compose.yaml [flags]
+levelrail-cli apps deploy-compose <name> --file compose.yaml [--env-file FILE] [flags]
 levelrail-cli apps deploy-spec <name> --file app.yaml --repo-url <url> --ref <ref> [flags]
 levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]
 levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [--wait] [--timeout 5m] [flags]
@@ -770,7 +770,7 @@ levelrail-cli apps backups schedule clear <app> <service>
 levelrail-cli apps backups schedule pause <app> <service>
 levelrail-cli apps backups schedule resume <app> <service>
 levelrail-cli apps backups runs <app> <service>
-levelrail-cli apps backups run <app> <service> --target ID
+levelrail-cli apps backups run <app> <service> --target ID [--wait] [--timeout 5m]
 levelrail-cli apps backups restore <app> <service> <run> [--yes]
 levelrail-cli apps build-cache show <name>|--global
 levelrail-cli apps build-cache set <name>|--global --target ID [--mode min|max] [--disable]
@@ -1122,7 +1122,7 @@ levelrail-cli databases clear-node <name> [flags]
 levelrail-cli databases public-access set <name> [--port N] [--bind-address ADDR] [flags]
 levelrail-cli databases public-access clear <name> [flags]
 levelrail-cli databases set-version <name> <version> [flags]
-levelrail-cli databases major-upgrade <name> --version V [--check] [flags]
+levelrail-cli databases major-upgrade <name> --version V [--check] [--wait] [--timeout 5m] [flags]
 levelrail-cli databases major-upgrades <name> [flags]
 levelrail-cli databases major-upgrade-rollback <name> <id> [flags]
 levelrail-cli databases major-upgrade-discard <name> <id> [flags]
@@ -1373,7 +1373,7 @@ levelrail-cli backups trigger <database> [--target ID] [flags]
 levelrail-cli backups delete <database> <backup-id> [flags]
 levelrail-cli backups download <database> <backup-id> [flags]
 levelrail-cli backups restore <database> (--backup ID | --latest) --confirm NAME [flags]
-levelrail-cli backups restore-as-new <database> --backup ID --new-name NAME [flags]
+levelrail-cli backups restore-as-new <database> --backup ID --new-name NAME [--wait] [--timeout 5m] [flags]
 levelrail-cli backups restores <database> [flags]
 levelrail-cli backups clone-restores <database> [flags]
 levelrail-cli backups schedule set <database> --target ID --cron EXPR [flags]
@@ -1407,7 +1407,7 @@ levelrail-cli app-volume-backups trigger <app> <volume> --target ID [flags]
 levelrail-cli app-volume-backups delete <app> <volume> <backup-id> [flags]
 levelrail-cli app-volume-backups download <app> <volume> <backup-id> [flags]
 levelrail-cli app-volume-backups restore <app> <volume> --backup ID --confirm APP/VOLUME [flags]
-levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID [--new-volume-name|--new-volume NAME] [flags]
+levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID [--new-volume-name|--new-volume NAME] [--wait] [--timeout 5m] [flags]
 levelrail-cli app-volume-backups restores <app> <volume> [flags]
 levelrail-cli app-volume-backups clone-restores <app> <volume> [flags]
 levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [flags]
@@ -2668,7 +2668,7 @@ levelrail-cli templates service list|show <id>|validate -f <template.yaml | dir>
 ## Compose
 
 ```
-levelrail-cli compose deploy <app> -f compose.yaml [--profile-name P]... [flags]
+levelrail-cli compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [flags]
 levelrail-cli compose preview -f compose.yaml [--profile-name P]... [flags]
 levelrail-cli compose status <app> [flags]
 levelrail-cli compose revisions <app> [flags]

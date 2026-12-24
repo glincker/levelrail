@@ -21,6 +21,8 @@ const (
 	RetentionAIUsage         RetentionTable = "ai_usage"
 	RetentionRestoreHistory  RetentionTable = "restore_history"
 	RetentionPITRRestore     RetentionTable = "pitr_restore_history"
+	RetentionFailedBackups   RetentionTable = "backup_history"
+	RetentionFailedStackRuns RetentionTable = "compose_service_backup_runs"
 	RetentionBackupDrills    RetentionTable = "backup_drills"
 	RetentionProbeAttempts   RetentionTable = "probe_attempts"
 	RetentionAppEvents       RetentionTable = "app_events"
@@ -51,7 +53,7 @@ const (
 type retentionSpec struct {
 	stats, countOlder, deleteOlder string
 	arg                            func(time.Time) any
-	// beforeDelete clears rows that reference the ones deleteOlder is about to remove; it takes the same cutoff.
+	// beforeDelete settles what depends on the rows deleteOlder is about to remove; it takes the same cutoff.
 	beforeDelete string
 	// capCount and capDelete bound rows per app by count, for rows not older than the cutoff; they take (cutoff, max[, limit]).
 	capCount, capDelete string
@@ -129,6 +131,24 @@ const deployAttemptKept = `status NOT IN ('succeeded', 'failed', 'superseded', '
 const deployAttemptsOverCap = `SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY service_name ORDER BY started_at DESC, id DESC) AS rn
 	FROM deploy_attempts WHERE NOT (` + deployAttemptKept + `)) WHERE rn > ?2`
 
+// failedBackupOld selects failed attempts that may expire. The newest failure of each resource stays so alerts and
+// the history still show it, and so does any row another record points at. Succeeded rows are never matched.
+const failedBackupOld = `status = 'failed' AND started_at < ?
+	AND id NOT IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY resource_kind, database_name, service_name, volume_name
+		ORDER BY started_at DESC, id DESC) AS rn FROM backup_history WHERE status = 'failed') WHERE rn = 1)
+	AND id NOT IN (SELECT history_id FROM backup_pins)
+	AND id NOT IN (SELECT backup_history_id FROM restore_history)
+	AND id NOT IN (SELECT backup_history_id FROM backup_verification)
+	AND id NOT IN (SELECT backup_history_id FROM clone_restores)
+	AND id NOT IN (SELECT backup_history_id FROM volume_clone_restores)
+	AND id NOT IN (SELECT backup_history_id FROM project_restore_point_items)
+	AND id NOT IN (SELECT backup_history_id FROM deploy_db_snapshots)
+	AND id NOT IN (SELECT backup_id FROM db_upgrade_runs)`
+
+const failedStackRunOld = `status = 'failed' AND started_at < ?
+	AND id NOT IN (SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY app, service ORDER BY started_at DESC, id DESC) AS rn
+		FROM compose_service_backup_runs WHERE status = 'failed') WHERE rn = 1)`
+
 var retentionTables = map[RetentionTable]retentionSpec{
 	RetentionAuthSessions: {
 		arg: argMicro, parse: parseMicro,
@@ -179,6 +199,30 @@ var retentionTables = map[RetentionTable]retentionSpec{
 		stats:       `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM pitr_restore_history`,
 		countOlder:  `SELECT COUNT(*) FROM pitr_restore_history WHERE status != 'running' AND started_at < ?`,
 		deleteOlder: `DELETE FROM pitr_restore_history WHERE id IN (SELECT id FROM pitr_restore_history WHERE status != 'running' AND started_at < ? LIMIT ?)`,
+	},
+	RetentionFailedBackups: {
+		arg: argRFC3339, parse: parseDriverTime,
+		stats:      `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM backup_history WHERE status = 'failed'`,
+		countOlder: `SELECT COUNT(*) FROM backup_history WHERE ` + failedBackupOld,
+		// The row is the only record of a partial upload, so its object is queued for deletion first.
+		beforeDelete: `INSERT INTO backup_object_tombstones (target_id, object_key, reason, created_at)
+			SELECT target_id, object_key, 'failed backup expired', strftime('%Y-%m-%dT%H:%M:%SZ', 'now') FROM backup_history
+			WHERE ` + failedBackupOld + ` AND object_key != '' AND target_id IN (SELECT id FROM backup_targets)
+			AND NOT EXISTS (SELECT 1 FROM backup_history o WHERE o.target_id = backup_history.target_id AND o.object_key = backup_history.object_key AND o.status != 'failed')
+			ON CONFLICT(target_id, object_key) DO NOTHING`,
+		deleteOlder: `DELETE FROM backup_history WHERE id IN (SELECT id FROM backup_history WHERE ` + failedBackupOld + ` LIMIT ?)`,
+	},
+	RetentionFailedStackRuns: {
+		arg: argRFC3339, parse: parseDriverTime,
+		stats:      `SELECT COUNT(*), COALESCE(MIN(started_at), '') FROM compose_service_backup_runs WHERE status = 'failed'`,
+		countOlder: `SELECT COUNT(*) FROM compose_service_backup_runs WHERE ` + failedStackRunOld,
+		// The row is the only record of a partial upload, so its object is queued for deletion first.
+		beforeDelete: `INSERT INTO backup_object_tombstones (target_id, object_key, reason, created_at)
+			SELECT target_id, object_key, 'failed backup expired', strftime('%Y-%m-%dT%H:%M:%SZ', 'now') FROM compose_service_backup_runs
+			WHERE ` + failedStackRunOld + ` AND object_key != '' AND target_id IN (SELECT id FROM backup_targets)
+			AND NOT EXISTS (SELECT 1 FROM compose_service_backup_runs o WHERE o.target_id = compose_service_backup_runs.target_id AND o.object_key = compose_service_backup_runs.object_key AND o.status != 'failed')
+			ON CONFLICT(target_id, object_key) DO NOTHING`,
+		deleteOlder: `DELETE FROM compose_service_backup_runs WHERE id IN (SELECT id FROM compose_service_backup_runs WHERE ` + failedStackRunOld + ` LIMIT ?)`,
 	},
 	RetentionBackupDrills: {
 		arg: argRFC3339, parse: parseDriverTime,

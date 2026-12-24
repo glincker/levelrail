@@ -156,6 +156,10 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 
 // saveQueuedDeploy saves the queued attempt row only, for a caller that must never supersede another deploy.
 func (rt *Router) saveQueuedDeploy(ctx context.Context, svc store.DesiredService, source, image string, hr deploy.HeldRequest) (string, error) {
+	hr, err := rt.sealHeldBuildArgs(svc.Name, hr)
+	if err != nil {
+		return "", err
+	}
 	payload, err := json.Marshal(hr)
 	if err != nil {
 		return "", fmt.Errorf("marshal queued request: %w", err)
@@ -454,6 +458,10 @@ func (rt *Router) replayManualBuild(ctx context.Context, name string, hr deploy.
 	ctx = withHeldBuildSettings(ctx, hr.BuildSettings)
 	if rt.builder == nil {
 		return errors.New("manual build trigger is not configured on this control plane")
+	}
+	hr, err := rt.openHeldBuildArgs(name, hr)
+	if err != nil {
+		return err
 	}
 	var req triggerBuildRequest
 	if err := json.Unmarshal(hr.Build, &req); err != nil {

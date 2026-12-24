@@ -80,12 +80,18 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 
 	opts := composeDeployOpts{profiles: splitProfiles(r.URL.Query().Get("profiles")), source: store.ComposeRevisionSourceAPI}
-	body, promptedEnv, ok := splitComposeEnvelope(w, r, body)
+	envelope, ok := splitComposeEnvelope(w, r, body)
 	if !ok {
 		return
 	}
-	opts.promptedArgs = promptedEnv
+	body = []byte(envelope.ComposeYAML)
+	opts.promptedArgs, opts.variables = envelope.Env, envelope.Variables
 	if in, ok := r.Context().Value(iacComposeKey{}).(iacComposeInput); ok {
+		// The declared environment is the only variable source there, so nothing undeclared slips in.
+		if len(opts.variables) > 0 {
+			writeError(w, http.StatusBadRequest, "variables are not accepted here, declare them in the app's env")
+			return
+		}
 		if !strictIaCCompose(w, body, in.env) {
 			return
 		}
@@ -221,6 +227,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		file.InterpVars[k] = v
 	}
+	maps.Copy(file.InterpVars, opts.variables)
 	if opts.preview != nil {
 		opts.preview.prepareFile(file)
 	}
@@ -991,34 +998,46 @@ func (rt *Router) promptedArgSealed(ctx context.Context, app string, previous []
 type composeEnvelope struct {
 	ComposeYAML string            `json:"compose_yaml"`
 	Env         map[string]string `json:"env"`
+	// Variables fill ${VAR} forms in the file, so a first deploy can supply required ones.
+	Variables map[string]string `json:"variables"`
 }
+
+// composeVariableRe is the name shape ${VAR} accepts.
+var composeVariableRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // promptedSecretKeyRe limits the envelope env to the keys a saved template
 // prompts for, so it cannot override other interpolation variables.
 var promptedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
 
-// splitComposeEnvelope returns the YAML and the prompted values. A body that is
+// splitComposeEnvelope returns the YAML with the prompted values and variables. A body that is
 // not JSON stays raw YAML whatever its Content-Type says; values are never logged.
-func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) ([]byte, map[string]string, bool) {
+func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) (composeEnvelope, bool) {
+	raw := composeEnvelope{ComposeYAML: string(body)}
 	mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	// Older clients label raw YAML as application/json, so only real JSON is an envelope.
 	if mt != "application/json" || !json.Valid(body) {
-		return body, nil, true
+		return raw, true
 	}
 	var env composeEnvelope
 	if err := json.Unmarshal(body, &env); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid compose request body")
-		return nil, nil, false
+		return composeEnvelope{}, false
 	}
 	// A JSON compose body from an SDK has no envelope key, so it stays raw YAML.
 	if env.ComposeYAML == "" {
-		return body, nil, true
+		return raw, true
 	}
 	for k := range env.Env {
 		if !promptedSecretKeyRe.MatchString(k) {
 			writeError(w, http.StatusBadRequest, "env key is not an install prompt: "+k)
-			return nil, nil, false
+			return composeEnvelope{}, false
 		}
 	}
-	return []byte(env.ComposeYAML), env.Env, true
+	for k := range env.Variables {
+		if !composeVariableRe.MatchString(k) {
+			writeError(w, http.StatusBadRequest, "variable name is not valid: "+k)
+			return composeEnvelope{}, false
+		}
+	}
+	return env, true
 }

@@ -46,10 +46,13 @@ func AppIntegrationSecretsKey(serviceName, integrationKey string) string {
 // ErrAppIntegrationAlreadyAttached if serviceName already has
 // integrationKey attached.
 func (db *DB) SaveAppIntegration(ctx context.Context, ai AppIntegration) error {
-	_, err := db.ExecContext(ctx, `
-		INSERT INTO app_integrations (id, service_name, integration_key, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?)
-	`, ai.ID, ai.ServiceName, ai.IntegrationKey, formatTime(ai.CreatedAt), formatTime(ai.UpdatedAt))
+	err := db.withEnvLatch(ctx, func(tx *sql.Tx) (string, error) {
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO app_integrations (id, service_name, integration_key, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?)
+		`, ai.ID, ai.ServiceName, ai.IntegrationKey, formatTime(ai.CreatedAt), formatTime(ai.UpdatedAt))
+		return ai.ServiceName, err
+	})
 	if err == nil {
 		return nil
 	}
@@ -57,6 +60,24 @@ func (db *DB) SaveAppIntegration(ctx context.Context, ai AppIntegration) error {
 		return ErrAppIntegrationAlreadyAttached
 	}
 	return fmt.Errorf("store: save app integration %q: %w", ai.ID, err)
+}
+
+// withEnvLatch runs change and latches env_dirty on the app it names, in one
+// transaction: a running container keeps its old env until it is recreated.
+func (db *DB) withEnvLatch(ctx context.Context, change func(*sql.Tx) (string, error)) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	app, err := change(tx)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, app); err != nil {
+		return fmt.Errorf("mark env of %q changed: %w", app, err)
+	}
+	return tx.Commit()
 }
 
 // GetAppIntegration returns the app integration with this ID, or
@@ -132,11 +153,21 @@ func (db *DB) ListAppIntegrationsForService(ctx context.Context, serviceName str
 // AppIntegrationSecretsKey (internal/api's handleDetachAppIntegration
 // does both in one request).
 func (db *DB) DeleteAppIntegration(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM app_integrations WHERE id = ?`, id)
+	err := db.withEnvLatch(ctx, func(tx *sql.Tx) (string, error) {
+		var app string
+		err := tx.QueryRowContext(ctx, `DELETE FROM app_integrations WHERE id = ? RETURNING service_name`, id).Scan(&app)
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", ErrAppIntegrationNotFound
+		}
+		return app, err
+	})
+	if errors.Is(err, ErrAppIntegrationNotFound) {
+		return ErrAppIntegrationNotFound
+	}
 	if err != nil {
 		return fmt.Errorf("store: delete app integration %q: %w", id, err)
 	}
-	return rowsAffectedOrNotFound(res, ErrAppIntegrationNotFound, "delete app integration %q", id)
+	return nil
 }
 
 func scanAppIntegration(scan func(dest ...any) error) (*AppIntegration, error) {

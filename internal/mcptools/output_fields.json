@@ -261,6 +261,14 @@
   "verified_at",
   "verified_ok"
  ],
+ "create_database_backup": [
+  "error",
+  "finished_at",
+  "id",
+  "size_bytes",
+  "started_at",
+  "status"
+ ],
  "create_project_restore_point": [
   "created_at",
   "error",
@@ -1805,6 +1813,14 @@
  ],
  "list_dashboards": [
   "dashboards"
+ ],
+ "list_database_backups": [
+  "error",
+  "finished_at",
+  "id",
+  "size_bytes",
+  "started_at",
+  "status"
  ],
  "list_database_data_copies": [
   "copies"

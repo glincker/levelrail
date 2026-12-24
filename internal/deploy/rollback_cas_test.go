@@ -61,6 +61,36 @@ func TestImageTriggerDeployKeepsEnvWrittenAfterSnapshot(t *testing.T) {
 	}
 }
 
+func TestImageTriggerDeployKeepsLatchSetMeanwhile(t *testing.T) {
+	ctx := context.Background()
+	for _, marked := range []bool{true, false} {
+		db := openCASStore(t)
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "web:v1", Port: 80, EnvDirty: !marked}); err != nil {
+			t.Fatal(err)
+		}
+		snap, err := db.GetDesiredService(ctx, "web")
+		if err != nil {
+			t.Fatal(err)
+		}
+		st := &interleaveStore{DB: db, hook: func() {
+			if marked {
+				err = db.MarkServicesEnvDirty(ctx, []string{"web"})
+			} else {
+				err = db.SetServiceExecEnabled(ctx, "web", true)
+			}
+			if err != nil {
+				t.Error(err)
+			}
+		}}
+		if _, err := (ImageTrigger{Store: st}).Deploy(ctx, *snap, "web:v2"); err != nil {
+			t.Fatalf("Deploy: %v", err)
+		}
+		if got, _ := db.GetDesiredService(ctx, "web"); got.EnvDirty != marked || got.Image != "web:v2" {
+			t.Errorf("latched meanwhile %v: stored env_dirty = %v, image %q", marked, got.EnvDirty, got.Image)
+		}
+	}
+}
+
 func TestImageTriggerDeployVsEnvMergesConcurrent(t *testing.T) {
 	ctx := context.Background()
 	db := openCASStore(t)

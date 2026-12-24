@@ -69,9 +69,9 @@ func (db *DB) FinishRunningDeployAttempt(ctx context.Context, id, status string,
 	defer db.noteChange(ChangeDeploys)
 	errMsg = secretmask.Mask(errMsg)
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = NULLIF(?, '')
+		UPDATE deploy_attempts SET status = ?, finished_at = ?, error = NULLIF(?, ''), `+dropHeldVariablesIf+`
 		WHERE id = ? AND status = ?
-	`, status, finishedAt.UTC().Format(time.RFC3339Nano), errMsg, id, DeployAttemptStatusRunning)
+	`, status, finishedAt.UTC().Format(time.RFC3339Nano), errMsg, deployAttemptSettled(status), id, DeployAttemptStatusRunning)
 	moved, err := movedRows(res, err, "finish running deploy attempt", id)
 	if moved && status == DeployAttemptStatusSucceeded {
 		db.notifyAttempt(ctx, id)
@@ -84,7 +84,7 @@ func (db *DB) FinishRunningDeployAttempt(ctx context.Context, id, status string,
 func (db *DB) CancelDeployAttempt(ctx context.Context, id, from, by string, now time.Time) (bool, error) {
 	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, reason = ?, canceled_by = ?, finished_at = ?
+		UPDATE deploy_attempts SET status = ?, reason = ?, canceled_by = ?, finished_at = ?, `+dropHeldVariables+`
 		WHERE id = ? AND status = ?
 	`, DeployAttemptStatusCanceled, DeployReasonCanceled, by, now.UTC().Format(time.RFC3339Nano), id, from)
 	return movedRows(res, err, "cancel deploy attempt", id)
@@ -95,7 +95,7 @@ func (db *DB) CancelDeployAttempt(ctx context.Context, id, from, by string, now 
 func (db *DB) SupersedeQueuedDeployAttempt(ctx context.Context, id, by string, now time.Time) (bool, error) {
 	defer db.noteChange(ChangeDeploys)
 	res, err := db.ExecContext(ctx, `
-		UPDATE deploy_attempts SET status = ?, reason = ?, superseded_by = ?, finished_at = ?
+		UPDATE deploy_attempts SET status = ?, reason = ?, superseded_by = ?, finished_at = ?, `+dropHeldVariables+`
 		WHERE id = ? AND status = ?
 	`, DeployAttemptStatusSuperseded, DeployReasonSuperseded, by, now.UTC().Format(time.RFC3339Nano), id, DeployAttemptStatusQueued)
 	return movedRows(res, err, "supersede queued deploy attempt", id)

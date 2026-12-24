@@ -60,16 +60,22 @@ func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) erro
 		next, known := s.composeNextRun[key]
 		if !known || next.IsZero() {
 			s.arm(s.composeNextRun, key, key, sched, now, !known)
+			s.catchUpCompose(ctx, key, c, sched, now)
 			continue
 		}
 		if !cronexpr.Due(next, now) || !s.windowOpen(ctx, now) {
 			continue
 		}
 		s.arm(s.composeNextRun, key, key, sched, now, true)
+		if s.composeServiceStopped(ctx, c) {
+			s.log().Info("backup: scheduled run skipped", slog.String("service_ref", key), slog.String("reason", SkipReasonServiceStopped))
+			continue
+		}
 		if rerr := s.runScheduledCompose(ctx, cs, c); rerr != nil {
 			errs = append(errs, fmt.Errorf("compose service %q: %w", key, rerr))
 		}
 	}
+	s.markCaughtUp(scheduleCompose)
 	for key := range s.composeNextRun {
 		if _, ok := seen[key]; !ok {
 			delete(s.composeNextRun, key)
@@ -81,6 +87,31 @@ func (s *Scheduler) tickComposeServices(ctx context.Context, now time.Time) erro
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func (s *Scheduler) catchUpCompose(ctx context.Context, key string, c store.ComposeServiceBackup, sched *cronexpr.Schedule, now time.Time) {
+	h, ok := s.Store.(interface {
+		LastComposeServiceBackupStart(ctx context.Context, app, service string) (time.Time, bool, error)
+	})
+	if !ok {
+		return
+	}
+	s.catchUp(ctx, scheduleCompose, s.composeNextRun, key, sched, now, func(ctx context.Context) (time.Time, bool, error) {
+		return h.LastComposeServiceBackupStart(ctx, c.App, c.Service)
+	})
+}
+
+// composeServiceStopped reads the member's desired state. A read error lets the run go ahead, so a store
+// problem shows up as a failed run and never as a silent skip.
+func (s *Scheduler) composeServiceStopped(ctx context.Context, c store.ComposeServiceBackup) bool {
+	r, ok := s.Store.(interface {
+		GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
+	})
+	if !ok {
+		return false
+	}
+	svc, err := r.GetDesiredService(ctx, c.App+"-"+c.Service)
+	return err == nil && svc != nil && svc.Suspended
 }
 
 // composeAppGone is a safety net for schedule rows left behind by a deleted app. It logs once per schedule.

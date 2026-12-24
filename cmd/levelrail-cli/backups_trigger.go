@@ -140,6 +140,49 @@ func parseOpTimeout(s string) (time.Duration, error) {
 	return d, nil
 }
 
+// opWaitLimit validates the wait flags before anything starts; 0 means do not wait.
+func opWaitLimit(wait *bool, timeout *string) (time.Duration, error) {
+	if !*wait {
+		return 0, nil
+	}
+	return parseOpTimeout(*timeout)
+}
+
+// listedAttempt is what waiting needs from one row of an attempt list.
+type listedAttempt struct{ id, status, err string }
+
+// finishListedWait polls an attempt list until the started attempt ends, prints it and returns the wait exit code.
+func finishListedWait[T any](stdout, stderr io.Writer, jsonOut bool, of outputFlags, label string, started T, timeout time.Duration, view func(T) listedAttempt, list func(context.Context) ([]T, error)) int {
+	id := view(started).id
+	final, code, err := waitForOperation(context.Background(), timeout, opWaitPollInterval, started,
+		func(v T) string { return view(v).status },
+		func(ctx context.Context) (T, bool, error) {
+			rows, err := list(ctx)
+			if err != nil {
+				return started, false, err
+			}
+			for _, r := range rows {
+				if view(r).id == id {
+					return r, true, nil
+				}
+			}
+			return started, false, nil
+		})
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("wait for %s %q: %w", label, id, err))
+	}
+	printed := writeScheduledTaskResult(stdout, stderr, of, final, func() {
+		_, _ = fmt.Fprintf(stdout, "%s %q: %s\n", label, id, waitedStatus(view(final).status, code))
+		if msg := view(final).err; msg != "" {
+			_, _ = fmt.Fprintf(stdout, "  %s\n", msg)
+		}
+	})
+	if printed != exitOK {
+		return printed
+	}
+	return code
+}
+
 // waitedBackup polls one database backup attempt by id.
 func waitedBackup(client *Client, name string, started apiclient.BackupHistoryResource, timeout time.Duration) (apiclient.BackupHistoryResource, int, error) {
 	return waitForOperation(context.Background(), timeout, opWaitPollInterval, started,

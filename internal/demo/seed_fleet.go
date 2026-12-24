@@ -85,6 +85,10 @@ func (s *seeder) fleetExtras() error {
 		if err := s.db.SaveAppIntegration(s.ctx, row); err != nil {
 			return fmt.Errorf("demo: attach integration %q: %w", ai.key, err)
 		}
+		// The demo containers already run with it, so no restart is owed.
+		if _, err := s.db.ExecContext(s.ctx, `UPDATE desired_services SET env_dirty = 0 WHERE name = ?`, ai.app); err != nil {
+			return fmt.Errorf("demo: settle env of %q: %w", ai.app, err)
+		}
 	}
 	for i, t := range customTemplates {
 		at := s.stamp(s.at(11-i, time.Hour))

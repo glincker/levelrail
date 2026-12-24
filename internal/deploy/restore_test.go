@@ -1,6 +1,7 @@
 package deploy
 
 import (
+	"context"
 	"reflect"
 	"testing"
 
@@ -26,7 +27,7 @@ func TestRestoreSnapshot(t *testing.T) {
 		Domains: []string{"old.example.com"},
 	}
 
-	got := RestoreSnapshot(current, snap)
+	got := RestoreSnapshot(current, snap, nil)
 	wantEnv := map[string]string{"MODE": "old", "KEEP": "same"}
 	if !reflect.DeepEqual(got.Env, wantEnv) {
 		t.Errorf("Env = %v, want %v", got.Env, wantEnv)
@@ -44,7 +45,7 @@ func TestRestoreSnapshot(t *testing.T) {
 
 func TestRestoreSnapshot_EmptySnapshotIsNoop(t *testing.T) {
 	current := store.DesiredService{Name: "web", Env: map[string]string{"A": "1"}, Port: 80}
-	if got := RestoreSnapshot(current, store.DeployAttemptSnapshot{}); !reflect.DeepEqual(got, current) {
+	if got := RestoreSnapshot(current, store.DeployAttemptSnapshot{}, nil); !reflect.DeepEqual(got, current) {
 		t.Errorf("RestoreSnapshot(empty) = %+v, want unchanged", got)
 	}
 }
@@ -69,5 +70,60 @@ func TestRollbackRef(t *testing.T) {
 				t.Errorf("RollbackRef() = (%q, %v), want (%q, %v)", ref, safe, tt.wantRef, tt.wantSafe)
 			}
 		})
+	}
+}
+
+func TestRestoreSnapshot_KeyMadeSecretStaysSecret(t *testing.T) {
+	current := store.DesiredService{
+		Name: "web", Env: map[string]string{"MODE": "new"},
+		SecretEnv: []store.SecretEnvRef{{Name: "TOKEN"}},
+		VaultEnv:  map[string]store.VaultEnvRef{"DB_PASS": {Path: "kv/app", Key: "pass"}},
+	}
+	snap := store.DeployAttemptSnapshot{Port: 80, Env: []store.DeployAttemptEnvKey{
+		{Key: "MODE", Kind: store.DeployAttemptEnvKindLiteral, Value: "old"},
+		{Key: "TOKEN", Kind: store.DeployAttemptEnvKindLiteral, Value: "plain-token"},
+		{Key: "DB_PASS", Kind: store.DeployAttemptEnvKindLiteral, Value: "plain-pass"},
+	}}
+	got := RestoreSnapshot(current, snap, nil)
+	if want := map[string]string{"MODE": "old"}; !reflect.DeepEqual(got.Env, want) {
+		t.Errorf("Env has %d keys, want only MODE restored", len(got.Env))
+	}
+	if !reflect.DeepEqual(got.SecretEnv, current.SecretEnv) || !reflect.DeepEqual(got.VaultEnv, current.VaultEnv) {
+		t.Error("secret bindings changed, want the current ones kept")
+	}
+}
+
+func TestRestoreSnapshot_SkipsKeysNowSharedOrDatabase(t *testing.T) {
+	ctx := context.Background()
+	db := openCASStore(t)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	const at = "2026-01-01T00:00:00Z"
+	must(db.SaveOrganization(ctx, store.Organization{ID: "o", Name: "acme", CreatedAt: at}))
+	must(db.SaveProject(ctx, store.Project{ID: "p", Name: "shop", CreatedAt: at}))
+	must(db.SetProjectOrganization(ctx, "p", "o"))
+	must(db.SaveEnvironment(ctx, store.Environment{ID: "e", ProjectID: "p", Name: "prod", CreatedAt: at}))
+	must(db.SetOrganizationSecretEnvVar(ctx, "o", "ORG_KEY"))
+	must(db.SetProjectSecretEnvVar(ctx, "p", "PROJ_KEY"))
+	must(db.SetProjectSecretEnvVar(ctx, "p", "OWN"))
+	must(db.SetEnvironmentSecretEnvVar(ctx, "e", "ENV_KEY"))
+	current := store.DesiredService{
+		Name: "web", ProjectID: "p", EnvironmentID: "e", Env: map[string]string{"OWN": "new"},
+		DatabaseEnv:        map[string]store.DatabaseEnvRef{"DB_URL": {}},
+		DatabaseAttachment: &store.DatabaseAttachment{EnvVar: "ATTACHED_URL"},
+	}
+	var snap store.DeployAttemptSnapshot
+	for _, k := range []string{"ORG_KEY", "PROJ_KEY", "ENV_KEY", "DB_URL", "ATTACHED_URL", "OWN", "MODE"} {
+		snap.Env = append(snap.Env, store.DeployAttemptEnvKey{Key: k, Kind: store.DeployAttemptEnvKindLiteral, Value: "old"})
+	}
+	shared, err := SharedSecretKeys(ctx, db, current)
+	must(err)
+	got := RestoreSnapshot(current, snap, shared)
+	if want := map[string]string{"OWN": "old", "MODE": "old"}; !reflect.DeepEqual(got.Env, want) {
+		t.Errorf("Env = %v, want %v", got.Env, want)
 	}
 }

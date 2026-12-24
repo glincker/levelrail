@@ -188,8 +188,8 @@ func Plan(app store.DesiredService, attempts []store.DeployAttempt, pins []store
 // automatic rollback, so an old deploy cannot touch live data or fight the app.
 // It carries the host only in public mode (host is "" otherwise), so a private
 // copy has no route and no certificate order.
-func Clone(app store.DesiredService, w Wanted, host string) store.DesiredService {
-	svc, ref, _ := deploy.RollbackDesired(app, w.Attempt, w.Pin)
+func Clone(app store.DesiredService, w Wanted, host string, sharedSecrets []string) store.DesiredService {
+	svc, ref, _ := deploy.RollbackDesired(app, w.Attempt, w.Pin, sharedSecrets)
 	svc.Name = w.ServiceName
 	svc.Image = ref
 	svc.ImageID, svc.ImageIDRef = "", ""
@@ -475,7 +475,11 @@ func wantedLive(wanted []Wanted, name string) bool {
 
 func (s *Syncer) create(ctx context.Context, app store.DesiredService, w Wanted, host string) error {
 	// Born asleep: an old deploy costs nothing until someone opens its URL.
-	svc := Clone(app, w, host)
+	shared, err := deploy.SharedSecretKeys(ctx, s.Store, app)
+	if err != nil {
+		return err
+	}
+	svc := Clone(app, w, host, shared)
 	// One write, so a reconcile landing before the stop cannot start a container.
 	save := s.Store.SaveSuspendedDesiredService
 	if ins, ok := s.Store.(interface {

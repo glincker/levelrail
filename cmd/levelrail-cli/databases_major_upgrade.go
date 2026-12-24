@@ -38,6 +38,7 @@ func runDatabasesMajorUpgrade(prog string, args []string, stdout, stderr io.Writ
 	var check bool
 	fs.BoolVar(&check, "check", false, "only report go or no-go with the restore point age, change nothing")
 	fs.StringVar(&version, "version", "", "target major version, e.g. 17 (required)")
+	waitP, timeoutP := opWaitFlags(fs, "upgrade")
 	fs.StringVar(&confirm, "confirm", "", "must equal the database name to skip the interactive prompt")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, majorUpgradeUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -50,6 +51,10 @@ func runDatabasesMajorUpgrade(prog string, args []string, stdout, stderr io.Writ
 	}
 	if version == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--version is required"))
+	}
+	waitLimit, err := opWaitLimit(waitP, timeoutP)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	if check {
 		client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -71,6 +76,13 @@ func runDatabasesMajorUpgrade(prog string, args []string, stdout, stderr io.Writ
 	started, err := client.StartMajorUpgrade(context.Background(), name, version)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("major upgrade of database %q to %q: %w", name, version, err))
+	}
+	if waitLimit > 0 {
+		return finishListedWait(stdout, stderr, jsonOut, of, "major upgrade", started, waitLimit,
+			func(u apiclient.MajorUpgradeResource) listedAttempt { return listedAttempt{u.ID, u.Status, u.Error} },
+			func(ctx context.Context) ([]apiclient.MajorUpgradeResource, error) {
+				return client.ListMajorUpgrades(ctx, name)
+			})
 	}
 	return writeScheduledTaskResult(stdout, stderr, of, started, func() {
 		_, _ = fmt.Fprintf(stdout, "major upgrade %q of database %q from %s to %s started; follow it with \"%s databases major-upgrades %s\"\n", started.ID, name, started.FromVersion, started.ToVersion, prog, name)
@@ -186,7 +198,7 @@ func runDatabasesMajorUpgradeDiscard(prog string, args []string, stdout, stderr 
 
 func majorUpgradeUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s databases major-upgrade <name> --version V [--confirm NAME] [--check] [flags]
+  %[1]s databases major-upgrade <name> --version V [--confirm NAME] [--check] [--wait] [--timeout 5m] [flags]
   %[1]s databases major-upgrades <name> [flags]
   %[1]s databases major-upgrade-rollback <name> <id> [--confirm NAME] [flags]
   %[1]s databases major-upgrade-discard <name> <id> [flags]
@@ -199,6 +211,8 @@ After a success the snapshot is kept so major-upgrade-rollback can undo it
 (losing writes since the upgrade) until major-upgrade-discard frees the disk.
 
 --check prints go or no-go with the age of the newest restore point and exits 1 on no-go.
+--wait blocks until the upgrade ends and exits 0 succeeded, 5 failed or 6 timed
+out. A timeout stops the waiting, not the upgrade.
 
 Refused while point-in-time restore is enabled (its base backups cannot be
 replayed on another major) and for downgrades. Needs free disk for the

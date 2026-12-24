@@ -108,6 +108,10 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 	if !ok || refuseNoBackups(w, db.Engine) {
 		return
 	}
+	if db.Suspended {
+		writeError(w, http.StatusConflict, msgRestoreStoppedDatabase)
+		return
+	}
 
 	var req triggerRestoreRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -176,6 +180,8 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		Status:          store.BackupStatusRunning,
 	})
 }
+
+const msgRestoreStoppedDatabase = "database is stopped, start it before restoring into it, or restore the backup as a new database"
 
 // handleListRestoreHistory handles GET /api/v1/databases/{name}/restores.
 // AbilityRead: passive visibility into attempts already made, the same

@@ -52,7 +52,7 @@ func rollbackTo(t *testing.T, db *store.DB, id string) {
 	if err != nil {
 		t.Fatalf("get attempt: %v", err)
 	}
-	restored, ref, _ := RollbackDesired(*cur, *target, nil)
+	restored, ref, _ := RollbackDesired(*cur, *target, nil, nil)
 	if _, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref); err != nil {
 		t.Fatalf("rollback: %v", err)
 	}
@@ -105,7 +105,7 @@ func TestRollbackLegacySnapshotKeepsProcesses(t *testing.T) {
 		t.Fatalf("get: %v", err)
 	}
 	old := store.DeployAttempt{ID: "dep_0", Image: "app:0", Snapshot: store.DeployAttemptSnapshot{Port: 80}}
-	restored, ref, _ := RollbackDesired(*cur, old, nil)
+	restored, ref, _ := RollbackDesired(*cur, old, nil, nil)
 	if _, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref); err != nil {
 		t.Fatalf("rollback: %v", err)
 	}
@@ -135,7 +135,7 @@ func TestRollbackToServedPinSkipsRelease(t *testing.T) {
 	}
 	target.RolloutState = store.RolloutStateSuperseded
 	pin := &store.RollbackPin{PinRef: "levelrail-pin/app:dep_1"}
-	restored, ref, _ := RollbackDesired(*cur, *target, pin)
+	restored, ref, _ := RollbackDesired(*cur, *target, pin, nil)
 	got, err := (ImageTrigger{Store: db}).Deploy(ctx, restored, ref)
 	if err != nil {
 		t.Fatalf("rollback: %v", err)

@@ -237,7 +237,7 @@ func TestDeploySafety_Live_RestartAndOperatorRollback(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		restored, ref, _ := deploy.RollbackDesired(*current, v1, pin)
+		restored, ref, _ := deploy.RollbackDesired(*current, v1, pin, nil)
 		trigger := deploy.ImageTrigger{Store: s.db, Nudger: s.engine, Source: store.DeployAttemptSourceImage, Reason: "RollbackTo: " + v1.ID}
 		asked := time.Now()
 		if _, err := trigger.Deploy(ctx, restored, ref); err != nil {

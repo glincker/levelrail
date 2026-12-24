@@ -68,11 +68,16 @@ func (db *DB) UpdateServiceProject(ctx context.Context, name, projectID string) 
 
 // UpdateServiceStorageTarget reassigns svc's storage credential source, the
 // only writer of storage_target_id. Empty is stored as SQL NULL. The caller
-// validates the target exists; this method just writes.
+// validates the target exists; this method just writes. A changed target
+// latches env_dirty: a running container keeps the old bucket credentials.
 func (db *DB) UpdateServiceStorageTarget(ctx context.Context, name, storageTargetID string) error {
+	target := sql.NullString{String: storageTargetID, Valid: storageTargetID != ""}
 	return db.updateServiceRow(ctx, "update storage target", name, `
-		UPDATE desired_services SET storage_target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
-	`, sql.NullString{String: storageTargetID, Valid: storageTargetID != ""}, name)
+		UPDATE desired_services
+		SET env_dirty = CASE WHEN storage_target_id IS NOT ? THEN 1 ELSE env_dirty END,
+			storage_target_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ?
+	`, target, target, name)
 }
 
 // UpdateServiceEgressPolicy replaces svc's egress allowlist as a whole
@@ -372,6 +377,23 @@ func replicaPlacementMoved(cur *DesiredService, next []string) bool {
 		}
 	}
 	return false
+}
+
+// MarkServicesEnvDirty latches env_dirty on the named apps after a value they
+// inherit changed. It restarts nothing; rows already latched keep their rev.
+func (db *DB) MarkServicesEnvDirty(ctx context.Context, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	list, err := json.Marshal(names)
+	if err != nil {
+		return fmt.Errorf("store: mark env changed: marshal: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE desired_services SET env_dirty = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE env_dirty = 0 AND name IN (SELECT value FROM json_each(?))`, string(list)); err != nil {
+		return fmt.Errorf("store: mark env changed: %w", err)
+	}
+	return nil
 }
 
 // UpdateServiceMaintenanceHold sets or clears (hold == "") the service's maintenance hold.

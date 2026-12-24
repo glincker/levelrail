@@ -1,6 +1,8 @@
 package deploy
 
 import (
+	"context"
+	"fmt"
 	"maps"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -14,19 +16,92 @@ func snapshotRecorded(snap store.DeployAttemptSnapshot) bool {
 	return len(snap.Env) > 0 || snap.Port != 0 || snap.Health != nil || snap.Replicas != 0 || snap.Strategy != "" || snap.Resources != nil
 }
 
+// SharedSecretLister reads which shared env keys are secrets, never their values.
+type SharedSecretLister interface {
+	ListProjectSecretEnvKeys(ctx context.Context, projectID string) ([]string, error)
+	GetProjectOrganizationID(ctx context.Context, projectID string) (string, error)
+	ListOrganizationSecretEnvKeys(ctx context.Context, orgID string) ([]string, error)
+	ListEnvironmentSecretEnvKeys(ctx context.Context, environmentID string) ([]string, error)
+}
+
+var _ SharedSecretLister = (*store.DB)(nil)
+
+// SharedSecretKeys names the secrets svc inherits from its environment, project
+// and organization. A src that cannot list them inherits none.
+func SharedSecretKeys(ctx context.Context, src any, svc store.DesiredService) ([]string, error) {
+	l, ok := src.(SharedSecretLister)
+	if !ok {
+		return nil, nil
+	}
+	var out []string
+	if svc.EnvironmentID != "" {
+		keys, err := l.ListEnvironmentSecretEnvKeys(ctx, svc.EnvironmentID)
+		if err != nil {
+			return nil, fmt.Errorf("deploy: environment secret keys: %w", err)
+		}
+		out = append(out, keys...)
+	}
+	if svc.ProjectID == "" || svc.Labels[spec.NoSharedEnvLabel] != "" {
+		return out, nil
+	}
+	keys, err := l.ListProjectSecretEnvKeys(ctx, svc.ProjectID)
+	if err != nil {
+		return nil, fmt.Errorf("deploy: project secret keys: %w", err)
+	}
+	out = append(out, keys...)
+	orgID, err := l.GetProjectOrganizationID(ctx, svc.ProjectID)
+	if err != nil {
+		return nil, fmt.Errorf("deploy: project organization: %w", err)
+	}
+	if orgID == "" {
+		return out, nil
+	}
+	if keys, err = l.ListOrganizationSecretEnvKeys(ctx, orgID); err != nil {
+		return nil, fmt.Errorf("deploy: organization secret keys: %w", err)
+	}
+	return append(out, keys...), nil
+}
+
+// boundKeys are the env names current gets from a secret, vault or database
+// source, plus the shared secrets it does not override with its own literal.
+func boundKeys(current store.DesiredService, sharedSecrets []string) map[string]bool {
+	bound := map[string]bool{}
+	for _, name := range store.SecretEnvNames(current.SecretEnv) {
+		bound[name] = true
+	}
+	for name := range current.VaultEnv {
+		bound[name] = true
+	}
+	for name := range current.DatabaseEnv {
+		bound[name] = true
+	}
+	if a := current.DatabaseAttachment; a != nil && a.EnvVar != "" {
+		bound[a.EnvVar] = true
+	}
+	for _, name := range sharedSecrets {
+		if _, own := current.Env[name]; !own {
+			bound[name] = true
+		}
+	}
+	return bound
+}
+
 // RestoreSnapshot restores snap's env literals, port, health, replicas,
 // strategy, resources and labels onto current. Secret references, domains,
 // volumes and host ports stay current: rolling them back can cut traffic or data.
-func RestoreSnapshot(current store.DesiredService, snap store.DeployAttemptSnapshot) store.DesiredService {
+// sharedSecrets comes from SharedSecretKeys.
+func RestoreSnapshot(current store.DesiredService, snap store.DeployAttemptSnapshot, sharedSecrets []string) store.DesiredService {
 	out := restoreProcesses(current, snap)
 	if !snapshotRecorded(snap) {
 		return out
 	}
 	inSnap := make(map[string]bool, len(snap.Env))
 	env := make(map[string]string, len(current.Env))
+	bound := boundKeys(current, sharedSecrets)
 	for _, k := range snap.Env {
 		inSnap[k.Key] = true
-		if k.Kind == store.DeployAttemptEnvKindLiteral {
+		// A key made secret since the snapshot must not come back in plain text.
+		if k.Kind == store.DeployAttemptEnvKindLiteral && !bound[k.Key] {
 			env[k.Key] = k.Value
 		}
 	}
@@ -84,8 +159,8 @@ func MarkRollback(next *store.DesiredService, target store.DeployAttempt) {
 }
 
 // RestoreAttempt is current restored to target's config and processes.
-func RestoreAttempt(current store.DesiredService, target store.DeployAttempt) store.DesiredService {
-	out := RestoreSnapshot(current, target.Snapshot)
+func RestoreAttempt(current store.DesiredService, target store.DeployAttempt, sharedSecrets []string) store.DesiredService {
+	out := RestoreSnapshot(current, target.Snapshot, sharedSecrets)
 	MarkRollback(&out, target)
 	if !target.Snapshot.ProcessesRecorded {
 		out.RollbackNote = legacyProcessesNote
@@ -117,8 +192,8 @@ func RollbackProcesses(current store.DesiredService, attempts []store.DeployAtte
 // RollbackDesired is current restored to target's config, plus the image
 // reference to deploy it with. A pinned local tag never exists in any
 // registry, so an always-pull policy is cleared when the pin is used.
-func RollbackDesired(current store.DesiredService, target store.DeployAttempt, pin *store.RollbackPin) (svc store.DesiredService, ref string, contentSafe bool) {
-	svc = RestoreAttempt(current, target)
+func RollbackDesired(current store.DesiredService, target store.DeployAttempt, pin *store.RollbackPin, sharedSecrets []string) (svc store.DesiredService, ref string, contentSafe bool) {
+	svc = RestoreAttempt(current, target, sharedSecrets)
 	ref, contentSafe = RollbackRef(target, pin)
 	if LocalOnlyRef(pin, ref) {
 		svc.PullPolicy = ""

@@ -116,6 +116,7 @@ func (s *bootState) openDocker() error {
 	// see RecoverInterruptedDeployAttempts' own doc comment.
 	recoverInterruptedDeploys(ctx, db, logger)
 	recoverInterruptedTemplateUpgrades(ctx, db, logger)
+	recoverInterruptedRestores(ctx, db, logger)
 	s.instanceID = instanceID
 	s.guard = guard
 	s.client = client

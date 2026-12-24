@@ -1,26 +1,26 @@
 {
   "agent-core": {
     "tools": 15,
-    "tokens": 2300,
+    "tokens": 2200,
     "allTools": 15,
-    "allTokens": 2300
+    "allTokens": 2200
   },
   "full": {
     "tools": 21,
     "tokens": 2800,
-    "allTools": 279,
-    "allTokens": 33400
+    "allTools": 281,
+    "allTokens": 33300
   },
   "read-only": {
     "tools": 15,
-    "tokens": 1800,
-    "allTools": 227,
-    "allTokens": 24400
+    "tokens": 1700,
+    "allTools": 228,
+    "allTokens": 24300
   },
   "standard": {
     "tools": 19,
     "tokens": 2500,
-    "allTools": 263,
-    "allTokens": 31000
+    "allTools": 265,
+    "allTokens": 30900
   }
 }

@@ -49,7 +49,7 @@ func runCompose(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 
 func composeUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s compose deploy <app> -f compose.yaml [--profile-name P] [--node N]   deploy or update a stack (alias: up)
+  %[1]s compose deploy <app> -f compose.yaml [--env-file F] [--profile-name P] [--node N]   deploy or update a stack (alias: up)
   %[1]s compose preview -f compose.yaml                            validate and show what would deploy
   %[1]s compose status <app>                                       per-service status and the stack phase
   %[1]s compose revisions <app>                                    deploy history, newest first
@@ -102,12 +102,31 @@ func readComposeFile(file string) ([]byte, error) {
 	return os.ReadFile(file) //nolint:gosec // operator-supplied CLI flag, same as apps deploy-compose
 }
 
+const composeEnvFileHelp = "KEY=VALUE file with values for the ${VAR} forms in the compose file; values are never printed"
+
+// readComposeVariables reads --env-file; the last line wins for a repeated key. No path means no variables.
+func readComposeVariables(path string) (map[string]string, error) {
+	if path == "" {
+		return nil, nil
+	}
+	data, err := os.ReadFile(path) //nolint:gosec // operator-supplied CLI flag, same as the compose file
+	if err != nil {
+		return nil, fmt.Errorf("read --env-file: %w", err)
+	}
+	vars := map[string]string{}
+	for _, e := range parseEnvFileBytes(data) {
+		vars[e.Key] = e.Value
+	}
+	return vars, nil
+}
+
 func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var file, node string
+	var file, node, envFile string
 	var profiles stringList
-	cmd, code, ok := parseComposeCmd(prog, "compose deploy", "compose deploy <app> -f compose.yaml [--profile-name P]... [--node NAME|KEY=VALUE]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	cmd, code, ok := parseComposeCmd(prog, "compose deploy", "compose deploy <app> -f compose.yaml [--env-file FILE] [--profile-name P]... [--node NAME|KEY=VALUE]", args, 1, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&file, "file", "", "compose file to deploy (- reads stdin)")
 		fs.StringVar(&file, "f", "", "shorthand for --file")
+		fs.StringVar(&envFile, "env-file", "", composeEnvFileHelp)
 		fs.Var(&profiles, "profile-name", "compose profile to enable (repeatable)")
 		fs.StringVar(&node, "node", "", "run services without x-levelrail-node on this node (name or id), or the least loaded node matching KEY=VALUE labels")
 	})
@@ -118,8 +137,13 @@ func runComposeDeploy(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, cmd.json, err)
 	}
-	res, err := cmd.client.DeployComposeStackOnNode(context.Background(), cmd.args[0], data, profiles, node)
+	variables, err := readComposeVariables(envFile)
 	if err != nil {
+		return reportError(stdout, stderr, cmd.json, err)
+	}
+	res, err := cmd.client.DeployComposeStackWithVariables(context.Background(), cmd.args[0], data, profiles, node, variables)
+	if err != nil {
+		printMissingVariables(stderr, prog+" compose deploy "+cmd.args[0]+" -f "+file, err)
 		return reportError(stdout, stderr, cmd.json, fmt.Errorf("deploy compose stack %q: %w", cmd.args[0], err))
 	}
 	return renderCompose(stdout, stderr, cmd, res, func() {

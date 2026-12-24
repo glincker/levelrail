@@ -14,6 +14,9 @@ const SkipReasonDatabaseStopped = "database is stopped, backups resume once it i
 // SkipReasonDatabaseAsleep is the same notice for a sleeping database.
 const SkipReasonDatabaseAsleep = "database is asleep, backups resume once it wakes"
 
+// SkipReasonServiceStopped is the notice for a compose database service that is stopped or asleep.
+const SkipReasonServiceStopped = "service is stopped, backups resume once it is running"
+
 type databaseSleepReader interface {
 	GetDatabaseSleep(ctx context.Context, name string) (store.DatabaseSleep, error)
 }

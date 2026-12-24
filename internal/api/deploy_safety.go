@@ -275,7 +275,10 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 	if actor, ok := gitDeployActorFrom(ctx); ok {
 		req.RequestedByType, req.RequestedBy, req.RequestedByName = actor.Type, actor.ID, actor.Name
 	}
-	id, err := deploy.HoldDeploy(ctx, rt.deploySafety, name, image, store.DeployAttemptSourceWebhook, req, status)
+	var id string
+	if req, err = rt.sealHeldBuildArgs(name, req); err == nil {
+		id, err = deploy.HoldDeploy(ctx, rt.deploySafety, name, image, store.DeployAttemptSourceWebhook, req, status)
+	}
 	if err != nil {
 		rt.logger.Error("api: hold frozen deploy failed", slog.String("error", err.Error()), slog.String("name", name))
 		return true, freezeCheckFailedPrefix + " the frozen deploy could not be held\n"
@@ -317,6 +320,9 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 	}
 	if req.Branch != "" {
 		gs.Branch = req.Branch
+	}
+	if req, err = rt.openHeldBuildArgs(name, req); err != nil {
+		return err
 	}
 	ctx = replayContext(ctx, req)
 	var order *store.DeployOrder
@@ -427,6 +433,10 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 		},
 		deploy.HeldKindPush: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			return rt.replayGitPush(ctx, a.ServiceName, req)
+		},
+		// Older versions parked a queued build as held after a restart. It may have deployed already, so it is never rerun.
+		deploy.HeldKindBuild: func(context.Context, store.DeployAttempt, deploy.HeldRequest) error {
+			return errors.New(store.DeployErrorInterrupted)
 		},
 		deploy.HeldKindCompose: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			return rt.replayHeldCompose(ctx, a.ServiceName, a.ID, req)

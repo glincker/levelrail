@@ -15,7 +15,7 @@ type controlPlaneBackupsOutput struct {
 func registerControlPlaneBackupTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_control_plane_backups",
-		Description: "List snapshots of the control plane's own database: name, size, creation time, sha256. Read-only; not app database backups.",
+		Description: "List snapshots of the control plane's own database, not app databases.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, controlPlaneBackupsOutput, error) {
 		backups, err := client.ListControlPlaneBackups(ctx)
 		if err != nil {
@@ -26,7 +26,7 @@ func registerControlPlaneBackupTools(server *mcp.Server, client *apiclient.Clien
 
 	addTool(server, &mcp.Tool{
 		Name:        "create_control_plane_backup",
-		Description: "Snapshot the control plane's own database now; returns name, size and sha256. Writes a backup file, changes no app or config.",
+		Description: "Snapshot the control plane's own database now. Changes no app or config.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.ControlPlaneBackup, error) {
 		backup, err := client.CreateControlPlaneBackup(ctx)
 		if err != nil {
@@ -37,7 +37,7 @@ func registerControlPlaneBackupTools(server *mcp.Server, client *apiclient.Clien
 
 	addTool(server, &mcp.Tool{
 		Name:        "verify_control_plane_backup",
-		Description: "Verify a control plane database snapshot by name: runs integrity checks and returns ok plus each result. Restores nothing.",
+		Description: "Verify a control plane database snapshot by name with integrity checks. Restores nothing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in controlPlaneBackupNameInput) (*mcp.CallToolResult, apiclient.ControlPlaneBackupVerification, error) {
 		res, err := client.VerifyControlPlaneBackup(ctx, in.Name)
 		if err != nil {
