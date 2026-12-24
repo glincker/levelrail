@@ -26,8 +26,10 @@ const (
 	KindCacheHit      = "low_cache_hit"
 	KindSlowStatement = "slow_statement"
 	KindStatementsOff = "statements_not_enabled"
-	KindLongSession   = "long_session"
-	KindCheckFailed   = "check_failed"
+	// KindStatementsHidden reports slow statements whose text the login may not read.
+	KindStatementsHidden = "statements_hidden"
+	KindLongSession      = "long_session"
+	KindCheckFailed      = "check_failed"
 )
 
 // Finding is one observation. Suggestion is text for a human to review and try on a branch first.

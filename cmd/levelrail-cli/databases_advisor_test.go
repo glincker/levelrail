@@ -1,6 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -30,5 +34,28 @@ func TestAdvisorStatement(t *testing.T) {
 		if got := advisorStatement(apiclient.DatabaseAdvisorFinding{Kind: f.Kind, Suggestion: f.Suggestion}); got != tc.want {
 			t.Errorf("%s: statement = %q, want %q", tc.name, got, tc.want)
 		}
+	}
+}
+
+func TestDatabasesAdvisorRefreshFlag(t *testing.T) {
+	var uris []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/v1/databases/") {
+			uris = append(uris, r.RequestURI)
+		}
+		_, _ = w.Write([]byte(`{"engine":"postgres","findings":[]}`))
+	}))
+	defer srv.Close()
+	env := func(string) (string, bool) { return "", false }
+	for _, extra := range [][]string{nil, {"--refresh"}} {
+		args := append([]string{"main", "--api-url", srv.URL, "--token", "t"}, extra...)
+		var stdout, stderr bytes.Buffer
+		if code := runDatabasesAdvisor("levelrail-cli", args, &stdout, &stderr, env); code != 0 {
+			t.Fatalf("%v: exit %d, stderr %s", extra, code, stderr.String())
+		}
+	}
+	const path = "/api/v1/databases/main/advisor"
+	if len(uris) != 2 || uris[0] != path || uris[1] != path+"?refresh=1" {
+		t.Fatalf("requests = %v", uris)
 	}
 }

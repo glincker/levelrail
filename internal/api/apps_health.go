@@ -125,10 +125,6 @@ func (rt *Router) saveAppHealth(w http.ResponseWriter, r *http.Request, name str
 		return
 	}
 	// A changed probe on an app stuck failing its old one must retry now, not at the breaker's pace.
-	if n, ok := rt.reconcileNudger.(interface{ NudgeController(string) }); ok {
-		n.NudgeController(application.ControllerName(name))
-	} else {
-		rt.nudgeReconciler()
-	}
+	rt.nudgeController(application.ControllerName(name))
 	writeJSON(w, http.StatusOK, healthView(name, health))
 }

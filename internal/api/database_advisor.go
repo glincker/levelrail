@@ -69,6 +69,7 @@ type advisorResponse struct {
 
 // handleGetDatabaseAdvisor handles GET /api/v1/databases/{name}/advisor. It only reads statistics
 // through the explorer's read-only exec path; suggested fixes are text and never run.
+// ?refresh=1 skips the cached report and runs the checks again.
 func (rt *Router) handleGetDatabaseAdvisor(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	if desired, err := rt.databases.GetDesiredDatabase(r.Context(), name); err == nil && desired.Engine != store.EnginePostgres {
@@ -90,7 +91,11 @@ func (rt *Router) handleGetDatabaseAdvisor(w http.ResponseWriter, r *http.Reques
 		SlowStatementMs: cfg.SlowStatementMs, MaxFindings: cfg.MaxFindings, Timeout: cfg.Timeout,
 	}
 	label := desired.Name
-	v, _, hit, err := viewerOverviews.do(cfg.CacheTTL, label, rt.advisorCacheKey(r, label, target.ContainerID), func() (any, error) {
+	key := rt.advisorCacheKey(r, label, target.ContainerID)
+	if r.URL.Query().Get("refresh") == "1" {
+		viewerOverviews.refresh(label, key)
+	}
+	v, _, hit, err := viewerOverviews.do(cfg.CacheTTL, label, key, func() (any, error) {
 		release, free := acquireAdvisorSlot(label)
 		if !free {
 			writeError(w, http.StatusTooManyRequests, "an advisor run for this database is already in progress, try again shortly")

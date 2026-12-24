@@ -1113,7 +1113,7 @@ levelrail-cli databases export <name> [--out FILE|-] [--fresh | --latest] [--wai
 levelrail-cli databases import <name> --in FILE|- [--force] [--yes] [flags]
 levelrail-cli databases clone <source> <new-name> [--backup ID] [flags]
 levelrail-cli databases slow-queries <name> [flags]
-levelrail-cli databases advisor <name> [--severity info|warn|critical] [--sql] [flags]
+levelrail-cli databases advisor <name> [--severity info|warn|critical] [--sql] [--refresh] [flags]
 levelrail-cli databases schema <name> [--columns] [flags]
 levelrail-cli databases query <name> --sql "select ..." [--explain] [--write --confirm <name>] [flags]
 levelrail-cli databases engine-stats <name> [flags]

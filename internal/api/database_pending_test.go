@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -69,6 +70,28 @@ func TestCreateDatabase_RejectsBadExistingVolumeChoice(t *testing.T) {
 	rec := doDB(t, rt, cookie, http.MethodPost, "/api/v1/databases", `{"name":"main","engine":"redis","version":"7","existing_volume":"maybe"}`)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", rec.Code)
+	}
+}
+
+type controllerNudger struct{ names []string }
+
+func (n *controllerNudger) Nudge()                      {}
+func (n *controllerNudger) NudgeController(name string) { n.names = append(n.names, name) }
+
+// A plain retry changes no saved setting, so it must drop the failure backoff itself.
+func TestRetryDatabaseProvision_ResetsBackoff(t *testing.T) {
+	t.Parallel()
+	nudger := &controllerNudger{}
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithReconcileNudger(nudger))
+	cookie := loginTestSession(t, rt, db)
+	mustCreateDatabase(t, rt, cookie, `{"name":"main","engine":"redis","version":"7"}`)
+	dbprovision.NewRecorder(db).Open(context.Background(), "main").Fail(dbprovision.StepCreateVolume, errors.New("pull failed"))
+	if rec := doDB(t, rt, cookie, http.MethodPost, "/api/v1/databases/main/provision/retry", `{}`); rec.Code != http.StatusAccepted {
+		t.Fatalf("retry = %d body=%s", rec.Code, rec.Body.String())
+	}
+	if len(nudger.names) != 1 || nudger.names[0] != "database/main" {
+		t.Fatalf("controllers nudged = %v, want database/main", nudger.names)
 	}
 }
 

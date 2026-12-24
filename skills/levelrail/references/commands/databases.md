@@ -64,7 +64,7 @@ Usage:
   levelrail-cli databases engine-stats <name> [flags]  live counts for a search engine or Memcached database
   levelrail-cli databases diff <database> <other> [--sql] [--exit-code] [flags]  compare two PostgreSQL schemas and print the SQL that makes the first match the second (never run)
   levelrail-cli databases lint [--dialect mysql] [--fail-on warn|critical] <file.sql ...|->  check migration SQL locally for data loss and locking
-  levelrail-cli databases advisor <name> [--severity warn] [--sql] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
+  levelrail-cli databases advisor <name> [--severity warn] [--sql] [--refresh] [flags]  read-only Postgres performance findings and suggested fixes, --sql prints only the SQL (needs query access)
   levelrail-cli databases explorer capabilities <name> [flags]  which explorer features the engine supports and the viewer limits
   levelrail-cli databases dynamo tables|query|scan <name> ...  read-only DynamoDB local tables and items
   levelrail-cli databases mongo collections|find <name> ...  read-only MongoDB collections and documents

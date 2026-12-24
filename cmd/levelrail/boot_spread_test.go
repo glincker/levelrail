@@ -13,6 +13,7 @@ import (
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -329,5 +330,95 @@ func TestServiceRevisionChangesOnRetryAndRestart(t *testing.T) {
 	}
 	if rev() == retried {
 		t.Fatal("a restart kept the revision")
+	}
+}
+
+// An edit, a stop or a move must give a database a new revision; what a pass records must not,
+// or the breaker would never open.
+func TestDatabaseRevisionFollowsDesiredStateOnly(t *testing.T) {
+	deps := offlineHomeDeps(t)
+	ctx := context.Background()
+	d := store.DesiredDatabase{Name: "main", Engine: store.EngineRedis, Version: "7"}
+	rev := func() string {
+		t.Helper()
+		dbs, err := deps.db.ListDesiredDatabases(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, ok := withDatabaseRevisions(databaseControllersFor(ctx, deps, dbs), dbs)[0].(interface{ Revision() string })
+		if !ok {
+			t.Fatal("database controller carries no revision")
+		}
+		return r.Revision()
+	}
+	if err := deps.db.SaveDesiredDatabase(ctx, d); err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct {
+		name  string
+		write func() error
+		moves bool
+	}{
+		{"nothing", func() error { return nil }, false},
+		{"volume resolved by a pass", func() error { return deps.db.SetDatabaseVolumeResolved(ctx, "main") }, false},
+		{"same settings saved again", func() error { return deps.db.SaveDesiredDatabase(ctx, d) }, true},
+		{"stop", func() error { return deps.db.UpdateDatabaseSuspended(ctx, "main", true) }, true},
+		{"move", func() error { return deps.db.UpdateDatabaseNode(ctx, "main", "n2") }, true},
+	} {
+		before := rev()
+		time.Sleep(2 * time.Millisecond) // updated_at has millisecond resolution
+		if err := step.write(); err != nil {
+			t.Fatalf("%s: %v", step.name, err)
+		}
+		if moved := rev() != before; moved != step.moves {
+			t.Errorf("%s: revision moved = %t, want %t", step.name, moved, step.moves)
+		}
+	}
+}
+
+type namedController struct {
+	failingSub
+	name string
+}
+
+func (n namedController) Name() string { return n.name }
+
+// The endpoint a crash looping engine keeps rewriting and gateway activity must not close the breaker.
+func TestModelRevisionFollowsDesiredStateOnly(t *testing.T) {
+	db := spreadBootDeps(t).db
+	ctx := context.Background()
+	rev := func() string {
+		t.Helper()
+		list, err := db.ListModels(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, ok := withModelRevisions([]reconcile.Controller{namedController{name: models.ControllerName("m")}}, list)[0].(interface{ Revision() string })
+		if !ok {
+			t.Fatal("model controller carries no revision")
+		}
+		return r.Revision()
+	}
+	if err := db.SaveModel(ctx, store.Model{Name: "m", Engine: "ollama", ModelRef: "llama3"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct {
+		name  string
+		write func() error
+		moves bool
+	}{
+		{"endpoint seen by a pass", func() error { return db.SetModelEndpoint(ctx, "m", "127.0.0.1:4000") }, false},
+		{"gateway request", func() error { return db.TouchModel(ctx, "m", time.Now()) }, false},
+		{"restart", func() error { return db.RestartModel(ctx, "m") }, true},
+		{"residency edit", func() error { return db.SetModelResidency(ctx, "m", store.ResidencyOnDemand, 60, time.Now()) }, true},
+		{"delete", func() error { return db.MarkModelDeleting(ctx, "m") }, true},
+	} {
+		before := rev()
+		if err := step.write(); err != nil {
+			t.Fatalf("%s: %v", step.name, err)
+		}
+		if moved := rev() != before; moved != step.moves {
+			t.Errorf("%s: revision moved = %t, want %t", step.name, moved, step.moves)
+		}
 	}
 }

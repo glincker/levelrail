@@ -99,6 +99,7 @@ levelrail-cli databases query main --sql "update users set plan = 'free' where i
 levelrail-cli databases engine-stats search-main
 levelrail-cli databases advisor main --severity warn
 levelrail-cli databases advisor main --sql    # print only the suggested SQL, nothing is run
+levelrail-cli databases advisor main --refresh    # skip the cached result and check again
 levelrail-cli databases diff production staging
 levelrail-cli databases diff production staging --sql > migration.sql
 levelrail-cli databases diff production staging --exit-code
@@ -115,7 +116,9 @@ read in full, so a pipeline can stop before a promotion.
 History and saved queries are yours alone. Tables show each statement as one
 truncated line (`--width`, default 80); `--json` prints them in full. `clear`
 and `delete` send nothing without `--yes`. A saved statement may be at most
-64 KiB. `engine-stats` works for search engines and Memcached only. `advisor` is Postgres only and needs query access, because its findings can include statement text from other sessions.
+64 KiB. `engine-stats` works for search engines and Memcached only. `advisor` is Postgres only and needs query access, because its findings can include statement text from other sessions. Results are cached for a short time: use `--refresh`, or `?refresh=1` on `GET /api/v1/databases/{name}/advisor`, right after a schema change.
+
+The slow statements check reads `pg_stat_statements` with a login that is not a superuser, and Postgres hides the text of statements other logins ran. For an external database, run `GRANT pg_read_all_stats TO <registered login>;` to show them. On a managed database the read-only role gets no extra grants, so the advisor reports how many are hidden, and you read them with the database's own login.
 
 `db` works as a short alias for `databases`.
 

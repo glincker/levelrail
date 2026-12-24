@@ -61,7 +61,7 @@ type CacheRow struct {
 	StatsReset string `json:"stats_reset"`
 }
 
-// StatementRow is one pg_stat_statements row.
+// StatementRow is one pg_stat_statements row. QueryID is empty when the login may not see the statement.
 type StatementRow struct {
 	QueryID string  `json:"queryid"`
 	Calls   int64   `json:"calls"`
@@ -75,6 +75,8 @@ type StatementRow struct {
 type StatementsState struct {
 	Installed bool `json:"installed"`
 	Preloaded bool `json:"preloaded"`
+	// PreloadKnown is false when the login may not read shared_preload_libraries.
+	PreloadKnown bool `json:"preload_known"`
 }
 
 // SessionRow is one long or idle in transaction backend.
@@ -291,10 +293,14 @@ func BuildCacheHit(row CacheRow, th Thresholds) []Finding {
 // BuildStatements turns pg_stat_statements rows into findings, or explains how to enable the extension.
 func BuildStatements(state StatementsState, rows []StatementRow, th Thresholds) []Finding {
 	if !state.Installed || !state.Preloaded {
+		var preloaded any = state.Preloaded
+		if !state.PreloadKnown {
+			preloaded = "unknown"
+		}
 		return []Finding{{
 			ID: "statements_not_enabled", Kind: KindStatementsOff, Severity: SeverityInfo,
 			Title:    "pg_stat_statements not enabled",
-			Evidence: map[string]any{"extension_created": state.Installed, "preloaded": state.Preloaded},
+			Evidence: map[string]any{"extension_created": state.Installed, "preloaded": preloaded},
 			Suggestion: "1. Add pg_stat_statements to shared_preload_libraries (this needs a database restart). " +
 				"2. Restart the database. 3. Run CREATE EXTENSION IF NOT EXISTS pg_stat_statements; in this database. " +
 				"The advisor then lists the slowest statements." + branchNote,
@@ -302,8 +308,14 @@ func BuildStatements(state StatementsState, rows []StatementRow, th Thresholds) 
 		}}
 	}
 	var out []Finding
+	hidden, slowest := 0, 0.0
 	for _, r := range rows {
 		if r.MeanMs < float64(th.SlowStatementMs) {
+			continue
+		}
+		if r.QueryID == "" {
+			hidden++
+			slowest = max(slowest, r.MeanMs)
 			continue
 		}
 		sev := SeverityInfo
@@ -318,6 +330,17 @@ func BuildStatements(state StatementsState, rows []StatementRow, th Thresholds) 
 				"rows": r.Rows, "statement": CleanText(r.Query)},
 			Suggestion: "Run EXPLAIN (ANALYZE, BUFFERS) on this statement with realistic parameters and look for sequential scans and row estimate misses." + branchNote,
 			Docs:       docsBase + "using-explain.html",
+		})
+	}
+	if hidden > 0 {
+		out = append(out, Finding{
+			ID: "statements_hidden", Kind: KindStatementsHidden, Severity: SeverityInfo,
+			Title:    "Slow statements of other logins are hidden",
+			Evidence: map[string]any{"hidden_statements": hidden, "slowest_mean_ms": round1(slowest)},
+			Suggestion: "Postgres hides statements that other logins ran from the read-only login this check uses. " +
+				"External database: GRANT pg_read_all_stats TO <registered login>; " +
+				"Managed database: read pg_stat_statements with the database's own login.",
+			Docs: docsBase + "pgstatstatements.html",
 		})
 	}
 	return out

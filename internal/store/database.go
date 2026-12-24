@@ -75,6 +75,8 @@ type DesiredDatabase struct {
 	// Set once on insert and never changed by SaveDesiredDatabase.
 	InstanceID string
 	CreatedAt  string
+	// UpdatedAt moves on every save of the desired state, never on what a reconcile pass observes.
+	UpdatedAt string
 	// WALRoot keys this incarnation's shipped WAL; empty for databases created before it, which keep the name.
 	WALRoot string
 	// NodeID: see DesiredService.NodeID's own doc comment, identical
@@ -876,7 +878,7 @@ func (db *DB) ListScheduledDatabases(ctx context.Context) ([]DesiredDatabase, er
 // ListDesiredDatabasesByNode, ListDesiredDatabasesByProject,
 // ListScheduledDatabases), the database-kind counterpart to
 // desiredServiceColumns in service.go.
-const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
+const desiredDatabaseColumns = "name, engine, version, instance_id, created_at, updated_at, wal_root, node_id, project_id, backup_target_id, backup_schedule, backup_retain, backup_retain_days, publicly_accessible, public_port, public_bind_address, resources, suspended, pitr_enabled, pitr_enabled_at, existing_volume, volume_resolved, pooler_enabled, pooler_pool_size, pooler_max_client_conn, base_backup_schedule, base_backup_target_id, backup_paused, engine_params, backup_skipped_at, backup_skip_reason, has_writer_fence, oplog_target_id, oplog_enabled_at, oplog_retention_days"
 
 // scanDesiredDatabase reads the column shape desiredDatabaseColumns
 // selects, via either row.Scan or rows.Scan (same signature), so the
@@ -895,7 +897,7 @@ func scanDesiredDatabase(scan func(dest ...any) error) (*DesiredDatabase, error)
 		pitrEnabled               bool
 		engineParamsJSON          string
 	)
-	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
+	if err := scan(&d.Name, &d.Engine, &d.Version, &d.InstanceID, &d.CreatedAt, &d.UpdatedAt, &d.WALRoot, &d.NodeID, &projectID, &backupTargetID, &d.BackupSchedule, &d.BackupRetain, &d.BackupRetainDays, &publiclyAccessible, &publicPort, &publicBindAddress, &resourcesJSON, &suspended, &pitrEnabled, &d.PITREnabledAt, &d.ExistingVolume, &d.VolumeResolved, &d.PoolerEnabled, &d.PoolerPoolSize, &d.PoolerMaxClientConn, &d.BaseBackupSchedule, &d.BaseBackupTargetID, &d.BackupPaused, &engineParamsJSON, &d.BackupSkippedAt, &d.BackupSkipReason, &d.HasWriterFence, &d.OplogTargetID, &d.OplogEnabledAt, &d.OplogRetentionDays); err != nil {
 		return nil, err
 	}
 	d.Suspended = suspended

@@ -23,7 +23,11 @@ type DatabaseAdvisor struct {
 	Cached    bool                     `json:"cached,omitempty"`
 }
 
-// GetDatabaseAdvisor calls GET /api/v1/databases/{name}/advisor.
-func (c *Client) GetDatabaseAdvisor(ctx context.Context, name string) (DatabaseAdvisor, error) {
-	return getJSON[DatabaseAdvisor](ctx, c, "/api/v1/databases/"+PathEscape(name)+"/advisor")
+// GetDatabaseAdvisor calls GET /api/v1/databases/{name}/advisor. refresh skips the server's cached report.
+func (c *Client) GetDatabaseAdvisor(ctx context.Context, name string, refresh bool) (DatabaseAdvisor, error) {
+	path := "/api/v1/databases/" + PathEscape(name) + "/advisor"
+	if refresh {
+		path += "?refresh=1"
+	}
+	return getJSON[DatabaseAdvisor](ctx, c, path)
 }

@@ -14,10 +14,11 @@ var advisorSeverityRank = map[string]int{"info": 1, "warn": 2, "critical": 3}
 
 func runDatabasesAdvisor(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var severity string
-	var sqlOnly bool
-	c, code, ok := parseDBAccess(prog, "databases advisor", "databases advisor <name> [--severity info|warn|critical] [--sql] [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var sqlOnly, refresh bool
+	c, code, ok := parseDBAccess(prog, "databases advisor", "databases advisor <name> [--severity info|warn|critical] [--sql] [--refresh] [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&severity, "severity", "", "show only findings at this severity or above: info, warn or critical")
 		fs.BoolVar(&sqlOnly, "sql", false, "print only the suggested SQL statements, one per line; nothing is run")
+		fs.BoolVar(&refresh, "refresh", false, "run the checks again instead of showing a recent cached result")
 	})
 	if !ok {
 		return code
@@ -29,7 +30,7 @@ func runDatabasesAdvisor(prog string, args []string, stdout, stderr io.Writer, l
 			return c.fail(newValidationError("--severity must be info, warn or critical"))
 		}
 	}
-	rep, err := c.client.GetDatabaseAdvisor(context.Background(), c.rest[0])
+	rep, err := c.client.GetDatabaseAdvisor(context.Background(), c.rest[0], refresh)
 	if err != nil {
 		return c.fail(fmt.Errorf("performance advisor for database %q: %w", c.rest[0], err))
 	}

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"time"
+
+	"github.com/glincker/levelrail/internal/models"
 )
 
 type setModelResidencyRequest struct {
@@ -65,7 +67,7 @@ func (rt *Router) handleWakeModel(w http.ResponseWriter, r *http.Request) {
 		rt.writeModelError(w, "wake model", err)
 		return
 	}
-	rt.nudgeReconciler()
+	rt.nudgeController(models.ControllerName(r.PathValue("name")))
 	w.WriteHeader(http.StatusNoContent)
 }
 

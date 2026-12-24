@@ -58,9 +58,11 @@ ORDER BY seq_tup_read DESC, n_dead_tup DESC LIMIT ` + itoa(int64(th.MaxFindings)
 const cacheSQL = `SELECT COALESCE(json_agg(t), '[]'::json) FROM (
 SELECT blks_hit, blks_read, stats_reset::text AS stats_reset FROM pg_stat_database WHERE datname = current_database()) t`
 
+// The settings view leaves out a setting the login may not read, while current_setting fails with permission denied.
 const statementsStateSQL = `SELECT json_build_object(
   'installed', EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements'),
-  'preloaded', EXISTS (SELECT 1 FROM regexp_split_to_table(current_setting('shared_preload_libraries'), '\s*,\s*') AS l WHERE trim(both '"' from l) = 'pg_stat_statements'))`
+  'preload_known', EXISTS (SELECT 1 FROM pg_settings WHERE name = 'shared_preload_libraries'),
+  'preloaded', EXISTS (SELECT 1 FROM pg_settings s, regexp_split_to_table(s.setting, '\s*,\s*') AS l WHERE s.name = 'shared_preload_libraries' AND trim(both '"' from l) = 'pg_stat_statements'))`
 
 func statementsSQL(th Thresholds) string {
 	return `SELECT COALESCE(json_agg(t), '[]'::json) FROM (
@@ -68,7 +70,7 @@ SELECT queryid::text AS queryid, calls, mean_exec_time, total_exec_time, rows, l
 FROM pg_stat_statements
 WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
   AND mean_exec_time >= ` + itoa(int64(th.SlowStatementMs)) + ` AND query NOT LIKE '%pg_stat_statements%' AND query NOT LIKE 'DECLARE lr_cursor%'
-ORDER BY total_exec_time DESC LIMIT ` + itoa(int64(th.MaxFindings)) + `) t`
+ORDER BY (queryid IS NULL), total_exec_time DESC LIMIT ` + itoa(int64(th.MaxFindings)) + `) t`
 }
 
 func sessionsSQL(th Thresholds) string {
@@ -155,15 +157,25 @@ func statementFindings(ctx context.Context, t dbviewer.Target, th Thresholds, fa
 		fail("slow statements", err)
 		return nil
 	}
-	if !st.Installed || !st.Preloaded {
+	if !st.Installed || (st.PreloadKnown && !st.Preloaded) {
 		return BuildStatements(st, nil, th)
 	}
 	var rows []StatementRow
 	if err := queryRows(ctx, t, statementsSQL(th), &rows); err != nil {
-		fail("slow statements", err)
-		return nil
+		if !notPreloaded(err) {
+			fail("slow statements", err)
+			return nil
+		}
+		return BuildStatements(StatementsState{Installed: true, PreloadKnown: true}, nil, th)
 	}
+	st.Preloaded = true
 	return BuildStatements(st, rows, th)
+}
+
+// notPreloaded matches the error the extension's view gives when its library was not loaded at startup.
+func notPreloaded(err error) bool {
+	var qe *dbviewer.QueryError
+	return errors.As(err, &qe) && strings.Contains(qe.Message, "shared_preload_libraries")
 }
 
 func firstCell(res dbviewer.Result) (string, bool) {

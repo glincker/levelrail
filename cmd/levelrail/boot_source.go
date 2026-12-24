@@ -198,9 +198,9 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 
 		controllers := make([]reconcile.Controller, 0, len(services)+len(databases)+len(nodes)+2)
 		controllers = append(controllers, withServiceRevisions(appControllersFor(ctx, deps, services), services)...)
-		controllers = append(controllers, databaseControllersFor(ctx, deps, databases)...)
+		controllers = append(controllers, withDatabaseRevisions(databaseControllersFor(ctx, deps, databases), databases)...)
 		controllers = append(controllers, databaseCopyControllersFor(ctx, deps, databases)...)
-		controllers = append(controllers, modelControllersFor(deps, modelRows)...)
+		controllers = append(controllers, withModelRevisions(modelControllersFor(deps, modelRows), modelRows)...)
 		for _, n := range nodes {
 			controllers = append(controllers, nodehealth.New(n.ID, deps.db, deps.heartbeatTimeout, nodehealth.WithPendingExpiry(nodePendingExpireAfter()), nodehealth.WithSlowness(nodeSlowness(deps.agentRegistry))))
 		}
@@ -669,6 +669,35 @@ func withServiceRevisions(controllers []reconcile.Controller, services []store.D
 	for _, svc := range services {
 		revs[application.ControllerName(svc.Name)] = fmt.Sprintf("%s/%d/%s/%t/%s", svc.Incarnation, svc.Rev, svc.RestartNonce, svc.Suspended, svc.NodeID)
 	}
+	return withRevisions(controllers, revs)
+}
+
+// databaseRevision moves on every saved change. A promotion moves only the node.
+func databaseRevision(d store.DesiredDatabase) string {
+	return fmt.Sprintf("%s/%s/%s", d.InstanceID, d.UpdatedAt, d.NodeID)
+}
+
+// withDatabaseRevisions is withServiceRevisions for databases.
+func withDatabaseRevisions(controllers []reconcile.Controller, databases []store.DesiredDatabase) []reconcile.Controller {
+	revs := make(map[string]string, len(databases))
+	for _, d := range databases {
+		revs[database.ControllerName(d.Name)] = databaseRevision(d)
+	}
+	return withRevisions(controllers, revs)
+}
+
+// withModelRevisions is withServiceRevisions for models. UpdatedAt and LastActiveAt stay out:
+// a crash looping engine and gateway traffic move them, which would keep the breaker from opening.
+func withModelRevisions(controllers []reconcile.Controller, list []store.Model) []reconcile.Controller {
+	revs := make(map[string]string, len(list))
+	for _, m := range list {
+		revs[models.ControllerName(m.Name)] = fmt.Sprintf("%d/%d/%t/%t/%s/%d/%q/%s", m.CreatedAt.UnixNano(), m.RestartNonce, m.Deleting,
+			m.HFTokenSet, m.Residency, m.IdleTTLSeconds, m.SwapGroup, m.NodeID)
+	}
+	return withRevisions(controllers, revs)
+}
+
+func withRevisions(controllers []reconcile.Controller, revs map[string]string) []reconcile.Controller {
 	for i, c := range controllers {
 		if rev, ok := revs[c.Name()]; ok {
 			controllers[i] = reconcile.WithRevision(c, rev)

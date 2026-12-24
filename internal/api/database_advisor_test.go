@@ -60,6 +60,15 @@ func TestDatabaseAdvisor_PartialResultAndCache(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"cached":true`) || fake.calls != calls {
 		t.Errorf("second call was not served from the cache: calls %d -> %d, body = %s", calls, fake.calls, rec.Body.String())
 	}
+	rec = viewerDo(t, rt, cookie, http.MethodGet, "/api/v1/databases/main/advisor?refresh=1", "")
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), `"cached":true`) || fake.calls == calls {
+		t.Errorf("refresh was served from the cache: calls %d -> %d, body = %s", calls, fake.calls, rec.Body.String())
+	}
+	calls = fake.calls
+	rec = viewerDo(t, rt, cookie, http.MethodGet, "/api/v1/databases/main/advisor", "")
+	if !strings.Contains(rec.Body.String(), `"cached":true`) || fake.calls != calls {
+		t.Errorf("the refreshed report was not cached: calls %d -> %d", calls, fake.calls)
+	}
 }
 
 // The advisor returns other sessions' statement text, so db:read alone is not enough.
