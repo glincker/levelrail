@@ -1163,7 +1163,7 @@ levelrail-cli databases params apply <name> --yes [flags]
 - `schema` lists a SQL database's tables with row estimates and sizes; `query` runs one statement through the control plane, read-only by default. See [Database viewer](/database-viewer). `db` is a short alias for `databases`.
 - `set-resources` applies memory and CPU limits to an already created database, replacing whatever was set before (a full replace, not a patch).
 - `public-access set` exposes a database on a host port; `--bind-address` is `private` (the default), `public`, or a literal IP.
-- `set-version` is a minor or patch image change on the same data. `major-upgrade` is a guarded Postgres major upgrade with a rollback snapshot; `major-upgrades` lists the attempts, `major-upgrade-rollback` restores the pre upgrade data, and `major-upgrade-discard` deletes a rollback snapshot to free disk.
+- `set-version` is a minor or patch image change on the same data. `major-upgrade` is a guarded Postgres, MySQL or MariaDB major upgrade with a rollback snapshot; `major-upgrades` lists the attempts, `major-upgrade-rollback` restores the pre upgrade data, and `major-upgrade-discard` deletes a rollback snapshot to free disk.
 
 - `params` edits engine tuning parameters (Postgres, MySQL, MariaDB, Redis, Valkey, MongoDB) from a fixed allowlist with typed values. `set`, `unset` and `rollback` only stage a change; `apply --yes` (needs write:sensitive) or the next `databases start` restarts the database with it. See [Managing databases](/managing-databases#engine-parameters).
 

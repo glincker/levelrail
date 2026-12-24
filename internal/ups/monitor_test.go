@@ -31,6 +31,7 @@ type fakeWorld struct {
 	suspended map[startorder.Ref]bool
 	rows      map[startorder.Ref]store.UPSStopped
 	calls     []string
+	upgrading startorder.Ref
 }
 
 var (
@@ -70,6 +71,9 @@ func (f *fakeWorld) DeleteUPSStopped(_ context.Context, ref startorder.Ref) erro
 }
 
 func (f *fakeWorld) SetSuspended(_ context.Context, ref startorder.Ref, on bool) error {
+	if !on && ref == f.upgrading {
+		return store.ErrDatabaseUpgradeActive
+	}
 	f.suspended[ref] = on
 	verb := "start "
 	if on {
@@ -157,4 +161,16 @@ func port(t *testing.T, addr string) int {
 		t.Fatal(err)
 	}
 	return n
+}
+
+func TestRestoreLeavesAnUpgradingDatabaseAndContinues(t *testing.T) {
+	world := &fakeWorld{upgrading: db, suspended: map[startorder.Ref]bool{db: true, web: true}, rows: map[startorder.Ref]store.UPSStopped{
+		db: {Ref: db, Stage: 1, State: store.UPSStoppedByUs}, web: {Ref: web, State: store.UPSStoppedByUs},
+	}}
+	if err := (&Stopper{Store: world, Workloads: world}).RestoreNow(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !world.suspended[db] || world.suspended[web] || len(world.rows) != 0 {
+		t.Errorf("suspended %v rows %v, want db left to its upgrade and web started", world.suspended, world.rows)
+	}
 }

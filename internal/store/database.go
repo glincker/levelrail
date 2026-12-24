@@ -415,6 +415,32 @@ func (db *DB) UpdateDatabaseSuspended(ctx context.Context, name string, suspende
 	return nil
 }
 
+// StartDatabaseUnlessUpgrading clears Suspended for everyone but the upgrade runner. The upgrade
+// check is part of the update, so an attempt that opens meanwhile cannot be missed.
+func (db *DB) StartDatabaseUnlessUpgrading(ctx context.Context, name string) error {
+	res, err := db.ExecContext(ctx, `
+		UPDATE desired_databases SET suspended = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		WHERE name = ? AND NOT `+majorUpgradeRunning, name, name)
+	if err != nil {
+		return fmt.Errorf("store: start database %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: start database %q: rows affected: %w", name, err)
+	}
+	if n > 0 {
+		return nil
+	}
+	var exists bool
+	if err := db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM desired_databases WHERE name = ?)`, name).Scan(&exists); err != nil {
+		return fmt.Errorf("store: start database %q: %w", name, err)
+	}
+	if !exists {
+		return ErrDatabaseNotFound
+	}
+	return ErrDatabaseUpgradeActive
+}
+
 // SetDatabasePITR turns point-in-time restore on or off for name.
 // enabledAt is the caller-supplied "now" (UTC, RFC3339) to record as
 // PITREnabledAt when enabled is true; ignored (and the stored value left
@@ -504,7 +530,8 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE parent_name = ? AND `+branchLiveFilter+`)
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE database_name = ? AND protected = 1)
 		  AND NOT EXISTS (SELECT 1 FROM db_upgrade_runs WHERE database_name = ? AND state NOT IN (?, ?, ?))
-	`, name, name, name, name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed)
+		  AND NOT `+majorUpgradeRunning+`
+	`, name, name, name, name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed, name)
 	if err != nil {
 		return fmt.Errorf("store: delete desired database %q: %w", name, err)
 	}

@@ -145,9 +145,9 @@ A failed run reverts in this order, skipping steps that do not apply: the old im
 
 The timing knobs (`APP_DB_UPGRADE_INTERVAL`, `APP_DB_UPGRADE_HEALTH_TIMEOUT`, `APP_DB_EOL_WARN`) are listed in [Database upgrades](/database-upgrades#environment).
 
-### Major upgrades (Postgres)
+### Major upgrades (Postgres, MySQL, MariaDB)
 
-Major versions are never automatic. Postgres has a guarded dump-and-restore path:
+Major versions are never automatic. Postgres, MySQL and MariaDB have a guarded dump-and-restore path. For MySQL and MariaDB a major version is a release series, such as 8.0 to 8.4 or 10.11 to 11.4, and [more checks apply](/database-settings#mysql-and-mariadb-major-version-upgrade):
 
 ```bash
 levelrail-cli databases major-upgrade orders-db --version 17
@@ -198,7 +198,7 @@ The scheduler runs at boot and then every `APP_DATABASE_PASSWORD_ROTATION_INTERV
 
 - A CLI command that shows one provisioning attempt on its own. Today use `databases create --wait`, or `GET /api/v1/databases/{name}/provision` in the API.
 - A CLI command to discard a pending provisioning attempt. The API has `POST /api/v1/databases/{name}/provision/discard`, and the CLI has no matching subcommand.
-- Guarded major upgrades for engines other than Postgres.
+- Guarded major upgrades for engines other than Postgres, MySQL and MariaDB, and a dashboard button for MySQL and MariaDB.
 - Owner password rotation for engines beyond the four listed above.
 
 ## DocumentDB

@@ -87,6 +87,9 @@ type DatabaseStore interface {
 	// update reasoning as UpdateDatabaseNode/UpdateDatabaseProject, see
 	// store.DB.UpdateDatabaseSuspended's own doc comment.
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
+	// StartDatabaseUnlessUpgrading is the only way this package starts a database: it returns
+	// store.ErrDatabaseUpgradeActive while a major upgrade owns the data volume.
+	StartDatabaseUnlessUpgrading(ctx context.Context, name string) error
 	// UpdateDatabaseProject is AppStore.UpdateServiceProject's
 	// counterpart (projects.go).
 	UpdateDatabaseProject(ctx context.Context, name, projectID string) error

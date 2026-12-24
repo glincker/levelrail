@@ -524,6 +524,10 @@ func (rt *Router) handleTriggerPITRRestore(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusConflict, "point-in-time restore is only supported for databases on the control plane's own node, nothing was changed")
 		return
 	}
+	// Restoring in place rewrites the volume and starts the database, both owned by an open upgrade.
+	if rt.refuseWhileUpgrading(w, r, name) {
+		return
+	}
 
 	containerName := databaseContainerName(name)
 	if err := rt.pitrRestoreRunner.ValidateTarget(r.Context(), name, containerName, target); err != nil {

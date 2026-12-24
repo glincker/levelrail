@@ -119,10 +119,11 @@ levelrail-cli databases set-version <name> 16.4
 
 | Engine | What is accepted |
 | --- | --- |
-| Postgres, MySQL, MariaDB, MongoDB, ClickHouse | Only minor and patch changes. A major change would corrupt the data directory and is refused with a `409`. |
+| Postgres, MongoDB, ClickHouse | Only minor and patch changes. A major change would corrupt the data directory and is refused with a `409`. |
+| MySQL, MariaDB | Only patch changes inside one release series, such as `8.4.5` to `8.4.6`. Another series is refused with a `409`. |
 | Redis, Valkey, KeyDB, Dragonfly | A newer major is allowed, but never going back. |
 
-For a Postgres major upgrade, use the guarded flow below. For the other engines, back up, then restore into a new database on the new version with `backups restore-as-new`. To see which patch and minor releases are available, which fix CVEs, and to apply them automatically in a maintenance window with a backup first and an automatic revert, see [Database upgrades](/database-upgrades).
+For a Postgres, MySQL or MariaDB major upgrade, use the guarded flows below. For the other engines, back up, then restore into a new database on the new version with `backups restore-as-new`. To see which patch and minor releases are available, which fix CVEs, and to apply them automatically in a maintenance window with a backup first and an automatic revert, see [Database upgrades](/database-upgrades).
 
 <Note>
 Postgres 18 and newer images moved their default data directory outside the path this platform mounts, which would lose data on any container recreate. For version 18 and above the controller pins `PGDATA` back to the mounted path.
@@ -186,7 +187,7 @@ The server must report the target major, and every public table's row count must
 </Step>
 </Steps>
 
-A failure before the wipe unsuspends the database on the old version and removes the snapshot, so nothing changed. A failure after the wipe (a restore error, a count mismatch, the new version not starting) rolls back automatically: the snapshot is copied back, the old version is restored, and the attempt is marked `rolled_back`. If a control plane restart interrupts an upgrade, it settles the attempt the same way on the next start. If a rollback itself fails, the attempt is marked `failed` with the snapshot volume's name, and that volume is left intact.
+A failure before the wipe unsuspends the database on the old version and removes the snapshot, so nothing changed. A failure after the wipe (a restore error, a count mismatch, the new version not starting) rolls back automatically: the snapshot is copied back, the old version is restored, and the attempt is marked `rolled_back`. If a control plane restart interrupts an upgrade, it settles the attempt the same way on the next start. If a rollback itself fails after the live volume was emptied, the attempt stays `running` with the error and the snapshot volume's name, that volume is left intact, and the database stays stopped. Fix the cause and restart the control plane to try again.
 
 After a success the snapshot is kept so `major-upgrade-rollback` can undo the upgrade (every write since is lost) until you run `major-upgrade-discard` to free the disk. A recorded snapshot volume is protected from orphaned volume cleanup.
 
@@ -198,7 +199,40 @@ Limits:
 - It needs free disk for the snapshot (the data volume's size again) on the Docker host, plus the dump file in the data directory. A copy that runs out of disk fails before the wipe and changes nothing.
 - Apps connected to the database see downtime for the whole run.
 - Each wait (a container stopping, starting, accepting connections) is bounded by `APP_MAJOR_UPGRADE_WAIT`, a Go duration defaulting to 5 minutes. Raise it for a large cluster that needs longer crash recovery.
-- Postgres only. The other engines use backup and restore-as-new.
+- Postgres, and MySQL and MariaDB as described next. The other engines use backup and restore-as-new.
+
+### MySQL and MariaDB major version upgrade
+
+The same commands and API routes upgrade MySQL and MariaDB. The dashboard card is Postgres only, so use the CLI. A major version here is a release series, such as MySQL 8.0 to 8.4 or MariaDB 10.11 to 11.4.
+
+```bash
+levelrail-cli databases major-upgrade <name> --version 8.4 --check
+levelrail-cli databases major-upgrade <name> --version 8.4 --wait --timeout 1h
+levelrail-cli databases major-upgrade-rollback <name> <id>
+```
+
+The database is offline while it runs. The steps differ from Postgres in one way: the dump is loaded into a private container on the new version and checked there, and the database only comes back after that check passed.
+
+1. **Preflight** reads the running server and refuses before any downtime if something would be lost.
+2. **Suspend and snapshot** stop the database and copy its data volume.
+3. **Dump** starts the old version on the snapshot with the event scheduler off and dumps the managed schema with views, triggers, routines and events.
+4. **Restore and verify** load the dump on the new version, then compare row counts per table, character sets, column names and types, indexes, constraints, views, triggers, routines and events with the old server.
+5. **Handover** starts the database on the new version.
+
+The database cannot be started, woken, restored in place or deleted while an upgrade or rollback runs (starting a project lists it under failed databases), and neither can begin while a patch or minor upgrade or a restore of it is running. A failure between emptying the live volume and the handover puts the snapshot and the old version back. From the handover on, apps may already write, so nothing is rolled back automatically: the attempt is marked `failed` and you decide. The snapshot is kept after a success until you run `major-upgrade-discard`.
+
+It is refused when:
+
+- There is no successful backup, or the newest is older than the `databases.major_upgrade_restore_point_max_age_hours` setting.
+- The target is an older series, the same series, or a prerelease.
+- MySQL would skip 8.4 on the way to 9, or runs a version before 8.0.
+- The server holds something the dump leaves behind: other logins or schemas, extra or reduced privileges of the owner login, `SET PERSIST` settings, plugins, loadable functions, or system versioned tables.
+- The MySQL owner login uses a sign-in plugin other than `caching_sha2_password`.
+- A table has a `FLOAT` column. The dump prints `FLOAT` with six digits, so values would change. `DOUBLE` holds every `FLOAT` value exactly, so change the column type first.
+- Point-in-time restore is enabled.
+- The database runs on another node.
+
+A rollback is refused, with nothing changed, if the snapshot does not accept the current password. That happens when the password was rotated after the upgrade. `major-upgrades` shows the reason in the ERROR column.
 
 ## Engine notes
 

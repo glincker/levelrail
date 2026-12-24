@@ -78,11 +78,12 @@ func walShipInterval(logger *slog.Logger) time.Duration {
 	return d
 }
 
-// newMajorUpgradeRunner builds the guarded Postgres major upgrade runner and
+// newMajorUpgradeRunner builds the guarded major upgrade runner and
 // settles any upgrade a previous run of the control plane left half done.
-func newMajorUpgradeRunner(db *store.DB, client *dbRuntime, nudge func(), logger *slog.Logger) *backup.MajorUpgradeRunner {
+func newMajorUpgradeRunner(db *store.DB, creds backup.SecretsResolver, client *dbRuntime, nudge func(), logger *slog.Logger) *backup.MajorUpgradeRunner {
 	r := &backup.MajorUpgradeRunner{
 		Store:    db,
+		Secrets:  creds,
 		Runtime:  client,
 		Dumper:   &backup.ContainerDumper{Runtime: client},
 		Restorer: &backup.ContainerRestorer{Runtime: client, Fences: db},

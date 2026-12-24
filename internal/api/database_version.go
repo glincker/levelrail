@@ -140,6 +140,9 @@ func checkVersionChange(engine, from, to string) error {
 	if !databaseVersionPattern.MatchString(to) {
 		return errors.New("version must be an image tag such as \"16.4\"")
 	}
+	if err := database.CheckSameSeries(engine, from, to); err != nil {
+		return err
+	}
 	return database.CheckInPlaceVersionChange(engine, from, to)
 }
 

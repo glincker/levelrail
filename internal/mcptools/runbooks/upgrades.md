@@ -11,7 +11,7 @@ History: list_upgrade_history, `levelrail-cli upgrade --attempts`.
 
 ## Databases
 
-A minor image change is `levelrail-cli databases set-version`. A Postgres major upgrade is `levelrail-cli databases major-upgrade <name> --version <v>`, which keeps a rollback snapshot (`major-upgrade-rollback`). Confirm a fresh verified backup first.
+A minor image change is `levelrail-cli databases set-version`. A Postgres, MySQL or MariaDB major upgrade is `levelrail-cli databases major-upgrade <name> --version <v>`, which keeps a rollback snapshot (`major-upgrade-rollback`). Confirm a fresh verified backup first.
 
 ## Apps
 

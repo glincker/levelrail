@@ -71,7 +71,7 @@ func (rt *Router) rebuildMaskedCopy(ctx context.Context, b store.DatabaseBranch,
 	if err := rt.rotateBranchPassword(ctx, b.DatabaseName, engine); err != nil {
 		return refuse("could not rotate the password", err)
 	}
-	if err := rt.databases.UpdateDatabaseSuspended(ctx, b.DatabaseName, false); err != nil {
+	if err := rt.databases.StartDatabaseUnlessUpgrading(ctx, b.DatabaseName); err != nil {
 		return refuse("could not start the fresh cluster", err)
 	}
 	rt.nudgeReconciler()

@@ -459,7 +459,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Identities: backupIdentities(backupRunner),
 				Nudge:      engine.Nudge,
 			}),
-			api.WithMajorUpgrader(newMajorUpgradeRunner(db, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
+			api.WithMajorUpgrader(newMajorUpgradeRunner(db, creds, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
 				return resolveNodeTransport(client, agentRegistry, nodeID)
 			}, "a major version upgrade"), engine.Nudge, logger)),
 		)

@@ -309,7 +309,7 @@ func (rt *Router) teardownOneEphemeralDatabase(ctx context.Context, d store.Prev
 	} else if !same {
 		if instanceID != "" && !cur.Suspended {
 			// The suspend above landed on the database that took the name.
-			if err := rt.databases.UpdateDatabaseSuspended(ctx, d.DatabaseName, false); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+			if err := rt.databases.StartDatabaseUnlessUpgrading(ctx, d.DatabaseName); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
 				return fmt.Errorf("resume database: %w", err)
 			}
 		}

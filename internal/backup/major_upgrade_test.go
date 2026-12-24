@@ -29,6 +29,7 @@ func (s *upgradeStoreFake) GetDesiredDatabase(context.Context, string) (*store.D
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	d := s.db
+	d.Suspended = s.suspended
 	return &d, nil
 }
 
@@ -77,6 +78,12 @@ func (s *upgradeStoreFake) FinishMajorUpgrade(_ context.Context, id, status, msg
 	defer s.mu.Unlock()
 	u := s.upgrades[id]
 	u.Status, u.Error = status, msg
+	switch status {
+	case store.BackupStatusSucceeded:
+		u.Phase = phaseHandover
+	case store.MajorUpgradeStatusRolledBack:
+		u.Phase = phaseRollbackHandover
+	}
 	return nil
 }
 
@@ -122,6 +129,8 @@ type upgradeRuntimeFake struct {
 	newVersion   string
 	removedVols  []string
 	missingImage string
+	// emptySnapshot answers the volume check like a snapshot Docker recreated empty.
+	emptySnapshot bool
 }
 
 func (r *upgradeRuntimeFake) record(op string) {
@@ -183,7 +192,14 @@ func (r *upgradeRuntimeFake) Exec(_ context.Context, id string, cmd []string) (i
 			return nil, err
 		}
 	}
-	return io.NopCloser(strings.NewReader("")), nil
+	out := ""
+	if strings.Contains(joined, "echo files || echo empty") {
+		out = "files"
+		if r.emptySnapshot {
+			out = "empty"
+		}
+	}
+	return io.NopCloser(strings.NewReader(out)), nil
 }
 
 func (r *upgradeRuntimeFake) ExecWithInput(_ context.Context, id string, _ []string, in io.Reader) (io.ReadCloser, error) {
@@ -243,8 +259,8 @@ func TestMajorUpgradeRunner_Success(t *testing.T) {
 		t.Fatalf("RunMajorUpgrade() error = %v", err)
 	}
 	u := st.upgrades["mu_abc1"]
-	if u.Status != store.BackupStatusSucceeded || u.Phase != phaseVerify {
-		t.Errorf("upgrade = %+v, want succeeded after verify", u)
+	if u.Status != store.BackupStatusSucceeded || u.Phase != phaseHandover {
+		t.Errorf("upgrade = %+v, want succeeded after the handover", u)
 	}
 	if st.db.Version != "17" || st.suspended {
 		t.Errorf("database version %q suspended %v, want 17 and running", st.db.Version, st.suspended)
@@ -343,8 +359,14 @@ func TestMajorUpgradeRunner_RollbackFailureNamesTheSnapshot(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "ROLLBACK FAILED") || !strings.Contains(err.Error(), "db-main-data-pre16-mux3") {
 		t.Fatalf("error = %v, want ROLLBACK FAILED naming the snapshot volume", err)
 	}
-	if st.upgrades["mu_x3"].Status != store.BackupStatusFailed {
-		t.Errorf("status = %q, want failed", st.upgrades["mu_x3"].Status)
+	// The live volume is empty now, so the attempt stays open and starts stay refused.
+	if u := st.upgrades["mu_x3"]; u.Status != store.BackupStatusRunning || !strings.Contains(u.Error, "ROLLBACK FAILED") || !st.suspended {
+		t.Errorf("upgrade = %+v suspended %v, want it open with the reason", u, st.suspended)
+	}
+	r.Runtime = rt
+	r.RecoverInterrupted(context.Background())
+	if u := st.upgrades["mu_x3"]; u.Status != store.MajorUpgradeStatusRolledBack || st.db.Version != "16" || st.suspended {
+		t.Errorf("after a restart: upgrade %+v version %q suspended %v", u, st.db.Version, st.suspended)
 	}
 }
 
@@ -421,6 +443,30 @@ func TestMajorUpgradeRunner_RecoverInterrupted(t *testing.T) {
 	})
 }
 
+// startingDumper starts the database again while the snapshot is dumped, like a user or a script.
+type startingDumper struct {
+	upgradeDumper
+	st *upgradeStoreFake
+}
+
+func (d startingDumper) Dump(ctx context.Context, engine, container string) (io.ReadCloser, error) {
+	_ = d.st.UpdateDatabaseSuspended(ctx, "main", false)
+	return d.upgradeDumper.Dump(ctx, engine, container)
+}
+
+func TestMajorUpgradeRunner_NeverWipesADatabaseStartedMeanwhile(t *testing.T) {
+	st := newUpgradeStoreFake("16")
+	rt := &upgradeRuntimeFake{oldCounts: "t=3", newCounts: "t=3", newVersion: "170002"}
+	r := newUpgradeRunner(t, st, rt, startingDumper{upgradeDumper{goodDump}, st}, &upgradeRestorer{})
+	err := r.RunMajorUpgrade(context.Background(), "mu_s1", "main", "17")
+	if err == nil || !strings.Contains(err.Error(), "was started while") {
+		t.Fatalf("error = %v", err)
+	}
+	if strings.Contains(rt.opsJoined(), "rm -rf --") || st.db.Version != "16" || st.suspended {
+		t.Errorf("version %q suspended %v ops:\n%s", st.db.Version, st.suspended, rt.opsJoined())
+	}
+}
+
 func TestDumpIsComplete(t *testing.T) {
 	tests := []struct {
 		body    string
@@ -458,4 +504,84 @@ func TestMajorUpgradeRunner_MissingTargetImageFailsBeforeDowntime(t *testing.T) 
 	if strings.Contains(rt.opsJoined(), "ensure-volume") {
 		t.Error("no snapshot may be taken before the image check passes")
 	}
+}
+
+// lockedPhaseStore fails phase writes, as a locked store would: the first n, or all when n is negative.
+type lockedPhaseStore struct {
+	*upgradeStoreFake
+	phase    string
+	failures int
+}
+
+func (s *lockedPhaseStore) UpdateMajorUpgradePhase(ctx context.Context, id, phase, snap string) error {
+	if phase == s.phase && s.failures != 0 {
+		s.failures--
+		return errors.New("database is locked")
+	}
+	return s.upgradeStoreFake.UpdateMajorUpgradePhase(ctx, id, phase, snap)
+}
+
+func TestMajorUpgradeRunner_RollbackStopsTheDatabaseWhenThePhaseIsNotRecorded(t *testing.T) {
+	for name, failures := range map[string]int{"recovers": 2, "never recovers": -1} {
+		t.Run(name, func(t *testing.T) {
+			st := newUpgradeStoreFake("17")
+			st.upgrades["mu_l1"] = &store.MajorUpgrade{ID: "mu_l1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", Status: store.BackupStatusRunning, Phase: phaseVerify, SnapshotVolume: "snap"}
+			rt := &upgradeRuntimeFake{}
+			r := newUpgradeRunner(t, st, rt, upgradeDumper{}, &upgradeRestorer{})
+			r.Wait = 50 * time.Millisecond
+			r.Store = &lockedPhaseStore{upgradeStoreFake: st, phase: phaseRollback, failures: failures}
+			r.RecoverInterrupted(context.Background())
+			u, wiped := st.upgrades["mu_l1"], strings.Contains(rt.opsJoined(), "rm -rf --")
+			if failures > 0 && (u.Status != store.MajorUpgradeStatusRolledBack || !wiped || st.db.Version != "16") {
+				t.Errorf("upgrade %+v version %q", u, st.db.Version)
+			}
+			if failures < 0 && (u.Status != store.BackupStatusRunning || wiped || !st.suspended) {
+				t.Errorf("upgrade %+v suspended %v wiped %v, want it stopped, open and untouched", u, st.suspended, wiped)
+			}
+		})
+	}
+}
+
+func TestMajorUpgradeRunner_PostgresNeverRollsBackToAnEmptySnapshot(t *testing.T) {
+	for _, status := range []string{store.BackupStatusSucceeded, store.BackupStatusRunning} {
+		st := newUpgradeStoreFake("17")
+		st.upgrades["mu_e1"] = &store.MajorUpgrade{ID: "mu_e1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", Status: status, Phase: phaseRollback, SnapshotVolume: "snap"}
+		rt := &upgradeRuntimeFake{emptySnapshot: true}
+		r := newUpgradeRunner(t, st, rt, upgradeDumper{}, &upgradeRestorer{})
+		if status == store.BackupStatusRunning {
+			r.RecoverInterrupted(context.Background())
+		} else if err := r.Rollback(context.Background(), "mu_e1"); err == nil || st.suspended {
+			t.Errorf("manual rollback: error %v suspended %v, want a refusal that leaves it running", err, st.suspended)
+		}
+		if strings.Contains(rt.opsJoined(), "rm -rf --") || st.db.Version != "17" {
+			t.Errorf("%s: version %q ops:\n%s", status, st.db.Version, rt.opsJoined())
+		}
+	}
+}
+
+// Apps write to a finished Postgres upgrade, so the result is retried past the wait bound.
+func TestMajorUpgradeRunner_KeepsRecordingAFinishedUpgrade(t *testing.T) {
+	st := newUpgradeStoreFake("16")
+	rt := &upgradeRuntimeFake{oldCounts: "t=3", newCounts: "t=3", newVersion: "170002"}
+	r := newUpgradeRunner(t, st, rt, upgradeDumper{goodDump}, &upgradeRestorer{})
+	r.Wait = 20 * time.Millisecond
+	r.Store = &struct {
+		*lockedPhaseStore
+		finisher
+	}{&lockedPhaseStore{upgradeStoreFake: st, phase: phaseHandover, failures: -1}, &flakyFinishStore{upgradeStoreFake: st, failures: 100}}
+	if err := r.RunMajorUpgrade(context.Background(), "mu_k1", "main", "17"); err != nil {
+		t.Fatal(err)
+	}
+	if u := st.upgrades["mu_k1"]; u.Status != store.BackupStatusSucceeded || u.Phase != phaseHandover {
+		t.Errorf("upgrade = %+v", u)
+	}
+	wipes := strings.Count(rt.opsJoined(), "rm -rf --")
+	r.RecoverInterrupted(context.Background())
+	if st.db.Version != "17" || strings.Count(rt.opsJoined(), "rm -rf --") != wipes {
+		t.Error("a restart rolled the finished upgrade back")
+	}
+}
+
+type finisher interface {
+	FinishMajorUpgrade(ctx context.Context, id, status, msg, at string) error
 }

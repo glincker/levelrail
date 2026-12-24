@@ -158,7 +158,7 @@ func (m *Manager) manualTarget(db store.DesiredDatabase, version string) (Target
 	advice := m.Advisor.Advise(db.Engine, db.Version, m.now())
 	if t, ok := advice.FindTarget(version); ok {
 		if t.Kind == KindMajor {
-			return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres) or restore a backup into a new database", ErrInvalid, version)
+			return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres, MySQL and MariaDB) or restore a backup into a new database", ErrInvalid, version)
 		}
 		return t, nil
 	}
@@ -176,7 +176,7 @@ func (m *Manager) manualTarget(db store.DesiredDatabase, version string) (Target
 	}
 	kind := classify(ec.Levels, from, to)
 	if kind == KindMajor {
-		return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres) or restore a backup into a new database", ErrInvalid, version)
+		return Target{}, fmt.Errorf("%w: %s is a major upgrade; use the guarded major upgrade (Postgres, MySQL and MariaDB) or restore a backup into a new database", ErrInvalid, version)
 	}
 	return Target{Version: version, Kind: kind}, nil
 }

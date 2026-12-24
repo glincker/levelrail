@@ -274,6 +274,14 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 		res.Status, res.Reason, res.Message = bulkStatusSkipped, reason, msg
 		return res
 	}
+	if req.Action != dbBulkBackup {
+		if running, err := rt.majorUpgradeRunning(ctx, name); err != nil {
+			return fail("upgrade check", err)
+		} else if running {
+			res.Status, res.Message = bulkStatusSkipped, databaseUpgradingMessage
+			return res
+		}
+	}
 	switch req.Action {
 	case dbBulkStart:
 		if !db.Suspended {
@@ -315,11 +323,11 @@ func (rt *Router) applyBulkDatabase(ctx context.Context, p bulkPrincipal, abilit
 	}
 	switch req.Action {
 	case dbBulkStart, dbBulkStop:
-		if backup.CloneFilling(name) {
-			return fail(req.Action, errCloneFilling)
-		}
-		if err := rt.databases.UpdateDatabaseSuspended(ctx, name, req.Action == dbBulkStop); errors.Is(err, store.ErrDatabaseNotFound) {
+		if err := rt.setDatabaseSuspendedLocked(ctx, name, req.Action == dbBulkStop); errors.Is(err, store.ErrDatabaseNotFound) {
 			res.Status, res.Message = bulkStatusNotFound, "database not found"
+			return res
+		} else if errors.Is(err, store.ErrDatabaseUpgradeActive) {
+			res.Status, res.Message = bulkStatusSkipped, databaseUpgradingMessage
 			return res
 		} else if err != nil {
 			return fail(req.Action, err)

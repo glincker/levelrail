@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestManualBackupAndRestoreRespectDatabaseState(t *testing.T) {
@@ -27,6 +28,14 @@ func TestManualBackupAndRestoreRespectDatabaseState(t *testing.T) {
 	clearBusy()
 	if code != http.StatusConflict || !strings.Contains(body, "take the backup when it finishes") {
 		t.Fatalf("backup during a restore = %d %s, want 409", code, body)
+	}
+
+	if err := db.StartMajorUpgrade(context.Background(), store.MajorUpgrade{ID: "mu_1", DatabaseName: "main", FromVersion: "16", ToVersion: "17", StartedAt: "2026-10-05T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	code, body = post("/api/v1/databases/main/restore", `{"backup_id":"bkh_x"}`)
+	if code != http.StatusConflict || !strings.Contains(body, databaseUpgradingMessage) {
+		t.Fatalf("restore during a major upgrade = %d %s, want 409", code, body)
 	}
 
 	if err := db.UpdateDatabaseSuspended(context.Background(), "main", true); err != nil {

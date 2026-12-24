@@ -142,7 +142,7 @@ func (rt *Router) clearBranchDatabaseTeardown(ctx context.Context, d *store.Prev
 	}
 	if owned {
 		// The teardown suspended it.
-		if err := rt.databases.UpdateDatabaseSuspended(ctx, d.DatabaseName, false); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+		if err := rt.databases.StartDatabaseUnlessUpgrading(ctx, d.DatabaseName); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
 			return fmt.Errorf("resume branch database: %w", err)
 		}
 	}

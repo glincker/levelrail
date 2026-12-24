@@ -112,6 +112,9 @@ func (rt *Router) handleTriggerRestore(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, msgRestoreStoppedDatabase)
 		return
 	}
+	if rt.refuseWhileUpgrading(w, r, name) {
+		return
+	}
 
 	var req triggerRestoreRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

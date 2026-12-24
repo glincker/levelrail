@@ -77,7 +77,7 @@ Usage:
   levelrail-cli databases sql-schedules list|add|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
   levelrail-cli databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   levelrail-cli databases set-version <name> <version> [flags]  minor or patch image change, same data
-  levelrail-cli databases major-upgrade <name> --version V [flags]  guarded Postgres major upgrade with rollback snapshot
+  levelrail-cli databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
   levelrail-cli databases major-upgrades <name> [flags]  list a database's major upgrade attempts
   levelrail-cli databases extensions list|enable|disable <name> [ext] [flags]  PostgreSQL extensions (vector, postgis, pg_trgm)
   levelrail-cli databases major-upgrade-rollback <name> <id> [flags]  restore the pre-upgrade data

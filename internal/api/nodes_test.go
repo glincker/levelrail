@@ -1056,6 +1056,10 @@ func (fakeDrainDatabaseStore) ListDesiredDatabasesByNode(context.Context, string
 func (fakeDrainDatabaseStore) ListDesiredDatabasesByProject(context.Context, string) ([]store.DesiredDatabase, error) {
 	return nil, nil
 }
+func (fakeDrainDatabaseStore) StartDatabaseUnlessUpgrading(context.Context, string) error {
+	return nil
+}
+
 func (fakeDrainDatabaseStore) UpdateDatabaseSuspended(context.Context, string, bool) error {
 	return nil
 }

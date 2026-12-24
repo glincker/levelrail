@@ -83,16 +83,17 @@ const dbUpgradeActive = `EXISTS (SELECT 1 FROM db_upgrade_runs WHERE database_na
 	DBUpgradeStateSucceeded + `', '` + DBUpgradeStateReverted + `', '` + DBUpgradeStateFailed + `'))`
 
 // CreateDBUpgradeRun inserts a new run. The active run check is part of the insert, so two callers cannot both pass it.
+// An open major upgrade refuses too: both would rewrite the same volume and version.
 func (db *DB) CreateDBUpgradeRun(ctx context.Context, r DBUpgradeRun) error {
 	notify, timings, err := encodeRunJSON(r)
 	if err != nil {
 		return err
 	}
 	res, err := db.ExecContext(ctx, `INSERT INTO db_upgrade_runs (`+dbUpgradeRunColumns+`)
-		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE `+databaseNotMoving+` AND NOT `+dbUpgradeActive,
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE `+databaseNotMoving+` AND NOT `+dbUpgradeActive+` AND NOT `+majorUpgradeRunning,
 		r.ID, r.DatabaseName, r.Engine, r.FromVersion, r.ToVersion, r.Kind, r.Source, r.State, r.Phase,
 		boolToInt(r.VerifyAfter), boolToInt(r.RevertOnFailure), notify, r.BackupID, r.VerificationID, r.FromImageDigest,
-		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt, r.DatabaseName, r.DatabaseName)
+		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt, r.DatabaseName, r.DatabaseName, r.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: create database upgrade run %q: %w", r.ID, err)
 	}
@@ -101,7 +102,7 @@ func (db *DB) CreateDBUpgradeRun(ctx context.Context, r DBUpgradeRun) error {
 		return refused
 	}
 	var active bool
-	if err := db.QueryRowContext(ctx, `SELECT `+dbUpgradeActive, r.DatabaseName).Scan(&active); err != nil {
+	if err := db.QueryRowContext(ctx, `SELECT `+dbUpgradeActive+` OR `+majorUpgradeRunning, r.DatabaseName, r.DatabaseName).Scan(&active); err != nil {
 		return fmt.Errorf("store: create database upgrade run %q: %w", r.ID, err)
 	}
 	if active {

@@ -202,7 +202,15 @@ func (s *Stopper) RestoreStep(ctx context.Context, wait time.Duration) (bool, er
 		if r.Stage != held[0].Stage {
 			break
 		}
-		if err := s.Workloads.SetSuspended(ctx, r.Ref, false); err != nil {
+		if err := s.Workloads.SetSuspended(ctx, r.Ref, false); errors.Is(err, store.ErrDatabaseUpgradeActive) {
+			// Holding the row would block every later stage. If the upgrade does not start the
+			// database when it settles, it stays stopped until someone starts it by hand.
+			slog.Warn("ups: not started, a major upgrade is open; start it by hand if it is still stopped afterwards", slog.String("resource", r.Ref.String()))
+			if err := s.Store.DeleteUPSStopped(ctx, r.Ref); err != nil {
+				errs = append(errs, err)
+			}
+			continue
+		} else if err != nil {
 			errs = append(errs, fmt.Errorf("start %s: %w", r.Ref, err))
 			continue
 		}
