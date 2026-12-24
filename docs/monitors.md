@@ -23,6 +23,19 @@ The feature is off by default. Turn it on in Settings, Runtime settings (`monito
 
 Header values are stored encrypted with the same secret store as app secrets. They are never returned by the API or the CLI, and results keep only a short failure class such as `timeout` or `status_mismatch`, never a body or header value.
 
+## Cover every domain
+
+`monitors cover` adds one `http` monitor for each public domain that has none:
+
+```
+levelrail-cli monitors cover --dry-run
+levelrail-cli monitors cover --yes
+```
+
+A monitor on the same scheme, host and port counts, whatever its name or path, so running it again adds only what is missing. Without `--yes` it shows the list and asks first. `--interval`, `--timeout` and `--status-link` apply to every monitor it creates.
+
+It skips these and says why: automatic addresses, wildcards, domains in maintenance or with an open issue, and domains with no reachable URL. Each other domain is checked once first. One that answers 500 or above, or does not answer, is skipped. One behind a password or answering 4xx is listed with the `monitors create ... --expect` command. Targets refused by the address guard are reported per domain, and it stops at the server's monitor limit and says how many are left. Turn monitors on first, the command does not do it for you.
+
 ## Network safety
 
 Every connection, including redirects, goes through the outbound address guard. Private, loopback and link local addresses are refused unless the control plane has explicitly allowed private outbound targets. A refused target shows as `blocked_address` and is rejected at create time.

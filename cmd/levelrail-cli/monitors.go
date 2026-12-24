@@ -19,6 +19,9 @@ func runMonitors(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	subs := map[string]apiCmd{"create": monitorsCreateCommand(), "list": monitorsListCommand(), "results": monitorsResultsCommand(), "update": monitorsEditCommand("update"), "edit": monitorsEditCommand("edit"),
 		"delete": monitorsDeleteCommand(), "rotate-token": monitorsRotateCommand(),
 		"pause": monitorsEnabledCommand("pause", false), "resume": monitorsEnabledCommand("resume", true)}
+	if len(args) > 0 && args[0] == "cover" {
+		return runMonitorsCover(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	return dispatchSub(prog, "monitors", monitorsUsage, subs, args, stdout, stderr, lookupEnv)
 }
 
@@ -29,6 +32,7 @@ func monitorsUsage(prog string) string {
   %[1]s monitors create --name N --kind heartbeat --interval 1h [--grace 10m] [--status-link]
   %[1]s monitors create --name N --kind tls --host HOST [--port 443] [--interval 24h] [--warn-days 21] [--crit-days 7] [--status-link]
   %[1]s monitors create --name N --kind dns|ping --host HOST [--interval 60s] [--timeout 5s] [--status-link]
+  %[1]s monitors cover [--dry-run] [--yes] [--interval 60s] [--timeout 5s] [--status-link]
   %[1]s monitors rotate-token <id>
   %[1]s monitors edit <id> [any create flag, the kind is fixed] [--clear-headers] [--status-link=true|false]
   %[1]s monitors pause <id>
@@ -36,6 +40,10 @@ func monitorsUsage(prog string) string {
   %[1]s monitors list
   %[1]s monitors results <id> [--window 24h] [--limit N]
   %[1]s monitors delete <id>
+
+cover adds one http monitor for each public domain that has none. A monitor on the same scheme,
+host and port counts. It skips, and says why, automatic, wildcard, maintenance, unreachable and
+failing domains, and prints the create command for domains that ask for a login.
 
 edit (alias update) changes only the flags you give and keeps the history and the ping URL.
 --header replaces every stored header and --clear-headers removes them; moving --url to another

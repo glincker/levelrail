@@ -741,6 +741,9 @@ type DomainResource struct {
 	// Kind is app or standalone; Target is where a standalone domain proxies.
 	Kind   string `json:"kind,omitempty"`
 	Target string `json:"target,omitempty"`
+	// MaintenanceEnabled and HasBasicAuth say what visitors currently meet on this domain.
+	MaintenanceEnabled bool `json:"maintenance_enabled,omitempty"`
+	HasBasicAuth       bool `json:"has_basic_auth,omitempty"`
 	// Issues are problems the last ingress pass found for this domain.
 	Issues []DomainIssue `json:"issues,omitempty"`
 	// Fallback is true when the stored certificate is the untrusted local-issuer fallback.
