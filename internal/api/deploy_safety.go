@@ -256,6 +256,12 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 	if rt.emergencyLockedNow(ctx) {
 		return true, "refused: deploys are locked by an emergency lock, push again after it is lifted\n"
 	}
+	// Before the override check: a freeze override never covers a protected app.
+	if !req.LostImage {
+		if msg, locked := rt.lockedPushRefusal(ctx, name); locked {
+			return true, msg
+		}
+	}
 	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
 		return false, ""
 	}
@@ -297,6 +303,9 @@ func replayContext(ctx context.Context, req deploy.HeldRequest) context.Context 
 	}
 	if req.ForceFresh {
 		ctx = context.WithValue(ctx, forceFreshKey{}, true)
+	}
+	if req.LostImage {
+		ctx = context.WithValue(ctx, lostImageRebuildKey{}, true)
 	}
 	return withHeldBuildSettings(ctx, req.BuildSettings)
 }

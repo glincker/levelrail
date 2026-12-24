@@ -18,6 +18,8 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	deleteData := fs.Bool("delete-data", false, "also destroy the app's data volumes (needs --confirm NAME)")
 	confirm := fs.String("confirm", "", "the app name again, required with --delete-data")
 	removeDNS := fs.Bool("remove-dns", false, "also delete the DNS records Levelrail created for the app's domains")
+	plan := fs.Bool("plan", false, "only show what the delete leaves behind and which apps still use this one")
+	cleanup := fs.String("cleanup", "", "also remove what belongs to the app outside it: all, or a list of webhook,dns,alerts,status,monitors")
 	yes := fs.Bool("yes", false, "skip the confirmation prompt (required without a terminal or with --no-input)")
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -30,6 +32,17 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 		return exitUsage
 	}
 
+	cleanupKinds, cleanupDNS, err := parseCleanupFlag(*cleanup)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if *plan {
+		if *deleteData || *removeDNS || *cleanup != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--plan only reads: leave out --delete-data, --remove-dns and --cleanup"))
+		}
+		return printRemovalPlan(prog, name, apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), stdout, stderr, jsonOut, of)
+	}
+
 	// --delete-data already needs the typed name, which is the confirmation.
 	if err := confirmAction(stdinSource, stderr, fmt.Sprintf("Delete app %s", name), *yes || (*deleteData && *confirm == name), "--yes"); err != nil {
 		return reportError(stdout, stderr, jsonOut, err)
@@ -40,12 +53,19 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if *deleteData && *confirm != name {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--delete-data needs --confirm %s: the data is destroyed and cannot be recovered", name))
 	}
-	res, err := client.DeleteAppWith(context.Background(), name, apiclient.DeleteAppOptions{DeleteData: *deleteData, RemoveDNS: *removeDNS})
+	res, err := client.DeleteAppCleaning(context.Background(), name, apiclient.DeleteAppOptions{DeleteData: *deleteData, RemoveDNS: *removeDNS || cleanupDNS, Cleanup: cleanupKinds})
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete app %q: %w", name, err))
 	}
 
+	if res.ApprovalID != "" {
+		return printDeleteParked(name, res.ApprovalID, stdout, stderr, of)
+	}
+
 	payload := map[string]any{"deleted": true}
+	if len(res.Cleanup) > 0 {
+		payload["cleanup"] = res.Cleanup
+	}
 	if len(res.WillNotRestore) > 0 {
 		payload["will_not_restore"] = res.WillNotRestore
 	}
@@ -57,6 +77,7 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 		payload["error"] = res.Error
 	}
 	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
+		defer printRemovalResults(stdout, res.Cleanup)
 		for _, k := range res.VolumesKept {
 			where := k.NodeName
 			if where == "" {
@@ -79,7 +100,7 @@ func runAppsDelete(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if !*deleteData && !jsonOut && (of.Format == "" || of.Format == "table" || of.Format == "text") {
 		_, _ = fmt.Fprint(stderr, deleteUndoHint(prog, name, client))
 	}
-	return exitOK
+	return cleanupExitCode(res.Cleanup)
 }
 
 // deleteUndoHint names the restore command and, when the recently-deleted list knows it, the undo deadline.
@@ -109,6 +130,9 @@ Flags:
   --delete-data             also destroy the app's data volumes (needs --confirm NAME); without it they are kept as orphaned data
   --confirm string          the app name again, required with --delete-data
   --remove-dns              also delete the DNS records Levelrail created for the app's domains (kept by default)
+  --plan                    only show what the delete leaves behind (webhook, DNS, alert rules, status page, monitors) and which apps still use this one
+  --cleanup string          also remove those: all, or a list of webhook,dns,alerts,status,monitors; only what is recorded as this app's is removed,
+                            the rest is reported as kept; exit 9 when a removal failed or was not confirmed
   --yes                     skip the confirmation prompt (required without a terminal or with --no-input)
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

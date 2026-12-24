@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PauseGlassIcon,
@@ -29,6 +29,10 @@ import {
 import type { NotificationChannel } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const TestChannelsDialog = lazy(
+  () => import('./notifications/TestChannelsDialog'),
+)
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -150,7 +154,19 @@ export function NotificationChannelTable({
   action?: ReactNode
 }) {
   const { t } = useTranslation('settings')
-  if (channels.length === 0) {
+  const [testingAll, setTestingAll] = useState(false)
+  // Outside the table branches, so an emptied list cannot unmount a run.
+  const testAllDialog = testingAll ? (
+    <Suspense fallback={null}>
+      <TestChannelsDialog
+        channels={channels}
+        onClose={() => {
+          setTestingAll(false)
+        }}
+      />
+    </Suspense>
+  ) : null
+  if (channels.length === 0 && !testingAll) {
     return (
       <EmptyState
         className="gap-2 border-0 bg-transparent py-4"
@@ -233,20 +249,37 @@ export function NotificationChannelTable({
   ]
 
   return (
-    <ResponsiveTable
-      rows={channels}
-      columns={columns}
-      getRowId={(channel) => channel.id}
-      ariaLabel={t('channelsPage.table.label')}
-      renderActions={(channel) => (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <TestButton channel={channel} />
-          <PauseButton channel={channel} />
-          <NotificationDeliveryHistoryDialog channel={channel} />
-          <EditNotificationChannelDialog channel={channel} />
-          <DeleteNotificationChannelDialog channel={channel} />
-        </div>
-      )}
-    />
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          writeAction
+          onClick={() => {
+            setTestingAll(true)
+          }}
+        >
+          <SendGlassIcon className="size-5" aria-hidden="true" />
+          {t('channelsPage.testAll.open')}
+        </Button>
+      </div>
+      {testAllDialog}
+      <ResponsiveTable
+        rows={channels}
+        columns={columns}
+        getRowId={(channel) => channel.id}
+        ariaLabel={t('channelsPage.table.label')}
+        renderActions={(channel) => (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <TestButton channel={channel} />
+            <PauseButton channel={channel} />
+            <NotificationDeliveryHistoryDialog channel={channel} />
+            <EditNotificationChannelDialog channel={channel} />
+            <DeleteNotificationChannelDialog channel={channel} />
+          </div>
+        )}
+      />
+    </div>
   )
 }

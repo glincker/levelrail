@@ -11,11 +11,15 @@ import (
 
 func runNodesSSHGuard(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: e8db97d5af29
+	// A separate flag set keeps --dry-run and --yes off the single-server form.
+	if wantsEveryNode(args) {
+		return runNodesSSHGuardEvery(prog, args, stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes ssh-guard", "print the state as JSON", stderr)
 	all := fs.Bool("all", false, "remove every block (unblock)")
 	fs.Usage = func() {
 		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "ssh-guard <node> on | off | status | unblock <ip>|--all | allow <cidr> | disallow <cidr>",
-			"Blocks source addresses that fail SSH login too often on a Linux node. Off removes the blocks it added.\nThresholds are runtime settings (ssh_guard.*)."))
+			"--every-node status|on [--allow CIDR] [--dry-run] [--yes] covers every server you can see, one at a time.\nBlocks source addresses that fail SSH login too often on a Linux node. Off removes the blocks it added.\nThresholds are runtime settings (ssh_guard.*)."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {

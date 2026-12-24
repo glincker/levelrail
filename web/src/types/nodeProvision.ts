@@ -87,6 +87,29 @@ export type NodeProvisionStatus =
   | 'destroying'
   | 'destroyed'
 
+export type ServerLifecycleState =
+  | 'creating'
+  | 'enrolling'
+  | 'ready'
+  | 'offline'
+  | 'cordoned'
+  | 'draining'
+  | 'drained'
+  | 'deleting'
+  | 'delete_failed'
+  | 'failed'
+  | 'deleted'
+
+// The one state view of a server (internal/api/node_lifecycle.go). Absent on older servers.
+export interface ServerLifecycle {
+  state: ServerLifecycleState
+  since?: string
+  provider_answer?: string
+  reason?: string
+  next_step?: string
+  provision_id?: string
+}
+
 export interface NodeProvisionResource {
   id: string
   provider: string
@@ -98,6 +121,7 @@ export interface NodeProvisionResource {
   ip_address?: string
   node_id?: string
   failure_reason?: string
+  lifecycle?: ServerLifecycle
   created_at: string
   updated_at: string
 }

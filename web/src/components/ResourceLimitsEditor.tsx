@@ -156,8 +156,13 @@ function toFieldValues(
 // "not set" means on this wire shape: since PUT is a full replace, an
 // explicit 0 is the unambiguous way to clear a previously-set limit
 // rather than relying on JSON key omission producing the same zero value.
-function toResources(values: ResourcesFormValues): ServiceResources {
+function toResources(
+  values: ResourcesFormValues,
+  current?: ServiceResources | null,
+): ServiceResources {
   return {
+    // Fields this form does not edit (GPU, shm, requests, IO) must survive the replace.
+    ...current,
     memory_bytes: values.memoryEnabled
       ? Math.round(Number(values.memoryMib)) * 1_048_576
       : 0,
@@ -196,7 +201,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
 
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
-      { ...app, resources: toResources(values) },
+      { ...app, resources: toResources(values, app.resources) },
       {
         onSuccess: (updated) => {
           reset(values)

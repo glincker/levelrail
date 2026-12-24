@@ -137,6 +137,13 @@
     "sheetHelp": "Délai d'inactivité, mise en attente des requêtes, réveil par port et chemins qui ne comptent pas comme trafic.",
     "static": "Un site statique n'a pas de conteneur, il n'y a donc rien à mettre en veille.",
     "open": "Ouvrir l'onglet Veille",
-    "pointer": "Arrêtez cette app quand personne ne l'utilise, dans l'onglet Veille."
+    "pointer": "Arrêtez cette app quand personne ne l'utilise, dans l'onglet Veille.",
+    "hold": {
+      "title": "Cette app ne peut pas se réveiller pour le moment",
+      "changesPending": "Elle a des modifications enregistrées que son réveil pourrait publier sans approbation. Demandez à un administrateur de la démarrer.",
+      "expired": "Elle a expiré. Supprimez ou prolongez son expiration, puis démarrez-la.",
+      "moving": "Elle est en cours de déplacement. Elle pourra se réveiller une fois le déplacement terminé.",
+      "unchecked": "Impossible de vérifier si cette app peut se réveiller. Réessayez plus tard."
+    }
   }
 }

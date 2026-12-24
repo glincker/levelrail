@@ -136,6 +136,13 @@
     "sheetHelp": "Idle time, request holding, port wake and paths that do not count as traffic.",
     "static": "A static site has no container, so there is nothing to put to sleep.",
     "open": "Open Sleep tab",
-    "pointer": "Stop this app while nobody uses it, on the Sleep tab."
+    "pointer": "Stop this app while nobody uses it, on the Sleep tab.",
+    "hold": {
+      "title": "This app cannot wake right now",
+      "changesPending": "It has saved changes, and waking it could release them without approval. Ask an administrator to start it.",
+      "expired": "It expired. Clear or extend its expiry, then start it.",
+      "moving": "It is being moved. It can wake when the move finishes.",
+      "unchecked": "Could not check whether this app may wake. Try again later."
+    }
   }
 }

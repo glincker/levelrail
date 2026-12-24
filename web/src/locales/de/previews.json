@@ -15,7 +15,8 @@
     "gateOff": "Öffentlich",
     "gateNeedsPassword": "Schranke braucht ein Passwort",
     "gateTipLabel": "Zur Vorschau-Schranke",
-    "gateTip": "Ob diese Vorschau hinter Basic Auth liegt. Ändern Sie die App-weite Einstellung unter Lebenszyklus, Ressourcen und Freigabe."
+    "gateTip": "Ob diese Vorschau hinter Basic Auth liegt. Ändern Sie die App-weite Einstellung unter Lebenszyklus, Ressourcen und Freigabe.",
+    "openMail": "E-Mails öffnen"
   },
   "approve": {
     "button": "Vorschau genehmigen",
@@ -211,7 +212,11 @@
     "databases": "Vorschau-Datenbanken, die mit ihren Daten gelöscht werden: {{names}}",
     "noDatabases": "Es sind keine Vorschau-Datenbanken angehängt.",
     "success": "Vorschau für PR #{{number}} entfernt.",
-    "error": "Die Vorschau konnte nicht entfernt werden."
+    "error": "Die Vorschau konnte nicht entfernt werden.",
+    "partial": "Die Vorschau für PR #{{number}} ist noch nicht vollständig entfernt.",
+    "leftNext": "Levelrail versucht es beim nächsten Vorschau-Durchlauf erneut. Behebe die Ursache oder versuche es jetzt noch einmal.",
+    "retry": "Erneut versuchen",
+    "retryLabel": "Entfernen der Vorschau für PR #{{number}} erneut versuchen"
   },
   "sweep": {
     "button": "Veraltete Vorschauen aufräumen",
@@ -236,12 +241,81 @@
       "active": "Aktiv",
       "failed": "Fehlgeschlagen",
       "awaiting_approval": "Wartet auf Freigabe",
-      "limit_reached": "Nicht bereitgestellt (Limit)"
+      "limit_reached": "Nicht bereitgestellt (Limit)",
+      "running": "Läuft",
+      "not_running": "Läuft nicht",
+      "asleep": "Im Ruhezustand",
+      "stopped": "Gestoppt",
+      "expiring": "Läuft bald ab",
+      "removing": "Wird entfernt",
+      "removal_failed": "Entfernen fehlgeschlagen"
     },
     "switch": {
       "label": "Ansicht der Bereitstellungen",
       "deploys": "Deploys",
       "previews": "Vorschauen"
+    },
+    "bulk": {
+      "label": "Aktionen für ausgewählte Vorschauen",
+      "select": "{{app}} PR #{{number}} auswählen",
+      "selectOldest": "Nächstälteste auswählen",
+      "selected": "{{selected}} von {{total}} ausgewählt",
+      "clear": "Auswahl aufheben",
+      "extend": "Um einen Tag verlängern",
+      "stop": "Stoppen",
+      "remove": "Entfernen",
+      "removeBody": "Jede Vorschau wird mit URL, Datenbanken und Volumes auf dem Control-Plane-Server endgültig gelöscht. Ist der Pull Request noch offen, kann der nächste Push die Vorschau wiederherstellen.",
+      "noDatabases": "Keine davon hat eine eigene Vorschau-Datenbank.",
+      "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Vorschau-Datenbanken werden ebenfalls gelöscht.",
+      "isolated": "Ihre isolierten Benutzer in gemeinsamen Datenbanken werden entfernt. Die gemeinsamen Datenbanken bleiben.",
+      "progress": "{{sent}} von {{total}} bearbeitet",
+      "keepOpen": "Lassen Sie diese Seite offen. Beim Verlassen bleiben nicht gesendete Vorschauen unverändert.",
+      "stillCounts": "Gestoppte Vorschauen zählen weiterhin zum Limit.",
+      "expiresNow": "Läuft ab am {{when}}",
+      "close": "Schließen",
+      "leaveTitle": "Lauf abbrechen?",
+      "leaveBody": "Nicht gesendete Vorschauen bleiben unverändert. Eine bereits gesendete Anfrage läuft zu Ende.",
+      "leave": "Abbrechen und verlassen",
+      "stay": "Weiterlaufen lassen",
+      "stoppedBadge": "Gestoppt",
+      "title": {
+        "extend": "Vorschauen werden verlängert",
+        "stop": "Vorschauen werden gestoppt",
+        "remove": "Vorschauen werden entfernt"
+      },
+      "state": {
+        "done": "Erledigt",
+        "gone": "Schon weg",
+        "partial": "Nicht vollständig entfernt, noch in der Liste",
+        "refused": "Abgelehnt",
+        "unclear": "Unklar, vor einem neuen Versuch prüfen",
+        "notSent": "Nicht gesendet"
+      },
+      "stopped": {
+        "auth": "Ihre Sitzung ist abgelaufen, der Lauf wurde beendet. Melden Sie sich erneut an.",
+        "forbidden": "Ihnen fehlt die Berechtigung, der Lauf wurde beendet.",
+        "limited": "Der Server begrenzt Anfragen, der Lauf wurde beendet. Versuchen Sie es gleich noch einmal."
+      },
+      "cannotStop_one": "{{count}} kann nicht gestoppt werden",
+      "cannotStop_other": "{{count}} können nicht gestoppt werden",
+      "removeTitle_one": "{{count}} Vorschau entfernen?",
+      "removeTitle_other": "{{count}} Vorschauen entfernen?",
+      "removeConfirm_one": "{{count}} Vorschau entfernen",
+      "removeConfirm_other": "{{count}} Vorschauen entfernen",
+      "databases_one": "{{count}} Vorschau hat Datenbanken, die samt Daten gelöscht werden: {{names}}",
+      "databases_other": "{{count}} Vorschauen haben Datenbanken, die samt Daten gelöscht werden: {{names}}",
+      "gone_one": "{{count}} Vorschau war schon weg",
+      "gone_other": "{{count}} Vorschauen waren schon weg",
+      "left_one": "{{count}} Vorschau muss geprüft werden",
+      "left_other": "{{count}} Vorschauen müssen geprüft werden",
+      "done": {
+        "extend_one": "{{count}} Vorschau verlängert",
+        "extend_other": "{{count}} Vorschauen verlängert",
+        "stop_one": "{{count}} Vorschau gestoppt",
+        "stop_other": "{{count}} Vorschauen gestoppt",
+        "remove_one": "{{count}} Vorschau entfernt",
+        "remove_other": "{{count}} Vorschauen entfernt"
+      }
     }
   },
   "share": {
@@ -276,5 +350,11 @@
       "database": "Datenbank",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "Vorschau-E-Mails abfangen",
+    "hint": "Jede Vorschau bekommt ab dem nächsten Vorschau-Deployment ein eigenes E-Mail-Postfach, auf das ihre SMTP-Einstellungen zeigen. E-Mails, die eine App über die HTTP-API eines E-Mail-Anbieters sendet, werden nicht abgefangen.",
+    "on": "Vorschau-E-Mails werden abgefangen.",
+    "off": "Abfangen der Vorschau-E-Mails ausgeschaltet."
   }
 }

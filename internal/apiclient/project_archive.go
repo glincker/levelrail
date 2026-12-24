@@ -71,9 +71,9 @@ func (c *Client) ExportProjectArchiveTo(ctx context.Context, project string, req
 		return 0, err
 	}
 	path := "/api/v1/projects/" + PathEscape(project) + "/export"
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(payload)) //nolint:gosec // c.baseURL is the operator-supplied API target
+	hr, err := c.newRequest(ctx, http.MethodPost, path, bytes.NewReader(payload))
 	if err != nil {
-		return 0, fmt.Errorf("build request: %w", err)
+		return 0, err
 	}
 	hr.Header.Set("Content-Type", "application/json")
 	if c.token != "" {

@@ -20,7 +20,7 @@ export function SkippedAppsDialog({
   skipped: { name: string; reason: string; database?: boolean }[]
   title?: string
   description: string
-  forceLabel: string
+  forceLabel?: string
   pending: boolean
   onForce?: () => void
   onClose: () => void

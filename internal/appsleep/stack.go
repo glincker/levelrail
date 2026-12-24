@@ -132,10 +132,10 @@ func stackStart(ctx context.Context, sleep interface {
 	var members []string
 	for _, m := range recordedOrder(stackMembers(ctx, apps, name), recorded) {
 		if m != name {
-			err := mayWake(ctx, sleep, m)
-			// A capped sibling stays stopped and asleep; it must not hold back the others.
-			if errors.Is(err, ErrCapped) {
-				slog.Info("appsleep: stack member stays stopped by its spend cap", slog.String("app", m))
+			err := mayWake(ctx, sleep, apps, m)
+			// A capped or held sibling stays stopped and asleep; it must not hold back the others.
+			if errors.Is(err, ErrCapped) || errors.Is(err, ErrStartHeld) {
+				slog.Info("appsleep: stack member stays stopped", slog.String("app", m), slog.String("reason", err.Error()))
 				continue
 			}
 			if err != nil {

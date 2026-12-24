@@ -75,7 +75,7 @@ Usage:
   levelrail-cli databases audit <name> [--principal ID] [--action A] [--since 24h] [flags]  explorer statement audit (root)
   levelrail-cli databases query-history list|clear <name> ...  your recent statements (clear needs --yes)
   levelrail-cli databases saved-queries list|add|delete <name> ...  your saved statements (delete needs --yes)
-  levelrail-cli databases sql-schedules list|add|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
+  levelrail-cli databases sql-schedules list|add|edit|run|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
   levelrail-cli databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   levelrail-cli databases set-version <name> <version> [flags]  minor or patch image change, same data
   levelrail-cli databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot
@@ -382,12 +382,14 @@ Flags:
 
 ## levelrail-cli databases sql-schedules
 
-Subcommands: add, delete, list, pause, resume, runs
+Subcommands: add, delete, edit, list, pause, resume, run, runs
 
 ```
 Usage:
-  levelrail-cli databases sql-schedules list <database> [flags]
+  levelrail-cli databases sql-schedules list (<database> | --all) [flags]
   levelrail-cli databases sql-schedules add <database> --name N --cron "0 3 * * *" (--sql "..." | --sql-file F) [--timezone Z] [--write --confirm <database>] [flags]
+  levelrail-cli databases sql-schedules edit <database> <id> [--name N] [--cron "0 3 * * *"] [--timezone Z] [flags]
+  levelrail-cli databases sql-schedules run <database> <id> [--confirm <database>] [--wait] [flags]
   levelrail-cli databases sql-schedules runs <database> <id> [--limit N] [--rows] [flags]
   levelrail-cli databases sql-schedules pause|resume <database> <id> [flags]
   levelrail-cli databases sql-schedules delete <database> <id> --yes [flags]

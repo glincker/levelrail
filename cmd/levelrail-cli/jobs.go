@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -26,6 +27,7 @@ const jobsUsage = `Usage:
   %[1]s jobs pause <app> <job>
   %[1]s jobs resume <app> <job>
   %[1]s jobs next --schedule CRON [--timezone ZONE] [--count N]
+  %[1]s jobs import-crontab <app> --file FILE|- [--timezone ZONE] [--system] [--enable] [--dry-run] [--yes]
   %[1]s jobs history <app> [<job>] [--status STATUS] [--limit N]
   %[1]s jobs logs <app> <job> [--run RUN_ID]
   %[1]s jobs enable <app> <job>
@@ -101,6 +103,8 @@ func runJobs(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runJobsVerb(prog, "run", args[1:], stdout, stderr, lookupEnv)
 	case "rerun":
 		return runRunRerun(prog, "jobs rerun", (*Client).RerunJobRun, args[1:], stdout, stderr, lookupEnv)
+	case "import-crontab":
+		return runJobsImportCrontab(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 	case "cancel":
 		return runJobsCancel(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list", "get", "create", "update", "history", "logs", "enable", "disable", "pause", "resume", "delete", "next":

@@ -22,8 +22,14 @@ import (
 // handleDeleteApp handles DELETE /api/v1/apps/{name}. 204 means containers are
 // gone; 202 means desired state is deleted but teardown is retried by a
 // tombstone (application.DeleteFinalizer). An emptied store.App row is removed too.
+// ?cleanup=webhook,alerts,status,monitors (or all) also removes those, reported per item in "cleanup".
 func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	cleanupKinds, err := parseRemovalKinds(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
@@ -38,7 +44,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	// The approval hold goes first so an opted-in project parks the delete; an approved replay skips both.
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp) {
+	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp, rt.heldDeletePath(r, name, cleanupKinds)) {
 		return
 	}
 	if r.Context().Value(riskyApprovedKey{}) == nil && rt.refuseIfProtectedEnvironment(w, r, name, hintDeleteProtected) {
@@ -59,6 +65,13 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: delete app: close network opening failed", err, slog.String("name", name))
 		return
 	}
+	// Read while the app exists; nothing outside is touched before the delete succeeded.
+	var cleanup *appCleanup
+	if len(cleanupKinds) > 0 {
+		if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil {
+			cleanup = rt.prepareAppCleanup(r, *svc, cleanupKinds)
+		}
+	}
 	var undo *store.DesiredService
 	if !purge {
 		undo, _ = rt.apps.GetDesiredService(r.Context(), name)
@@ -69,9 +82,13 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if removeDNS {
 		delCtx = context.WithValue(delCtx, removeDNSKey{}, true)
 	}
+	var dnsResults []removalResult
+	if removeDNS {
+		delCtx = context.WithValue(delCtx, dnsReportKey{}, &dnsResults)
+	}
 	var willNotRestore []string
 	if st := rt.recentlyDeleted(); undo != nil && st != nil && rt.recentlyDeletedWindow(delCtx) > 0 {
-		willNotRestore = rt.undoLostCategories(delCtx, *undo)
+		willNotRestore = append(rt.undoLostCategories(delCtx, *undo), cleanup.undoCategories()...)
 		if len(willNotRestore) > 0 || removeDNS {
 			labels := make(map[string]string, len(undo.Labels)+2)
 			for k, v := range undo.Labels {
@@ -88,11 +105,17 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		}
 		if entry, ok := rt.deletedEntry(r, store.RecentlyDeletedApp, name, undo, ""); ok {
 			// The reservation is written under the name lock, in deleteAppGuarded, before history is relied on.
+			if removeDNS {
+				dnsResults = rt.scheduledDNSRemoval(delCtx, *undo)
+			}
 			delCtx = withSoftDelete(store.WithKeptRevisions(delCtx), func(c context.Context) error { return st.AddRecentlyDeleted(c, entry) })
 		}
 	}
 	teardownErr, err := rt.deleteApp(delCtx, name)
 	if errors.Is(err, store.ErrServiceNotFound) {
+		if rt.repeatAppCleanup(w, r, name, cleanupKinds) {
+			return
+		}
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	}
@@ -115,8 +138,15 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	rt.changes.Publish(changeApps, name)
 	rt.purgeAppAccess(name)
 	rt.nudgeReconciler()
+	cleaned := append(rt.runAppCleanups(r, cleanup), dnsResults...)
+	answer := func(status int, body map[string]any) {
+		if len(cleaned) > 0 {
+			body["cleanup"] = cleaned
+		}
+		writeJSON(w, status, body)
+	}
 	if teardownErr != nil {
-		writeJSON(w, http.StatusAccepted, map[string]any{
+		answer(http.StatusAccepted, map[string]any{
 			"status":           "teardown_pending",
 			"message":          "app deleted, but its containers are not removed yet; teardown retries automatically",
 			"error":            teardownErr.Error(),
@@ -126,11 +156,11 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(kept) > 0 {
-		writeJSON(w, http.StatusOK, dataKeptBody(kept))
+		answer(http.StatusOK, dataKeptBody(kept))
 		return
 	}
-	if len(willNotRestore) > 0 {
-		writeJSON(w, http.StatusOK, map[string]any{"status": "deleted", "will_not_restore": willNotRestore})
+	if len(willNotRestore) > 0 || len(cleaned) > 0 {
+		answer(http.StatusOK, map[string]any{"status": "deleted", "will_not_restore": nonNilStrings(willNotRestore)})
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -153,6 +183,9 @@ type softDeleteKey struct{}
 
 // removeDNSKey marks a delete whose caller opted in to removing the platform's DNS records.
 type removeDNSKey struct{}
+
+// dnsReportKey carries a *[]removalResult that receives the outcome per DNS record.
+type dnsReportKey struct{}
 
 // withSoftDelete carries the undo reservation write into deleteAppGuarded.
 func withSoftDelete(ctx context.Context, reserve func(context.Context) error) context.Context {
@@ -325,7 +358,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	}
 	// Opt-in only: a hard delete releases the names for good, a soft delete keeps records for undo.
 	if optIn, _ := ctx.Value(removeDNSKey{}).(bool); optIn && soft == nil {
-		rt.removeDeletedAppDNS(ctx, name, existing.Domains)
+		results := rt.removeDeletedAppDNS(ctx, name, existing.Domains)
+		if report, ok := ctx.Value(dnsReportKey{}).(*[]removalResult); ok {
+			*report = append(*report, results...)
+		}
 	}
 	// Nudge before the slow teardown so the ingress route drops right away.
 	rt.nudgeReconciler()
@@ -678,16 +714,17 @@ func reservedSecretNamespace(name string) bool {
 }
 
 // removeDeletedAppDNS deletes only the tracked records the platform created for
-// domains; a provider failure is logged and never fails the delete.
-func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains []string) (failed []string) {
+// domains and reports each one; a provider failure never fails the delete.
+func (rt *Router) removeDeletedAppDNS(ctx context.Context, name string, domains []string) (out []removalResult) {
 	ctx = context.WithoutCancel(ctx)
 	for _, d := range domains {
-		if _, err := rt.removeManagedDNSChecked(ctx, nil, name, d); err != nil {
+		list, err := rt.removeManagedDNSChecked(ctx, nil, name, d)
+		if err != nil {
 			rt.logger.Warn("api: delete app: remove dns records failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("domain", d))
-			failed = append(failed, d)
 		}
+		out = append(out, dnsRemovalResults(name, d, list, err)...)
 	}
-	return failed
+	return out
 }
 
 // removeAppCacheVolumes drops the app's pipeline cache volumes; a failure only

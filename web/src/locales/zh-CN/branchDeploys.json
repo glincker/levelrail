@@ -49,6 +49,7 @@
     "pending": "删除中",
     "success": "分支部署已删除。",
     "error": "无法删除分支部署。",
-    "consequenceDatabase": "它自己的数据库及其中所有数据都将被删除。"
+    "consequenceDatabase": "它自己的数据库及其中所有数据都将被删除。",
+    "databasesUnknown": "无法读取其数据库。为该分支创建的数据库也会一并删除。"
   }
 }

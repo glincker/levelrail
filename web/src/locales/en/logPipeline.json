@@ -38,5 +38,48 @@
     "clearedToast": "Log pipeline cleared",
     "failed": "Could not update the log pipeline"
   },
-  "loadError": "Could not load the log pipeline: {{message}}"
+  "loadError": "Could not load the log pipeline: {{message}}",
+  "drop": {
+    "action": "Stop storing this",
+    "title": "Stop storing this line",
+    "subtitle": "A drop rule discards matching lines before they are stored.",
+    "lost": "Dropped lines are not stored and cannot be brought back. Only new lines are affected, within about 15 seconds. Old lines stay until they are trimmed.",
+    "seenBy": "Matching lines also leave the live view, log drains, search, the error list, the archive and log alerts. The container's own output still has them.",
+    "alertsUnknown": "Could not check the log alerts. Any alert that matches these lines stops seeing them.",
+    "alerts": "Enabled log alerts on this app: {{total}}. They will no longer see matching lines.",
+    "pattern": "Pattern (regex)",
+    "patternHint": "Go regular expression. It can match anywhere in a line. Ids, times and numbers are loosened.",
+    "problem": {
+      "empty": "Enter a pattern.",
+      "tooBroad": "The pattern has too little fixed text and would drop other lines.",
+      "tooLong": "The pattern is longer than 1024 bytes.",
+      "matchesAll": "This pattern matches everything. Make it more specific."
+    },
+    "matched": "Loaded lines that would be dropped: {{matched}} of {{total}}",
+    "loadedOnly": "This counts only the loaded lines, not everything stored.",
+    "noMatch": "No line of this group matches, so there is nothing to save. Adjust the pattern.",
+    "outsideGroup": "Lines outside this group that would also be dropped: {{total}}",
+    "loud": "Warning or error lines that would be dropped: {{total}}",
+    "going": "Would be dropped",
+    "staying": "Would stay",
+    "noLines": "No stored lines in this time range to check against.",
+    "loadError": "Could not load: {{message}}",
+    "retry": "Try again",
+    "exists": "This exact drop rule is already on the app.",
+    "close": "Close",
+    "checkAgain": "Check again",
+    "save": "Add drop rule",
+    "remove": "Remove rule",
+    "status": {
+      "saved": "Drop rule saved.",
+      "removed": "Drop rule removed.",
+      "changed": "The rules changed in the meantime. Nothing was saved. Check the preview and save again.",
+      "full": "The pipeline already holds {{max}} rules. Remove one first.",
+      "notSaved": "The change was not applied. You can try again.",
+      "refused": "Refused: {{message}}",
+      "unclear": "It is unclear whether the change was applied. Check again before retrying.",
+      "readFailed": "Could not read the current rules, so nothing was changed: {{message}}"
+    },
+    "nothingToCompare": "There were no other lines in this time range to compare with."
+  }
 }

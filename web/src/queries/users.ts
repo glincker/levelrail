@@ -1,5 +1,5 @@
 // Fetchers and hooks for internal/api/users.go: the read-only Users
-// settings page, plus create/delete.
+// settings page, plus create. Removal lives in userOffboarding.ts.
 
 import {
   queryOptions,
@@ -136,28 +136,6 @@ export function useCreateUser() {
   const queryClient = useQueryClient()
   return useMutation<UserResource, ApiError, CreateUserRequest>({
     mutationFn: createUser,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: userKeys.list() })
-    },
-  })
-}
-
-export async function deleteUser(id: string): Promise<void> {
-  const res = await fetch(`/api/v1/users/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-  })
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      await readErrorMessage(res, `remove user failed: ${res.status}`),
-    )
-  }
-}
-
-export function useDeleteUser() {
-  const queryClient = useQueryClient()
-  return useMutation<void, ApiError, string>({
-    mutationFn: deleteUser,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userKeys.list() })
     },

@@ -1,0 +1,81 @@
+{
+  "title": "Recovery rehearsal",
+  "description": "One timed run that answers whether this server can be recovered and how long it takes. It never touches live data or running apps.",
+  "run": "Run a rehearsal",
+  "runAgain": "Run again",
+  "starting": "Starting...",
+  "rootOnly": "Only a root user can start a rehearsal.",
+  "notConfigured": "Set up a backup destination and a recipient first.",
+  "openFromReport": "Rehearse a recovery",
+  "loadFailed": "The rehearsal could not be loaded: {{message}}",
+  "retry": "Try again",
+  "started": "Rehearsal started.",
+  "alreadyRunning": "A rehearsal is already running.",
+  "confirm": {
+    "title": "Run a recovery rehearsal?",
+    "download": "It downloads the newest full backup into scratch space.",
+    "downloadSize": "It downloads the newest full backup ({{size}}) into scratch space.",
+    "safe": "Live data and running apps are not touched. The scratch copy is deleted afterwards.",
+    "time": "It can take several minutes. You can leave this page."
+  },
+  "never": "No rehearsal has run yet.",
+  "running": "Rehearsal running, started {{when}}.",
+  "runningStep": "Now: {{step}}",
+  "interruptedTitle": "The last rehearsal was interrupted",
+  "interruptedBody": "The control plane stopped during this run, so it has no result. The next start deletes any scratch copy it left. Nothing runs again on its own.",
+  "lastRun": "Last finished run {{when}}",
+  "state": {
+    "passed": "Passed",
+    "failed": "Failed",
+    "running": "Running",
+    "interrupted": "Interrupted"
+  },
+  "stepState": {
+    "pass": "Passed",
+    "partial": "Partly checked",
+    "fail": "Failed",
+    "skipped": "Not checked",
+    "running": "Running"
+  },
+  "step": {
+    "preflight": "Find a backup and check the key",
+    "restore_drill": "Restore the newest backup",
+    "rehydrate_plan": "Check databases and volumes"
+  },
+  "reason": {
+    "not_configured": "No backup destination is set up.",
+    "no_backup": "There is no complete backup at the destination yet.",
+    "backup_damaged": "The newest backup does not match its manifest.",
+    "newer_schema": "The backup was made by a newer version than this one.",
+    "drill_key_missing": "Only the checksum was verified. Without a drill key the backup cannot be opened.",
+    "drill_key_wrong": "The drill key does not open the newest backup.",
+    "resources_blocked": "Some databases or volumes have no usable backup.",
+    "busy": "A restore drill was already running.",
+    "timed_out": "The step ran out of time.",
+    "unsupported": "This check is not available here.",
+    "could_not_run": "The step could not run. The control plane log has the cause."
+  },
+  "fix": {
+    "destination": "Set up the destination",
+    "key": "Add the drill key",
+    "backup": "Back up now",
+    "gaps": "Show what is not backed up",
+    "update": "Open updates"
+  },
+  "backupStarted": "Backup started.",
+  "measured": {
+    "rto": "Recovery time",
+    "rpo": "Data loss window",
+    "none": "not measured",
+    "target": "target {{target}}",
+    "noTarget": "no target set",
+    "met": "Within target",
+    "missed": "Over target"
+  },
+  "history": {
+    "title": "Past rehearsals",
+    "chart": "Recovery time of the last rehearsals, oldest first",
+    "bar": "{{when}}: {{time}}, {{state}}",
+    "target": "The dashed line is the target of {{target}}."
+  }
+}

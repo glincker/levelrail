@@ -15,6 +15,47 @@
     "title": "使用过期基础镜像的应用: {{count}}",
     "action": "全部重新构建"
   },
+  "copySettings": {
+    "open": "复制设置来源",
+    "title": "复制部署设置",
+    "description": "选择要沿用其设置的应用。更改前会显示所有差异，复制不会重启或部署任何应用。",
+    "resultsTitle": "复制部署设置：结果",
+    "summary": "已复制 {{ok}} 项设置。未完全复制的应用：{{apps}} 个。",
+    "source": "复制自",
+    "pickSource": "选择应用",
+    "sections": "要复制的设置",
+    "reset": "同时重置来源应用保持默认的设置",
+    "spread": "将重启分散到多少分钟内",
+    "together": "{{n}} 个应用将同时重启。输入分钟数即可错开。",
+    "listLabel": "各应用的差异",
+    "inherited": "默认",
+    "change": "从 {{before}} 改为 {{after}}",
+    "unchanged": "已相同：{{n}}",
+    "sourceEmpty": "{{app}} 未设置，因此不复制：{{names}}",
+    "nothing": "当前选择没有可复制的内容。",
+    "apply": "复制设置（{{n}}）",
+    "retry": "重试",
+    "section": {
+      "rollout": "发布策略",
+      "auto_rollback": "崩溃循环时回滚",
+      "slo_rollback": "SLO 消耗时回滚",
+      "deploy_safety": "部署安全",
+      "cancel_superseded": "取消被取代的部署",
+      "restart_schedule": "重启计划"
+    },
+    "status": {
+      "same": "相同",
+      "would_copy": "将复制",
+      "copied": "已复制",
+      "changed": "预览后已更改",
+      "source_empty": "来源未设置",
+      "invalid": "不适用",
+      "protected": "受保护",
+      "denied": "已拒绝",
+      "not_found": "未找到",
+      "failed": "失败"
+    }
+  },
   "bulkBar": {
     "region": "批量操作",
     "selected": "已选择 {{count}} 项",

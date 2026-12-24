@@ -157,7 +157,13 @@
     "buildQueueDrainingTitle": "A fila de builds está esvaziando",
     "taskFailingTitle": "Uma tarefa agendada de {{name}} continua falhando",
     "taskFailingDetail_one": "A tarefa {{task}} falhou {{count}} vez.",
-    "taskFailingDetail_other": "A tarefa {{task}} falhou {{count}} vezes seguidas."
+    "taskFailingDetail_other": "A tarefa {{task}} falhou {{count}} vezes seguidas.",
+    "sqlPausedTitle": "Um SQL agendado em {{database}} se pausou",
+    "sqlPausedUnsure": "A última execução de \"{{name}}\" não tem um resultado claro, então a alteração pode ter sido aplicada. Verifique os dados e depois retome.",
+    "sqlPausedAccess": "\"{{name}}\" parou porque quem o criou não pode mais executá-lo neste banco de dados.",
+    "sqlFailingTitle": "Um SQL agendado em {{database}} continua falhando",
+    "sqlFailingDetail_one": "\"{{name}}\" falhou {{count}} vez.",
+    "sqlFailingDetail_other": "\"{{name}}\" falhou {{count}} vezes seguidas."
   },
   "channel": {
     "notifyDeviceLogin": "Notificar quando um login da CLI estiver aguardando",

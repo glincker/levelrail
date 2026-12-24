@@ -87,4 +87,100 @@ describe('DestroyServerAction', () => {
       ])
     })
   })
+
+  async function confirmDestroy(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(
+      await screen.findByRole('button', { name: 'Destroy server' }),
+    )
+    await user.type(screen.getByRole('textbox'), 'edge-1')
+    await user.click(screen.getByRole('button', { name: 'Destroy server' }))
+  }
+
+  it('follows a 202 and checks again without force', async () => {
+    const calls: string[] = []
+    let status = 'ready'
+    setup(
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'DELETE') {
+          calls.push(url)
+          status = 'destroying'
+          return Promise.resolve(json(202, { ...provision, status }))
+        }
+        return Promise.resolve(json(200, [{ ...provision, status }]))
+      }) as unknown as typeof fetch,
+    )
+    const user = userEvent.setup()
+    await confirmDestroy(user)
+
+    await user.click(await screen.findByRole('button', { name: 'Check again' }))
+    expect(screen.queryByText('Destroyed')).toBeNull()
+    await waitFor(() => {
+      expect(calls).toEqual([
+        '/api/v1/node-provisions/np_1',
+        '/api/v1/node-provisions/np_1',
+      ])
+    })
+  })
+
+  it.each([424, 502])(
+    'shows the reason on %i and claims the server stays only when that is known',
+    async (code) => {
+      setup(
+        vi.fn((_url: string, init?: RequestInit) =>
+          Promise.resolve(
+            init?.method === 'DELETE'
+              ? json(code, { error: 'provider did not confirm' })
+              : json(200, [provision]),
+          ),
+        ) as unknown as typeof fetch,
+      )
+      await confirmDestroy(userEvent.setup())
+
+      const reason = await screen.findByText(/provider did not confirm/)
+      expect(/stays on record/.test(reason.textContent)).toBe(code === 424)
+      expect(screen.queryByRole('checkbox')).toBeNull()
+    },
+  )
+
+  it('shows another 409 alone, without offering force', async () => {
+    setup(
+      vi.fn((_url: string, init?: RequestInit) =>
+        Promise.resolve(
+          init?.method === 'DELETE'
+            ? json(409, { error: 'the create outcome is unknown' })
+            : json(200, [provision]),
+        ),
+      ) as unknown as typeof fetch,
+    )
+    await confirmDestroy(userEvent.setup())
+
+    expect(
+      await screen.findByText('the create outcome is unknown'),
+    ).toBeTruthy()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByText('This node still runs workloads')).toBeNull()
+  })
+
+  it('does not say the server stays when a repeat is refused for workloads', async () => {
+    setup(
+      vi.fn((_url: string, init?: RequestInit) =>
+        Promise.resolve(
+          init?.method === 'DELETE'
+            ? json(409, {
+                error:
+                  'the node still runs workloads, drain it or pass force=true',
+              })
+            : json(200, [{ ...provision, status: 'destroying' }]),
+        ),
+      ) as unknown as typeof fetch,
+    )
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Check again' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toMatch(/still being removed/)
+    expect(alert.textContent).not.toMatch(/stays on record/)
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
 })

@@ -561,6 +561,7 @@ func (s *bootState) startSchedulers() {
 	appsleep.SetRouteWaitSource(func(c context.Context) time.Duration {
 		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAppSleepRouteWait)
 	})
+	appsleep.SetStartHoldSource(apiRouter.SavedChangesHold)
 	apiRouter.SetSleepRuntime(portWake, appSleepScheduler)
 	apiRouter.SetNapReclaimCheck(napmem.CgroupFS{}.Unavailable)
 	go func() {

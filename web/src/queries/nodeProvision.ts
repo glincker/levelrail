@@ -319,7 +319,7 @@ export function useNodeProvision(id: string | null) {
   })
 }
 
-async function fetchNodeProvisions(): Promise<NodeProvisionResource[]> {
+export async function fetchNodeProvisions(): Promise<NodeProvisionResource[]> {
   const res = await fetch('/api/v1/node-provisions')
   if (!res.ok) {
     throw new ApiError(
@@ -333,13 +333,31 @@ async function fetchNodeProvisions(): Promise<NodeProvisionResource[]> {
   return ((await res.json()) as NodeProvisionResource[] | null) ?? []
 }
 
-// Poll only while a destroy is in flight so the badge settles to destroyed.
-export function useNodeProvisions() {
+// Servers on their way in or out, and those whose delete failed.
+export function needsLifecycleAttention(p: NodeProvisionResource): boolean {
+  const state = p.lifecycle?.state
+  return (
+    state === 'creating' ||
+    state === 'enrolling' ||
+    state === 'deleting' ||
+    state === 'delete_failed'
+  )
+}
+
+// Poll only while a server is on its way in or out, so its badge settles.
+export function useNodeProvisions(enabled = true) {
   return useQuery({
     queryKey: nodeProvisionKeys.list(),
     queryFn: fetchNodeProvisions,
+    enabled,
     refetchInterval: (query) =>
-      query.state.data?.some((p) => p.status === 'destroying')
+      query.state.data?.some(
+        (p) =>
+          p.status === 'destroying' ||
+          p.lifecycle?.state === 'deleting' ||
+          p.lifecycle?.state === 'creating' ||
+          p.lifecycle?.state === 'enrolling',
+      )
         ? PROVISION_POLL_INTERVAL_MS
         : false,
   })
@@ -350,8 +368,17 @@ export interface DestroyNodeProvisionInput {
   force?: boolean
 }
 
-// DELETE is idempotent: 200 also for an already destroyed server. 409 means
-// the node still runs workloads and needs an explicit force.
+// Force only answers this refusal. Other 409s, such as an unknown create outcome, must never offer it.
+export function isWorkloadsRefusal(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    err.status === 409 &&
+    err.message.startsWith('the node still runs workloads')
+  )
+}
+
+// DELETE is idempotent: 200 also for an already destroyed server, 202 while the
+// provider still lists it.
 async function destroyNodeProvision(
   input: DestroyNodeProvisionInput,
 ): Promise<NodeProvisionResource> {
@@ -372,12 +399,37 @@ async function destroyNodeProvision(
   return (await res.json()) as NodeProvisionResource
 }
 
+// Destroys only if the control plane finds the node cordoned and empty and the
+// server is still serverId. It takes no force: the two cannot be combined.
+export async function retireNodeProvision(
+  provisionId: string,
+  nodeId: string,
+  serverId: string,
+): Promise<NodeProvisionResource> {
+  const query = new URLSearchParams({
+    retire_node: nodeId,
+    server_id: serverId,
+  }).toString()
+  const res = await fetch(
+    `/api/v1/node-provisions/${encodeURIComponent(provisionId)}?${query}`,
+    { method: 'DELETE' },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `retire node failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as NodeProvisionResource
+}
+
 export function useDestroyNodeProvision() {
   const queryClient = useQueryClient()
   return useMutation({
     meta: { errorToast: false },
     mutationFn: destroyNodeProvision,
-    onSuccess: () => {
+    // A refused or failed destroy can change the row too.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: nodeProvisionKeys.all })
       void queryClient.invalidateQueries({ queryKey: ['nodes'] })
       void queryClient.invalidateQueries({ queryKey: nodeProviderKeys.all })

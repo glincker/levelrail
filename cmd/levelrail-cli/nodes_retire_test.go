@@ -21,6 +21,7 @@ type retireServer struct {
 	left        []apiclient.RetireVolume
 	unverified  string
 	destroyFail bool
+	destroySlow bool
 	keepRecord  bool
 
 	cordoned, destroyed, removed bool
@@ -91,6 +92,10 @@ func (s *retireServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			reply(502, map[string]string{"error": "the provider could not delete the server, retry the destroy"})
 			return
 		}
+		if s.destroySlow {
+			reply(202, map[string]any{"id": "npv_1", "status": "destroying"})
+			return
+		}
 		s.destroyed, s.removed = true, !s.keepRecord
 		reply(200, map[string]any{"id": "npv_1", "status": "destroyed"})
 	case "DELETE nodes/nd_1":
@@ -151,6 +156,7 @@ func TestNodesRetire(t *testing.T) {
 		{"failed move", retireServer{items: []map[string]any{moving("shop")}, drainStatus: "failed"}, exitAPIError, []string{drain}, "ended as failed"},
 		{"old copy left", retireServer{items: []map[string]any{moving("shop")}, drainStatus: "succeeded", left: []apiclient.RetireVolume{{Name: "app-shop-data", MovedFrom: "app/shop"}}}, exitAPIError, []string{drain}, "volumes-orphaned-cleanup --node nd_1 --names app-shop-data"},
 		{"provider fails", retireServer{drainStatus: "succeeded", destroyFail: true}, exitAPIError, []string{drain, destroy}, "may still run and be billed"},
+		{"provider is slow", retireServer{drainStatus: "succeeded", destroySlow: true}, exitAPIError, []string{drain, destroy}, "nodes provisions destroy npv_1"},
 		{"record stays", retireServer{drainStatus: "succeeded", keepRecord: true}, exitAPIError, []string{drain, destroy, remove}, "its cloud server is destroyed, but its record could not be removed"},
 	}
 	for _, tc := range tests {

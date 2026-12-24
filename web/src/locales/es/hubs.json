@@ -215,7 +215,9 @@
       "destroying": "Destruyendo...",
       "destroyed": "Servidor \"{{name}}\" destruido.",
       "force": "Destruir de todos modos, aunque el nodo aún ejecute cargas de trabajo",
-      "checking": "Comprobando..."
+      "checking": "Comprobando...",
+      "stillRemoving": "El servidor \"{{name}}\" todavía se está eliminando. Aún no está destruido.",
+      "kept": "El servidor no se destruyó y sigue registrado. {{reason}}"
     }
   }
 }

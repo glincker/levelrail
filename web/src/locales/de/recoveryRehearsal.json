@@ -1,0 +1,81 @@
+{
+  "title": "Wiederherstellungsprobe",
+  "description": "Ein gemessener Durchlauf, der zeigt, ob und wie schnell sich dieser Server wiederherstellen lässt. Live-Daten und laufende Apps bleiben unberührt.",
+  "run": "Probe starten",
+  "runAgain": "Erneut starten",
+  "starting": "Wird gestartet...",
+  "rootOnly": "Nur ein Root-Benutzer kann eine Probe starten.",
+  "notConfigured": "Richte zuerst ein Sicherungsziel und einen Empfänger ein.",
+  "openFromReport": "Wiederherstellung proben",
+  "loadFailed": "Die Probe konnte nicht geladen werden: {{message}}",
+  "retry": "Erneut versuchen",
+  "started": "Probe gestartet.",
+  "alreadyRunning": "Eine Probe läuft bereits.",
+  "confirm": {
+    "title": "Wiederherstellungsprobe starten?",
+    "download": "Die neueste vollständige Sicherung wird in einen temporären Bereich geladen.",
+    "downloadSize": "Die neueste vollständige Sicherung ({{size}}) wird in einen temporären Bereich geladen.",
+    "safe": "Live-Daten und laufende Apps bleiben unberührt. Die temporäre Kopie wird danach gelöscht.",
+    "time": "Das kann mehrere Minuten dauern. Du kannst diese Seite verlassen."
+  },
+  "never": "Es wurde noch keine Probe ausgeführt.",
+  "running": "Probe läuft, gestartet {{when}}.",
+  "runningStep": "Jetzt: {{step}}",
+  "interruptedTitle": "Die letzte Probe wurde unterbrochen",
+  "interruptedBody": "Die Steuerungsebene wurde während des Durchlaufs beendet, daher gibt es kein Ergebnis. Der nächste Start löscht eine zurückgelassene temporäre Kopie. Nichts startet von selbst neu.",
+  "lastRun": "Letzter abgeschlossener Durchlauf {{when}}",
+  "state": {
+    "passed": "Bestanden",
+    "failed": "Fehlgeschlagen",
+    "running": "Läuft",
+    "interrupted": "Unterbrochen"
+  },
+  "stepState": {
+    "pass": "Bestanden",
+    "partial": "Teilweise geprüft",
+    "fail": "Fehlgeschlagen",
+    "skipped": "Nicht geprüft",
+    "running": "Läuft"
+  },
+  "step": {
+    "preflight": "Sicherung finden und Schlüssel prüfen",
+    "restore_drill": "Neueste Sicherung wiederherstellen",
+    "rehydrate_plan": "Datenbanken und Volumes prüfen"
+  },
+  "reason": {
+    "not_configured": "Es ist kein Sicherungsziel eingerichtet.",
+    "no_backup": "Am Ziel gibt es noch keine vollständige Sicherung.",
+    "backup_damaged": "Die neueste Sicherung passt nicht zu ihrem Manifest.",
+    "newer_schema": "Die Sicherung stammt von einer neueren Version als dieser.",
+    "drill_key_missing": "Nur die Prüfsumme wurde geprüft. Ohne Probeschlüssel lässt sich die Sicherung nicht öffnen.",
+    "drill_key_wrong": "Der Probeschlüssel öffnet die neueste Sicherung nicht.",
+    "resources_blocked": "Einige Datenbanken oder Volumes haben keine brauchbare Sicherung.",
+    "busy": "Es lief bereits ein Wiederherstellungstest.",
+    "timed_out": "Die Zeit für diesen Schritt ist abgelaufen.",
+    "unsupported": "Diese Prüfung ist hier nicht verfügbar.",
+    "could_not_run": "Der Schritt konnte nicht ausgeführt werden. Die Ursache steht im Protokoll der Steuerungsebene."
+  },
+  "fix": {
+    "destination": "Ziel einrichten",
+    "key": "Probeschlüssel hinzufügen",
+    "backup": "Jetzt sichern",
+    "gaps": "Fehlende Sicherungen anzeigen",
+    "update": "Updates öffnen"
+  },
+  "backupStarted": "Sicherung gestartet.",
+  "measured": {
+    "rto": "Wiederherstellungszeit",
+    "rpo": "Datenverlustfenster",
+    "none": "nicht gemessen",
+    "target": "Ziel {{target}}",
+    "noTarget": "kein Ziel gesetzt",
+    "met": "Im Ziel",
+    "missed": "Über dem Ziel"
+  },
+  "history": {
+    "title": "Frühere Proben",
+    "chart": "Wiederherstellungszeit der letzten Proben, älteste zuerst",
+    "bar": "{{when}}: {{time}}, {{state}}",
+    "target": "Die gestrichelte Linie ist das Ziel von {{target}}."
+  }
+}

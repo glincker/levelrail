@@ -37,6 +37,8 @@ export interface BranchDeploy {
   updated_at: string
   expires_at?: string
   databases?: BranchDatabase[]
+  // true when the databases could not be read: an empty list is not "none".
+  databases_unknown?: boolean
 }
 
 export interface BranchDeploys {

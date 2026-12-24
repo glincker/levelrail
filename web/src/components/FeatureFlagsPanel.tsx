@@ -15,6 +15,47 @@ import { DeleteFeatureFlagDialog } from './DeleteFeatureFlagDialog'
 import { useFeatureFlags, useUpdateFeatureFlag } from '../queries/featureFlags'
 import type { FeatureFlag } from '../types/featureFlags'
 
+function TargetingSummary({ flag }: { flag: FeatureFlag }) {
+  const { t } = useTranslation('common')
+  const parts = Object.entries(flag.environments ?? {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, on]) =>
+      t(
+        on
+          ? 'featureFlagTargeting.summaryEnvOn'
+          : 'featureFlagTargeting.summaryEnvOff',
+        { name },
+      ),
+    )
+  if (flag.rules?.length) {
+    parts.push(
+      t('featureFlagTargeting.summaryRules', { total: flag.rules.length }),
+    )
+  }
+  if (parts.length === 0) return null
+  return (
+    <span className="block text-xs break-words text-muted-foreground">
+      {parts.join(', ')}
+    </span>
+  )
+}
+
+// An environment value overrides the main switch, so say so where it looks off.
+function StillOnIn({ flag }: { flag: FeatureFlag }) {
+  const { t } = useTranslation('common')
+  if (flag.enabled) return null
+  const names = Object.entries(flag.environments ?? {})
+    .filter(([, on]) => on)
+    .map(([name]) => name)
+    .sort((a, b) => a.localeCompare(b))
+  if (names.length === 0) return null
+  return (
+    <span className="block text-xs font-medium break-words text-foreground">
+      {t('featureFlagTargeting.stillOnIn', { names: names.join(', ') })}
+    </span>
+  )
+}
+
 // EnabledToggle flips a flag's Enabled kill switch in place through the
 // same PUT .../flags/{id} the edit dialog uses, resubmitting its current
 // Name/Description/RolloutPercentage unchanged: there is no separate
@@ -135,12 +176,22 @@ export function FeatureFlagsPanel({ appName }: { appName: string }) {
         id: 'name',
         header: 'Name',
         priority: 2,
-        cell: (f) => <span className="text-foreground">{f.name}</span>,
+        cell: (f) => (
+          <span className="text-foreground">
+            {f.name}
+            <TargetingSummary flag={f} />
+          </span>
+        ),
       },
       {
         id: 'enabled',
         header: 'Enabled',
-        cell: (f) => <EnabledToggle appName={appName} flag={f} />,
+        cell: (f) => (
+          <div className="space-y-1">
+            <EnabledToggle appName={appName} flag={f} />
+            <StillOnIn flag={f} />
+          </div>
+        ),
       },
       {
         id: 'rollout',

@@ -121,6 +121,34 @@ Each task tracks `last_run_at`, `last_run_status`, `last_run_output`, and a `con
 
 Deleting something never relies on a single best-effort call. Every path that removes containers (delete an app, move it to another node, prune a stale compose service, tear down a preview, drain a node) first records a tombstone and clears it only when the containers are confirmed gone, so a failed stop retries on every reconcile pass and shows up as `teardown_pending`. A tombstone for a node that was since removed from the fleet is dropped instead of retrying forever.
 
+### What an app leaves behind
+
+Some things belong to an app but live outside it: the webhook in its repository, DNS records, alert rules, its status page entry and uptime monitors for its domains. A plain delete keeps them. Look first, then choose:
+
+```bash
+levelrail-cli apps delete storefront --plan                      # shows them, deletes nothing
+levelrail-cli apps delete storefront --cleanup all               # removes them with the app
+levelrail-cli apps delete storefront --cleanup webhook,alerts    # or only some kinds
+```
+
+The delete dialog in the dashboard has the same choice under **Also remove**, and lists the apps under **Still used by** that name this one in their start order, links or plain variables. Variable values are never shown, and values in secret storage are not checked. Apps you may not see are only counted.
+
+| Kind | Removed when | Stays when |
+| --- | --- | --- |
+| `webhook` | Levelrail added it, at exactly the address it was added with | You added it by hand, or it is not known who did |
+| `dns` | Levelrail created the record; it goes when the undo window ends | Any other record |
+| `alerts` | The rule watches this app or one of its domains | Another app serves the same domain |
+| `status` | The entry shows this app, its domain or its monitor | Another app serves the same domain |
+| `monitors` | It checks exactly a host of this app | Another app, static site or standalone domain serves the host, or a status page entry that stays still shows it |
+
+Nothing is removed before the delete succeeded, so a refused delete, or one that waits for approval, changes nothing. An approved delete keeps the choice, and the approver sees it in the dashboard, the CLI, the chat message and the email. What stayed or was not confirmed is shown to the approver. You can only remove what you could remove directly: without write access to the status page or the monitors, those are reported as kept.
+
+The answer lists each item as `removed`, `kept` with the reason, or `unclear` when the git host did not confirm in time. The app is deleted either way. The CLI exits with 9 when a removal failed or was not confirmed. DNS records are reported as `scheduled` while an undo is possible. Repeat the same delete to finish alert rules, status entries or monitors that failed. Check an unclear webhook in the repository settings, the answer holds its full address.
+
+Restoring the app within the undo window does not bring back removed alert rules, status entries, monitors or the webhook. The delete names them in `will_not_restore`.
+
+The API is `GET /api/v1/apps/{name}/removal-plan` and `DELETE /api/v1/apps/{name}?cleanup=webhook,alerts,status,monitors` (or `cleanup=all`). DNS records keep their own option, `remove_dns=true`.
+
 ### Projects, environments and organizations
 
 <Warning>
@@ -134,6 +162,8 @@ levelrail-cli apps organizations delete --cascade ORG_ID
 ```
 
 The dashboard delete dialogs have an **Also delete everything inside** checkbox. The API is `DELETE /api/v1/{projects|environments|organizations}/{id}?cascade=true`. Apps go first, then databases, then the container itself is removed last. If anything cannot be removed (a database still used by an app outside the scope, a database error) the response is `207` with the per-resource result, the container is kept, and repeating the same request resumes where it stopped. Before any app is removed, a project that holds deletes for approval (`approvals.risky_projects`) refuses a project or organization delete with 409, and a protected environment in scope needs `write:sensitive` (403 without it). Apps that are protected, in a protected environment, held for approval or not writable by you are skipped and reported in the `207` result. Compose stack down answers 409 when a member app is in a project that holds deletes for approval; delete the apps one by one so each is held. Database data volumes and app volumes are kept, they show up under leftovers below.
+
+Add `cleanup=all` (or a list of kinds) next to `cascade=true` to also remove [what each app leaves behind](#what-an-app-leaves-behind). The project dialog offers it once **Also delete everything inside** is on. Without `cascade=true` it is refused, because the apps keep running.
 
 ### Leftovers and the orphan reaper
 

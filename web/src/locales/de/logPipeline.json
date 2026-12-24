@@ -38,5 +38,48 @@
     "clearedToast": "Log-Pipeline geleert",
     "failed": "Die Log-Pipeline konnte nicht aktualisiert werden"
   },
-  "loadError": "Die Log-Pipeline konnte nicht geladen werden: {{message}}"
+  "loadError": "Die Log-Pipeline konnte nicht geladen werden: {{message}}",
+  "drop": {
+    "action": "Nicht mehr speichern",
+    "title": "Diese Zeile nicht mehr speichern",
+    "subtitle": "Eine Verwerfregel entfernt passende Zeilen, bevor sie gespeichert werden.",
+    "lost": "Verworfene Zeilen werden nicht gespeichert und lassen sich nicht wiederherstellen. Nur neue Zeilen sind betroffen, nach etwa 15 Sekunden. Alte Zeilen bleiben, bis sie bereinigt werden.",
+    "seenBy": "Passende Zeilen fehlen auch in Live-Ansicht, Log-Drains, Suche, Fehlerliste, Archiv und Log-Alarmen. In der Ausgabe des Containers stehen sie weiterhin.",
+    "alertsUnknown": "Die Log-Alarme konnten nicht geprüft werden. Jeder Alarm, der auf diese Zeilen passt, sieht sie nicht mehr.",
+    "alerts": "Aktive Log-Alarme dieser App: {{total}}. Sie sehen passende Zeilen nicht mehr.",
+    "pattern": "Muster (Regex)",
+    "patternHint": "Regulärer Ausdruck in Go-Syntax. Er kann an jeder Stelle einer Zeile passen. IDs, Zeiten und Zahlen sind gelockert.",
+    "problem": {
+      "empty": "Gib ein Muster ein.",
+      "tooBroad": "Das Muster hat zu wenig festen Text und würde andere Zeilen verwerfen.",
+      "tooLong": "Das Muster ist länger als 1024 Byte.",
+      "matchesAll": "Dieses Muster passt auf alles. Mach es genauer."
+    },
+    "matched": "Geladene Zeilen, die verworfen würden: {{matched}} von {{total}}",
+    "loadedOnly": "Gezählt werden nur die geladenen Zeilen, nicht alles Gespeicherte.",
+    "noMatch": "Keine Zeile dieser Gruppe passt, daher gibt es nichts zu speichern. Passe das Muster an.",
+    "outsideGroup": "Zeilen außerhalb dieser Gruppe, die ebenfalls verworfen würden: {{total}}",
+    "loud": "Warn- oder Fehlerzeilen, die verworfen würden: {{total}}",
+    "going": "Würde verworfen",
+    "staying": "Würde bleiben",
+    "noLines": "In diesem Zeitraum gibt es keine gespeicherten Zeilen zum Prüfen.",
+    "loadError": "Laden fehlgeschlagen: {{message}}",
+    "retry": "Erneut versuchen",
+    "exists": "Genau diese Verwerfregel ist bei der App schon vorhanden.",
+    "close": "Schließen",
+    "checkAgain": "Erneut prüfen",
+    "save": "Verwerfregel hinzufügen",
+    "remove": "Regel entfernen",
+    "status": {
+      "saved": "Verwerfregel gespeichert.",
+      "removed": "Verwerfregel entfernt.",
+      "changed": "Die Regeln wurden inzwischen geändert. Nichts wurde gespeichert. Prüfe die Vorschau und speichere erneut.",
+      "full": "Die Pipeline enthält bereits {{max}} Regeln. Entferne zuerst eine.",
+      "notSaved": "Die Änderung wurde nicht übernommen. Du kannst es erneut versuchen.",
+      "refused": "Abgelehnt: {{message}}",
+      "unclear": "Unklar, ob die Änderung übernommen wurde. Prüfe erneut, bevor du es wiederholst.",
+      "readFailed": "Die aktuellen Regeln konnten nicht gelesen werden, daher wurde nichts geändert: {{message}}"
+    },
+    "nothingToCompare": "In diesem Zeitraum gab es keine anderen Zeilen zum Vergleichen."
+  }
 }

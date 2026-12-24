@@ -49,6 +49,12 @@ import { RestoreStatusCell } from './RestoreStatusCell'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { DatabaseResource } from '../types/databaseDetail'
 
+const RestoreTableDialog = lazy(() =>
+  import('./dbviewer/RestoreTableDialog').then((m) => ({
+    default: m.RestoreTableDialog,
+  })),
+)
+
 const CreateBackupTargetDialog = lazy(() =>
   import('./CreateBackupTargetDialog').then((m) => ({
     default: m.CreateBackupTargetDialog,
@@ -497,7 +503,18 @@ export function BackupHistoryTableView({
   )
 }
 
-function BackupHistoryTable({ databaseName }: { databaseName: string }) {
+function BackupHistoryTable({
+  databaseName,
+  engine,
+}: {
+  databaseName: string
+  engine: string
+}) {
+  const { t: tStrip } = useTranslation('dbExplorerStrip')
+  // Held outside the table view, which unmounts its rows on a refetch error.
+  const [tableBackup, setTableBackup] = useState<BackupHistoryRecord | null>(
+    null,
+  )
   const targetsQuery = useBackupTargetsOptional()
   const triggerBackup = useTriggerBackup(databaseName)
   const { data, isLoading, error } = useBackupHistory(databaseName)
@@ -515,40 +532,69 @@ function BackupHistoryTable({ databaseName }: { databaseName: string }) {
   }, [targetsQuery.data])
 
   return (
-    <BackupHistoryTableView
-      isLoading={isLoading}
-      error={error}
-      history={pagination.history}
-      emptyMessage="No backups triggered yet for this database."
-      exhausted={pagination.exhausted}
-      loadingMore={pagination.loadingMore}
-      loadMoreError={pagination.loadMoreError}
-      onLoadMore={() => {
-        void pagination.handleLoadMore()
-      }}
-      targetName={targetName}
-      renderRetry={(record) =>
-        targetsQuery.data?.some((t) => t.id === record.target_id) ? (
-          <RetryBackupButton
-            targetId={record.target_id}
-            trigger={triggerBackup}
+    <>
+      <BackupHistoryTableView
+        isLoading={isLoading}
+        error={error}
+        history={pagination.history}
+        emptyMessage="No backups triggered yet for this database."
+        exhausted={pagination.exhausted}
+        loadingMore={pagination.loadingMore}
+        loadMoreError={pagination.loadMoreError}
+        onLoadMore={() => {
+          void pagination.handleLoadMore()
+        }}
+        targetName={targetName}
+        renderRetry={(record) =>
+          targetsQuery.data?.some((t) => t.id === record.target_id) ? (
+            <RetryBackupButton
+              targetId={record.target_id}
+              trigger={triggerBackup}
+            />
+          ) : null
+        }
+        renderVerification={(record) => (
+          <BackupVerificationBadge
+            databaseName={databaseName}
+            backup={record}
           />
-        ) : null
-      }
-      renderVerification={(record) => (
-        <BackupVerificationBadge databaseName={databaseName} backup={record} />
-      )}
-      renderActions={(record) => (
-        <>
-          <DownloadBackupLink databaseName={databaseName} backup={record} />
-          <RestoreBackupDialog databaseName={databaseName} backup={record} />
-          <CloneRestoreDialog databaseName={databaseName} backup={record} />
-        </>
-      )}
-      renderDeleteAction={(record) => (
-        <DeleteBackupDialog databaseName={databaseName} backup={record} />
-      )}
-    />
+        )}
+        renderActions={(record) => (
+          <>
+            <DownloadBackupLink databaseName={databaseName} backup={record} />
+            <RestoreBackupDialog databaseName={databaseName} backup={record} />
+            <CloneRestoreDialog databaseName={databaseName} backup={record} />
+            {engine === 'postgres' ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setTableBackup(record)
+                }}
+              >
+                <RestoreGlassIcon className="size-5" aria-hidden="true" />
+                {tStrip('tableRestore.button')}
+              </Button>
+            ) : null}
+          </>
+        )}
+        renderDeleteAction={(record) => (
+          <DeleteBackupDialog databaseName={databaseName} backup={record} />
+        )}
+      />
+      {tableBackup ? (
+        <Suspense fallback={null}>
+          <RestoreTableDialog
+            databaseName={databaseName}
+            backup={tableBackup}
+            onClose={() => {
+              setTableBackup(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 
@@ -567,7 +613,11 @@ export function BackupsSection({ database }: { database: DatabaseResource }) {
         <TriggerBackupRow database={database} />
         <RestoreTestRow databaseName={databaseName} />
         <DrillScheduleRow databaseName={databaseName} />
-        <BackupHistoryTable databaseName={databaseName} />
+        <BackupHistoryTable
+          key={databaseName}
+          databaseName={databaseName}
+          engine={database.engine}
+        />
         <RestoreHistoryTable databaseName={databaseName} />
         <CloneRestoreHistoryTable databaseName={databaseName} />
       </CardContent>

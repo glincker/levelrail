@@ -93,7 +93,7 @@ A target that cannot use a cutoff (it deletes by count or by status) implements 
 
 ## Unused databases
 
-`levelrail-cli unused` (`GET /api/v1/unused-report`) also lists running databases with no known use, and says why each other database is kept. `levelrail-cli databases retire <name>` backs one up and stops it, and never deletes it. See [Back up and stop a database nothing uses](/managing-databases#back-up-and-stop-a-database-nothing-uses).
+`levelrail-cli unused` (`GET /api/v1/unused-report`) also lists running databases with no known use, and says why each other database is kept. `levelrail-cli databases retire <name>` backs one up and stops it, and never deletes it. In the dashboard, the **Unused items** list on the Cleanup page has a **Back up and stop** button on each such database, and a collapsed list of why the others are kept. See [Back up and stop a database nothing uses](/managing-databases#back-up-and-stop-a-database-nothing-uses).
 
 ## Not covered yet
 

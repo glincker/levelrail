@@ -15,6 +15,47 @@
     "title": "Apps on an outdated base image: {{count}}",
     "action": "Rebuild all"
   },
+  "copySettings": {
+    "open": "Copy settings from",
+    "title": "Copy deploy settings",
+    "description": "Pick the app whose settings you want. Every difference is shown before anything changes, and copying restarts or deploys no app.",
+    "resultsTitle": "Copy deploy settings: results",
+    "summary": "Settings copied: {{ok}}. Apps not fully copied: {{apps}}.",
+    "source": "Copy from",
+    "pickSource": "Choose an app",
+    "sections": "Settings to copy",
+    "reset": "Also reset settings the source app leaves at the default",
+    "spread": "Spread restarts over this many minutes",
+    "together": "{{n}} apps will restart at the same time. Enter a number of minutes to spread them.",
+    "listLabel": "Differences per app",
+    "inherited": "default",
+    "change": "{{before}} to {{after}}",
+    "unchanged": "Already the same: {{n}}",
+    "sourceEmpty": "Not set on {{app}}, so not copied: {{names}}",
+    "nothing": "Nothing to copy with this choice.",
+    "apply": "Copy settings ({{n}})",
+    "retry": "Try again",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback on crash loop",
+      "slo_rollback": "Rollback on SLO burn",
+      "deploy_safety": "Deploy safety",
+      "cancel_superseded": "Cancel superseded deploys",
+      "restart_schedule": "Restart schedule"
+    },
+    "status": {
+      "same": "Same",
+      "would_copy": "Will copy",
+      "copied": "Copied",
+      "changed": "Changed since preview",
+      "source_empty": "Not set on source",
+      "invalid": "Does not fit",
+      "protected": "Protected",
+      "denied": "Denied",
+      "not_found": "Not found",
+      "failed": "Failed"
+    }
+  },
   "bulkBar": {
     "region": "Bulk actions",
     "selected": "{{count}} selected",

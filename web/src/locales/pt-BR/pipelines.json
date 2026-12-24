@@ -225,7 +225,72 @@
     "title": "Requer atenção",
     "failed": "Falhou",
     "approve": "Aprovar",
-    "reject": "Rejeitar"
+    "reject": "Rejeitar",
+    "rerun": {
+      "open": "Reexecutar falhas",
+      "title": "Reexecutar execuções com falha",
+      "subtitle": "Execuções que falharam nas últimas 24 horas. Reexecutar repete os jobs com falha usando o commit e o arquivo de pipeline da execução, por isso pode fazer deploy.",
+      "checking": "Verificando as execuções com falha...",
+      "none": "Nenhuma execução com falha nas últimas 24 horas para reexecutar.",
+      "more": "Há mais execuções com falha do que as listadas aqui.",
+      "notTicked": "Não marcada por padrão:",
+      "noDeploy": "Sem etapa de deploy",
+      "deploysTo": "Pode fazer deploy em: {{targets}}",
+      "hiddenTargets": "apps que você não pode ver: {{number}}",
+      "starts": "O resultado pode iniciar outros pipelines: {{pipelines}}",
+      "newerDeployment": "Um app que ela implanta recebeu outro deploy depois do início desta execução, então repetir pode trazer de volta uma versão mais antiga",
+      "effectsUnknown": "Não foi possível ler tudo o que esta execução pode mudar, então ela pode fazer deploy ou iniciar algo mais",
+      "oldCommit": "Repetir usa o commit antigo desta execução, não o mais recente",
+      "protected": "protegido",
+      "protectionUnknown": "proteção desconhecida",
+      "otherEffects": "Também executa um comando, backup ou release",
+      "pick": "Reexecutar {{run}}",
+      "canDeploy_one": "{{count}} execução selecionada pode fazer deploy",
+      "canDeploy_many": "{{count}} execuções selecionadas podem fazer deploy",
+      "canDeploy_other": "{{count}} execuções selecionadas podem fazer deploy",
+      "confirm_one": "Reexecutar {{count}} execução",
+      "confirm_many": "Reexecutar {{count}} execuções",
+      "confirm_other": "Reexecutar {{count}} execuções",
+      "close": "Fechar",
+      "check": "Ver resultados",
+      "progress": "{{sent}} de {{total}} processadas.",
+      "keepOpen": "Mantenha esta página aberta.",
+      "finished_one": "{{count}} de {{total}} execução iniciada. Iniciada não significa aprovada.",
+      "finished_many": "{{count}} de {{total}} execuções iniciadas. Iniciada não significa aprovada.",
+      "finished_other": "{{count}} de {{total}} execuções iniciadas. Iniciada não significa aprovada.",
+      "waiting": "Aguardando",
+      "leftOut": {
+        "newer": "Fora: há uma execução mais nova deste pipeline",
+        "changed": "Fora: esta execução não está mais com falha",
+        "unchecked": "Fora: não foi possível verificar execuções mais novas ou detalhes",
+        "sent": "Fora: uma reexecução já foi enviada sem resposta clara. Abra a execução."
+      },
+      "state": {
+        "started": "Iniciada",
+        "refused": "Recusada",
+        "newer": "Não enviada: agora há uma execução mais nova",
+        "deployed": "Não enviada: um app que ela implanta recebeu deploy desde que foi listada",
+        "changed": "Não enviada: a execução ou o que ela pode mudar está diferente desde que foi listada",
+        "unchecked": "Não enviada: não foi possível verificar a execução",
+        "unclear": "Sem resposta clara, não foi reenviada. Abra a execução.",
+        "notSent": "Não enviada"
+      },
+      "outcome": {
+        "passed": "Aprovada",
+        "failedAgain": "Falhou de novo",
+        "running": "Ainda em andamento ou aguardando",
+        "unknown": "Não foi possível ler o resultado"
+      },
+      "stopped": {
+        "auth": "Parado: sua sessão terminou. Entre novamente.",
+        "forbidden": "Parado: você não tem permissão.",
+        "limited": "Parado: muitas solicitações. Tente mais tarde."
+      },
+      "leaveTitle": "Parar de reexecutar?",
+      "leaveBody": "Execuções ainda não enviadas não serão iniciadas. Uma já enviada continua.",
+      "leave": "Parar e sair",
+      "stay": "Ficar"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",

@@ -174,6 +174,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Static pages](/pages): Deploy static HTML sites directly from git with no container, served by the embedded ingress with full TLS and domain routing.
 - [Static site routing rules](/static-routing): Redirects, rewrites, response headers, single page app fallback, a custom 404 page and clean URLs for a static site, published with each deploy.
 - [Deploy safety](/deploy-safety): What stands between a deploy trigger and serving: readiness gate, drain, pinned rollback targets, post-deploy watch with auto rollback, and freeze windows.
+- [Protected apps](/protected-apps): What protecting an app stops, what stays allowed, and how to unprotect it.
 - [Publish lock](/publish-lock): Lock publishing on an app so what is live stays exactly as it is. New builds still run and finish, but wait as held builds until you publish them.
 - [Deploy failures](/deploy-failures): The structured failure object every failed or blocked deploy carries, and what each failure code means.
 - [Status reasons](/status-reasons): Every reason a deploy can fail its gate or be rolled back, what it means and the next step.
@@ -330,6 +331,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Control plane backup and restore](/control-plane-backup): Back up the Levelrail control plane SQLite database with a verified snapshot taken while the server runs, and restore it offline.
 - [Whole-server recovery](/whole-server-recovery): After restoring the control plane, pull every app volume and database back from its latest backup, with a dry-run plan and a per-resource report.
 - [Archives](/archives): Move cold audit events, deploy attempts and pipeline runs into compressed bundles instead of deleting them.
+- [Recover after an outage](/recovery): See every backup, job, function call, webhook delivery and pipeline run that failed in a time window, and rerun them with one command.
 - [Disaster recovery](/disaster-recovery): Encrypted off-box backups of the control plane database, master key escrow, offline restore and scheduled restore drills, with the threat model.
 - [Control plane recovery](/control-plane-recovery): What happens when the single control plane machine is lost, what survives, and how to recover onto a new host.
 - [Upgrade safely](/upgrade-safely): Upgrade a running Levelrail server with pre-flight checks, a data snapshot, a migration dry run and an automatic rollback if the new release is unhealthy.
@@ -433,7 +435,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Monitors](/monitors): Experimental http, tcp, heartbeat, tls, dns and ping uptime monitors with hourly rollups. Off until the monitors.enabled setting is on.
 - [Incidents and postmortems](/incidents): Internal incidents opened from monitors and alerts, with notes, a draft public update, publishing to the status page and a structured postmortem.
 - [External monitoring](/external-monitoring): Watch Levelrail from outside the server with the built-in public status page and the off-host heartbeat ping, and know which one answers which question.
-- [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys for the window.
+- [Scheduled maintenance](/scheduled-maintenance): Announce planned downtime ahead of time with a dashboard banner, a status page entry and a channel notice, and optionally hold automatic deploys and quiet alerts for the window.
 - [Deploy policies](/deploy-policies): Guardrails checked before every deploy at organization, project and environment scope, with warn or enforce modes and an audited override.
 - [What's new panel](/whats-new-panel): The dashboard's "What's new" panel shows recent release notes after an upgrade, sourced from the control plane's own CHANGELOG.md.
 - [Connect and deploy to an existing Kubernetes cluster](/kubernetes-clusters): Connect a Kubernetes cluster you already run, deploy a public image to it, and read status and logs from Levelrail. Experimental and off by default.
@@ -560,8 +562,8 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Security runtime settings](/runtime-settings-security): The 294 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 - [Networking runtime settings](/runtime-settings-networking): The 238 runtime settings in the Networking area, with defaults, ranges and environment seed variables.
 - [Deploys runtime settings](/runtime-settings-deploys): The 608 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
-- [Observability runtime settings](/runtime-settings-observability): The 489 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
-- [Data retention runtime settings](/runtime-settings-data-retention): The 137 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+- [Observability runtime settings](/runtime-settings-observability): The 490 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+- [Data retention runtime settings](/runtime-settings-data-retention): The 138 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 - [Experimental runtime settings](/runtime-settings-experimental): The 96 runtime settings in the Experimental area, with defaults, ranges and environment seed variables.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.

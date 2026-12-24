@@ -18,6 +18,8 @@ import { imageChanges, lineDiff } from '../lib/lineDiff'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ComposeLockNotice } from './ComposeLockNotice'
+import type { ComposeStackService } from '../types/compose'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
 import {
@@ -107,9 +109,11 @@ function RevisionChanges({
 export function ComposeRollbackDialog({
   appId,
   currentRevision,
+  services,
 }: {
   appId: string
   currentRevision?: number
+  services: ComposeStackService[]
 }) {
   const { t } = useTranslation('compose')
   const [open, setOpen] = useState(false)
@@ -185,6 +189,7 @@ export function ComposeRollbackDialog({
               target={target ? Number(target) : undefined}
             />
           ) : null}
+          <ComposeLockNotice services={services} />
           {rollback.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon

@@ -27,6 +27,9 @@ type ComposeStackService struct {
 	Reason           string   `json:"reason,omitempty"`
 	Message          string   `json:"message,omitempty"`
 	Since            string   `json:"since,omitempty"`
+	// Protected members refuse a deploy or rollback that would change or remove them.
+	Protected       bool   `json:"protected,omitempty"`
+	ProtectedReason string `json:"protected_reason,omitempty"`
 }
 
 // ComposeStack mirrors GET /api/v1/apps/{name}/compose.
@@ -191,11 +194,13 @@ func (c *Client) DeployComposeWithVariables(ctx context.Context, name string, co
 	return out, err
 }
 
+const composePreviewPath = "/api/v1/compose/preview"
+
 // postYAML sends a raw YAML body, which do() (JSON only) cannot.
 func (c *Client) postYAML(ctx context.Context, path string, body []byte, out any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(body)) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
+	req, err := c.newRequest(ctx, http.MethodPost, path, bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("build request: %w", err)
+		return err
 	}
 	req.Header.Set("Content-Type", "text/yaml")
 	if c.token != "" {
@@ -222,7 +227,7 @@ func (c *Client) DeployComposeStack(ctx context.Context, name string, composeYAM
 // PreviewCompose calls POST /api/v1/compose/preview.
 func (c *Client) PreviewCompose(ctx context.Context, composeYAML []byte, profiles []string) (ComposePreview, error) {
 	var out ComposePreview
-	err := c.postYAML(ctx, "/api/v1/compose/preview"+profilesQuery(profiles), composeYAML, &out)
+	err := c.postYAML(ctx, composePreviewPath+profilesQuery(profiles), composeYAML, &out)
 	return out, err
 }
 

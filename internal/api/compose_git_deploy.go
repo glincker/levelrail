@@ -382,6 +382,9 @@ func (rt *Router) refuseComposeReplay(ctx context.Context, name string) (int, st
 	if rt.emergencyLockedNow(ctx) {
 		return http.StatusLocked, "not deployed: deploys are locked by an emergency lock\n", true
 	}
+	if msg, locked := rt.lockedPushRefusal(ctx, name); locked {
+		return http.StatusLocked, "not deployed: " + msg, true
+	}
 	if rt.deploySafety == nil || freezeOverrideNoteFrom(ctx) != "" {
 		return 0, "", false
 	}

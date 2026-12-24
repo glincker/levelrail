@@ -1,3 +1,4 @@
+import { ApprovalRemoves } from '../apps/ApprovalRemoves'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -62,7 +63,8 @@ function ApprovalAction({ id, onDone }: { id: string; onDone: () => void }) {
     })
   }
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <ApprovalRemoves approval={approval.data} named />
       <Button
         size="sm"
         disabled={busy || !approval.data}

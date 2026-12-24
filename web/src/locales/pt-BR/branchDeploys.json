@@ -49,6 +49,7 @@
     "pending": "Excluindo",
     "success": "Deploy de branch excluído.",
     "error": "Não foi possível excluir o deploy de branch.",
-    "consequenceDatabase": "O banco de dados próprio e todos os seus dados são excluídos."
+    "consequenceDatabase": "O banco de dados próprio e todos os seus dados são excluídos.",
+    "databasesUnknown": "Não foi possível ler os bancos de dados. Os bancos criados para esta branch também serão excluídos."
   }
 }

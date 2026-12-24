@@ -153,7 +153,9 @@ function BranchDeployRow({
             t('deleteDialog.consequence'),
             ...(deploy.databases?.length
               ? [t('deleteDialog.consequenceDatabase')]
-              : []),
+              : deploy.databases_unknown
+                ? [t('deleteDialog.databasesUnknown')]
+                : []),
           ]}
           confirmLabel={t('deleteDialog.confirm')}
           pendingLabel={t('deleteDialog.pending')}

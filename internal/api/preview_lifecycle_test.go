@@ -326,8 +326,8 @@ func TestPreviewLifecycle_TeardownWithDNSFailureKeepsRowForRetry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("row must survive a partial teardown: %v", err)
 	}
-	if p.Status != store.PreviewStatusFailed || !strings.Contains(p.StatusReason, "dns:") {
-		t.Errorf("row = status %q reason %q, want failed naming the dns record", p.Status, p.StatusReason)
+	if p.Status != store.PreviewStatusRemoving || !strings.Contains(p.StatusReason, "dns:") {
+		t.Errorf("row = status %q reason %q, want removing naming the dns record", p.Status, p.StatusReason)
 	}
 
 	f.rt.domainAuto.resolveTarget = func(context.Context, string) (*dnsTarget, error) {

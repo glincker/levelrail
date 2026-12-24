@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 489 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 490 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -249,6 +249,7 @@ description: The 489 runtime settings in the Observability area, with defaults, 
 | `database_viewer.max_sql_bytes` | `65536` | Largest SQL text the console and saved queries accept. | int; value must be between 256 and 16777216; seed `APP_DB_QUERY_MAX_SQL_BYTES` |
 | `database_viewer.query_timeout` | `15s` | How long one console query may run before it is cancelled, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_DB_QUERY_TIMEOUT` |
 | `database_viewer.queue_wait_ms` | `2000` | How long a document read waits for a free slot before it is refused as too busy, 0 refuses at once. | int; value must be between 0 and 30000; seed `APP_DB_VIEWER_QUEUE_WAIT_MS` |
+| `database_viewer.schedule_attention_failures` | `3` | A scheduled statement that failed this many runs in a row shows in Needs attention. More than the runs kept never shows. | int; value must be between 1 and 1000; seed `APP_DB_SCHEDULE_ATTENTION_FAILURES` |
 | `database_viewer.schedule_check_interval` | `15s` | How often due statements are looked for, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_DB_SCHEDULE_CHECK_INTERVAL` |
 | `database_viewer.schedule_late_window` | `10m` | How late a statement may still start, for example after a restart, from 1m to 24h. Later than this the run is recorded as missed. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DB_SCHEDULE_LATE_WINDOW` |
 | `database_viewer.schedule_max_concurrent` | `2` | Most scheduled statements running at the same time on all databases; the rest wait for the next check. | int; value must be between 1 and 50; seed `APP_DB_SCHEDULE_MAX_CONCURRENT` |

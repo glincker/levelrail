@@ -86,5 +86,66 @@
       "submit": "Subir",
       "uploading": "Subiendo..."
     }
+  },
+  "copy": {
+    "open": "Copiar {{path}} a otras apps",
+    "title": "Copiar a otras apps",
+    "secretSource": "Este archivo es secreto o está enmascarado, así que su texto no se puede leer. Copiarlo escribiría una máscara o un archivo vacío. Añádelo en cada app.",
+    "text": "Texto del archivo",
+    "textHint": "Revisa si el texto tiene nombres de host u otros valores propios de esta app.",
+    "apps": "Apps que puedes ver",
+    "filter": "Filtrar apps",
+    "loading": "Cargando apps...",
+    "listFailed": "No se pudieron cargar las apps: {{message}}",
+    "noApps": "No puedes ver ninguna otra app.",
+    "compare": "Comparar",
+    "comparing": "Leyendo archivos...",
+    "back": "Atrás",
+    "close": "Cerrar",
+    "plan": {
+      "new": "Archivo nuevo",
+      "same": "Ya es igual",
+      "different": "Distinto: el suyo {{theirs}} bytes (modo {{theirMode}}), el tuyo {{ours}} bytes. Márcalo para reemplazarlo.",
+      "secret": "Bloqueado: esta app tiene un archivo secreto en esta ruta.",
+      "unread": "No se pudo leer: {{message}}",
+      "notSent": "No leído"
+    },
+    "stack": "Gestionada por el stack {{stack}}: su próximo despliegue puede quitar el archivo.",
+    "pending": "Esta app tiene otros cambios guardados. Un reinicio también los aplica.",
+    "copyMode": "Usar también el modo {{mode}} en las apps que ya tienen el archivo",
+    "restart": "Reiniciar cada app copiada",
+    "restartNote": "Reinicia las apps de una en una y se detiene si una no vuelve en buen estado.",
+    "noRestartNote": "Cada app leerá el archivo solo tras su próximo reinicio.",
+    "specNote": "Un despliegue posterior con app.yaml reemplaza toda la lista de archivos de una app.",
+    "action_one": "Copiar a {{count}} app",
+    "action_other": "Copiar a {{count}} apps",
+    "keepOpen": "Mantén esta página abierta.",
+    "summary_one": "Copiado a {{count}} app.",
+    "summary_other": "Copiado a {{count}} apps.",
+    "state": {
+      "waiting": "En espera",
+      "copied": "Copiado",
+      "already": "Ya era igual",
+      "refused": "Rechazado",
+      "unclear": "No está claro: revisa la app antes de reintentar",
+      "changed": "No escrito: cambió después de comparar",
+      "secret": "No escrito: ahora es un archivo secreto",
+      "unread": "No escrito: no se pudo volver a leer",
+      "notSent": "No enviado"
+    },
+    "restartState": {
+      "needed": "Necesita un reinicio para leerlo",
+      "restarting": "Reiniciando",
+      "healthy": "Reiniciada y en buen estado",
+      "refused": "No reiniciada",
+      "unhealthy": "No volvió en buen estado",
+      "unknown": "Reinicio enviado, estado sin comprobar"
+    },
+    "leaveTitle": "¿Dejar de copiar?",
+    "leaveBody": "Las apps aún no alcanzadas no se escribirán. Una petición ya enviada puede completarse.",
+    "leave": "Detener y salir",
+    "stay": "Seguir copiando",
+    "action_many": "Copiar a {{count}} apps",
+    "summary_many": "Copiado a {{count}} apps."
   }
 }

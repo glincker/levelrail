@@ -505,6 +505,7 @@
       "launch": "Lanzador",
       "dashboard": "Panel",
       "incidents": "Incidentes",
+      "recover": "Recuperarse de una caída",
       "status": "Estado",
       "apps": "Aplicaciones",
       "deployments": "Despliegues",
@@ -722,7 +723,8 @@
         "keys": "Claves y tokens",
         "team": "Equipo",
         "auditLog": "Registro de auditoría",
-        "incidents": "Incidentes"
+        "incidents": "Incidentes",
+        "recover": "Recuperar"
       }
     },
     "headerUtilities": "Más: novedades, chat, ayuda y tema",
@@ -1202,6 +1204,7 @@
     "whatThisMeans": "Qué significa:"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" se inició y sus cambios guardados se publicaron sin aprobación.",
     "applying": "Aplicando los cambios.",
     "pending": "Trabajando...",
     "restartConfirm": "Reiniciar",
@@ -2057,5 +2060,34 @@
     "confirm": "Eliminar",
     "pending": "Eliminando...",
     "deleted": "Entorno \"{{name}}\" eliminado."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Entornos",
+    "envHelp": "Un valor aquí sustituye al interruptor Activado cuando se consulta ese entorno.",
+    "envName": "Nombre del entorno",
+    "envOn": "Activado",
+    "addEnv": "Añadir entorno",
+    "removeEnv": "Quitar entorno",
+    "rulesTitle": "Reglas por atributo",
+    "rulesHelp": "Quien cumpla alguna regla recibe la flag activada. El resto sigue el porcentaje de despliegue.",
+    "attribute": "Atributo",
+    "operator": "Operador",
+    "equals": "es igual a",
+    "inList": "es uno de",
+    "values": "Valores, uno por línea",
+    "addRule": "Añadir regla",
+    "removeRule": "Quitar regla",
+    "tryTitle": "Probar",
+    "tryHelp": "Comprueba la flag guardada. Guarda antes tus cambios.",
+    "identifier": "Identificador",
+    "tryAttributes": "Atributos, un nombre=valor por línea",
+    "tryRun": "Evaluar",
+    "tryOn": "La flag está activada",
+    "tryOff": "La flag está desactivada",
+    "summaryEnvOn": "{{name}}: activada",
+    "summaryEnvOff": "{{name}}: desactivada",
+    "summaryRules": "Reglas: {{total}}",
+    "stillOnIn": "Sigue activado en: {{names}}",
+    "envDuplicate": "El entorno {{name}} aparece dos veces."
   }
 }

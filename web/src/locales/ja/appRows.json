@@ -15,6 +15,47 @@
     "title": "古いベースイメージを使うアプリ: {{count}}",
     "action": "すべて再ビルド"
   },
+  "copySettings": {
+    "open": "設定のコピー元を選択",
+    "title": "デプロイ設定をコピー",
+    "description": "使いたい設定を持つアプリを選んでください。変更前にすべての差分を表示します。コピーによってアプリが再起動やデプロイされることはありません。",
+    "resultsTitle": "デプロイ設定のコピー: 結果",
+    "summary": "コピーした設定: {{ok}}件。すべてはコピーできなかったアプリ: {{apps}}件。",
+    "source": "コピー元",
+    "pickSource": "アプリを選択",
+    "sections": "コピーする設定",
+    "reset": "コピー元がデフォルトのままの設定もリセットする",
+    "spread": "再起動を分散する時間（分）",
+    "together": "{{n}}件のアプリが同時に再起動します。分散するには分数を入力してください。",
+    "listLabel": "アプリごとの差分",
+    "inherited": "デフォルト",
+    "change": "{{before}}から{{after}}へ",
+    "unchanged": "変更なし: {{n}}件",
+    "sourceEmpty": "{{app}}で未設定のためコピーしません: {{names}}",
+    "nothing": "この選択ではコピーするものがありません。",
+    "apply": "設定をコピー ({{n}})",
+    "retry": "再試行",
+    "section": {
+      "rollout": "ロールアウト",
+      "auto_rollback": "クラッシュループ時のロールバック",
+      "slo_rollback": "SLO消費時のロールバック",
+      "deploy_safety": "デプロイの安全設定",
+      "cancel_superseded": "古いデプロイのキャンセル",
+      "restart_schedule": "再起動スケジュール"
+    },
+    "status": {
+      "same": "同じ",
+      "would_copy": "コピー予定",
+      "copied": "コピー済み",
+      "changed": "プレビュー後に変更あり",
+      "source_empty": "コピー元で未設定",
+      "invalid": "適用不可",
+      "protected": "保護中",
+      "denied": "拒否",
+      "not_found": "見つかりません",
+      "failed": "失敗"
+    }
+  },
   "bulkBar": {
     "region": "一括操作",
     "selected": "{{count}}件選択中",

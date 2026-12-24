@@ -267,6 +267,8 @@ export interface AppDetail {
   // (useStopApp/useStartApp), the same node_id/project_id shape above.
   // No omitempty on the Go side (always present, never ambiguous).
   suspended: boolean
+  // Only in the answer to a start that put saved changes live without approval.
+  released_saved_changes?: boolean
   // is_trial carries `omitempty` on the Go side: true only for a service
   // deployed through the template catalog's one-click "Deploy now" path
   // (internal/api/service_templates.go's handleDeployServiceTemplateNow).

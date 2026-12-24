@@ -12,8 +12,9 @@ export function previewsNeedingYou(
   previews: PreviewEnvironment[],
 ): PreviewAttention[] {
   return previews.flatMap((p) => {
-    if (p.status !== 'awaiting_approval' && p.status !== 'failed') return []
-    const kind = p.status === 'failed' ? 'failed' : 'approval'
+    const failed = p.status === 'failed' || p.state === 'removal_failed'
+    if (p.status !== 'awaiting_approval' && !failed) return []
+    const kind = failed ? 'failed' : 'approval'
     return [
       {
         id: `preview:${kind}:${p.preview_app_id}:${p.head_sha}`,

@@ -72,4 +72,26 @@ describe('ApprovalConfirm step up', () => {
     })
     expect(await screen.findByRole('status')).toHaveTextContent(/Approved/)
   })
+
+  it('names everything a parked delete removes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          json(200, {
+            ...approval,
+            action: 'delete_app',
+            image: '',
+            also_removes: ['webhook', 'dns'],
+          }),
+        ),
+      ),
+    )
+    renderWithQueryI18n(
+      <ApprovalConfirm id="a1" intent="approve" onClose={vi.fn()} />,
+    )
+    expect(
+      await screen.findByText(/Repository webhook, DNS records/),
+    ).toBeInTheDocument()
+  })
 })

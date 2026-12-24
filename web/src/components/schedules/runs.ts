@@ -103,6 +103,7 @@ export function editRoute(entry: ScheduleEntry) {
   if (entry.resource_type === 'database' && entry.kind === 'backup') {
     return '/databases/$name/overview' as const
   }
+  if (entry.kind === 'sql') return '/databases/$name/console' as const
   if (entry.resource_type !== 'app') return null
   if (entry.kind === 'maintenance' || entry.kind === 'pipeline') return null
   return APP_EDIT_ROUTE[entry.kind]

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -27,6 +28,8 @@ func (rt *Router) searchProviders() []search.Provider {
 		funcProvider{search.KindTemplate, templateSearchDocs},
 		funcProvider{search.KindSetting, settingSearchDocs},
 		funcProvider{search.KindDoc, docSearchDocs},
+		funcProvider{search.KindStaticSite, rt.staticSiteSearchDocs},
+		funcProvider{search.KindScheduledTask, rt.scheduledTaskSearchDocs},
 		search.ActionsProvider{AppNames: rt.searchAppNames, DatabaseNames: rt.searchDatabaseNames, VolumeAppNames: rt.volumeAppNames},
 	}, rt.infraSearchProviders()...)
 }
@@ -141,16 +144,31 @@ func (p domainDocsProvider) Docs(ctx context.Context) ([]search.Doc, error) {
 	if err != nil {
 		return nil, fmt.Errorf("list apps: %w", err)
 	}
+	sites, err := p.rt.listSearchSites(ctx)
+	if err != nil {
+		return nil, err
+	}
+	siteDomains := map[string][]string{}
+	for _, s := range sites {
+		siteDomains[s.Name] = s.Domains
+	}
 	var out []search.Doc
+	listed := map[string]bool{}
 	for _, s := range svcs {
 		for _, d := range s.Domains {
+			listed[d] = true
+			// A site and its backing app: the site list's rule decides, the app's is stricter.
+			if slices.Contains(siteDomains[s.Name], d) {
+				out = append(out, siteDomainDoc(d, s.Name))
+				continue
+			}
 			out = append(out, search.Doc{
 				Ref: "domain:" + d, Kind: search.KindDomain, Title: d, Body: "serves " + s.Name, App: s.Name,
 				Prefix: resourcePrefixApp, Name: s.Name, Ability: AbilityRead, Href: "/apps/" + s.Name + "/domains",
 			})
 		}
 	}
-	return out, nil
+	return append(out, staticSiteDomainDocs(sites, listed)...), nil
 }
 
 func (rt *Router) databaseSearchDocs(ctx context.Context) ([]search.Doc, error) {

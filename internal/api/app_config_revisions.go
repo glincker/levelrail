@@ -227,6 +227,9 @@ func (rt *Router) revertToRevision(w http.ResponseWriter, r *http.Request, name 
 		writeJSON(w, http.StatusOK, resp)
 		return
 	}
+	if rt.refuseIfProtected(w, r, name) {
+		return
+	}
 	desired := plan.Service
 	desired.EnvDirty = live.EnvDirty || envDiffers(live.Env, desired.Env)
 	// A stale save re-plans the revert against the fresh row, so env changed since is diffed, not dropped.

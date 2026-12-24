@@ -110,6 +110,7 @@ type Controller struct {
 	started time.Time
 	judge   JudgeFunc
 	plan    PlanFunc
+	reopen  func(ctx context.Context, nodeID string) error
 }
 
 // Option configures a Controller.
@@ -124,11 +125,17 @@ func WithJudge(j JudgeFunc) Option { return func(c *Controller) { c.judge = j } 
 // WithPlanner replaces the evacuation classifier, for a pluggable decider.
 func WithPlanner(p PlanFunc) Option { return func(c *Controller) { c.plan = p } }
 
+// WithReopen replaces how a recovered node is opened again, for a caller that may have to keep it closed.
+func WithReopen(open func(ctx context.Context, nodeID string) error) Option {
+	return func(c *Controller) { c.reopen = open }
+}
+
 // New builds a Controller.
 func New(s Store, e Executor, cfg Config, logger *slog.Logger, opts ...Option) *Controller {
 	c := &Controller{sem: make(chan struct{}, 1), fencing: map[resourceKey]string{}, store: s, exec: e, cfg: cfg, logger: logger, now: time.Now,
-		judge: func(_ context.Context, f Facts) (Verdict, error) { return Judge(f), nil },
-		plan:  func(_ context.Context, _ string, rs []Resource) ([]Step, error) { return ClassifyAll(rs), nil }}
+		judge:  func(_ context.Context, f Facts) (Verdict, error) { return Judge(f), nil },
+		plan:   func(_ context.Context, _ string, rs []Resource) ([]Step, error) { return ClassifyAll(rs), nil },
+		reopen: func(ctx context.Context, nodeID string) error { return s.SetNodeSchedulable(ctx, nodeID, true) }}
 	for _, o := range opts {
 		o(c)
 	}

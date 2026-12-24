@@ -58,6 +58,8 @@ Usage:
   levelrail-cli storage buckets ls <id> [--prefix P]               list files
   levelrail-cli storage buckets put <id> <key> <file>              upload a file
   levelrail-cli storage buckets get <id> <key> [--out FILE]        download a file
+  levelrail-cli storage buckets put -r <id> <prefix> <folder> [--skip-same-size] [--yes]     upload a folder
+  levelrail-cli storage buckets get -r <id> <prefix> --out <folder> [--skip-same-size] [--yes]  download a folder
   levelrail-cli storage buckets rm <id> <key>                      delete a file
   levelrail-cli storage buckets presign <id> <key> [--method GET|PUT] [--expires 15m]
   levelrail-cli storage buckets sweep <id>                         run the expire-after-N-days rule now

@@ -128,6 +128,11 @@ func runAppsScale(prog string, args []string, stdout, stderr io.Writer, lookupEn
 			}
 			res.SwapMemoryBytes = swapBytes
 		}
+		if memoryBytes > 0 {
+			if err := checkSwapFitsMemory(res); err != nil {
+				return reportError(stdout, stderr, jsonOut, err)
+			}
+		}
 		if cpuset != "" {
 			res.CPUSetCPUs = cpuset
 		}

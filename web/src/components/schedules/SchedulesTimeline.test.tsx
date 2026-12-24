@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ScheduleEntry, ScheduleOverview } from '@/queries/schedules'
 import { AllI18n } from '../../test/allI18n'
-import { findRuns, runsOnDay } from './runs'
+import { editRoute, findRuns, runsOnDay } from './runs'
 import { SchedulesTimeline } from './SchedulesTimeline'
 
 vi.mock('@/lib/userPreferences', () => ({ getUserTimezone: () => 'UTC' }))
@@ -49,6 +49,13 @@ describe('day strip', () => {
       entry('task', '2026-03-02T06:05:00Z', 'web'),
     ]
     expect(findRuns(repeat, 15).every((r) => !r.clashes.length)).toBe(true)
+  })
+
+  it('links scheduled SQL to the console of its database', () => {
+    const sql = entry('sql', '2026-03-02T06:00:00Z', 'main', {
+      resource_type: 'database',
+    })
+    expect(editRoute(sql)).toBe('/databases/$name/console')
   })
 
   it('splits a window over midnight across both days', () => {

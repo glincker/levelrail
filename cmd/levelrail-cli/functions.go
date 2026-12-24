@@ -18,7 +18,7 @@ import (
 const functionsUsage = `Usage:
   %[1]s functions init <node|python|go> [dir]     write a starter handler
   %[1]s functions init <starter> [dir]            write a tested utility: url-shortener, webhook-receiver, form-to-email, scheduled-job-runner, chat-bot
-  %[1]s functions kv enable|list|get|put|delete <name> ...   the function's key-value store
+  %[1]s functions kv enable|list|get|put|delete|export|import <name> ...   the function's key-value store
   %[1]s functions deploy <name> --repo <repo URL> [--ref main] [--dir sub/dir] [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
   %[1]s functions deploy <name> --starter <node|python|go|starter>   deploy a built-in starter, no git repository needed
   %[1]s functions deploy <name> --image <ref> [--port 8080] [--idle 10m] [--env KEY=VALUE ...]
@@ -30,7 +30,8 @@ const functionsUsage = `Usage:
   %[1]s functions invoke <name> --replay <id>     repeat a recorded call whose input was stored
   %[1]s functions dev <dir> [--port 8080] [--env-file .env.local]   run the handler locally in its runtime container
   %[1]s functions delete <name>
-  %[1]s functions settings <name> [--timeout 45s] [--concurrency 20] [--idle 10m]   show or change runtime limits
+  %[1]s functions settings <name> [--timeout 45s] [--concurrency 20] [--idle 10m] [--memory 512Mi]   show or change runtime limits
+  %[1]s functions copy-settings <from> --to a,b [--only timeout,concurrency,memory] [--dry-run] [--yes]
   %[1]s functions capture <name> [on|off]        show or change whether call inputs are stored for replay
   %[1]s functions versions <name>                 deploy history, newest first
   %[1]s functions rollback <name> [--to <deploy id>] [--pin]   return to a version, --pin also locks publishing
@@ -62,6 +63,8 @@ func runFunctions(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runFunctionsRuntimes(stdout)
 	case "settings", "versions", "rollback":
 		return runFunctionsControls(prog, args[0], args[1:], stdout, stderr, lookupEnv)
+	case "copy-settings":
+		return runFunctionsCopySettings(prog, args[1:], stdout, stderr, lookupEnv)
 	case "capture":
 		return runFunctionsCapture(prog, args[1:], stdout, stderr, lookupEnv)
 	case "dev":
@@ -246,6 +249,11 @@ func invokeFunction(ctx context.Context, client *Client, name, method, path, dat
 	}
 	if !strings.HasPrefix(path, "/") {
 		path = "/" + path
+	}
+	// The query is left out: a function caller may put a secret in it.
+	shownPath, _, _ := strings.Cut(path, "?")
+	if err := apiclient.RefuseDryRun(dryRunRequested, strings.ToUpper(method), shownPath); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
 	}
 	var body io.Reader
 	if data != "" {

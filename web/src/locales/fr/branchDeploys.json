@@ -49,6 +49,7 @@
     "pending": "Suppression",
     "success": "Déploiement de branche supprimé.",
     "error": "Impossible de supprimer le déploiement de branche.",
-    "consequenceDatabase": "Sa propre base de données et toutes ses données sont supprimées."
+    "consequenceDatabase": "Sa propre base de données et toutes ses données sont supprimées.",
+    "databasesUnknown": "Ses bases de données n'ont pas pu être lues. Les bases de données créées pour cette branche sont aussi supprimées."
   }
 }

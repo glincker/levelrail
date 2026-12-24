@@ -60,6 +60,9 @@ type deployApprovalResource struct {
 	HeldAgentID string `json:"held_agent_id,omitempty"`
 	HeldMethod  string `json:"held_method,omitempty"`
 	HeldPath    string `json:"held_path,omitempty"`
+	// AlsoRemoves lists what approving a parked app delete removes besides the app: webhook, alerts,
+	// status, monitors or dns. Data volumes are always kept.
+	AlsoRemoves []string `json:"also_removes,omitempty"`
 	// Vulnerabilities is why the vulnerability gate held a promote for review.
 	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
 }
@@ -73,6 +76,7 @@ func toDeployApprovalResource(a store.DeployApproval) deployApprovalResource {
 		Reason: a.Reason, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, DecidedAt: a.DecidedAt,
 		FreezeOverride: a.FreezeOverride, Pull: a.Pull, IncludeEnv: a.IncludeEnv,
 		HeldAgentID: a.HeldAgentID, HeldMethod: a.HeldMethod, HeldPath: a.HeldPath,
+		AlsoRemoves: approvalAlsoRemoves(a),
 	}
 }
 
@@ -119,6 +123,8 @@ type deployApprovalOptions struct {
 	promoteEnv     string
 	releaseID      string
 	batchID        string
+	// heldPath is the full request path of a parked delete that carries options, replayed on approval.
+	heldPath string
 	// coRequesters are users barred from deciding besides the requester.
 	coRequesters []string
 }
@@ -165,6 +171,7 @@ func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, ac
 		ExpiresAt:      store.FormatAuditTime(now.Add(rt.effectiveDeployApprovalTTL())),
 		FreezeOverride: opts.freezeOverride, Pull: opts.pull, IncludeEnv: opts.includeEnv,
 		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID, BatchID: opts.batchID,
+		HeldPath: opts.heldPath,
 	}
 	// Barred people are saved first, so no approval exists without them.
 	if len(opts.coRequesters) > 0 {
@@ -732,6 +739,9 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 // comment for why this needs to be callable from both the HTTP handler
 // and the chat-interaction webhook path.
 func (rt *Router) approvalFreezeNote(ctx context.Context, a store.DeployApproval) (string, error) {
+	if err := rt.appLockError(ctx, a.ServiceName); err != nil {
+		return "", &deployApprovalDecisionError{http.StatusLocked, err.Error()}
+	}
 	if rt.deploySafety == nil {
 		return "", nil
 	}
@@ -759,6 +769,8 @@ func (rt *Router) approvalFreezeNote(ctx context.Context, a store.DeployApproval
 type deployApprovalDecisionResponse struct {
 	Approval deployApprovalResource `json:"approval"`
 	App      appResource            `json:"app"`
+	// Cleanup reports what an approved delete removed or kept outside the app.
+	Cleanup []removalResult `json:"cleanup,omitempty"`
 }
 
 // handleRejectDeployApproval handles

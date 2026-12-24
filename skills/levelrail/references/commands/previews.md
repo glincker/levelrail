@@ -37,7 +37,10 @@ a partially-failed automatic teardown. "sweep" is the manual trigger for
 the TTL fallback that runs automatically in the background: any preview
 whose pull-request-closed webhook never arrived (a failed delivery, see
 "apps webhook-deliveries") is torn down once it goes stale, "list"'s own
-STALE column shows which ones a sweep would catch right now.
+STALE column shows which ones a sweep would catch right now. A sweep also
+retries removals that failed or were interrupted. "list"'s STATUS is
+running, not running, asleep, stopped, expiring, removing or removal
+failed, or the deploy status of a preview that is not live.
 "pr-status" is independent of "enable"/"disable": once on, every preview
 deploy/update posts a commit status (pending/success/failure) on the
 pull request's head commit, and one PR comment is kept up to date with the

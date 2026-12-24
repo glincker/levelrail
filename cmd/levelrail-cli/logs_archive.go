@@ -23,6 +23,7 @@ func logsUsage(prog string) string {
   %[1]s logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait]   archive a time range now
   %[1]s logs ls --target ID [--app NAME]       list archived objects
   %[1]s logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
+  %[1]s logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   %[1]s logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   %[1]s logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
   %[1]s logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
@@ -281,17 +282,31 @@ func runLogsLs(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 }
 
 func runLogsFetch(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	var target, key, out string
+	var o logRangeOptions
+	var key string
 	c, code, ok := parseCLICall(prog, "logs fetch", logsUsage(prog), args, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
-		fs.StringVar(&target, "target", "", "storage destination id (required)")
-		fs.StringVar(&key, "key", "", "object key from logs ls (required)")
-		fs.StringVar(&out, "out", "", "write to this file (default: the object's own name)")
+		fs.StringVar(&o.target, "target", "", "storage destination id (required)")
+		fs.StringVar(&key, "key", "", "object key from logs ls (or use --from)")
+		fs.StringVar(&o.out, "out", "", "write to this file (default with --key: the object's own name)")
+		fs.StringVar(&o.app, "app", "", "app name (time range only)")
+		fs.StringVar(&o.from, "from", "", "range start, inclusive: date, RFC3339 or duration back from now")
+		fs.StringVar(&o.to, "to", "", "range end, exclusive (default now)")
+		fs.StringVar(&o.grep, "grep", "", "keep lines whose message contains this text (time range only)")
+		fs.BoolVar(&o.force, "force", false, "replace an existing file (time range only)")
 	})
 	if !ok {
 		return code
 	}
+	ranged := o.from != "" || o.to != ""
+	switch {
+	case key != "" && (ranged || o.app != "" || o.grep != "" || o.force):
+		return c.invalid("--key cannot be combined with --from, --to, --app, --grep or --force")
+	case ranged:
+		return runLogsFetchRange(c, o)
+	}
+	target, out := o.target, o.out
 	if target == "" || key == "" {
-		return c.invalid("--target and --key are required")
+		return c.invalid("--target and --key (or --from) are required")
 	}
 	data, err := c.client.DownloadLogArchiveObject(context.Background(), target, key)
 	if err != nil {

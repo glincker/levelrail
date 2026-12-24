@@ -458,6 +458,9 @@ func (rt *Router) ranBefore(ctx context.Context, name, digest string) bool {
 }
 
 func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.DesiredService, image string, opts confirmedDeployOptions) (store.DesiredService, error) {
+	if err := rt.appLockError(ctx, existing.Name); err != nil {
+		return store.DesiredService{}, err
+	}
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
 	trigger := rt.imageTrigger(ctx, existing, opts.pull, opts.reason)

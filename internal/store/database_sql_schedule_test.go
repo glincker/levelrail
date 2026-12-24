@@ -142,3 +142,111 @@ func TestSQLRunInDoubtPausesWrites(t *testing.T) {
 		}
 	}
 }
+
+func TestManualSQLRunClaims(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedWatchDatabase(t, db)
+	now := time.Now()
+	finish := func(run DatabaseSQLRun, status string) {
+		t.Helper()
+		run.Status, run.FinishedAt = status, now
+		if err := db.FinishDatabaseSQLRun(ctx, run, 5); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, writes := range []bool{false, true} {
+		s, err := db.CreateDatabaseSQLSchedule(ctx, DatabaseSQLSchedule{DatabaseName: "shop", Name: map[bool]string{false: "read", true: "write"}[writes], Writes: writes,
+			PrincipalType: PrincipalTypeUser, PrincipalID: "alice", SQL: "select 1", Cron: "* * * * *", Timezone: "UTC"}, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run, err := db.ClaimManualDatabaseSQLRun(ctx, s.ID, now, 5)
+		if err != nil || run.Status != SQLRunRunning {
+			t.Fatalf("claim = %+v, %v", run, err)
+		}
+		if _, err := db.ClaimManualDatabaseSQLRun(ctx, s.ID, now, 5); !errors.Is(err, ErrSQLRunBusy) {
+			t.Fatalf("claim during a run = %v, want busy", err)
+		}
+		if got, err := db.GetDatabaseSQLSchedule(ctx, "shop", s.ID); err != nil || !got.LastDue.Equal(s.LastDue) {
+			t.Fatalf("last due moved from %v to %v, err %v", s.LastDue, got.LastDue, err)
+		}
+		// Paused by hand while the run is going: the reason stays, but the result is in doubt.
+		if err := db.PauseDatabaseSQLSchedule(ctx, "shop", s.ID, "paused by hand"); err != nil {
+			t.Fatal(err)
+		}
+		finish(run, SQLRunUnknown)
+		_, err = db.ClaimManualDatabaseSQLRun(ctx, s.ID, now.Add(time.Second), 5)
+		if errors.Is(err, ErrSQLRunInDoubt) != writes || (!writes && err != nil) {
+			t.Fatalf("writes %v: claim after an unclear result = %v", writes, err)
+		}
+	}
+	if _, err := db.ClaimManualDatabaseSQLRun(ctx, "gone", now, 5); !errors.Is(err, ErrSQLScheduleNotFound) {
+		t.Fatalf("missing schedule = %v", err)
+	}
+}
+
+func TestUpdateSQLScheduleDoesNotCatchUp(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedWatchDatabase(t, db)
+	s := seedSQLSchedule(t, db, "a")
+	seedSQLSchedule(t, db, "b")
+	later := s.LastDue.Add(time.Hour)
+	update := func(change func(*DatabaseSQLSchedule)) (DatabaseSQLSchedule, error) {
+		t.Helper()
+		next, err := db.GetDatabaseSQLSchedule(ctx, "shop", s.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		change(&next)
+		err = db.UpdateDatabaseSQLSchedule(ctx, next, later)
+		got, gerr := db.GetDatabaseSQLSchedule(ctx, "shop", s.ID)
+		if gerr != nil {
+			t.Fatal(gerr)
+		}
+		return got, err
+	}
+	if _, err := update(func(n *DatabaseSQLSchedule) { n.Name = "b" }); !errors.Is(err, ErrSQLScheduleExists) {
+		t.Fatalf("taken name = %v", err)
+	}
+	if got, err := update(func(n *DatabaseSQLSchedule) { n.Name, n.SQL, n.Writes = "c", "drop table t", true }); err != nil || got.Name != "c" || got.SQL != "select 1" || got.Writes || !got.LastDue.Equal(s.LastDue) {
+		t.Fatalf("rename = %+v, %v, want only the name changed", got, err)
+	}
+	if got, err := update(func(n *DatabaseSQLSchedule) { n.Cron = "0 3 * * *" }); err != nil || got.Cron != "0 3 * * *" || !got.LastDue.Equal(later) {
+		t.Fatalf("new time = %+v, %v, want it to count from %v", got, err, later)
+	}
+	// s was read before the changes above, so saving it would undo them.
+	if err := db.UpdateDatabaseSQLSchedule(ctx, s, later); !errors.Is(err, ErrSQLScheduleChanged) {
+		t.Fatalf("change from an old read = %v", err)
+	}
+	s.ID = "gone"
+	if err := db.UpdateDatabaseSQLSchedule(ctx, s, later); !errors.Is(err, ErrSQLScheduleNotFound) {
+		t.Fatalf("change of a missing schedule = %v", err)
+	}
+}
+
+func TestCountSQLRunFailures(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	seedWatchDatabase(t, db)
+	s := seedSQLSchedule(t, db, "a")
+	at := s.LastDue
+	for i, tc := range []struct {
+		status string
+		want   int
+	}{{SQLRunFailed, 1}, {SQLRunSucceeded, 0}, {SQLRunFailed, 1}, {SQLRunSkipped, 1}, {SQLRunTimedOut, 2}, {SQLRunFailed, 3}, {SQLRunFailed, 3}} {
+		at = at.Add(time.Minute)
+		run, ok, err := db.ClaimDatabaseSQLRun(ctx, DatabaseSQLRun{ScheduleID: s.ID, DueAt: at, StartedAt: at, Status: SQLRunRunning}, 20)
+		if err != nil || !ok {
+			t.Fatalf("claim %d = %v, %v", i, ok, err)
+		}
+		run.Status, run.FinishedAt = tc.status, at
+		if err := db.FinishDatabaseSQLRun(ctx, run, 20); err != nil {
+			t.Fatal(err)
+		}
+		if n, err := db.CountDatabaseSQLRunFailures(ctx, s.ID, 3); err != nil || n != tc.want {
+			t.Errorf("after run %d (%s) = %d, %v, want %d", i, tc.status, n, err, tc.want)
+		}
+	}
+}

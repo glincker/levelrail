@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -5,27 +6,21 @@ import {
   ExternalLinkGlassIcon,
   GitPullRequestGlassIcon,
 } from '@thesvg/ui-react'
-import type { VariantProps } from 'class-variance-authority'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge, type badgeVariants } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RelativeTime } from '../kit'
 import { useDomainUrl } from '../overview/useAppUrl'
 import { pollUnlessMissing } from '../../lib/pollUnlessMissing'
 import { previewsOverviewQueryOptions } from '../../queries/previewsOverview'
-import type { PreviewEnvironmentStatus } from '../../types/previewEnvironment'
+import { previewStateOf } from '../../lib/previewState'
+import { PreviewMailLink } from '../PreviewMailLink'
+import { PreviewRemovalRetry } from '../PreviewRemovalRetry'
+import { PreviewStateBadge } from '../PreviewStateBadge'
 
-const VARIANT: Record<
-  PreviewEnvironmentStatus,
-  VariantProps<typeof badgeVariants>['variant']
-> = {
-  deploying: 'muted',
-  active: 'success',
-  failed: 'destructive',
-  awaiting_approval: 'warning',
-  limit_reached: 'muted',
-}
+const PreviewsBulkBar = lazy(() => import('./PreviewsBulkBar'))
 
 /** Every open preview across the apps the caller can read. */
 export function PreviewsOverview() {
@@ -35,9 +30,17 @@ export function PreviewsOverview() {
     ...previewsOverviewQueryOptions(),
     refetchInterval: pollUnlessMissing(30_000),
   })
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set())
+  // Ticks of rows that left the list drop, so a recreated preview starts unticked.
+  if (query.data && ticked.size > 0) {
+    const listed = new Set(query.data.previews.map((p) => p.preview_app_id))
+    const kept = [...ticked].filter((id) => listed.has(id))
+    if (kept.length < ticked.size) setTicked(new Set(kept))
+  }
 
   if (query.isPending) return <Skeleton className="h-40 w-full" />
-  if (query.isError) {
+  // A failed refresh keeps the list, so a running bulk action is not unmounted.
+  if (query.isError && !query.data) {
     return (
       <Alert variant="destructive">
         <AlertDescription>{query.error.message}</AlertDescription>
@@ -55,6 +58,18 @@ export function PreviewsOverview() {
             })
           : t('overview.liveNoLimit', { live: limits.live_total })}
       </p>
+      {query.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{query.error.message}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Suspense fallback={null}>
+        <PreviewsBulkBar
+          previews={previews}
+          ticked={ticked}
+          onTickedChange={setTicked}
+        />
+      </Suspense>
       {previews.length === 0 ? (
         <EmptyState
           icon={<GitPullRequestGlassIcon size="1.4em" />}
@@ -68,6 +83,21 @@ export function PreviewsOverview() {
               key={p.preview_app_id}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 text-sm"
             >
+              <Checkbox
+                aria-label={t('overview.bulk.select', {
+                  app: p.app_name,
+                  number: p.pr_number,
+                })}
+                checked={ticked.has(p.preview_app_id)}
+                onCheckedChange={(on) =>
+                  setTicked((cur) => {
+                    const next = new Set(cur)
+                    if (on) next.add(p.preview_app_id)
+                    else next.delete(p.preview_app_id)
+                    return next
+                  })
+                }
+              />
               <Link
                 to="/apps/$name/previews"
                 params={{ name: p.app_name }}
@@ -75,9 +105,12 @@ export function PreviewsOverview() {
               >
                 {t('overview.row', { app: p.app_name, number: p.pr_number })}
               </Link>
-              <Badge variant={VARIANT[p.status]} className="rounded-full">
-                {t(`overview.status.${p.status}`)}
-              </Badge>
+              <PreviewStateBadge state={previewStateOf(p)} />
+              {p.stopped && p.status !== 'active' ? (
+                <Badge variant="muted" className="rounded-full">
+                  {t('overview.bulk.stoppedBadge')}
+                </Badge>
+              ) : null}
               <span className="min-w-0 font-mono text-xs break-all text-muted-foreground">
                 {p.branch}
               </span>
@@ -101,7 +134,10 @@ export function PreviewsOverview() {
                   <RelativeTime at={p.expires_at} live />
                 </span>
               ) : null}
-              {p.status_reason ? (
+              <PreviewMailLink preview={p} />
+              {p.state === 'removal_failed' ? (
+                <PreviewRemovalRetry preview={p} />
+              ) : p.status_reason ? (
                 <span className="basis-full text-xs text-tone-warning">
                   {p.status_reason}
                 </span>

@@ -18,6 +18,8 @@ type TemplateUpgradePlan struct {
 	Services    []TemplateUpgradeSvc  `json:"services"`
 	// AddedCapabilities lists "service:CAP" the upgrade would add.
 	AddedCapabilities []string `json:"added_capabilities,omitempty"`
+	// LockedServices are the protected members; an upgrade that changes one is refused.
+	LockedServices []string `json:"locked_services,omitempty"`
 }
 
 // TemplateUpgradeStop is one reason an upgrade cannot run unattended.

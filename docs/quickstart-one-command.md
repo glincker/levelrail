@@ -109,6 +109,8 @@ On a terminal, `up` asks for confirmation before it changes anything. Pass `--ye
 
 ## Run it again
 
+On an existing app, `--memory` and `--cpu` change only those limits. A `resources` block in the spec file replaces the app's limits, and the plan names any it removes.
+
 `up` is safe to repeat. A second run finds the app, database, connection and domain it already made, changes only settings that differ from what you asked for, and rebuilds from your latest push. Nothing is created twice.
 
 If a step fails partway, `up` stops and says what to run next. For example, if the database exists but connecting it fails, no build starts, and the message names `levelrail-cli apps connect` and says re-running `up` is safe.

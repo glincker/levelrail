@@ -22,7 +22,7 @@ import (
 func WithNodeFailure(s nodefailure.Store, cfg nodefailure.Config) Option {
 	return func(rt *Router) {
 		rt.nodeFailure = nodefailure.New(s, &failureExecutor{rt: rt, move: &moveExecutor{rt: rt}}, cfg, rt.logger,
-			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(rt.planEvacuation))
+			nodefailure.WithJudge(core.JudgeNode), nodefailure.WithPlanner(rt.planEvacuation), nodefailure.WithReopen(rt.ReopenNode))
 	}
 }
 

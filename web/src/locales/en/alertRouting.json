@@ -75,5 +75,67 @@
     "channel_missing": "channel no longer exists",
     "channel_other_project": "channel belongs to another project",
     "duplicate_channel": "channel already receives it"
+  },
+  "replaceChannel": {
+    "title": "Delete \"{{name}}\"?",
+    "subtitle": "Whatever uses this channel stops sending messages when it is deleted. This cannot be undone.",
+    "checking": "Checking what uses this channel...",
+    "unused": "No alert rule, deploy message or route uses this channel.",
+    "count": {
+      "rule_one": "{{count}} alert rule",
+      "rule_other": "{{count}} alert rules",
+      "deploy_one": "{{count}} deploy message",
+      "deploy_other": "{{count}} deploy messages",
+      "route_one": "{{count}} route",
+      "route_other": "{{count}} routes"
+    },
+    "item": {
+      "rule": "Alert rule {{name}} ({{app}})",
+      "deploy": "Deploy messages of {{app}}",
+      "route": "Route {{name}}"
+    },
+    "state": {
+      "moved": "moved",
+      "failed": "failed",
+      "unclear": "unclear",
+      "gone": "no longer uses it",
+      "needsEscalation": "needs another escalation channel"
+    },
+    "unchecked": {
+      "title": "Not checked",
+      "apps": "The list of apps could not be read",
+      "rules": "Alert rules of {{app}}",
+      "deploys": "Deploy messages of {{app}}",
+      "routes": "Alert routes",
+      "defaults": "Platform default alerts, which may send here",
+      "visibility": "Only apps and routes visible to you in the current organization and project selection were checked"
+    },
+    "checkYourself": "Check these yourself: platform default alerts, on-call schedules, forms, static sites, the update policy, database upgrade policies, pipeline notify steps and digests are not listed here.",
+    "target": "Replacement channel",
+    "choose": "Choose a channel",
+    "noTarget": "Add or enable another channel to move these to it.",
+    "projectLimit": "This channel is limited to one project. Items outside it are refused.",
+    "testFirst": "A test message is sent first. If it fails, nothing is moved.",
+    "testFailed": "The test message failed, nothing was moved. {{message}}",
+    "testUnclear": "No answer to the test message, so nothing was moved.",
+    "movedCount_one": "Moved {{count}} item to {{to}}.",
+    "movedCount_other": "Moved {{count}} items to {{to}}.",
+    "deleted": "Channel \"{{name}}\" deleted.",
+    "kept": "Channel \"{{name}}\" was kept because something is left to move or check.",
+    "deleteUnclear": "Could not confirm whether \"{{name}}\" was deleted.",
+    "deleteRefused": "\"{{name}}\" was not deleted.",
+    "progress": "Progress of the move",
+    "keepOpen": "Keep this page open until this finishes.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteAnyway": "Delete anyway",
+    "move": "Move them and delete",
+    "moveTo": "Move them to {{to}} and delete",
+    "leaveTitle": "Leave while this is running?",
+    "leaveBody": "The work continues while the dashboard stays open, but you will only see a short result message.",
+    "leave": "Leave",
+    "stay": "Stay",
+    "lost": "Quiet hours and the message template are deleted with the channel.",
+    "lostNotices": "This channel handles chat approvals or device sign-in notices. These stop with it and are not moved, so turn them on for another channel."
   }
 }

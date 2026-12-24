@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -30,7 +31,7 @@ type PlacementSource interface {
 type SendFunc func(ctx context.Context, ev Event) error
 
 // NoiseControl sits between evaluation and notification and applies debounce, flapping, silences, and rate limits.
-// Its state is in memory, so a restart forgets pending groups and streaks.
+// Its state is in memory, so a restart forgets pending groups and streaks; silenced alerts come back through restoreHeld.
 type NoiseControl struct {
 	cfg       NoiseConfig
 	store     NoiseStore
@@ -43,7 +44,14 @@ type NoiseControl struct {
 	limiter    *rateLimiter
 	groups     *groupBuffer
 	suppressed map[string]suppression
-	lastPrune  time.Time
+	// restored marks rules whose held alert was looked up once since the start.
+	restored map[string]bool
+	// seen holds, per shared rule, the apps already told about and when each last fired.
+	seen      map[string]map[string]time.Time
+	lastPrune time.Time
+
+	// enrich adds logs and recent changes to an event just before it is sent.
+	enrich func(context.Context, *Event)
 
 	// onFired lets a best-effort consumer see recorded firings; it must not block.
 	onFired func(HistoryEntry)
@@ -56,6 +64,19 @@ type suppression struct {
 	ev        Event
 	outcome   string
 	silenceID string
+	// waiting is set on a rule that watches every app: the apps whose notice is still owed.
+	waiting map[string]heldApp
+	// told means part of this firing already went out, so its end must be told too.
+	told bool
+	// lastTry is the outcome of a failed release, so that retries do not fill the history.
+	lastTry string
+	// tries counts failed releases; nextTry is when the next one may run.
+	tries   int
+	nextTry time.Time
+	// heldRoutes is why each routed channel last refused this release, so only a change is logged.
+	heldRoutes map[string]string
+	// buffered means the release waits in a group.
+	buffered bool
 }
 
 // NewNoiseControl builds a NoiseControl. placement may be nil, which
@@ -67,7 +88,8 @@ func NewNoiseControl(cfg NoiseConfig, st NoiseStore, placement PlacementSource, 
 	return &NoiseControl{
 		cfg: cfg, store: st, placement: placement, logger: logger,
 		streaks: newStreakTracker(), flaps: newFlapTracker(), limiter: newRateLimiter(),
-		groups: newGroupBuffer(), suppressed: map[string]suppression{},
+		groups: newGroupBuffer(), suppressed: map[string]suppression{}, restored: map[string]bool{},
+		seen: map[string]map[string]time.Time{},
 	}
 }
 
@@ -265,6 +287,7 @@ func (n *NoiseControl) Route(ctx context.Context, ev Event, now time.Time, send 
 		}
 	}
 	sc := n.describe(ctx, r)
+	muted := !ev.Resolved && n.fullyMuted(ctx, sc, r, now)
 
 	n.mu.Lock()
 	threshold, window := r.FlapThreshold, r.FlapWindow
@@ -274,7 +297,13 @@ func (n *NoiseControl) Route(ctx context.Context, ev Event, now time.Time, send 
 	if window == 0 {
 		window = n.cfg.FlapWindow
 	}
-	flapping, entered := n.flaps.observe(ev, threshold, window, now)
+	var flapping, entered bool
+	if muted {
+		// Nobody hears a muted firing, so it must not make the rule too noisy for the next app.
+		n.flaps.note(ev)
+	} else {
+		flapping, entered = n.flaps.observe(ev, threshold, window, now)
+	}
 	fires := n.flaps.fireCount(r.ID)
 	sup, wasSuppressed := n.suppressed[r.ID]
 	if ev.Resolved && wasSuppressed {
@@ -282,12 +311,13 @@ func (n *NoiseControl) Route(ctx context.Context, ev Event, now time.Time, send 
 	}
 	buffered := false
 	if ev.Resolved {
+		delete(n.seen, r.ID)
 		buffered = n.groups.remove(r.ID)
 	}
 	n.mu.Unlock()
 
 	switch {
-	case ev.Resolved && wasSuppressed:
+	case ev.Resolved && wasSuppressed && !sup.told:
 		n.record(ctx, sc, r, EventResolved, sup.outcome, "resolved; the firing notification was never sent", sup.silenceID, nil, now)
 		return
 	case ev.Resolved && buffered:
@@ -307,6 +337,10 @@ func (n *NoiseControl) Route(ctx context.Context, ev Event, now time.Time, send 
 // deliver applies silences, inhibition, grouping and rate limiting, then sends.
 func (n *NoiseControl) deliver(ctx context.Context, sc alertScope, ev Event, event string, now time.Time, send SendFunc) {
 	r := ev.Rule
+	if len(r.firing) > 0 && !ev.Resolved {
+		n.deliverShared(ctx, ev, event, now, send)
+		return
+	}
 	if hit, ok := n.silencedBy(ctx, sc.ac, now); ok {
 		n.holdIfFiring(ev, OutcomeSilenced, hit.id)
 		n.record(ctx, sc, r, event, OutcomeSilenced, hit.detail, hit.id, nil, now)
@@ -355,27 +389,70 @@ func (n *NoiseControl) holdIfFiring(ev Event, outcome, silenceID string) {
 
 func (n *NoiseControl) sendNow(ctx context.Context, sc alertScope, ev Event, event, detail string, now time.Time, send SendFunc) {
 	r := ev.Rule
+	ev.sentAt = now
 	n.mu.Lock()
 	ok := n.limiter.allow(targetKey(r), n.cfg.RateLimit, n.cfg.RateWindow, now)
+	lastTry := n.suppressed[r.ID].lastTry
 	n.mu.Unlock()
-	if !ok {
-		n.record(ctx, sc, r, event, OutcomeRateLimited, "channel rate limit reached", "", nil, now)
+	var err error
+	if ok {
+		err = send(ctx, ev)
+	}
+	res := judgeSend(ev, ok, err, detail)
+	n.settle(ev, res.delivered, res.outcome)
+	if ev.released != "" && !res.delivered && res.outcome == lastTry {
 		return
 	}
-	if err := send(ctx, ev); err != nil {
-		n.record(ctx, sc, r, event, OutcomeFailed, detail, "", err, now, certHistory(ev))
-		return
+	n.record(ctx, sc, r, event, res.outcome, res.detail, "", res.err, now, certHistory(ev))
+}
+
+type sendResult struct {
+	// delivered is true when at least one channel took the notice.
+	delivered       bool
+	outcome, detail string
+	err             error
+}
+
+// judgeSend turns one send into its history outcome. A release that only some channels took is not
+// repeated, and its detail must not look owed to restoreHeld.
+func judgeSend(ev Event, allowed bool, err error, detail string) sendResult {
+	res := sendResult{outcome: OutcomeSent, detail: detail}
+	var partial *partialDeliveryError
+	switch {
+	case !allowed:
+		res.outcome, res.detail = OutcomeRateLimited, "channel rate limit reached"
+		if ev.released != "" {
+			res.detail = detail + "; channel rate limit reached"
+		}
+	case err == nil:
+		res.delivered = true
+	case errors.As(err, &partial):
+		res.delivered, res.outcome, res.err = true, OutcomeFailed, err
+		res.detail = strings.TrimSuffix(partialDetail+"; "+detail, "; ")
+	case errors.Is(err, errRouteRateLimited):
+		res.outcome = OutcomeRateLimited
+	case errors.Is(err, errRouteQuiet):
+		res.outcome = OutcomeQuiet
+	default:
+		res.outcome, res.err = OutcomeFailed, err
 	}
-	n.record(ctx, sc, r, event, OutcomeSent, detail, "", nil, now, certHistory(ev))
+	if len(ev.Rule.firing) > 0 {
+		res.detail = withAppsDetail(res.detail, appNames(ev.Rule.firing)...)
+	}
+	return res
 }
 
 // Recheck releases a held firing notification once its silence, window
-// or node outage is over while the rule is still firing.
+// or node outage is over while the rule is still firing. The hold ends only once a notice got out.
 func (n *NoiseControl) Recheck(ctx context.Context, r Rule, now time.Time, send SendFunc) {
 	n.mu.Lock()
 	sup, ok := n.suppressed[r.ID]
 	n.mu.Unlock()
-	if !ok {
+	if !ok || sup.buffered || now.Before(sup.nextTry) {
+		return
+	}
+	if sup.waiting != nil {
+		n.recheckShared(ctx, sup, now, send)
 		return
 	}
 	sc := n.describe(ctx, r)
@@ -388,18 +465,15 @@ func (n *NoiseControl) Recheck(ctx context.Context, r Rule, now time.Time, send 
 	if n.quietNow(ctx, r, now) {
 		return
 	}
-	n.mu.Lock()
-	delete(n.suppressed, r.ID)
-	n.mu.Unlock()
 	ev := sup.ev
-	ev.Rule = r
-	if n.groupWindow(ctx) > 0 {
-		n.mu.Lock()
-		n.groups.add(targetKey(r)+"|"+r.ResourceID, ev, now)
-		n.mu.Unlock()
+	ev.Rule, ev.released = r, sup.outcome
+	if n.enrich != nil {
+		n.enrich(ctx, &ev)
+	}
+	if n.queueRelease(ctx, ev, now) {
 		return
 	}
-	n.sendNow(ctx, sc, ev, EventFired, "released after "+sup.outcome, now, send)
+	n.sendNow(ctx, sc, ev, EventFired, releasedDetail+sup.outcome, now, send)
 }
 
 // Sweep flushes due groups, ends calmed flapping rules and prunes history.
@@ -463,6 +537,11 @@ func (n *NoiseControl) flushGroup(ctx context.Context, evs []Event, now time.Tim
 		return
 	}
 	combined := combineGroup(evs)
+	for _, e := range evs {
+		if e.released != "" {
+			combined.released = e.released
+		}
+	}
 	n.mu.Lock()
 	allowed := n.limiter.allow(targetKey(combined.Rule), n.cfg.RateLimit, n.cfg.RateWindow, now)
 	n.mu.Unlock()
@@ -472,17 +551,31 @@ func (n *NoiseControl) flushGroup(ctx context.Context, evs []Event, now time.Tim
 		sendErr = send(ctx, combined)
 	}
 	for _, e := range evs {
+		e.sentAt = now
 		sc := n.describe(ctx, e.Rule)
-		switch {
-		case !allowed:
-			n.record(ctx, sc, e.Rule, EventFired, OutcomeRateLimited, "channel rate limit reached", "", nil, now)
-		case sendErr != nil:
-			n.record(ctx, sc, e.Rule, EventFired, OutcomeFailed, groupDetail(len(evs)), "", sendErr, now)
-		case len(evs) > 1:
-			n.record(ctx, sc, e.Rule, EventFired, OutcomeGrouped, groupDetail(len(evs)), "", nil, now)
-		default:
-			n.record(ctx, sc, e.Rule, EventFired, OutcomeSent, "", "", nil, now, certHistory(e))
+		if len(e.Rule.firing) > 0 {
+			sc = n.rowScope(ctx, e.Rule, appNames(e.Rule.firing))
 		}
+		detail := groupDetail(len(evs))
+		if e.released != "" {
+			detail = strings.TrimSuffix(releasedDetail+e.released+"; "+detail, "; ")
+		}
+		res := judgeSend(e, allowed, sendErr, detail)
+		if res.outcome == OutcomeSent && len(evs) > 1 {
+			res.outcome = OutcomeGrouped
+		}
+		n.mu.Lock()
+		lastTry := n.suppressed[e.Rule.ID].lastTry
+		n.mu.Unlock()
+		n.settle(e, res.delivered, res.outcome)
+		if e.released != "" && !res.delivered && res.outcome == lastTry {
+			continue
+		}
+		var opts []func(*HistoryEntry)
+		if res.outcome == OutcomeSent {
+			opts = append(opts, certHistory(e))
+		}
+		n.record(ctx, sc, e.Rule, EventFired, res.outcome, res.detail, "", res.err, now, opts...)
 	}
 }
 
@@ -491,6 +584,17 @@ func (n *NoiseControl) flushGroup(ctx context.Context, evs []Event, now time.Tim
 func (n *NoiseControl) dropNewlyMuted(ctx context.Context, evs []Event, now time.Time) []Event {
 	live := make([]Event, 0, len(evs))
 	for _, e := range evs {
+		if len(e.Rule.firing) > 0 {
+			loud, held := n.splitCovered(ctx, e.Rule, now)
+			n.holdApps(ctx, e, held, now)
+			switch {
+			case len(held) == 0:
+				live = append(live, e)
+			case len(loud) > 0:
+				live = append(live, n.narrow(ctx, e, loud))
+			}
+			continue
+		}
 		sc := n.describe(ctx, e.Rule)
 		hit, muted := n.silencedBy(ctx, sc.ac, now)
 		if !muted {

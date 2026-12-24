@@ -31,6 +31,11 @@ type SQLScheduleStore interface {
 	PauseDatabaseSQLSchedule(ctx context.Context, database, id, reason string) error
 	ResumeDatabaseSQLSchedule(ctx context.Context, database, id string, now time.Time) error
 	DeleteDatabaseSQLSchedule(ctx context.Context, database, id string) error
+	ListAllDatabaseSQLSchedules(ctx context.Context) ([]store.DatabaseSQLSchedule, error)
+	UpdateDatabaseSQLSchedule(ctx context.Context, s store.DatabaseSQLSchedule, now time.Time) error
+	ClaimManualDatabaseSQLRun(ctx context.Context, scheduleID string, now time.Time, keep int) (store.DatabaseSQLRun, error)
+	DatabaseSQLChangeInDoubt(ctx context.Context, scheduleID string) (bool, error)
+	CountDatabaseSQLRunFailures(ctx context.Context, scheduleID string, limit int) (int, error)
 	ClaimDatabaseSQLRun(ctx context.Context, run store.DatabaseSQLRun, keep int) (store.DatabaseSQLRun, bool, error)
 	FinishDatabaseSQLRun(ctx context.Context, run store.DatabaseSQLRun, keep int) error
 	InterruptDatabaseSQLRuns(ctx context.Context, now time.Time, active []string) ([]store.InterruptedSQLRun, error)
@@ -130,6 +135,27 @@ func parseSQLScheduleCron(expr, zone string) (*cronexpr.Schedule, *time.Location
 	return sched, loc, nil
 }
 
+// checkSQLScheduleTiming says why a schedule cannot run at these times.
+func checkSQLScheduleTiming(expr, zone string, now time.Time, shortest time.Duration) error {
+	sched, loc, err := parseSQLScheduleCron(expr, zone)
+	switch {
+	case err != nil:
+		return err
+	case cronexpr.Validate(expr, loc, now) != nil:
+		return errors.New("this cron expression never runs")
+	case sqlScheduleTooOften(sched, loc, now, shortest):
+		return errors.New("runs must be at least " + shortest.String() + " apart")
+	}
+	return nil
+}
+
+func checkSQLScheduleName(name string) error {
+	if name == "" || utf8.RuneCountInString(name) > sqlScheduleNameMax {
+		return errors.New("name must be 1 to " + strconv.Itoa(sqlScheduleNameMax) + " characters")
+	}
+	return nil
+}
+
 // sqlScheduleTooOften looks at the next runs, since a cron expression can bunch runs together.
 func sqlScheduleTooOften(sched *cronexpr.Schedule, loc *time.Location, now time.Time, shortest time.Duration) bool {
 	const lookAhead = 100
@@ -210,7 +236,7 @@ func (rt *Router) createSQLSchedule(w http.ResponseWriter, r *http.Request, writ
 		req.Timezone = "UTC"
 	}
 	dialect, supported := watchDialect(desired.Engine)
-	sched, loc, cronErr := parseSQLScheduleCron(req.Cron, req.Timezone)
+	nameErr, timingErr := checkSQLScheduleName(req.Name), checkSQLScheduleTiming(req.Cron, req.Timezone, time.Now(), limits.MinInterval)
 	switch {
 	case !supported:
 		writeError(w, http.StatusBadRequest, "this engine has no SQL console, so it cannot have scheduled SQL")
@@ -218,8 +244,8 @@ func (rt *Router) createSQLSchedule(w http.ResponseWriter, r *http.Request, writ
 	case write && req.Confirm != desired.Name:
 		writeError(w, http.StatusBadRequest, "confirm must equal the database name to schedule a statement that changes data")
 		return
-	case req.Name == "" || utf8.RuneCountInString(req.Name) > sqlScheduleNameMax:
-		writeError(w, http.StatusBadRequest, "name must be 1 to "+strconv.Itoa(sqlScheduleNameMax)+" characters")
+	case nameErr != nil:
+		writeError(w, http.StatusBadRequest, nameErr.Error())
 		return
 	case len(req.SQL) > viewer.SQLBytes:
 		writeError(w, http.StatusRequestEntityTooLarge, "statement is too large")
@@ -230,14 +256,8 @@ func (rt *Router) createSQLSchedule(w http.ResponseWriter, r *http.Request, writ
 	case secretmask.Mask(req.SQL) != req.SQL:
 		writeError(w, http.StatusBadRequest, "this statement contains a stored secret value; scheduled SQL is saved as text, so leave secrets out of it")
 		return
-	case cronErr != nil:
-		writeError(w, http.StatusBadRequest, cronErr.Error())
-		return
-	case cronexpr.Validate(req.Cron, loc, time.Now()) != nil:
-		writeError(w, http.StatusBadRequest, "this cron expression never runs")
-		return
-	case sqlScheduleTooOften(sched, loc, time.Now(), limits.MinInterval):
-		writeError(w, http.StatusBadRequest, "runs must be at least "+limits.MinInterval.String()+" apart")
+	case timingErr != nil:
+		writeError(w, http.StatusBadRequest, timingErr.Error())
 		return
 	}
 	stmt, err := checkScheduledSQL(dialect, req.SQL, write)
@@ -377,7 +397,7 @@ func (rt *Router) writeSQLSchedule(w http.ResponseWriter, r *http.Request, st SQ
 // sqlScheduleNeedsPerson refuses agents and session links: a schedule outlives the request, so they cannot leave one running.
 func (rt *Router) sqlScheduleNeedsPerson(w http.ResponseWriter, r *http.Request) bool {
 	if _, pinned := rt.currentPinnedSession(r); pinned || rt.callerIsAgent(r) {
-		writeError(w, http.StatusForbidden, "scheduled SQL must be created or resumed by a person or a regular API token")
+		writeError(w, http.StatusForbidden, "scheduled SQL must be created, changed, run or resumed by a person or a regular API token")
 		return true
 	}
 	return false

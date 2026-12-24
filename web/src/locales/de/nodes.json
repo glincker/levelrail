@@ -279,7 +279,7 @@
   },
   "allocation": {
     "title": "Kapazität",
-    "description": "Was die Apps und Datenbanken auf diesem Node anfordern, im Vergleich zu dem, was der Node zuteilen kann.",
+    "description": "Was die Apps, Datenbanken und der reservierte Platz auf diesem Node anfordern, im Vergleich zu dem, was der Node zuteilen kann.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Arbeitsspeicher",
@@ -403,9 +403,11 @@
   "uncordon": {
     "trigger": "Entsperren",
     "title": "\"{{name}}\" entsperren?",
-    "description": "Dieser Node nimmt wieder neue Platzierungen von Apps und Datenbanken an. Es wird nichts automatisch zurück auf ihn verschoben.",
+    "description": "Dieser Node nimmt wieder neue Platzierungen von Apps und Datenbanken an. Apps, die ein Drain verschoben hat, kommen nicht von selbst zurück.",
     "confirm": "Node entsperren",
-    "done": "Node \"{{name}}\" entsperrt."
+    "done": "Node \"{{name}}\" entsperrt.",
+    "undoDrain": "Drain rückgängig machen",
+    "deleting": "Der Server dieses Nodes wird gelöscht und kann daher nicht wieder in Betrieb genommen werden."
   },
   "delete": {
     "trigger": "Löschen",
@@ -926,19 +928,6 @@
     "invalid": "Verwenden Sie eine ganze Zahl von 1 bis 100 oder lassen Sie das Feld für den Standard leer.",
     "description_one": "Lassen Sie ein Feld leer, um dem Plattformstandard zu folgen. CPU- und Arbeitsspeicher-Alarme lösen nach {{count}} Auswertung über dem Limit aus.",
     "description_other": "Lassen Sie ein Feld leer, um dem Plattformstandard zu folgen. CPU- und Arbeitsspeicher-Alarme lösen nach {{count}} Auswertungen in Folge über dem Limit aus."
-  },
-  "provisionDestroy": {
-    "trigger": "Server zerstören",
-    "title": "Server \"{{name}}\" zerstören?",
-    "description": "Dies löscht den Cloud-Server bei {{provider}} dauerhaft und entfernt den Knoten. Der Anbieter rechnet nicht mehr ab, sobald der Server weg ist. Das lässt sich nicht rückgängig machen.",
-    "confirm": "Server zerstören",
-    "destroying": "Wird zerstört...",
-    "destroyed": "Server \"{{name}}\" zerstört.",
-    "workloadsTitle": "Dieser Knoten führt noch Workloads aus",
-    "workloadsBody": "Leere ihn zuerst oder zerstöre ihn trotzdem. Apps und Datenbanken darauf gehen verloren.",
-    "force": "Trotzdem zerstören, der Verlust der Workloads auf diesem Knoten ist mir bewusst",
-    "statusDestroying": "Wird zerstört",
-    "statusDestroyed": "Zerstört"
   },
   "provisionGuard": {
     "title": "Serverlimit erreicht",
@@ -1513,5 +1502,29 @@
       "outdated": "Veralteter Agent"
     },
     "noMatch": "Kein geladener Server passt zu diesem Filter."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Wird erstellt",
+      "enrolling": "Wird registriert",
+      "ready": "Bereit",
+      "offline": "Offline",
+      "cordoned": "Gesperrt",
+      "draining": "Wird geleert",
+      "drained": "Geleert",
+      "deleting": "Wird gelöscht",
+      "delete_failed": "Löschen fehlgeschlagen",
+      "failed": "Fehlgeschlagen",
+      "deleted": "Gelöscht"
+    },
+    "since": "Seit {{when}}",
+    "providerAnswer": "Letzte Antwort: {{answer}}",
+    "failedReason": "Grund: {{reason}}",
+    "tryAgain": "Erneut versuchen",
+    "deletingTitle": "Der Cloud-Server wird gelöscht",
+    "failedTitle": "Der Cloud-Server konnte nicht gelöscht werden und wird möglicherweise weiter berechnet",
+    "cardTitle": "Cloud-Server in Bearbeitung ({{count}})",
+    "cardDescription": "Server, die gerade erstellt oder gelöscht werden. Ein gelöschter Server bleibt hier, bis der Anbieter bestätigt, dass er weg ist.",
+    "loadError": "Cloud-Server konnten nicht geladen werden: {{message}}"
   }
 }

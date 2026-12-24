@@ -187,6 +187,25 @@ TXT values already at the same name are kept (verification tokens survive), exce
 levelrail-cli dns records template example.com google-workspace --param policy=quarantine --apply
 ```
 
+## Fix every broken domain
+
+After the server gets a new address, repair all domains in one run:
+
+```bash
+levelrail-cli domains fix-dns --all --dry-run
+levelrail-cli domains fix-dns --all --replace
+```
+
+It checks every domain you can see (or one app's with `--app NAME`) and takes those that do not resolve or resolve elsewhere. A domain whose check fails is listed as not checked, not as broken. Generated hostnames are skipped. For each domain it shows the record now, the record after and the provider, asks once (`--yes` skips the question), then writes one domain at a time.
+
+- Without `--replace`, a record that points elsewhere is listed with its single-domain command and left alone.
+- Without `--replace`, a name that resolves elsewhere with no record to replace (zone wildcard, private or split DNS) is also left alone. Tailnet names are always left alone.
+- The tunnel connector is never switched in a bulk run, and a change that asks for a one-time code is left to the single-domain command.
+- Each domain is planned again right before its write. It is skipped when the plan differs from what was shown.
+- All records are written first, then waited for together. A failed record write stops the run and prints the undo command.
+- The run stops on a refused login, a rate limit or an unreachable provider. A write with no clear answer is read again, not repeated.
+- `--json` prints one result document. The exit code is non-zero when a broken or unchecked domain remains. Running it again is safe.
+
 ## Health and propagation
 
 The zone overview shows record counts by type, the delegation state, and the last change made through this control plane (who and which action), falling back to the provider's own modified time.

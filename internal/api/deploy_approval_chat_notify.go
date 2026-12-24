@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"log/slog"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/mailtemplates"
@@ -37,7 +38,7 @@ func (rt *Router) notifyApprovalRequested(ctx context.Context, a store.DeployApp
 	info := alerting.ApprovalRequestInfo{
 		ApprovalID: a.ID, ServiceName: a.ServiceName, Action: a.Action,
 		Image: a.Image, RequestedBy: a.RequestedByName, EnvironmentID: a.EnvironmentID,
-		RequesterUserID: a.RequesterUserID,
+		RequesterUserID: a.RequesterUserID, AlsoRemoves: approvalRemovesLabels(a),
 	}
 	// Channels of one project share browsers, so one push per project is enough.
 	pushed := map[string]bool{}
@@ -90,7 +91,11 @@ func (rt *Router) emailApprovalRequest(ctx context.Context, c alerting.Notificat
 	if alerting.IsMaskedNotifyTarget(c.NotifyURL) || c.NotifyURL == "" {
 		return
 	}
-	vals := map[string]string{"app_name": a.ServiceName, "requester": a.RequestedByName, "approve_link": rt.emailLinkBase(ctx)}
+	vals := map[string]string{
+		"app_name": a.ServiceName, "requester": a.RequestedByName, "approve_link": rt.emailLinkBase(ctx),
+		"approval_action":  strings.ToLower(alerting.ApprovalVerb(a.Action)),
+		"approval_details": alerting.ApprovalRemovesText(a.Action, approvalRemovesLabels(a)),
+	}
 	if err := rt.sendMailEvent(ctx, mailtemplates.EventDeployApproval, c.NotifyURL, vals); err != nil {
 		rt.logger.Error("api: email deploy approval request failed",
 			slog.String("channel_id", c.ID), slog.String("approval_id", a.ID), slog.String("error", err.Error()))

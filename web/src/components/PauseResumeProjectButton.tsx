@@ -37,6 +37,9 @@ export function PauseResumeProjectButton({
     })[]
   >([])
   const [forced, setForced] = useState(false)
+  const [notStarted, setNotStarted] = useState<
+    NonNullable<ProjectLifecycleResult['skipped_apps']>
+  >([])
 
   const counts = (result: ProjectLifecycleResult) => ({
     apps: t('lifecycle.apps', { count: result.succeeded_apps.length }),
@@ -93,6 +96,15 @@ export function PauseResumeProjectButton({
               { id },
               {
                 onSuccess: (result) => {
+                  setNotStarted(result.skipped_apps ?? [])
+                  if (result.released_apps?.length) {
+                    toast.add({
+                      title: t('lifecycle.releasedToast', {
+                        apps: result.released_apps.join(', '),
+                      }),
+                      type: 'warning',
+                    })
+                  }
                   toast.add({
                     title: t('lifecycle.startingToast', {
                       name,
@@ -120,6 +132,13 @@ export function PauseResumeProjectButton({
         pending={stopProject.isPending}
         onForce={forced ? undefined : () => stop(true)}
         onClose={() => setSkipped([])}
+      />
+      <SkippedAppsDialog
+        skipped={notStarted}
+        title={t('lifecycle.startSkippedTitle')}
+        description={t('lifecycle.startSkippedDescription')}
+        pending={startProject.isPending}
+        onClose={() => setNotStarted([])}
       />
       <InfoTip label={t('lifecycleHintLabel')} side="bottom">
         {t('lifecycleDatabaseHint')}

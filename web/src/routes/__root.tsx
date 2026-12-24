@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { DelayedFallback } from '../components/ui/delayed-fallback'
 import { RootFallback } from '../components/ui/shell-skeleton'
 import * as React from 'react'
@@ -28,13 +29,18 @@ import { AppearanceSyncApplier } from '../components/account/AppearanceSyncAppli
 import { BottomTabBar } from '../components/shell/BottomTabBar'
 import { AppHeader } from '../components/shell/AppHeader'
 import { BannerStack } from '../components/shell/BannerStack'
-import { ShellBanner } from '../components/shell/ShellBanner'
 import { MAIN_CONTENT_ID, SkipLink } from '../components/shell/SkipLink'
 import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
 import { useResetMainScroll } from '../components/shell/useResetMainScroll'
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar'
 import { Toaster } from '../components/ui/toast'
 import { loadDeferredStyles } from '@/lib/deferredStyles'
+
+const ShellBanner = lazy(() =>
+  import('../components/shell/ShellBanner').then((m) => ({
+    default: m.ShellBanner,
+  })),
+)
 
 // The shortcuts overlay is only needed once someone opens it.
 // Conditional banners render nothing until data says otherwise, so they stay off the first load.
@@ -311,7 +317,9 @@ function AppShell() {
           <LazyDemoChrome />
           <AppHeader onSearch={openPalette} />
           <BannerStack>
-            <ShellBanner />
+            <Suspense fallback={null}>
+              <ShellBanner />
+            </Suspense>
             <React.Suspense fallback={null}>
               <ShellBanners />
             </React.Suspense>

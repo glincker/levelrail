@@ -5,7 +5,7 @@
   "error": "No se pudieron cargar las programaciones.",
   "retry": "Reintentar",
   "emptyTitle": "Nada programado",
-  "emptyDescription": "Aquí aparecen copias de seguridad, tareas, reinicios, despliegues, ejecuciones de pipelines, reposo y mantenimiento.",
+  "emptyDescription": "Aquí aparecen copias de seguridad, tareas, SQL programado, reinicios, despliegues, ejecuciones de pipelines, reposo y mantenimiento.",
   "truncated": "Algunas programaciones tienen más ejecuciones de las que se muestran.",
   "kinds": {
     "backup": "Copia de seguridad",
@@ -15,7 +15,8 @@
     "sleep": "Reposo",
     "wake": "Reactivación",
     "maintenance": "Mantenimiento",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "sql": "SQL"
   },
   "daysLabel": "Días",
   "hasClash": "Tiene conflictos",

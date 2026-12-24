@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Multi-service git sources are dashboard-only; use 'apps deploy-spec' for them from the CLI.
@@ -229,23 +231,35 @@ func runAppsGitSourceDelete(prog string, args []string, stdout, stderr io.Writer
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps git-source delete <name> [flags]\n\nDisconnects an app's repo: pushes stop triggering an auto-deploy.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
+	removeWebhook := fs.Bool("remove-webhook", false, "also remove the webhook that was added to the repository; one added by hand stays")
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps git-source delete", "app name"}, lookupEnv)
 	if !ok {
 		return exitCode
 	}
 
-	if err := client.DeleteGitSource(context.Background(), name); err != nil {
+	payload := map[string]any{"deleted": true}
+	var results []apiclient.RemovalResult
+	var err error
+	if *removeWebhook {
+		if results, err = client.DeleteGitSourceAndWebhook(context.Background(), name); err == nil {
+			payload["cleanup"] = results
+		}
+	} else {
+		err = client.DeleteGitSource(context.Background(), name)
+	}
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete git source for app %q: %w", name, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {
+	if err := renderResult(stdout, of.Format, of.Query, payload, func() {
 		_, _ = fmt.Fprintf(stdout, "git source disconnected for app %q\n", name)
+		printRemovalResults(stdout, results)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	return exitOK
+	return cleanupExitCode(results)
 }
 
 func printGitSourceHuman(out io.Writer, gs gitSourceResource) {

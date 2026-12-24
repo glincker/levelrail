@@ -5,5 +5,66 @@
   "passwordHint": "Déjalo en blanco para conservar la contraseña actual.",
   "passwordAgain": "Vuelve a escribir la contraseña: se enviaría a otro servidor o de otra forma.",
   "submit": "Guardar cambios",
-  "saved": "{{name}} guardado."
+  "saved": "{{name}} guardado.",
+  "change": {
+    "button": "Cambiar contraseña",
+    "title": "Cambiar la contraseña de un NAS",
+    "subtitle": "Una contraseña nueva para los recursos SMB de una cuenta. Los recursos NFS no tienen contraseña.",
+    "account": "Cuenta",
+    "choose": "Elija una cuenta",
+    "accountOption": "{{username}} en {{host}} (recursos: {{count}})",
+    "grouping": "Un NAS al que se accede por dirección IP y por nombre cuenta como dos cuentas. Marque el otro solo si es la misma cuenta.",
+    "list": "Recursos SMB",
+    "password": "Contraseña nueva",
+    "noUndo": "La contraseña anterior no se puede leer ni restaurar. El primer recurso se guarda y se prueba en el servidor, y los demás solo siguen si la prueba es correcta.",
+    "restart": "Las aplicaciones en ejecución mantienen el montaje anterior hasta su próximo despliegue o reinicio. No se reinicia nada por usted, y una aplicación en otro servidor aún puede fallar al montar.",
+    "submit": "Cambiar contraseña (recursos: {{count}})",
+    "close": "Cerrar",
+    "continue": "Cambiar los demás recursos",
+    "running": "Cambiando contraseñas. Mantenga esta página abierta.",
+    "tested": "{{name}} superó la prueba con la contraseña nueva.",
+    "portOnly": "En {{name}} solo se comprobó el puerto, así que la contraseña no está verificada. {{name}} ya está guardado. ¿Cambiar los demás recursos igualmente?",
+    "alreadySaved": "{{name}} ya tiene la contraseña nueva. Para volver atrás, repita la operación con la contraseña anterior.",
+    "leaveTitle": "¿Detener el cambio de contraseñas?",
+    "leaveBody": "Los recursos aún sin guardar mantienen la contraseña anterior. Un guardado ya enviado puede completarse.",
+    "leave": "Detener",
+    "stay": "Continuar",
+    "state": {
+      "running": "Guardando",
+      "changed": "Cambiado",
+      "refused": "Rechazado",
+      "unclear": "Incierto, no se volvió a enviar",
+      "skipped": "No enviado"
+    },
+    "skipped": {
+      "edited": "Se editó después de mostrar la lista",
+      "gone": "Ya no existe",
+      "unread": "No se pudo leer"
+    },
+    "readBack": {
+      "same": "Leído de nuevo: el recurso existe, pero una contraseña no se puede leer",
+      "edited": "Leído de nuevo: el recurso se editó mientras tanto",
+      "gone": "Leído de nuevo: el recurso ya no existe",
+      "failed": "No se pudo volver a leer"
+    },
+    "stop": {
+      "test_failed": "La prueba de {{name}} falló y los demás recursos no se cambiaron. Revise la contraseña y repita la operación.",
+      "test_unclear": "La prueba de {{name}} no dio una respuesta clara, así que los demás recursos no se cambiaron.",
+      "port_only": "Solo se comprobó el puerto.",
+      "save_failed": "No se confirmó que {{name}} se guardara, así que los demás recursos no se cambiaron.",
+      "not_configured": "El servidor no puede guardar contraseñas sin una clave maestra, así que se detuvo el proceso.",
+      "denied": "El servidor rechazó su cuenta, así que se detuvo el proceso. Cambiar un recurso requiere el permiso write:sensitive.",
+      "rate_limited": "Demasiadas solicitudes, así que se detuvo el proceso. Espere un momento y repítalo.",
+      "stopped": "El proceso se detuvo.",
+      "signed_out": "Su sesión terminó, así que se detuvo el proceso. Inicie sesión y repítalo."
+    },
+    "apps": {
+      "checking": "Buscando aplicaciones que usan estos recursos...",
+      "title": "Reinicie o vuelva a desplegar estas aplicaciones para que usen la contraseña nueva:",
+      "none": "Ninguna aplicación que usted pueda ver usa estos recursos.",
+      "unchecked": "Sin comprobar: {{names}}",
+      "failed": "No se pudieron listar las aplicaciones: {{message}}",
+      "skipped": "No se comprobaron las aplicaciones que usan estos recursos."
+    }
+  }
 }

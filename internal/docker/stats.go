@@ -140,13 +140,17 @@ func CPUPercent(current, previous CPUStatsRaw) float64 {
 // about. cgroup v1 reports this as stats["cache"]; v2 reports it as
 // stats["file"] instead. Falling back to the raw usage when neither key
 // is present (an empty Stats map, or a cgroup driver that doesn't
-// report either) rather than guessing.
+// report either) rather than guessing. Both counters include tmpfs and
+// /dev/shm, which the kernel cannot drop, so "shmem" stays counted as used.
 func memoryUsage(m container.MemoryStats) uint64 {
-	if cache, ok := m.Stats["cache"]; ok && cache < m.Usage {
-		return m.Usage - cache
-	}
-	if file, ok := m.Stats["file"]; ok && file < m.Usage {
-		return m.Usage - file
+	for _, key := range []string{"cache", "file"} {
+		cache, ok := m.Stats[key]
+		if !ok {
+			continue
+		}
+		if reclaimable := cache - min(m.Stats["shmem"], cache); reclaimable < m.Usage {
+			return m.Usage - reclaimable
+		}
 	}
 	return m.Usage
 }

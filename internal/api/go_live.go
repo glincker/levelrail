@@ -279,6 +279,10 @@ func (rt *Router) attachCounterpart(ctx context.Context, res *goLiveResult, app,
 		step.State, step.Detail = stepSkipped, notAvailableDetail
 		return step
 	}
+	if err := rt.appLockError(ctx, app); err != nil {
+		step.State, step.Detail = stepSkipped, partner+" not attached: "+err.Error()
+		return step
+	}
 	_, changed, err := editor.EditServiceDomains(ctx, app, func(cur []string) ([]string, error) {
 		return applyDomainEdit(cur, []string{partner}, nil)
 	})

@@ -236,5 +236,11 @@
     "imageAdded": "{{service}}: {{to}} を追加",
     "imageRemoved": "{{service}}: {{from}} を削除",
     "lines": "ファイルの変更を表示 (追加 {{added}} 行、削除 {{removed}} 行)"
+  },
+  "locked": {
+    "badge": "保護中",
+    "notice": "これらのサービスは保護されています。変更または削除を伴うデプロイやロールバックは、保護を解除するまで拒否されます。",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "保護の解除: {{cliName}} apps unprotect {{service}}"
   }
 }

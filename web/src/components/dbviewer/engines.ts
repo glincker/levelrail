@@ -6,6 +6,8 @@ export const SQL_ENGINES = new Set([
 ])
 // The server refuses every write for these, so the UI offers none.
 export const READ_ONLY_ENGINES = new Set(['clickhouse'])
+// The others cannot stop a change that runs too long, so the server refuses to schedule one.
+export const SCHEDULED_WRITE_ENGINES = new Set(['postgres', 'mariadb'])
 export const KV_ENGINES = new Set(['redis', 'keydb', 'dragonfly', 'valkey'])
 export const DOCUMENT_ENGINES = new Set(['mongodb', 'documentdb'])
 export const TABLE_ENGINES = new Set(['dynamodb'])

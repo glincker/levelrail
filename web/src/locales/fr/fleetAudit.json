@@ -58,5 +58,62 @@
     "changed": "Ignorée : le contrôle a changé depuis la création de cette liste. Relancez la recherche.",
     "tick": "Utiliser {{path}} pour {{app}}",
     "cancel": "Annuler"
+  },
+  "memory": {
+    "open": "Définir des limites mémoire",
+    "reason": "Une seule app sans limite mémoire peut utiliser toute la mémoire et faire tomber le serveur entier.",
+    "loading": "Lecture de l'historique mémoire de chaque app.",
+    "loadError": "Impossible de charger le plan mémoire.",
+    "window": "Les valeurs viennent de l'utilisation propre à chaque app sur les {{hours}} dernières h. Une app inactive pendant ce temps paraît plus petite qu'elle ne l'est, vérifiez donc le pic.",
+    "telemetryOff": "L'historique d'utilisation est désactivé sur ce serveur, il n'y a donc pas de suggestion. Vous pouvez saisir une valeur.",
+    "used": "Mémoire utilisée",
+    "next": "Nouvelle limite",
+    "none": "Aucune limite",
+    "noHistory": "Aucun historique d'utilisation",
+    "usage": "p95 {{p95}}, p99 {{p99}}, pic {{peak}}",
+    "history": "{{hours}} h d'historique.",
+    "replicas": "{{n}} réplicas, la limite vaut pour chacun",
+    "tick": "Définir la limite de {{app}}",
+    "value": "Nouvelle limite mémoire de {{app}}, en MiB",
+    "unit": "MiB",
+    "tooLow": "Doit être d'au moins {{floor}}, sinon l'app peut être arrêtée.",
+    "server": "{{name}} : limites {{used}} sur {{total}}",
+    "serverUnknown": "{{name}} : limites {{used}}, mémoire du serveur inconnue",
+    "over": "Les limites réunies dépassent la mémoire du serveur.",
+    "effect": "Un conteneur en marche prend la limite tout de suite. Rien ne redémarre ni n'est redéployé.",
+    "apply": "Définir la sélection ({{n}})",
+    "close": "Fermer",
+    "live": "Définie, active dès maintenant",
+    "later": "Enregistrée, utilisée à la prochaine création du conteneur",
+    "confidence": {
+      "low": "Confiance faible.",
+      "medium": "Confiance moyenne.",
+      "high": "Confiance élevée."
+    },
+    "status": {
+      "skipped": "Ignorée",
+      "refused": "Refusée",
+      "denied": "Aucun accès",
+      "not_found": "Introuvable",
+      "failed": "Échec"
+    },
+    "code": {
+      "build_only": "Compile seulement, aucun conteneur ne tourne.",
+      "cluster": "Tourne sur un cluster. Définissez la limite dans les réglages de l'app.",
+      "compose": "Le fichier compose fixe cette limite. Définissez-la là-bas :",
+      "history_error": "L'historique d'utilisation n'a pas pu être lu. Réessayez.",
+      "locked": "L'app est verrouillée. Déverrouillez-la d'abord.",
+      "no_write": "Vous pouvez voir cette app, mais pas la modifier.",
+      "not_enough_data": "Pas assez de données pour une suggestion.",
+      "protected": "Environnement protégé. Les changements demandent une approbation.",
+      "static_site": "Un site statique n'a pas de conteneur.",
+      "telemetry_off": "Pas de suggestion sans historique d'utilisation.",
+      "unchecked": "Impossible de vérifier qui peut changer cette limite. Réessayez.",
+      "live_above_history": "L'app utilise maintenant plus que son historique ne le montre, il n'y a donc pas encore de suggestion sûre.",
+      "live_unknown": "L'utilisation actuelle de la mémoire n'a pas pu être lue sur chaque réplica. Réessayez.",
+      "spread": "Les réplicas tournent sur plusieurs serveurs et ne sont pas mesurés par serveur. Définissez la limite dans les réglages de l'app.",
+      "workers": "Un worker sans limite mémoire propre recevrait celle-ci, et son utilisation n'est pas mesurée. Donnez-lui d'abord sa propre limite."
+    },
+    "partial": "Appliquée à {{applied}} sur {{total}}, le reste à la prochaine création"
   }
 }

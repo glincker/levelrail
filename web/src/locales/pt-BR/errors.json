@@ -41,7 +41,81 @@
     "emptyTitle": "Nenhum erro",
     "emptyOff": "O rastreamento de erros está desativado para este app, então nada é coletado. Ative-o para obter um DSN.",
     "emptyAction": "Configurar rastreamento de erros",
-    "noMatch": "Nenhum título corresponde à busca."
+    "noMatch": "Nenhum título corresponde à busca.",
+    "select": "Selecionar {{title}}"
+  },
+  "bulk": {
+    "label": "Alterar vários erros",
+    "selectShown": "Selecionar todos os exibidos",
+    "selected": "{{selected}} de {{shown}} exibidos selecionados",
+    "noAccess": "Você não tem permissão para alterar o status dos erros.",
+    "confirmTitle": {
+      "resolved_one": "Resolver {{count}} erro?",
+      "resolved_other": "Resolver {{count}} erros?",
+      "resolved_many": "Resolver {{count}} erros?",
+      "ignored_one": "Ignorar {{count}} erro?",
+      "ignored_other": "Ignorar {{count}} erros?",
+      "ignored_many": "Ignorar {{count}} erros?",
+      "open_one": "Reabrir {{count}} erro?",
+      "open_other": "Reabrir {{count}} erros?",
+      "open_many": "Reabrir {{count}} erros?"
+    },
+    "confirmBody": {
+      "resolved": "Um erro resolvido é reaberto se acontecer de novo.",
+      "ignored_one": "Ignorar também oculta os próximos eventos deste erro. Ele fica oculto até você reabri-lo.",
+      "ignored_other": "Ignorar também oculta os próximos eventos destes erros. Eles ficam ocultos até você reabri-los.",
+      "ignored_many": "Ignorar também oculta os próximos eventos destes erros. Eles ficam ocultos até você reabri-los.",
+      "open": "Erros reabertos voltam para a lista de abertos."
+    },
+    "title": {
+      "resolved": "Resolvendo erros",
+      "ignored": "Ignorando erros",
+      "open": "Reabrindo erros",
+      "undo": "Desfazendo a alteração"
+    },
+    "progress": "{{processed}} de {{total}} processados",
+    "keepOpen": "Mantenha esta página aberta até terminar.",
+    "done": {
+      "resolved_one": "{{count}} resolvido.",
+      "resolved_other": "{{count}} resolvidos.",
+      "resolved_many": "{{count}} resolvidos.",
+      "ignored_one": "{{count}} ignorado.",
+      "ignored_other": "{{count}} ignorados.",
+      "ignored_many": "{{count}} ignorados.",
+      "open_one": "{{count}} reaberto.",
+      "open_other": "{{count}} reabertos.",
+      "open_many": "{{count}} reabertos.",
+      "undo_one": "{{count}} restaurado.",
+      "undo_other": "{{count}} restaurados.",
+      "undo_many": "{{count}} restaurados."
+    },
+    "changed_one": "{{count}} mudou desde então e foi mantido como está.",
+    "changed_other": "{{count}} mudaram desde então e foram mantidos como estão.",
+    "changed_many": "{{count}} mudaram desde então e foram mantidos como estão.",
+    "gone_one": "{{count}} não existe mais.",
+    "gone_other": "{{count}} não existem mais.",
+    "gone_many": "{{count}} não existem mais.",
+    "left_one": "{{count}} sem confirmação de alteração.",
+    "left_other": "{{count}} sem confirmação de alteração.",
+    "left_many": "{{count}} sem confirmação de alteração.",
+    "stopped": {
+      "auth": "Interrompido: sua sessão terminou. Entre novamente.",
+      "forbidden": "Interrompido: você não tem permissão para alterar erros.",
+      "limited": "Interrompido: muitas solicitações. Aguarde um momento e tente de novo."
+    },
+    "state": {
+      "changed": "Mudou desde então, mantido como está",
+      "gone": "Não existe mais",
+      "refused": "Recusado",
+      "unclear": "Incerto, confira na lista",
+      "notSent": "Não enviado"
+    },
+    "undo": "Desfazer",
+    "close": "Fechar",
+    "leaveTitle": "Parar a execução?",
+    "leaveBody": "Os erros ainda não enviados ficam como estão.",
+    "leave": "Parar e sair",
+    "stay": "Continuar"
   },
   "level": {
     "fatal": "Fatal",

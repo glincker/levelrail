@@ -41,6 +41,9 @@ const (
 	// PreviewStatusLimitReached marks a pull request rejected because the
 	// preview cap was full and the app's policy is to reject.
 	PreviewStatusLimitReached = "limit_reached"
+	// PreviewStatusRemoving is saved before a teardown deletes anything and
+	// kept until every part is gone, so the sweep can finish an interrupted one.
+	PreviewStatusRemoving = "removing"
 )
 
 // Occupies reports whether a preview in this status holds a concurrency slot.

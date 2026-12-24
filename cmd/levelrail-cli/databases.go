@@ -263,7 +263,7 @@ func databasesUsage(prog string) string {
   %[1]s databases audit <name> [--principal ID] [--action A] [--since 24h] [flags]  explorer statement audit (root)
   %[1]s databases query-history list|clear <name> ...  your recent statements (clear needs --yes)
   %[1]s databases saved-queries list|add|delete <name> ...  your saved statements (delete needs --yes)
-  %[1]s databases sql-schedules list|add|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
+  %[1]s databases sql-schedules list|add|edit|run|runs|pause|resume|delete <name> ...  run a statement on a cron schedule and see each run
   %[1]s databases set-resources <name> [--memory 512Mi] [--cpu 0.5] [flags]  apply memory/CPU limits
   %[1]s databases set-version <name> <version> [flags]  minor or patch image change, same data
   %[1]s databases major-upgrade <name> --version V [flags]  guarded Postgres, MySQL or MariaDB major upgrade with rollback snapshot

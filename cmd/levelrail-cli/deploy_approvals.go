@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -101,9 +102,9 @@ func printDeployApprovalsTable(out io.Writer, approvals []deployApprovalResource
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tACTION\tSERVICE\tIMAGE\tSTATUS\tREQUESTED BY\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tACTION\tSERVICE\tIMAGE\tSTATUS\tREQUESTED BY\tCREATED\tALSO REMOVES")
 	for _, a := range approvals {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, a.ServiceName, a.Image, a.Status, a.RequestedByName, a.CreatedAt)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, a.ServiceName, a.Image, a.Status, a.RequestedByName, a.CreatedAt, orDash(approvalRemovesLine(a)))
 	}
 	_ = tw.Flush()
 }
@@ -202,13 +203,18 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 			_, _ = fmt.Fprintf(stdout, "approval %q recorded: %d of %d distinct approvers; the deploy runs when the last one approves\n", id, result.Approval.ApprovalsReceived, result.Approval.ApprovalsRequired)
 			return
 		}
+		if result.Approval.Action == approvalActionDeleteApp {
+			_, _ = fmt.Fprintf(stdout, "approval %q approved: app %q deleted\n", id, sanitizeServerText(result.Approval.ServiceName))
+			printRemovalResults(stdout, result.Cleanup)
+			return
+		}
 		_, _ = fmt.Fprintf(stderr, "approval %q approved; app %q now targets image %q; reconcile is asynchronous, check \"%s apps status %s\"\n", id, result.App.Name, result.App.Image, prog, result.App.Name)
 		printAppHuman(stdout, result.App)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	return exitOK
+	return cleanupExitCode(result.Cleanup)
 }
 
 func deployApprovalsApproveUsage(prog string) string {
@@ -216,7 +222,9 @@ func deployApprovalsApproveUsage(prog string) string {
   %[1]s deploy-approvals approve <id> [flags]
 
 Approves a pending deploy approval: the gated deploy/promote runs now,
-through the normal reconcile path. Fails with 403 if you are the same
+through the normal reconcile path. An approved delete also removes what
+"deploy-approvals get" lists under "also removes", and exits 9 when a
+part of that failed or was not confirmed. Fails with 403 if you are the same
 user or token that requested it, or 409 if it is no longer pending.
 
 Flags:
@@ -293,6 +301,17 @@ Flags:
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
 }
 
+const approvalActionDeleteApp = "delete_app"
+
+// approvalRemovesLine names what approving a parked delete removes besides the app.
+func approvalRemovesLine(a deployApprovalResource) string {
+	labels := make([]string, 0, len(a.AlsoRemoves))
+	for _, kind := range a.AlsoRemoves {
+		labels = append(labels, cleanupLabel(kind))
+	}
+	return strings.Join(labels, ", ")
+}
+
 // printDeployApprovalHuman renders one deploy approval's key fields.
 func printDeployApprovalHuman(out io.Writer, a deployApprovalResource) {
 	_, _ = fmt.Fprintf(out, "id:            %s\n", a.ID)
@@ -303,6 +322,9 @@ func printDeployApprovalHuman(out io.Writer, a deployApprovalResource) {
 	}
 	_, _ = fmt.Fprintf(out, "image:         %s\n", a.Image)
 	_, _ = fmt.Fprintf(out, "status:        %s\n", a.Status)
+	if removes := approvalRemovesLine(a); removes != "" {
+		_, _ = fmt.Fprintf(out, "also removes:  %s (data volumes are kept)\n", removes)
+	}
 	_, _ = fmt.Fprintf(out, "requested by:  %s\n", a.RequestedByName)
 	_, _ = fmt.Fprintf(out, "created:       %s\n", a.CreatedAt)
 	_, _ = fmt.Fprintf(out, "expires:       %s\n", a.ExpiresAt)

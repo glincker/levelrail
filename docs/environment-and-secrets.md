@@ -202,7 +202,7 @@ Rules that follow from that:
 
 Masking hides a secret in stored logs, but the app still printed it: the container's own log file and anything outside Levelrail that reads it may hold the value. Levelrail counts each masked hit on the app log path and raises one inbox alert per app and secret per window. The finding keeps the app, the secret name as that app knows it, times and a line count, never the value, a hash or a log excerpt. Key shapes (cloud, git host, payment and private keys that are not stored secrets) are reported by shape name; they are detected only and are not masked.
 
-Review findings in the app banner, under the app's environment page, or with `apps secrets leaks <name>`. For one of the app's own secrets, `--replace <id>` stores a new value, restarts the app and closes the finding ([details](secret-rotation.md#replace-a-secret-that-leaked-into-the-logs)). Dismiss one with `--dismiss <id>`; it stays quiet for one window and returns if the app prints it again later.
+Review findings in the app banner, under the app's environment page, or with `apps secrets leaks <name>`. For one of the app's own secrets, **Replace** on the finding (or `--replace <id>`) stores a new value, restarts the app and closes the finding ([details](secret-rotation.md#replace-a-secret-that-leaked-into-the-logs)). Dismiss one with `--dismiss <id>`; it stays quiet for one window and returns if the app prints it again later.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

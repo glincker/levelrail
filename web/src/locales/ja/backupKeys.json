@@ -25,5 +25,41 @@
       "backupTarget": "バックアップ先 {{name}} のキー",
       "saved": "保存済みのキーを借用"
     }
+  },
+  "recover": {
+    "label": "\"{{name}}\" で失敗したバックアップ",
+    "checking": "\"{{name}}\" で失敗したバックアップを確認しています...",
+    "testFailed": "保存先のテストがまだ失敗するため、何も開始していません: {{detail}}",
+    "checkFailed": "失敗したバックアップを確認できませんでした: {{detail}}",
+    "failed_other": "{{count}} 件の直近のバックアップがこの保存先で失敗しました。",
+    "run": "今すぐバックアップ",
+    "retry": "失敗分を再試行",
+    "progress": "{{total}} 件中 {{done}} 件完了。",
+    "keepOpen": "このページを開いたままにしてください。",
+    "kind": {
+      "database": "データベース",
+      "volume": "ボリューム",
+      "compose": "Compose データベース"
+    },
+    "state": {
+      "waiting": "待機中",
+      "backingUp": "バックアップ中",
+      "succeeded": "バックアップ完了",
+      "failed": "失敗",
+      "stillRunning": "まだ実行中",
+      "alreadyRunning": "すでに実行中のため開始していません",
+      "notNeeded": "不要になりました",
+      "notChecked": "未確認"
+    },
+    "unchecked": {
+      "item": "未確認: {{label}}: {{detail}}",
+      "compose": "未確認: {{label}} の Compose データベース: {{detail}}",
+      "composeApps": "未確認: Compose データベース: {{detail}}"
+    },
+    "everything": "障害からの復旧",
+    "leaveTitle": "ページを離れてバックアップを停止しますか？",
+    "leaveBody": "これ以上のバックアップは開始されません。実行中のものは継続します。",
+    "stay": "このまま",
+    "leave": "離れる"
   }
 }

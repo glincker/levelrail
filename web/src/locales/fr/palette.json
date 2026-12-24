@@ -63,7 +63,9 @@
     "certificate": "Certificats",
     "backup-target": "Cibles de sauvegarde",
     "tailscale": "Tailscale",
-    "env-var": "Variables d'environnement"
+    "env-var": "Variables d'environnement",
+    "static-site": "Sites statiques",
+    "scheduled-task": "Tâches planifiées"
   },
   "showAll": "Afficher les {{count}}",
   "loading": "Recherche...",
@@ -262,7 +264,8 @@
     "restart": "Redémarrer",
     "status": "Statut",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Relancez les sauvegardes, tâches, fonctions, webhooks et pipelines en échec."
   },
   "modes": {
     "docs": {

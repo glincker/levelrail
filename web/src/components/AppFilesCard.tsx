@@ -1,7 +1,8 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { useId, useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CopyGlassIcon,
   FileTextGlassIcon,
   PencilGlassIcon,
   PlusGlassIcon,
@@ -30,6 +31,12 @@ import {
 } from '../queries/appFiles'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
+const CopyFileDialog = lazy(() =>
+  import('./appFiles/CopyFileDialog').then((m) => ({
+    default: m.CopyFileDialog,
+  })),
+)
+
 const MODE_PATTERN = /^0?[0-7]{3,4}$/
 const DEFAULT_MODE = '0644'
 
@@ -38,6 +45,13 @@ export function AppFilesCard({ appName }: { appName: string }) {
   const query = useAppFiles(appName)
   const [editing, setEditing] = useState<AppFile | 'new' | null>(null)
   const [deleting, setDeleting] = useState<AppFile | null>(null)
+  // Tied to its app, so another app's page never inherits an open copy.
+  const [copying, setCopying] = useState<{
+    appName: string
+    file: AppFile
+  } | null>(null)
+  // Dropped, not just hidden: coming back must not reopen it with old text.
+  if (copying && copying.appName !== appName) setCopying(null)
 
   const files = query.data?.files ?? []
 
@@ -98,6 +112,17 @@ export function AppFilesCard({ appName }: { appName: string }) {
                     type="button"
                     variant="ghost"
                     size="icon-sm"
+                    onClick={() => setCopying({ appName, file })}
+                  >
+                    <CopyGlassIcon size="1.4em" />
+                    <span className="sr-only">
+                      {t('copy.open', { path: file.path })}
+                    </span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => setEditing(file)}
                   >
                     <PencilGlassIcon size="1.4em" />
@@ -128,6 +153,16 @@ export function AppFilesCard({ appName }: { appName: string }) {
           file={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
         />
+      ) : null}
+      {copying?.appName === appName ? (
+        <Suspense fallback={null}>
+          <CopyFileDialog
+            key={`${appName}:${copying.file.path}`}
+            appName={appName}
+            file={copying.file}
+            onClose={() => setCopying(null)}
+          />
+        </Suspense>
       ) : null}
       {deleting !== null ? (
         <DeleteDialog

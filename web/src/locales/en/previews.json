@@ -15,7 +15,8 @@
     "gateOff": "Public",
     "gateNeedsPassword": "Gate needs a password",
     "gateTipLabel": "About the preview gate",
-    "gateTip": "Whether this preview sits behind basic auth. Change the app-wide setting under Lifecycle, resources and exposure."
+    "gateTip": "Whether this preview sits behind basic auth. Change the app-wide setting under Lifecycle, resources and exposure.",
+    "openMail": "Open mail"
   },
   "approve": {
     "button": "Approve preview",
@@ -211,7 +212,11 @@
     "databases": "Preview databases deleted with their data: {{names}}",
     "noDatabases": "No preview databases are attached to it.",
     "success": "Preview for PR #{{number}} torn down.",
-    "error": "Could not tear down preview."
+    "error": "Could not tear down preview.",
+    "partial": "The preview for PR #{{number}} is not fully removed yet.",
+    "leftNext": "Levelrail tries again on the next preview sweep. Fix the cause, or try again now.",
+    "retry": "Try again",
+    "retryLabel": "Try again to remove the preview for PR #{{number}}"
   },
   "sweep": {
     "button": "Sweep stale previews",
@@ -236,12 +241,81 @@
       "active": "Active",
       "failed": "Failed",
       "awaiting_approval": "Awaiting approval",
-      "limit_reached": "Not deployed (limit)"
+      "limit_reached": "Not deployed (limit)",
+      "running": "Running",
+      "not_running": "Not running",
+      "asleep": "Asleep",
+      "stopped": "Stopped",
+      "expiring": "Expiring",
+      "removing": "Removing",
+      "removal_failed": "Removal failed"
     },
     "switch": {
       "label": "Deployments view",
       "deploys": "Deploys",
       "previews": "Previews"
+    },
+    "bulk": {
+      "label": "Actions for ticked previews",
+      "select": "Select {{app}} PR #{{number}}",
+      "selectOldest": "Select next oldest",
+      "selected": "{{selected}} of {{total}} selected",
+      "clear": "Clear selection",
+      "extend": "Extend by a day",
+      "stop": "Stop",
+      "remove": "Remove",
+      "removeBody": "Each preview, its URL, its databases and its volumes on the control plane server are deleted for good. If the pull request is still open, its next push can bring the preview back.",
+      "noDatabases": "None of them has its own preview database.",
+      "databasesUnknown": "The databases could not be read. Any preview databases are deleted too.",
+      "isolated": "Their isolated users on shared databases are removed. The shared databases stay.",
+      "progress": "{{sent}} of {{total}} handled",
+      "keepOpen": "Keep this page open. Previews not yet sent are left as they are if you leave.",
+      "stillCounts": "Stopped previews still count toward the limit.",
+      "expiresNow": "Expires {{when}}",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Previews not yet sent are left as they are. A request already sent still finishes.",
+      "leave": "Stop and leave",
+      "stay": "Keep running",
+      "stoppedBadge": "Stopped",
+      "title": {
+        "extend": "Extending previews",
+        "stop": "Stopping previews",
+        "remove": "Removing previews"
+      },
+      "state": {
+        "done": "Done",
+        "gone": "Already gone",
+        "partial": "Not fully removed, it is still listed",
+        "refused": "Refused",
+        "unclear": "Unclear, check it before trying again",
+        "notSent": "Not sent"
+      },
+      "stopped": {
+        "auth": "Your session ended, so the run stopped. Sign in again.",
+        "forbidden": "You do not have permission, so the run stopped.",
+        "limited": "The server limits requests, so the run stopped. Try again shortly."
+      },
+      "cannotStop_one": "{{count}} cannot be stopped",
+      "cannotStop_other": "{{count}} cannot be stopped",
+      "removeTitle_one": "Remove {{count}} preview?",
+      "removeTitle_other": "Remove {{count}} previews?",
+      "removeConfirm_one": "Remove {{count}} preview",
+      "removeConfirm_other": "Remove {{count}} previews",
+      "databases_one": "{{count}} preview has databases, deleted with their data: {{names}}",
+      "databases_other": "{{count}} previews have databases, deleted with their data: {{names}}",
+      "gone_one": "{{count}} preview was already gone",
+      "gone_other": "{{count}} previews were already gone",
+      "left_one": "{{count}} preview needs a look",
+      "left_other": "{{count}} previews need a look",
+      "done": {
+        "extend_one": "{{count}} preview extended",
+        "extend_other": "{{count}} previews extended",
+        "stop_one": "{{count}} preview stopped",
+        "stop_other": "{{count}} previews stopped",
+        "remove_one": "{{count}} preview removed",
+        "remove_other": "{{count}} previews removed"
+      }
     }
   },
   "share": {
@@ -276,5 +350,11 @@
       "database": "Database",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "Catch preview mail",
+    "hint": "Each preview gets its own mail inbox and its SMTP settings point there, from the next preview deploy. Mail an app sends through a mail provider's HTTP API is not caught.",
+    "on": "Preview mail will be caught.",
+    "off": "Preview mail catching turned off."
   }
 }

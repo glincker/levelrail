@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"slices"
 	"strings"
 
@@ -24,8 +26,12 @@ type fixDNSResult struct {
 	Replaces  []string              `json:"replaces,omitempty"`
 	Message   string                `json:"message,omitempty"`
 	Published *apiclient.PublishApp `json:"published,omitempty"`
-	planHash  string
-	GoLive    *goLiveResult `json:"go_live,omitempty"`
+	Provider  string                `json:"provider,omitempty"`
+	Proxied   bool                  `json:"proxied,omitempty"`
+	// TunnelError says why the tunnel was not planned and a record is offered instead.
+	TunnelError string `json:"tunnel_error,omitempty"`
+	planHash    string
+	GoLive      *goLiveResult `json:"go_live,omitempty"`
 }
 
 // fixDNSAutomation limits the run to this name: no www partner or redirect.
@@ -36,14 +42,27 @@ func fixDNSAutomation() *apiclient.DomainAutomationOverride {
 }
 
 // planFixDNS picks the tunnel when the server advises it and can plan it, else a record.
-func planFixDNS(ctx context.Context, client *Client, app, domain string) (fixDNSResult, []string, error) {
+// With strict, only "there is no tunnel here" (400, 404, 501) falls back to a record.
+func planFixDNS(ctx context.Context, client *Client, app, domain string, strict bool) (fixDNSResult, []string, error) {
 	res := fixDNSResult{Create: []string{}}
 	pub, err := client.PublishApp(ctx, apiclient.PublishAppRequest{AppID: app, Hostname: domain, DryRun: true})
+	if err != nil {
+		var apiErr *apiclient.APIError
+		noTunnel := errors.As(err, &apiErr) && slices.Contains([]int{http.StatusBadRequest, http.StatusNotFound, http.StatusNotImplemented}, apiErr.StatusCode)
+		if strict && !noTunnel {
+			return res, nil, fmt.Errorf("check the tunnel: %w", err)
+		}
+		res.TunnelError = sanitizeServerText(err.Error())
+	}
 	if err == nil && !pub.Manual && pub.Advice.Recommended == fixMethodTunnel {
-		res.Method, res.planHash = fixMethodTunnel, pub.PlanHash
+		res.Method, res.planHash, res.Provider = fixMethodTunnel, pub.PlanHash, "cloudflare"
 		for _, c := range pub.Changes {
-			if c.ID == "dns_record" && c.Action != "keep" {
+			switch {
+			case c.Action == "keep":
+			case c.ID == "dns_record":
 				res.Create = append(res.Create, fmt.Sprintf("CNAME %s -> %s", domain, pub.TunnelName))
+			case c.ID == "tunnel" || c.ID == "route" || c.ID == "connector":
+				res.Create = append(res.Create, strings.TrimSpace(fmt.Sprintf("%s %s %s", c.ID, c.Action, c.Detail)))
 			}
 			if c.Action == "replace" && len(pub.NeedsConfirm) > 0 {
 				res.Replaces = append(res.Replaces, c.Detail)
@@ -63,7 +82,12 @@ func planFixDNS(ctx context.Context, client *Client, app, domain string) (fixDNS
 		return res, nil, fmt.Errorf("%s", msg)
 	}
 	d := out.Plans[0].DNS[0]
-	res.Method = fixMethodRecord
+	// An unread zone looks like an empty one, so it must never be planned as a clean create.
+	if d.DNS == "error" {
+		return res, nil, fmt.Errorf("%s", d.Message)
+	}
+	res.Method, res.Provider, res.Proxied = fixMethodRecord, d.Provider, d.Proxied
+	res.planHash = out.Plans[0].PlanHash
 	if d.Planned == dnsUnchanged {
 		res.Message = "the record already exists"
 		return res, nil, nil
@@ -79,6 +103,9 @@ func planFixDNS(ctx context.Context, client *Client, app, domain string) (fixDNS
 }
 
 func printFixDNS(w io.Writer, res fixDNSResult) {
+	if res.TunnelError != "" {
+		_, _ = fmt.Fprintf(w, "tunnel not checked: %s\n", res.TunnelError)
+	}
 	for _, old := range res.Replaces {
 		_, _ = fmt.Fprintf(w, "now: %s\n", old)
 	}
@@ -96,13 +123,31 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 	replace := fs.Bool("replace", false, "overwrite a record or route that points elsewhere")
 	connector := fs.Bool("replace-connector", false, "switch this server's connector from another tunnel")
 	otp := fs.String("otp", "", "one-time code for the step-up check (tunnel only)")
+	all := fs.Bool("all", false, "fix every broken domain you can see, after one confirmation")
+	onlyApp := fs.String("app", "", "with --all: only this app's domains")
+	yes := fs.Bool("yes", false, "with --all: skip the confirmation")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains fix-dns <app> <domain> [--dry-run] [--replace] [flags]\n\nCreates the record that points the domain at this server, or publishes it\nthrough the tunnel when the server is not directly reachable.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains fix-dns <app> <domain> [--dry-run] [--replace] [flags]\n  %s domains fix-dns --all [--app NAME] [--dry-run] [--replace] [--yes] [flags]\n\nCreates the record that points the domain at this server, or publishes it\nthrough the tunnel when the server is not directly reachable. --all does this\nfor every broken domain you can see.\n\nFlags:\n", prog, prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
+	}
+	if *all {
+		if fs.NArg() != 0 || *otp != "" || *connector {
+			_, _ = fmt.Fprintf(stderr, "%s: domains fix-dns --all takes no app, domain, --otp or --replace-connector\n\n", prog)
+			fs.Usage()
+			return exitUsage
+		}
+		return runFixDNSAll(&fixAllRun{
+			prog: prog, app: *onlyApp, dry: *dry, replace: *replace, yes: *yes, jsonOut: jsonOut, of: of,
+			client: apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv), stdout: stdout, stderr: stderr,
+		})
+	}
+	if *onlyApp != "" || *yes {
+		_, _ = fmt.Fprintf(stderr, "%s: --app and --yes need --all\n", prog)
+		return exitUsage
 	}
 	rest, ok := requireArgs(fs, stderr, prog, "domains fix-dns", "an app name and a domain", 2)
 	if !ok {
@@ -112,7 +157,7 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 
-	res, needs, err := planFixDNS(ctx, client, app, domain)
+	res, needs, err := planFixDNS(ctx, client, app, domain, false)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("fix dns for %q: %w", domain, err))
 	}

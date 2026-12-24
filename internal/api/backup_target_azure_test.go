@@ -195,6 +195,8 @@ func TestUpdateBackupTarget_UsedByAzureRefusingFeaturesCannotBecomeAzure(t *test
 			}
 			if rec := e.do(t, http.MethodPut, "/api/v1/backup-targets/"+id, azure); rec.Code != c.want {
 				t.Errorf("status = %d, want %d, body = %s", rec.Code, c.want, rec.Body.String())
+			} else if pitrBlocked := name == "pitr on own target" || name == "base backup schedule" || name == "latest base backup"; pitrBlocked != strings.Contains(rec.Body.String(), "pitr disable") {
+				t.Errorf("pitr remedy named = %v, body = %s", !pitrBlocked, rec.Body.String())
 			}
 		})
 	}

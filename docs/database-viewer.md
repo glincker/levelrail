@@ -156,15 +156,32 @@ levelrail-cli databases sql-schedules add main --name orders-today --cron "0 18 
 levelrail-cli databases sql-schedules add main --name old-sessions --cron "0 3 * * *" \
   --sql "delete from sessions where expires_at < now()" --write --confirm main
 levelrail-cli databases sql-schedules list main
+levelrail-cli databases sql-schedules list --all
+levelrail-cli databases sql-schedules edit main <id> --cron "30 4 * * *" --timezone Europe/Berlin
+levelrail-cli databases sql-schedules run main <id> --confirm main --wait
 levelrail-cli databases sql-schedules runs main <id> --rows
 levelrail-cli databases sql-schedules pause main <id>
 levelrail-cli databases sql-schedules resume main <id>
 levelrail-cli databases sql-schedules delete main <id> --yes
 ```
 
+In the dashboard, open the SQL console of the database. **Run on a schedule**
+takes the statement in the editor, and the **Scheduled** list below the result
+shows the last result, the next run and why a schedule paused. From there you
+can open the kept runs with their first rows, run a schedule now, pause, resume,
+edit or delete it. The Schedules page shows the coming runs next to backups and
+jobs. The calendar feed leaves scheduled SQL out.
+
 - The statement runs as the person or token that created it, and that access is
   checked again before every run. When it is gone, the schedule pauses and says
-  why. Agent tokens and session links cannot create or resume a schedule.
+  why. Agent tokens and session links cannot create, change, run or resume a schedule.
+- Only the person who created a schedule and administrators see it.
+- You can change the name, the cron expression and the timezone. The statement
+  is fixed: add a new schedule to run other SQL. New times count from the moment
+  you save them, so an edit never starts a run that was already due.
+- Run now does not move the next planned run. A statement that changes data asks
+  for the database name again. With `--wait` the command exits with 5 when the
+  run did not succeed.
 - A statement that changes data needs `root` and the database name, like write
   mode. The same statement rules as in the console apply. `REFRESH MATERIALIZED
   VIEW` is not accepted by the console, so it cannot be scheduled either.
@@ -175,7 +192,14 @@ levelrail-cli databases sql-schedules delete main <id> --yes
   message. Run the statement in the console to see that.
 - `unknown` means the database did not confirm a change, and `interrupted` means
   the control plane stopped during the run. After either one, a schedule that
-  changes data pauses. Check the data, then resume it.
+  changes data pauses. Check the data, then resume it. It cannot be run by hand
+  before that.
+- If you get no answer after you start a run, the statement may have started.
+  Look at its runs before you start it again. Levelrail never sends it twice.
+- A schedule that paused itself, or failed 3 times in a row, shows up under what
+  needs attention, without its SQL. Change the number with the runtime setting
+  `database_viewer.schedule_attention_failures`. A schedule you paused yourself
+  does not show up there.
 - While a run is going, the next one is skipped. A run is also skipped while
   the database sleeps, and the database is not woken. A change is skipped while
   a stack with the `lock` drift policy manages the database.
@@ -227,6 +251,8 @@ Defaults are tunable through environment variables on the control plane.
 | `GET`, `POST /api/v1/databases/{name}/saved-queries`, `DELETE .../{id}` | Your saved statements. |
 | `GET`, `POST /api/v1/databases/{name}/sql-schedules`, `DELETE .../{id}` | Your scheduled reads (`{"name": "...", "sql": "...", "cron": "0 3 * * *", "timezone": "UTC"}`). |
 | `POST /api/v1/databases/{name}/sql-schedules/write` | Schedule a statement that changes data, with `"confirm": "<name>"`. `root` only. |
+| `PATCH .../sql-schedules/{id}` | Change `name`, `cron` or `timezone`. Any other field is refused. |
+| `POST .../sql-schedules/{id}/run` | Start one run now. A schedule that changes data needs `{"confirm": "<name>"}` and `root`. Answers `202` with the run, or `409` while a run is going or the last change is unclear. |
 | `GET .../sql-schedules/{id}/runs`, `POST .../{id}/pause`, `POST .../{id}/resume` | Runs of one schedule, pause and resume. |
 
 ## Security notes

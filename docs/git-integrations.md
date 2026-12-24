@@ -547,6 +547,17 @@ levelrail-cli apps git-source webhook storefront
 
 This prints the absolute webhook URL, the content type (`application/json`) and the events to subscribe to (`push`, `pull_request`). The URL is built from the primary domain, or from the address you called when none is set. The secret is only shown with `--rotate`, which mints a new one.
 
+### Remove the webhook
+
+Disconnecting a repository or deleting its app keeps the webhook in the repository unless you ask for it to go:
+
+```bash
+levelrail-cli apps git-source delete storefront --remove-webhook
+levelrail-cli apps delete storefront --cleanup webhook
+```
+
+Only a webhook that Levelrail added is removed, matched by its full address. One you added by hand stays and is reported as kept. If the git host does not confirm the removal, the answer says so with the address to check, and the disconnect or delete still succeeds. The API is `DELETE /api/v1/apps/{name}/git-source?remove_webhook=true`. See [what an app leaves behind](/deploying-apps-operate#what-an-app-leaves-behind).
+
 ### Rotate the webhook secret
 
 Rotating mints a fresh secret without touching the repository URL, branch, build config, services, or deploy token. The old secret stops verifying the moment the call returns, so update the repository's webhook settings with the new value before the next delivery.

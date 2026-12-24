@@ -89,6 +89,12 @@ An event joins an issue by fingerprint, in this order:
 
 An issue is `open`, `resolved` or `ignored`. A resolved issue that receives a new event reopens and is flagged as a regression. Each issue records the SDK `release` and the deploy that was newest when its last event arrived.
 
+## Resolve or ignore many at once
+
+After a fix, tick the errors on the **Errors** page (or **Select all shown**, which covers only the listed ones) and choose **Resolve**, **Ignore** or **Reopen**. Changing a filter or the search clears the ticks. Keep the page open until the run ends.
+
+The result offers **Undo**, which puts back the status each error had. An error that changed in the meantime, for example one that came back, is left as it is. A resolved error opens again when it happens again. An ignored one stays hidden until you reopen it.
+
 ## Find the deploy that likely caused an error
 
 An open issue has a **Likely cause** section. It shows the deploy that was live when the error first appeared and the commits that deploy brought in. Commits that change a file in the stack trace come first and are marked **Likely**. It is a comparison by time and file name, not proof, so read the commit before you act on it.

@@ -281,7 +281,7 @@
   },
   "allocation": {
     "title": "Capacité",
-    "description": "Ce que les apps et bases de données de ce node demandent, par rapport à ce que le node peut allouer.",
+    "description": "Ce que les apps, les bases de données et l'espace réservé de ce node demandent, par rapport à ce que le node peut allouer.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Mémoire",
@@ -407,9 +407,11 @@
   "uncordon": {
     "trigger": "Décordonner",
     "title": "Décordonner \"{{name}}\" ?",
-    "description": "Ce node recommence à accepter de nouveaux placements d'apps et de bases de données. Rien n'y est automatiquement redéplacé.",
+    "description": "Ce node recommence à accepter de nouveaux placements d'apps et de bases de données. Les apps déplacées par un drainage ne reviennent pas d'elles-mêmes.",
     "confirm": "Décordonner le node",
-    "done": "Node \"{{name}}\" décordonné."
+    "done": "Node \"{{name}}\" décordonné.",
+    "undoDrain": "Annuler le drainage",
+    "deleting": "Le serveur de ce node est en cours de suppression, il ne peut donc pas être remis en service."
   },
   "delete": {
     "trigger": "Supprimer",
@@ -940,19 +942,6 @@
     "description_one": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluation au-dessus de la limite.",
     "description_other": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluations consécutives au-dessus de la limite.",
     "description_many": "Laissez un champ vide pour suivre la valeur par défaut de la plateforme. Les alertes de CPU et de mémoire se déclenchent après {{count}} évaluations consécutives au-dessus de la limite."
-  },
-  "provisionDestroy": {
-    "trigger": "Détruire le serveur",
-    "title": "Détruire le serveur \"{{name}}\" ?",
-    "description": "Cela supprime définitivement le serveur cloud chez {{provider}} et retire le nœud. Le fournisseur cesse de facturer une fois le serveur supprimé. Action irréversible.",
-    "confirm": "Détruire le serveur",
-    "destroying": "Destruction...",
-    "destroyed": "Serveur \"{{name}}\" détruit.",
-    "workloadsTitle": "Ce nœud exécute encore des charges",
-    "workloadsBody": "Videz-le d'abord, ou détruisez-le quand même. Les apps et bases de données qu'il héberge seront perdues.",
-    "force": "Détruire quand même, j'accepte de perdre les charges de ce nœud",
-    "statusDestroying": "Destruction",
-    "statusDestroyed": "Détruit"
   },
   "provisionGuard": {
     "title": "Limite de serveurs atteinte",
@@ -1528,5 +1517,29 @@
       "outdated": "Agent obsolète"
     },
     "noMatch": "Aucun serveur chargé ne correspond à ce filtre."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Création",
+      "enrolling": "Enregistrement",
+      "ready": "Prêt",
+      "offline": "Hors ligne",
+      "cordoned": "Cordonné",
+      "draining": "Drainage",
+      "drained": "Drainé",
+      "deleting": "Suppression",
+      "delete_failed": "Échec de la suppression",
+      "failed": "Échec",
+      "deleted": "Supprimé"
+    },
+    "since": "Depuis {{when}}",
+    "providerAnswer": "Dernière réponse : {{answer}}",
+    "failedReason": "Raison : {{reason}}",
+    "tryAgain": "Réessayer",
+    "deletingTitle": "Le serveur cloud est en cours de suppression",
+    "failedTitle": "Le serveur cloud n'a pas pu être supprimé et peut encore être facturé",
+    "cardTitle": "Serveurs cloud en cours ({{count}})",
+    "cardDescription": "Serveurs en cours de création ou de suppression. Un serveur supprimé reste ici jusqu'à ce que le fournisseur confirme sa disparition.",
+    "loadError": "Impossible de charger les serveurs cloud : {{message}}"
   }
 }

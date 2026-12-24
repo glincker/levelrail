@@ -2,6 +2,7 @@ package pipeline
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -97,5 +98,36 @@ func TestPipelineTriggerChain(t *testing.T) {
 	h.done(h.start(self, StartOptions{}).ID)
 	if n := len(runs("pipe-self")); n != 0 {
 		t.Fatalf("self trigger started %d runs", n)
+	}
+}
+
+func TestDownstreamFollowsChainsOnce(t *testing.T) {
+	pipe := func(name, on, steps string) store.Pipeline {
+		return store.Pipeline{ID: "pipe-" + name, AppName: "web", Name: name, Enabled: true,
+			YAML: "version: 1\nname: " + name + "\non:\n  manual: {}\n" + on + "jobs:\n  a:\n    image: alpine:3\n    steps:\n" + steps}
+	}
+	echo := "      - run: echo ok\n"
+	src := pipe("test", "  pipeline: { pipelines: [undo] }\n", echo)
+	other := pipe("other", "  pipeline: { pipelines: [test] }\n", echo)
+	other.AppName = "api"
+	off := pipe("off", "  pipeline: { pipelines: [test] }\n", echo)
+	off.Enabled = false
+	pipes := []store.Pipeline{
+		src, other, off,
+		pipe("ship", "  pipeline: { pipelines: [test] }\n", "      - uses: deploy\n        with: {\"service\": \"shop-prod\", image: nginx}\n      - uses: notify\n        with: { app: told, message: hi }\n"),
+		pipe("undo", "  pipeline: { pipelines: [ship], status: [failed] }\n", "      - uses: rollback\n"),
+	}
+	chain, readable := Downstream(pipes, src)
+	var names, targets []string
+	for _, c := range chain {
+		names = append(names, c.Pipeline.Name)
+		targets = append(targets, DeployTargets(c.Def, "web")...)
+	}
+	// undo starts test again, so the cycle ends with the source itself.
+	if !readable || !slices.Equal(names, []string{"ship", "undo", "test"}) || !slices.Equal(targets, []string{"shop-prod", "web"}) {
+		t.Fatalf("chain = %v targets = %v readable = %v", names, targets, readable)
+	}
+	if _, readable := Downstream(append(pipes, store.Pipeline{ID: "bad", AppName: "web", Name: "bad", Enabled: true, YAML: "jobs: ["}), src); readable {
+		t.Fatal("an unreadable pipeline must be reported")
 	}
 }

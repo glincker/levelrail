@@ -37,6 +37,9 @@ type HeldRequest struct {
 	CommitAt    time.Time `json:"commit_at,omitempty"`
 	// Sequence is the original trigger order of a retry, so the retry cannot overtake a newer deploy.
 	Sequence int64 `json:"sequence,omitempty"`
+	// LostImage marks the rebuild of the running commit after its image vanished. App protection does not
+	// stop it, or a protected app would stay down. Only the control plane sets it.
+	LostImage bool `json:"lost_image,omitempty"`
 	// Branch lets a newer queued deploy supersede older ones of the same branch.
 	Branch string `json:"branch,omitempty"`
 	// FreezeNote is set when a manual deploy overrode a freeze window, so the
@@ -81,6 +84,12 @@ type HeldRequest struct {
 	RequestedBy     string `json:"requested_by,omitempty"`
 	RequestedByName string `json:"requested_by_name,omitempty"`
 	Origin          string `json:"origin,omitempty"`
+}
+
+// IsLostImageRebuild reports whether an attempt puts back the image its app already runs.
+func IsLostImageRebuild(a store.DeployAttempt) bool {
+	var req HeldRequest
+	return a.HeldRequest != "" && json.Unmarshal([]byte(a.HeldRequest), &req) == nil && req.LostImage
 }
 
 // ErrDeferred is returned by a release handler that could not decide yet, so the
@@ -193,7 +202,8 @@ func (r Releaser) ReleaseDue(ctx context.Context) (int, error) {
 			r.logger().Warn("deploy: release held: check freeze failed", slog.String("service", svc), slog.String("error", err.Error()))
 			continue
 		}
-		if status.Frozen {
+		// A protected app keeps its held deploy until someone unprotects it.
+		if status.Frozen || (!IsLostImageRebuild(a) && AppLockReason(ctx, r.Freeze, svc) != "") {
 			continue
 		}
 		if r.release(ctx, a) {

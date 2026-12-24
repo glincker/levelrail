@@ -55,6 +55,7 @@ func appsVolumesUsage(prog string) string {
   %[1]s apps volumes detach <name> --name NAME [flags]                remove an attached volume
   %[1]s apps volumes ls <app> <volume> [path] [flags]                  list files in a volume
   %[1]s apps volumes cp <app> <volume> <src> <dst> [flags]             download or upload one file (remote side starts with ':')
+  %[1]s apps volumes cp -r <app> <volume> <src> <dst> [flags]          download or upload a whole folder
   %[1]s apps volumes rm <app> <volume> <path> [flags]                  delete one file
   %[1]s apps volumes export <app> <volume> --out FILE.tar.gz [flags]   save a whole volume as a tar.gz (also: volumes export)
   %[1]s apps volumes import <app> <volume> --in FILE.tar.gz [--force]   fill a volume of a stopped app from a tar.gz

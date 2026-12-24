@@ -24,6 +24,7 @@ const (
 	ReasonPreviousInUse = "the grace key is already used by another secret"
 	ReasonWriteFailed   = "writing the new value failed, nothing was changed"
 	ReasonRestartFailed = "the new value is stored but restarting the app failed, retry the restart"
+	ReasonUnfinished    = "the new value was not stored: the last rotation has not restarted every app yet. Rotate once without a value to finish it, then send the new value again"
 
 	ActionRotate        = "secret.rotate"
 	ActionRestartFailed = "secret.rotate.restart_failed"
@@ -83,6 +84,47 @@ type SharedBackend interface {
 // already restarted since a time, so a retry skips consumers that finished.
 type RestartTracker interface {
 	RestartedSince(ctx context.Context, app string, since time.Time) (bool, error)
+}
+
+// AppLocker is an optional backend part for apps nobody may change right now. It
+// reports whether app is protected and leaves one note on it per protection.
+type AppLocker interface {
+	HoldIfLocked(ctx context.Context, app, key string) (bool, error)
+}
+
+// appHeld reports whether app must be left alone. An unreadable lock holds too.
+func (e *Engine) appHeld(ctx context.Context, app, key string) bool {
+	l, ok := e.Backend.(AppLocker)
+	if !ok {
+		return false
+	}
+	held, err := l.HoldIfLocked(ctx, app, key)
+	if err != nil {
+		e.log().Warn("secret rotation: app protection unreadable, left as is", slog.String("app", app), slog.String("key", key), slog.String("error", err.Error()))
+		return true
+	}
+	return held
+}
+
+// policyHeld is appHeld for a policy; a shared value waits while any app using it is protected.
+func (e *Engine) policyHeld(ctx context.Context, p store.SecretRotationPolicy) bool {
+	if !IsSharedScope(p.ServiceName) {
+		return e.appHeld(ctx, p.ServiceName, p.EnvKey)
+	}
+	sb, ok := e.Backend.(SharedBackend)
+	if !ok {
+		return false
+	}
+	apps, err := sb.Consumers(ctx, p.ServiceName)
+	if err != nil {
+		e.log().Warn("secret rotation: list consumers", slog.String("scope", p.ServiceName), slog.String("error", err.Error()))
+		return true
+	}
+	held := false
+	for _, app := range apps {
+		held = e.appHeld(ctx, app, p.EnvKey) || held
+	}
+	return held
 }
 
 // Auditor records one rotation event. It is never handed a value.
@@ -168,20 +210,138 @@ func (e *Engine) rotateLocked(ctx context.Context, p store.SecretRotationPolicy,
 	return e.apply(ctx, p, actor, "", true)
 }
 
-// RotateNow rotates a policy on request, whether or not it is auto-rotatable,
-// then restarts its consumers. When an earlier run left the restart unfinished
-// it only retries the restart and keeps the value already written.
-func (e *Engine) RotateNow(ctx context.Context, app, key, value, actor string) error {
+// ConflictError is a refused rotation that left the stored value and the progress as they were.
+type ConflictError struct {
+	Reason string
+	// Apps still wait for the restart of an earlier rotation.
+	Apps []string
+}
+
+func (e *ConflictError) Error() string { return "secretrotation: " + e.Reason }
+
+// RotateOutcome says what a requested rotation did beyond storing the value.
+type RotateOutcome struct {
+	// RestartsOnly means an earlier rotation was finished and no new value was written.
+	RestartsOnly bool
+	// Held are the protected apps that still run on an older value.
+	Held []string
+}
+
+// RotateNow rotates a policy on request, whether or not it is auto-rotatable, then restarts its
+// consumers. Without a value it finishes restarts an earlier run left open; a supplied value it
+// cannot store is a ConflictError. Protected apps alone never block a new value.
+func (e *Engine) RotateNow(ctx context.Context, app, key, value, actor string) (RotateOutcome, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	p, err := e.Store.GetSecretRotationPolicy(ctx, app, key)
 	if err != nil {
-		return fmt.Errorf("secretrotation: load policy: %w", err)
+		return RotateOutcome{}, fmt.Errorf("secretrotation: load policy: %w", err)
 	}
-	if p.State == store.SecretRotationRestartFailed || p.State == store.SecretRotationPending {
-		return e.retryRestart(ctx, p, actor)
+	if p.State != store.SecretRotationRestartFailed && p.State != store.SecretRotationPending {
+		if err := e.apply(ctx, p, actor, value, true); err != nil {
+			return RotateOutcome{}, err
+		}
+		return RotateOutcome{Held: e.heldConsumers(ctx, app, key)}, nil
 	}
-	return e.apply(ctx, p, actor, value, true)
+	open, held := []string{p.ServiceName}, []string(nil)
+	if IsSharedScope(p.ServiceName) {
+		if open, held, err = e.unfinishedConsumers(ctx, p); err != nil {
+			return RotateOutcome{}, fmt.Errorf("secretrotation: list unfinished apps: %w", err)
+		}
+	}
+	if len(open) == 0 && (value != "" || len(held) > 0) {
+		if err := e.applyOverHeld(ctx, p, actor, value); err != nil {
+			return RotateOutcome{}, err
+		}
+		return RotateOutcome{Held: e.heldConsumers(ctx, app, key)}, nil
+	}
+	if value != "" && !e.alreadyStored(ctx, p, value) {
+		e.audit(ctx, ActionRotateFailed, p.ServiceName, p.EnvKey, actor)
+		return RotateOutcome{}, &ConflictError{Reason: ReasonUnfinished, Apps: open}
+	}
+	if err := e.retryRestart(ctx, p, actor); err != nil {
+		return RotateOutcome{}, err
+	}
+	return RotateOutcome{RestartsOnly: true, Held: e.heldConsumers(ctx, app, key)}, nil
+}
+
+// applyOverHeld rotates while protected apps wait for an earlier rotation. A refusal puts the progress
+// back, or those apps would never be restarted after their unprotect.
+func (e *Engine) applyOverHeld(ctx context.Context, p store.SecretRotationPolicy, actor, value string) error {
+	err := e.apply(ctx, p, actor, value, true)
+	if err == nil || errors.Is(err, ErrSameValue) {
+		return err
+	}
+	after, gerr := e.Store.GetSecretRotationPolicy(ctx, p.ServiceName, p.EnvKey)
+	if gerr != nil || after.State != store.SecretRotationFailed {
+		return err
+	}
+	if serr := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); serr != nil {
+		return fmt.Errorf("secretrotation: save progress: %w", serr)
+	}
+	return &ConflictError{Reason: after.LastError}
+}
+
+// alreadyStored lets a repeat of the same call finish its restarts. A locked secret never says whether a guess was right.
+func (e *Engine) alreadyStored(ctx context.Context, p store.SecretRotationPolicy, value string) bool {
+	exists, locked, _, err := e.Backend.KeyState(ctx, p.ServiceName, p.EnvKey)
+	if err != nil || !exists || locked {
+		return false
+	}
+	stored, err := e.Backend.Value(ctx, p.ServiceName, p.EnvKey)
+	return err == nil && subtle.ConstantTimeCompare([]byte(stored), []byte(value)) == 1
+}
+
+// unfinishedConsumers lists the running apps not restarted since the last rotation, protected ones apart.
+func (e *Engine) unfinishedConsumers(ctx context.Context, p store.SecretRotationPolicy) (open, held []string, err error) {
+	sb, ok := e.Backend.(SharedBackend)
+	if !ok {
+		return nil, nil, errors.New("shared scopes are not supported")
+	}
+	apps, err := sb.Consumers(ctx, p.ServiceName)
+	if err != nil {
+		return nil, nil, err
+	}
+	tracker, _ := e.Backend.(RestartTracker)
+	for _, app := range apps {
+		if tracker != nil && !p.LastRotatedAt.IsZero() {
+			done, err := tracker.RestartedSince(ctx, app, p.LastRotatedAt)
+			if err != nil {
+				return nil, nil, err
+			}
+			if done {
+				continue
+			}
+		}
+		exists, suspended, err := e.Backend.AppState(ctx, app)
+		if err != nil {
+			return nil, nil, err
+		}
+		switch {
+		case !exists || suspended:
+		case e.appHeld(ctx, app, p.EnvKey):
+			held = append(held, app)
+		default:
+			open = append(open, app)
+		}
+	}
+	return open, held, nil
+}
+
+// heldConsumers names the protected apps a finished run left on an older value.
+func (e *Engine) heldConsumers(ctx context.Context, service, key string) []string {
+	if !IsSharedScope(service) {
+		return nil
+	}
+	p, err := e.Store.GetSecretRotationPolicy(ctx, service, key)
+	if err != nil || p.State != store.SecretRotationPending {
+		return nil
+	}
+	_, held, err := e.unfinishedConsumers(ctx, p)
+	if err != nil {
+		e.log().Warn("secret rotation: list protected apps", slog.String("scope", service), slog.String("key", key), slog.String("error", err.Error()))
+	}
+	return held
 }
 
 // RotateValue writes a new value for a secret (value, or a generated one
@@ -324,6 +484,7 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		pause = e.ConsumerPause(ctx)
 	}
 	var updated []string
+	held := false
 	for i, app := range apps {
 		if tracker != nil && !p.LastRotatedAt.IsZero() {
 			done, terr := tracker.RestartedSince(ctx, app, p.LastRotatedAt)
@@ -339,6 +500,10 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 			return e.restartFailed(ctx, p, actor, serr)
 		}
 		if !exists || suspended {
+			continue
+		}
+		if e.appHeld(ctx, app, p.EnvKey) {
+			held = true
 			continue
 		}
 		if len(updated) > 0 && pause > 0 {
@@ -361,6 +526,10 @@ func (e *Engine) restartConsumers(ctx context.Context, p store.SecretRotationPol
 		}
 	}
 	p.State, p.LastError = store.SecretRotationIdle, ""
+	if held {
+		// Stays pending, so a later sweep restarts the protected apps once they are open again.
+		p.State = store.SecretRotationPending
+	}
 	if err := e.Store.SaveSecretRotationProgress(ctx, p, e.now()); err != nil {
 		return fmt.Errorf("secretrotation: save progress: %w", err)
 	}
@@ -412,10 +581,16 @@ func (e *Engine) Sweep(ctx context.Context) int {
 			continue
 		}
 		if p.State == store.SecretRotationRestartFailed || p.State == store.SecretRotationPending {
-			_ = e.retryRestart(ctx, p, systemActor)
+			// A shared scope skips its protected apps one by one while restarting the others.
+			if IsSharedScope(p.ServiceName) || !e.policyHeld(ctx, p) {
+				_ = e.retryRestart(ctx, p, systemActor)
+			}
 			continue
 		}
 		if !p.PreviousExpiresAt.IsZero() && !now.Before(p.PreviousExpiresAt) {
+			if e.policyHeld(ctx, p) {
+				continue
+			}
 			e.expireGrace(ctx, p)
 		}
 		if p.State != store.SecretRotationIdle || !p.AutoRotate || rotated >= limit {
@@ -426,7 +601,7 @@ func (e *Engine) Sweep(ctx context.Context) int {
 			continue
 		}
 		due := NextDue(Basis(p.LastRotatedAt, updated), p.IntervalDays)
-		if due.IsZero() || now.Before(due) {
+		if due.IsZero() || now.Before(due) || e.policyHeld(ctx, p) {
 			continue
 		}
 		rotated++

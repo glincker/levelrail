@@ -237,5 +237,11 @@
     "imageAdded": "{{service}}: fügt {{to}} hinzu",
     "imageRemoved": "{{service}}: entfernt {{from}}",
     "lines": "Dateiänderungen anzeigen ({{added}} hinzugefügt, {{removed}} entfernt)"
+  },
+  "locked": {
+    "badge": "Geschützt",
+    "notice": "Diese Dienste sind geschützt. Ein Deployment oder Rollback, das einen davon ändern oder entfernen würde, wird abgelehnt, bis du den Schutz aufhebst.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Aufheben: {{cliName}} apps unprotect {{service}}"
   }
 }

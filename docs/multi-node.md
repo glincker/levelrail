@@ -347,6 +347,8 @@ levelrail-cli nodes drains <id>
 
 `POST /api/v1/nodes/{id}/cordon` and `.../uncordon` are idempotent. A cordoned node is excluded from auto-placement and refused as an explicit placement target (`400`).
 
+Uncordon also undoes a drain: the node takes new apps again in one step. Apps that the drain moved away do not move back by themselves. Bring them back with `levelrail-cli nodes undrain <id> --bring-back`. Uncordon is refused with `409` while the cloud server of the node is being deleted. See [Server states](/node-provisioning#server-states).
+
 ### Drain
 
 `POST /api/v1/nodes/{id}/drain?target_node_id=` starts a drain job and returns `202` with a `NodeDrain`. The node is cordoned immediately, and a second drain on a node that is already draining returns `409`.

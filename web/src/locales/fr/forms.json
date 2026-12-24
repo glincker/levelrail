@@ -62,7 +62,6 @@
     "markSpam": "Marquer comme spam",
     "markNotSpam": "Pas du spam",
     "remove": "Supprimer",
-    "removeConfirm": "Supprimer cet envoi ?",
     "actionFailed": "Cette modification n'a pas été enregistrée.",
     "loadMore": "Charger plus",
     "reason": {
@@ -71,7 +70,63 @@
       "empty": "Aucun champ",
       "manual": "Marqué par vous"
     },
-    "testBadge": "Test"
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Actions groupées",
+      "selectShown": "Sélectionner tout ce qui est affiché",
+      "select": "Sélectionner l’envoi {{id}} du {{time}}",
+      "selected": "{{selected}} sur {{shown}} affichés sélectionnés.",
+      "moreNotLoaded": "Les envois plus anciens ne sont pas chargés ni inclus.",
+      "deleteTitle_one": "Supprimer {{count}} envoi de {{form}} ?",
+      "deleteTitle_many": "Supprimer {{count}} envois de {{form}} ?",
+      "deleteTitle_other": "Supprimer {{count}} envois de {{form}} ?",
+      "deleteBody": "Cette action est irréversible.",
+      "deleteConfirm_one": "Supprimer {{count}} envoi",
+      "deleteConfirm_many": "Supprimer {{count}} envois",
+      "deleteConfirm_other": "Supprimer {{count}} envois",
+      "exportFirst": "Exporter d’abord cette recherche en CSV",
+      "title": {
+        "spam": "Marquage comme spam dans {{form}}",
+        "unspam": "Marquage comme non spam dans {{form}}",
+        "delete": "Suppression dans {{form}}"
+      },
+      "progress": "{{sent}} sur {{total}} envoyées",
+      "keepOpen": "Gardez cette page ouverte jusqu’à la fin.",
+      "done": {
+        "spam_one": "{{count}} envoi marqué comme spam.",
+        "spam_many": "{{count}} envois marqués comme spam.",
+        "spam_other": "{{count}} envois marqués comme spam.",
+        "unspam_one": "{{count}} envoi marqué comme non spam.",
+        "unspam_many": "{{count}} envois marqués comme non spam.",
+        "unspam_other": "{{count}} envois marqués comme non spam.",
+        "delete_one": "{{count}} envoi supprimé.",
+        "delete_many": "{{count}} envois supprimés.",
+        "delete_other": "{{count}} envois supprimés."
+      },
+      "gone_one": "{{count}} avait déjà disparu et n’est pas compté.",
+      "gone_many": "{{count}} avaient déjà disparu et ne sont pas comptés.",
+      "gone_other": "{{count}} avaient déjà disparu et ne sont pas comptés.",
+      "left_one": "{{count}} n’a pas été confirmé.",
+      "left_many": "{{count}} n’ont pas été confirmés.",
+      "left_other": "{{count}} n’ont pas été confirmés.",
+      "stopped": {
+        "auth": "Arrêt : vous êtes déconnecté. Le reste n’a pas été envoyé.",
+        "forbidden": "Arrêt : vous n’avez pas le droit de modifier ce formulaire. Le reste n’a pas été envoyé.",
+        "limited": "Arrêt : trop de requêtes. Patientez, puis réessayez le reste."
+      },
+      "state": {
+        "gone": "Déjà disparu",
+        "refused": "Refusé",
+        "unclear": "Incertain, vérifiez la boîte de réception",
+        "notSent": "Non envoyé"
+      },
+      "item": "Envoi {{id}}, {{time}} :",
+      "close": "Fermer",
+      "leaveTitle": "Arrêter cette opération ?",
+      "leaveBody": "Les requêtes pas encore envoyées ne le seront pas. Celle en cours peut encore aboutir.",
+      "leave": "Arrêter et quitter",
+      "stay": "Continuer"
+    }
   },
   "betaHint": "Bêta : la capture de formulaires fonctionne, mais son éditeur et ses limites évoluent encore.",
   "intro": "Les sites statiques ne peuvent pas exécuter de code serveur. Formulaires donne à votre site un point de terminaison public qui stocke les envois.",

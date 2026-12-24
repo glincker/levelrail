@@ -62,6 +62,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.resourceAdviceAttentionItems(r)...)
 	items = append(items, rt.backupCoverageAttentionItems(r, abilities)...)
 	items = append(items, rt.restoreProofAttentionItems(r, abilities)...)
+	items = append(items, rt.rehearsalAttentionItems(r, abilities, now)...)
 	items = append(items, rt.quotaAttentionItems(r, abilities)...)
 	items = append(items, rt.maintenanceAttentionItems(r, abilities, now)...)
 	items = append(items, rt.gitHostAttentionItems(abilities)...)
@@ -77,6 +78,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.fixitStandingAttentionItems(r, abilities)...)
 	items = append(items, rt.announcementAttentionItems(r, abilities, now)...)
 	items = append(items, rt.scheduledTaskAttentionItems(r, abilities)...)
+	items = append(items, rt.sqlScheduleAttentionItems(r)...)
 	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
 }
 

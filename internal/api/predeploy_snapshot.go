@@ -463,6 +463,9 @@ func deployRefusal(err error) (string, bool) {
 	if msg, ok := snapshotRefusal(err); ok {
 		return msg, true
 	}
+	if msg, ok := appLockRefusal(err); ok {
+		return msg, true
+	}
 	return signatureRefusal(err)
 }
 

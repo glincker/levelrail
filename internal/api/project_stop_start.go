@@ -22,7 +22,9 @@ type projectLifecycleResult struct {
 	SucceededDatabases []string `json:"succeeded_databases"`
 	FailedApps         []string `json:"failed_apps,omitempty"`
 	FailedDatabases    []string `json:"failed_databases,omitempty"`
-	// SkippedApps lists apps a stop left running on purpose, with why.
+	// ReleasedApps lists started apps whose saved changes went live without approval.
+	ReleasedApps []string `json:"released_apps,omitempty"`
+	// SkippedApps lists apps a stop left running or a start left stopped on purpose, with why.
 	SkippedApps      []projectSkippedApp `json:"skipped_apps,omitempty"`
 	SkippedDatabases []projectSkippedApp `json:"skipped_databases,omitempty"`
 }
@@ -150,29 +152,27 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 	}
 	var leftRunning []store.DesiredService
 	for _, app := range apps {
-		if !suspended && rt.volumeTransfers.importing(app.Name) {
-			result.FailedApps = append(result.FailedApps, app.Name)
+		if !suspended {
+			rt.startProjectApp(r, id, app.Name, &result)
 			continue
 		}
-		if suspended {
-			reason, err := rt.restartGuard(r, app, disruptionStop)
-			if err != nil {
-				rt.logger.Error("api: project lifecycle: protection check failed", slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
-				result.FailedApps = append(result.FailedApps, app.Name)
-				leftRunning = append(leftRunning, app)
-				continue
-			}
-			if reason != "" {
-				result.SkippedApps = append(result.SkippedApps, projectSkippedApp{Name: app.Name, Reason: reason})
-				leftRunning = append(leftRunning, app)
-				continue
-			}
-			if err := rt.endSleepOnHandStop(r.Context(), app.Name); err != nil {
-				rt.internalError(w, "api: stop project: clear sleep", err, slog.String("name", app.Name))
-				return
-			}
+		reason, err := rt.restartGuard(r, app, disruptionStop)
+		if err != nil {
+			rt.logger.Error("api: project lifecycle: protection check failed", slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
+			result.FailedApps = append(result.FailedApps, app.Name)
+			leftRunning = append(leftRunning, app)
+			continue
 		}
-		if err := rt.apps.UpdateServiceSuspended(r.Context(), app.Name, suspended); err != nil {
+		if reason != "" {
+			result.SkippedApps = append(result.SkippedApps, projectSkippedApp{Name: app.Name, Reason: reason})
+			leftRunning = append(leftRunning, app)
+			continue
+		}
+		if err := rt.endSleepOnHandStop(r.Context(), app.Name); err != nil {
+			rt.internalError(w, "api: stop project: clear sleep", err, slog.String("name", app.Name))
+			return
+		}
+		if err := rt.apps.UpdateServiceSuspended(r.Context(), app.Name, true); err != nil {
 			rt.logger.Error("api: project lifecycle: update app suspended failed",
 				slog.String("error", err.Error()), slog.String("project_id", id), slog.String("app", app.Name))
 			result.FailedApps = append(result.FailedApps, app.Name)
@@ -199,6 +199,47 @@ func (rt *Router) handleProjectLifecycle(w http.ResponseWriter, r *http.Request,
 
 	rt.nudgeReconciler()
 	writeJSON(w, http.StatusOK, result)
+}
+
+// startProjectApp starts one app of a project start and files the outcome. It reads the app again under the
+// save lock: the listed copy may miss a change saved since, which the start would release.
+func (rt *Router) startProjectApp(r *http.Request, projectID, name string, result *projectLifecycleResult) {
+	defer lockAppName(name)()
+	fail := func(msg string, err error) {
+		rt.logger.Error(msg, slog.String("error", err.Error()), slog.String("project_id", projectID), slog.String("app", name))
+		result.FailedApps = append(result.FailedApps, name)
+	}
+	if rt.volumeTransfers.importing(name) {
+		result.FailedApps = append(result.FailedApps, name)
+		return
+	}
+	app, err := rt.apps.GetDesiredService(r.Context(), name)
+	if err != nil {
+		fail("api: project lifecycle: load app failed", err)
+		return
+	}
+	refusal, releases, err := rt.startGate(r, *app)
+	switch {
+	case err != nil:
+		fail("api: project lifecycle: approval check failed", err)
+		return
+	case !app.Suspended && (releases || refusal != ""):
+		// Already up, and the write would clear the env latch that keeps the changes pending.
+		result.SucceededApps = append(result.SucceededApps, name)
+		return
+	case refusal != "":
+		result.SkippedApps = append(result.SkippedApps, projectSkippedApp{Name: name, Reason: refusal})
+		return
+	}
+	if err := rt.apps.UpdateServiceSuspended(r.Context(), name, false); err != nil {
+		fail("api: project lifecycle: update app suspended failed", err)
+		return
+	}
+	result.SucceededApps = append(result.SucceededApps, name)
+	if releases {
+		rt.auditStartRelease(r, name)
+		result.ReleasedApps = append(result.ReleasedApps, name)
+	}
 }
 
 // databaseStopGuard says why a database must stay up for the apps left running.

@@ -29,7 +29,8 @@
     "active": "Wartung läuft: {{title}}, bis {{end}}.",
     "upcoming": "Geplante Wartung: {{title}}, {{start}} bis {{end}}.",
     "freeze": "Automatische Deploys werden während des Zeitfensters zurückgehalten.",
-    "more": "{{count}} weitere Wartungsfenster sind geplant."
+    "more": "{{count}} weitere Wartungsfenster sind geplant.",
+    "quiet": "Alarme sind bis zum Ende stumm."
   },
   "form": {
     "title": "Wartung planen",
@@ -50,7 +51,10 @@
     "freeze": "Automatische Deploys während des Zeitfensters zurückhalten",
     "badRange": "Das Ende muss nach dem Beginn liegen.",
     "cancel": "Abbrechen",
-    "submit": "Planen"
+    "submit": "Planen",
+    "silence": "Alarme während des Zeitfensters stummschalten",
+    "silenceHint": "Alarme zu Ausfall, Domain, Zertifikat, Anfragen, Absturzschleifen und Monitoren warten. Was am Ende noch gestört ist, wird dann gemeldet.",
+    "silenceRefused": "Für diesen Geltungsbereich können Sie keine Alarme stummschalten. Nötig ist Schreibzugriff auf das Ziel oder Root für alles."
   },
   "domainBanner": {
     "title": "Der Wartungsmodus ist für {{domain}} aktiv",
@@ -160,6 +164,57 @@
     "showExpired": "Abgelaufene anzeigen",
     "sectionLabel": "Stummschaltungen",
     "emptyTitle": "Keine aktiven Stummschaltungen",
-    "emptyDescription": "Schalten Sie einen Alarm in seiner Zeile stumm oder erstellen Sie hier eine Stummschaltung für eine geplante Änderung."
+    "emptyDescription": "Schalten Sie einen Alarm in seiner Zeile stumm oder erstellen Sie hier eine Stummschaltung für eine geplante Änderung.",
+    "createdByWindow": "Geplante Wartung"
+  },
+  "quietBadge": "Alarme stumm",
+  "linkedDomain": "Gehört zur Wartung von {{domain}}. Ändern Sie es dort.",
+  "plan": {
+    "title": "Während dieses Zeitfensters",
+    "failed": "Die Vorschau konnte nicht geladen werden. Sie können das Zeitfenster trotzdem planen.",
+    "quiet": "Wird stumm",
+    "stillFiring": "Meldet weiterhin",
+    "sharedHint": "Zertifikats-, Datenbank- und Monitoralarme überwachen den ganzen Server. Sie werden nur stumm, wenn der Geltungsbereich alles umfasst.",
+    "allFire": "Alle Alarme melden weiterhin.",
+    "apps": "Betroffene Apps: {{total}}",
+    "hiddenApps": "Für Sie nicht sichtbar: {{total}}",
+    "scheduled": "Geplante Läufe (sie laufen weiter)",
+    "nothingScheduled": "In diesem Zeitfenster ist nichts geplant.",
+    "runs": "und weitere, insgesamt {{total}} Läufe",
+    "copyPause": "Pausenbefehl kopieren",
+    "truncated": "Einige Zeitpläne laufen öfter als angezeigt.",
+    "group": {
+      "down": "App oder Datenbank ausgefallen",
+      "domain": "Domain",
+      "certificate": "Zertifikat",
+      "request": "Anfragefehler und Latenz",
+      "crash_loop": "Absturzschleife",
+      "monitor": "Monitor",
+      "backup": "Backup",
+      "disk": "Speicherplatz",
+      "resource": "CPU und Arbeitsspeicher",
+      "server": "Server offline",
+      "audit": "Audit-Kette",
+      "secret": "Secrets",
+      "advisory": "Sicherheitshinweis",
+      "job": "Fehlgeschlagener Job"
+    }
+  },
+  "actions": {
+    "extend": "Verlängern",
+    "end": "Jetzt beenden",
+    "extendTitle": "{{title}} verlängern",
+    "extendBy": "Verlängern um",
+    "minutes": "{{total}} Min.",
+    "extendFreeze": "Automatische Deploys bleiben bis zum neuen Ende zurückgehalten.",
+    "extendQuiet": "Alarme bleiben bis zum neuen Ende stumm.",
+    "notify": "Benachrichtigungskanäle informieren",
+    "extended": "Wartung verlängert.",
+    "endTitle": "{{title}} jetzt beenden?",
+    "endQuiet": "Noch bestehende Alarme melden sich erneut.",
+    "endFreeze": "Zurückgehaltene automatische Deploys werden freigegeben.",
+    "endHistory": "Das Zeitfenster bleibt im Verlauf der Statusseite.",
+    "ended": "Wartung beendet.",
+    "noticeNotSent": "Kein Kanal hat die Nachricht angenommen."
   }
 }

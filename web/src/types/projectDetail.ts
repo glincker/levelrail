@@ -37,6 +37,8 @@ export interface ProjectLifecycleResult {
   succeeded_databases: string[]
   failed_apps?: string[]
   failed_databases?: string[]
+  /** Started apps whose saved changes went live without approval. */
+  released_apps?: string[]
   skipped_apps?: { name: string; reason: string }[]
   skipped_databases?: { name: string; reason: string }[]
 }

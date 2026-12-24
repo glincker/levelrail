@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon, InboxGlassIcon } from '@thesvg/ui-react'
@@ -9,6 +10,15 @@ import {
   useReplayEventDelivery,
 } from '../../queries/eventWebhooks'
 import type { EventDeliveryState } from '../../types/eventWebhooks'
+
+const ResendFailedDialog = lazy(() =>
+  import('./ResendFailedDialog').then((m) => ({
+    default: m.ResendFailedDialog,
+  })),
+)
+
+// The default page size of the deliveries route: a full page can hide older failures.
+const FIRST_PAGE = 50
 
 const STATE_VARIANT = {
   pending: 'warning',
@@ -23,6 +33,44 @@ const STATE_KEYS = {
 } as const satisfies Record<EventDeliveryState, string>
 
 export function EventWebhookDeliveries({ webhookId }: { webhookId: string }) {
+  const { t } = useTranslation('eventWebhooks')
+  const { data } = useEventWebhookDeliveries(webhookId, true)
+  const [resendFor, setResendFor] = useState<string | null>(null)
+  const offer =
+    data && (data.length >= FIRST_PAGE || data.some((d) => d.state === 'dead'))
+
+  // The dialog sits outside the list so a failed refresh cannot unmount a run.
+  return (
+    <div className="space-y-2">
+      {offer ? (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setResendFor(webhookId)
+          }}
+        >
+          <RotateCwGlassIcon className="size-5" aria-hidden="true" />
+          {t('resend.open')}
+        </Button>
+      ) : null}
+      <DeliveryList webhookId={webhookId} />
+      {resendFor === webhookId ? (
+        <Suspense fallback={null}>
+          <ResendFailedDialog
+            key={webhookId}
+            webhookId={webhookId}
+            onClose={() => {
+              setResendFor(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </div>
+  )
+}
+
+function DeliveryList({ webhookId }: { webhookId: string }) {
   const { t } = useTranslation('eventWebhooks')
   const { data, isPending, error } = useEventWebhookDeliveries(webhookId, true)
   const replay = useReplayEventDelivery()

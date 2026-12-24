@@ -81,6 +81,32 @@ levelrail-cli environments update env_abc --protected
 
 Turning protection on or off works without the experimental flag. Deploys to a protected environment already needed confirmation and approval, and that has not changed.
 
+A restart in a protected environment does not release the app's own saved changes. While an app has pending changes, a restart is refused with 409, and scheduled and alert-triggered restarts skip it. Deploy the app instead: the approved deploy also applies the saved changes. A file change with `apply=restart` is always refused there. An app with nothing pending restarts as usual.
+
+Two cases are not seen as pending, so a restart still applies them: a changed shared variable of the project, organization or environment, and a saved secret of an app that has no record of its last applied configuration yet.
+
+Stopping an app removes its container, and earlier settings are not kept in full, so a start can only use the saved ones. A stopped or sleeping app with pending changes is therefore not started without approval:
+
+- `apps start` and the compose service start are refused with 409. A project start and a bulk start skip the app and say why.
+- A request, a schedule or a scheduled job does not wake or start it, and it is not put to sleep or stopped by office hours while changes are pending.
+- While a sleeping app is held, its page, `apps sleep status` and the `wake_hold` field of `GET /api/v1/apps/{name}/sleep` say why. The sleep history gets one failed wake for the hold, not one per request, and visitors only see that the app is not available.
+- To bring it back, ask an administrator to start it. An approved deploy does not start a stopped app. It does not lift the refusal for others either, because the approval does not record which settings it covered.
+- An administrator (root) starts it with `apps start`, a project start or a bulk start. That releases the saved changes without approval. The response says so and the audit log records `app.start_released_changes`.
+
+An app with nothing pending starts and wakes as usual.
+
+Some operations still recreate or start a container from the saved settings and can make pending changes live without approval:
+
+- restoring a volume, which stops the app and starts it again
+- moving an app or its volumes to another server, or draining a server
+- power returning after a UPS stop
+- resuming an app that its spend cap stopped
+- the restart after a secret rotation
+- the restart of linked apps after a database password or bucket change
+- verifying an imported app, or turning on its routing, which starts the app
+- replacing a container that was lost or no longer matches its app
+- a change saved right after a start or during a wake, before the new container exists, or while a start waits for an offline server
+
 Deleting a protected environment, or a project or organization that contains one, needs `write:sensitive`. A cascading delete of a project, environment or organization skips any app that is app-protected, sits in a protected environment, is held for approval, or that the caller may not write to. Skipped apps are listed in the `207` response and the container is kept.
 
 ## Switcher and filters

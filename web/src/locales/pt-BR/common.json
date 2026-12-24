@@ -574,7 +574,8 @@
         "keys": "Chaves e tokens",
         "team": "Equipe",
         "auditLog": "Log de auditoria",
-        "incidents": "Incidentes"
+        "incidents": "Incidentes",
+        "recover": "Recuperar"
       }
     },
     "pins": {
@@ -674,6 +675,7 @@
       "launch": "Lançador",
       "dashboard": "Painel",
       "incidents": "Incidentes",
+      "recover": "Recuperar após uma indisponibilidade",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deploys",
@@ -1572,6 +1574,7 @@
     "envValue": "Valor da variável, linha {{row}}"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" foi iniciado e as alterações salvas foram liberadas sem aprovação.",
     "restartTitle": "Reiniciar {{name}}?",
     "restartDescription": "Os containers são substituídos por novos, então o app fica brevemente fora do ar.",
     "restartConsequenceRequests": "As requisições em andamento podem falhar enquanto ele volta.",
@@ -2068,5 +2071,34 @@
     "confirm": "Excluir",
     "pending": "Excluindo...",
     "deleted": "Ambiente \"{{name}}\" excluído."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Ambientes",
+    "envHelp": "Um valor aqui substitui a chave Ativado quando o chamador pede esse ambiente.",
+    "envName": "Nome do ambiente",
+    "envOn": "Ligado",
+    "addEnv": "Adicionar ambiente",
+    "removeEnv": "Remover ambiente",
+    "rulesTitle": "Regras por atributo",
+    "rulesHelp": "Quem atender a alguma regra recebe a flag ligada. Os demais seguem a porcentagem de rollout.",
+    "attribute": "Atributo",
+    "operator": "Operador",
+    "equals": "igual a",
+    "inList": "é um de",
+    "values": "Valores, um por linha",
+    "addRule": "Adicionar regra",
+    "removeRule": "Remover regra",
+    "tryTitle": "Testar",
+    "tryHelp": "Verifica a flag salva. Salve suas alterações primeiro.",
+    "identifier": "Identificador",
+    "tryAttributes": "Atributos, um nome=valor por linha",
+    "tryRun": "Avaliar",
+    "tryOn": "A flag está ligada",
+    "tryOff": "A flag está desligada",
+    "summaryEnvOn": "{{name}}: ligada",
+    "summaryEnvOff": "{{name}}: desligada",
+    "summaryRules": "Regras: {{total}}",
+    "stillOnIn": "Ainda ativado em: {{names}}",
+    "envDuplicate": "O ambiente {{name}} aparece duas vezes."
   }
 }

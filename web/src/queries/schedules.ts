@@ -12,6 +12,7 @@ export type ScheduleKind =
   | 'wake'
   | 'maintenance'
   | 'pipeline'
+  | 'sql'
 
 export interface ScheduleEntry {
   kind: ScheduleKind

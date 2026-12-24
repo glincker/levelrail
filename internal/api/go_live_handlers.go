@@ -131,6 +131,9 @@ func (rt *Router) handleGoLiveRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !owns {
+		if rt.refuseIfProtected(w, r, name) {
+			return
+		}
 		editor, ok := rt.apps.(serviceDomainsEditor)
 		if !ok {
 			writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")
@@ -329,6 +332,15 @@ func (rt *Router) handleUndoAutomationRun(w http.ResponseWriter, r *http.Request
 	if err := json.Unmarshal([]byte(run.Undo), &undo); err != nil {
 		rt.internalError(w, "api: decode undo actions", err)
 		return
+	}
+	// Checked for the whole run first: a run is undone once, so a skipped step could not be repeated.
+	for _, u := range undo {
+		if (u.Kind == undoKindAppDomain || u.Kind == undoKindMoveDomain) && rt.refuseIfProtected(w, r, u.App) {
+			return
+		}
+		if u.Kind == undoKindMoveDomain && rt.refuseIfProtected(w, r, u.To) {
+			return
+		}
 	}
 	resp := undoResponse{Reverted: []string{}}
 	for i := len(undo) - 1; i >= 0; i-- {

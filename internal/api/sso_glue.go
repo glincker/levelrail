@@ -225,11 +225,11 @@ func (rt *Router) guardLastRoot(ctx context.Context, userID string) error {
 	if !slices.Contains(user.Abilities, AbilityRoot) {
 		return nil
 	}
-	others, err := rt.roles.CountRootUsersExcept(ctx, userID)
+	covered, err := rt.anotherRootCanSignIn(ctx, userID)
 	if err != nil {
 		return err
 	}
-	if others == 0 {
+	if !covered {
 		return errLastRoot
 	}
 	return nil

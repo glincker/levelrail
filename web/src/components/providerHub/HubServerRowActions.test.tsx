@@ -95,4 +95,48 @@ describe('HubServerRowActions', () => {
     renderWithQueryI18n(<HubServerRowActions server={server()} />)
     expect(screen.queryByRole('button')).toBeNull()
   })
+
+  it('does not call a 202 destroyed, and checks again without force', async () => {
+    let status = 'destroying'
+    const deletes: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'DELETE') {
+          deletes.push(url)
+          status = 'destroying'
+          return Promise.resolve(json({ id: 'p1', status }, 202))
+        }
+        return Promise.resolve(json([{ id: 'p1', status }]))
+      }),
+    )
+    renderWithQueryI18n(
+      <HubServerRowActions server={server({ state: 'active' })} />,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Check again' }))
+    await waitFor(() => {
+      expect(deletes).toEqual(['/api/v1/node-provisions/p1'])
+    })
+    expect(screen.getByText(/still being removed/)).toBeTruthy()
+  })
+
+  it.each([
+    ['the node still runs workloads, drain it or pass force=true', 1],
+    ['the create outcome is unknown and no server id was recorded', 0],
+  ])('offers force only for workloads: %s', async (error, boxes) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(json({ error }, 409))),
+    )
+    renderWithQueryI18n(
+      <HubServerRowActions server={server({ state: 'failed' })} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Destroy' }))
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'web-1' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Destroy/ }))
+    expect(await screen.findByText(error)).toBeTruthy()
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(boxes)
+  })
 })

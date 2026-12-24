@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Recover from an outage",
+    "description": "Run again what failed during a window. A rerun is started, not guaranteed to work.",
+    "link": "Recover from an outage",
+    "loading": "Reading failures",
+    "retry": "Try again",
+    "deniedTitle": "No access",
+    "deniedBody": "Your account cannot read the list of failures."
+  },
+  "window": {
+    "label": "Time window",
+    "1h": "1 h",
+    "6h": "6 h",
+    "24h": "24 h",
+    "3d": "3 days",
+    "custom": "Own range",
+    "from": "From",
+    "to": "To (empty: now)",
+    "apply": "Show",
+    "order": "The end must be after the start.",
+    "pick": "Choose a start time to read failures.",
+    "app": "App",
+    "allApps": "All apps"
+  },
+  "summary": {
+    "window": "From {{since}} to {{until}}",
+    "none": "No failures are listed for this window.",
+    "noneIncomplete": "No failures are listed, but not everything was read.",
+    "failed_one": "{{count}} failure listed.",
+    "failed_other": "{{count}} failures listed.",
+    "canRerun_one": "{{count}} of them can be run again.",
+    "canRerun_other": "{{count}} of them can be run again.",
+    "notChecked": "Not checked, the server could not read: {{kinds}}.",
+    "noAccess": "Your role does not include: {{kinds}}.",
+    "more": "There may be more failures than listed in: {{kinds}}.",
+    "appFilter": "With an app chosen, webhooks and database backups are not included.",
+    "notCovered": "Not covered here: app deploys and builds, one-off job runs, compose database and base backups, control plane and mail backups, project and instance pipelines, bucket, status page and incoming git webhooks.",
+    "needsPick_one": "{{count}} more runs again only if you tick it.",
+    "needsPick_other": "{{count}} more run again only if you tick them."
+  },
+  "kind": {
+    "backup": "Backups",
+    "job": "Jobs",
+    "function": "Function calls",
+    "webhook": "Webhooks",
+    "pipeline": "Pipelines"
+  },
+  "state": {
+    "not_checked": "Not checked",
+    "no_access": "No access",
+    "off": "Not set up"
+  },
+  "section": {
+    "listed_one": "{{count}} listed",
+    "listed_other": "{{count}} listed",
+    "more": "There may be more.",
+    "all": "Tick all",
+    "none": "Untick all",
+    "leftOut_one": "Tick all leaves out {{count}} item that needs a tick by hand.",
+    "leftOut_other": "Tick all leaves out {{count}} items that need a tick by hand."
+  },
+  "status": {
+    "failed": "Failed",
+    "interrupted": "Interrupted",
+    "timeout": "Timed out",
+    "missed": "Missed",
+    "container_not_running": "Container not running",
+    "dead": "Gave up"
+  },
+  "row": {
+    "attempts_one": "{{count}} failed attempt",
+    "attempts_other": "{{count}} failed attempts",
+    "needsPick": "Tick by hand."
+  },
+  "effect": {
+    "deploys": "Deploys",
+    "runs_command": "Runs a command",
+    "sends_call": "Sends a call",
+    "unknown": "Unknown effect",
+    "starts_pipelines": "Starts pipelines"
+  },
+  "blocked": {
+    "succeeded_since": "A later attempt succeeded.",
+    "running": "It is running now.",
+    "newer_failure": "A newer attempt failed after this window. Rerun that one.",
+    "disabled": "It is switched off.",
+    "protected": "Protected environment: a team admin has to do this.",
+    "no_permission": "You may not run this.",
+    "chained": "It runs after another job.",
+    "gone": "It no longer exists.",
+    "unavailable": "It cannot be run again here"
+  },
+  "result": {
+    "sending": "Sending",
+    "started": "Started",
+    "refused": "Refused",
+    "unclear": "Unclear, check before sending again",
+    "skipped": "Skipped"
+  },
+  "skip": {
+    "stopped": "the run was stopped",
+    "gone": "no longer listed",
+    "blocked": "it can no longer be run",
+    "changed": "it changed since you confirmed",
+    "unchecked": "could not be read again"
+  },
+  "sent": {
+    "started": "Already started from this page.",
+    "unclear": "Sent with an unclear result. It is not sent again from this visit."
+  },
+  "run": {
+    "start_one": "Run {{count}} again",
+    "start_other": "Run {{count}} again",
+    "stop": "Stop",
+    "check": "Check results",
+    "progress": "{{done}} of {{total}} handled.",
+    "keepOpen": "Keep this page open.",
+    "ended": "Started: {{started}}. Refused: {{refused}}. Unclear: {{unclear}}. Skipped: {{skipped}}.",
+    "stopped": {
+      "auth": "Your session ended, so the run stopped. Sign in again.",
+      "limited": "The server limited the request rate, so the run stopped. Wait, then run the rest."
+    },
+    "checked_one": "{{count}} is still listed as failing in this window.",
+    "checked_other": "{{count}} are still listed as failing in this window.",
+    "checkedNone": "Read again: no items are listed as failing. See above for what was not read."
+  },
+  "confirm": {
+    "title_one": "Run {{count}} item again?",
+    "title_other": "Run {{count}} items again?",
+    "subtitle": "One at a time, in the order shown.",
+    "kind": {
+      "backup_one": "{{count}} backup",
+      "backup_other": "{{count}} backups",
+      "job_one": "{{count}} job",
+      "job_other": "{{count}} jobs",
+      "function_one": "{{count}} function call",
+      "function_other": "{{count}} function calls",
+      "webhook_one": "{{count}} webhook",
+      "webhook_other": "{{count}} webhooks",
+      "pipeline_one": "{{count}} pipeline run",
+      "pipeline_other": "{{count}} pipeline runs"
+    },
+    "newBackup": "takes a new backup now",
+    "runsCommand_one": "{{count}} runs a command",
+    "runsCommand_other": "{{count}} run commands",
+    "sendsCall_one": "{{count}} sends a call",
+    "sendsCall_other": "{{count}} send calls",
+    "pipelineNote": "A pipeline rerun repeats the jobs that did not succeed. If it passes, it can start other pipelines at an old commit.",
+    "cancel": "Cancel",
+    "run_one": "Start {{count}}",
+    "run_other": "Start {{count}}",
+    "targets": "Can deploy: {{names}}",
+    "starts": "Can start: {{names}}",
+    "hidden_one": "Can deploy {{count}} target you cannot see.",
+    "hidden_other": "Can deploy {{count}} targets you cannot see.",
+    "picks_one": "{{count}} of them can deploy, start more or has unknown effects:",
+    "picks_other": "{{count}} of them can deploy, start more or have unknown effects:"
+  },
+  "leave": {
+    "title": "Leave and stop the run?",
+    "body": "No more items will be started. One already sent keeps going.",
+    "stay": "Stay",
+    "leave": "Leave"
+  },
+  "pickReason": {
+    "deploys": "It can deploy.",
+    "starts_pipelines": "It can start other pipelines.",
+    "newer_deployment": "A newer deployment exists and could be replaced.",
+    "unknown": "What it does is not fully known."
+  }
+}

@@ -86,5 +86,64 @@
       "submit": "Hochladen",
       "uploading": "Wird hochgeladen..."
     }
+  },
+  "copy": {
+    "open": "{{path}} in andere Apps kopieren",
+    "title": "In andere Apps kopieren",
+    "secretSource": "Diese Datei ist geheim oder maskiert, ihr Text ist nicht lesbar. Beim Kopieren entstünde eine Maske oder eine leere Datei. Fügen Sie sie in jeder App einzeln hinzu.",
+    "text": "Dateitext",
+    "textHint": "Prüfen Sie den Text auf Hostnamen und andere Werte, die nur zu dieser App gehören.",
+    "apps": "Für Sie sichtbare Apps",
+    "filter": "Apps filtern",
+    "loading": "Apps werden geladen...",
+    "listFailed": "Apps konnten nicht geladen werden: {{message}}",
+    "noApps": "Es gibt keine weiteren für Sie sichtbaren Apps.",
+    "compare": "Vergleichen",
+    "comparing": "Dateien werden gelesen...",
+    "back": "Zurück",
+    "close": "Schließen",
+    "plan": {
+      "new": "Neue Datei",
+      "same": "Bereits identisch",
+      "different": "Abweichend: dort {{theirs}} Bytes (Modus {{theirMode}}), hier {{ours}} Bytes. Zum Ersetzen ankreuzen.",
+      "secret": "Gesperrt: Diese App hat unter diesem Pfad eine geheime Datei.",
+      "unread": "Nicht lesbar: {{message}}",
+      "notSent": "Nicht gelesen"
+    },
+    "stack": "Vom Stack {{stack}} verwaltet: Das nächste Deployment kann die Datei entfernen.",
+    "pending": "Diese App hat weitere gespeicherte Änderungen. Ein Neustart wendet auch diese an.",
+    "copyMode": "Modus {{mode}} auch bei Apps verwenden, die die Datei schon haben",
+    "restart": "Jede kopierte App neu starten",
+    "restartNote": "Startet eine App nach der anderen neu und hält an, wenn eine nicht gesund zurückkommt.",
+    "noRestartNote": "Jede App liest die Datei erst nach ihrem nächsten Neustart.",
+    "specNote": "Ein späteres app.yaml-Deployment ersetzt die gesamte Dateiliste einer App.",
+    "action_one": "In {{count}} App kopieren",
+    "action_other": "In {{count}} Apps kopieren",
+    "keepOpen": "Lassen Sie diese Seite geöffnet.",
+    "summary_one": "In {{count}} App kopiert.",
+    "summary_other": "In {{count}} Apps kopiert.",
+    "state": {
+      "waiting": "Wartet",
+      "copied": "Kopiert",
+      "already": "Bereits identisch",
+      "refused": "Abgelehnt",
+      "unclear": "Unklar: Prüfen Sie die App, bevor Sie es erneut versuchen",
+      "changed": "Nicht geschrieben: seit dem Vergleich geändert",
+      "secret": "Nicht geschrieben: jetzt eine geheime Datei",
+      "unread": "Nicht geschrieben: erneutes Lesen fehlgeschlagen",
+      "notSent": "Nicht gesendet"
+    },
+    "restartState": {
+      "needed": "Benötigt einen Neustart, um sie zu lesen",
+      "restarting": "Wird neu gestartet",
+      "healthy": "Neu gestartet und gesund",
+      "refused": "Nicht neu gestartet",
+      "unhealthy": "Nicht gesund zurückgekommen",
+      "unknown": "Neustart gesendet, Zustand nicht geprüft"
+    },
+    "leaveTitle": "Kopieren abbrechen?",
+    "leaveBody": "Noch nicht erreichte Apps werden nicht beschrieben. Eine bereits gesendete Anfrage kann noch abgeschlossen werden.",
+    "leave": "Abbrechen und verlassen",
+    "stay": "Weiter kopieren"
   }
 }

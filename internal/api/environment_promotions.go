@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -225,14 +226,7 @@ func (rt *Router) appProtectedReason(ctx context.Context, app string) string {
 	if !ok {
 		return ""
 	}
-	p, err := st.GetAppProtection(ctx, app)
-	if err != nil {
-		return "could not check whether the app is protected"
-	}
-	if p != nil {
-		return "app is protected: " + p.Reason
-	}
-	return ""
+	return deploy.LockReason(ctx, st, app)
 }
 
 // undoGate says why one app may not be restored now, or "".

@@ -128,6 +128,9 @@ func (rt *Router) handleSetAppFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if restartRequested(r) && rt.refuseFileRestart(w, r, name) {
+		return
+	}
 	if req.Secret {
 		if rt.secrets == nil {
 			writeError(w, http.StatusNotImplemented, "secrets are not configured")
@@ -145,7 +148,9 @@ func (rt *Router) handleSetAppFile(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app file failed", err, slog.String("name", name))
 		return
 	}
-	rt.applyFilesIfRequested(r, name)
+	if !rt.applyFilesIfRequested(w, r, name, "the file was saved") {
+		return
+	}
 	writeJSON(w, http.StatusOK, appFilesResourceFrom(name, files))
 }
 
@@ -178,6 +183,9 @@ func (rt *Router) handleDeleteAppFile(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "file not found")
 		return
 	}
+	if restartRequested(r) && rt.refuseFileRestart(w, r, name) {
+		return
+	}
 	if err := updater.UpdateServiceFiles(r.Context(), name, kept); err != nil {
 		rt.internalError(w, "api: delete app file failed", err, slog.String("name", name))
 		return
@@ -194,19 +202,27 @@ func (rt *Router) handleDeleteAppFile(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	rt.applyFilesIfRequested(r, name)
+	if !rt.applyFilesIfRequested(w, r, name, "the file was deleted") {
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// applyFilesIfRequested recreates the container when ?apply=restart is set,
-// the same restart a pending config change offers; otherwise the change
-// shows as pending until the next restart or deploy.
-func (rt *Router) applyFilesIfRequested(r *http.Request, name string) {
-	if r.URL.Query().Get("apply") != pendingApplyRestart {
+func restartRequested(r *http.Request) bool {
+	return r.URL.Query().Get("apply") == pendingApplyRestart
+}
+
+// refuseFileRestart is refuseRestart plus the protected environment: the file change itself would go live unapproved.
+func (rt *Router) refuseFileRestart(w http.ResponseWriter, r *http.Request, name string) bool {
+	return rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) || rt.refuseRestart(w, r, name)
+}
+
+// applyFilesIfRequested recreates the container when ?apply=restart is set; otherwise the change
+// shows as pending until the next restart or deploy. False means a failed restart was answered.
+func (rt *Router) applyFilesIfRequested(w http.ResponseWriter, r *http.Request, name, stored string) bool {
+	if !restartRequested(r) {
 		rt.nudgeReconciler()
-		return
+		return true
 	}
-	if err := rt.apps.RestartService(r.Context(), name); err != nil {
-		rt.logger.Warn("api: restart after file change failed", slog.String("name", name), slog.String("error", err.Error()))
-	}
+	return rt.restartAfterWrite(w, r, name, stored)
 }

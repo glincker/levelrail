@@ -24,6 +24,8 @@ func runChannels(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runChannelsUpdate(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runChannelsDelete(prog, args[1:], stdout, stderr, lookupEnv)
+	case "attach":
+		return runChannelsAttach(prog, args[1:], stdout, stderr, lookupEnv)
 	case "test":
 		return runChannelsTest(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deliveries":
@@ -46,6 +48,7 @@ func channelsUsage(prog string) string {
   %[1]s channels update <id> [flags]                                  change only what you pass
   %[1]s channels delete <id> [flags]                                    disconnect a channel
   %[1]s channels test <id> [flags]                                       send a real test message to a connected channel
+  %[1]s channels attach <channel> --all|--project ID|--app NAME [flags]  send deploy messages of many apps to one channel
   %[1]s channels deliveries <id> [flags]                                lists a channel's recorded send history, newest first
   %[1]s channels quiet-hours <id> [--start HH:MM --end HH:MM | --clear]  hold non-critical alerts during a daily window
   %[1]s channels commands <id> [--conversation C --allow APPS]           apps a chat conversation may ask about

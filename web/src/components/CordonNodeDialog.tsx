@@ -28,6 +28,9 @@ export function CordonNodeDialog({
   const uncordon = useUncordonNode()
   const mutation = node.schedulable ? cordon : uncordon
   const key = node.schedulable ? 'cordon' : 'uncordon'
+  // The control plane refuses this too: the server is about to be gone.
+  const deleting = !node.schedulable && node.lifecycle?.state === 'deleting'
+  const drained = node.lifecycle?.state === 'drained'
   const TriggerIcon = node.schedulable ? LockGlassIcon : LockOpenGlassIcon
 
   return (
@@ -42,7 +45,7 @@ export function CordonNodeDialog({
           }}
         >
           <TriggerIcon className="size-4.5" aria-hidden="true" />
-          {t(`${key}.trigger`)}
+          {drained ? t('uncordon.undoDrain') : t(`${key}.trigger`)}
         </Button>
       )}
       <ConfirmDialog
@@ -59,7 +62,14 @@ export function CordonNodeDialog({
         confirmLabel={t(`${key}.confirm`)}
         pendingLabel={t('cordon.saving')}
         pending={mutation.isPending}
-        error={mutation.isError ? mutation.error.message : null}
+        confirmDisabled={deleting}
+        error={
+          deleting
+            ? t('uncordon.deleting')
+            : mutation.isError
+              ? mutation.error.message
+              : null
+        }
         onConfirm={() => {
           mutation.mutate(node.id, {
             onSuccess: () => {

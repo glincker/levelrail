@@ -402,6 +402,32 @@ func TestUpUpdatesChangedSettings(t *testing.T) {
 	}
 }
 
+func TestUpMemoryFlagMergesAndSpecReplaces(t *testing.T) {
+	f, srv := newFakeUp(t)
+	dir := newUpProject(t)
+	if code, _, e := runUpCLI(t, srv, dir); code != exitOK {
+		t.Fatalf("first run: %s", e)
+	}
+	f.app.Resources = &serviceResources{SwapMemoryBytes: 2 << 30, ShmSizeBytes: 1 << 20}
+	if code, _, e := runUpCLI(t, srv, dir, "--memory", "512Mi"); code != exitOK {
+		t.Fatalf("flag run: %s", e)
+	}
+	if r := f.app.Resources; r == nil || r.MemoryBytes != 512<<20 || r.SwapMemoryBytes != 2<<30 || r.ShmSizeBytes != 1<<20 {
+		t.Fatalf("resources after --memory = %+v", r)
+	}
+	writes := f.calls["PUT /api/v1/apps/"+dirName(dir)]
+	if code, _, e := runUpCLI(t, srv, dir, "--memory", "4Gi"); code != exitValidation || f.calls["PUT /api/v1/apps/"+dirName(dir)] != writes {
+		t.Errorf("memory above the swap limit: exit %d, %d writes, %s", code, f.calls["PUT /api/v1/apps/"+dirName(dir)]-writes, e)
+	}
+	spec := upInference{Resources: &serviceResources{MemoryBytes: 1}, specResources: true}
+	if got := spec.resourcesFor(f.app.Resources); got.ShmSizeBytes != 0 {
+		t.Errorf("the spec block must be the whole truth, got %+v", got)
+	}
+	if note := spec.droppedResourceNote(f.app.Resources); !strings.Contains(note, "shm_size_bytes, swap_memory_bytes") {
+		t.Errorf("note = %q", note)
+	}
+}
+
 func TestUpRerunAppliesPortAndSecret(t *testing.T) {
 	f, srv := newFakeUp(t)
 	dir := newUpProject(t)

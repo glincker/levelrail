@@ -5,7 +5,7 @@ description: One search over apps, databases, nodes, domains, templates, setting
 "og:url": "https://docs.levelrail.com/search"
 ---
 
-Search finds apps, databases, nodes, domains, deployments, templates, projects, environments, tags, settings pages and actions in one box. It works from the API, the CLI and the MCP server, and the dashboard command palette reads the same endpoint.
+Search finds apps, static sites, scheduled tasks, databases, nodes, domains, deployments, templates, projects, environments, tags, settings pages and actions in one box. It works from the API, the CLI and the MCP server, and the dashboard command palette reads the same endpoint.
 
 ## Query syntax
 
@@ -17,9 +17,11 @@ Scopes narrow the result, everything else is free text. Free text matches any pa
 | `env:NAME` | Only things in an environment |
 | `tag:NAME` | Only apps with a tag |
 | `node:NAME` | Only things on a node |
-| `kind:KIND` | One kind: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action, external-app, volume, certificate, backup-target, tailscale, env-var |
+| `kind:KIND` | One kind: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action, external-app, volume, certificate, backup-target, tailscale, env-var, static-site, scheduled-task |
 
 Example: `env:prod kind:app api` lists production apps with `api` in the name.
+
+A static site is found by its name or domain, and its domains are listed under `kind:domain`. You see exactly the sites you see in the static site list. A scheduled task is found by its name only: its command, URL and output are never indexed, and unnamed and one-off tasks are left out.
 
 ## Actions
 
@@ -54,7 +56,7 @@ levelrail-cli search saved list
 
 ## When nothing matches
 
-An empty result carries `alternatives`, each with `type` and `query`: `closest` swaps a mistyped word for the nearest name, `fewer_words` drops the word that stopped the match, and `logs` offers log search when the text looks like an error. They follow the same access rules as hits, so a name you cannot see is never suggested. The palette lists them first and keeps the docs, settings and assistant rows last. The assistant row shows only while the assistant is switched on.
+An empty result carries `alternatives`, each with `type` and `query`: `closest` swaps a mistyped word for the nearest name, `fewer_words` drops the word that stopped the match, and `logs` offers log search when the text looks like an error. They follow the same access rules as hits, so a name you cannot see is never suggested. The CLI prints them under "did you mean" as commands to run, and error text as `levelrail-cli logs find --q`. The palette lists them first and keeps the docs, settings and assistant rows last. The assistant row shows only while the assistant is switched on.
 
 ## Command palette
 

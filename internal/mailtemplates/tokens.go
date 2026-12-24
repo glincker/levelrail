@@ -41,6 +41,8 @@ var registry = []Token{
 	{"reset_link", "Password reset link", "https://deploy.example.com/reset-password#token=abc", ScopeEvent},
 	{"invite_link", "Invite acceptance link", "https://deploy.example.com/accept-invite#token=abc", ScopeEvent},
 	{"approve_link", "Approval link", "https://deploy.example.com/deploy-approvals", ScopeEvent},
+	{"approval_action", "What the approval releases", "delete", ScopeEvent},
+	{"approval_details", "What a delete removes with the app, empty for a deploy", "This also removes: DNS records. Its data volumes are kept.", ScopeEvent},
 	{"requester", "Who asked for the approval", "Alex Kim", ScopeEvent},
 	{"sign_in_code", "One-time sign-in code", "482913", ScopeEvent},
 	{"browser", "Browser or client description", "Firefox on macOS", ScopeEvent},

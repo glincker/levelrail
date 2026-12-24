@@ -29,7 +29,8 @@
     "active": "Maintenance in progress: {{title}}, until {{end}}.",
     "upcoming": "Planned maintenance: {{title}}, {{start}} to {{end}}.",
     "freeze": "Automatic deploys are held during the window.",
-    "more": "{{count}} more maintenance windows are planned."
+    "more": "{{count}} more maintenance windows are planned.",
+    "quiet": "Alerts are quiet until it ends."
   },
   "form": {
     "title": "Schedule maintenance",
@@ -50,7 +51,10 @@
     "freeze": "Hold automatic deploys during the window",
     "badRange": "The end must be after the start.",
     "cancel": "Cancel",
-    "submit": "Schedule"
+    "submit": "Schedule",
+    "silence": "Quiet alerts during the window",
+    "silenceHint": "Down, domain, certificate, request, crash loop and monitor alerts wait. Anything still wrong at the end notifies then.",
+    "silenceRefused": "You cannot quiet alerts for this scope. It needs write access to the target, or root for everything."
   },
   "domainBanner": {
     "title": "Maintenance mode is on for {{domain}}",
@@ -160,6 +164,57 @@
     "showExpired": "Show expired",
     "sectionLabel": "Silences",
     "emptyTitle": "No active silences",
-    "emptyDescription": "Silence an alert from its row, or create a silence here for a planned change."
+    "emptyDescription": "Silence an alert from its row, or create a silence here for a planned change.",
+    "createdByWindow": "Scheduled maintenance"
+  },
+  "quietBadge": "Alerts quiet",
+  "linkedDomain": "Belongs to maintenance on {{domain}}. Change it there.",
+  "plan": {
+    "title": "During this window",
+    "failed": "The preview could not be loaded. You can still schedule the window.",
+    "quiet": "Goes quiet",
+    "stillFiring": "Still fires",
+    "sharedHint": "Certificate, database and monitor alerts watch the whole server. They go quiet only when the scope is everything.",
+    "allFire": "All alerts keep firing.",
+    "apps": "Apps covered: {{total}}",
+    "hiddenApps": "Not visible to you: {{total}}",
+    "scheduled": "Scheduled runs (they still run)",
+    "nothingScheduled": "Nothing is scheduled in this window.",
+    "runs": "and more, {{total}} runs in total",
+    "copyPause": "Copy pause command",
+    "truncated": "Some schedules run more often than shown.",
+    "group": {
+      "down": "App or database down",
+      "domain": "Domain",
+      "certificate": "Certificate",
+      "request": "Request errors and latency",
+      "crash_loop": "Crash loop",
+      "monitor": "Monitor",
+      "backup": "Backup",
+      "disk": "Disk space",
+      "resource": "CPU and memory",
+      "server": "Server offline",
+      "audit": "Audit chain",
+      "secret": "Secrets",
+      "advisory": "Security advisory",
+      "job": "Job failure"
+    }
+  },
+  "actions": {
+    "extend": "Extend",
+    "end": "End now",
+    "extendTitle": "Extend {{title}}",
+    "extendBy": "Extend by",
+    "minutes": "{{total}} min",
+    "extendFreeze": "Automatic deploys stay held until the new end.",
+    "extendQuiet": "Alerts stay quiet until the new end.",
+    "notify": "Tell the notification channels",
+    "extended": "Maintenance extended.",
+    "endTitle": "End {{title}} now?",
+    "endQuiet": "Alerts that are still true notify again.",
+    "endFreeze": "Held automatic deploys are released.",
+    "endHistory": "The window stays in the status page history.",
+    "ended": "Maintenance ended.",
+    "noticeNotSent": "No channel took the notice."
   }
 }

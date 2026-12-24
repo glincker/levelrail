@@ -1275,6 +1275,34 @@
     }
   },
   "channelsPage": {
+    "testAll": {
+      "open": "全部测试",
+      "title": "测试通知渠道",
+      "subtitle": "每个勾选的渠道会依次收到一条真实消息。",
+      "send_other": "发送 {{count}} 条测试消息",
+      "confirmTitle_other": "发送 {{count}} 条测试消息？",
+      "confirmBody": "将向以下渠道发送真实消息：{{names}}。",
+      "pagers": "呼叫类渠道默认不勾选：测试可能会吵醒他人。",
+      "shared": "{{names}} 显示的地址相同，该地址会分别收到各一条消息。",
+      "switched": "您已切换组织，不再继续发送消息。请关闭后重新打开。",
+      "denied": "服务器拒绝继续，其余测试未发送。",
+      "progress": "已测试 {{done}}/{{total}}。请保持此页面打开。",
+      "summary": "已接受：{{accepted}}。失败：{{failed}}。已拒绝：{{refused}}。不确定：{{unclear}}。未发送：{{notSent}}。",
+      "close": "关闭",
+      "leaveTitle": "停止测试？",
+      "leaveBody": "尚未测试的渠道将不会测试。正在发送的消息仍可能送达。",
+      "leave": "停止并离开",
+      "stay": "继续测试",
+      "state": {
+        "waiting": "等待中",
+        "sending": "发送中",
+        "accepted": "服务已接受",
+        "failed": "失败",
+        "refused": "已拒绝",
+        "unclear": "不确定，消息可能已送达",
+        "notSent": "未发送"
+      }
+    },
     "timeline": {
       "label": "最近的投递尝试,按时间从早到晚",
       "delivered": "已投递",
@@ -2969,13 +2997,6 @@
     "drillIdentity": "演练身份",
     "identityConfigured": "已配置，演练会完整解密并恢复",
     "identityMissing": "未配置，演练仅校验校验和（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）",
-    "lastGameDay": "上次演练日",
-    "gameDayNever": "从未运行(levelrail-cli control-plane gameday)",
-    "gameDaySummary": "{{when}},{{state}},恢复耗时 {{rto}},数据丢失窗口 {{rpo}}{{note}}",
-    "gameDayOver": ",超出目标",
-    "gameDayPassed": "通过",
-    "gameDayFailed": "失败",
-    "gameDayNoRpo": "未测量",
     "secondCopy": "第二目标",
     "copySummary": "{{name}},上次复制 {{when}}",
     "copyNever": "{{name}},尚无副本",

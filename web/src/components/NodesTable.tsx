@@ -22,6 +22,7 @@ import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { ProviderWarningChip } from './nodes/ProviderWarningChip'
+import { NodeLifecycleChip } from './nodes/ServerLifecycle'
 import {
   ROW_LINK_OVERLAY,
   ResponsiveTable,
@@ -146,8 +147,8 @@ export function NodesTable({
                       label={t(`status.${node.status}`)}
                     />
                   ) : null}
-                  {node.schedulable ? null : (
-                    <Badge variant="warning">{t('status.cordoned')}</Badge>
+                  {node.lifecycle?.state === 'offline' ? null : (
+                    <NodeLifecycleChip node={node} />
                   )}
                   <ProviderWarningChip node={node} />
                   {gpuWarn ? (
@@ -310,7 +311,9 @@ export function NodesTable({
                     id: 'cordon',
                     label: node.schedulable
                       ? t('cordon.trigger')
-                      : t('uncordon.trigger'),
+                      : node.lifecycle?.state === 'drained'
+                        ? t('uncordon.undoDrain')
+                        : t('uncordon.trigger'),
                     icon: node.schedulable ? (
                       <LockGlassIcon size="1.4em" />
                     ) : (

@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "Se remettre d’une panne",
+    "description": "Relancez ce qui a échoué pendant une période. Une relance démarre, sans garantie de réussite.",
+    "link": "Se remettre d’une panne",
+    "loading": "Lecture des échecs",
+    "retry": "Réessayer",
+    "deniedTitle": "Accès refusé",
+    "deniedBody": "Votre compte ne peut pas lire la liste des échecs."
+  },
+  "window": {
+    "label": "Période",
+    "1h": "1 h",
+    "6h": "6 h",
+    "24h": "24 h",
+    "3d": "3 jours",
+    "custom": "Libre",
+    "from": "Du",
+    "to": "Au (vide : maintenant)",
+    "apply": "Afficher",
+    "order": "La fin doit être postérieure au début.",
+    "pick": "Choisissez une heure de début pour lire les échecs.",
+    "app": "Application",
+    "allApps": "Toutes les applications"
+  },
+  "summary": {
+    "window": "Du {{since}} au {{until}}",
+    "none": "Aucun échec n’est listé pour cette période.",
+    "noneIncomplete": "Aucun échec listé, mais tout n’a pas été lu.",
+    "failed_one": "{{count}} échec listé.",
+    "failed_other": "{{count}} échecs listés.",
+    "canRerun_one": "{{count}} peut être relancé.",
+    "canRerun_other": "{{count}} peuvent être relancés.",
+    "notChecked": "Non vérifié, le serveur n’a pas pu lire : {{kinds}}.",
+    "noAccess": "Votre rôle n’inclut pas : {{kinds}}.",
+    "more": "Il peut y avoir plus d’échecs que ceux listés dans : {{kinds}}.",
+    "appFilter": "Avec une application choisie, les webhooks et les sauvegardes de bases de données sont exclus.",
+    "notCovered": "Non couverts : déploiements et builds d’applications, exécutions ponctuelles de tâches, sauvegardes de bases compose et sauvegardes de base, sauvegardes du plan de contrôle et du courrier, pipelines de projet et d’instance, webhooks de buckets, de page d’état et webhooks git entrants.",
+    "needsPick_one": "{{count}} autre n’est relancé que si vous le cochez.",
+    "needsPick_other": "{{count}} autres ne sont relancés que si vous les cochez."
+  },
+  "kind": {
+    "backup": "Sauvegardes",
+    "job": "Tâches",
+    "function": "Appels de fonctions",
+    "webhook": "Webhooks",
+    "pipeline": "Pipelines"
+  },
+  "state": {
+    "not_checked": "Non vérifié",
+    "no_access": "Accès refusé",
+    "off": "Non configuré"
+  },
+  "section": {
+    "listed_one": "{{count}} listé",
+    "listed_other": "{{count}} listés",
+    "more": "Il peut y en avoir d’autres.",
+    "all": "Tout cocher",
+    "none": "Tout décocher",
+    "leftOut_one": "Tout cocher laisse {{count}} élément à cocher à la main.",
+    "leftOut_other": "Tout cocher laisse {{count}} éléments à cocher à la main."
+  },
+  "status": {
+    "failed": "Échoué",
+    "interrupted": "Interrompu",
+    "timeout": "Délai dépassé",
+    "missed": "Manqué",
+    "container_not_running": "Conteneur arrêté",
+    "dead": "Abandonné"
+  },
+  "row": {
+    "attempts_one": "{{count}} tentative échouée",
+    "attempts_other": "{{count}} tentatives échouées",
+    "needsPick": "À cocher à la main."
+  },
+  "effect": {
+    "deploys": "Déploie",
+    "runs_command": "Exécute une commande",
+    "sends_call": "Envoie un appel",
+    "unknown": "Effet inconnu",
+    "starts_pipelines": "Démarre des pipelines"
+  },
+  "blocked": {
+    "succeeded_since": "Une tentative ultérieure a réussi.",
+    "running": "En cours d’exécution.",
+    "newer_failure": "Une tentative plus récente a échoué après cette période. Relancez celle-là.",
+    "disabled": "Désactivé.",
+    "protected": "Environnement protégé : un administrateur d’équipe doit le faire.",
+    "no_permission": "Vous n’êtes pas autorisé à lancer ceci.",
+    "chained": "S’exécute après une autre tâche.",
+    "gone": "N’existe plus.",
+    "unavailable": "Ne peut pas être relancé ici"
+  },
+  "result": {
+    "sending": "Envoi",
+    "started": "Démarré",
+    "refused": "Refusé",
+    "unclear": "Incertain, vérifiez avant de renvoyer",
+    "skipped": "Ignoré"
+  },
+  "skip": {
+    "stopped": "l’exécution a été arrêtée",
+    "gone": "n’est plus listé",
+    "blocked": "ne peut plus être lancé",
+    "changed": "a changé depuis la confirmation",
+    "unchecked": "impossible de relire"
+  },
+  "sent": {
+    "started": "Déjà démarré depuis cette page.",
+    "unclear": "Envoyé avec un résultat incertain. Non renvoyé pendant cette visite."
+  },
+  "run": {
+    "start_one": "Relancer {{count}}",
+    "start_other": "Relancer {{count}}",
+    "stop": "Arrêter",
+    "check": "Vérifier les résultats",
+    "progress": "{{done}} sur {{total}} traités.",
+    "keepOpen": "Gardez cette page ouverte.",
+    "ended": "Démarrés : {{started}}. Refusés : {{refused}}. Incertains : {{unclear}}. Ignorés : {{skipped}}.",
+    "stopped": {
+      "auth": "Votre session a expiré, l’exécution s’est arrêtée. Reconnectez-vous.",
+      "limited": "Le serveur a limité le débit, l’exécution s’est arrêtée. Patientez puis relancez le reste."
+    },
+    "checked_one": "{{count}} est toujours listé en échec pour cette période.",
+    "checked_other": "{{count}} sont toujours listés en échec pour cette période.",
+    "checkedNone": "Relu : aucun élément listé en échec. Voir ci-dessus ce qui n’a pas été lu."
+  },
+  "confirm": {
+    "title_one": "Relancer {{count}} élément ?",
+    "title_other": "Relancer {{count}} éléments ?",
+    "subtitle": "Un par un, dans l’ordre affiché.",
+    "kind": {
+      "backup_one": "{{count}} sauvegarde",
+      "backup_other": "{{count}} sauvegardes",
+      "job_one": "{{count}} tâche",
+      "job_other": "{{count}} tâches",
+      "function_one": "{{count}} appel de fonction",
+      "function_other": "{{count}} appels de fonctions",
+      "webhook_one": "{{count}} webhook",
+      "webhook_other": "{{count}} webhooks",
+      "pipeline_one": "{{count}} exécution de pipeline",
+      "pipeline_other": "{{count}} exécutions de pipeline"
+    },
+    "newBackup": "crée une nouvelle sauvegarde maintenant",
+    "runsCommand_one": "{{count}} exécute une commande",
+    "runsCommand_other": "{{count}} exécutent des commandes",
+    "sendsCall_one": "{{count}} envoie un appel",
+    "sendsCall_other": "{{count}} envoient des appels",
+    "pipelineNote": "Relancer un pipeline répète les jobs non réussis. S’il réussit, il peut démarrer d’autres pipelines sur un ancien commit.",
+    "cancel": "Annuler",
+    "run_one": "Démarrer {{count}}",
+    "run_other": "Démarrer {{count}}",
+    "targets": "Peut déployer : {{names}}",
+    "starts": "Peut démarrer : {{names}}",
+    "hidden_one": "Peut déployer {{count}} cible que vous ne voyez pas.",
+    "hidden_other": "Peut déployer {{count}} cibles que vous ne voyez pas.",
+    "picks_one": "{{count}} d’entre eux peut déployer, lancer autre chose ou a des effets inconnus :",
+    "picks_other": "{{count}} d’entre eux peuvent déployer, lancer autre chose ou ont des effets inconnus :"
+  },
+  "leave": {
+    "title": "Quitter et arrêter l’exécution ?",
+    "body": "Aucun autre élément ne sera démarré. Ce qui est déjà envoyé continue.",
+    "stay": "Rester",
+    "leave": "Quitter"
+  },
+  "pickReason": {
+    "deploys": "Peut déployer.",
+    "starts_pipelines": "Peut démarrer d’autres pipelines.",
+    "newer_deployment": "Un déploiement plus récent existe et pourrait être remplacé.",
+    "unknown": "Ses effets ne sont pas entièrement connus."
+  }
+}

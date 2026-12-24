@@ -123,6 +123,9 @@ func (rt *Router) prepareGitPush(r *http.Request, ws *pushStream, name string, r
 }
 
 func (rt *Router) gitPushBlockedReason(ctx context.Context, name string) string {
+	if err := rt.appLockError(ctx, name); err != nil {
+		return err.Error() + ", then push again."
+	}
 	if rt.deploySafety != nil {
 		st, err := deploy.CheckFreeze(ctx, rt.deploySafety, name, time.Now())
 		if err == nil && st.Frozen {

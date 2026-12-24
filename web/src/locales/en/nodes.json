@@ -279,7 +279,7 @@
   },
   "allocation": {
     "title": "Capacity",
-    "description": "What the apps and databases on this node request, against what the node can allocate.",
+    "description": "What the apps, databases and reserved room on this node request, against what the node can allocate.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Memory",
@@ -403,9 +403,11 @@
   "uncordon": {
     "trigger": "Uncordon",
     "title": "Uncordon \"{{name}}\"?",
-    "description": "This node starts accepting new app and database placements again. Nothing is moved back onto it automatically.",
+    "description": "This node starts accepting new app and database placements again. Apps that a drain moved away do not move back by themselves.",
     "confirm": "Uncordon node",
-    "done": "Node \"{{name}}\" uncordoned."
+    "done": "Node \"{{name}}\" uncordoned.",
+    "undoDrain": "Undo drain",
+    "deleting": "The server of this node is being deleted, so it cannot be put back in service."
   },
   "delete": {
     "trigger": "Delete",
@@ -926,19 +928,6 @@
     "invalid": "Use a whole number from 1 to 100, or leave blank for the default.",
     "description_one": "Leave a field blank to follow the platform default. CPU and memory alerts fire after {{count}} evaluation over the limit.",
     "description_other": "Leave a field blank to follow the platform default. CPU and memory alerts fire after {{count}} evaluations in a row over the limit."
-  },
-  "provisionDestroy": {
-    "trigger": "Destroy server",
-    "title": "Destroy server \"{{name}}\"?",
-    "description": "This permanently deletes the cloud server at {{provider}} and removes the node. The provider stops billing once the server is gone. This cannot be undone.",
-    "confirm": "Destroy server",
-    "destroying": "Destroying...",
-    "destroyed": "Server \"{{name}}\" destroyed.",
-    "workloadsTitle": "This node still runs workloads",
-    "workloadsBody": "Drain it first, or destroy it anyway. Apps and databases on it will be lost.",
-    "force": "Destroy anyway, I accept losing the workloads on this node",
-    "statusDestroying": "Destroying",
-    "statusDestroyed": "Destroyed"
   },
   "provisionGuard": {
     "title": "Server limit reached",
@@ -1513,5 +1502,29 @@
       "outdated": "Outdated agent"
     },
     "noMatch": "No loaded server matches this filter."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Creating",
+      "enrolling": "Enrolling",
+      "ready": "Ready",
+      "offline": "Offline",
+      "cordoned": "Cordoned",
+      "draining": "Draining",
+      "drained": "Drained",
+      "deleting": "Deleting",
+      "delete_failed": "Delete failed",
+      "failed": "Failed",
+      "deleted": "Deleted"
+    },
+    "since": "Since {{when}}",
+    "providerAnswer": "Last answer: {{answer}}",
+    "failedReason": "Reason: {{reason}}",
+    "tryAgain": "Try again",
+    "deletingTitle": "The cloud server is being deleted",
+    "failedTitle": "The cloud server could not be deleted and may still be billed",
+    "cardTitle": "Cloud servers in progress ({{count}})",
+    "cardDescription": "Servers that are being created or deleted. A deleted server stays here until the provider says it is gone.",
+    "loadError": "Could not load cloud servers: {{message}}"
   }
 }

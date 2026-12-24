@@ -314,7 +314,7 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 	value := fs.String("value", "", "the new value (default: a generated one). Prefer --value-file, which keeps it out of shell history")
 	valueFile := fs.String("value-file", "", `file holding the new value, or "-" for stdin`)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish. Another value is refused until then.\nProtected apps keep running on the old value until they are unprotected.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
@@ -344,10 +344,18 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 		*value = v
 	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
-	if err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value); err != nil {
+	res, err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value)
+	if err != nil {
 		return reportError(stdout, stderr, *jsonOutP, fmt.Errorf("rotate shared var %q for %s %q: %w", key, *scopeP, *idP, err))
 	}
-	_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
+	if res.RestartsOnly {
+		_, _ = fmt.Fprintf(stdout, "finished the restarts of the last rotation of %q for %s %q, no new value was written\n", key, *scopeP, *idP)
+	} else {
+		_, _ = fmt.Fprintf(stdout, "secret shared var %q rotated for %s %q\n", key, *scopeP, *idP)
+	}
+	if res.Note != "" {
+		_, _ = fmt.Fprintf(stdout, "%s\n", sanitizeServerText(res.Note))
+	}
 	return exitOK
 }
 

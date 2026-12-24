@@ -276,10 +276,11 @@ func (c *Client) UploadAssetDirect(ctx context.Context, id, key, contentType str
 	if size == 0 {
 		body = http.NoBody
 	}
-	u := c.baseURL + assetsPath(id, "objects") + "?key=" + url.QueryEscape(key)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, u, body) //nolint:gosec // baseURL is the operator-supplied API target
+	path := assetsPath(id, "objects") + "?key=" + url.QueryEscape(key)
+	u := c.baseURL + path
+	req, err := c.newRequest(ctx, http.MethodPut, path, body)
 	if err != nil {
-		return zero, nil, fmt.Errorf("build request: %w", err)
+		return zero, nil, err
 	}
 	req.ContentLength = size
 	req.Header.Set(headerContentType, contentType)
@@ -331,6 +332,14 @@ func (c *Client) PutPresigned(ctx context.Context, up AssetUpload, size int64, b
 	}
 	if size == 0 {
 		body = http.NoBody
+	}
+	// The signed query is a credential, so a dry run shows the path only.
+	var signedPath string
+	if u, perr := url.Parse(up.URL); perr == nil {
+		signedPath = u.EscapedPath()
+	}
+	if err := RefuseDryRun(c.dryRun, method, signedPath); err != nil {
+		return err
 	}
 	req, err := http.NewRequestWithContext(ctx, method, up.URL, body)
 	if err != nil {

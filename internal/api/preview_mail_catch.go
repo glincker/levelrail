@@ -381,15 +381,15 @@ func (rt *Router) previewMailProblem(name, what string, err error) []string {
 }
 
 func (rt *Router) dropPreviewMailDomain(ctx context.Context, name, domain string) []string {
-	rt.removeManagedDNS(ctx, nil, name, domain)
-	return rt.removePreviewGates(ctx, []string{domain})
+	left := rt.removePreviewDNS(ctx, store.PreviewEnvironment{PreviewAppID: name, Domain: domain})
+	return append(left, rt.removePreviewGates(ctx, []string{domain})...)
 }
 
 // removePreviewMail deletes the catcher and, with its container, every caught message.
 func (rt *Router) removePreviewMail(ctx context.Context, mail store.DesiredService) error {
 	for _, d := range mail.Domains {
 		if left := rt.dropPreviewMailDomain(ctx, mail.Name, d); len(left) > 0 {
-			return fmt.Errorf("remove the gate of %q", d)
+			return fmt.Errorf("release the host %q", d)
 		}
 	}
 	if err := rt.apps.DeleteDesiredService(ctx, mail.Name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {

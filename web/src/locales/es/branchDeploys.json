@@ -49,6 +49,7 @@
     "pending": "Eliminando",
     "success": "Despliegue de rama eliminado.",
     "error": "No se pudo eliminar el despliegue de la rama.",
-    "consequenceDatabase": "Se eliminan su propia base de datos y todos sus datos."
+    "consequenceDatabase": "Se eliminan su propia base de datos y todos sus datos.",
+    "databasesUnknown": "No se pudieron leer sus bases de datos. Las bases de datos creadas para esta rama también se eliminan."
   }
 }

@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	neturl "net/url"
 	"os/signal"
 	"runtime"
 	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/bench"
 )
 
@@ -86,6 +88,16 @@ func runBench(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	}
 	if *drain != "" && *drainTarget == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--drain-node needs --drain-target"))
+	}
+
+	if *kill != "" {
+		var killPath string
+		if u, perr := neturl.Parse(*kill); perr == nil {
+			killPath = u.EscapedPath()
+		}
+		if err := apiclient.RefuseDryRun(dryRunRequested, http.MethodPost, killPath); err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

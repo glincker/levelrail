@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -12,6 +13,12 @@ import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { CloneRestoreRecord } from '../types/cloneRestore'
 
+const DatabaseSwitchDialog = lazy(() =>
+  import('./databases/DatabaseSwitchDialog').then((m) => ({
+    default: m.DatabaseSwitchDialog,
+  })),
+)
+
 // Rendered only once a clone-restore has been triggered. The new database row
 // exists as soon as the attempt starts, so its link is never dead.
 export function CloneRestoreHistoryTable({
@@ -20,6 +27,8 @@ export function CloneRestoreHistoryTable({
   databaseName: string
 }) {
   const { t } = useTranslation('backups')
+  const { t: tDb } = useTranslation(['databases', 'databaseSwitch'])
+  const [target, setTarget] = useState<string>()
   const { data, isLoading, error } = useCloneRestores(databaseName)
   const history = data ?? []
   const { data: backups } = useBackupHistory(databaseName)
@@ -73,28 +82,61 @@ export function CloneRestoreHistoryTable({
           </span>
         ),
       },
+      {
+        id: 'move',
+        header: tDb('databaseSwitch:column'),
+        cell: (r) =>
+          r.status === 'succeeded' ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setTarget(r.new_database_name)
+              }}
+            >
+              {tDb('databaseSwitch:open')}
+            </Button>
+          ) : null,
+      },
     ],
-    [backups],
+    [backups, tDb],
   )
 
-  if (isLoading || history.length === 0) {
-    return null
-  }
-  if (error) {
-    return <p className="text-sm text-destructive">{error.message}</p>
+  let content: ReactNode = null
+  if (!isLoading && history.length > 0) {
+    content = error ? (
+      <p className="text-sm text-destructive">{error.message}</p>
+    ) : (
+      <div className="flex flex-col gap-2">
+        <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
+          Restored as new database
+        </h3>
+        <ResponsiveTable
+          rows={history}
+          columns={columns}
+          getRowId={(r) => r.id}
+          ariaLabel={t('tables.cloneDatabases')}
+        />
+      </div>
+    )
   }
 
+  // The dialog stays mounted whatever a refetch returns: it may be moving apps.
   return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-        Restored as new database
-      </h3>
-      <ResponsiveTable
-        rows={history}
-        columns={columns}
-        getRowId={(r) => r.id}
-        ariaLabel={t('tables.cloneDatabases')}
-      />
-    </div>
+    <>
+      {content}
+      {target ? (
+        <Suspense fallback={null}>
+          <DatabaseSwitchDialog
+            from={databaseName}
+            to={target}
+            onClose={() => {
+              setTarget(undefined)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
   )
 }

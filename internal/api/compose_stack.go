@@ -99,6 +99,9 @@ type composeServiceStatus struct {
 	Reason           string   `json:"reason,omitempty"`
 	Message          string   `json:"message,omitempty"`
 	Since            string   `json:"since,omitempty"`
+	// Protected members refuse a deploy or rollback that would change or remove them.
+	Protected       bool   `json:"protected,omitempty"`
+	ProtectedReason string `json:"protected_reason,omitempty"`
 }
 
 type composeStackResource struct {
@@ -207,6 +210,7 @@ func (rt *Router) loadComposeStack(w http.ResponseWriter, r *http.Request, appID
 	for _, s := range services {
 		out.Services = append(out.Services, composeServiceView(appID, s, conds[applicationControllerName(s.Name)]))
 	}
+	rt.fillComposeLocks(r.Context(), out.Services)
 	sort.Slice(out.Services, func(i, j int) bool { return out.Services[i].Key < out.Services[j].Key })
 	out.Phase = composeStackPhase(out.Services)
 	if revs := rt.composeRevisionStore(); revs != nil {
@@ -332,6 +336,15 @@ func (rt *Router) handleRedeployCompose(w http.ResponseWriter, r *http.Request) 
 	for _, s := range services {
 		if req.Service == "" || s.Name == appID+"-"+req.Service {
 			targets = append(targets, s)
+		}
+	}
+	// Every member is checked before the first restart, so a refusal never leaves the stack half redeployed.
+	if rt.refuseLockedRecreate(w, r, appID, targets) {
+		return
+	}
+	for _, s := range targets {
+		if rt.refuseRestartNow(w, r, s) {
+			return
 		}
 	}
 	contractDone, cok := rt.envContractDeployGuardAll(w, r, targets)

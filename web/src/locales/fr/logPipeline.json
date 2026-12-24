@@ -38,5 +38,48 @@
     "clearedToast": "Pipeline de logs effacé",
     "failed": "Impossible de mettre à jour le pipeline de logs"
   },
-  "loadError": "Impossible de charger le pipeline de logs : {{message}}"
+  "loadError": "Impossible de charger le pipeline de logs : {{message}}",
+  "drop": {
+    "action": "Ne plus stocker ceci",
+    "title": "Ne plus stocker cette ligne",
+    "subtitle": "Une règle de suppression écarte les lignes correspondantes avant leur stockage.",
+    "lost": "Les lignes écartées ne sont pas stockées et ne peuvent pas être récupérées. Seules les nouvelles lignes sont concernées, sous environ 15 secondes. Les anciennes restent jusqu'à leur purge.",
+    "seenBy": "Les lignes correspondantes disparaissent aussi de la vue en direct, des drains de logs, de la recherche, de la liste d'erreurs, de l'archive et des alertes de logs. La sortie du conteneur les conserve.",
+    "alertsUnknown": "Impossible de vérifier les alertes de logs. Toute alerte visant ces lignes ne les verra plus.",
+    "alerts": "Alertes de logs actives sur cette application : {{total}}. Elles ne verront plus les lignes correspondantes.",
+    "pattern": "Motif (regex)",
+    "patternHint": "Expression régulière Go. Elle peut correspondre n'importe où dans une ligne. Les identifiants, heures et nombres sont assouplis.",
+    "problem": {
+      "empty": "Saisissez un motif.",
+      "tooBroad": "Le motif contient trop peu de texte fixe et écarterait d'autres lignes.",
+      "tooLong": "Le motif dépasse 1024 octets.",
+      "matchesAll": "Ce motif correspond à tout. Précisez-le."
+    },
+    "matched": "Lignes chargées qui seraient écartées : {{matched}} sur {{total}}",
+    "loadedOnly": "Seules les lignes chargées sont comptées, pas tout ce qui est stocké.",
+    "noMatch": "Aucune ligne de ce groupe ne correspond, il n'y a donc rien à enregistrer. Ajustez le motif.",
+    "outsideGroup": "Lignes hors de ce groupe qui seraient aussi écartées : {{total}}",
+    "loud": "Lignes d'avertissement ou d'erreur qui seraient écartées : {{total}}",
+    "going": "Seraient écartées",
+    "staying": "Resteraient",
+    "noLines": "Aucune ligne stockée sur cette période pour vérifier.",
+    "loadError": "Chargement impossible : {{message}}",
+    "retry": "Réessayer",
+    "exists": "Cette règle de suppression exacte existe déjà sur l'application.",
+    "close": "Fermer",
+    "checkAgain": "Vérifier à nouveau",
+    "save": "Ajouter la règle",
+    "remove": "Retirer la règle",
+    "status": {
+      "saved": "Règle de suppression enregistrée.",
+      "removed": "Règle de suppression retirée.",
+      "changed": "Les règles ont changé entre-temps. Rien n'a été enregistré. Vérifiez l'aperçu et enregistrez à nouveau.",
+      "full": "Le pipeline contient déjà {{max}} règles. Retirez-en une d'abord.",
+      "notSaved": "La modification n'a pas été appliquée. Vous pouvez réessayer.",
+      "refused": "Refusé : {{message}}",
+      "unclear": "Impossible de savoir si la modification a été appliquée. Vérifiez avant de réessayer.",
+      "readFailed": "Impossible de lire les règles actuelles, rien n'a été modifié : {{message}}"
+    },
+    "nothingToCompare": "Il n'y avait aucune autre ligne sur cette période pour comparer."
+  }
 }

@@ -390,6 +390,9 @@ func cloneForBuild(ctx context.Context, url string, auth transport.AuthMethod, r
 }
 
 func (a *pipelineActions) protectedCheck(ctx context.Context, svc *store.DesiredService) error {
+	if why := deploy.AppLockReason(ctx, a.db, svc.Name); why != "" {
+		return fmt.Errorf("cannot deploy to %q: %s", svc.Name, why)
+	}
 	if svc.EnvironmentID == "" {
 		return nil
 	}

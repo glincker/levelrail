@@ -135,7 +135,12 @@
     "buildQueuePausedTitle": "构建队列已暂停",
     "buildQueueDrainingTitle": "构建队列正在排空",
     "taskFailingTitle": "{{name}} 的定时任务持续失败",
-    "taskFailingDetail_other": "任务 {{task}} 已连续失败 {{count}} 次。"
+    "taskFailingDetail_other": "任务 {{task}} 已连续失败 {{count}} 次。",
+    "sqlPausedTitle": "{{database}} 上的定时 SQL 已自动暂停",
+    "sqlPausedUnsure": "“{{name}}”上次运行的结果不明，更改可能已经生效。请先检查数据，再恢复。",
+    "sqlPausedAccess": "“{{name}}”已停止，因为其创建者不能再在此数据库上运行它。",
+    "sqlFailingTitle": "{{database}} 上的定时 SQL 持续失败",
+    "sqlFailingDetail_other": "“{{name}}”已连续失败 {{count}} 次。"
   },
   "channel": {
     "notifyDeviceLogin": "CLI 登录等待时通知",

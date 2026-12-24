@@ -247,6 +247,260 @@ func TestListFinishesStuckDestroyUnlessNodeIsLive(t *testing.T) {
 	}
 }
 
+func TestDestroyNeedsTheProvidersConfirmation(t *testing.T) {
+	ctx := context.Background()
+	const path = "/api/v1/node-provisions/npv_c"
+	notFound := &provision.ProviderError{Status: http.StatusNotFound}
+	rotated := func(_ *testing.T, rt *Router, _ *store.DB) {
+		rt.nodeProviderSecrets.(*datedSecrets).updatedAt = time.Now()
+	}
+	online := func(t *testing.T, _ *Router, db *store.DB) {
+		t.Helper()
+		seenNode(t, db, "c")
+	}
+	const ready, destroying, destroyed = store.NodeProvisionStatusReady, store.NodeProvisionStatusDestroying, store.NodeProvisionStatusDestroyed
+	tests := []struct {
+		name    string
+		fake    *fakeNodeProvisioner
+		status  string
+		age     time.Duration
+		setup   func(*testing.T, *Router, *store.DB)
+		query   string
+		code    int
+		want    string
+		body    string
+		deletes int
+	}{
+		{name: "same address", fake: &fakeNodeProvisioner{getIPAddr: "203.0.113.7"}, code: 200, want: destroyed, deletes: 1},
+		{name: "provider error", fake: &fakeNodeProvisioner{getErr: &provision.ProviderError{Status: 500, Body: "secret detail"}}, query: "?force=true", code: 502, want: ready, body: "did not confirm server srv-c"},
+		{name: "timeout", fake: &fakeNodeProvisioner{getErr: context.DeadlineExceeded}, code: 502, want: ready, body: "did not confirm server srv-c"},
+		{name: "another address", fake: &fakeNodeProvisioner{getIPAddr: "198.51.100.9"}, query: "?force=true", code: 424, want: ready, body: "may be another server"},
+		{name: "no address", fake: &fakeNodeProvisioner{}, code: 424, want: ready, body: "may be another server"},
+		{name: "not found", fake: &fakeNodeProvisioner{getErr: notFound}, code: 200, want: destroyed},
+		{name: "not found by a plugin", fake: &fakeNodeProvisioner{getErr: provision.ErrInstanceNotFound}, code: 200, want: destroyed},
+		{name: "not found with a changed credential", fake: &fakeNodeProvisioner{getErr: notFound}, setup: rotated, code: 424, want: ready, body: "console of the original account"},
+		{name: "not found with a changed credential, checked by hand", fake: &fakeNodeProvisioner{getErr: notFound}, setup: rotated, query: "?force=true", code: 200, want: destroyed},
+		{name: "not found while the node reports in", fake: &fakeNodeProvisioner{getErr: notFound}, setup: online, query: "?force=true", code: 424, want: ready, body: "is online"},
+		{name: "not found right after the create", fake: &fakeNodeProvisioner{getErr: notFound}, age: time.Second, code: 424, want: ready, body: "may still finish"},
+		{name: "slow delete", fake: &fakeNodeProvisioner{getIPAddr: "203.0.113.7", slowDelete: true}, code: 202, want: destroying, body: "still lists the server", deletes: 1},
+		{name: "slow plugin delete", fake: &fakeNodeProvisioner{getIPAddr: "203.0.113.7", deleteErr: plugin.ErrDeleteNotConfirmed}, code: 202, want: destroying, deletes: 1},
+		{name: "asked again while the address is released", fake: &fakeNodeProvisioner{}, status: destroying, code: 202, want: destroying},
+		{name: "asked again once it is gone", fake: &fakeNodeProvisioner{getErr: notFound}, status: destroying, setup: online, code: 200, want: destroyed},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(nodeProvisionDestroyWaitEnv, "1ms")
+			t.Setenv(nodeProvisionDestroyPollEnv, "1ms")
+			rt, db, cookie := tagFixture(t, tc.fake)
+			row := store.NodeProvision{ID: "npv_c", Name: "c", Status: ready, ProviderServerID: "srv-c", IPAddress: "203.0.113.7", CreatedAt: time.Now().Add(-time.Hour)}
+			if tc.status != "" {
+				row.Status = tc.status
+			}
+			if tc.age != 0 {
+				row.CreatedAt = time.Now().Add(-tc.age)
+			}
+			saveProv(t, db, row)
+			if tc.setup != nil {
+				tc.setup(t, rt, db)
+			}
+			rec := provReq(rt, cookie, t, http.MethodDelete, path+tc.query, "")
+			if rec.Code != tc.code || !strings.Contains(rec.Body.String(), tc.body) || strings.Contains(rec.Body.String(), "secret detail") {
+				t.Fatalf("destroy = %d %s, want %d with %q", rec.Code, rec.Body.String(), tc.code, tc.body)
+			}
+			got, err := db.GetNodeProvision(ctx, "npv_c")
+			if err != nil || got.Status != tc.want || spendHeld(got) != (tc.want != destroyed) {
+				t.Fatalf("row = %+v, %v, want %s", got, err, tc.want)
+			}
+			if len(tc.fake.deletedIDs) != tc.deletes {
+				t.Fatalf("deleted %v, want %d deletes", tc.fake.deletedIDs, tc.deletes)
+			}
+		})
+	}
+}
+
+// slowDestroy leaves a row destroying after an accepted delete that the provider has not finished.
+func slowDestroy(t *testing.T, query string, setup func(*Router, *store.DB)) (*Router, *store.DB, *http.Cookie, *fakeNodeProvisioner) {
+	t.Helper()
+	t.Setenv(nodeProvisionDestroyWaitEnv, "1ms")
+	t.Setenv(nodeProvisionDestroyPollEnv, "1ms")
+	fake := &fakeNodeProvisioner{getIPAddr: "203.0.113.7", slowDelete: true}
+	rt, db, cookie := tagFixture(t, fake)
+	saveProv(t, db, store.NodeProvision{ID: "npv_w", Name: "w", NodeID: "node-w", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-w", IPAddress: "203.0.113.7", CreatedAt: time.Now().Add(-time.Hour)})
+	if err := db.SaveNode(context.Background(), store.Node{ID: "node-w", Name: "w", Status: store.NodeStatusOffline, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	setup(rt, db)
+	if rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w"+query, ""); rec.Code != http.StatusAccepted {
+		t.Fatalf("first destroy = %d %s, want 202", rec.Code, rec.Body.String())
+	}
+	return rt, db, cookie, fake
+}
+
+// finishDestroy ends a slow destroy by a plain repeat or by the sweep on list.
+var finishDestroy = map[string]func(*testing.T, *Router, *http.Cookie){
+	"plain repeat": func(t *testing.T, rt *Router, cookie *http.Cookie) {
+		t.Helper()
+		provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w", "")
+	},
+	"sweep": func(t *testing.T, rt *Router, cookie *http.Cookie) {
+		t.Helper()
+		t.Setenv(nodeProvisionCreateTimeoutEnv, "1ns")
+		provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-provisions", "")
+	},
+}
+
+func TestForcedSlowDestroyFinishesWithoutForce(t *testing.T) {
+	ctx := context.Background()
+	for name, finish := range finishDestroy {
+		t.Run(name, func(t *testing.T) {
+			rt, db, cookie, fake := slowDestroy(t, "?force=true", func(_ *Router, db *store.DB) {
+				if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "svc", Image: "img:1", Port: 3000}); err != nil {
+					t.Fatal(err)
+				}
+				if err := db.UpdateServiceNode(ctx, "svc", "node-w"); err != nil {
+					t.Fatal(err)
+				}
+			})
+			// While the server is still there, its workloads keep protecting it from a delete without force.
+			rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w", "")
+			if rec.Code != http.StatusConflict || len(fake.deletedIDs) != 1 {
+				t.Fatalf("repeat on a listed server = %d %s, deleted %v", rec.Code, rec.Body.String(), fake.deletedIDs)
+			}
+			fake.slowDelete = false
+			finish(t, rt, cookie)
+			if got := getProv(t, db, "npv_w"); got.Status != store.NodeProvisionStatusDestroyed || len(fake.deletedIDs) != 1 {
+				t.Fatalf("row = %+v, deleted %v, want it destroyed by the first delete", got, fake.deletedIDs)
+			}
+		})
+	}
+}
+
+func TestAcceptedDeleteOutlivesAnEarlierCredentialChange(t *testing.T) {
+	for name, finish := range finishDestroy {
+		for _, tc := range []struct {
+			name         string
+			rotatedAgain bool
+			want         string
+		}{
+			{name: "changed before the delete", want: store.NodeProvisionStatusDestroyed},
+			{name: "changed after the delete too", rotatedAgain: true, want: store.NodeProvisionStatusDestroying},
+		} {
+			t.Run(name+", "+tc.name, func(t *testing.T) {
+				rt, db, cookie, fake := slowDestroy(t, "", func(rt *Router, _ *store.DB) {
+					rt.nodeProviderSecrets.(*datedSecrets).updatedAt = time.Now().Add(-time.Minute)
+				})
+				if tc.rotatedAgain {
+					rt.nodeProviderSecrets.(*datedSecrets).updatedAt = time.Now()
+				}
+				fake.slowDelete = false
+				finish(t, rt, cookie)
+				if got := getProv(t, db, "npv_w"); got.Status != tc.want {
+					t.Fatalf("row = %+v, want %s", got, tc.want)
+				}
+			})
+		}
+	}
+}
+
+func TestDestroyWithoutARecordedAddress(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name, provider, agentIP, reported string
+		unlinked                          bool
+		code, deletes                     int
+	}{
+		{name: "reused gcp name", provider: "gcp", agentIP: "203.0.113.7", reported: "198.51.100.9", code: http.StatusFailedDependency},
+		{name: "gcp agent never connected", provider: "gcp", reported: "203.0.113.7", code: http.StatusFailedDependency},
+		{name: "gcp node not linked", provider: "gcp", agentIP: "203.0.113.7", reported: "203.0.113.7", unlinked: true, code: http.StatusFailedDependency},
+		{name: "gcp reports no address", provider: "gcp", agentIP: "203.0.113.7", code: http.StatusFailedDependency},
+		{name: "azure agent never connected", provider: "azure", reported: "203.0.113.7", code: http.StatusFailedDependency},
+		{name: "gcp agent on the reported address", provider: "gcp", agentIP: "203.0.113.7", reported: "203.0.113.7", code: http.StatusOK, deletes: 1},
+		{name: "unique id", provider: "hetzner", reported: "203.0.113.7", code: http.StatusOK, deletes: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeNodeProvisioner{getIPAddr: tc.reported}
+			rt, db, cookie := guardFixture(t, fake)
+			if err := rt.nodeProviderSecrets.SetValue(ctx, store.NodeProviderSecretsKey(tc.provider), store.NodeProviderTokenEnvKey, "tok"); err != nil {
+				t.Fatal(err)
+			}
+			row := store.NodeProvision{ID: "npv_a", Provider: tc.provider, Name: "a", NodeID: "node-a", Status: store.NodeProvisionStatusReady, ProviderServerID: "zone-1/a", CreatedAt: time.Now().Add(-time.Hour)}
+			if tc.unlinked {
+				row.NodeID = ""
+			}
+			saveProv(t, db, row)
+			seenNode(t, db, "a")
+			if tc.agentIP != "" {
+				ev := store.NodeSecurityEvent{NodeID: "node-a", Kind: store.SecurityKindConnect, Outcome: store.SecurityOutcomeAccepted, SourceIP: tc.agentIP}
+				if err := db.AddNodeSecurityEvent(ctx, ev, store.SecurityEventPolicy{PerNodeCap: 100}, time.Now()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_a?force=true", "")
+			if rec.Code != tc.code || len(fake.deletedIDs) != tc.deletes {
+				t.Fatalf("destroy = %d %s, deleted %v, want %d and %d deletes", rec.Code, rec.Body.String(), fake.deletedIDs, tc.code, tc.deletes)
+			}
+			if tc.deletes == 0 && getProv(t, db, "npv_a").Status != row.Status {
+				t.Fatal("a refused destroy must keep the status")
+			}
+		})
+	}
+}
+
+func TestDestroyClosesTheNodeForNewApps(t *testing.T) {
+	ctx := context.Background()
+	open := func(t *testing.T, db *store.DB) bool {
+		t.Helper()
+		n, err := db.GetNode(ctx, "node-w")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n.Schedulable
+	}
+	t.Run("while the server is being removed", func(t *testing.T) {
+		_, db, _, _ := slowDestroy(t, "", func(*Router, *store.DB) {})
+		if open(t, db) {
+			t.Fatal("a node whose server is being removed still takes new apps")
+		}
+	})
+	t.Run("not when refused before the delete", func(t *testing.T) {
+		fake := &fakeNodeProvisioner{getIPAddr: "203.0.113.7"}
+		rt, db, _ := tagFixture(t, fake)
+		row := store.NodeProvision{ID: "npv_w", Name: "w", NodeID: "node-w", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-w", IPAddress: "203.0.113.7"}
+		saveProv(t, db, row)
+		seenNode(t, db, "w")
+		// Another request settled the row after this one read it.
+		if err := db.UpdateNodeProvisionStatus(ctx, "npv_w", store.NodeProvisionStatusDestroyed, "", row.IPAddress, row.NodeID, "", time.Now()); err != nil {
+			t.Fatal(err)
+		}
+		_, fail := rt.destroyProvisionWith(ctx, row, false, &confirmedServer{provisioner: fake, askedAt: time.Now()})
+		if fail == nil || fail.Status != http.StatusConflict || len(fake.deletedIDs) != 0 || !open(t, db) {
+			t.Fatalf("fail = %v, deleted %v, open = %v", fail, fake.deletedIDs, open(t, db))
+		}
+	})
+	t.Run("says so when the provider fails", func(t *testing.T) {
+		fake := &fakeNodeProvisioner{getIPAddr: "203.0.113.7", deleteErr: &provision.ProviderError{Status: http.StatusInternalServerError}}
+		rt, db, cookie := tagFixture(t, fake)
+		saveProv(t, db, store.NodeProvision{ID: "npv_w", Name: "w", NodeID: "node-w", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-w", IPAddress: "203.0.113.7"})
+		seenNode(t, db, "w")
+		rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w", "")
+		if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "nodes uncordon node-w") || open(t, db) {
+			t.Fatalf("destroy = %d %s, open = %v", rec.Code, rec.Body.String(), open(t, db))
+		}
+	})
+}
+
+func TestStuckDestroySweepKeepsAServerItCannotIdentify(t *testing.T) {
+	t.Setenv(nodeProvisionCreateTimeoutEnv, "1ns")
+	fake := &fakeNodeProvisioner{getIPAddr: "198.51.100.9"}
+	rt, db, cookie := guardFixture(t, fake)
+	saveProv(t, db, store.NodeProvision{ID: "npv_o", Name: "o", Status: store.NodeProvisionStatusDestroying, ProviderServerID: "srv-o", IPAddress: "203.0.113.7", CreatedAt: time.Now().Add(-time.Hour)})
+	provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-provisions", "")
+	got := getProv(t, db, "npv_o")
+	if got.Status != store.NodeProvisionStatusDestroying || !strings.Contains(got.FailureReason, "may be another server") || len(fake.deletedIDs) != 0 {
+		t.Fatalf("row = %+v, deleted = %v", got, fake.deletedIDs)
+	}
+}
+
 func TestDestroyShowsPluginPrecondition(t *testing.T) {
 	const left = "disk d-1 is still attached"
 	fake := &fakeNodeProvisioner{deleteErr: &plugin.CloudCallError{Op: "delete", Plugin: "x", Code: codes.FailedPrecondition, Message: left}}

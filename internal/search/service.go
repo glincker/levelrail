@@ -36,7 +36,7 @@ var ErrInvalid = errors.New("search: invalid request")
 var kindWeight = map[Kind]float64{
 	KindApp: 1.3, KindDatabase: 1.2, KindAction: 1.15, KindNode: 1.0, KindDomain: 1.0,
 	KindProject: 0.95, KindEnv: 0.95, KindSetting: 0.9, KindTemplate: 0.85, KindDeployment: 0.8,
-	KindTag: 0.8, KindDoc: 0.75, KindSaved: 1.1,
+	KindTag: 0.8, KindDoc: 0.75, KindSaved: 1.1, KindStaticSite: 1.2, KindScheduledTask: 0.85,
 }
 
 // Service owns the index and answers queries.

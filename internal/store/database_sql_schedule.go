@@ -16,6 +16,9 @@ var (
 	ErrSQLScheduleNotFound = errors.New("store: sql schedule not found")
 	ErrSQLScheduleExists   = errors.New("store: a sql schedule with this name already exists")
 	ErrSQLScheduleLimit    = errors.New("store: database has the most sql schedules it may have")
+	ErrSQLScheduleChanged  = errors.New("store: the sql schedule changed since it was read")
+	ErrSQLRunBusy          = errors.New("store: a run of this sql schedule is still going")
+	ErrSQLRunInDoubt       = errors.New("store: the last change of this sql schedule was not confirmed")
 )
 
 // States of one scheduled SQL run.
@@ -150,10 +153,18 @@ func (db *DB) GetDatabaseSQLSchedule(ctx context.Context, database, id string) (
 // ListDatabaseSQLSchedules returns the schedules of one database by name, or every enabled
 // schedule, longest waiting first, when database is empty.
 func (db *DB) ListDatabaseSQLSchedules(ctx context.Context, database string) ([]DatabaseSQLSchedule, error) {
-	q, args := `SELECT `+sqlScheduleCols+` FROM database_sql_schedules WHERE enabled = 1 ORDER BY last_due, id`, []any{}
 	if database != "" {
-		q, args = `SELECT `+sqlScheduleCols+` FROM database_sql_schedules WHERE database_name = ? ORDER BY name, id`, []any{database}
+		return db.querySQLSchedules(ctx, `SELECT `+sqlScheduleCols+` FROM database_sql_schedules WHERE database_name = ? ORDER BY name, id`, database)
 	}
+	return db.querySQLSchedules(ctx, `SELECT `+sqlScheduleCols+` FROM database_sql_schedules WHERE enabled = 1 ORDER BY last_due, id`)
+}
+
+// ListAllDatabaseSQLSchedules returns every schedule of every database, paused ones included.
+func (db *DB) ListAllDatabaseSQLSchedules(ctx context.Context) ([]DatabaseSQLSchedule, error) {
+	return db.querySQLSchedules(ctx, `SELECT `+sqlScheduleCols+` FROM database_sql_schedules ORDER BY database_name, name, id`)
+}
+
+func (db *DB) querySQLSchedules(ctx context.Context, q string, args ...any) ([]DatabaseSQLSchedule, error) {
 	rows, err := db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: list sql schedules: %w", err)
@@ -186,6 +197,26 @@ func (db *DB) ResumeDatabaseSQLSchedule(ctx context.Context, database, id string
 		UPDATE database_sql_schedules SET last_due = CASE WHEN enabled = 1 THEN last_due ELSE MAX(last_due, ?) END,
 			enabled = 1, paused_reason = '', updated_at = ? WHERE id = ? AND database_name = ?
 	`, now.Unix(), now.UTC().Format(time.RFC3339Nano), id, database)
+}
+
+// UpdateDatabaseSQLSchedule saves the name, cron and timezone of s and nothing else. A new time counts from now, so
+// an occurrence that has already passed under it does not run. s.UpdatedAt must be what was read, or another change is
+// kept and ErrSQLScheduleChanged comes back.
+func (db *DB) UpdateDatabaseSQLSchedule(ctx context.Context, s DatabaseSQLSchedule, now time.Time) error {
+	err := db.updateSQLSchedule(ctx, s.ID, `
+		UPDATE database_sql_schedules SET last_due = CASE WHEN cron = ? AND timezone = ? THEN last_due ELSE MAX(last_due, ?) END,
+			name = ?, cron = ?, timezone = ?, updated_at = ? WHERE id = ? AND database_name = ? AND updated_at = ?
+	`, s.Cron, s.Timezone, now.Unix(), s.Name, s.Cron, s.Timezone, now.UTC().Format(time.RFC3339Nano), s.ID, s.DatabaseName, s.UpdatedAt.UTC().Format(time.RFC3339Nano))
+	if isUniqueViolation(err) {
+		return ErrSQLScheduleExists
+	}
+	if errors.Is(err, ErrSQLScheduleNotFound) {
+		if _, getErr := db.GetDatabaseSQLSchedule(ctx, s.DatabaseName, s.ID); getErr != nil {
+			return getErr
+		}
+		return ErrSQLScheduleChanged
+	}
+	return err
 }
 
 // DeleteDatabaseSQLSchedule removes a schedule and its runs.
@@ -232,22 +263,110 @@ func (db *DB) ClaimDatabaseSQLRun(ctx context.Context, run DatabaseSQLRun, keep 
 			run.Status, run.Reason = SQLRunSkipped, sqlRunReasonOverlap
 		}
 	}
-	finished := ""
 	if run.Status != SQLRunRunning {
 		run.FinishedAt = run.StartedAt
-		finished = run.FinishedAt.UTC().Format(time.RFC3339Nano)
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO database_sql_runs (id, schedule_id, due_at, status, reason, started_at, finished_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		run.ID, run.ScheduleID, run.DueAt.Unix(), run.Status, run.Reason, run.StartedAt.UTC().Format(time.RFC3339Nano), finished); err != nil {
-		return DatabaseSQLRun{}, false, fmt.Errorf("store: insert sql run of %q: %w", run.ScheduleID, err)
-	}
-	if err := trimSQLRuns(ctx, tx, run.ScheduleID, keep); err != nil {
+	if err := insertSQLRun(ctx, tx, run, keep); err != nil {
 		return DatabaseSQLRun{}, false, err
 	}
 	if err := tx.Commit(); err != nil {
 		return DatabaseSQLRun{}, false, fmt.Errorf("store: claim sql run of %q: commit: %w", run.ScheduleID, err)
 	}
 	return run, true, nil
+}
+
+func insertSQLRun(ctx context.Context, tx *sql.Tx, run DatabaseSQLRun, keep int) error {
+	finished := ""
+	if !run.FinishedAt.IsZero() {
+		finished = run.FinishedAt.UTC().Format(time.RFC3339Nano)
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO database_sql_runs (id, schedule_id, due_at, status, reason, started_at, finished_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		run.ID, run.ScheduleID, run.DueAt.Unix(), run.Status, run.Reason, run.StartedAt.UTC().Format(time.RFC3339Nano), finished); err != nil {
+		return fmt.Errorf("store: insert sql run of %q: %w", run.ScheduleID, err)
+	}
+	return trimSQLRuns(ctx, tx, run.ScheduleID, keep)
+}
+
+// lastSQLRunStatus selects how the newest run of schedule s that reached the database ended. It binds running, skipped
+// and missed.
+const lastSQLRunStatus = `COALESCE((SELECT status FROM database_sql_runs WHERE schedule_id = s.id AND status NOT IN (?, ?, ?) ORDER BY started_at DESC LIMIT 1), '')`
+
+// DatabaseSQLChangeInDoubt reports whether a schedule that changes data ended its last real run without a clear result.
+func (db *DB) DatabaseSQLChangeInDoubt(ctx context.Context, scheduleID string) (bool, error) {
+	var writes bool
+	var last string
+	err := db.QueryRowContext(ctx, `SELECT writes, `+lastSQLRunStatus+` FROM database_sql_schedules s WHERE id = ?`,
+		SQLRunRunning, SQLRunSkipped, SQLRunMissed, scheduleID).Scan(&writes, &last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: last sql run of %q: %w", scheduleID, err)
+	}
+	return writes && (last == SQLRunUnknown || last == SQLRunInterrupted), nil
+}
+
+// ClaimManualDatabaseSQLRun takes a run a person asked for now. It leaves last_due alone, so the planned runs do not
+// move, and works on a paused schedule unless its last change is in doubt: that one needs a look at the data and a resume.
+func (db *DB) ClaimManualDatabaseSQLRun(ctx context.Context, scheduleID string, now time.Time, keep int) (DatabaseSQLRun, error) {
+	id, err := newQueryID("sr_")
+	if err != nil {
+		return DatabaseSQLRun{}, err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return DatabaseSQLRun{}, fmt.Errorf("store: claim manual sql run: begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	// The no-op write takes the write lock first, so two requests cannot both find the schedule idle.
+	res, err := tx.ExecContext(ctx, `UPDATE database_sql_schedules SET id = id WHERE id = ?`, scheduleID)
+	if err != nil {
+		return DatabaseSQLRun{}, fmt.Errorf("store: claim manual sql run of %q: %w", scheduleID, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return DatabaseSQLRun{}, ErrSQLScheduleNotFound
+	}
+	var writes, enabled bool
+	var paused, last string
+	var busy int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT writes, enabled, paused_reason,
+			(SELECT COUNT(*) FROM database_sql_runs WHERE schedule_id = s.id AND status = ?),
+			`+lastSQLRunStatus+`
+		FROM database_sql_schedules s WHERE id = ?
+	`, SQLRunRunning, SQLRunRunning, SQLRunSkipped, SQLRunMissed, scheduleID).Scan(&writes, &enabled, &paused, &busy, &last); err != nil {
+		return DatabaseSQLRun{}, fmt.Errorf("store: claim manual sql run of %q: check state: %w", scheduleID, err)
+	}
+	if busy > 0 {
+		return DatabaseSQLRun{}, ErrSQLRunBusy
+	}
+	// A schedule paused by hand keeps that reason when its running change ends in doubt, so the run counts as well.
+	if writes && !enabled && (paused == SQLSchedulePausedUnsure || last == SQLRunUnknown || last == SQLRunInterrupted) {
+		return DatabaseSQLRun{}, ErrSQLRunInDoubt
+	}
+	run := DatabaseSQLRun{ID: id, ScheduleID: scheduleID, DueAt: now.UTC().Truncate(time.Second), Status: SQLRunRunning, StartedAt: now.UTC()}
+	if err := insertSQLRun(ctx, tx, run, keep); err != nil {
+		return DatabaseSQLRun{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return DatabaseSQLRun{}, fmt.Errorf("store: claim manual sql run of %q: commit: %w", scheduleID, err)
+	}
+	return run, nil
+}
+
+// CountDatabaseSQLRunFailures returns how many of the newest runs that reached the database failed in a row, looking at
+// most at limit runs. Skipped and missed runs say nothing about the statement, so they are left out.
+func (db *DB) CountDatabaseSQLRunFailures(ctx context.Context, scheduleID string, limit int) (int, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `
+		WITH recent AS (
+			SELECT status, ROW_NUMBER() OVER (ORDER BY due_at DESC, started_at DESC) AS pos FROM database_sql_runs
+			WHERE schedule_id = ? AND status NOT IN (?, ?, ?) ORDER BY pos LIMIT ?)
+		SELECT COALESCE((SELECT MIN(pos) - 1 FROM recent WHERE status = ?), (SELECT COUNT(*) FROM recent))
+	`, scheduleID, SQLRunRunning, SQLRunSkipped, SQLRunMissed, limit, SQLRunSucceeded).Scan(&n); err != nil {
+		return 0, fmt.Errorf("store: count failed sql runs of %q: %w", scheduleID, err)
+	}
+	return n, nil
 }
 
 // FinishDatabaseSQLRun stores the outcome of a running run, pauses a write schedule whose change is in doubt and trims the
@@ -370,7 +489,7 @@ func (db *DB) staleSQLRuns(ctx context.Context, now time.Time, stale string, arg
 func (db *DB) ListDatabaseSQLRuns(ctx context.Context, scheduleID string, limit int) ([]DatabaseSQLRun, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, schedule_id, due_at, status, reason, row_count, truncated, sample, duration_ms, started_at, finished_at
-		FROM database_sql_runs WHERE schedule_id = ? ORDER BY due_at DESC LIMIT ?
+		FROM database_sql_runs WHERE schedule_id = ? ORDER BY due_at DESC, started_at DESC LIMIT ?
 	`, scheduleID, limit)
 	if err != nil {
 		return nil, fmt.Errorf("store: list sql runs of %q: %w", scheduleID, err)

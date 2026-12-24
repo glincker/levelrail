@@ -237,5 +237,11 @@
     "imageAdded": "{{service}}: adds {{to}}",
     "imageRemoved": "{{service}}: removes {{from}}",
     "lines": "Show file changes ({{added}} added, {{removed}} removed)"
+  },
+  "locked": {
+    "badge": "Protected",
+    "notice": "These services are protected. A deploy or rollback that would change or remove one is refused until you unprotect it.",
+    "item": "{{service}}: {{reason}}",
+    "unlock": "Unprotect: {{cliName}} apps unprotect {{service}}"
   }
 }

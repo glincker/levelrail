@@ -239,6 +239,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runSleep(prog, args[1:], stdout, stderr, lookupEnv)
 	case "schedules":
 		return runSchedules(prog, args[1:], stdout, stderr, lookupEnv)
+	case "recover":
+		return runRecover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backups":
 		return runBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pitr":

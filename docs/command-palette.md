@@ -9,6 +9,7 @@ Press `Ctrl+K` (`Cmd+K` on macOS) anywhere in the dashboard, or use the search h
 ## What you can find
 
 - **Suggested** (empty search box): the app you are looking at, apps that are failing, and a few common actions such as creating an app.
+- **Static sites and scheduled tasks**: find a site by name or domain, and a scheduled task by its name. See [unified search](/search) for who sees what.
 - **Recent**: the last five items you picked, kept only in your browser (`localStorage`). If storage is blocked the palette still works, it just forgets.
 - **Actions**: Go to Status, Apps, Alerts or Nodes, Create app, Browse templates, Import, Filter failing apps, Keyboard shortcuts, and Toggle theme (cycles light, dark, system).
 - **App actions**: type at least two characters of an app name to get Restart, Redeploy, Open logs for and Open deploys for that app (up to three matching apps). Restart and Redeploy show the same toasts as the app list menu.

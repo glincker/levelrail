@@ -38,6 +38,10 @@ If the new value is stored but the restart fails, the policy moves to `restart_f
 
 Open an app's **Environment** page and use the **Rotation** section. It lists each secret with its policy, status and next due date, and **Rotate now** asks for confirmation before replacing the value and restarting the app.
 
+### Secrets close to expiry
+
+Security, Rotations lists secrets close to expiry (root only). **Replace** on a row saves a new value and then its new expiry date, or marks it as not expiring. If the value is not confirmed saved, the date is left alone. Restart is a separate step that applies every saved change of the app. Build-time secrets need a redeploy instead.
+
 ## CLI
 
 ```sh
@@ -55,6 +59,10 @@ levelrail-cli apps secrets rotation replace web JWT_SECRET --value-file ./new-se
 
 ## Replace a secret that leaked into the logs
 
+In the dashboard, open the app's **Environment** page and select **Replace** on a finding under **Seen in logs**. Enter the new value: it is stored, the app restarts, and the finding closes only after that restart is healthy. Each step shows its own result. An answer the server did not confirm is shown as unconfirmed. While the window stays open, **Restart and close** or **Check again** finishes the job without entering the value again.
+
+The value is never kept in the browser, so after you close the window or reload the page you must type it again. If the earlier try already stored it, the server answers that the value is the same: confirm that the stored value is the new one, then select **Restart and close**. That run reports that it did not change the value. Closing the window does not stop a step already sent, and **Replace** stays disabled for that finding while the run goes on in the same page. A reload loses track of the run, so check the app's deploys before you start again.
+
 `apps secrets leaks <name>` lists secrets the app printed in its own logs, with the next command for each one in the NEXT column. For one of the app's own secrets, one command does the whole repair:
 
 ```sh
@@ -70,7 +78,12 @@ It shows what will change and asks first (`--yes` skips the question, `--dry-run
 - A value equal to the stored one is refused, because it would not replace anything.
 - Like `rotation replace`, it creates a rotation policy for the secret when none exists.
 
-These are refused before anything changes, with the command to use instead: shared secrets, database and bucket credentials, values from an external secret store or an integration, key shapes that are not stored secrets, locked secrets, secrets also used while building, and apps that are stopped, protected or on Kubernetes.
+These are refused before anything changes, with what to do instead: shared secrets, database and bucket credentials, values from an external secret store or an integration, key shapes that are not stored secrets, old values kept as `<KEY>_PREVIOUS`, locked secrets, secrets also used while building, and apps that are stopped, protected or on Kubernetes.
+
+These are not refused up front, the server decides. The dashboard warns about them first:
+
+- **The app is in a protected environment.** If you may not change apps there, the server refuses and nothing is stored. If you may store but not restart, the value is stored and the finding stays open.
+- **The app is managed by a stack.** A later apply with `--secret` may overwrite the value, unless the stack marks it as [`existing: true`](/stacks). A stack with the `lock` drift policy refuses the change with `409`, and nothing is stored.
 
 ## API
 
@@ -159,6 +172,6 @@ A secret shared variable at a project, organization or environment scope can be 
 lrail shared-env rotate --scope project --id <id> DB_PASS --value-file ./new-secret.txt
 ```
 
-The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. `--value-file -` reads the value from stdin. Without a value the server generates a random one, so always pass one for a key another company issued. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.
+The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. `--value-file -` reads the value from stdin. Without a value the server generates a random one, so always pass one for a key another company issued. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Sending a different value before that answers 409 with the unfinished apps and stores nothing: rotate once without a value first. [Protected apps](/deploy-safety#protecting-an-app) are named in the answer (`held_apps`) and never block a new value. They keep running on the old value and are restarted after you unprotect them, and a second rotation also replaces the previous copy they may still depend on. Apps are matched by their project or environment, and an organization covers the apps of its projects.
 
 Each app that picks up the new value gets its own audit entry (`secret.rotate.consumer`, or `secret.rotate.consumer_failed` for the one that stopped the run). A failed run names the apps updated so far in the server log. Two live settings pace the run: `secrets.rotation_batch_size` (apps per run, 0 for all, the next call or sweep continues with the rest) and `secrets.rotation_pause` (wait between apps, default 5s). This path is covered by unit tests with fakes and is unproven on a real host.

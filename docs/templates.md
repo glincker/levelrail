@@ -86,6 +86,21 @@ The card shows the app address, the generated credentials, and the template's se
 Use `levelrail-cli apps env get <app> <KEY> --reveal` in scripts that need a generated value, and keep it out of shell history and logs.
 </Tip>
 
+### From the terminal
+
+`levelrail-cli templates login <app>` prints the address, health, setup notes and the names of the likely login values of an app installed from a template. It prints no values.
+
+Likely login values, chosen by name. They may have been changed since install. Database root, mail and signing secrets are left out; see all variables with `apps env list <app>`.
+
+```bash
+levelrail-cli templates login my-app
+levelrail-cli templates login my-app --reveal
+```
+
+`--reveal` asks for your password once and shows only those login values, not every secret of the app. It follows the same rules as `apps env get --reveal`: it needs a terminal and the `secrets:reveal` ability, respects the reveal policy and write-only secrets, and every value read is audited. If your account uses two-factor authentication, the server accepts each authenticator code once, so one value is shown per run. Pick another with `--key <NAME>`.
+
+Some apps create the first account in the browser instead; follow the setup notes.
+
 ## Caveats
 
 Each template's Compose body is checked structurally in the test suite (parse, validation, expansion into services, dependency cycles, health check presence). Templates are reference wiring, not production-ready apps: the `web`, `api` and `worker` services run a minimal server built from their base image's own runtime (Node's `http` module, Python's `http.server`) so that nothing needs installing at start. Replace them with your own image.

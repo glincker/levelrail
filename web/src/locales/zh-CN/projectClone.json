@@ -32,6 +32,9 @@
   "moreActions": "更多项目操作",
   "deleteAction": "删除",
   "lifecycle": {
+    "releasedToast": "已保存的更改未经批准即已生效：{{apps}}。",
+    "startSkippedTitle": "部分应用未启动",
+    "startSkippedDescription": "这些应用保持停止状态。",
     "stop": "停止项目",
     "start": "启动项目",
     "stopping": "正在停止...",

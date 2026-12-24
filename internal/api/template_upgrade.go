@@ -79,6 +79,8 @@ type templateUpgradePlanResponse struct {
 	RecheckSeconds int `json:"recheck_seconds"`
 	// AddedCapabilities lists "service:CAP" the upgrade would add; apply must echo them in accept_capabilities.
 	AddedCapabilities []string `json:"added_capabilities,omitempty"`
+	// LockedServices are the protected members; an upgrade that changes one is refused.
+	LockedServices []string `json:"locked_services,omitempty"`
 }
 
 // handleGetTemplateUpgrade handles GET /api/v1/apps/{name}/template-upgrade:
@@ -97,6 +99,12 @@ func (rt *Router) handleGetTemplateUpgrade(w http.ResponseWriter, r *http.Reques
 			resp.AddedCapabilities = addedCaps(held, composeCapAdds(merged))
 		}
 	}
+	locked, err := rt.composeLockedNames(r.Context(), appID)
+	if err != nil {
+		rt.internalError(w, "api: template upgrade: check member protection failed", err, slog.String("app", appID))
+		return
+	}
+	resp.LockedServices = locked
 	writeJSON(w, http.StatusOK, resp)
 }
 

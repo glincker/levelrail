@@ -846,6 +846,12 @@ func (rt *Router) deployAdditionalServices(ctx context.Context, additional map[s
 			failed++
 			continue
 		}
+		// The push was allowed for its own app only; a protected sibling has to be asked itself.
+		if msg, locked := rt.lockedPushRefusal(ctx, svcName); locked {
+			rt.logger.Warn("api: git push webhook: additional service left as is", slog.String("service", svcName), slog.String("reason", strings.TrimSpace(msg)))
+			failed++
+			continue
+		}
 
 		svcSpec := specServiceFromDesired(*svc, spec.Build{Type: buildCfg.BuildType, Path: buildCfg.BuildPath})
 		req := deploy.Request{
@@ -1037,6 +1043,10 @@ func (rt *Router) siblingNamesRefusal(ctx context.Context, owner, ownerEnv strin
 		}
 		if row.EnvironmentID != ownerEnv {
 			return fmt.Sprintf("service %q is in a different environment than %q; move them together before deploying by push", sib, owner)
+		}
+		if err := rt.appLockError(ctx, sib); err != nil {
+			rt.releaseRefusedRebuild(ctx, owner)
+			return fmt.Sprintf("service %q is deployed with %q: %s", sib, owner, err.Error())
 		}
 		if rt.deploySafety != nil {
 			fs, err := deploy.CheckFreeze(ctx, rt.deploySafety, sib, time.Now())

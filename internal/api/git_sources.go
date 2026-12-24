@@ -989,8 +989,16 @@ func (rt *Router) handleRotateGitSourceWebhookSecret(w http.ResponseWriter, r *h
 // handleDeleteGitSource handles DELETE /api/v1/apps/{name}/git-source.
 // The deploy token and webhook secret are erased with the row so a later
 // connect starts clean.
+//
+// With ?remove_webhook=true the webhook this control plane added is removed at the git host too, and
+// the answer is 200 with the outcome in "cleanup". A webhook added by hand always stays.
 func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	var cleanup *appCleanup
+	if r.URL.Query().Get("remove_webhook") == "true" {
+		// Read first: the row and its secrets hold the only record of the hook.
+		cleanup = rt.prepareAppCleanup(r, store.DesiredService{Name: name}, []string{removalWebhook})
+	}
 
 	err := rt.gitSources.DeleteGitSource(r.Context(), name)
 	if errors.Is(err, store.ErrGitSourceNotFound) {
@@ -1004,5 +1012,13 @@ func (rt *Router) handleDeleteGitSource(w http.ResponseWriter, r *http.Request) 
 	rt.eraseGitSourceSecrets(r.Context(), name)
 	rt.revokePagesHookOnDisconnect(r, name)
 
+	if cleanup != nil {
+		results := rt.runAppCleanups(r, cleanup)
+		if results == nil {
+			results = []removalResult{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"status": "disconnected", "cleanup": results})
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -10,9 +10,12 @@ import { useIsRoot } from '@/hooks/useIsRoot'
 import { ApiError } from '@/lib/apiError'
 import type { HubServer } from '@/lib/providerHub'
 import {
+  isWorkloadsRefusal,
   useConfirmNodeProvisionGone,
   useDestroyNodeProvision,
+  useNodeProvisions,
 } from '@/queries/nodeProvision'
+import { CheckDestroyAgain } from '../nodes/DestroyServerAction'
 
 function OptIn({
   id,
@@ -52,17 +55,24 @@ export function HubServerRowActions({ server }: { server: HubServer }) {
   const [checked, setChecked] = useState(false)
   const [force, setForce] = useState(false)
   const [found, setFound] = useState(false)
+  // The hub reports a server being destroyed as active, so ask the provision list.
+  const provisions = useNodeProvisions(isRoot && server.state === 'active')
 
   const unknown = server.state === 'unknown_outcome'
   const failed = server.state === 'failed' && server.countedInBudget
-  if (!isRoot || (!unknown && !failed)) return null
-
   const { provisionId: id, name } = server
+  const destroying =
+    server.state === 'active' &&
+    !!provisions.data?.some((p) => p.id === id && p.status === 'destroying')
+  if (!isRoot || (!unknown && !failed && !destroying)) return null
+
   const needsCheck =
     confirm.error instanceof ApiError &&
     confirm.error.code === 'console_check_required'
-  const needsForce =
-    destroy.error instanceof ApiError && destroy.error.status === 409
+  const needsForce = isWorkloadsRefusal(destroy.error)
+
+  // 424 means the server was not destroyed; a 502 may hide an accepted destroy.
+  const kept = destroy.error instanceof ApiError && destroy.error.status === 424
 
   const close = () => {
     setOpen(null)
@@ -78,6 +88,14 @@ export function HubServerRowActions({ server }: { server: HubServer }) {
         <p role="status" className="mr-auto text-xs text-tone-warning">
           {t('stillExists', { name })}
         </p>
+      ) : null}
+      {destroying ? (
+        <>
+          <p role="status" className="mr-auto text-xs text-tone-warning">
+            {t('stillRemoving', { name })}
+          </p>
+          <CheckDestroyAgain provisionId={id} name={name} />
+        </>
       ) : null}
       {unknown ? (
         <Button
@@ -154,17 +172,24 @@ export function HubServerRowActions({ server }: { server: HubServer }) {
         pendingLabel={t('destroying')}
         pending={destroy.isPending}
         confirmDisabled={needsForce && !force}
-        error={destroy.error?.message}
+        error={
+          kept
+            ? t('kept', { reason: destroy.error?.message })
+            : destroy.error?.message
+        }
         onConfirm={() => {
           destroy.mutate(
             { id, force: needsForce && force },
             {
-              onSuccess: () => {
+              onSuccess: (res) => {
                 close()
                 setFound(false)
+                const gone = res.status === 'destroyed'
                 toast.add({
-                  title: t('destroyed', { name }),
-                  type: 'success',
+                  title: gone
+                    ? t('destroyed', { name })
+                    : t('stillRemoving', { name }),
+                  type: gone ? 'success' : 'warning',
                 })
               },
             },

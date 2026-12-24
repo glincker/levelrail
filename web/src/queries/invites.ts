@@ -1,5 +1,5 @@
 // Fetchers and hooks for internal/api/invites.go: the team-invite flow
-// on the Users settings page, additive on top of createUser/deleteUser
+// on the Users settings page, additive on top of createUser and offboarding
 // in queries/users.ts.
 
 import {

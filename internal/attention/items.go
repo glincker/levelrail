@@ -96,6 +96,8 @@ var kindInfos = map[string]kindInfo{
 	KindLogBudgetNear:           {"Logs of %s are close to their budget", "Raise the app log budget or reduce what it logs, the oldest lines are trimmed at the limit", linkApps, true},
 	KindBaseImageRebuild:        {"Apps need a rebuild on a newer base image", "Open Apps and choose Rebuild all", linkApps, false},
 	KindScheduledTaskFailing:    {"A scheduled task of %s keeps failing", "Read the last run, fix the cause, then run the task again", linkApps, true},
+	KindSQLSchedulePaused:       {"Scheduled SQL on %s paused itself", "Read the reason, check the data, then resume it in the SQL console", linkDBs, true},
+	KindSQLScheduleFailing:      {"Scheduled SQL on %s keeps failing", "Run the statement in the SQL console to see the database's message", linkDBs, true},
 	KindFixStandingStopped:      {"The automatic fix %s stopped", "Open Status, check the fix, then turn automatic apply on again", linkStatus, false},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 }
@@ -188,6 +190,7 @@ const (
 	kindCertOCSP          = "certificate_ocsp"
 	kindBackupUnprotected = "backup_unprotected"
 	kindRestoreUnproven   = "backup_restore_unproven"
+	kindRehearsal         = "backup_recovery_rehearsal"
 	kindOrphanedData      = "orphaned_data"
 	kindRestoreNeeds      = "restore_needs_attention"
 	kindAnnouncement      = "announcement"
@@ -196,6 +199,7 @@ const (
 
 var untitledKinds = []string{
 	kindCertRevoked, kindCertOCSP, kindBackupUnprotected, kindRestoreUnproven, kindOrphanedData, kindRestoreNeeds,
+	kindRehearsal,
 	kindAnnouncement, kindAnnouncementOptIn, KindDeployInterrupted, KindDeployRefused, KindBuildQueuePaused,
 }
 
@@ -290,6 +294,8 @@ func commandFor(it Item) string {
 		args = "firewall ingress status"
 	case KindLogBudgetNear:
 		args = with("apps log-budget get", it.Subject)
+	case KindSQLSchedulePaused, KindSQLScheduleFailing:
+		args = with("databases sql-schedules runs", it.Subject, strings.TrimPrefix(it.ID, it.Kind+":"))
 	case KindFixStandingStopped:
 		args = "fixes auto"
 	case KindAccessReviewOverdue:
@@ -302,6 +308,8 @@ func commandFor(it Item) string {
 		args = "backups coverage --unprotected"
 	case kindRestoreUnproven:
 		args = "backups coverage"
+	case kindRehearsal:
+		args = "control-plane gameday --last"
 	case kindOrphanedData:
 		args = "volumes-orphaned"
 	case kindRestoreNeeds:

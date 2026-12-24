@@ -144,6 +144,10 @@ func (rt *Router) handleExtendPreviewEnvironment(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: extend preview: load", err, slog.String("name", name))
 		return
 	}
+	if previewRemovalPending(*p) {
+		writeError(w, http.StatusConflict, previewBeingRemoved)
+		return
+	}
 	ttl := rt.previewTTLFor(rt.previewSettings(ctx, name))
 	now := time.Now().UTC()
 	base := now
@@ -159,7 +163,7 @@ func (rt *Router) handleExtendPreviewEnvironment(w http.ResponseWriter, r *http.
 		rt.internalError(w, "api: extend preview: save", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.toPreviewEnvironmentResource(ctx, *p, ttl))
+	writeJSON(w, http.StatusOK, rt.toPreviewEnvironmentResource(ctx, *p, ttl, rt.previewMailReader(r)))
 }
 
 const previewSeedMaskDefault = "default"

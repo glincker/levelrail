@@ -114,6 +114,14 @@ Patterns use Go RE2 syntax, so backreferences and lookahead are not available. M
 
 The **Pipeline** card on the app's Observe, Logs page shows your current rules, a live preview pane below it, and a full-screen editor. Changes save on click; errors appear inline.
 
+## Stop storing a noisy line
+
+On the app's Observe, Logs page, open the error list and choose **Stop storing this** on a group. The dialog builds a drop pattern from the group, with ids, times and numbers loosened, and lets you edit it. Before saving it shows how many of the loaded lines would be dropped, with examples. The count covers only the loaded lines (at most 200), not everything stored.
+
+- Dropped lines cannot be brought back. They also never reach the live view, log drains, search, the error list, the archive or log alerts. The container's own output still has them.
+- The rule is added to the end of the existing list. Nothing else is changed.
+- **Remove rule** in the same dialog takes it out again. Lines dropped in between stay lost.
+
 ## What redaction covers
 
 Redaction applies to:

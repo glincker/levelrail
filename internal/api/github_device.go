@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -411,6 +412,18 @@ func (rt *Router) githubDeviceAdapter() gitProviderAdapter {
 				return err
 			}
 			return c.CreateRepoWebhook(ctx, conn.InstanceURL, token, owner, name, hookURL, secret)
+		},
+		hookExists: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) (bool, error) {
+			l, ok := c.(repoWebhookLister)
+			if !ok {
+				return false, errWebhookLookupUnsupported
+			}
+			owner, name, err := splitGitHubRepo(repo)
+			if err != nil {
+				return false, err
+			}
+			hooks, err := l.ListRepoWebhooks(ctx, conn.InstanceURL, token, owner, name)
+			return slices.ContainsFunc(hooks, func(h githubapp.RepoWebhook) bool { return h.Config.URL == hookURL }), err
 		},
 		deleteWebhook: func(ctx context.Context, conn store.GitConnection, token, repo, hookURL string) error {
 			owner, name, err := splitGitHubRepo(repo)

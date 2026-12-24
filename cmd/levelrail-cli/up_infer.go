@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -57,9 +58,11 @@ type upInference struct {
 	Static    bool
 	Domain    string
 	Resources *serviceResources
-	DBs       []upDatabase
-	Sources   map[string]string
-	Notes     []string
+	// specResources marks Resources as the spec file's block, which is written as a whole.
+	specResources bool
+	DBs           []upDatabase
+	Sources       map[string]string
+	Notes         []string
 }
 
 var dbNamePattern = regexp.MustCompile(`[^a-z0-9-]+`)
@@ -175,7 +178,8 @@ func (inf *upInference) applySpec(path string, f upFlags, git gitSource) error {
 		if err != nil {
 			return newValidationError("%s resources: %v", filepath.Base(path), err)
 		}
-		inf.Resources, inf.Sources["resources"] = res, srcSpec
+		inf.Resources, inf.Sources["resources"] = withSecurity(res, svc.Security), srcSpec
+		inf.specResources = true
 	}
 	return nil
 }
@@ -351,6 +355,46 @@ func (inf *upInference) parseResources(f upFlags) error {
 	}
 	inf.Resources, inf.Sources["resources"] = &res, srcFlag
 	return nil
+}
+
+// resourcesFor is the block to write over the app's current one: flags alone change only what they name.
+func (inf upInference) resourcesFor(current *serviceResources) *serviceResources {
+	if inf.Resources == nil || inf.specResources || current == nil {
+		return inf.Resources
+	}
+	merged := *current
+	if inf.Resources.MemoryBytes > 0 {
+		merged.MemoryBytes = inf.Resources.MemoryBytes
+	}
+	if inf.Resources.NanoCPUs > 0 {
+		merged.NanoCPUs = inf.Resources.NanoCPUs
+	}
+	return &merged
+}
+
+// droppedResourceNote names the limits the app has that the spec block would remove.
+func (inf upInference) droppedResourceNote(current *serviceResources) string {
+	if !inf.specResources || current == nil {
+		return ""
+	}
+	fields := func(r *serviceResources) map[string]any {
+		out := map[string]any{}
+		if data, err := json.Marshal(r); err == nil {
+			_ = json.Unmarshal(data, &out)
+		}
+		return out
+	}
+	next := fields(inf.Resources)
+	var dropped []string
+	for _, name := range slices.Sorted(maps.Keys(fields(current))) {
+		if _, kept := next[name]; !kept {
+			dropped = append(dropped, name)
+		}
+	}
+	if len(dropped) == 0 {
+		return ""
+	}
+	return "the spec's resources block replaces the app's and removes: " + strings.Join(dropped, ", ")
 }
 
 func (inf *upInference) parseDatabases(f upFlags) error {

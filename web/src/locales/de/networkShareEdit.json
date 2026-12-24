@@ -5,5 +5,66 @@
   "passwordHint": "Leer lassen, um das aktuelle Passwort zu behalten.",
   "passwordAgain": "Passwort erneut eingeben: Es würde an einen anderen Server oder auf andere Weise gesendet.",
   "submit": "Änderungen speichern",
-  "saved": "{{name}} gespeichert."
+  "saved": "{{name}} gespeichert.",
+  "change": {
+    "button": "Passwort ändern",
+    "title": "NAS-Passwort ändern",
+    "subtitle": "Ein neues Passwort für die SMB-Freigaben eines Kontos. NFS-Freigaben haben kein Passwort.",
+    "account": "Konto",
+    "choose": "Konto wählen",
+    "accountOption": "{{username}} auf {{host}} (Freigaben: {{count}})",
+    "grouping": "Ein NAS, das per IP-Adresse und per Name erreicht wird, zählt als zwei Konten. Haken Sie das andere nur an, wenn es dasselbe Konto ist.",
+    "list": "SMB-Freigaben",
+    "password": "Neues Passwort",
+    "noUndo": "Das alte Passwort kann weder ausgelesen noch wiederhergestellt werden. Die erste Freigabe wird gespeichert und auf dem Server getestet, die übrigen folgen nur, wenn der Test besteht.",
+    "restart": "Laufende Apps behalten die alte Einbindung bis zum nächsten Deployment oder Neustart. Nichts wird automatisch neu gestartet, und auf einem anderen Server kann das Einbinden trotzdem fehlschlagen.",
+    "submit": "Passwort ändern (Freigaben: {{count}})",
+    "close": "Schließen",
+    "continue": "Übrige Freigaben ändern",
+    "running": "Passwörter werden geändert. Lassen Sie diese Seite offen.",
+    "tested": "{{name}} hat den Test mit dem neuen Passwort bestanden.",
+    "portOnly": "Bei {{name}} wurde nur der Port geprüft, das Passwort ist also nicht belegt. {{name}} ist bereits gespeichert. Übrige Freigaben trotzdem ändern?",
+    "alreadySaved": "{{name}} hat bereits das neue Passwort. Um zurückzukehren, starten Sie erneut mit dem alten Passwort.",
+    "leaveTitle": "Passwortänderung abbrechen?",
+    "leaveBody": "Noch nicht gespeicherte Freigaben behalten das alte Passwort. Eine bereits gesendete Speicherung kann noch durchgehen.",
+    "leave": "Abbrechen",
+    "stay": "Weitermachen",
+    "state": {
+      "running": "Wird gespeichert",
+      "changed": "Geändert",
+      "refused": "Abgelehnt",
+      "unclear": "Unklar, nicht erneut gesendet",
+      "skipped": "Nicht gesendet"
+    },
+    "skipped": {
+      "edited": "Sie wurde seit dem Anzeigen der Liste bearbeitet",
+      "gone": "Sie existiert nicht mehr",
+      "unread": "Sie konnte nicht gelesen werden"
+    },
+    "readBack": {
+      "same": "Erneut gelesen: Die Freigabe ist vorhanden, ein Passwort lässt sich aber nicht auslesen",
+      "edited": "Erneut gelesen: Die Freigabe wurde inzwischen bearbeitet",
+      "gone": "Erneut gelesen: Die Freigabe existiert nicht mehr",
+      "failed": "Sie konnte nicht erneut gelesen werden"
+    },
+    "stop": {
+      "test_failed": "Der Test von {{name}} ist fehlgeschlagen, die übrigen Freigaben wurden nicht geändert. Prüfen Sie das Passwort und starten Sie erneut.",
+      "test_unclear": "Der Test von {{name}} ergab keine klare Antwort, daher wurden die übrigen Freigaben nicht geändert.",
+      "port_only": "Nur der Port wurde geprüft.",
+      "save_failed": "Die Speicherung von {{name}} wurde nicht bestätigt, daher wurden die übrigen Freigaben nicht geändert.",
+      "not_configured": "Ohne Hauptschlüssel kann der Server keine Passwörter speichern, daher wurde der Lauf beendet.",
+      "denied": "Der Server hat Ihr Konto abgelehnt, daher wurde der Lauf beendet. Zum Ändern einer Freigabe ist die Berechtigung write:sensitive nötig.",
+      "rate_limited": "Zu viele Anfragen, daher wurde der Lauf beendet. Warten Sie kurz und starten Sie erneut.",
+      "stopped": "Der Lauf wurde abgebrochen.",
+      "signed_out": "Ihre Anmeldung ist abgelaufen, daher wurde der Lauf beendet. Melden Sie sich an und starten Sie erneut."
+    },
+    "apps": {
+      "checking": "Apps, die diese Freigaben nutzen, werden gesucht...",
+      "title": "Starten Sie diese Apps neu oder deployen Sie sie, damit sie das neue Passwort nutzen:",
+      "none": "Keine für Sie sichtbare App nutzt diese Freigaben.",
+      "unchecked": "Nicht geprüft: {{names}}",
+      "failed": "Die Apps konnten nicht aufgelistet werden: {{message}}",
+      "skipped": "Die Apps, die diese Freigaben nutzen, wurden nicht geprüft."
+    }
+  }
 }

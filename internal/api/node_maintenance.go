@@ -23,7 +23,11 @@ const AuditActionNodeMaintenanceSkipped = "node.maintenance_skipped"
 const maxMaintenanceReasonChars = 200
 
 // SetNodeMaintenance enables the node maintenance routes and the placement filter that reads them.
-func (rt *Router) SetNodeMaintenance(m *nodemaint.Manager) { rt.nodeMaint = m }
+// A window that ends reopens its node through the same guard as an uncordon.
+func (rt *Router) SetNodeMaintenance(m *nodemaint.Manager) {
+	m.Reopen = rt.ReopenNode
+	rt.nodeMaint = m
+}
 
 // StartNodeDrain starts a drain with automatic targets, for a window that asked to drain. The
 // creator's access is checked again here, against what is on the node now.

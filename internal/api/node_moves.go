@@ -178,6 +178,11 @@ func (rt *Router) planMove(w http.ResponseWriter, r *http.Request, kind, name, n
 	if err != nil {
 		return plan, err
 	}
+	if kind == store.NodeMoveKindApp {
+		if err := rt.appLockError(r.Context(), name); err != nil {
+			return plan, &moveRefusal{http.StatusLocked, err.Error()}
+		}
+	}
 	plan.from = from
 	if plan.volumes, err = rt.moveVolumes(r, kind, name); err != nil {
 		return plan, fmt.Errorf("list volumes: %w", err)

@@ -30,7 +30,7 @@ Run "levelrail-cli firewall <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli firewall ingress
 
-Subcommands: attack-mode, audit, bans, block, bots, bypass, rules, status, traffic
+Subcommands: attack-mode, audit, bans, block, bots, breakdown, bypass, rules, scanners, status, traffic, verified
 
 ```
 Usage:
@@ -107,7 +107,7 @@ Usage:
 
 ## levelrail-cli firewall ingress rules
 
-Subcommands: add, delete, list, move, update
+Subcommands: add, delete, list, move, preview, promote, update
 
 ```
 Usage:
@@ -147,5 +147,27 @@ A condition is FIELD OP VALUE, for example "path starts_with /admin",
 "header:X-Env equals prod", "ip in_cidr 203.0.113.0/24" or "query:debug exists".
 Fields: path host method header:NAME query:NAME user_agent ip country.
 Operators: equals starts_with contains glob in_cidr exists.
+```
+
+## levelrail-cli firewall ingress scanners
+
+Subcommands: dismiss, list, set
+
+```
+Usage:
+  levelrail-cli firewall ingress scanners list
+  levelrail-cli firewall ingress scanners dismiss <ip>
+  levelrail-cli firewall ingress scanners set [flags]
+```
+
+## levelrail-cli firewall ingress verified
+
+Subcommands: add, list, off, on, remove
+
+```
+Usage:
+  levelrail-cli firewall ingress verified list|on|off
+  levelrail-cli firewall ingress verified add [flags]
+  levelrail-cli firewall ingress verified remove <name>
 ```
 

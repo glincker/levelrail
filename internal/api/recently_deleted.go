@@ -7,6 +7,7 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"time"
 
@@ -170,7 +171,7 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			return
 		}
 		var snap store.DesiredService
-		if json.Unmarshal([]byte(e.Snapshot), &snap) == nil && rt.holdRiskyAction(w, r, snap.EnvironmentID, name, store.DeployApprovalActionRestoreApp) {
+		if json.Unmarshal([]byte(e.Snapshot), &snap) == nil && rt.holdRiskyAction(w, r, snap.EnvironmentID, name, store.DeployApprovalActionRestoreApp, "") {
 			return
 		}
 		unlock := lockAppName(name)
@@ -580,7 +581,11 @@ func (rt *Router) removeExpiredAppDNS(ctx context.Context, expired []store.Recen
 			}
 			free = append(free, d)
 		}
-		failed = append(failed, rt.removeDeletedAppDNS(ctx, e.Name, free)...)
+		for _, res := range rt.removeDeletedAppDNS(ctx, e.Name, free) {
+			if res.State == removalStateUnclear && !slices.Contains(failed, res.Name) {
+				failed = append(failed, res.Name)
+			}
+		}
 	}
 	return failed
 }

@@ -39,7 +39,7 @@ levelrail-cli advisor dismiss cpu_limit_missing:app:web
 levelrail-cli advisor restore cpu_limit_missing:app:web
 ```
 
-`POST /api/v1/resource-advisor/findings/{id}/apply` without `{"confirm": true}` returns a preview (`before`, `after`, `confirm_required: true`) and changes nothing. With confirm, the limit is saved to the desired state and, when the container is running, applied to it live; otherwise it takes effect on the next start. If the setting changed after the suggestion was made, apply answers `409` and asks you to review again rather than overwrite your change.
+`POST /api/v1/resource-advisor/findings/{id}/apply` without `{"confirm": true}` returns a preview (`before`, `after`, `confirm_required: true`) and changes nothing. With confirm, the limit is saved to the desired state and, when the container is running, applied to it live; otherwise it takes effect on the next start. If the setting changed after the suggestion was made, apply answers `409` and asks you to review again rather than overwrite your change. A memory suggestion for an app with copies on more than one server is also refused with `409`, because the history covers one server only. Set that limit in the app's resource settings.
 
 ### Bulk idle sleep and prices
 
@@ -53,6 +53,29 @@ levelrail-cli advisor price --clear local
 `--kind idle --all` previews by default and changes nothing until you add `--yes`. An app counts as idle when it saw no requests for `advisor.idle_hours` (default 168, from 1 to 8760). `advisor price` writes the `advisor.node_prices` setting (comma separated `node=amount` pairs), which lets savings show as money; a node without a price shows no money figure. Both settings apply on the next advisor run.
 
 Dismiss hides a finding until you restore it. Snooze hides it for a while (7 days by default, at most 90). Both are stored per finding and everyone on the instance sees the same result.
+
+## Set a memory limit on every app
+
+One app without a memory limit can use all memory and take the whole server down. This list works with the advisor off. In the dashboard open **Fleet audit** and press **Set memory limits**, or use the CLI:
+
+```bash
+levelrail-cli apps audit fix memory                       # preview only
+levelrail-cli apps audit fix memory --names web,api --yes # set the suggested limits
+```
+
+- Each value comes from the app's own usage: p95 plus the sizing margin, and always above the highest peak seen. The window, margin and minimum history are the `sizing` [runtime settings](/runtime-settings). An app that was idle for the whole window looks smaller than it is, so check the peak.
+- With too little history, or with telemetry off, there is no suggested value and the reason is shown. In the dashboard you can type one.
+- **Nothing restarts.** A running container takes the limit at once. A container that is stopped or cannot be reached gets it when it is next created, and the answer for that app says so.
+- With several replicas the answer says how many took the limit, for example "applied to 1 of 3, the rest when next created".
+- Usage is read again when you apply. A value is refused when it is at or under the p99, does not keep the sizing margin above current use, or is under 6 MiB, the least Docker accepts.
+- No value is suggested or written when usage is not fully known: a replica cannot be read, or a stopped app has no history. If the app uses more now than its history shows, there is no suggestion.
+- Apps with replicas spread over several servers, and apps with a worker process that has no memory limit of its own, are listed but not written. Set the limit in the app's settings, or give the worker its own limit first.
+- Only a first limit is set. An app that got a limit in the meantime is skipped, and the list never lowers or replaces one.
+- Each app is checked on its own: quota, lock, protected environment and your access. A refused app is one row in the answer and the others still go through.
+- Apps in a compose stack are listed but not written, because the compose file owns their limit.
+- The total of all limits per server against its memory is shown only to people who can see every app.
+
+The API is `GET /api/v1/fleet-audit/memory-plan` (needs `read`) and `POST /api/v1/fleet-audit/memory-limits` with `{"limits": [{"name": "web", "memory_bytes": 268435456}]}` (needs `write` on each app).
 
 ## Automatic apply
 

@@ -214,6 +214,20 @@ func TestDemoDeniesReadsThatCallTheGitProvider(t *testing.T) {
 	}
 }
 
+// The visitor reads root GETs, so the plan of the shared account would list every visitor's address.
+func TestDemoHidesOffboardingAndEnable(t *testing.T) {
+	e := newDemoTestEnv(t)
+	base := "/api/v1/users/" + demoTestVisitorID
+	if rec := e.do(http.MethodGet, base+"/offboarding", nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeDisabled {
+		t.Errorf("GET offboarding = %d %s", rec.Code, rec.Body)
+	}
+	for _, p := range []string{"/offboarding", "/enable"} {
+		if rec := e.do(http.MethodPost, base+p, nil); rec.Code != http.StatusForbidden || demoErrCode(t, rec) != demoCodeReadonly {
+			t.Errorf("POST %s = %d %s", p, rec.Code, rec.Body)
+		}
+	}
+}
+
 func TestDemoReadElevation(t *testing.T) {
 	e := newDemoTestEnv(t)
 	tests := []struct {

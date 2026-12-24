@@ -41,7 +41,70 @@
     "emptyTitle": "No errors",
     "emptyOff": "Error tracking is off for this app, so nothing is collected. Turn it on to get a DSN.",
     "emptyAction": "Set up error tracking",
-    "noMatch": "No issue title matches the search."
+    "noMatch": "No issue title matches the search.",
+    "select": "Select {{title}}"
+  },
+  "bulk": {
+    "label": "Change several errors",
+    "selectShown": "Select all shown",
+    "selected": "{{selected}} of {{shown}} shown selected",
+    "noAccess": "You do not have access to change the status of errors.",
+    "confirmTitle": {
+      "resolved_one": "Resolve {{count}} error?",
+      "resolved_other": "Resolve {{count}} errors?",
+      "ignored_one": "Ignore {{count}} error?",
+      "ignored_other": "Ignore {{count}} errors?",
+      "open_one": "Reopen {{count}} error?",
+      "open_other": "Reopen {{count}} errors?"
+    },
+    "confirmBody": {
+      "resolved": "A resolved error opens again if it happens again.",
+      "ignored_one": "Ignoring also hides later events of this error. It stays hidden until you reopen it.",
+      "ignored_other": "Ignoring also hides later events of these errors. They stay hidden until you reopen them.",
+      "open": "Reopened errors show in the open list again."
+    },
+    "title": {
+      "resolved": "Resolving errors",
+      "ignored": "Ignoring errors",
+      "open": "Reopening errors",
+      "undo": "Undoing the change"
+    },
+    "progress": "{{processed}} of {{total}} processed",
+    "keepOpen": "Keep this page open until the run ends.",
+    "done": {
+      "resolved_one": "{{count}} resolved.",
+      "resolved_other": "{{count}} resolved.",
+      "ignored_one": "{{count}} ignored.",
+      "ignored_other": "{{count}} ignored.",
+      "open_one": "{{count}} reopened.",
+      "open_other": "{{count}} reopened.",
+      "undo_one": "{{count}} restored.",
+      "undo_other": "{{count}} restored."
+    },
+    "changed_one": "{{count}} changed since and was left as it is.",
+    "changed_other": "{{count}} changed since and were left as they are.",
+    "gone_one": "{{count}} no longer exists.",
+    "gone_other": "{{count}} no longer exist.",
+    "left_one": "{{count}} not confirmed as changed.",
+    "left_other": "{{count}} not confirmed as changed.",
+    "stopped": {
+      "auth": "Stopped: your session ended. Sign in again.",
+      "forbidden": "Stopped: you do not have access to change errors.",
+      "limited": "Stopped: too many requests. Wait a moment and try again."
+    },
+    "state": {
+      "changed": "Changed since, left as it is",
+      "gone": "No longer exists",
+      "refused": "Refused",
+      "unclear": "Unclear, check it in the list",
+      "notSent": "Not sent"
+    },
+    "undo": "Undo",
+    "close": "Close",
+    "leaveTitle": "Stop the run?",
+    "leaveBody": "Errors that were not sent yet stay as they are.",
+    "leave": "Stop and leave",
+    "stay": "Keep running"
   },
   "level": {
     "fatal": "Fatal",

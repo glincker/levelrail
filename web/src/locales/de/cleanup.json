@@ -191,7 +191,7 @@
   },
   "unused": {
     "title": "Ungenutzte Elemente",
-    "noDelete": "Diese Liste zeigt nur an. Es wird nichts gelöscht.",
+    "noDelete": "Es wird nichts gelöscht. Eine ungenutzte Datenbank kann gesichert und gestoppt werden.",
     "stopped_one": "Seit {{count}} Tag gestoppt",
     "stopped_other": "Seit {{count}} Tagen gestoppt",
     "reason": {
@@ -200,7 +200,62 @@
       "no_reference": "Nichts verweist darauf"
     },
     "empty": "Derzeit ist nichts ungenutzt.",
-    "error": "Der Bericht über ungenutzte Elemente konnte nicht geladen werden."
+    "error": "Der Bericht über ungenutzte Elemente konnte nicht geladen werden.",
+    "databases": {
+      "unsupported": "Dieser Server kann nicht prüfen, ob eine Datenbank genutzt wird. Aktualisiere ihn zuerst.",
+      "noPermission": "Zum Stoppen einer Datenbank ist die Berechtigung write:sensitive nötig.",
+      "action": "Sichern und stoppen",
+      "actionFor": "{{name}} sichern und stoppen",
+      "kept_one": "{{count}} Datenbank wird behalten",
+      "kept_other": "{{count}} Datenbanken werden behalten",
+      "dialog": {
+        "title": "{{name}} sichern und stoppen",
+        "nothingDeleted": "Es wird nichts gelöscht: Die Daten bleiben auf dem Server und die Datenbank kann wieder gestartet werden.",
+        "schedule": "Der Sicherungsplan ({{schedule}}) pausiert, solange sie gestoppt ist.",
+        "loading": "Sicherungsziele werden geladen...",
+        "targetError": "Sicherungsziele konnten nicht geladen werden: {{message}}",
+        "noTarget": "Es gibt noch kein Sicherungsziel, deshalb kann sie nicht gesichert werden.",
+        "addTarget": "Sicherungsziel hinzufügen",
+        "target": "Sicherungsziel",
+        "pickTarget": "Ziel wählen",
+        "typeName": "Zur Bestätigung {{name}} eingeben",
+        "progress": "Fortschritt",
+        "keepOpen": "Diese Seite geöffnet lassen",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "blindSpot_one": "Ein Client, der seltener als einmal in {{count}} Tag oder nur kurz verbindet, wurde vielleicht nicht erfasst.",
+        "blindSpot_other": "Ein Client, der seltener als einmal in {{count}} Tagen oder nur kurz verbindet, wurde vielleicht nicht erfasst."
+      },
+      "step": {
+        "check": "Prüfen, ob sie noch ungenutzt ist",
+        "backup": "Neue Sicherung der Hauptdatenbank erstellen",
+        "pin": "Sicherung anheften",
+        "stop": "Datenbank stoppen"
+      },
+      "state": {
+        "stopped": "gestoppt",
+        "running": "läuft",
+        "unknown": "nicht lesbar"
+      },
+      "result": {
+        "stopped": "{{name}} ist gestoppt. Die Daten und die Sicherung {{backup}} bleiben erhalten, die Sicherung ist angeheftet.",
+        "changed": "Die Datenbank hat sich seit der Anzeige des Plans geändert, deshalb ist nichts passiert. {{detail}}",
+        "unclear": "Die Antwort ging verloren, das Ergebnis des Stoppens ist unklar. Zustand der Datenbank jetzt: {{state}}. Sicherung {{backup}} bleibt erhalten.",
+        "timeout": "Die Sicherung wurde nicht rechtzeitig fertig. Sie kann noch fertig werden.",
+        "notSuspended": "Der Server hat sie nicht gestoppt.",
+        "backupFailed": "Die Sicherung ist fehlgeschlagen: {{detail}}",
+        "notStopped": "Die Datenbank wurde nicht gestoppt. Fehlgeschlagener Schritt: {{step}}.",
+        "backupKept": "Sicherung {{backup}} wurde erstellt und bleibt erhalten.",
+        "backupStarted": "Sicherung {{backup}} wurde gestartet. Prüfe sie im Sicherungsverlauf.",
+        "notPinned": "Sie konnte nicht vor der Bereinigung geschützt werden."
+      },
+      "start": {
+        "action": "Wieder starten",
+        "started": "{{name}} wird wieder gestartet.",
+        "failed": "Sie konnte nicht gestartet werden. {{detail}}",
+        "unclear": "Die Antwort ging verloren. Zustand der Datenbank jetzt: {{state}}."
+      }
+    }
   },
   "disk": {
     "title": "Speicher",

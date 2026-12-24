@@ -68,9 +68,21 @@ func (rt *Router) ensureBuildGitSource(r *http.Request, name string, req trigger
 	if err != nil {
 		return "", nil
 	}
+	note := "connected " + redactURLCredentials(req.RepoURL) + " as the app's git source"
+	release, claimed := rt.claimWebhookRegistration(name)
+	if !claimed {
+		// A cleanup of an earlier app of this name may be removing the same hook. This state makes the
+		// job that holds the claim register it once it is done.
+		rt.recordWebhookRegistration(ctx, name, errWebhookNoPublicURL)
+		return note + "; its push webhook is registered in the background", &pushWebhookStatus{Reason: "another change of this webhook is still running"}
+	}
+	defer func() {
+		if release() {
+			rt.autoRegisterWebhooks(ctx)
+		}
+	}()
 	regErr := rt.registerGitSourceWebhook(ctx, name, *saved)
 	rt.recordWebhookRegistration(ctx, name, regErr)
-	note := "connected " + redactURLCredentials(req.RepoURL) + " as the app's git source"
 	if regErr != nil {
 		rt.logger.Warn("api: trigger build: register git source webhook failed", slog.String("name", name), slog.String("error", regErr.Error()))
 		return note + "; the push webhook was not registered: " + regErr.Error(), &pushWebhookStatus{Reason: regErr.Error(), NextStep: webhookNextStep(name, regErr)}

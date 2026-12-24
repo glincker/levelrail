@@ -279,3 +279,24 @@ describe('token attention rows', () => {
     )
   })
 })
+
+it('tells apart why scheduled SQL needs attention', () => {
+  const sql = (kind: string, params: Record<string, string>) => ({
+    ...guardFeed('main', 'warning', { database: 'main', name: 'a', ...params }),
+    kind,
+  })
+  const items = buildWaitingItems({
+    now: NOW,
+    t,
+    feed: [
+      sql('sql_schedule_paused', { reason: 'unsure' }),
+      sql('sql_schedule_paused', { reason: 'access' }),
+      sql('sql_schedule_failing', { failures: '3' }),
+    ],
+  })
+  expect(items.map((i) => i.detail)).toEqual([
+    'items.sqlPausedUnsure',
+    'items.sqlPausedAccess',
+    'items.sqlFailingDetail',
+  ])
+})

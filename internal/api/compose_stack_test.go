@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -380,4 +381,46 @@ func TestTemplateUpgradeRollback_NeedsSameStackAndVariables(t *testing.T) {
 	try(from, to.Revision, http.StatusInternalServerError, "levelrail/api:2")
 	deploy("levelrail/api:3")
 	try(to, to.Revision+1, 0, "levelrail/api:2")
+}
+
+func TestComposeRedeployRefusedMemberRestartsNothing(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		set  func(ctx context.Context, db *store.DB) error
+		want int
+	}{
+		{"locked", func(ctx context.Context, db *store.DB) error {
+			return db.SetAppProtection(ctx, "stack-web", "demo week", "admin")
+		}, http.StatusLocked},
+		{"offline", func(ctx context.Context, db *store.DB) error {
+			return moveToOfflineNode(ctx, db, "stack-web")
+		}, http.StatusConflict},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			rt, db := newTestRouter(t)
+			cookie := loginTestSession(t, rt, db)
+			ctx := context.Background()
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose", stackV1, http.StatusOK)
+			if err := tc.set(ctx, db); err != nil {
+				t.Fatal(err)
+			}
+			nonces := func() map[string]string {
+				out := map[string]string{}
+				for _, n := range []string{"stack-api", "stack-db", "stack-web"} {
+					out[n] = guardedNonce(t, db, n)
+				}
+				return out
+			}
+			before := nonces()
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/redeploy", `{}`, tc.want)
+			if after := nonces(); !maps.Equal(before, after) {
+				t.Errorf("a refused redeploy restarted members: %v to %v", before, after)
+			}
+			// A redeploy of another member is not held back by this one.
+			composeDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/stack/compose/redeploy", `{"service":"api"}`, http.StatusAccepted)
+		})
+	}
 }

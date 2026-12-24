@@ -1275,6 +1275,34 @@
     }
   },
   "channelsPage": {
+    "testAll": {
+      "open": "すべてテスト",
+      "title": "通知チャンネルをテスト",
+      "subtitle": "チェックした各チャンネルに、実際のメッセージを 1 件ずつ順に送ります。",
+      "send_other": "テストメッセージを {{count}} 件送信",
+      "confirmTitle_other": "テストメッセージを {{count}} 件送信しますか?",
+      "confirmBody": "次の宛先に実際のメッセージを送信します: {{names}}",
+      "pagers": "呼び出し系チャンネルは初期状態で未選択です。テストで誰かを起こす可能性があります。",
+      "shared": "{{names}} は同じアドレスと表示されています。そのアドレスにはそれぞれ 1 件ずつ届きます。",
+      "switched": "組織を切り替えたため、これ以上は送信しません。閉じてから開き直してください。",
+      "denied": "サーバーが続行を拒否したため、残りのテストは送信していません。",
+      "progress": "{{total}} 件中 {{done}} 件をテストしました。このページを開いたままにしてください。",
+      "summary": "受理: {{accepted}}、失敗: {{failed}}、拒否: {{refused}}、不明: {{unclear}}、未送信: {{notSent}}",
+      "close": "閉じる",
+      "leaveTitle": "テストを中止しますか?",
+      "leaveBody": "未実行のチャンネルはテストされません。送信中のメッセージは届く可能性があります。",
+      "leave": "中止して離れる",
+      "stay": "テストを続ける",
+      "state": {
+        "waiting": "待機中",
+        "sending": "送信中",
+        "accepted": "サービスが受理しました",
+        "failed": "失敗",
+        "refused": "拒否されました",
+        "unclear": "不明。メッセージは届いた可能性があります",
+        "notSent": "未送信"
+      }
+    },
     "timeline": {
       "label": "最近の配信試行(古い順)",
       "delivered": "配信済み",
@@ -2969,13 +2997,6 @@
     "drillIdentity": "訓練の ID",
     "identityConfigured": "設定済み、訓練は完全に復号して復元します",
     "identityMissing": "未設定、訓練はチェックサムの検証のみ行います（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）",
-    "lastGameDay": "前回のゲームデー",
-    "gameDayNever": "未実行（levelrail-cli control-plane gameday）",
-    "gameDaySummary": "{{when}}、{{state}}、復旧 {{rto}}、データ損失の許容時間 {{rpo}}{{note}}",
-    "gameDayOver": "、目標を超過",
-    "gameDayPassed": "合格",
-    "gameDayFailed": "失敗",
-    "gameDayNoRpo": "未計測",
     "secondCopy": "2 つ目の保存先",
     "copySummary": "{{name}}、前回のコピー {{when}}",
     "copyNever": "{{name}}、まだコピーはありません",

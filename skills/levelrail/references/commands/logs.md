@@ -16,6 +16,7 @@ Usage:
   levelrail-cli logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait]   archive a time range now
   levelrail-cli logs ls --target ID [--app NAME]       list archived objects
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
+  levelrail-cli logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
   levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read
@@ -51,6 +52,7 @@ Usage:
   levelrail-cli logs dump --target ID --from TIME [--to TIME] [--app NAME] [--wait]   archive a time range now
   levelrail-cli logs ls --target ID [--app NAME]       list archived objects
   levelrail-cli logs fetch --target ID --key KEY [--out FILE]   download one archived object (gzip NDJSON)
+  levelrail-cli logs fetch --target ID --app NAME --from TIME [--to TIME] --out FILE [--grep TEXT] [--force]   join a time range (from inclusive, to exclusive; --out - for stdout; dates are UTC)
   levelrail-cli logs query <app> [--level L] [--since 30m] [--deploy ID] [--text T] [--max-lines N]   capped excerpt of the newest matching lines
   levelrail-cli logs search <app> [--q T] [--level L] [--container ID] [--stream S] [--field k=v]... [--since 1h] [--limit N]   full text and structured field search
   levelrail-cli logs find [--q T] [--level L] [--app A]... [--source app|node|hub]... [--since 1h] [--limit N]   one search across every app you can read

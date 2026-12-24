@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import nodesEn from '../../locales/en/nodes.json'
+import nodeRetireEn from '../../locales/en/nodeRetire.json'
+import nodeReserveEn from '../../locales/en/nodeReserve.json'
 import type { NodeResource } from '../../types/nodeDetail'
 import { NodeDetailHeader } from './NodeDetailHeader'
 import { NodeStatusCard } from './NodeStatusCard'
@@ -11,9 +13,15 @@ import { NodeStatusCard } from './NodeStatusCard'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'nodeRetire', 'nodeReserve'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: {
+    en: {
+      nodes: nodesEn,
+      nodeRetire: nodeRetireEn,
+      nodeReserve: nodeReserveEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

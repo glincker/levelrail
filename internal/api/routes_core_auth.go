@@ -105,6 +105,9 @@ func (rt *Router) registerAuthRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/auth/users", rt.requireAbility(AbilityRoot, rt.handleCreateUser))
 	mux.HandleFunc("GET /api/v1/users", rt.requireAbility(AbilityRead, rt.handleListUsers))
 	mux.HandleFunc("DELETE /api/v1/users/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteUser))
+	mux.HandleFunc("GET /api/v1/users/{id}/offboarding", rt.requireAbility(AbilityRoot, rt.handleGetUserOffboarding))
+	mux.HandleFunc("POST /api/v1/users/{id}/offboarding", rt.requireAbility(AbilityRoot, rt.handleOffboardUser))
+	mux.HandleFunc("POST /api/v1/users/{id}/enable", rt.requireAbility(AbilityRoot, rt.handleEnableUser))
 	// PUT .../abilities is AbilityRoot like the delete route above, and
 	// refuses self-edits inside the handler (self-lockout guard): a root
 	// caller may change any other user's abilities, never their own.

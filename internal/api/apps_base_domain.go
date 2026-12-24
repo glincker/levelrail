@@ -170,6 +170,11 @@ func (rt *Router) handleBackfillBaseDomain(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		if req.Confirm && canEdit {
+			if err := rt.appLockError(r.Context(), svc.Name); err != nil {
+				item.Status = "skipped: " + err.Error()
+				resp.Items = append(resp.Items, item)
+				continue
+			}
 			_, _, err := editor.EditServiceDomains(r.Context(), svc.Name, func(cur []string) ([]string, error) {
 				return applyDomainEdit(cur, []string{host}, nil)
 			})

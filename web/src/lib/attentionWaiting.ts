@@ -246,6 +246,24 @@ function feedItems(feed: AttentionFeedItem[], t: AttentionT): AttentionItem[] {
             canRun: p.can_run === 'true',
           },
         }
+      case 'sql_schedule_paused':
+        return {
+          ...base,
+          title: t('items.sqlPausedTitle', { database: p.database ?? '' }),
+          detail:
+            p.reason === 'unsure'
+              ? t('items.sqlPausedUnsure', { name })
+              : t('items.sqlPausedAccess', { name }),
+        }
+      case 'sql_schedule_failing':
+        return {
+          ...base,
+          title: t('items.sqlFailingTitle', { database: p.database ?? '' }),
+          detail: t('items.sqlFailingDetail', {
+            name,
+            count: Number.parseInt(p.failures ?? '1', 10) || 1,
+          }),
+        }
       case 'data_copy':
         return {
           ...base,

@@ -397,11 +397,31 @@ Retrying a request that is wrong to begin with only delays the real error.
 
 Both run synchronously with a 10-second timeout. Only the existing-channel variant records a delivery-history row.
 
+**Test all** on the Notification channels page tests the ticked channels one at a time, after one confirmation. Each is a real message, so switched-off channels and PagerDuty, Opsgenie and Pushover start unticked. Accepted means the other service took the message, not that a person saw it. Failed means the send did not work. Refused means the request itself was rejected. Unclear means the message may still have arrived. Keep the page open until the run ends.
+
 **Delivery history.** `GET /api/v1/notification-channels/{id}/deliveries` lists every recorded send for a channel, newest first: test sends plus real deploy-outcome and alert-rule dispatches. Cursor pagination via `?before` (RFC3339 timestamp), default 50 rows, capped at 200.
 
 <Note>
 Deleting a channel still attached to a rule or deploy-notify target succeeds. The foreign key's `ON DELETE SET NULL` clears the reference instead of failing (unlike deleting a backup target).
 </Note>
+
+### Replace a channel before deleting it
+
+**Delete** on a channel in the dashboard first lists the alert rules, deploy messages and [alert routes](#route-alerts-to-the-right-channel) that use it. Pick a replacement and choose **Move them and delete**, or **Delete anyway**.
+
+- A test message goes through the replacement first. If it fails, nothing is moved.
+- Rules keep every other setting, including their escalation timing. A rule that escalates to the old channel is moved too. A rule whose channel and escalation would both become the replacement is refused until you pick another escalation channel.
+- Deploy messages get the new channel before the old one is removed. An app that already sends to the new channel gets no second entry.
+- The old channel is deleted only when everything listed has moved. If an item is refused, gets no clear answer, or an app cannot be read, the channel is kept. Run it again to move what is left.
+- Only an account with root access, with no organization or project selected, sees every app and route. Otherwise the channel is never called unused or deleted automatically. Root access is checked again just before that delete.
+- An access policy that denies a root account also hides apps, and the dashboard cannot detect that, so check those apps yourself.
+- The seeded admin email channel is where platform default alerts send. They are not listed or moved, so that channel is never deleted automatically.
+- A channel limited to one project is refused for items outside that project.
+- Platform default alerts, on-call schedules, forms, static sites, the update policy, database upgrade policies (`notify`), pipeline `notify` steps (`with.channel`) and digests can also use a channel. They are not listed or moved, so check them yourself.
+- Deleting a channel also removes its quiet hours, message template, chat approvals and device sign-in notices. The replacement keeps its own settings.
+- Keep the page open until it finishes.
+
+The timeout of each request (`VITE_CHANNEL_REPLACE_TIMEOUT_MS`, default 30000) and how many run at once (`VITE_CHANNEL_REPLACE_CONCURRENCY`, default 4) are set when the dashboard is built.
 
 ## Secrets in alert output
 

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { PlayGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -12,7 +13,6 @@ import {
   useRunControlPlaneDrDrill,
   type ControlPlaneDrCopy,
   type ControlPlaneDrDrill,
-  type ControlPlaneDrGameDay,
   type ControlPlaneDrReplica,
 } from '../queries/controlPlaneDr'
 import { ControlPlaneDrChecklistView } from './ControlPlaneDrChecklist'
@@ -20,6 +20,14 @@ import { ControlPlaneDrEscrow } from './ControlPlaneDrEscrow'
 import { ControlPlaneDrRestore } from './ControlPlaneDrRestore'
 import { ControlPlaneDrSettings } from './ControlPlaneDrSettings'
 import { formatDateTime } from '@/lib/formatDate'
+
+const RehearsalPanel = lazy(() =>
+  import('./recovery/RehearsalPanel').then((m) => ({
+    default: m.RehearsalPanel,
+  })),
+)
+
+const SETTINGS_ID = 'control-plane-dr-settings'
 
 function drillSummary(
   d: ControlPlaneDrDrill,
@@ -39,26 +47,6 @@ function formatSeconds(seconds: number): string {
   if (seconds < 120) return `${String(seconds)}s`
   if (seconds < 7200) return `${String(Math.round(seconds / 60))}m`
   return `${String(Math.round(seconds / 3600))}h`
-}
-
-function gameDaySummary(
-  g: ControlPlaneDrGameDay,
-  t: TFunction<'settings'>,
-): string {
-  const over = g.rto_met === false || g.rpo_met === false
-  return t('drCard.gameDaySummary', {
-    when: formatAge(g.finished_at),
-    state:
-      g.state === 'passed'
-        ? t('drCard.gameDayPassed')
-        : t('drCard.gameDayFailed'),
-    rto: formatSeconds(g.measured_rto_seconds),
-    rpo:
-      g.measured_rpo_seconds === undefined
-        ? t('drCard.gameDayNoRpo')
-        : formatSeconds(g.measured_rpo_seconds),
-    note: over ? t('drCard.gameDayOver') : '',
-  })
 }
 
 function copySummary(c: ControlPlaneDrCopy, t: TFunction<'settings'>): string {
@@ -199,12 +187,6 @@ export function ControlPlaneDrCard() {
           ) : null}
           <dt className="text-muted-foreground">{t('drCard.lastDrill')}</dt>
           <dd>{drillSummary(status.last_drill, t)}</dd>
-          <dt className="text-muted-foreground">{t('drCard.lastGameDay')}</dt>
-          <dd>
-            {status.game_day
-              ? gameDaySummary(status.game_day, t)
-              : t('drCard.gameDayNever')}
-          </dd>
           {status.copy ? (
             <>
               <dt className="text-muted-foreground">
@@ -221,11 +203,19 @@ export function ControlPlaneDrCard() {
           </dd>
         </dl>
 
+        <Suspense fallback={<div className="min-h-24" />}>
+          <RehearsalPanel status={status} settingsId={SETTINGS_ID} />
+        </Suspense>
+
         <ControlPlaneDrEscrow status={status} />
 
         <ControlPlaneDrRestore configured={status.configured} />
 
-        <div className="border-t border-border pt-4">
+        <div
+          id={SETTINGS_ID}
+          tabIndex={-1}
+          className="scroll-mt-24 border-t border-border pt-4 outline-none"
+        >
           <ControlPlaneDrSettings
             key={`${status.target_id}|${status.recipients.join(',')}|${status.enabled}`}
             status={status}

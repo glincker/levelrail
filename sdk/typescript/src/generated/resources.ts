@@ -383,6 +383,8 @@ export function createResources(op: Bind) {
       containerFilesWrite: op("handleContainerFilesWrite"),
       /** Convert Env To Secret Requires `write:sensitive`. POST /api/v1/apps/{name}/env/{key}/convert-to-secret */
       convertEnvToSecret: op("handleConvertEnvToSecret"),
+      /** Read on the source and deploy on each target are checked in the handler. Requires `deploy`. POST /api/v1/apps/{name}/settings/copy */
+      copyAppSettings: op("handleCopyAppSettings"),
       /** Alerting: threshold and crashloop rules scoped to one app, fanned through a *alerting.DB when configured (s... Requires `write`. POST /api/v1/apps/{name}/alerts */
       createAlertRule: op("handleCreateAlertRule"),
       /** Creates an app from an image, git source or template and queues its first deploy. Requires `write`. POST /api/v1/apps */
@@ -675,6 +677,8 @@ export function createResources(op: Bind) {
       getAppProtection: op("handleGetAppProtection"),
       /** Who can reach an app over its domains and published ports, read from the live rules and bindings. Requires `read`. GET /api/v1/apps/{name}/reach */
       getAppReach: op("handleGetAppReach"),
+      /** Lists what a delete of the app would leave behind outside it, and which other apps still point at it. Requires `read`. GET /api/v1/apps/{name}/removal-plan */
+      getAppRemovalPlan: op("handleGetAppRemovalPlan"),
       /** Get App Restart Schedule Requires `read`. GET /api/v1/apps/{name}/restart-schedule */
       getAppRestartSchedule: op("handleGetAppRestartSchedule"),
       /** Scheduled deploys (app_schedule.go): a per-app cron schedule that redeploys the latest commit on a branch,... Requires `read`. GET /api/v1/apps/{name}/schedule */

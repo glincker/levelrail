@@ -113,6 +113,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerIAMBuilderRoutes(mux)
 	rt.registerSecurityRoutes(mux)
 	rt.registerSummaryRoutes(mux)
+	rt.registerRecoveryRoutes(mux)
 	rt.registerSSORoutes(mux)
 	rt.registerProxyIntegrationRoutes(mux)
 	rt.registerSetupGuideRoutes(mux)

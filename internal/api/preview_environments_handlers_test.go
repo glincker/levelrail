@@ -114,8 +114,8 @@ func TestTeardownPreviewApp_PartialFailure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetPreviewEnvironmentByAppAndPR() error = %v, want the row to survive a partial teardown", err)
 	}
-	if preview.Status != store.PreviewStatusFailed {
-		t.Errorf("Status = %q, want %q", preview.Status, store.PreviewStatusFailed)
+	if preview.Status != store.PreviewStatusRemoving {
+		t.Errorf("Status = %q, want %q", preview.Status, store.PreviewStatusRemoving)
 	}
 	if preview.StatusReason == "" {
 		t.Errorf("StatusReason is empty, want an explanation naming the undeleted service")
@@ -178,6 +178,37 @@ func TestHandleListPreviewEnvironments(t *testing.T) {
 	}
 	if got[0].PRNumber != 42 {
 		t.Errorf("PRNumber = %d, want 42", got[0].PRNumber)
+	}
+}
+
+// A failed read must not look like a preview without databases: removal deletes them.
+func TestHandleListPreviewEnvironments_DatabasesUnknown(t *testing.T) {
+	for _, table := range []string{"preview_ephemeral_databases", "preview_database_isolations"} {
+		t.Run(table, func(t *testing.T) {
+			rt, db, secret, _ := setUpPreviewApp(t)
+			if rec := sendPullRequestWebhook(rt, secret, githubPullRequestBody("opened", 42, "sha1", "main")); rec.Code != http.StatusOK {
+				t.Fatalf("opened: status = %d, body = %s", rec.Code, rec.Body.String())
+			}
+			cookie := loginTestSession(t, rt, db)
+			unknown := func() bool {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/apps/web/previews", ""))
+				var got []previewEnvironmentResource
+				if err := json.NewDecoder(rec.Body).Decode(&got); err != nil || len(got) != 1 {
+					t.Fatalf("previews = %+v (%v)", got, err)
+				}
+				return got[0].DatabasesUnknown
+			}
+			if unknown() {
+				t.Fatal("databases_unknown is set although the read worked")
+			}
+			if _, err := db.ExecContext(context.Background(), "DROP TABLE "+table); err != nil {
+				t.Fatal(err)
+			}
+			if !unknown() {
+				t.Fatal("databases_unknown is not set after a failed read")
+			}
+		})
 	}
 }
 

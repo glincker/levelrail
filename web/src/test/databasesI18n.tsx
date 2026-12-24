@@ -3,9 +3,13 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import commonEn from '../locales/en/common.json'
 import databasesEn from '../locales/en/databases.json'
+import databaseSwitchEn from '../locales/en/databaseSwitch.json'
+import sqlSchedulesEn from '../locales/en/sqlSchedules.json'
 import databaseVersionsEn from '../locales/en/databaseVersions.json'
 import dbPlacementEn from '../locales/en/dbPlacement.json'
 import nodesEn from '../locales/en/nodes.json'
+import nodeRetireEn from '../locales/en/nodeRetire.json'
+import nodeReserveEn from '../locales/en/nodeReserve.json'
 import trafficEn from '../locales/en/traffic.json'
 
 const testI18n = i18next.createInstance()
@@ -15,8 +19,12 @@ void testI18n.use(initReactI18next).init({
   ns: [
     'common',
     'databases',
+    'databaseSwitch',
+    'sqlSchedules',
     'traffic',
     'nodes',
+    'nodeRetire',
+    'nodeReserve',
     'databaseVersions',
     'dbPlacement',
   ],
@@ -25,9 +33,13 @@ void testI18n.use(initReactI18next).init({
     en: {
       common: commonEn,
       databases: databasesEn,
+      databaseSwitch: databaseSwitchEn,
+      sqlSchedules: sqlSchedulesEn,
       dbPlacement: dbPlacementEn,
       traffic: trafficEn,
       nodes: nodesEn,
+      nodeRetire: nodeRetireEn,
+      nodeReserve: nodeReserveEn,
       databaseVersions: databaseVersionsEn,
     },
   },

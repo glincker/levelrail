@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -16,6 +17,7 @@ const mailMailboxUsageLines = `  %[1]s mail domains list                        
   %[1]s mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   %[1]s mail mailboxes list [--domain D]           list mailboxes
   %[1]s mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  %[1]s mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   %[1]s mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   %[1]s mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   %[1]s mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)
@@ -105,6 +107,8 @@ func runMailMailboxes(prog, group string, args []string, stdout, stderr io.Write
 			}
 			_ = tw.Flush()
 		})
+	case "mailboxes import":
+		return runMailMailboxesImport(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "mailboxes add":
 		c, code, ok := parse(1, "an address", " <address> [--linked-user ID]", func(fs *flag.FlagSet) {
 			fs.StringVar(&linked, "linked-user", "", "Levelrail user this mailbox belongs to; it is suspended when they leave the team")

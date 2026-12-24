@@ -5,5 +5,66 @@
   "passwordHint": "Deixe em branco para manter a senha atual.",
   "passwordAgain": "Digite a senha novamente: ela seria enviada a outro servidor ou de outra forma.",
   "submit": "Salvar alterações",
-  "saved": "{{name}} salvo."
+  "saved": "{{name}} salvo.",
+  "change": {
+    "button": "Alterar senha",
+    "title": "Alterar a senha de um NAS",
+    "subtitle": "Uma nova senha para os compartilhamentos SMB de uma conta. Compartilhamentos NFS não têm senha.",
+    "account": "Conta",
+    "choose": "Escolha uma conta",
+    "accountOption": "{{username}} em {{host}} (compartilhamentos: {{count}})",
+    "grouping": "Um NAS acessado por endereço IP e por nome conta como duas contas. Marque o outro somente se for a mesma conta.",
+    "list": "Compartilhamentos SMB",
+    "password": "Nova senha",
+    "noUndo": "A senha antiga não pode ser lida nem restaurada. O primeiro compartilhamento é salvo e testado no servidor, e os demais só seguem se o teste passar.",
+    "restart": "Apps em execução mantêm a montagem antiga até o próximo deploy ou reinício. Nada é reiniciado por você, e um app em outro servidor ainda pode falhar ao montar.",
+    "submit": "Alterar senha (compartilhamentos: {{count}})",
+    "close": "Fechar",
+    "continue": "Alterar os outros compartilhamentos",
+    "running": "Alterando senhas. Mantenha esta página aberta.",
+    "tested": "{{name}} passou no teste com a nova senha.",
+    "portOnly": "Em {{name}} apenas a porta foi verificada, então a senha não está comprovada. {{name}} já foi salvo. Alterar os outros mesmo assim?",
+    "alreadySaved": "{{name}} já tem a nova senha. Para voltar atrás, execute de novo com a senha antiga.",
+    "leaveTitle": "Parar de alterar as senhas?",
+    "leaveBody": "Compartilhamentos ainda não salvos mantêm a senha antiga. Um salvamento já enviado ainda pode ser concluído.",
+    "leave": "Parar",
+    "stay": "Continuar",
+    "state": {
+      "running": "Salvando",
+      "changed": "Alterado",
+      "refused": "Recusado",
+      "unclear": "Incerto, não foi reenviado",
+      "skipped": "Não enviado"
+    },
+    "skipped": {
+      "edited": "Foi editado depois que a lista foi exibida",
+      "gone": "Não existe mais",
+      "unread": "Não foi possível ler"
+    },
+    "readBack": {
+      "same": "Lido novamente: o compartilhamento existe, mas uma senha não pode ser lida",
+      "edited": "Lido novamente: o compartilhamento foi editado nesse meio tempo",
+      "gone": "Lido novamente: o compartilhamento não existe mais",
+      "failed": "Não foi possível ler novamente"
+    },
+    "stop": {
+      "test_failed": "O teste de {{name}} falhou e os outros compartilhamentos não foram alterados. Confira a senha e execute de novo.",
+      "test_unclear": "O teste de {{name}} não deu uma resposta clara, então os outros compartilhamentos não foram alterados.",
+      "port_only": "Apenas a porta foi verificada.",
+      "save_failed": "O salvamento de {{name}} não foi confirmado, então os outros compartilhamentos não foram alterados.",
+      "not_configured": "O servidor não consegue armazenar senhas sem uma chave mestra, então a execução parou.",
+      "denied": "O servidor recusou sua conta, então a execução parou. Alterar um compartilhamento exige a permissão write:sensitive.",
+      "rate_limited": "Muitas requisições, então a execução parou. Aguarde um momento e execute de novo.",
+      "stopped": "A execução foi interrompida.",
+      "signed_out": "Sua sessão terminou, então a execução parou. Entre e execute de novo."
+    },
+    "apps": {
+      "checking": "Procurando apps que usam estes compartilhamentos...",
+      "title": "Reinicie ou faça novo deploy destes apps para usarem a nova senha:",
+      "none": "Nenhum app visível para você usa estes compartilhamentos.",
+      "unchecked": "Não verificados: {{names}}",
+      "failed": "Não foi possível listar os apps: {{message}}",
+      "skipped": "Os apps que usam estes compartilhamentos não foram verificados."
+    }
+  }
 }

@@ -1,0 +1,172 @@
+{
+  "page": {
+    "title": "障害からの復旧",
+    "description": "指定した期間に失敗したものを再実行します。再実行は開始されるだけで、成功は保証されません。",
+    "link": "障害からの復旧",
+    "loading": "失敗を読み込んでいます",
+    "retry": "再試行",
+    "deniedTitle": "アクセスできません",
+    "deniedBody": "このアカウントでは失敗の一覧を読み取れません。"
+  },
+  "window": {
+    "label": "期間",
+    "1h": "1時間",
+    "6h": "6時間",
+    "24h": "24時間",
+    "3d": "3日間",
+    "custom": "指定",
+    "from": "開始",
+    "to": "終了（空欄は現在）",
+    "apply": "表示",
+    "order": "終了は開始より後にしてください。",
+    "pick": "開始時刻を選ぶと失敗を読み込みます。",
+    "app": "アプリ",
+    "allApps": "すべてのアプリ"
+  },
+  "summary": {
+    "window": "{{since}} から {{until}} まで",
+    "none": "この期間の失敗は一覧にありません。",
+    "noneIncomplete": "失敗は一覧にありませんが、すべては読み込めていません。",
+    "failed_one": "失敗 {{count}} 件。",
+    "failed_other": "失敗 {{count}} 件。",
+    "canRerun_one": "うち {{count}} 件は再実行できます。",
+    "canRerun_other": "うち {{count}} 件は再実行できます。",
+    "notChecked": "未確認（サーバーが読み取れませんでした）: {{kinds}}。",
+    "noAccess": "あなたのロールに含まれないもの: {{kinds}}。",
+    "more": "一覧より多くの失敗がある可能性があります: {{kinds}}。",
+    "appFilter": "アプリを選ぶと、Webhook とデータベースのバックアップは含まれません。",
+    "notCovered": "対象外: アプリのデプロイとビルド、単発のジョブ実行、compose データベースとベースバックアップ、コントロールプレーンとメールのバックアップ、プロジェクトとインスタンスのパイプライン、バケットとステータスページの Webhook、受信する git Webhook。",
+    "needsPick_one": "ほかに {{count}} 件は、選択した場合のみ再実行されます。",
+    "needsPick_other": "ほかに {{count}} 件は、選択した場合のみ再実行されます。"
+  },
+  "kind": {
+    "backup": "バックアップ",
+    "job": "ジョブ",
+    "function": "関数呼び出し",
+    "webhook": "Webhook",
+    "pipeline": "パイプライン"
+  },
+  "state": {
+    "not_checked": "未確認",
+    "no_access": "アクセスなし",
+    "off": "未設定"
+  },
+  "section": {
+    "listed_one": "{{count}} 件",
+    "listed_other": "{{count}} 件",
+    "more": "ほかにもある可能性があります。",
+    "all": "すべて選択",
+    "none": "すべて解除",
+    "leftOut_one": "「すべて選択」では、手動で選ぶ {{count}} 件は除かれます。",
+    "leftOut_other": "「すべて選択」では、手動で選ぶ {{count}} 件は除かれます。"
+  },
+  "status": {
+    "failed": "失敗",
+    "interrupted": "中断",
+    "timeout": "タイムアウト",
+    "missed": "未実行",
+    "container_not_running": "コンテナ停止中",
+    "dead": "配信断念"
+  },
+  "row": {
+    "attempts_one": "失敗 {{count}} 回",
+    "attempts_other": "失敗 {{count}} 回",
+    "needsPick": "手動で選択してください。"
+  },
+  "effect": {
+    "deploys": "デプロイあり",
+    "runs_command": "コマンドを実行",
+    "sends_call": "呼び出しを送信",
+    "unknown": "影響不明",
+    "starts_pipelines": "パイプラインを開始"
+  },
+  "blocked": {
+    "succeeded_since": "後の試行が成功しています。",
+    "running": "現在実行中です。",
+    "newer_failure": "この期間の後に新しい試行が失敗しています。そちらを再実行してください。",
+    "disabled": "無効になっています。",
+    "protected": "保護された環境です。チーム管理者が操作してください。",
+    "no_permission": "これを実行する権限がありません。",
+    "chained": "別のジョブの後に実行されます。",
+    "gone": "すでに存在しません。",
+    "unavailable": "ここからは再実行できません"
+  },
+  "result": {
+    "sending": "送信中",
+    "started": "開始しました",
+    "refused": "拒否されました",
+    "unclear": "結果不明。再送する前に確認してください",
+    "skipped": "スキップ"
+  },
+  "skip": {
+    "stopped": "実行が停止されました",
+    "gone": "一覧から消えています",
+    "blocked": "実行できなくなりました",
+    "changed": "確認後に内容が変わりました",
+    "unchecked": "再読み込みできませんでした"
+  },
+  "sent": {
+    "started": "このページからすでに開始しています。",
+    "unclear": "結果不明のまま送信しました。この画面からは再送しません。"
+  },
+  "run": {
+    "start_one": "{{count}} 件を再実行",
+    "start_other": "{{count}} 件を再実行",
+    "stop": "停止",
+    "check": "結果を確認",
+    "progress": "{{total}} 件中 {{done}} 件処理しました。",
+    "keepOpen": "このページを開いたままにしてください。",
+    "ended": "開始: {{started}}。拒否: {{refused}}。不明: {{unclear}}。スキップ: {{skipped}}。",
+    "stopped": {
+      "auth": "セッションが終了したため停止しました。再度サインインしてください。",
+      "limited": "サーバーがリクエスト数を制限したため停止しました。しばらく待ってから残りを実行してください。"
+    },
+    "checked_one": "この期間で {{count}} 件がまだ失敗として残っています。",
+    "checked_other": "この期間で {{count}} 件がまだ失敗として残っています。",
+    "checkedNone": "再読み込みしました。失敗として残る項目はありません。読み込めなかったものは上を参照してください。"
+  },
+  "confirm": {
+    "title_one": "{{count}} 件を再実行しますか？",
+    "title_other": "{{count}} 件を再実行しますか？",
+    "subtitle": "表示順に1件ずつ実行します。",
+    "kind": {
+      "backup_one": "バックアップ {{count}} 件",
+      "backup_other": "バックアップ {{count}} 件",
+      "job_one": "ジョブ {{count}} 件",
+      "job_other": "ジョブ {{count}} 件",
+      "function_one": "関数呼び出し {{count}} 件",
+      "function_other": "関数呼び出し {{count}} 件",
+      "webhook_one": "Webhook {{count}} 件",
+      "webhook_other": "Webhook {{count}} 件",
+      "pipeline_one": "パイプライン実行 {{count}} 件",
+      "pipeline_other": "パイプライン実行 {{count}} 件"
+    },
+    "newBackup": "今すぐ新しいバックアップを作成",
+    "runsCommand_one": "{{count}} 件がコマンドを実行",
+    "runsCommand_other": "{{count}} 件がコマンドを実行",
+    "sendsCall_one": "{{count}} 件が呼び出しを送信",
+    "sendsCall_other": "{{count}} 件が呼び出しを送信",
+    "pipelineNote": "パイプラインの再実行は成功しなかったジョブを繰り返します。成功すると、古いコミットで他のパイプラインが開始されることがあります。",
+    "cancel": "キャンセル",
+    "run_one": "{{count}} 件を開始",
+    "run_other": "{{count}} 件を開始",
+    "targets": "デプロイ対象の可能性: {{names}}",
+    "starts": "開始する可能性: {{names}}",
+    "hidden_one": "表示できないデプロイ先が {{count}} 件あります。",
+    "hidden_other": "表示できないデプロイ先が {{count}} 件あります。",
+    "picks_one": "うち {{count}} 件はデプロイや追加の開始の可能性、または影響不明です:",
+    "picks_other": "うち {{count}} 件はデプロイや追加の開始の可能性、または影響不明です:"
+  },
+  "leave": {
+    "title": "ページを離れて実行を停止しますか？",
+    "body": "これ以上は開始されません。送信済みのものは継続します。",
+    "stay": "このまま",
+    "leave": "離れる"
+  },
+  "pickReason": {
+    "deploys": "デプロイする可能性があります。",
+    "starts_pipelines": "他のパイプラインを開始する可能性があります。",
+    "newer_deployment": "より新しいデプロイがあり、置き換えられる可能性があります。",
+    "unknown": "何が起こるかは完全には分かりません。"
+  }
+}

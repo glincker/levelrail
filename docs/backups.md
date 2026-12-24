@@ -76,6 +76,10 @@ The app is stopped during a volume restore and started again after it. For more 
 
 Bring back a single PostgreSQL table without touching today's data. The rows go into a new table next to the original, such as `orders_restored_20261224`. The original is never written.
 
+In the dashboard, choose **Restore from a backup** in the database explorer (on a table, or above the list for a dropped table) or on a succeeded backup in the history. Pick the backup, pick or type the table, review the plan, then type the database name to start. It needs a root account. The same dialog lists the runs since the server last started.
+
+From the CLI:
+
 ```bash
 # show the plan, change nothing
 levelrail-cli backups restore-table <database> public.orders --latest --dry-run

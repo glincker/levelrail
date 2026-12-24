@@ -100,9 +100,9 @@ func printNodeProvisionsTable(out io.Writer, provisions []nodeProvisionResource)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tPROVIDER\tNAME\tROLE\tSTATUS\tNODE ID\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tPROVIDER\tNAME\tROLE\tSTATUS\tSTATE\tNODE ID\tCREATED")
 	for _, p := range provisions {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Provider, p.Name, p.Role, p.Status, p.NodeID, p.CreatedAt.Format(time.RFC3339))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.ID, p.Provider, p.Name, p.Role, p.Status, lifecycleLabel(p.Lifecycle), p.NodeID, p.CreatedAt.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
 	// A kept server is still billing, so its reason must not need a second command.
@@ -167,6 +167,13 @@ func printNodeProvisionHuman(out io.Writer, p nodeProvisionResource) {
 	_, _ = fmt.Fprintf(out, "name:            %s\n", p.Name)
 	_, _ = fmt.Fprintf(out, "role:            %s\n", p.Role)
 	_, _ = fmt.Fprintf(out, "status:          %s\n", p.Status)
+	printLifecycleHuman(out, "state:           ", p.Lifecycle)
+	if p.Lifecycle != nil && p.Lifecycle.ProviderAnswer != "" {
+		_, _ = fmt.Fprintf(out, "last answer:     %s\n", p.Lifecycle.ProviderAnswer)
+	}
+	if p.Lifecycle != nil && p.Lifecycle.NextStep != "" {
+		_, _ = fmt.Fprintf(out, "next step:       %s\n", p.Lifecycle.NextStep)
+	}
 	if p.IPAddress != "" {
 		_, _ = fmt.Fprintf(out, "ip address:      %s\n", p.IPAddress)
 	}
@@ -200,7 +207,18 @@ func runNodesProvisionsDestroy(prog string, args []string, in io.Reader, interac
 			_, _ = fmt.Fprintf(stderr, "%s: destroying a server is irreversible; re-run with --yes to confirm\n", prog)
 			return exitUsage
 		}
-		_, _ = fmt.Fprintf(stderr, "Destroy the cloud server for provision %s? This cannot be undone. [y/N] ", id)
+	}
+
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	shown, err := client.GetNodeProvision(context.Background(), id)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node provision %q: %w", id, err))
+	}
+	server := describeProvisionServer(shown)
+	_, _ = fmt.Fprintf(stderr, "This destroys the %s and everything on its disk.\n", server)
+
+	if !*yes {
+		_, _ = fmt.Fprint(stderr, "Destroy it? This cannot be undone. [y/N] ")
 		line, _ := bufio.NewReader(in).ReadString('\n')
 		if a := strings.ToLower(strings.TrimSpace(line)); a != "y" && a != "yes" {
 			_, _ = fmt.Fprintln(stderr, "aborted")
@@ -208,18 +226,33 @@ func runNodesProvisionsDestroy(prog string, args []string, in io.Reader, interac
 		}
 	}
 
-	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-
 	p, err := client.DestroyNodeProvision(context.Background(), id, *force)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("destroy node provision %q: %w", id, err))
+	}
+	code := exitOK
+	if p.Status == nodeProvisionDestroyed {
+		_, _ = fmt.Fprintf(stderr, "gone: the %s\n", server)
+	} else {
+		// The same code as nodes retire, so a script does not take a server that still bills for gone.
+		code = exitAPIError
+		again := append([]string{prog, "nodes", "provisions", "destroy", id}, goBackFlags(apiURLFlag, profileFlag)...)
+		_, _ = fmt.Fprintf(stderr, "still being removed: the %s. It may still be billed. To check again, run: %s\n", server, quoteArgv(again))
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, p, func() { printNodeProvisionHuman(stdout, p) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
-	return exitOK
+	return code
+}
+
+func describeProvisionServer(p nodeProvisionResource) string {
+	serverID := p.ServerID
+	if serverID == "" {
+		serverID = "not recorded"
+	}
+	return fmt.Sprintf("%s server %s (id %s, region %s)", p.Provider, p.Name, serverID, p.Region)
 }
 
 func nodesProvisionsDestroyUsage(prog string) string {
@@ -227,13 +260,18 @@ func nodesProvisionsDestroyUsage(prog string) string {
   %[1]s nodes provisions destroy <id> [--force] [--yes] [flags]
 
 Deletes the cloud server this control plane created for the provision.
-Repeating the call on an already destroyed provision is a no-op. The
+The provider must first report the recorded address for the server, so a
+reused or wrong id is refused. The provision counts as destroyed only when
+the provider no longer has the server. Until then it stays "destroying",
+and this exits 4 and prints the command to check again, as nodes retire does.
+An already destroyed provision is a no-op. The
 call is refused while the node still runs workloads unless --force.
 A provision with an unknown create outcome and no server id is refused:
 use nodes provisions confirm-gone for it.
 
 Flags:
-  --force                   destroy even when the node still runs workloads
+  --force                   destroy even when the node still runs workloads, or accept "not found" from
+                            a credential that changed since the create, after you checked the console
   --yes                     skip the confirmation prompt
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

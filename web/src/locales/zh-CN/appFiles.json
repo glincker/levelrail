@@ -86,5 +86,64 @@
       "submit": "上传",
       "uploading": "正在上传..."
     }
+  },
+  "copy": {
+    "open": "将 {{path}} 复制到其他应用",
+    "title": "复制到其他应用",
+    "secretSource": "此文件是机密或已打码的文件，无法读取其内容。复制会写入掩码或空文件。请在每个应用中单独添加。",
+    "text": "文件内容",
+    "textHint": "请检查其中是否有仅属于本应用的主机名或其他值。",
+    "apps": "你可见的应用",
+    "filter": "筛选应用",
+    "loading": "正在加载应用...",
+    "listFailed": "无法加载应用：{{message}}",
+    "noApps": "没有其他你可见的应用。",
+    "compare": "比较",
+    "comparing": "正在读取文件...",
+    "back": "返回",
+    "close": "关闭",
+    "plan": {
+      "new": "新文件",
+      "same": "内容已相同",
+      "different": "内容不同：对方 {{theirs}} 字节（权限 {{theirMode}}），本文件 {{ours}} 字节。勾选后替换。",
+      "secret": "已阻止：该应用在此路径有机密文件。",
+      "unread": "无法读取：{{message}}",
+      "notSent": "未读取"
+    },
+    "stack": "由堆栈 {{stack}} 管理：下次部署可能删除此文件。",
+    "pending": "该应用还有其他已保存的更改，重启会一并应用。",
+    "copyMode": "已有此文件的应用也使用权限 {{mode}}",
+    "restart": "重启每个已复制的应用",
+    "restartNote": "逐个重启应用，若某个应用未恢复健康则停止。",
+    "noRestartNote": "每个应用要到下次重启后才会读取该文件。",
+    "specNote": "之后的 app.yaml 部署会替换应用的整个文件列表。",
+    "action_one": "复制到 {{count}} 个应用",
+    "action_other": "复制到 {{count}} 个应用",
+    "keepOpen": "请保持此页面打开。",
+    "summary_one": "已复制到 {{count}} 个应用。",
+    "summary_other": "已复制到 {{count}} 个应用。",
+    "state": {
+      "waiting": "等待中",
+      "copied": "已复制",
+      "already": "内容已相同",
+      "refused": "被拒绝",
+      "unclear": "结果不明：重试前请检查该应用",
+      "changed": "未写入：比较之后已发生变化",
+      "secret": "未写入：现在是机密文件",
+      "unread": "未写入：无法再次读取",
+      "notSent": "未发送"
+    },
+    "restartState": {
+      "needed": "需要重启才能读取",
+      "restarting": "正在重启",
+      "healthy": "已重启且健康",
+      "refused": "未重启",
+      "unhealthy": "未恢复健康",
+      "unknown": "已发送重启，未检查健康状态"
+    },
+    "leaveTitle": "停止复制？",
+    "leaveBody": "尚未处理的应用不会写入。已发送的请求仍可能完成。",
+    "leave": "停止并离开",
+    "stay": "继续复制"
   }
 }

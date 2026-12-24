@@ -385,7 +385,8 @@ func (rt *Router) dropUnapprovedQueued(ctx context.Context, a store.DeployAttemp
 const queuedFreezeUnreadableReason = "waiting: the deploy freeze could not be read, retrying"
 
 func (rt *Router) queuedFrozen(ctx context.Context, a store.DeployAttempt) bool {
-	if rt.emergencyLockedNow(ctx) {
+	// A protected app keeps its queued deploy waiting; the wait reason names the protection.
+	if rt.emergencyLockedNow(ctx) || rt.attemptLockError(ctx, a) != nil {
 		return true
 	}
 	if hr, ok := queuedRequest(a); ok && hr.FreezeNote != "" {
@@ -535,8 +536,14 @@ type waitState struct {
 func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []store.DeployAttempt) waitState {
 	switch a.Status {
 	case store.DeployAttemptStatusHeld:
+		if err := rt.attemptLockError(ctx, a); err != nil {
+			return waitState{Reason: err.Error()}
+		}
 		return waitState{Reason: heldWaitReason(a.Reason)}
 	case store.DeployAttemptStatusQueued:
+		if err := rt.attemptLockError(ctx, a); err != nil {
+			return waitState{Reason: err.Error()}
+		}
 		if hr, ok := queuedRequest(a); ok && retryWaiting(a, time.Now()) {
 			return waitState{Reason: "retrying at " + hr.Retry.NextAt.UTC().Format(time.RFC3339)}
 		}

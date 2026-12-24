@@ -42,6 +42,8 @@ type branchDeployResource struct {
 	ExpiresAt    string `json:"expires_at,omitempty"`
 	// Databases are the ones created for this branch, removed with it.
 	Databases []previewEphemeralDatabaseResource `json:"databases,omitempty"`
+	// DatabasesUnknown is true when they could not be read, so an empty list does not mean none.
+	DatabasesUnknown bool `json:"databases_unknown,omitempty"`
 }
 
 type branchDeploysResponse struct {
@@ -78,10 +80,11 @@ func (rt *Router) branchDeploysResponseFor(r *http.Request, name string) (branch
 		Deploys:  make([]branchDeployResource, 0, len(rows)),
 	}
 	for _, b := range rows {
+		databases, databasesKnown := rt.listPreviewEphemeralDatabaseResources(ctx, b.ID)
 		res := branchDeployResource{
 			Branch: b.Branch, Slug: b.Slug, DeployAppID: b.DeployAppID, Domain: b.Domain, HeadSHA: b.HeadSHA, HeadMessage: b.HeadMessage,
 			Status: b.Status, StatusReason: b.StatusReason, CreatedAt: b.CreatedAt, UpdatedAt: b.UpdatedAt,
-			URL: rt.previewURLFor(ctx, b.Domain), Databases: rt.listPreviewEphemeralDatabaseResources(ctx, b.ID),
+			URL: rt.previewURLFor(ctx, b.Domain), Databases: databases, DatabasesUnknown: !databasesKnown,
 		}
 		if updated, perr := time.Parse(time.RFC3339Nano, b.UpdatedAt); perr == nil {
 			res.ExpiresAt = updated.Add(ttl).UTC().Format(time.RFC3339)

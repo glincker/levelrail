@@ -569,7 +569,8 @@
         "keys": "Clés et jetons",
         "team": "Équipe",
         "auditLog": "Journal d'audit",
-        "incidents": "Incidents"
+        "incidents": "Incidents",
+        "recover": "Reprise"
       }
     },
     "pins": {
@@ -666,6 +667,7 @@
       "launch": "Lanceur",
       "dashboard": "Tableau de bord",
       "incidents": "Incidents",
+      "recover": "Se remettre d’une panne",
       "status": "Statut",
       "apps": "Applications",
       "deployments": "Déploiements",
@@ -1564,6 +1566,7 @@
     "envValue": "Valeur de la variable, ligne {{row}}"
   },
   "appPower": {
+    "releasedChanges": "« {{name}} » a été démarrée et ses modifications enregistrées ont été publiées sans approbation.",
     "restartTitle": "Redémarrer {{name}} ?",
     "restartDescription": "Les conteneurs sont remplacés par de nouveaux, l'application est donc brièvement indisponible.",
     "restartConsequenceRequests": "Les requêtes en cours peuvent échouer pendant son retour.",
@@ -2060,5 +2063,34 @@
     "confirm": "Supprimer",
     "pending": "Suppression...",
     "deleted": "Environnement \"{{name}}\" supprimé."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Environnements",
+    "envHelp": "Une valeur ici remplace l'interrupteur Activé quand un appelant demande cet environnement.",
+    "envName": "Nom de l'environnement",
+    "envOn": "Activé",
+    "addEnv": "Ajouter un environnement",
+    "removeEnv": "Retirer l'environnement",
+    "rulesTitle": "Règles par attribut",
+    "rulesHelp": "Un appelant qui respecte une règle reçoit le flag activé. Les autres suivent le pourcentage de déploiement.",
+    "attribute": "Attribut",
+    "operator": "Opérateur",
+    "equals": "égal à",
+    "inList": "parmi",
+    "values": "Valeurs, une par ligne",
+    "addRule": "Ajouter une règle",
+    "removeRule": "Retirer la règle",
+    "tryTitle": "Essayer",
+    "tryHelp": "Teste le flag enregistré. Enregistrez d'abord vos modifications.",
+    "identifier": "Identifiant",
+    "tryAttributes": "Attributs, un nom=valeur par ligne",
+    "tryRun": "Évaluer",
+    "tryOn": "Le flag est activé",
+    "tryOff": "Le flag est désactivé",
+    "summaryEnvOn": "{{name}} : activé",
+    "summaryEnvOff": "{{name}} : désactivé",
+    "summaryRules": "Règles : {{total}}",
+    "stillOnIn": "Toujours activé dans : {{names}}",
+    "envDuplicate": "L'environnement {{name}} figure deux fois."
   }
 }

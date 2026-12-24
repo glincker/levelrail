@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PlugGlassIcon,
@@ -39,6 +39,12 @@ import type { BackupTarget } from '../types/backupTarget'
 import { labelOf } from '@/lib/labelOf'
 import { formatDateTime } from '@/lib/formatDate'
 
+const TargetRecoverPanel = lazy(() =>
+  import('./backups/TargetRecoverPanel').then((m) => ({
+    default: m.TargetRecoverPanel,
+  })),
+)
+
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
 }
@@ -47,7 +53,15 @@ function formatDate(iso: string): string {
 // loading/success/failure states, same toast pattern, for the
 // identical "verify a stored credential by actually using it, once, on
 // demand" action against a different resource.
-function TestButton({ target }: { target: BackupTarget }) {
+function TestButton({
+  target,
+  onPassed,
+  onFailed,
+}: {
+  target: BackupTarget
+  onPassed: () => void
+  onFailed: () => void
+}) {
   const { t } = useTranslation('settings')
   const testTarget = useTestBackupTarget()
   return (
@@ -59,6 +73,7 @@ function TestButton({ target }: { target: BackupTarget }) {
       onClick={() => {
         testTarget.mutate(target.id, {
           onSuccess: () => {
+            onPassed()
             toast.add({
               title: t('backupTargetsPage.table.testOk', {
                 name: target.name,
@@ -67,6 +82,7 @@ function TestButton({ target }: { target: BackupTarget }) {
             })
           },
           onError: (error) => {
+            onFailed()
             toast.add({
               title: t('backupTargetsPage.table.testFailed', {
                 name: target.name,
@@ -160,6 +176,18 @@ export function BackupTargetTable({
   const [reports, setReports] = useState<
     Record<string, BackupTargetDrillReport>
   >({})
+  // Set by a new key or a passed test; each bump checks that target again.
+  const [checks, setChecks] = useState<Record<string, number>>({})
+  const check = (id: string) => {
+    setChecks((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }))
+  }
+  // Closing the panel here would end a run in it, so it checks again and says why it cannot start.
+  const recheck = (id: string) => {
+    setChecks((prev) => {
+      const count = prev[id] ?? 0
+      return count > 0 ? { ...prev, [id]: count + 1 } : prev
+    })
+  }
   if (targets.length === 0) {
     return (
       <EmptyState
@@ -258,9 +286,27 @@ export function BackupTargetTable({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <EnableDumpEncryptionButton target={target} />
           <IncrementalToggleButton target={target} />
-          <SetOwnKeysButton target={target} />
-          <UseSavedKeyButton target={target} />
-          <TestButton target={target} />
+          <SetOwnKeysButton
+            target={target}
+            onSaved={() => {
+              check(target.id)
+            }}
+          />
+          <UseSavedKeyButton
+            target={target}
+            onSaved={() => {
+              check(target.id)
+            }}
+          />
+          <TestButton
+            target={target}
+            onPassed={() => {
+              check(target.id)
+            }}
+            onFailed={() => {
+              recheck(target.id)
+            }}
+          />
           <DrillButton
             target={target}
             onReport={(report) =>
@@ -276,6 +322,13 @@ export function BackupTargetTable({
   return (
     <div className="space-y-3">
       {table}
+      {targets.map((tg) =>
+        checks[tg.id] ? (
+          <Suspense key={tg.id} fallback={null}>
+            <TargetRecoverPanel target={tg} token={checks[tg.id] ?? 0} />
+          </Suspense>
+        ) : null,
+      )}
       <div aria-live="polite" className="space-y-2">
         {deletable.map((tg) => (
           <Alert key={tg.id}>

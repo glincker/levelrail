@@ -1,8 +1,9 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BellRingGlassIcon,
+  CircleXGlassIcon,
   FileSearchGlassIcon,
   SparklesGlassIcon,
 } from '@thesvg/ui-react'
@@ -17,6 +18,8 @@ import {
 } from '../lib/timeRange'
 import type { LogSignature } from '../types/logExplorer'
 import { formatDateTime } from '@/lib/formatDate'
+
+const DropLineDialog = lazy(() => import('./logPipeline/DropLineDialog'))
 
 const SPARK_W = 96
 const SPARK_H = 24
@@ -52,12 +55,15 @@ function SignatureRow({
   sig,
   onViewLines,
   onAlert,
+  onStopStoring,
 }: {
   sig: LogSignature
   onViewLines: (sig: LogSignature) => void
   onAlert: (sig: LogSignature) => void
+  onStopStoring: (sig: LogSignature) => void
 }) {
   const { t } = useTranslation('observability')
+  const { t: tp } = useTranslation('logPipeline')
   return (
     <li className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -120,6 +126,17 @@ function SignatureRow({
           <BellRingGlassIcon className="size-5" aria-hidden="true" />
           {t('explorer.alertOnThis')}
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            onStopStoring(sig)
+          }}
+        >
+          <CircleXGlassIcon className="size-5" aria-hidden="true" />
+          {tp('drop.action')}
+        </Button>
       </div>
     </li>
   )
@@ -141,6 +158,12 @@ export function LogSignaturesPanel({
   const [rangeKey, setRangeKey] = useState<TimeRangeKey>(DEFAULT_TIME_RANGE_KEY)
   const [nonce, setNonce] = useState(0)
   const [onlyNew, setOnlyNew] = useState(false)
+  // The app is kept with the pick, so it never carries over to another app.
+  const [stopping, setStopping] = useState<{
+    app: string
+    sig: LogSignature
+    range: { from: Date; to: Date }
+  } | null>(null)
   const range = useMemo(
     () => resolveTimeRange(rangeKey),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,6 +230,9 @@ export function LogSignaturesPanel({
                   onViewLines(s, range)
                 }}
                 onAlert={onAlert}
+                onStopStoring={(s) => {
+                  setStopping({ app: appName, sig: s, range })
+                }}
               />
             ))}
           </ul>
@@ -217,6 +243,19 @@ export function LogSignaturesPanel({
           </p>
         ) : null}
       </div>
+      {stopping?.app === appName ? (
+        <Suspense fallback={null}>
+          <DropLineDialog
+            key={stopping.sig.id}
+            appName={appName}
+            signature={stopping.sig}
+            range={stopping.range}
+            onClose={() => {
+              setStopping(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

@@ -1,0 +1,81 @@
+{
+  "title": "Répétition de reprise",
+  "description": "Une exécution chronométrée qui indique si ce serveur peut être récupéré et en combien de temps. Elle ne touche jamais aux données réelles ni aux applications en cours.",
+  "run": "Lancer une répétition",
+  "runAgain": "Relancer",
+  "starting": "Démarrage...",
+  "rootOnly": "Seul un utilisateur root peut lancer une répétition.",
+  "notConfigured": "Configurez d'abord une destination de sauvegarde et un destinataire.",
+  "openFromReport": "Répéter une reprise",
+  "loadFailed": "Impossible de charger la répétition : {{message}}",
+  "retry": "Réessayer",
+  "started": "Répétition lancée.",
+  "alreadyRunning": "Une répétition est déjà en cours.",
+  "confirm": {
+    "title": "Lancer une répétition de reprise ?",
+    "download": "La dernière sauvegarde complète est téléchargée dans un espace temporaire.",
+    "downloadSize": "La dernière sauvegarde complète ({{size}}) est téléchargée dans un espace temporaire.",
+    "safe": "Les données réelles et les applications en cours ne sont pas touchées. La copie temporaire est ensuite supprimée.",
+    "time": "Cela peut prendre plusieurs minutes. Vous pouvez quitter cette page."
+  },
+  "never": "Aucune répétition n'a encore été lancée.",
+  "running": "Répétition en cours, lancée {{when}}.",
+  "runningStep": "En ce moment : {{step}}",
+  "interruptedTitle": "La dernière répétition a été interrompue",
+  "interruptedBody": "Le plan de contrôle s'est arrêté pendant l'exécution, il n'y a donc pas de résultat. Le prochain démarrage supprime toute copie temporaire restante. Rien ne redémarre tout seul.",
+  "lastRun": "Dernière exécution terminée {{when}}",
+  "state": {
+    "passed": "Réussie",
+    "failed": "Échouée",
+    "running": "En cours",
+    "interrupted": "Interrompue"
+  },
+  "stepState": {
+    "pass": "Réussie",
+    "partial": "Vérifiée en partie",
+    "fail": "Échouée",
+    "skipped": "Non vérifiée",
+    "running": "En cours"
+  },
+  "step": {
+    "preflight": "Trouver une sauvegarde et vérifier la clé",
+    "restore_drill": "Restaurer la dernière sauvegarde",
+    "rehydrate_plan": "Vérifier les bases de données et les volumes"
+  },
+  "reason": {
+    "not_configured": "Aucune destination de sauvegarde n'est configurée.",
+    "no_backup": "Il n'y a pas encore de sauvegarde complète à destination.",
+    "backup_damaged": "La dernière sauvegarde ne correspond pas à son manifeste.",
+    "newer_schema": "La sauvegarde vient d'une version plus récente que celle-ci.",
+    "drill_key_missing": "Seule la somme de contrôle a été vérifiée. Sans clé de test, la sauvegarde ne peut pas être ouverte.",
+    "drill_key_wrong": "La clé de test n'ouvre pas la dernière sauvegarde.",
+    "resources_blocked": "Certaines bases de données ou certains volumes n'ont pas de sauvegarde utilisable.",
+    "busy": "Un test de restauration était déjà en cours.",
+    "timed_out": "L'étape a dépassé le temps imparti.",
+    "unsupported": "Cette vérification n'est pas disponible ici.",
+    "could_not_run": "L'étape n'a pas pu s'exécuter. La cause est dans le journal du plan de contrôle."
+  },
+  "fix": {
+    "destination": "Configurer la destination",
+    "key": "Ajouter la clé de test",
+    "backup": "Sauvegarder maintenant",
+    "gaps": "Voir ce qui n'est pas sauvegardé",
+    "update": "Ouvrir les mises à jour"
+  },
+  "backupStarted": "Sauvegarde lancée.",
+  "measured": {
+    "rto": "Temps de reprise",
+    "rpo": "Fenêtre de perte de données",
+    "none": "non mesurée",
+    "target": "cible {{target}}",
+    "noTarget": "aucune cible",
+    "met": "Dans la cible",
+    "missed": "Au-delà de la cible"
+  },
+  "history": {
+    "title": "Répétitions passées",
+    "chart": "Temps de reprise des dernières répétitions, de la plus ancienne à la plus récente",
+    "bar": "{{when}} : {{time}}, {{state}}",
+    "target": "La ligne pointillée est la cible de {{target}}."
+  }
+}

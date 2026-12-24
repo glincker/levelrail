@@ -61,33 +61,42 @@ export function useErrorIssues(app: string, f: ErrorFilters) {
   return useQuery(errorListQueryOptions(app, f))
 }
 
+export async function fetchErrorIssue(app: string, fingerprint: string) {
+  const res = await fetch(
+    `${base(app)}/errors/${encodeURIComponent(fingerprint)}`,
+  )
+  return json<ErrorIssueDetail>(res, 'get error')
+}
+
 export function useErrorIssue(app: string, fingerprint: string | null) {
   return useQuery({
     queryKey: errorKeys.detail(app, fingerprint ?? ''),
     enabled: fingerprint !== null,
-    queryFn: async () => {
-      const res = await fetch(
-        `${base(app)}/errors/${encodeURIComponent(fingerprint ?? '')}`,
-      )
-      return json<ErrorIssueDetail>(res, 'get error')
-    },
+    queryFn: () => fetchErrorIssue(app, fingerprint ?? ''),
   })
+}
+
+export async function setErrorStatus(
+  app: string,
+  fingerprint: string,
+  status: ErrorStatus,
+) {
+  const res = await fetch(
+    `${base(app)}/errors/${encodeURIComponent(fingerprint)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    },
+  )
+  return json<ErrorIssueDetail>(res, 'update error')
 }
 
 export function useSetErrorStatus(app: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (v: { fingerprint: string; status: ErrorStatus }) => {
-      const res = await fetch(
-        `${base(app)}/errors/${encodeURIComponent(v.fingerprint)}`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: v.status }),
-        },
-      )
-      return json<ErrorIssueDetail>(res, 'update error')
-    },
+    mutationFn: (v: { fingerprint: string; status: ErrorStatus }) =>
+      setErrorStatus(app, v.fingerprint, v.status),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: errorKeys.all(app) })
     },

@@ -168,4 +168,18 @@ describe('BranchDeploysCard', () => {
       expect(String(del?.[0])).toBe('/api/v1/apps/web/branch-deploys/staging')
     })
   })
+
+  it('says so when the databases of a branch could not be read', async () => {
+    const [deploy] = fixture().deploys
+    if (!deploy) throw new Error('fixture has no deploy')
+    current = fixture({ deploys: [{ ...deploy, databases_unknown: true }] })
+    const user = userEvent.setup()
+    renderCard()
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete the staging deploy' }),
+    )
+    expect(
+      await screen.findByText(branchDeploysEn.deleteDialog.databasesUnknown),
+    ).toBeInTheDocument()
+  })
 })

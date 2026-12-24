@@ -190,6 +190,40 @@ describe('ResourceLimitsEditor', () => {
     })
   })
 
+  it('keeps the resource fields it does not edit', async () => {
+    const app = fakeApp({
+      resources: {
+        shm_size_bytes: 1024,
+        gpu: { count: 1 },
+      } as AppDetail['resources'],
+    })
+    const fetchMock = nodeAwareFetchMock(app)
+    renderEditor(app, fetchMock)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
+    await user.type(screen.getByLabelText('Limit (cores)'), '1')
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+    await waitFor(() => {
+      expect(wasCalledWith(fetchMock, '/api/v1/apps/demo-app', 'PUT')).toBe(
+        true,
+      )
+    })
+    const init = fetchMock.mock.calls.find(
+      (call) => call[1]?.method === 'PUT',
+    )?.[1]
+    const sent = JSON.parse(init?.body as string) as {
+      resources: Record<string, unknown>
+    }
+    expect(sent.resources).toMatchObject({
+      shm_size_bytes: 1024,
+      gpu: { count: 1 },
+      nano_cpus: 1_000_000_000,
+    })
+  })
+
   it('links a validation message to its field', async () => {
     const app = fakeApp()
     renderEditor(app, nodeAwareFetchMock(app))

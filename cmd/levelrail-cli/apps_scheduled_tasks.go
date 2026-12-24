@@ -38,6 +38,8 @@ func runAppsScheduledTasks(prog string, args []string, stdout, stderr io.Writer,
 		return runAppsScheduledTasksRun(prog, args[1:], stdout, stderr, lookupEnv)
 	case "runs":
 		return runAppsScheduledTasksRuns(prog, args[1:], stdout, stderr, lookupEnv)
+	case "run-failed":
+		return runAppsScheduledTasksRunFailed(prog, args[1:], stdout, stderr, lookupEnv)
 	case "rerun":
 		return runAppsScheduledTasksRerun(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -55,6 +57,7 @@ func appsScheduledTasksUsage(prog string) string {
   %[1]s apps scheduled-tasks update <app> <id> [--schedule CRON] [--disabled] [-- <command> [args...]]
   %[1]s apps scheduled-tasks delete <app> <id> [flags]
   %[1]s apps scheduled-tasks run <app> <id> [flags]
+  %[1]s apps scheduled-tasks run-failed [--app NAME] [--since 24h] [--dry-run] [--yes] [--wait]
   %[1]s apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]
   %[1]s apps scheduled-tasks rerun <app> <id> <run> [-- <command> [args...]]
 

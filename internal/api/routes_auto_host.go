@@ -12,6 +12,9 @@ func (rt *Router) registerAutoHostRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/apps/{name}/expiry", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handleClearAppExpiry))
 	// Host port map and apps missing limits, probes or a pinned image tag.
 	mux.HandleFunc("GET /api/v1/fleet-audit", rt.requireAbility(AbilityRead, rt.handleGetFleetAudit))
+	// Suggested memory limits for apps without one, and the per app write that sets them.
+	mux.HandleFunc("GET /api/v1/fleet-audit/memory-plan", rt.requireAbility(AbilityRead, rt.handleGetFleetMemoryPlan))
+	mux.HandleFunc("POST /api/v1/fleet-audit/memory-limits", rt.requireAbility(AbilityWrite, rt.handleSetFleetMemoryLimits))
 	// Alerts, deploys, app events and node changes for one app in a time window, oldest first.
 	mux.HandleFunc("GET /api/v1/apps/{name}/incident-timeline", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetIncidentTimeline))
 	// The install wide boot order as ordered stages.

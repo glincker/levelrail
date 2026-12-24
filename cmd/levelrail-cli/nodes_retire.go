@@ -229,7 +229,10 @@ func retiredProvision(ctx context.Context, client *Client, id string) (nodeProvi
 	return done, done.ID != ""
 }
 
-const nodeProvisionDestroyed = "destroyed"
+const (
+	nodeProvisionDestroyed  = "destroyed"
+	nodeProvisionDestroying = "destroying"
+)
 
 func confirmNodeRetire(plan nodeRetirePlan, o nodeRetireOpts, stdin *os.File, stderr io.Writer) error {
 	if o.planID != "" && o.planID != plan.PlanID {
@@ -304,6 +307,10 @@ func applyNodeRetire(ctx context.Context, client *Client, prog string, plan *nod
 
 	if shown != nil && !shown.Gone {
 		p, err := client.RetireNodeProvision(ctx, shown.ProvisionID, id, shown.ServerID)
+		if err == nil && p.Status == nodeProvisionDestroying {
+			finish := append([]string{prog, "nodes", "provisions", "destroy", shown.ProvisionID}, o.flags...)
+			return stopRetire("node %s is empty and takes no new apps, but its %s server %s is still being removed, so it may still be billed. To finish, which also removes the node, run: %s", id, shown.Provider, shown.ServerID, quoteArgv(finish))
+		}
 		if err == nil && p.Status != nodeProvisionDestroyed {
 			err = stopRetire("its status is %q", p.Status)
 		}

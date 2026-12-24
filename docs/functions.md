@@ -141,6 +141,25 @@ levelrail-cli functions versions hello
 levelrail-cli functions rollback hello --to <deploy id> --pin
 ```
 
+Copy one function's limits to others:
+
+```
+levelrail-cli functions settings hello --memory 512Mi
+levelrail-cli functions copy-settings hello --to api,worker --dry-run
+levelrail-cli functions copy-settings hello --to api,worker --only timeout,memory --yes
+```
+
+The dashboard has "Copy limits to other functions" under Settings. It copies the
+request timeout, max concurrency and memory limit, shows old and new values first
+and reports a result for each function. A function whose settings changed after
+the plan is skipped. When the memory limit would change, a function is left alone
+if its swap limit (memory plus swap) is below the new limit or the limit would be
+removed, if the app is protected, or if its environment is protected. A memory limit applies to the running container when Docker
+allows it, otherwise at the next restart.
+
+Retries have no per-function setting: queued calls use the server-wide
+`APP_FUNCTION_QUEUE_MAX_ATTEMPTS`.
+
 The API is `GET|PUT /api/v1/functions/{name}/settings`,
 `GET /api/v1/functions/{name}/versions` and
 `POST /api/v1/functions/{name}/rollback?to=<id>&pin=true`. Without `--to`,
@@ -303,6 +322,39 @@ bytes reached) or `400` (bad key). Expired keys disappear and free their space.
 
 The store has no compare-and-set. Two writers racing on one key both succeed and
 the later write wins.
+
+### Export and import
+
+```
+levelrail-cli functions kv export hello --out hello-kv.json [--prefix p] [--force]
+levelrail-cli functions kv import hello hello-kv.json --dry-run
+levelrail-cli functions kv import hello hello-kv.json [--replace] [--yes]
+```
+
+The dashboard has Export and Import buttons on the Key-value store tab.
+
+Values can hold passwords or tokens. The CLI writes the file with mode `0600`
+and does not overwrite an existing one without `--force`. A file downloaded by
+the browser has your system's default permissions, so move it somewhere safe.
+
+The list endpoint returns 500 keys at most. A larger store is not exported in one
+file: use `--prefix` (or the prefix filter in the dashboard) and export in parts.
+A value that is not text, or that expires during the export, is left out and
+named.
+
+Import accepts an export file, an object such as `{"slug": "https://example.com"}`,
+or a list of `{"key", "value", "ttl_seconds"}`. It shows a plan first: new,
+changed, unchanged, too large and refused. By default only new keys are written;
+`--replace` also overwrites changed ones. Keys that are only on the server are
+never deleted. If the result would pass the key or size limit, nothing is written.
+
+A key counts as unchanged when the value is the same and both sides either expire
+or do not. A different `ttl_seconds` alone is not written, so the stored expiry
+stays.
+
+Each key is written once. The run stops on `401`, `403` and `429`, and when a
+write gets no clear answer the key is read back instead of being sent again. Run
+the import again to continue: keys already stored show as unchanged.
 
 ## Utility starters
 

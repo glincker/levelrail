@@ -521,3 +521,27 @@ func TestDeletedAppDoesNotKeepTheNodeCordoned(t *testing.T) {
 		t.Fatalf("state %+v, fenced %v, want the leftover stopped and the node cleared", fs.state["n1"], fe.fenced)
 	}
 }
+
+func TestRecoveredNodeIsOpenedThroughTheGuard(t *testing.T) {
+	seen := time.Unix(1000, 0)
+	c, fs, _, now := setup(seen)
+	var asked []string
+	// The guard keeps the node closed without an error, as for a server that is being deleted.
+	WithReopen(func(_ context.Context, nodeID string) error {
+		asked = append(asked, nodeID)
+		return nil
+	})(c)
+	ctx := context.Background()
+	*now = seen.Add(2 * time.Minute)
+	c.Tick(ctx)
+	back := *now
+	fs.nodes["n1"].LastSeenAt = &back
+	c.Tick(ctx)
+	*now = back.Add(2 * time.Minute)
+	again := *now
+	fs.nodes["n1"].LastSeenAt = &again
+	c.Tick(ctx)
+	if len(asked) != 1 || asked[0] != "n1" || fs.nodes["n1"].Schedulable || fs.state["n1"] != nil {
+		t.Fatalf("asked %v, schedulable %v, state %+v, want one guarded reopen and the failure cleared", asked, fs.nodes["n1"].Schedulable, fs.state["n1"])
+	}
+}

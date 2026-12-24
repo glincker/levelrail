@@ -36,7 +36,7 @@ func newElasticHarness(t *testing.T, env map[string]string) *elasticHarness {
 	t.Helper()
 	secrets := newFakeNodeProviderSecrets()
 	_ = secrets.SetValue(context.Background(), store.NodeProviderSecretsKey("hetzner"), store.NodeProviderTokenEnvKey, "tok")
-	fake := &fakeNodeProvisioner{createServerID: "srv-1", createIPAddr: "10.0.0.1", getStatus: provision.ServerStatusRunning}
+	fake := &fakeNodeProvisioner{createServerID: "srv-1", createIPAddr: "10.0.0.1", getIPAddr: "10.0.0.1", getStatus: provision.ServerStatusRunning}
 	db := openTestDB(t)
 	factory := func(string, string) (NodeProvisioner, error) { return fake, nil }
 	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db,

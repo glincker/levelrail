@@ -108,6 +108,7 @@ export function databaseViewerRead(tail: string): unknown {
     case 'query-history':
     case 'saved-queries':
     case 'query-watches':
+    case 'sql-schedules':
       return []
     case 'audit':
       return { items: [] }

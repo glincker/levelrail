@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   EllipsisGlassIcon,
   LayersGlassIcon,
+  LockGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
   RotateCwGlassIcon,
@@ -18,6 +19,7 @@ import {
 import type { ComposePhase, ComposeStackService } from '../types/compose'
 import { formatAge } from '../lib/format'
 import { ApiError } from '../lib/apiError'
+import { ComposeLockNotice } from './ComposeLockNotice'
 import {
   ComposeRollbackDialog,
   ComposeDownDialog,
@@ -92,9 +94,17 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         header: t('stack.columns.status'),
         cell: (svc) => (
           <div className="min-w-0">
-            <Badge variant={READY_VARIANT[svc.ready]}>
-              {t(`stack.ready.${svc.ready}`)}
-            </Badge>
+            <span className="flex flex-wrap items-center gap-1">
+              <Badge variant={READY_VARIANT[svc.ready]}>
+                {t(`stack.ready.${svc.ready}`)}
+              </Badge>
+              {svc.protected ? (
+                <Badge variant="warning">
+                  <LockGlassIcon size="1.2em" aria-hidden="true" />
+                  {t('locked.badge')}
+                </Badge>
+              ) : null}
+            </span>
             {svc.reason ? (
               <p className="mt-1 truncate text-xs text-muted-foreground">
                 <ClipReveal text={svc.message} />
@@ -154,6 +164,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
   }
 
   const data = stack.data
+  const anyLocked = data.services.some((s) => s.protected)
   const unhealthy = data.services.filter(
     (s) => s.ready === 'False' && !s.suspended,
   )
@@ -228,7 +239,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             type="button"
             size="sm"
             variant="outline"
-            disabled={redeploy.isPending}
+            disabled={redeploy.isPending || anyLocked}
             onClick={() => {
               runRedeploy()
             }}
@@ -251,9 +262,15 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
           <ComposeRollbackDialog
             appId={data.app_id}
             currentRevision={data.revision}
+            services={data.services}
           />
           <ComposeDownDialog appId={data.app_id} />
         </div>
+        {anyLocked ? (
+          <div className="border-b border-border p-(--glinr-card-pad)">
+            <ComposeLockNotice services={data.services} />
+          </div>
+        ) : null}
         <ResponsiveTable
           flush
           rows={data.services}
@@ -280,7 +297,7 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
                 aria-label={t('stack.redeployServiceLabel', {
                   service: svc.key,
                 })}
-                disabled={redeploy.isPending}
+                disabled={redeploy.isPending || svc.protected}
                 onClick={() => {
                   runRedeploy(svc.key)
                 }}

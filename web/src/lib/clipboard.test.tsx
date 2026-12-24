@@ -48,4 +48,13 @@ describe('copyText', () => {
       expect.objectContaining({ type: 'error', timeout: 0 }),
     )
   })
+
+  it('keeps secret text out of the failure toast', async () => {
+    setClipboard({ writeText: vi.fn().mockRejectedValue(new Error('denied')) })
+
+    await copyText('secret-link', undefined, { secretFailureTitle: 'No copy' })
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'No copy', description: undefined }),
+    )
+  })
 })

@@ -147,7 +147,13 @@
     "buildQueueDrainingTitle": "Build-Warteschlange läuft aus",
     "taskFailingTitle": "Eine geplante Aufgabe von {{name}} schlägt immer wieder fehl",
     "taskFailingDetail_one": "Aufgabe {{task}} ist {{count}} Mal fehlgeschlagen.",
-    "taskFailingDetail_other": "Aufgabe {{task}} ist {{count}} Mal in Folge fehlgeschlagen."
+    "taskFailingDetail_other": "Aufgabe {{task}} ist {{count}} Mal in Folge fehlgeschlagen.",
+    "sqlPausedTitle": "Geplantes SQL auf {{database}} hat sich pausiert",
+    "sqlPausedUnsure": "Die letzte Ausführung von \"{{name}}\" hat kein klares Ergebnis, die Änderung ist also vielleicht übernommen. Prüfe die Daten und setze dann fort.",
+    "sqlPausedAccess": "\"{{name}}\" wurde angehalten, weil der Ersteller es auf dieser Datenbank nicht mehr ausführen darf.",
+    "sqlFailingTitle": "Geplantes SQL auf {{database}} schlägt immer wieder fehl",
+    "sqlFailingDetail_one": "\"{{name}}\" ist {{count}} Mal fehlgeschlagen.",
+    "sqlFailingDetail_other": "\"{{name}}\" ist {{count}} Mal in Folge fehlgeschlagen."
   },
   "channel": {
     "notifyDeviceLogin": "Benachrichtigen, wenn eine CLI-Anmeldung wartet",

@@ -418,6 +418,9 @@ func (rt *Router) ensureCounterpart(w http.ResponseWriter, r *http.Request, app,
 		writeError(w, http.StatusNotImplemented, "editing domains is not supported by this store")
 		return errCanonicalConflict
 	}
+	if rt.refuseIfProtected(w, r, app) {
+		return errCanonicalConflict
+	}
 	var before []string
 	next, changed, err := editor.EditServiceDomains(ctx, app, func(current []string) ([]string, error) {
 		before = slices.Clone(current)

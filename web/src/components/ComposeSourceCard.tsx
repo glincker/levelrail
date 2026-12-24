@@ -43,6 +43,7 @@ import { pollMs } from '../lib/pollTier'
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { ComposePhase } from '../types/compose'
 import type { GitSourceTriggerMode } from '../types/gitSource'
+import { ComposeLockNotice } from './ComposeLockNotice'
 import { GitSourceCopyField } from './GitSourceCopyField'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
@@ -402,6 +403,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                 value={absoluteUrl(source.webhook_url)}
               />
             )}
+            <ComposeLockNotice services={stack.data.services} />
             <div role="status" aria-live="polite" className="text-sm">
               {latest && inFlight(latest) ? (
                 <p className="text-muted-foreground">

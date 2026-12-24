@@ -55,12 +55,43 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 
 const base = '/api/v1/event-webhooks'
 
+// The most rows the deliveries route returns in one read.
+export const DELIVERY_READ_LIMIT = 200
+
+export function fetchEventWebhooks() {
+  return request<EventWebhook[]>(base, undefined, 'fetch event webhooks')
+}
+
+export function fetchEventDeliveries(id: string, limit?: number) {
+  const query = limit ? `?limit=${limit}` : ''
+  return request<EventWebhookDelivery[]>(
+    `${base}/${encodeURIComponent(id)}/deliveries${query}`,
+    undefined,
+    'fetch deliveries',
+  )
+}
+
+export function sendEventWebhookTest(id: string) {
+  return request<EventWebhookTestResult>(
+    `${base}/${encodeURIComponent(id)}/test`,
+    { method: 'POST' },
+    'test event webhook',
+  )
+}
+
+export function replayEventDelivery(deliveryId: string) {
+  return request<EventWebhookDelivery>(
+    `/api/v1/event-webhook-deliveries/${encodeURIComponent(deliveryId)}/replay`,
+    { method: 'POST' },
+    'replay delivery',
+  )
+}
+
 export function useEventWebhooks() {
   return useQuery(
     queryOptions({
       queryKey: eventWebhookKeys.list(),
-      queryFn: () =>
-        request<EventWebhook[]>(base, undefined, 'fetch event webhooks'),
+      queryFn: fetchEventWebhooks,
       refetchInterval: REFETCH_MS,
       retry: false,
     }),
@@ -71,12 +102,7 @@ export function useEventWebhookDeliveries(id: string, enabled: boolean) {
   return useQuery(
     queryOptions({
       queryKey: eventWebhookKeys.deliveries(id),
-      queryFn: () =>
-        request<EventWebhookDelivery[]>(
-          `${base}/${encodeURIComponent(id)}/deliveries`,
-          undefined,
-          'fetch deliveries',
-        ),
+      queryFn: () => fetchEventDeliveries(id),
       refetchInterval: REFETCH_MS,
       enabled,
     }),
@@ -122,13 +148,7 @@ export function useDeleteEventWebhook() {
 }
 
 export function useTestEventWebhook() {
-  return useInvalidatingMutation((id: string) =>
-    request<EventWebhookTestResult>(
-      `${base}/${encodeURIComponent(id)}/test`,
-      { method: 'POST' },
-      'test event webhook',
-    ),
-  )
+  return useInvalidatingMutation(sendEventWebhookTest)
 }
 
 export function useRotateEventWebhookSecret() {
@@ -142,11 +162,5 @@ export function useRotateEventWebhookSecret() {
 }
 
 export function useReplayEventDelivery() {
-  return useInvalidatingMutation((deliveryId: string) =>
-    request<EventWebhookDelivery>(
-      `/api/v1/event-webhook-deliveries/${encodeURIComponent(deliveryId)}/replay`,
-      { method: 'POST' },
-      'replay delivery',
-    ),
-  )
+  return useInvalidatingMutation(replayEventDelivery)
 }

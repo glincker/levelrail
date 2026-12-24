@@ -1,6 +1,6 @@
 ---
 title: "Data retention runtime settings"
-description: The 137 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
+description: The 138 runtime settings in the Data retention area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-data-retention"
 ---
 
@@ -119,6 +119,7 @@ description: The 137 runtime settings in the Data retention area, with defaults,
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `cp_dr.drill_target_minutes` | `0` | The doctor warns when the last restore drill took longer than this, a stand-in for the recovery time you can accept. 0 turns the check off. A real restore also needs a machine and DNS, so the drill time is a lower bound. | int; value must be between 0 and 10080; seed `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` |
+| `cp_dr.rehearsal_max_age_days` | `90` | The inbox reminds root users to run a new recovery rehearsal when the last one is older than this many days, from 1 to 3650. 0 turns the reminder off. A failed rehearsal or a missed target is always shown. | int; value must be between 0 and 3650; seed `APP_CONTROL_PLANE_DR_REHEARSAL_MAX_AGE_DAYS` |
 
 ## cp_standby
 

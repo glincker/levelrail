@@ -34,6 +34,21 @@ levelrail-cli apps build-limits show --app web
 
 Memory and CPU are enforced with a cgroup v2 group per build (`APP_BUILD_CGROUP_ROOT`, default `/sys/fs/cgroup`), so the control plane needs write access to it on a Linux host. Where cgroups are not available the build runs unlimited and the control plane logs a warning. Builds sent to a remote build node are not capped by these two limits. A build killed for exceeding its memory limit is recorded as `memory_limit`, and the Deploys page offers a **Raise memory** button for it, or **Raise timeout** after a timeout.
 
+### Safe limits for your servers
+
+**Settings, Build performance** compares the limits in effect with what each build server can take next to its apps: the free memory for builds, the safe value and the ceiling per limit, and the reason for every warning. **Use safe limits** (root accounts only) shows the old and the new values first, then saves.
+
+```bash
+levelrail-cli builds guardrails              # what each server can take
+levelrail-cli builds guardrails --fix        # preview the safe values, changes nothing
+levelrail-cli builds guardrails --fix --yes  # save them (root only)
+```
+
+- The limits are global, so each unsafe limit gets the lowest safe value of all servers, and the server that decides it is named. Limits that are already safe are not touched, and a limit is never raised.
+- A server that has not reported its size, or has no room for one build, is not counted and is listed. For a server without room, free memory or build on another server.
+- Apps with their own build limits keep them.
+- `not_enforced` means the host cannot apply the CPU and memory caps, so those two limits do nothing there. The timeout and the number of concurrent builds still apply.
+
 ### Build memory guard
 
 `builds.memory_limit_mb` is a runtime setting (Settings, Deploys). A saved value wins, `APP_BUILD_MEMORY_MB` only seeds it, and a change applies to the next build. Valid values are `0` (auto) or 256 to 1048576 MiB. A saved per-app or global value from the build limits above still wins over it, and a saved `0` there means unlimited on purpose.

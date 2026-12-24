@@ -69,14 +69,14 @@ func gitlabProjectPathFromURL(repoURL, instanceURL string) (path string, ok bool
 // notifyPreviewPendingGitLab sets a pending commit status on headSHA
 // right before a preview deploy/redeploy actually starts building,
 // mirroring notifyPreviewPendingGitHub's own reasoning.
-func (rt *Router) notifyPreviewPendingGitLab(ctx context.Context, appName string, gs store.GitSource, headSHA string) {
+func (rt *Router) notifyPreviewPendingGitLab(ctx context.Context, appName string, gs store.GitSource, headSHA, description string) {
 	instanceURL, accessToken, projectPath, ok := rt.previewGitLabTarget(ctx, appName, gs)
 	if !ok {
 		return
 	}
 	err := rt.gitlabAppClient.CreateCommitStatus(ctx, instanceURL, accessToken, projectPath, headSHA,
-		gitlabapp.CommitStatePending, "", "Deploying preview environment...", previewStatusContext)
-	rt.recordPreviewStatus(ctx, appName, forgeGitLab, headSHA, previewStatePending, "", "Deploying preview environment...", err)
+		gitlabapp.CommitStatePending, "", description, previewStatusContext)
+	rt.recordPreviewStatus(ctx, appName, forgeGitLab, headSHA, previewStatePending, "", description, err)
 	if err != nil {
 		rt.logger.Warn("api: post preview pending gitlab commit status failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 	}

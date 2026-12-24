@@ -171,7 +171,15 @@
     "taskFailingDetail_one": "Задача {{task}}: {{count}} неудачный запуск подряд.",
     "taskFailingDetail_few": "Задача {{task}}: неудачных запусков подряд: {{count}}.",
     "taskFailingDetail_many": "Задача {{task}}: неудачных запусков подряд: {{count}}.",
-    "taskFailingDetail_other": "Задача {{task}}: неудачных запусков подряд: {{count}}."
+    "taskFailingDetail_other": "Задача {{task}}: неудачных запусков подряд: {{count}}.",
+    "sqlPausedTitle": "SQL по расписанию в {{database}} приостановился",
+    "sqlPausedUnsure": "Результат последнего запуска \"{{name}}\" неясен, изменение могло примениться. Проверьте данные, затем возобновите.",
+    "sqlPausedAccess": "\"{{name}}\" остановлен: его создатель больше не может выполнять его в этой базе данных.",
+    "sqlFailingTitle": "SQL по расписанию в {{database}} постоянно завершается ошибкой",
+    "sqlFailingDetail_one": "\"{{name}}\": {{count}} неудачный запуск подряд.",
+    "sqlFailingDetail_few": "\"{{name}}\": неудачных запусков подряд: {{count}}.",
+    "sqlFailingDetail_many": "\"{{name}}\": неудачных запусков подряд: {{count}}.",
+    "sqlFailingDetail_other": "\"{{name}}\": неудачных запусков подряд: {{count}}."
   },
   "channel": {
     "notifyDeviceLogin": "Уведомлять, когда вход через CLI ожидает",

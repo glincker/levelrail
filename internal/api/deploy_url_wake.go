@@ -44,10 +44,19 @@ func looksLikeBrowserVisit(r *http.Request) bool {
 // writeSleepingNoWake answers an automated request to a sleeping copy without
 // starting it, so a scanner finding a new hostname costs nothing.
 func writeSleepingNoWake(w http.ResponseWriter) {
+	writePlainUnavailable(w, "This deploy is asleep. Open it in a browser to wake it.\n")
+}
+
+// writeHeldDown answers a visitor of an app that no request may wake, without saying why.
+func writeHeldDown(w http.ResponseWriter) {
+	writePlainUnavailable(w, "This app is not available right now.\n")
+}
+
+func writePlainUnavailable(w http.ResponseWriter, text string) {
 	h := w.Header()
 	h.Set("Content-Type", "text/plain; charset=utf-8")
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Robots-Tag", "noindex, nofollow")
 	w.WriteHeader(http.StatusServiceUnavailable)
-	_, _ = io.WriteString(w, "This deploy is asleep. Open it in a browser to wake it.\n")
+	_, _ = io.WriteString(w, text)
 }

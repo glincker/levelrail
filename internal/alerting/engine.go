@@ -478,7 +478,12 @@ func (e *Engine) certReminderReset(id string, now time.Time, keep bool) {
 
 // SetNoiseControl enables silences, grouping, flapping control and alert
 // history. Unset, every transition notifies directly.
-func (e *Engine) SetNoiseControl(n *NoiseControl) { e.noise = n }
+func (e *Engine) SetNoiseControl(n *NoiseControl) {
+	e.noise = n
+	if n != nil {
+		n.enrich = e.enrichEvent
+	}
+}
 
 // Tick evaluates every enabled rule once; one rule's error is joined into the result and never stops the others.
 func (e *Engine) Tick(ctx context.Context) error {
@@ -490,6 +495,11 @@ func (e *Engine) Tick(ctx context.Context) error {
 	now := e.now()
 	var errs []error
 	if e.noise != nil {
+		live := make(map[string]bool, len(rules))
+		for _, r := range rules {
+			live[r.ID] = e.defaultsOn == nil || !IsDefaultRule(r) || e.defaultsOn(ctx)
+		}
+		e.noise.forgetGone(live)
 		defer e.noise.Sweep(ctx, now, e.sendEvent)
 	}
 
@@ -1044,6 +1054,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 		}
 
 		if e.noise != nil {
+			e.noise.restoreHeld(ctx, r, next, now)
 			next = e.noise.ApplyStreak(r, next, now)
 		}
 		becameFiring := next.Firing && !r.Firing
@@ -1117,6 +1128,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 			e.dispatch(ctx, next, true, nil, nil, nil, nil, nil, nil, "", "", "", "")
 		case stillFiring:
+			if e.noise != nil && next.Enabled {
+				e.noise.refreshHeld(ctx, e.buildEvent(next, false, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNoticeText, sloNotice, versionSkewNotice), now)
+			}
 			if e.escalationDue(ctx, next, now) {
 				e.escalate(ctx, next, Event{Rule: next})
 			}
@@ -1189,10 +1203,33 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 		return
 	}
 
-	ev := Event{Rule: r, Resolved: resolved}
-	if (r.Kind == KindCrashloop || r.Kind == KindOOMKilled) && !resolved {
-		ev.LogLines = e.fetchRecentLogLines(ctx, r.target())
+	ev := e.buildEvent(r, resolved, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices, taskFailureNotice, backupMissingNotice, sloNotice, versionSkewNotice)
+	if e.noise == nil {
+		e.enrichEvent(ctx, &ev)
+		_ = e.sendEvent(ctx, ev)
+		return
 	}
+	// A rule that watches every app is enriched once it is known which app the notice is about.
+	if len(r.firing) == 0 {
+		e.enrichEvent(ctx, &ev)
+	}
+	e.noise.Route(ctx, ev, time.Now(), e.sendEvent)
+}
+
+// enrichEvent adds the log lines and recent changes of the app a firing event is about.
+func (e *Engine) enrichEvent(ctx context.Context, ev *Event) {
+	if ev.Resolved {
+		return
+	}
+	if ev.Rule.Kind == KindCrashloop || ev.Rule.Kind == KindOOMKilled {
+		ev.LogLines = e.fetchRecentLogLines(ctx, ev.Rule.target())
+	}
+	e.attachChanges(ctx, ev)
+}
+
+// buildEvent puts what the evaluation found into an event. It reads nothing, so it is cheap on every tick.
+func (e *Engine) buildEvent(r Rule, resolved bool, certNotices, patchNotices, diskSpaceNotices, resourceUsageNotices, domainHealthNotices, nodeNotices []string, taskFailureNotice, backupMissingNotice, sloNotice, versionSkewNotice string) Event {
+	ev := Event{Rule: r, Resolved: resolved}
 	if (r.Kind == KindCertExpiry || r.Kind == KindCertExpiring || r.Kind == KindCertRenewalStalled || r.Kind == KindParkedDomainCertExpiry) && !resolved {
 		ev.CertNotices = certNotices
 		if r.Kind == KindCertExpiry {
@@ -1237,15 +1274,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 		ev.LogNotice, ev.LogLines = e.logRule.take(r.ID)
 	}
 
-	if !resolved {
-		e.attachChanges(ctx, &ev)
-	}
-
-	if e.noise != nil {
-		e.noise.Route(ctx, ev, time.Now(), e.sendEvent)
-		return
-	}
-	_ = e.sendEvent(ctx, ev)
+	return ev
 }
 
 func (e *Engine) attachChanges(ctx context.Context, ev *Event) {
@@ -1297,7 +1326,12 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 		out.Rule = target
 		if e.noise != nil {
 			if err := e.noise.allowRoute(ctx, target, ev.Resolved, e.now()); err != nil {
-				recordDelivery(ctx, e.rules, e.logger, target.ChannelID, triggerAlertHeld, err)
+				if ev.released == "" || !e.noise.heldAgain(r.ID, target.ChannelID, err) {
+					recordDelivery(ctx, e.rules, e.logger, target.ChannelID, triggerAlertHeld, err)
+				}
+				if ev.released != "" {
+					sendErrs = append(sendErrs, err)
+				}
 				continue
 			}
 		}
@@ -1311,8 +1345,17 @@ func (e *Engine) sendEvent(ctx context.Context, ev Event) error {
 	if !hasOwn && !delivered {
 		errs = append(errs, sendErrs...)
 	}
-	return errors.Join(errs...)
+	err := errors.Join(errs...)
+	if err != nil && delivered {
+		return &partialDeliveryError{err}
+	}
+	return err
 }
+
+// partialDeliveryError is a failed send that at least one routed channel did take.
+type partialDeliveryError struct{ error }
+
+func (p *partialDeliveryError) Unwrap() error { return p.error }
 
 func deliveryTrigger(ev Event) string {
 	if ev.Resolved {

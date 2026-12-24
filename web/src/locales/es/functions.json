@@ -380,5 +380,92 @@
       "coldStart": "arranque en frío de aprox. 1 s",
       "sleeps": "se suspende al estar inactiva"
     }
+  },
+  "transfer": {
+    "export": "Exportar",
+    "import": "Importar",
+    "exportTitle": "¿Exportar las claves de {{name}}?",
+    "exportWarning": "Los valores pueden contener contraseñas o tokens. El archivo descargado es texto sin cifrar: guárdalo bien y no lo subas a git. Con un filtro de prefijo solo se exportan las claves que coinciden.",
+    "download": "Descargar archivo",
+    "exported": "Claves exportadas: {{number}}",
+    "notExported": "No exportadas: {{keys}}",
+    "tooMany": "El almacén tiene {{number}} claves, más de las que se pueden listar a la vez. Filtra por prefijo y exporta por partes.",
+    "importTitle": "Importar claves en {{name}}",
+    "importHelp": "No se escribe nada hasta que confirmes. Las claves que solo están en el servidor nunca se borran.",
+    "fileLabel": "Archivo JSON",
+    "reading": "Leyendo el archivo y los valores actuales",
+    "storeOff": "El almacén clave-valor está desactivado. Actívalo primero; esto reinicia la función.",
+    "replace": "Sobrescribir las claves con un valor distinto",
+    "oldValue": "Guardado ahora: {{value}}",
+    "apply": "Escribir claves ({{number}})",
+    "running": "Escribiendo claves, no cierres esto",
+    "close": "Cerrar",
+    "stored": "Claves guardadas: {{number}}.",
+    "stopped": "Detenido, {{number}} sin enviar: {{message}}",
+    "file": {
+      "utf8": "El archivo no es texto UTF-8.",
+      "json": "El archivo no es JSON válido.",
+      "shape": "Usa un objeto de clave a valor, o una lista de key, value y ttl_seconds.",
+      "notText": "El valor de {{key}} no es texto.",
+      "duplicate": "La clave {{key}} aparece dos veces en el archivo."
+    },
+    "count": {
+      "new": "Nuevas: {{number}}",
+      "changed": "cambiadas: {{number}}",
+      "unchanged": "sin cambios: {{number}}",
+      "tooLarge": "demasiado grandes: {{number}}",
+      "refused": "rechazadas: {{number}}"
+    },
+    "action": {
+      "new": "Nueva",
+      "changed": "Cambiada",
+      "unchanged": "Sin cambios",
+      "tooLarge": "Demasiado grande",
+      "refused": "Rechazada"
+    },
+    "blocked": {
+      "keys": "No se puede importar nada: el almacén superaría su límite de {{limit}} claves.",
+      "bytes": "No se puede importar nada: el almacén superaría su límite de {{limit}} bytes."
+    },
+    "status": {
+      "stored": "guardada",
+      "skipped": "omitida, cambió después del plan",
+      "failed": "falló",
+      "unconfirmed": "sin confirmar, no se reenvió"
+    }
+  },
+  "copy": {
+    "open": "Copiar límites a otras funciones",
+    "title": "Copiar los límites de {{name}}",
+    "help": "Los reintentos no tienen un ajuste por función, así que no se copian. Un límite de memoria puede aplicarse en el próximo reinicio.",
+    "settings": "Ajustes a copiar",
+    "targets": "Funciones a cambiar",
+    "none": "No hay otras funciones.",
+    "same": "ya es igual",
+    "plan": "Ver plan",
+    "apply": "Cambiar funciones ({{number}})",
+    "running": "Cambiando funciones, no cierres esto",
+    "change": "{{field}}: de {{from}} a {{to}}",
+    "noLimit": "sin límite",
+    "serverDefault": "valor del servidor",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "Tiempo de espera de la petición",
+      "concurrency": "Concurrencia máxima",
+      "memory": "Límite de memoria"
+    },
+    "status": {
+      "updated": "actualizada",
+      "skipped": "omitida, cambió después del plan",
+      "failed": "falló",
+      "unconfirmed": "sin confirmar, revísala",
+      "notSent": "No enviada"
+    },
+    "blocked": {
+      "swap": "su límite de swap no admite ese límite de memoria, sin cambios",
+      "protected": "la aplicación está protegida, sin cambios",
+      "environment": "la aplicación está en un entorno protegido, sin cambios"
+    },
+    "saved": "Guardado de todos modos: {{fields}}"
   }
 }

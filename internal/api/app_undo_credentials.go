@@ -21,6 +21,10 @@ const (
 	undoBranchDatabases = "branch_databases"
 	// undoChatCommands is the chat conversations allowed to ask about the app.
 	undoChatCommands = "chat_commands"
+	// The next three only go when the delete asked for their cleanup.
+	undoAlertRules  = "alert_rules"
+	undoStatusEntry = "status_page_entry"
+	undoMonitors    = "uptime_monitors"
 
 	// undoNeedsLabel rides in the undo snapshot's labels so a restore knows what was lost.
 	undoNeedsLabel = "restore-needs-attention"
@@ -130,6 +134,12 @@ func (rt *Router) undoFixCommand(category, app string) string {
 		return cli + " apps branch-deploys list " + app
 	case undoChatCommands:
 		return cli + " channels commands <channel-id>"
+	case undoAlertRules:
+		return cli + " apps alerts create " + app
+	case undoStatusEntry:
+		return cli + " status-page components add"
+	case undoMonitors:
+		return cli + " monitors create"
 	}
 	return ""
 }
@@ -178,6 +188,8 @@ func (rt *Router) undoCategoryMissing(ctx context.Context, app, category string)
 	case undoChatCommands:
 		_, had, err := rt.chatGrantsWithout(ctx, app)
 		return err == nil && !had
+	case undoAlertRules, undoStatusEntry, undoMonitors:
+		return rt.removalCategoryMissing(ctx, app, category)
 	}
 	return false
 }

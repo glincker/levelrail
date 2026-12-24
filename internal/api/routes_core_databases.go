@@ -110,6 +110,10 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/pause", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handlePauseSQLSchedule))
 	// Resumes a paused statement from now, when its creator may still run it.
 	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/resume", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleResumeSQLSchedule))
+	// Changes the name, cron expression or timezone of a scheduled statement. The statement itself never changes.
+	mux.HandleFunc("PATCH /api/v1/databases/{name}/sql-schedules/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleUpdateSQLSchedule))
+	// Runs a scheduled statement now, as its creator. One that changes data needs write access and the database name in the body.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/run", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleRunSQLSchedule))
 	// Deletes a scheduled statement and its run history.
 	mux.HandleFunc("DELETE /api/v1/databases/{name}/sql-schedules/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteSQLSchedule))
 

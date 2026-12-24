@@ -555,6 +555,7 @@ cp_backup.interval
 cp_backup.min_free_mb
 cp_backup.retain
 cp_dr.drill_target_minutes
+cp_dr.rehearsal_max_age_days
 cp_standby.interval
 cp_standby.stale_after
 cp_standby.target
@@ -590,6 +591,7 @@ database_viewer.max_rows
 database_viewer.max_sql_bytes
 database_viewer.query_timeout
 database_viewer.queue_wait_ms
+database_viewer.schedule_attention_failures
 database_viewer.schedule_check_interval
 database_viewer.schedule_late_window
 database_viewer.schedule_max_concurrent

@@ -5,7 +5,7 @@
   "error": "无法加载定时计划。",
   "retry": "重试",
   "emptyTitle": "暂无计划",
-  "emptyDescription": "备份、任务、重启、部署、流水线运行、休眠和维护窗口会显示在这里。",
+  "emptyDescription": "备份、任务、定时 SQL、重启、部署、流水线运行、休眠和维护窗口会显示在这里。",
   "truncated": "部分计划的执行次数多于此处显示。",
   "kinds": {
     "backup": "备份",
@@ -15,7 +15,8 @@
     "sleep": "休眠",
     "wake": "唤醒",
     "maintenance": "维护",
-    "pipeline": "流水线"
+    "pipeline": "流水线",
+    "sql": "SQL"
   },
   "daysLabel": "日期",
   "hasClash": "存在冲突",

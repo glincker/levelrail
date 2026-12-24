@@ -569,7 +569,8 @@
         "keys": "Keys and tokens",
         "team": "Team",
         "auditLog": "Audit log",
-        "incidents": "Incidents"
+        "incidents": "Incidents",
+        "recover": "Recover"
       }
     },
     "pins": {
@@ -665,6 +666,7 @@
       "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Incidents",
+      "recover": "Recover from an outage",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
@@ -1561,6 +1563,7 @@
     "envValue": "Variable value, row {{row}}"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" was started and its saved changes were released without approval.",
     "restartTitle": "Restart {{name}}?",
     "restartDescription": "Containers are replaced with fresh ones, so the app is briefly down.",
     "restartConsequenceRequests": "In-flight requests may fail while it comes back.",
@@ -2057,5 +2060,34 @@
     "confirm": "Delete",
     "pending": "Deleting...",
     "deleted": "Environment \"{{name}}\" deleted."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Environments",
+    "envHelp": "A value here replaces the Enabled switch when a caller asks for that environment.",
+    "envName": "Environment name",
+    "envOn": "On",
+    "addEnv": "Add environment",
+    "removeEnv": "Remove environment",
+    "rulesTitle": "Attribute rules",
+    "rulesHelp": "A caller matching any rule gets the flag on. Everyone else follows the rollout percentage.",
+    "attribute": "Attribute",
+    "operator": "Operator",
+    "equals": "equals",
+    "inList": "is one of",
+    "values": "Values, one per line",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
+    "tryTitle": "Try it",
+    "tryHelp": "Checks the saved flag. Save your changes first.",
+    "identifier": "Identifier",
+    "tryAttributes": "Attributes, one name=value per line",
+    "tryRun": "Evaluate",
+    "tryOn": "The flag is on",
+    "tryOff": "The flag is off",
+    "summaryEnvOn": "{{name}}: on",
+    "summaryEnvOff": "{{name}}: off",
+    "summaryRules": "Rules: {{total}}",
+    "stillOnIn": "Still on in: {{names}}",
+    "envDuplicate": "Environment {{name}} is listed twice."
   }
 }

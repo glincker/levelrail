@@ -58,6 +58,8 @@ type NodeProvision struct {
 	ActorID   string
 	// ReleasedAt is set once the server is gone, so spend counts it only while it holds a server.
 	ReleasedAt time.Time
+	// DeleteAcceptedAt is when the provider was asked to identify the server whose delete it then accepted, zero before that.
+	DeleteAcceptedAt time.Time
 	// PluginVersion and PluginDigest name the plugin build that made the server, empty for built in providers.
 	PluginVersion string
 	PluginDigest  string
@@ -90,9 +92,9 @@ const NodeProviderTokenEnvKey = "token"
 // pattern BackupTarget/RegistryCredential use.
 func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, boolToInt(p.Elastic), p.LeaseGen, p.Arch, p.PriceMonthlyMicros, p.PriceCurrency, p.ActorType, p.ActorID, formatOptionalTime(p.ReleasedAt), p.PluginVersion, p.PluginDigest, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
+		INSERT INTO node_provisions (id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, delete_accepted_at, plugin_version, plugin_digest, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.ID, p.Provider, p.Region, p.Size, p.Name, p.Role, p.Status, p.ProviderServerID, p.IPAddress, p.NodeID, p.FailureReason, p.AccountID, p.CreatedBy, p.TeamID, boolToInt(p.Elastic), p.LeaseGen, p.Arch, p.PriceMonthlyMicros, p.PriceCurrency, p.ActorType, p.ActorID, formatOptionalTime(p.ReleasedAt), formatOptionalTime(p.DeleteAcceptedAt), p.PluginVersion, p.PluginDigest, formatTime(p.CreatedAt), formatTime(p.UpdatedAt))
 	if err != nil {
 		return fmt.Errorf("store: save node provision %q: %w", p.ID, err)
 	}
@@ -103,7 +105,7 @@ func (db *DB) SaveNodeProvision(ctx context.Context, p NodeProvision) error {
 // ErrNodeProvisionNotFound.
 func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, COALESCE(delete_accepted_at, ''), plugin_version, plugin_digest, created_at, updated_at
 		FROM node_provisions WHERE id = ?
 	`, id)
 	p, err := scanNodeProvision(row.Scan)
@@ -119,7 +121,7 @@ func (db *DB) GetNodeProvision(ctx context.Context, id string) (NodeProvision, e
 // ListNodeProvisions returns every node provision, newest first.
 func (db *DB) ListNodeProvisions(ctx context.Context) ([]NodeProvision, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, plugin_version, plugin_digest, created_at, updated_at
+		SELECT id, provider, region, size, name, role, status, provider_server_id, ip_address, node_id, failure_reason, account_id, created_by, team_id, elastic, lease_gen, arch, price_monthly_micros, price_currency, actor_type, actor_id, released_at, COALESCE(delete_accepted_at, ''), plugin_version, plugin_digest, created_at, updated_at
 		FROM node_provisions ORDER BY created_at DESC
 	`)
 	if err != nil {
@@ -168,6 +170,15 @@ func (db *DB) UpdateNodeProvisionStatus(ctx context.Context, id, status, provide
 	return rowsAffectedOrNotFound(res, ErrNodeProvisionNotFound, "update node provision %q", id)
 }
 
+// SetNodeProvisionDeleteAccepted records when the provider identified the server whose delete it accepted.
+func (db *DB) SetNodeProvisionDeleteAccepted(ctx context.Context, id string, at time.Time) error {
+	res, err := db.ExecContext(ctx, `UPDATE node_provisions SET delete_accepted_at = ? WHERE id = ?`, formatOptionalTime(at), id)
+	if err != nil {
+		return fmt.Errorf("store: set node provision delete accepted %q: %w", id, err)
+	}
+	return rowsAffectedOrNotFound(res, ErrNodeProvisionNotFound, "set node provision delete accepted %q", id)
+}
+
 // SetNodeProvisionPrice fills the price snapshot of a row that has none, so servers from before pricing count toward a budget.
 func (db *DB) SetNodeProvisionPrice(ctx context.Context, id string, micros int64, currency string) error {
 	if _, err := db.ExecContext(ctx, `UPDATE node_provisions SET price_monthly_micros = ?, price_currency = ? WHERE id = ? AND price_monthly_micros <= 0`, micros, currency, id); err != nil {
@@ -181,10 +192,11 @@ func scanNodeProvision(scan func(dest ...any) error) (NodeProvision, error) {
 		p                    NodeProvision
 		createdAt, updatedAt string
 		releasedAt           string
+		deleteAcceptedAt     string
 		elastic              int
 	)
 	if err := scan(&p.ID, &p.Provider, &p.Region, &p.Size, &p.Name, &p.Role, &p.Status,
-		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &elastic, &p.LeaseGen, &p.Arch, &p.PriceMonthlyMicros, &p.PriceCurrency, &p.ActorType, &p.ActorID, &releasedAt, &p.PluginVersion, &p.PluginDigest, &createdAt, &updatedAt); err != nil {
+		&p.ProviderServerID, &p.IPAddress, &p.NodeID, &p.FailureReason, &p.AccountID, &p.CreatedBy, &p.TeamID, &elastic, &p.LeaseGen, &p.Arch, &p.PriceMonthlyMicros, &p.PriceCurrency, &p.ActorType, &p.ActorID, &releasedAt, &deleteAcceptedAt, &p.PluginVersion, &p.PluginDigest, &createdAt, &updatedAt); err != nil {
 		return NodeProvision{}, err
 	}
 	p.Elastic = elastic != 0
@@ -192,6 +204,11 @@ func scanNodeProvision(scan func(dest ...any) error) (NodeProvision, error) {
 	if releasedAt != "" {
 		if p.ReleasedAt, err = time.Parse(time.RFC3339Nano, releasedAt); err != nil {
 			return NodeProvision{}, fmt.Errorf("parse released_at: %w", err)
+		}
+	}
+	if deleteAcceptedAt != "" {
+		if p.DeleteAcceptedAt, err = time.Parse(time.RFC3339Nano, deleteAcceptedAt); err != nil {
+			return NodeProvision{}, fmt.Errorf("parse delete_accepted_at: %w", err)
 		}
 	}
 	if p.CreatedAt, err = time.Parse(time.RFC3339Nano, createdAt); err != nil {

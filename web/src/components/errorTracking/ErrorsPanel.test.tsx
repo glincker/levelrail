@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
@@ -11,6 +11,14 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 vi.mock('@/components/ui/toast', () => ({ toast: { add: vi.fn() } }))
 vi.mock('@/hooks/useBrand', () => ({
   useBrand: () => ({ BinaryName: 'testbrand', ShortName: 'testbrand' }),
+}))
+
+const access = vi.hoisted(() => ({ write: true }))
+vi.mock('@/hooks/useCanWriteSensitive', () => ({
+  useCanWriteSensitive: () => access.write,
+}))
+vi.mock('@tanstack/react-router', () => ({
+  useBlocker: () => ({ status: 'idle' }),
 }))
 
 const testI18n = i18next.createInstance()
@@ -63,6 +71,7 @@ function renderPanel() {
 describe('ErrorsPanel states', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    access.write = true
   })
 
   it('shows only the setup card when tracking is off', async () => {
@@ -87,5 +96,28 @@ describe('ErrorsPanel states', () => {
     expect(await screen.findByText('TypeError: boom')).toBeInTheDocument()
     expect(screen.getByText('Status')).toBeInTheDocument()
     expect(screen.getByText('Window')).toBeInTheDocument()
+  })
+
+  it('clears the ticks when the search changes', async () => {
+    mockApi(true, [issue])
+    renderPanel()
+    const name = 'Select TypeError: boom'
+    fireEvent.click(await screen.findByRole('checkbox', { name }))
+    expect(await screen.findByText('1 of 1 shown selected')).toBeInTheDocument()
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'boom' } })
+    expect(await screen.findByText('0 of 1 shown selected')).toBeInTheDocument()
+    fireEvent.change(search, { target: { value: '' } })
+    expect(screen.getByRole('checkbox', { name })).not.toBeChecked()
+  })
+
+  it('offers no ticks without write access', async () => {
+    access.write = false
+    mockApi(true, [issue])
+    renderPanel()
+    expect(
+      await screen.findByText(/do not have access to change/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })

@@ -5,6 +5,8 @@ import { COPY_FEEDBACK_MS } from '@/lib/copyFeedback'
 export interface CopyOptions {
   /** Success message; defaults to "Copied". */
   title?: string
+  /** For secrets: the failure toast shows this and leaves the copied text out. */
+  secretFailureTitle?: string
 }
 
 // Plain HTTP has no navigator.clipboard. The textarea must sit inside the open dialog or its focus trap steals the selection.
@@ -52,7 +54,7 @@ async function write(text: string): Promise<boolean> {
 export async function copyText(
   text: string,
   onCopied?: () => void,
-  { title }: CopyOptions = {},
+  { title, secretFailureTitle }: CopyOptions = {},
 ): Promise<boolean> {
   const ok = await write(text)
   if (ok) {
@@ -68,11 +70,13 @@ export async function copyText(
       id: 'clipboard',
       type: 'error',
       timeout: 0,
-      title: translateShared(
-        'common:clipboard.failed',
-        'Could not copy. Select the text below.',
-      ),
-      description: (
+      title:
+        secretFailureTitle ??
+        translateShared(
+          'common:clipboard.failed',
+          'Could not copy. Select the text below.',
+        ),
+      description: secretFailureTitle ? undefined : (
         <span
           data-base-ui-swipe-ignore
           className="block max-h-24 overflow-auto font-mono text-xs break-all whitespace-pre-wrap select-all"

@@ -48,9 +48,9 @@ func (c *Client) DeployComposeFolder(ctx context.Context, name string, d Compose
 	}
 	path := "/api/v1/apps/" + PathEscape(name) + "/compose/upload"
 	body := io.MultiReader(bytes.NewReader(head), &progressReader{r: d.Archive, fn: d.Progress}, bytes.NewReader(tail))
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target
+	req, err := c.newRequest(ctx, http.MethodPost, path, body)
 	if err != nil {
-		return out, fmt.Errorf("build request: %w", err)
+		return out, err
 	}
 	req.ContentLength = int64(len(head)) + d.Size + int64(len(tail))
 	req.Header.Set(headerContentType, contentType)

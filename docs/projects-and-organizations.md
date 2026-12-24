@@ -138,6 +138,8 @@ levelrail-cli shared-env delete --scope project --id proj_abc123 OLD_FLAG --forc
 - Apps that override the key are not restarted. Apps you cannot read are only counted.
 - A restart also applies any other pending change of that app. Build-time values such as `NEXT_PUBLIC_` and `VITE_` keys need a redeploy instead.
 
+In the dashboard, saving plain shared variables lists the apps that use a changed or removed key and offers **Restart one at a time**. It follows the same rules. Keep the page open until it finishes: leaving it stops the run after the current app. Shared secrets are not covered yet.
+
 From the API:
 
 ```bash
@@ -328,6 +330,21 @@ The environment detail page has a "Clone environment..." button next to the prot
 - Copied: app image and port, plain env vars, and with `settings` the other app settings (health, resources, hooks, labels, dependencies between the cloned apps). A taken project or app name gets a numeric suffix, and apps are named `<app>-copy`.
 - Never copied: secret values (a secret-looking env var becomes a secret key with no value and is listed under `secret_keys_needing_values`), volumes and their data, database and vault links, host ports, file mounts, log drains and live domains. `placeholder` gives each app an unroutable stand-in domain (`APP_PROJECT_CLONE_PLACEHOLDER_DOMAIN`).
 - Cloned apps are created stopped. A dry run returns the plan and changes nothing. `APP_PROJECT_CLONE_MAX_APPS` caps the apps per clone (default 50).
+
+## Checking and copying a project setup
+
+The project page has a "Project setup" card. It lists what the project is missing, or has differently from a project you pick, why that matters and the command for it. It reads only.
+
+```bash
+levelrail-cli projects setup-check <project> [--like <other>]
+levelrail-cli projects copy-setup <from> <to> [--dry-run] [--yes]
+levelrail-cli projects repair-webhooks <project> [--dry-run] [--yes]
+```
+
+- Checked: project and environment quotas, environment defaults and protection, the default environment, artifact retention, the image scan and signing policies, and the git webhook of each app. Environments are matched by name. A quota of 0 follows the instance default. When a part cannot be read the check says so and the command exits non-zero.
+- Webhooks: a missing or failed registration can be repaired. A rejected latest delivery, a broken git connection and an unreachable public URL are reported only. A hook already there on GitHub quick connect, GitLab, Bitbucket or Azure DevOps is left alone and reported as not proven, so check its secret and events at the provider. The command exits non-zero for that, and when an app cannot be read. A hook that was disabled on the git provider's side is not detected.
+- Copy: the plan shows each setting now and after, names every limit it raises and says when a new quota is below current use. After one confirmation each setting is read again, written once and reported. A write with no clear answer is read back, never sent again.
+- Never copied: secrets, env vars, members, tokens and trusted signing keys. Missing environments are not created. A protection is never switched off or weakened, the stricter value is kept, and with one side unset the current value stays. Lower artifact retention deletes older artifacts.
 
 ## Dashboard pages
 

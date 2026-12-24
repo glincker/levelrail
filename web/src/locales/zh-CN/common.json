@@ -569,7 +569,8 @@
         "keys": "密钥与令牌",
         "team": "团队",
         "auditLog": "审计日志",
-        "incidents": "事件"
+        "incidents": "事件",
+        "recover": "恢复"
       }
     },
     "pins": {
@@ -668,6 +669,7 @@
       "launch": "启动台",
       "dashboard": "仪表盘",
       "incidents": "事件",
+      "recover": "故障恢复",
       "status": "状态",
       "apps": "应用",
       "deployments": "部署",
@@ -1560,6 +1562,7 @@
     "envValue": "变量值，第 {{row}} 行"
   },
   "appPower": {
+    "releasedChanges": "已启动“{{name}}”，其已保存的更改未经批准即已生效。",
     "restartTitle": "重启 {{name}}？",
     "restartDescription": "容器会被全新的容器替换，因此应用会短暂停机。",
     "restartConsequenceRequests": "应用恢复期间，处理中的请求可能会失败。",
@@ -2056,5 +2059,34 @@
     "confirm": "删除",
     "pending": "正在删除...",
     "deleted": "环境“{{name}}”已删除。"
+  },
+  "featureFlagTargeting": {
+    "envTitle": "环境",
+    "envHelp": "当调用方指定该环境时，这里的值会替代“启用”开关。",
+    "envName": "环境名称",
+    "envOn": "开启",
+    "addEnv": "添加环境",
+    "removeEnv": "移除环境",
+    "rulesTitle": "属性规则",
+    "rulesHelp": "匹配任一规则的调用方会得到开启的开关。其他调用方按发布百分比处理。",
+    "attribute": "属性",
+    "operator": "运算符",
+    "equals": "等于",
+    "inList": "属于列表",
+    "values": "值（每行一个）",
+    "addRule": "添加规则",
+    "removeRule": "移除规则",
+    "tryTitle": "试一试",
+    "tryHelp": "检查的是已保存的开关。请先保存更改。",
+    "identifier": "标识符",
+    "tryAttributes": "属性，每行一个 名称=值",
+    "tryRun": "评估",
+    "tryOn": "开关已开启",
+    "tryOff": "开关已关闭",
+    "summaryEnvOn": "{{name}}：开启",
+    "summaryEnvOff": "{{name}}：关闭",
+    "summaryRules": "规则数：{{total}}",
+    "stillOnIn": "仍在以下环境中启用：{{names}}",
+    "envDuplicate": "环境 {{name}} 重复列出。"
   }
 }

@@ -92,5 +92,61 @@
     "raiseMemory": "Augmenter la mémoire à {{value}} Mo",
     "raiseTimeout": "Augmenter le délai à {{value}} minutes",
     "raised": "Limite augmentée. Relancez le déploiement."
+  },
+  "guardrails": {
+    "title": "Limites sûres pour vos serveurs",
+    "description": "Compare les limites en vigueur à ce que chaque serveur de build peut supporter à côté de ses apps.",
+    "loadError": "Impossible de comparer les limites à vos serveurs.",
+    "retry": "Réessayer",
+    "empty": "Aucun serveur de build n'a encore envoyé de données.",
+    "freeMemory": "{{value}} Mo libres pour les builds",
+    "unknownSize": "Ce serveur n'a pas indiqué sa taille, ses limites ne peuvent donc pas être évaluées.",
+    "exhausted": "Il n'y a pas assez de mémoire libre ici pour un build. Libérez de la mémoire ou utilisez un autre serveur pour les builds.",
+    "exhaustedLink": "Ouvrir les serveurs",
+    "notEnforced": "Ce serveur ne peut pas appliquer de plafonds de CPU et de mémoire, ces deux limites n'ont donc aucun effet ici.",
+    "capsUnknown": "Il n'est pas confirmé que ce serveur applique les plafonds de CPU et de mémoire.",
+    "fix": "Utiliser des limites sûres",
+    "level": {
+      "safe": "Sûr",
+      "custom": "Personnalisé",
+      "danger": "Risqué"
+    },
+    "col": {
+      "limit": "Limite",
+      "effective": "En vigueur",
+      "safe": "Sûr",
+      "ceiling": "Plafond",
+      "current": "Actuel",
+      "next": "Nouveau",
+      "server": "Fixé par le serveur"
+    },
+    "field": {
+      "max_concurrent": "Builds simultanés",
+      "memory_mb": "Mémoire par build",
+      "cpu_millis": "CPU par build",
+      "timeout_seconds": "Délai d'expiration",
+      "max_wait_seconds": "Attente maximale",
+      "pressure_shed": "Retenir les builds sous pression"
+    },
+    "value": {
+      "none": "Aucune limite",
+      "unknown": "Inconnu",
+      "noRoom": "Pas de place",
+      "memory": "{{value}} Mo",
+      "memoryTotal": "{{value}} Mo pour tous les builds",
+      "cores": "{{value}} cœurs",
+      "minutes": "{{value}} min"
+    },
+    "dialog": {
+      "title": "Utiliser des limites sûres",
+      "description": "Les limites s'appliquent à tous les serveurs, chacune prend donc la valeur sûre la plus basse. Elles valent pour les builds lancés après l'enregistrement.",
+      "appsNote": "Les apps qui ont leurs propres limites de build les conservent.",
+      "skippedUnknown": "Non pris en compte, taille inconnue : {{servers}}",
+      "skippedExhausted": "Non pris en compte, pas de place pour un build : {{servers}}",
+      "notEnforced": "Les plafonds de CPU et de mémoire ne sont pas appliqués sur : {{servers}}",
+      "cancel": "Annuler",
+      "save": "Enregistrer les limites sûres",
+      "saving": "Enregistrement..."
+    }
   }
 }

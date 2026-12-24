@@ -1,23 +1,16 @@
 import {
-  BanGlassIcon,
   BroomGlassIcon,
-  CircleAlertGlassIcon,
-  CircleCheckGlassIcon,
   ClockGlassIcon,
   DatabaseGlassIcon,
   ExternalLinkGlassIcon,
   GitForkGlassIcon,
   GitPullRequestGlassIcon,
-  HandGlassIcon,
-  LoaderGlassIcon,
   ShieldCheckGlassIcon,
   TrashGlassIcon,
-  type UiIcon,
 } from '@thesvg/ui-react'
-import type { VariantProps } from 'class-variance-authority'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge, type badgeVariants } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -27,7 +20,10 @@ import { ApprovePreviewDialog } from './ApprovePreviewDialog'
 import { ExtendPreviewButton } from './ExtendPreviewButton'
 import { PreviewRunControls } from './PreviewRunControls'
 import { PreviewLogsLink } from './PreviewLogsLink'
+import { PreviewMailLink } from './PreviewMailLink'
+import { PreviewRemovalRetry } from './PreviewRemovalRetry'
 import { PreviewRowTools } from './PreviewRowTools'
+import { PreviewStateBadge } from './PreviewStateBadge'
 import { PrCommentCommandsSetting } from './PrCommentCommandsSetting'
 import { PreviewPrEnvEditor } from './PreviewPrEnvEditor'
 import { useGitSource } from '../queries/gitSources'
@@ -40,16 +36,15 @@ import {
 } from '../queries/previewEnvironments'
 import { usePreviewPolicy } from '../queries/previewPolicy'
 import { ApiError } from '../lib/apiError'
+import { previewStateOf } from '../lib/previewState'
 import type { AppDetail } from '../types/appDetail'
 import type {
   PreviewDatabaseIsolation,
   PreviewEnvironment,
-  PreviewEnvironmentStatus,
   PreviewEphemeralDatabase,
 } from '../types/previewEnvironment'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
-import { SpinIcon } from '@/components/ui/levelrail-loader'
 import { useDomainUrl } from './overview/useAppUrl'
 
 // Preview environments per pull request (internal/api/preview_environments.go):
@@ -61,33 +56,6 @@ import { useDomainUrl } from './overview/useAppUrl'
 // preview down automatically too. "Tear down" here is the manual safety
 // net for a stuck build or a retry after a partially-failed automatic
 // teardown, not the primary path.
-
-const STATUS_LABEL: Record<PreviewEnvironmentStatus, string> = {
-  deploying: 'Deploying',
-  active: 'Active',
-  failed: 'Failed',
-  awaiting_approval: 'Awaiting approval',
-  limit_reached: 'Not deployed (limit)',
-}
-
-const STATUS_BADGE_VARIANT: Record<
-  PreviewEnvironmentStatus,
-  VariantProps<typeof badgeVariants>['variant']
-> = {
-  deploying: 'muted',
-  active: 'success',
-  failed: 'destructive',
-  awaiting_approval: 'warning',
-  limit_reached: 'muted',
-}
-
-const STATUS_ICON: Record<PreviewEnvironmentStatus, UiIcon> = {
-  deploying: LoaderGlassIcon,
-  active: CircleCheckGlassIcon,
-  failed: CircleAlertGlassIcon,
-  awaiting_approval: HandGlassIcon,
-  limit_reached: BanGlassIcon,
-}
 
 // Per-preview gate flag from the list API; the app-wide policy is only the
 // fallback when the flag is absent, so the list never claims Public blindly.
@@ -124,20 +92,6 @@ function PreviewGateBadge({
       </Badge>
       <InfoTip label={t('row.gateTipLabel')}>{t('row.gateTip')}</InfoTip>
     </>
-  )
-}
-
-function PreviewStatusBadge({ status }: { status: PreviewEnvironmentStatus }) {
-  const StatusIcon = STATUS_ICON[status]
-  return (
-    <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
-      <SpinIcon
-        icon={StatusIcon}
-        className={status === 'deploying' ? 'size-3.5 lr-spin' : 'size-3.5'}
-        aria-hidden="true"
-      />
-      {STATUS_LABEL[status]}
-    </Badge>
   )
 }
 
@@ -288,11 +242,18 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
 
   function tearDown(prNumber: number) {
     teardown.mutate(prNumber, {
-      onSuccess: () => {
-        toast.add({
-          title: t('teardown.success', { number: prNumber }),
-          type: 'success',
-        })
+      onSuccess: (outcome) => {
+        toast.add(
+          outcome === 'removed'
+            ? {
+                title: t('teardown.success', { number: prNumber }),
+                type: 'success',
+              }
+            : {
+                title: t('teardown.partial', { number: prNumber }),
+                type: 'warning',
+              },
+        )
       },
       onError: (error: ApiError) => {
         toast.add({
@@ -335,7 +296,9 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
       }),
       databases.length > 0
         ? t('teardown.databases', { names: databases.join(', ') })
-        : t('teardown.noDatabases'),
+        : preview.databases_unknown
+          ? t('overview.bulk.databasesUnknown')
+          : t('teardown.noDatabases'),
     ]
   }
 
@@ -436,7 +399,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       <span className="break-all font-mono text-sm">
                         PR #{preview.pr_number}
                       </span>
-                      <PreviewStatusBadge status={preview.status} />
+                      <PreviewStateBadge state={previewStateOf(preview)} />
                       {preview.is_fork ? (
                         <Badge variant="muted" className="rounded-full">
                           <GitForkGlassIcon
@@ -452,7 +415,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                           gated={preview.gated}
                         />
                       ) : null}
-                      {preview.stale ? (
+                      {preview.stale && preview.state !== 'expiring' ? (
                         <Badge variant="warning" className="rounded-full">
                           <ClockGlassIcon
                             className="size-4.5"
@@ -487,7 +450,8 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         nothing changes
                       </p>
                     ) : null}
-                    {preview.status_reason ? (
+                    {preview.status_reason &&
+                    preview.state !== 'removal_failed' ? (
                       <p className="text-xs text-amber-700 dark:text-amber-400">
                         {preview.status_reason}
                       </p>
@@ -523,6 +487,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                       />
                     ) : null}
                     <PreviewLogsLink previewApp={preview.preview_app_id} />
+                    <PreviewMailLink preview={preview} />
                     <PreviewRowTools appName={app.name} preview={preview} />
                     {preview.status === 'active' ||
                     preview.status === 'deploying' ? (
@@ -531,39 +496,45 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         prNumber={preview.pr_number}
                       />
                     ) : null}
-                    {preview.status === 'active' ||
-                    preview.status === 'failed' ? (
+                    {(preview.status === 'active' ||
+                      preview.status === 'failed') &&
+                    preview.state !== 'removal_failed' ? (
                       <PreviewRunControls
                         appName={app.name}
                         prNumber={preview.pr_number}
                         stopped={preview.stopped === true}
                       />
                     ) : null}
-                    <ConfirmAction
-                      trigger={(open) => (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={teardown.isPending}
-                          onClick={open}
-                        >
-                          <TrashGlassIcon size="1.4em" />
-                          {t('teardown.button')}
-                        </Button>
-                      )}
-                      title={t('teardown.title', {
-                        number: preview.pr_number,
-                      })}
-                      consequences={teardownConsequences(preview)}
-                      confirmLabel={t('teardown.button')}
-                      pending={teardown.isPending}
-                      onConfirm={(close) => {
-                        tearDown(preview.pr_number)
-                        close()
-                      }}
-                    />
+                    {preview.state === 'removal_failed' ? null : (
+                      <ConfirmAction
+                        trigger={(open) => (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={teardown.isPending}
+                            onClick={open}
+                          >
+                            <TrashGlassIcon size="1.4em" />
+                            {t('teardown.button')}
+                          </Button>
+                        )}
+                        title={t('teardown.title', {
+                          number: preview.pr_number,
+                        })}
+                        consequences={teardownConsequences(preview)}
+                        confirmLabel={t('teardown.button')}
+                        pending={teardown.isPending}
+                        onConfirm={(close) => {
+                          tearDown(preview.pr_number)
+                          close()
+                        }}
+                      />
+                    )}
                   </div>
+                  {preview.state === 'removal_failed' ? (
+                    <PreviewRemovalRetry preview={preview} />
+                  ) : null}
                   <PreviewPrEnvEditor
                     appName={app.name}
                     prNumber={preview.pr_number}

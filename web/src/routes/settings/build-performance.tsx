@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert'
+import { BuildGuardrailsPanel } from '../../components/builds/BuildGuardrailsPanel'
 import {
   useBuildLimits,
   useResetBuildLimits,
@@ -235,18 +236,29 @@ function LimitsForm({ limits }: { limits: BuildLimits }) {
 function BuildPerformancePage() {
   const { t } = useTranslation('buildPerformance')
   const { data, isPending, error } = useBuildLimits()
+  // The form copies its first values into state, so a fix remounts it.
+  const [fixes, setFixes] = useState(0)
   return (
     <PageTemplate
       icon={<ClockGlassIcon size="1.4em" />}
       title={t('settings.title')}
       description={t('settings.description')}
     >
+      <BuildGuardrailsPanel
+        overrides={data?.overrides ?? {}}
+        onFixed={() => {
+          setFixes((n) => n + 1)
+        }}
+      />
       {isPending ? <Skeleton className="h-48 w-full" /> : null}
       {error ? (
         <Banner variant="critical" title={t('settings.loadError')} />
       ) : null}
       {data ? (
-        <LimitsForm key={JSON.stringify(data.effective)} limits={data} />
+        <LimitsForm
+          key={`${String(fixes)}:${JSON.stringify(data.effective)}`}
+          limits={data}
+        />
       ) : null}
     </PageTemplate>
   )

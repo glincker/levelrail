@@ -380,5 +380,92 @@
       "coldStart": "冷启动约 1 秒",
       "sleeps": "空闲时休眠"
     }
+  },
+  "transfer": {
+    "export": "导出",
+    "import": "导入",
+    "exportTitle": "导出 {{name}} 的键?",
+    "exportWarning": "值可能包含密码或令牌。下载的文件是明文:请妥善保存,不要提交到 git。设置了前缀过滤时,只导出匹配的键。",
+    "download": "下载文件",
+    "exported": "已导出 {{number}} 个键",
+    "notExported": "未导出:{{keys}}",
+    "tooMany": "存储中有 {{number}} 个键,超过一次可列出的数量。请按前缀过滤后分批导出。",
+    "importTitle": "向 {{name}} 导入键",
+    "importHelp": "确认之前不会写入任何内容。仅存在于服务器上的键永远不会被删除。",
+    "fileLabel": "JSON 文件",
+    "reading": "正在读取文件和当前值",
+    "storeOff": "键值存储未启用。请先启用,函数会重启。",
+    "replace": "覆盖值不同的键",
+    "oldValue": "当前存储:{{value}}",
+    "apply": "写入 {{number}} 个键",
+    "running": "正在写入键,请保持打开",
+    "close": "关闭",
+    "stored": "已保存 {{number}} 个键。",
+    "stopped": "已停止,{{number}} 个未发送:{{message}}",
+    "file": {
+      "utf8": "文件不是 UTF-8 文本。",
+      "json": "文件不是有效的 JSON。",
+      "shape": "请使用键到值的对象,或由 key、value 和 ttl_seconds 组成的列表。",
+      "notText": "{{key}} 的值不是文本。",
+      "duplicate": "键 {{key}} 在文件中出现了两次。"
+    },
+    "count": {
+      "new": "新增:{{number}}",
+      "changed": "变更:{{number}}",
+      "unchanged": "未变:{{number}}",
+      "tooLarge": "过大:{{number}}",
+      "refused": "拒绝:{{number}}"
+    },
+    "action": {
+      "new": "新增",
+      "changed": "变更",
+      "unchanged": "未变",
+      "tooLarge": "过大",
+      "refused": "拒绝"
+    },
+    "blocked": {
+      "keys": "无法导入:存储将超过 {{limit}} 个键的上限。",
+      "bytes": "无法导入:存储将超过 {{limit}} 字节的上限。"
+    },
+    "status": {
+      "stored": "已保存",
+      "skipped": "计划后发生变化,已跳过",
+      "failed": "失败",
+      "unconfirmed": "未确认,未重复发送"
+    }
+  },
+  "copy": {
+    "open": "将限制复制到其他函数",
+    "title": "复制 {{name}} 的限制",
+    "help": "重试没有按函数的设置,因此不复制。内存限制可能在下次重启后生效。",
+    "settings": "要复制的设置",
+    "targets": "要修改的函数",
+    "none": "没有其他函数。",
+    "same": "已经相同",
+    "plan": "查看计划",
+    "apply": "修改 {{number}} 个函数",
+    "running": "正在修改函数,请保持打开",
+    "change": "{{field}}:从 {{from}} 改为 {{to}}",
+    "noLimit": "无限制",
+    "serverDefault": "服务器默认值",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "请求超时",
+      "concurrency": "最大并发数",
+      "memory": "内存限制"
+    },
+    "status": {
+      "updated": "已更新",
+      "skipped": "计划后发生变化,已跳过",
+      "failed": "失败",
+      "unconfirmed": "未确认,请检查",
+      "notSent": "未发送"
+    },
+    "blocked": {
+      "swap": "交换内存上限与该内存限制不符,未修改",
+      "protected": "应用受保护,未修改",
+      "environment": "应用位于受保护的环境,未修改"
+    },
+    "saved": "仍已保存:{{fields}}"
   }
 }

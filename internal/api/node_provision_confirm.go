@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/plugin"
-	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -242,15 +241,14 @@ func (rt *Router) confirmProvisionGone(ctx context.Context, p store.NodeProvisio
 	unanswered := provisionRefused(http.StatusBadGateway, "the provider could not confirm whether the server exists, check the provider console")
 	switch {
 	case p.ProviderServerID != "":
-		_, _, err := provisioner.GetServer(ctx, p.ProviderServerID)
-		var perr *provision.ProviderError
+		_, gone, err := lookupServer(ctx, provisioner, p.ProviderServerID)
 		switch {
-		case err == nil:
-			return p, "live", nil
-		case errors.As(err, &perr) && perr.Status == http.StatusNotFound:
+		case err != nil:
+			return p, "", unanswered
+		case gone:
 			return rt.releaseOnProviderAnswer(ctx, p, consoleChecked)
 		}
-		return p, "", unanswered
+		return p, "live", nil
 	case !searchableByTag(provisioner):
 		if !consoleChecked {
 			return p, confirmGoneNeedsCheck, provisionRefused(http.StatusConflict, fmt.Sprintf("this provider cannot be searched for the server, check the provider console for a server named %s; if none exists, repeat with force_console_checked (CLI: --force-console-checked)", p.Name))
@@ -297,7 +295,7 @@ func createStillSettling(p store.NodeProvision) *provisionFailure {
 
 // releaseOnProviderAnswer releases on "no such server", unless that answer may come from another account.
 func (rt *Router) releaseOnProviderAnswer(ctx context.Context, p store.NodeProvision, consoleChecked bool) (store.NodeProvision, string, *provisionFailure) {
-	if !rt.provisionCredentialChanged(ctx, p) {
+	if !rt.provisionCredentialChanged(ctx, p, p.CreatedAt) {
 		return rt.releaseConfirmedGone(ctx, p)
 	}
 	if !consoleChecked {
@@ -306,11 +304,11 @@ func (rt *Router) releaseOnProviderAnswer(ctx context.Context, p store.NodeProvi
 	return rt.releaseForced(ctx, p)
 }
 
-// provisionCredentialChanged reports whether the credential or account was written after the provision was created.
+// provisionCredentialChanged reports whether the credential or account was written at or after since.
 // Anything it cannot read counts as changed, so a doubt never releases budget on its own.
-func (rt *Router) provisionCredentialChanged(ctx context.Context, p store.NodeProvision) bool {
+func (rt *Router) provisionCredentialChanged(ctx context.Context, p store.NodeProvision, since time.Time) bool {
 	// Secret times are stored in milliseconds, so compare at that precision.
-	created := p.CreatedAt.Truncate(time.Millisecond)
+	since = since.Truncate(time.Millisecond)
 	acct := store.CloudAccount{Provider: p.Provider}
 	if st, ok := rt.cloudAcctStore(); ok {
 		id := p.AccountID
@@ -320,7 +318,7 @@ func (rt *Router) provisionCredentialChanged(ctx context.Context, p store.NodePr
 		got, err := st.GetCloudAccount(ctx, id)
 		switch {
 		case err == nil:
-			if !got.CreatedAt.Before(created) || !got.UpdatedAt.Before(created) {
+			if !got.CreatedAt.Before(since) || !got.UpdatedAt.Before(since) {
 				return true
 			}
 			acct = got
@@ -340,7 +338,7 @@ func (rt *Router) provisionCredentialChanged(ctx context.Context, p store.NodePr
 	}
 	for _, k := range keys {
 		if k.Key == store.NodeProviderTokenEnvKey {
-			return !k.UpdatedAt.Before(created)
+			return !k.UpdatedAt.Before(since)
 		}
 	}
 	return true

@@ -215,7 +215,9 @@
       "destroying": "Destroying...",
       "destroyed": "Server \"{{name}}\" destroyed.",
       "force": "Destroy anyway, even if the node still runs workloads",
-      "checking": "Checking..."
+      "checking": "Checking...",
+      "stillRemoving": "Server \"{{name}}\" is still being removed. It is not destroyed yet.",
+      "kept": "The server was not destroyed and stays on record. {{reason}}"
     }
   }
 }

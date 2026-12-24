@@ -77,7 +77,6 @@
     "markSpam": "Mark as spam",
     "markNotSpam": "Not spam",
     "remove": "Delete",
-    "removeConfirm": "Delete this submission?",
     "actionFailed": "That change did not save.",
     "loadMore": "Load more",
     "reason": {
@@ -86,7 +85,56 @@
       "empty": "No fields",
       "manual": "Marked by you"
     },
-    "testBadge": "Test"
+    "testBadge": "Test",
+    "bulk": {
+      "label": "Bulk actions",
+      "selectShown": "Select all shown",
+      "select": "Select submission {{id}} from {{time}}",
+      "selected": "{{selected}} of {{shown}} shown selected.",
+      "moreNotLoaded": "Older submissions are not loaded and not included.",
+      "deleteTitle_one": "Delete {{count}} submission from {{form}}?",
+      "deleteTitle_other": "Delete {{count}} submissions from {{form}}?",
+      "deleteBody": "This cannot be undone.",
+      "deleteConfirm_one": "Delete {{count}} submission",
+      "deleteConfirm_other": "Delete {{count}} submissions",
+      "exportFirst": "Export CSV of this search first",
+      "title": {
+        "spam": "Marking as spam in {{form}}",
+        "unspam": "Marking as not spam in {{form}}",
+        "delete": "Deleting from {{form}}"
+      },
+      "progress": "{{sent}} of {{total}} sent",
+      "keepOpen": "Keep this page open until the run ends.",
+      "done": {
+        "spam_one": "Marked {{count}} submission as spam.",
+        "spam_other": "Marked {{count}} submissions as spam.",
+        "unspam_one": "Marked {{count}} submission as not spam.",
+        "unspam_other": "Marked {{count}} submissions as not spam.",
+        "delete_one": "Deleted {{count}} submission.",
+        "delete_other": "Deleted {{count}} submissions."
+      },
+      "gone_one": "{{count}} was already gone and is not counted.",
+      "gone_other": "{{count}} were already gone and are not counted.",
+      "left_one": "{{count}} was not confirmed.",
+      "left_other": "{{count}} were not confirmed.",
+      "stopped": {
+        "auth": "Stopped: you are signed out. The rest were not sent.",
+        "forbidden": "Stopped: you are not allowed to change this form. The rest were not sent.",
+        "limited": "Stopped: too many requests. Wait a moment, then try the rest again."
+      },
+      "state": {
+        "gone": "Already gone",
+        "refused": "Refused",
+        "unclear": "Unclear, check the inbox",
+        "notSent": "Not sent"
+      },
+      "item": "Submission {{id}}, {{time}}:",
+      "close": "Close",
+      "leaveTitle": "Stop this run?",
+      "leaveBody": "Requests not sent yet will not be sent. The one in progress may still finish.",
+      "leave": "Stop and leave",
+      "stay": "Keep running"
+    }
   },
   "betaHint": "Beta: form capture works, but its designer and limits are still changing.",
   "intro": "Static sites cannot run server code. Forms gives your site a public endpoint that stores submissions.",

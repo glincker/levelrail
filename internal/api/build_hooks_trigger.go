@@ -213,6 +213,10 @@ func (rt *Router) runBuildHook(ctx context.Context, h store.BuildHook, p buildHo
 }
 
 func (rt *Router) executeBuildHook(ctx context.Context, h store.BuildHook, p buildHookPayload) string {
+	if why := rt.appProtectedReason(ctx, h.ServiceName); why != "" {
+		rt.noteLockSkip(ctx, h.ServiceName, "Build hook deploy skipped", why)
+		return "skipped: " + why
+	}
 	if frozen, reason := rt.freezeStatus(ctx, h.ServiceName); frozen {
 		return "skipped: deploy freeze active: " + reason
 	}

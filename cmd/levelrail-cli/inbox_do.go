@@ -144,6 +144,9 @@ func inboxDeployDecision(ctx context.Context, c *Client, prog string, stderr io.
 		now = orDash(app.Image)
 	}
 	_, _ = fmt.Fprintf(stderr, "%s of %s requested by %s (%s)\n  image now:    %s\n  image to run: %s\n", a.Action, a.ServiceName, orDash(a.RequestedByName), a.Status, now, a.Image)
+	if removes := approvalRemovesLine(a); removes != "" {
+		_, _ = fmt.Fprintf(stderr, "  also removes: %s (data volumes are kept)\n", removes)
+	}
 	if !f.approve && !f.reject {
 		return actionOutput(actionResult{ID: id, Status: actionNone, Detail: "choose a decision",
 			Next: prog + " inbox do " + attention.ShellArg(id) + " --approve (or --reject)"})
@@ -180,6 +183,14 @@ func inboxDeployDecision(ctx context.Context, c *Client, prog string, stderr io.
 	if res.Approval.Status == "pending" {
 		return actionOutput(actionResult{ID: id, Status: actionPending,
 			Detail: fmt.Sprintf("recorded: %d of %d approvers, nothing deployed yet", res.Approval.ApprovalsReceived, res.Approval.ApprovalsRequired)})
+	}
+	if a.Action == approvalActionDeleteApp {
+		printRemovalResults(stderr, res.Cleanup)
+		detail := "approved, the app is deleted"
+		if cleanupExitCode(res.Cleanup) != exitOK {
+			detail += ", but a part of its cleanup failed or was not confirmed"
+		}
+		return actionOutput(actionResult{ID: id, Status: actionDone, Detail: detail})
 	}
 	return actionOutput(actionResult{ID: id, Status: actionStarted, Detail: "approved, the deploy runs now",
 		Next: prog + " apps status " + attention.ShellArg(a.ServiceName)})

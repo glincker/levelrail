@@ -52,6 +52,7 @@ export function TableDataView({
   limits,
   edits = NO_EDITS,
   onEditsChange,
+  onRestore,
 }: {
   databaseName: string
   engine: string
@@ -62,6 +63,8 @@ export function TableDataView({
   edits?: RowEditState
   /** Present only for a table whose rows can be edited. */
   onEditsChange?: (next: RowEditState) => void
+  /** Present only where one table can be restored from a backup. */
+  onRestore?: () => void
 }) {
   const { t } = useTranslation('databases')
   const { t: tErrors } = useTranslation('dbExplorerErrors')
@@ -215,6 +218,11 @@ export function TableDataView({
           >
             {tStrip('data.refresh')}
           </Button>
+          {onRestore ? (
+            <Button type="button" size="sm" variant="ghost" onClick={onRestore}>
+              {tStrip('tableRestore.button')}
+            </Button>
+          ) : null}
           {onEditsChange !== undefined && unlocked ? (
             <Suspense fallback={null}>
               <CsvImportButton

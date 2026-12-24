@@ -56,5 +56,64 @@
   "key": {
     "reload": "重新加载值",
     "copyName": "复制键名"
+  },
+  "tableRestore": {
+    "button": "从备份恢复",
+    "title": "从备份恢复: {{database}}",
+    "subtitle": "此备份中的行会写入一个新表。原表不会被写入。",
+    "table": "表",
+    "tableHint": "选择或按 schema.table 输入。不写架构时使用 public。",
+    "listUnavailable": "无法获取表列表（{{message}}）。请输入名称。",
+    "listTruncated": "列表不完整。如果没有，请输入名称。",
+    "loading": "加载中...",
+    "newName": "新表名称",
+    "newNameHint": "可选。留空则使用 <table>_restored_<date>。",
+    "problem": {
+      "name": "名称为 1 到 63 字节，且不含反斜杠或控制字符。",
+      "system": "该架构属于数据库服务器。",
+      "same": "新表名称必须与原表不同。"
+    },
+    "showPlan": "查看计划",
+    "planning": "正在读取数据库...",
+    "cancel": "取消",
+    "back": "返回",
+    "close": "关闭",
+    "confirm": "输入 \"{{database}}\" 以确认",
+    "start": "恢复到新表",
+    "starting": "正在启动恢复...",
+    "noPermission": "您的账户无权写入此数据库。",
+    "earlier": "服务器启动以来的表恢复",
+    "noEarlier": "暂无。",
+    "status": {
+      "running": "进行中",
+      "succeeded": "成功",
+      "failed": "失败"
+    },
+    "rowsCopied": "已复制行数：{{rows}}",
+    "plan": {
+      "source": "备份 {{id}}，创建于 {{taken}}。",
+      "target": "{{original}} 将恢复到新表 {{copy}}。",
+      "gone": "数据库中当前没有 {{original}}。",
+      "keptRows": "{{original}} 保持不变，目前约 {{rows}} 行。",
+      "since": "备份之后写入的行保留在 {{original}} 中，{{copy}} 不包含它们。",
+      "notCopied": "不复制：{{list}}。",
+      "access": "新表启用行级安全且没有策略，因此只有数据库自身的用户能读取副本。",
+      "disk": "运行期间约需 {{size}} 可用磁盘空间。仅支持 PostgreSQL。",
+      "keptUnknown": "{{original}} 保持不变。当前行数未知。"
+    },
+    "unclear": "无法确定恢复是否已启动。再次运行前请检查 {{copy}} 是否存在。",
+    "lost": "服务器已不再列出这次运行，说明它重启过。再次运行前请检查 {{copy}} 是否存在。",
+    "next": "比较两个表，复制回需要的行，然后删除新表。",
+    "progress": "正在恢复表",
+    "keepOpen": "保持打开以查看结果。",
+    "leaveTitle": "停止关注此恢复？",
+    "leaveBody": "恢复会在服务器上继续。重新打开“从备份恢复”即可查看结果。",
+    "leave": "停止关注",
+    "stay": "继续关注",
+    "backup": "备份",
+    "noBackup": "还没有成功的备份。请先备份数据库。",
+    "noRecentBackup": "最近 {{limit}} 个备份中没有成功的。",
+    "needsRoot": "恢复表需要 root 账户。请联系管理员。",
+    "openTable": "打开新表"
   }
 }

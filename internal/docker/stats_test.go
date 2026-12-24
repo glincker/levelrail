@@ -67,6 +67,16 @@ func TestMemoryUsage(t *testing.T) {
 			want: 800,
 		},
 		{
+			name: "cgroup v1: shared memory inside cache stays used",
+			m:    container.MemoryStats{Usage: 1000, Stats: map[string]uint64{"cache": 300, "shmem": 250}},
+			want: 950,
+		},
+		{
+			name: "cgroup v2: shared memory inside file stays used",
+			m:    container.MemoryStats{Usage: 1000, Stats: map[string]uint64{"file": 600, "shmem": 500, "inactive_file": 100}},
+			want: 900,
+		},
+		{
 			name: "neither key present: falls back to raw usage",
 			m:    container.MemoryStats{Usage: 1000, Stats: map[string]uint64{}},
 			want: 1000,

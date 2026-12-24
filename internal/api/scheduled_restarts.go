@@ -409,6 +409,12 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 	case svc.Suspended:
 		return "app is stopped", nil
 	}
+	// Starting stays allowed, like the start button.
+	if action != store.AppScheduleActionStart {
+		if why := rt.appProtectedReason(ctx, svc.Name); why != "" {
+			return why, nil
+		}
+	}
 	if svc.EnvironmentID != "" {
 		if rt.environments == nil {
 			return "environment protection unknown", nil
@@ -419,6 +425,19 @@ func (rt *Router) restartSkipReason(ctx context.Context, svc store.DesiredServic
 		}
 		if env.Protected {
 			return "app is in a protected environment", nil
+		}
+		// A start is covered by wakeHold above. A stop is held too: the matching start would be refused.
+		if action != store.AppScheduleActionStart {
+			reason, err := rt.protectedRestartReason(ctx, svc)
+			if err != nil {
+				return "", err
+			}
+			if reason != "" {
+				if action == store.AppScheduleActionStop {
+					return "saved changes wait for approval, so it could not be started again", nil
+				}
+				return "a restart would release saved changes without approval", nil
+			}
 		}
 	}
 	if rt.deploySafety != nil {

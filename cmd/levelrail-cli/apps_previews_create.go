@@ -13,7 +13,7 @@ func previewWaitState(status string) string {
 	switch status {
 	case "active":
 		return "succeeded"
-	case "failed", "awaiting_approval", "limit_reached":
+	case "failed", "awaiting_approval", "limit_reached", "removing":
 		return "failed"
 	}
 	return status

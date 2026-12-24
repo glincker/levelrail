@@ -73,6 +73,35 @@ Without a selector this covers every such app you may deploy. Each one rebuilds 
 
 The MCP server exposes `bulk_apps` (mutating) and `bulk_delete_apps` (destructive, gated like other destructive tools).
 
+## Copy deploy settings to other apps
+
+Tune how one app deploys, then give other apps the same settings. In the dashboard, select the target apps and choose **Copy settings from**. From the CLI:
+
+```bash
+levelrail-cli apps copy-settings web --to api,shop
+levelrail-cli apps copy-settings web --tag tier:edge --only rollout,deploy_safety --yes
+levelrail-cli apps copy-settings web --tag tier:edge --only restart_schedule --spread 60 --yes
+```
+
+Without `--yes` the command prints the old and new value for each app and changes nothing. With `--yes` it writes exactly those values. An app that changed since the preview is skipped and reported, and one failed app does not stop the others, so you can run the command again.
+
+| Setting | What is copied |
+| --- | --- |
+| `rollout` | surge, unavailable and minimum available replicas, deadline, minimum ready time and drain delay |
+| `auto_rollback` | automatic rollback on a crash loop |
+| `slo_rollback` | what happens on an SLO burn alert |
+| `deploy_safety` | the app's own readiness, drain and watch thresholds |
+| `cancel_superseded` | whether a newer queued deploy replaces older ones |
+| `restart_schedule` | the scheduled restart, only when you name it |
+
+- Copying never restarts or deploys an app. A copied restart schedule does restart the app later, at the scheduled time. `--spread 60` moves each app's restart by a fixed offset of less than 60 minutes, so they do not all restart together.
+- Only values the source app sets itself are copied. A value that follows the instance default stays that way. `--reset` also clears the target's own value where the source uses the default.
+- You need read access to the source app, and read and deploy access to each target. Protected apps and apps in a protected environment are reported and left alone.
+- A rollout whose minimum available replicas do not fit a target's replica count is reported and not copied.
+- Variables, secrets, domains and access settings are never copied.
+
+`POST /api/v1/apps/{name}/settings/copy` takes `to` (`names`, or `tag`, `environment` and `project`), `sections`, `reset_empty`, `spread_minutes` and `dry_run`. To apply, send the `would_copy` rows of the dry run as `expected`.
+
 ## Clone an app
 
 ```bash

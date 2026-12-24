@@ -380,5 +380,92 @@
       "coldStart": "コールドスタートは約1秒",
       "sleeps": "アイドル時にスリープ"
     }
+  },
+  "transfer": {
+    "export": "エクスポート",
+    "import": "インポート",
+    "exportTitle": "{{name}} のキーをエクスポートしますか?",
+    "exportWarning": "値にはパスワードやトークンが含まれる場合があります。ダウンロードするファイルは平文です。安全に保管し、git に入れないでください。接頭辞フィルターを設定している場合は、一致するキーだけをエクスポートします。",
+    "download": "ファイルをダウンロード",
+    "exported": "{{number}} 件のキーをエクスポートしました",
+    "notExported": "エクスポートされなかったキー: {{keys}}",
+    "tooMany": "ストアには {{number}} 件のキーがあり、一度に一覧できる数を超えています。接頭辞で絞り込み、分けてエクスポートしてください。",
+    "importTitle": "{{name}} にキーをインポート",
+    "importHelp": "確認するまで何も書き込みません。サーバーにしかないキーは削除されません。",
+    "fileLabel": "JSON ファイル",
+    "reading": "ファイルと現在の値を読み込んでいます",
+    "storeOff": "キーバリューストアは無効です。先に有効にしてください。関数は再起動します。",
+    "replace": "値が異なるキーを上書きする",
+    "oldValue": "現在の値: {{value}}",
+    "apply": "{{number}} 件のキーを書き込む",
+    "running": "キーを書き込んでいます。閉じないでください",
+    "close": "閉じる",
+    "stored": "{{number}} 件のキーを保存しました。",
+    "stopped": "中断しました。未送信 {{number}} 件: {{message}}",
+    "file": {
+      "utf8": "ファイルが UTF-8 テキストではありません。",
+      "json": "ファイルが正しい JSON ではありません。",
+      "shape": "キーと値のオブジェクト、または key、value、ttl_seconds のリストを使用してください。",
+      "notText": "{{key}} の値がテキストではありません。",
+      "duplicate": "キー {{key}} がファイル内に 2 回あります。"
+    },
+    "count": {
+      "new": "新規: {{number}}",
+      "changed": "変更: {{number}}",
+      "unchanged": "変更なし: {{number}}",
+      "tooLarge": "大きすぎる: {{number}}",
+      "refused": "拒否: {{number}}"
+    },
+    "action": {
+      "new": "新規",
+      "changed": "変更",
+      "unchanged": "変更なし",
+      "tooLarge": "大きすぎる",
+      "refused": "拒否"
+    },
+    "blocked": {
+      "keys": "インポートできません。ストアが上限の {{limit}} 件を超えます。",
+      "bytes": "インポートできません。ストアが上限の {{limit}} バイトを超えます。"
+    },
+    "status": {
+      "stored": "保存済み",
+      "skipped": "計画後に変更されたためスキップ",
+      "failed": "失敗",
+      "unconfirmed": "未確認(再送していません)"
+    }
+  },
+  "copy": {
+    "open": "制限を他の関数にコピー",
+    "title": "{{name}} の制限をコピー",
+    "help": "再試行には関数ごとの設定がないためコピーしません。メモリ制限は次の再起動で適用される場合があります。",
+    "settings": "コピーする設定",
+    "targets": "変更する関数",
+    "none": "他の関数はありません。",
+    "same": "すでに同じです",
+    "plan": "計画を表示",
+    "apply": "{{number}} 件の関数を変更",
+    "running": "関数を変更しています。閉じないでください",
+    "change": "{{field}}: {{from}} から {{to}}",
+    "noLimit": "制限なし",
+    "serverDefault": "サーバーの既定値",
+    "mib": "{{number}} MiB",
+    "field": {
+      "timeout": "リクエストのタイムアウト",
+      "concurrency": "最大同時実行数",
+      "memory": "メモリ制限"
+    },
+    "status": {
+      "updated": "更新済み",
+      "skipped": "計画後に変更されたためスキップ",
+      "failed": "失敗",
+      "unconfirmed": "未確認(確認してください)",
+      "notSent": "未送信"
+    },
+    "blocked": {
+      "swap": "スワップ上限がこのメモリ上限と合わないため変更しません",
+      "protected": "アプリが保護されているため変更しません",
+      "environment": "アプリが保護された環境にあるため変更しません"
+    },
+    "saved": "保存済みの項目: {{fields}}"
   }
 }

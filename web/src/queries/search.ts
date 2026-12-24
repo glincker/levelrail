@@ -23,6 +23,8 @@ export type SearchKind =
   | 'backup-target'
   | 'tailscale'
   | 'env-var'
+  | 'static-site'
+  | 'scheduled-task'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {

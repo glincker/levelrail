@@ -560,9 +560,10 @@ func (db *DB) RestartService(ctx context.Context, name string) error {
 
 	// Also clears env_dirty: a restart recreates the container from
 	// current desired state, the same "fresh container creation" moment
-	// DesiredService.EnvDirty's own doc comment says clears it.
+	// DesiredService.EnvDirty's own doc comment says clears it. A stopped
+	// app gets no container, so its changes are still not live.
 	res, err := db.ExecContext(ctx, `
-		UPDATE desired_services SET restart_nonce = ?, env_dirty = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
+		UPDATE desired_services SET restart_nonce = ?, env_dirty = CASE WHEN suspended = 1 THEN env_dirty ELSE 0 END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, nonce, name)
 	if err != nil {
 		return fmt.Errorf("store: restart service %q: %w", name, err)

@@ -21,7 +21,9 @@ export function PreviewRowTools({
   const shareable =
     preview.status === 'active' && preview.domain && preview.gated !== false
   const deployed =
-    preview.status !== 'awaiting_approval' && preview.status !== 'limit_reached'
+    preview.status !== 'awaiting_approval' &&
+    preview.status !== 'limit_reached' &&
+    preview.status !== 'removing'
 
   return (
     <>

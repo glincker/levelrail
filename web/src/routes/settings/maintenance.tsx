@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
 import { ScheduleMaintenanceDialog } from '../../components/maintenance/ScheduleMaintenanceDialog'
+import { WindowActions } from '../../components/maintenance/WindowActions'
 import {
   useDeleteScheduledMaintenance,
   useScheduledMaintenance,
@@ -62,6 +63,9 @@ function MaintenancePage() {
                   {w.freeze ? (
                     <Badge variant="warning">{t('freezeBadge')}</Badge>
                   ) : null}
+                  {w.silence_alerts ? (
+                    <Badge variant="default">{t('quietBadge')}</Badge>
+                  ) : null}
                 </div>
                 <p className="text-sm text-muted-foreground">
                   {fmt.format(new Date(w.starts_at))} {t('until')}{' '}
@@ -73,19 +77,27 @@ function MaintenancePage() {
                     : t(`scope.${w.scope}`, { target: w.target ?? '' })}
                 </p>
                 {w.message ? <p className="text-sm">{w.message}</p> : null}
+                {w.linked_domain ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t('linkedDomain', { domain: w.linked_domain })}
+                  </p>
+                ) : null}
               </div>
               {w.state === 'ended' ? null : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={remove.isPending}
-                  onClick={() => {
-                    remove.mutate(w.id)
-                  }}
-                >
-                  <TrashGlassIcon className="size-5" aria-hidden="true" />
-                  {t('cancel')}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <WindowActions window={w} />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={remove.isPending}
+                    onClick={() => {
+                      remove.mutate(w.id)
+                    }}
+                  >
+                    <TrashGlassIcon className="size-5" aria-hidden="true" />
+                    {t('cancel')}
+                  </Button>
+                </div>
               )}
             </CardContent>
           </Card>

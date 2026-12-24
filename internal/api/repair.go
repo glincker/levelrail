@@ -983,6 +983,9 @@ func (rt *Router) planRepairRedeploy(w http.ResponseWriter, r *http.Request, svc
 		writeError(w, http.StatusLocked, "deploys are under an emergency lock")
 		return none, false
 	}
+	if rt.refuseIfProtected(w, r, name) {
+		return none, false
+	}
 	frozen, reason, err := rt.freezeCheck(ctx, name)
 	if err != nil {
 		rt.internalError(w, "api: repair: check freeze failed", err, slog.String("name", name))

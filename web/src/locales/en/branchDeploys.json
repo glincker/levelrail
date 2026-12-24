@@ -49,6 +49,7 @@
     "pending": "Deleting",
     "success": "Branch deploy deleted.",
     "error": "Could not delete the branch deploy.",
-    "consequenceDatabase": "Its own database and all data in it are deleted."
+    "consequenceDatabase": "Its own database and all data in it are deleted.",
+    "databasesUnknown": "Its databases could not be read. Any database created for this branch is deleted too."
   }
 }

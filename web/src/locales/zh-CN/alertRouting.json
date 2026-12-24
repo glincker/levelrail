@@ -75,5 +75,63 @@
     "channel_missing": "渠道已不存在",
     "channel_other_project": "渠道属于其他项目",
     "duplicate_channel": "该渠道已会收到"
+  },
+  "replaceChannel": {
+    "title": "删除“{{name}}”？",
+    "subtitle": "删除后，使用此渠道的内容将不再发送消息。此操作无法撤销。",
+    "checking": "正在检查哪些内容使用此渠道...",
+    "unused": "没有告警规则、部署消息或路由使用此渠道。",
+    "count": {
+      "rule_other": "{{count}} 条告警规则",
+      "deploy_other": "{{count}} 条部署消息",
+      "route_other": "{{count}} 条路由"
+    },
+    "item": {
+      "rule": "告警规则 {{name}}（{{app}}）",
+      "deploy": "{{app}} 的部署消息",
+      "route": "路由 {{name}}"
+    },
+    "state": {
+      "moved": "已迁移",
+      "failed": "失败",
+      "unclear": "不确定",
+      "gone": "已不再使用此渠道",
+      "needsEscalation": "需要另一个升级渠道"
+    },
+    "unchecked": {
+      "title": "未检查",
+      "apps": "无法读取应用列表",
+      "rules": "{{app}} 的告警规则",
+      "deploys": "{{app}} 的部署消息",
+      "routes": "告警路由",
+      "defaults": "可能发送到此渠道的平台默认告警",
+      "visibility": "仅检查了在当前所选组织和项目下您可以查看的应用和路由"
+    },
+    "checkYourself": "请自行检查：平台默认告警、值班排期、表单、静态站点、更新策略、数据库升级策略、流水线的 notify 步骤和摘要不在此列出。",
+    "target": "替换渠道",
+    "choose": "选择渠道",
+    "noTarget": "请添加或启用另一个渠道，以便将这些内容迁移过去。",
+    "projectLimit": "此渠道仅限一个项目使用。项目之外的内容会被拒绝。",
+    "testFirst": "会先发送一条测试消息。如果失败，不会迁移任何内容。",
+    "testFailed": "测试消息发送失败，未迁移任何内容。{{message}}",
+    "testUnclear": "测试消息没有得到响应，因此未迁移任何内容。",
+    "movedCount_other": "已将 {{count}} 项迁移到 {{to}}。",
+    "deleted": "渠道“{{name}}”已删除。",
+    "kept": "仍有内容需要迁移或检查，因此保留了渠道“{{name}}”。",
+    "deleteUnclear": "无法确认“{{name}}”是否已删除。",
+    "deleteRefused": "“{{name}}”未删除。",
+    "progress": "迁移进度",
+    "keepOpen": "完成前请保持此页面打开。",
+    "cancel": "取消",
+    "delete": "删除",
+    "deleteAnyway": "仍然删除",
+    "move": "迁移并删除",
+    "moveTo": "迁移到 {{to}} 并删除",
+    "leaveTitle": "要在运行时离开吗？",
+    "leaveBody": "只要控制台保持打开，任务就会继续，但您只会看到一条简短的结果消息。",
+    "leave": "离开",
+    "stay": "留下",
+    "lost": "静默时段和消息模板会随渠道一起删除。",
+    "lostNotices": "此渠道处理聊天审批或设备登录通知。这些功能会随之停止且不会迁移，请在另一个渠道上启用。"
   }
 }

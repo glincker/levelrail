@@ -67,6 +67,8 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 	if userID == actorID {
 		return errors.New("cannot remove your own account")
 	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
 	n, err := rt.auth.CountUsers(ctx)
 	if err != nil {
 		return fmt.Errorf("count users: %w", err)
@@ -75,11 +77,11 @@ func (c complianceUserRemover) RemoveUser(ctx context.Context, userID, actorID s
 		return errors.New("cannot remove the last remaining user")
 	}
 	if target, gerr := rt.auth.GetUserByID(ctx, userID); gerr == nil && slices.Contains(target.Abilities, AbilityRoot) {
-		others, cerr := rt.roles.CountRootUsersExcept(ctx, userID)
+		covered, cerr := rt.anotherRootCanSignIn(ctx, userID)
 		if cerr != nil {
-			return fmt.Errorf("count root users: %w", cerr)
+			return cerr
 		}
-		if others == 0 {
+		if !covered {
 			return errors.New("cannot remove the last remaining root user")
 		}
 	}

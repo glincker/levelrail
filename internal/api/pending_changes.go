@@ -3,10 +3,12 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"maps"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 	"strings"
@@ -44,7 +46,8 @@ type pendingChangesResource struct {
 func (rt *Router) computePendingChanges(ctx context.Context, svc store.DesiredService) (pendingChangesResource, error) {
 	res := pendingChangesResource{Changes: []pendingChange{}, ApplyAction: pendingApplyRestart}
 	events := rt.appEvents()
-	if svc.Suspended || events == nil {
+	// A static site has no container to restart, so there is nothing to apply.
+	if svc.Suspended || events == nil || rt.isStaticSiteApp(ctx, svc.Name) {
 		return res, nil
 	}
 	applied, err := events.GetAppliedConfig(ctx, svc.Name)
@@ -218,6 +221,108 @@ func (rt *Router) handlePendingChanges(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, res)
 }
 
+// msgPendingUnknown refuses a restart in a protected environment when the pending state cannot be read.
+const msgPendingUnknown = "could not read whether this app has saved changes waiting, and a restart in a protected environment must not release them: retry later"
+
+// hintRestartReleasesChanges names the way out: an approved deploy also applies the saved changes.
+const hintRestartReleasesChanges = "this app has saved changes and a restart would release them without approval: deploy it with POST /api/v1/apps/{name}/deploys so they go through approval, or have an admin lift the protection first"
+
+// protectedRestartReason says why restarting svc would release saved changes past the approval flow,
+// "" when it may restart. An error means the environment itself could not be checked.
+func (rt *Router) protectedRestartReason(ctx context.Context, svc store.DesiredService) (string, error) {
+	return rt.protectedReleaseReason(ctx, svc, hintRestartReleasesChanges, msgPendingUnknown)
+}
+
+// msgStartPendingUnknown refuses a start in a protected environment when the pending state cannot be read.
+const msgStartPendingUnknown = "could not read whether this app has saved changes waiting, and a start in a protected environment must not release them: retry later, or ask an administrator to start it"
+
+// hintStartReleasesChanges names the way back up for a stopped app with saved changes. An approved deploy is not
+// one: what it approved is not recorded, so a later save cannot be told apart from it.
+const hintStartReleasesChanges = "this app has saved changes and a start would release them without approval: ask an administrator to start it, which releases them and is recorded in the audit log"
+
+const (
+	holdChangesPending        = "changes_pending"
+	auditStartReleasedChanges = "app.start_released_changes"
+	msgStartReleasedChanges   = "started, and its saved changes were released without approval"
+	msgAlreadyRunning         = "app is already running"
+)
+
+// protectedStartReason is protectedRestartReason for bringing svc up. Stopping removed its container and the
+// released settings are stored only as hashes, so a start can only use the saved ones.
+func (rt *Router) protectedStartReason(ctx context.Context, svc store.DesiredService) (string, error) {
+	// A stopped app reports nothing pending, but its start applies what was saved.
+	svc.Suspended = false
+	return rt.protectedReleaseReason(ctx, svc, hintStartReleasesChanges, msgStartPendingUnknown)
+}
+
+// startGate decides a start by hand. A refusal is for callers without root; releases means a root caller's
+// start makes the saved changes live, which must be audited and said.
+func (rt *Router) startGate(r *http.Request, svc store.DesiredService) (refusal string, releases bool, err error) {
+	reason, err := rt.protectedStartReason(r.Context(), svc)
+	if err != nil || reason == "" {
+		return "", false, err
+	}
+	if rt.callerHasAbility(r, AbilityRoot) {
+		return "", true, nil
+	}
+	return reason, false, nil
+}
+
+// auditStartRelease records that a root caller's start released name's saved changes.
+func (rt *Router) auditStartRelease(r *http.Request, name string) {
+	rt.auditNamedDetail(r, auditStartReleasedChanges, "/api/v1/apps/"+url.PathEscape(name)+"/start", http.StatusOK, msgStartReleasedChanges)
+}
+
+// SavedChangesHold says why bringing name up now would release saved changes without approval, "" when it may start.
+func (rt *Router) SavedChangesHold(ctx context.Context, name string) (string, error) {
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return rt.protectedStartReason(ctx, *svc)
+}
+
+func (rt *Router) protectedReleaseReason(ctx context.Context, svc store.DesiredService, hint, unknown string) (string, error) {
+	env, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name)
+	if err != nil || !protected {
+		return "", err
+	}
+	releases, err := rt.restartReleasesChanges(ctx, svc)
+	if err != nil {
+		rt.logger.Error("api: check pending changes in a protected environment failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
+		return unknown, nil
+	}
+	if releases {
+		return approvalStateText(env) + hint, nil
+	}
+	return "", nil
+}
+
+// restartReleasesChanges reports whether a restart would make saved changes live. Without a snapshot only
+// env_dirty counts: a secret event there may be long applied and would block every restart for good.
+func (rt *Router) restartReleasesChanges(ctx context.Context, svc store.DesiredService) (bool, error) {
+	events := rt.appEvents()
+	if events == nil {
+		return svc.EnvDirty, nil
+	}
+	applied, err := events.GetAppliedConfig(ctx, svc.Name)
+	if err != nil {
+		return false, err
+	}
+	if applied == nil {
+		return svc.EnvDirty, nil
+	}
+	// The comparison leaves unreadable secrets out, so they are an error here.
+	if _, unresolved := rt.declaredSecretValues(ctx, svc); len(unresolved) > 0 {
+		return false, fmt.Errorf("%d declared secrets could not be read", len(unresolved))
+	}
+	res, err := rt.computePendingChanges(ctx, svc)
+	return res.Pending, err
+}
+
 // applyReasonEnvOnSet marks a restart the CLI made because the runtime setting asked for it.
 const applyReasonEnvOnSet = "env_apply_on_set"
 
@@ -251,7 +356,12 @@ func (rt *Router) handleApplyPending(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusAccepted, applyPendingResult{})
 		return
 	}
-	if err := rt.apps.RestartService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
+	// A stopped app has nothing pending and was answered above; one stopped just now still gets its nonce.
+	svc, ok := rt.loadRestartable(w, r, name)
+	if !ok || rt.refuseRestartNow(w, r, *svc) {
+		return
+	}
+	if err := rt.restartService(r.Context(), name); errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
 		return
 	} else if err != nil {

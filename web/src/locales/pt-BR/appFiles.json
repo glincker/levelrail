@@ -86,5 +86,66 @@
       "submit": "Enviar",
       "uploading": "Enviando..."
     }
+  },
+  "copy": {
+    "open": "Copiar {{path}} para outros apps",
+    "title": "Copiar para outros apps",
+    "secretSource": "Este arquivo é secreto ou mascarado, então o texto não pode ser lido. Copiá-lo gravaria uma máscara ou um arquivo vazio. Adicione-o em cada app.",
+    "text": "Texto do arquivo",
+    "textHint": "Verifique se o texto tem nomes de host ou outros valores exclusivos deste app.",
+    "apps": "Apps que você pode ver",
+    "filter": "Filtrar apps",
+    "loading": "Carregando apps...",
+    "listFailed": "Não foi possível carregar os apps: {{message}}",
+    "noApps": "Não há outros apps que você possa ver.",
+    "compare": "Comparar",
+    "comparing": "Lendo arquivos...",
+    "back": "Voltar",
+    "close": "Fechar",
+    "plan": {
+      "new": "Arquivo novo",
+      "same": "Já é igual",
+      "different": "Diferente: o deles tem {{theirs}} bytes (modo {{theirMode}}), o seu {{ours}} bytes. Marque para substituir.",
+      "secret": "Bloqueado: este app tem um arquivo secreto neste caminho.",
+      "unread": "Não foi possível ler: {{message}}",
+      "notSent": "Não lido"
+    },
+    "stack": "Gerenciado pela stack {{stack}}: o próximo deploy pode remover o arquivo.",
+    "pending": "Este app tem outras alterações salvas. Reiniciar também as aplica.",
+    "copyMode": "Usar também o modo {{mode}} nos apps que já têm o arquivo",
+    "restart": "Reiniciar cada app copiado",
+    "restartNote": "Reinicia um app por vez e para se algum não voltar saudável.",
+    "noRestartNote": "Cada app só lê o arquivo após o próximo reinício.",
+    "specNote": "Um deploy posterior com app.yaml substitui toda a lista de arquivos de um app.",
+    "action_one": "Copiar para {{count}} app",
+    "action_other": "Copiar para {{count}} apps",
+    "keepOpen": "Mantenha esta página aberta.",
+    "summary_one": "Copiado para {{count}} app.",
+    "summary_other": "Copiado para {{count}} apps.",
+    "state": {
+      "waiting": "Aguardando",
+      "copied": "Copiado",
+      "already": "Já era igual",
+      "refused": "Recusado",
+      "unclear": "Incerto: verifique o app antes de tentar de novo",
+      "changed": "Não gravado: mudou depois da comparação",
+      "secret": "Não gravado: agora é um arquivo secreto",
+      "unread": "Não gravado: não foi possível ler de novo",
+      "notSent": "Não enviado"
+    },
+    "restartState": {
+      "needed": "Precisa reiniciar para ler",
+      "restarting": "Reiniciando",
+      "healthy": "Reiniciado e saudável",
+      "refused": "Não reiniciado",
+      "unhealthy": "Não voltou saudável",
+      "unknown": "Reinício enviado, estado não verificado"
+    },
+    "leaveTitle": "Parar a cópia?",
+    "leaveBody": "Os apps ainda não alcançados não serão gravados. Uma requisição já enviada ainda pode terminar.",
+    "leave": "Parar e sair",
+    "stay": "Continuar copiando",
+    "action_many": "Copiar para {{count}} apps",
+    "summary_many": "Copiado para {{count}} apps."
   }
 }

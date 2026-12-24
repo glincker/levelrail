@@ -157,7 +157,13 @@
     "buildQueueDrainingTitle": "La file de builds se vide",
     "taskFailingTitle": "Une tâche planifiée de {{name}} échoue sans cesse",
     "taskFailingDetail_one": "La tâche {{task}} a échoué {{count}} fois.",
-    "taskFailingDetail_other": "La tâche {{task}} a échoué {{count}} fois de suite."
+    "taskFailingDetail_other": "La tâche {{task}} a échoué {{count}} fois de suite.",
+    "sqlPausedTitle": "Un SQL planifié sur {{database}} s'est mis en pause",
+    "sqlPausedUnsure": "La dernière exécution de \"{{name}}\" n'a pas de résultat clair, la modification est donc peut-être appliquée. Vérifiez les données, puis reprenez.",
+    "sqlPausedAccess": "\"{{name}}\" s'est arrêté car son créateur ne peut plus l'exécuter sur cette base de données.",
+    "sqlFailingTitle": "Un SQL planifié sur {{database}} échoue sans cesse",
+    "sqlFailingDetail_one": "\"{{name}}\" a échoué {{count}} fois.",
+    "sqlFailingDetail_other": "\"{{name}}\" a échoué {{count}} fois de suite."
   },
   "channel": {
     "notifyDeviceLogin": "Notifier quand une connexion CLI est en attente",

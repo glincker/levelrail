@@ -15,6 +15,7 @@ Usage:
   levelrail-cli mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   levelrail-cli mail mailboxes list [--domain D]           list mailboxes
   levelrail-cli mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  levelrail-cli mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   levelrail-cli mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   levelrail-cli mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   levelrail-cli mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)
@@ -80,6 +81,7 @@ Usage:
   levelrail-cli mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   levelrail-cli mail mailboxes list [--domain D]           list mailboxes
   levelrail-cli mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  levelrail-cli mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   levelrail-cli mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   levelrail-cli mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   levelrail-cli mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)
@@ -145,6 +147,7 @@ Usage:
   levelrail-cli mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   levelrail-cli mail mailboxes list [--domain D]           list mailboxes
   levelrail-cli mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  levelrail-cli mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   levelrail-cli mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   levelrail-cli mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   levelrail-cli mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)
@@ -210,6 +213,7 @@ Usage:
   levelrail-cli mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   levelrail-cli mail mailboxes list [--domain D]           list mailboxes
   levelrail-cli mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  levelrail-cli mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   levelrail-cli mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   levelrail-cli mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   levelrail-cli mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)
@@ -275,6 +279,7 @@ Usage:
   levelrail-cli mail domains claim <domain> --team ID [--app name]   give a served domain to one team (asks your password)
   levelrail-cli mail mailboxes list [--domain D]           list mailboxes
   levelrail-cli mail mailboxes add <address> [--linked-user ID]    create a mailbox; prints its password once
+  levelrail-cli mail mailboxes import --file list.csv --passwords-out FILE [--dry-run]   create mailboxes and aliases from a list
   levelrail-cli mail mailboxes suspend|resume <address>    block or allow logins; mail keeps arriving while suspended
   levelrail-cli mail mailboxes passwd <address>            set a new generated password, shown once (asks your password)
   levelrail-cli mail mailboxes delete <address> --confirm <address> [--delete-mail]   delete for good (asks your password)

@@ -98,6 +98,8 @@ func (rt *Router) handleUpdateRole(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
 	cur, err := rt.roles.GetRole(r.Context(), id)
 	if err != nil {
 		rt.writeRoleStoreError(w, "update role", err)
@@ -108,12 +110,12 @@ func (rt *Router) handleUpdateRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if slices.Contains(cur.Abilities, AbilityRoot) && !slices.Contains(req.Abilities, AbilityRoot) {
-		outside, err := rt.roles.CountRootUsersOutsideRole(r.Context(), id)
+		covered, err := rt.rootOutsideRoleCanSignIn(r.Context(), id)
 		if err != nil {
 			rt.writeRoleStoreError(w, "update role", err)
 			return
 		}
-		if outside == 0 {
+		if !covered {
 			writeError(w, http.StatusConflict, "cannot remove root from the last remaining root user")
 			return
 		}
@@ -170,8 +172,7 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "role_id is required")
 		return
 	}
-	target, err := rt.auth.GetUserByID(r.Context(), id)
-	if errors.Is(err, store.ErrUserNotFound) {
+	if _, err := rt.auth.GetUserByID(r.Context(), id); errors.Is(err, store.ErrUserNotFound) {
 		writeError(w, http.StatusNotFound, "user not found")
 		return
 	} else if err != nil {
@@ -183,17 +184,6 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 		rt.writeRoleStoreError(w, "set user role", err)
 		return
 	}
-	if slices.Contains(target.Abilities, AbilityRoot) && !slices.Contains(role.Abilities, AbilityRoot) {
-		others, err := rt.roles.CountRootUsersExcept(r.Context(), id)
-		if err != nil {
-			rt.writeRoleStoreError(w, "set user role", err)
-			return
-		}
-		if others == 0 {
-			writeError(w, http.StatusConflict, "cannot remove root from the last remaining root user")
-			return
-		}
-	}
 	if rt.refuseRootWithoutPasskey(w, r, id, role.Abilities) {
 		return
 	}
@@ -201,6 +191,11 @@ func (rt *Router) handleSetUserRole(w http.ResponseWriter, r *http.Request) {
 		if _, ok := rt.stepUpOwner(w, r, req.StepUp, roleGrantStepUpScope, "assign a role that carries root", "a root role assignment"); !ok {
 			return
 		}
+	}
+	accountMutationMu.Lock()
+	defer accountMutationMu.Unlock()
+	if rt.refuseRemovingLastRoot(w, r, id, role.Abilities) {
+		return
 	}
 	active, hadGrant, gerr := rt.roles.ActiveRoleGrant(r.Context(), id)
 	if gerr != nil {

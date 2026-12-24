@@ -317,7 +317,9 @@ export function AlertSilencesPanel() {
           <span className="text-muted-foreground">
             {s.source === 'maintenance'
               ? tm('silence.createdByMaintenance')
-              : s.created_by || '-'}
+              : s.source === 'window'
+                ? tm('silence.createdByWindow')
+                : s.created_by || '-'}
           </span>
         ),
       },

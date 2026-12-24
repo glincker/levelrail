@@ -15,6 +15,47 @@
     "title": "Aplicaciones con una imagen base desactualizada: {{count}}",
     "action": "Reconstruir todas"
   },
+  "copySettings": {
+    "open": "Copiar ajustes de",
+    "title": "Copiar ajustes de despliegue",
+    "description": "Elige la app cuyos ajustes quieres. Verás cada diferencia antes de cambiar nada, y copiar no reinicia ni despliega ninguna app.",
+    "resultsTitle": "Copiar ajustes de despliegue: resultados",
+    "summary": "Ajustes copiados: {{ok}}. Apps sin copiar del todo: {{apps}}.",
+    "source": "Copiar de",
+    "pickSource": "Elige una app",
+    "sections": "Ajustes que copiar",
+    "reset": "Restablecer también los ajustes que la app de origen deja por defecto",
+    "spread": "Repartir los reinicios en estos minutos",
+    "together": "{{n}} apps se reiniciarán a la vez. Escribe un número de minutos para repartirlas.",
+    "listLabel": "Diferencias por app",
+    "inherited": "por defecto",
+    "change": "De {{before}} a {{after}}",
+    "unchanged": "Ya iguales: {{n}}",
+    "sourceEmpty": "Sin definir en {{app}}, así que no se copia: {{names}}",
+    "nothing": "No hay nada que copiar con esta selección.",
+    "apply": "Copiar ajustes ({{n}})",
+    "retry": "Reintentar",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback por bucle de fallos",
+      "slo_rollback": "Rollback por consumo de SLO",
+      "deploy_safety": "Seguridad del despliegue",
+      "cancel_superseded": "Cancelar despliegues reemplazados",
+      "restart_schedule": "Horario de reinicio"
+    },
+    "status": {
+      "same": "Igual",
+      "would_copy": "Se copiará",
+      "copied": "Copiado",
+      "changed": "Cambió desde la vista previa",
+      "source_empty": "Sin definir en el origen",
+      "invalid": "No encaja",
+      "protected": "Protegida",
+      "denied": "Denegada",
+      "not_found": "No encontrada",
+      "failed": "Falló"
+    }
+  },
   "bulkBar": {
     "region": "Acciones en bloque",
     "selected": "{{count}} seleccionadas",

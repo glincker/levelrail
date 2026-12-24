@@ -58,5 +58,62 @@
     "changed": "Übersprungen: Der Health-Check wurde seit dem Erstellen dieser Liste geändert. Bitte erneut ausführen.",
     "tick": "{{path}} für {{app}} verwenden",
     "cancel": "Abbrechen"
+  },
+  "memory": {
+    "open": "Speicherlimits setzen",
+    "reason": "Eine einzige App ohne Speicherlimit kann den gesamten Speicher belegen und den ganzen Server lahmlegen.",
+    "loading": "Der Speicherverlauf jeder App wird gelesen.",
+    "loadError": "Der Speicherplan konnte nicht geladen werden.",
+    "window": "Die Werte stammen aus der eigenen Nutzung jeder App in den letzten {{hours}} h. Eine App, die in dieser Zeit untätig war, wirkt kleiner, als sie ist. Prüfe daher die Spitze.",
+    "telemetryOff": "Der Nutzungsverlauf ist auf diesem Server aus, daher gibt es keinen Vorschlag. Du kannst einen Wert eingeben.",
+    "used": "Genutzter Speicher",
+    "next": "Neues Limit",
+    "none": "Kein Limit",
+    "noHistory": "Kein Nutzungsverlauf",
+    "usage": "p95 {{p95}}, p99 {{p99}}, Spitze {{peak}}",
+    "history": "{{hours}} h Verlauf.",
+    "replicas": "{{n}} Replikate, das Limit gilt für jedes",
+    "tick": "Limit für {{app}} setzen",
+    "value": "Neues Speicherlimit für {{app}}, in MiB",
+    "unit": "MiB",
+    "tooLow": "Muss mindestens {{floor}} sein, sonst kann die App beendet werden.",
+    "server": "{{name}}: Limits {{used}} von {{total}}",
+    "serverUnknown": "{{name}}: Limits {{used}}, Serverspeicher unbekannt",
+    "over": "Die Limits zusammen übersteigen den Speicher des Servers.",
+    "effect": "Ein laufender Container übernimmt das Limit sofort. Nichts wird neu gestartet oder neu deployt.",
+    "apply": "Auswahl setzen ({{n}})",
+    "close": "Schließen",
+    "live": "Gesetzt, gilt ab sofort",
+    "later": "Gespeichert, gilt ab dem nächsten Erstellen des Containers",
+    "confidence": {
+      "low": "Geringe Sicherheit.",
+      "medium": "Mittlere Sicherheit.",
+      "high": "Hohe Sicherheit."
+    },
+    "status": {
+      "skipped": "Übersprungen",
+      "refused": "Abgelehnt",
+      "denied": "Kein Zugriff",
+      "not_found": "Nicht gefunden",
+      "failed": "Fehlgeschlagen"
+    },
+    "code": {
+      "build_only": "Baut nur, es läuft kein Container.",
+      "cluster": "Läuft auf einem Cluster. Setze das Limit in den Einstellungen der App.",
+      "compose": "Die Compose-Datei legt dieses Limit fest. Setze es dort:",
+      "history_error": "Der Nutzungsverlauf konnte nicht gelesen werden. Versuche es erneut.",
+      "locked": "Die App ist gesperrt. Entsperre sie zuerst.",
+      "no_write": "Du kannst diese App ansehen, aber nicht ändern.",
+      "not_enough_data": "Nicht genug Daten für einen Vorschlag.",
+      "protected": "Geschützte Umgebung. Änderungen brauchen eine Freigabe.",
+      "static_site": "Eine statische Website hat keinen Container.",
+      "telemetry_off": "Ohne Nutzungsverlauf gibt es keinen Vorschlag.",
+      "unchecked": "Es konnte nicht geprüft werden, wer dieses Limit ändern darf. Versuche es erneut.",
+      "live_above_history": "Die App nutzt jetzt mehr, als ihr Verlauf zeigt. Daher gibt es noch keinen sicheren Vorschlag.",
+      "live_unknown": "Die aktuelle Speichernutzung konnte nicht für jedes Replikat gelesen werden. Versuche es erneut.",
+      "spread": "Die Replikate laufen auf mehreren Servern und werden nicht pro Server gemessen. Setze das Limit in den Einstellungen der App.",
+      "workers": "Ein Worker ohne eigenes Speicherlimit würde dieses erhalten, seine Nutzung wird aber nicht gemessen. Gib dem Worker zuerst ein eigenes Limit."
+    },
+    "partial": "Auf {{applied}} von {{total}} angewendet, der Rest beim nächsten Erstellen"
   }
 }

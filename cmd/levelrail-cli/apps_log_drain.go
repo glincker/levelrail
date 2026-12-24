@@ -28,6 +28,9 @@ func runAppsLogDrain(prog string, args []string, stdout, stderr io.Writer, looku
 	case "get":
 		return runAppsLogDrainGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "set":
+		if drainAllSelected(args[1:]) {
+			return runAppsLogDrainSetAll(prog, args[1:], stdout, stderr, lookupEnv)
+		}
 		return runAppsLogDrainSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "clear":
 		return runAppsLogDrainClear(prog, args[1:], stdout, stderr, lookupEnv)
@@ -42,6 +45,7 @@ func appsLogDrainUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps log-drain get <name> [flags]     show an app's configured log drain
   %[1]s apps log-drain set <name> [flags]   configure or change a log drain
+  %[1]s apps log-drain set --all|--project ID|--app NAME [flags]   one drain for many apps
   %[1]s apps log-drain clear <name> [flags]   remove an app's log drain
 
 Forwards an app's container logs to an external HTTP, syslog, Splunk HEC or Elasticsearch/OpenSearch sink, in

@@ -162,7 +162,7 @@ func (rt *Router) handleCreatePreviewFromImage(w http.ResponseWriter, r *http.Re
 		writeError(w, status, strings.TrimSpace(msg))
 		return
 	}
-	writeJSON(w, http.StatusCreated, rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, name))))
+	writeJSON(w, http.StatusCreated, rt.toPreviewEnvironmentResource(ctx, *preview, rt.previewTTLFor(rt.previewSettings(ctx, name)), rt.previewMailReader(r)))
 }
 
 func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs store.GitSource, req createPreviewRequest) (*store.PreviewEnvironment, int, string) {

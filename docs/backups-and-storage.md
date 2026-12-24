@@ -50,7 +50,11 @@ Volume and database restores, retention, deleting backups and troubleshooting.
 
 ## Rerun backups after fixing a target
 
-When a storage key expires, update the target and then rerun what failed on it:
+When a storage key expires, update the target and then rerun what failed on it.
+
+In the dashboard, save the new key or press **Test** on the target. If the newest backup of any database, app volume or compose database failed on that target, they are listed with a **Back them up now** button. They run one at a time, so keep the page open. Anything that could not be read is shown as not checked.
+
+From the CLI:
 
 ```bash
 levelrail-cli backup-targets recover <id> --dry-run

@@ -25,5 +25,43 @@
       "backupTarget": "Clave del destino de copias {{name}}",
       "saved": "Usa una clave guardada"
     }
+  },
+  "recover": {
+    "label": "Copias fallidas en \"{{name}}\"",
+    "checking": "Buscando copias fallidas en \"{{name}}\"...",
+    "testFailed": "La prueba del destino sigue fallando, así que no se inició nada: {{detail}}",
+    "checkFailed": "No se pudieron comprobar las copias fallidas: {{detail}}",
+    "failed_one": "La última copia de {{count}} elemento falló en este destino.",
+    "failed_many": "La última copia de {{count}} elementos falló en este destino.",
+    "failed_other": "La última copia de {{count}} elementos falló en este destino.",
+    "run": "Hacer las copias ahora",
+    "retry": "Reintentar las fallidas",
+    "progress": "{{done}} de {{total}} completadas.",
+    "keepOpen": "Mantén esta página abierta.",
+    "kind": {
+      "database": "base de datos",
+      "volume": "volumen",
+      "compose": "base de datos de compose"
+    },
+    "state": {
+      "waiting": "en espera",
+      "backingUp": "copiando",
+      "succeeded": "copia hecha",
+      "failed": "falló",
+      "stillRunning": "sigue en curso",
+      "alreadyRunning": "ya en curso, no se inició otra",
+      "notNeeded": "ya no es necesaria",
+      "notChecked": "sin comprobar"
+    },
+    "unchecked": {
+      "item": "Sin comprobar: {{label}}: {{detail}}",
+      "compose": "Sin comprobar: bases de datos de compose de {{label}}: {{detail}}",
+      "composeApps": "Sin comprobar: bases de datos de compose: {{detail}}"
+    },
+    "everything": "Recuperarse de una caída",
+    "leaveTitle": "¿Salir y detener las copias?",
+    "leaveBody": "No se iniciarán más copias. La que está en curso continúa.",
+    "stay": "Quedarse",
+    "leave": "Salir"
   }
 }

@@ -33,6 +33,10 @@ func TestGitHubQuickConnect_SignInListAndUseRepo(t *testing.T) {
 		case strings.HasSuffix(r.URL.Path, "/repos/octo/web/branches"):
 			reply(200, `[{"name":"main","commit":{"sha":"abc"}}]`)
 		case strings.HasSuffix(r.URL.Path, "/repos/octo/web/hooks"):
+			if r.Method == http.MethodGet {
+				reply(200, `[]`)
+				return
+			}
 			hookAuth = r.Header.Get("Authorization")
 			reply(201, `{"id":1}`)
 		case strings.HasSuffix(r.URL.Path, "/repos/octo/web"):

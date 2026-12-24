@@ -63,7 +63,9 @@
     "certificate": "Zertifikate",
     "backup-target": "Backup-Ziele",
     "tailscale": "Tailscale",
-    "env-var": "Umgebungsvariablen"
+    "env-var": "Umgebungsvariablen",
+    "static-site": "Statische Websites",
+    "scheduled-task": "Geplante Aufgaben"
   },
   "showAll": "Alle {{count}} anzeigen",
   "loading": "Suche läuft...",
@@ -262,7 +264,8 @@
     "restart": "Neu starten",
     "status": "Status",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Fehlgeschlagene Backups, Jobs, Funktionen, Webhooks und Pipelines erneut ausführen."
   },
   "modes": {
     "docs": {

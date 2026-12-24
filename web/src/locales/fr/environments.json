@@ -105,6 +105,38 @@
     "cancel": "Annuler",
     "confirm": "Supprimer quand même"
   },
+  "sharedApply": {
+    "pending_one": "{{count}} application utilise encore l’ancienne valeur : {{apps}}.",
+    "pending_other": "{{count}} applications utilisent encore l’ancienne valeur : {{apps}}.",
+    "hidden_one": "Au moins {{count}} application que vous ne pouvez pas voir utilise aussi ces variables et ne sera pas redémarrée.",
+    "hidden_other": "Au moins {{count}} applications que vous ne pouvez pas voir utilisent aussi ces variables et ne seront pas redémarrées.",
+    "buildTime": "Intégrées à la compilation : {{keys}}. Un redémarrage ne les applique pas, redéployez les applications concernées.",
+    "blocked": "Attendez la fin des redémarrages en cours.",
+    "alsoPending": "Un redémarrage applique aussi tout autre changement en attente de l’application.",
+    "restart": "Redémarrer une par une",
+    "retry": "Redémarrer les restantes",
+    "keepOpen": "Gardez cette page ouverte jusqu’à la fin des redémarrages.",
+    "checkFailed": "Enregistré, mais impossible de vérifier quelles applications utilisent les variables modifiées. Redémarrez-les vous-même. {{error}}",
+    "state": {
+      "waiting": "En attente",
+      "restarting": "Redémarrage",
+      "healthy": "En bon état",
+      "skipped_stopped": "Ignorée, arrêtée",
+      "skipped_protected": "Ignorée, protégée",
+      "refused": "Refusé",
+      "failed": "Échec",
+      "not_restarted": "Non redémarrée"
+    },
+    "reason": {
+      "environment": "Son environnement est protégé ou illisible.",
+      "environments": "Impossible de vérifier quels environnements sont protégés : {{detail}}",
+      "app": "L’application est protégée.",
+      "noRecord": "Le serveur n’a enregistré aucun déploiement pour ce redémarrage.",
+      "timeout": "Pas en bon état à temps.",
+      "unhealthy": "Le redémarrage s’est terminé par {{detail}}.",
+      "stoppedAfter": "Arrêté après l’échec de {{detail}}."
+    }
+  },
   "promoteSoak": {
     "passed": "La durée minimale en bon état de {{required}} est atteinte.",
     "waiting": "La source est en bon état et inchangée depuis {{healthy}}. La promotion exige {{required}}, il reste {{remaining}}.",

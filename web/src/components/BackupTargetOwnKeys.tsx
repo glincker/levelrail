@@ -45,7 +45,13 @@ export function BorrowedKeyBadge({
   )
 }
 
-export function SetOwnKeysButton({ target }: { target: BackupTarget }) {
+export function SetOwnKeysButton({
+  target,
+  onSaved,
+}: {
+  target: BackupTarget
+  onSaved?: () => void
+}) {
   const { t } = useTranslation('backupKeys')
   const [open, setOpen] = useState(false)
   if (!target.uses_connection || !KEY_PAIR_PROVIDERS.includes(target.provider))
@@ -65,6 +71,7 @@ export function SetOwnKeysButton({ target }: { target: BackupTarget }) {
       {open ? (
         <OwnKeysModal
           target={target}
+          onSaved={onSaved}
           onClose={() => {
             setOpen(false)
           }}
@@ -82,7 +89,13 @@ function targetPreset(target: BackupTarget): PresetId | null {
   return presetForEndpoint(target.endpoint ?? '')
 }
 
-export function UseSavedKeyButton({ target }: { target: BackupTarget }) {
+export function UseSavedKeyButton({
+  target,
+  onSaved,
+}: {
+  target: BackupTarget
+  onSaved?: () => void
+}) {
   const { t } = useTranslation('backupKeys')
   const [open, setOpen] = useState(false)
   const preset = targetPreset(target)
@@ -104,6 +117,7 @@ export function UseSavedKeyButton({ target }: { target: BackupTarget }) {
           <SavedKeyModal
             target={target}
             preset={preset}
+            onSaved={onSaved}
             onClose={() => {
               setOpen(false)
             }}
@@ -116,9 +130,11 @@ export function UseSavedKeyButton({ target }: { target: BackupTarget }) {
 
 function OwnKeysModal({
   target,
+  onSaved,
   onClose,
 }: {
   target: BackupTarget
+  onSaved?: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation('backupKeys')
@@ -143,6 +159,7 @@ function OwnKeysModal({
             title: t('ownKeys.saved', { name: target.name }),
             type: 'success',
           })
+          onSaved?.()
           onClose()
         },
       },

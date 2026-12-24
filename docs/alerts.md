@@ -236,6 +236,26 @@ An incoming webhook URL lets anyone who has it post to that Slack channel, so tr
 
 A channel can be limited to one project by setting `project_id` when you create or update it through the API (blank means instance wide). A project channel only serves alert rules and deploy targets of apps filed under that project; attaching it to another project's app is refused with `unknown channel_id`.
 
+## How do I send deploy messages of many apps to one channel?
+
+`channels attach` adds a connected channel as a deploy notification target on many apps at once:
+
+```bash
+levelrail-cli channels attach team-slack --all --dry-run
+levelrail-cli channels attach team-slack --all
+levelrail-cli channels attach CHANNEL_ID --project PROJECT_ID --yes
+levelrail-cli channels attach team-slack --app web --app worker
+```
+
+It prints the plan, asks for confirmation (`--yes` skips the question), sends one test message and only then changes apps, one at a time. If the test message fails, nothing changes.
+
+- Only apps you can see are covered. `--all` and `--project` leave preview apps out and say how many.
+- An app that already sends to the channel is left alone, including a target that is switched off. Targets for other channels are kept.
+- A channel limited to one project is added only to apps of that project.
+- Each app ends as `added`, `already_there`, `switched_off`, `other_project`, `refused`, `unclear`, `not_checked` or `not_tried`. Running the same command again is safe.
+- Apps created later are not covered: run the command again.
+- This covers deploy messages only. For alert rules use `apps alerts template --channel`.
+
 ## Which notification channels are supported?
 
 The code defines 20 kinds. Maturity is from [Feature status](/feature-status).

@@ -56,5 +56,64 @@
   "key": {
     "reload": "Wert neu laden",
     "copyName": "Schlüsselnamen kopieren"
+  },
+  "tableRestore": {
+    "button": "Aus Backup wiederherstellen",
+    "title": "Aus Backup wiederherstellen: {{database}}",
+    "subtitle": "Die Zeilen aus diesem Backup kommen in eine neue Tabelle. Das Original wird nie beschrieben.",
+    "table": "Tabelle",
+    "tableHint": "Wählen oder als schema.tabelle eingeben. Ohne Schema gilt public.",
+    "listUnavailable": "Die Tabellenliste ist nicht verfügbar ({{message}}). Namen eingeben.",
+    "listTruncated": "Die Liste ist gekürzt. Fehlt der Name, bitte eingeben.",
+    "loading": "Wird geladen...",
+    "newName": "Name der neuen Tabelle",
+    "newNameHint": "Optional. Leer lassen für <table>_restored_<date>.",
+    "problem": {
+      "name": "Ein Name hat 1 bis 63 Bytes und keinen Backslash und kein Steuerzeichen.",
+      "system": "Dieses Schema gehört dem Datenbankserver.",
+      "same": "Die neue Tabelle braucht einen anderen Namen als das Original."
+    },
+    "showPlan": "Plan anzeigen",
+    "planning": "Datenbank wird gelesen...",
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "close": "Schließen",
+    "confirm": "Zur Bestätigung \"{{database}}\" eingeben",
+    "start": "In neue Tabelle wiederherstellen",
+    "starting": "Wiederherstellung wird gestartet...",
+    "noPermission": "Dein Konto darf nicht in diese Datenbank schreiben.",
+    "earlier": "Tabellen-Wiederherstellungen seit dem Serverstart",
+    "noEarlier": "Noch keine.",
+    "status": {
+      "running": "läuft",
+      "succeeded": "erfolgreich",
+      "failed": "fehlgeschlagen"
+    },
+    "rowsCopied": "Kopierte Zeilen: {{rows}}",
+    "plan": {
+      "source": "Backup {{id}}, erstellt {{taken}}.",
+      "target": "{{original}} kommt in die neue Tabelle {{copy}}.",
+      "gone": "{{original}} ist heute nicht in der Datenbank.",
+      "keptRows": "{{original}} bleibt unverändert, heute etwa {{rows}} Zeilen.",
+      "since": "Seit dem Backup geschriebene Zeilen bleiben in {{original}}. {{copy}} enthält sie nicht.",
+      "notCopied": "Nicht kopiert: {{list}}.",
+      "access": "Row Level Security ist ohne Richtlinie aktiv, daher kann nur der eigene Benutzer der Datenbank die Kopie lesen.",
+      "disk": "Braucht während des Laufs etwa {{size}} freien Speicherplatz. Nur PostgreSQL.",
+      "keptUnknown": "{{original}} bleibt unverändert. Die heutige Zeilenzahl ist unbekannt."
+    },
+    "unclear": "Es ist unbekannt, ob die Wiederherstellung gestartet wurde. Prüfe vor einem neuen Lauf, ob {{copy}} existiert.",
+    "lost": "Der Server führt diesen Lauf nicht mehr auf, er wurde also neu gestartet. Prüfe vor einem neuen Lauf, ob {{copy}} existiert.",
+    "next": "Vergleiche beide Tabellen, kopiere die benötigten Zeilen zurück und lösche dann die neue Tabelle.",
+    "progress": "Tabelle wird wiederhergestellt",
+    "keepOpen": "Geöffnet lassen, um das Ergebnis zu sehen.",
+    "leaveTitle": "Diese Wiederherstellung nicht mehr verfolgen?",
+    "leaveBody": "Die Wiederherstellung läuft auf dem Server weiter. Öffne erneut \"Aus Backup wiederherstellen\", um das Ergebnis zu sehen.",
+    "leave": "Nicht mehr verfolgen",
+    "stay": "Weiter verfolgen",
+    "backup": "Backup",
+    "noBackup": "Noch kein erfolgreiches Backup. Sichere die Datenbank zuerst.",
+    "noRecentBackup": "Keines der letzten {{limit}} Backups war erfolgreich.",
+    "needsRoot": "Zum Wiederherstellen einer Tabelle braucht es ein Root-Konto. Frage einen Administrator.",
+    "openTable": "Neue Tabelle öffnen"
   }
 }

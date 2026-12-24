@@ -161,8 +161,12 @@ func TestRotateSharedSecretRepeatCallRestartsOnlyUnfinished(t *testing.T) {
 	}
 
 	fs.failApp = ""
-	rec = rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"ignored"}`)
-	if rec.Code != http.StatusOK {
+	rec = rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"v3"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "bravo, charlie") || nonce("bravo") != "" {
+		t.Fatalf("new value before the retry = %d: %s", rec.Code, rec.Body.String())
+	}
+	rec = rotationDo(t, rt, cookie, http.MethodPost, path, "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"restarts_only":true`) {
 		t.Fatalf("repeat = %d: %s", rec.Code, rec.Body.String())
 	}
 	if nonce("alpha") != alphaDone {
@@ -173,5 +177,44 @@ func TestRotateSharedSecretRepeatCallRestartsOnlyUnfinished(t *testing.T) {
 	}
 	if v, _ := mgr.Resolve(ctx, store.ProjectEnvSecretsKey("proj_1"), "TOKEN"); v != "v2" {
 		t.Fatalf("repeat call changed the value to %q", v)
+	}
+}
+
+func TestRotateSharedSecretTwiceWithProtectedApp(t *testing.T) {
+	rt, db, mgr, cookie, _ := newSharedRotationRig(t, "")
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "shop", CreatedAt: "2026-12-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"alpha", "bravo"} {
+		seedApp(t, db, n)
+		if err := db.UpdateServiceProject(ctx, n, "proj_1"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	protectForTest(t, db, "alpha")
+	nonce := func(n string) string { s, _ := db.GetDesiredService(ctx, n); return s.RestartNonce }
+	rotationDo(t, rt, cookie, http.MethodPut, "/api/v1/projects/proj_1/env/secrets/TOKEN", `{"value":"v1"}`)
+	for _, v := range []string{"v2", "v3"} {
+		before := nonce("bravo")
+		rec := rotationDo(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/env/secrets/TOKEN/rotate", `{"value":"`+v+`"}`)
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || !strings.Contains(body, `"held_apps":["alpha"]`) || !strings.Contains(body, "still running on the old value") {
+			t.Fatalf("rotate to %s = %d: %s", v, rec.Code, body)
+		}
+		if got, _ := mgr.Resolve(ctx, store.ProjectEnvSecretsKey("proj_1"), "TOKEN"); got != v {
+			t.Fatalf("stored value = %q, want %q", got, v)
+		}
+		if nonce("bravo") == before || nonce("alpha") != "" {
+			t.Fatalf("rotate to %s: bravo %q to %q, alpha %q", v, before, nonce("bravo"), nonce("alpha"))
+		}
+	}
+	if _, err := db.ClearAppProtection(ctx, "alpha"); err != nil {
+		t.Fatal(err)
+	}
+	done := nonce("bravo")
+	rt.rotation.Load().engine.Sweep(ctx)
+	if nonce("alpha") == "" || nonce("bravo") != done {
+		t.Fatalf("after the unprotect: alpha %q, bravo %q, want only alpha restarted", nonce("alpha"), nonce("bravo"))
 	}
 }

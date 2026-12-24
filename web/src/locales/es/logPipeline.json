@@ -38,5 +38,48 @@
     "clearedToast": "Pipeline de logs borrado",
     "failed": "No se pudo actualizar el pipeline de logs"
   },
-  "loadError": "No se pudo cargar el pipeline de logs: {{message}}"
+  "loadError": "No se pudo cargar el pipeline de logs: {{message}}",
+  "drop": {
+    "action": "Dejar de guardar esto",
+    "title": "Dejar de guardar esta línea",
+    "subtitle": "Una regla de descarte elimina las líneas que coinciden antes de guardarlas.",
+    "lost": "Las líneas descartadas no se guardan y no se pueden recuperar. Solo afecta a las líneas nuevas, en unos 15 segundos. Las antiguas permanecen hasta que se recortan.",
+    "seenBy": "Las líneas que coinciden también desaparecen de la vista en vivo, los drenajes de logs, la búsqueda, la lista de errores, el archivo y las alertas de logs. La salida del propio contenedor las conserva.",
+    "alertsUnknown": "No se pudieron comprobar las alertas de logs. Cualquier alerta que coincida con estas líneas dejará de verlas.",
+    "alerts": "Alertas de logs activas en esta app: {{total}}. Ya no verán las líneas que coincidan.",
+    "pattern": "Patrón (regex)",
+    "patternHint": "Expresión regular de Go. Puede coincidir en cualquier parte de la línea. Los ids, horas y números se flexibilizan.",
+    "problem": {
+      "empty": "Escribe un patrón.",
+      "tooBroad": "El patrón tiene muy poco texto fijo y descartaría otras líneas.",
+      "tooLong": "El patrón supera los 1024 bytes.",
+      "matchesAll": "Este patrón coincide con todo. Hazlo más específico."
+    },
+    "matched": "Líneas cargadas que se descartarían: {{matched}} de {{total}}",
+    "loadedOnly": "El recuento solo incluye las líneas cargadas, no todo lo guardado.",
+    "noMatch": "Ninguna línea de este grupo coincide, así que no hay nada que guardar. Ajusta el patrón.",
+    "outsideGroup": "Líneas fuera de este grupo que también se descartarían: {{total}}",
+    "loud": "Líneas de aviso o error que se descartarían: {{total}}",
+    "going": "Se descartarían",
+    "staying": "Se conservarían",
+    "noLines": "No hay líneas guardadas en este intervalo para comprobar.",
+    "loadError": "No se pudo cargar: {{message}}",
+    "retry": "Reintentar",
+    "exists": "La app ya tiene exactamente esta regla de descarte.",
+    "close": "Cerrar",
+    "checkAgain": "Comprobar de nuevo",
+    "save": "Añadir regla de descarte",
+    "remove": "Quitar regla",
+    "status": {
+      "saved": "Regla de descarte guardada.",
+      "removed": "Regla de descarte quitada.",
+      "changed": "Las reglas cambiaron mientras tanto. No se guardó nada. Revisa la vista previa y guarda otra vez.",
+      "full": "El pipeline ya tiene {{max}} reglas. Quita una primero.",
+      "notSaved": "El cambio no se aplicó. Puedes intentarlo de nuevo.",
+      "refused": "Rechazado: {{message}}",
+      "unclear": "No está claro si el cambio se aplicó. Compruébalo antes de reintentar.",
+      "readFailed": "No se pudieron leer las reglas actuales, así que no se cambió nada: {{message}}"
+    },
+    "nothingToCompare": "No había otras líneas en este intervalo con las que comparar."
+  }
 }

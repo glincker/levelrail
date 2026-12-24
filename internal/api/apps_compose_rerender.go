@@ -91,6 +91,16 @@ func (rt *Router) rerenderDomainEnv(r *http.Request, serviceName string, before 
 			}
 			continue
 		}
+		// A sibling's domain edit must not rewrite or restart a protected member.
+		if why := rt.appProtectedReason(ctx, p.Name); why != "" {
+			rt.noteLockSkip(ctx, p.Name, "Env update after a domain change skipped", why)
+			if principal.allowed(AbilityRead, p.Name) {
+				report.Skipped = append(report.Skipped, p.Name)
+			} else {
+				report.SkippedHidden++
+			}
+			continue
+		}
 		applied, err := patcher.PatchServiceEnv(ctx, p.Name, p.Expect, p.Set)
 		if err != nil {
 			rt.logger.Error("api: rerender domain env: save failed", slog.String("service", p.Name), slog.String("error", err.Error()))

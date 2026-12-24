@@ -332,7 +332,7 @@ func (c *Controller) recordFences(ctx context.Context, nodeID string, st *store.
 
 func (c *Controller) clear(ctx context.Context, n store.Node, st *store.NodeFailureState) error {
 	if st.CordonedByUs {
-		if err := c.store.SetNodeSchedulable(ctx, n.ID, true); err != nil {
+		if err := c.reopen(ctx, n.ID); err != nil {
 			return fmt.Errorf("uncordon %s: %w", n.ID, err)
 		}
 	}

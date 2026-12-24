@@ -21,6 +21,7 @@ import type { DeployTab } from '../../components/overview/DeploySheet'
 import { LazyDeploySheet } from '../../components/overview/LazyDeploySheet'
 import { PendingDeployApprovalBanner } from '../../components/PendingDeployApprovalBanner'
 import { PublishLockBanner } from '../../components/PublishLockControls'
+import { WakeHoldBanner } from '../../components/sleep/WakeHoldBanner'
 import { SecretLeakBanner } from '../../components/env/SecretLeakBanner'
 import { AppMaintenanceBanner } from '../../components/maintenance/AppMaintenanceBanner'
 import { RollbackTargetBanner } from '../../components/RollbackTargetBanner'
@@ -156,6 +157,7 @@ function AppDetailLayout() {
       <NodeOfflineBanner conditions={conditions} nodeName={app.node_name} />
       <PendingDeployApprovalBanner appName={app.name} />
       <PublishLockBanner appName={app.name} />
+      <WakeHoldBanner appName={app.name} />
       <AppMaintenanceBanner appName={app.name} />
       <SecretLeakBanner appName={app.name} />
       <FixReturnBanner appName={app.name} image={app.image} />

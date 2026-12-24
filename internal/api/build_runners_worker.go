@@ -74,12 +74,29 @@ func (rt *Router) RunElasticBuildRunners(ctx context.Context) {
 	w := rt.elasticBuildWorker()
 	for {
 		w.tick(ctx, time.Now())
+		// Servers whose delete is not finished are followed up here too, so nobody has to open the page for it.
+		rt.followUpServerDeletes(ctx)
 		select {
 		case <-ctx.Done():
 			return
 		case <-time.After(w.interval(ctx)):
 		}
 	}
+}
+
+// followUpServerDeletes has its own recover: this loop runs outside any request, so a panic would end the control plane.
+func (rt *Router) followUpServerDeletes(ctx context.Context) {
+	defer func() {
+		if r := recover(); r != nil {
+			rt.logger.Error("api: node provision: follow up of server deletes panicked", slog.Any("panic", r))
+		}
+	}()
+	rows, err := rt.nodeProvisions.ListNodeProvisions(ctx)
+	if err != nil {
+		rt.logger.Warn("api: node provision: list for the follow up failed", slog.String("error", err.Error()))
+		return
+	}
+	rt.reconcileStaleNodeProvisions(ctx, rows)
 }
 
 func (w *elasticWorker) interval(ctx context.Context) time.Duration {
@@ -442,11 +459,14 @@ func (w *elasticWorker) destroy(ctx context.Context, d buildrunners.Destroy, now
 			return
 		}
 		// Checked before the cordon, so a node running apps stays schedulable.
+		why := ""
 		if busy, err := rt.provisionHasWorkloads(ctx, row); err != nil {
-			w.keep(ctx, row, "its workloads could not be checked", now)
-			return
+			why = serverKeptUnchecked
 		} else if busy {
-			w.keep(ctx, row, serverKeptWorkloads, now)
+			why = serverKeptWorkloads
+		}
+		if why = rt.refusalAfterAccept(ctx, row, why); why != "" {
+			w.keep(ctx, row, why, now)
 			return
 		}
 		wasSchedulable := node.Schedulable
@@ -456,7 +476,7 @@ func (w *elasticWorker) destroy(ctx context.Context, d buildrunners.Destroy, now
 		}
 		if busy, known := w.nodeBusy(ctx, row.NodeID); busy || !known {
 			if wasSchedulable {
-				_ = rt.nodes.SetNodeSchedulable(ctx, row.NodeID, true)
+				_ = rt.ReopenNode(ctx, row.NodeID)
 			}
 			cancel("a build is running or queued on the runner")
 			return
@@ -471,16 +491,27 @@ func (w *elasticWorker) destroy(ctx context.Context, d buildrunners.Destroy, now
 		cancel("another destroy holds the lease")
 		return
 	}
-	if _, fail := rt.destroyProvision(ctx, fresh, false); fail != nil {
-		w.record(ctx, elasticEvent{At: now, Kind: elasticEvRefused, Arch: row.Arch, RunnerID: row.ID, Reason: "destroy: " + fail.Error()}, fail.Status)
+	w.finishDestroy(ctx, fresh, "destroy: ", d.Reason, now)
+}
+
+// finishDestroy records a destroy only once the provider no longer has the server; until then a later tick asks again.
+func (w *elasticWorker) finishDestroy(ctx context.Context, p store.NodeProvision, refused, reason string, now time.Time) {
+	done, fail := w.rt.destroyProvision(ctx, p, false)
+	switch {
+	case fail != nil && fail.Status == http.StatusFailedDependency:
+		w.keep(ctx, p, fail.Msg, now)
+	case fail != nil:
+		w.record(ctx, elasticEvent{At: now, Kind: elasticEvRefused, Arch: p.Arch, RunnerID: p.ID, Reason: refused + fail.Error()}, fail.Status)
 		if fail.Status >= http.StatusInternalServerError {
 			w.backoff(ctx, now, "provider")
 		}
-		return
+	default:
+		w.failures = 0
+		if done.Status == store.NodeProvisionStatusDestroyed {
+			w.audit(ctx, p)
+			w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: p.Arch, RunnerID: p.ID, Reason: reason}, http.StatusOK)
+		}
 	}
-	w.failures = 0
-	w.audit(ctx, fresh)
-	w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: row.Arch, RunnerID: row.ID, Reason: d.Reason}, http.StatusOK)
 }
 
 // keep records on the row and in the audit log, once per cause, why a server was not deleted.
@@ -545,19 +576,11 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 		if (dry && p.Status != store.NodeProvisionStatusDestroying) || minAge <= 0 || now.Sub(p.UpdatedAt) < minAge || now.Before(w.nextAt) || ctx.Err() != nil {
 			continue
 		}
-		if why := rt.serverDeleteRefusal(ctx, p); why != "" {
+		if why := rt.refusalAfterAccept(ctx, p, rt.serverDeleteRefusal(ctx, p)); why != "" {
 			w.keep(ctx, p, why, now)
 			continue
 		}
-		if _, fail := rt.destroyProvision(ctx, p, false); fail != nil {
-			w.record(ctx, elasticEvent{At: now, Kind: elasticEvRefused, Arch: p.Arch, RunnerID: p.ID, Reason: "orphan destroy: " + fail.Error()}, fail.Status)
-			if fail.Status >= http.StatusInternalServerError {
-				w.backoff(ctx, now, "provider")
-			}
-			continue
-		}
-		w.audit(ctx, p)
-		w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: p.Arch, RunnerID: p.ID, Reason: orphan}, http.StatusOK)
+		w.finishDestroy(ctx, p, "orphan destroy: ", orphan, now)
 	}
 	w.misses = nextMisses
 	for nodeID, labels := range facts.labels {

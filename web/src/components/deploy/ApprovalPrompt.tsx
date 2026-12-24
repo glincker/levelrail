@@ -1,3 +1,4 @@
+import { ApprovalRemoves } from '../apps/ApprovalRemoves'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +43,7 @@ export function ApprovalConfirm({
   onClose,
 }: Readonly<{ id: string; intent: string | null; onClose: () => void }>) {
   const { t } = useTranslation('deploys')
+  const { t: tLifecycle } = useTranslation('lifecycle')
   const query = useDeployApproval(id)
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
@@ -74,10 +76,12 @@ export function ApprovalConfirm({
             received: done.approvals_received ?? 0,
             required: done.approvals_required ?? 0,
           })
-        : t('approvalBanner.approved', {
-            app: done.service_name,
-            image: done.image,
-          }),
+        : done.action === 'delete_app'
+          ? tLifecycle('removal.approvedDelete', { app: done.service_name })
+          : t('approvalBanner.approved', {
+              app: done.service_name,
+              image: done.image,
+            }),
     )
   }
 
@@ -128,6 +132,7 @@ export function ApprovalConfirm({
             {t(changeKey(approval.action), {
               image: unpinnedImage(approval.image),
             })}
+            <ApprovalRemoves approval={approval} />
           </dd>
         </dl>
       ) : null}

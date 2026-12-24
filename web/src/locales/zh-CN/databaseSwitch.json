@@ -1,0 +1,83 @@
+{
+  "column": "迁移应用",
+  "open": "将应用迁移到这里",
+  "title": "将应用迁移到此数据库",
+  "backTitle": "将应用迁回",
+  "subtitle": "从 {{from}} 到 {{to}}",
+  "checking": "正在检查两个数据库和每个已关联的应用...",
+  "close": "关闭",
+  "confirm": "迁移应用",
+  "goBack": "迁回",
+  "tryLeft": "重试剩余的链接",
+  "keepOpen": "在执行结束前请保持此页面打开。",
+  "planLabel": "将要迁移的应用和变量",
+  "none": "没有您可见的应用关联到 {{from}}。",
+  "noneMovable": "没有可迁移的应用。原因见上方。",
+  "notMoved": "不迁移：{{reason}}",
+  "typeName": "输入 {{to}} 以确认",
+  "oneAtATime": "应用逐个重启。在最后一个迁移完成之前，应用会写入两个数据库。",
+  "lost": "备份之后写入 {{from}} 的数据不在 {{to}} 中。",
+  "kept": "{{from}} 会保留，不会删除。",
+  "appYaml": "之后部署指向 {{from}} 的 app.yaml 会把该应用迁回。请同时修改那里。",
+  "hidden": "您无权查看的应用不会列出。",
+  "unrestarted": "这些应用已关联到 {{to}}，但在变量变更后尚未重启。请检查，然后在应用页面应用待处理的更改：",
+  "unrestartedUnknown": "无法检查是否有应用仍在等待重启。",
+  "progress": "已迁移应用：{{done}}/{{total}}",
+  "unverified": "服务器无法显示其容器，请手动确认它是否正常工作。",
+  "goBackNote": "{{from}} 会保留。仅在此窗口打开时提供迁回。写入 {{to}} 的数据留在那里。",
+  "warning": {
+    "noRestore": "未找到 {{from}} 与 {{to}} 之间已完成的恢复。请确认 {{to}} 包含这些应用需要的数据。",
+    "versions": "版本不同：{{engine}} {{fromVersion}} 和 {{toVersion}}。",
+    "backupSchedule": "{{from}} 有备份计划，而 {{to}} 没有。"
+  },
+  "blocked": {
+    "managed": "它由堆栈 {{detail}} 管理，请在其堆栈文件中更改数据库",
+    "oneShot": "它运行完即结束，重启会再次执行其任务",
+    "stopped": "它已停止，请先启动",
+    "compose": "它是 compose 堆栈 {{detail}} 的服务，请在其 compose 文件中更改数据库",
+    "pending": "它有已保存的更改，重启也会一并应用（{{detail}}），请先应用"
+  },
+  "state": {
+    "waiting": "等待中",
+    "moving": "迁移中",
+    "moved": "已迁移",
+    "unverified": "已迁移，未验证",
+    "failed": "失败",
+    "notStarted": "未开始",
+    "blocked": "不迁移"
+  },
+  "undo": {
+    "untouched": "应用未被更改。",
+    "restored": "应用已恢复到 {{from}}，并已请求重启。请确认它在运行。",
+    "pendingChange": "应用已恢复到 {{from}}，但未重启。它显示有待处理的更改：请在应用页面应用后再重试。",
+    "restartNeeded": "应用已恢复到 {{from}}，但重启失败。在您重启之前，它可能仍在使用 {{to}}。",
+    "mayChange": "迁移没有得到响应。应用目前指向 {{from}}，但其变量之后仍可能变为 {{to}}。在应用待处理的更改或重启之前，请检查其变量。",
+    "stuck": "无法恢复该应用。它可能仍指向 {{to}}。重启前请检查其变量。"
+  },
+  "observed": {
+    "from": "{{envVar}} 现在指向 {{from}}",
+    "to": "{{envVar}} 现在指向 {{to}}",
+    "unknown": "{{envVar}}：无法读取其指向"
+  },
+  "error": {
+    "same": "新旧数据库是同一个。",
+    "engines": "{{from}} 是 {{fromEngine}}，{{to}} 是 {{toEngine}}。应用只能迁移到相同引擎。",
+    "oldServer": "此服务器尚不支持迁移数据库关联。请先升级。",
+    "notProvisioned": "{{to}} 尚未就绪（{{status}}）。请等待其运行。",
+    "targetStopped": "{{to}} 已停止。请先启动。",
+    "targetNotReady": "{{to}} 尚未就绪。请等待其运行。",
+    "restoreUnfinished": "恢复到 {{to}} 的状态为 {{status}}，因此未迁移任何应用。请等待成功或重新恢复。",
+    "notLinked": "{{app}} 的 {{envVar}} 已不再关联到 {{from}}。",
+    "selectedBlocked": "无法迁移 {{app}}：{{detail}}",
+    "changed": "显示计划后数据库或其关联发生了变化，因此未迁移任何内容。请阅读新计划并再次确认。",
+    "nowBlocked": "未更改：{{detail}}",
+    "cannotRestart": "未更改，应用现在无法重启：{{detail}}",
+    "unreadable": "无法读取应用状态：{{detail}}",
+    "linkFailed": "迁移 {{envVar}} 失败或没有明确响应：{{detail}}",
+    "noNetwork": "应用运行在与 {{to}} 不同的服务器上，且两者之间没有私有网络。",
+    "restartFailed": "重启失败或没有明确响应：{{detail}}",
+    "noRestart": "服务器没有记录到应用重启。",
+    "deployFailed": "应用未能在 {{to}} 上启动：{{detail}}",
+    "timeout": "应用未能及时在 {{to}} 上运行。"
+  }
+}

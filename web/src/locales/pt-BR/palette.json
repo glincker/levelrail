@@ -63,7 +63,9 @@
     "certificate": "Certificados",
     "backup-target": "Destinos de backup",
     "tailscale": "Tailscale",
-    "env-var": "Variáveis de ambiente"
+    "env-var": "Variáveis de ambiente",
+    "static-site": "Sites estáticos",
+    "scheduled-task": "Tarefas agendadas"
   },
   "showAll": "Mostrar todos os {{count}}",
   "loading": "Buscando...",
@@ -262,7 +264,8 @@
     "logs": "Logs",
     "restart": "Reiniciar",
     "status": "Status",
-    "url": "URL"
+    "url": "URL",
+    "nav-recover": "Execute novamente backups, tarefas, funções, webhooks e pipelines que falharam."
   },
   "modes": {
     "docs": {

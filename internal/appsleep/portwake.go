@@ -336,6 +336,11 @@ func (m *PortWakeManager) wakeAndServe(a *portApp, port int) {
 	start := m.now()
 	setting, _ := m.Store.GetAppSleep(ctx, a.name)
 	woke, err := Wake(ctx, m.Store, m.Apps, m.Nudger, a.name, start)
+	if errors.Is(err, ErrStartHeld) {
+		m.release(a)
+		RecordHeld(ctx, m.Events, m.Logger, store.SleepEvent{ServiceName: a.name, Kind: store.SleepEventWakeFailed, At: start, Reason: store.SleepReasonPort, Detail: err.Error(), Actor: "system"}, setting.Since)
+		return
+	}
 	if err != nil {
 		m.fail(a, fmt.Errorf("could not start the app: %w", err), false)
 		return
@@ -424,18 +429,23 @@ func (m *PortWakeManager) waitReady(ctx context.Context, name, target string, si
 // fail records an unfinished wake. A started app stays on (the reconciler
 // reports why it is unhealthy); otherwise the next Sync re-binds the listeners.
 func (m *PortWakeManager) fail(a *portApp, cause error, started bool) {
-	m.mu.Lock()
-	for _, c := range a.waiting {
-		_ = c.Close()
-	}
-	a.waiting, a.waking = nil, false
-	m.mu.Unlock()
+	m.release(a)
 	msg := cause.Error()
 	m.logger().Warn("appsleep: port wake failed", slog.String("app", a.name), slog.Bool("started", started), slog.String("error", msg))
 	Record(context.Background(), m.Events, m.Logger, store.SleepEvent{ServiceName: a.name, Kind: store.SleepEventWakeFailed, At: m.now(), Reason: store.SleepReasonPort, Detail: msg, Actor: "system"})
 	if err := m.Store.SetAppSleepWakeError(context.Background(), a.name, "Port wake failed: "+msg, m.now()); err != nil {
 		m.logger().Warn("appsleep: record port wake error failed", slog.String("app", a.name), slog.String("error", err.Error()))
 	}
+}
+
+// release closes the held connections and lets the next Sync bind the ports again.
+func (m *PortWakeManager) release(a *portApp) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, c := range a.waiting {
+		_ = c.Close()
+	}
+	a.waiting, a.waking = nil, false
 }
 
 func (m *PortWakeManager) pipe(a *portApp, client, upstream net.Conn) {

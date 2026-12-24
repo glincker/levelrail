@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { InviteMemberDialog } from './InviteMemberDialog'
 import settingsEn from '../locales/en/settings.json'
 import connectSetupEn from '../locales/en/connectSetup.json'
+import accessEn from '../locales/en/access.json'
 import { roleKeys, type RoleResource } from '../queries/roles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
@@ -20,9 +21,15 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['settings', 'connectSetup'],
+  ns: ['settings', 'connectSetup', 'access'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, connectSetup: connectSetupEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      connectSetup: connectSetupEn,
+      access: accessEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -94,6 +101,38 @@ describe('InviteMemberDialog', () => {
       await screen.findByRole('button', { name: 'Copy link' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('plain HTTP')
+  })
+
+  it('counts only sendable addresses and names the rest', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve(
+              url.endsWith('/invites') ? [] : [{ email: 'M@x.io' }],
+            ),
+        } as unknown as Response),
+      ),
+    )
+    const user = userEvent.setup()
+    renderDialog()
+    await user.click(screen.getByRole('button', { name: /Invite member/ }))
+    await user.type(
+      screen.getByLabelText('Email'),
+      'a@x.io, A@x.io, m@x.io, b@x.io nope',
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Invite 2 people' }),
+    ).toBeEnabled()
+    expect(screen.getByText('Already a member: m@x.io')).toBeInTheDocument()
+    expect(screen.getByText('Line 1 not sent: nope')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: /Admin/ }))
+    expect(
+      screen.getByRole('button', { name: 'Invite 2 admins' }),
+    ).toBeEnabled()
   })
 
   it('keeps the full role picker under Advanced', async () => {

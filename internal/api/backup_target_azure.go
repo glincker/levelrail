@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
@@ -118,6 +119,13 @@ func (rt *Router) refuseMoveOffS3(w http.ResponseWriter, r *http.Request, curren
 	if len(users) == 0 {
 		return false
 	}
-	writeError(w, http.StatusConflict, "this target cannot become "+kind+" while it is used over S3 by "+strings.Join(users, "; ")+"; detach them first")
+	msg := "this target cannot become " + kind + " while it is used over S3 by " + strings.Join(users, "; ") + "; detach them first"
+	// Disabling keeps the base backup schedule, which blocks the move on its own.
+	if slices.ContainsFunc(users, func(u string) bool {
+		return strings.Contains(u, "point-in-time") || strings.Contains(u, "WAL archive")
+	}) {
+		msg += "; for point-in-time recovery run `levelrail-cli pitr disable <database>`, and clear a base backup schedule with `levelrail-cli pitr enable <database> --base-backup-cron \"\"`"
+	}
+	writeError(w, http.StatusConflict, msg)
 	return true
 }

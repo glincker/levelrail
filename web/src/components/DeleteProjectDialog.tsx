@@ -16,6 +16,9 @@ import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useCascadeMembers } from '../queries/cascadeMembers'
 import { useDeleteProject } from '../queries/projects'
+import { PROJECT_CLEANUP_KINDS, type CleanupKind } from '../queries/removalPlan'
+import { CleanupKindOptions } from './apps/RemovalPlan'
+import { toastLeftovers } from './apps/removalToast'
 
 // Without cascade the delete only removes the label; with it, members go too.
 export function DeleteProjectDialog({
@@ -44,6 +47,7 @@ export function DeleteProjectDialog({
     onOpenChange?.(next)
   }
   const [cascade, setCascade] = useState(false)
+  const [cleanup, setCleanup] = useState<CleanupKind[]>([])
   const [typed, setTyped] = useState('')
   const deleteProject = useDeleteProject()
   const contents = useCascadeMembers({ kind: 'project', id }, open && cascade)
@@ -55,6 +59,7 @@ export function DeleteProjectDialog({
     if (!next) {
       deleteProject.reset()
       setCascade(false)
+      setCleanup([])
       setTyped('')
     }
   }
@@ -98,12 +103,19 @@ export function DeleteProjectDialog({
         ) : null}
         <CascadeDeleteOption checked={cascade} onChange={setCascade} />
         {cascade ? (
-          <CascadeContents
-            name={name}
-            contents={contents}
-            typed={typed}
-            onTyped={setTyped}
-          />
+          <>
+            <CleanupKindOptions
+              kinds={PROJECT_CLEANUP_KINDS}
+              value={cleanup}
+              onChange={setCleanup}
+            />
+            <CascadeContents
+              name={name}
+              contents={contents}
+              typed={typed}
+              onTyped={setTyped}
+            />
+          </>
         ) : null}
         <ModalFooter>
           <Button
@@ -121,14 +133,15 @@ export function DeleteProjectDialog({
             disabled={deleteProject.isPending || blocked}
             onClick={() => {
               deleteProject.mutate(
-                { id, cascade },
+                { id, cascade, cleanup },
                 {
-                  onSuccess: () => {
+                  onSuccess: (left) => {
                     setOpen(false)
                     toast.add({
                       title: t('deleteProject.deleted', { name }),
                       type: 'success',
                     })
+                    toastLeftovers(name, left)
                     onDeleted?.()
                   },
                 },

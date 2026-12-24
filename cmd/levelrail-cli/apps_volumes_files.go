@@ -83,15 +83,20 @@ func runAppsVolumesRm(prog string, args []string, stdout, stderr io.Writer, look
 	})
 }
 
-// runAppsVolumesCp copies one file: the remote side is written ":path", the other is a local file or "-".
+// runAppsVolumesCp copies one file, or a folder with -r: the remote side is written ":path".
 func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps volumes cp", "print the transfer result as JSON to stdout and nothing else", stderr)
 	var backupID string
 	fs.StringVar(&backupID, "from-backup", "", "restore the remote path from this backup id instead of uploading a local file")
 	var overwrite bool
 	fs.BoolVar(&overwrite, "overwrite", false, "with --from-backup, replace a file that already exists")
+	var recursive, yes, skipSameSize bool
+	fs.BoolVar(&recursive, "r", false, "copy a whole folder")
+	fs.BoolVar(&recursive, "recursive", false, "copy a whole folder")
+	fs.BoolVar(&yes, "yes", false, "with -r, do not ask before copying or replacing files")
+	fs.BoolVar(&skipSameSize, "skip-same-size", false, "with -r, do not copy files whose size is already the same")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps volumes cp <app> <volume> :remote/path <local|->   download\n  %[1]s apps volumes cp <app> <volume> <local|-> :remote/path   upload\n  %[1]s apps volumes cp <app> <volume> --from-backup ID :remote/path   restore one file from a backup\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s apps volumes cp <app> <volume> :remote/path <local|->   download\n  %[1]s apps volumes cp <app> <volume> <local|-> :remote/path   upload\n  %[1]s apps volumes cp <app> <volume> --from-backup ID :remote/path   restore one file from a backup\n  %[1]s apps volumes cp -r <app> <volume> <folder> :remote/dir   upload a folder\n  %[1]s apps volumes cp -r <app> <volume> :remote/dir <folder>   download a folder\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -111,6 +116,18 @@ func runAppsVolumesCp(prog string, args []string, stdout, stderr io.Writer, look
 	app, volume := rest[0], rest[1]
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
+
+	if recursive {
+		if backupID != "" {
+			_, _ = fmt.Fprintf(stderr, "%s: -r cannot be used with --from-backup\n", prog)
+			return exitUsage
+		}
+		return runAppsVolumesCpDir(client, cpDirOptions{app: app, volume: volume, src: rest[2], dst: rest[3], yes: yes, skipSameSize: skipSameSize}, jsonOut, of, os.Stdin, stdout, stderr)
+	}
+	if yes || skipSameSize {
+		_, _ = fmt.Fprintf(stderr, "%s: --yes and --skip-same-size need -r\n", prog)
+		return exitUsage
+	}
 
 	if backupID != "" {
 		if !strings.HasPrefix(rest[2], ":") {

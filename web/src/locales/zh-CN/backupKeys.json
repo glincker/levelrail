@@ -25,5 +25,41 @@
       "backupTarget": "密钥来自备份目标 {{name}}",
       "saved": "借用已保存的密钥"
     }
+  },
+  "recover": {
+    "label": "\"{{name}}\" 上失败的备份",
+    "checking": "正在检查 \"{{name}}\" 上失败的备份...",
+    "testFailed": "该备份目标仍未通过测试，因此没有启动任何任务：{{detail}}",
+    "checkFailed": "无法检查失败的备份：{{detail}}",
+    "failed_other": "{{count}} 个项目的最近一次备份在此目标上失败。",
+    "run": "立即备份",
+    "retry": "重试失败项",
+    "progress": "已完成 {{done}}/{{total}}。",
+    "keepOpen": "请保持此页面打开。",
+    "kind": {
+      "database": "数据库",
+      "volume": "卷",
+      "compose": "Compose 数据库"
+    },
+    "state": {
+      "waiting": "等待中",
+      "backingUp": "备份中",
+      "succeeded": "已备份",
+      "failed": "失败",
+      "stillRunning": "仍在运行",
+      "alreadyRunning": "已在运行，未重复启动",
+      "notNeeded": "不再需要",
+      "notChecked": "未检查"
+    },
+    "unchecked": {
+      "item": "未检查：{{label}}：{{detail}}",
+      "compose": "未检查：{{label}} 的 Compose 数据库：{{detail}}",
+      "composeApps": "未检查：Compose 数据库：{{detail}}"
+    },
+    "everything": "故障恢复",
+    "leaveTitle": "离开并停止备份？",
+    "leaveBody": "不会再启动其他备份。正在运行的会继续。",
+    "stay": "留下",
+    "leave": "离开"
   }
 }

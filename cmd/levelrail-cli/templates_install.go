@@ -75,6 +75,7 @@ func runTemplatesInstall(prog string, args []string, stdout, stderr io.Writer, l
 			_, _ = fmt.Fprintln(stdout, "backups: the server returned no protection report, so assume nothing was scheduled")
 		}
 		_, _ = fmt.Fprintf(stdout, "watch it converge: %s compose status %s\n", prog, res.AppID)
+		_, _ = fmt.Fprintf(stdout, "address and login: %s templates login %s\n", prog, res.AppID)
 	}
 	if *wf.on {
 		return renderStackWait(cmd.client, wf, res.Services, res, cmd.of, cmd.json, stdout, stderr, lookupEnv, human)

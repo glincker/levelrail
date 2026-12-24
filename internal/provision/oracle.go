@@ -645,6 +645,40 @@ func (o *Oracle) publicIP(ctx context.Context, c *httpClient, instanceID string)
 	return ""
 }
 
+// ServerRemoved reports whether the instance is terminated. OCI also answers 404 for a missing permission,
+// so a 404 counts only when the credential can list the compartment and the instance is not in it.
+func (o *Oracle) ServerRemoved(ctx context.Context, id string) (bool, error) {
+	if !validOracleInstanceID(id) {
+		return false, errors.New("provision: oracle instance id is not valid")
+	}
+	regions, err := o.instanceRegions(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	for _, region := range regions {
+		var inst struct {
+			State string `json:"lifecycleState"`
+		}
+		err := o.iaas(region).do(ctx, "GET", "/instances/"+url.PathEscape(id), nil, &inst)
+		if err == nil {
+			return inst.State == "TERMINATED", nil
+		}
+		if !isOracleNotFound(err) {
+			return false, err
+		}
+		rows, err := o.listInstances(ctx, region, o.cred.CompartmentOCID)
+		if err != nil {
+			return false, err
+		}
+		for _, r := range rows {
+			if r.ID == id {
+				return r.State == "TERMINATED", nil
+			}
+		}
+	}
+	return true, nil
+}
+
 // DeleteServer terminates the instance and its boot volume in the instance's
 // own region. A 404 counts as deleted only when the OCID names that region or
 // every subscribed region answered 404, and the instance cannot be read there as still alive.

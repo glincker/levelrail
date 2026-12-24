@@ -63,7 +63,9 @@
     "certificate": "証明書",
     "backup-target": "バックアップ先",
     "tailscale": "Tailscale",
-    "env-var": "環境変数"
+    "env-var": "環境変数",
+    "static-site": "静的サイト",
+    "scheduled-task": "スケジュールタスク"
   },
   "showAll": "{{count}}件すべてを表示",
   "loading": "検索中...",
@@ -262,7 +264,8 @@
     "restart": "再起動",
     "status": "状態",
     "url": "URL",
-    "image": "イメージ"
+    "image": "イメージ",
+    "nav-recover": "失敗したバックアップ、ジョブ、関数、Webhook、パイプラインを再実行します。"
   },
   "modes": {
     "docs": {

@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -91,7 +93,10 @@ a partially-failed automatic teardown. "sweep" is the manual trigger for
 the TTL fallback that runs automatically in the background: any preview
 whose pull-request-closed webhook never arrived (a failed delivery, see
 "apps webhook-deliveries") is torn down once it goes stale, "list"'s own
-STALE column shows which ones a sweep would catch right now.
+STALE column shows which ones a sweep would catch right now. A sweep also
+retries removals that failed or were interrupted. "list"'s STATUS is
+running, not running, asleep, stopped, expiring, removing or removal
+failed, or the deploy status of a preview that is not live.
 "pr-status" is independent of "enable"/"disable": once on, every preview
 deploy/update posts a commit status (pending/success/failure) on the
 pull request's head commit, and one PR comment is kept up to date with the
@@ -135,10 +140,18 @@ func runAppsPreviewsList(prog string, args []string, stdout, stderr io.Writer, l
 		}
 	}
 
-	return writeScheduledTaskResult(stdout, stderr, of, previews, func() { printPreviewEnvironmentsTable(stdout, previews) })
+	return writeScheduledTaskResult(stdout, stderr, of, previews, func() { printPreviewEnvironmentsTable(stdout, prog, previews) })
 }
 
-func printPreviewEnvironmentsTable(out io.Writer, previews []previewEnvironmentResource) {
+// previewStateText is the state to show; an older server sends only the status.
+func previewStateText(p previewEnvironmentResource) string {
+	if p.State != "" {
+		return strings.ReplaceAll(p.State, "_", " ")
+	}
+	return p.Status
+}
+
+func printPreviewEnvironmentsTable(out io.Writer, prog string, previews []previewEnvironmentResource) {
 	if len(previews) == 0 {
 		_, _ = fmt.Fprintln(out, "no active preview environments")
 		return
@@ -162,10 +175,18 @@ func printPreviewEnvironmentsTable(out io.Writer, previews []previewEnvironmentR
 		if expires == "" {
 			expires = "-"
 		}
-		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.PRNumber, p.PreviewAppID, p.Branch, p.Status, domain, gated, p.UpdatedAt, expires, stale,
+		_, _ = fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.PRNumber, p.PreviewAppID, p.Branch, previewStateText(p), domain, gated, p.UpdatedAt, expires, stale,
 			previewEphemeralDatabasesSummary(p.EphemeralDatabases), previewDatabaseIsolationsSummary(p.DatabaseIsolations))
 	}
 	_ = tw.Flush()
+	for _, p := range previews {
+		if p.State == "removal_failed" {
+			_, _ = fmt.Fprintf(out, "%s: %s. next: the preview sweep retries it, or run %s apps previews teardown %s %d\n", p.PreviewAppID, p.StatusReason, prog, p.AppName, p.PRNumber)
+		}
+		if p.MailURL != "" {
+			_, _ = fmt.Fprintf(out, "%s: caught mail at %s in the dashboard\n", p.PreviewAppID, p.MailURL)
+		}
+	}
 }
 
 // previewDatabaseIsolationsSummary is previewEphemeralDatabasesSummary's
@@ -242,7 +263,12 @@ func runAppsPreviewsTeardown(prog string, args []string, stdout, stderr io.Write
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	if err := client.TeardownPreviewEnvironment(context.Background(), appName, prNumber); err != nil {
+	err = client.TeardownPreviewEnvironment(context.Background(), appName, prNumber)
+	var apiErr *apiError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusMultiStatus {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview for app %q pr #%d is not fully removed: %w. next: the preview sweep retries it, or run %s apps previews teardown %s %d again", appName, prNumber, err, prog, appName, prNumber))
+	}
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("teardown preview for app %q pr #%d: %w", appName, prNumber, err))
 	}
 
@@ -256,8 +282,10 @@ func appsPreviewsTeardownUsage(prog string) string {
   %[1]s apps previews teardown <app-name> <pr-number> [flags]
 
 Tears down one pull request's preview environment right now: its
-service(s), its app grouping, and its own record. Idempotent, same as
-the automatic pull-request-closed teardown.
+service(s), its databases, routes, mail inbox and variables, and its own
+record. Idempotent, same as the automatic pull-request-closed teardown.
+When something could not be removed the command fails and names it; the
+preview stays listed as "removal failed" and the sweep retries it.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

@@ -26,7 +26,7 @@ type projectSkippedApp struct {
 }
 
 // restartGuard reports why a restart or stop must leave svc alone, "" when it may run.
-// ?force=true overrides the disruption budget only, never app protection.
+// ?force=true overrides the disruption budget only, never app protection or a protected environment.
 func (rt *Router) restartGuard(r *http.Request, svc store.DesiredService, action string) (string, error) {
 	if prot, ok := rt.apps.(appProtectionStore); ok {
 		p, err := prot.GetAppProtection(r.Context(), svc.Name)
@@ -39,6 +39,11 @@ func (rt *Router) restartGuard(r *http.Request, svc store.DesiredService, action
 	}
 	if svc.Suspended {
 		return "", nil
+	}
+	if action == disruptionRestart {
+		if reason, err := rt.protectedRestartReason(r.Context(), svc); err != nil || reason != "" {
+			return reason, err
+		}
 	}
 	if err := rt.checkDisruption(r, svc, action); err != nil {
 		return err.Error() + " (use force to override)", nil

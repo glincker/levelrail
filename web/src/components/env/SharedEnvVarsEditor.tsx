@@ -1,15 +1,26 @@
 import { Summary } from '@/components/ui/summary'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { QueryKey } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
 import { EnvVarsForm, type EnvVarsFormProps } from '../EnvVarsForm'
 import type { SharedEnvScope } from '../../queries/sharedEnv'
 import {
+  buildOffer,
+  changedKeys,
+  EMPTY_OFFER,
+  mergeOffers,
+  type ApplyOffer,
+  type KeyChanges,
+} from '../../lib/sharedEnvApply'
+import {
+  fetchSharedEnvUsage,
   isSharedEnvInUse,
   useForceSetSharedEnv,
   useSharedEnvUsage,
+  type SharedKeyUsage,
 } from '../../queries/sharedEnvUsage'
+import { SharedEnvApplyPanel } from './SharedEnvApplyPanel'
 import { SharedEnvInUseDialog } from './SharedEnvInUseDialog'
 import { SharedEnvUsedBy } from './SharedEnvUsedBy'
 
@@ -26,8 +37,15 @@ interface SaveMutation {
 
 interface PendingSave {
   vars: Record<string, string>
-  removed: string[]
+  changes: KeyChanges
+  /** Undefined when the usage of the removed keys could not be read. */
+  usageBefore?: SharedKeyUsage[]
   onSaved: () => void
+}
+
+interface OfferPanel {
+  id: number
+  offer: ApplyOffer
 }
 
 type Props = Omit<
@@ -42,15 +60,27 @@ type Props = Omit<
 }
 
 // Plain shared var editor: a save that drops an inherited key asks first.
-export function SharedEnvVarsEditor({
-  scope,
-  id,
-  queryKey,
-  values,
-  setEnv,
-  ...form
-}: Props) {
+export function SharedEnvVarsEditor(props: Props) {
+  // A pending restart offer belongs to one scope only.
+  return <ScopedEditor key={`${props.scope}:${props.id}`} {...props} />
+}
+
+function ScopedEditor({ scope, id, queryKey, values, setEnv, ...form }: Props) {
+  const { t } = useTranslation('environments')
   const [pending, setPending] = useState<PendingSave | null>(null)
+  const [checking, setChecking] = useState(false)
+  // At most the running (or just finished) panel and the one waiting for it.
+  const [panels, setPanels] = useState<OfferPanel[]>([])
+  const [checkError, setCheckError] = useState<string>()
+  const [runningId, setRunningId] = useState<number>()
+  // Read after awaits, where the state of the render is stale.
+  const running = useRef<number>(undefined)
+  // Apps an earlier save left on the old value, offered again with the next one.
+  const carry = useRef<ApplyOffer>(EMPTY_OFFER)
+  // What was saved while a run was going.
+  const held = useRef<ApplyOffer>(EMPTY_OFFER)
+  const panelIds = useRef(0)
+  const saves = useRef(0)
   const force = useForceSetSharedEnv(scope, id, queryKey)
 
   function saved(onSaved: () => void) {
@@ -59,30 +89,117 @@ export function SharedEnvVarsEditor({
     toast.add({ title: 'Variables saved.', type: 'success' })
   }
 
+  async function offerRestart(
+    changes: KeyChanges,
+    usageBefore?: SharedKeyUsage[],
+  ) {
+    if (changes.changed.length === 0) return
+    const n = ++saves.current
+    try {
+      if (!usageBefore) throw new Error('')
+      const after = await fetchSharedEnvUsage(scope, id)
+      const fresh = buildOffer(changes, usageBefore, after)
+      const busy = running.current
+      const target = busy === undefined ? carry : held
+      target.current = mergeOffers(target.current, fresh)
+      if (n !== saves.current) return
+      setCheckError(undefined)
+      showOffer(target.current, busy)
+    } catch (err) {
+      if (n !== saves.current) return
+      setCheckError(err instanceof Error ? err.message : '')
+      const busy = running.current
+      setPanels((prev) => prev.filter((p) => p.id === busy))
+    }
+  }
+
+  // Keeps the panel named by keep (a run going or just over) above the new one.
+  function showOffer(offer: ApplyOffer, keep?: number) {
+    const next = { id: ++panelIds.current, offer }
+    setPanels((prev) => [...prev.filter((p) => p.id === keep), next])
+  }
+
+  function started(panelId: number) {
+    running.current = panelId
+    setRunningId(panelId)
+  }
+
+  function finished(panelId: number, left: string[]) {
+    running.current = undefined
+    setRunningId(undefined)
+    const prior =
+      left.length > 0 ? { ...carry.current, apps: left } : EMPTY_OFFER
+    const waiting = held.current
+    held.current = EMPTY_OFFER
+    if (waiting === EMPTY_OFFER) {
+      carry.current = prior
+      return
+    }
+    carry.current = mergeOffers(prior, waiting)
+    showOffer(carry.current, panelId)
+  }
+
+  function save(vars: Record<string, string>, onSaved: () => void) {
+    const changes = changedKeys(values, vars)
+    const submit = (usageBefore?: SharedKeyUsage[]) => {
+      setEnv.mutate(vars, {
+        onSuccess: () => {
+          saved(onSaved)
+          void offerRestart(changes, usageBefore)
+        },
+        onError: (error) => {
+          if (!isSharedEnvInUse(error)) return
+          setPending({ vars, changes, usageBefore, onSaved })
+        },
+      })
+    }
+    if (changes.removed.length === 0) {
+      submit([])
+      return
+    }
+    // A removed key has no usage once saved, so read it first.
+    setChecking(true)
+    void fetchSharedEnvUsage(scope, id)
+      .then(submit, () => {
+        submit(undefined)
+      })
+      .finally(() => {
+        setChecking(false)
+      })
+  }
+
   return (
     <div className="space-y-2">
       <EnvVarsForm
         {...form}
         values={values}
-        isPending={setEnv.isPending || force.isPending}
+        isPending={checking || setEnv.isPending || force.isPending}
         errorMessage={
           setEnv.isError && !isSharedEnvInUse(setEnv.error)
             ? setEnv.error?.message
             : undefined
         }
-        onSave={(vars, onSaved) => {
-          setEnv.mutate(vars, {
-            onSuccess: () => {
-              saved(onSaved)
-            },
-            onError: (error) => {
-              if (!isSharedEnvInUse(error)) return
-              const removed = Object.keys(values).filter((k) => !(k in vars))
-              setPending({ vars, removed, onSaved })
-            },
-          })
-        }}
+        onSave={save}
       />
+      {panels.map((panel, i) => (
+        <SharedEnvApplyPanel
+          key={panel.id}
+          offer={panel.offer}
+          blocked={runningId !== undefined && runningId !== panel.id}
+          superseded={i < panels.length - 1}
+          onStart={() => {
+            started(panel.id)
+          }}
+          onFinished={(left) => {
+            finished(panel.id, left)
+          }}
+        />
+      ))}
+      {checkError !== undefined ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t('sharedApply.checkFailed', { error: checkError })}
+        </p>
+      ) : null}
       {Object.keys(values).length > 0 ? (
         <WhereUsed scope={scope} id={id} keys={Object.keys(values)} />
       ) : null}
@@ -90,7 +207,7 @@ export function SharedEnvVarsEditor({
         <SharedEnvInUseDialog
           scope={scope}
           id={id}
-          keys={pending.removed}
+          keys={pending.changes.removed}
           isPending={force.isPending}
           errorMessage={force.error?.message}
           onCancel={() => {
@@ -103,6 +220,7 @@ export function SharedEnvVarsEditor({
               onSuccess: () => {
                 setEnv.reset()
                 saved(pending.onSaved)
+                void offerRestart(pending.changes, pending.usageBefore)
               },
             })
           }}

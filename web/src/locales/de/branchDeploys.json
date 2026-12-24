@@ -49,6 +49,7 @@
     "pending": "Wird gelöscht",
     "success": "Branch-Deployment gelöscht.",
     "error": "Das Branch-Deployment konnte nicht gelöscht werden.",
-    "consequenceDatabase": "Die eigene Datenbank und alle Daten darin werden gelöscht."
+    "consequenceDatabase": "Die eigene Datenbank und alle Daten darin werden gelöscht.",
+    "databasesUnknown": "Die Datenbanken konnten nicht gelesen werden. Vorhandene Datenbanken dieses Branches werden ebenfalls gelöscht."
   }
 }

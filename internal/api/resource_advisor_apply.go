@@ -37,6 +37,13 @@ type advisorApplyResponse struct {
 
 var errAdvisorStale = errors.New("the setting changed since this suggestion was made; refresh the advisor and review it again")
 
+// errAdvisorSpread holds memory changes: the history covers the home server only, and a live limit reaches every replica.
+var errAdvisorSpread = errors.New("this app runs copies on more than one server and the suggestion only measured one of them; set the memory limit yourself in the app's resource settings")
+
+func advisorMemoryHeld(svc store.DesiredService, t resourceadvisor.ActionType) bool {
+	return t == resourceadvisor.ActionSetMemoryLimit && len(svc.ReplicaNodes) > 0
+}
+
 // handleResourceAdvisorApply serves POST .../findings/{id}/apply. Without
 // confirm it only previews; nothing changes until confirm is true.
 func (rt *Router) handleResourceAdvisorApply(w http.ResponseWriter, r *http.Request) {
@@ -66,8 +73,12 @@ func (rt *Router) handleResourceAdvisorApply(w http.ResponseWriter, r *http.Requ
 	case resourceadvisor.ResourceDatabase:
 		err = rt.applyAdvisorToDatabase(r, f, &resp, req.Confirm)
 	}
+	if msg, locked := appLockRefusal(err); locked {
+		writeError(w, http.StatusLocked, msg)
+		return
+	}
 	switch {
-	case errors.Is(err, errAdvisorStale):
+	case errors.Is(err, errAdvisorStale), errors.Is(err, errAdvisorSpread):
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	case errors.Is(err, store.ErrServiceNotFound), errors.Is(err, store.ErrDatabaseNotFound):
@@ -123,6 +134,9 @@ func (rt *Router) applyAdvisorToApp(r *http.Request, f resourceadvisor.Finding, 
 	if err != nil {
 		return err
 	}
+	if advisorMemoryHeld(*existing, f.Action.Type) {
+		return errAdvisorSpread
+	}
 	if existing.Resources != nil {
 		resp.Before.MemoryBytes, resp.Before.NanoCPUs = existing.Resources.MemoryBytes, existing.Resources.NanoCPUs
 	}
@@ -130,6 +144,9 @@ func (rt *Router) applyAdvisorToApp(r *http.Request, f resourceadvisor.Finding, 
 		resp.Before.SleepIdleMinutes = sl.IdleMinutes
 	}
 	if resp.After, err = withAction(resp.Before, *f.Action); err != nil || !confirm {
+		return err
+	}
+	if err := rt.appLockError(ctx, f.Resource.Name); err != nil {
 		return err
 	}
 	if f.Action.Type == resourceadvisor.ActionEnableSleep {
@@ -176,6 +193,12 @@ func advisorLimit(s *advisorSettings, dimension string) *int64 {
 // saveAdvisorLimits is the one write path for manual and automatic limit changes. It moves
 // only the named limit and gives errAdvisorStale when that limit is no longer from.
 func (rt *Router) saveAdvisorLimits(ctx context.Context, existing store.DesiredService, dimension string, from, to int64) (store.DesiredService, bool, error) {
+	desired, live, err := rt.saveAdvisorLimitsCounted(ctx, existing, dimension, from, to)
+	return desired, live.Applied > 0, err
+}
+
+// saveAdvisorLimitsCounted is saveAdvisorLimits with the replicas that took the limit live.
+func (rt *Router) saveAdvisorLimitsCounted(ctx context.Context, existing store.DesiredService, dimension string, from, to int64) (store.DesiredService, liveApplyCount, error) {
 	stale := false
 	change := func(base store.DesiredService) store.DesiredService {
 		limits := advisorLimitsOf(base)
@@ -190,11 +213,11 @@ func (rt *Router) saveAdvisorLimits(ctx context.Context, existing store.DesiredS
 	first := change(existing)
 	desired, err := store.SaveRebased(ctx, first, rt.apps.GetDesiredService, saveUnlessStale(&stale, rt.apps.SaveDesiredService), change)
 	if err != nil {
-		return desired, false, err
+		return desired, liveApplyCount{}, err
 	}
-	live := false
+	live := liveApplyCount{Replicas: len(desiredServiceContainerNames(desired))}
 	if saved, err := rt.apps.GetDesiredService(ctx, existing.Name); err == nil {
-		live = rt.applyResourcesLiveToReplicas(ctx, *saved)
+		live = rt.applyResourcesLiveCounted(ctx, *saved)
 	}
 	return desired, live, nil
 }

@@ -15,7 +15,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/appsleep"
 	"github.com/glincker/levelrail/internal/dbsleep"
-	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -130,17 +129,7 @@ func (rt *Router) callerAgentToken(r *http.Request) (*store.APIToken, error) {
 
 // agentSleepRefusal previews the gate the single route will apply to an agent.
 func (rt *Router) agentSleepRefusal(ctx context.Context, rec *store.APIToken, req agentRequest) (string, error) {
-	s, err := rt.aiControlSettings(ctx)
-	if err != nil {
-		return "", err
-	}
-	allowed, reason, err := evaluateAgentAccess(s, experimental.Enabled(experimental.AIControl), req, func(k, n string) (string, error) {
-		return rt.agentEnvironmentKind(ctx, k, n)
-	})
-	if err != nil || !allowed {
-		return reason, err
-	}
-	return rt.agentProductionRefusal(ctx, rec, req)
+	return rt.agentAccessRefusal(ctx, rec, req)
 }
 
 // bulkRoute is the single-item route an action uses and the ability it needs.

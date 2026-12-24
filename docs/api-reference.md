@@ -417,6 +417,9 @@ Endpoints for:
 | POST | /api/v1/settings/lan-dns/connect | AbilityRoot | handleConnectLANDNS |
 | POST | /api/v1/settings/lan-dns/sync | AbilityRoot | handleSyncLANDNS |
 | POST | /api/v1/settings/lan-dns/disconnect | AbilityRoot | handleDisconnectLANDNS |
+| GET | /api/v1/users/{id}/offboarding | AbilityRoot | handleGetUserOffboarding |
+| POST | /api/v1/users/{id}/offboarding | AbilityRoot | handleOffboardUser |
+| POST | /api/v1/users/{id}/enable | AbilityRoot | handleEnableUser |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1037,8 +1040,10 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/migration-rehearsals | AbilityRoot | handleListMigrationRehearsals |
 | GET | /api/v1/apps/{name}/migration-rehearsals/{id} | AbilityRoot | handleGetMigrationRehearsal |
 | POST | /api/v1/apps/{name}/compose/upload | AbilityDeploy | handleDeployComposeUpload |
+| GET | /api/v1/apps/{name}/removal-plan | AbilityRead | handleGetAppRemovalPlan |
 | GET | /api/v1/apps/{name}/reach | AbilityRead | handleGetAppReach |
 | GET | /api/v1/apps/{name}/reach/plan | AbilityRead | handlePlanAppReach |
+| POST | /api/v1/apps/{name}/settings/copy | AbilityDeploy | handleCopyAppSettings |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1332,6 +1337,8 @@ Endpoints for:
 | DELETE | /api/v1/databases/{name}/sql-schedules/{id} | AbilityReadSensitive | handleDeleteSQLSchedule |
 | POST | /api/v1/databases/{name}/restore-table | AbilityRoot | handleRestoreDatabaseTable |
 | GET | /api/v1/databases/{name}/table-restores | AbilityReadSensitive | handleListTableRestores |
+| PATCH | /api/v1/databases/{name}/sql-schedules/{id} | AbilityReadSensitive | handleUpdateSQLSchedule |
+| POST | /api/v1/databases/{name}/sql-schedules/{id}/run | AbilityReadSensitive | handleRunSQLSchedule |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 
@@ -3503,10 +3510,16 @@ Routes that do not fit an existing group.
 | POST | /api/v1/cloudflare/accounts | AbilityRoot | handleAddCloudflareAccount |
 | PATCH | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRenameCloudflareAccount |
 | DELETE | /api/v1/cloudflare/accounts/{id} | AbilityRoot | handleRemoveCloudflareAccount |
+| GET | /api/v1/recovery | AbilityRead | handleRecovery |
+| GET | /api/v1/fleet-audit/memory-plan | AbilityRead | handleGetFleetMemoryPlan |
+| POST | /api/v1/fleet-audit/memory-limits | AbilityWrite | handleSetFleetMemoryLimits |
 | GET | /api/v1/firewall/edge/breakdown | AbilityRead | handleFirewallEdgeBreakdown |
 | POST | /api/v1/firewall/edge/rules/preview | AbilityReadSensitive | handlePreviewFirewallEdgeRule |
 | GET | /api/v1/firewall/edge/scanners | AbilityReadSensitive | handleListFirewallEdgeScanners |
 | DELETE | /api/v1/firewall/edge/scanners/{ip} | AbilityDeploy | handleDismissFirewallEdgeScanner |
+| POST | /api/v1/scheduled-maintenance/plan | AbilityRead | handlePlanScheduledMaintenance |
+| PATCH | /api/v1/scheduled-maintenance/{id} | AbilityWriteSensitive | handleChangeScheduledMaintenance |
+| POST | /api/v1/scheduled-maintenance/{id}/end | AbilityWriteSensitive | handleEndScheduledMaintenance |
 | GET | /api/v1/firewall/protection | AbilityRead | handleFirewallProtection |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |

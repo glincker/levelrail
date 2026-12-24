@@ -51,6 +51,9 @@ func runNodesSetSchedulable(prog, verb string, args []string, stdout, stderr io.
 
 	if err := renderResult(stdout, of.Format, of.Query, node, func() {
 		_, _ = fmt.Fprintf(stdout, "node %q schedulable: %t\n", id, node.Schedulable)
+		if verb == "uncordon" {
+			_, _ = fmt.Fprintf(stdout, "Apps that a drain moved away do not move back by themselves. Bring them back with `%s nodes undrain %s --bring-back`.\n", prog, id)
+		}
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -61,7 +64,7 @@ func runNodesSetSchedulable(prog, verb string, args []string, stdout, stderr io.
 func nodesCordonUsage(prog, verb string) string {
 	desc := "Marks a node unschedulable for new placements, without evacuating anything already running there."
 	if verb == "uncordon" {
-		desc = "Marks a node schedulable again, allowing new placements."
+		desc = "Puts a cordoned or drained node back in service, so it takes new placements again.\nApps that a drain moved away do not move back by themselves, see nodes undrain --bring-back.\nIt is refused while the server of the node is being deleted."
 	}
 	return fmt.Sprintf(`Usage:
   %[1]s nodes %[5]s <id> [flags]

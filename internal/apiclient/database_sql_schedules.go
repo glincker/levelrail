@@ -90,6 +90,33 @@ func (c *Client) ResumeSQLSchedule(ctx context.Context, database, id string) (SQ
 	return out, err
 }
 
+// UpdateSQLScheduleRequest is the body of UpdateSQLSchedule; an empty field keeps its value.
+type UpdateSQLScheduleRequest struct {
+	Name     string `json:"name,omitempty"`
+	Cron     string `json:"cron,omitempty"`
+	Timezone string `json:"timezone,omitempty"`
+}
+
+// RunSQLScheduleRequest is the body of RunSQLSchedule. Confirm is the database name, for a statement that changes data.
+type RunSQLScheduleRequest struct {
+	Confirm string `json:"confirm,omitempty"`
+}
+
+// UpdateSQLSchedule calls PATCH /api/v1/databases/{name}/sql-schedules/{id}.
+func (c *Client) UpdateSQLSchedule(ctx context.Context, database, id string, req UpdateSQLScheduleRequest) (SQLSchedule, error) {
+	var out SQLSchedule
+	err := c.do(ctx, http.MethodPatch, "/api/v1/databases/"+PathEscape(database)+"/sql-schedules/"+PathEscape(id), req, &out)
+	return out, err
+}
+
+// RunSQLSchedule calls POST /api/v1/databases/{name}/sql-schedules/{id}/run and returns the run that started. An
+// error without an answer leaves it open whether one did, so read the runs instead of calling it again.
+func (c *Client) RunSQLSchedule(ctx context.Context, database, id string, req RunSQLScheduleRequest) (SQLRun, error) {
+	var out SQLRun
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(database)+"/sql-schedules/"+PathEscape(id)+"/run", req, &out)
+	return out, err
+}
+
 // DeleteSQLSchedule calls DELETE /api/v1/databases/{name}/sql-schedules/{id}.
 func (c *Client) DeleteSQLSchedule(ctx context.Context, database, id string) error {
 	return c.del(ctx, "/api/v1/databases/"+PathEscape(database)+"/sql-schedules/"+PathEscape(id))

@@ -35,6 +35,7 @@ vi.mock('../BuildStrainSuggestion', () => ({
 vi.mock('./ZoneSpreadCard', () => ({ ZoneSpreadCard: () => null }))
 vi.mock('./ResilienceCard', () => ({ ResilienceCard: () => null }))
 vi.mock('./NodePoolsCard', () => ({ NodePoolsCard: () => null }))
+vi.mock('./ServerLifecycle', () => ({ UnsettledServersCard: () => null }))
 vi.mock('./NodeVersionSkewCard', () => ({ NodeVersionSkewCard: () => null }))
 vi.mock('./NodeCertificatesCard', () => ({ NodeCertificatesCard: () => null }))
 vi.mock('../NodesTable', () => ({

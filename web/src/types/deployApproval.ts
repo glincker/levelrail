@@ -1,3 +1,4 @@
+import type { CleanupKind, RemovalResult } from '../queries/removalPlan'
 import type { PromoteVuln } from './promote'
 // Wire types for internal/api's deploy_approvals.go: the two-person
 // approval gate a deploy/promote into a protected environment now goes
@@ -38,6 +39,8 @@ export interface DeployApprovalResource {
   held_agent_id?: string
   held_method?: string
   held_path?: string
+  // What approving a parked app delete removes besides the app.
+  also_removes?: CleanupKind[]
   // Set when the vulnerability gate held a promote for the approvers.
   vulnerabilities?: PromoteVuln
 }
@@ -49,4 +52,6 @@ export interface DeployApprovalListResult {
 export interface DeployApprovalDecisionResult {
   approval: DeployApprovalResource
   app: { name: string; image: string }
+  // What an approved delete removed or kept outside the app.
+  cleanup?: RemovalResult[]
 }

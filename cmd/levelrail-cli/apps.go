@@ -346,6 +346,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsRollout(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "bulk":
 		return runAppsBulk(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
+	case "copy-settings":
+		return runAppsCopySettings(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "clone":
 		return runAppsClone(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "save-as-template":
@@ -612,6 +614,7 @@ func appsUsage(prog string) string {
   %[1]s apps analyze <repo-url> [flags]  explain what is detected in a repo, creates nothing
   %[1]s apps git-source <verb> [flags]   connect a repo for auto-deploy-on-push
   %[1]s apps webhook-deliveries <verb> [flags]   inspect and replay recent inbound git webhook requests
+  %[1]s apps copy-settings <from> --to a,b [--yes]   copy rollout and rollback settings to other apps, preview first
   %[1]s apps clone <name> <new-name> [flags]   duplicate an app's desired state under a new name
   %[1]s apps save-as-template <name> [flags]   save an app's current desired state as a reusable one-click template
   %[1]s apps images <name> [flags]   list locally-present image tags under an app's current image repo

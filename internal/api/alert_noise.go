@@ -49,10 +49,13 @@ type silenceResource struct {
 	CreatedAt time.Time               `json:"created_at"`
 	ExpiredAt *time.Time              `json:"expired_at,omitempty"`
 	Status    string                  `json:"status"`
-	// Source is "maintenance" for a silence made by domain maintenance, else "manual".
+	// Source is "maintenance" for a silence made by domain maintenance, "window" for one made by a
+	// scheduled maintenance window, else "manual".
 	Source string `json:"source"`
 	// MaintenanceDomain is the domain that owns a maintenance silence.
 	MaintenanceDomain string `json:"maintenance_domain,omitempty"`
+	// MaintenanceWindowID is the scheduled window that owns a window silence.
+	MaintenanceWindowID string `json:"maintenance_window_id,omitempty"`
 }
 
 func toSilenceResource(s alerting.Silence, now time.Time) silenceResource {
@@ -60,6 +63,9 @@ func toSilenceResource(s alerting.Silence, now time.Time) silenceResource {
 		Reason: s.Reason, CreatedAt: s.CreatedAt.UTC(), ExpiredAt: s.ExpiredAt, Status: s.Status(now), Source: "manual"}
 	if domain, ok := maintenance.SilenceDomain(s.CreatedBy); ok {
 		res.Source, res.MaintenanceDomain = "maintenance", domain
+	}
+	if id, ok := maintenance.SilenceWindow(s.CreatedBy); ok {
+		res.Source, res.MaintenanceWindowID = "window", id
 	}
 	return res
 }
@@ -97,6 +103,12 @@ func buildSilence(req createSilenceRequest, actor string, now time.Time) (alerti
 	id, err := alerting.NewSilenceID()
 	if err != nil {
 		return alerting.Silence{}, err
+	}
+	// The actor can be a free display name; it must not pass for a silence that maintenance manages.
+	_, window := maintenance.SilenceWindow(actor)
+	_, domain := maintenance.SilenceDomain(actor)
+	if window || domain {
+		actor = "user:" + actor
 	}
 	s := alerting.Silence{ID: id, Matchers: req.Matchers, StartsAt: start, EndsAt: end, CreatedBy: actor,
 		Reason: strings.TrimSpace(req.Reason), CreatedAt: now}

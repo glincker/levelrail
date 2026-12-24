@@ -75,5 +75,67 @@
     "channel_missing": "le canal n'existe plus",
     "channel_other_project": "le canal appartient à un autre projet",
     "duplicate_channel": "le canal la reçoit déjà"
+  },
+  "replaceChannel": {
+    "title": "Supprimer \"{{name}}\" ?",
+    "subtitle": "Tout ce qui utilise ce canal cessera d’envoyer des messages après sa suppression. Cette action est irréversible.",
+    "checking": "Recherche de ce qui utilise ce canal...",
+    "unused": "Aucune règle d’alerte, aucun message de déploiement ni aucune route n’utilise ce canal.",
+    "count": {
+      "rule_one": "{{count}} règle d’alerte",
+      "rule_other": "{{count}} règles d’alerte",
+      "deploy_one": "{{count}} message de déploiement",
+      "deploy_other": "{{count}} messages de déploiement",
+      "route_one": "{{count}} route",
+      "route_other": "{{count}} routes"
+    },
+    "item": {
+      "rule": "Règle d’alerte {{name}} ({{app}})",
+      "deploy": "Messages de déploiement de {{app}}",
+      "route": "Route {{name}}"
+    },
+    "state": {
+      "moved": "déplacé",
+      "failed": "échec",
+      "unclear": "incertain",
+      "gone": "ne l’utilise plus",
+      "needsEscalation": "nécessite un autre canal d’escalade"
+    },
+    "unchecked": {
+      "title": "Non vérifié",
+      "apps": "La liste des applications n’a pas pu être lue",
+      "rules": "Règles d’alerte de {{app}}",
+      "deploys": "Messages de déploiement de {{app}}",
+      "routes": "Routes d’alerte",
+      "defaults": "Alertes par défaut de la plateforme, qui peuvent envoyer ici",
+      "visibility": "Seules les applications et routes visibles pour vous avec l’organisation et le projet sélectionnés ont été vérifiées"
+    },
+    "checkYourself": "À vérifier vous-même : les alertes par défaut de la plateforme, les plannings d’astreinte, les formulaires, les sites statiques, la politique de mise à jour, les politiques de mise à niveau des bases de données, les étapes notify des pipelines et les récapitulatifs ne sont pas listés ici.",
+    "target": "Canal de remplacement",
+    "choose": "Choisir un canal",
+    "noTarget": "Ajoutez ou activez un autre canal pour y déplacer ces éléments.",
+    "projectLimit": "Ce canal est limité à un projet. Les éléments extérieurs seront refusés.",
+    "testFirst": "Un message de test est d’abord envoyé. S’il échoue, rien n’est déplacé.",
+    "testFailed": "Le message de test a échoué, rien n’a été déplacé. {{message}}",
+    "testUnclear": "Le message de test est resté sans réponse, rien n’a donc été déplacé.",
+    "movedCount_one": "{{count}} élément déplacé vers {{to}}.",
+    "movedCount_other": "{{count}} éléments déplacés vers {{to}}.",
+    "deleted": "Canal \"{{name}}\" supprimé.",
+    "kept": "Le canal \"{{name}}\" a été conservé, car il reste des éléments à déplacer ou à vérifier.",
+    "deleteUnclear": "Impossible de confirmer que \"{{name}}\" a été supprimé.",
+    "deleteRefused": "\"{{name}}\" n’a pas été supprimé.",
+    "progress": "Progression du déplacement",
+    "keepOpen": "Gardez cette page ouverte jusqu’à la fin.",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleteAnyway": "Supprimer quand même",
+    "move": "Déplacer puis supprimer",
+    "moveTo": "Déplacer vers {{to}} puis supprimer",
+    "leaveTitle": "Quitter pendant l’opération ?",
+    "leaveBody": "L’opération continue tant que le tableau de bord reste ouvert, mais vous ne verrez qu’un court message de résultat.",
+    "leave": "Quitter",
+    "stay": "Rester",
+    "lost": "Les heures calmes et le modèle de message sont supprimés avec le canal.",
+    "lostNotices": "Ce canal gère les approbations par messagerie ou les avis de connexion d’appareil. Ils s’arrêtent avec lui et ne sont pas déplacés : activez-les sur un autre canal."
   }
 }

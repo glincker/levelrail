@@ -27,6 +27,17 @@ type ServiceResources struct {
 	NetMbit    int64 `json:"net_mbit,omitempty"`
 	// ReadOnlyRootfs is the per-app read-only root choice; nil inherits.
 	ReadOnlyRootfs *bool `json:"read_only_rootfs,omitempty"`
+	// The block is replaced whole on a write, so every server field has to round trip.
+	RequestMemoryBytes int64       `json:"request_memory_bytes,omitempty"`
+	RequestNanoCPUs    int64       `json:"request_nano_cpus,omitempty"`
+	GPU                *ServiceGPU `json:"gpu,omitempty"`
+	ShmSizeBytes       int64       `json:"shm_size_bytes,omitempty"`
+}
+
+// ServiceGPU is a GPU request: Count -1 means every GPU, DeviceIDs take precedence over Count.
+type ServiceGPU struct {
+	Count     int      `json:"count,omitempty"`
+	DeviceIDs []string `json:"device_ids,omitempty"`
 }
 
 // ServiceProbe mirrors one of AppResource.Health's two probes (readiness
@@ -109,8 +120,10 @@ type AppResource struct {
 	// Helpers and HelpersNote are filled by GetApp only.
 	Helpers     []AppHelper `json:"helpers,omitempty"`
 	HelpersNote string      `json:"helpers_note,omitempty"`
-	Name        string      `json:"name"`
-	Image       string      `json:"image"`
+	// ReleasedSavedChanges is filled by StartApp only: the start put saved changes live without approval.
+	ReleasedSavedChanges bool   `json:"released_saved_changes,omitempty"`
+	Name                 string `json:"name"`
+	Image                string `json:"image"`
 	// Target is set when the app runs on a connected Kubernetes cluster instead of a local container.
 	Target *AppTarget `json:"target,omitempty"`
 	// RegistryCredential names a stored registry credential, set on create, replaced or cleared on update.
@@ -560,6 +573,10 @@ type DeployApprovalResource struct {
 	ApprovalsReceived int    `json:"approvals_received,omitempty"`
 	// Vulnerabilities is why the vulnerability gate held a promote for review.
 	Vulnerabilities *PromoteVuln `json:"vulnerabilities,omitempty"`
+	// HeldPath is the request a release replays, set for a held agent action or a delete with options.
+	HeldPath string `json:"held_path,omitempty"`
+	// AlsoRemoves lists what approving a parked app delete removes besides the app.
+	AlsoRemoves []string `json:"also_removes,omitempty"`
 }
 
 // DeployApprovalListResult mirrors internal/api's
@@ -585,6 +602,8 @@ type ApproveDeployApprovalRequest struct {
 type DeployApprovalDecisionResult struct {
 	Approval DeployApprovalResource `json:"approval"`
 	App      AppResource            `json:"app"`
+	// Cleanup reports what an approved delete removed or kept outside the app.
+	Cleanup []RemovalResult `json:"cleanup,omitempty"`
 }
 
 // PublishedPort is one host-published port, protocol tcp or udp.
@@ -2902,6 +2921,16 @@ type FeatureFlagResource struct {
 	RolloutPercentage int       `json:"rollout_percentage"`
 	CreatedAt         time.Time `json:"created_at,omitempty"`
 	UpdatedAt         time.Time `json:"updated_at,omitempty"`
+	// Environments overrides Enabled per environment name.
+	Environments map[string]bool   `json:"environments,omitempty"`
+	Rules        []FeatureFlagRule `json:"rules,omitempty"`
+}
+
+// FeatureFlagRule mirrors one attribute rule of a feature flag.
+type FeatureFlagRule struct {
+	Attribute string   `json:"attribute"`
+	Operator  string   `json:"operator"`
+	Values    []string `json:"values"`
 }
 
 // FeatureFlagRequest mirrors the fields internal/api's featureFlagResource
@@ -2914,6 +2943,9 @@ type FeatureFlagRequest struct {
 	Description       string `json:"description,omitempty"`
 	Enabled           bool   `json:"enabled"`
 	RolloutPercentage int    `json:"rollout_percentage"`
+	// Nil keeps the saved value on update; a pointer to an empty one clears it.
+	Environments *map[string]bool   `json:"environments,omitempty"`
+	Rules        *[]FeatureFlagRule `json:"rules,omitempty"`
 }
 
 // EvaluateFlagResource mirrors internal/api's evaluateFlagResource: the
@@ -3407,7 +3439,9 @@ type ProjectLifecycleResult struct {
 	SucceededDatabases []string `json:"succeeded_databases"`
 	FailedApps         []string `json:"failed_apps,omitempty"`
 	FailedDatabases    []string `json:"failed_databases,omitempty"`
-	// SkippedApps lists apps a stop left running, with why.
+	// ReleasedApps lists started apps whose saved changes went live without approval.
+	ReleasedApps []string `json:"released_apps,omitempty"`
+	// SkippedApps lists apps a stop left running or a start left stopped, with why.
 	SkippedApps []ProjectSkippedApp `json:"skipped_apps,omitempty"`
 	// SkippedDatabases lists databases a stop left up for apps still running.
 	SkippedDatabases []ProjectSkippedApp `json:"skipped_databases,omitempty"`
@@ -3617,14 +3651,19 @@ type PreviewEnvironmentResource struct {
 	Gated        bool   `json:"gated"`
 	Status       string `json:"status"`
 	StatusReason string `json:"status_reason,omitempty"`
-	CreatedAt    string `json:"created_at"`
-	UpdatedAt    string `json:"updated_at"`
-	Stale        bool   `json:"stale"`
-	ExpiresAt    string `json:"expires_at,omitempty"`
-	Extended     bool   `json:"extended"`
-	Stopped      bool   `json:"stopped"`
-	IsFork       bool   `json:"is_fork"`
-	HeadRepo     string `json:"head_repo,omitempty"`
+	// State is running, not_running, asleep, stopped, expiring, removing or removal_failed,
+	// or the status of a preview that is not live. Empty on an older server or when unknown.
+	State string `json:"state,omitempty"`
+	// MailURL is the dashboard path of the preview's mail inbox, set when the caller may read it.
+	MailURL   string `json:"mail_url,omitempty"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+	Stale     bool   `json:"stale"`
+	ExpiresAt string `json:"expires_at,omitempty"`
+	Extended  bool   `json:"extended"`
+	Stopped   bool   `json:"stopped"`
+	IsFork    bool   `json:"is_fork"`
+	HeadRepo  string `json:"head_repo,omitempty"`
 	// EphemeralDatabases mirrors internal/api's own EphemeralDatabases
 	// field: every disposable, preview-scoped database instance
 	// provisioned for this preview (spec.Database.EphemeralInPreviews),
@@ -3634,6 +3673,8 @@ type PreviewEnvironmentResource struct {
 	// field: every isolated Postgres role provisioned on an existing
 	// database for this preview (spec.Database.IsolatedInPreviews).
 	DatabaseIsolations []PreviewDatabaseIsolationResource `json:"database_isolations,omitempty"`
+	// DatabasesUnknown is true when they could not be read, so an empty list does not mean none.
+	DatabasesUnknown bool `json:"databases_unknown,omitempty"`
 }
 
 // PreviewDatabaseIsolationResource mirrors internal/api's
@@ -3869,6 +3910,8 @@ type NodeResource struct {
 	Taints          []NodeTaint       `json:"taints,omitempty"`
 	// SSHHostKey is set while a changed ssh host key waits for an explicit accept.
 	SSHHostKey *NodeSSHHostKey `json:"ssh_host_key,omitempty"`
+	// Lifecycle is the one word state of the server, see ServerLifecycle.
+	Lifecycle *ServerLifecycle `json:"lifecycle,omitempty"`
 }
 
 // NodeSSHHostKey is the pinned and pending ssh host key of a node.

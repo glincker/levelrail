@@ -110,3 +110,37 @@ func TestLatest_NoRunYet(t *testing.T) {
 		t.Fatalf("found %v err %v", found, err)
 	}
 }
+
+func TestBegin_KeepsRunVisibleUntilItFinishes(t *testing.T) {
+	ms := &memStore{}
+	r := &Runner{Store: ms, Steps: []NamedStep{
+		{Name: "a", Run: func(context.Context) (Outcome, error) {
+			return Outcome{}, &StepError{Reason: ReasonNoBackup, Message: "nothing there"}
+		}},
+		{Name: "b", Run: func(context.Context) (Outcome, error) {
+			return Outcome{Skip: true, Reason: ReasonUnsupported}, nil
+		}},
+	}}
+	id, err := r.Begin(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms.rows) != 1 || ms.rows[0].State != StateRunning || ms.rows[0].FinishedAt != "" {
+		t.Fatalf("rows after begin = %+v", ms.rows)
+	}
+	rep, err := r.Run(context.Background())
+	if err != nil || rep.ID != id || rep.State != StateFailed || rep.CurrentStep != "" {
+		t.Fatalf("report = %+v err %v", rep, err)
+	}
+	if rep.Steps[0].Reason != ReasonNoBackup || rep.Steps[1].Status != StatusSkipped || rep.Steps[1].Reason != ReasonUnsupported {
+		t.Fatalf("steps = %+v", rep.Steps)
+	}
+	for _, row := range ms.rows {
+		if row.ID != id {
+			t.Fatalf("a second run id appeared: %+v", ms.rows)
+		}
+	}
+	if last := ms.rows[len(ms.rows)-1]; last.State != StateFailed || last.FinishedAt == "" {
+		t.Fatalf("last row = %+v", last)
+	}
+}

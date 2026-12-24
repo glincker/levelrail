@@ -51,7 +51,7 @@ export function DatabaseExplorerPanel({
         }
       />
       {SQL_ENGINES.has(engine) ? (
-        <SchemaExplorer databaseName={databaseName} />
+        <SchemaExplorer key={databaseName} databaseName={databaseName} />
       ) : KV_ENGINES.has(engine) ? (
         <Suspense fallback={<Skeleton className="h-48 w-full" />}>
           <RedisKeyBrowser databaseName={databaseName} />

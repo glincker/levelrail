@@ -117,6 +117,14 @@ The `get_app_requests` MCP tool. In Go, `telemetry.SummarizeRequests(ctx, querie
 </Tab>
 </Tabs>
 
+## Alert from a chart
+
+The CPU and memory charts on an app's Metrics page have an **Alert me** button. It opens a short form with a limit taken from the readings in the shown time: the highest one plus 20 percent, for at least 5 minutes. A memory limit is held at 95 percent of the app's memory limit, so the alert can still fire. CPU is entered as percent of one core and memory in MiB.
+
+No limit is suggested when the shown time is under one hour, has fewer than 30 readings, has none, or is all zero. The form also shows how often the readings went above the limit, lists an existing rule for the same metric in place of creating a second one, and says when no notification channel would be told. Nothing is saved until you press **Create rule**.
+
+The defaults are build settings of the dashboard: `VITE_ALERT_SUGGEST_HEADROOM_PERCENT`, `VITE_ALERT_SUGGEST_MIN_POINTS`, `VITE_ALERT_SUGGEST_MIN_RANGE_MS`, `VITE_ALERT_SUGGEST_MEMORY_CAP_PERCENT` and `VITE_ALERT_SUGGEST_FOR_DURATION`.
+
 ## Route and status breakdown
 
 To tell you which route made the 3am spike slow, the request handler also counts, per app and minute, requests, 4xx, 5xx and total latency per **route template**, and requests per **exact status code**.

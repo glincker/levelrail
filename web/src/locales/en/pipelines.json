@@ -225,7 +225,69 @@
     "title": "Needs attention",
     "failed": "Failed",
     "approve": "Approve",
-    "reject": "Reject"
+    "reject": "Reject",
+    "rerun": {
+      "open": "Rerun failed",
+      "title": "Rerun failed runs",
+      "subtitle": "Runs that failed in the last 24 hours. A rerun repeats the failed jobs with the run's own commit and pipeline file, so it can deploy.",
+      "checking": "Checking the failed runs...",
+      "none": "No failed run from the last 24 hours to rerun.",
+      "more": "There are more failed runs than are listed here.",
+      "notTicked": "Not ticked for you:",
+      "noDeploy": "No deploy step",
+      "deploysTo": "Can deploy to: {{targets}}",
+      "hiddenTargets": "apps you cannot see: {{number}}",
+      "starts": "Its result can start other pipelines: {{pipelines}}",
+      "newerDeployment": "An app it deploys was deployed again after this run started, so a rerun can put an older version back",
+      "effectsUnknown": "Not everything this run can change could be read, so it may deploy or start more",
+      "oldCommit": "A rerun uses this run's old commit, not the newest one",
+      "protected": "protected",
+      "protectionUnknown": "protection not known",
+      "otherEffects": "Also runs a command, backup or release",
+      "pick": "Rerun {{run}}",
+      "canDeploy_one": "{{count}} selected run can deploy",
+      "canDeploy_other": "{{count}} selected runs can deploy",
+      "confirm_one": "Rerun {{count}} run",
+      "confirm_other": "Rerun {{count}} runs",
+      "close": "Close",
+      "check": "Check results",
+      "progress": "{{sent}} of {{total}} handled.",
+      "keepOpen": "Keep this page open.",
+      "finished_one": "{{count}} of {{total}} run started. Started does not mean passed.",
+      "finished_other": "{{count}} of {{total}} runs started. Started does not mean passed.",
+      "waiting": "Waiting",
+      "leftOut": {
+        "newer": "Left out: a newer run of this pipeline exists",
+        "changed": "Left out: this run is no longer failed",
+        "unchecked": "Left out: newer runs or details could not be checked",
+        "sent": "Left out: a rerun was sent before without a clear answer. Open the run."
+      },
+      "state": {
+        "started": "Started",
+        "refused": "Refused",
+        "newer": "Not sent: a newer run exists now",
+        "deployed": "Not sent: an app it deploys was deployed since it was listed",
+        "changed": "Not sent: the run or what it can change is different since it was listed",
+        "unchecked": "Not sent: the run could not be checked",
+        "unclear": "No clear answer, not sent again. Open the run.",
+        "notSent": "Not sent"
+      },
+      "outcome": {
+        "passed": "Passed",
+        "failedAgain": "Failed again",
+        "running": "Still running or waiting",
+        "unknown": "Result could not be read"
+      },
+      "stopped": {
+        "auth": "Stopped: your session ended. Sign in again.",
+        "forbidden": "Stopped: you do not have permission.",
+        "limited": "Stopped: too many requests. Try again later."
+      },
+      "leaveTitle": "Stop rerunning?",
+      "leaveBody": "Runs not sent yet will not be started. A run already sent continues.",
+      "leave": "Stop and leave",
+      "stay": "Stay"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",

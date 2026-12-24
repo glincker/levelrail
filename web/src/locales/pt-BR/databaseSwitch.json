@@ -1,0 +1,83 @@
+{
+  "column": "Mover apps",
+  "open": "Mover apps para cá",
+  "title": "Mover apps para este banco de dados",
+  "backTitle": "Devolver as apps",
+  "subtitle": "De {{from}} para {{to}}",
+  "checking": "Verificando os dois bancos de dados e cada app vinculado...",
+  "close": "Fechar",
+  "confirm": "Mover apps",
+  "goBack": "Voltar atrás",
+  "tryLeft": "Tentar de novo os vínculos restantes",
+  "keepOpen": "Mantenha esta página aberta até a execução terminar.",
+  "planLabel": "Apps e variáveis que serão movidos",
+  "none": "Nenhum app que você pode ver está vinculado a {{from}}.",
+  "noneMovable": "Nenhum app pode ser movido. Veja os motivos acima.",
+  "notMoved": "Não movido: {{reason}}",
+  "typeName": "Digite {{to}} para confirmar",
+  "oneAtATime": "Cada app reinicia, um de cada vez. Até o último ser movido, os apps gravam nos dois bancos.",
+  "lost": "Os dados gravados em {{from}} desde o backup não estão em {{to}}.",
+  "kept": "{{from}} é mantido, não excluído.",
+  "appYaml": "Uma implantação posterior de um app.yaml que cite {{from}} devolve esse app. Altere lá também.",
+  "hidden": "Apps que você não pode ver não são listados.",
+  "unrestarted": "Estes apps estão vinculados a {{to}} mas não reiniciaram desde a mudança das variáveis. Verifique-os e aplique as mudanças pendentes na página do app:",
+  "unrestartedUnknown": "Não foi possível verificar se algum app ainda aguarda reinício.",
+  "progress": "Apps movidos: {{done}} de {{total}}",
+  "unverified": "O servidor não pôde mostrar os contêineres, então confira manualmente se funciona.",
+  "goBackNote": "{{from}} é mantido. Só é possível voltar enquanto esta janela estiver aberta. Os dados gravados em {{to}} ficam lá.",
+  "warning": {
+    "noRestore": "Nenhuma restauração concluída entre {{from}} e {{to}} foi encontrada. Confira se {{to}} tem os dados de que esses apps precisam.",
+    "versions": "As versões são diferentes: {{engine}} {{fromVersion}} e {{toVersion}}.",
+    "backupSchedule": "{{from}} tem backup agendado e {{to}} não tem nenhum."
+  },
+  "blocked": {
+    "managed": "é gerenciado pela stack {{detail}}, altere o banco no arquivo da stack",
+    "oneShot": "executa até concluir, então um reinício rodaria a tarefa de novo",
+    "stopped": "está parado, inicie-o primeiro",
+    "compose": "é um serviço da stack compose {{detail}}, altere o banco no arquivo compose",
+    "pending": "tem mudanças salvas que um reinício também aplicaria ({{detail}}), aplique-as primeiro"
+  },
+  "state": {
+    "waiting": "Aguardando",
+    "moving": "Movendo",
+    "moved": "Movido",
+    "unverified": "Movido, não verificado",
+    "failed": "Falhou",
+    "notStarted": "Não iniciado",
+    "blocked": "Não movido"
+  },
+  "undo": {
+    "untouched": "O app não foi alterado.",
+    "restored": "O app voltou para {{from}} e um reinício foi solicitado. Confira se está funcionando.",
+    "pendingChange": "O app voltou para {{from}} e não foi reiniciado. Ele mostra uma mudança pendente: aplique-a na página do app antes de tentar de novo.",
+    "restartNeeded": "O app voltou para {{from}}, mas o reinício falhou. Ele pode continuar usando {{to}} até ser reiniciado.",
+    "mayChange": "A mudança não deu resposta. O app aponta agora para {{from}}, mas a variável ainda pode mudar para {{to}}. Confira as variáveis antes de aplicar uma mudança pendente ou reiniciar.",
+    "stuck": "Não foi possível devolver o app. Ele pode ainda apontar para {{to}}. Confira as variáveis antes de reiniciar."
+  },
+  "observed": {
+    "from": "{{envVar}} agora aponta para {{from}}",
+    "to": "{{envVar}} agora aponta para {{to}}",
+    "unknown": "{{envVar}}: não foi possível ler para onde aponta"
+  },
+  "error": {
+    "same": "O banco antigo e o novo são o mesmo.",
+    "engines": "{{from}} é {{fromEngine}} e {{to}} é {{toEngine}}. Os apps só podem mudar para o mesmo mecanismo.",
+    "oldServer": "Este servidor ainda não consegue mover vínculos de banco de dados. Atualize-o primeiro.",
+    "notProvisioned": "{{to}} não está pronto ({{status}}). Aguarde até funcionar.",
+    "targetStopped": "{{to}} está parado. Inicie-o primeiro.",
+    "targetNotReady": "{{to}} ainda não está pronto. Aguarde até funcionar.",
+    "restoreUnfinished": "A restauração em {{to}} está como {{status}}, então nenhum app foi movido. Aguarde o sucesso ou restaure de novo.",
+    "notLinked": "{{app}} não vincula mais {{envVar}} a {{from}}.",
+    "selectedBlocked": "{{app}} não pode ser movido: {{detail}}",
+    "changed": "Os bancos ou seus vínculos mudaram depois que o plano foi mostrado, então nada foi movido. Leia o novo plano e confirme de novo.",
+    "nowBlocked": "Não alterado: {{detail}}",
+    "cannotRestart": "Não alterado, o app não pode ser reiniciado agora: {{detail}}",
+    "unreadable": "Não foi possível ler o estado do app: {{detail}}",
+    "linkFailed": "Mover {{envVar}} falhou ou não teve resposta clara: {{detail}}",
+    "noNetwork": "O app roda em um servidor diferente de {{to}} e não há rede privada entre eles.",
+    "restartFailed": "O reinício falhou ou não teve resposta clara: {{detail}}",
+    "noRestart": "O servidor não registrou nenhum reinício do app.",
+    "deployFailed": "O app não iniciou com {{to}}: {{detail}}",
+    "timeout": "O app não funcionou com {{to}} a tempo."
+  }
+}

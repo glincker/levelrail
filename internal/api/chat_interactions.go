@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/webhook"
 )
 
@@ -420,6 +421,9 @@ func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approval
 		if err != nil {
 			return "Could not approve: " + err.Error()
 		}
+		if a.Action == store.DeployApprovalActionDeleteApp && resp.Approval.Status != store.DeployApprovalStatusPending {
+			return approvedDeleteChatText(deciderName, a.ServiceName, resp.Cleanup)
+		}
 		return fmt.Sprintf("Approved by %s. %s now targets %s.", deciderName, resp.Approval.ServiceName, resp.Approval.Image)
 	}
 
@@ -428,6 +432,17 @@ func (rt *Router) decideChatApproval(ctx context.Context, approve bool, approval
 		return "Could not deny: " + err.Error()
 	}
 	return fmt.Sprintf("Denied by %s. %s was not deployed.", deciderName, resource.ServiceName)
+}
+
+// approvedDeleteChatText names what is left, since nobody else sees the result of a replayed delete.
+func approvedDeleteChatText(decider, app string, cleanup []removalResult) string {
+	text := fmt.Sprintf("Approved by %s. %s was deleted.", decider, app)
+	for _, res := range cleanup {
+		if res.State == removalStateKept || res.State == removalStateUnclear {
+			text += fmt.Sprintf("\nNot removed: %s %s (%s)", removalLabels[res.Kind], res.Name, res.Message)
+		}
+	}
+	return text
 }
 
 // chatChannelMayDecide fails closed on any lookup error.

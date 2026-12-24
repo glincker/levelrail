@@ -281,7 +281,7 @@
   },
   "allocation": {
     "title": "Capacidade",
-    "description": "O que os apps e bancos de dados deste node solicitam, em relação ao que o node pode alocar.",
+    "description": "O que os apps, os bancos de dados e o espaço reservado deste node solicitam, em relação ao que o node pode alocar.",
     "dimension": {
       "cpu": "CPU",
       "memory": "Memória",
@@ -407,9 +407,11 @@
   "uncordon": {
     "trigger": "Remover isolamento",
     "title": "Remover o isolamento de \"{{name}}\"?",
-    "description": "Este node volta a aceitar novos posicionamentos de apps e bancos de dados. Nada é movido de volta para ele automaticamente.",
+    "description": "Este node volta a aceitar novos posicionamentos de apps e bancos de dados. Os apps que uma drenagem moveu não voltam sozinhos.",
     "confirm": "Remover isolamento do node",
-    "done": "Isolamento do node \"{{name}}\" removido."
+    "done": "Isolamento do node \"{{name}}\" removido.",
+    "undoDrain": "Desfazer drenagem",
+    "deleting": "O servidor deste node está sendo excluído, então ele não pode voltar ao serviço."
   },
   "delete": {
     "trigger": "Excluir",
@@ -940,19 +942,6 @@
     "description_one": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliação acima do limite.",
     "description_many": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliações seguidas acima do limite.",
     "description_other": "Deixe um campo em branco para seguir o padrão da plataforma. Os alertas de CPU e memória disparam após {{count}} avaliações seguidas acima do limite."
-  },
-  "provisionDestroy": {
-    "trigger": "Destruir servidor",
-    "title": "Destruir o servidor \"{{name}}\"?",
-    "description": "Isso exclui permanentemente o servidor na nuvem em {{provider}} e remove o nó. O provedor para de cobrar quando o servidor some. Não dá para desfazer.",
-    "confirm": "Destruir servidor",
-    "destroying": "Destruindo...",
-    "destroyed": "Servidor \"{{name}}\" destruído.",
-    "workloadsTitle": "Este nó ainda executa cargas",
-    "workloadsBody": "Esvazie-o antes ou destrua mesmo assim. Apps e bancos de dados nele serão perdidos.",
-    "force": "Destruir mesmo assim, aceito perder as cargas deste nó",
-    "statusDestroying": "Destruindo",
-    "statusDestroyed": "Destruído"
   },
   "provisionGuard": {
     "title": "Limite de servidores atingido",
@@ -1528,5 +1517,29 @@
       "outdated": "Agente desatualizado"
     },
     "noMatch": "Nenhum servidor carregado corresponde a este filtro."
+  },
+  "lifecycle": {
+    "state": {
+      "creating": "Criando",
+      "enrolling": "Registrando",
+      "ready": "Pronto",
+      "offline": "Offline",
+      "cordoned": "Isolado (cordoned)",
+      "draining": "Drenando",
+      "drained": "Drenado",
+      "deleting": "Excluindo",
+      "delete_failed": "Falha ao excluir",
+      "failed": "Falhou",
+      "deleted": "Excluído"
+    },
+    "since": "Desde {{when}}",
+    "providerAnswer": "Última resposta: {{answer}}",
+    "failedReason": "Motivo: {{reason}}",
+    "tryAgain": "Tentar novamente",
+    "deletingTitle": "O servidor na nuvem está sendo excluído",
+    "failedTitle": "Não foi possível excluir o servidor na nuvem e ele pode continuar sendo cobrado",
+    "cardTitle": "Servidores na nuvem em andamento ({{count}})",
+    "cardDescription": "Servidores que estão sendo criados ou excluídos. Um servidor excluído fica aqui até o provedor confirmar que ele não existe mais.",
+    "loadError": "Não foi possível carregar os servidores na nuvem: {{message}}"
   }
 }

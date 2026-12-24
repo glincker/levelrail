@@ -56,5 +56,64 @@
   "key": {
     "reload": "Reload value",
     "copyName": "Copy key name"
+  },
+  "tableRestore": {
+    "button": "Restore from a backup",
+    "title": "Restore from a backup: {{database}}",
+    "subtitle": "Rows from this backup go into a new table. The original is never written.",
+    "table": "Table",
+    "tableHint": "Pick or type it as schema.table. Without a schema, public is used.",
+    "listUnavailable": "The table list is unavailable ({{message}}). Type the name.",
+    "listTruncated": "The list is cut short. Type the name if it is missing.",
+    "loading": "Loading...",
+    "newName": "New table name",
+    "newNameHint": "Optional. Leave empty for <table>_restored_<date>.",
+    "problem": {
+      "name": "A name has 1 to 63 bytes and no backslash or control character.",
+      "system": "That schema belongs to the database server.",
+      "same": "The new table needs another name than the original."
+    },
+    "showPlan": "Show plan",
+    "planning": "Reading the database...",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "confirm": "Type \"{{database}}\" to confirm",
+    "start": "Restore into new table",
+    "starting": "Starting the restore...",
+    "noPermission": "Your account may not write to this database.",
+    "earlier": "Table restores since the server started",
+    "noEarlier": "None yet.",
+    "status": {
+      "running": "running",
+      "succeeded": "succeeded",
+      "failed": "failed"
+    },
+    "rowsCopied": "Rows copied: {{rows}}",
+    "plan": {
+      "source": "Backup {{id}}, taken {{taken}}.",
+      "target": "{{original}} goes into the new table {{copy}}.",
+      "gone": "{{original}} is not in the database today.",
+      "keptRows": "{{original}} stays as it is, about {{rows}} rows today.",
+      "since": "Rows written since the backup stay in {{original}}. {{copy}} will not have them.",
+      "notCopied": "Not copied: {{list}}.",
+      "access": "Row level security is on with no policy, so only the database's own user can read the copy.",
+      "disk": "Needs about {{size}} of free disk while it runs. PostgreSQL only.",
+      "keptUnknown": "{{original}} stays as it is. Its row count today is unknown."
+    },
+    "unclear": "It is not known whether the restore started. Check whether {{copy}} exists before you run it again.",
+    "lost": "The server no longer lists this run, so it restarted. Check whether {{copy}} exists before you run it again.",
+    "next": "Compare the two tables, copy back the rows you need, then drop the new table.",
+    "progress": "Table restore in progress",
+    "keepOpen": "Keep this open to see the result.",
+    "leaveTitle": "Stop watching this restore?",
+    "leaveBody": "The restore keeps running on the server. Open Restore from a backup again to see the result.",
+    "leave": "Stop watching",
+    "stay": "Keep watching",
+    "backup": "Backup",
+    "noBackup": "No succeeded backup yet. Back up this database first.",
+    "noRecentBackup": "None of the latest {{limit}} backups succeeded.",
+    "needsRoot": "Restoring a table needs a root account. Ask an administrator.",
+    "openTable": "Open the new table"
   }
 }

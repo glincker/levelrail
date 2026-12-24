@@ -38,6 +38,12 @@ Open the app, choose **Jobs**, then **Create job**. Pick the schedule
 (daily, weekly or a cron expression), the time zone, and the policies below.
 Use **Run now** on a row to try it immediately.
 
+**Pause all** and **Turn on jobs** above the list change several jobs at once,
+with a result per job. A run in progress continues. The list of jobs a pause
+stopped is kept in that browser only; elsewhere you tick the jobs yourself.
+The next deploy of an app with a `jobs:` list sets those jobs back to what
+`app.yaml` says.
+
 ### CLI
 
 ```bash
@@ -57,6 +63,35 @@ Jobs belong to one service. If the name you pass is an app group (a multi-servic
 
 `<job>` is the job's name or its ID. `jobs logs` prints the latest run's output,
 or a specific one with `--run RUN_ID`.
+
+### Import a crontab
+
+Moving from a plain server? Turn its crontab into jobs in one step:
+
+```bash
+crontab -l > crontab.txt
+levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin --dry-run
+levelrail-cli jobs import-crontab web --file crontab.txt --timezone Europe/Berlin
+```
+
+The command shows each job with its name, schedule, next run and command, and the
+lines it cannot import with the reason, then asks before creating them.
+
+- Jobs are created **disabled**, so they do not run twice while the old server
+  still runs them. Turn off the old cron, then run the printed `jobs enable`
+  commands, or pass `--enable`.
+- Without `--timezone`, times are read in UTC.
+- Each command runs as `sh -c "..."`, so the image needs `sh`. Paths marked
+  "check this path" are absolute paths outside the app's volumes.
+- `--system` reads the `/etc/crontab` format and drops the user column.
+- Not imported: `@reboot`, lines with an unescaped `%`, `*/step` day fields
+  combined with another day field, and lines after `CRON_TZ` without
+  `--timezone`. Environment lines such as `PATH=` and `MAILTO=` are listed by
+  name only.
+- `--file -` reads stdin and needs `--yes` or `--dry-run`.
+- Names come from the program and a hash of schedule and command, so running
+  the import again skips jobs that exist. A changed line becomes a new job.
+- If the app reaches its job limit, the import stops and lists what was created.
 
 ### app.yaml
 
@@ -162,6 +197,15 @@ replaced with `[redacted]` before the output is stored.
 Output of a fresh job is captured on the control plane's own node. On a remote
 node the run still records its exit code and timing, but not output; use
 `exec` mode when you need the output from a remote node.
+
+### Run failed jobs again
+
+After an outage, `levelrail-cli apps scheduled-tasks run-failed --since 24h`
+lists the jobs, in apps you can see, whose last run failed, timed out, was
+interrupted or missed, or found no container. After one confirmation each command
+runs again in full, one at a time. Disabled, running and chained jobs are left
+out. Preview with `--dry-run`, and add `--wait` for each result. A refusal for
+one app skips only that app's jobs.
 
 ## Alerts
 

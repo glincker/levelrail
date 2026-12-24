@@ -29,8 +29,13 @@ type previewEnvironmentResource struct {
 	Gated        *bool  `json:"gated,omitempty"`
 	Status       string `json:"status"`
 	StatusReason string `json:"status_reason,omitempty"`
-	CreatedAt    string `json:"created_at"`
-	UpdatedAt    string `json:"updated_at"`
+	// State is the one word to show: running, not_running, asleep, stopped, expiring, removing,
+	// removal_failed, or the status of a preview that is not live. Omitted when it cannot be told.
+	State string `json:"state,omitempty"`
+	// MailURL is the dashboard page of the preview's mail inbox, only for a caller who may read it.
+	MailURL   string `json:"mail_url,omitempty"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
 	// Stale reports whether this preview is old enough that
 	// SweepStalePreviewEnvironments would tear it down on its next tick:
 	// UpdatedAt older than effectivePreviewTTL. A malformed UpdatedAt
@@ -57,6 +62,8 @@ type previewEnvironmentResource struct {
 	// preview (spec.Database.IsolatedInPreviews), empty when none opted
 	// in.
 	DatabaseIsolations []previewDatabaseIsolationResource `json:"database_isolations,omitempty"`
+	// DatabasesUnknown is true when either list could not be read, so an empty one does not mean none.
+	DatabasesUnknown bool `json:"databases_unknown,omitempty"`
 }
 
 // previewDatabaseIsolationResource is previewEnvironmentResource's own
@@ -98,62 +105,75 @@ type previewEphemeralDatabaseResource struct {
 	UpdatedAt    string           `json:"updated_at"`
 }
 
-func (rt *Router) toPreviewEnvironmentResource(ctx context.Context, p store.PreviewEnvironment, ttl time.Duration) previewEnvironmentResource {
+// toPreviewEnvironmentResource builds the wire shape. canRead decides whether the caller gets the mail link.
+func (rt *Router) toPreviewEnvironmentResource(ctx context.Context, p store.PreviewEnvironment, ttl time.Duration, canRead func(string) bool) previewEnvironmentResource {
 	stale := false
 	expiresAt := ""
-	if expires, ok := previewExpiry(p, ttl); ok {
+	idleRemoval, idlePending := rt.previewIdleRemoval(ctx, p)
+	if previewRemovalPending(p) {
+		// Its removal already started, so there is no expiry left to wait for.
+		idlePending = false
+	} else if expires, ok := previewExpiry(p, ttl); ok {
 		stale = time.Now().After(expires)
+		if idlePending {
+			// The sweep holds the lifetime check back until the notice ran out.
+			expires = idleRemoval
+		}
 		expiresAt = expires.UTC().Format(time.RFC3339)
 	}
+	services, servicesErr := rt.previewServices(ctx, p.PreviewAppID)
+	if servicesErr != nil {
+		rt.logger.Warn("api: preview state: list services failed", slog.String("error", servicesErr.Error()), slog.String("preview_app", p.PreviewAppID))
+	}
+	reason := rt.currentPreviewReason(ctx, p)
+	databases, databasesKnown := rt.listPreviewEphemeralDatabaseResources(ctx, p.ID)
+	isolations, isolationsKnown := rt.listPreviewDatabaseIsolationResources(ctx, p.ID)
 	return previewEnvironmentResource{
 		AppName: p.AppName, ExpiresAt: expiresAt, Extended: p.ExtendedUntil != "", IsFork: p.IsFork, HeadRepo: p.HeadRepo,
 		PRNumber: p.PRNumber, PreviewAppID: p.PreviewAppID, Branch: p.Branch, HeadSHA: p.HeadSHA,
-		Domain: p.Domain, Status: p.Status, StatusReason: rt.currentPreviewReason(ctx, p),
+		Domain: p.Domain, Status: p.Status, StatusReason: reason,
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt, Stale: stale,
-		Stopped:            rt.previewStopped(ctx, p),
-		EphemeralDatabases: rt.listPreviewEphemeralDatabaseResources(ctx, p.ID),
-		DatabaseIsolations: rt.listPreviewDatabaseIsolationResources(ctx, p.ID),
+		Stopped:            servicesErr == nil && allSuspended(services),
+		State:              rt.previewState(ctx, p, reason, services, servicesErr == nil, stale || idlePending),
+		MailURL:            previewMailURLFor(services, canRead),
+		EphemeralDatabases: databases,
+		DatabaseIsolations: isolations,
+		DatabasesUnknown:   !databasesKnown || !isolationsKnown,
 	}
 }
 
 // listPreviewDatabaseIsolationResources loads p's database isolations.
-// A load failure is logged and reported as an empty list rather than
-// failing the whole preview list response, the same display-nicety
-// tolerance listPreviewEphemeralDatabaseResources already has.
-func (rt *Router) listPreviewDatabaseIsolationResources(ctx context.Context, previewEnvironmentID string) []previewDatabaseIsolationResource {
+// A load failure is logged and reported as ok false rather than failing
+// the whole preview list response, like listPreviewEphemeralDatabaseResources.
+func (rt *Router) listPreviewDatabaseIsolationResources(ctx context.Context, previewEnvironmentID string) (out []previewDatabaseIsolationResource, ok bool) {
 	rows, err := rt.previewEnvironments.ListPreviewDatabaseIsolationsByPreview(ctx, previewEnvironmentID)
 	if err != nil {
 		rt.logger.Error("api: list preview database isolations failed", slog.String("error", err.Error()), slog.String("preview_environment_id", previewEnvironmentID))
-		return nil
+		return nil, false
 	}
-	if len(rows) == 0 {
-		return nil
-	}
-	out := make([]previewDatabaseIsolationResource, 0, len(rows))
 	for _, r := range rows {
 		out = append(out, previewDatabaseIsolationResource{
 			SourceKey: r.SourceKey, DatabaseName: r.DatabaseName, RoleName: r.RoleName, Isolated: true,
 			Status: r.Status, StatusReason: r.StatusReason, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt,
 		})
 	}
-	return out
+	return out, true
 }
 
 // listPreviewEphemeralDatabaseResources loads p's ephemeral databases
 // and their live readiness in one batched conditions query
 // (GetConditionsForControllers), the same shape handleListDatabases
 // already uses to avoid an N+1 GetConditions call per database. A load
-// failure is logged and reported as an empty list rather than failing
-// the whole preview list response: this is a display nicety, not core
-// preview state.
-func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, previewEnvironmentID string) []previewEphemeralDatabaseResource {
+// failure is logged and reported as ok false rather than failing the
+// whole preview list response, so a caller never reads it as none.
+func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, previewEnvironmentID string) (out []previewEphemeralDatabaseResource, ok bool) {
 	dbs, err := rt.previewEnvironments.ListPreviewEphemeralDatabasesByPreview(ctx, previewEnvironmentID)
 	if err != nil {
 		rt.logger.Error("api: list preview ephemeral databases failed", slog.String("error", err.Error()), slog.String("preview_environment_id", previewEnvironmentID))
-		return nil
+		return nil, false
 	}
 	if len(dbs) == 0 {
-		return nil
+		return nil, true
 	}
 
 	controllerNames := make([]string, len(dbs))
@@ -166,7 +186,6 @@ func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, pre
 		conditionsByController = nil
 	}
 
-	out := make([]previewEphemeralDatabaseResource, 0, len(dbs))
 	for _, d := range dbs {
 		out = append(out, previewEphemeralDatabaseResource{
 			SourceKey: d.SourceKey, DatabaseName: d.DatabaseName, Engine: d.Engine, Version: d.Version,
@@ -175,7 +194,7 @@ func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, pre
 			CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
 		})
 	}
-	return out
+	return out, true
 }
 
 // handleListPreviewEnvironments handles GET /api/v1/apps/{name}/previews.
@@ -209,9 +228,10 @@ func (rt *Router) handleListPreviewEnvironments(w http.ResponseWriter, r *http.R
 	if err != nil {
 		rt.logger.Warn("api: preview gate lookup failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
+	canRead := rt.previewMailReader(r)
 	out := make([]previewEnvironmentResource, 0, len(previews))
 	for _, p := range previews {
-		res := rt.toPreviewEnvironmentResource(r.Context(), p, ttl)
+		res := rt.toPreviewEnvironmentResource(r.Context(), p, ttl, canRead)
 		if err == nil && p.Domain != "" {
 			g := gated[p.Domain]
 			res.Gated = &g

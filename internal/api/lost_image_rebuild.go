@@ -134,14 +134,14 @@ func rebuildClaimed(ctx context.Context, events appEventStore, name, image strin
 // lostImageReleasedKey marks an event that frees a claim; events have no delete, so a newer one supersedes it.
 const lostImageReleasedKey = "claim-released"
 
-func (rt *Router) releaseLostImageClaim(ctx context.Context, name, image string) {
+func (rt *Router) releaseLostImageClaim(ctx context.Context, name, image, why string) {
 	events := rt.appEvents()
 	if events == nil {
 		return
 	}
 	if err := events.AddAppEvent(ctx, store.AppEvent{
 		AppName: name, Kind: store.AppEventImageRebuild, Actor: appEventActorSystem, Keys: []string{image, lostImageReleasedKey},
-		Title: "Rebuild claim released, the deploy freeze could not be checked",
+		Title: "Rebuild claim released, " + why,
 	}); err != nil {
 		rt.logger.Warn("api: lost image: release rebuild claim failed", slog.String("name", name), slog.String("error", err.Error()))
 	}
@@ -243,12 +243,12 @@ func (rt *Router) enqueueLostImageRebuild(ctx context.Context, desired store.Des
 	ctx = withRerunOf(context.WithoutCancel(ctx), built.ID)
 	hr := deploy.HeldRequest{
 		Kind: deploy.HeldKindGit, CheckoutRef: built.CommitSHA, CommitLabel: built.CommitSHA, CommitSHA: built.CommitSHA,
-		Branch: built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt,
+		Branch: built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt, LostImage: true,
 	}
 	if held, msg := rt.holdIfFrozen(ctx, desired.Name, hr, built.Image, lostImageRebuildOrigin(built.Source)); held {
 		// An unreadable freeze must not burn the claim, so a later pass retries.
 		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
-			rt.releaseLostImageClaim(ctx, desired.Name, desired.Image)
+			rt.releaseLostImageClaim(ctx, desired.Name, desired.Image, "the deploy freeze could not be checked")
 		}
 		return "A rebuild of commit " + short + " is " + strings.TrimSpace(msg)
 	}
@@ -295,4 +295,20 @@ func lostImageRebuildOrigin(source string) string {
 		return source
 	}
 	return store.DeployAttemptSourcePoll
+}
+
+// lostImageRebuildKey marks the replay of a lost image rebuild.
+type lostImageRebuildKey struct{}
+
+// releaseRefusedRebuild frees the one-time claim of a rebuild a protected sibling stopped, so it can run later.
+func (rt *Router) releaseRefusedRebuild(ctx context.Context, name string) {
+	if marked, _ := ctx.Value(lostImageRebuildKey{}).(bool); !marked {
+		return
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: lost image: release rebuild claim failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
+	}
+	rt.releaseLostImageClaim(ctx, name, svc.Image, "a service deployed with this app is protected")
 }

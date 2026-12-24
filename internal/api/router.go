@@ -707,6 +707,7 @@ type Router struct {
 	webhookAttempts              WebhookAttemptStore             // nil answers 501 on /api/v1/webhook-deliveries
 	ups                          UPSController                   // nil is valid: the UPS routes report disabled
 	scheduledMaintenance         ScheduledMaintenanceStore       // nil is valid: scheduled maintenance routes return 501
+	maintenanceBroadcaster       MaintenanceBroadcaster          // nil is valid: a change or end is saved without a notice
 	nodeMaint                    *nodemaint.Manager              // nil is valid: node maintenance routes return 501
 	registryCredentials          RegistryCredentialStore         // always set, same "core Store interface" shape as backupTargets above
 	registryRefresher            RegistryTokenRefresher          // nil is valid: registry presets return 501
@@ -844,6 +845,7 @@ type Router struct {
 	candidateBuilds              sync.Map                                              // candidate id to the cancel func of the start this process runs
 	canaryProgress               CanaryProgress                                        // nil is valid: GET canary then omits the live stage comparison
 	dbQueries                    DatabaseQueryStore                                    // always set, console history and saved queries
+	sqlRunner                    atomic.Pointer[sqlScheduler]                          // nil while the scheduled SQL loop is not running
 	dbAudit                      *dbaudit.Writer                                       // nil until WithDatabaseAudit; explorer audit stays off then
 	dbAuditStore                 DatabaseStatementAuditStore                           // always set, GET /databases/{name}/audit
 	githubActions                AppGitHubActionsStore                                 // always set, per-app GitHub Actions report settings

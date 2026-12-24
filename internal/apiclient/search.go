@@ -44,6 +44,12 @@ type SearchHit struct {
 	Action     *SearchActionInfo `json:"action,omitempty"`
 }
 
+// SearchAlternative is one way out of a query that matched nothing; Type is closest, fewer_words or logs.
+type SearchAlternative struct {
+	Type  string `json:"type"`
+	Query string `json:"query"`
+}
+
 // SearchResponse is a page of hits.
 type SearchResponse struct {
 	Hits       []SearchHit `json:"hits"`
@@ -51,6 +57,8 @@ type SearchResponse struct {
 	Total      int         `json:"total"`
 	// Interpretation is set when the server read the query as more than plain words.
 	Interpretation *SearchInterpretation `json:"interpretation,omitempty"`
+	// Alternatives are sent only when nothing matched.
+	Alternatives []SearchAlternative `json:"alternatives,omitempty"`
 }
 
 // SearchInterpretation is how the server understood a query.

@@ -5,5 +5,66 @@
   "passwordHint": "Leave blank to keep the current password.",
   "passwordAgain": "Enter the password again: it would be sent to a different server or in a different way.",
   "submit": "Save changes",
-  "saved": "Saved {{name}}."
+  "saved": "Saved {{name}}.",
+  "change": {
+    "button": "Change password",
+    "title": "Change a NAS password",
+    "subtitle": "One new password for the SMB shares of one account. NFS shares have no password.",
+    "account": "Account",
+    "choose": "Choose an account",
+    "accountOption": "{{username}} on {{host}} (shares: {{count}})",
+    "grouping": "A NAS reached by IP address and by name counts as two accounts. Tick the other one only if it is the same account.",
+    "list": "SMB shares",
+    "password": "New password",
+    "noUndo": "The old password cannot be read back or restored. The first share is saved and tested on the server, and the others follow only if that test passes.",
+    "restart": "Running apps keep the old mount until their next deploy or restart. Nothing is restarted for you, and an app on another server can still fail to mount.",
+    "submit": "Change password (shares: {{count}})",
+    "close": "Close",
+    "continue": "Change the other shares",
+    "running": "Changing passwords. Keep this page open.",
+    "tested": "{{name}} passed the test with the new password.",
+    "portOnly": "Only the port of {{name}} was checked, so the password is not proven. {{name}} is already saved. Change the other shares anyway?",
+    "alreadySaved": "{{name}} already holds the new password. To go back, run this again with the old password.",
+    "leaveTitle": "Stop changing passwords?",
+    "leaveBody": "Shares not saved yet keep the old password. A save already sent may still finish.",
+    "leave": "Stop",
+    "stay": "Keep going",
+    "state": {
+      "running": "Saving",
+      "changed": "Changed",
+      "refused": "Refused",
+      "unclear": "Unclear, not sent again",
+      "skipped": "Not sent"
+    },
+    "skipped": {
+      "edited": "It was edited since the list was shown",
+      "gone": "It no longer exists",
+      "unread": "It could not be read"
+    },
+    "readBack": {
+      "same": "Read again: the share is there, but a password cannot be read back",
+      "edited": "Read again: the share was edited meanwhile",
+      "gone": "Read again: the share no longer exists",
+      "failed": "It could not be read again"
+    },
+    "stop": {
+      "test_failed": "The test of {{name}} failed and the other shares were not changed. Check the password and run this again.",
+      "test_unclear": "The test of {{name}} gave no clear answer, so the other shares were not changed.",
+      "port_only": "Only the port was checked.",
+      "save_failed": "{{name}} was not confirmed as saved, so the other shares were not changed.",
+      "not_configured": "The server cannot store passwords without a master key, so the run stopped.",
+      "denied": "The server refused your account, so the run stopped. Changing a share needs the write:sensitive permission.",
+      "rate_limited": "Too many requests, so the run stopped. Wait a moment and run it again.",
+      "stopped": "The run was stopped.",
+      "signed_out": "Your sign in ended, so the run stopped. Sign in and run it again."
+    },
+    "apps": {
+      "checking": "Looking for apps that use these shares...",
+      "title": "Restart or redeploy these apps to use the new password:",
+      "none": "No app you can see uses these shares.",
+      "unchecked": "Not checked: {{names}}",
+      "failed": "The apps could not be listed: {{message}}",
+      "skipped": "The apps that use these shares were not checked."
+    }
+  }
 }

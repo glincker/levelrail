@@ -25,6 +25,24 @@ levelrail-cli apps volumes rm web data conf/old.ini
 
 The remote side starts with `:`. Use `-` for stdout or stdin. All commands accept `--json`.
 
+### Copy a folder
+
+```bash
+levelrail-cli apps volumes cp -r web data ./theme :themes/mine     # upload
+levelrail-cli apps volumes cp -r web data :themes/mine ./theme     # download
+```
+
+The contents of the source folder land in the target folder. The command first lists new, changed, same size and skipped files with the total size, then asks. Nothing is deleted on either side.
+
+- `--yes` copies without asking, and is required when input is not a terminal. `--dry-run` shows the plan only.
+- Files of the same size are copied too, because the size does not prove the content is the same. `--skip-same-size` leaves them.
+- Upload skips symbolic links, special files and `.git`. Empty folders are not copied, and new files are not executable.
+- Download refuses names that could leave the target folder, and never writes through a symbolic link inside it.
+- The plan stops if a folder listing is cut off (see the list limit below).
+- A file over the upload limit is reported and the rest are copied. A protected environment stops the copy at the first refusal.
+- An incomplete copy exits non-zero and names what was copied and what was not. Running it again is safe.
+- The app keeps running and sees the files arrive one by one.
+
 ## API
 
 | Method and path | Ability |

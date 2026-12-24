@@ -11,12 +11,13 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// startSQLSchedules starts the scheduled SQL loop once a database has a schedule. The returned func waits a bounded
+// startSQLSchedules starts the scheduled SQL loop once a database has a schedule, paused or not, since a paused one can
+// still be run by hand. The returned func waits a bounded
 // time for running statements to be recorded, and belongs before the stores close.
 func startSQLSchedules(ctx context.Context, logger *slog.Logger, db *store.DB, rt *api.Router) (wait func()) {
 	// ref: 471849f35026
 	hasAny := func(c context.Context) (bool, error) {
-		rows, err := db.ListDatabaseSQLSchedules(c, "")
+		rows, err := db.ListAllDatabaseSQLSchedules(c)
 		return len(rows) > 0, err
 	}
 	start, stopped := lateLoop(func() {

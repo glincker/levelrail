@@ -15,18 +15,24 @@ import (
 // restart path still converges resources correctly regardless, so this
 // is purely a fast path, never the only way resources take effect.
 func (rt *Router) applyResourcesLive(ctx context.Context, nodeID, containerName string, resources *store.ServiceResources) bool {
+	applied, _ := rt.updateResourcesLive(ctx, nodeID, containerName, resources)
+	return applied
+}
+
+// updateResourcesLive is applyResourcesLive that also says whether the container was found running.
+func (rt *Router) updateResourcesLive(ctx context.Context, nodeID, containerName string, resources *store.ServiceResources) (applied, running bool) {
 	if rt.execRuntime == nil {
-		return false
+		return false, false
 	}
 	runtime, err := rt.execRuntime(nodeID)
 	if err != nil {
-		return false
+		return false, false
 	}
 	inspectCtx, cancel := context.WithTimeout(ctx, dockerInspectTimeout)
 	state, err := runtime.InspectByName(inspectCtx, containerName)
 	cancel()
 	if err != nil || state == nil || !state.Running {
-		return false
+		return false, false
 	}
 	var toApply docker.Resources
 	if resources != nil {
@@ -37,7 +43,7 @@ func (rt *Router) applyResourcesLive(ctx context.Context, nodeID, containerName 
 			CPUSetCPUs:      resources.CPUSetCPUs,
 		}
 	}
-	return runtime.UpdateResources(ctx, state.ID, toApply) == nil
+	return runtime.UpdateResources(ctx, state.ID, toApply) == nil, true
 }
 
 // applyResourcesLiveToReplicas is applyResourcesLive generalized to
@@ -48,11 +54,24 @@ func (rt *Router) applyResourcesLive(ctx context.Context, nodeID, containerName 
 // every replica that is running now has the right limits, and any
 // replica not yet running will get them at create time regardless.
 func (rt *Router) applyResourcesLiveToReplicas(ctx context.Context, desired store.DesiredService) bool {
-	applied := false
-	for _, name := range desiredServiceContainerNames(desired) {
-		if rt.applyResourcesLive(ctx, desired.NodeID, name, desired.Resources) {
-			applied = true
+	return rt.applyResourcesLiveCounted(ctx, desired).Applied > 0
+}
+
+// liveApplyCount says how many of an app's replicas run now and how many took a live update.
+type liveApplyCount struct{ Applied, Running, Replicas int }
+
+// applyResourcesLiveCounted updates every replica on the node it runs on and counts the outcome.
+func (rt *Router) applyResourcesLiveCounted(ctx context.Context, desired store.DesiredService) liveApplyCount {
+	names := desiredServiceContainerNames(desired)
+	out := liveApplyCount{Replicas: len(names)}
+	for i, name := range names {
+		applied, running := rt.updateResourcesLive(ctx, helperNodeID(&desired, i), name, desired.Resources)
+		if running {
+			out.Running++
+		}
+		if applied {
+			out.Applied++
 		}
 	}
-	return applied
+	return out
 }

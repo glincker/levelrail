@@ -444,13 +444,13 @@ func TestSharedRetryRestartsOnlyUnfinishedConsumers(t *testing.T) {
 	tb := &trackedBackend{sharedBackend: &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b", "c"}, failOn: "b"}, done: map[string]bool{}}
 	e.Backend = tb
 
-	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err == nil {
+	if _, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err == nil {
 		t.Fatal("expected restart failure")
 	}
 	newVal := fb.values[scope+"/DB_PASS"]
 	tb.failOn = ""
 	tb.restarted = nil
-	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+	if _, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.Join(tb.restarted, ","); got != "b,c" {
@@ -473,7 +473,7 @@ func TestSharedRotationBatchAuditsEachApp(t *testing.T) {
 	e.Backend = tb
 	e.ConsumerBatch = func(context.Context) int { return 2 }
 
-	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+	if _, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.Join(tb.restarted, ","); got != "a,b" {
@@ -482,7 +482,7 @@ func TestSharedRotationBatchAuditsEachApp(t *testing.T) {
 	if st.policies[scope+"/DB_PASS"].State != store.SecretRotationPending {
 		t.Fatalf("state = %s, want pending", st.policies[scope+"/DB_PASS"].State)
 	}
-	if err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
+	if _, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice"); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.Join(tb.restarted, ","); got != "a,b,c" {
@@ -505,7 +505,7 @@ func TestSharedRotationFailureNamesUpdatedApps(t *testing.T) {
 	e, _, fb, au := newRig(p)
 	fb.apps = map[string]bool{"a": false, "b": false}
 	e.Backend = &sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}, failOn: "b"}
-	err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice")
+	_, err := e.RotateNow(context.Background(), scope, "DB_PASS", "", "alice")
 	if err == nil || !strings.Contains(err.Error(), "b failed, apps updated so far: [a]") {
 		t.Fatalf("error = %v", err)
 	}
@@ -515,5 +515,153 @@ func TestSharedRotationFailureNamesUpdatedApps(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("no failed-consumer audit: %v", au.actions)
+	}
+}
+
+type lockedBackend struct {
+	*sharedBackend
+	held map[string]error // app -> lookup error, nil means protected
+}
+
+func (b *lockedBackend) HoldIfLocked(_ context.Context, app, _ string) (bool, error) {
+	err, ok := b.held[app]
+	return ok && err == nil, err
+}
+
+func TestSweepLeavesProtectedAppDue(t *testing.T) {
+	for name, lookup := range map[string]error{"protected": nil, "unreadable": errors.New("disk gone")} {
+		for _, state := range []string{store.SecretRotationIdle, store.SecretRotationRestartFailed} {
+			t.Run(name+" "+state, func(t *testing.T) {
+				p := basePolicy()
+				p.State, p.PreviousExpiresAt = state, t0.Add(-time.Minute)
+				e, st, fb, au := newRig(p)
+				fb.values["web/JWT_SECRET_PREVIOUS"] = "older"
+				lb := &lockedBackend{&sharedBackend{fakeBackend: fb}, map[string]error{"web": lookup}}
+				e.Backend = lb
+				if n := e.Sweep(context.Background()); n != 0 || len(lb.restarted) != 0 || len(au.actions) != 0 {
+					t.Fatalf("rotated=%d restarted=%v audit=%v, want nothing", n, lb.restarted, au.actions)
+				}
+				if fb.values["web/JWT_SECRET"] != "old-value" || fb.values["web/JWT_SECRET_PREVIOUS"] != "older" || st.policies["web/JWT_SECRET"] != p {
+					t.Fatalf("protected app changed: %+v", st.policies)
+				}
+				delete(lb.held, "web")
+				e.Sweep(context.Background())
+				if len(lb.restarted) != 1 {
+					t.Fatalf("restarts after the unprotect = %v, want 1", lb.restarted)
+				}
+			})
+		}
+	}
+}
+
+func TestSharedRotationWaitsForProtectedConsumer(t *testing.T) {
+	scope := SharedPrefix + "project:p1"
+	p := store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, AutoRotate: true, State: store.SecretRotationIdle}
+	e, st, fb, _ := newRig(p)
+	fb.apps = map[string]bool{"a": false, "b": false}
+	lb := &lockedBackend{&sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}}, map[string]error{"a": nil}}
+	e.Backend = lb
+	if n := e.Sweep(context.Background()); n != 0 || fb.values[scope+"/DB_PASS"] != "old-value" {
+		t.Fatalf("sweep rotated %d shared values of a protected app", n)
+	}
+	// A person may rotate the shared value; the protected app is restarted only once it is open.
+	if err := e.Rotate(context.Background(), scope, "DB_PASS", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(lb.restarted, ","); got != "b" || st.policies[scope+"/DB_PASS"].State != store.SecretRotationPending {
+		t.Fatalf("restarted %q, state %s", got, st.policies[scope+"/DB_PASS"].State)
+	}
+	delete(lb.held, "a")
+	e.Sweep(context.Background())
+	if !strings.Contains(strings.Join(lb.restarted, ","), "a") || st.policies[scope+"/DB_PASS"].State != store.SecretRotationIdle {
+		t.Fatalf("after the unprotect: restarted %v, state %s", lb.restarted, st.policies[scope+"/DB_PASS"].State)
+	}
+}
+
+// clockBackend records restart times, so a later rotation finds every earlier restart too old.
+type clockBackend struct {
+	*lockedBackend
+	now time.Time
+	at  map[string]time.Time
+}
+
+func (b *clockBackend) Restart(ctx context.Context, app string) error {
+	b.now = b.now.Add(time.Second)
+	if err := b.lockedBackend.Restart(ctx, app); err != nil {
+		return err
+	}
+	b.at[app] = b.now
+	return nil
+}
+
+func (b *clockBackend) RestartedSince(_ context.Context, app string, since time.Time) (bool, error) {
+	at, ok := b.at[app]
+	return ok && !at.Before(since), nil
+}
+
+func newClockRig(scope string) (*Engine, *fakeStore, *clockBackend) {
+	e, st, fb, _ := newRig(store.SecretRotationPolicy{ServiceName: scope, EnvKey: "DB_PASS", IntervalDays: 30, GraceHours: 24, State: store.SecretRotationIdle})
+	fb.apps = map[string]bool{"a": false, "b": false}
+	cb := &clockBackend{
+		lockedBackend: &lockedBackend{&sharedBackend{fakeBackend: fb, consumers: []string{"a", "b"}}, map[string]error{}},
+		now:           t0, at: map[string]time.Time{},
+	}
+	e.Backend = cb
+	e.Now = func() time.Time { cb.now = cb.now.Add(time.Second); return cb.now }
+	return e, st, cb
+}
+
+func TestSharedRotateTwiceWithProtectedApp(t *testing.T) {
+	scope, ctx := SharedPrefix+"project:p1", context.Background()
+	e, st, cb := newClockRig(scope)
+	cb.held["a"] = nil
+	for i, v := range []string{"second-value", "third-value"} {
+		out, err := e.RotateNow(ctx, scope, "DB_PASS", v, "alice")
+		if err != nil || out.RestartsOnly || strings.Join(out.Held, ",") != "a" {
+			t.Fatalf("rotate %d = %+v, %v", i, out, err)
+		}
+		if cb.values[scope+"/DB_PASS"] != v || strings.Join(cb.restarted, ",") != strings.Repeat("b,", i)+"b" {
+			t.Fatalf("rotate %d stored %q, restarted %v", i, cb.values[scope+"/DB_PASS"], cb.restarted)
+		}
+	}
+	if got := cb.values[scope+"/DB_PASS_PREVIOUS"]; got != "second-value" {
+		t.Fatalf("previous copy = %q", got)
+	}
+
+	// A refused rotation keeps the wait, or the protected app would never restart.
+	cb.locked[scope+"/DB_PASS"] = true
+	var conflict *ConflictError
+	if _, err := e.RotateNow(ctx, scope, "DB_PASS", "fourth-value", "alice"); !errors.As(err, &conflict) || conflict.Reason != ReasonLocked {
+		t.Fatalf("rotate of a locked secret = %v", err)
+	}
+	cb.locked[scope+"/DB_PASS"] = false
+	delete(cb.held, "a")
+	e.Sweep(ctx)
+	if got := strings.Join(cb.restarted, ","); got != "b,b,a" || st.policies[scope+"/DB_PASS"].State != store.SecretRotationIdle {
+		t.Fatalf("after the unprotect: restarted %q, state %s", got, st.policies[scope+"/DB_PASS"].State)
+	}
+}
+
+func TestSharedRotateNeverDropsASuppliedValue(t *testing.T) {
+	scope, ctx := SharedPrefix+"project:p1", context.Background()
+	e, _, cb := newClockRig(scope)
+	cb.held["a"], cb.failOn = nil, "b"
+	if _, err := e.RotateNow(ctx, scope, "DB_PASS", "second-value", "alice"); err == nil {
+		t.Fatal("expected a restart failure")
+	}
+	var conflict *ConflictError
+	if _, err := e.RotateNow(ctx, scope, "DB_PASS", "third-value", "alice"); !errors.As(err, &conflict) || strings.Join(conflict.Apps, ",") != "b" {
+		t.Fatalf("supplied value with an unfinished restart = %v", err)
+	}
+	if got := cb.values[scope+"/DB_PASS"]; got != "second-value" {
+		t.Fatalf("stored value = %q", got)
+	}
+	cb.failOn = ""
+	// Repeating the first call is a retry: its value is the stored one.
+	if out, err := e.RotateNow(ctx, scope, "DB_PASS", "second-value", "alice"); err != nil || !out.RestartsOnly || strings.Join(out.Held, ",") != "a" {
+		t.Fatalf("repeat call = %+v, %v", out, err)
+	}
+	if out, err := e.RotateNow(ctx, scope, "DB_PASS", "third-value", "alice"); err != nil || out.RestartsOnly || cb.values[scope+"/DB_PASS"] != "third-value" {
+		t.Fatalf("rotate after the retry = %+v, %v", out, err)
 	}
 }

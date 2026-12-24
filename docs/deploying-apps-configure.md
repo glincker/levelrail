@@ -41,6 +41,14 @@ Levelrail records what each container was created with (short hashes of env and 
 
 From the CLI, `apps status NAME` prints a "pending changes" line, and `apps env import` and `apps secrets set` print "N changes pending". Apply them with `levelrail-cli apps apply NAME`, or pass `--apply` to the command that made the change. The MCP tool is `get_app_pending_changes`.
 
+To apply every app that waits, run `levelrail-cli apps apply --all`. It lists each app with the names that wait (never values) and since when, asks for confirmation, then restarts them one at a time and waits for each to be healthy.
+
+- `--dry-run` only lists. `--yes` skips the question and is required without a terminal. `--timeout` bounds each app (default `APP_RESTART_WAIT_TIMEOUT`, then 10m).
+- It stops at the first app that fails, or whose health cannot be confirmed (an app from before change tracking). Run it again to continue.
+- Apps in a protected environment are refused and listed. Apps with a rollout in progress are left alone.
+- It exits non-zero when an app failed, was denied or could not be checked. `APP_APPLY_ALL_CONCURRENCY` (default 4) limits how many apps are read at once.
+- Changes to shared variables are not seen as pending. Use `levelrail-cli shared-env set ... --apply` for those.
+
 ### App timeline
 
 `GET /api/v1/apps/{name}/timeline?limit=50&before=<cursor>` merges recorded events (`restart`, `env_change`, `secret_change`, `config_change`, `scale`, `suspend`, `resume`, `freeze_override`) with deploy attempts (`deploy`, `rollback`, and `in_progress` for a running one), commit statuses Levelrail posted to the git forge (`commit_status`, from pipeline runs and MR or PR previews, with an optional `url` to the run or preview) and connection bindings (`connection_bound`), newest first. Status rows are kept for `retention.forge_status_days` (default 30, seeded from `APP_RETENTION_FORGE_STATUS_DAYS`). Each item has `id`, `at`, `kind`, `status`, `actor` (a user, `token:<name>`, or `system`), `title`, an optional `detail`, and for deploys `ref: { type: "deploy_attempt", id }`. Events carry env and secret key names and non-secret scalar from and to values only. Pass the previous page's `next_cursor` as `before`. CLI: `levelrail-cli apps timeline NAME`. MCP: `get_app_timeline`.
@@ -134,7 +142,7 @@ Four optional dimensions, each independent. A dimension you leave off runs unbou
 | `swap_memory_bytes` | Memory plus swap combined (Docker's `MemorySwap`) | Bytes, at least the memory limit when both are set |
 | `cpuset_cpus` | Pin to specific cores | `"0-3"` or `"0,2"` |
 
-Set them on the **Resources** tab, in `app.yaml`, or with `PUT /api/v1/apps/{name}`. New limits are applied live: right after the save, they are pushed to every running replica through the Docker Engine API's `ContainerUpdate`, with no recreate. The response's `resources_applied_live` says whether the push reached at least one replica. With no container running, the values are saved and take effect on the next create, and the dashboard shows a "restart required" toast.
+Set them on the **Resources** tab, in `app.yaml`, or with `PUT /api/v1/apps/{name}`. Saving on the tab keeps the fields it does not show, such as GPU and shared memory. New limits are applied live: right after the save, they are pushed to every running replica through the Docker Engine API's `ContainerUpdate`, with no recreate. The response's `resources_applied_live` says whether the push reached at least one replica. With no container running, the values are saved and take effect on the next create, and the dashboard shows a "restart required" toast.
 
 <img src="/assets/screenshots/app-resources-light.png" alt="Levelrail app resources tab" className="block dark:hidden" />
 <img src="/assets/screenshots/app-resources.png" alt="Levelrail app resources tab" className="hidden dark:block" />

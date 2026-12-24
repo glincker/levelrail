@@ -26,8 +26,8 @@ func TestPreviewTeardown_AppRowDeleteFailureIsReported(t *testing.T) {
 	if rec.Code != http.StatusMultiStatus {
 		t.Fatalf("close: status = %d, body = %q, want 207", rec.Code, rec.Body.String())
 	}
-	if got := previewPRs(t, rt)[1]; got != store.PreviewStatusFailed {
-		t.Errorf("preview status = %q, want failed", got)
+	if got := previewPRs(t, rt)[1]; got != store.PreviewStatusRemoving {
+		t.Errorf("preview status = %q, want removing", got)
 	}
 }
 
@@ -59,8 +59,8 @@ func TestForkPreview_HoldWarnsWhenEarlierDeploymentCannotBeRemoved(t *testing.T)
 
 	sendPullRequestWebhook(rt, secret, githubPullRequestBodyFrom("synchronize", 42, "sha2", "main", "mallory/web"))
 	row, err := db.GetPreviewEnvironmentByAppAndPR(context.Background(), "web", 42)
-	if err != nil || !strings.Contains(row.StatusReason, "use Tear down") {
-		t.Fatalf("row = %+v, err = %v, want a Tear down warning", row, err)
+	if err != nil || row.Status != store.PreviewStatusRemoving || !strings.Contains(row.StatusReason, "web-pr-42") {
+		t.Fatalf("row = %+v, err = %v, want it kept as removing with what is left", row, err)
 	}
 }
 

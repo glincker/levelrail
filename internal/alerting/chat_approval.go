@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -25,14 +26,43 @@ type ApprovalRequestInfo struct {
 	Image         string
 	RequestedBy   string
 	EnvironmentID string
+	// AlsoRemoves says in words what an approved delete removes besides the app.
+	AlsoRemoves []string
+}
+
+// ApprovalVerb names what an approval releases.
+func ApprovalVerb(action string) string {
+	switch action {
+	case store.DeployApprovalActionPromote:
+		return "Promote"
+	case store.DeployApprovalActionDeleteApp:
+		return "Delete"
+	case store.DeployApprovalActionRestoreApp:
+		return "Restore"
+	}
+	return "Deploy"
+}
+
+// ApprovalRemovesText tells an approver everything a parked delete takes along; empty for other actions.
+func ApprovalRemovesText(action string, alsoRemoves []string) string {
+	if action != store.DeployApprovalActionDeleteApp {
+		return ""
+	}
+	if len(alsoRemoves) == 0 {
+		return "This removes only the app. Its data volumes are kept."
+	}
+	return "This also removes: " + strings.Join(alsoRemoves, ", ") + ". Its data volumes are kept."
 }
 
 // approvalIntroText is the one line both Slack and Discord payloads
 // lead with.
 func approvalIntroText(info ApprovalRequestInfo) string {
-	verb := "Deploy"
-	if info.Action == "promote" {
-		verb = "Promote"
+	verb := ApprovalVerb(info.Action)
+	switch info.Action {
+	case store.DeployApprovalActionDeleteApp:
+		return fmt.Sprintf("*%s approval requested*\n%s\n%s\nRequested by %s", verb, info.ServiceName, ApprovalRemovesText(info.Action, info.AlsoRemoves), info.RequestedBy)
+	case store.DeployApprovalActionRestoreApp:
+		return fmt.Sprintf("*%s approval requested*\n%s\nRequested by %s", verb, info.ServiceName, info.RequestedBy)
 	}
 	return fmt.Sprintf("*%s approval requested*\n%s -> `%s`\nRequested by %s", verb, info.ServiceName, info.Image, info.RequestedBy)
 }
@@ -91,7 +121,7 @@ func buildSlackApprovalPayload(info ApprovalRequestInfo) slackApprovalPayload {
 					Type: "button", Text: slackApprovalText{Type: "plain_text", Text: "Deny"},
 					Style: "danger", ActionID: SlackApprovalActionReject, Value: info.ApprovalID,
 					Confirm: &slackApprovalConf{
-						Title:   slackApprovalText{Type: "plain_text", Text: "Deny this deploy?"},
+						Title:   slackApprovalText{Type: "plain_text", Text: "Deny this request?"},
 						Text:    slackApprovalText{Type: "plain_text", Text: "This cannot be undone from here."},
 						Confirm: slackApprovalText{Type: "plain_text", Text: "Deny"},
 						Deny:    slackApprovalText{Type: "plain_text", Text: "Cancel"},
@@ -190,5 +220,5 @@ func (d *DeployDispatcher) sendApprovalPush(ctx context.Context, c NotificationC
 	aud := PushAudience{AppName: info.ServiceName, DeployOnly: true, ExcludeUserID: info.RequesterUserID, ProjectID: c.ProjectID,
 		Database: info.Action == store.DeployApprovalActionMoveDatabase}
 	return d.pushSender.Send(WithPushLink(ctx, approvalPushLink(info.ApprovalID)),
-		"Approval needed: "+info.ServiceName, "Open to approve or reject.", aud)
+		"Approval needed: "+info.ServiceName, ApprovalVerb(info.Action)+" requested. Open to approve or reject.", aud)
 }

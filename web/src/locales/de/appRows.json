@@ -15,6 +15,47 @@
     "title": "Apps mit veraltetem Basis-Image: {{count}}",
     "action": "Alle neu bauen"
   },
+  "copySettings": {
+    "open": "Einstellungen übernehmen von",
+    "title": "Deploy-Einstellungen kopieren",
+    "description": "Wählen Sie die App, deren Einstellungen Sie übernehmen möchten. Alle Unterschiede werden vor jeder Änderung angezeigt, und das Kopieren startet oder deployt keine App neu.",
+    "resultsTitle": "Deploy-Einstellungen kopieren: Ergebnisse",
+    "summary": "Kopierte Einstellungen: {{ok}}. Nicht vollständig kopierte Apps: {{apps}}.",
+    "source": "Kopieren von",
+    "pickSource": "App auswählen",
+    "sections": "Zu kopierende Einstellungen",
+    "reset": "Auch Einstellungen zurücksetzen, die in der Quell-App auf dem Standard stehen",
+    "spread": "Neustarts über so viele Minuten verteilen",
+    "together": "{{n}} Apps werden gleichzeitig neu gestartet. Geben Sie eine Anzahl Minuten ein, um sie zu verteilen.",
+    "listLabel": "Unterschiede je App",
+    "inherited": "Standard",
+    "change": "{{before}} wird zu {{after}}",
+    "unchanged": "Bereits gleich: {{n}}",
+    "sourceEmpty": "In {{app}} nicht gesetzt, daher nicht kopiert: {{names}}",
+    "nothing": "Mit dieser Auswahl gibt es nichts zu kopieren.",
+    "apply": "Einstellungen kopieren ({{n}})",
+    "retry": "Erneut versuchen",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback bei Absturzschleife",
+      "slo_rollback": "Rollback bei SLO-Verbrauch",
+      "deploy_safety": "Deploy-Sicherheit",
+      "cancel_superseded": "Überholte Deployments abbrechen",
+      "restart_schedule": "Neustart-Zeitplan"
+    },
+    "status": {
+      "same": "Gleich",
+      "would_copy": "Wird kopiert",
+      "copied": "Kopiert",
+      "changed": "Seit der Vorschau geändert",
+      "source_empty": "In der Quelle nicht gesetzt",
+      "invalid": "Passt nicht",
+      "protected": "Geschützt",
+      "denied": "Abgelehnt",
+      "not_found": "Nicht gefunden",
+      "failed": "Fehlgeschlagen"
+    }
+  },
   "bulkBar": {
     "region": "Sammelaktionen",
     "selected": "{{count}} ausgewählt",

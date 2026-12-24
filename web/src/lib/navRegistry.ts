@@ -68,6 +68,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'recover',
+    path: '/recover',
+    area: 'home',
+    titleKey: 'shell.nav.recover',
+    icon: 'Activity',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'apps',
     path: '/apps',
     area: 'apps',

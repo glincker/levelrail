@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -20,7 +21,7 @@ func searchUsage(prog string) string {
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
 Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
-external-app, volume, certificate, backup-target, tailscale, env-var.
+external-app, volume, certificate, backup-target, tailscale, env-var, static-site, scheduled-task.
 Example: %[1]s search kind:action restart api
 `, prog)
 }
@@ -45,11 +46,12 @@ func runSearchQuery(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, searchUsage(prog)) }
 	kind := fs.String("kind", "", "limit results to one kind (app, database, action, ...)")
 	limit := fs.Int("limit", 20, "maximum hits to return")
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, flagsFirst(args), apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	head, literal := splitTerminator(flagsFirst(args))
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, head, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
-	q := strings.Join(fs.Args(), " ")
+	q := strings.Join(append(fs.Args(), literal...), " ")
 	if strings.TrimSpace(q) == "" {
 		_, _ = fmt.Fprint(stderr, searchUsage(prog))
 		return exitUsage
@@ -60,7 +62,7 @@ func runSearchQuery(prog string, args []string, stdout, stderr io.Writer, lookup
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("search: %w", err))
 	}
-	if err := renderResult(stdout, of.Format, of.Query, resp, func() { printSearchHits(stdout, prog, resp) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, resp, func() { printSearchHits(stdout, prog, *kind, resp) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
@@ -96,15 +98,46 @@ func interpretationLine(in *apiclient.SearchInterpretation) string {
 	for i, p := range in.Parts {
 		parts[i] = p.Type + "=" + p.Value
 	}
-	return strings.Join(parts, ", ")
+	return sanitizeServerText(strings.Join(parts, ", "))
 }
 
-func printSearchHits(out io.Writer, prog string, resp apiclient.SearchResponse) {
+// printAlternatives turns the server's offers into commands to paste.
+func printAlternatives(out io.Writer, prog, kind string, alts []apiclient.SearchAlternative) {
+	var retry, logs []string
+	for _, a := range alts {
+		switch a.Type {
+		case "closest", "fewer_words":
+			// "--" keeps a query like "-api" or "saved" from reading as a flag or subcommand.
+			cmd := prog + " search"
+			if kind != "" {
+				cmd += " --kind " + shellQuote(kind)
+			}
+			retry = append(retry, cmd+" -- "+shellQuote(sanitizeServerText(a.Query)))
+		case "logs":
+			logs = append(logs, prog+" logs find --q "+shellQuote(sanitizeServerText(a.Query)))
+		}
+	}
+	for _, group := range []struct {
+		head string
+		cmds []string
+	}{{"did you mean:", retry}, {"looks like an error, search the logs:", logs}} {
+		if len(group.cmds) == 0 {
+			continue
+		}
+		_, _ = fmt.Fprintln(out, group.head)
+		for _, c := range group.cmds {
+			_, _ = fmt.Fprintf(out, "  %s\n", c)
+		}
+	}
+}
+
+func printSearchHits(out io.Writer, prog, kind string, resp apiclient.SearchResponse) {
 	if line := interpretationLine(resp.Interpretation); line != "" {
 		_, _ = fmt.Fprintf(out, "understood as: %s\n", line)
 	}
 	if len(resp.Hits) == 0 {
 		_, _ = fmt.Fprintln(out, "no matches")
+		printAlternatives(out, prog, kind, resp.Alternatives)
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
@@ -123,7 +156,7 @@ func printSearchHits(out io.Writer, prog string, resp apiclient.SearchResponse) 
 				detail = prog + " " + h.Action.CLI + "  (" + detail + ")"
 			}
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", h.Kind, h.Title, detail)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", sanitizeServerText(h.Kind), sanitizeServerText(h.Title), sanitizeServerText(detail))
 	}
 	_ = tw.Flush()
 	if resp.NextCursor != "" {
@@ -143,11 +176,12 @@ func runSearchSaved(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "search saved "+sub, "print the result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, searchUsage(prog)) }
-	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, flagsFirst(args[1:]), apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	head, literal := splitTerminator(flagsFirst(args[1:]))
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, head, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
-	rest := fs.Args()
+	rest := append(fs.Args(), literal...)
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	switch sub {
@@ -160,7 +194,7 @@ func runSearchSaved(prog string, args []string, stdout, stderr io.Writer, lookup
 			tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 			_, _ = fmt.Fprintln(tw, "ID\tNAME\tQUERY")
 			for _, s := range saved {
-				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", s.ID, s.Name, s.Query)
+				_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", sanitizeServerText(s.ID), sanitizeServerText(s.Name), sanitizeServerText(s.Query))
 			}
 			_ = tw.Flush()
 		})
@@ -173,7 +207,7 @@ func runSearchSaved(prog string, args []string, stdout, stderr io.Writer, lookup
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("search saved add: %w", err))
 		}
-		return renderSaved(stdout, stderr, of, s, func() { _, _ = fmt.Fprintf(stdout, "saved %q as %s\n", s.Name, s.ID) })
+		return renderSaved(stdout, stderr, of, s, func() { _, _ = fmt.Fprintf(stdout, "saved %q as %s\n", s.Name, sanitizeServerText(s.ID)) })
 	}
 	if len(rest) != 1 {
 		_, _ = fmt.Fprint(stderr, searchUsage(prog))
@@ -196,10 +230,14 @@ func renderSaved(stdout, stderr io.Writer, of outputFlags, data any, table func(
 var searchValueFlags = map[string]bool{"kind": true, "limit": true, "token": true, "api-url": true, "profile": true, "output": true, "query": true}
 
 // flagsFirst moves flags ahead of the positional query so `search restart api --json` works.
+// Everything after "--" stays positional.
 func flagsFirst(args []string) []string {
 	var flags, rest []string
 	for i := 0; i < len(args); i++ {
 		a := args[i]
+		if a == "--" {
+			return append(append(append(flags, a), rest...), args[i+1:]...)
+		}
 		name := strings.TrimLeft(a, "-")
 		if !strings.HasPrefix(a, "-") || a == "-" || name == "" {
 			rest = append(rest, a)
@@ -212,4 +250,12 @@ func flagsFirst(args []string) []string {
 		}
 	}
 	return append(flags, rest...)
+}
+
+// splitTerminator keeps what follows "--" away from the shared flag parsing, which would read it as flags.
+func splitTerminator(args []string) (head, literal []string) {
+	if i := slices.Index(args, "--"); i >= 0 {
+		return args[:i], args[i+1:]
+	}
+	return args, nil
 }

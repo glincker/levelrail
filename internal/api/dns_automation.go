@@ -34,6 +34,7 @@ const (
 	dnsResultPreview = "preview"
 	// dnsResultLeftInPlace means Levelrail did not remove a record because it is gone, changed or not its own.
 	dnsResultLeftInPlace = "left_in_place"
+	dnsResultDeleted     = "deleted"
 )
 
 const (
@@ -498,7 +499,7 @@ func (rt *Router) removeManagedDNSChecked(ctx context.Context, r *http.Request, 
 			continue
 		}
 		rt.recordDNSAudit(ctx, r, store.AuditActionDNSRecordDeleted, app, domain, rr)
-		res.DNS, res.Message = "deleted", "removed the record Levelrail created"
+		res.DNS, res.Message = dnsResultDeleted, "removed the record Levelrail created"
 		out = append(out, res)
 	}
 	return out, nil

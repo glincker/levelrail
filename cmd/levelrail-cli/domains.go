@@ -133,6 +133,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsRedirects(prog, args[1:], stdout, stderr, lookupEnv)
 	case "park":
 		return runDomainsPark(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rename":
+		return runDomainsRename(prog, args[1:], stdout, stderr, lookupEnv)
 	case "move":
 		return runDomainsMove(prog, args[1:], stdout, stderr, lookupEnv)
 	case "batch":
@@ -198,7 +200,7 @@ func domainsUsage(prog string) string {
   %[1]s domains dns <verb> [flags]              list/add/remove the real DNS records in a domain's zone
   %[1]s domains dns-provider <domain> [flags]  where the domain's DNS lives and whether it is connected
   %[1]s domains dns-status <domain> [--app NAME]  each required record: live, waiting, different, conflict or unknown
-  %[1]s domains fix-dns <app> <domain> [flags]  create the record or publish through the tunnel
+  %[1]s domains fix-dns <app> <domain>|--all [flags]  create the record or publish through the tunnel
   %[1]s domains go-live <app> <domain> [flags]  create the DNS record and watch the domain go live
   %[1]s domains go-live runs|undo [flags]       automation history and one-step undo
   %[1]s domains changes <domain> [--json]       recent changes and whether each can be rolled back
@@ -210,6 +212,7 @@ func domainsUsage(prog string) string {
   %[1]s domains lan <verb> [flags]              trusted HTTPS names on your local network: status, set, clear
   %[1]s domains lan-dns <verb> [flags]          app names in Pi-hole, AdGuard Home or Technitium: status, connect, sync, disconnect
   %[1]s domains park <app> <domain> [flags]     take a domain off an app but keep it registered
+  %[1]s domains rename <app> <old> <new> [--dry-run]   change an app's domain name, variables and redirect in one step
   %[1]s domains move <domain> --from A --to B   hand a domain to another app (collision check, --confirm)
   %[1]s domains parked <verb> [flags]           list, attach or delete parked domains
   %[1]s domains export [--out FILE]             export every domain and parked domain as CSV

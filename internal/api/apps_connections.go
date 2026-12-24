@@ -88,6 +88,9 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 	}
 
 	defer lockAppName(name)()
+	if rt.refuseIfProtected(w, r, name) {
+		return
+	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), name)
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")

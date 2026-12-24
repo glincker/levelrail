@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -195,7 +197,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		}
 	}
 
-	rt.notifyPreviewPending(ctx, appName, gs, ev.HeadSHA)
+	rt.notifyPreviewPending(ctx, appName, gs, ev.HeadSHA, previewStatusDeployingText)
 	rt.upsertPreviewComment(ctx, gs, preview, previewCommentBuilding, "")
 
 	token, scope, err := rt.resolveGitSourceDeployCredential(ctx, appName)
@@ -256,8 +258,16 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 			usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
 		}
 	}
+	// A build can fail because its preview was closed or replaced: that is not this commit's failure.
+	if deployErr != nil && !errors.Is(deployErr, errPreviewSuperseded) {
+		if serr := rt.previewStillCurrent(ctx, current); errors.Is(serr, errPreviewSuperseded) {
+			rt.logger.Warn("api: pull request webhook: superseded deploy failed", slog.String("error", deployErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
+			deployErr = serr
+		}
+	}
 	if errors.Is(deployErr, errPreviewSuperseded) {
 		// The row belongs to whoever changed it, so no failure is written over it.
+		rt.reportSupersededPreview(ctx, gs, current)
 		return http.StatusOK, "ignored: " + deployErr.Error() + "\n"
 	}
 	if deployErr != nil {
@@ -292,6 +302,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		rt.teardownPreviewStatic(ctx, previewName)
 		rt.teardownPreviewEphemeralDatabases(ctx, preview.ID)
 		rt.teardownPreviewDatabaseIsolations(ctx, preview.ID)
+		rt.reportSupersededPreview(ctx, gs, current)
 		return http.StatusOK, "ignored: a newer fork push revoked this approval\n"
 	}
 
@@ -351,18 +362,20 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	}
 
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
-	running := rt.previewContainerRunning(ctx, previewName)
-	if !running {
-		preview.StatusReason = previewNotRunningReason(preview.StatusReason)
-	}
 	statusCode := http.StatusOK
 	if domainConflict {
 		preview.StatusReason = fmt.Sprintf("domain %q was already in use, preview deployed without a domain", wantDomain)
 		statusCode = http.StatusMultiStatus
 	}
+	// Applied last: the sweep finds a held back status by this prefix.
+	running := rt.previewContainerRunning(ctx, previewName)
+	if !running {
+		preview.StatusReason = previewNotRunningReason(preview.StatusReason)
+	}
 	preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
 	if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *preview); err != nil {
 		rt.logger.Error("api: pull request webhook: finalize preview failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
+		rt.notifyPreviewFailure(ctx, appName, gs, ev.HeadSHA, previewStatusNotSavedText)
 		return http.StatusInternalServerError, "internal error\n"
 	}
 
@@ -370,6 +383,9 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		rt.notifyPreviewSuccess(ctx, appName, gs, ev.HeadSHA, usedDomain)
 	}
 	rt.upsertPreviewCommentTimed(ctx, gs, preview, previewCommentReady, preview.StatusReason, time.Since(started))
+	if !running {
+		go rt.settlePreviewSoon(context.WithoutCancel(ctx), appName, ev.Number) //nolint:gosec // bounded, outlives the request on purpose
+	}
 
 	rt.logger.Info("api: pull request webhook: preview deployed", slog.String("app_name", appName), slog.Int("pr_number", ev.Number), slog.String("preview_app", previewName))
 	return statusCode, fmt.Sprintf("preview deployed: %s\n", previewName)
@@ -420,8 +436,9 @@ func (rt *Router) finishPreviewFailed(ctx context.Context, gs store.GitSource, p
 	if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *preview); err != nil {
 		rt.logger.Error("api: pull request webhook: mark preview failed failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
 	}
-	rt.notifyPreviewFailure(ctx, preview.AppName, gs, preview.HeadSHA, reason)
-	rt.upsertPreviewComment(ctx, gs, preview, previewCommentFailed, reason)
+	public := publicPreviewFailure(reason)
+	rt.notifyPreviewFailure(ctx, preview.AppName, gs, preview.HeadSHA, public)
+	rt.upsertPreviewComment(ctx, gs, preview, previewCommentFailed, public)
 }
 
 // previewEnvVars is what a preview deploy injects into every container it
@@ -570,6 +587,11 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		return "", false, fmt.Errorf("load earlier copy %q: %w", previewName, err)
 	}
 
+	defer func() {
+		if err != nil {
+			rt.adoptFailedPreview(ctx, appName, previewName, previewName)
+		}
+	}()
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
 	usedDomain = wantDomain
 	var domainTaken *store.ErrDomainTaken
@@ -592,6 +614,33 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 		return "", false, fmt.Errorf("link preview to app: %w", linkErr)
 	}
 	return usedDomain, domainConflict, nil
+}
+
+// adoptFailedPreview links and tags the services a failed deploy still saved, so the teardown finds
+// them. A service that was never saved is skipped.
+func (rt *Router) adoptFailedPreview(ctx context.Context, appName, previewName string, services ...string) {
+	ctx = context.WithoutCancel(ctx)
+	_, environmentID, envErr := rt.ensurePreviewEnvironmentTier(ctx, appName)
+	if envErr != nil {
+		rt.logger.Error("api: failed preview deploy: ensure environment tier failed", slog.String("error", envErr.Error()), slog.String("app_name", appName))
+	}
+	for _, name := range services {
+		if _, err := rt.apps.GetDesiredService(ctx, name); errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		} else if err != nil {
+			rt.logger.Error("api: failed preview deploy: load service failed", slog.String("error", err.Error()), slog.String("service", name))
+			continue
+		}
+		if _, err := rt.ensureAppLinked(ctx, previewName, name); err != nil {
+			rt.logger.Error("api: failed preview deploy: link service failed", slog.String("error", err.Error()), slog.String("service", name))
+		}
+		if envErr != nil {
+			continue
+		}
+		if err := rt.environments.SetServiceEnvironment(ctx, name, environmentID); err != nil {
+			rt.logger.Error("api: failed preview deploy: tag service failed", slog.String("error", err.Error()), slog.String("service", name))
+		}
+	}
 }
 
 // deployPreviewMulti fans out gs.Services (an app.yaml-style map) under
@@ -705,6 +754,11 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 			return nil
 		},
 	}, nil)
+	defer func() {
+		if err != nil {
+			rt.adoptFailedPreview(ctx, appName, previewName, slices.Sorted(maps.Keys(admittedNames))...)
+		}
+	}()
 	if err != nil {
 		return "", false, err
 	}

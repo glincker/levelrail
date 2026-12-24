@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -10,7 +11,6 @@ import {
 import { DeploymentsSectionTabs } from '../components/shell/SectionTabGroups'
 import { DeploymentsPage } from '../components/deployments/DeploymentsPage'
 import { DeploymentsViewSwitch } from '../components/deployments/DeploymentsViewSwitch'
-import { PreviewsOverview } from '../components/deployments/PreviewsOverview'
 import { PageTemplate } from '../components/shell/PageTemplate'
 import { DeliveryMetricsCard } from '../components/deployments/DeliveryMetricsCard'
 import {
@@ -24,6 +24,12 @@ import {
   type UrlSearch,
   windowOf,
 } from '../lib/deploymentFilters'
+
+const PreviewsOverview = lazy(() =>
+  import('../components/deployments/PreviewsOverview').then((m) => ({
+    default: m.PreviewsOverview,
+  })),
+)
 
 // Cross-app deploy list. Filters and the open drawer live in the URL so a view can be shared.
 export const Route = createFileRoute('/deployments')({
@@ -70,7 +76,9 @@ function DeploymentsRoute() {
       <PageTemplate title={t('page.title')} width="wide">
         <DeploymentsSectionTabs />
         <DeploymentsViewSwitch previews />
-        <PreviewsOverview />
+        <Suspense fallback={null}>
+          <PreviewsOverview />
+        </Suspense>
       </PageTemplate>
     )
   }

@@ -419,11 +419,41 @@ func (rt *Router) registerWebhookNow(ctx context.Context, name string, gs store.
 			rt.autoRegisterWebhooks(ctx)
 		}
 	}()
-	regErr := rt.registerGitSourceWebhook(ctx, name, gs)
+	found, regErr := rt.adoptExistingWebhook(ctx, name, gs)
+	if found {
+		return
+	}
+	if regErr == nil {
+		regErr = rt.registerGitSourceWebhook(ctx, name, gs)
+	}
 	rt.recordWebhookRegistration(ctx, name, regErr)
 	if regErr != nil {
 		rt.logger.Warn("api: re-register git source webhook failed", slog.String("name", name), slog.String("error", regErr.Error()))
 	}
+}
+
+// adoptExistingWebhook records a hook the provider already has, so a repair never adds a second one.
+// Only providers whose create path neither checks nor updates an existing hook; the rest look for themselves.
+func (rt *Router) adoptExistingWebhook(ctx context.Context, name string, gs store.GitSource) (bool, error) {
+	st := rt.gitSourceWebhookStatus(ctx, name)
+	provider, ok := rt.webhookProvider(ctx, gs)
+	if st.Warning != "" || !ok {
+		return false, nil
+	}
+	switch provider {
+	case gitProviderGitHub, gitProviderGitLab, gitProviderBitbucket, gitProviderBitbucketServer, gitProviderAzureDevOps:
+	default:
+		return false, nil
+	}
+	base := webhookURLBase(name, st.URL)
+	exists, err := rt.webhookAlreadyExists(ctx, provider, gs, base+gitSourceWebhookPath(name))
+	if err != nil || !exists {
+		return false, err
+	}
+	rt.adoptWebhook(ctx, name, gs, base)
+	// Its secret and events were not read, so it is never recorded as registered.
+	rt.setWebhookState(ctx, name, store.GitWebhookFound, "")
+	return true, nil
 }
 
 // handleRegisterGitSourceWebhook handles POST /api/v1/apps/{name}/git-source/webhook/register:

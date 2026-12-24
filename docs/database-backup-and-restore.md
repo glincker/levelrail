@@ -244,6 +244,23 @@ point-in-time restore "pitr_k2n8fq31z" of database "main" to "2026-09-21T09:00:0
 
 On the dashboard, the Overview page has a **Point-in-time restore** card, separate from the Backups card: an Enable/Disable toggle, the current recoverable window, base backup history with a manual trigger, and a **Restore to timestamp** dialog whose datetime picker is bounded to the recoverable window.
 
+### Restore without looking up a backup id
+
+Leave out `--base-backup` and give a time or a look-back:
+
+```bash
+levelrail-cli pitr restore orders --target-time 20m --restore-as orders-1405
+levelrail-cli pitr restore orders --target-time 2026-09-21T14:05:00+02:00 --dry-run
+```
+
+The CLI reads the recoverable window and picks the newest succeeded base backup that finished before the target (for MongoDB, a backup inside the captured oplog range, as the dashboard does). It shows the backup, the target in UTC and local time, and what happens to the present data, then asks. With `--restore-as`, `--yes` skips the question. An in-place restore still needs the database name, typed or passed as `--confirm`.
+
+- A time needs a zone (`Z` or an offset). A time in the future or outside the window is refused with the possible window.
+- If the window cannot be read, or two backups could be the right start, nothing is started and the reason or the candidates are printed. Run again with `--base-backup ID`.
+- For Postgres, a base backup taken before a later restore may be on an abandoned timeline, and the history does not say whether that restore was in place. An in-place start then stops; take a new base backup or name one with `--base-backup`.
+- The Postgres, MySQL and MariaDB window does not report gaps in the archived log. The MongoDB captured range does.
+- If the start gets no answer or a server error, the outcome is unclear. Check `pitr restores <database>` before you try again.
+
 ### Postgres into a new database
 
 Add `--restore-as` to recover to any second inside the window without touching the source:

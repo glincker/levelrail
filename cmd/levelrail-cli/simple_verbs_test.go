@@ -45,7 +45,7 @@ func cliArgs(srv *httptest.Server, args ...string) []string {
 func TestAppsScaleSetsResourceLimits(t *testing.T) {
 	bodies := map[string][]byte{}
 	srv := routeServer(t, map[string]any{
-		"GET /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80, Replicas: 1, Resources: &serviceResources{SwapMemoryBytes: 7}},
+		"GET /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80, Replicas: 1, Resources: &serviceResources{SwapMemoryBytes: 2 << 30}},
 		"PUT /api/v1/apps/web": appResource{Name: "web", Image: "x:1", Port: 80},
 	}, bodies)
 	runCLIExpectOK(t, cliArgs(srv, "apps", "scale", "web", "--memory", "1Gi", "--cpu", "0.5"))
@@ -53,10 +53,12 @@ func TestAppsScaleSetsResourceLimits(t *testing.T) {
 	if err := json.Unmarshal(bodies["PUT /api/v1/apps/web"], &sent); err != nil {
 		t.Fatal(err)
 	}
-	if sent.Resources == nil || sent.Resources.MemoryBytes != 1<<30 || sent.Resources.NanoCPUs != 5e8 || sent.Resources.SwapMemoryBytes != 7 {
+	if sent.Resources == nil || sent.Resources.MemoryBytes != 1<<30 || sent.Resources.NanoCPUs != 5e8 || sent.Resources.SwapMemoryBytes != 2<<30 {
 		t.Errorf("resources = %+v, want memory and cpu set and swap kept", sent.Resources)
 	}
 	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web", "--memory", "lots"))
+	// Above the stored memory plus swap total, which the container runtime would reject.
+	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web", "--memory", "3Gi"))
 	runCLIExpectValidationError(t, cliArgs(srv, "apps", "scale", "web"))
 }
 

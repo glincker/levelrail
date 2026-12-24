@@ -17,6 +17,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/analysis/reports/{id}",
 	"GET /api/v1/apps-deploy-attempts",
 	"GET /api/v1/costs/export",
+	// Per app memory use, refused like the app metrics list.
+	"GET /api/v1/fleet-audit/memory-plan",
 	"GET /api/v1/apps-metrics",
 	"GET /api/v1/assets/buckets/{id}/assets",
 	"GET /api/v1/assets/buckets/{id}/urls",
@@ -40,6 +42,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/deployments/{id}/timeline/compare",
 	"GET /api/v1/deployments/{id}/timeline/stream",
 	"GET /api/v1/deploys/failed",
+	"GET /api/v1/recovery",
 	"GET /api/v1/deploys/{id}/why",
 	"GET /api/v1/deploys/{id}/ai-summary",
 	"GET /api/v1/environments/{id}/clone/preview",

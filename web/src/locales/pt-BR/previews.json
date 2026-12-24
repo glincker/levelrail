@@ -15,7 +15,8 @@
     "gateOff": "Público",
     "gateNeedsPassword": "O portão precisa de uma senha",
     "gateTipLabel": "Sobre o portão do preview",
-    "gateTip": "Se este preview fica atrás de basic auth. Altere a configuração do app inteiro em Ciclo de vida, recursos e exposição."
+    "gateTip": "Se este preview fica atrás de basic auth. Altere a configuração do app inteiro em Ciclo de vida, recursos e exposição.",
+    "openMail": "Abrir e-mails"
   },
   "approve": {
     "button": "Aprovar preview",
@@ -211,7 +212,11 @@
     "databases": "Bancos de dados de prévia apagados com os dados: {{names}}",
     "noDatabases": "Não há bancos de dados de prévia ligados a ela.",
     "success": "Prévia do PR #{{number}} desmontada.",
-    "error": "Não foi possível desmontar a prévia."
+    "error": "Não foi possível desmontar a prévia.",
+    "partial": "A prévia do PR #{{number}} ainda não foi totalmente removida.",
+    "leftNext": "O Levelrail tenta de novo na próxima limpeza de prévias. Corrija a causa ou tente novamente agora.",
+    "retry": "Tentar novamente",
+    "retryLabel": "Tentar novamente remover a prévia do PR #{{number}}"
   },
   "sweep": {
     "button": "Limpar prévias obsoletas",
@@ -237,12 +242,90 @@
       "active": "Ativa",
       "failed": "Falhou",
       "awaiting_approval": "Aguardando aprovação",
-      "limit_reached": "Não implantada (limite)"
+      "limit_reached": "Não implantada (limite)",
+      "running": "Em execução",
+      "not_running": "Não está em execução",
+      "asleep": "Em repouso",
+      "stopped": "Parada",
+      "expiring": "Prestes a expirar",
+      "removing": "Removendo",
+      "removal_failed": "Falha ao remover"
     },
     "switch": {
       "label": "Visão das implantações",
       "deploys": "Deploys",
       "previews": "Prévias"
+    },
+    "bulk": {
+      "label": "Ações para as prévias marcadas",
+      "select": "Selecionar {{app}} PR #{{number}}",
+      "selectOldest": "Selecionar a próxima mais antiga",
+      "selected": "{{selected}} de {{total}} selecionadas",
+      "clear": "Limpar seleção",
+      "extend": "Estender por um dia",
+      "stop": "Parar",
+      "remove": "Remover",
+      "removeBody": "Cada prévia, sua URL, seus bancos de dados e seus volumes no servidor do plano de controle são excluídos definitivamente. Se o pull request ainda estiver aberto, o próximo push pode trazer a prévia de volta.",
+      "noDatabases": "Nenhuma delas tem banco de dados próprio.",
+      "databasesUnknown": "Não foi possível ler os bancos de dados. Os bancos de dados de prévia que existirem também serão excluídos.",
+      "isolated": "Os usuários isolados delas em bancos compartilhados são removidos. Os bancos compartilhados permanecem.",
+      "progress": "{{sent}} de {{total}} processadas",
+      "keepOpen": "Mantenha esta página aberta. Se você sair, as prévias não enviadas ficam como estão.",
+      "stillCounts": "Prévias paradas continuam contando para o limite.",
+      "expiresNow": "Expira em {{when}}",
+      "close": "Fechar",
+      "leaveTitle": "Parar a execução?",
+      "leaveBody": "As prévias não enviadas ficam como estão. Uma requisição já enviada é concluída.",
+      "leave": "Parar e sair",
+      "stay": "Continuar",
+      "stoppedBadge": "Parada",
+      "title": {
+        "extend": "Estendendo prévias",
+        "stop": "Parando prévias",
+        "remove": "Removendo prévias"
+      },
+      "state": {
+        "done": "Concluído",
+        "gone": "Já não existia",
+        "partial": "Não foi removida por completo, continua na lista",
+        "refused": "Recusada",
+        "unclear": "Incerto, confira antes de tentar de novo",
+        "notSent": "Não enviada"
+      },
+      "stopped": {
+        "auth": "Sua sessão terminou e a execução parou. Entre novamente.",
+        "forbidden": "Você não tem permissão e a execução parou.",
+        "limited": "O servidor limita as requisições e a execução parou. Tente de novo em instantes."
+      },
+      "cannotStop_one": "{{count}} não pode ser parada",
+      "cannotStop_many": "{{count}} não podem ser paradas",
+      "cannotStop_other": "{{count}} não podem ser paradas",
+      "removeTitle_one": "Remover {{count}} prévia?",
+      "removeTitle_many": "Remover {{count}} prévias?",
+      "removeTitle_other": "Remover {{count}} prévias?",
+      "removeConfirm_one": "Remover {{count}} prévia",
+      "removeConfirm_many": "Remover {{count}} prévias",
+      "removeConfirm_other": "Remover {{count}} prévias",
+      "databases_one": "{{count}} prévia tem bancos de dados, excluídos com os dados: {{names}}",
+      "databases_many": "{{count}} prévias têm bancos de dados, excluídos com os dados: {{names}}",
+      "databases_other": "{{count}} prévias têm bancos de dados, excluídos com os dados: {{names}}",
+      "gone_one": "{{count}} prévia já não existia",
+      "gone_many": "{{count}} prévias já não existiam",
+      "gone_other": "{{count}} prévias já não existiam",
+      "left_one": "{{count}} prévia precisa de verificação",
+      "left_many": "{{count}} prévias precisam de verificação",
+      "left_other": "{{count}} prévias precisam de verificação",
+      "done": {
+        "extend_one": "{{count}} prévia estendida",
+        "extend_many": "{{count}} prévias estendidas",
+        "extend_other": "{{count}} prévias estendidas",
+        "stop_one": "{{count}} prévia parada",
+        "stop_many": "{{count}} prévias paradas",
+        "stop_other": "{{count}} prévias paradas",
+        "remove_one": "{{count}} prévia removida",
+        "remove_many": "{{count}} prévias removidas",
+        "remove_other": "{{count}} prévias removidas"
+      }
     }
   },
   "share": {
@@ -277,5 +360,11 @@
       "database": "Banco de dados",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "Capturar e-mails das prévias",
+    "hint": "Cada prévia recebe sua própria caixa de entrada e as configurações de SMTP apontam para ela, a partir do próximo deploy de prévia. E-mails que um app envia pela API HTTP de um provedor de e-mail não são capturados.",
+    "on": "Os e-mails das prévias serão capturados.",
+    "off": "Captura de e-mails das prévias desativada."
   }
 }

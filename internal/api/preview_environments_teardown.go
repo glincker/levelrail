@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -82,7 +83,7 @@ func (rt *Router) teardownIdlePreviewRecord(ctx context.Context, preview store.P
 		rt.logger.Error("api: preview teardown: reload failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
 		return http.StatusInternalServerError, "internal error\n"
 	}
-	if err != nil || cur.ID != preview.ID || cur.HeadSHA != preview.HeadSHA || cur.UpdatedAt != preview.UpdatedAt {
+	if err != nil || cur.ID != preview.ID || cur.HeadSHA != preview.HeadSHA || cur.UpdatedAt != preview.UpdatedAt || cur.Status != preview.Status {
 		return http.StatusConflict, "preview changed meanwhile\n"
 	}
 	return rt.teardownPreviewRecordLocked(ctx, *cur, reason)
@@ -108,22 +109,20 @@ func (rt *Router) previewStillCurrent(ctx context.Context, p store.PreviewEnviro
 
 // teardownPreviewRecordLocked does the work. The caller holds the preview's deploy lock.
 func (rt *Router) teardownPreviewRecordLocked(ctx context.Context, preview store.PreviewEnvironment, reason string) (int, string) {
-	failed := rt.removePreviewDNS(ctx, preview)
-	failed = append(failed, rt.teardownPreviewApp(ctx, preview.PreviewAppID)...)
-	failed = append(failed, rt.teardownPreviewStatic(ctx, preview.PreviewAppID)...)
-	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, preview.ID)...)
-	failed = append(failed, rt.teardownPreviewDatabaseIsolations(ctx, preview.ID)...)
+	// The deploy lock is held, so no running deploy will post this commit's final status.
+	rt.closePreviewStatus(ctx, preview)
+	if err := rt.markPreviewRemoving(ctx, &preview); err != nil {
+		rt.logger.Error("api: preview teardown: mark removing failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
+		return http.StatusInternalServerError, "internal error\n"
+	}
+	failed := rt.removePreviewParts(ctx, preview)
 	if label := rt.clearPRPreviewEnv(ctx, preview.AppName, preview.PRNumber); label != "" {
 		failed = append(failed, label)
 	}
 	if len(failed) > 0 {
-		preview.Status = store.PreviewStatusFailed
-		preview.StatusReason = fmt.Sprintf("teardown left %d resource(s) undeleted: %s", len(failed), strings.Join(failed, ", "))
-		if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, preview); err != nil {
-			rt.logger.Error("api: preview teardown: record failure failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
-		}
+		rt.recordPreviewLeft(ctx, preview, failed)
 		rt.logger.Error("api: preview teardown partially failed", slog.String("app_name", preview.AppName), slog.Int("pr_number", preview.PRNumber), slog.Any("failed_resources", failed))
-		return http.StatusMultiStatus, fmt.Sprintf("preview teardown partially failed: %d resource(s) undeleted\n", len(failed))
+		return http.StatusMultiStatus, fmt.Sprintf("preview teardown partially failed: %d resource(s) undeleted: %s\n", len(failed), strings.Join(failed, ", "))
 	}
 
 	if err := rt.previewEnvironments.DeletePreviewEnvironment(ctx, preview.ID); err != nil {
@@ -138,17 +137,132 @@ func (rt *Router) teardownPreviewRecordLocked(ctx context.Context, preview store
 	return http.StatusOK, fmt.Sprintf("preview %q torn down\n", preview.PreviewAppID)
 }
 
+// previewTeardownLeft starts the reason of every teardown that left something behind.
+const previewTeardownLeft = "teardown left "
+
+// previewRemovalPending reports whether a teardown of p started and is not finished. Rows from
+// before the removing status were marked failed, which only their reason tells apart.
+func previewRemovalPending(p store.PreviewEnvironment) bool {
+	return p.Status == store.PreviewStatusRemoving ||
+		(p.Status == store.PreviewStatusFailed && strings.HasPrefix(p.StatusReason, previewTeardownLeft))
+}
+
+// markPreviewRemoving is saved before the first delete, so a restart half way leaves a row the
+// sweep finishes.
+func (rt *Router) markPreviewRemoving(ctx context.Context, p *store.PreviewEnvironment) error {
+	p.Status, p.StatusReason = store.PreviewStatusRemoving, ""
+	return rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *p)
+}
+
+// recordPreviewLeft keeps p marked removing with what is left, which the sweep retries.
+func (rt *Router) recordPreviewLeft(ctx context.Context, p store.PreviewEnvironment, left []string) {
+	p.StatusReason = fmt.Sprintf(previewTeardownLeft+"%d resource(s) undeleted: %s", len(left), strings.Join(left, ", "))
+	if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, p); err != nil {
+		rt.logger.Error("api: preview teardown: record failure failed", slog.String("error", err.Error()), slog.String("preview_id", p.ID))
+	}
+}
+
+// removePreviewParts deletes what p deployed and returns what is left. An app older than p is kept.
+func (rt *Router) removePreviewParts(ctx context.Context, p store.PreviewEnvironment) []string {
+	failed := rt.removePreviewDNS(ctx, p)
+	foreign, unclear, err := rt.previewNameIsForeign(ctx, p)
+	switch {
+	case err != nil:
+		rt.logger.Error("api: preview teardown: check app owner failed", slog.String("error", err.Error()), slog.String("preview_id", p.ID))
+		failed = append(failed, p.PreviewAppID)
+	case unclear:
+		// Kept, and never reported as removed.
+		failed = append(failed, p.PreviewAppID+" (not clearly part of this preview, kept)")
+	case foreign:
+		rt.logger.Warn("api: preview teardown: app kept, it is older than the preview and not part of it", slog.String("app", p.PreviewAppID))
+	default:
+		failed = append(failed, rt.teardownPreviewApp(ctx, p.PreviewAppID)...)
+		failed = append(failed, rt.teardownPreviewStatic(ctx, p.PreviewAppID)...)
+	}
+	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, p.ID)...)
+	return append(failed, rt.teardownPreviewDatabaseIsolations(ctx, p.ID)...)
+}
+
+// previewNameIsForeign reports whether what holds the preview's name is older than the preview, so
+// the preview cannot have created it. unclear is true when that is not certain: the app also carries
+// the preview tag, or there is no app row and only an untagged service or an older static site.
+func (rt *Router) previewNameIsForeign(ctx context.Context, p store.PreviewEnvironment) (foreign, unclear bool, err error) {
+	app, err := rt.appGroups.GetAppByName(ctx, p.PreviewAppID)
+	if errors.Is(err, store.ErrAppNotFound) {
+		svc, svcErr := rt.apps.GetDesiredService(ctx, p.PreviewAppID)
+		if svcErr == nil {
+			foreign = !looksLikePreviewService(*svc)
+			return foreign, foreign, nil
+		}
+		if !errors.Is(svcErr, store.ErrServiceNotFound) {
+			return false, false, fmt.Errorf("load service: %w", svcErr)
+		}
+		foreign, err = rt.previewSiteIsForeign(ctx, p)
+		return foreign, foreign, err
+	}
+	if err != nil {
+		return false, false, fmt.Errorf("load app: %w", err)
+	}
+	appAt, err := time.Parse(time.RFC3339Nano, app.CreatedAt)
+	if err != nil {
+		return false, false, fmt.Errorf("read the app's age: %w", err)
+	}
+	if foreign, err = previewYoungerThan(p, appAt); err != nil || !foreign {
+		return false, false, err
+	}
+	services, err := rt.appGroups.ListServicesByApp(ctx, app.ID)
+	if err != nil {
+		return false, false, fmt.Errorf("list services: %w", err)
+	}
+	return true, slices.ContainsFunc(services, looksLikePreviewService), nil
+}
+
+// previewSiteIsForeign is previewNameIsForeign for a static site without an app row. Only its last
+// write is known, which is enough: a site last written before the preview is not the preview's.
+func (rt *Router) previewSiteIsForeign(ctx context.Context, p store.PreviewEnvironment) (bool, error) {
+	sites, ok := rt.staticSites.(staticSiteGetter)
+	if !ok {
+		return false, nil
+	}
+	site, err := sites.GetStaticSite(ctx, p.PreviewAppID)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load static site: %w", err)
+	}
+	if site.UpdatedAt.IsZero() {
+		return false, errors.New("the static site's age is unknown")
+	}
+	return previewYoungerThan(p, site.UpdatedAt)
+}
+
+// previewYoungerThan compares whole seconds, since some rows store no fraction.
+func previewYoungerThan(p store.PreviewEnvironment, at time.Time) (bool, error) {
+	created, err := time.Parse(time.RFC3339Nano, p.CreatedAt)
+	if err != nil {
+		return false, fmt.Errorf("read the preview's age: %w", err)
+	}
+	return at.Before(created.Truncate(time.Second)), nil
+}
+
 // teardownPreviewApp deletes every DesiredService belonging to
 // previewAppID and, once none remain, the store.App row itself,
 // mirroring handleDeleteApp/deleteAppIfOrphaned's own two-step deletion
 // exactly. Returns the names of any services that failed to delete;
 // nil means teardown fully succeeded. A previewAppID with no matching
 // store.App (already deleted, e.g. a retried teardown) is treated as
-// already torn down, not a failure.
+// already torn down, not a failure, unless its service is still there.
 func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) []string {
 	app, err := rt.appGroups.GetAppByName(ctx, previewAppID)
 	if errors.Is(err, store.ErrAppNotFound) {
-		return nil
+		if _, svcErr := rt.apps.GetDesiredService(ctx, previewAppID); errors.Is(svcErr, store.ErrServiceNotFound) {
+			return nil
+		} else if svcErr != nil {
+			rt.logger.Error("api: teardown preview app: load service failed", slog.String("error", svcErr.Error()), slog.String("preview_app_id", previewAppID))
+		}
+		// A service without an app row has no known owner, so it is reported and kept.
+		return []string{previewAppID}
 	}
 	if err != nil {
 		rt.logger.Error("api: teardown preview app: load app failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewAppID))
@@ -185,8 +299,14 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 	}
 	for _, svc := range services {
 		if isPreviewMail(svc) {
+			var left []string
 			for _, d := range svc.Domains {
-				failed = append(failed, rt.dropPreviewMailDomain(ctx, svc.Name, d)...)
+				left = append(left, rt.dropPreviewMailDomain(ctx, svc.Name, d)...)
+			}
+			if len(left) > 0 {
+				// The row holds the inbox host, so it stays until the host is released.
+				failed = append(failed, left...)
+				continue
 			}
 		}
 		if composePreview {

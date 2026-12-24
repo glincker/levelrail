@@ -7,16 +7,25 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strconv"
 	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/gameday"
+	"github.com/glincker/levelrail/internal/lognorm"
 	"github.com/glincker/levelrail/internal/rehydrate"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-const gameDayTimeoutEnv = "APP_GAMEDAY_TIMEOUT"
+const (
+	gameDayTimeoutEnv = "APP_GAMEDAY_TIMEOUT"
+
+	maxGameDayHistory = 100
+
+	gameDayDrillStep   = "restore_drill"
+	gameDayDrillPassed = "the newest backup was restored into scratch space and passed every check"
+)
 
 // gameDayBusy keeps a second game day from starting while one runs.
 var gameDayBusy atomic.Bool
@@ -30,11 +39,21 @@ type controlPlaneDRView struct {
 type gameDayResponse struct {
 	Running bool            `json:"running"`
 	Report  *gameday.Report `json:"report,omitempty"`
+	// Current is the newest run while it has no result: state "running", or "interrupted" when the control plane stopped mid-run.
+	Current *gameday.Report `json:"current,omitempty"`
+	// History holds past runs, newest first, only when ?history=N asks for them.
+	History []gameday.Report `json:"history,omitempty"`
+}
+
+type gameDayStarted struct {
+	Started bool   `json:"started"`
+	ID      string `json:"id"`
 }
 
 type gameDayRunStore interface {
 	SaveGameDayRun(ctx context.Context, r store.GameDayRun) error
 	LatestGameDayRun(ctx context.Context) (store.GameDayRun, error)
+	ListGameDayRuns(ctx context.Context, limit int) ([]store.GameDayRun, error)
 }
 
 // gameDayAdapter maps the store rows onto the gameday package's own row type.
@@ -52,23 +71,45 @@ func (a gameDayAdapter) LatestRun(ctx context.Context) (gameday.Row, error) {
 	return gameday.Row(r), err
 }
 
-func (rt *Router) gameDayStore() (gameday.RunStore, bool) {
+func (a gameDayAdapter) ListRuns(ctx context.Context, limit int) ([]gameday.Row, error) {
+	runs, err := a.s.ListGameDayRuns(ctx, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]gameday.Row, 0, len(runs))
+	for _, r := range runs {
+		out = append(out, gameday.Row(r))
+	}
+	return out, nil
+}
+
+func (rt *Router) gameDayStore() (gameDayAdapter, bool) {
 	s, ok := rt.rehydrateStore.(gameDayRunStore)
 	if !ok {
-		return nil, false
+		return gameDayAdapter{}, false
 	}
 	return gameDayAdapter{s}, true
 }
 
+// hideOldDrillDetail blanks the drill text of reports stored by earlier releases, which named the backup object.
+func hideOldDrillDetail(rep *gameday.Report) {
+	for i := range rep.Steps {
+		if s := &rep.Steps[i]; s.Name == gameDayDrillStep && s.Reason == "" && s.Detail != gameDayDrillPassed {
+			s.Detail = ""
+		}
+	}
+}
+
 func (rt *Router) latestGameDay(ctx context.Context) *gameday.Report {
 	s, ok := rt.gameDayStore()
-	if !ok {
+	if !ok || rt.demo != nil {
 		return nil
 	}
 	rep, found, err := gameday.Latest(ctx, s)
 	if err != nil || !found {
 		return nil
 	}
+	hideOldDrillDetail(&rep)
 	return &rep
 }
 
@@ -79,16 +120,70 @@ func gameDayTimeout() time.Duration {
 	return 30 * time.Minute
 }
 
-// handleGetGameDay handles GET /api/v1/system/control-plane-dr/gameday: the latest report and whether a run is going.
+// parseGameDayHistory reads ?history=N; 0 means the caller did not ask for past runs.
+func parseGameDayHistory(raw string) (int, error) {
+	if raw == "" {
+		return 0, nil
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 1 || n > maxGameDayHistory {
+		return 0, fmt.Errorf("history must be a number from 1 to %d", maxGameDayHistory)
+	}
+	return n, nil
+}
+
+// gameDayRuns splits stored runs into the unfinished newest one and the past ones. A running row while no run is
+// going here means the control plane stopped mid-run, so it is reported as interrupted.
+func gameDayRuns(reports []gameday.Report, busy bool, limit int) (current *gameday.Report, past []gameday.Report) {
+	for i, rep := range reports {
+		hideOldDrillDetail(&rep)
+		if rep.State == gameday.StateRunning {
+			live := i == 0 && busy
+			if !live {
+				rep.State = gameday.StateInterrupted
+			}
+			if i == 0 {
+				c := rep
+				current = &c
+			}
+			if live {
+				continue
+			}
+		}
+		if len(past) < limit {
+			past = append(past, rep)
+		}
+	}
+	return current, past
+}
+
+// handleGetGameDay returns the latest recovery rehearsal report, a run in progress or cut off by a restart, and past runs with ?history=N.
 func (rt *Router) handleGetGameDay(w http.ResponseWriter, r *http.Request) {
-	if _, ok := rt.gameDayStore(); !ok {
+	st, ok := rt.gameDayStore()
+	if !ok {
 		writeError(w, http.StatusNotImplemented, "game day reports are not configured on this control plane")
 		return
 	}
-	writeJSON(w, http.StatusOK, gameDayResponse{Running: gameDayBusy.Load(), Report: rt.latestGameDay(r.Context())})
+	limit, err := parseGameDayHistory(r.URL.Query().Get("history"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	// Read before and after the rows, so a run that starts or ends in between is never called interrupted.
+	running := gameDayBusy.Load()
+	reports, err := gameday.History(r.Context(), st, limit+1)
+	if err != nil {
+		rt.internalError(w, "api: list game day runs failed", err)
+		return
+	}
+	busy := running || gameDayBusy.Load()
+	res := gameDayResponse{Report: rt.latestGameDay(r.Context())}
+	res.Current, res.History = gameDayRuns(reports, busy, limit)
+	res.Running = running || (res.Current != nil && res.Current.State == gameday.StateRunning)
+	writeJSON(w, http.StatusOK, res)
 }
 
-// handleRunGameDay handles POST /api/v1/system/control-plane-dr/gameday: starts the run and answers 202.
+// handleRunGameDay starts a recovery rehearsal and answers 202 with the run's id; a second start gets 409.
 // It restores into scratch space only; it needs root because it chains the root-only control plane drill and rehydrate plan.
 func (rt *Router) handleRunGameDay(w http.ResponseWriter, r *http.Request) {
 	_, _, abilities, err := rt.callerPrincipal(r)
@@ -119,6 +214,12 @@ func (rt *Router) handleRunGameDay(w http.ResponseWriter, r *http.Request) {
 		Store:   st,
 		Steps:   rt.gameDaySteps(dr, svc),
 	}
+	id, err := runner.Begin(r.Context())
+	if err != nil {
+		gameDayBusy.Store(false)
+		rt.internalError(w, "api: start game day failed", err)
+		return
+	}
 	// The run outlives the request that started it, so it keeps the request's values but not its cancellation.
 	bg := context.WithoutCancel(r.Context())
 	go func() {
@@ -129,7 +230,7 @@ func (rt *Router) handleRunGameDay(w http.ResponseWriter, r *http.Request) {
 			rt.logger.Error("api: game day failed", slog.String("error", err.Error()))
 		}
 	}()
-	writeJSON(w, http.StatusAccepted, map[string]bool{"started": true})
+	writeJSON(w, http.StatusAccepted, gameDayStarted{Started: true, ID: id})
 }
 
 type gameDayPreflighter interface {
@@ -146,42 +247,46 @@ func (rt *Router) gameDaySteps(dr ControlPlaneDR, svc *rehydrate.Service) []game
 		{Name: "preflight", Run: func(ctx context.Context) (gameday.Outcome, error) {
 			p, ok := dr.(gameDayPreflighter)
 			if !ok {
-				return gameday.Outcome{Skip: true, Detail: "off-box backups are not available here"}, nil
+				return gameday.Outcome{Skip: true, Reason: gameday.ReasonUnsupported, Detail: "off-box backups are not available here"}, nil
 			}
 			res, err := p.GameDayPreflight(ctx, restorePreflightLimit(restorePreflightObjectsEnv, 10000), restorePreflightLimit(restorePreflightSnapshotsEnv, 25))
 			if err != nil {
-				return gameday.Outcome{}, gameDayError("preflight", err)
+				return gameday.Outcome{}, rt.gameDayStepError("preflight", err)
 			}
 			if len(res.Snapshots) == 0 {
-				return gameday.Outcome{}, errors.New("no restorable backup found at the destination")
+				return gameday.Outcome{}, &gameday.StepError{Reason: gameday.ReasonNoBackup, Message: "no restorable backup found at the destination"}
 			}
 			if res.KeyCheck == cpbackup.KeyWrong || res.KeyCheck == cpbackup.KeyUnreadable {
-				return gameday.Outcome{}, fmt.Errorf("the drill key does not open the newest backup (%s)", res.KeyCheck)
+				return gameday.Outcome{}, &gameday.StepError{Reason: gameday.ReasonKeyWrong, Message: fmt.Sprintf("the drill key does not open the newest backup (%s)", res.KeyCheck)}
 			}
 			age := res.Snapshots[0].AgeSeconds
 			return gameday.Outcome{DataAgeSeconds: &age, Detail: fmt.Sprintf("%d backups, newest %s old, key check %s", res.Total, (time.Duration(age) * time.Second).Round(time.Second), res.KeyCheck)}, nil
 		}},
-		{Name: "restore_drill", Run: func(ctx context.Context) (gameday.Outcome, error) {
+		{Name: gameDayDrillStep, Run: func(ctx context.Context) (gameday.Outcome, error) {
 			d, ok := dr.(gameDayDriller)
 			if !ok {
-				return gameday.Outcome{Skip: true, Detail: "off-box restore drills are not available here"}, nil
+				return gameday.Outcome{Skip: true, Reason: gameday.ReasonUnsupported, Detail: "off-box restore drills are not available here"}, nil
 			}
 			res, err := d.RunDrill(ctx)
 			if err != nil {
-				return gameday.Outcome{}, gameDayError("restore drill", err)
+				return gameday.Outcome{}, rt.gameDayStepError("restore drill", err)
 			}
 			if !res.OK {
-				return gameday.Outcome{}, fmt.Errorf("restore drill failed: %s", res.Detail)
+				return gameday.Outcome{}, &gameday.StepError{Reason: gameday.ReasonCouldNotRun, Message: "the restore drill did not pass"}
 			}
-			return gameday.Outcome{Detail: res.Detail}, nil
+			// The drill's own detail names the backup object, so the report gets a plain sentence instead.
+			if res.Partial {
+				return gameday.Outcome{Reason: gameday.ReasonKeyMissing, Detail: "checksum and manifest verified, decryption not tested because no drill key is configured"}, nil
+			}
+			return gameday.Outcome{Detail: gameDayDrillPassed}, nil
 		}},
 		{Name: "rehydrate_plan", Run: func(ctx context.Context) (gameday.Outcome, error) {
 			rep, err := svc.Plan(ctx, rehydrate.PlanOptions{BytesPerSecond: rt.measuredRestoreThroughput(ctx)})
 			if err != nil {
-				return gameday.Outcome{}, gameDayError("rehydrate plan", err)
+				return gameday.Outcome{}, rt.gameDayStepError("rehydrate plan", err)
 			}
 			if rep.Summary.Blocked > 0 {
-				return gameday.Outcome{}, fmt.Errorf("%d of %d resources have no usable backup", rep.Summary.Blocked, rep.Summary.Total)
+				return gameday.Outcome{}, &gameday.StepError{Reason: gameday.ReasonResourcesBlocked, Message: fmt.Sprintf("%d of %d resources have no usable backup", rep.Summary.Blocked, rep.Summary.Total)}
 			}
 			age := rep.Summary.WorstBackupAgeSeconds
 			return gameday.Outcome{
@@ -193,17 +298,29 @@ func (rt *Router) gameDaySteps(dr ControlPlaneDR, svc *rehydrate.Service) []game
 	}
 }
 
+// gameDayStepError logs the cause for the operator, then returns the safe error the report stores.
+func (rt *Router) gameDayStepError(step string, err error) error {
+	rt.logger.Error("api: game day step failed", slog.String("step", step), slog.String("error", lognorm.Scrub(err.Error())))
+	return gameDayError(step, err)
+}
+
 // gameDayError keeps raw store replies, which can quote bucket names or paths, out of the stored report.
 func gameDayError(step string, err error) error {
 	switch {
 	case errors.Is(err, cpbackup.ErrNotConfigured):
-		return err
+		return &gameday.StepError{Reason: gameday.ReasonNotConfigured, Message: cpbackup.ErrNotConfigured.Error()}
 	case errors.Is(err, cpbackup.ErrNoBackups):
-		return err
+		return &gameday.StepError{Reason: gameday.ReasonNoBackup, Message: cpbackup.ErrNoBackups.Error()}
+	case errors.Is(err, cpbackup.ErrChecksumMismatch), errors.Is(err, cpbackup.ErrBadManifest):
+		return &gameday.StepError{Reason: gameday.ReasonBackupDamaged, Message: "the newest backup is damaged: it does not match its manifest"}
+	case errors.Is(err, cpbackup.ErrNewerSchema):
+		return &gameday.StepError{Reason: gameday.ReasonNewerSchema, Message: cpbackup.ErrNewerSchema.Error()}
+	case errors.Is(err, cpbackup.ErrWrongIdentity):
+		return &gameday.StepError{Reason: gameday.ReasonKeyWrong, Message: "the drill key does not open the newest backup"}
 	case errors.Is(err, cpbackup.ErrBusy):
-		return errors.New("a drill is already running")
+		return &gameday.StepError{Reason: gameday.ReasonBusy, Message: "a drill is already running"}
 	case errors.Is(err, context.DeadlineExceeded):
-		return fmt.Errorf("%s timed out", step)
+		return &gameday.StepError{Reason: gameday.ReasonTimedOut, Message: step + " timed out"}
 	}
-	return fmt.Errorf("%s could not run", step)
+	return &gameday.StepError{Reason: gameday.ReasonCouldNotRun, Message: step + " could not run"}
 }

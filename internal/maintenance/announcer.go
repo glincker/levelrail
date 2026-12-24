@@ -78,23 +78,7 @@ func (a *Announcer) Tick(ctx context.Context) error {
 		return fmt.Errorf("maintenance: list channels: %w", err)
 	}
 	for _, w := range due {
-		sent, enabled := 0, 0
-		for _, c := range channels {
-			if !c.Enabled {
-				continue
-			}
-			enabled++
-			if err := a.Notifier.SendNotice(ctx, c, NoticeText(w)); err != nil {
-				if errors.Is(err, alerting.ErrNoticeSkipped) {
-					enabled--
-					continue
-				}
-				a.Logger.Warn("maintenance: announce failed",
-					slog.String("window_id", w.ID), slog.String("channel_id", c.ID), slog.String("error", err.Error()))
-				continue
-			}
-			sent++
-		}
+		sent, enabled := a.broadcast(ctx, channels, w.ID, NoticeText(w))
 		if enabled > 0 && sent == 0 {
 			continue
 		}
@@ -105,11 +89,57 @@ func (a *Announcer) Tick(ctx context.Context) error {
 	return nil
 }
 
+// broadcast sends text to every enabled channel and counts who could and who did take it.
+func (a *Announcer) broadcast(ctx context.Context, channels []alerting.NotificationChannel, windowID, text string) (sent, enabled int) {
+	for _, c := range channels {
+		if !c.Enabled {
+			continue
+		}
+		enabled++
+		if err := a.Notifier.SendNotice(ctx, c, text); err != nil {
+			if errors.Is(err, alerting.ErrNoticeSkipped) {
+				enabled--
+				continue
+			}
+			a.Logger.Warn("maintenance: announce failed",
+				slog.String("window_id", windowID), slog.String("channel_id", c.ID), slog.String("error", err.Error()))
+			continue
+		}
+		sent++
+	}
+	return sent, enabled
+}
+
+// Broadcast sends one notice about a window now; enabled counts the channels that take notices.
+func (a *Announcer) Broadcast(ctx context.Context, windowID, text string) (sent, enabled int, err error) {
+	channels, err := a.Channels.ListNotificationChannels(ctx)
+	if err != nil {
+		return 0, 0, fmt.Errorf("maintenance: list channels: %w", err)
+	}
+	sent, enabled = a.broadcast(ctx, channels, windowID, text)
+	return sent, enabled, nil
+}
+
+const noticeTimeLayout = "2006-01-02 15:04 MST"
+
+// ChangedNoticeText tells people that w now ends at another time.
+func ChangedNoticeText(w store.MaintenanceWindow) string {
+	text := fmt.Sprintf("Maintenance changed: %s now ends %s.", w.Title, w.EndsAt.UTC().Format(noticeTimeLayout))
+	if w.Freeze {
+		text += " Automatic deploys are held until then."
+	}
+	return text
+}
+
+// FinishedNoticeText tells people that w is over.
+func FinishedNoticeText(w store.MaintenanceWindow) string {
+	return fmt.Sprintf("Maintenance finished: %s, ended %s.", w.Title, w.EndsAt.UTC().Format(noticeTimeLayout))
+}
+
 // NoticeText is the plain-text announcement for w.
 func NoticeText(w store.MaintenanceWindow) string {
-	const layout = "2006-01-02 15:04 MST"
 	text := fmt.Sprintf("Scheduled maintenance: %s, %s to %s.", w.Title,
-		w.StartsAt.UTC().Format(layout), w.EndsAt.UTC().Format(layout))
+		w.StartsAt.UTC().Format(noticeTimeLayout), w.EndsAt.UTC().Format(noticeTimeLayout))
 	if w.Freeze {
 		text += " Automatic deploys are held during the window."
 	}

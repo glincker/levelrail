@@ -327,7 +327,7 @@ func (l quotaLimitsResource) amounts() (quota.Amounts, error) {
 	}
 	return quota.Amounts{
 		Apps: l.MaxApps, Databases: l.MaxDatabases, MemoryBytes: l.MaxMemoryMB * bytesPerMB,
-		NanoCPUs: int64(l.MaxCPU * nanoCPUsPerCore), Previews: l.MaxPreviews,
+		NanoCPUs: int64(math.Round(l.MaxCPU * nanoCPUsPerCore)), Previews: l.MaxPreviews,
 	}, nil
 }
 

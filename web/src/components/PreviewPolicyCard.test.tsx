@@ -183,6 +183,31 @@ describe('PreviewPolicyCard', () => {
     ).toBeInTheDocument()
   })
 
+  it('loads and saves mail catching without touching other settings', async () => {
+    policy.catch_mail = true
+    policy.allow_fork_previews = true
+    const user = userEvent.setup()
+    renderWithClient(<PreviewPolicyCard appName="web" />)
+
+    const toggle = await screen.findByRole('switch', {
+      name: 'Catch preview mail',
+    })
+    expect(toggle).toBeChecked()
+    await user.click(toggle)
+
+    await waitFor(() => {
+      expect(puts).toEqual([{ catch_mail: false }])
+    })
+    await waitFor(() => {
+      expect(toggle).not.toBeChecked()
+    })
+    expect(
+      screen.getByRole('switch', {
+        name: 'Deploy previews for pull requests from forks',
+      }),
+    ).toBeChecked()
+  })
+
   it('saves the preview lifetime', async () => {
     const user = userEvent.setup()
     renderWithClient(<PreviewPolicyCard appName="web" />)

@@ -7,6 +7,7 @@ import (
 	"github.com/glincker/levelrail/internal/secrets"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -165,6 +166,36 @@ func (b rotationBackend) KeyState(ctx context.Context, app, key string) (bool, b
 		}
 	}
 	return false, false, time.Time{}, nil
+}
+
+const rotationHeldTitle = "Secret rotation waits, the app is protected"
+
+// HoldIfLocked notes the wait once per protection and key. The timeline remembers it, so neither the
+// next sweep nor a control plane restart repeats it.
+func (b rotationBackend) HoldIfLocked(ctx context.Context, app, key string) (bool, error) {
+	p, err := b.rt.appLock(ctx, app)
+	if err != nil || p == nil {
+		return false, err
+	}
+	events := b.rt.appEvents()
+	if events == nil {
+		return true, nil
+	}
+	// An unreadable time leaves since zero, which searches the whole timeline.
+	since, _ := time.Parse(time.RFC3339, p.ProtectedAt)
+	noted, err := events.ListAppEvents(ctx, app, nil, since, []string{store.AppEventConfigChange}, 0)
+	if err != nil || slices.ContainsFunc(noted, func(e store.AppEvent) bool {
+		return e.Title == rotationHeldTitle && slices.Contains(e.Keys, key)
+	}) {
+		return true, nil
+	}
+	if err := events.AddAppEvent(ctx, store.AppEvent{
+		AppName: app, Kind: store.AppEventConfigChange, Actor: appEventActorSystem, Title: rotationHeldTitle,
+		Detail: key + " stays as it is until the app is unprotected (" + p.Reason + ")", Keys: []string{key},
+	}); err != nil {
+		b.rt.logger.Warn("api: record held secret rotation failed", slog.String("error", err.Error()), slog.String("name", app))
+	}
+	return true, nil
 }
 
 func (b rotationBackend) Restart(ctx context.Context, app string) error {

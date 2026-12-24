@@ -21,6 +21,8 @@ export interface AppSleep {
   sleeping: boolean
   // When the app went to sleep, set only while it is asleep.
   since?: string
+  // Set while nothing may wake the sleeping app.
+  wake_hold?: WakeHold
   hold_requests: boolean
   hold_page_loads: boolean
   // Absent on older servers.
@@ -47,6 +49,11 @@ export interface AppSleep {
   // How long the proxy holds a request while the app wakes; absent on older servers.
   wake_budget_ms?: number
   idle_limits: IdleLimits
+}
+
+export interface WakeHold {
+  code: string
+  detail: string
 }
 
 /** SleepSavings is measured use times asleep time; a null figure is unknown. */
@@ -252,6 +259,16 @@ export function useAppAsleep(appName: string): boolean {
     retry: false,
   })
   return data?.sleeping ?? false
+}
+
+/** useAppWakeHold returns why the sleeping app cannot wake now, or undefined. */
+export function useAppWakeHold(appName: string): WakeHold | undefined {
+  const { data } = useQuery({
+    ...appSleepQueryOptions(appName),
+    staleTime: 15_000,
+    retry: false,
+  })
+  return data?.sleeping ? data.wake_hold : undefined
 }
 
 /** useAppSleepSince returns the epoch ms the app went to sleep, or undefined while awake. */

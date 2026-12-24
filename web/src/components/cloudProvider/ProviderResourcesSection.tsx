@@ -82,6 +82,24 @@ function LegacyProviderResourcesSection({
       : null
   const totals = totalByCurrency(shown)
 
+  const status = loadError && 'status' in loadError ? loadError.status : 0
+  const problem = scopeError ? (
+    <div className="rounded-lg border border-dashed border-border p-3 text-sm">
+      <p className="text-muted-foreground">
+        {t('resources.scopeMissing', { servers: labels.servers })}
+      </p>
+      <ProviderScopeNotice error={scopeError} provider={provider.id} />
+    </div>
+  ) : loadError ? (
+    <Alert variant={status === 501 ? 'default' : 'destructive'}>
+      <AlertDescription>
+        {status === 501
+          ? t('resources.unsupported', { name: labels.name })
+          : t('resources.loadError', { message: loadError.message })}
+      </AlertDescription>
+    </Alert>
+  ) : null
+
   let body
   if (!connected) {
     body = (
@@ -89,30 +107,10 @@ function LegacyProviderResourcesSection({
         {t('resources.notConnected', { name: labels.name })}
       </p>
     )
-  } else if (scopeError) {
-    body = (
-      <div className="rounded-lg border border-dashed border-border p-3 text-sm">
-        <p className="text-muted-foreground">
-          {t('resources.scopeMissing', { servers: labels.servers })}
-        </p>
-        <ProviderScopeNotice error={scopeError} provider={provider.id} />
-      </div>
-    )
-  } else if (list.isPending) {
+  } else if (list.isPending && !scopeError) {
     body = <SkeletonList rows={3} />
   } else if (!data) {
-    const status = loadError && 'status' in loadError ? loadError.status : 0
-    body = (
-      <Alert variant={status === 501 ? 'default' : 'destructive'}>
-        <AlertDescription>
-          {status === 501
-            ? t('resources.unsupported', { name: labels.name })
-            : t('resources.loadError', {
-                message: loadError?.message ?? '',
-              })}
-        </AlertDescription>
-      </Alert>
-    )
+    body = null
   } else if (rows.length === 0) {
     body = (
       <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
@@ -260,6 +258,8 @@ function LegacyProviderResourcesSection({
         ) : null}
       </div>
       <RefreshFeedback error={refresh.error} />
+      {/* A failed refetch keeps the rows, since a row can hold an open dialog. */}
+      {connected ? problem : null}
       {body}
       {data && rows.length > 0 ? (
         <p className="text-xs text-muted-foreground">

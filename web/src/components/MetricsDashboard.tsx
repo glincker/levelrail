@@ -11,6 +11,7 @@ import { RequestMetricsSection } from './RequestMetricsSection'
 import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 import { TimeRangeControls } from './TimeRangeControls'
 import { ViewInGrafanaLink } from './ViewInGrafanaLink'
+import { ChartAlertButton } from './metrics/ChartAlertButton'
 import { CustomRangePicker } from './CustomRangePicker'
 import { DeployMarkerDetails } from './DeployMarkerDetails'
 import { InvestigationPanel } from './InvestigationPanel'
@@ -206,7 +207,18 @@ function ChartCard({
         )
       : undefined
 
-  return (
+  const alertMetric =
+    group.primary.metric === 'cpu_percent' ||
+    group.primary.metric === 'memory_usage_bytes'
+      ? group.primary.metric
+      : undefined
+  const lastLimit =
+    alertMetric === 'memory_usage_bytes'
+      ? secondaryQuery.data?.points.at(-1)?.value
+      : undefined
+  const title = t(`charts.${group.titleKey}`)
+
+  const card = (
     <MetricChartCard
       subtitle={group.titleKey === 'cpu' ? t('charts.cpuUnit') : undefined}
       threshold={
@@ -217,7 +229,7 @@ function ChartCard({
               label: t('charts.cpuAlertLine', { percent: cpuLimit }),
             }
       }
-      title={t(`charts.${group.titleKey}`)}
+      title={title}
       unit={group.unit}
       primaryLabel={t(`series.${group.primary.label}`)}
       primaryColor={group.primary.color}
@@ -236,6 +248,26 @@ function ChartCard({
       onSelectTime={interaction.onSelectTime}
       onMarkerClick={interaction.onMarkerClick}
     />
+  )
+  if (!alertMetric) return card
+  return (
+    <div className="flex min-w-0 flex-col items-end gap-1">
+      <div className="w-full">{card}</div>
+      <ChartAlertButton
+        key={`${appName}:${alertMetric}`}
+        chartTitle={title}
+        disabled={isLoading || primaryQuery.isPlaceholderData}
+        snapshot={{
+          appName,
+          metric: alertMetric,
+          points: primaryQuery.data?.points ?? [],
+          from: range.from,
+          to: range.to,
+          memoryLimit: lastLimit,
+          platformPercent: cpuLimit,
+        }}
+      />
+    </div>
   )
 }
 

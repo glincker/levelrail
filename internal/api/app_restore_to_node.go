@@ -72,6 +72,9 @@ func (rt *Router) handleAppRestoreToNode(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: app restore-to-node: load app failed", err, slog.String("name", appName))
 		return
 	}
+	if !req.DryRun && rt.refuseIfProtected(w, r, appName) {
+		return
+	}
 	dbNames := linkedDatabaseNames(svc)
 	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, "the chosen node is not currently reachable"), nodeRef(req.NodeID)) {

@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -31,6 +39,11 @@ import type { RowEditState } from '../../queries/databaseRowEdit'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+const RestoreTableDialog = lazy(() =>
+  import('./RestoreTableDialog').then((m) => ({
+    default: m.RestoreTableDialog,
+  })),
+)
 const SchemaMap = lazy(() => import('./explorer/SchemaMap'))
 
 const CONSOLE_PREVIEW_LIMIT = 100
@@ -71,6 +84,9 @@ function parseKey(
 // table is opened.
 export function SchemaExplorer({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databases')
+  const { t: tStrip } = useTranslation('dbExplorerStrip')
+  // The table to prefill, '' to type one, null when closed.
+  const [restoring, setRestoring] = useState<string | null>(null)
   const navigate = useNavigate()
   const { data, isLoading, error, refetch, isFetching } = useDatabaseSchema(
     databaseName,
@@ -141,15 +157,50 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
     })
   }
 
+  // Every branch renders this second, so a schema refetch never unmounts a running restore.
+  const restoreDialog =
+    restoring === null ? null : (
+      <Suspense fallback={null}>
+        <RestoreTableDialog
+          databaseName={databaseName}
+          initialTable={restoring}
+          onOpenTable={open}
+          onClose={() => {
+            setRestoring(null)
+          }}
+        />
+      </Suspense>
+    )
+  const withDialog = (content: ReactNode) => (
+    <>
+      {content}
+      {restoreDialog}
+    </>
+  )
+  // A dropped table is in no list, so restoring also starts without one.
+  const restoreAny =
+    data?.engine === 'postgres' ? (
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          setRestoring('')
+        }}
+      >
+        {tStrip('tableRestore.button')}
+      </Button>
+    ) : null
+
   if (isLoading)
-    return (
+    return withDialog(
       <ExplorerLoading
         databaseName={databaseName}
         onRetry={() => void refetch()}
-      />
+      />,
     )
   if (error) {
-    return (
+    return withDialog(
       <ExplorerReadError
         databaseName={databaseName}
         info={classifyExplorerError(error)}
@@ -157,18 +208,21 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
         onRetry={() => {
           void refetch()
         }}
-      />
+      />,
     )
   }
-  if (!data) return <ExplorerLoading />
+  if (!data) return withDialog(<ExplorerLoading />)
   if (data.schemas.length === 0) {
-    return (
-      <ExplorerEmpty
-        databaseName={databaseName}
-        evidence={data.evidence}
-        checkedAt={data.checked_at}
-        copy={copy.data}
-      />
+    return withDialog(
+      <div className="space-y-3">
+        {restoreAny}
+        <ExplorerEmpty
+          databaseName={databaseName}
+          evidence={data.evidence}
+          checkedAt={data.checked_at}
+          copy={copy.data}
+        />
+      </div>,
     )
   }
 
@@ -194,19 +248,22 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
   )
 
   if (mode === 'diagram') {
-    return (
+    return withDialog(
       <div className="space-y-3">
         {modeToggle}
         <Suspense fallback={<ExplorerLoading />}>
           <SchemaMap databaseName={databaseName} onOpen={open} />
         </Suspense>
-      </div>
+      </div>,
     )
   }
 
-  return (
+  return withDialog(
     <div className="space-y-3">
-      {modeToggle}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {modeToggle}
+        {restoreAny}
+      </div>
       <div className="grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
         {compact && selected && table && !listOpen ? (
           <PickedSummary
@@ -278,6 +335,13 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
                     columns={structure.data?.columns}
                     limits={data.limits}
                     edits={edits[tableKey(selected.schema, table.name)]}
+                    onRestore={
+                      data.engine === 'postgres' && !table.kind.includes('view')
+                        ? () => {
+                            setRestoring(`${selected.schema}.${table.name}`)
+                          }
+                        : undefined
+                    }
                     onEditsChange={
                       table.kind === 'table' &&
                       ROW_EDIT_ENGINES.includes(data.engine)
@@ -311,6 +375,6 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
           )}
         </section>
       </div>
-    </div>
+    </div>,
   )
 }

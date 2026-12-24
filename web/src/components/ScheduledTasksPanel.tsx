@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
 import {
@@ -6,6 +6,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -29,12 +30,18 @@ import {
   useScheduledTasks,
   useSetScheduledTaskEnabled,
 } from '../queries/scheduledTasks'
+import type { BulkJobsMode } from './schedules/JobsBulkToggleDialog'
 import type { ScheduledTask } from '../types/scheduledTasks'
 import { formatDateTime } from '@/lib/formatDate'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Spark section loads on demand to stay inside the route chunk budget.
 const SparkJobsPanel = lazy(() => import('./SparkJobsPanel'))
+const JobsBulkToggleDialog = lazy(() =>
+  import('./schedules/JobsBulkToggleDialog').then((m) => ({
+    default: m.JobsBulkToggleDialog,
+  })),
+)
 
 function jobTarget(task: ScheduledTask): string {
   if (task.mode === 'http' && task.http) {
@@ -169,6 +176,9 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
   const { t } = useTranslation('jobs')
   const { data, isLoading, error } = useScheduledTasks(appName)
   const tasks = data ?? []
+  // Keyed by app, so an open dialog never carries over to another one.
+  const [bulk, setBulk] = useState<{ app: string; mode: BulkJobsMode }>()
+  const runsRef = useRef<HTMLDivElement>(null)
   const columns = useMemo<ResponsiveColumn<ScheduledTask>[]>(
     () => [
       {
@@ -264,7 +274,29 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
               {t('description')}
             </p>
           </div>
-          <JobDialog appName={appName} jobs={tasks} />
+          <div className="flex flex-wrap items-center gap-2">
+            {tasks.length > 0 ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!tasks.some((task) => task.enabled)}
+                  onClick={() => setBulk({ app: appName, mode: 'pause' })}
+                >
+                  {t('bulk.pauseAll')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={tasks.every((task) => task.enabled)}
+                  onClick={() => setBulk({ app: appName, mode: 'enable' })}
+                >
+                  {t('bulk.turnOn')}
+                </Button>
+              </>
+            ) : null}
+            <JobDialog appName={appName} jobs={tasks} />
+          </div>
         </div>
 
         <div className="mt-3">
@@ -303,7 +335,27 @@ export function ScheduledTasksPanel({ appName }: { appName: string }) {
 
       <HistoryKeptCard />
 
-      {tasks.length > 0 ? <JobRunsPanel appName={appName} /> : null}
+      {tasks.length > 0 ? (
+        <div ref={runsRef}>
+          <JobRunsPanel appName={appName} />
+        </div>
+      ) : null}
+
+      {bulk?.app === appName ? (
+        <Suspense fallback={null}>
+          <JobsBulkToggleDialog
+            key={appName}
+            appName={appName}
+            initialMode={bulk.mode}
+            jobLabel={jobLabel}
+            onClose={() => setBulk(undefined)}
+            onSeeRuns={() => {
+              setBulk(undefined)
+              requestAnimationFrame(() => runsRef.current?.scrollIntoView())
+            }}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

@@ -15,7 +15,8 @@
     "gateOff": "Público",
     "gateNeedsPassword": "La barrera necesita contraseña",
     "gateTipLabel": "Acerca de la barrera de la vista previa",
-    "gateTip": "Indica si esta vista previa está tras autenticación básica. Cambia el ajuste común a la app en Ciclo de vida, recursos y exposición."
+    "gateTip": "Indica si esta vista previa está tras autenticación básica. Cambia el ajuste común a la app en Ciclo de vida, recursos y exposición.",
+    "openMail": "Abrir correo"
   },
   "approve": {
     "button": "Aprobar vista previa",
@@ -211,7 +212,11 @@
     "databases": "Bases de datos de vista previa que se borran con sus datos: {{names}}",
     "noDatabases": "No tiene bases de datos de vista previa.",
     "success": "Vista previa del PR #{{number}} desmontada.",
-    "error": "No se pudo desmontar la vista previa."
+    "error": "No se pudo desmontar la vista previa.",
+    "partial": "La vista previa del PR #{{number}} aún no se ha eliminado por completo.",
+    "leftNext": "Levelrail lo intenta de nuevo en el próximo barrido de vistas previas. Corrige la causa o inténtalo ahora.",
+    "retry": "Reintentar",
+    "retryLabel": "Reintentar la eliminación de la vista previa del PR #{{number}}"
   },
   "sweep": {
     "button": "Limpiar vistas previas obsoletas",
@@ -237,12 +242,90 @@
       "active": "Activa",
       "failed": "Fallida",
       "awaiting_approval": "Esperando aprobación",
-      "limit_reached": "No desplegada (límite)"
+      "limit_reached": "No desplegada (límite)",
+      "running": "En ejecución",
+      "not_running": "No está en ejecución",
+      "asleep": "En reposo",
+      "stopped": "Detenida",
+      "expiring": "A punto de caducar",
+      "removing": "Eliminando",
+      "removal_failed": "Error al eliminar"
     },
     "switch": {
       "label": "Vista de despliegues",
       "deploys": "Despliegues",
       "previews": "Vistas previas"
+    },
+    "bulk": {
+      "label": "Acciones para las vistas previas marcadas",
+      "select": "Seleccionar {{app}} PR #{{number}}",
+      "selectOldest": "Seleccionar la siguiente más antigua",
+      "selected": "{{selected}} de {{total}} seleccionadas",
+      "clear": "Quitar selección",
+      "extend": "Extender un día",
+      "stop": "Detener",
+      "remove": "Eliminar",
+      "removeBody": "Cada vista previa, su URL, sus bases de datos y sus volúmenes en el servidor del plano de control se eliminan para siempre. Si el pull request sigue abierto, su próximo push puede recuperar la vista previa.",
+      "noDatabases": "Ninguna tiene una base de datos propia.",
+      "databasesUnknown": "No se pudieron leer las bases de datos. Las bases de datos de vista previa que existan también se eliminan.",
+      "isolated": "Se eliminan sus usuarios aislados en bases de datos compartidas. Las bases de datos compartidas se conservan.",
+      "progress": "{{sent}} de {{total}} procesadas",
+      "keepOpen": "Mantén esta página abierta. Si sales, las vistas previas no enviadas quedan como están.",
+      "stillCounts": "Las vistas previas detenidas siguen contando para el límite.",
+      "expiresNow": "Caduca {{when}}",
+      "close": "Cerrar",
+      "leaveTitle": "¿Detener el proceso?",
+      "leaveBody": "Las vistas previas no enviadas quedan como están. Una solicitud ya enviada termina.",
+      "leave": "Detener y salir",
+      "stay": "Seguir",
+      "stoppedBadge": "Detenida",
+      "title": {
+        "extend": "Extendiendo vistas previas",
+        "stop": "Deteniendo vistas previas",
+        "remove": "Eliminando vistas previas"
+      },
+      "state": {
+        "done": "Hecho",
+        "gone": "Ya no existía",
+        "partial": "No se eliminó por completo, sigue en la lista",
+        "refused": "Rechazada",
+        "unclear": "No está claro, revísala antes de reintentar",
+        "notSent": "No enviada"
+      },
+      "stopped": {
+        "auth": "Tu sesión terminó y el proceso se detuvo. Vuelve a iniciar sesión.",
+        "forbidden": "No tienes permiso y el proceso se detuvo.",
+        "limited": "El servidor limita las solicitudes y el proceso se detuvo. Inténtalo en un momento."
+      },
+      "cannotStop_one": "{{count}} no se puede detener",
+      "cannotStop_many": "{{count}} no se pueden detener",
+      "cannotStop_other": "{{count}} no se pueden detener",
+      "removeTitle_one": "¿Eliminar {{count}} vista previa?",
+      "removeTitle_many": "¿Eliminar {{count}} vistas previas?",
+      "removeTitle_other": "¿Eliminar {{count}} vistas previas?",
+      "removeConfirm_one": "Eliminar {{count}} vista previa",
+      "removeConfirm_many": "Eliminar {{count}} vistas previas",
+      "removeConfirm_other": "Eliminar {{count}} vistas previas",
+      "databases_one": "{{count}} vista previa tiene bases de datos que se eliminan con sus datos: {{names}}",
+      "databases_many": "{{count}} vistas previas tienen bases de datos que se eliminan con sus datos: {{names}}",
+      "databases_other": "{{count}} vistas previas tienen bases de datos que se eliminan con sus datos: {{names}}",
+      "gone_one": "{{count}} vista previa ya no existía",
+      "gone_many": "{{count}} vistas previas ya no existían",
+      "gone_other": "{{count}} vistas previas ya no existían",
+      "left_one": "Hay que revisar {{count}} vista previa",
+      "left_many": "Hay que revisar {{count}} vistas previas",
+      "left_other": "Hay que revisar {{count}} vistas previas",
+      "done": {
+        "extend_one": "{{count}} vista previa extendida",
+        "extend_many": "{{count}} vistas previas extendidas",
+        "extend_other": "{{count}} vistas previas extendidas",
+        "stop_one": "{{count}} vista previa detenida",
+        "stop_many": "{{count}} vistas previas detenidas",
+        "stop_other": "{{count}} vistas previas detenidas",
+        "remove_one": "{{count}} vista previa eliminada",
+        "remove_many": "{{count}} vistas previas eliminadas",
+        "remove_other": "{{count}} vistas previas eliminadas"
+      }
     }
   },
   "share": {
@@ -277,5 +360,11 @@
       "database": "Base de datos",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "Capturar el correo de las vistas previas",
+    "hint": "Cada vista previa recibe su propio buzón y su configuración SMTP apunta a él, a partir del próximo despliegue de vista previa. El correo que una app envía mediante la API HTTP de un proveedor de correo no se captura.",
+    "on": "El correo de las vistas previas se capturará.",
+    "off": "Captura del correo de las vistas previas desactivada."
   }
 }

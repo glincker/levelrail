@@ -52,7 +52,17 @@ levelrail-cli apps files set <app> --path /etc/app.conf --from-file ./app.conf [
 levelrail-cli apps files rm <app> --path /etc/app.conf [--apply]
 ```
 
-`GET`, `PUT` and `DELETE /api/v1/apps/{name}/files`. Secret files appear with `redacted: true` and no content. `?apply=restart` recreates the app now. Writes need the sensitive write ability.
+`GET`, `PUT` and `DELETE /api/v1/apps/{name}/files`. Secret files appear with `redacted: true` and no content. `?apply=restart` recreates the app now. A protected app refuses every file change, with or without it. With it, a stopped or offline app refuses too and nothing is saved. Writes need the sensitive write ability.
+
+## Copy a file to other apps
+
+On an app's Files card, "Copy to other apps" writes one plain file to the same path in other apps.
+
+1. Pick from the apps you can see. Each one is read and shown as new, already the same, or different (with both sizes).
+2. New files are ticked. A different file is replaced only if you tick that app. An app with a secret file at the path is blocked.
+3. Apps are written one at a time. Each is read again just before the write and skipped if it changed. An existing file keeps its mode unless you choose to copy the mode. Files are always owned by root.
+
+Secret files cannot be copied, because their content is never returned. Nothing restarts unless you tick the restart option, so an app reads the file only after its next restart. With it, apps restart one at a time and the run stops at the first that does not come back healthy. A later app.yaml deploy replaces the app's whole file list. Keep the page open until the run ends.
 
 ## Templates
 

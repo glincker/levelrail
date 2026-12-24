@@ -95,11 +95,161 @@
     "remove_one": "Quitar {{count}} invitación caducada",
     "remove_other": "Quitar {{count}} invitaciones caducadas"
   },
+  "inviteMany": {
+    "hint": "Pega varias direcciones separadas por comas, espacios o líneas. Mayús+Intro añade una línea.",
+    "roleForAll": "Todos reciben el rol {{role}}.",
+    "rejected": "Línea {{line}} no enviada: {{text}}",
+    "rejectedLabel": "Líneas no enviadas",
+    "duplicates": "Repetidas, enviadas una vez: {{list}}",
+    "members": "Ya son miembros: {{list}}",
+    "pending": "Ya invitados: {{list}}",
+    "unchecked": "No se pudo comprobar quién ya es miembro o está invitado.",
+    "resultsTitle": "Resultados de las invitaciones",
+    "progress": "{{done}} de {{total}} terminadas.",
+    "keepOpen": "Mantén esta página abierta.",
+    "mail": {
+      "handedOff": "Invitaciones creadas. Los correos se han entregado para su envío, lo que no confirma que lleguen.",
+      "notConfigured": "El correo no está configurado, así que no se envió ninguno. Comparte cada enlace tú mismo.",
+      "unknown": "No se pudo comprobar el envío de correo. Comparte cada enlace tú mismo."
+    },
+    "copy": "Copiar enlace",
+    "copyFor": "Copiar el enlace de {{email}}",
+    "copyAll": "Copiar todos los enlaces",
+    "copyFailed": "No se pudo copiar. Selecciona los enlaces que se muestran aquí.",
+    "recheck": "Comprobar y reintentar",
+    "linksOnce": "Estos enlaces se muestran una sola vez y no se han copiado.",
+    "close": "Cerrar resultados",
+    "closeAnyway": "Cerrar de todos modos",
+    "state": {
+      "queued": "En espera",
+      "sending": "Enviando",
+      "invited": "Invitado",
+      "refused": "Rechazado",
+      "unclear": "Sin respuesta, puede que la invitación exista",
+      "alreadyInvited": "Ya invitado",
+      "linkLost": "Hay una invitación pendiente, pero no se recibió su enlace. Sustitúyela desde las invitaciones pendientes.",
+      "member": "Ya es miembro",
+      "notSent": "No enviada"
+    },
+    "sendPeople_one": "Invitar a {{count}} persona",
+    "sendPeople_other": "Invitar a {{count}} personas",
+    "sendAdmins_one": "Invitar a {{count}} administrador",
+    "sendAdmins_other": "Invitar a {{count}} administradores"
+  },
   "tokenCreated": {
     "title": "Token creado",
     "ready": "\"{{name}}\" está listo para usar.",
     "copyNow": "Copia este token ahora. No se volverá a mostrar.",
     "tryIt": "Pruébalo: guarda el token en LEVELRAIL_TOKEN y ejecuta esto.",
     "done": "Listo"
+  },
+  "offboarding": {
+    "title": "Quitar a {{email}}",
+    "description": "Mira lo que tiene esta persona y termina todo en una sola ejecución.",
+    "loading": "Comprobando lo que tiene esta persona...",
+    "noPermission": "Necesitas acceso root para quitar personas.",
+    "loadFailed": "No se pudo leer lo que tiene esta persona: {{reason}}",
+    "planChanged": "Algo cambió desde que abriste esto. Revisa la lista de nuevo antes de continuar.",
+    "runFailed": "La ejecución no terminó: {{reason}}. Comprueba de nuevo lo que queda.",
+    "keepUser": "Conservar la cuenta y solo desactivarla. Se rechaza el inicio de sesión y el historial conserva el nombre.",
+    "typeEmail": "Escribe {{email}} para confirmar",
+    "keepOpen": "Mantén esto abierto hasta que cada paso tenga un resultado.",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "checkAgain": "Comprobar de nuevo",
+    "running": "Terminando el acceso...",
+    "confirmDisable": "Terminar el acceso y desactivar",
+    "confirmRemove": "Terminar el acceso y quitar",
+    "blockedTitle": "Corrige esto primero",
+    "openTeams": "Abrir equipos",
+    "progressLabel": "Pasos de la baja",
+    "never": "nunca",
+    "itemOn": "{{kind}}: {{name}} en {{target}}",
+    "item": "{{kind}}: {{name}}",
+    "empty": "Esta persona no tiene tokens, sesiones, invitaciones ni equipos.",
+    "tokensTitle": "Tokens de API que se revocarán",
+    "token": "{{name}} ({{kind}}), último uso: {{used}}, caduca: {{expires}}",
+    "sessionsTitle": "Sesiones que terminarán",
+    "session": "{{browser}}, {{address}}, visto por última vez {{seen}}",
+    "invitesTitle": "Invitaciones abiertas que se cerrarán",
+    "teamsTitle": "Equipos que dejará",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "Deja de funcionar. Guárdalo de nuevo como otra persona para conservarlo.",
+    "staysTitle": "Sigue funcionando. Compruébalo tú.",
+    "unknownTitle": "Levelrail no puede saber quién configuró esto. Compruébalo tú.",
+    "blocker": {
+      "last_user": "Es el último usuario.",
+      "last_root": "Nadie más con acceso root podría iniciar sesión.",
+      "team_owner": "Esta persona es la única propietaria del equipo {{name}}, que está en uso. Entrégalo antes a otra persona.",
+      "own_account": "Es tu propia cuenta.",
+      "scim_managed": "Un directorio (SCIM) gestiona esta cuenta y la crearía de nuevo. Quita a la persona allí o solo desactiva la cuenta.",
+      "sso_managed": "Iniciar sesión con {{name}} crearía esta cuenta de nuevo. Quita el acceso allí o solo desactiva la cuenta."
+    },
+    "step": {
+      "sign_in": "Bloquear el inicio de sesión",
+      "tokens": "Revocar tokens de API",
+      "sessions": "Terminar sesiones",
+      "invites": "Cerrar invitaciones",
+      "memberships": "Dejar equipos",
+      "account": "Quitar la cuenta",
+      "mailboxes": "Suspender buzones"
+    },
+    "status": {
+      "running": "En curso",
+      "done": "Hecho",
+      "nothing_to_do": "Nada que hacer",
+      "failed": "Falló",
+      "not_run": "No ejecutado",
+      "pending": "Aún sin terminar"
+    },
+    "outcome": {
+      "removed": "{{email}} se quitó y no tiene acceso.",
+      "disabled": "{{email}} está desactivado y no tiene acceso.",
+      "incomplete": "Un paso falló y el resto no se ejecutó. Lo revocado sigue revocado. Comprueba de nuevo para continuar."
+    },
+    "kind": {
+      "pipeline": "Pipeline con pasos privilegiados",
+      "database_sql_schedule": "SQL programado",
+      "database_query_watch": "Vigilancia de consulta",
+      "sleep_schedule": "Horario de reposo",
+      "auto_promote": "Promoción automática",
+      "app_expiry": "Caducidad de app",
+      "git_connection": "Conexión de Git",
+      "ssh_key": "Clave SSH",
+      "oncall_schedule": "Turno de guardia",
+      "instance_invite": "Invitación",
+      "team_invite": "Invitación de equipo",
+      "node_join": "Comando para unir un servidor"
+    },
+    "tokenKind": {
+      "user": "personal",
+      "agent": "agente de IA",
+      "emergency": "emergencia",
+      "system": "sistema"
+    },
+    "role": {
+      "owner": "propietario",
+      "admin": "administrador",
+      "developer": "desarrollador",
+      "viewer": "lector"
+    },
+    "unknown": {
+      "scheduled_tasks": "Tareas programadas de apps",
+      "event_webhooks": "Webhooks de eventos",
+      "shared_tokens": "Tokens sin propietario que esta persona pudo copiar",
+      "node_join_tokens": "Comandos abiertos para unir servidores. Compruébalos en Servidores."
+    },
+    "keepHint": "La persona no puede iniciar sesión y pierde sus tokens, sesiones, invitaciones y equipos. Puedes activar la cuenta de nuevo desde la lista de usuarios. Eso solo devuelve el inicio de sesión.",
+    "mailboxesTitle": "Buzones que se suspenderán",
+    "pendingMail": "Sin terminar: el servidor de correo no suspendió {{list}}. Estos buzones aún aceptan inicios de sesión. Suspéndelos en la página de correo.",
+    "enable": {
+      "action": "Activar cuenta",
+      "title": "¿Activar a {{email}}?",
+      "body": "La persona puede volver a iniciar sesión con su rol anterior. Los tokens, sesiones, invitaciones, equipos y buzones suspendidos no vuelven.",
+      "confirm": "Activar cuenta",
+      "running": "Activando...",
+      "cancel": "Cancelar",
+      "done": "{{email}} puede volver a iniciar sesión"
+    }
   }
 }

@@ -236,5 +236,11 @@
     "imageAdded": "{{service}}: 新增 {{to}}",
     "imageRemoved": "{{service}}: 移除 {{from}}",
     "lines": "显示文件变化 (新增 {{added}} 行，删除 {{removed}} 行)"
+  },
+  "locked": {
+    "badge": "已保护",
+    "notice": "这些服务受到保护。在取消保护之前，任何会更改或移除它们的部署或回滚都会被拒绝。",
+    "item": "{{service}}：{{reason}}",
+    "unlock": "取消保护：{{cliName}} apps unprotect {{service}}"
   }
 }

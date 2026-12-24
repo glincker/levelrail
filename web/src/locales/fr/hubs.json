@@ -217,7 +217,9 @@
       "destroying": "Destruction...",
       "destroyed": "Serveur \"{{name}}\" détruit.",
       "force": "Détruire quand même, même si le nœud exécute encore des charges de travail",
-      "checking": "Vérification..."
+      "checking": "Vérification...",
+      "stillRemoving": "Le serveur \"{{name}}\" est encore en cours de suppression. Il n'est pas encore détruit.",
+      "kept": "Le serveur n'a pas été détruit et reste enregistré. {{reason}}"
     }
   }
 }

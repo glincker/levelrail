@@ -66,9 +66,9 @@ func (c *Client) RestoreVolumeFile(ctx context.Context, app, volume, backupID, p
 }
 
 func (c *Client) streamRequest(ctx context.Context, method, path string, body io.Reader) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call
+	req, err := c.newRequest(ctx, method, path, body)
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, err
 	}
 	if c.token != "" {
 		req.Header.Set(headerAuthorization, bearerPrefix+c.token)

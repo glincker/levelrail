@@ -87,8 +87,9 @@ func (rt *Router) riskyAppGate(ctx context.Context, envID string) (store.Environ
 }
 
 // holdRiskyAction parks a delete or restore as an approval. It returns true when it
-// answered the request, so the caller stops; false means no gate applies.
-func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID, name, action string) bool {
+// answered the request, so the caller stops; false means no gate applies. heldPath is the request
+// path to replay when it carries options, else empty.
+func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID, name, action, heldPath string) bool {
 	if r.Context().Value(riskyApprovedKey{}) != nil {
 		return false
 	}
@@ -96,7 +97,7 @@ func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID,
 	if !ok {
 		return false
 	}
-	approval, ok := rt.requestDeployApproval(w, r, env, name, "", action, "", deployApprovalOptions{})
+	approval, ok := rt.requestDeployApproval(w, r, env, name, "", action, "", deployApprovalOptions{heldPath: heldPath})
 	if ok {
 		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
 	}
@@ -106,7 +107,7 @@ func (rt *Router) holdRiskyAction(w http.ResponseWriter, r *http.Request, envID,
 // applyRiskyApproval replays the delete or restore through its own handler once approved,
 // with the gate lifted for this one call.
 func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
-	method, path, h := http.MethodDelete, "/api/v1/apps/"+a.ServiceName, rt.handleDeleteApp
+	method, path, h := http.MethodDelete, "/api/v1/apps/"+a.ServiceName+approvedDeleteQuery(a.HeldPath), rt.handleDeleteApp
 	if a.Action == store.DeployApprovalActionRestoreApp {
 		method, path, h = http.MethodPost, "/api/v1/recently-deleted/app/"+a.ServiceName+"/restore", rt.handleRestoreRecentlyDeleted
 	}
@@ -122,5 +123,16 @@ func (rt *Router) applyRiskyApproval(ctx context.Context, a store.DeployApproval
 		_ = json.Unmarshal(rec.Body.Bytes(), &e)
 		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{rec.Code, "approved action failed: " + e.Error}
 	}
-	return deployApprovalDecisionResponse{}, nil
+	// A cleanup that failed or stayed unclear must reach the approver, the requester sees no answer.
+	var out deployApprovalDecisionResponse
+	var done struct {
+		Cleanup []removalResult `json:"cleanup"`
+	}
+	if rec.Body.Len() > 0 {
+		if err := json.Unmarshal(rec.Body.Bytes(), &done); err != nil {
+			rt.logger.Warn("api: read approved action result failed", slog.String("id", a.ID), slog.String("error", err.Error()))
+		}
+	}
+	out.Cleanup = done.Cleanup
+	return out, nil
 }

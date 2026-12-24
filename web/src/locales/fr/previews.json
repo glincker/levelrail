@@ -15,7 +15,8 @@
     "gateOff": "Publique",
     "gateNeedsPassword": "La protection nécessite un mot de passe",
     "gateTipLabel": "À propos de la protection des previews",
-    "gateTip": "Indique si cette preview est protégée par basic auth. Modifiez le réglage commun à l'app sous Cycle de vie, ressources et exposition."
+    "gateTip": "Indique si cette preview est protégée par basic auth. Modifiez le réglage commun à l'app sous Cycle de vie, ressources et exposition.",
+    "openMail": "Ouvrir les e-mails"
   },
   "approve": {
     "button": "Approuver la preview",
@@ -211,7 +212,11 @@
     "databases": "Bases de données d'aperçu supprimées avec leurs données : {{names}}",
     "noDatabases": "Aucune base de données d'aperçu n'y est rattachée.",
     "success": "Aperçu de la PR #{{number}} démonté.",
-    "error": "Impossible de démonter l'aperçu."
+    "error": "Impossible de démonter l'aperçu.",
+    "partial": "L'aperçu de la PR #{{number}} n'est pas encore entièrement supprimé.",
+    "leftNext": "Levelrail réessaie au prochain nettoyage des aperçus. Corrigez la cause ou réessayez maintenant.",
+    "retry": "Réessayer",
+    "retryLabel": "Réessayer de supprimer l'aperçu de la PR #{{number}}"
   },
   "sweep": {
     "button": "Nettoyer les aperçus obsolètes",
@@ -237,12 +242,90 @@
       "active": "Actif",
       "failed": "Échec",
       "awaiting_approval": "En attente d'approbation",
-      "limit_reached": "Non déployé (limite)"
+      "limit_reached": "Non déployé (limite)",
+      "running": "En cours d'exécution",
+      "not_running": "N'est pas en cours d'exécution",
+      "asleep": "En veille",
+      "stopped": "Arrêté",
+      "expiring": "Expire bientôt",
+      "removing": "Suppression en cours",
+      "removal_failed": "Échec de la suppression"
     },
     "switch": {
       "label": "Vue des déploiements",
       "deploys": "Déploiements",
       "previews": "Aperçus"
+    },
+    "bulk": {
+      "label": "Actions sur les aperçus cochés",
+      "select": "Sélectionner {{app}} PR #{{number}}",
+      "selectOldest": "Sélectionner le plus ancien suivant",
+      "selected": "{{selected}} sur {{total}} sélectionnés",
+      "clear": "Effacer la sélection",
+      "extend": "Prolonger d’un jour",
+      "stop": "Arrêter",
+      "remove": "Supprimer",
+      "removeBody": "Chaque aperçu, son URL, ses bases de données et ses volumes sur le serveur du plan de contrôle sont supprimés définitivement. Si la pull request est encore ouverte, son prochain push peut recréer l’aperçu.",
+      "noDatabases": "Aucun n’a sa propre base de données.",
+      "databasesUnknown": "Les bases de données n’ont pas pu être lues. Les éventuelles bases de données d’aperçu sont aussi supprimées.",
+      "isolated": "Leurs utilisateurs isolés sur les bases partagées sont supprimés. Les bases partagées sont conservées.",
+      "progress": "{{sent}} sur {{total}} traités",
+      "keepOpen": "Gardez cette page ouverte. Si vous la quittez, les aperçus non envoyés restent inchangés.",
+      "stillCounts": "Les aperçus arrêtés comptent toujours dans la limite.",
+      "expiresNow": "Expire le {{when}}",
+      "close": "Fermer",
+      "leaveTitle": "Arrêter l’exécution ?",
+      "leaveBody": "Les aperçus non envoyés restent inchangés. Une requête déjà envoyée se termine.",
+      "leave": "Arrêter et quitter",
+      "stay": "Continuer",
+      "stoppedBadge": "Arrêté",
+      "title": {
+        "extend": "Prolongation des aperçus",
+        "stop": "Arrêt des aperçus",
+        "remove": "Suppression des aperçus"
+      },
+      "state": {
+        "done": "Terminé",
+        "gone": "Déjà disparu",
+        "partial": "Pas entièrement supprimé, toujours dans la liste",
+        "refused": "Refusé",
+        "unclear": "Incertain, vérifiez avant de réessayer",
+        "notSent": "Non envoyé"
+      },
+      "stopped": {
+        "auth": "Votre session a expiré, l’exécution s’est arrêtée. Reconnectez-vous.",
+        "forbidden": "Vous n’avez pas l’autorisation, l’exécution s’est arrêtée.",
+        "limited": "Le serveur limite les requêtes, l’exécution s’est arrêtée. Réessayez dans un instant."
+      },
+      "cannotStop_one": "{{count}} ne peut pas être arrêté",
+      "cannotStop_many": "{{count}} ne peuvent pas être arrêtés",
+      "cannotStop_other": "{{count}} ne peuvent pas être arrêtés",
+      "removeTitle_one": "Supprimer {{count}} aperçu ?",
+      "removeTitle_many": "Supprimer {{count}} aperçus ?",
+      "removeTitle_other": "Supprimer {{count}} aperçus ?",
+      "removeConfirm_one": "Supprimer {{count}} aperçu",
+      "removeConfirm_many": "Supprimer {{count}} aperçus",
+      "removeConfirm_other": "Supprimer {{count}} aperçus",
+      "databases_one": "{{count}} aperçu a des bases de données, supprimées avec leurs données : {{names}}",
+      "databases_many": "{{count}} aperçus ont des bases de données, supprimées avec leurs données : {{names}}",
+      "databases_other": "{{count}} aperçus ont des bases de données, supprimées avec leurs données : {{names}}",
+      "gone_one": "{{count}} aperçu avait déjà disparu",
+      "gone_many": "{{count}} aperçus avaient déjà disparu",
+      "gone_other": "{{count}} aperçus avaient déjà disparu",
+      "left_one": "{{count}} aperçu est à vérifier",
+      "left_many": "{{count}} aperçus sont à vérifier",
+      "left_other": "{{count}} aperçus sont à vérifier",
+      "done": {
+        "extend_one": "{{count}} aperçu prolongé",
+        "extend_many": "{{count}} aperçus prolongés",
+        "extend_other": "{{count}} aperçus prolongés",
+        "stop_one": "{{count}} aperçu arrêté",
+        "stop_many": "{{count}} aperçus arrêtés",
+        "stop_other": "{{count}} aperçus arrêtés",
+        "remove_one": "{{count}} aperçu supprimé",
+        "remove_many": "{{count}} aperçus supprimés",
+        "remove_other": "{{count}} aperçus supprimés"
+      }
     }
   },
   "share": {
@@ -277,5 +360,11 @@
       "database": "Base de données",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "Intercepter les e-mails des aperçus",
+    "hint": "Chaque aperçu reçoit sa propre boîte de réception et ses réglages SMTP pointent vers elle, à partir du prochain déploiement d'aperçu. Les e-mails qu'une application envoie via l'API HTTP d'un fournisseur ne sont pas interceptés.",
+    "on": "Les e-mails des aperçus seront interceptés.",
+    "off": "Interception des e-mails des aperçus désactivée."
   }
 }

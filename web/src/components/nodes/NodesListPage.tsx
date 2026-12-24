@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
+import { UnsettledServersCard } from './ServerLifecycle'
 import { NodeCertificatesCard } from './NodeCertificatesCard'
 import {
   PlusGlassIcon,
@@ -297,6 +298,7 @@ export function NodeListView({
           size="compact"
         />
       </div>
+      <UnsettledServersCard />
       {nodes.length === 0 ? (
         <EmptyHero
           onAdd={openWizard}

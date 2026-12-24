@@ -1,7 +1,10 @@
 {
   "title": "Fleet",
   "subtitle": "Audit every app for risky settings and see the order they start in.",
-  "tabs": { "audit": "Fleet audit", "order": "Start order" },
+  "tabs": {
+    "audit": "Fleet audit",
+    "order": "Start order"
+  },
   "audit": {
     "severity": "Severity",
     "finding": "Finding",
@@ -9,7 +12,11 @@
     "detail": "Detail",
     "empty": "No findings. Every app has a memory limit, a health check, a pinned image tag and no port conflicts.",
     "loadError": "Could not load the fleet audit.",
-    "severities": { "high": "High", "medium": "Medium", "low": "Low" },
+    "severities": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
     "kinds": {
       "port_conflict": "Host port conflict",
       "no_memory_limit": "No memory limit",
@@ -30,7 +37,9 @@
     "starts": "Starts together",
     "empty": "No apps to order yet.",
     "loadError": "Could not load the start order.",
-    "kinds": { "database": "Database" }
+    "kinds": {
+      "database": "Database"
+    }
   },
   "bulk": {
     "open": "Find health checks",
@@ -49,5 +58,62 @@
     "changed": "Skipped: the health check changed since this list was built. Run it again.",
     "tick": "Use {{path}} for {{app}}",
     "cancel": "Cancel"
+  },
+  "memory": {
+    "open": "Set memory limits",
+    "reason": "One app without a memory limit can use all memory and take the whole server down.",
+    "loading": "Reading the memory history of each app.",
+    "loadError": "Could not load the memory plan.",
+    "window": "Values come from the last {{hours}} h of each app's own usage. An app that was idle in that time looks smaller than it is, so check the peak.",
+    "telemetryOff": "Usage history is off on this server, so there is no suggestion. You can type a value.",
+    "used": "Memory used",
+    "next": "New limit",
+    "none": "No limit",
+    "noHistory": "No usage history",
+    "usage": "p95 {{p95}}, p99 {{p99}}, peak {{peak}}",
+    "history": "{{hours}} h of history.",
+    "replicas": "{{n}} replicas, the limit is for each",
+    "tick": "Set the limit for {{app}}",
+    "value": "New memory limit for {{app}}, in MiB",
+    "unit": "MiB",
+    "tooLow": "Must be at least {{floor}}, or the app can be killed.",
+    "server": "{{name}}: limits {{used}} of {{total}}",
+    "serverUnknown": "{{name}}: limits {{used}}, server memory unknown",
+    "over": "The limits together are more than the server has.",
+    "effect": "A running container takes the limit at once. Nothing restarts or redeploys.",
+    "apply": "Set selected ({{n}})",
+    "close": "Close",
+    "live": "Set, in effect now",
+    "later": "Saved, used when the container is next created",
+    "confidence": {
+      "low": "Low confidence.",
+      "medium": "Medium confidence.",
+      "high": "High confidence."
+    },
+    "status": {
+      "skipped": "Skipped",
+      "refused": "Refused",
+      "denied": "No access",
+      "not_found": "Not found",
+      "failed": "Failed"
+    },
+    "code": {
+      "build_only": "Only builds, runs no container.",
+      "cluster": "Runs on a cluster. Set the limit in the app's settings.",
+      "compose": "The compose file owns this limit. Set it there:",
+      "history_error": "The usage history could not be read. Try again.",
+      "locked": "The app is locked. Unlock it first.",
+      "no_write": "You can view this app but not change it.",
+      "not_enough_data": "Not enough data for a suggestion.",
+      "protected": "Protected environment. Changes need approval.",
+      "static_site": "A static site has no container.",
+      "telemetry_off": "No suggestion without usage history.",
+      "unchecked": "Could not check who may change this limit. Try again.",
+      "live_above_history": "The app uses more now than its history shows, so there is no safe suggestion yet.",
+      "live_unknown": "Current memory use could not be read on every replica. Try again.",
+      "spread": "Replicas run on several servers and are not measured per server. Set the limit in the app's settings.",
+      "workers": "A worker without its own memory limit would get this one, and its use is not measured. Give the worker its own limit first."
+    },
+    "partial": "Applied to {{applied}} of {{total}}, the rest when next created"
   }
 }

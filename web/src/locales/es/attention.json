@@ -147,7 +147,13 @@
     "buildQueueDrainingTitle": "La cola de compilaciones se está vaciando",
     "taskFailingTitle": "Una tarea programada de {{name}} sigue fallando",
     "taskFailingDetail_one": "La tarea {{task}} falló {{count}} vez.",
-    "taskFailingDetail_other": "La tarea {{task}} falló {{count}} veces seguidas."
+    "taskFailingDetail_other": "La tarea {{task}} falló {{count}} veces seguidas.",
+    "sqlPausedTitle": "Un SQL programado en {{database}} se pausó solo",
+    "sqlPausedUnsure": "La última ejecución de \"{{name}}\" no tiene un resultado claro, así que el cambio puede estar aplicado. Revisa los datos y luego reanuda.",
+    "sqlPausedAccess": "\"{{name}}\" se detuvo porque quien lo creó ya no puede ejecutarlo en esta base de datos.",
+    "sqlFailingTitle": "Un SQL programado en {{database}} sigue fallando",
+    "sqlFailingDetail_one": "\"{{name}}\" falló {{count}} vez.",
+    "sqlFailingDetail_other": "\"{{name}}\" falló {{count}} veces seguidas."
   },
   "channel": {
     "notifyDeviceLogin": "Notificar cuando un inicio de sesión de CLI esté en espera",

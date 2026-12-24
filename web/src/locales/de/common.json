@@ -569,7 +569,8 @@
         "keys": "Schlüssel und Tokens",
         "team": "Team",
         "auditLog": "Audit-Log",
-        "incidents": "Vorfälle"
+        "incidents": "Vorfälle",
+        "recover": "Wiederherstellen"
       }
     },
     "pins": {
@@ -665,6 +666,7 @@
       "launch": "Launcher",
       "dashboard": "Dashboard",
       "incidents": "Vorfälle",
+      "recover": "Nach einem Ausfall wiederherstellen",
       "status": "Status",
       "apps": "Apps",
       "deployments": "Deployments",
@@ -1561,6 +1563,7 @@
     "envValue": "Variablenwert, Zeile {{row}}"
   },
   "appPower": {
+    "releasedChanges": "\"{{name}}\" wurde gestartet und die gespeicherten Änderungen wurden ohne Genehmigung freigegeben.",
     "restartTitle": "{{name}} neu starten?",
     "restartDescription": "Container werden durch neue ersetzt, daher ist die App kurz nicht erreichbar.",
     "restartConsequenceRequests": "Laufende Anfragen können fehlschlagen, während sie wieder hochfährt.",
@@ -2057,5 +2060,34 @@
     "confirm": "Löschen",
     "pending": "Wird gelöscht...",
     "deleted": "Umgebung \"{{name}}\" gelöscht."
+  },
+  "featureFlagTargeting": {
+    "envTitle": "Umgebungen",
+    "envHelp": "Ein Wert hier ersetzt den Schalter Aktiviert, wenn ein Aufrufer diese Umgebung abfragt.",
+    "envName": "Name der Umgebung",
+    "envOn": "An",
+    "addEnv": "Umgebung hinzufügen",
+    "removeEnv": "Umgebung entfernen",
+    "rulesTitle": "Attributregeln",
+    "rulesHelp": "Trifft eine Regel zu, ist das Flag für den Aufrufer an. Für alle anderen gilt der Rollout-Prozentsatz.",
+    "attribute": "Attribut",
+    "operator": "Operator",
+    "equals": "ist gleich",
+    "inList": "ist eines von",
+    "values": "Werte, einer pro Zeile",
+    "addRule": "Regel hinzufügen",
+    "removeRule": "Regel entfernen",
+    "tryTitle": "Ausprobieren",
+    "tryHelp": "Prüft das gespeicherte Flag. Speichern Sie zuerst Ihre Änderungen.",
+    "identifier": "Kennung",
+    "tryAttributes": "Attribute, je Zeile ein name=wert",
+    "tryRun": "Auswerten",
+    "tryOn": "Das Flag ist an",
+    "tryOff": "Das Flag ist aus",
+    "summaryEnvOn": "{{name}}: an",
+    "summaryEnvOff": "{{name}}: aus",
+    "summaryRules": "Regeln: {{total}}",
+    "stillOnIn": "Noch an in: {{names}}",
+    "envDuplicate": "Umgebung {{name}} ist doppelt aufgeführt."
   }
 }

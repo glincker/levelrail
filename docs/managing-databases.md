@@ -235,6 +235,12 @@ Fields are validated against the engine before saving: Redis, Valkey, KeyDB, Dra
 
 On the dashboard, use the **Database** card on the app's Overview page. Its "Env var / field options" disclosure covers anything past the URL default.
 
+### Move apps to a restored database
+
+A restore into a new database that succeeded has a **Move apps here** button in the dashboard. It lists every app and variable that will move and why any app is blocked, asks you to type the new database name, then moves one app at a time and restarts it. An app that does not start is put back, and the rest are left alone. Data written to the old database since the backup is not in the new one.
+
+The old database is kept. **Go back** returns exactly the moved variables while the window is open. Later, or from a script, use `levelrail-cli databases switch`. Keep the page open while it runs.
+
 ## Stop, start, and delete
 
 <Tabs>
@@ -275,6 +281,8 @@ levelrail-cli databases retire <name>
 ```
 
 `retire` shows the plan, asks you to type the name, takes a new backup, pins it, and stops the database only if the backup succeeded. It never deletes: `databases start <name>` brings the database back with its data. In a script, pass `--confirm <name> --plan ID` with the id from `--dry-run`.
+
+In the dashboard, open **Cleanup** and use **Back up and stop** under **Unused items**. You pick the backup target and type the name. The database is stopped only after the new backup succeeded and was pinned, and **Start again** is offered afterwards. Keep the page open while it runs: leaving before the stop step leaves the database running. If the answer to the stop is lost, the dialog reads the database again and reports the result as unclear.
 
 A database is listed only when all of this holds for the last `unused.idle_days` days (a runtime setting, default 30):
 

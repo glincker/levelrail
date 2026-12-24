@@ -169,4 +169,33 @@ describe('ProviderResourcesSection', () => {
       await screen.findByText('Just refreshed. Try again in 9 seconds.'),
     ).toBeTruthy()
   })
+
+  it('keeps the same rows below the notice when a refresh lacks the scope', async () => {
+    const managed = row({
+      managed_by_levelrail: true,
+      enrolled_node: { id: 'n1', name: 'web-1' },
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(json(list([managed])))
+        .mockResolvedValue(
+          json(
+            {
+              error: 'scope missing',
+              code: 'provider_scope_missing',
+              needs: 'droplet:read',
+            },
+            { status: 424 },
+          ),
+        ),
+    )
+    renderSection()
+    const action = await screen.findByText('destroy n1')
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(await screen.findByText(/droplet:read/)).toBeTruthy()
+    // The same element, so an open dialog in the row was not unmounted.
+    expect(screen.getByText('destroy n1')).toBe(action)
+  })
 })

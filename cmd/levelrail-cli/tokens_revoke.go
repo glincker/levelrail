@@ -70,6 +70,10 @@ func runTokensRevoke(prog string, args []string, stdout, stderr io.Writer, looku
 		return exitUsage
 	}
 	id := rest[0]
+	// These requests bypass the API client's dry-run rule.
+	if err := apiclient.RefuseDryRun(*dryRunP, http.MethodDelete, "/api/v1/auth/tokens/"+pathEscape(id)); err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
 	if *selfP && listTokenAuth(*tokenFlagP, *usernameP, *passwordP, *profileFlagP, prog, lookupEnv) == "" {
 		_, _ = fmt.Fprintf(stderr, "%s: --self needs an API token (--token, %s or the saved profile)\n", prog, apiTokenEnvHelp)
 		return exitValidation

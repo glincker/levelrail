@@ -222,6 +222,9 @@ func (rt *Router) parkDomain(w http.ResponseWriter, r *http.Request, st parkedDo
 	if !ok {
 		return
 	}
+	if rt.refuseIfProtected(w, r, req.App) {
+		return
+	}
 	err := st.ParkDomainFrom(r.Context(), side.target, req.Domain, rt.callerDisplayName(r), strings.TrimSpace(req.Note))
 	if !rt.writeLifecycleError(w, err, req.Domain) {
 		return
@@ -291,6 +294,9 @@ func (rt *Router) moveDomain(w http.ResponseWriter, r *http.Request, st parkedDo
 		})
 		return
 	}
+	if rt.refuseIfProtected(w, r, req.From) || rt.refuseIfProtected(w, r, req.To) {
+		return
+	}
 	if !rt.writeLifecycleError(w, st.MoveDomainBetweenTargets(r.Context(), req.Domain, from.target, to.target), req.Domain) {
 		return
 	}
@@ -351,6 +357,9 @@ func (rt *Router) attachParkedDomain(w http.ResponseWriter, r *http.Request, st 
 	}
 	side, ok := rt.resolveDomainTarget(w, r, kind, req.App, req.Environment)
 	if !ok {
+		return
+	}
+	if rt.refuseIfProtected(w, r, req.App) {
 		return
 	}
 	var note string

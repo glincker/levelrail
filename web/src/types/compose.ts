@@ -23,6 +23,9 @@ export interface ComposeStackService {
   reason?: string
   message?: string
   since?: string
+  /** A protected service refuses a deploy or rollback that changes it. */
+  protected?: boolean
+  protected_reason?: string
 }
 
 export interface ComposeStack {

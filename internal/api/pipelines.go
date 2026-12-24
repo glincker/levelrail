@@ -136,6 +136,8 @@ type pipelineRunResource struct {
 	// Isolation is "restricted" or "fork" for an untrusted run, else empty.
 	Isolation string `json:"isolation,omitempty"`
 	PRNumber  int    `json:"pr_number,omitempty"`
+	// Rerun says what repeating a failed or cancelled run can change; only the single run read sets it.
+	Rerun *pipelineRerunEffects `json:"rerun,omitempty"`
 }
 
 // pipelineReport is the run's commit status as posted to the git forge.
@@ -794,6 +796,10 @@ func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 	res.ComputeSeconds, res.CostMicros = pipelineRunCost(jobs, rt.pipelineCostRate(r.Context()))
 	view := runview.FromPipeline(run, jobs, time.Now())
 	res.View = &view
+	// Only an ended run can be rerun, which also keeps the polling of a live run cheap.
+	if run.Status == store.PipelineStatusFailed || run.Status == store.PipelineStatusCancelled {
+		res.Rerun = rt.callerRerunEffects(r, run, jobs)
+	}
 	writeJSON(w, http.StatusOK, res)
 }
 

@@ -84,6 +84,8 @@ type GoLiveResult struct {
 	Policy    DomainAutomationPolicy `json:"policy"`
 	Undoable  bool                   `json:"undoable,omitempty"`
 	CheckedAt string                 `json:"checked_at"`
+	// PlanHash is set by the plan route.
+	PlanHash string `json:"plan_hash,omitempty"`
 }
 
 // GoLiveRequest is the body of POST .../go-live.
@@ -91,6 +93,8 @@ type GoLiveRequest struct {
 	Automation *DomainAutomationOverride `json:"automation,omitempty"`
 	DNS        string                    `json:"dns,omitempty"`
 	Replace    bool                      `json:"replace,omitempty"`
+	// PlanHash makes the server refuse the run when the plan changed since it was read.
+	PlanHash string `json:"plan_hash,omitempty"`
 }
 
 // GoLivePlanRequest is the body of POST .../domains/go-live/plan.

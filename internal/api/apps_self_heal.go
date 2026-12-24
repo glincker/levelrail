@@ -105,6 +105,10 @@ func (rt *Router) handlePatchAppSelfHeal(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	name := r.PathValue("name")
+	// Turning it off only stops automatic restarts, so a protected app allows that.
+	if req.Override != store.SelfHealOff && rt.refuseIfProtected(w, r, name) {
+		return
+	}
 	if err := rt.apps.SetServiceSelfHealOverride(r.Context(), name, req.Override); err != nil {
 		rt.internalError(w, "api: set self-heal failed", err, slog.String("name", name))
 		return

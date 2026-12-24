@@ -167,6 +167,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-import': 'migrate migration move platform coolify heroku',
   'action-status': 'health overview uptime',
   'action-alerts': 'alert notification incident page',
+  'nav-recover':
+    'outage recover recovery rerun failed backups jobs functions webhooks pipelines downtime',
   'action-toggle-theme': 'dark light mode appearance color',
 }
 

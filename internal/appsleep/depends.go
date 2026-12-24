@@ -59,7 +59,7 @@ func wakeDependencies(ctx context.Context, sleep interface {
 		if row.IdleMinutes <= 0 || !row.Sleeping {
 			continue
 		}
-		if err := mayWake(ctx, sleep, m); err != nil {
+		if err := mayWake(ctx, sleep, apps, m); err != nil {
 			return started, fmt.Errorf("dependency %q cannot wake: %w", m, err)
 		}
 		markWaking(m)
@@ -75,9 +75,12 @@ func wakeDependencies(ctx context.Context, sleep interface {
 	return started, nil
 }
 
-// mayWake reports why a service must stay stopped: an import in progress or a spend cap.
-func mayWake(ctx context.Context, sleep any, name string) error {
+// mayWake reports why a service must stay stopped: an import in progress, saved changes waiting for approval or a spend cap.
+func mayWake(ctx context.Context, sleep any, apps Apps, name string) error {
 	if err := backup.CheckNoImport(name); err != nil {
+		return err
+	}
+	if err := stoppedStartHeld(ctx, apps, name); err != nil {
 		return err
 	}
 	c, ok := sleep.(interface {

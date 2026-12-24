@@ -36,6 +36,9 @@ type Event struct {
 	// grouped lists every rule behind a combined event, so routing matches each; skipRoutes marks escalations.
 	grouped    []Rule
 	skipRoutes bool
+	// released is the outcome a held alert waited with; its notice must reach someone or it is tried again.
+	released string
+	sentAt   time.Time
 	// Resolved events are sent too, so operators do not learn to mute a channel that only reports problems starting.
 	Resolved bool
 	// LogLines is populated only for a firing (not resolved) crashloop

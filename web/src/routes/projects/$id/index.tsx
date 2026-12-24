@@ -67,6 +67,11 @@ import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
 import { rememberViewedProject } from '../../../lib/createProject'
+const ProjectSetupCard = lazy(() =>
+  import('../../../components/projects/setup/ProjectSetupCard').then((m) => ({
+    default: m.ProjectSetupCard,
+  })),
+)
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
@@ -339,6 +344,9 @@ function ProjectDetailPage() {
         </>
       )}
 
+      <Suspense fallback={null}>
+        <ProjectSetupCard key={project.id} projectId={project.id} />
+      </Suspense>
       <ProjectActivity apps={projectApps.map((a) => a.name)} />
       <ProjectEnvironmentsPanel projectId={project.id} />
       <QuotaCard scope="project" scopeId={project.id} />

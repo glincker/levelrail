@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3279 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3292 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -555,6 +555,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/reach", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppReach", Description: "Who can reach an app over its domains and published ports, read from the live rules and bindings."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/reach/plan", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePlanAppReach", Description: "Computes the firewall rule and sign-in calls that apply an access preset, and changes nothing."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/releases", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppReleases", Description: "Read-only list of the app's release snapshots (app_releases.go), newest first, plus its current binding. AbilityRead, same sensitivity as resource-recommendation above; empty while APP_RELEASE_BINDINGS is off."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/removal-plan", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppRemovalPlan", Description: "Lists what a delete of the app would leave behind outside it, and which other apps still point at it."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListRepairs", Description: "Lists the repair proposals recorded for one app."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleOpenRepair", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/repairs/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetRepair", Description: ""},
@@ -619,6 +620,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/apps/{name}/secret-scan/run", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRunSecretScan", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetServiceRuntime", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/services/{service}/runtime", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutServiceRuntime", Description: "Handles PUT .../runtime: the body sets the editable keys (omitted or null clears them) and If-Match must carry the revision that was read."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/settings/copy", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCopyAppSettings", Description: "Read on the source and deploy on each target are checked in the handler."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppShares", Description: "Network shares attached to an app (app_shares.go), with the last mount status."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/shares", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppShares", Description: "Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/shares/check", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCheckAppShares", Description: "Mount the app's shares on its node now and record whether each one works."},
@@ -969,8 +971,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/users/{id}/2fa/reset", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleResetUserTwoFactor", Description: "Removes another user's authenticator after a fresh step-up by the caller, and ends everything signed in as that user."},
 	{Method: "PUT", Path: "/api/v1/users/{id}/abilities", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateUserAbilities", Description: "PUT .../abilities is AbilityRoot like the delete route above, and refuses self-edits inside the handler (self-lockout guard): a root caller may change any other user's abilities, never their own."},
 	{Method: "GET", Path: "/api/v1/users/{id}/avatar", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetUserAvatar", Description: ""},
+	{Method: "POST", Path: "/api/v1/users/{id}/enable", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEnableUser", Description: "Lets a disabled account sign in again."},
 	{Method: "GET", Path: "/api/v1/users/{id}/environment-grants", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetEnvironmentGrants", Description: ""},
 	{Method: "PUT", Path: "/api/v1/users/{id}/environment-grants", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutEnvironmentGrants", Description: ""},
+	{Method: "GET", Path: "/api/v1/users/{id}/offboarding", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetUserOffboarding", Description: "Lists everything the person holds, what stops and what stays when they leave, and what has to be fixed first."},
+	{Method: "POST", Path: "/api/v1/users/{id}/offboarding", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleOffboardUser", Description: "Blocks sign-in, revokes the person's tokens, ends their sessions, closes the invites they sent, removes their team memberships, then removes the account unless keep_user is set, which leaves it disabled."},
 	{Method: "PUT", Path: "/api/v1/users/{id}/password-change-required", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetPasswordChangeRequired", Description: ""},
 	{Method: "PUT", Path: "/api/v1/users/{id}/role", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetUserRole", Description: ""},
 	{Method: "GET", Path: "/api/v1/dockerhub/repositories/{namespace}/{repo}/tags", Ability: "AbilityRead", Group: "Built-in Container Registry", Handler: "handleDockerHubTags", Description: ""},
@@ -1159,8 +1164,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleCreateSQLSchedule", Description: "Runs a read only SELECT on a cron schedule as you."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/write", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleCreateSQLWriteSchedule", Description: "Runs a statement that changes data on a cron schedule as you. The body must repeat the database name."},
 	{Method: "DELETE", Path: "/api/v1/databases/{name}/sql-schedules/{id}", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDeleteSQLSchedule", Description: "Deletes a scheduled statement and its run history."},
+	{Method: "PATCH", Path: "/api/v1/databases/{name}/sql-schedules/{id}", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleUpdateSQLSchedule", Description: "Changes the name, cron expression or timezone of a scheduled statement. The statement itself never changes."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/pause", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handlePauseSQLSchedule", Description: "Pauses a scheduled statement. A run that already started finishes."},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/resume", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleResumeSQLSchedule", Description: "Resumes a paused statement from now, when its creator may still run it."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/run", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleRunSQLSchedule", Description: "Runs a scheduled statement now, as its creator. One that changes data needs write access and the database name in the body."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/sql-schedules/{id}/runs", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListSQLScheduleRuns", Description: "Lists the runs of one scheduled statement, newest first, with row count and first rows."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseStatus", Description: "Conditions are the only place a postgres database waiting on credentials shows up."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/table-restores", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListTableRestores", Description: "Lists the table restores of one database since the control plane started, newest first."},
@@ -2042,6 +2049,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/fixes/{id}/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyFix", Description: "Fixes prune Docker data, write settings and re-verify host state, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewFix", Description: ""},
 	{Method: "GET", Path: "/api/v1/fleet-audit", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetAudit", Description: "Host port map and apps missing limits, probes or a pinned image tag."},
+	{Method: "POST", Path: "/api/v1/fleet-audit/memory-limits", Ability: "AbilityWrite", Group: "Other", Handler: "handleSetFleetMemoryLimits", Description: "Sets a first memory limit on each named app and answers per app."},
+	{Method: "GET", Path: "/api/v1/fleet-audit/memory-plan", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetMemoryPlan", Description: "Suggested memory limits for apps without one, and the per app write that sets them."},
 	{Method: "GET", Path: "/api/v1/fleet/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetSummary", Description: "One view of servers, clouds, health, open risks, monthly cost and recent changes, filtered to the caller."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
@@ -2549,6 +2558,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/recently-deleted", Ability: "AbilityRead", Group: "Other", Handler: "handleListRecentlyDeleted", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/recently-deleted/{kind}/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handlePurgeRecentlyDeleted", Description: ""},
 	{Method: "POST", Path: "/api/v1/recently-deleted/{kind}/{name}/restore", Ability: "AbilityWrite", Group: "Other", Handler: "handleRestoreRecentlyDeleted", Description: ""},
+	{Method: "GET", Path: "/api/v1/recovery", Ability: "AbilityRead", Group: "Other", Handler: "handleRecovery", Description: "Lists what failed in a window and whether it can be rerun."},
 	{Method: "GET", Path: "/api/v1/registries/dockerhub/tags", Ability: "AbilityRead", Group: "Other", Handler: "handleDockerHubTagBrowse", Description: "Tag picker (dockerhub_tag_browse.go): saved token view for sensitive readers, anonymous otherwise; instance class like registry-credentials."},
 	{Method: "GET", Path: "/api/v1/registry-vendors", Ability: "AbilityRead", Group: "Other", Handler: "handleListRegistryVendors", Description: "RegistryVendorsResponse is GET /api/v1/registry-vendors."},
 	{Method: "GET", Path: "/api/v1/resilience", Ability: "AbilityRead", Group: "Other", Handler: "handleChaosReport", Description: ""},
@@ -2578,8 +2588,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/saved-views/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleDeleteSavedView", Description: ""},
 	{Method: "GET", Path: "/api/v1/scheduled-maintenance", Ability: "AbilityRead", Group: "Other", Handler: "handleListScheduledMaintenance", Description: ""},
 	{Method: "POST", Path: "/api/v1/scheduled-maintenance", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateScheduledMaintenance", Description: ""},
+	{Method: "POST", Path: "/api/v1/scheduled-maintenance/plan", Ability: "AbilityRead", Group: "Other", Handler: "handlePlanScheduledMaintenance", Description: "Lists the alert kinds a window would mute, the ones that still fire, the apps it covers and what is scheduled inside it. Changes nothing."},
 	{Method: "DELETE", Path: "/api/v1/scheduled-maintenance/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDeleteScheduledMaintenance", Description: ""},
-	{Method: "GET", Path: "/api/v1/schedules", Ability: "AbilityRead", Group: "Other", Handler: "handleScheduleOverview", Description: "Lists upcoming backups, jobs, restarts, deploys, sleep and maintenance the caller can see."},
+	{Method: "PATCH", Path: "/api/v1/scheduled-maintenance/{id}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleChangeScheduledMaintenance", Description: "Changes the title, message or end of a window that is not over. A deploy freeze and an alert silence follow the new end."},
+	{Method: "POST", Path: "/api/v1/scheduled-maintenance/{id}/end", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleEndScheduledMaintenance", Description: "Ends a running window now and keeps it in the status page history. Alerts that are still true notify again."},
+	{Method: "GET", Path: "/api/v1/schedules", Ability: "AbilityRead", Group: "Other", Handler: "handleScheduleOverview", Description: "Lists upcoming backups, jobs, restarts, deploys, sleep, maintenance and scheduled SQL the caller can see."},
 	{Method: "GET", Path: "/api/v1/scim/v2/Groups", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},
 	{Method: "POST", Path: "/api/v1/scim/v2/Groups", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},
 	{Method: "DELETE", Path: "/api/v1/scim/v2/Groups/{id}", Ability: "Public", Group: "Other", Handler: "handleSCIM", Description: "Fronts the library's SCIM 2.0 endpoints."},
@@ -3175,7 +3188,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/escrow", Ability: "AbilityRoot", Group: "System", Handler: "handleControlPlaneDREscrow", Description: "Returns an age-encrypted escrow bundle."},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/escrow/ack", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleAckControlPlaneDREscrow", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/control-plane-dr/gameday", Ability: "AbilityRead", Group: "System", Handler: "handleGetGameDay", Description: "Game day: one timed run of preflight, restore drill and rehydrate plan against the RPO and RTO targets. The run needs root like the drills it chains."},
-	{Method: "POST", Path: "/api/v1/system/control-plane-dr/gameday", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunGameDay", Description: ""},
+	{Method: "POST", Path: "/api/v1/system/control-plane-dr/gameday", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunGameDay", Description: "Starts a recovery rehearsal and answers 202 with the run's id; a second start gets 409."},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/keys", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleGenerateControlPlaneDRKeypair", Description: ""},
 	{Method: "GET", Path: "/api/v1/system/control-plane-dr/restore-plan", Ability: "AbilityRead", Group: "System", Handler: "handleGetControlPlaneRestorePlan", Description: ""},
 	{Method: "POST", Path: "/api/v1/system/control-plane-dr/run", Ability: "AbilityWriteSensitive", Group: "System", Handler: "handleRunControlPlaneDRBackup", Description: "Takes a control plane backup now."},

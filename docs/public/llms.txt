@@ -78,6 +78,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Deploy button](https://docs.levelrail.com/deploy-button): add a Deploy to Levelrail button to a README that opens the reader's own instance with an image, git repository or template prefilled.
 - [Deploying apps](https://docs.levelrail.com/deploying-apps): app.yaml, build strategies, rolling/blue-green/recreate deploys, and rollback.
 - [Deploy safety](https://docs.levelrail.com/deploy-safety): digest-truthful deploys, stale-deploy guards, freeze windows, and the post-cutover hold on the previous release.
+- [Protected apps](https://docs.levelrail.com/protected-apps): what protecting an app refuses with HTTP 423, what stays allowed, and how to unprotect it.
 - [Deploy failures](https://docs.levelrail.com/deploy-failures): the structured failure object every failed or blocked deploy carries, and what each code means.
 - [Scheduled deploys](https://docs.levelrail.com/scheduled-deploys): redeploy the latest commit on a branch on a cron schedule, or schedule a one-shot image or git ref deploy.
 - [Pull request comment commands](https://docs.levelrail.com/pr-comment-commands): redeploy, roll back or check an app from a GitHub pull request comment, write access only, off by default.
@@ -117,6 +118,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Object storage](https://docs.levelrail.com/object-storage): connect an S3-compatible bucket for log archives and backups.
 - [Built-in object storage](https://docs.levelrail.com/builtin-object-storage): run an S3-compatible gateway on your own server and bind buckets to apps.
 - [Control plane backup](https://docs.levelrail.com/control-plane-backup): back up and restore the control plane's own database.
+- [Recover after an outage](https://docs.levelrail.com/recovery): list the backups, jobs, function calls, webhook deliveries and pipeline runs that failed in a time window and rerun them.
 - [Disaster recovery](https://docs.levelrail.com/disaster-recovery): encrypted off-box backups, master key escrow, and scheduled restore drills.
 - [Deploying from GitHub Actions](https://docs.levelrail.com/github-actions): trigger Levelrail deploys from CI.
 - [Use any CI](https://docs.levelrail.com/use-any-ci): build in GitLab CI, CircleCI, Jenkins or Buildkite and let Levelrail host; templates, exit codes, safe retries.

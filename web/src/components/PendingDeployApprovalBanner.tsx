@@ -1,3 +1,4 @@
+import { ApprovalRemoves } from './apps/ApprovalRemoves'
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
@@ -48,6 +49,7 @@ export function DeployApprovalNotice({
   showApp = false,
 }: Readonly<{ approval: DeployApprovalResource; showApp?: boolean }>) {
   const { t } = useTranslation('deploys')
+  const { t: tLifecycle } = useTranslation('lifecycle')
   const appName = approval.service_name
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
@@ -87,10 +89,13 @@ export function DeployApprovalNotice({
           return
         }
         toast.add({
-          title: t('approvalBanner.approved', {
-            app: appName,
-            image: current.image,
-          }),
+          title:
+            current.action === 'delete_app'
+              ? tLifecycle('removal.approvedDelete', { app: appName })
+              : t('approvalBanner.approved', {
+                  app: appName,
+                  image: current.image,
+                }),
           type: 'success',
         })
       },
@@ -164,6 +169,7 @@ export function DeployApprovalNotice({
               name: approval.requested_by_name,
             })}
           </p>
+          <ApprovalRemoves approval={approval} />
           {approval.vulnerabilities ? (
             <PromoteVulnNotice vuln={approval.vulnerabilities} />
           ) : null}

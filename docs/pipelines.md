@@ -988,6 +988,15 @@ levelrail-cli pipelines cancel my-app <run-id> --job test
 
 The API routes are `POST /api/v1/apps/{name}/pipeline-runs/{id}/jobs/{key}/retry`, `POST .../jobs/{key}/cancel` and `POST /api/v1/apps/{name}/pipeline-runs/{id}/rerun?failed=true`. All need the `deploy` ability. The run page offers the same actions per job.
 
+After an outage, **Rerun failed** in the "Needs attention" strip on the Pipelines page reruns several runs of app pipelines at once. It lists runs that failed in the last 24 hours (up to 50) and says for each which apps it can deploy, which other pipelines its result can start, and whether one of those apps was deployed again since. A rerun uses the run's own old commit and pipeline file, so it can put an older version live.
+
+- A run is left out when a newer run of the same pipeline and ref exists, or, for a run that can deploy, any newer run of the pipeline. Held runs and runs waiting for approval are not listed.
+- A run is not ticked for you when it can deploy, promote or roll back an app, when its result can start another pipeline (also through a chain of `on: pipeline` triggers), when it runs a command, backup or release, or when the server could not read everything it can change. The row says why.
+- Each run is checked again right before it is sent. It is not sent when one of its apps was deployed in the meantime or when what it can change is different.
+- The answer comes from the server: `GET /api/v1/apps/{name}/pipeline-runs/{id}` returns `rerun` for a failed or cancelled run, with `targets`, `hidden_targets` (apps you may not see), `starts`, `newer_deployment` (only for apps you may see) and `known` (`false` means the rest may be incomplete). A `run` step that deploys with its own command is not detected.
+- Runs start one at a time and stop on a sign-in, permission or rate limit error. Keep the page open. An unclear answer is never sent again.
+- "Started" does not mean passed. Use **Check results** to read each run again.
+
 ## Where jobs run
 
 A job with a `node` runs there. A job without one is placed by the same build placement order that app builds use: the order and the default node, with the control plane policy deciding whether the control plane may take the job. See [Build node routing](/build-node-routing). Personal builders are never used for pipeline jobs. A job that cannot be placed fails with the reason.

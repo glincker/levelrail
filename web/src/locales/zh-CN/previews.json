@@ -15,7 +15,8 @@
     "gateOff": "公开",
     "gateNeedsPassword": "门禁需要密码",
     "gateTipLabel": "关于预览门禁",
-    "gateTip": "此预览是否位于基本认证之后。请在生命周期、资源与暴露下更改应用级设置。"
+    "gateTip": "此预览是否位于基本认证之后。请在生命周期、资源与暴露下更改应用级设置。",
+    "openMail": "打开邮件"
   },
   "approve": {
     "button": "批准预览",
@@ -211,7 +212,11 @@
     "databases": "将连同数据一起删除的预览数据库：{{names}}",
     "noDatabases": "它没有关联的预览数据库。",
     "success": "PR #{{number}} 的预览已销毁。",
-    "error": "无法销毁预览。"
+    "error": "无法销毁预览。",
+    "partial": "PR #{{number}} 的预览尚未完全移除。",
+    "leftNext": "Levelrail 会在下次清理预览时重试。请排除原因，或立即重试。",
+    "retry": "重试",
+    "retryLabel": "重试移除 PR #{{number}} 的预览"
   },
   "sweep": {
     "button": "清理过期预览",
@@ -235,12 +240,72 @@
       "active": "运行中",
       "failed": "失败",
       "awaiting_approval": "等待审批",
-      "limit_reached": "未部署（已达上限）"
+      "limit_reached": "未部署（已达上限）",
+      "running": "正在运行",
+      "not_running": "未运行",
+      "asleep": "休眠中",
+      "stopped": "已停止",
+      "expiring": "即将过期",
+      "removing": "正在移除",
+      "removal_failed": "移除失败"
     },
     "switch": {
       "label": "部署视图",
       "deploys": "部署",
       "previews": "预览"
+    },
+    "bulk": {
+      "label": "对勾选预览的操作",
+      "select": "选择 {{app}} PR #{{number}}",
+      "selectOldest": "选择下一个最早的",
+      "selected": "已选择 {{selected}} / {{total}}",
+      "clear": "清除选择",
+      "extend": "延长一天",
+      "stop": "停止",
+      "remove": "删除",
+      "removeBody": "每个预览及其 URL、数据库和控制平面服务器上的卷都会被永久删除。如果拉取请求仍处于打开状态，下一次推送可能会重新创建预览。",
+      "noDatabases": "它们都没有专属的预览数据库。",
+      "databasesUnknown": "无法读取数据库。如有预览数据库，也会一并删除。",
+      "isolated": "它们在共享数据库上的隔离用户会被删除，共享数据库保留。",
+      "progress": "已处理 {{sent}} / {{total}}",
+      "keepOpen": "请保持此页面打开。离开后，尚未发送的预览保持原样。",
+      "stillCounts": "已停止的预览仍计入上限。",
+      "expiresNow": "到期时间 {{when}}",
+      "close": "关闭",
+      "leaveTitle": "停止本次执行？",
+      "leaveBody": "尚未发送的预览保持原样。已发送的请求仍会完成。",
+      "leave": "停止并离开",
+      "stay": "继续执行",
+      "stoppedBadge": "已停止",
+      "title": {
+        "extend": "正在延长预览",
+        "stop": "正在停止预览",
+        "remove": "正在删除预览"
+      },
+      "state": {
+        "done": "完成",
+        "gone": "已不存在",
+        "partial": "未完全删除，仍在列表中",
+        "refused": "被拒绝",
+        "unclear": "结果不明，请检查后再重试",
+        "notSent": "未发送"
+      },
+      "stopped": {
+        "auth": "会话已结束，执行已停止。请重新登录。",
+        "forbidden": "你没有权限，执行已停止。",
+        "limited": "服务器正在限制请求，执行已停止。请稍后重试。"
+      },
+      "cannotStop_other": "{{count}} 个无法停止",
+      "removeTitle_other": "删除 {{count}} 个预览？",
+      "removeConfirm_other": "删除 {{count}} 个预览",
+      "databases_other": "{{count}} 个预览带有数据库，将连同数据一起删除：{{names}}",
+      "gone_other": "{{count}} 个预览已不存在",
+      "left_other": "{{count}} 个预览需要检查",
+      "done": {
+        "extend_other": "已延长 {{count}} 个预览",
+        "stop_other": "已停止 {{count}} 个预览",
+        "remove_other": "已删除 {{count}} 个预览"
+      }
     }
   },
   "share": {
@@ -275,5 +340,11 @@
       "database": "数据库",
       "vault": "Vault"
     }
+  },
+  "catchMail": {
+    "label": "拦截预览环境邮件",
+    "hint": "从下一次预览部署起，每个预览环境都有自己的邮件收件箱，其 SMTP 设置会指向该收件箱。应用通过邮件服务商的 HTTP API 发送的邮件不会被拦截。",
+    "on": "将拦截预览环境邮件。",
+    "off": "已关闭预览环境邮件拦截。"
   }
 }

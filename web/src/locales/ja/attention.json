@@ -135,7 +135,12 @@
     "buildQueuePausedTitle": "ビルドキューは一時停止中です",
     "buildQueueDrainingTitle": "ビルドキューは排出中です",
     "taskFailingTitle": "{{name}} のスケジュールされたタスクが失敗し続けています",
-    "taskFailingDetail_other": "タスク {{task}} が {{count}} 回連続で失敗しました。"
+    "taskFailingDetail_other": "タスク {{task}} が {{count}} 回連続で失敗しました。",
+    "sqlPausedTitle": "{{database}} のスケジュールされたSQLが自動で一時停止しました",
+    "sqlPausedUnsure": "「{{name}}」の前回の実行は結果が不明で、変更が適用されている可能性があります。データを確認してから再開してください。",
+    "sqlPausedAccess": "作成者がこのデータベースで実行できなくなったため、「{{name}}」は停止しました。",
+    "sqlFailingTitle": "{{database}} のスケジュールされたSQLが失敗し続けています",
+    "sqlFailingDetail_other": "「{{name}}」が {{count}} 回連続で失敗しました。"
   },
   "channel": {
     "notifyDeviceLogin": "CLIログインが待機しているときに通知",

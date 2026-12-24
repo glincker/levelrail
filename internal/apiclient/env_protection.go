@@ -131,9 +131,9 @@ func (c *Client) rawRequest(ctx context.Context, method, path string, body any) 
 		}
 		reqBody = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reqBody) //nolint:gosec // operator-supplied API target, same as do()
+	req, err := c.newRequest(ctx, method, path, reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, err
 	}
 	if body != nil {
 		req.Header.Set(headerContentType, contentTypeJSON)

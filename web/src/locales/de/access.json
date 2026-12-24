@@ -95,11 +95,161 @@
     "remove_one": "{{count}} abgelaufene Einladung entfernen",
     "remove_other": "{{count}} abgelaufene Einladungen entfernen"
   },
+  "inviteMany": {
+    "hint": "Mehrere Adressen einfügen, getrennt durch Kommas, Leerzeichen oder Zeilen. Umschalt+Eingabe fügt eine Zeile ein.",
+    "roleForAll": "Alle erhalten die Rolle {{role}}.",
+    "rejected": "Zeile {{line}} nicht gesendet: {{text}}",
+    "rejectedLabel": "Nicht gesendete Zeilen",
+    "duplicates": "Doppelt aufgeführt, einmal gesendet: {{list}}",
+    "members": "Bereits Mitglied: {{list}}",
+    "pending": "Bereits eingeladen: {{list}}",
+    "unchecked": "Es konnte nicht geprüft werden, wer bereits Mitglied oder eingeladen ist.",
+    "resultsTitle": "Ergebnisse der Einladungen",
+    "progress": "{{done}} von {{total}} abgeschlossen.",
+    "keepOpen": "Lass diese Seite geöffnet.",
+    "mail": {
+      "handedOff": "Einladungen erstellt. Die E-Mails wurden übergeben, die Zustellung ist damit nicht bestätigt.",
+      "notConfigured": "E-Mail ist nicht eingerichtet, daher wurde keine E-Mail gesendet. Gib jeden Link selbst weiter.",
+      "unknown": "Der E-Mail-Versand konnte nicht geprüft werden. Gib jeden Link selbst weiter."
+    },
+    "copy": "Link kopieren",
+    "copyFor": "Link für {{email}} kopieren",
+    "copyAll": "Alle Links kopieren",
+    "copyFailed": "Kopieren fehlgeschlagen. Markiere die hier angezeigten Links.",
+    "recheck": "Prüfen und erneut versuchen",
+    "linksOnce": "Diese Links werden nur einmal angezeigt und wurden nicht kopiert.",
+    "close": "Ergebnisse schließen",
+    "closeAnyway": "Trotzdem schließen",
+    "state": {
+      "queued": "Wartet",
+      "sending": "Wird gesendet",
+      "invited": "Eingeladen",
+      "refused": "Abgelehnt",
+      "unclear": "Keine Antwort, die Einladung existiert möglicherweise",
+      "alreadyInvited": "Bereits eingeladen",
+      "linkLost": "Eine Einladung ist offen, ihr Link kam aber nicht an. Ersetze sie bei den ausstehenden Einladungen.",
+      "member": "Bereits Mitglied",
+      "notSent": "Nicht gesendet"
+    },
+    "sendPeople_one": "{{count}} Person einladen",
+    "sendPeople_other": "{{count}} Personen einladen",
+    "sendAdmins_one": "{{count}} Admin einladen",
+    "sendAdmins_other": "{{count}} Admins einladen"
+  },
   "tokenCreated": {
     "title": "Token erstellt",
     "ready": "\"{{name}}\" ist einsatzbereit.",
     "copyNow": "Kopiere dieses Token jetzt. Es wird nicht erneut angezeigt.",
     "tryIt": "Testen: Token in LEVELRAIL_TOKEN ablegen und dann dies ausführen.",
     "done": "Fertig"
+  },
+  "offboarding": {
+    "title": "{{email}} entfernen",
+    "description": "Sehen Sie, was diese Person besitzt, und beenden Sie alles in einem Durchlauf.",
+    "loading": "Es wird geprüft, was diese Person besitzt...",
+    "noPermission": "Zum Entfernen von Personen ist Root-Zugriff nötig.",
+    "loadFailed": "Es konnte nicht gelesen werden, was diese Person besitzt: {{reason}}",
+    "planChanged": "Seit dem Öffnen hat sich etwas geändert. Prüfen Sie die Liste erneut, bevor Sie fortfahren.",
+    "runFailed": "Der Durchlauf wurde nicht abgeschlossen: {{reason}}. Prüfen Sie erneut, was übrig ist.",
+    "keepUser": "Konto behalten und nur deaktivieren. Die Anmeldung wird abgelehnt, der Name bleibt im Verlauf.",
+    "typeEmail": "Geben Sie zur Bestätigung {{email}} ein",
+    "keepOpen": "Lassen Sie dieses Fenster offen, bis jeder Schritt ein Ergebnis hat.",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "checkAgain": "Erneut prüfen",
+    "running": "Zugriff wird beendet...",
+    "confirmDisable": "Zugriff beenden und deaktivieren",
+    "confirmRemove": "Zugriff beenden und entfernen",
+    "blockedTitle": "Zuerst beheben",
+    "openTeams": "Teams öffnen",
+    "progressLabel": "Schritte beim Austritt",
+    "never": "nie",
+    "itemOn": "{{kind}}: {{name}} auf {{target}}",
+    "item": "{{kind}}: {{name}}",
+    "empty": "Diese Person hat keine Tokens, Sitzungen, Einladungen oder Teams.",
+    "tokensTitle": "API-Tokens, die widerrufen werden",
+    "token": "{{name}} ({{kind}}), zuletzt verwendet: {{used}}, läuft ab: {{expires}}",
+    "sessionsTitle": "Sitzungen, die beendet werden",
+    "session": "{{browser}}, {{address}}, zuletzt gesehen {{seen}}",
+    "invitesTitle": "Offene Einladungen, die geschlossen werden",
+    "teamsTitle": "Teams, die verlassen werden",
+    "team": "{{name}} ({{role}})",
+    "stopsTitle": "Funktioniert nicht mehr. Speichern Sie es als andere Person neu, um es zu behalten.",
+    "staysTitle": "Funktioniert weiter. Prüfen Sie es selbst.",
+    "unknownTitle": "Levelrail kann nicht erkennen, wer dies eingerichtet hat. Prüfen Sie es selbst.",
+    "blocker": {
+      "last_user": "Dies ist der letzte Benutzer.",
+      "last_root": "Niemand sonst mit Root-Zugriff könnte sich noch anmelden.",
+      "team_owner": "Diese Person ist alleiniger Eigentümer des Teams {{name}}, das in Benutzung ist. Übergeben Sie es zuerst.",
+      "own_account": "Dies ist Ihr eigenes Konto.",
+      "scim_managed": "Ein Verzeichnis (SCIM) verwaltet dieses Konto und würde es neu anlegen. Entfernen Sie die Person dort oder deaktivieren Sie das Konto nur.",
+      "sso_managed": "Eine Anmeldung mit {{name}} würde dieses Konto neu anlegen. Entziehen Sie dort den Zugriff oder deaktivieren Sie das Konto nur."
+    },
+    "step": {
+      "sign_in": "Anmeldung sperren",
+      "tokens": "API-Tokens widerrufen",
+      "sessions": "Sitzungen beenden",
+      "invites": "Einladungen schließen",
+      "memberships": "Teams verlassen",
+      "account": "Konto entfernen",
+      "mailboxes": "Postfächer sperren"
+    },
+    "status": {
+      "running": "Läuft",
+      "done": "Fertig",
+      "nothing_to_do": "Nichts zu tun",
+      "failed": "Fehlgeschlagen",
+      "not_run": "Nicht ausgeführt",
+      "pending": "Noch nicht abgeschlossen"
+    },
+    "outcome": {
+      "removed": "{{email}} ist entfernt und hat keinen Zugriff.",
+      "disabled": "{{email}} ist deaktiviert und hat keinen Zugriff.",
+      "incomplete": "Ein Schritt ist fehlgeschlagen, der Rest wurde nicht ausgeführt. Widerrufenes bleibt widerrufen. Prüfen Sie erneut, um fortzufahren."
+    },
+    "kind": {
+      "pipeline": "Pipeline mit privilegierten Schritten",
+      "database_sql_schedule": "Geplantes SQL",
+      "database_query_watch": "Abfrageüberwachung",
+      "sleep_schedule": "Ruhezeitplan",
+      "auto_promote": "Automatische Übernahme",
+      "app_expiry": "App-Ablauf",
+      "git_connection": "Git-Verbindung",
+      "ssh_key": "SSH-Schlüssel",
+      "oncall_schedule": "Bereitschaftsplan",
+      "instance_invite": "Einladung",
+      "team_invite": "Team-Einladung",
+      "node_join": "Beitrittsbefehl für Server"
+    },
+    "tokenKind": {
+      "user": "persönlich",
+      "agent": "KI-Agent",
+      "emergency": "Notfall",
+      "system": "System"
+    },
+    "role": {
+      "owner": "Eigentümer",
+      "admin": "Admin",
+      "developer": "Entwickler",
+      "viewer": "Betrachter"
+    },
+    "unknown": {
+      "scheduled_tasks": "Geplante Jobs von Apps",
+      "event_webhooks": "Ereignis-Webhooks",
+      "shared_tokens": "Tokens ohne Eigentümer, die diese Person kopiert haben kann",
+      "node_join_tokens": "Offene Beitrittsbefehle für Server. Prüfen Sie sie unter Server."
+    },
+    "keepHint": "Die Person kann sich nicht anmelden, und ihre Tokens, Sitzungen, Einladungen und Teams sind weg. Sie können das Konto in der Benutzerliste wieder aktivieren. Das bringt nur die Anmeldung zurück.",
+    "mailboxesTitle": "Postfächer, die gesperrt werden",
+    "pendingMail": "Nicht abgeschlossen: Der Mailserver hat {{list}} nicht gesperrt. Diese Postfächer akzeptieren weiter Anmeldungen. Sperren Sie sie auf der Mail-Seite.",
+    "enable": {
+      "action": "Konto aktivieren",
+      "title": "{{email}} aktivieren?",
+      "body": "Die Person kann sich mit ihrer alten Rolle wieder anmelden. Tokens, Sitzungen, Einladungen, Teams und gesperrte Postfächer kommen nicht zurück.",
+      "confirm": "Konto aktivieren",
+      "running": "Wird aktiviert...",
+      "cancel": "Abbrechen",
+      "done": "{{email}} kann sich wieder anmelden"
+    }
   }
 }

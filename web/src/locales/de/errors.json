@@ -41,7 +41,70 @@
     "emptyTitle": "Keine Fehler",
     "emptyOff": "Die Fehlerverfolgung ist für diese App aus, daher wird nichts erfasst. Aktivieren Sie sie, um eine DSN zu erhalten.",
     "emptyAction": "Fehlerverfolgung einrichten",
-    "noMatch": "Kein Titel passt zur Suche."
+    "noMatch": "Kein Titel passt zur Suche.",
+    "select": "{{title}} auswählen"
+  },
+  "bulk": {
+    "label": "Mehrere Fehler ändern",
+    "selectShown": "Alle angezeigten auswählen",
+    "selected": "{{selected}} von {{shown}} angezeigten ausgewählt",
+    "noAccess": "Sie haben keine Berechtigung, den Status von Fehlern zu ändern.",
+    "confirmTitle": {
+      "resolved_one": "{{count}} Fehler beheben?",
+      "resolved_other": "{{count}} Fehler beheben?",
+      "ignored_one": "{{count}} Fehler ignorieren?",
+      "ignored_other": "{{count}} Fehler ignorieren?",
+      "open_one": "{{count}} Fehler wieder öffnen?",
+      "open_other": "{{count}} Fehler wieder öffnen?"
+    },
+    "confirmBody": {
+      "resolved": "Ein behobener Fehler wird wieder geöffnet, wenn er erneut auftritt.",
+      "ignored_one": "Ignorieren blendet auch spätere Ereignisse dieses Fehlers aus. Er bleibt ausgeblendet, bis Sie ihn wieder öffnen.",
+      "ignored_other": "Ignorieren blendet auch spätere Ereignisse dieser Fehler aus. Sie bleiben ausgeblendet, bis Sie sie wieder öffnen.",
+      "open": "Wieder geöffnete Fehler erscheinen erneut in der Liste der offenen Fehler."
+    },
+    "title": {
+      "resolved": "Fehler werden behoben",
+      "ignored": "Fehler werden ignoriert",
+      "open": "Fehler werden wieder geöffnet",
+      "undo": "Änderung wird rückgängig gemacht"
+    },
+    "progress": "{{processed}} von {{total}} verarbeitet",
+    "keepOpen": "Lassen Sie diese Seite geöffnet, bis der Lauf endet.",
+    "done": {
+      "resolved_one": "{{count}} behoben.",
+      "resolved_other": "{{count}} behoben.",
+      "ignored_one": "{{count}} ignoriert.",
+      "ignored_other": "{{count}} ignoriert.",
+      "open_one": "{{count}} wieder geöffnet.",
+      "open_other": "{{count}} wieder geöffnet.",
+      "undo_one": "{{count}} wiederhergestellt.",
+      "undo_other": "{{count}} wiederhergestellt."
+    },
+    "changed_one": "{{count}} wurde inzwischen geändert und bleibt unverändert.",
+    "changed_other": "{{count}} wurden inzwischen geändert und bleiben unverändert.",
+    "gone_one": "{{count}} existiert nicht mehr.",
+    "gone_other": "{{count}} existieren nicht mehr.",
+    "left_one": "{{count}} nicht als geändert bestätigt.",
+    "left_other": "{{count}} nicht als geändert bestätigt.",
+    "stopped": {
+      "auth": "Angehalten: Ihre Sitzung ist beendet. Melden Sie sich erneut an.",
+      "forbidden": "Angehalten: Sie haben keine Berechtigung, Fehler zu ändern.",
+      "limited": "Angehalten: zu viele Anfragen. Warten Sie kurz und versuchen Sie es erneut."
+    },
+    "state": {
+      "changed": "Inzwischen geändert, bleibt unverändert",
+      "gone": "Existiert nicht mehr",
+      "refused": "Abgelehnt",
+      "unclear": "Unklar, in der Liste prüfen",
+      "notSent": "Nicht gesendet"
+    },
+    "undo": "Rückgängig",
+    "close": "Schließen",
+    "leaveTitle": "Lauf anhalten?",
+    "leaveBody": "Noch nicht gesendete Fehler bleiben unverändert.",
+    "leave": "Anhalten und verlassen",
+    "stay": "Weiterlaufen lassen"
   },
   "level": {
     "fatal": "Fatal",

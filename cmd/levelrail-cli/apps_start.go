@@ -33,6 +33,9 @@ func runAppsStart(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 	if err := renderResult(stdout, of.Format, of.Query, started, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q start requested; reconcile is asynchronous, check \"%s apps status %s\"\n", started.Name, prog, started.Name)
+		if started.ReleasedSavedChanges {
+			_, _ = fmt.Fprintln(stderr, "its saved changes were released without approval")
+		}
 		printAppHuman(stdout, started)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
@@ -46,6 +49,10 @@ func appsStartUsage(prog string) string {
   %[1]s apps start <name> [flags]
 
 Starts an app previously stopped with "%[1]s apps stop <name>".
+
+In an environment that needs deploy approval, an app with saved changes is
+not started: deploy it, and the approved deploy starts it. An admin (root)
+can start it, which releases the saved changes.
 
 Flags:
   --queue-while-offline   if the app's node is offline, record the change as pending (default: refuse)

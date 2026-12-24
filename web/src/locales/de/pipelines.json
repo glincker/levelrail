@@ -225,7 +225,69 @@
     "title": "Erfordert Aufmerksamkeit",
     "failed": "Fehlgeschlagen",
     "approve": "Genehmigen",
-    "reject": "Ablehnen"
+    "reject": "Ablehnen",
+    "rerun": {
+      "open": "Fehlgeschlagene neu starten",
+      "title": "Fehlgeschlagene Läufe neu starten",
+      "subtitle": "Läufe, die in den letzten 24 Stunden fehlgeschlagen sind. Ein Neustart wiederholt die fehlgeschlagenen Jobs mit Commit und Pipeline-Datei des Laufs und kann deshalb deployen.",
+      "checking": "Fehlgeschlagene Läufe werden geprüft...",
+      "none": "Kein fehlgeschlagener Lauf der letzten 24 Stunden zum Neustarten.",
+      "more": "Es gibt mehr fehlgeschlagene Läufe als hier aufgeführt.",
+      "notTicked": "Nicht vorausgewählt:",
+      "noDeploy": "Kein Deploy-Schritt",
+      "deploysTo": "Kann deployen nach: {{targets}}",
+      "hiddenTargets": "Apps, die du nicht sehen kannst: {{number}}",
+      "starts": "Das Ergebnis kann weitere Pipelines starten: {{pipelines}}",
+      "newerDeployment": "Eine App, die der Lauf deployt, wurde nach dem Start dieses Laufs erneut deployt. Ein Neustart kann eine ältere Version zurückbringen",
+      "effectsUnknown": "Nicht alles, was dieser Lauf ändern kann, konnte gelesen werden. Er kann mehr deployen oder starten",
+      "oldCommit": "Ein Neustart verwendet den alten Commit dieses Laufs, nicht den neuesten",
+      "protected": "geschützt",
+      "protectionUnknown": "Schutz unbekannt",
+      "otherEffects": "Führt auch einen Befehl, ein Backup oder ein Release aus",
+      "pick": "{{run}} neu starten",
+      "canDeploy_one": "{{count}} ausgewählter Lauf kann deployen",
+      "canDeploy_other": "{{count}} ausgewählte Läufe können deployen",
+      "confirm_one": "{{count}} Lauf neu starten",
+      "confirm_other": "{{count}} Läufe neu starten",
+      "close": "Schließen",
+      "check": "Ergebnisse prüfen",
+      "progress": "{{sent}} von {{total}} bearbeitet.",
+      "keepOpen": "Lass diese Seite geöffnet.",
+      "finished_one": "{{count}} von {{total}} Lauf gestartet. Gestartet heißt nicht bestanden.",
+      "finished_other": "{{count}} von {{total}} Läufen gestartet. Gestartet heißt nicht bestanden.",
+      "waiting": "Wartet",
+      "leftOut": {
+        "newer": "Ausgelassen: Es gibt einen neueren Lauf dieser Pipeline",
+        "changed": "Ausgelassen: Dieser Lauf ist nicht mehr fehlgeschlagen",
+        "unchecked": "Ausgelassen: Neuere Läufe oder Details konnten nicht geprüft werden",
+        "sent": "Ausgelassen: Ein Neustart wurde bereits ohne klare Antwort gesendet. Öffne den Lauf."
+      },
+      "state": {
+        "started": "Gestartet",
+        "refused": "Abgelehnt",
+        "newer": "Nicht gesendet: Jetzt gibt es einen neueren Lauf",
+        "deployed": "Nicht gesendet: Eine App, die der Lauf deployt, wurde seit dem Auflisten deployt",
+        "changed": "Nicht gesendet: Der Lauf oder seine Auswirkungen haben sich seit dem Auflisten geändert",
+        "unchecked": "Nicht gesendet: Der Lauf konnte nicht geprüft werden",
+        "unclear": "Keine klare Antwort, nicht erneut gesendet. Öffne den Lauf.",
+        "notSent": "Nicht gesendet"
+      },
+      "outcome": {
+        "passed": "Bestanden",
+        "failedAgain": "Erneut fehlgeschlagen",
+        "running": "Läuft noch oder wartet",
+        "unknown": "Ergebnis konnte nicht gelesen werden"
+      },
+      "stopped": {
+        "auth": "Angehalten: Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+        "forbidden": "Angehalten: Du hast keine Berechtigung.",
+        "limited": "Angehalten: Zu viele Anfragen. Versuche es später erneut."
+      },
+      "leaveTitle": "Neustarten abbrechen?",
+      "leaveBody": "Noch nicht gesendete Läufe werden nicht gestartet. Ein bereits gesendeter Lauf läuft weiter.",
+      "leave": "Abbrechen und verlassen",
+      "stay": "Bleiben"
+    }
   },
   "runView": {
     "jobsLabel": "Jobs",

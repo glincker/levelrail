@@ -27,7 +27,8 @@ import { appKeys } from './apps'
 import { databaseKeys } from './databases'
 import { nodeKeys } from './nodes'
 
-const POLL_MS = 2_000
+export const NODE_DRAIN_POLL_MS = 2_000
+const POLL_MS = NODE_DRAIN_POLL_MS
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -271,6 +272,19 @@ export async function fetchNodeDrainPlan(
   )
   if (!res.ok) {
     throw await failure(res, 'plan drain')
+  }
+  return (await res.json()) as NodeDrainPlan
+}
+
+// The drain plan plus what is on the server and which cloud server it is.
+export async function fetchNodeRetirePlan(
+  nodeId: string,
+): Promise<NodeDrainPlan> {
+  const res = await fetch(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan?retire=true`,
+  )
+  if (!res.ok) {
+    throw await failure(res, 'plan retire')
   }
   return (await res.json()) as NodeDrainPlan
 }

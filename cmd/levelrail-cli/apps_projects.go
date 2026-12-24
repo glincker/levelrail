@@ -67,6 +67,12 @@ func runAppsProjects(prog string, args []string, stdout, stderr io.Writer, looku
 		return runAppsProjectsExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "import":
 		return runAppsProjectsImport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "setup-check":
+		return runProjectsSetupCheck(prog, args[1:], stdout, stderr, lookupEnv)
+	case "copy-setup":
+		return runProjectsCopySetup(prog, args[1:], stdout, stderr, lookupEnv)
+	case "repair-webhooks":
+		return runProjectsRepairWebhooks(prog, args[1:], stdout, stderr, lookupEnv)
 	case "backfill-default-env":
 		return runAppsProjectsBackfillDefaultEnv(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -97,6 +103,9 @@ func appsProjectsUsage(prog string) string {
   %[1]s apps projects export <name> [-o DIR|-] [flags]     write a project as plain docker-compose.yml, .env.example and volumes.json
   %[1]s projects export <name> --out FILE.lrx [--include-data] [--include-secrets]   write a project archive
   %[1]s projects import FILE.lrx [--plan] [--rename NAME]  create a project from an archive
+  %[1]s projects setup-check <project> [--like <project>]  what a project is missing or has differently
+  %[1]s projects copy-setup <from> <to> [--dry-run]        copy quotas, limits and defaults, never secrets
+  %[1]s projects repair-webhooks <project> [--dry-run]     register missing or failed git webhooks again
 
 A project groups apps and databases (move one in with "%[1]s apps
 set-project" or "%[1]s databases set-project"); deleting a project
@@ -453,6 +462,9 @@ have individually, applied to the whole project at once. Never aborts on
 one failure; the result reports which resources succeeded and which
 failed.
 
+An app with saved changes in an environment that needs deploy approval is
+skipped, unless an admin (root) starts the project.
+
 A project with databases also needs the write:sensitive ability; without it
 the request is refused with 403 and nothing changes.
 
@@ -474,6 +486,9 @@ func printProjectLifecycleResult(out io.Writer, id, verb string, result projectL
 	}
 	if len(result.FailedDatabases) > 0 {
 		_, _ = fmt.Fprintf(out, "failed databases: %s\n", strings.Join(result.FailedDatabases, ", "))
+	}
+	if len(result.ReleasedApps) > 0 {
+		_, _ = fmt.Fprintf(out, "saved changes released without approval: %s\n", strings.Join(result.ReleasedApps, ", "))
 	}
 	for _, s := range result.SkippedApps {
 		_, _ = fmt.Fprintf(out, "skipped %s: %s\n", s.Name, s.Reason)

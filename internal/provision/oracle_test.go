@@ -323,6 +323,27 @@ func TestOracleDelete404WithALiveInstanceIsAnError(t *testing.T) {
 	}
 }
 
+func TestOracleServerRemoved(t *testing.T) {
+	o, f := newTestOracle(t)
+	for name, tc := range map[string]struct {
+		state, list  string
+		gone, failed bool
+	}{
+		"terminated":            {state: "TERMINATED", gone: true},
+		"terminating":           {state: "TERMINATING"},
+		"running":               {state: "RUNNING"},
+		"not found":             {list: "[]", gone: true},
+		"404 but still listed":  {list: `[{"id":"` + tInstance + `","lifecycleState":"RUNNING"}]`},
+		"404 and list unusable": {list: "denied", failed: true},
+	} {
+		f.state, f.listJSON = tc.state, tc.list
+		gone, err := o.ServerRemoved(context.Background(), tInstance)
+		if gone != tc.gone || (err != nil) != tc.failed {
+			t.Errorf("%s: gone = %v, err = %v", name, gone, err)
+		}
+	}
+}
+
 func TestOracleRejectsBadSizeAndKeyErrors(t *testing.T) {
 	o, _ := newTestOracle(t)
 	if _, _, err := o.CreateServer(context.Background(), CreateOpts{Size: "VM.Standard.A1.Flex:99999:6", Name: "n"}); err == nil {

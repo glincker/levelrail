@@ -295,6 +295,11 @@ func runComposeStatus(prog string, args []string, stdout, stderr io.Writer, look
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", s.Key, s.Ready, dashIfEmpty(s.Reason), s.Image, dashJoin(s.DependsOn), s.Message)
 		}
 		_ = tw.Flush()
+		for _, s := range st.Services {
+			if s.Protected {
+				_, _ = fmt.Fprintf(stdout, "protected: %s (%s), a deploy or rollback that changes it is refused; unlock with: %s apps unprotect %s\n", s.Name, s.ProtectedReason, prog, s.Name)
+			}
+		}
 	})
 }
 

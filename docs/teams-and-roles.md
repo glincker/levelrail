@@ -29,7 +29,7 @@ There are four roles. Each maps onto the same abilities that API tokens and IAM 
 | Developer | deploy, edit env vars and secrets, read logs; not in protected environments |
 | Viewer | read apps, databases, logs and deploys; change nothing |
 
-Admins can invite and manage developers and viewers. Only owners assign or remove admins and owners. A team always keeps at least one owner: removing, demoting or leaving as the last owner is refused until ownership is transferred.
+Admins can invite and manage developers and viewers. Only owners assign or remove admins and owners. A team always keeps at least one owner: removing, demoting or leaving as the last owner is refused until ownership is transferred. To remove someone from every team and end all their access at once, [offboard them](/identity-and-access#offboard-a-person).
 
 In the default team, a member's abilities are still set on the Users page; changing their team role there also sets their abilities to that role's.
 
@@ -44,6 +44,12 @@ Invite by email or by link. A link invite has no email and works once, for whoev
 An invite with an email address is also mailed when email is set up and a signed-in person creates it. API tokens never send mail. An address that already has a pending invite to the same team is not mailed again. The runtime settings `teams.invite_mail_per_recipient_day` (default 3) and `teams.invite_mail_per_team_day` (default 50) cap the emails per day. When no email goes out, the invite still exists: copy its link instead.
 
 Someone who is signed in joins with their account. Anyone else creates an account that belongs to the invite's team only. An invite is spent before the account is created, so a replayed or raced link can never add a second person.
+
+## Invite several people to the platform
+
+On **Settings, Users**, **Invite member** also takes a list: paste addresses separated by commas, spaces or lines and pick one role for all of them. Invalid lines are named and not sent, duplicates are sent once, and people who are already members or have a waiting invite are skipped. The button shows how many invites will be created.
+
+Invites are sent one at a time, so keep the page open. If an address gets no answer, **Check and retry** reads the pending list before sending again. Each link is shown only once: use **Copy all links** before closing. Creating an invite does not confirm that its email arrived, and without email setup you share the links yourself.
 
 ## Dashboard
 

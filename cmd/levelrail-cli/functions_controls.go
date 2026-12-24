@@ -23,10 +23,11 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 	timeout := fs.Duration("timeout", 0, "request timeout while a sleeping function wakes, such as 45s; 0 restores the server default (settings)")
 	concurrency := fs.Int("concurrency", 0, "most requests held at once while it wakes; 0 restores the server default (settings)")
 	idle := fs.Duration("idle", 0, "idle time before the function sleeps, 5m to 168h (settings)")
+	memory := fs.String("memory", "", "memory limit such as 512Mi; 0 removes it (settings)")
 	to := fs.String("to", "", "deploy ID to roll back to, default the newest earlier version (rollback)")
 	pin := fs.Bool("pin", false, "also lock publishing so a new build cannot replace this version (rollback)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s functions %s <name> [flags]\n\nsettings: [--timeout 45s] [--concurrency 20] [--idle 10m]\nrollback: [--to <deploy id>] [--pin]\n\nFlags:\n", prog, verb)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s functions %s <name> [flags]\n\nsettings: [--timeout 45s] [--concurrency 20] [--idle 10m] [--memory 512Mi]\nrollback: [--to <deploy id>] [--pin]\n\nFlags:\n", prog, verb)
 		fs.PrintDefaults()
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -44,6 +45,14 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 
 	switch verb {
 	case "settings":
+		if set["memory"] {
+			// The client would resend a PUT on 429 or 503.
+			apiclient.WithRetry(apiclient.RetryPolicy{})(client)
+			_, _ = fmt.Fprintln(stderr, fnMemoryNote)
+			if err := changeFunctionMemory(ctx, client, name, *memory); err != nil {
+				return reportError(stdout, stderr, jsonOut, fmt.Errorf("set memory limit of %q: %w", name, err))
+			}
+		}
 		return functionSettings(ctx, client, name, set, *timeout, *concurrency, *idle, of, stdout, stderr, jsonOut)
 	case "versions":
 		versions, err := client.ListFunctionVersions(ctx, name)
@@ -66,6 +75,22 @@ func runFunctionsControls(prog, verb string, args []string, stdout, stderr io.Wr
 		_, _ = fmt.Fprintf(stdout, "function %q rolled back\n", name)
 		return exitOK
 	}
+}
+
+// changeFunctionMemory reads the function's settings first, so an app that is not a function is refused.
+func changeFunctionMemory(ctx context.Context, client *Client, name, value string) error {
+	var limit int64
+	if value != "0" {
+		n, err := parseOptionalMemory(value)
+		if err != nil || n <= 0 {
+			return newValidationError("--memory needs a size such as 512Mi, or 0 to remove the limit")
+		}
+		limit = n
+	}
+	if _, err := client.GetFunctionSettings(ctx, name); err != nil {
+		return err
+	}
+	return setFunctionMemory(ctx, client, name, limit)
 }
 
 func functionSettings(ctx context.Context, client *Client, name string, set map[string]bool, timeout time.Duration, concurrency int, idle time.Duration, of outputFlags, stdout, stderr io.Writer, jsonOut bool) int {

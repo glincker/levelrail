@@ -34,6 +34,9 @@ const (
 	DefaultHistoryRetention = 30 * 24 * time.Hour
 )
 
+// releaseBackoff is the wait after each failed release of a held alert; the last step repeats.
+var releaseBackoff = [...]time.Duration{time.Minute, 2 * time.Minute, 5 * time.Minute, 10 * time.Minute}
+
 // streakTracker counts consecutive evaluation ticks a rule's condition held.
 type streakTracker struct {
 	counts map[string]int
@@ -113,6 +116,13 @@ func (f *flapTracker) observe(ev Event, threshold int, window time.Duration, now
 	return false, false
 }
 
+// note keeps the newest state of a flapping rule without counting a fire.
+func (f *flapTracker) note(ev Event) {
+	if e, ok := f.flapping[ev.Rule.ID]; ok {
+		e.last = ev
+	}
+}
+
 func (f *flapTracker) fireCount(id string) int { return len(f.fires[id]) }
 
 // sweep returns rules that have calmed down and forgets idle history.
@@ -181,6 +191,16 @@ func (g *groupBuffer) add(key string, ev Event, now time.Time) {
 		grp.order = append(grp.order, ev.Rule.ID)
 	}
 	grp.members[ev.Rule.ID] = ev
+}
+
+// has reports whether a fire of ruleID is buffered.
+func (g *groupBuffer) has(ruleID string) bool {
+	for _, grp := range g.groups {
+		if _, ok := grp.members[ruleID]; ok {
+			return true
+		}
+	}
+	return false
 }
 
 // remove drops a buffered fire for ruleID and reports whether one existed.

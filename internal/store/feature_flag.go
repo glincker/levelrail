@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -27,16 +28,42 @@ type FeatureFlag struct {
 	RolloutPercentage int
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	// Environments overrides Enabled for a named environment.
+	Environments map[string]bool
+	Rules        []FeatureFlagRule
+}
+
+// Rule operators, FeatureFlagRule.Operator's valid values.
+const (
+	FeatureFlagOperatorEquals = "equals"
+	FeatureFlagOperatorIn     = "in"
+)
+
+// FeatureFlagRule turns a flag on for a caller whose attribute matches one of Values.
+type FeatureFlagRule struct {
+	Attribute string   `json:"attribute"`
+	Operator  string   `json:"operator"`
+	Values    []string `json:"values"`
+}
+
+// FeatureFlagTargeting is an update's targeting change: a nil field keeps the saved value.
+type FeatureFlagTargeting struct {
+	Environments map[string]bool
+	Rules        []FeatureFlagRule
 }
 
 // SaveFeatureFlag inserts a new feature flag row. ID is minted by the
 // caller (internal/api), the same "generate before the INSERT" pattern
 // SaveScheduledTask's own doc comment establishes.
 func (db *DB) SaveFeatureFlag(ctx context.Context, f FeatureFlag) error {
-	_, err := db.ExecContext(ctx, `
-		INSERT INTO feature_flags (id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, f.ID, f.Key, f.Name, f.Description, f.ServiceName, f.Enabled, f.RolloutPercentage, formatTime(f.CreatedAt), formatTime(f.UpdatedAt))
+	environments, rules, err := encodeFeatureFlagTargeting(FeatureFlagTargeting{Environments: f.Environments, Rules: f.Rules})
+	if err != nil {
+		return fmt.Errorf("store: save feature flag %q: %w", f.ID, err)
+	}
+	_, err = db.ExecContext(ctx, `
+		INSERT INTO feature_flags (id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at, environment_values, rules)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, '{}'), COALESCE(?, '[]'))
+	`, f.ID, f.Key, f.Name, f.Description, f.ServiceName, f.Enabled, f.RolloutPercentage, formatTime(f.CreatedAt), formatTime(f.UpdatedAt), environments, rules)
 	if err != nil {
 		return fmt.Errorf("store: save feature flag %q: %w", f.ID, err)
 	}
@@ -47,7 +74,7 @@ func (db *DB) SaveFeatureFlag(ctx context.Context, f FeatureFlag) error {
 // ErrFeatureFlagNotFound.
 func (db *DB) GetFeatureFlag(ctx context.Context, id string) (FeatureFlag, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at
+		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at, environment_values, rules
 		FROM feature_flags
 		WHERE id = ?
 	`, id)
@@ -67,7 +94,7 @@ func (db *DB) GetFeatureFlag(ctx context.Context, id string) (FeatureFlag, error
 // table's own migration comment).
 func (db *DB) GetFeatureFlagByKey(ctx context.Context, key string) (FeatureFlag, error) {
 	row := db.QueryRowContext(ctx, `
-		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at
+		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at, environment_values, rules
 		FROM feature_flags
 		WHERE key = ?
 	`, key)
@@ -86,7 +113,7 @@ func (db *DB) GetFeatureFlagByKey(ctx context.Context, key string) (FeatureFlag,
 // ListScheduledTasksForService already uses.
 func (db *DB) ListFeatureFlagsForService(ctx context.Context, serviceName string) ([]FeatureFlag, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at
+		SELECT id, key, name, description, service_name, enabled, rollout_percentage, created_at, updated_at, environment_values, rules
 		FROM feature_flags
 		WHERE service_name = ?
 		ORDER BY created_at
@@ -101,14 +128,23 @@ func (db *DB) ListFeatureFlagsForService(ctx context.Context, serviceName string
 // for an existing row: a full-replace contract, the same shape
 // UpdateScheduledTask uses. It never touches Key or ServiceName (an
 // existing flag cannot be reassigned to a different key or app; delete
-// and recreate instead). Returns ErrFeatureFlagNotFound if id doesn't
-// exist.
-func (db *DB) UpdateFeatureFlag(ctx context.Context, id, name, description string, enabled bool, rolloutPercentage int, updatedAt time.Time) error {
+// and recreate instead). Targeting is kept unless given. Returns
+// ErrFeatureFlagNotFound if id doesn't exist.
+func (db *DB) UpdateFeatureFlag(ctx context.Context, id, name, description string, enabled bool, rolloutPercentage int, updatedAt time.Time, targeting ...FeatureFlagTargeting) error {
+	var change FeatureFlagTargeting
+	if len(targeting) > 0 {
+		change = targeting[0]
+	}
+	environments, rules, err := encodeFeatureFlagTargeting(change)
+	if err != nil {
+		return fmt.Errorf("store: update feature flag %q: %w", id, err)
+	}
 	res, err := db.ExecContext(ctx, `
 		UPDATE feature_flags
-		SET name = ?, description = ?, enabled = ?, rollout_percentage = ?, updated_at = ?
+		SET name = ?, description = ?, enabled = ?, rollout_percentage = ?, updated_at = ?,
+			environment_values = COALESCE(?, environment_values), rules = COALESCE(?, rules)
 		WHERE id = ?
-	`, name, description, enabled, rolloutPercentage, formatTime(updatedAt), id)
+	`, name, description, enabled, rolloutPercentage, formatTime(updatedAt), environments, rules, id)
 	if err != nil {
 		return fmt.Errorf("store: update feature flag %q: %w", id, err)
 	}
@@ -149,8 +185,9 @@ func scanFeatureFlag(scan func(dest ...any) error) (*FeatureFlag, error) {
 		f                    FeatureFlag
 		enabled              int
 		createdAt, updatedAt string
+		environments, rules  string
 	)
-	if err := scan(&f.ID, &f.Key, &f.Name, &f.Description, &f.ServiceName, &enabled, &f.RolloutPercentage, &createdAt, &updatedAt); err != nil {
+	if err := scan(&f.ID, &f.Key, &f.Name, &f.Description, &f.ServiceName, &enabled, &f.RolloutPercentage, &createdAt, &updatedAt, &environments, &rules); err != nil {
 		return nil, err
 	}
 	f.Enabled = enabled != 0
@@ -164,5 +201,36 @@ func scanFeatureFlag(scan func(dest ...any) error) (*FeatureFlag, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse updated_at: %w", err)
 	}
+	if err := json.Unmarshal([]byte(environments), &f.Environments); err != nil {
+		return nil, fmt.Errorf("parse environment_values: %w", err)
+	}
+	if err := json.Unmarshal([]byte(rules), &f.Rules); err != nil {
+		return nil, fmt.Errorf("parse rules: %w", err)
+	}
+	if len(f.Environments) == 0 {
+		f.Environments = nil
+	}
+	if len(f.Rules) == 0 {
+		f.Rules = nil
+	}
 	return &f, nil
+}
+
+// encodeFeatureFlagTargeting returns a nil argument for a nil field, so SQL COALESCE keeps the column.
+func encodeFeatureFlagTargeting(t FeatureFlagTargeting) (environments, rules any, err error) {
+	if t.Environments != nil {
+		b, err := json.Marshal(t.Environments)
+		if err != nil {
+			return nil, nil, fmt.Errorf("encode environments: %w", err)
+		}
+		environments = string(b)
+	}
+	if t.Rules != nil {
+		b, err := json.Marshal(t.Rules)
+		if err != nil {
+			return nil, nil, fmt.Errorf("encode rules: %w", err)
+		}
+		rules = string(b)
+	}
+	return environments, rules, nil
 }

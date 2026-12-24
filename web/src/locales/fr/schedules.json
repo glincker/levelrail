@@ -5,7 +5,7 @@
   "error": "Impossible de charger les planifications.",
   "retry": "Réessayer",
   "emptyTitle": "Rien de planifié",
-  "emptyDescription": "Les sauvegardes, tâches, redémarrages, déploiements, exécutions de pipelines, mises en veille et maintenances apparaissent ici.",
+  "emptyDescription": "Les sauvegardes, tâches, requêtes SQL planifiées, redémarrages, déploiements, exécutions de pipelines, mises en veille et maintenances apparaissent ici.",
   "truncated": "Certaines planifications ont plus d’exécutions que celles affichées.",
   "kinds": {
     "backup": "Sauvegarde",
@@ -15,7 +15,8 @@
     "sleep": "Mise en veille",
     "wake": "Réveil",
     "maintenance": "Maintenance",
-    "pipeline": "Pipeline"
+    "pipeline": "Pipeline",
+    "sql": "SQL"
   },
   "daysLabel": "Jours",
   "hasClash": "Contient des conflits",

@@ -24,11 +24,7 @@ type appProtectionResource struct {
 // refuseIfProtected writes 423 and returns true when the app is protected.
 // A failed lookup refuses too, so a store hiccup never lets a write through.
 func (rt *Router) refuseIfProtected(w http.ResponseWriter, r *http.Request, name string) bool {
-	st, ok := rt.apps.(appProtectionStore)
-	if !ok {
-		return false
-	}
-	p, err := st.GetAppProtection(r.Context(), name)
+	p, err := rt.appLock(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: check app protection failed", err, slog.String("name", name))
 		return true

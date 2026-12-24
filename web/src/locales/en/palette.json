@@ -63,7 +63,9 @@
     "certificate": "Certificates",
     "backup-target": "Backup targets",
     "tailscale": "Tailscale",
-    "env-var": "Environment variables"
+    "env-var": "Environment variables",
+    "static-site": "Static sites",
+    "scheduled-task": "Scheduled tasks"
   },
   "showAll": "Show all {{count}}",
   "loading": "Searching...",
@@ -262,7 +264,8 @@
     "restart": "Restart",
     "status": "Status",
     "url": "URL",
-    "image": "Image"
+    "image": "Image",
+    "nav-recover": "Run again the backups, jobs, functions, webhooks and pipelines that failed."
   },
   "modes": {
     "docs": {

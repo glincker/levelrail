@@ -6,6 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"text/tabwriter"
@@ -17,8 +19,10 @@ import (
 func databasesSQLSchedulesUsage(prog string) string {
 	// ref: 926b29f20b5a
 	return fmt.Sprintf(`Usage:
-  %[1]s databases sql-schedules list <database> [flags]
+  %[1]s databases sql-schedules list (<database> | --all) [flags]
   %[1]s databases sql-schedules add <database> --name N --cron "0 3 * * *" (--sql "..." | --sql-file F) [--timezone Z] [--write --confirm <database>] [flags]
+  %[1]s databases sql-schedules edit <database> <id> [--name N] [--cron "0 3 * * *"] [--timezone Z] [flags]
+  %[1]s databases sql-schedules run <database> <id> [--confirm <database>] [--wait] [flags]
   %[1]s databases sql-schedules runs <database> <id> [--limit N] [--rows] [flags]
   %[1]s databases sql-schedules pause|resume <database> <id> [flags]
   %[1]s databases sql-schedules delete <database> <id> --yes [flags]
@@ -39,6 +43,10 @@ func runDatabasesSQLSchedules(prog string, args []string, stdout, stderr io.Writ
 		return runSQLSchedulesList(prog, rest, stdout, stderr, lookupEnv)
 	case "add":
 		return runSQLSchedulesAdd(prog, rest, stdout, stderr, lookupEnv)
+	case "edit":
+		return runSQLSchedulesEdit(prog, rest, stdout, stderr, lookupEnv)
+	case "run":
+		return runSQLSchedulesRun(prog, rest, stdout, stderr, lookupEnv)
 	case "runs":
 		return runSQLSchedulesRuns(prog, rest, stdout, stderr, lookupEnv)
 	case "pause":
@@ -55,9 +63,19 @@ func runDatabasesSQLSchedules(prog string, args []string, stdout, stderr io.Writ
 }
 
 func runSQLSchedulesList(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	c, code, ok := parseDBAccess(prog, "databases sql-schedules list", "databases sql-schedules list <database> [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, nil)
+	var all bool
+	wantArgs, argLabel := 1, "a database name"
+	if slices.Contains(args, "--all") || slices.Contains(args, "-all") {
+		wantArgs, argLabel = 0, "no database name with --all"
+	}
+	c, code, ok := parseDBAccess(prog, "databases sql-schedules list", "databases sql-schedules list (<database> | --all) [flags]", args, wantArgs, argLabel, stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+		fs.BoolVar(&all, "all", false, "list the scheduled SQL of every database you can read")
+	})
 	if !ok {
 		return code
+	}
+	if wantArgs == 0 {
+		return listAllSQLSchedules(c)
 	}
 	rows, err := c.client.ListSQLSchedules(context.Background(), c.rest[0])
 	if err != nil {
@@ -69,16 +87,63 @@ func runSQLSchedulesList(prog string, args []string, stdout, stderr io.Writer, l
 			return
 		}
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "ID\tNAME\tCRON\tTIMEZONE\tCHANGES DATA\tNEXT\tLAST")
+		_, _ = fmt.Fprintln(tw, sqlScheduleHeader)
 		for _, s := range rows {
-			next, last := "paused: "+oneLine(s.PausedReason, 80), "-"
-			if s.Enabled {
-				next = sqlScheduleTime(s.NextRunAt)
-			}
-			if s.LastRun != nil {
-				last = safeTerminalText(s.LastRun.Status) + " " + sqlScheduleTime(&s.LastRun.DueAt)
-			}
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\n", safeTerminalText(s.ID), oneLine(s.Name, 40), safeTerminalText(s.Cron), safeTerminalText(s.Timezone), s.Writes, next, last)
+			_, _ = fmt.Fprintln(tw, sqlScheduleLine(s))
+		}
+		_ = tw.Flush()
+	})
+}
+
+const sqlScheduleHeader = "ID\tNAME\tCRON\tTIMEZONE\tCHANGES DATA\tNEXT\tLAST"
+
+func sqlScheduleLine(s apiclient.SQLSchedule) string {
+	next, last := "paused: "+oneLine(s.PausedReason, 80), "-"
+	if s.Enabled {
+		next = sqlScheduleTime(s.NextRunAt)
+	}
+	if s.LastRun != nil {
+		last = safeTerminalText(s.LastRun.Status) + " " + sqlScheduleTime(&s.LastRun.DueAt)
+	}
+	return fmt.Sprintf("%s\t%s\t%s\t%s\t%t\t%s\t%s", safeTerminalText(s.ID), oneLine(s.Name, 40), safeTerminalText(s.Cron), safeTerminalText(s.Timezone), s.Writes, next, last)
+}
+
+// sqlScheduleOfDatabase is one row of list --all.
+type sqlScheduleOfDatabase struct {
+	Database string `json:"database"`
+	apiclient.SQLSchedule
+}
+
+func listAllSQLSchedules(c dbAccessCall) int {
+	ctx := context.Background()
+	databases, err := c.client.ListDatabases(ctx)
+	if err != nil {
+		return c.fail(fmt.Errorf("list databases: %w", err))
+	}
+	rows := []sqlScheduleOfDatabase{}
+	for _, d := range databases {
+		list, err := c.client.ListSQLSchedules(ctx, d.Name)
+		var denied *apiError
+		if errors.As(err, &denied) && (denied.StatusCode == http.StatusForbidden || denied.StatusCode == http.StatusNotFound) {
+			_, _ = fmt.Fprintf(c.stderr, "skipped %s: you cannot read its data\n", safeTerminalText(d.Name))
+			continue
+		}
+		if err != nil {
+			return c.fail(fmt.Errorf("list scheduled SQL of database %q: %w", d.Name, err))
+		}
+		for _, s := range list {
+			rows = append(rows, sqlScheduleOfDatabase{Database: d.Name, SQLSchedule: s})
+		}
+	}
+	return c.result(rows, func() {
+		if len(rows) == 0 {
+			_, _ = fmt.Fprintln(c.stdout, "no scheduled SQL")
+			return
+		}
+		tw := tabwriter.NewWriter(c.stdout, 0, 2, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "DATABASE\t"+sqlScheduleHeader)
+		for _, r := range rows {
+			_, _ = fmt.Fprintln(tw, safeTerminalText(r.Database)+"\t"+sqlScheduleLine(r.SQLSchedule))
 		}
 		_ = tw.Flush()
 	})
@@ -241,17 +306,25 @@ func runSQLSchedulesDelete(prog string, args []string, stdout, stderr io.Writer,
 }
 
 func showSQLScheduleToDelete(c dbAccessCall, name, id string) int {
-	rows, err := c.client.ListSQLSchedules(context.Background(), name)
+	s, err := findSQLSchedule(context.Background(), c, name, id)
 	if err != nil {
-		return c.fail(fmt.Errorf("list scheduled SQL of database %q: %w", name, err))
+		return c.fail(err)
+	}
+	return c.result(map[string]any{"deleted": false, "would_delete": s}, func() {
+		_, _ = fmt.Fprintf(c.stdout, "would delete %s with its run history (cron %s, %s):\n  %s\nadd --yes to proceed\n",
+			oneLine(s.Name, 60), safeTerminalText(s.Cron), safeTerminalText(s.Timezone), oneLine(s.SQL, 400))
+	})
+}
+
+func findSQLSchedule(ctx context.Context, c dbAccessCall, name, id string) (apiclient.SQLSchedule, error) {
+	rows, err := c.client.ListSQLSchedules(ctx, name)
+	if err != nil {
+		return apiclient.SQLSchedule{}, fmt.Errorf("list scheduled SQL of database %q: %w", name, err)
 	}
 	for _, s := range rows {
 		if s.ID == id {
-			return c.result(map[string]any{"deleted": false, "would_delete": s}, func() {
-				_, _ = fmt.Fprintf(c.stdout, "would delete %s with its run history (cron %s, %s):\n  %s\nadd --yes to proceed\n",
-					oneLine(s.Name, 60), safeTerminalText(s.Cron), safeTerminalText(s.Timezone), oneLine(s.SQL, 400))
-			})
+			return s, nil
 		}
 	}
-	return c.fail(fmt.Errorf("no scheduled SQL %q on database %q", id, name))
+	return apiclient.SQLSchedule{}, newValidationError("no scheduled SQL %q on database %q", id, name)
 }

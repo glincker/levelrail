@@ -53,6 +53,11 @@ type sqlScheduler struct {
 	running atomic.Int64
 	wg      sync.WaitGroup
 
+	// claiming keeps closing stale runs apart from a claim whose run is not in active yet.
+	claiming sync.Mutex
+	// launch starts a run asked for by a person; nil unless the loop is running. Guarded by claiming.
+	launch func(store.DatabaseSQLSchedule, store.DatabaseSQLRun, sqlRunBy, runtimesettings.SQLScheduleLimits)
+
 	mu sync.Mutex
 	// active holds the runs this process still owns: executing, or done with an outcome not saved yet.
 	active map[string]struct{}
@@ -71,9 +76,17 @@ func (rt *Router) RunSQLSchedules(ctx context.Context) error {
 	if s.st == nil {
 		return nil
 	}
+	s.launch = func(sched store.DatabaseSQLSchedule, run store.DatabaseSQLRun, by sqlRunBy, limits runtimesettings.SQLScheduleLimits) {
+		s.start(ctx, sched, run, by, limits)
+	}
+	rt.sqlRunner.Store(s)
 	loop := footprint.Track("scheduled SQL", rt.runtimeSettings.SQLScheduleLimits(ctx).CheckInterval)
 	defer loop.Active()()
 	defer func() {
+		rt.sqlRunner.CompareAndSwap(s, nil)
+		s.claiming.Lock()
+		s.launch = nil
+		s.claiming.Unlock()
 		s.wg.Wait()
 		if err := s.saveUnsaved(ctx); err != nil {
 			rt.logger.Error("api: scheduled SQL outcomes lost at shutdown", slog.String("error", err.Error()))
@@ -140,7 +153,7 @@ func (s *sqlScheduler) closeStale(ctx context.Context, now time.Time) error {
 	for _, c := range closed {
 		// The change may be applied, and the process that sent it did not live to audit it.
 		if c.Schedule.Writes {
-			s.rt.recordSQLScheduleRun(ctx, c.Schedule, c.Run, dbviewer.Statement{Fingerprint: c.Schedule.Fingerprint}, 0, 0, nil)
+			s.rt.recordSQLScheduleRun(ctx, c.Schedule, c.Run, sqlScheduleCreator(c.Schedule), dbviewer.Statement{Fingerprint: c.Schedule.Fingerprint}, 0, 0, nil)
 		}
 	}
 	return err
@@ -149,6 +162,8 @@ func (s *sqlScheduler) closeStale(ctx context.Context, now time.Time) error {
 // tick claims every due occurrence it has room for. One broken schedule never holds up the rest, but nothing is
 // claimed until stale runs are closed, since those can pause their schedule.
 func (s *sqlScheduler) tick(ctx context.Context, now time.Time) error {
+	s.claiming.Lock()
+	defer s.claiming.Unlock()
 	errs := []error{s.saveUnsaved(ctx)}
 	if err := s.closeStale(ctx, now); err != nil {
 		return errors.Join(append(errs, err)...)
@@ -175,18 +190,62 @@ func (s *sqlScheduler) tick(ctx context.Context, now time.Time) error {
 		if !ok || claimed.Status != store.SQLRunRunning {
 			continue
 		}
-		s.mu.Lock()
-		s.active[claimed.ID] = struct{}{}
-		s.mu.Unlock()
-		s.running.Add(1)
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			defer s.running.Add(-1)
-			s.run(ctx, sched, claimed, limits)
-		}()
+		s.start(ctx, sched, claimed, sqlScheduleCreator(sched), limits)
 	}
 	return errors.Join(errs...)
+}
+
+// sqlRunBy is who started a run: the caller of run now, or the creator for a planned one. The run always uses the
+// creator's access, so this only decides whom the audit trails name.
+type sqlRunBy struct{ principalType, principalID string }
+
+func sqlScheduleCreator(s store.DatabaseSQLSchedule) sqlRunBy {
+	return sqlRunBy{s.PrincipalType, s.PrincipalID}
+}
+
+// start executes a claimed run in the background. The caller holds claiming.
+func (s *sqlScheduler) start(ctx context.Context, sched store.DatabaseSQLSchedule, claimed store.DatabaseSQLRun, by sqlRunBy, limits runtimesettings.SQLScheduleLimits) {
+	s.mu.Lock()
+	s.active[claimed.ID] = struct{}{}
+	s.mu.Unlock()
+	s.running.Add(1)
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		defer s.running.Add(-1)
+		s.run(ctx, sched, claimed, by, limits)
+	}()
+}
+
+var (
+	errSQLRunnerOff  = errors.New("api: the scheduled SQL loop is not running")
+	errSQLRunnerFull = errors.New("api: the most scheduled statements are already running")
+)
+
+// runNow claims and starts one run outside the cron times, under the same limit and overlap check as the planned ones.
+func (s *sqlScheduler) runNow(ctx context.Context, sched store.DatabaseSQLSchedule, by sqlRunBy) (store.DatabaseSQLRun, error) {
+	s.claiming.Lock()
+	defer s.claiming.Unlock()
+	// The wait for a slow check can outlast the caller, who may have given up on this run by now.
+	if err := ctx.Err(); err != nil {
+		return store.DatabaseSQLRun{}, err
+	}
+	if s.launch == nil {
+		return store.DatabaseSQLRun{}, errSQLRunnerOff
+	}
+	limits := s.rt.runtimeSettings.SQLScheduleLimits(ctx)
+	if s.running.Load() >= int64(limits.MaxConcurrent) {
+		return store.DatabaseSQLRun{}, errSQLRunnerFull
+	}
+	// A caller that hangs up must not leave a claimed run that nobody starts.
+	ctx, cancel := store.AuditSaveContext(ctx)
+	defer cancel()
+	run, err := s.st.ClaimManualDatabaseSQLRun(ctx, sched.ID, time.Now(), limits.RunsKept)
+	if err != nil {
+		return store.DatabaseSQLRun{}, err
+	}
+	s.launch(sched, run, by, limits)
+	return run, nil
 }
 
 // dueSQLRun returns the newest occurrence that has passed, to run or to record as missed, or nil when none has.
@@ -215,7 +274,7 @@ func dueSQLRun(s store.DatabaseSQLSchedule, now time.Time, late time.Duration) (
 }
 
 // run executes one claimed occurrence and always stores an outcome on that run.
-func (s *sqlScheduler) run(ctx context.Context, sched store.DatabaseSQLSchedule, run store.DatabaseSQLRun, limits runtimesettings.SQLScheduleLimits) {
+func (s *sqlScheduler) run(ctx context.Context, sched store.DatabaseSQLSchedule, run store.DatabaseSQLRun, by sqlRunBy, limits runtimesettings.SQLScheduleLimits) {
 	start := time.Now()
 	run.Status, run.Reason = store.SQLRunUnknown, sqlRunWhyPanic
 	defer func() {
@@ -250,7 +309,7 @@ func (s *sqlScheduler) run(ctx context.Context, sched store.DatabaseSQLSchedule,
 		run.Status, run.Reason = status, reason
 		return
 	}
-	s.rt.executeSQLSchedule(ctx, sched, &run, target, stmt, limits)
+	s.rt.executeSQLSchedule(ctx, sched, &run, by, target, stmt, limits)
 }
 
 // sqlScheduleRefusal re-resolves the creator: a deleted, disabled, revoked or demoted principal, or one a
@@ -343,7 +402,7 @@ func (rt *Router) sqlScheduleTarget(ctx context.Context, s store.DatabaseSQLSche
 		SuperuserReads: rt.runtimeSettings.ExplorerSuperuserReads(ctx)}, stmt, "", ""
 }
 
-func (rt *Router) executeSQLSchedule(ctx context.Context, s store.DatabaseSQLSchedule, run *store.DatabaseSQLRun, target dbviewer.Target, stmt dbviewer.Statement, limits runtimesettings.SQLScheduleLimits) {
+func (rt *Router) executeSQLSchedule(ctx context.Context, s store.DatabaseSQLSchedule, run *store.DatabaseSQLRun, by sqlRunBy, target dbviewer.Target, stmt dbviewer.Statement, limits runtimesettings.SQLScheduleLimits) {
 	// A change holds its audit slot before it runs, as in the console.
 	var slot *dbaudit.Reservation
 	if s.Writes && rt.dbAudit != nil {
@@ -369,7 +428,7 @@ func (rt *Router) executeSQLSchedule(ctx context.Context, s store.DatabaseSQLSch
 		run.Truncated = res.Truncated
 		run.Sample = sqlRunSampleJSON(res, limits.SampleRows, limits.SampleBytes)
 	}
-	rt.recordSQLScheduleRun(ctx, s, *run, stmt, res.RowCount, elapsed, slot)
+	rt.recordSQLScheduleRun(ctx, s, *run, by, stmt, res.RowCount, elapsed, slot)
 }
 
 // sqlRunOutcome maps an execution error to a status and one of our own sentences.
@@ -412,7 +471,8 @@ func sqlRunSampleJSON(res dbviewer.Result, maxRows, maxBytes int) string {
 }
 
 // recordSQLScheduleRun writes the run to the creator's query history and the audit trails, like a console run.
-func (rt *Router) recordSQLScheduleRun(ctx context.Context, s store.DatabaseSQLSchedule, run store.DatabaseSQLRun, stmt dbviewer.Statement, rows int, elapsed time.Duration, slot *dbaudit.Reservation) {
+// The audit trails name whoever started it.
+func (rt *Router) recordSQLScheduleRun(ctx context.Context, s store.DatabaseSQLSchedule, run store.DatabaseSQLRun, by sqlRunBy, stmt dbviewer.Statement, rows int, elapsed time.Duration, slot *dbaudit.Reservation) {
 	ctx, cancel := store.AuditSaveContext(ctx)
 	defer cancel()
 	log := rt.logger.With(slog.String("schedule_id", s.ID), slog.String("run_id", run.ID), slog.String("database", s.DatabaseName))
@@ -424,17 +484,17 @@ func (rt *Router) recordSQLScheduleRun(ctx context.Context, s store.DatabaseSQLS
 		log.Warn("api: record scheduled SQL history failed", slog.String("error", err.Error()))
 	}
 	actorType := "session"
-	if s.PrincipalType == store.PrincipalTypeToken {
+	if by.principalType == store.PrincipalTypeToken {
 		actorType = "token"
 	}
-	actor := rt.auditActorName(ctx, actorType, s.PrincipalID, s.PrincipalID)
+	actor := rt.auditActorName(ctx, actorType, by.principalID, by.principalID)
 	outcome, code := sqlRunAuditOutcome(run.Status)
 	ability, action := AbilityReadSensitive, dbauthz.ActionQuery
 	if s.Writes {
 		ability, action = AbilityRoot, dbauthz.ActionWrite
 	}
 	if rt.dbAudit != nil {
-		ev := dbaudit.Event{At: time.Now(), DatabaseName: s.DatabaseName, PrincipalType: s.PrincipalType, PrincipalID: s.PrincipalID, PrincipalName: actor,
+		ev := dbaudit.Event{At: time.Now(), DatabaseName: s.DatabaseName, PrincipalType: by.principalType, PrincipalID: by.principalID, PrincipalName: actor,
 			Ability: ability, Action: string(action), OpKind: "query", Fingerprint: stmt.Fingerprint, StatementText: s.SQL, RowsReturned: int64(rows),
 			DurationMs: elapsed.Milliseconds(), Outcome: outcome, ClientKind: "system"}
 		if outcome != dbaudit.OutcomeOK {
@@ -456,7 +516,7 @@ func (rt *Router) recordSQLScheduleRun(ctx context.Context, s store.DatabaseSQLS
 		return
 	}
 	if err := rt.auditLog.SaveAuditEntry(ctx, store.AuditEntry{
-		ID: id, ActorType: actorType, ActorID: s.PrincipalID, ActorName: actor, Ability: AbilityRoot, Method: http.MethodPost,
+		ID: id, ActorType: actorType, ActorID: by.principalID, ActorName: actor, Ability: AbilityRoot, Method: http.MethodPost,
 		Path:       "/api/v1/databases/" + s.DatabaseName + "/sql-schedules/" + s.ID + "/run#" + stmt.Fingerprint,
 		StatusCode: code, CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system",
 	}); err != nil {

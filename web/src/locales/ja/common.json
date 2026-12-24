@@ -569,7 +569,8 @@
         "keys": "キーとトークン",
         "team": "チーム",
         "auditLog": "監査ログ",
-        "incidents": "インシデント"
+        "incidents": "インシデント",
+        "recover": "復旧"
       }
     },
     "pins": {
@@ -668,6 +669,7 @@
       "launch": "ランチャー",
       "dashboard": "ダッシュボード",
       "incidents": "インシデント",
+      "recover": "障害からの復旧",
       "status": "ステータス",
       "apps": "アプリ",
       "deployments": "デプロイ",
@@ -1560,6 +1562,7 @@
     "envValue": "変数の値、{{row}}行目"
   },
   "appPower": {
+    "releasedChanges": "「{{name}}」を開始し、保存済みの変更を承認なしで反映しました。",
     "restartTitle": "{{name}}を再起動しますか?",
     "restartDescription": "コンテナが新しいものに置き換えられるため、アプリは一時的に停止します。",
     "restartConsequenceRequests": "復帰するまでの間、処理中のリクエストが失敗する場合があります。",
@@ -2056,5 +2059,34 @@
     "confirm": "削除",
     "pending": "削除しています...",
     "deleted": "環境「{{name}}」を削除しました。"
+  },
+  "featureFlagTargeting": {
+    "envTitle": "環境",
+    "envHelp": "呼び出し側がその環境を指定すると、ここの値が「有効」スイッチの代わりになります。",
+    "envName": "環境名",
+    "envOn": "オン",
+    "addEnv": "環境を追加",
+    "removeEnv": "環境を削除",
+    "rulesTitle": "属性ルール",
+    "rulesHelp": "いずれかのルールに一致する呼び出しはフラグがオンになります。それ以外はロールアウト率に従います。",
+    "attribute": "属性",
+    "operator": "演算子",
+    "equals": "等しい",
+    "inList": "いずれかに一致",
+    "values": "値（1 行に 1 つ）",
+    "addRule": "ルールを追加",
+    "removeRule": "ルールを削除",
+    "tryTitle": "試す",
+    "tryHelp": "保存済みのフラグを確認します。先に変更を保存してください。",
+    "identifier": "識別子",
+    "tryAttributes": "属性（1行に1つの 名前=値）",
+    "tryRun": "評価する",
+    "tryOn": "フラグはオンです",
+    "tryOff": "フラグはオフです",
+    "summaryEnvOn": "{{name}}: オン",
+    "summaryEnvOff": "{{name}}: オフ",
+    "summaryRules": "ルール: {{total}}",
+    "stillOnIn": "次の環境では有効のままです: {{names}}",
+    "envDuplicate": "環境 {{name}} が 2 回指定されています。"
   }
 }

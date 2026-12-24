@@ -63,7 +63,9 @@
     "certificate": "证书",
     "backup-target": "备份目标",
     "tailscale": "Tailscale",
-    "env-var": "环境变量"
+    "env-var": "环境变量",
+    "static-site": "静态站点",
+    "scheduled-task": "定时任务"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",
@@ -262,7 +264,8 @@
     "restart": "重启",
     "status": "状态",
     "url": "URL",
-    "image": "镜像"
+    "image": "镜像",
+    "nav-recover": "重新运行失败的备份、任务、函数、Webhook 和流水线。"
   },
   "modes": {
     "docs": {

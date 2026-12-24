@@ -92,7 +92,8 @@ export function usePutAppFile(appName: string) {
         )
       }
     },
-    onSuccess: () =>
+    // Also after an error: a failed restart answers 500 with the change already stored.
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: appFilesKeys.list(appName) }),
   })
 }
@@ -117,7 +118,8 @@ export function useDeleteAppFile(appName: string) {
           )
         }
       },
-      onSuccess: () =>
+      // Also after an error: a failed restart answers 500 with the change already stored.
+      onSettled: () =>
         queryClient.invalidateQueries({ queryKey: appFilesKeys.list(appName) }),
     },
   )

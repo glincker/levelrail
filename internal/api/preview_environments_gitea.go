@@ -56,14 +56,14 @@ func giteaFullNameFromURL(repoURL, instanceURL string) (fullName string, ok bool
 // notifyPreviewPendingGitea sets a pending commit status on headSHA
 // right before a preview deploy/redeploy actually starts building,
 // mirroring notifyPreviewPendingGitHub's own reasoning.
-func (rt *Router) notifyPreviewPendingGitea(ctx context.Context, appName string, gs store.GitSource, headSHA string) {
+func (rt *Router) notifyPreviewPendingGitea(ctx context.Context, appName string, gs store.GitSource, headSHA, description string) {
 	instanceURL, accessToken, fullName, ok := rt.previewGiteaTarget(ctx, appName, gs)
 	if !ok {
 		return
 	}
 	err := rt.giteaAppClient.CreateCommitStatus(ctx, instanceURL, accessToken, fullName, headSHA,
-		giteaapp.CommitStatusPending, "", "Deploying preview environment...", previewStatusContext)
-	rt.recordPreviewStatus(ctx, appName, forgeGitea, headSHA, previewStatePending, "", "Deploying preview environment...", err)
+		giteaapp.CommitStatusPending, "", description, previewStatusContext)
+	rt.recordPreviewStatus(ctx, appName, forgeGitea, headSHA, previewStatePending, "", description, err)
 	if err != nil {
 		rt.logger.Warn("api: post preview pending gitea commit status failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 	}

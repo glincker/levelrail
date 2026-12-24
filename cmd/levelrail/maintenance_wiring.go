@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -15,11 +16,16 @@ import (
 )
 
 // startScheduledMaintenance enables the scheduled maintenance routes and
-// starts the lead-time announcer and the timed domain maintenance expiry.
+// starts the lead-time announcer, the window silence sync and the timed domain maintenance expiry.
 func startScheduledMaintenance(ctx context.Context, logger *slog.Logger, db *store.DB, channels *alerting.DB, notifier maintenance.Notifier, router *api.Router) {
 	router.SetScheduledMaintenance(db)
 	announcer := &maintenance.Announcer{Store: db, Channels: channels, Notifier: notifier, Logger: logger}
-	footprint.Schedule(ctx, "maintenance", maintenance.DefaultInterval, logger, announcer.Tick)
+	router.SetMaintenanceBroadcaster(announcer)
+	windowSilencer := &maintenance.WindowSilencer{Silences: channels, Windows: db}
+	footprint.Schedule(ctx, "maintenance", maintenance.DefaultInterval, logger, func(ctx context.Context) error {
+		// Silences first: a slow channel must not keep alerts muted past a window's end.
+		return errors.Join(windowSilencer.Tick(ctx), announcer.Tick(ctx))
+	})
 	expirer := &maintenance.DomainExpirer{Store: db, Silencer: &maintenance.Silencer{Store: channels}, Nudge: router.NudgeReconciler, Logger: logger}
 	footprint.Schedule(ctx, "domain maintenance expiry", maintenance.DefaultInterval, logger, expirer.Tick)
 }

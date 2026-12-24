@@ -143,7 +143,7 @@ When the app's records are proxied, a static publish, a deploy of any app, publi
 
 ## Not yet
 
-- Image optimization and resizing.
+- Image optimization and resizing for proxied apps. Static sites can [resize images on request](pages.md#resize-images-on-request).
 - ISR style revalidation of rendered pages on a schedule or event.
 - Visitor geography and a map of it.
 - A multi-region or per node edge cache. One cache lives in the ingress on the control plane.

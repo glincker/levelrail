@@ -30,6 +30,7 @@ export const Route = createFileRoute('/alerts')({
 function AlertsPage() {
   const { t } = useTranslation('inbox')
   const { t: tr } = useTranslation('alertRouting')
+  const { t: tOutage } = useTranslation('outageRecovery')
   const { state, unread, error, retry } = useAlertsPageState()
   const [panel, setPanel] = useState<SidePanel | null>(null)
   return (
@@ -41,6 +42,14 @@ function AlertsPage() {
         <PageHeader
           title="Alerts"
           description="History of every firing, plus silences and recurring maintenance windows. Muted alerts keep evaluating and stay in history."
+          actions={
+            <Link
+              to="/recover"
+              className="text-sm underline underline-offset-4"
+            >
+              {tOutage('page.link')}
+            </Link>
+          }
         />
       </div>
       <AckAlertPrompt />

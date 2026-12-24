@@ -128,6 +128,27 @@ func WithDryRun() Option {
 	return func(c *Client) { c.dryRun = true }
 }
 
+// RefuseDryRun is the one dry-run rule: a *DryRunError for any request that may write.
+// The compose preview is a POST only to carry the file, so it still goes through.
+func RefuseDryRun(dryRun bool, method, path string) error {
+	if !dryRun || method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions || strings.HasPrefix(path, composePreviewPath) {
+		return nil
+	}
+	return &DryRunError{Method: method, Path: path}
+}
+
+// newRequest builds every hand-made request that may write, so a new method cannot skip the dry-run rule.
+func (c *Client) newRequest(ctx context.Context, method, path string, body io.Reader) (*http.Request, error) {
+	if err := RefuseDryRun(c.dryRun, method, path); err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, body) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	if err != nil {
+		return nil, fmt.Errorf("build request: %w", err)
+	}
+	return req, nil
+}
+
 // WithNoCredentialsFix replaces the message of a 401 answered to a request
 // that carried no token, so the caller can name the exact command that fixes it.
 func WithNoCredentialsFix(msg string) Option {
@@ -209,8 +230,8 @@ func (c *Client) doHeaders(ctx context.Context, method, path string, body, out a
 }
 
 func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte, out any) (http.Header, error) {
-	if c.dryRun && method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
-		return nil, &DryRunError{Method: method, Path: path}
+	if err := RefuseDryRun(c.dryRun, method, path); err != nil {
+		return nil, err
 	}
 	var reqBody io.Reader
 	if payload != nil {
@@ -222,9 +243,9 @@ func (c *Client) doOnce(ctx context.Context, method, path string, payload []byte
 			return nil, err
 		}
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reqBody) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	req, err := c.newRequest(ctx, method, path, reqBody)
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, err
 	}
 	if payload != nil {
 		req.Header.Set(headerContentType, contentTypeJSON)
@@ -969,9 +990,9 @@ func (c *Client) DeployComposeFromTemplate(ctx context.Context, name string, com
 		query = "?template=" + url.QueryEscape(templateID)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/api/v1/apps/"+PathEscape(name)+"/compose"+query, bytes.NewReader(composeYAML)) //nolint:gosec // c.baseURL is the operator-supplied API target, same as do()
+	req, err := c.newRequest(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(name)+"/compose"+query, bytes.NewReader(composeYAML))
 	if err != nil {
-		return out, fmt.Errorf("build request: %w", err)
+		return out, err
 	}
 	req.Header.Set("Content-Type", "text/yaml")
 	if c.token != "" {
@@ -3917,11 +3938,23 @@ func (c *Client) CreatePreviewFromImage(ctx context.Context, appName string, prN
 
 // TeardownPreviewEnvironment calls POST
 // /api/v1/apps/{name}/previews/{number}/teardown: the manual safety net
-// alongside a pull request's own automatic close-triggered teardown.
+// alongside a pull request's own automatic close-triggered teardown. A
+// teardown that left something behind answers 207, which is an error here
+// so no caller reports the preview as removed.
 func (c *Client) TeardownPreviewEnvironment(ctx context.Context, appName string, prNumber int) error {
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/teardown", PathEscape(appName), prNumber)
-	return c.do(ctx, http.MethodPost, path, nil, nil)
+	var reply rawBody
+	if err := c.do(ctx, http.MethodPost, path, nil, &reply); err != nil {
+		return err
+	}
+	if msg := strings.TrimSpace(string(reply.data)); strings.HasPrefix(msg, previewTeardownPartial) {
+		return &APIError{StatusCode: http.StatusMultiStatus, Message: msg}
+	}
+	return nil
 }
+
+// previewTeardownPartial starts the plain text answer of a teardown that is not finished.
+const previewTeardownPartial = "preview teardown partially failed"
 
 // SetPreviewEnabled calls PUT /api/v1/apps/{name}/preview-settings,
 // touching only the enabled toggle: post_pr_comments, if previously set,
@@ -4167,12 +4200,23 @@ func (c *Client) ForceSetSharedEnv(ctx context.Context, scope, id string, vars m
 // RotateSharedEnvSecret calls POST /api/v1/{scope}s/{id}/env/secrets/{key}/rotate:
 // writes a new value (value, or a generated one when empty) and restarts the
 // consuming apps. No value is returned.
-func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) error {
+func (c *Client) RotateSharedEnvSecret(ctx context.Context, scope, id, key, value string) (SharedRotationResult, error) {
+	var out SharedRotationResult
 	path, err := sharedEnvBasePath(scope, id)
 	if err != nil {
-		return err
+		return out, err
 	}
-	return c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, nil)
+	err = c.do(ctx, http.MethodPost, path+"/env/secrets/"+PathEscape(key)+"/rotate", SetSharedEnvSecretRequest{Value: value}, &out)
+	return out, err
+}
+
+// SharedRotationResult mirrors the parts of internal/api's sharedRotationResource a caller acts on.
+type SharedRotationResult struct {
+	State          string   `json:"state"`
+	HeldApps       []string `json:"held_apps,omitempty"`
+	HeldAppsHidden int      `json:"held_apps_hidden,omitempty"`
+	RestartsOnly   bool     `json:"restarts_only,omitempty"`
+	Note           string   `json:"note,omitempty"`
 }
 
 // SetAppEnvironment calls PUT /api/v1/apps/{name}/environment. An empty
@@ -4838,9 +4882,9 @@ func streamSSE[T any](ctx context.Context, c *Client, method, path string, body 
 		reqBody = bytes.NewReader(b)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reqBody) //nolint:gosec // c.baseURL is the operator-supplied API target this client exists to call, not attacker-controlled input
+	req, err := c.newRequest(ctx, method, path, reqBody)
 	if err != nil {
-		return fmt.Errorf("build request: %w", err)
+		return err
 	}
 	if body != nil {
 		req.Header.Set(headerContentType, contentTypeJSON)

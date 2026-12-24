@@ -11,6 +11,7 @@ export type GlobalTo =
   | '/launch'
   | '/status'
   | '/incidents'
+  | '/recover'
   | '/apps'
   | '/deployments'
   | '/functions'
@@ -214,7 +215,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Alerts',
         to: '/alerts',
         icon: glass('Bell'),
-        alsoActive: ['/incidents'],
+        alsoActive: ['/incidents', '/recover'],
       },
       {
         id: 'query',
@@ -423,6 +424,7 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   ),
   folded('service-map', 'Service map', '/network/service-map', glass('Share2')),
   folded('incidents', 'Incidents', '/incidents', glass('Activity')),
+  folded('recover', 'Outage recovery', '/recover', glass('Activity')),
   folded('status', 'Status', '/status', glass('Activity')),
   folded('tags', 'Tags', '/tags', glass('List')),
   folded('variables', 'Variables', '/variables', glass('Braces')),

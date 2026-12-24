@@ -15,6 +15,47 @@
     "title": "Aplicativos com imagem base desatualizada: {{count}}",
     "action": "Recompilar todos"
   },
+  "copySettings": {
+    "open": "Copiar configurações de",
+    "title": "Copiar configurações de deploy",
+    "description": "Escolha o app cujas configurações você quer. Todas as diferenças aparecem antes de qualquer mudança, e a cópia não reinicia nem faz deploy de nenhum app.",
+    "resultsTitle": "Copiar configurações de deploy: resultados",
+    "summary": "Configurações copiadas: {{ok}}. Apps não copiados por completo: {{apps}}.",
+    "source": "Copiar de",
+    "pickSource": "Escolha um app",
+    "sections": "Configurações a copiar",
+    "reset": "Redefinir também as configurações que o app de origem deixa no padrão",
+    "spread": "Distribuir os reinícios por estes minutos",
+    "together": "{{n}} apps vão reiniciar ao mesmo tempo. Digite um número de minutos para distribuí-los.",
+    "listLabel": "Diferenças por app",
+    "inherited": "padrão",
+    "change": "De {{before}} para {{after}}",
+    "unchanged": "Já iguais: {{n}}",
+    "sourceEmpty": "Não definido em {{app}}, então não é copiado: {{names}}",
+    "nothing": "Não há nada a copiar com esta escolha.",
+    "apply": "Copiar configurações ({{n}})",
+    "retry": "Tentar novamente",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback em loop de falhas",
+      "slo_rollback": "Rollback por consumo do SLO",
+      "deploy_safety": "Segurança do deploy",
+      "cancel_superseded": "Cancelar deploys substituídos",
+      "restart_schedule": "Agenda de reinício"
+    },
+    "status": {
+      "same": "Igual",
+      "would_copy": "Será copiado",
+      "copied": "Copiado",
+      "changed": "Mudou desde a prévia",
+      "source_empty": "Não definido na origem",
+      "invalid": "Não se aplica",
+      "protected": "Protegido",
+      "denied": "Negado",
+      "not_found": "Não encontrado",
+      "failed": "Falhou"
+    }
+  },
   "bulkBar": {
     "region": "Ações em massa",
     "selected": "{{count}} selecionados",

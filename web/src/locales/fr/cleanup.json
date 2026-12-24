@@ -199,7 +199,7 @@
   },
   "unused": {
     "title": "Éléments inutilisés",
-    "noDelete": "Cette liste informe seulement. Rien n'est supprimé.",
+    "noDelete": "Rien n'est supprimé. Une base de données inutilisée peut être sauvegardée puis arrêtée.",
     "stopped_one": "Arrêtée depuis {{count}} jour",
     "stopped_other": "Arrêtée depuis {{count}} jours",
     "reason": {
@@ -208,7 +208,62 @@
       "no_reference": "Rien n'y fait référence"
     },
     "empty": "Rien d'inutilisé pour le moment.",
-    "error": "Impossible de charger le rapport des éléments inutilisés."
+    "error": "Impossible de charger le rapport des éléments inutilisés.",
+    "databases": {
+      "unsupported": "Ce serveur ne peut pas vérifier si une base est utilisée. Mettez-le d'abord à jour.",
+      "noPermission": "Arrêter une base de données demande le droit write:sensitive.",
+      "action": "Sauvegarder et arrêter",
+      "actionFor": "Sauvegarder et arrêter {{name}}",
+      "kept_one": "{{count}} base de données est conservée",
+      "kept_other": "{{count}} bases de données sont conservées",
+      "dialog": {
+        "title": "Sauvegarder et arrêter {{name}}",
+        "nothingDeleted": "Rien n'est supprimé : les données restent sur le serveur et la base peut être redémarrée.",
+        "schedule": "Sa planification de sauvegarde ({{schedule}}) est suspendue tant qu'elle est arrêtée.",
+        "loading": "Chargement des destinations de sauvegarde...",
+        "targetError": "Impossible de charger les destinations de sauvegarde : {{message}}",
+        "noTarget": "Il n'y a pas encore de destination de sauvegarde, elle ne peut donc pas être sauvegardée.",
+        "addTarget": "Ajouter une destination",
+        "target": "Destination de sauvegarde",
+        "pickTarget": "Choisir une destination",
+        "typeName": "Saisissez {{name}} pour confirmer",
+        "progress": "Progression",
+        "keepOpen": "Gardez cette page ouverte",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "blindSpot_one": "Un client qui se connecte moins d'une fois en {{count}} jour, ou très brièvement, peut ne pas avoir été vu.",
+        "blindSpot_other": "Un client qui se connecte moins d'une fois en {{count}} jours, ou très brièvement, peut ne pas avoir été vu."
+      },
+      "step": {
+        "check": "Vérifier qu'elle est toujours inutilisée",
+        "backup": "Faire une nouvelle sauvegarde de sa base principale",
+        "pin": "Épingler la sauvegarde",
+        "stop": "Arrêter la base de données"
+      },
+      "state": {
+        "stopped": "arrêtée",
+        "running": "en cours d'exécution",
+        "unknown": "illisible"
+      },
+      "result": {
+        "stopped": "{{name}} est arrêtée. Ses données et la sauvegarde {{backup}} sont conservées, et la sauvegarde est épinglée.",
+        "changed": "La base a changé depuis l'affichage du plan, rien n'a donc été fait. {{detail}}",
+        "unclear": "La réponse a été perdue, le résultat de l'arrêt est incertain. État actuel de la base : {{state}}. La sauvegarde {{backup}} est conservée.",
+        "timeout": "La sauvegarde ne s'est pas terminée à temps. Elle peut encore se terminer.",
+        "notSuspended": "Le serveur ne l'a pas arrêtée.",
+        "backupFailed": "La sauvegarde a échoué : {{detail}}",
+        "notStopped": "La base n'a pas été arrêtée. Étape en échec : {{step}}.",
+        "backupKept": "La sauvegarde {{backup}} a été faite et est conservée.",
+        "backupStarted": "La sauvegarde {{backup}} a été lancée. Vérifiez-la dans l'historique des sauvegardes.",
+        "notPinned": "Elle n'a pas pu être protégée du nettoyage."
+      },
+      "start": {
+        "action": "Redémarrer",
+        "started": "{{name}} redémarre.",
+        "failed": "Impossible de la démarrer. {{detail}}",
+        "unclear": "La réponse a été perdue. État actuel de la base : {{state}}."
+      }
+    }
   },
   "disk": {
     "title": "Disque",

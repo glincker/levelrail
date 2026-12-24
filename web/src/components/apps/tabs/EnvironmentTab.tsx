@@ -8,7 +8,6 @@ import {
 } from '../../env/EnvironmentEditor'
 import { SecretLeaksSection } from '../../env/SecretLeaksSection'
 import { SecretRotationSection } from '../../env/SecretRotationSection'
-import { AppFilesCard } from '../../AppFilesCard'
 import { EnvHealthCard } from '../../env/EnvHealthCard'
 import { RunLocallyCard } from '../../env/RunLocallyCard'
 import { EnvActivityPanel } from '../../EnvActivityPanel'
@@ -21,6 +20,12 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import { PendingChangesNotice } from '../PendingChangesNotice'
+
+const AppFilesCard = lazy(() =>
+  import('../../AppFilesCard').then((m) => ({
+    default: m.AppFilesCard,
+  })),
+)
 
 const EnvContractCard = lazy(() =>
   import('../../env/EnvContractCard').then((m) => ({
@@ -49,7 +54,9 @@ export function EnvironmentTab({ name }: { name: string }) {
       <RunLocallyCard appName={app.name} />
       <SecretLeaksSection appName={app.name} />
       <SecretRotationSection appName={app.name} />
-      <AppFilesCard appName={app.name} />
+      <Suspense fallback={null}>
+        <AppFilesCard appName={app.name} />
+      </Suspense>
       <EnvHealthCard appName={app.name} />
       <EnvActivityPanel appName={app.name} />
       <Collapsible>

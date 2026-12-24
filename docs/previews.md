@@ -67,8 +67,26 @@ The name matching for `none` is a heuristic. If a credential has an unusual name
 
 - Each app keeps at most the platform cap of live previews (`APP_PREVIEW_ENV_MAX_PER_APP`), or its own number under Previews. At the cap the oldest preview is evicted, or the new pull request is skipped, depending on the app's policy.
 - A preview with no new pushes for the TTL (default 7 days, `APP_PREVIEW_TTL`, per app in hours) is removed even if the close event never arrived. **Extend** adds time to one preview from the Previews page or `levelrail-cli previews extend <app> <pr> --hours 48`.
-- Teardown removes the preview's services, its databases, and the DNS record Levelrail created. If any step fails the row stays, marked failed with the reason, and the next teardown or sweep retries only what is left. Images and volumes are reclaimed by the normal image and orphaned volume cleanup, since the preview app no longer exists.
-- Each preview has a status (`deploying`, `active`, `failed`, `awaiting_approval`, `limit_reached`) and a reason, shown in the list and the pull request comment.
+- Teardown removes everything the preview created: its services and their volumes on the control plane server, its databases, its routes and the DNS records Levelrail created, its mail inbox and its variables. It is recorded before the first delete, and every step can run again safely.
+- If a step fails, the preview stays listed as **Removal failed** with what is left, and is never reported as removed. The preview sweep (`APP_PREVIEW_SWEEP_INTERVAL`) tries again, and **Try again** or `levelrail-cli previews delete <app> <pr>` retries it now. The sweep also finishes a removal that a restart interrupted.
+- The sweep removes previews whose pull request is already closed, in case the close event was missed. It asks the connected GitHub App, GitLab or Gitea, and keeps the preview when the answer is not clear. A git host that does not answer is skipped until the next sweep, and one sweep makes at most about `APP_PREVIEW_ENV_MAX_TOTAL` git host calls, the next one goes on from there. Every removal by the sweep is in the audit log. Other git hosts rely on the close event and the TTL.
+- When a push from a fork needs approval, its earlier approved deployment is removed first. If part of it is left, the preview stays listed as a removal, and the pull request shows up for approval only after its next push.
+- An app that already had the preview's name before the preview existed is not part of it: the pull request is refused, and a teardown leaves that app alone. If that app also carries the preview environment tag, the removal stays listed as failed until you move or delete the app.
+- Each preview has a status (`deploying`, `active`, `failed`, `awaiting_approval`, `limit_reached`, `removing`) and a reason, shown in the list and the pull request comment.
+
+### What the state means
+
+| State | Meaning |
+| --- | --- |
+| Running | Deployed and serving. The list shows when it expires |
+| Not running | Deployed, but its container is not up |
+| Asleep | Stopped by sleep when idle, the next visit wakes it |
+| Stopped | Stopped by hand until you wake it |
+| Expiring | Its lifetime or idle notice ran out, so the sweep removes it at the time shown. A push or **Extend** keeps it |
+| Removing | The teardown is under way |
+| Removal failed | Something is left. The row names it and offers **Try again** |
+
+When a preview catches its mail and has a mail address, **Open mail** opens the mail catcher's page in the dashboard, which links to the inbox. It is shown only to people who may read that app, and the inbox keeps its password.
 
 ## Feedback on the pull request
 
@@ -139,12 +157,22 @@ The app needs a connected source repository with previews enabled. Image preview
 | --- | --- |
 | `GET /api/v1/apps/{name}/previews` | List an app's previews |
 | `POST /api/v1/apps/{name}/previews/{number}/extend` | Add hours to one preview's expiry |
-| `POST /api/v1/apps/{name}/previews/{number}/teardown` | Remove one preview now |
+| `POST /api/v1/apps/{name}/previews/{number}/teardown` | Remove one preview now (207 with what is left when a step failed; it is retried) |
 | `POST /api/v1/apps/{name}/previews/{number}/redeploy` | Rebuild one preview at its recorded head commit or image (optional `sha` must match; a held fork preview answers 409) |
 | `POST /api/v1/apps/{name}/previews/{number}/stop` | Stop one preview without removing it; its expiry keeps running |
 | `POST /api/v1/apps/{name}/previews/{number}/wake` | Start a stopped preview again |
 | `POST /api/v1/apps/{name}/previews/{number}/approve` | Deploy a held fork pull request once (`head_sha` required, 409 when the pull request moved on; `share_secrets` optional) |
 | `GET`, `PUT /api/v1/apps/{name}/preview-policy` | Read or change the policy |
+
+## Extend, stop or remove several previews
+
+On the Deployments page, open **Previews**, tick the previews (or press **Select next oldest**), then choose an action. Requests go one at a time and each preview gets its own result. Keep the page open: leaving stops the requests that were not sent.
+
+- **Extend by a day** adds 24 hours to the current expiry. It never approves or deploys a held fork preview.
+- **Stop** works on running or failed previews. A stopped preview still counts toward the limit.
+- **Remove** asks first. It deletes the previews, their URLs, their preview databases and data, and their volumes on the control plane server. When the databases cannot be read, it says so and any that exist are still deleted. This cannot be undone. If the pull request is still open, its next push can create the preview again.
+
+A removal that only finishes in part is reported as not fully removed, and the preview stays listed. The run stops when the server answers that you are signed out, not allowed, or sending too many requests. An unclear result (no answer or a server error) is never resent: check the list before you try again.
 
 ## What this does not do
 

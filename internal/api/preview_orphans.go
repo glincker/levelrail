@@ -49,21 +49,13 @@ func (rt *Router) SweepOrphanPreviews(ctx context.Context) (OrphanSweepResult, e
 	var errs []error
 	now := time.Now().UTC()
 	for _, p := range all {
-		if p.Status != store.PreviewStatusDeploying {
-			continue
+		stuck, stuckErr := rt.failStuckPreview(ctx, p, now)
+		if stuckErr != nil {
+			errs = append(errs, stuckErr)
 		}
-		updatedAt, parseErr := time.Parse(time.RFC3339Nano, p.UpdatedAt)
-		if parseErr != nil || now.Sub(updatedAt) <= rt.effectivePreviewStuckAfter() {
-			continue
+		if stuck {
+			res.StuckDeploys++
 		}
-		p.Status = store.PreviewStatusFailed
-		p.StatusReason = "The control plane stopped while this preview was deploying. Push a new commit to retry."
-		p.UpdatedAt = now.Format(time.RFC3339Nano)
-		if err := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, p); err != nil {
-			errs = append(errs, fmt.Errorf("mark stuck preview %q failed: %w", p.ID, err))
-			continue
-		}
-		res.StuckDeploys++
 	}
 
 	services, err := rt.apps.ListDesiredServices(ctx)

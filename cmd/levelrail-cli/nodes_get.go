@@ -42,6 +42,7 @@ func nodesGetUsage(prog string) string {
   %[1]s nodes get <id|name> [flags]
 
 Shows one node's current state: address, labels and the apps and databases placed on it.
+The state says what the server is doing, and for a delete that failed what to run next.
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

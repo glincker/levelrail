@@ -10,7 +10,11 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import type { FeatureFlag, FeatureFlagRequest } from '../types/featureFlags'
+import type {
+  FeatureFlag,
+  FeatureFlagEvaluation,
+  FeatureFlagRequest,
+} from '../types/featureFlags'
 import { appKeys } from './apps'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
@@ -41,6 +45,40 @@ export function featureFlagListQueryOptions(appName: string) {
 
 export function useFeatureFlags(appName: string) {
   return useQuery(featureFlagListQueryOptions(appName))
+}
+
+// Attributes travel in a header so they never appear in a URL or access log.
+export async function evaluateFeatureFlag(
+  key: string,
+  { environment, identifier, attributes }: FeatureFlagEvaluation,
+): Promise<boolean> {
+  const query = new URLSearchParams()
+  if (environment) query.set('environment', environment)
+  if (identifier) query.set('identifier', identifier)
+  const search = query.size > 0 ? `?${query.toString()}` : ''
+  const header = new URLSearchParams(attributes).toString()
+  const res = await fetch(
+    `/api/v1/flags/evaluate/${encodeURIComponent(key)}${search}`,
+    header ? { headers: { 'X-Flag-Attributes': header } } : undefined,
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `evaluate feature flag failed: ${res.status}`,
+      ),
+    )
+  }
+  return ((await res.json()) as { enabled: boolean }).enabled
+}
+
+export function useEvaluateFeatureFlag(key: string) {
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: FeatureFlagEvaluation) =>
+      evaluateFeatureFlag(key, input),
+  })
 }
 
 export async function createFeatureFlag(

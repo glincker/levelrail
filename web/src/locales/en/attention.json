@@ -147,7 +147,13 @@
     "buildQueueDrainingTitle": "Build queue is draining",
     "taskFailingTitle": "A scheduled task of {{name}} keeps failing",
     "taskFailingDetail_one": "Task {{task}} failed {{count}} run.",
-    "taskFailingDetail_other": "Task {{task}} failed {{count}} runs in a row."
+    "taskFailingDetail_other": "Task {{task}} failed {{count}} runs in a row.",
+    "sqlPausedTitle": "Scheduled SQL on {{database}} paused itself",
+    "sqlPausedUnsure": "The last run of \"{{name}}\" has no clear result, so its change may be applied. Check the data, then resume.",
+    "sqlPausedAccess": "\"{{name}}\" stopped because its creator can no longer run it on this database.",
+    "sqlFailingTitle": "Scheduled SQL on {{database}} keeps failing",
+    "sqlFailingDetail_one": "\"{{name}}\" failed {{count}} time.",
+    "sqlFailingDetail_other": "\"{{name}}\" failed {{count}} times in a row."
   },
   "channel": {
     "notifyDeviceLogin": "Notify when a CLI login is waiting",

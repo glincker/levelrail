@@ -1173,6 +1173,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_QUERY_MAX_SQL_BYTES` | [`database_viewer.max_sql_bytes`](/runtime-settings-observability#database_viewer) | `65536` |
 | `APP_DB_QUERY_TIMEOUT` | [`database_viewer.query_timeout`](/runtime-settings-observability#database_viewer) | `15s` |
 | `APP_DB_VIEWER_QUEUE_WAIT_MS` | [`database_viewer.queue_wait_ms`](/runtime-settings-observability#database_viewer) | `2000` |
+| `APP_DB_SCHEDULE_ATTENTION_FAILURES` | [`database_viewer.schedule_attention_failures`](/runtime-settings-observability#database_viewer) | `3` |
 | `APP_DB_SCHEDULE_CHECK_INTERVAL` | [`database_viewer.schedule_check_interval`](/runtime-settings-observability#database_viewer) | `15s` |
 | `APP_DB_SCHEDULE_LATE_WINDOW` | [`database_viewer.schedule_late_window`](/runtime-settings-observability#database_viewer) | `10m` |
 | `APP_DB_SCHEDULE_MAX_CONCURRENT` | [`database_viewer.schedule_max_concurrent`](/runtime-settings-observability#database_viewer) | `2` |
@@ -1540,6 +1541,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CONTROL_PLANE_BACKUP_MIN_FREE_MB` | [`cp_backup.min_free_mb`](/runtime-settings-data-retention#cp_backup) | `512` |
 | `APP_CONTROL_PLANE_BACKUP_RETAIN` | [`cp_backup.retain`](/runtime-settings-data-retention#cp_backup) | `5` |
 | `APP_CONTROL_PLANE_DR_DRILL_TARGET_MINUTES` | [`cp_dr.drill_target_minutes`](/runtime-settings-data-retention#cp_dr) | `0` |
+| `APP_CONTROL_PLANE_DR_REHEARSAL_MAX_AGE_DAYS` | [`cp_dr.rehearsal_max_age_days`](/runtime-settings-data-retention#cp_dr) | `90` |
 | `APP_CONTROL_PLANE_STANDBY_INTERVAL` | [`cp_standby.interval`](/runtime-settings-data-retention#cp_standby) | `5m` |
 | `APP_CONTROL_PLANE_STANDBY_STALE_AFTER` | [`cp_standby.stale_after`](/runtime-settings-data-retention#cp_standby) | `30m` |
 | `APP_CONTROL_PLANE_STANDBY_TARGET` | [`cp_standby.target`](/runtime-settings-data-retention#cp_standby) | empty |

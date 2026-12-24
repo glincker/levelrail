@@ -29,7 +29,8 @@ type BranchDeploy struct {
 	UpdatedAt    string `json:"updated_at"`
 	ExpiresAt    string `json:"expires_at,omitempty"`
 
-	Databases []PreviewEphemeralDatabaseResource `json:"databases,omitempty"`
+	Databases        []PreviewEphemeralDatabaseResource `json:"databases,omitempty"`
+	DatabasesUnknown bool                               `json:"databases_unknown,omitempty"`
 }
 
 // BranchDeploys is the settings plus live branch deploys of one app.

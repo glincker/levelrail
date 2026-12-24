@@ -487,25 +487,31 @@ func (rt *Router) settleWebhookBase(ctx context.Context, name string, gs store.G
 
 // removeGitSourceHook is a no-op when the hook is gone or the provider cannot remove hooks.
 func (rt *Router) removeGitSourceHook(ctx context.Context, gs store.GitSource, hookURL string) error {
+	_, err := rt.removeGitSourceHookChecked(ctx, gs, hookURL)
+	return err
+}
+
+// removeGitSourceHookChecked also reports whether anything connected could remove hooks at all.
+func (rt *Router) removeGitSourceHookChecked(ctx context.Context, gs store.GitSource, hookURL string) (supported bool, err error) {
 	host, path := repoHostAndPath(gs.RepoURL)
 	if gs.ConnectionID == "" {
 		if r, matched, err := rt.githubAppRepoFor(ctx, host, path); matched {
 			if err != nil {
-				return err
+				return true, err
 			}
-			return deleteGitHubHook(ctx, rt.githubAppClient, r.instanceURL, r.token, r.owner, r.repo, hookURL)
+			return true, deleteGitHubHook(ctx, rt.githubAppClient, r.instanceURL, r.token, r.owner, r.repo, hookURL)
 		}
 	}
 	provider, ok := rt.webhookProvider(ctx, gs)
 	adapter, known := rt.gitAdapter(provider)
 	if !ok || !known || adapter.deleteWebhook == nil {
-		return nil
+		return false, nil
 	}
 	t, err := rt.webhookTargetFor(ctx, provider, gs, path)
 	if err != nil {
-		return err
+		return true, err
 	}
-	return t.adapter.deleteWebhook(ctx, t.conn, t.token, t.repo, hookURL)
+	return true, t.adapter.deleteWebhook(ctx, t.conn, t.token, t.repo, hookURL)
 }
 
 // githubHookRemover and giteaHookRemover are optional on the clients so fakes without them keep compiling.

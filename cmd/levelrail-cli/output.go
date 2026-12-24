@@ -991,6 +991,7 @@ func printNodeHuman(out io.Writer, prog string, n nodeResource) {
 		_, _ = fmt.Fprintf(out, "address:                 %s\n", n.Address)
 	}
 	_, _ = fmt.Fprintf(out, "status:                  %s\n", n.Status)
+	printLifecycleHuman(out, "state:                   ", n.Lifecycle)
 	if n.IsLocal {
 		_, _ = fmt.Fprintf(out, "local:                   true (disk/memory host metrics are real for this node)\n")
 	}
@@ -1046,9 +1047,9 @@ func printNodesTable(out io.Writer, prog string, nodes []nodeResource) {
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "ID\tNAME\tADDRESS\tSTATUS\tSCHEDULABLE\tGPU\tCERT\tAGENT\tCREATED")
+	_, _ = fmt.Fprintln(tw, "ID\tNAME\tADDRESS\tSTATUS\tSTATE\tSCHEDULABLE\tGPU\tCERT\tAGENT\tCREATED")
 	for _, n := range nodes {
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\n", n.ID, n.Name, n.Address, nodeStatusColumn(n), n.Schedulable, nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%t\t%s\t%s\t%s\t%s\n", n.ID, n.Name, n.Address, nodeStatusColumn(n), lifecycleLabel(n.Lifecycle), n.Schedulable, nodeGPUColumn(n.GPU), nodeCertColumn(n.Cert), nodeAgentColumn(n.Agent), n.CreatedAt.Format(time.RFC3339))
 	}
 	_ = tw.Flush()
 	for _, n := range nodes {
@@ -1069,12 +1070,12 @@ func nodeStatusColumn(n nodeResource) string {
 	return n.Status
 }
 
-// nodeStatusHint is the next action for a node with a status reason.
+// nodeStatusHint is the next action for a node with a status reason or an unfinished delete.
 func nodeStatusHint(prog string, n nodeResource) string {
 	if n.StatusReason == nodeReasonEnrolledNeverConnected {
 		return "enrolled but its agent never connected (the join token is already used). Run `" + prog + " nodes reenroll-token " + n.ID + "` for a new join command, or `" + prog + " nodes delete " + n.ID + "` to free the name; check the agent logs on the host."
 	}
-	return ""
+	return lifecycleHint(prog, n.Lifecycle)
 }
 
 // formatPublishedPorts renders host ports the way operators write them,

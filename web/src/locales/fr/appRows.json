@@ -15,6 +15,47 @@
     "title": "Applications sur une image de base obsolète : {{count}}",
     "action": "Tout reconstruire"
   },
+  "copySettings": {
+    "open": "Copier les réglages de",
+    "title": "Copier les réglages de déploiement",
+    "description": "Choisissez l'app dont vous voulez les réglages. Chaque différence est affichée avant tout changement, et la copie ne redémarre ni ne déploie aucune app.",
+    "resultsTitle": "Copier les réglages de déploiement : résultats",
+    "summary": "Réglages copiés : {{ok}}. Apps non entièrement copiées : {{apps}}.",
+    "source": "Copier depuis",
+    "pickSource": "Choisir une app",
+    "sections": "Réglages à copier",
+    "reset": "Réinitialiser aussi les réglages que l'app source laisse par défaut",
+    "spread": "Étaler les redémarrages sur ce nombre de minutes",
+    "together": "{{n}} apps redémarreront en même temps. Saisissez un nombre de minutes pour les étaler.",
+    "listLabel": "Différences par app",
+    "inherited": "par défaut",
+    "change": "De {{before}} à {{after}}",
+    "unchanged": "Déjà identiques : {{n}}",
+    "sourceEmpty": "Non défini sur {{app}}, donc non copié : {{names}}",
+    "nothing": "Rien à copier avec ce choix.",
+    "apply": "Copier les réglages ({{n}})",
+    "retry": "Réessayer",
+    "section": {
+      "rollout": "Rollout",
+      "auto_rollback": "Rollback sur boucle de plantage",
+      "slo_rollback": "Rollback sur consommation du SLO",
+      "deploy_safety": "Sécurité du déploiement",
+      "cancel_superseded": "Annuler les déploiements remplacés",
+      "restart_schedule": "Planification des redémarrages"
+    },
+    "status": {
+      "same": "Identique",
+      "would_copy": "Sera copié",
+      "copied": "Copié",
+      "changed": "Modifié depuis l'aperçu",
+      "source_empty": "Non défini sur la source",
+      "invalid": "Ne convient pas",
+      "protected": "Protégée",
+      "denied": "Refusée",
+      "not_found": "Introuvable",
+      "failed": "Échec"
+    }
+  },
   "bulkBar": {
     "region": "Actions groupées",
     "selected": "{{count}} sélectionnées",

@@ -89,14 +89,14 @@ func githubOwnerRepoFromURL(repoURL, instanceURL string) (owner, repo string, ok
 // right before a preview deploy/redeploy actually starts building.
 // Best-effort and logged only: a failed status post must never fail the
 // preview deploy it's merely annotating.
-func (rt *Router) notifyPreviewPendingGitHub(ctx context.Context, appName string, gs store.GitSource, headSHA string) {
+func (rt *Router) notifyPreviewPendingGitHub(ctx context.Context, appName string, gs store.GitSource, headSHA, description string) {
 	instanceURL, token, owner, repo, ok := rt.previewGitHubTarget(ctx, appName, gs)
 	if !ok {
 		return
 	}
 	err := rt.githubAppClient.CreateCommitStatus(ctx, instanceURL, token, owner, repo, headSHA,
-		githubapp.CommitStatusPending, "", "Deploying preview environment...", previewStatusContext)
-	rt.recordPreviewStatus(ctx, appName, forgeGitHub, headSHA, previewStatePending, "", "Deploying preview environment...", err)
+		githubapp.CommitStatusPending, "", description, previewStatusContext)
+	rt.recordPreviewStatus(ctx, appName, forgeGitHub, headSHA, previewStatePending, "", description, err)
 	if err != nil {
 		rt.logger.Warn("api: post preview pending commit status failed", slog.String("error", err.Error()), slog.String("app_name", appName))
 	}

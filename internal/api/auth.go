@@ -370,6 +370,9 @@ func (rt *Router) requireAbilityForResource(required string, resourceFn func(*ht
 				writeError(w, http.StatusNotFound, hiddenResourceMessage(resource))
 				return
 			}
+			if rt.refuseLockedAppRoute(w, r, resource) {
+				return
+			}
 			next(w, r)
 		}
 		rt.requireAbilityDecided(required, decision, hideFromRestricted)(w, r)

@@ -110,6 +110,9 @@ type Tuning struct {
 	MinSamples   int
 }
 
+// MemoryHeadroom is the factor a memory limit keeps above usage, as Recommend applies it.
+func (t Tuning) MemoryHeadroom() float64 { return t.withDefaults().MemoryMargin }
+
 func (t Tuning) withDefaults() Tuning {
 	if t.MemoryMargin <= 1 {
 		t.MemoryMargin = memorySafetyMargin

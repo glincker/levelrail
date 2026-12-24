@@ -166,6 +166,12 @@ func TestNodeRetireRefusals(t *testing.T) {
 		}, "", "did not confirm server srv-1"},
 		{"provider reports another address", func(_ *testing.T, f *retireFixture) { f.fake.getIPAddr = "198.51.100.9" }, "", "may be another server"},
 		{"provider reports no address", func(_ *testing.T, f *retireFixture) { f.fake.getIPAddr = "" }, "", "may be another server"},
+		{"still being removed", func(t *testing.T, f *retireFixture) {
+			if err := f.db.UpdateNodeProvisionStatus(ctx, "npv_1", store.NodeProvisionStatusDestroying, "srv-1", "203.0.113.7", "node_1", "", time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			f.fake.getIPAddr = ""
+		}, "", "still being removed"},
 		{"another server id", nil, "/api/v1/node-provisions/npv_1?retire_node=node_1&server_id=srv-9", "not the one that was shown"},
 		{"no server id", nil, "/api/v1/node-provisions/npv_1?retire_node=node_1", "not the one that was shown"},
 		{"empty node", nil, "/api/v1/node-provisions/npv_1?retire_node=&server_id=srv-1", "own server"},
@@ -176,6 +182,10 @@ func TestNodeRetireRefusals(t *testing.T) {
 			f := newRetireFixture(t)
 			if tc.setup != nil {
 				tc.setup(t, f)
+			}
+			before, err := f.db.GetNodeProvision(ctx, "npv_1")
+			if err != nil {
+				t.Fatal(err)
 			}
 			path := tc.path
 			if path == "" {
@@ -194,8 +204,8 @@ func TestNodeRetireRefusals(t *testing.T) {
 			if _, err := f.db.GetNode(ctx, "node_1"); err != nil {
 				t.Fatalf("node record is gone: %v", err)
 			}
-			if p, err := f.db.GetNodeProvision(ctx, "npv_1"); err != nil || p.Status != store.NodeProvisionStatusReady {
-				t.Fatalf("provision = %+v, %v, want it still ready", p, err)
+			if p, err := f.db.GetNodeProvision(ctx, "npv_1"); err != nil || p.Status != before.Status {
+				t.Fatalf("provision = %+v, %v, want it still %s", p, err, before.Status)
 			}
 		})
 	}
@@ -211,8 +221,8 @@ func TestNodeRetireDeletesWithTheCredentialThatFoundTheServer(t *testing.T) {
 	if rec := mnDo(t, f.rt, f.cookie, http.MethodDelete, retirePath, ""); rec.Code != http.StatusOK {
 		t.Fatalf("retire = %d %s", rec.Code, rec.Body.String())
 	}
-	if resolved != 1 || f.fake.getCalls != 1 || len(f.fake.deletedIDs) != 1 {
-		t.Fatalf("resolved %d times, %d lookups, deleted %v, want one of each", resolved, f.fake.getCalls, f.fake.deletedIDs)
+	if resolved != 1 || f.fake.getCalls != 2 || len(f.fake.deletedIDs) != 1 {
+		t.Fatalf("resolved %d times, %d lookups, deleted %v, want one resolve, a lookup before and after, one delete", resolved, f.fake.getCalls, f.fake.deletedIDs)
 	}
 }
 

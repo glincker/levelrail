@@ -54,6 +54,8 @@ func runPages(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runPagesSettings(prog, rest, stdout, stderr, lookupEnv)
 	case "preset":
 		return runPagesPreset(prog, rest, stdout, stderr, lookupEnv)
+	case "broken-links":
+		return runPagesBrokenLinks(prog, rest, stdout, stderr, lookupEnv)
 	case "routes":
 		return runStaticRoutes(prog, rest, stdout, stderr, lookupEnv)
 	case "submissions":
@@ -92,6 +94,7 @@ func pagesUsage(prog string) string {
   %[1]s pages domains status <name> <domain> [flags]
   %[1]s pages routes show|test|lint <name> [flags]
   %[1]s pages routes list|add|rm <name> ...
+  %[1]s pages broken-links <site> [--dir ./dist] [--fix]   redirect broken addresses
   %[1]s pages settings show|set <name> [flags]
   %[1]s pages preset list|show|set <name> [preset|none]   cache and security header presets
   %[1]s pages submissions <site> | rm <site> <form> <id> [flags]

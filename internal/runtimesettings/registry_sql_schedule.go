@@ -16,6 +16,8 @@ const (
 	KeySQLScheduleLateWindow    = "database_viewer.schedule_late_window"
 	KeySQLScheduleRunsKept      = "database_viewer.schedule_runs_kept"
 	KeySQLScheduleCheckInterval = "database_viewer.schedule_check_interval"
+	// KeySQLScheduleAttentionFailures is how many failed runs in a row put a schedule in the attention list.
+	KeySQLScheduleAttentionFailures = "database_viewer.schedule_attention_failures"
 )
 
 // SQLScheduleLimits bounds scheduled SQL.
@@ -45,6 +47,7 @@ func init() {
 	registerLimitInt(KeySQLScheduleSampleRows, "APP_DB_SCHEDULE_SAMPLE_ROWS", "5", "Scheduled SQL: rows kept", "First result rows stored with each run. 0 stores only the row count.", 0, 100)
 	registerLimitInt(KeySQLScheduleSampleBytes, "APP_DB_SCHEDULE_SAMPLE_BYTES", "16384", "Scheduled SQL: bytes kept", "Most bytes of first rows stored with each run; rows past it are left out.", 256, 1<<20)
 	registerLimitInt(KeySQLScheduleMaxConcurrent, "APP_DB_SCHEDULE_MAX_CONCURRENT", "2", "Scheduled SQL: statements at once", "Most scheduled statements running at the same time on all databases; the rest wait for the next check.", 1, 50)
+	registerLimitInt(KeySQLScheduleAttentionFailures, "APP_DB_SCHEDULE_ATTENTION_FAILURES", "3", "Scheduled SQL: failures before attention", "A scheduled statement that failed this many runs in a row shows in Needs attention. More than the runs kept never shows.", 1, 1000)
 	registerLimitInt(KeySQLScheduleRunsKept, "APP_DB_SCHEDULE_RUNS_KEPT", "50", "Scheduled SQL: runs kept", "Finished runs kept for each scheduled statement.", 1, 1000)
 }
 

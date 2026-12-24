@@ -101,6 +101,20 @@ func runAppsExecInteractive(prog, name string, command []string, creds terminalC
 
 // runInteractiveTerminal attaches this terminal to the WebSocket targetFor names for its size.
 func runInteractiveTerminal(prog string, creds terminalCredentials, targetFor func(rows, cols int) (string, error), stdout, stderr io.Writer) int {
+	// The terminal opens with a GET, but what runs in it writes. The command is not shown.
+	if dryRunRequested {
+		target, err := targetFor(0, 0)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
+			return exitValidation
+		}
+		var shownPath string
+		if u, perr := url.Parse(target); perr == nil {
+			shownPath = u.EscapedPath()
+		}
+		return reportError(stdout, stderr, false, &apiclient.DryRunError{Method: http.MethodGet, Path: shownPath})
+	}
+
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
 		_, _ = fmt.Fprintf(stderr, "%s: --interactive needs a terminal on stdin; drop it to run a single command and read its output\n", prog)

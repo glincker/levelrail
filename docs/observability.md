@@ -245,6 +245,23 @@ It returns an excerpt of the newest matching lines, never a full dump: at most `
 </Accordion>
 </AccordionGroup>
 
+## One log drain for many apps
+
+`levelrail-cli apps log-drain set` also takes `--all`, `--project ID` or repeated `--app NAME` in place of one app name. Logs leave the server and can hold personal data. The plan names the destination host only, never the full address, token or header value.
+
+```bash
+levelrail-cli apps log-drain set --all --type splunk --target "$SPLUNK_URL" --token-file ./hec-token --dry-run
+levelrail-cli apps log-drain set --all --type splunk --target "$SPLUNK_URL" --token-file ./hec-token
+```
+
+- The credential comes from `--token-file` or `--header-value-file` (`-` reads stdin, which then needs `--yes`), from `--token-env` or `--header-value-env`, or from a hidden prompt. It cannot be copied from an existing drain, because the server never returns it.
+- An app with a different drain is left as it is unless you pass `--replace`. A switched off drain stays off.
+- An app that already has this drain is left alone. To send a new token or header value to those too, add `--replace-credential`.
+- Apps are written one at a time. If the first one reports a failing delivery, the rest are not changed. "No data yet" is not a failure, and it is not proof of delivery either. The server picks up a changed drain within 30 seconds, so earlier news is ignored and `--wait` defaults to 45 seconds. A failing app keeps the new drain: the output says how to go back.
+- A target with a credential in its query (such as `token=` or `key=`) is refused.
+- Preview apps are left out of `--all` and `--project`. Apps created later are not covered, so run the command again.
+- Comparing an existing address needs a token with `read:sensitive`; without it such apps may show as not checked.
+
 ## Troubleshooting
 
 <AccordionGroup>

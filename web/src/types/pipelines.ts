@@ -161,6 +161,20 @@ export interface PipelineRun {
   cost_micros?: number
   // view is the additive shared run model: stages with node and cache info.
   view?: PipelineRunView
+  // Only on the single read of a failed or cancelled run.
+  rerun?: PipelineRerunEffects
+}
+
+// PipelineRerunEffects says what repeating a run can change.
+export interface PipelineRerunEffects {
+  // false when something could not be read: the rest may be incomplete.
+  known: boolean
+  targets?: string[]
+  // Apps the caller may not see.
+  hidden_targets?: number
+  // Pipelines the result of the run starts.
+  starts?: string[]
+  newer_deployment?: boolean
 }
 
 export type PipelineCacheState = 'hit' | 'partial' | 'miss' | 'unknown'

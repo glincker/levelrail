@@ -21,6 +21,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -66,6 +67,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -111,6 +113,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -156,6 +159,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -201,6 +205,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -246,6 +251,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]
@@ -291,6 +297,7 @@ Usage:
   levelrail-cli builds runners [--json]
   levelrail-cli builds runners elastic preview [-o json]
   levelrail-cli builds guardrails [show] [--json]
+  levelrail-cli builds guardrails --fix [--yes] [--json]
   levelrail-cli builds drivers [--json]
   levelrail-cli builds drivers set <buildkit|buildah|ko>
   levelrail-cli builds placement show [-o json]

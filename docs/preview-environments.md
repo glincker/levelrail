@@ -169,6 +169,16 @@ levelrail-cli apps previews settings web --gate-username reviewer --gate-passwor
 
 Run `levelrail-cli apps previews settings web` with no policy flag to see the current values.
 
+## Preview mail
+
+Turn on **Catch preview mail** under Preview limits and safety, or from the CLI:
+
+```sh
+levelrail-cli apps previews settings web --catch-mail
+```
+
+From the next preview deploy, each preview gets its own mail inbox and its SMTP variables point there. With a preview domain set, the inbox has its own address behind the preview password, and the preview's status shows it. Mail an app sends through a mail provider's HTTP API is not caught, and the preview's status warns when it finds such a key. Turning the setting off removes the inbox and its messages on the next preview deploy.
+
 ## Pull request feedback
 
 Previews can report back to GitHub: a commit status on each deploy, and one pull request comment that is updated in place. This is off by default and opts in per app:

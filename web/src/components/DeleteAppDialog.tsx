@@ -9,6 +9,9 @@ import { toast } from '@/components/ui/toast'
 import { useQuery } from '@tanstack/react-query'
 import { appDetailQueryOptions, useDeleteApp } from '../queries/apps'
 import { useBackupCoverage } from '../queries/backupCoverage'
+import { useAppRemovalPlan, type CleanupKind } from '../queries/removalPlan'
+import { RemovalPlan } from './apps/RemovalPlan'
+import { toastLeftovers } from './apps/removalToast'
 import { DeleteBackupPanel } from './backups/DeleteBackupPanel'
 import { DeleteDataOption } from './backups/DeleteDataOption'
 import { useDeleteBackupGate } from './backups/useDeleteBackupGate'
@@ -36,6 +39,8 @@ export function DeleteAppDialog({
   const { t } = useTranslation('common')
   const deleteApp = useDeleteApp()
   const [deleteData, setDeleteData] = useState(false)
+  const [cleanup, setCleanup] = useState<CleanupKind[]>([])
+  const plan = useAppRemovalPlan(name, open)
   const detail = useQuery({ ...appDetailQueryOptions(name), enabled: open })
   const coverage = useBackupCoverage()
   const volumes = detail.data?.volumes?.length ?? 0
@@ -56,6 +61,7 @@ export function DeleteAppDialog({
     if (!next) {
       deleteApp.reset()
       setDeleteData(false)
+      setCleanup([])
       backup.setWaived(false)
     }
   }
@@ -94,7 +100,7 @@ export function DeleteAppDialog({
         onConfirm={() => {
           if (backup.blocked) return
           deleteApp.mutate(
-            { name, deleteData },
+            { name, deleteData, cleanup },
             {
               onSuccess: (result) => {
                 setOpen(false)
@@ -113,6 +119,7 @@ export function DeleteAppDialog({
                         type: result.dataKept ? 'warning' : 'success',
                       },
                 )
+                toastLeftovers(name, result.leftovers)
                 void navigate({ to: '/apps' })
               },
             },
@@ -125,6 +132,7 @@ export function DeleteAppDialog({
           onCheckedChange={setDeleteData}
         />
         <DeleteBackupPanel gate={backup} />
+        <RemovalPlan plan={plan} value={cleanup} onChange={setCleanup} />
       </ConfirmDialog>
     </>
   )

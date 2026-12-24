@@ -1,8 +1,10 @@
 package alerting
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -49,6 +51,60 @@ func (t *RestartTracker) WorstSince(since time.Time) (resourceID string, count i
 	return resourceID, count
 }
 
+// loopingApps lists every app that restarted threshold times after since, worst first. An app's worker
+// speaks for it only when it restarted more often than the app itself.
+func (t *RestartTracker) loopingApps(since time.Time, threshold int, window time.Duration) []firingApp {
+	if t == nil {
+		return nil
+	}
+	type loop struct {
+		app, process string
+		count        int
+	}
+	worst := map[string]loop{}
+	t.mu.Lock()
+	for id, stamps := range t.restarts {
+		if c := countAfter(stamps, since); c > 0 && c >= threshold {
+			app := strings.TrimPrefix(id, "service:")
+			worst[app] = loop{app: app, count: c}
+		}
+	}
+	for key, stamps := range t.workers {
+		c := countAfter(stamps, since)
+		app := strings.TrimPrefix(key.resourceID, "service:")
+		cur := worst[app]
+		if c > 0 && c >= threshold && (c > cur.count || (c == cur.count && cur.process != "" && key.process < cur.process)) {
+			worst[app] = loop{app: app, process: key.process, count: c}
+		}
+	}
+	t.mu.Unlock()
+	loops := make([]loop, 0, len(worst))
+	for _, l := range worst {
+		loops = append(loops, l)
+	}
+	slices.SortFunc(loops, func(a, b loop) int {
+		if a.count != b.count {
+			return b.count - a.count
+		}
+		if (a.process == "") != (b.process == "") {
+			if a.process == "" {
+				return -1
+			}
+			return 1
+		}
+		return strings.Compare(a.app, b.app)
+	})
+	out := make([]firingApp, 0, len(loops))
+	for _, l := range loops {
+		notice := fmt.Sprintf("%s restarted %d times in %s", l.app, l.count, window)
+		if l.process != "" {
+			notice = workerNotice(l.app, l.process, l.count, window)
+		}
+		out = append(out, firingApp{app: l.app, notices: []string{notice}, value: float64(l.count)})
+	}
+	return out
+}
+
 // EvaluateCrashloopAll is the platform-wide crash loop rule: it fires while any app restarts threshold times inside the window.
 func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now time.Time) (Rule, string) {
 	if threshold > 0 {
@@ -66,6 +122,7 @@ func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now ti
 	next.LastEvaluatedAt = &now
 	v := float64(count)
 	next.LastValue = &v
+	next.firing = tracker.loopingApps(since, r.RestartCountThreshold, r.RestartWindow)
 	notice := ""
 	if count >= r.RestartCountThreshold {
 		next.Subject = strings.TrimPrefix(worst, "service:")
@@ -84,6 +141,7 @@ func EvaluateErrorRateAll(ctx context.Context, source MetricsSource, apps []stri
 	}
 	window := requestSignalWindow()
 	next := r
+	next.firing = nil
 	next.LastEvaluatedAt = &now
 	var worstApp string
 	var worst float64
@@ -92,8 +150,13 @@ func EvaluateErrorRateAll(ctx context.Context, source MetricsSource, apps []stri
 		if requests < th.MinRequests {
 			return
 		}
-		if pct := rate * 100; pct > worst {
+		pct := rate * 100
+		if pct > worst {
 			worst, worstApp = pct, app
+		}
+		if pct > 0 && pct >= r.Threshold {
+			next.firing = append(next.firing, firingApp{app: app, value: pct,
+				notices: []string{fmt.Sprintf("%s: %.1f%% of responses were 5xx over the last %s", app, pct, window)}})
 		}
 	}
 	// One grouped read replaces a query per app; a source without it, or a failed batch, uses the per-app path.
@@ -124,6 +187,7 @@ func EvaluateErrorRateAll(ctx context.Context, source MetricsSource, apps []stri
 			consider(app, points[0].Requests, points[0].ErrorRate5xx)
 		}
 	}
+	slices.SortStableFunc(next.firing, func(a, b firingApp) int { return cmp.Compare(b.value, a.value) })
 	v := worst
 	next.LastValue = &v
 	notice := ""

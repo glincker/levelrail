@@ -29,7 +29,8 @@
     "active": "维护进行中:{{title}},至 {{end}}。",
     "upcoming": "计划维护:{{title}},{{start}} 至 {{end}}。",
     "freeze": "维护时段内自动部署会被暂缓。",
-    "more": "另有 {{count}} 个维护时段已安排。"
+    "more": "另有 {{count}} 个维护时段已安排。",
+    "quiet": "结束前告警保持静默。"
   },
   "form": {
     "title": "安排维护",
@@ -50,7 +51,10 @@
     "freeze": "维护时段内暂缓自动部署",
     "badRange": "结束时间必须晚于开始时间。",
     "cancel": "取消",
-    "submit": "安排"
+    "submit": "安排",
+    "silence": "维护时段内静默告警",
+    "silenceHint": "宕机、域名、证书、请求、崩溃循环和监控告警将等待。结束时仍有问题的会在那时通知。",
+    "silenceRefused": "您无法为此范围静默告警。需要目标的写入权限,全部范围则需要 root。"
   },
   "domainBanner": {
     "title": "{{domain}} 已开启维护模式",
@@ -158,6 +162,57 @@
     "showExpired": "显示已过期",
     "sectionLabel": "静默",
     "emptyTitle": "没有生效中的静默",
-    "emptyDescription": "可在告警所在行静默该告警,或在此为计划内的变更创建静默。"
+    "emptyDescription": "可在告警所在行静默该告警,或在此为计划内的变更创建静默。",
+    "createdByWindow": "计划维护"
+  },
+  "quietBadge": "告警已静默",
+  "linkedDomain": "属于 {{domain}} 的维护,请在那里修改。",
+  "plan": {
+    "title": "在此时段内",
+    "failed": "无法加载预览。您仍可安排该时段。",
+    "quiet": "将静默",
+    "stillFiring": "仍会通知",
+    "sharedHint": "证书、数据库和监控告警针对整个服务器。仅当范围为全部时才会静默。",
+    "allFire": "所有告警照常通知。",
+    "apps": "涉及应用:{{total}}",
+    "hiddenApps": "您无权查看:{{total}}",
+    "scheduled": "计划运行(仍会执行)",
+    "nothingScheduled": "此时段内没有计划任务。",
+    "runs": "等,共 {{total}} 次运行",
+    "copyPause": "复制暂停命令",
+    "truncated": "部分计划的运行次数多于所示。",
+    "group": {
+      "down": "应用或数据库宕机",
+      "domain": "域名",
+      "certificate": "证书",
+      "request": "请求错误和延迟",
+      "crash_loop": "崩溃循环",
+      "monitor": "监控",
+      "backup": "备份",
+      "disk": "磁盘空间",
+      "resource": "CPU 和内存",
+      "server": "服务器离线",
+      "audit": "审计链",
+      "secret": "密钥",
+      "advisory": "安全公告",
+      "job": "作业失败"
+    }
+  },
+  "actions": {
+    "extend": "延长",
+    "end": "立即结束",
+    "extendTitle": "延长 {{title}}",
+    "extendBy": "延长时间",
+    "minutes": "{{total}} 分钟",
+    "extendFreeze": "自动部署将继续暂缓至新的结束时间。",
+    "extendQuiet": "告警将继续静默至新的结束时间。",
+    "notify": "告知通知渠道",
+    "extended": "维护已延长。",
+    "endTitle": "立即结束 {{title}}?",
+    "endQuiet": "仍然存在的告警会再次通知。",
+    "endFreeze": "暂缓的自动部署将恢复。",
+    "endHistory": "该时段会保留在状态页历史中。",
+    "ended": "维护已结束。",
+    "noticeNotSent": "没有渠道接收该通知。"
   }
 }

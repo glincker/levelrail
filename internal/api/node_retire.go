@@ -9,7 +9,12 @@ import (
 	"net/netip"
 	"slices"
 	"strings"
+	"time"
 
+	"google.golang.org/grpc/codes"
+
+	"github.com/glincker/levelrail/internal/plugin"
+	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -250,9 +255,8 @@ func (rt *Router) agentAddressProblem(ctx context.Context, nodeID, want string) 
 }
 
 // refuseNodeRetire checks everything again right before the destroy, bound to the server the caller was shown.
-// The provisioner it returns is the one that identified the server, and the only one that may delete it.
-func (rt *Router) refuseNodeRetire(ctx context.Context, p store.NodeProvision, nodeID, serverID string) (NodeProvisioner, *provisionFailure) {
-	conflict := func(msg string) (NodeProvisioner, *provisionFailure) {
+func (rt *Router) refuseNodeRetire(ctx context.Context, p store.NodeProvision, nodeID, serverID string) (*confirmedServer, *provisionFailure) {
+	conflict := func(msg string) (*confirmedServer, *provisionFailure) {
 		return nil, provisionRefused(http.StatusConflict, "nothing was destroyed: "+msg)
 	}
 	if rt.isLocalNode(nodeID) || nodeID == localNodeLabel {
@@ -272,9 +276,15 @@ func (rt *Router) refuseNodeRetire(ctx context.Context, p store.NodeProvision, n
 		return conflict("the node is open for new apps again, drain it first")
 	}
 	// The provider can be slow, so it is asked before the look at what is on the server, not after.
-	provisioner, problem := rt.confirmServerAtProvider(ctx, p)
-	if problem != "" {
-		return conflict(problem)
+	found, fail := rt.confirmServerAtProvider(ctx, p)
+	switch {
+	case fail != nil:
+		return conflict(fail.Msg)
+	case found.gone:
+		// With a credential of another account, a live server looks gone too.
+		return conflict(serverNotConfirmed(p) + ". If it was deleted there, run nodes provisions destroy " + p.ID)
+	case found.removing:
+		return conflict(fmt.Sprintf("server %s is still being removed at %s. Run nodes provisions destroy %s to finish", p.ProviderServerID, p.Provider, p.ID))
 	}
 	check, err := rt.checkNodeRetire(ctx, n)
 	if err != nil {
@@ -286,28 +296,192 @@ func (rt *Router) refuseNodeRetire(ctx context.Context, p store.NodeProvision, n
 	if s := check.CloudServer; s.Gone || s.ProvisionID != p.ID || s.ServerID != serverID || s.IPAddress != p.IPAddress {
 		return conflict("the cloud server is not the one that was shown")
 	}
-	return provisioner, nil
+	return found, nil
+}
+
+const (
+	nodeProvisionDestroyWaitEnv     = "APP_NODE_PROVISION_DESTROY_WAIT"
+	nodeProvisionDestroyPollEnv     = "APP_NODE_PROVISION_DESTROY_POLL_INTERVAL"
+	defaultNodeProvisionDestroyWait = 20 * time.Second
+	defaultNodeProvisionDestroyPoll = 2 * time.Second
+)
+
+// confirmedServer is the provider's answer for a recorded server. Only its provisioner may delete that server.
+type confirmedServer struct {
+	provisioner NodeProvisioner
+	// askedAt is before the credential was read, so a rotation since then is always later.
+	askedAt time.Time
+	// gone means the provider says there is no such server.
+	gone bool
+	// removing means a delete was already sent and the address is released, so the server cannot be identified again.
+	removing bool
+}
+
+// removalReporter is a driver whose deleted servers stay readable, or whose 404 alone proves nothing.
+type removalReporter interface {
+	ServerRemoved(ctx context.Context, id string) (bool, error)
+}
+
+// lookupServer reads the server's address. gone is only set on a definite answer, never on an error.
+func lookupServer(ctx context.Context, p NodeProvisioner, id string) (ip string, gone bool, err error) {
+	if r, ok := p.(removalReporter); ok {
+		if gone, err := r.ServerRemoved(ctx, id); err != nil || gone {
+			return "", gone, err
+		}
+	}
+	_, ip, err = p.GetServer(ctx, id)
+	var ce *plugin.CloudCallError
+	if providerErrorStatus(err) == http.StatusNotFound || errors.Is(err, provision.ErrInstanceNotFound) || (errors.As(err, &ce) && ce.Code == codes.NotFound) {
+		return "", true, nil
+	}
+	return ip, false, err
+}
+
+func serverNotConfirmed(p store.NodeProvision) string {
+	return fmt.Sprintf("%s did not confirm server %s. Check the credential and the provider console", p.Provider, p.ProviderServerID)
+}
+
+// serverUnproven is not a 409: the dashboard reads that as the workloads refusal and offers force for it.
+func serverUnproven(msg string) *provisionFailure {
+	return provisionRefused(http.StatusFailedDependency, msg)
 }
 
 // confirmServerAtProvider asks the provider for the recorded id and wants the recorded address back.
-// Not found is a refusal too: with a credential of another account, a live server looks gone.
-func (rt *Router) confirmServerAtProvider(ctx context.Context, p store.NodeProvision) (NodeProvisioner, string) {
+// Retire and the plain destroy share it; each decides what a server that is gone means.
+func (rt *Router) confirmServerAtProvider(ctx context.Context, p store.NodeProvision) (*confirmedServer, *provisionFailure) {
+	askedAt := time.Now()
 	provisioner, problem := rt.retireProvisioner(ctx, p)
 	if problem != "" {
-		return nil, problem
+		return nil, serverUnproven(problem)
 	}
-	_, ip, err := provisioner.GetServer(ctx, p.ProviderServerID)
-	if err != nil {
+	found := &confirmedServer{provisioner: provisioner, askedAt: askedAt}
+	ip, gone, err := lookupServer(ctx, provisioner, p.ProviderServerID)
+	switch {
+	case err != nil:
 		// The provider error can echo request detail, so only its status code is logged.
-		rt.logger.Error("api: node retire: provider lookup failed", slog.String("provision_id", p.ID), slog.String("provider", p.Provider), slog.Int("provider_status", providerErrorStatus(err)))
-		return nil, fmt.Sprintf("%s did not confirm server %s. Check the credential and the provider console", p.Provider, p.ProviderServerID)
+		rt.logger.Error("api: node destroy: provider lookup failed", slog.String("provision_id", p.ID), slog.String("provider", p.Provider), slog.Int("provider_status", providerErrorStatus(err)))
+		return nil, &provisionFailure{Status: http.StatusBadGateway, Msg: serverNotConfirmed(p), Err: err, ScopeCap: "instances.read"}
+	case gone:
+		found.gone = true
+		return found, nil
+	case p.IPAddress == "" && !serverIDIsName(p.Provider):
+		// No address was recorded, but this provider never gives the id to another server.
+		return found, nil
+	case ip == "" && serverDeleteStarted(p):
+		found.removing = true
+		return found, nil
+	}
+	if p.IPAddress == "" {
+		problem, err := rt.namedServerProblem(ctx, p, ip)
+		if err != nil {
+			return nil, provisionInternal("api: node destroy: check agent address failed", err)
+		}
+		if problem != "" {
+			return nil, serverUnproven(fmt.Sprintf("no address was recorded for server %s, and at %s a new server can have the same id, so it may be another server: %s. If it is yours, delete it in the provider console, then destroy again", p.ProviderServerID, p.Provider, problem))
+		}
+		return found, nil
 	}
 	got, gerr := netip.ParseAddr(ip)
 	want, werr := netip.ParseAddr(p.IPAddress)
 	if gerr != nil || werr != nil || got.Unmap() != want.Unmap() {
-		return nil, fmt.Sprintf("%s does not report the recorded address for server %s, so it may be another server", p.Provider, p.ProviderServerID)
+		return nil, serverUnproven(fmt.Sprintf("%s does not report the recorded address for server %s, so it may be another server. If it is yours, delete it in the provider console, then destroy again", p.Provider, p.ProviderServerID))
 	}
-	return provisioner, ""
+	return found, nil
+}
+
+// serverIDIsName reports providers whose server id a later server can take. The plugin contract promises
+// nothing about reuse, so plugin ids count too.
+func serverIDIsName(provider string) bool {
+	return provider == "gcp" || provider == "azure" || !isKnownNodeProvider(provider)
+}
+
+// namedServerProblem wants the linked node's agent to connect from the address the provider reports now.
+func (rt *Router) namedServerProblem(ctx context.Context, p store.NodeProvision, ip string) (string, error) {
+	switch {
+	case p.NodeID == "":
+		return "no node is linked to it", nil
+	case ip == "":
+		return "the provider reports no address for it", nil
+	}
+	return rt.agentAddressProblem(ctx, p.NodeID, ip)
+}
+
+// confirmDestroy identifies the server before a plain destroy, nil when no server id was recorded.
+// "Not found" counts as gone only when nothing suggests that the wrong account answered.
+func (rt *Router) confirmDestroy(ctx context.Context, p store.NodeProvision, force bool) (*confirmedServer, *provisionFailure) {
+	if p.ProviderServerID == "" {
+		return nil, nil
+	}
+	found, fail := rt.confirmServerAtProvider(ctx, p)
+	if fail != nil || !found.gone {
+		return found, fail
+	}
+	// The credential that identified and deleted the server is the right one, so only a later change is in doubt.
+	since := p.CreatedAt
+	if !p.DeleteAcceptedAt.IsZero() {
+		since = p.DeleteAcceptedAt
+	}
+	changed := rt.provisionCredentialChanged(ctx, p, since)
+	if changed && !force {
+		return nil, serverUnproven(fmt.Sprintf("%s reports no server %s, but the credential or account may have changed since it was created. Check the console of the original account, then repeat with force=true (CLI: --force) if the server is gone", p.Provider, p.ProviderServerID))
+	}
+	if serverDeleteStarted(p) && !changed {
+		return found, nil
+	}
+	// A server that was just created may not be listed yet.
+	created := p
+	created.UpdatedAt = p.CreatedAt
+	if fail = createStillSettling(created); fail == nil {
+		fail = rt.refuseLiveNode(ctx, p)
+	}
+	switch {
+	case fail == nil:
+		return found, nil
+	case fail.LogMsg == "":
+		return nil, serverUnproven(fail.Msg)
+	}
+	return nil, fail
+}
+
+// waitServerGone polls for a short time after a delete, or looks once: a repeat or a sweep asks again later anyway.
+func (rt *Router) waitServerGone(ctx context.Context, provisioner NodeProvisioner, p store.NodeProvision, once bool) bool {
+	wait := envDurationOr(nodeProvisionDestroyWaitEnv, defaultNodeProvisionDestroyWait)
+	if once {
+		wait = 0
+	}
+	deadline := time.Now().Add(wait)
+	for {
+		_, gone, err := lookupServer(ctx, provisioner, p.ProviderServerID)
+		if gone {
+			return true
+		}
+		if err != nil {
+			rt.logger.Warn("api: node destroy: provider did not confirm the delete", slog.String("provision_id", p.ID), slog.Int("provider_status", providerErrorStatus(err)))
+		}
+		if !time.Now().Before(deadline) {
+			return false
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(envDurationOr(nodeProvisionDestroyPollEnv, defaultNodeProvisionDestroyPoll)):
+		}
+	}
+}
+
+// recordStillRemoving keeps the row and its budget until the provider confirms that the server is gone.
+func (rt *Router) recordStillRemoving(ctx context.Context, p store.NodeProvision) store.NodeProvision {
+	p.Status = store.NodeProvisionStatusDestroying
+	p.FailureReason = "the provider still lists the server or could not confirm that it is gone, destroy again to check"
+	stillDestroying := func(c store.NodeProvision) bool { return c.Status == store.NodeProvisionStatusDestroying }
+	cur, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), p.ID, stillDestroying, p.Status, "", p.IPAddress, p.NodeID, p.FailureReason)
+	if errors.Is(err, errProvisionStatusChanged) {
+		return cur
+	}
+	if err != nil {
+		rt.logger.Error("api: node destroy: record unfinished delete failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
+	}
+	return p
 }
 
 // retireProvisioner resolves the account that built the server and holds one credential for its lifetime.

@@ -6,7 +6,12 @@ import type { AppStatusSummary } from './appDetail'
 // preview environment per open pull request against a git-connected,
 // preview-enabled app.
 export type PreviewEnvironmentStatus =
-  'deploying' | 'active' | 'failed' | 'awaiting_approval' | 'limit_reached'
+  | 'deploying'
+  | 'active'
+  | 'failed'
+  | 'awaiting_approval'
+  | 'limit_reached'
+  | 'removing'
 
 export interface PreviewEnvironment {
   app_name: string
@@ -17,6 +22,10 @@ export interface PreviewEnvironment {
   domain?: string
   status: PreviewEnvironmentStatus
   status_reason?: string
+  // One word for what to show, see lib/previewState. Absent on older servers or when unknown.
+  state?: string
+  // Dashboard path of the captured mail, absent without an inbox or without read access.
+  mail_url?: string
   created_at: string
   updated_at: string
   stale: boolean
@@ -29,6 +38,8 @@ export interface PreviewEnvironment {
   gated?: boolean
   ephemeral_databases?: PreviewEphemeralDatabase[]
   database_isolations?: PreviewDatabaseIsolation[]
+  // true when the databases could not be read: an empty list is not "none".
+  databases_unknown?: boolean
 }
 
 // PreviewEphemeralDatabase mirrors internal/api's
@@ -110,6 +121,8 @@ export interface PreviewPolicy {
   head_include: string[]
   head_exclude: string[]
   require_labels: string[]
+  // Absent on older servers: off.
+  catch_mail?: boolean
   // Only on a change response: hosts left alone, they have their own password.
   gate_kept_domains?: string[]
 }
@@ -117,6 +130,7 @@ export interface PreviewPolicy {
 export type PreviewDatabaseStrategy = 'none' | 'shared' | 'fresh' | 'seed'
 
 export interface PreviewPolicyUpdate {
+  catch_mail?: boolean
   on_limit?: PreviewOnLimit
   allow_fork_previews?: boolean
   ttl_hours?: number

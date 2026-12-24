@@ -151,12 +151,21 @@ func deviceLoginItems(devices []apiclient.DevicePendingLogin, now time.Time) []I
 	return items
 }
 
+// approvalDeleteApp is the wire action of a parked app delete.
+const approvalDeleteApp = "delete_app"
+
 func approvalItems(approvals []apiclient.DeployApprovalResource) []Item {
 	items := make([]Item, 0, len(approvals))
 	for _, a := range approvals {
 		by := a.RequestedByName
 		if by == "" {
 			by = a.RequestedBy
+		}
+		if a.Action == approvalDeleteApp {
+			it := newItem(Warning, KindApproval, a.ServiceName, "deletion requested by "+by+" awaits approval")
+			it.Title = "Deletion of " + a.ServiceName + " awaits approval"
+			items = append(items, it)
+			continue
 		}
 		items = append(items, newItem(Warning, KindApproval, a.ServiceName, a.Action+" of "+a.Image+" requested by "+by+" awaits approval"))
 	}

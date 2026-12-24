@@ -29,7 +29,9 @@ export function PendingChangesNotice({
           {t('pendingChanges.detail', { count })}
         </span>
         {apply.isError ? (
-          <span className="text-destructive">{t('pendingChanges.failed')}</span>
+          <span className="text-destructive">
+            {t('pendingChanges.failed')} {apply.error.message}
+          </span>
         ) : null}
       </AlertDescription>
       <Button

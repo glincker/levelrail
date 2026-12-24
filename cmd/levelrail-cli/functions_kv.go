@@ -14,11 +14,13 @@ const functionsKVUsage = `Usage:
   %[1]s functions kv get <name> <key>
   %[1]s functions kv put <name> <key> <value|-> [--ttl 1h]   "-" reads the value from stdin
   %[1]s functions kv delete <name> <key>
+  %[1]s functions kv export <name> --out <file.json> [--prefix p] [--force]   save keys and values, mode 0600
+  %[1]s functions kv import <name> <file.json> [--replace] [--dry-run] [--yes]   plan, then add keys; never deletes
 
 The function reads KV_URL and KV_TOKEN from its environment. Rotating the token restarts the function with the new one.
 `
 
-// runFunctionsKV handles "functions kv enable|rotate|list|get|put|delete".
+// runFunctionsKV handles "functions kv enable|rotate|list|get|put|delete|export|import".
 func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		out := stderr
@@ -31,6 +33,10 @@ func runFunctionsKV(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 	verb := args[0]
 	switch verb {
+	case "export":
+		return runFunctionsKVExport(prog, args[1:], stdout, stderr, lookupEnv)
+	case "import":
+		return runFunctionsKVImport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "enable", "rotate", "list", "get", "put", "delete":
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown functions kv subcommand %q\n\n", prog, verb)

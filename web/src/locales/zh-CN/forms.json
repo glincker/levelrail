@@ -62,7 +62,6 @@
     "markSpam": "标记为垃圾信息",
     "markNotSpam": "不是垃圾信息",
     "remove": "删除",
-    "removeConfirm": "删除此提交？",
     "actionFailed": "该更改未能保存。",
     "loadMore": "加载更多",
     "reason": {
@@ -71,7 +70,49 @@
       "empty": "没有字段",
       "manual": "由你标记"
     },
-    "testBadge": "测试"
+    "testBadge": "测试",
+    "bulk": {
+      "label": "批量操作",
+      "selectShown": "选择当前显示的全部",
+      "select": "选择 {{time}} 的提交 {{id}}",
+      "selected": "已选择显示的 {{shown}} 条中的 {{selected}} 条。",
+      "moreNotLoaded": "更早的提交尚未加载，不包含在内。",
+      "deleteTitle_other": "从 {{form}} 删除 {{count}} 条提交？",
+      "deleteBody": "此操作无法撤销。",
+      "deleteConfirm_other": "删除 {{count}} 条提交",
+      "exportFirst": "先将当前搜索结果导出为 CSV",
+      "title": {
+        "spam": "正在 {{form}} 中标记为垃圾信息",
+        "unspam": "正在 {{form}} 中取消垃圾标记",
+        "delete": "正在从 {{form}} 删除"
+      },
+      "progress": "已发送 {{sent}}/{{total}}",
+      "keepOpen": "完成前请保持此页面打开。",
+      "done": {
+        "spam_other": "已将 {{count}} 条提交标记为垃圾信息。",
+        "unspam_other": "已取消 {{count}} 条提交的垃圾标记。",
+        "delete_other": "已删除 {{count}} 条提交。"
+      },
+      "gone_other": "{{count}} 条早已不存在，未计入。",
+      "left_other": "{{count}} 条未得到确认。",
+      "stopped": {
+        "auth": "已停止：你已退出登录。其余未发送。",
+        "forbidden": "已停止：你无权修改此表单。其余未发送。",
+        "limited": "已停止：请求过多。请稍后再处理其余项。"
+      },
+      "state": {
+        "gone": "已不存在",
+        "refused": "被拒绝",
+        "unclear": "结果不明，请检查收件箱",
+        "notSent": "未发送"
+      },
+      "item": "提交 {{id}}，{{time}}：",
+      "close": "关闭",
+      "leaveTitle": "停止本次操作？",
+      "leaveBody": "尚未发送的请求将不再发送。正在进行的请求仍可能完成。",
+      "leave": "停止并离开",
+      "stay": "继续执行"
+    }
   },
   "betaHint": "Beta：表单收集功能可用，但其设计器和限制仍在变化。",
   "intro": "静态站点无法运行服务端代码。表单功能为你的站点提供一个存储提交内容的公开端点。",

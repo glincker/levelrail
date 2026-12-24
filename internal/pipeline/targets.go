@@ -3,6 +3,9 @@ package pipeline
 import (
 	"slices"
 	"sort"
+	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // TargetApps returns the literal app or service names the definition's
@@ -27,6 +30,66 @@ func TargetApps(def *Definition, ownApp string) []string {
 		out = append(out, k)
 	}
 	sort.Strings(out)
+	return out
+}
+
+// deployTarget is the app whose running version a step changes, "" for any
+// other step. Unlike TargetApps it leaves out apps a step only notifies or reads.
+func deployTarget(s Step, ownApp string) string {
+	switch s.Kind() {
+	case KindDeploy, KindRollback:
+		return firstNonEmpty(s.With["service"], ownApp)
+	case KindPromote:
+		return s.With["to"]
+	}
+	return ""
+}
+
+// DeployTargets returns the apps def's deploy, promote and rollback steps
+// change, the pipeline's own app included.
+func DeployTargets(def *Definition, ownApp string) []string {
+	var out []string
+	for _, job := range def.Jobs {
+		for _, s := range job.AllSteps() {
+			if app := deployTarget(s, ownApp); app != "" {
+				out = append(out, app)
+			}
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+// RanDeploy is a deploy, promote or rollback step a run already executed.
+type RanDeploy struct {
+	App        string
+	Start, End time.Time
+}
+
+// RanDeploys lists the deploys jobs of a run executed, so they are not taken
+// for someone else's. A step with no recorded end is left out.
+func RanDeploys(def *Definition, ownApp string, jobs []store.PipelineJob) []RanDeploy {
+	var out []RanDeploy
+	for _, row := range jobs {
+		name := baseJobName(row.Key)
+		job := def.Jobs[name]
+		if job == nil {
+			continue
+		}
+		plan := planSteps(def, name, job)
+		for _, s := range row.Steps {
+			if s.Index < 0 || s.Index >= len(plan) || plan[s.Index].Def < 0 || s.StartedAt == nil || s.FinishedAt == nil {
+				continue
+			}
+			steps := job.Steps
+			if plan[s.Index].Finally {
+				steps = job.Finally
+			}
+			if app := deployTarget(steps[plan[s.Index].Def], ownApp); app != "" {
+				out = append(out, RanDeploy{App: app, Start: *s.StartedAt, End: *s.FinishedAt})
+			}
+		}
+	}
 	return out
 }
 

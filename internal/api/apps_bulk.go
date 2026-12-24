@@ -345,7 +345,7 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 	if !p.allowed(ability, name) {
 		return bulkAppResult{Name: name, Status: bulkStatusDenied, Message: "your account lacks the required ability on this app"}
 	}
-	if req.Action == bulkActionSetEnv {
+	if req.Action == bulkActionSetEnv || req.Action == bulkActionStart {
 		defer lockAppName(name)()
 	}
 	svc, err := rt.apps.GetDesiredService(ctx, name)
@@ -355,6 +355,12 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 	if err != nil {
 		rt.logger.Error("api: bulk apps: load app failed", slog.String("error", err.Error()), slog.String("name", name))
 		return bulkAppResult{Name: name, Status: bulkStatusError, Message: "internal error"}
+	}
+	// Before the dry run, so a preview shows the same skip as the real run.
+	if bulkLockedActions[req.Action] {
+		if err := rt.appLockError(ctx, name); err != nil {
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: err.Error()}
+		}
 	}
 	if isBulkResourceAction(req.Action) {
 		status, msg, before, after := rt.bulkResources(ctx, req, *svc, req.DryRun, rt.auditActorName(ctx, p.actorType, p.actorID, p.actorID))
@@ -388,12 +394,34 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: reason}
 		}
 	}
+	releases := false
+	if req.Action == bulkActionStart {
+		refusal, rel, err := rt.startGate(r, *svc)
+		switch {
+		case err != nil:
+			rt.logger.Error("api: bulk apps: approval check failed", slog.String("error", err.Error()), slog.String("name", name))
+			return bulkAppResult{Name: name, Status: bulkStatusError, Message: "approval check failed"}
+		case !svc.Suspended && (rel || refusal != ""):
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: msgAlreadyRunning}
+		case refusal != "":
+			return bulkAppResult{Name: name, Status: bulkStatusSkipped, Message: refusal}
+		}
+		releases = rel
+	}
 	if req.DryRun {
-		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: req.Action}
+		msg := req.Action
+		if releases {
+			msg = "start, which releases its saved changes without approval"
+		}
+		return bulkAppResult{Name: name, Status: bulkStatusWouldRun, Message: msg}
 	}
 	status, msg := rt.runBulkAction(ctx, r, req, *svc)
 	if status == bulkStatusOK {
 		rt.recordBulkAudit(ctx, r, p, ability, req.Action, name)
+		if releases {
+			rt.auditStartRelease(r, name)
+			msg = msgStartReleasedChanges
+		}
 	}
 	return bulkAppResult{Name: name, Status: status, Message: msg}
 }

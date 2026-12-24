@@ -328,7 +328,39 @@ The result (time, pass or fail, partial, duration) is stored and shown in the da
 
 ## Game day
 
-`levelrail-cli control-plane gameday` runs the rehearsal as one timed pass: a restore preflight against the destination (lists restorable backups, tries the drill key on the newest), the restore drill, and the rehydrate plan. Nothing live is changed. It prints each step's time, the total, the measured recovery time (elapsed time plus the rehydrate estimate) and the data loss window (the oldest backup a recovery would use), each against `backups.target_rto_minutes` and `backups.target_rpo_hours` when set. Exit code 1 means a step failed or a target was missed. `--last` shows the stored report without running. It needs a root token. The latest report also shows on the dashboard's disaster recovery card. API: `POST` and `GET /api/v1/system/control-plane-dr/gameday`. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
+A game day, called **Recovery rehearsal** in the dashboard, answers one question: could you get this server back, and how long would it take? It is one timed pass over three steps:
+
+1. A restore preflight against the destination: it lists the restorable backups and tries the drill key on the newest one.
+2. The restore drill, which downloads the newest full backup into scratch space and checks it.
+3. The rehydrate plan, which checks that every database and volume has a usable backup.
+
+Live data and running apps are not touched, and the scratch copy is deleted when the drill ends. Only a root user can start a run, and only one runs at a time.
+
+### In the dashboard
+
+Open **Settings > Control plane backup > Disaster recovery** and choose **Run a rehearsal**. The confirmation says how large the download is when that is known. You can leave the page, the run continues on the server.
+
+The result shows each step with its time and, when a step failed, the reason and one action that fixes it, such as **Back up now**. A step that was skipped or only checked in part is marked as such and does not count as a full pass. Below it are the recovery time and data loss window against your targets, and the last runs.
+
+If the control plane restarts during a run, that run is shown as interrupted. It has no result, the next start deletes any scratch copy it left, and nothing starts again on its own.
+
+### In the terminal
+
+```bash
+levelrail-cli control-plane gameday              # run one and wait for the result
+levelrail-cli control-plane gameday --last       # show the last finished run
+levelrail-cli control-plane gameday --history 10 # list the last runs
+```
+
+A failed step prints the next command under it. Exit code 1 means a step failed or a target was missed. All three need a root token.
+
+### Targets and reminders
+
+The measured recovery time is the elapsed time plus the rehydrate estimate. The data loss window is the oldest backup a recovery would use. Set `backups.target_rto_minutes` and `backups.target_rpo_hours` to compare them with a target.
+
+Root users get one inbox item when the last run failed, missed a target, or is older than `cp_dr.rehearsal_max_age_days` (default 90, 0 turns the reminder off).
+
+API: `POST /api/v1/system/control-plane-dr/gameday` starts a run, `GET` returns the last report, the run in progress and, with `?history=N` (1 to 100), past runs. `APP_GAMEDAY_TIMEOUT` (default 30m) bounds one run.
 
 ## Second destination
 

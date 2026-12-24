@@ -25,6 +25,7 @@ const (
 	scheduleKindWake        = "wake"
 	scheduleKindMaintenance = "maintenance"
 	scheduleKindPipeline    = "pipeline"
+	scheduleKindSQL         = "sql"
 
 	scheduleMaxDays = 31
 )
@@ -115,7 +116,7 @@ func (rt *Router) scheduleSetting(ctx context.Context, key string, def int) int 
 	return def
 }
 
-// handleScheduleOverview lists upcoming backups, jobs, restarts, deploys, sleep and maintenance the caller can see.
+// handleScheduleOverview lists upcoming backups, jobs, restarts, deploys, sleep, maintenance and scheduled SQL the caller can see.
 func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request) {
 	st, ok := rt.databases.(scheduleOverviewStore)
 	if !ok {
@@ -150,6 +151,7 @@ func (rt *Router) handleScheduleOverview(w http.ResponseWriter, r *http.Request)
 		rt.addAppSchedules(r.Context(), b, st, canApp),
 		rt.addMaintenanceSchedules(r, b, canApp),
 		rt.addCallerPipelineSchedules(r, b, canApp),
+		rt.addSQLSchedules(r, b),
 	); err != nil {
 		rt.internalError(w, "api: schedules", err)
 		return
@@ -348,6 +350,20 @@ func (rt *Router) addPipelineSchedules(ctx context.Context, b *scheduleBuilder, 
 		}
 		for _, expr := range def.On.Schedule {
 			b.cron(e, expr, time.Local, time.Time{})
+		}
+	}
+	return nil
+}
+
+// addSQLSchedules lists the caller's own scheduled SQL, or everyone's for an administrator, without the statement.
+func (rt *Router) addSQLSchedules(r *http.Request, b *scheduleBuilder) error {
+	list, err := rt.visibleSQLSchedules(r)
+	if err != nil {
+		return fmt.Errorf("scheduled sql: %w", err)
+	}
+	for _, s := range list {
+		if s.Enabled {
+			b.cron(scheduleEntry{Kind: scheduleKindSQL, ResourceType: "database", Targets: []string{s.DatabaseName}, Label: s.Name}, s.Cron, scheduleLocation(s.Timezone), time.Time{})
 		}
 	}
 	return nil

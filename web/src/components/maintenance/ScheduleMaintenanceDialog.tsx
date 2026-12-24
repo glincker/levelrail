@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { PresetCards } from '../schedule/PresetCards'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
@@ -32,6 +33,9 @@ import {
 } from '../../lib/maintenancePresets'
 import {
   useCreateScheduledMaintenance,
+  useMaintenancePlan,
+  type CreateScheduledMaintenance,
+  type MaintenancePlanRequest,
   type MaintenanceScope,
 } from '../../queries/scheduledMaintenance'
 import {
@@ -39,9 +43,17 @@ import {
   fromLocalInputValue,
   toLocalInputValue,
 } from '../../lib/zonedTime'
+import { WindowPlan } from './WindowPlan'
 
 const SCOPES: MaintenanceScope[] = ['all', 'project', 'app']
+const PLAN_DEBOUNCE_MS = 400
 const PRESET_IDS: MaintenancePreset[] = ['tonight', 'weekend', 'custom']
+
+// randomUUID needs HTTPS, and many dashboards run on plain HTTP in a private network.
+function newAttemptKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
 
 function planInputs(preset: 'tonight' | 'weekend', zone: string) {
   const plan = maintenancePlan(preset, Date.now(), zone)
@@ -70,6 +82,9 @@ export function ScheduleMaintenanceDialog() {
   const [end, setEnd] = useState(() => planInputs('tonight', zone).end)
   const [freeze, setFreeze] = useState(false)
   const [lead, setLead] = useState('60')
+  const [silence, setSilence] = useState(false)
+  // The key lives as long as the same form content, so a retry after a timeout finds the first window.
+  const attempt = useRef({ body: '', key: '' })
   const [formError, setFormError] = useState<string | null>(null)
 
   // Captions are computed on open so a stale tab never offers a past window.
@@ -97,6 +112,21 @@ export function ScheduleMaintenanceDialog() {
       hour: '2-digit',
       minute: '2-digit',
     }).format(ms)
+
+  const startMs = fromLocalInputValue(start, zone)
+  const endMs = fromLocalInputValue(end, zone)
+  const planTarget = useDebouncedValue(target.trim(), PLAN_DEBOUNCE_MS)
+  const planRequest: MaintenancePlanRequest | null =
+    open && endMs > startMs && (scope === 'all' || planTarget !== '')
+      ? {
+          scope,
+          ...(scope === 'all' ? {} : { target: planTarget }),
+          starts_at: new Date(startMs).toISOString(),
+          ends_at: new Date(endMs).toISOString(),
+        }
+      : null
+  const plan = useMaintenancePlan(planRequest)
+  const silenceRefused = plan.data?.silence_allowed === false
 
   function applyPreset(next: 'tonight' | 'weekend') {
     const v = planInputs(next, zone)
@@ -127,6 +157,8 @@ export function ScheduleMaintenanceDialog() {
     setMessage('')
     setScope('all')
     setTarget('')
+    setSilence(false)
+    attempt.current = { body: '', key: '' }
     applyPreset('tonight')
     setFormError(null)
     create.reset()
@@ -134,25 +166,29 @@ export function ScheduleMaintenanceDialog() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    const startsAt = fromLocalInputValue(start, zone)
-    const endsAt = fromLocalInputValue(end, zone)
-    if (Number.isNaN(startsAt) || Number.isNaN(endsAt) || endsAt <= startsAt) {
+    if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
       setFormError(t('form.badRange'))
       return
     }
     setFormError(null)
     const leadMinutes = Math.max(0, Math.round(Number(lead) || 0))
+    const body: CreateScheduledMaintenance = {
+      title: title.trim(),
+      ...(message.trim() ? { message: message.trim() } : {}),
+      scope,
+      ...(scope === 'all' ? {} : { target: target.trim() }),
+      starts_at: new Date(startMs).toISOString(),
+      ends_at: new Date(endMs).toISOString(),
+      freeze,
+      announce_lead_minutes: leadMinutes,
+      silence_alerts: silence && !silenceRefused,
+    }
+    const content = JSON.stringify(body)
+    if (attempt.current.body !== content) {
+      attempt.current = { body: content, key: newAttemptKey() }
+    }
     create.mutate(
-      {
-        title: title.trim(),
-        ...(message.trim() ? { message: message.trim() } : {}),
-        scope,
-        ...(scope === 'all' ? {} : { target: target.trim() }),
-        starts_at: new Date(startsAt).toISOString(),
-        ends_at: new Date(endsAt).toISOString(),
-        freeze,
-        announce_lead_minutes: leadMinutes,
-      },
+      { ...body, idempotencyKey: attempt.current.key },
       {
         onSuccess: () => {
           setOpen(false)
@@ -230,6 +266,33 @@ export function ScheduleMaintenanceDialog() {
                             },
                           ),
                   }))}
+                />
+                <Field orientation="horizontal">
+                  <Switch
+                    id="mw-silence"
+                    checked={silence && !silenceRefused}
+                    disabled={silenceRefused}
+                    aria-describedby="mw-silence-hint"
+                    onCheckedChange={setSilence}
+                  />
+                  <div className="space-y-0.5">
+                    <FieldLabel htmlFor="mw-silence">
+                      {t('form.silence')}
+                    </FieldLabel>
+                    <FieldDescription id="mw-silence-hint">
+                      {t(
+                        silenceRefused
+                          ? 'form.silenceRefused'
+                          : 'form.silenceHint',
+                      )}
+                    </FieldDescription>
+                  </div>
+                </Field>
+                <WindowPlan
+                  plan={plan.data}
+                  pending={planRequest !== null && plan.isPending}
+                  failed={plan.isError}
+                  silence={silence && !silenceRefused}
                 />
               </div>
             }

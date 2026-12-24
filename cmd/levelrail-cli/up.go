@@ -131,6 +131,9 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	}
 	if exists {
 		inf.keepCurrentPort(existing.Port)
+		if note := inf.droppedResourceNote(existing.Resources); note != "" {
+			inf.Notes = append(inf.Notes, note)
+		}
 	}
 	say := func(format string, a ...any) {
 		if !jsonOut {
@@ -512,7 +515,10 @@ func updateExistingApp(ctx context.Context, client *Client, app appResource, pla
 	if s := plan.CreateBody.Strategy; s != "" && s != app.Strategy {
 		app.Strategy, changed = s, append(changed, "strategy")
 	}
-	if res := inf.Resources; res != nil && !reflect.DeepEqual(res, app.Resources) {
+	if res := inf.resourcesFor(app.Resources); res != nil && !reflect.DeepEqual(res, app.Resources) {
+		if err := checkSwapFitsMemory(*res); err != nil {
+			return err
+		}
 		app.Resources, changed = res, append(changed, "resources")
 	}
 	if len(inf.Env) > 0 {
