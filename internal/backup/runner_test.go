@@ -169,6 +169,9 @@ func TestRunner_RunBackup_Success(t *testing.T) {
 	if !strings.HasPrefix(up.gotKey, "mydb/mydb-") || !strings.HasSuffix(up.gotKey, ".dump") {
 		t.Errorf("object key = %q, want mydb/mydb-<timestamp>.dump shape", up.gotKey)
 	}
+	if !strings.Contains(up.gotKey, hs.started[0].ID) {
+		t.Errorf("object key = %q, want it to carry the history id %q", up.gotKey, hs.started[0].ID)
+	}
 }
 
 func TestRunner_RunBackup_TargetNotFound_RecordsFailure(t *testing.T) {

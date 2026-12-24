@@ -77,7 +77,7 @@ type sealedResult struct {
 	warning string
 }
 
-func sealedObjectKey(serviceName, volumeName string, at time.Time, historyID, ext, codec string) string {
+func volumeObjectKey(serviceName, volumeName string, at time.Time, historyID, ext, codec string) string {
 	id := historyID
 	if len(id) > 12 {
 		id = id[:12]

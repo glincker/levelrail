@@ -828,7 +828,9 @@
         "failed": "Ошибка",
         "pending_approval": "Ожидает одобрения"
       }
-    }
+    },
+    "addTarget": "Добавить место для копий",
+    "useOtherTarget": "Изменить место или копии"
   },
   "drillSchedule": {
     "label": "Restore drill",

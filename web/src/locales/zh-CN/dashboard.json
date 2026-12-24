@@ -482,6 +482,18 @@
     "nameDismiss": "暂不"
   },
   "problems": {
+    "run": {
+      "backupStarted": "正在备份 {{name}}",
+      "backupDone": "{{name}} 备份成功",
+      "backupFailed": "{{name}} 备份失败：{{error}}",
+      "drillStarted": "正在对 {{name}} 进行恢复演练",
+      "drillDone": "{{name}} 恢复演练通过",
+      "drillFailed": "{{name}} 恢复演练失败：{{error}}",
+      "noTarget": "{{name}} 没有备份目标。请打开数据库进行设置。",
+      "noBackup": "{{name}} 还没有可测试的成功备份。",
+      "slow": "仍在运行。打开 {{name}} 查看进度。",
+      "notRecorded": "服务器没有记录本次运行。请检查服务器日志。"
+    },
     "critical": "严重",
     "warning": "警告",
     "actionFor": "{{action}}:{{title}}",
@@ -529,6 +541,8 @@
       "generic": "详情中有服务器上报的内容。"
     },
     "action": {
+      "backupNow": "立即备份",
+      "drill": "运行演练",
       "recreate": "用新容器重启",
       "restart": "重启",
       "rollback": "回滚",

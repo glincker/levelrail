@@ -233,3 +233,28 @@ describe('failed data copy', () => {
     })
   })
 })
+
+describe('database rows run their fix', () => {
+  const t = ((key: string) => key) as unknown as Parameters<
+    typeof attentionToSuggestions
+  >[1]
+  it.each([
+    ['backup_overdue', 'backup-now'],
+    ['restore_drill_failed', 'drill-now'],
+  ])('%s gets a %s action for that database', (kind, spec) => {
+    const [row] = attentionToSuggestions(
+      [
+        {
+          id: `${kind}:db1`,
+          kind,
+          severity: 'warning',
+          title: 't',
+          detail: 'd',
+          target: { kind: 'path', to: '/databases/db1' },
+        },
+      ],
+      t,
+    )
+    expect(row?.actions[0]?.spec).toEqual({ kind: spec, database: 'db1' })
+  })
+})

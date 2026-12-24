@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/fixit"
 	"github.com/jmespath/go-jmespath"
 )
 
@@ -839,7 +840,7 @@ func printSystemStatusHuman(out io.Writer, s systemStatusResource) {
 // printSystemDoctorHuman prints "doctor" output: one row per check, no
 // color, the same plain-text convention printSystemStatusHuman's own
 // UNREACHABLE line above already uses instead of ANSI codes.
-func printSystemDoctorHuman(out io.Writer, d systemDoctorResource) {
+func printSystemDoctorHuman(out io.Writer, prog string, d systemDoctorResource) {
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
 	_, _ = fmt.Fprintln(tw, "STATUS\tCHECK\tMESSAGE")
 	for _, c := range d.Checks {
@@ -848,6 +849,7 @@ func printSystemDoctorHuman(out io.Writer, d systemDoctorResource) {
 	_ = tw.Flush()
 
 	printSystemDoctorFixes(out, d.Checks)
+	printSystemDoctorNext(out, prog, d.Checks)
 
 	if d.Silenced > 0 {
 		_, _ = fmt.Fprintf(out, "\nSilenced: %d (see status silences)\n", d.Silenced)
@@ -893,6 +895,28 @@ func printSystemDoctorFixes(out io.Writer, checks []doctorCheckResource) {
 				_, _ = fmt.Fprintf(out, "    %s\n", line)
 			}
 		}
+	}
+}
+
+// printSystemDoctorNext names a command for every failing check that has no fix of its own.
+func printSystemDoctorNext(out io.Writer, prog string, checks []doctorCheckResource) {
+	var printedHeader bool
+	for _, c := range checks {
+		if (c.Status != "fail" && c.Status != "warn") || c.Code == "" || c.Fix != "" || c.FixKind == "auto" {
+			continue
+		}
+		next := prog + " cleanup list"
+		if c.Code != "disk_space" {
+			if _, ok := fixit.Explain(c.Code); !ok {
+				continue
+			}
+			next = prog + " doctor explain " + c.Code
+		}
+		if !printedHeader {
+			_, _ = fmt.Fprintln(out, "\nNext:")
+			printedHeader = true
+		}
+		_, _ = fmt.Fprintf(out, "  %s: %s\n", c.Name, next)
 	}
 }
 
@@ -955,7 +979,7 @@ func printChangelogHuman(out io.Writer, c changelogResource) {
 
 // printNodeHuman prints one node resource in a human-readable, non-JSON
 // form ("nodes get" output).
-func printNodeHuman(out io.Writer, n nodeResource) {
+func printNodeHuman(out io.Writer, prog string, n nodeResource) {
 	_, _ = fmt.Fprintf(out, "id:                      %s\n", n.ID)
 	_, _ = fmt.Fprintf(out, "name:                    %s\n", n.Name)
 	if n.Address != "" {
@@ -1004,11 +1028,14 @@ func printNodeHuman(out io.Writer, n nodeResource) {
 		_, _ = fmt.Fprintf(out, "  node resource usage:   %s\n", n.AlertStatus.NodeResourceUsage)
 	}
 	printNodeGPUHuman(out, n.GPU)
+	if hint := nodeStatusHint(prog, n); hint != "" {
+		_, _ = fmt.Fprintf(out, "next:                    %s\n", hint)
+	}
 }
 
 // printNodesTable prints a compact, aligned table of nodes ("nodes list"
 // output), the same shape printAppsTable/printDatabasesTable use.
-func printNodesTable(out io.Writer, nodes []nodeResource) {
+func printNodesTable(out io.Writer, prog string, nodes []nodeResource) {
 	if len(nodes) == 0 {
 		_, _ = fmt.Fprintln(out, emptyHint("nodes", "nodes join-token --help"))
 		return
@@ -1020,7 +1047,7 @@ func printNodesTable(out io.Writer, nodes []nodeResource) {
 	}
 	_ = tw.Flush()
 	for _, n := range nodes {
-		if hint := nodeStatusHint(n); hint != "" {
+		if hint := nodeStatusHint(prog, n); hint != "" {
 			_, _ = fmt.Fprintf(out, "%s: %s\n", n.Name, hint)
 		}
 	}
@@ -1038,9 +1065,9 @@ func nodeStatusColumn(n nodeResource) string {
 }
 
 // nodeStatusHint is the next action for a node with a status reason.
-func nodeStatusHint(n nodeResource) string {
+func nodeStatusHint(prog string, n nodeResource) string {
 	if n.StatusReason == nodeReasonEnrolledNeverConnected {
-		return "enrolled but its agent never connected (the join token is already used). Run `nodes delete " + n.ID + "`, then re-enrol with a new join token; check the agent logs on the host."
+		return "enrolled but its agent never connected (the join token is already used). Run `" + prog + " nodes reenroll-token " + n.ID + "` for a new join command, or `" + prog + " nodes delete " + n.ID + "` to free the name; check the agent logs on the host."
 	}
 	return ""
 }

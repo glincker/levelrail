@@ -22,6 +22,8 @@ import (
 type fakeBackupRunner struct {
 	err   error
 	calls chan backupRunCall
+	// release, when set, holds RunBackup open until closed.
+	release chan struct{}
 }
 
 type backupRunCall struct {
@@ -34,6 +36,9 @@ func newFakeBackupRunner() *fakeBackupRunner {
 
 func (f *fakeBackupRunner) RunBackup(_ context.Context, historyID, databaseName, engine, containerName, targetID string) error {
 	f.calls <- backupRunCall{historyID, databaseName, engine, containerName, targetID}
+	if f.release != nil {
+		<-f.release
+	}
 	return f.err
 }
 
@@ -176,6 +181,54 @@ func TestHandleTriggerBackup_Success(t *testing.T) {
 	}
 	if call.targetID != "bkt_test1" {
 		t.Errorf("RunBackup targetID = %q, want %q", call.targetID, "bkt_test1")
+	}
+}
+
+func TestHandleTriggerBackup_AlreadyRunning(t *testing.T) {
+	runner := newFakeBackupRunner()
+	runner.release = make(chan struct{})
+	rt, db := newTestRouterWithBackupRunner(t, runner)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	seedBackupTargetForAPI(t, db)
+	trigger := func() int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/backups", `{"target_id":"bkt_test1"}`))
+		return rec.Code
+	}
+
+	if code := trigger(); code != http.StatusAccepted {
+		t.Fatalf("first trigger = %d", code)
+	}
+	runner.awaitCall(t)
+	if code := trigger(); code != http.StatusConflict {
+		t.Errorf("trigger while the first is in flight = %d, want 409", code)
+	}
+	close(runner.release)
+
+	// A row another trigger path (the scheduler) left running blocks too, until it goes stale.
+	start := func(id string, at time.Time) {
+		if err := db.StartBackupHistory(ctx, store.BackupHistory{ID: id, DatabaseName: "main", TargetID: "bkt_test1", StartedAt: at.UTC().Format(time.RFC3339)}); err != nil {
+			t.Fatalf("seed history: %v", err)
+		}
+	}
+	start("bkh_old", time.Now().Add(-48*time.Hour))
+	deadline := time.Now().Add(2 * time.Second)
+	code := trigger()
+	for code == http.StatusConflict && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+		code = trigger()
+	}
+	if code != http.StatusAccepted {
+		t.Fatalf("trigger with only a stale running row = %d, want 202", code)
+	}
+	runner.awaitCall(t)
+	start("bkh_live", time.Now())
+	if code := trigger(); code != http.StatusConflict {
+		t.Errorf("trigger with a running row = %d, want 409", code)
 	}
 }
 

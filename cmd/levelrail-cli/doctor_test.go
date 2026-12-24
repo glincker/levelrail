@@ -288,7 +288,7 @@ func TestRun_Doctor_FixWithoutYesNeedsTerminal(t *testing.T) {
 
 func TestPrintSystemDoctorHuman_WarningsNotAllPassed(t *testing.T) {
 	var buf strings.Builder
-	printSystemDoctorHuman(&buf, systemDoctorResource{OK: true, Checks: []doctorCheckResource{
+	printSystemDoctorHuman(&buf, "lr", systemDoctorResource{OK: true, Checks: []doctorCheckResource{
 		{Code: "a", Name: "A", Status: "warn", Message: "m"},
 		{Code: "b", Name: "B", Status: "warn", Message: "m"},
 	}})

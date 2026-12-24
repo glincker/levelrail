@@ -543,6 +543,18 @@
     "nameDismiss": "Pas maintenant"
   },
   "problems": {
+    "run": {
+      "backupStarted": "La sauvegarde de {{name}} est en cours",
+      "backupDone": "La sauvegarde de {{name}} a réussi",
+      "backupFailed": "La sauvegarde de {{name}} a échoué : {{error}}",
+      "drillStarted": "Le test de restauration de {{name}} est en cours",
+      "drillDone": "Le test de restauration de {{name}} a réussi",
+      "drillFailed": "Le test de restauration de {{name}} a échoué : {{error}}",
+      "noTarget": "{{name}} n'a pas de destination de sauvegarde. Ouvrez la base de données et définissez-en une.",
+      "noBackup": "{{name}} n'a pas encore de sauvegarde réussie à tester.",
+      "slow": "Toujours en cours. Ouvrez {{name}} pour suivre.",
+      "notRecorded": "Le serveur n’a rien enregistré pour cette exécution. Consultez les journaux du serveur."
+    },
     "critical": "Critique",
     "warning": "Avertissement",
     "actionFor": "{{action}} : {{title}}",
@@ -590,6 +602,8 @@
       "generic": "Les détails indiquent ce que le serveur a signalé."
     },
     "action": {
+      "backupNow": "Sauvegarder",
+      "drill": "Lancer le test",
       "recreate": "Redémarrer avec un nouveau conteneur",
       "restart": "Redémarrer",
       "rollback": "Revenir en arrière",

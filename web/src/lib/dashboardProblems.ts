@@ -46,6 +46,8 @@ export type ActionKey =
   | 'backup'
   | 'review'
   | 'retryCopy'
+  | 'backupNow'
+  | 'drill'
 
 export interface Problem {
   id: string
@@ -203,6 +205,18 @@ function singleProblem(
         key: 'backup',
         why: 'backup',
         action: { key: 'backup', spec: primary.spec },
+      }
+    case 'backup_overdue':
+      return {
+        ...fallback,
+        resource: 'database',
+        action: { key: 'backupNow', spec: primary.spec },
+      }
+    case 'restore_drill_failed':
+      return {
+        ...fallback,
+        resource: 'database',
+        action: { key: 'drill', spec: primary.spec },
       }
     case 'token_expired_in_use':
       return { ...fallback, key: 'tokens', why: 'tokens' }

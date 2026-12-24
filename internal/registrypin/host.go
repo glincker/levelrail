@@ -1,6 +1,4 @@
-// Package imageref reads image references and registry addresses. It has no
-// container access, so the CLI may import it.
-package imageref
+package registrypin
 
 import (
 	"strings"
@@ -10,6 +8,7 @@ import (
 
 // RegistryHost returns the registry domain a reference pulls from.
 func RegistryHost(ref string) string {
+	// ref: dca9334cb9fd
 	// ref: 22d1cca4159f
 	named, err := reference.ParseNormalizedNamed(ref)
 	if err != nil {

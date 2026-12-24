@@ -25,6 +25,22 @@ function check(over: Partial<DoctorCheck>): DoctorCheck {
   }
 }
 
+describe('CTA targets', () => {
+  it('sends each check to its own page, not a general one', () => {
+    const disk = getCheckCta(check({ code: 'disk_space' }))
+    expect(disk?.action).toMatchObject({
+      props: { to: '/settings/cleanup', search: { tab: 'disk' } },
+    })
+    const docker = getCheckCta(check({ code: 'docker', status: 'fail' }))
+    expect(docker?.action).toMatchObject({
+      props: {
+        path: '/troubleshooting#docker-permission-denied-when-the-control-plane-starts',
+      },
+    })
+    expect(getCheckCta(check({ code: 'disk_space', status: 'ok' }))).toBeNull()
+  })
+})
+
 describe('container_runtime CTA', () => {
   it('shows engine kind and support level, and points at the socket setting', () => {
     const cta = getCheckCta(

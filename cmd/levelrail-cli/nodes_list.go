@@ -35,7 +35,7 @@ func runNodesList(prog string, args []string, stdout, stderr io.Writer, lookupEn
 
 		nodes = withLocalNode(context.Background(), client, nodes, opts)
 
-		if err := renderResult(stdout, of.Format, of.Query, nodes, func() { printNodesTable(stdout, nodes) }); err != nil {
+		if err := renderResult(stdout, of.Format, of.Query, nodes, func() { printNodesTable(stdout, prog, nodes) }); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}

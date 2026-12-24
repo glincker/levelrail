@@ -2,20 +2,23 @@
   "neverConnected": {
     "badge": "Nunca conectou",
     "title": "Este node se registrou, mas o agent nunca conectou",
-    "description": "O token de adesão já foi usado, então o agent não consegue tentar de novo sozinho. Verifique os logs do agent no host (por exemplo, o diretório de identidade pode não ser gravável), depois limpe este node e registre-o novamente com um novo token de adesão. Um node que nunca conecta também é removido automaticamente depois de um tempo.",
+    "description": "O token de entrada já foi usado, então o agente não consegue tentar de novo sozinho. Verifique os logs do agente no host (por exemplo, o diretório de identidade pode não permitir escrita) e depois obtenha um novo comando de entrada para este nó, ou remova-o. Um nó que nunca se conecta também é removido automaticamente após um tempo.",
     "cleanUp": "Limpar node",
     "cleaningUp": "Limpando",
     "cleanedUp": "{{name}} removido, o nome está livre novamente",
     "token": "Token de entrada",
     "tokenState": "Usado",
-    "tokenFix": "O agent não pode tentar de novo com ele. Limpe o node e registre-o de novo com um novo token.",
+    "tokenFix": "O agente não consegue tentar novamente com ele. Obtenha um novo comando de entrada para este nó.",
     "agent": "Conexão do agent",
     "agentState": "Nunca conectou",
     "agentFix": "Um node que nunca conecta também é removido automaticamente depois de um tempo.",
     "host": "Diretório de identidade no host",
     "hostState": "Não verificado",
     "hostFix": "O servidor não consegue ver o host. Leia os logs do agent, por exemplo, de um diretório sem permissão de escrita.",
-    "logs": "Logs do agent, executar no node"
+    "logs": "Logs do agent, executar no node",
+    "newCommand": "Novo comando de entrada",
+    "waiting": "Aguardando o agente. Execute o novo comando no nó; a página é atualizada quando ele se conectar.",
+    "connected": "{{name}} está conectado"
   },
   "join": {
     "trigger": "Adicionar node",

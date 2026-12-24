@@ -14,7 +14,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/imageref"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 var registryLoginNameUnsafe = regexp.MustCompile(`[^a-z0-9-]+`)
@@ -144,7 +144,7 @@ func planRegistryLogin(ctx context.Context, client *apiclient.Client, name, cred
 	case !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusNotFound:
 		return registryLoginPlan{}, fmt.Errorf("check the git source of app %q: %w", name, err)
 	}
-	host := imageref.RegistryHost(app.Image)
+	host := registrypin.RegistryHost(app.Image)
 	if host == "" {
 		return registryLoginPlan{}, newValidationError("app %q has no image with a readable registry host", name)
 	}
@@ -158,7 +158,7 @@ func planRegistryLogin(ctx context.Context, client *apiclient.Client, name, cred
 			if l.Name != credential {
 				continue
 			}
-			if !imageref.CredentialFitsImage(l.RegistryHost, app.Image) {
+			if !registrypin.CredentialFitsImage(l.RegistryHost, app.Image) {
 				return registryLoginPlan{}, newValidationError("login %q is for %s, but the image pulls from %s", credential, l.RegistryHost, host)
 			}
 			return plan, nil
@@ -171,7 +171,7 @@ func planRegistryLogin(ctx context.Context, client *apiclient.Client, name, cred
 		plan.Credential = registryLoginNameUnsafe.ReplaceAllString(strings.ToLower(host), "-")
 	}
 	for _, l := range logins {
-		if newName == "" && l.RegistryHost != "" && imageref.CredentialFitsImage(l.RegistryHost, app.Image) {
+		if newName == "" && l.RegistryHost != "" && registrypin.CredentialFitsImage(l.RegistryHost, app.Image) {
 			return registryLoginPlan{}, newValidationError("login %q is already saved for %s: use --credential %s, or --name NEW to add another", l.Name, host, l.Name)
 		}
 		if l.Name == plan.Credential {

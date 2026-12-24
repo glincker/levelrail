@@ -7,7 +7,6 @@ import (
 	"unicode"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/brand"
 )
 
 // Dashboard paths an item links to.
@@ -162,6 +161,9 @@ func ShellArg(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
+// ClientCommand is set by importers from the brand, which this package must not import (fan-in).
+var ClientCommand = "cli"
+
 // commandFor returns the CLI next step for an item, or "" when there is none.
 func commandFor(it Item) string {
 	// A control character could disguise what a pasted command does.
@@ -171,7 +173,7 @@ func commandFor(it Item) string {
 	name := ShellArg(it.Subject)
 	var args string
 	switch it.Kind {
-	case "deploy", "doctor", "disk", KindBackupOverdue:
+	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed:
 		args = "attention fix " + ShellArg(it.ID)
 	case "app":
 		args = "apps diagnose " + name
@@ -179,8 +181,6 @@ func commandFor(it Item) string {
 		args = "nodes get " + name
 	case "certificate", "cert_renewal", "certificate_revoked", "certificate_ocsp":
 		args = "domains diagnose " + name
-	case KindRestoreDrillFailed:
-		args = "databases drill history " + name
 	case KindDataCopy:
 		args = "databases get " + name
 	case KindDBEOL, KindDBUpgradeFailed:
@@ -198,7 +198,7 @@ func commandFor(it Item) string {
 	default:
 		return ""
 	}
-	return brand.DefaultClientCommand() + " " + args
+	return ClientCommand + " " + args
 }
 
 // deviceLoginResolvedItems lists recent expired and denied CLI logins as

@@ -1,10 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Display } from '@/components/ui/typography'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupReadiness } from '../../queries/backupReadiness'
+import { useBackupCoverage } from '../../queries/backupCoverage'
+import type { BackupCoverage } from '../../types/backupCoverage'
+import {
+  DatabaseBackupNow,
+  ProtectButton,
+  ProveRestoreButton,
+  VolumeBackupNow,
+} from './CoverageRowActions'
+import { nextStep } from './readinessNextStep'
 import { ProtectPlanDialog } from './ProtectPlanDialog'
 import type {
   ReadinessResource,
@@ -43,7 +53,67 @@ function useLossWindow() {
   }
 }
 
-function ReadinessRow({ row }: { row: ReadinessResource }) {
+function RowAction({
+  row,
+  coverage,
+}: {
+  row: ReadinessResource
+  coverage: BackupCoverage
+}) {
+  const { t } = useTranslation('backups')
+  const covered = coverage.resources.find(
+    (c) =>
+      c.kind === row.kind &&
+      c.name === row.name &&
+      (c.app_name ?? '') === (row.app_name ?? ''),
+  )
+  if (!covered) return null
+  const step = nextStep(
+    row.reasons.map((r) => r.code),
+    coverage.targets.length > 0,
+  )
+  switch (step) {
+    case 'schedule':
+      return (
+        <ProtectButton
+          row={covered}
+          targets={coverage.targets}
+          onNeedTarget={() => undefined}
+        />
+      )
+    case 'backup':
+      return row.kind === 'volume' ? (
+        <VolumeBackupNow row={covered} />
+      ) : (
+        <DatabaseBackupNow row={covered} />
+      )
+    case 'drill':
+      return <ProveRestoreButton row={covered} />
+    case 'target':
+      return (
+        <Button
+          size="sm"
+          variant="outline"
+          render={<Link to="/settings/backup-targets" />}
+          nativeButton={false}
+        >
+          {coverage.targets.some((target) => target.id !== covered.target_id)
+            ? t('readiness.useOtherTarget')
+            : t('readiness.addTarget')}
+        </Button>
+      )
+    default:
+      return null
+  }
+}
+
+function ReadinessRow({
+  row,
+  coverage,
+}: {
+  row: ReadinessResource
+  coverage: BackupCoverage | undefined
+}) {
   const { t } = useTranslation('backups')
   const lossWindow = useLossWindow()
   return (
@@ -61,6 +131,11 @@ function ReadinessRow({ row }: { row: ReadinessResource }) {
           window: lossWindow(row.loss_window_seconds),
         })}
       </span>
+      {coverage ? (
+        <span className="ml-auto self-center">
+          <RowAction row={row} coverage={coverage} />
+        </span>
+      ) : null}
       {row.reasons.length > 0 ? (
         <span className="basis-full text-xs text-muted-foreground">
           {row.reasons
@@ -78,6 +153,7 @@ function ReadinessRow({ row }: { row: ReadinessResource }) {
 export function ReadinessSection() {
   const { t } = useTranslation('backups')
   const readiness = useBackupReadiness()
+  const coverage = useBackupCoverage().data
   const lossWindow = useLossWindow()
   const [expanded, setExpanded] = useState(false)
   const [fixing, setFixing] = useState(false)
@@ -145,6 +221,7 @@ export function ReadinessSection() {
             <ReadinessRow
               key={`${row.kind}/${row.app_name ?? ''}/${row.name}`}
               row={row}
+              coverage={coverage}
             />
           ))}
         </ul>

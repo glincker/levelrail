@@ -228,6 +228,11 @@ type expiringStore struct {
 	fakeStore
 	deleted  bool
 	services []store.DesiredService
+	reenroll time.Time
+}
+
+func (e *expiringStore) LatestUnusedReenrollTokenExpiry(context.Context, string) (time.Time, error) {
+	return e.reenroll, nil
 }
 
 func (e *expiringStore) DeleteNode(context.Context, string) error { e.deleted = true; return nil }
@@ -244,20 +249,28 @@ func TestController_ExpiresNeverConnectedPendingNode(t *testing.T) {
 	pending := func(age time.Duration) *store.Node {
 		return &store.Node{ID: "node-1", Status: store.NodeStatusPending, CreatedAt: now.Add(-age)}
 	}
+	renewed := pending(2 * time.Hour)
+	recent := now.Add(-time.Minute)
+	renewed.CertRenewedAt = &recent
 	tests := []struct {
 		name        string
 		node        *store.Node
 		services    []store.DesiredService
+		reenroll    time.Time
 		wantDeleted bool
 		wantReason  string
 	}{
-		{"fresh pending node is kept", pending(10 * time.Minute), nil, false, "NeverConnected"},
-		{"stale pending node is removed", pending(2 * time.Hour), nil, true, "NeverConnectedExpired"},
-		{"stale pending node with placements is kept", pending(2 * time.Hour), []store.DesiredService{{Name: "web"}}, false, "NeverConnected"},
+		{"fresh pending node is kept", pending(10 * time.Minute), nil, time.Time{}, false, "NeverConnected"},
+		{"stale pending node is removed", pending(2 * time.Hour), nil, time.Time{}, true, "NeverConnectedExpired"},
+		{"stale pending node with placements is kept", pending(2 * time.Hour), []store.DesiredService{{Name: "web"}}, time.Time{}, false, "NeverConnected"},
+		{"recent cert renewal is kept", renewed, nil, time.Time{}, false, "NeverConnected"},
+		{"live re-enroll token is kept", pending(2 * time.Hour), nil, now.Add(10 * time.Minute), false, "NeverConnected"},
+		{"recently lapsed re-enroll token is kept", pending(3 * time.Hour), nil, now.Add(-10 * time.Minute), false, "NeverConnected"},
+		{"long lapsed re-enroll token is removed", pending(5 * time.Hour), nil, now.Add(-2 * time.Hour), true, "NeverConnectedExpired"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			es := &expiringStore{fakeStore: fakeStore{node: tt.node}, services: tt.services}
+			es := &expiringStore{fakeStore: fakeStore{node: tt.node}, services: tt.services, reenroll: tt.reenroll}
 			c := New("node-1", es, time.Minute, WithClock(clock), WithPendingExpiry(time.Hour))
 			res, err := c.Reconcile(context.Background())
 			if err != nil {

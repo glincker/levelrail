@@ -104,18 +104,22 @@ export function useBackupDrills(filter: DrillFilter = {}) {
   })
 }
 
+export async function startBackupDrill(
+  backupId: string,
+): Promise<{ id: string }> {
+  const res = await fetch('/api/v1/backups/drills', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ backup_id: backupId }),
+  })
+  if (!res.ok) return failure(res, 'start restore drill')
+  return (await res.json()) as { id: string }
+}
+
 export function useStartBackupDrill() {
   const queryClient = useQueryClient()
   return useMutation<{ id: string }, ApiError, string>({
-    mutationFn: async (backupId) => {
-      const res = await fetch('/api/v1/backups/drills', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ backup_id: backupId }),
-      })
-      if (!res.ok) return failure(res, 'start restore drill')
-      return (await res.json()) as { id: string }
-    },
+    mutationFn: startBackupDrill,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: backupProtectionKeys.all })
     },

@@ -37,7 +37,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
           'Something else on this host already has this port bound, commonly another web server (nginx, Apache, a previous Caddy) or a leftover process.',
         action: (
           <HelpLink
-            path="/troubleshooting"
+            path="/troubleshooting#port-80-or-443-is-already-in-use"
             label="Diagnose the port conflict"
             variant="inline"
           />
@@ -56,7 +56,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
           'Builds and deploys that pull or push images against this registry will fail until this host can reach it over HTTPS.',
         action: (
           <HelpLink
-            path="/troubleshooting"
+            path="/troubleshooting#registry-reachability-failed"
             label="Diagnose registry reachability"
             variant="inline"
           />
@@ -74,7 +74,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
             'A remote agent dials this address to reach the control plane. If it is wrong or unreachable, every node enrolled after the mistake fails to connect with a confusing TLS error.',
           action: (
             <HelpLink
-              path="/troubleshooting"
+              path="/troubleshooting#agent-advertise-host-is-unreachable"
               label="Fix the agent advertise host"
               variant="inline"
             />
@@ -90,7 +90,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
             'Free disk space alone does not catch this: a disk can have plenty of room left and still write slowly enough to make deploys and log writes feel stuck.',
           action: (
             <HelpLink
-              path="/troubleshooting"
+              path="/troubleshooting#disk-write-latency-is-high"
               label="Diagnose slow disk writes"
               variant="inline"
             />
@@ -106,7 +106,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
             "The control plane can't reach the Docker daemon. This is almost always a socket permission problem on this host, not a Docker install issue.",
           action: (
             <HelpLink
-              path="/troubleshooting"
+              path="/troubleshooting#docker-permission-denied-when-the-control-plane-starts"
               label="Fix Docker socket access"
               variant="inline"
             />
@@ -121,7 +121,11 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
           message:
             'Unused Docker images, stopped containers, and build cache can often be cleaned up to reclaim space.',
           action: (
-            <Link to="/settings/general" className={inlineLinkClassName}>
+            <Link
+              to="/settings/cleanup"
+              search={{ tab: 'disk' }}
+              className={inlineLinkClassName}
+            >
               Clean up Docker storage
             </Link>
           ),
@@ -136,7 +140,7 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
             "The data directory isn't writable by the user running this process, usually a permissions or ownership mismatch after a restore or a manual chown.",
           action: (
             <HelpLink
-              path="/troubleshooting"
+              path="/troubleshooting#the-data-directory-isn-t-writable"
               label="Fix data directory permissions"
               variant="inline"
             />
@@ -183,7 +187,10 @@ export function getCheckCta(check: DoctorCheck): CheckCta | null {
           message:
             'A git provider needs to be reconnected. Open its settings page and press Reconnect.',
           action: (
-            <Link to="/settings/github-app" className={inlineLinkClassName}>
+            <Link
+              to="/settings/git-connections"
+              className={inlineLinkClassName}
+            >
               Open git integrations
             </Link>
           ),

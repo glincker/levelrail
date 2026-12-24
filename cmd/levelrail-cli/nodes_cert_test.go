@@ -69,7 +69,7 @@ func TestNodeCertAndAgentColumns(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var b bytes.Buffer
-			printNodesTable(&b, []nodeResource{{ID: "nd_1", Name: "a", Cert: tt.cert, Agent: tt.agent}})
+			printNodesTable(&b, "lr", []nodeResource{{ID: "nd_1", Name: "a", Cert: tt.cert, Agent: tt.agent}})
 			out := b.String()
 			if !strings.Contains(out, "CERT") || !strings.Contains(out, "AGENT") {
 				t.Fatalf("table header missing CERT/AGENT: %q", out)

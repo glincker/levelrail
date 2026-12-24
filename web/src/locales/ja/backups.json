@@ -801,7 +801,9 @@
         "failed": "失敗",
         "pending_approval": "承認待ち"
       }
-    }
+    },
+    "addTarget": "バックアップ先を追加",
+    "useOtherTarget": "保存先またはコピーを変更"
   },
   "drillSchedule": {
     "label": "Restore drill",

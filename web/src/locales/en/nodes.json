@@ -2,10 +2,10 @@
   "neverConnected": {
     "badge": "Never connected",
     "title": "This node enrolled but its agent never connected",
-    "description": "The join token is already used, so the agent cannot retry on its own. Check the agent logs on the host (for example, the identity directory may not be writable), then clean up this node and enrol it again with a new join token. A node that never connects is also removed automatically after a while.",
+    "description": "The join token is already used, so the agent cannot retry on its own. Check the agent logs on the host (for example, the identity directory may not be writable), then get a new join command for this node, or clean it up. A node that never connects is also removed automatically after a while.",
     "token": "Join token",
     "tokenState": "Used",
-    "tokenFix": "The agent cannot retry with it. Clean up, then enrol again with a new token.",
+    "tokenFix": "The agent cannot retry with it. Get a new join command for this node.",
     "agent": "Agent connection",
     "agentState": "Never connected",
     "agentFix": "A node that never connects is also removed automatically after a while.",
@@ -15,7 +15,10 @@
     "logs": "Agent logs, run on the node",
     "cleanUp": "Clean up node",
     "cleaningUp": "Cleaning up",
-    "cleanedUp": "Removed {{name}}, its name is free again"
+    "cleanedUp": "Removed {{name}}, its name is free again",
+    "newCommand": "New join command",
+    "waiting": "Waiting for the agent. Run the new command on the node; this page updates when it connects.",
+    "connected": "{{name}} is connected"
   },
   "join": {
     "trigger": "Add node",

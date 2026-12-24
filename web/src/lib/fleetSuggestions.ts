@@ -14,6 +14,8 @@ export type ActionSpec =
   | { kind: 'route'; to: '/settings/cli-access' | '/approvals' }
   | { kind: 'path'; to: string; search?: Record<string, string> }
   | { kind: 'copy-retry'; database: string }
+  | { kind: 'backup-now'; database: string }
+  | { kind: 'drill-now'; database: string }
   | { kind: 'system' }
   | { kind: 'cleanup' }
   | { kind: 'ask-ai'; message: string }
@@ -106,7 +108,27 @@ function actionsFor(
             true,
           ),
         ]
-      case 'path':
+      case 'path': {
+        // Feed ids are "kind:subject", and the subject here is the database.
+        const database = item.id.slice(item.id.indexOf(':') + 1)
+        if (item.kind === 'backup_overdue') {
+          return [
+            act('Back up now', { kind: 'backup-now', database }, true),
+            act(t('needsAttention.openDatabase'), {
+              kind: 'path',
+              to: target.to,
+            }),
+          ]
+        }
+        if (item.kind === 'restore_drill_failed') {
+          return [
+            act('Run drill', { kind: 'drill-now', database }, true),
+            act(t('needsAttention.openDatabase'), {
+              kind: 'path',
+              to: target.to,
+            }),
+          ]
+        }
         if (item.copy?.database) {
           return [
             act(
@@ -127,6 +149,7 @@ function actionsFor(
             true,
           ),
         ]
+      }
       case 'system':
         return item.id === 'disk'
           ? [act('Clean up Docker', { kind: 'cleanup' }, true)]

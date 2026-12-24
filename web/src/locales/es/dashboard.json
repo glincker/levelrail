@@ -513,6 +513,18 @@
     "nameDismiss": "Ahora no"
   },
   "problems": {
+    "run": {
+      "backupStarted": "El respaldo de {{name}} está en curso",
+      "backupDone": "El respaldo de {{name}} se completó",
+      "backupFailed": "El respaldo de {{name}} falló: {{error}}",
+      "drillStarted": "La prueba de restauración de {{name}} está en curso",
+      "drillDone": "La prueba de restauración de {{name}} se superó",
+      "drillFailed": "La prueba de restauración de {{name}} falló: {{error}}",
+      "noTarget": "{{name}} no tiene destino de respaldo. Abre la base de datos y define uno.",
+      "noBackup": "{{name}} todavía no tiene un respaldo correcto para probar.",
+      "slow": "Sigue en curso. Abre {{name}} para seguirlo.",
+      "notRecorded": "El servidor no registró nada de esta ejecución. Revisa los registros del servidor."
+    },
     "critical": "Crítico",
     "warning": "Advertencia",
     "actionFor": "{{action}}: {{title}}",
@@ -560,6 +572,8 @@
       "generic": "Los detalles muestran lo que informó el servidor."
     },
     "action": {
+      "backupNow": "Respaldar ahora",
+      "drill": "Ejecutar prueba",
       "recreate": "Reiniciar con un contenedor nuevo",
       "restart": "Reiniciar",
       "rollback": "Revertir",

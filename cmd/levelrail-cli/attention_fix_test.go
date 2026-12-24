@@ -28,3 +28,28 @@ func TestAttentionFix_DoctorNeedsYes(t *testing.T) {
 		t.Fatal("an unknown id must be refused")
 	}
 }
+
+func TestAttentionFix_Drill(t *testing.T) {
+	feed := `{"items":[{"id":"restore_drill_failed:db1","kind":"restore_drill_failed","subject":"db1","severity":"warning"}]}`
+	for name, tc := range map[string]struct {
+		backups string
+		started bool
+	}{
+		"runs the newest good backup": {`[{"id":"b2","status":"failed"},{"id":"b1","status":"succeeded"}]`, true},
+		"refuses without one":         {`[{"id":"b2","status":"failed"}]`, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var seen []string
+			url := actionServer(t, map[string]string{
+				"GET /api/v1/attention/feed":        feed,
+				"GET /api/v1/databases/db1/backups": tc.backups,
+				"POST /api/v1/backups/drills":       `{"id":"dr1"}`,
+			}, &seen)
+			code, out, errOut := runCLI("attention", "fix", "restore_drill_failed:db1", "--api-url", url, "--token", "t")
+			started := strings.Contains(strings.Join(seen, ","), "POST /api/v1/backups/drills")
+			if started != tc.started || (code == exitOK) != tc.started {
+				t.Fatalf("code %d out %q err %q seen %v", code, out, errOut, seen)
+			}
+		})
+	}
+}

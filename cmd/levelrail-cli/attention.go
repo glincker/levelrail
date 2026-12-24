@@ -9,7 +9,10 @@ import (
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/attention"
+	"github.com/glincker/levelrail/internal/brand"
 )
+
+func init() { attention.ClientCommand = brand.DefaultClientCommand() }
 
 const attentionSeverityWidth = len("SEVERITY")
 

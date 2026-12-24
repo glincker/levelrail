@@ -20,6 +20,7 @@ type CoverageRowResource struct {
 	TargetID        string `json:"target_id,omitempty"`
 	NextRun         string `json:"next_run,omitempty"`
 	LastBackupAt    string `json:"last_backup_at,omitempty"`
+	LastBackupID    string `json:"last_backup_id,omitempty"`
 	LastVerifiedAt  string `json:"last_verified_at,omitempty"`
 	TotalBytes      int64  `json:"total_bytes"`
 	BackupCount     int    `json:"backup_count"`

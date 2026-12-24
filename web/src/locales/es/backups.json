@@ -810,7 +810,9 @@
         "failed": "Fallido",
         "pending_approval": "Esperando aprobación"
       }
-    }
+    },
+    "addTarget": "Añadir destino de copia",
+    "useOtherTarget": "Cambiar destino o copias"
   },
   "drillSchedule": {
     "label": "Restore drill",

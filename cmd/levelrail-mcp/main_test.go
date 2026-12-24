@@ -5,6 +5,7 @@ import (
 	"flag"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/attention"
 	"github.com/glincker/levelrail/internal/mcptools"
 )
 
@@ -111,5 +112,12 @@ func TestResolveOptions(t *testing.T) {
 	}
 	if _, err = resolveOptions("", "", "bogus", env(nil)); err == nil {
 		t.Fatal("bogus profile must error")
+	}
+}
+
+// Nothing here loads the brand, so without the mcptools name get_attention commands would start with "cli".
+func TestAttentionCommandsNameTheClient(t *testing.T) {
+	if attention.ClientCommand != "levelrail-cli" {
+		t.Fatalf("attention commands start with %q", attention.ClientCommand)
 	}
 }

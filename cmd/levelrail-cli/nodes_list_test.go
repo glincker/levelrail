@@ -119,13 +119,17 @@ func TestPrintNodesTable_NeverConnectedHint(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var buf bytes.Buffer
-			printNodesTable(&buf, []nodeResource{tt.node})
+			printNodesTable(&buf, "lr", []nodeResource{tt.node})
 			out := buf.String()
 			if !strings.Contains(out, tt.wantCol) {
 				t.Errorf("table missing %q:\n%s", tt.wantCol, out)
 			}
-			if got := strings.Contains(out, "nodes delete "+tt.node.ID); got != tt.wantHint {
-				t.Errorf("hint present = %v, want %v:\n%s", got, tt.wantHint, out)
+			var one bytes.Buffer
+			printNodeHuman(&one, "lr", tt.node)
+			for _, got := range []string{out, one.String()} {
+				if has := strings.Contains(got, "lr nodes reenroll-token "+tt.node.ID); has != tt.wantHint {
+					t.Errorf("hint present = %v, want %v:\n%s", has, tt.wantHint, got)
+				}
 			}
 		})
 	}

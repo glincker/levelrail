@@ -167,6 +167,8 @@ func localPortCheck(ctx context.Context, port int) doctorCheckResource {
 
 // doctorExtras are context lines printed after the checks; each is omitted when it cannot be known.
 type doctorExtras struct {
+	// Prog names this binary in printed next-step commands.
+	Prog           string           `json:"-"`
 	CLIUpdate      *doctorCLIUpdate `json:"cli_update,omitempty"`
 	WarmBaseImages *doctorWarmBase  `json:"warm_base_images,omitempty"`
 }

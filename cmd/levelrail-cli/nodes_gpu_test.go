@@ -31,7 +31,7 @@ func TestNodeGPUColumn(t *testing.T) {
 
 func TestPrintNodesTable_GPUColumn(t *testing.T) {
 	var out bytes.Buffer
-	printNodesTable(&out, []nodeResource{{ID: "n1", Name: "gpu-box", Status: "online", GPU: &apiclient.NodeGPUResource{Present: true, RuntimeInstalled: true, GPUCount: 2, ReservedGPUs: 1, FreeGPUs: 1}}})
+	printNodesTable(&out, "lr", []nodeResource{{ID: "n1", Name: "gpu-box", Status: "online", GPU: &apiclient.NodeGPUResource{Present: true, RuntimeInstalled: true, GPUCount: 2, ReservedGPUs: 1, FreeGPUs: 1}}})
 	if !strings.Contains(out.String(), "GPU") || !strings.Contains(out.String(), "1/2 free") {
 		t.Errorf("table = %q", out.String())
 	}

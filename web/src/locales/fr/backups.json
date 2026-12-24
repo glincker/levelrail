@@ -819,7 +819,9 @@
         "failed": "Échec",
         "pending_approval": "En attente d'approbation"
       }
-    }
+    },
+    "addTarget": "Ajouter une destination de sauvegarde",
+    "useOtherTarget": "Changer de destination ou de copies"
   },
   "drillSchedule": {
     "label": "Restore drill",

@@ -48,6 +48,8 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 					return attentionRetry(ctx, c, prog, stderr, it, f)
 				case attention.KindBackupOverdue:
 					return attentionBackup(ctx, c, prog, stderr, it, f)
+				case attention.KindRestoreDrillFailed:
+					return attentionDrill(ctx, c, prog, stderr, it, f)
 				case "doctor":
 					return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
 				case "disk":
@@ -96,6 +98,30 @@ func attentionBackup(ctx context.Context, c *Client, prog string, stderr io.Writ
 	}
 	return actionOutput(actionResult{ID: it.ID, Status: actionStarted, Detail: "backup " + b.ID + " started",
 		Next: prog + " backups list " + attention.ShellArg(it.Subject)})
+}
+
+// attentionDrill restores the newest successful backup into a scratch target.
+func attentionDrill(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {
+	backups, err := c.ListBackups(ctx, it.Subject, apiclient.ListBackupsOptions{})
+	if err != nil {
+		return nil, nil, fmt.Errorf("list backups of %q: %w", it.Subject, err)
+	}
+	for _, b := range backups {
+		if b.Status != "succeeded" {
+			continue
+		}
+		_, _ = fmt.Fprintf(stderr, "run a restore drill of database %s with backup %s\n", it.Subject, b.ID)
+		if f.dryRun {
+			return actionOutput(actionResult{ID: it.ID, Status: actionDryRun, Detail: "nothing changed"})
+		}
+		id, err := c.StartBackupDrill(ctx, b.ID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("start restore drill of %q: %w", it.Subject, err)
+		}
+		return actionOutput(actionResult{ID: it.ID, Status: actionStarted, Detail: "drill " + id + " started",
+			Next: prog + " databases drill history " + attention.ShellArg(it.Subject)})
+	}
+	return nil, nil, newValidationError("%s has no successful backup to drill", it.Subject)
 }
 
 // attentionDoctorFix applies the one safe automatic fix for a check, after showing its plan.

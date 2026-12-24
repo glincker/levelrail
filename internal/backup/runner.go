@@ -92,11 +92,11 @@ func (r *Runner) now() time.Time {
 // RunBackup dumps databaseName (running in containerName under engine)
 func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine, containerName, targetID string) error {
 	startedAt := r.now()
-	sealer, err := r.dumpSealer(ctx, targetID)
-	if err != nil {
-		return err
+	sealer, sealErr := r.dumpSealer(ctx, targetID)
+	objectKey := ""
+	if sealErr == nil {
+		objectKey = fmt.Sprintf("%s/%s-%s-%s.dump%s", databaseName, databaseName, startedAt.UTC().Format("20060102T150405Z"), historyID, CodecSuffix(sealer.Codec()))
 	}
-	objectKey := fmt.Sprintf("%s/%s-%s.dump%s", databaseName, databaseName, startedAt.UTC().Format("20060102T150405Z"), CodecSuffix(sealer.Codec()))
 
 	if err := r.Store.StartBackupHistory(ctx, store.BackupHistory{
 		ID:           historyID,
@@ -110,7 +110,11 @@ func (r *Runner) RunBackup(ctx context.Context, historyID, databaseName, engine,
 
 	var size int64
 	var checksum, summary string
-	runErr := checkDiskSpace(resolveWorkDir(r.WorkDir))
+	// The row exists first, so a refusal shows as a failed backup rather than one that never appears.
+	runErr := sealErr
+	if runErr == nil {
+		runErr = checkDiskSpace(resolveWorkDir(r.WorkDir))
+	}
 	if runErr == nil {
 		size, checksum, summary, runErr = r.runDumpAndUpload(ctx, databaseName, engine, containerName, targetID, objectKey, sealer)
 	}
@@ -210,10 +214,11 @@ func (r *Runner) RunVolumeBackup(ctx context.Context, historyID, serviceName, vo
 	if sqlitePath != "" {
 		ext = "db"
 	}
-	objectKey := fmt.Sprintf("volumes/%s/%s/%s.%s", serviceName, volumeName, startedAt.UTC().Format("20060102T150405Z"), ext)
+	codec := ""
 	if r.Volume != nil && r.Volume.Sealer != nil {
-		objectKey = sealedObjectKey(serviceName, volumeName, startedAt, historyID, ext, r.Volume.Sealer.Codec())
+		codec = r.Volume.Sealer.Codec()
 	}
+	objectKey := volumeObjectKey(serviceName, volumeName, startedAt, historyID, ext, codec)
 
 	if err := r.Store.StartBackupHistory(ctx, store.BackupHistory{
 		ID:           historyID,
@@ -406,7 +411,10 @@ func finishHistoryWithRetry(ctx context.Context, finish func() error) error {
 // never silently gets a plaintext dump.
 func (r *Runner) dumpSealer(ctx context.Context, targetID string) (*Sealer, error) {
 	target, err := r.Store.GetBackupTarget(ctx, targetID)
-	if err != nil || !target.EncryptDumps {
+	if err != nil {
+		return nil, fmt.Errorf("read backup target %q to decide on encryption: %w", targetID, err)
+	}
+	if !target.EncryptDumps {
 		return nil, nil
 	}
 	if r.Volume == nil || r.Volume.Sealer == nil || len(r.Volume.Sealer.Recipients) == 0 {

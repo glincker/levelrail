@@ -96,7 +96,7 @@ func runDoctorMacOS(prog string, args []string, stdout, stderr io.Writer, lookup
 			return vmExitFail
 		}
 	} else {
-		printSystemDoctorHuman(stdout, rep)
+		printSystemDoctorHuman(stdout, prog, rep)
 	}
 	if !rep.OK {
 		return exitUsage

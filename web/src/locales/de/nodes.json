@@ -2,20 +2,23 @@
   "neverConnected": {
     "badge": "Nie verbunden",
     "title": "Dieser Node wurde registriert, aber sein Agent hat sich nie verbunden",
-    "description": "Das Join-Token ist bereits verbraucht, daher kann der Agent nicht selbst erneut versuchen. Prüfen Sie die Agent-Logs auf dem Host (zum Beispiel ist das Identitätsverzeichnis möglicherweise nicht beschreibbar), räumen Sie diesen Node dann auf und registrieren Sie ihn mit einem neuen Join-Token erneut. Ein Node, der sich nie verbindet, wird nach einer Weile auch automatisch entfernt.",
+    "description": "Das Beitritts-Token ist bereits verbraucht, der Agent kann es also nicht selbst erneut versuchen. Prüfe die Agent-Logs auf dem Host (zum Beispiel könnte das Identitätsverzeichnis nicht beschreibbar sein) und hole dann einen neuen Beitrittsbefehl für diesen Knoten oder entferne ihn. Ein Knoten, der sich nie verbindet, wird nach einiger Zeit auch automatisch entfernt.",
     "cleanUp": "Node aufräumen",
     "cleaningUp": "Wird aufgeräumt",
     "cleanedUp": "{{name}} entfernt, sein Name ist wieder frei",
     "token": "Join-Token",
     "tokenState": "Verwendet",
-    "tokenFix": "Der Agent kann damit nicht erneut versuchen. Räumen Sie auf und registrieren Sie den Node mit einem neuen Token erneut.",
+    "tokenFix": "Der Agent kann es damit nicht erneut versuchen. Hole einen neuen Beitrittsbefehl für diesen Knoten.",
     "agent": "Agent-Verbindung",
     "agentState": "Nie verbunden",
     "agentFix": "Ein Node, der nie eine Verbindung herstellt, wird nach einiger Zeit automatisch entfernt.",
     "host": "Identitätsverzeichnis auf dem Host",
     "hostState": "Nicht geprüft",
     "hostFix": "Der Server kann den Host nicht sehen. Lesen Sie die Agent-Logs, zum Beispiel bei einem nicht beschreibbaren Verzeichnis.",
-    "logs": "Agent-Logs, auf dem Node ausführen"
+    "logs": "Agent-Logs, auf dem Node ausführen",
+    "newCommand": "Neuer Beitrittsbefehl",
+    "waiting": "Warten auf den Agent. Führe den neuen Befehl auf dem Knoten aus; die Seite aktualisiert sich, sobald er sich verbindet.",
+    "connected": "{{name}} ist verbunden"
   },
   "join": {
     "trigger": "Node hinzufügen",

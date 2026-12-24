@@ -801,7 +801,9 @@
         "failed": "失败",
         "pending_approval": "等待审批"
       }
-    }
+    },
+    "addTarget": "添加备份目标",
+    "useOtherTarget": "更改目标或副本"
   },
   "drillSchedule": {
     "label": "Restore drill",

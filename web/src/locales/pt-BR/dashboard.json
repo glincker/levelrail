@@ -543,6 +543,18 @@
     "nameDismiss": "Agora não"
   },
   "problems": {
+    "run": {
+      "backupStarted": "O backup de {{name}} está em andamento",
+      "backupDone": "O backup de {{name}} foi concluído",
+      "backupFailed": "O backup de {{name}} falhou: {{error}}",
+      "drillStarted": "O teste de restauração de {{name}} está em andamento",
+      "drillDone": "O teste de restauração de {{name}} passou",
+      "drillFailed": "O teste de restauração de {{name}} falhou: {{error}}",
+      "noTarget": "{{name}} não tem destino de backup. Abra o banco de dados e defina um.",
+      "noBackup": "{{name}} ainda não tem um backup bem-sucedido para testar.",
+      "slow": "Ainda em andamento. Abra {{name}} para acompanhar.",
+      "notRecorded": "O servidor não registrou nada desta execução. Verifique os logs do servidor."
+    },
     "critical": "Crítico",
     "warning": "Aviso",
     "actionFor": "{{action}}: {{title}}",
@@ -590,6 +602,8 @@
       "generic": "Os detalhes mostram o que o servidor relatou."
     },
     "action": {
+      "backupNow": "Fazer backup",
+      "drill": "Executar teste",
       "recreate": "Reiniciar com um contêiner novo",
       "restart": "Reiniciar",
       "rollback": "Reverter",

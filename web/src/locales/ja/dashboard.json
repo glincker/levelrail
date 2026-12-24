@@ -482,6 +482,18 @@
     "nameDismiss": "後で"
   },
   "problems": {
+    "run": {
+      "backupStarted": "{{name}} をバックアップ中です",
+      "backupDone": "{{name}} のバックアップが成功しました",
+      "backupFailed": "{{name}} のバックアップに失敗しました: {{error}}",
+      "drillStarted": "{{name}} の復元テストを実行中です",
+      "drillDone": "{{name}} の復元テストに合格しました",
+      "drillFailed": "{{name}} の復元テストに失敗しました: {{error}}",
+      "noTarget": "{{name}} にはバックアップ先がありません。データベースを開いて設定してください。",
+      "noBackup": "{{name}} にはテストできる成功したバックアップがまだありません。",
+      "slow": "まだ実行中です。{{name}} を開いて確認してください。",
+      "notRecorded": "サーバーにこの実行の記録がありません。サーバーログを確認してください。"
+    },
     "critical": "重大",
     "warning": "警告",
     "actionFor": "{{action}}: {{title}}",
@@ -529,6 +541,8 @@
       "generic": "サーバーの報告内容は詳細で確認できます。"
     },
     "action": {
+      "backupNow": "今すぐバックアップ",
+      "drill": "テストを実行",
       "recreate": "新しいコンテナで再起動",
       "restart": "再起動",
       "rollback": "ロールバック",

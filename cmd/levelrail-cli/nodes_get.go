@@ -30,7 +30,7 @@ func runNodesGet(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get node %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, node, func() { printNodeHuman(stdout, node) }); err != nil {
+	if err := renderResult(stdout, of.Format, of.Query, node, func() { printNodeHuman(stdout, prog, node) }); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}

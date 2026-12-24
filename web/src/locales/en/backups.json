@@ -810,7 +810,9 @@
         "failed": "Failed",
         "pending_approval": "Waiting for approval"
       }
-    }
+    },
+    "addTarget": "Add backup target",
+    "useOtherTarget": "Change target or copies"
   },
   "posture": {
     "title": "Recovery posture",

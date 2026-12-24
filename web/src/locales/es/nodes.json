@@ -2,20 +2,23 @@
   "neverConnected": {
     "badge": "Nunca conectado",
     "title": "Este nodo se registró, pero su agente nunca se conectó",
-    "description": "El token de unión ya se usó, así que el agente no puede reintentar por sí solo. Revisa los logs del agente en el host (por ejemplo, el directorio de identidad podría no ser escribible), luego limpia este nodo y regístralo de nuevo con un token de unión nuevo. Un nodo que nunca se conecta también se elimina automáticamente pasado un tiempo.",
+    "description": "El token de unión ya se usó, así que el agente no puede reintentarlo solo. Revisa los registros del agente en el host (por ejemplo, puede que no se pueda escribir en el directorio de identidad) y luego obtén un nuevo comando de unión para este nodo, o elimínalo. Un nodo que nunca se conecta también se elimina automáticamente pasado un tiempo.",
     "cleanUp": "Limpiar nodo",
     "cleaningUp": "Limpiando",
     "cleanedUp": "Se eliminó {{name}}, su nombre vuelve a estar libre",
     "token": "Token de unión",
     "tokenState": "Usado",
-    "tokenFix": "El agente no puede reintentarlo con él. Límpialo y vuelve a registrarlo con un token nuevo.",
+    "tokenFix": "El agente no puede reintentar con él. Obtén un nuevo comando de unión para este nodo.",
     "agent": "Conexión del agente",
     "agentState": "Nunca conectado",
     "agentFix": "Un nodo que nunca se conecta también se elimina automáticamente después de un tiempo.",
     "host": "Directorio de identidad en el host",
     "hostState": "Sin comprobar",
     "hostFix": "El servidor no puede ver el host. Revisa los registros del agente, por ejemplo por un directorio sin permiso de escritura.",
-    "logs": "Registros del agente, ejecutar en el nodo"
+    "logs": "Registros del agente, ejecutar en el nodo",
+    "newCommand": "Nuevo comando de unión",
+    "waiting": "Esperando al agente. Ejecuta el nuevo comando en el nodo; la página se actualiza cuando se conecte.",
+    "connected": "{{name}} está conectado"
   },
   "join": {
     "trigger": "Añadir nodo",

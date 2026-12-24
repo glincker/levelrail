@@ -810,7 +810,9 @@
         "failed": "Fehlgeschlagen",
         "pending_approval": "Wartet auf Genehmigung"
       }
-    }
+    },
+    "addTarget": "Backup-Ziel hinzufügen",
+    "useOtherTarget": "Ziel oder Kopien ändern"
   },
   "drillSchedule": {
     "label": "Restore drill",

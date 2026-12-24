@@ -2,20 +2,23 @@
   "neverConnected": {
     "badge": "Jamais connecté",
     "title": "Ce node s'est enrôlé mais son agent ne s'est jamais connecté",
-    "description": "Le token d'adhésion est déjà utilisé, l'agent ne peut donc pas réessayer seul. Consultez les logs de l'agent sur l'hôte (par exemple, le répertoire d'identité n'est peut-être pas accessible en écriture), puis nettoyez ce node et enrôlez-le à nouveau avec un nouveau token d'adhésion. Un node qui ne se connecte jamais est aussi supprimé automatiquement au bout d'un moment.",
+    "description": "Le jeton d'adhésion est déjà utilisé, l'agent ne peut donc pas réessayer seul. Consultez les journaux de l'agent sur l'hôte (par exemple, le répertoire d'identité n'est peut-être pas accessible en écriture), puis obtenez une nouvelle commande d'adhésion pour ce nœud, ou supprimez-le. Un nœud qui ne se connecte jamais est aussi supprimé automatiquement après un moment.",
     "cleanUp": "Nettoyer le node",
     "cleaningUp": "Nettoyage en cours",
     "cleanedUp": "{{name}} supprimé, son nom est de nouveau libre",
     "token": "Jeton d'enrôlement",
     "tokenState": "Utilisé",
-    "tokenFix": "L'agent ne peut pas réessayer avec lui. Nettoyez, puis enrôlez à nouveau avec un nouveau jeton.",
+    "tokenFix": "L'agent ne peut pas réessayer avec ce jeton. Obtenez une nouvelle commande d'adhésion pour ce nœud.",
     "agent": "Connexion de l'agent",
     "agentState": "Jamais connecté",
     "agentFix": "Un node qui ne se connecte jamais est aussi supprimé automatiquement après un moment.",
     "host": "Répertoire d'identité sur l'hôte",
     "hostState": "Non vérifié",
     "hostFix": "Le serveur ne voit pas l'hôte. Lisez les journaux de l'agent, par exemple pour un répertoire non inscriptible.",
-    "logs": "Journaux de l'agent, à exécuter sur le node"
+    "logs": "Journaux de l'agent, à exécuter sur le node",
+    "newCommand": "Nouvelle commande d'adhésion",
+    "waiting": "En attente de l'agent. Lancez la nouvelle commande sur le nœud ; la page se met à jour dès qu'il se connecte.",
+    "connected": "{{name}} est connecté"
   },
   "join": {
     "trigger": "Ajouter un node",

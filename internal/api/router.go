@@ -171,6 +171,9 @@ import (
 
 // Router wires every internal/api handler onto one http.Handler.
 type Router struct {
+	// databaseBackups holds the names with a manual database backup in flight.
+	databaseBackups sync.Map
+
 	// hubScope keeps one router's Cloudflare read cache entries apart from another's in the shared layer.
 	hubScopeOnce sync.Once
 	hubScope     string
