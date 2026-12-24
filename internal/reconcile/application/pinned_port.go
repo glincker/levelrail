@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -107,6 +108,11 @@ func (c *Controller) stopFirstFloor(ctx context.Context) int {
 	if err != nil || !found {
 		return 0
 	}
+	return RolloutFloor(p)
+}
+
+// RolloutFloor is the floor a stored policy sets; above 0 a stop-first deploy is refused.
+func RolloutFloor(p store.RolloutPolicy) int {
 	pol := rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable}
 	res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, 1)
 	floor := 0
@@ -119,26 +125,54 @@ func (c *Controller) stopFirstFloor(ctx context.Context) int {
 	return floor
 }
 
+// HandoffBackoff remembers failed stop-first handoffs. Controllers are rebuilt
+// every pass, so one instance is shared, see WithHandoffBackoff.
+type HandoffBackoff struct {
+	mu    sync.Mutex
+	until map[string]time.Time // target name to the time its next handoff may run
+}
+
+// NewHandoffBackoff builds an empty tracker.
+func NewHandoffBackoff() *HandoffBackoff {
+	return &HandoffBackoff{until: map[string]time.Time{}}
+}
+
+// WithHandoffBackoff shares one failed-handoff tracker across every controller
+// a caller builds; nil keeps the controller's own.
+func WithHandoffBackoff(b *HandoffBackoff) Option {
+	return func(ctrl *Controller) {
+		if b != nil {
+			ctrl.handoffBackoff = b
+		}
+	}
+}
+
+func (b *HandoffBackoff) set(target string, until time.Time) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.until[target] = until
+}
+
 func (c *Controller) handoffBlockedUntil(target string) (time.Time, bool) {
-	c.handoffMu.Lock()
-	defer c.handoffMu.Unlock()
-	until, ok := c.handoffFailed[target]
-	return until, ok && time.Now().Before(until)
+	b := c.handoffBackoff
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	until, ok := b.until[target]
+	if ok && !time.Now().Before(until) {
+		delete(b.until, target)
+		return until, false
+	}
+	return until, ok
 }
 
 func (c *Controller) noteHandoffFailed(target string) {
-	c.handoffMu.Lock()
-	defer c.handoffMu.Unlock()
-	if c.handoffFailed == nil {
-		c.handoffFailed = map[string]time.Time{}
-	}
-	c.handoffFailed[target] = time.Now().Add(c.effectivePinnedPortRetry())
+	c.handoffBackoff.set(target, time.Now().Add(c.effectivePinnedPortRetry()))
 }
 
 func (c *Controller) clearHandoffFailed(target string) {
-	c.handoffMu.Lock()
-	defer c.handoffMu.Unlock()
-	delete(c.handoffFailed, target)
+	c.handoffBackoff.mu.Lock()
+	defer c.handoffBackoff.mu.Unlock()
+	delete(c.handoffBackoff.until, target)
 }
 
 // releasePinnedPort stops the running containers of this service that hold
@@ -190,6 +224,9 @@ func (c *Controller) releasePinnedPort(ctx context.Context, target string, desir
 		if err := c.checkBindSources(desired); err != nil {
 			return nil, err
 		}
+	}
+	if desired.Replicas <= 1 {
+		defer c.holdRequests(ctx)()
 	}
 	var released []docker.ContainerState
 	for _, cs := range toStop {
@@ -253,16 +290,40 @@ func writableData(desired *store.DesiredService) bool {
 // choice wins, then deploy.stop_first_default (on when unset). Stateless
 // services keep the overlap.
 func (c *Controller) holdsExclusiveData(ctx context.Context, desired *store.DesiredService) bool {
+	if desired.Replicas <= 1 && writableData(desired) && desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil && *desired.Runtime.VolumeOverlap {
+		c.warnStatefulOverlap(desired)
+	}
+	return exclusiveData(desired, func() bool { return c.stopFirstDefault == nil || c.stopFirstDefault(ctx) })
+}
+
+func exclusiveData(desired *store.DesiredService, stopFirstDefault func() bool) bool {
 	if desired.Replicas > 1 || !writableData(desired) {
 		return false
 	}
 	if desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil {
-		if *desired.Runtime.VolumeOverlap {
-			c.warnStatefulOverlap(desired)
-		}
 		return !*desired.Runtime.VolumeOverlap
 	}
-	return c.stopFirstDefault == nil || c.stopFirstDefault(ctx)
+	return stopFirstDefault()
+}
+
+// Causes a deploy stops the serving release before the next one starts.
+const (
+	StopFirstRecreate = "recreate"
+	StopFirstPort     = "port"
+	StopFirstVolume   = "volume"
+)
+
+// StopFirstCause says why deploying desired pauses it, "" when releases overlap.
+func StopFirstCause(desired *store.DesiredService, stopFirstDefault bool) string {
+	switch {
+	case desired.Strategy == strategyRecreate:
+		return StopFirstRecreate
+	case len(pinnedHostPorts(desired)) > 0:
+		return StopFirstPort
+	case exclusiveData(desired, func() bool { return stopFirstDefault }):
+		return StopFirstVolume
+	}
+	return ""
 }
 
 // WithStopFirstDefault wires deploy.stop_first_default; unset keeps the safe stop-first default.

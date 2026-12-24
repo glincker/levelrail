@@ -50,5 +50,21 @@
     "setBackup": "Configurer la sauvegarde",
     "dismiss": "Masquer les prochaines étapes",
     "alertName": "Redémarrages de {{name}}"
+  },
+  "envRows": {
+    "help": "Définissez ce dont l'application a besoin avant son premier démarrage. Les valeurs secrètes sont stockées chiffrées.",
+    "add": "Ajouter une variable",
+    "paste": "Coller un .env",
+    "pasteLabel": "Collez les lignes .env",
+    "pasteAdd": "Ajouter les lignes",
+    "cancel": "Annuler",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Nom de la variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Enregistrer {{name}} comme secret",
+    "remove": "Supprimer {{name}}",
+    "invalidName": "Utilisez des lettres, chiffres, tirets bas, points ou traits d'union, sans commencer par un chiffre.",
+    "duplicate": "Ce nom est déjà utilisé.",
+    "secretsOff": "Ce serveur ne peut pas stocker de secrets car aucune clé maîtresse n'est définie. Définissez-en une ou désactivez Secret."
   }
 }

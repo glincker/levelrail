@@ -2,13 +2,7 @@ import { Suspense, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -60,12 +54,15 @@ export function AddRepoDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('buildServer.add')}</DialogTitle>
-          <DialogDescription>{t('buildServer.addHint')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      title={t('buildServer.add')}
+      subtitle={t('buildServer.addHint')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {add.data ? (
           <GitSourceJustConnected
             resource={add.data.resource}
@@ -102,8 +99,8 @@ export function AddRepoDialog({ onClose }: { onClose: () => void }) {
             ) : null}
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -50,6 +50,8 @@ type selfUpgradeConfig struct {
 	// discover finds the newest tag without the releases API; nil disables the fallback.
 	discover  func(ctx context.Context) (*githubRelease, error)
 	canLaunch func() (bool, string)
+	// container is set when this server runs as a container and upgrades by replacing it.
+	container ContainerUpgrader
 	mu        sync.Mutex
 	cached    []upgrade.HistoryRelease
 	cachedAt  time.Time
@@ -78,15 +80,73 @@ func WithSelfUpgrade(s SelfUpgradeStore, launch SelfUpgradeLauncher) Option {
 	}
 }
 
+// ContainerUpgrader replaces the container this server runs in. Launch takes
+// the same flags as the host command; the release tag alone picks the image.
+type ContainerUpgrader interface {
+	Supported() (ok bool, reason string)
+	// PinnedImage is the image reference when it names one release, or "".
+	PinnedImage() string
+	Disk() selfupgrade.DiskReport
+	// Install says how this container was started and what stops an upgrade.
+	Install() InstallInfo
+	Launch(ctx context.Context, args []string) error
+}
+
+const (
+	containerUpgradeCLI = "levelrail-cli upgrade --apply"
+	// containerNoRestore explains why old releases are not one click in a container.
+	containerNoRestore = "this server runs as a container, which keeps no earlier release to switch back to; a failed upgrade still rolls back by itself"
+)
+
+const (
+	reasonNotRoot      = "the control plane does not run as root on this host"
+	reasonNoSystemd    = "systemd is not the init system on this host"
+	reasonNoSystemdRun = "systemd-run is not installed"
+)
+
+var errContainerNoRestore = errors.New(containerNoRestore)
+
+// WithContainerSelfUpgrade makes the self-upgrade routes replace the server's
+// own container. Pass it after WithSelfUpgrade.
+func WithContainerSelfUpgrade(u ContainerUpgrader) Option {
+	return func(rt *Router) {
+		if rt.selfUpgrade == nil {
+			return
+		}
+		no := func(context.Context, []string) error { return errContainerNoRestore }
+		c := rt.selfUpgrade
+		c.container, c.canLaunch, c.launch, c.rollback, c.restore = u, u.Supported, u.Launch, no, no
+	}
+}
+
+// autoHold says why this install takes no automatic upgrades, or "".
+func (c *selfUpgradeConfig) autoHold() string {
+	if c.container == nil {
+		return ""
+	}
+	if ref := c.container.PinnedImage(); ref != "" {
+		return "this container is pinned to " + ref + ", so automatic upgrades leave it alone; upgrade it yourself or use a moving tag such as latest"
+	}
+	return ""
+}
+
+// canRestore is canLaunch for going back to an earlier release.
+func (c *selfUpgradeConfig) canRestore() (bool, string) {
+	if c.container != nil {
+		return false, containerNoRestore
+	}
+	return c.canLaunch()
+}
+
 func hostCanLaunch() (bool, string) {
 	if os.Geteuid() != 0 {
-		return false, "the control plane does not run as root on this host"
+		return false, reasonNotRoot
 	}
 	if _, err := os.Stat("/run/systemd/system"); err != nil {
-		return false, "systemd is not the init system on this host"
+		return false, reasonNoSystemd
 	}
 	if _, err := exec.LookPath("systemd-run"); err != nil {
-		return false, "systemd-run is not installed"
+		return false, reasonNoSystemdRun
 	}
 	return true, ""
 }
@@ -279,6 +339,11 @@ func (rt *Router) fillPlanHost(plan *selfUpgradePlanResource) {
 	}
 	plan.Disk = selfupgrade.PlanDisk(free, freeErr, dbSize, exeSize, os.Getenv("APP_UPGRADE_MIN_FREE_BYTES"))
 	plan.Backup.Dir = filepath.Join(rt.dataDir, cpbackup.DirName)
+	if rt.selfUpgrade.container != nil {
+		// No host command restores a container; the rollback is automatic.
+		plan.Disk = rt.selfUpgrade.container.Disk()
+		return
+	}
 	plan.Backup.RestoreCommand = "sudo systemctl stop levelrail && sudo levelrail restore-db " + filepath.Join(plan.Backup.Dir, "NAME")
 }
 
@@ -304,6 +369,9 @@ func (rt *Router) fillPlanSchema(ctx context.Context, plan *selfUpgradePlanResou
 			plan.PendingMigrationList, plan.PendingMigrationSource, plan.PendingMigrationNote = mp.Pending, mp.Source, mp.Note
 		}
 	}
+	if rt.selfUpgrade.container != nil {
+		return
+	}
 	plan.RollbackCommands = []string{
 		"levelrail-cli upgrade --rollback-plan " + version.Version,
 		"sudo levelrail rollback",
@@ -319,6 +387,10 @@ func (rt *Router) buildSelfUpgradePlan(ctx context.Context, target string) (self
 		return plan, http.StatusConflict, "target is not newer than the running version; use rollback to go back"
 	}
 	plan.Command = "sudo levelrail self-upgrade --to " + target
+	ackFlag := " --ack "
+	if rt.selfUpgrade.container != nil {
+		plan.Command, ackFlag, plan.Steps = containerUpgradeCLI+" --version "+target, " --ack-breaking ", selfupgrade.ContainerSteps
+	}
 	rt.fillPlanHost(&plan)
 	releases, fromFallback, err := rt.selfUpgrade.releasesWithSource(ctx)
 	if err == nil {
@@ -356,7 +428,13 @@ func (rt *Router) buildSelfUpgradePlan(ctx context.Context, target string) (self
 			}
 		}
 		if len(ids) > 0 {
-			plan.Command += " --ack " + strings.Join(ids, ",")
+			plan.Command += ackFlag + strings.Join(ids, ",")
+		}
+	}
+	if rt.selfUpgrade.container != nil && !plan.CanApply {
+		// The one-click command cannot work here, so show the manual recreate.
+		if manual := rt.selfUpgrade.container.Install().ManualCommand; manual != "" {
+			plan.Command = manual
 		}
 	}
 	return plan, http.StatusOK, ""
@@ -445,7 +523,13 @@ func (rt *Router) handleSelfUpgradeStart(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	rt.reapUpgrades(r.Context())
-	if id := rt.runningSelfUpgradeID(); id != "" {
+	id, err := rt.runningSelfUpgradeID()
+	if err != nil {
+		rt.logger.Error("api: read self-upgrade journal failed", slog.String("error", err.Error()))
+		writeError(w, http.StatusConflict, "the upgrade journal cannot be read, so another upgrade may be running")
+		return
+	}
+	if id != "" {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "an upgrade is already running", "running_attempt_id": id})
 		return
 	}
@@ -464,6 +548,10 @@ func (rt *Router) handleSelfUpgradeStart(w http.ResponseWriter, r *http.Request)
 	}
 	if err := rt.selfUpgrade.launch(r.Context(), args); err != nil {
 		rt.logger.Error("api: start self-upgrade failed", slog.String("target", plan.TargetVersion), slog.String("error", err.Error()))
+		if errors.Is(err, selfupgrade.ErrBusy) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "could not start the upgrade on the host")
 		return
 	}

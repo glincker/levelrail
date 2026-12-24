@@ -82,7 +82,7 @@ levelrail-cli ai-control set --mode operate --env-kinds dev,test,uat,preview,cus
 
 ## How does an AI agent sign in as itself?
 
-An agent can ask for its own identity instead of borrowing a person's login. A person approves it and chooses what it may do. It is off until an administrator turns on `agent.sign_in_enabled` (Settings > Security and runtime).
+An agent can ask for its own identity instead of borrowing a person's login. A person approves it and chooses what it may do. It is off until an administrator turns on `agent.sign_in_enabled` (Settings > Runtime settings).
 
 1. The agent runs:
 
@@ -147,6 +147,22 @@ The MCP server reads the mode each time a client asks for its tool list, and hid
 | `agent access is not allowed in this environment` | The resource's environment kind is not in the allowed list. |
 | `agents cannot decide approvals, a human must` | Approvals always need a person. |
 | `agents cannot change AI control settings` | Only a person with `root` can change the switch. |
+
+## Can I narrow what agents change?
+
+Three runtime settings, all off by default, all enforced by the server. Agents cannot change them. For read only access use the `observe` mode above.
+
+| Setting | Effect |
+| --- | --- |
+| `agent.write_scope` | `all` (default) or `projects`. With `projects`, a change passes only for an app, database or project route inside a listed project. Creating apps and instance wide changes are refused. |
+| `agent.write_projects` | Project ids for that scope. Empty means no writes. |
+| `agent.destructive_approval` | Deletes, rollbacks, stops, restores, prunes and similar requests wait for the agent's owner or an admin. One approval runs the same request once. Unanswered requests expire and never run. |
+
+```bash
+levelrail-cli settings runtime set agent.destructive_approval true
+```
+
+A held request answers `202` with an `approval_id`. The CLI and MCP server report it as not executed: approve it, then send the same request again.
 
 ## API
 

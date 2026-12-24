@@ -16,6 +16,7 @@ var serverSubcommands = map[string]bool{
 	"emergency-token": true, "approve-signin": true, "login-link": true, "restore-db": true, "restore-snapshot": true,
 	"restore": true, "rebuild": true, "setup-token": true, "healthcheck": true, "demo": true, "access-policy-reset": true, "emergency-unlock": true,
 	"plugin-egress": true, "credential-broker": true, "wrap-master-key": true, "enable-https": true, "security": true,
+	containerUpgradeCommand: true,
 }
 
 const serverUsageBody = `Usage:

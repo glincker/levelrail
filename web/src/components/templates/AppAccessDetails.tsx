@@ -1,12 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import type { AppDetail } from '../../types/appDetail'
 import { TemplateAccessCard } from './TemplateAccessCard'
 import { hasTemplateAccess } from './templateAccess'
@@ -44,14 +38,17 @@ export function AppAccessDetailsDialog({
 }) {
   const { t } = useTranslation('templates')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('access.title')}</DialogTitle>
-          <DialogDescription>{t('access.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('access.title')}
+      subtitle={t('access.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {open ? <TemplateAccessCard app={app} hideLinks /> : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

@@ -1,48 +1,36 @@
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  BellGlassIcon,
-  BellOffGlassIcon,
-  CircleCheckGlassIcon,
-  XGlassIcon,
-} from '@thesvg/ui-react'
+import { BellGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
-  PopoverHeader,
-  PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
 import { CountBadge } from './CountBadge'
+import { useIdlePreload } from '@/lib/lazyDialog'
+import { useReadIds } from './readStore'
+import { useSnoozed } from './snoozeStore'
 import { pollUnlessMissing } from '../../lib/pollUnlessMissing'
 import { useActivityEvents } from '../../queries/activity'
 import { useDeployApprovalsOptional } from '../../queries/deployApprovals'
 import { failedDeploysQueryOptions } from '../../queries/failedDeploys'
 import { useAttentionItems } from '../../queries/attention'
-import { useInboxUnreadCount } from '../../queries/inbox'
-import { useDismissAttentionItem } from '../../queries/deviceAuth'
 import {
   buildNotifications,
   groupNotifications,
-  markAllRead,
   unreadCount,
-  type ShellNotification,
 } from './notifications'
-import { setReadIds, useReadIds } from './readStore'
-import { snoozeNow, unsnoozeNow, useSnoozed } from './snoozeStore'
-import { ClipReveal } from '@/components/ui/ClipReveal'
 
-const SEVERITY_DOT: Record<ShellNotification['severity'], string> = {
-  critical: 'bg-destructive',
-  warning: 'bg-amber-500',
-  info: 'bg-sky-500',
-}
+const loadPanel = () => import('./NotificationPanel')
+const NotificationPanel = lazy(() =>
+  loadPanel().then((m) => ({ default: m.NotificationPanel })),
+)
+const preloadPanel = () => void loadPanel()
 
 export function NotificationCenter() {
+  useIdlePreload(preloadPanel)
   const activity = useActivityEvents()
   const approvals = useDeployApprovalsOptional('pending')
   const failed = useQuery({
@@ -51,10 +39,6 @@ export function NotificationCenter() {
     refetchInterval: pollUnlessMissing(30_000),
   })
   const attention = useAttentionItems()
-  const dismiss = useDismissAttentionItem()
-  const inboxUnread = useInboxUnreadCount()
-  const { t } = useTranslation('attention', { useSuspense: false })
-  const { t: tInbox } = useTranslation('inbox', { useSuspense: false })
   const { t: tShell } = useTranslation('common', { useSuspense: false })
   const { ids, set } = useReadIds()
   const { isSnoozed } = useSnoozed()
@@ -98,175 +82,20 @@ export function NotificationCenter() {
         className="w-96 max-w-[calc(100vw-1rem)]"
         glass
       >
-        <PopoverHeader className="flex-row items-center justify-between">
-          <PopoverTitle>Notifications</PopoverTitle>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={unread === 0}
-            onClick={() => setReadIds(markAllRead(new Set(ids), list))}
-          >
-            Mark all read
-          </Button>
-        </PopoverHeader>
-        {snoozedSetup.length > 0 ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="self-start"
-            aria-pressed={showSnoozed}
-            onClick={() => {
-              setShowSnoozed((v) => !v)
-            }}
-          >
-            {t('setup.snoozedCount', { count: snoozedSetup.length })}
-          </Button>
-        ) : null}
-        {groups.length === 0 ? (
-          <div className="flex flex-col items-center gap-1.5 px-2 py-6 text-center">
-            <CircleCheckGlassIcon
-              aria-hidden="true"
-              className="size-8 text-muted-foreground"
-            />
-            <p className="text-sm text-muted-foreground">
-              You are all caught up.
-            </p>
-          </div>
-        ) : (
-          <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-            {groups.map((g) => (
-              <section key={g.group} aria-label={g.label}>
-                <h3 className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                  {g.group === 'setup'
-                    ? t('setup.title', { count: g.items.length })
-                    : g.label}
-                </h3>
-                <ul>
-                  {g.items.map((n) => (
-                    <li key={n.id} className="flex items-start">
-                      <Link
-                        to={n.href}
-                        onClick={() =>
-                          setReadIds(markAllRead(new Set(ids), [n]))
-                        }
-                        className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg px-2 py-2 hover:bg-muted"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            'mt-1.5 size-2 shrink-0 rounded-full',
-                            set.has(n.id)
-                              ? 'bg-muted-foreground/30'
-                              : SEVERITY_DOT[n.severity],
-                          )}
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className={cn(
-                              'block truncate text-sm',
-                              set.has(n.id)
-                                ? 'text-muted-foreground'
-                                : 'font-medium',
-                            )}
-                          >
-                            <ClipReveal text={n.title} />
-                            {n.title}
-                          </span>
-                          <span className="line-clamp-2 block text-xs break-words text-muted-foreground">
-                            <ClipReveal text={n.detail} />
-                            {n.detail}
-                          </span>
-                        </span>
-                      </Link>
-                      {n.snoozeId ? (
-                        <SetupActions
-                          id={n.snoozeId}
-                          snoozed={isSnoozed(n.snoozeId)}
-                        />
-                      ) : null}
-                      {n.dismissKey ? (
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={t('deviceLogin.dismiss')}
-                          disabled={dismiss.isPending}
-                          onClick={() => {
-                            if (n.dismissKey) {
-                              dismiss.mutate(n.dismissKey)
-                            }
-                          }}
-                        >
-                          <XGlassIcon size="1.4em" />
-                        </Button>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
-        <Link
-          to="/alerts"
-          className="mt-1 flex items-center justify-between rounded-lg px-2 py-2 text-sm hover:bg-muted"
-        >
-          <span>{tInbox('bell.link')}</span>
-          {(inboxUnread.data ?? 0) > 0 ? (
-            <span className="text-xs text-muted-foreground">
-              {tInbox('bell.unread', { count: inboxUnread.data })}
-            </span>
-          ) : null}
-        </Link>
+        <Suspense fallback={null}>
+          <NotificationPanel
+            list={list}
+            groups={groups}
+            unread={unread}
+            readIds={ids}
+            readSet={set}
+            snoozedCount={snoozedSetup.length}
+            showSnoozed={showSnoozed}
+            onToggleSnoozed={() => setShowSnoozed((v) => !v)}
+            isSnoozed={isSnoozed}
+          />
+        </Suspense>
       </PopoverContent>
     </Popover>
-  )
-}
-
-function SetupActions({ id, snoozed }: { id: string; snoozed: boolean }) {
-  const { t } = useTranslation('attention', { useSuspense: false })
-  if (snoozed) {
-    return (
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        onClick={() => {
-          unsnoozeNow(id)
-        }}
-      >
-        {t('setup.restore')}
-      </Button>
-    )
-  }
-  return (
-    <>
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        aria-label={t('setup.snooze')}
-        title={t('setup.snooze')}
-        onClick={() => {
-          snoozeNow(id, '1d')
-        }}
-      >
-        <BellOffGlassIcon size="1.4em" />
-      </Button>
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        aria-label={t('setup.dismiss')}
-        title={t('setup.dismiss')}
-        onClick={() => {
-          snoozeNow(id, 'forever')
-        }}
-      >
-        <XGlassIcon size="1.4em" />
-      </Button>
-    </>
   )
 }

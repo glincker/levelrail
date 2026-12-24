@@ -63,6 +63,9 @@ var ErrBuildWindowViolated = errors.New("agent: build peer exceeded its flow-con
 type mux struct {
 	stream sessionStream
 
+	// decorate adds per request fields just before a request is sent.
+	decorate func(context.Context, *agentpb.AgentRequest)
+
 	// sendSem serializes sends like a mutex but lets a caller give up on its deadline.
 	sendSem chan struct{}
 
@@ -558,6 +561,9 @@ func (m *mux) shutdown(err error) {
 // A response error comes back as a plain error, not %w-wrapped, since nothing meaningful crosses the RPC boundary.
 func (m *mux) CallWithID(ctx context.Context, id string, req *agentpb.AgentRequest) (*agentpb.AgentResponse, error) {
 	req.RequestId = id
+	if m.decorate != nil {
+		m.decorate(ctx, req)
+	}
 	if bulkTransfer(req) {
 		m.slow.bulk.Add(1)
 		defer m.slow.bulk.Add(-1)

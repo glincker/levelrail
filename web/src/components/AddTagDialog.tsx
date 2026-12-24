@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { useAttachAppTag, useTags } from '../queries/tags'
 
@@ -38,11 +32,14 @@ export function AddTagDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('overviewHero.addTagTitle')}</DialogTitle>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('overviewHero.addTagTitle')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <form
           className="flex items-center gap-2"
           onSubmit={(e) => {
@@ -77,8 +74,7 @@ export function AddTagDialog({
         {attachTag.isError ? (
           <p className="text-xs text-destructive">{attachTag.error.message}</p>
         ) : null}
-        <DialogFooter className="sr-only" />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

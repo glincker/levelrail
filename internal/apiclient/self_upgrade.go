@@ -223,6 +223,20 @@ type SelfUpgradeStatus struct {
 	LastFinished   *SelfUpgradeAttempt  `json:"last_finished"`
 	Verified       bool                 `json:"verified"`
 	Progress       *SelfUpgradeProgress `json:"progress"`
+	Install        *SelfUpgradeInstall  `json:"install,omitempty"`
+	LastBackupAt   string               `json:"last_backup_at,omitempty"`
+}
+
+// SelfUpgradeInstall is how the server runs and whether it can upgrade itself.
+type SelfUpgradeInstall struct {
+	Kind          string `json:"kind"`
+	Manager       string `json:"manager,omitempty"`
+	Host          string `json:"host,omitempty"`
+	PinnedImage   string `json:"pinned_image,omitempty"`
+	Blocker       string `json:"blocker,omitempty"`
+	Reason        string `json:"reason,omitempty"`
+	FixCommand    string `json:"fix_command,omitempty"`
+	ManualCommand string `json:"manual_command,omitempty"`
 }
 
 // SelfUpgradeProgress is the live progress and valid buttons of the newest attempt.

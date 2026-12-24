@@ -16,7 +16,7 @@ func runNetworkSharesUpdate(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&remotePath, "remote-path", "", "remote export/share path, e.g. /exports/data (required)")
 	fs.StringVar(&mountOptions, "mount-options", "", "optional extra mount options")
 	fs.StringVar(&username, "username", "", "username (required for a cifs share)")
-	fs.StringVar(&password, "password", "", "new password; omit to keep the existing one")
+	fs.StringVar(&password, "password", "", "new password; omit to keep the existing one, required again when a cifs share changes host, protocol or a port, ip or sec option")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, networkSharesUpdateUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -67,7 +67,8 @@ func networkSharesUpdateUsage(prog string) string {
 
 Updates a network share's name/protocol/host/remote path/mount options/
 username. Add --password to rotate its stored password in the same
-call; omit it to leave the password unchanged.
+call; omit it to leave the password unchanged. A cifs share needs the password
+again when its host, protocol or a port, ip or sec mount option changes.
 
 Flags:
   --name string             display name for the network share (required)

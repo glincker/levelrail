@@ -694,7 +694,7 @@
   "newServer": {
     "open": "Restaurar en un servidor nuevo",
     "title": "Restaurar en un servidor nuevo",
-    "description": "Recupera una aplicación, sus volúmenes y bases de datos en otro nodo desde sus últimos respaldos. No se sobrescribe nada existente.",
+    "description": "Las copias más recientes, restauradas como copias nuevas. No se sobrescribe nada.",
     "stepProgress": "Progreso",
     "app": "Aplicación",
     "appPlaceholder": "Selecciona una aplicación",
@@ -713,7 +713,8 @@
       "planned": "Listo",
       "started": "Restaurando",
       "skipped": "Omitido",
-      "failed": "Fallido"
+      "failed": "Fallido",
+      "done": "Listo"
     },
     "asName": "restaurado como {{name}}",
     "nothingRestorable": "Ningún elemento tiene un respaldo correcto, así que no hay nada que iniciar.",
@@ -724,9 +725,11 @@
     "done": "Listo",
     "planFailed": "No se pudo planificar la restauración: {{error}}",
     "startFailed": "No se pudo iniciar la restauración: {{error}}",
-    "startedTitle": "Restauración iniciada",
-    "startedBody": "Cada elemento se restaura en segundo plano en un recurso nuevo en {{node}}. Sigue el progreso en el historial de restauraciones de abajo.",
-    "openApp": "Abrir la aplicación"
+    "openApp": "Abrir la aplicación",
+    "checkDomain": "Revisar dominio",
+    "restoring": "{{count}} restaurando",
+    "failedCount": "{{count}} con error",
+    "allDone": "Todo listo"
   },
   "readiness": {
     "title": "¿Podría recuperarse hoy?",

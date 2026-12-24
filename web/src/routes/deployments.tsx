@@ -1,4 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
   deployLogsPath,
   deploymentsInfiniteOptions,
@@ -55,18 +57,18 @@ function DeploymentsRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const goTo = useNavigate()
+  const { t } = useTranslation('deploys')
+  usePageTitle(t('page.title'))
   return (
     <DeploymentsPage
-      tabs={
-        <>
-          <DeploymentsSectionTabs />
-          <DeliveryMetricsCard
-            window={search.dw ?? DEFAULT_DELIVERY_WINDOW}
-            onWindowChange={(dw) => {
-              void navigate({ search: { ...search, dw }, replace: true })
-            }}
-          />
-        </>
+      tabs={<DeploymentsSectionTabs />}
+      metrics={
+        <DeliveryMetricsCard
+          window={search.dw ?? DEFAULT_DELIVERY_WINDOW}
+          onWindowChange={(dw) => {
+            void navigate({ search: { ...search, dw }, replace: true })
+          }}
+        />
       }
       search={parseDeploymentsSearch(search)}
       onViewApproval={() => {

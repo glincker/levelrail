@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { redeployPulls } from '../lib/redeployPulls'
 import { toast, toastAction } from '@/components/ui/toast'
 import { isPendingApproval, useTriggerDeploy } from '../queries/deploys'
 
 /**
- * Re-triggers a deploy of the app's current image tag, with toasts.
+ * Redeploys the app's current image, pulling the newest one for a moving tag.
  * onViewApp, when given, adds a "view app" action to the success toast:
  * callers already on the app's own page (e.g. a retry button inside
  * DeployFailureSummaryCard) have no reason to pass it.
@@ -20,31 +21,42 @@ export function useRedeployApp(
 ) {
   const { t } = useTranslation('common')
   const triggerDeploy = useTriggerDeploy(name)
+  const run = (pull: boolean) => {
+    triggerDeploy.mutate(
+      { image, pull, rerunOf: options?.rerunOf },
+      {
+        onSuccess: (result) => {
+          options?.onSuccess?.()
+          const awaitingApproval = isPendingApproval(result)
+          toast.add({
+            title: awaitingApproval
+              ? `Redeploy of "${name}" is waiting for approval.`
+              : `Redeploying "${name}".`,
+            type: 'success',
+            actionProps:
+              !awaitingApproval && options?.onViewApp
+                ? toastAction(t('actions.viewApp'), options.onViewApp)
+                : undefined,
+          })
+        },
+        onError: (error) => {
+          toast.add({
+            title: error.message,
+            type: 'error',
+            actionProps: pull
+              ? toastAction(t('actions.redeployCached'), () => {
+                  run(false)
+                })
+              : undefined,
+          })
+        },
+      },
+    )
+  }
   return {
     isPending: triggerDeploy.isPending,
     redeploy: () => {
-      triggerDeploy.mutate(
-        { image, rerunOf: options?.rerunOf },
-        {
-          onSuccess: (result) => {
-            options?.onSuccess?.()
-            const awaitingApproval = isPendingApproval(result)
-            toast.add({
-              title: awaitingApproval
-                ? `Redeploy of "${name}" is waiting for approval.`
-                : `Redeploying "${name}".`,
-              type: 'success',
-              actionProps:
-                !awaitingApproval && options?.onViewApp
-                  ? toastAction(t('actions.viewApp'), options.onViewApp)
-                  : undefined,
-            })
-          },
-          onError: (error) => {
-            toast.add({ title: error.message, type: 'error' })
-          },
-        },
-      )
+      run(!options?.rerunOf && redeployPulls(image))
     },
   }
 }

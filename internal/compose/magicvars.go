@@ -291,6 +291,7 @@ type expandConfig struct {
 	generate func(kind, key string, length int) (string, error)
 	persist  func(serviceKey, envKey, value string) error
 	cache    map[string]string
+	urlFor   func(host string) string
 }
 
 // WithMagicSecrets lets ExpandBuildService resolve generated SERVICE_
@@ -298,6 +299,11 @@ type expandConfig struct {
 // takes. Without it, a generated variable is rejected (fail closed).
 func WithMagicSecrets(generate func(kind, key string, length int) (string, error), persist func(serviceKey, envKey, value string) error) ExpandOption {
 	return func(c *expandConfig) { c.generate, c.persist = generate, persist }
+}
+
+// WithPublicURL sets how a SERVICE_URL host is rendered (see File.PublicURL).
+func WithPublicURL(urlFor func(host string) string) ExpandOption {
+	return func(c *expandConfig) { c.urlFor = urlFor }
 }
 
 // resolveEnv expands every SERVICE_ token in one service's environment.
@@ -350,7 +356,7 @@ func (c *expandConfig) resolveOne(f *File, svcKey, envKey string, v MagicVar) (v
 		}
 		if domain != "" && !strings.Contains(domain, "*") {
 			if v.Kind == "URL" {
-				return "https://" + domain, false, "", nil
+				return f.urlFor(domain), false, "", nil
 			}
 			return domain, false, "", nil
 		}

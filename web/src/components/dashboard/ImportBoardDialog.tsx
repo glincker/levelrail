@@ -2,13 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import {
@@ -85,11 +79,14 @@ export function ImportBoardDialog({
     )
   }
   return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('manage.import')}</DialogTitle>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('manage.import')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <Textarea
           value={text}
           rows={10}
@@ -165,7 +162,7 @@ export function ImportBoardDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -185,8 +182,8 @@ export function ImportBoardDialog({
           >
             {t('manage.importSubmit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useApplyFinding, useApplyPreview } from '../../queries/resourceAdvisor'
 import { formatBytes, formatNanoCpus } from '../../lib/format'
@@ -111,12 +109,12 @@ export function ApplyFindingDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('apply.title')}</DialogTitle>
           <DialogDescription>{t('apply.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <p className="text-sm font-medium text-foreground">{finding.title}</p>
         {preview.isPending ? (
           <p className="text-sm text-muted-foreground">{t('apply.loading')}</p>
@@ -139,7 +137,7 @@ export function ApplyFindingDialog({
             </AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('apply.cancel')}
           </Button>
@@ -149,8 +147,8 @@ export function ApplyFindingDialog({
           >
             {apply.isPending ? t('apply.pending') : t('apply.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

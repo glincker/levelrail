@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 
 export function RemoveDialog({
@@ -24,15 +22,15 @@ export function RemoveDialog({
 }) {
   const { t } = useTranslation('statePlaceholders')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('lb.remove.title')}</DialogTitle>
           <DialogDescription>
             {t('lb.remove.description', { app: appName })}
           </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -48,8 +46,8 @@ export function RemoveDialog({
           >
             {t('lb.remove.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

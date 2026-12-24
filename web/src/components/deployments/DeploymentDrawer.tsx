@@ -2,7 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CommitGraphGlassIcon, GitBranchGlassIcon } from '@thesvg/ui-react'
+import {
+  CommitGraphGlassIcon,
+  ExternalLinkGlassIcon,
+  GitBranchGlassIcon,
+} from '@thesvg/ui-react'
 import {
   Sheet,
   SheetContent,
@@ -14,10 +18,12 @@ import { Button } from '@/components/ui/button'
 import { RelativeTime } from '@/components/kit'
 import type { Deployment } from '../../types/deployment'
 import {
+  canRedeploy,
   durationLabel,
   hasNote,
   headline,
   isRollback,
+  rollbackImage,
   shortId,
   shortSha,
   subtitle,
@@ -35,6 +41,7 @@ import { SupplyChainSection } from '../SupplyChainSection'
 import { SecretScanSection } from '../SecretScanSection'
 import { DrawerActions } from './DrawerActions'
 import { DeploymentNote } from './DeploymentNote'
+import { DeployFailureActions } from '../DeployFailureActions'
 import { EnvPill, StatusCell } from './DeploymentRow'
 import { ImageRefChip } from './ImageRefChip'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -86,6 +93,14 @@ function FailureCard({ d }: { d: Deployment }) {
           <p className="text-xs text-muted-foreground">
             {t('drawer.tailFailed')}
           </p>
+        )}
+        {d.failure && (
+          <DeployFailureActions
+            failure={d.failure}
+            appName={d.app}
+            image={canRedeploy(d) ? rollbackImage(d) : undefined}
+            alwaysRetry
+          />
         )}
         <div>
           <Button
@@ -185,7 +200,22 @@ function DrawerBody({
             <Row label={t('drawer.commit')}>
               <span className="inline-flex items-center gap-1 font-mono">
                 <CommitGraphGlassIcon className="size-5" aria-hidden="true" />
-                {shortSha(d.commit_sha)}
+                {d.commit_url ? (
+                  <a
+                    href={d.commit_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
+                  >
+                    {shortSha(d.commit_sha)}
+                    <ExternalLinkGlassIcon
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  shortSha(d.commit_sha)
+                )}
               </span>
             </Row>
           )}

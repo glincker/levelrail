@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -334,69 +335,200 @@ func (rt *Router) deleteSnapshotBackup(ctx context.Context, historyID string) {
 	}
 }
 
-// runPredeploySnapshots snapshots the app's databases when its policy asks for it. It reports
-// ok=false (after writing the response) only in require mode when a snapshot failed.
-func (rt *Router) runPredeploySnapshots(ctx context.Context, w http.ResponseWriter, svc store.DesiredService) (ids []string, ok bool) {
+// BeforeRelease implements deploy.SnapshotHook. Every path that makes a release live calls it: builds,
+// image deploys, promotions, compose, canaries and held builds. It refuses only in require mode.
+func (rt *Router) BeforeRelease(ctx context.Context, app, attemptID string) (func(context.Context, string), error) {
+	finish := func(context.Context, string) {}
 	if rt.predeploySnapshots == nil {
-		return nil, true
+		return finish, nil
 	}
-	settings, err := rt.predeploySnapshots.GetPredeploySnapshotSettings(ctx, svc.Name)
-	if err != nil || settings.Mode == store.PredeployModeOff || settings.Mode == "" {
-		return nil, true
+	settings, err := rt.predeploySnapshots.GetPredeploySnapshotSettings(ctx, app)
+	if err != nil {
+		// Unreadable settings may mean require, so this fails closed.
+		return nil, fmt.Errorf("read pre-deploy snapshot settings: %w", err)
 	}
-	var dbs []string
-	if rt.backupRunner != nil {
-		dbs = appDatabaseNames(svc)
+	if settings.Mode == store.PredeployModeOff || settings.Mode == "" {
+		return finish, nil
 	}
-	volumes := svc.Volumes
-	if rt.serviceVolumeBackupRunner == nil {
+	svc, err := rt.apps.GetDesiredService(ctx, app)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return finish, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("load app for the pre-deploy snapshot: %w", err)
+	}
+	before, err := rt.readReleaseGates(ctx, *svc)
+	if err != nil {
+		return nil, err
+	}
+	ids, reason := rt.takePredeploySnapshots(ctx, *svc, settings)
+	if reason != "" {
+		rt.logSnapshotLine(attemptID, "pre-deploy snapshot failed: "+reason, "stderr")
+		if settings.Mode == store.PredeployModeRequire {
+			rt.prunePredeploySnapshots(context.WithoutCancel(ctx), app)
+			return nil, fmt.Errorf("%w: %s", deploy.ErrSnapshotRequired, reason)
+		}
+	} else if len(ids) > 0 {
+		rt.logSnapshotLine(attemptID, fmt.Sprintf("pre-deploy snapshot taken (%d)", len(ids)), "stdout")
+	}
+	if err := rt.recheckReleaseGates(ctx, app, before); err != nil {
+		rt.attachPredeploySnapshots(context.WithoutCancel(ctx), app, ids, "")
+		return nil, err
+	}
+	return func(ctx context.Context, attemptID string) {
+		rt.attachPredeploySnapshots(context.WithoutCancel(ctx), app, ids, attemptID)
+	}, nil
+}
+
+// releaseGates are the reasons an app takes no deploy right now, each empty when that gate is open.
+type releaseGates struct{ protection, freeze, environment string }
+
+func (rt *Router) readReleaseGates(ctx context.Context, svc store.DesiredService) (releaseGates, error) {
+	g := releaseGates{protection: rt.appProtectedReason(ctx, svc.Name)}
+	if rt.deploySafety != nil {
+		st, err := deploy.CheckFreeze(ctx, rt.deploySafety, svc.Name, time.Now())
+		if err != nil {
+			return g, fmt.Errorf("check deploy freeze: %w", err)
+		}
+		if st.Frozen {
+			g.freeze = (&deploy.FrozenError{Status: st}).Error()
+		}
+	}
+	if svc.EnvironmentID != "" && rt.environments != nil {
+		env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+		if err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
+			return g, fmt.Errorf("check environment protection: %w", err)
+		}
+		if err == nil && rt.deployNeedsApproval(ctx, env) {
+			g.environment = "environment " + env.Name + " is protected or needs approval now"
+		}
+	}
+	return g, nil
+}
+
+// recheckReleaseGates stops a deploy when a gate closed during its snapshot. A gate that was already
+// closed was overridden or approved by the caller, so it does not stop it again.
+func (rt *Router) recheckReleaseGates(ctx context.Context, app string, before releaseGates) error {
+	svc, err := rt.apps.GetDesiredService(ctx, app)
+	if err != nil {
+		return fmt.Errorf("reload app after the pre-deploy snapshot: %w", err)
+	}
+	now, err := rt.readReleaseGates(ctx, *svc)
+	if err != nil {
+		return err
+	}
+	for _, g := range [][2]string{{before.protection, now.protection}, {before.freeze, now.freeze}, {before.environment, now.environment}} {
+		if g[1] != "" && g[1] != g[0] {
+			return fmt.Errorf("%w: %s", deploy.ErrReleaseChanged, g[1])
+		}
+	}
+	return nil
+}
+
+// getUnmoved reloads an app for a stale save and refuses when another deploy replaced image meanwhile.
+func (rt *Router) getUnmoved(image string) func(context.Context, string) (*store.DesiredService, error) {
+	return func(ctx context.Context, name string) (*store.DesiredService, error) {
+		fresh, err := rt.apps.GetDesiredService(ctx, name)
+		if err == nil && fresh.Image != image {
+			return nil, deploy.ErrNewerRelease
+		}
+		return fresh, err
+	}
+}
+
+func (rt *Router) logSnapshotLine(attemptID, line, stream string) {
+	if attemptID == "" || rt.deployRecorder == nil {
+		return
+	}
+	rt.deployRecorder.Progress(attemptID)(build.ProgressEvent{Step: "snapshot", Log: line, Stream: stream})
+}
+
+// snapshotRefusal returns the operator text of a deploy its snapshot step stopped, ok false for other errors.
+func snapshotRefusal(err error) (string, bool) {
+	for _, cause := range []error{deploy.ErrSnapshotRequired, deploy.ErrReleaseChanged} {
+		if errors.Is(err, cause) {
+			_, rest, _ := strings.Cut(err.Error(), cause.Error())
+			return cause.Error() + rest, true
+		}
+	}
+	return "", false
+}
+
+// deployRefusal is the operator text of a deploy a gate stopped before anything changed.
+func deployRefusal(err error) (string, bool) {
+	if msg, ok := snapshotRefusal(err); ok {
+		return msg, true
+	}
+	return signatureRefusal(err)
+}
+
+// takePredeploySnapshots backs up the app's databases and volumes. The reason is the first failure,
+// empty when every snapshot was taken and recorded.
+func (rt *Router) takePredeploySnapshots(ctx context.Context, svc store.DesiredService, settings store.PredeploySnapshotSettings) (ids []string, reason string) {
+	dbs, volumes := appDatabaseNames(svc), svc.Volumes
+	if svc.Image == "" {
+		// Before the first release no volume exists yet.
 		volumes = nil
 	}
 	if len(dbs) == 0 && len(volumes) == 0 {
-		return nil, true
+		return nil, ""
+	}
+	fail := func(msg string) {
+		if reason == "" {
+			reason = msg
+		}
+	}
+	if len(dbs) > 0 && rt.backupRunner == nil {
+		dbs = nil
+		fail("database backups are not configured on this control plane")
+	}
+	if len(volumes) > 0 && rt.serviceVolumeBackupRunner == nil {
+		volumes = nil
+		fail("volume backups are not configured on this control plane")
+	}
+	if len(dbs) == 0 && len(volumes) == 0 {
+		return nil, reason
 	}
 	targetID, tErr := rt.snapshotTargetID(ctx, settings.TargetID)
 	prior := rt.priorSucceededDeploy(ctx, svc.Name)
-	var firstErr string
+	// A canceled deploy must still leave its failed row behind.
+	saveCtx := context.WithoutCancel(ctx)
 	for _, dbName := range dbs {
 		var row store.PredeploySnapshot
 		if tErr != nil {
-			row = store.PredeploySnapshot{ID: "", App: svc.Name, PriorDeployID: prior, DatabaseName: dbName, Status: store.PredeploySnapshotFailed, Error: tErr.Error(), CreatedAt: time.Now().UTC().Format(time.RFC3339)}
+			row = store.PredeploySnapshot{App: svc.Name, PriorDeployID: prior, DatabaseName: dbName, Status: store.PredeploySnapshotFailed, Error: tErr.Error(), CreatedAt: time.Now().UTC().Format(time.RFC3339)}
 			if id, idErr := randomPredeploySnapshotID(); idErr == nil {
 				row.ID = id
 			}
 		} else {
 			row = rt.snapshotOneDatabase(ctx, svc.Name, prior, targetID, dbName)
 		}
+		if row.Status == store.PredeploySnapshotFailed {
+			rt.logger.Warn("api: predeploy snapshot failed", slog.String("app", svc.Name), slog.String("database", dbName), slog.String("error", row.Error))
+			fail(dbName + ": " + row.Error)
+		}
 		if row.ID == "" {
 			continue
 		}
-		if err := rt.predeploySnapshots.SavePredeploySnapshot(ctx, row); err != nil {
+		if err := rt.predeploySnapshots.SavePredeploySnapshot(saveCtx, row); err != nil {
 			rt.logger.Error("api: record predeploy snapshot failed", slog.String("id", row.ID), slog.String("error", err.Error()))
+			fail(dbName + ": the snapshot could not be recorded")
 			continue
 		}
 		ids = append(ids, row.ID)
-		if row.Status == store.PredeploySnapshotFailed {
-			rt.logger.Warn("api: predeploy snapshot failed", slog.String("app", svc.Name), slog.String("database", dbName), slog.String("error", row.Error))
-			if firstErr == "" {
-				firstErr = dbName + ": " + row.Error
-			}
-		}
 	}
 	if len(volumes) > 0 {
 		rows := rt.snapshotVolumes(ctx, svc.Name, prior, targetID, tErr, []store.DesiredService{svc})
 		for _, row := range rows {
-			ids = append(ids, row.ID)
+			if row.ID != "" {
+				ids = append(ids, row.ID)
+			}
 		}
-		if msg := failedSnapshots(rows); msg != "" && firstErr == "" {
-			firstErr = msg
+		if msg := failedSnapshots(rows); msg != "" {
+			fail(msg)
 		}
 	}
-	if firstErr != "" && settings.Mode == store.PredeployModeRequire {
-		writeError(w, http.StatusConflict, "pre-deploy snapshot failed and this app requires one: "+firstErr)
-		return ids, false
-	}
-	return ids, true
+	return ids, reason
 }
 
 // attachPredeploySnapshots links the snapshots to the deploy they preceded and prunes old ones.
@@ -570,8 +702,7 @@ func (rt *Router) handleRollbackWithData(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "the release before this deploy is no longer available to roll back to")
 		return
 	}
-	if env, err := rt.environments.GetEnvironment(r.Context(), existing.EnvironmentID); existing.EnvironmentID != "" && err == nil && env.Protected {
-		writeError(w, http.StatusConflict, "this app is in a protected environment: use the plain rollback and restore the data by hand")
+	if rt.refuseIfProtectedEnvironment(w, r, name, "use the plain rollback and restore the data by hand") {
 		return
 	}
 	if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {
@@ -701,7 +832,7 @@ func (rt *Router) finishRollbackWithData(app string, target store.DeployAttempt,
 		rt.logger.Error("api: rollback with data: refused by the env contract", slog.String("app", app), slog.String("reason", refusal))
 		return
 	}
-	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{reason: "RollbackTo: " + target.ID + " with data", release: unlock}); err != nil {
+	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{reason: "RollbackTo: " + target.ID + " with data", release: unlock, rollback: true}); err != nil {
 		rt.logger.Error("api: rollback with data: redeploy failed", slog.String("app", app), slog.String("error", err.Error()))
 		return
 	}

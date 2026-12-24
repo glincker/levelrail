@@ -315,14 +315,15 @@ type deployAttemptResource struct {
 
 // applyWait fills the queue and wait fields of res for attempt a.
 func (rt *Router) applyWait(ctx context.Context, res *deployAttemptResource, a store.DeployAttempt, app []store.DeployAttempt) {
+	if b, ok := rt.buildWaiting(a); ok {
+		res.Waiting, res.WaitReason = true, b.WaitReason
+		return
+	}
 	if a.Status != store.DeployAttemptStatusQueued && a.Status != store.DeployAttemptStatusHeld {
 		return
 	}
 	w := rt.waitFor(ctx, a, app)
 	res.QueuePosition, res.WaitReason, res.BlockedBy = w.Position, w.Reason, w.BlockedBy
-	if b, ok := rt.buildWaiting(a); ok {
-		res.Waiting, res.WaitReason = true, b.WaitReason
-	}
 }
 
 func toDeployAttemptResource(a store.DeployAttempt) deployAttemptResource {

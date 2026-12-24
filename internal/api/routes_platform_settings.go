@@ -81,6 +81,12 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/settings/dashboard-tunnel", rt.requireAbility(AbilityRoot, rt.handleDashboardTunnel))
 	// Connector output can name hostnames and origins, so it is Root, not Read.
 	mux.HandleFunc("GET /api/v1/settings/cloudflare-tunnel/logs", rt.requireAbility(AbilityRoot, rt.handleCloudflareTunnelLogs))
+	// Tailscale names this server's private addresses and can open it to the internet, so every route is AbilityRoot.
+	mux.HandleFunc("GET /api/v1/settings/tailscale", rt.requireAbility(AbilityRoot, rt.handleGetTailscale))
+	mux.HandleFunc("PUT /api/v1/settings/tailscale", rt.requireAbility(AbilityRoot, rt.handleUpdateTailscale))
+	mux.HandleFunc("DELETE /api/v1/settings/tailscale", rt.requireAbility(AbilityRoot, rt.handleDisconnectTailscale))
+	mux.HandleFunc("PUT /api/v1/settings/tailscale/serve", rt.requireAbility(AbilityRoot, rt.handleTailscaleServe))
+	mux.HandleFunc("DELETE /api/v1/settings/tailscale/serve", rt.requireAbility(AbilityRoot, rt.handleTailscaleUnserve))
 	mux.HandleFunc("GET /api/v1/settings/cloudflare-dns", rt.requireAbility(AbilityRead, rt.handleGetCloudflareDNSSettings))
 	mux.HandleFunc("PUT /api/v1/settings/cloudflare-dns", rt.requireAbility(AbilityRoot, rt.handleUpdateCloudflareDNSSettings))
 	mux.HandleFunc("DELETE /api/v1/settings/cloudflare-dns", rt.requireAbility(AbilityRoot, rt.handleDisconnectCloudflareDNS))

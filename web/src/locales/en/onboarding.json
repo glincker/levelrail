@@ -1,7 +1,6 @@
 {
   "page": {
-    "title": "Set up your dashboard",
-    "description": "A few quick choices. Skip anything and come back later."
+    "title": "Set up your dashboard"
   },
   "rail": {
     "label": "Setup steps",
@@ -22,12 +21,12 @@
     "preferences": {
       "label": "Preferences",
       "title": "How Levelrail looks for you",
-      "description": "Changes apply as you make them. You can edit all of this later in Settings."
+      "description": "Changes save as you make them."
     },
     "finish": {
       "label": "Finish",
       "title": "You are set up",
-      "description": "Your choices are saved. Two good places to go next."
+      "description": "Your choices are saved."
     },
     "server": {
       "label": "Server",
@@ -62,26 +61,25 @@
   },
   "footer": {
     "back": "Back",
-    "skip": "Skip for now",
+    "skip": "Finish later",
     "continue": "Continue",
     "finish": "Finish",
-    "dismiss": "Do not show this again"
+    "dismiss": "Do not show this again",
+    "skipStep": "Skip this step"
   },
   "profile": {
     "section": "Profile",
     "name": "Display name",
-    "nameHint": "Up to {{max}} characters.",
     "avatar": "Avatar",
-    "avatarHint": "Initials on a color picked from your account. Custom colors are coming.",
+    "avatarHint": "Initials until you add a picture.",
     "gravatar": "Use Gravatar",
-    "gravatarHint": "Loads your picture from gravatar.com, so your browser contacts them. Off by default."
+    "gravatarHint": "Your browser contacts gravatar.com."
   },
   "preferences": {
     "section": "Preferences"
   },
   "finish": {
-    "guide": "Follow the setup guide for HTTPS, backups and alerts",
-    "open": "Open",
+    "guide": "Follow the setup guide",
     "starterLabel": "Quick starts",
     "starter": {
       "nginx": "Static site",
@@ -91,7 +89,11 @@
     "actionsLabel": "Try one of these",
     "database": "Create a database",
     "agent": "Connect your AI tool",
-    "source": "Connect a source"
+    "source": "Connect a source",
+    "bring": "Bring what already runs",
+    "invite": "Invite a teammate",
+    "statusLabel": "Setup status",
+    "set": "Set"
   },
   "card": {
     "title": "Set up your dashboard",
@@ -116,9 +118,6 @@
     "step": "This step could not load. Skip it and set it up later in Settings.",
     "role": "Could not check your account role.",
     "retry": "Try again"
-  },
-  "usage": {
-    "later": "You can change this later in Settings."
   },
   "sample": {
     "label": "First app",
@@ -183,19 +182,22 @@
     "recheck": "Check again"
   },
   "address": {
-    "lan": "You are on a home network: apps are reachable at {{host}} without a domain.",
-    "tunnelHint": "This dashboard is not public. From your laptop, open a tunnel, then browse to http://127.0.0.1:{{port}}.",
+    "lan": "Apps work at {{host}} without a domain.",
+    "tunnelHint": "Not public yet. Tunnel in, then open http://127.0.0.1:{{port}}.",
     "tunnelLabel": "SSH tunnel command",
     "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>"
+    "tunnelUser": "<user>",
+    "method": "How to publish the dashboard",
+    "domain": "Domain",
+    "tunnel": "Cloudflare Tunnel"
   },
   "backups": {
-    "saved": "Backup storage saved.",
-    "notify": "Add a channel to hear about failures."
+    "saved": "Backup storage saved."
   },
   "tour": {
     "apps": "Your apps and databases are in the sidebar.",
     "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
     "help": "Help and docs are a click away in the sidebar footer."
-  }
+  },
+  "setUp": "Set up"
 }

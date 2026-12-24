@@ -169,7 +169,7 @@ func (rt *Router) advisorAutoEligible(ctx context.Context, state store.AdvisorAu
 		if err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
 			return *svc, false, fmt.Errorf("read environment: %w", err)
 		}
-		if err == nil && env.Protected {
+		if err == nil && rt.deployNeedsApproval(ctx, env) {
 			return *svc, false, nil
 		}
 	}

@@ -72,9 +72,12 @@ Usage:
 Subcommands: create, delete, list, restore, show
 
 ```
-error: unknown restore-point command "--help"
-why:   no command with that name
-next:  levelrail-cli restore-point --help
+Usage:
+  levelrail-cli projects restore-point <subcommand> [flags]
+
+Subcommands: create, delete, list, restore, show
+
+Run "levelrail-cli projects restore-point <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli projects restore-points
@@ -82,9 +85,12 @@ next:  levelrail-cli restore-point --help
 Subcommands: create, delete, list, restore, show
 
 ```
-error: unknown restore-point command "--help"
-why:   no command with that name
-next:  levelrail-cli restore-point --help
+Usage:
+  levelrail-cli projects restore-points <subcommand> [flags]
+
+Subcommands: create, delete, list, restore, show
+
+Run "levelrail-cli projects restore-points <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli projects restore-schedule

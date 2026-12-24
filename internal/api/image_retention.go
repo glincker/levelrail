@@ -95,8 +95,8 @@ func (rt *Router) effectiveImageKeep(ctx context.Context, app string, overrides 
 	} else if v := rt.imageSettings().Int(ctx, runtimesettings.KeyAppImageKeep); v > 0 {
 		n, src = v, imageKeepSourceDefault
 	}
-	_, found, err := rt.protectedEnvironmentOf(ctx, app)
-	protected = found || err != nil
+	env, _, err := rt.protectedEnvironmentOf(ctx, app)
+	protected = env.Protected || err != nil
 	if protected && n < global {
 		n = global
 	}
@@ -203,11 +203,11 @@ func (rt *Router) imageRetentionFor(ctx context.Context, name string) (imageRete
 		App: name, Keep: overrides[name], EffectiveKeep: eff, Source: src,
 		GlobalKeep: rt.imageKeepPerApp(), MinKeep: runtimesettings.AppImageKeepMin,
 	}
-	env, found, err := rt.protectedEnvironmentOf(ctx, name)
+	env, _, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		return res, fmt.Errorf("protected environment of %s: %w", name, err)
 	}
-	if found {
+	if env.Protected {
 		res.ProtectedEnvironment = env.Name
 	}
 	return res, nil

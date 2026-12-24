@@ -34,6 +34,15 @@ func withCgroupParent(def *llb.Definition, parent string) (*llb.Definition, erro
 
 // rewriteExecs applies edit to every exec op and re-digests the graph.
 func rewriteExecs(def *llb.Definition, edit func(*pb.ExecOp)) (*llb.Definition, error) {
+	return rewriteOps(def, func(op *pb.Op) {
+		if ex := op.GetExec(); ex != nil {
+			edit(ex)
+		}
+	})
+}
+
+// rewriteOps applies edit to every op and re-digests the graph.
+func rewriteOps(def *llb.Definition, edit func(*pb.Op)) (*llb.Definition, error) {
 	remap := make(map[digest.Digest]digest.Digest, len(def.Def))
 	out := &llb.Definition{
 		Def:         make([][]byte, 0, len(def.Def)),
@@ -50,9 +59,7 @@ func rewriteExecs(def *llb.Definition, edit func(*pb.ExecOp)) (*llb.Definition, 
 				in.Digest = string(nd)
 			}
 		}
-		if ex := op.GetExec(); ex != nil {
-			edit(ex)
-		}
+		edit(&op)
 		enc, err := op.MarshalVT()
 		if err != nil {
 			return nil, fmt.Errorf("encode op: %w", err)

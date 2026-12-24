@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -42,12 +35,15 @@ export function ExportToGitDialog({
   })
   const res = run.data
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('export.title', { name: app })}</DialogTitle>
-          <DialogDescription>{t('export.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('export.title', { name: app })}
+      subtitle={t('export.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <Field>
           <FieldLabel>{t('export.repo')}</FieldLabel>
           <Input
@@ -118,7 +114,7 @@ export function ExportToGitDialog({
             {!res.changed && !driftOnly ? <p>{t('export.nothing')}</p> : null}
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             disabled={run.isPending || !/^[^/\s]+\/[^/\s]+$/.test(repo)}
             onClick={() => {
@@ -127,9 +123,9 @@ export function ExportToGitDialog({
           >
             {driftOnly ? t('export.compare') : t('export.run')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

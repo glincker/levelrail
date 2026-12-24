@@ -5,14 +5,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CommandBlock } from '@/components/ui/code-block'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -97,10 +98,15 @@ function WindowDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger}>{label}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      trigger={<DialogTrigger render={trigger}>{label}</DialogTrigger>}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {existing ? 'Edit maintenance window' : 'New maintenance window'}
           </DialogTitle>
@@ -109,7 +115,7 @@ function WindowDialog({
             timezone and lasts the given duration. Alerts still evaluate and are
             recorded, they just do not notify.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-3">
           <Field>
             <FieldLabel htmlFor="mw-name">Name</FieldLabel>
@@ -206,7 +212,7 @@ function WindowDialog({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -219,9 +225,9 @@ function WindowDialog({
           <Button type="button" disabled={save.isPending} onClick={submit}>
             {save.isPending ? 'Saving...' : 'Save window'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -422,6 +428,12 @@ export function MaintenanceWindowsPanel() {
           icon={<CalendarGlassIcon className="size-6" />}
           title="No maintenance windows"
           description="Schedule a recurring window so planned work does not page anyone."
+          action={
+            <WindowDialog
+              trigger={<Button size="sm" type="button" />}
+              label={createLabel}
+            />
+          }
         />
       ) : (
         <ResponsiveTable

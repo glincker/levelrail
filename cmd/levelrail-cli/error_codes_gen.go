@@ -118,6 +118,7 @@ var registeredErrorCodes = []errorCodeInfo{
 	{Code: "platform_mismatch", Source: "deploy", Why: "The image was built for a different CPU architecture than the node runs (for example arm64 on an amd64 host).", Fix: "Build for the node's platform (set the build platform, for example linux/amd64) or pick an image tag that publishes a manifest for it, then redeploy."},
 	{Code: "port_invalid", Source: "api", Why: "", Fix: ""},
 	{Code: "port_not_listening", Source: "deploy", Why: "The container started but nothing is listening on the configured port.", Fix: "Make the app listen on 0.0.0.0 at the port set in the app spec (the PORT env var is injected), or change the spec port to match what the app binds."},
+	{Code: "predeploy_snapshot_failed", Source: "deploy", Why: "The app requires a database snapshot before each deploy and it could not be taken, so the deploy stopped and the previous release keeps serving.", Fix: "Fix the backup target or the database named in the message, check it with backup-targets test, then redeploy. To deploy without a snapshot, set apps settings predeploy-snapshot to on or off."},
 	{Code: "protected_resource", Source: "plan and apply", Why: "The resource is protected from this change.", Fix: ""},
 	{Code: "prune_guard", Source: "plan and apply", Why: "Applying would delete more resources than the prune guard allows.", Fix: ""},
 	{Code: "quota_exceeded", Source: "api", Why: "", Fix: ""},

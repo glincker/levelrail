@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { FileGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -102,117 +100,115 @@ export function CanvasComposeDialog({
     errors.length > 0 ? errors : run.error ? [run.error.message] : []
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <form
-          className="space-y-3"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (yaml.trim() && name.trim()) preview()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('compose.title')}</DialogTitle>
-            <DialogDescription>{t('compose.description')}</DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-name`}>{t('compose.name')}</FieldLabel>
-            <Input
-              id={`${uid}-name`}
-              value={name}
-              autoComplete="off"
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <form
+        className="space-y-3"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (yaml.trim() && name.trim()) preview()
+        }}
+      >
+        <ModalHeader>
+          <DialogTitle>{t('compose.title')}</DialogTitle>
+          <DialogDescription>{t('compose.description')}</DialogDescription>
+        </ModalHeader>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-name`}>{t('compose.name')}</FieldLabel>
+          <Input
+            id={`${uid}-name`}
+            value={name}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-yaml`}>{t('compose.yaml')}</FieldLabel>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault()
+              setOver(true)
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={onDrop}
+            className={cn(
+              'rounded-lg border border-dashed border-border',
+              over && 'border-ring bg-muted/40',
+            )}
+          >
+            <Textarea
+              id={`${uid}-yaml`}
+              value={yaml}
+              rows={10}
               spellCheck={false}
-              onChange={(e) => setName(e.target.value)}
+              placeholder={t('compose.placeholder')}
+              aria-describedby={failure.length > 0 ? `${uid}-err` : undefined}
+              aria-invalid={failure.length > 0}
+              className="font-mono text-xs"
+              onChange={(e) => setYaml(e.target.value)}
             />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-yaml`}>{t('compose.yaml')}</FieldLabel>
-            <div
-              onDragOver={(e) => {
-                e.preventDefault()
-                setOver(true)
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".yml,.yaml"
+              className="sr-only"
+              tabIndex={-1}
+              aria-label={t('compose.file')}
+              onChange={(e) => {
+                void readFile(e.target.files?.[0])
+                e.target.value = ''
               }}
-              onDragLeave={() => setOver(false)}
-              onDrop={onDrop}
-              className={cn(
-                'rounded-lg border border-dashed border-border',
-                over && 'border-ring bg-muted/40',
-              )}
-            >
-              <Textarea
-                id={`${uid}-yaml`}
-                value={yaml}
-                rows={10}
-                spellCheck={false}
-                placeholder={t('compose.placeholder')}
-                aria-describedby={failure.length > 0 ? `${uid}-err` : undefined}
-                aria-invalid={failure.length > 0}
-                className="font-mono text-xs"
-                onChange={(e) => setYaml(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".yml,.yaml"
-                className="sr-only"
-                tabIndex={-1}
-                aria-label={t('compose.file')}
-                onChange={(e) => {
-                  void readFile(e.target.files?.[0])
-                  e.target.value = ''
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => fileRef.current?.click()}
-              >
-                <UploadGlassIcon className="size-4" aria-hidden="true" />
-                {t('compose.chooseFile')}
-              </Button>
-              <span className="text-xs text-muted-foreground">
-                {t('compose.dropHint')}
-              </span>
-            </div>
-            {fileError ? (
-              <p role="alert" className="text-xs text-destructive">
-                {fileError}
-              </p>
-            ) : null}
-          </Field>
-          {failure.length > 0 ? (
-            <ul
-              id={`${uid}-err`}
-              role="alert"
-              className="space-y-1 text-xs text-destructive"
-            >
-              {failure.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          ) : null}
-          <DialogFooter>
+            />
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              size="sm"
+              onClick={() => fileRef.current?.click()}
             >
-              {t('compose.cancel')}
+              <UploadGlassIcon className="size-4" aria-hidden="true" />
+              {t('compose.chooseFile')}
             </Button>
-            <Button
-              type="submit"
-              disabled={!yaml.trim() || !name.trim() || run.isPending}
-            >
-              {run.isPending ? t('compose.previewing') : t('compose.preview')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <span className="text-xs text-muted-foreground">
+              {t('compose.dropHint')}
+            </span>
+          </div>
+          {fileError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {fileError}
+            </p>
+          ) : null}
+        </Field>
+        {failure.length > 0 ? (
+          <ul
+            id={`${uid}-err`}
+            role="alert"
+            className="space-y-1 text-xs text-destructive"
+          >
+            {failure.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            {t('compose.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            disabled={!yaml.trim() || !name.trim() || run.isPending}
+          >
+            {run.isPending ? t('compose.previewing') : t('compose.preview')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 

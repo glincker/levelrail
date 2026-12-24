@@ -164,27 +164,15 @@ func (e *vmEnv) hostCheck(ctx context.Context, s vmruntime.Settings) (guest.Stat
 	}
 	opts := s.ToLima().Guest
 	opts.DockerSocket = true
+	if s.Applied != nil {
+		opts.Network.Allowed = s.Applied.Network.Pairs()
+	}
 	script, err := guest.CheckScript(opts)
 	if err != nil {
 		return guest.Status{}, err
 	}
-	tmp, err := os.CreateTemp("", "lr-recheck-*.sh")
-	if err != nil {
-		return guest.Status{}, err
-	}
-	defer func() { _ = os.Remove(tmp.Name()) }()
-	_, werr := tmp.WriteString(script)
-	if err := errors.Join(werr, tmp.Close()); err != nil {
-		return guest.Status{}, err
-	}
-	// A per run name, so two rechecks never read a half copied file.
-	remote := "/tmp/lr-host-recheck-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sh"
-	if _, err := e.runner.Run(ctx, "copy", tmp.Name(), vmInstance+":"+remote); err != nil {
-		return guest.Status{}, err
-	}
 	// The script exits non-zero on a failed check but still prints the result.
-	out, runErr := e.runner.Run(ctx, "shell", vmInstance, "--", "sudo", "bash", remote)
-	_, _ = e.runner.Run(ctx, "shell", vmInstance, "--", "rm", "-f", remote)
+	out, runErr := e.runGuestScript(ctx, "lr-host-recheck-", script)
 	boot, err := e.bootID(ctx)
 	if err != nil {
 		return guest.Status{}, err
@@ -228,6 +216,10 @@ func (e *vmEnv) stopUnsafe(ctx context.Context, why string) error {
 	return fmt.Errorf("isolation recheck failed (%s); the VM was stopped", why)
 }
 
+func sameNetwork(a, b vmruntime.Settings) bool {
+	return a.Applied != nil && b.Applied != nil && slices.Equal(a.Applied.Network.Pairs(), b.Applied.Network.Pairs())
+}
+
 // recheck runs the host side isolation check while the socket is open. Anything other than a pass,
 // including a check that cannot run, stops the VM.
 func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
@@ -261,6 +253,13 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 		cctx, cancel := context.WithTimeout(ctx, timeout)
 		st, err = e.hostCheck(cctx, s)
 		cancel()
+		if err == nil && !st.Passed() && attempt == 0 {
+			// The list of private hosts may have changed while this check ran.
+			if cur, lerr := e.load(); lerr == nil && !sameNetwork(cur, s) {
+				s = cur
+				continue
+			}
+		}
 		if err == nil || ctx.Err() != nil {
 			break
 		}
@@ -287,7 +286,8 @@ func (e *vmEnv) recheck(ctx context.Context, stdout io.Writer, lookupEnv vmrunti
 	return e.stopUnsafe(ctx, why)
 }
 
-// watch rechecks on the interval until the VM stops, the socket closes or a newer watcher starts.
+// watch rechecks on the interval until the VM stops, a newer watcher starts, or neither the socket nor
+// a private host is open.
 // It may start before the VM does: while a start is in progress it only waits for it to end.
 func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
 	me := strconv.Itoa(os.Getpid()) + "-" + strconv.FormatInt(time.Now().UnixNano(), 36)
@@ -300,7 +300,7 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 	if err != nil {
 		return err
 	}
-	wasStarting, listFails := false, 0
+	wasStarting, guardFailed, listFails := false, false, 0
 	for {
 		s, err := e.load()
 		if err != nil {
@@ -316,7 +316,7 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 			wait = vmPollInterval
 		case wasStarting:
 			wait = 0 // check as soon as the start is over
-		case listFails > 0:
+		case listFails > 0 || guardFailed:
 			wait /= time.Duration(s.ListErrorLimit(lookupEnv))
 		}
 		if wait > 0 {
@@ -330,6 +330,14 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 		}
 		if wasStarting = starting(s); wasStarting {
 			continue
+		}
+		// Needs no VM listing, so it also works while limactl does not.
+		gerr := e.guardOwn(ctx, stdout)
+		if guardFailed = gerr != nil; guardFailed {
+			if e.confirmedStopped(ctx) {
+				return gerr
+			}
+			_, _ = fmt.Fprintf(stdout, "%s %v\n", time.Now().UTC().Format(time.RFC3339), gerr)
 		}
 		lctx, cancel := context.WithTimeout(ctx, timeout)
 		inst, err := e.instance(lctx)
@@ -349,7 +357,18 @@ func (e *vmEnv) watch(ctx context.Context, stdout io.Writer, lookupEnv vmruntime
 			continue
 		}
 		listFails = 0
-		if !e.socketActive(s, inst != nil && inst.Status == "Running") {
+		running := inst != nil && inst.Status == "Running"
+		if !e.socketActive(s, running) {
+			// A command may have opened a host, or a start begun, since the settings were read.
+			if s, err = e.load(); err != nil {
+				return err
+			}
+			if wasStarting = starting(s); wasStarting {
+				continue
+			}
+			if running && len(openPairs(s)) > 0 {
+				continue
+			}
 			return nil
 		}
 		// A failed stop keeps the watcher alive to try again.

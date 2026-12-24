@@ -9,6 +9,8 @@ export { TypedText, type TypedTextProps } from './TypedText'
 export { InfoTip, type InfoTipProps } from './InfoTip'
 export { CheckLight, type CheckLightProps, type CheckState } from './CheckLight'
 export { FillBar, type FillBarProps } from './FillBar'
+export { PathDiagram, type PathState, type PathStop } from './PathDiagram'
+export { SplitBar, type SplitBarProps } from './SplitBar'
 export {
   Suggestion,
   type SuggestionProps,
@@ -51,3 +53,4 @@ export {
   type SettingsLayoutProps,
   type SettingsSectionProps,
 } from './SettingsLayout'
+export { StatusHero, type StatusHeroProps } from './StatusHero'

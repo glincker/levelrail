@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { RefreshCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useRotateNodeMeshKey } from '../queries/mesh'
@@ -39,65 +31,79 @@ export function RotateMeshKeyDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
         Rotate key
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5">
             <TriangleAlertGlassIcon
               className="size-6 text-amber-600"
               aria-hidden="true"
             />
             Rotate WireGuard key for &ldquo;{nodeName}&rdquo;?
-          </DialogTitle>
-          <DialogDescription>
+          </span>
+        }
+        subtitle={
+          <>
             Generates a fresh keypair and makes it this node&apos;s live mesh
             identity immediately. Every other node picks up the new public key
             on its next reconcile pass, not instantly, so this node may see a
             brief mesh reconnect blip until the whole fleet catches up. Watch
             the rotation status below to see when it&apos;s confirmed.
-          </DialogDescription>
-        </DialogHeader>
-        {rotate.isError ? (
-          <p className="text-sm text-destructive">{rotate.error.message}</p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={rotate.isPending}
-            onClick={() => {
-              rotate.mutate(nodeId, {
-                onSuccess: () => {
-                  setOpen(false)
-                  toast.add({
-                    title: `Key rotated for "${nodeName}".`,
-                    description:
-                      'Waiting for the fleet to confirm the new key.',
-                    type: 'success',
-                  })
-                },
-              })
-            }}
-          >
-            {rotate.isPending ? 'Rotating...' : 'Rotate key'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {rotate.isError ? (
+            <p className="text-sm text-destructive">{rotate.error.message}</p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={rotate.isPending}
+              onClick={() => {
+                rotate.mutate(nodeId, {
+                  onSuccess: () => {
+                    setOpen(false)
+                    toast.add({
+                      title: `Key rotated for "${nodeName}".`,
+                      description:
+                        'Waiting for the fleet to confirm the new key.',
+                      type: 'success',
+                    })
+                  },
+                })
+              }}
+            >
+              {rotate.isPending ? 'Rotating...' : 'Rotate key'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

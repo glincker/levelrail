@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -155,5 +156,81 @@ func TestRiskyApprovals_DeleteWaitsForSecondAdmin(t *testing.T) {
 	}
 	if _, err := db.GetDesiredService(ctx, "web"); err == nil {
 		t.Fatal("approved delete must remove the app")
+	}
+}
+
+// riskyWebRouter has app "web" in the unprotected production environment of an opted-in project.
+func riskyWebRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
+	t.Helper()
+	db := openTestDB(t)
+	gb := newGateBuilder()
+	t.Cleanup(func() { close(gb.stop) })
+	rt := NewRouter(nil, testBrand(), db, WithBuilder(gb), WithDeploySafety(db, nil))
+	rt.fetch = newFakeFetch(t.TempDir(), nil).fetch
+	cookie := loginTestSession(t, rt, db)
+	seedProtectedDeployFixture(t, db)
+	if err := db.SetEnvironmentProtected(context.Background(), "env_prod", false); err != nil {
+		t.Fatal(err)
+	}
+	return rt, db, cookie
+}
+
+func TestRiskyApprovals_EveryDeployPathWaits(t *testing.T) {
+	rt, db, cookie := riskyWebRouter(t)
+	ctx := context.Background()
+	enableRiskyProjects(t, rt, `["proj_1"]`)
+
+	rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/builds", `{"build":{"type":"image","image":"nginx:1"}}`))
+	if rec.Code != http.StatusConflict {
+		t.Errorf("image build = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+	if _, resp := bulkCall(t, rt, cookie, `{"action":"redeploy","names":["web"]}`); resp.Counts[bulkStatusSkipped] != 1 {
+		t.Errorf("bulk redeploy = %+v, want skipped", resp)
+	}
+	handled, status, msg := rt.holdIfProtected(ctx, "web", deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "abc"}, "web:abc", store.DeployAttemptSourceWebhook, SystemApprovalActor)
+	if !handled || status != http.StatusAccepted {
+		t.Errorf("automatic deploy = %v %d %q, want held", handled, status, msg)
+	}
+	rec = serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/environment", `{"environment_id":""}`))
+	if rec.Code != http.StatusAccepted || len(pendingApprovals(t, db, store.DeployApprovalActionMoveApp)) != 1 {
+		t.Errorf("move out = %d %s, want a pending approval", rec.Code, rec.Body.String())
+	}
+	if svc, err := db.GetDesiredService(ctx, "web"); err != nil || svc.Image != "levelrail/web:1" || svc.EnvironmentID != "env_prod" {
+		t.Errorf("app changed without approval: %+v, %v", svc, err)
+	}
+}
+
+func TestRiskyApprovals_QueuedDeployIsRecheckedAtStart(t *testing.T) {
+	rt, db, _ := riskyWebRouter(t)
+	ctx := context.Background()
+	svc, err := db.GetDesiredService(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := rt.saveQueuedDeploy(ctx, *svc, store.DeployAttemptSourceManual, "web:abc", deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "abc"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	enableRiskyProjects(t, rt, `["proj_1"]`)
+	rt.buildStartMu.Lock()
+	started := rt.startQueued(ctx)
+	rt.buildStartMu.Unlock()
+	if a := attemptStatus(t, db, id); len(started) != 0 || a.Status != store.DeployAttemptStatusCanceled {
+		t.Fatalf("started = %d, attempt = %+v, want canceled", len(started), a)
+	}
+}
+
+func TestRiskyApprovals_UnreadableListHolds(t *testing.T) {
+	rt, _, _ := riskyWebRouter(t)
+	t.Setenv("APP_APPROVALS_RISKY_PROJECTS", "")
+	env := store.Environment{ID: "env_prod", ProjectID: "proj_1", Name: "production"}
+	if rt.deployNeedsApproval(context.Background(), env) {
+		t.Fatal("an empty list must not hold")
+	}
+	closed := openTestDB(t)
+	_ = closed.Close()
+	rt.runtimeSettings = runtimesettings.New(closed, nil)
+	if !rt.deployNeedsApproval(context.Background(), env) {
+		t.Fatal("an unreadable list must hold the deploy")
 	}
 }

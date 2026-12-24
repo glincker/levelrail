@@ -48,7 +48,7 @@ func TestNewSolveOptNetworkPolicy(t *testing.T) {
 		{NetworkBlockPrivate, "", ErrNetworkUnenforceable},
 	}
 	for _, tt := range tests {
-		opt, err := newSolveOpt(Request{ContextDir: dir, Tag: "t:1", Network: tt.mode}, CacheConfig{}, nopWriteCloser{})
+		opt, err := newSolveOpt(context.Background(), Request{ContextDir: dir, Tag: "t:1", Network: tt.mode}, CacheConfig{}, nopWriteCloser{})
 		if !errors.Is(err, tt.wantErr) {
 			t.Fatalf("mode %q err = %v, want %v", tt.mode, err, tt.wantErr)
 		}
@@ -154,7 +154,7 @@ func TestNewSolveOptCustomFrontend(t *testing.T) {
 		{"empty mode unchanged", evil, "", map[string]string{"BUILDKIT_SYNTAX": "evil/frontend"}, nil},
 	}
 	for _, tt := range tests {
-		_, err := newSolveOpt(Request{ContextDir: tt.dir, Tag: "t:1", Network: tt.mode, BuildArgs: tt.args}, CacheConfig{}, nopWriteCloser{})
+		_, err := newSolveOpt(context.Background(), Request{ContextDir: tt.dir, Tag: "t:1", Network: tt.mode, BuildArgs: tt.args}, CacheConfig{}, nopWriteCloser{})
 		if !errors.Is(err, tt.want) {
 			t.Errorf("%s: err = %v, want %v", tt.name, err, tt.want)
 		}

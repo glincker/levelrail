@@ -56,7 +56,6 @@ export function UserTable({ users }: { users: UserResource[] }) {
     <SectionCard
       icon={<UsersGlassIcon className="size-5" />}
       title={t('usersPage.table.label')}
-      description={t('usersPage.count', { count: users.length })}
     >
       <ul aria-label={t('usersPage.table.label')}>
         {users.map((user) => (

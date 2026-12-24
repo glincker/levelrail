@@ -114,6 +114,19 @@ func (j *Journal) RunningStrict() ([]Attempt, error) {
 	return running(all), nil
 }
 
+// RequireIdle returns ErrBusy when an attempt is unfinished, and fails on any
+// journal that cannot be read, since it may be one.
+func (j *Journal) RequireIdle() error {
+	open, err := j.RunningStrict()
+	if err != nil {
+		return fmt.Errorf("%w: the upgrade journal cannot be read: %w", ErrBusy, err)
+	}
+	if len(open) > 0 {
+		return fmt.Errorf("%w (%s)", ErrBusy, open[len(open)-1].ID)
+	}
+	return nil
+}
+
 func running(all []Attempt) []Attempt {
 	var out []Attempt
 	for _, a := range all {

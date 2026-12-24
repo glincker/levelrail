@@ -4,15 +4,7 @@ import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -92,92 +84,102 @@ export function MoveEnvironmentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
         {t('move.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('move.title', { name })}</DialogTitle>
-          <DialogDescription>{t('move.description')}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <label
-            htmlFor="move-environment-target"
-            className="text-sm font-medium text-foreground"
-          >
-            {t('move.field')}
-          </label>
-          <Select
-            value={target}
-            onValueChange={(next) => {
-              if (next) {
-                setTarget(next)
-                setAcknowledged(false)
-              }
-            }}
-          >
-            <SelectTrigger id="move-environment-target" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NONE}>{t('move.none')}</SelectItem>
-              {environments
-                .filter((e) => e.kind !== 'preview')
-                .map((e) => (
-                  <SelectItem key={e.id} value={e.id}>
-                    {e.name}
-                    {e.id === current ? ` ${t('move.current')}` : ''}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {gate && !noop ? (
-          <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
-            <p className="flex items-start gap-2 text-foreground">
-              <TriangleAlertGlassIcon
-                className="mt-0.5 size-6 shrink-0 text-amber-600"
-                aria-hidden="true"
-              />
-              {t('move.protectedNotice', { environment: gate.name })}
-            </p>
-            <label className="flex items-center gap-2 text-muted-foreground">
-              <Checkbox
-                checked={acknowledged}
-                onCheckedChange={setAcknowledged}
-                aria-label={t('move.confirmLabel')}
-              />
-              {t('move.confirmLabel')}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={t('move.title', { name })}
+        subtitle={t('move.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="move-environment-target"
+              className="text-sm font-medium text-foreground"
+            >
+              {t('move.field')}
             </label>
+            <Select
+              value={target}
+              onValueChange={(next) => {
+                if (next) {
+                  setTarget(next)
+                  setAcknowledged(false)
+                }
+              }}
+            >
+              <SelectTrigger id="move-environment-target" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>{t('move.none')}</SelectItem>
+                {environments
+                  .filter((e) => e.kind !== 'preview')
+                  .map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.name}
+                      {e.id === current ? ` ${t('move.current')}` : ''}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
           </div>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('move.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={
-              move.isPending || noop || (gate !== undefined && !acknowledged)
-            }
-            onClick={submit}
-          >
-            {move.isPending
-              ? t('move.saving')
-              : t(gate ? 'move.request' : 'move.save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          {gate && !noop ? (
+            <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+              <p className="flex items-start gap-2 text-foreground">
+                <TriangleAlertGlassIcon
+                  className="mt-0.5 size-6 shrink-0 text-amber-600"
+                  aria-hidden="true"
+                />
+                {t('move.protectedNotice', { environment: gate.name })}
+              </p>
+              <label className="flex items-center gap-2 text-muted-foreground">
+                <Checkbox
+                  checked={acknowledged}
+                  onCheckedChange={setAcknowledged}
+                  aria-label={t('move.confirmLabel')}
+                />
+                {t('move.confirmLabel')}
+              </label>
+            </div>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              {t('move.cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={
+                move.isPending || noop || (gate !== undefined && !acknowledged)
+              }
+              onClick={submit}
+            >
+              {move.isPending
+                ? t('move.saving')
+                : t(gate ? 'move.request' : 'move.save')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

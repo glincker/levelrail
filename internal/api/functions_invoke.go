@@ -116,7 +116,7 @@ func (rt *Router) functionBaseURL(ctx context.Context, name string) (string, err
 		return "", fmt.Errorf("load service: %w", err)
 	}
 	if len(svc.Domains) > 0 {
-		return "https://" + svc.Domains[0], nil
+		return rt.publicHTTPSURL(ctx, svc.Domains[0]), nil
 	}
 	return rt.fallbackURLFor(ctx, *svc), nil
 }

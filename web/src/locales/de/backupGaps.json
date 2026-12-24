@@ -1,0 +1,18 @@
+{
+  "title": "Nicht gesichert",
+  "setUp": "Einrichten",
+  "review": "Prüfen",
+  "controlPlane": "Daten der Steuerungsebene",
+  "schedule": "Sicherung planen",
+  "addDestination": "Ziel hinzufügen",
+  "unscheduled_one": "{{count}} Datenbank oder Volume hat keinen Sicherungsplan",
+  "unscheduled_other": "{{count}} Datenbanken und Volumes haben keinen Sicherungsplan",
+  "reason": {
+    "off": "Sicherung eingerichtet, aber ausgeschaltet",
+    "not_configured": "keine Sicherung außerhalb dieses Servers",
+    "same_disk": "nur auf der Festplatte dieses Servers gesichert",
+    "failing": "Sicherungen schlagen fehl",
+    "engine_unsupported": "kann nicht gesichert werden: Engine nicht unterstützt",
+    "unmanaged": "wird von einem anderen Werkzeug betrieben und hier nicht gesichert"
+  }
+}

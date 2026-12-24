@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import type { OrganizationResource } from '../../types/organization'
 import { OrgProfileCard } from './OrgProfileCard'
 
@@ -23,24 +17,35 @@ export function OrgEditProfile({
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         <PencilGlassIcon size="1.3em" aria-hidden="true" />
         {t('organizationDetail.editProfile')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('organizationDetail.editTitle')}</DialogTitle>
-        </DialogHeader>
-        <OrgProfileCard
-          organization={organization}
-          canManage
-          isDefault={isDefault}
-          onSaved={() => {
-            setOpen(false)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="md"
+        title={t('organizationDetail.editTitle')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <OrgProfileCard
+            organization={organization}
+            canManage
+            isDefault={isDefault}
+            onSaved={() => {
+              setOpen(false)
+            }}
+          />
+        </div>
+      </ModalShell>
+    </>
   )
 }

@@ -1,0 +1,19 @@
+{
+  "title": "Non sauvegardé",
+  "setUp": "Configurer",
+  "review": "Examiner",
+  "controlPlane": "Données du plan de contrôle",
+  "schedule": "Les planifier",
+  "addDestination": "Ajouter une destination",
+  "unscheduled_one": "{{count}} base de données ou volume sans sauvegarde planifiée",
+  "unscheduled_many": "{{count}} bases de données et volumes sans sauvegarde planifiée",
+  "unscheduled_other": "{{count}} bases de données et volumes sans sauvegarde planifiée",
+  "reason": {
+    "off": "sauvegarde configurée mais désactivée",
+    "not_configured": "aucune sauvegarde hors du serveur",
+    "same_disk": "sauvegardé uniquement sur le disque de ce serveur",
+    "failing": "les sauvegardes échouent",
+    "engine_unsupported": "sauvegarde impossible : moteur non pris en charge",
+    "unmanaged": "géré par un autre outil et non sauvegardé ici"
+  }
+}

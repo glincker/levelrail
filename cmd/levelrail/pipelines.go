@@ -84,14 +84,14 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
 	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
-	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
+	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil), approvalSettings: apiRouter.RuntimeSettings()}
 	cfg := pipeline.Config{
 		Store:                db,
 		ProjectEnv:           db,
 		Actions:              acts,
 		Ops:                  apiRouter,
 		Source:               acts,
-		EnvironmentProtected: pipelineEnvironmentProtected(db),
+		EnvironmentProtected: pipelineEnvironmentProtected(db, apiRouter.RuntimeSettings()),
 		Placer:               placer,
 		QueueOrder:           pipelineQueueOrder(db),
 		NodePool:             pipelinePoolCheck(db),
@@ -258,6 +258,8 @@ type pipelineActions struct {
 	// through the app syncs and builds without a separate PAT.
 	appToken func(ctx context.Context, app, repoURL string) string
 	settings *runtimesettings.Service // nil serves env then default
+	// approvalSettings is the API router's service, so a changed approval list applies at once.
+	approvalSettings *runtimesettings.Service
 }
 
 func (a *pipelineActions) RepoInfo(ctx context.Context, app string) (string, string, error) {
@@ -382,7 +384,14 @@ func (a *pipelineActions) protectedCheck(ctx context.Context, svc *store.Desired
 	if err != nil {
 		return fmt.Errorf("load environment: %w", err)
 	}
-	if env.Protected {
+	held, err := api.DeployNeedsApproval(ctx, a.approvalSettings, env)
+	if err != nil {
+		return err
+	}
+	if held && !env.Protected {
+		return fmt.Errorf("deploys to service %q in environment %q need approval; pipelines cannot deploy there", svc.Name, env.Name)
+	}
+	if held {
 		return fmt.Errorf("service %q is in protected environment %q; pipelines cannot deploy to protected environments", svc.Name, env.Name)
 	}
 	return nil

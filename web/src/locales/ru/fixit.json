@@ -122,5 +122,13 @@
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "standing": {
+    "off": "Авто выключено",
+    "on": "Авто включено",
+    "applied": "Применено автоматически",
+    "refused": "Авто отклонено",
+    "stopped": "Авто остановлено",
+    "label": "Применять автоматически: {{title}}"
+  }
 }

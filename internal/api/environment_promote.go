@@ -198,7 +198,7 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 			out := environmentPromotePreview{
 				ProjectID: plan.project.ID, From: toEnvironmentResource(plan.from), To: toEnvironmentResource(plan.to),
 				Apps: rows, EnvDiff: diffEffectiveEnv(effA, effB),
-				NeedsApproval: plan.to.Protected, NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
+				NeedsApproval: rt.deployNeedsApproval(r.Context(), plan.to), NeedsConfirmation: promoteNeedsConfirmation(plan.to, false),
 			}
 			for i, row := range rows {
 				if row.Status == bulkPromoteChanged {
@@ -272,7 +272,8 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	batchID := ""
-	if plan.to.Protected {
+	needsApproval := rt.deployNeedsApproval(r.Context(), plan.to)
+	if needsApproval {
 		id, err := store.NewDeployApprovalID()
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: mint batch id failed", err)
@@ -305,7 +306,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		soakUnmet := bulkSoakOverridden(req, gateSoak)
-		if plan.to.Protected {
+		if needsApproval {
 			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
 			if err != nil {
 				rt.internalError(w, "api: bulk promote: snapshot env failed", err, slog.String("source", src.Name))
@@ -324,6 +325,9 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		} else if updated, err := rt.applyBulkPromote(r, req, src, dst); err != nil {
 			rt.logger.Warn("api: bulk promote: apply failed", slog.String("source", src.Name), slog.String("target", dst.Name), slog.String("error", err.Error()))
 			row.Status, row.Reason = bulkPromoteFailed, "promotion failed; see the app's deploys"
+			if msg, ok := snapshotRefusal(err); ok {
+				row.Reason = msg
+			}
 		} else {
 			row.Status = bulkPromotePromoted
 			out.Promoted++
@@ -399,11 +403,10 @@ func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteReques
 	if req.IncludeEnv {
 		applyPromoteEnv(&target, src, buildPromoteDiff(src, dst))
 	}
-	updated, err := rt.setDesiredImage(ctx, target, image)
+	updated, err := rt.promoteImage(ctx, target, image)
 	if err != nil {
 		return store.DesiredService{}, err
 	}
-	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(ctx, r, src.Name, dst.Name)
 	return updated, nil
 }

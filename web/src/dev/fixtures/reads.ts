@@ -57,6 +57,7 @@ import type {
 import type { ScenarioData } from './scenarios'
 import { NO_FIXTURE } from './noFixture'
 import { databaseRead } from './databaseReads'
+import { dialogRead } from './dialogReads'
 import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
@@ -70,7 +71,7 @@ import {
 import { takeChosenLanguage } from '../../lib/languages'
 import type { ProviderCapabilities } from '../../lib/providerCapabilities'
 import type { UptimeReportRow } from '../../queries/statusUptime'
-import type { AutoStatus } from '../../queries/upgradeSchedule'
+import type { AutoStatus, UpgradePolicy } from '../../queries/upgradeSchedule'
 import type { Connection, CatalogEntry } from '../../types/connections'
 import type { NetworkShare } from '../../types/networkShare'
 import type { HealthPresetCatalog } from '../../queries/healthPresets'
@@ -410,10 +411,21 @@ const EMPTY_UPTIME: { month: string; rows: UptimeReportRow[] } = {
   month: NOW.slice(0, 7),
   rows: [],
 }
-const AUTO_STATUS: AutoStatus = {
+// One path serves both the status and the schedule policy.
+const AUTO_STATUS: AutoStatus & UpgradePolicy = {
   state: 'off',
   can_apply: false,
   check_failures: 0,
+  mode: 'patch',
+  effective: 'paused',
+  window_cron: '0 3 * * *',
+  window_duration_minutes: 60,
+  timezone: 'UTC',
+  server_timezone: 'UTC',
+  min_release_age_days: 1,
+  notify_channel_ids: [],
+  paused: true,
+  next_window: null,
 }
 const EMPTY_CACHE: BuildCacheSetting[] = []
 const EMPTY_GIT_PROVIDERS: GitProviderStatus[] = []
@@ -496,7 +508,7 @@ export function isAbsentRead(path: string): boolean {
 // Reads keyed by app, domain, database or project name.
 function scopedRead(data: ScenarioData, path: string): unknown {
   const m = /^\/api\/v1\/(apps|databases|projects)\/([^/]+)\/(.+)$/.exec(path)
-  if (!m) return NO_FIXTURE
+  if (!m) return dialogRead(path) ?? NO_FIXTURE
   const name = decodeURIComponent(m[2] ?? '')
   const tail = m[3] ?? ''
   if (m[1] === 'databases') return databaseRead(data, name, tail)

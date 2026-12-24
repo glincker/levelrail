@@ -1,0 +1,75 @@
+{
+  "menu": "Publier via un tunnel",
+  "title": "Publier {{app}}",
+  "publish": "Publier",
+  "publishing": "Publication...",
+  "preview": "Voir les changements",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "name": "Nom",
+  "zone": "Zone",
+  "tunnel": "Tunnel",
+  "autoTunnel": "Automatique",
+  "notConnected": "Connectez un compte Cloudflare pour publier depuis cette page.",
+  "connect": "Connecter Cloudflare",
+  "manual": "À la main : faites pointer un nom d'hôte public du tunnel vers {{service}}.",
+  "willChange": "Voici ce qui va se passer",
+  "confirmReplace": "Je veux remplacer ce qui existe : {{items}}",
+  "section": {
+    "label": "Publier via un tunnel Cloudflare",
+    "hint": "Exposez cette application sur un nom public sans ouvrir de port."
+  },
+  "unpublish": {
+    "action": "Dépublier",
+    "actionFor": "Dépublier {{host}}",
+    "title": "Dépublier {{host}} ?",
+    "description": "Seul ce que la publication de ce nom a créé est supprimé."
+  },
+  "done": {
+    "live": "Publiée et accessible",
+    "pending": "Configurée, mais ne répond pas encore."
+  },
+  "path": {
+    "label": "Chemin du visiteur vers l'application",
+    "visitor": "Visiteur",
+    "cloudflare": "Cloudflare",
+    "tunnel": "Tunnel",
+    "server": "Ce serveur",
+    "app": "Application"
+  },
+  "advice": {
+    "tunnel": "Tunnel recommandé :",
+    "direct": "Pointer le DNS ici fonctionne :"
+  },
+  "reason": {
+    "nas": "Un NAS se trouve souvent derrière un routeur dont les ports 80 et 443 sont pris.",
+    "private_address": "Ce serveur n'a pas d'adresse publique.",
+    "nonstandard_ports": "Ce serveur ne sert pas HTTPS sur le port 443.",
+    "tunnel_connected": "Un tunnel est déjà connecté.",
+    "public_address": "Ce serveur a une adresse publique, et un tunnel convient aussi."
+  },
+  "action": {
+    "create": "Créer",
+    "keep": "Conserver",
+    "replace": "Remplacer",
+    "start": "Démarrer",
+    "internal": "Certificat propre",
+    "remove": "Supprimer"
+  },
+  "change": {
+    "tunnel": "Tunnel",
+    "route": "Route du tunnel",
+    "dns_record": "Enregistrement DNS",
+    "connector": "Connecteur sur ce serveur",
+    "app_domain": "Domaine de l'application",
+    "certificate": "Certificat"
+  },
+  "error": {
+    "app_not_found": "Cette application n'existe plus.",
+    "not_connected": "Connectez d'abord le compte Cloudflare et saisissez un nom d'hôte.",
+    "invalid_hostname": "Utilisez un nom d'hôte simple dans une zone du compte connecté, par exemple app.example.com.",
+    "domain_in_use": "Une autre application sert déjà ce nom d'hôte.",
+    "confirm_required": "Cela remplacerait un élément existant. Revoyez les changements et confirmez.",
+    "not_published": "Ce nom d'hôte n'a pas été publié depuis cette page."
+  }
+}

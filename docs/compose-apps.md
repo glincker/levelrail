@@ -299,7 +299,7 @@ When a compose app has pull request previews on, every service in the preview ge
 Every compose service is a member app named `<app>-<service>`, and its env belongs to that member only. A variable reaches exactly the services that declare it, and nothing is copied to siblings. To set a value for one service, address its member app:
 
 ```bash
-levelrail-cli apps env set blog-db POSTGRES_USER=blog
+levelrail-cli env set blog-db POSTGRES_USER=blog
 levelrail-cli apps env export blog-db
 ```
 
@@ -431,10 +431,14 @@ Deploy the stack once (paste or template), then connect its repository:
 
 ```
 levelrail-cli apps git-source compose <name> --repo https://github.com/org/stack.git --branch main --path docker/compose.yml
-levelrail-cli apps git-source compose-deploy <name>
+levelrail-cli apps git-source compose-deploy <name> --wait
 ```
 
-The API is `PUT /api/v1/apps/{name}/compose-source` (write:sensitive), `GET` on the same path, and `POST /api/v1/apps/{name}/compose-source/deploy`. The webhook secret is shown once; rotate it, change trigger patterns or disconnect with the usual `git-source` commands.
+The API is `PUT /api/v1/apps/{name}/compose-source` (write:sensitive), `GET` on the same path, and `POST /api/v1/apps/{name}/compose-source/deploy`.
+
+Deploy now answers 202 with a `deploy_id` as soon as the deploy is recorded, and applies it in the background. Follow it on the stack page, with `levelrail-cli apps deploys list <name>`, or at `GET /api/v1/apps/{name}/deploy-attempts`, where `status` and `error` carry the outcome. A second deploy of the same stack waits its turn. A deploy cut off by a control plane restart is marked failed. Pass `--wait` (API: `?wait=true`) to hold the request until the compose file is applied.
+
+The webhook secret is shown once; rotate it, change trigger patterns or disconnect with the usual `git-source` commands.
 
 - The file goes through the same deploy path as a pasted compose file, so every check (ports, quotas, privileged and host mounts, name ownership) applies unchanged.
 - The path is relative to the repository root. `..`, absolute paths and symlinks that leave the checkout are refused. The size cap is the `compose.repo_file_max_bytes` runtime setting.

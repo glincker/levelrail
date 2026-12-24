@@ -50,14 +50,15 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -300,139 +301,140 @@ function AddFirewallRuleDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>
-        <PlusGlassIcon size="1.4em" aria-hidden="true" />
-        {t('firewallRules.addRule')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <DialogHeader>
-            <DialogTitle>{t('firewallRules.addTitle')}</DialogTitle>
-            <DialogDescription>{t('firewallRules.addBody')}</DialogDescription>
-          </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button />}>
+          <PlusGlassIcon size="1.4em" aria-hidden="true" />
+          {t('firewallRules.addRule')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <ModalHeader>
+          <DialogTitle>{t('firewallRules.addTitle')}</DialogTitle>
+          <DialogDescription>{t('firewallRules.addBody')}</DialogDescription>
+        </ModalHeader>
 
+        <Field>
+          <FieldLabel htmlFor="fw-port">
+            {t('firewallRules.cols.port')}
+          </FieldLabel>
+          <Input
+            id="fw-port"
+            type="number"
+            min={1}
+            max={65535}
+            value={port}
+            onChange={(e) => {
+              setPort(e.target.value)
+            }}
+            placeholder="8443"
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
           <Field>
-            <FieldLabel htmlFor="fw-port">
-              {t('firewallRules.cols.port')}
+            <FieldLabel htmlFor="fw-protocol">
+              {t('firewallRules.cols.protocol')}
             </FieldLabel>
-            <Input
-              id="fw-port"
-              type="number"
-              min={1}
-              max={65535}
-              value={port}
-              onChange={(e) => {
-                setPort(e.target.value)
-              }}
-              placeholder="8443"
-            />
-          </Field>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Field>
-              <FieldLabel htmlFor="fw-protocol">
-                {t('firewallRules.cols.protocol')}
-              </FieldLabel>
-              <Select
-                value={protocol}
-                onValueChange={(value) => {
-                  setProtocol((value as FirewallRuleProtocol) ?? 'tcp')
-                }}
-              >
-                <SelectTrigger id="fw-protocol" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="tcp">TCP</SelectItem>
-                  <SelectItem value="udp">UDP</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="fw-action">
-                {t('firewallRules.cols.action')}
-              </FieldLabel>
-              <Select
-                value={action}
-                onValueChange={(value) => {
-                  setAction((value as FirewallRuleAction) ?? 'allow')
-                }}
-              >
-                <SelectTrigger id="fw-action" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="allow">
-                    {t('firewallRules.allow')}
-                  </SelectItem>
-                  <SelectItem value="deny">
-                    {t('firewallRules.deny')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-          </div>
-
-          <Field>
-            <FieldLabel htmlFor="fw-source-cidr">
-              {t('firewallRules.sourceCidr')}
-            </FieldLabel>
-            <Input
-              id="fw-source-cidr"
-              value={sourceCIDR}
-              onChange={(e) => {
-                setSourceCIDR(e.target.value)
-              }}
-              placeholder={t('firewallRules.sourceCidrPlaceholder')}
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="fw-label">
-              {t('firewallRules.labelOptional')}
-            </FieldLabel>
-            <Input
-              id="fw-label"
-              value={label}
-              onChange={(e) => {
-                setLabel(e.target.value)
-              }}
-              placeholder={t('firewallRules.labelPlaceholder')}
-            />
-          </Field>
-
-          <CloseWarning action={action} sourceCIDR={sourceCIDR} />
-
-          {createRule.isError ? (
-            <ApiErrorAlert error={createRule.error} />
-          ) : null}
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                handleOpenChange(false)
+            <Select
+              value={protocol}
+              onValueChange={(value) => {
+                setProtocol((value as FirewallRuleProtocol) ?? 'tcp')
               }}
             >
-              {t('firewallRules.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              variant={action === 'deny' ? 'destructive' : 'default'}
-              disabled={createRule.isPending || port.trim() === ''}
+              <SelectTrigger id="fw-protocol" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tcp">TCP</SelectItem>
+                <SelectItem value="udp">UDP</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="fw-action">
+              {t('firewallRules.cols.action')}
+            </FieldLabel>
+            <Select
+              value={action}
+              onValueChange={(value) => {
+                setAction((value as FirewallRuleAction) ?? 'allow')
+              }}
             >
-              {createRule.isPending
-                ? t('firewallRules.adding')
-                : action === 'deny'
-                  ? t('firewallRules.addDeny')
-                  : t('firewallRules.addRule')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+              <SelectTrigger id="fw-action" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="allow">
+                  {t('firewallRules.allow')}
+                </SelectItem>
+                <SelectItem value="deny">{t('firewallRules.deny')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+
+        <Field>
+          <FieldLabel htmlFor="fw-source-cidr">
+            {t('firewallRules.sourceCidr')}
+          </FieldLabel>
+          <Input
+            id="fw-source-cidr"
+            value={sourceCIDR}
+            onChange={(e) => {
+              setSourceCIDR(e.target.value)
+            }}
+            placeholder={t('firewallRules.sourceCidrPlaceholder')}
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="fw-label">
+            {t('firewallRules.labelOptional')}
+          </FieldLabel>
+          <Input
+            id="fw-label"
+            value={label}
+            onChange={(e) => {
+              setLabel(e.target.value)
+            }}
+            placeholder={t('firewallRules.labelPlaceholder')}
+          />
+        </Field>
+
+        <CloseWarning action={action} sourceCIDR={sourceCIDR} />
+
+        {createRule.isError ? <ApiErrorAlert error={createRule.error} /> : null}
+
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              handleOpenChange(false)
+            }}
+          >
+            {t('firewallRules.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            variant={action === 'deny' ? 'destructive' : 'default'}
+            disabled={createRule.isPending || port.trim() === ''}
+          >
+            {createRule.isPending
+              ? t('firewallRules.adding')
+              : action === 'deny'
+                ? t('firewallRules.addDeny')
+                : t('firewallRules.addRule')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 
@@ -457,9 +459,9 @@ function DeleteFirewallRuleDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={handleOpenChange} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertGlassIcon
               className="size-6 text-destructive"
@@ -478,9 +480,9 @@ function DeleteFirewallRuleDialog({
                   protocol: rule.protocol,
                 })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {deleteRule.isError ? <ApiErrorAlert error={deleteRule.error} /> : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -510,8 +512,8 @@ function DeleteFirewallRuleDialog({
               ? t('firewallRules.removing')
               : t('firewallRules.remove')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

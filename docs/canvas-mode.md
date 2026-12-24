@@ -134,7 +134,7 @@ When you drag a card on the map in Edit mode, Levelrail saves where you put it, 
 - **Phone rows.** The wrapped rows on a phone are automatic. They are never saved, and they never replace your desktop layout.
 - **What is stored.** Only cards you can see. A card you cannot see is not stored or returned.
 
-The size caps are runtime settings, applied live and changeable under Settings, Security and runtime, in the Data retention card: `canvas.layout_max_bytes` (65536 bytes by default), `canvas.layout_max_nodes` (500 cards) and `canvas.layout_coord_bound` (100000, the largest distance from the origin on either axis). A save past the size caps answers HTTP 413, and a position past the bound answers HTTP 400. They are listed in [Runtime settings](/runtime-settings). The routes are `GET`, `PATCH` and `DELETE /api/v1/projects/{id}/canvas-layout`, documented in the [API reference](/api-reference). There is no CLI command for layouts.
+The size caps are runtime settings, applied live and changeable under Settings, Runtime settings, in the Data retention card: `canvas.layout_max_bytes` (65536 bytes by default), `canvas.layout_max_nodes` (500 cards) and `canvas.layout_coord_bound` (100000, the largest distance from the origin on either axis). A save past the size caps answers HTTP 413, and a position past the bound answers HTTP 400. They are listed in [Runtime settings](/runtime-settings). The routes are `GET`, `PATCH` and `DELETE /api/v1/projects/{id}/canvas-layout`, documented in the [API reference](/api-reference). There is no CLI command for layouts.
 
 ### Saved views
 

@@ -245,7 +245,10 @@ describe('Beta features page', () => {
 describe('Server profile card', () => {
   it('shows the current profile and what each includes', async () => {
     renderPage({})
-    expect(await screen.findByText('Server profile')).toBeInTheDocument()
+    // The on-page index repeats the title as a link, so assert the heading.
+    expect(
+      await screen.findByRole('heading', { name: 'Server profile' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Current')).toBeInTheDocument()
     expect(screen.getByText('Mesh on')).toBeInTheDocument()
     expect(

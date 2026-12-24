@@ -1,18 +1,11 @@
 import { Summary } from '@/components/ui/summary'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -53,6 +46,7 @@ export default function CreatePipelineDialog({
   onClose: () => void
   onRun: (owner: PipelineOwner, runId: string) => void
 }) {
+  const formId = useId()
   const { t } = useTranslation('pipelines')
   const navigate = useNavigate()
   const scoped = pick.kind === 'scoped'
@@ -138,15 +132,17 @@ export default function CreatePipelineDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{pick.title}</DialogTitle>
-          <DialogDescription>
-            {t(scoped ? 'page.createShared' : 'page.createApp')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      title={pick.title}
+      subtitle={t(scoped ? 'page.createShared' : 'page.createApp')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <form
+          id={formId}
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault()
@@ -211,7 +207,7 @@ export default function CreatePipelineDialog({
               <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               {t('templates.cancel')}
             </Button>
@@ -225,15 +221,15 @@ export default function CreatePipelineDialog({
                 {t('page.createOnly')}
               </Button>
             ) : null}
-            <Button type="submit" disabled={!ready}>
+            <Button type="submit" form={formId} disabled={!ready}>
               {busy
                 ? t('templates.creating')
                 : t(scoped ? 'page.createAndRun' : 'templates.use')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

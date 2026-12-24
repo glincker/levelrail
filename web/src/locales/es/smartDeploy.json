@@ -200,5 +200,12 @@
         "failed": "Fallido"
       }
     }
+  },
+  "pause": {
+    "volume": "Pausa breve: la versión en ejecución se detiene primero porque esta app escribe en almacenamiento persistente.",
+    "port": "Pausa breve: la versión en ejecución se detiene primero porque esta app ocupa un puerto fijo del host.",
+    "recreate": "Pausa breve: la versión en ejecución se detiene primero porque esta app usa la estrategia recreate.",
+    "lastStart": "El último arranque tardó unos {{seconds}} s.",
+    "held": "Mientras tanto, las peticiones a su dominio esperan hasta {{seconds}} s."
   }
 }

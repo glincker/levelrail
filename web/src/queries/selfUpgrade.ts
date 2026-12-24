@@ -187,6 +187,19 @@ export interface SelfUpgradeStatus {
   last_finished: SelfUpgradeAttempt | null
   verified: boolean
   progress?: UpgradeProgress | null
+  install?: SelfUpgradeInstall
+  last_backup_at?: string
+}
+
+export interface SelfUpgradeInstall {
+  kind: 'container' | 'service' | 'binary'
+  manager?: 'compose' | 'unraid'
+  host?: 'synology'
+  pinned_image?: string
+  blocker?: string
+  reason?: string
+  fix_command?: string
+  manual_command?: string
 }
 
 export class UpgradeRunningError extends ApiError {
@@ -239,6 +252,8 @@ export function selfUpgradeAttemptsQueryOptions(refetchMs: number | false) {
     },
     staleTime: 5_000,
     refetchInterval: refetchMs,
+    // Capped so a restarted control plane is picked up within one poll.
+    retryDelay: UPGRADE_POLL_MS,
     retry: (_n: number, e: Error) => !isDemoFinalError(e),
   })
 }
@@ -254,6 +269,7 @@ export function selfUpgradeStatusQueryOptions(enabledPoll = true) {
     staleTime: 5_000,
     refetchInterval: (q) =>
       enabledPoll && q.state.data?.running ? UPGRADE_POLL_MS : false,
+    retryDelay: UPGRADE_POLL_MS,
     retry: (_n: number, e: Error) => !isDemoFinalError(e),
   })
 }

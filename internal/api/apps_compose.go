@@ -221,11 +221,15 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		file.InterpVars[k] = v
 	}
+	if opts.preview != nil {
+		opts.preview.prepareFile(file)
+	}
 	// Every namespace a magic var can write is checked before any secret is probed or generated.
 	if !rt.admitComposeNamespaces(w, r, name, previousServices, file, opts.noCaller || opts.approved) {
 		return composeDeployResponse{}, false
 	}
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
+	file.PublicURL = rt.publicURLFunc(r.Context())
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {
@@ -268,6 +272,12 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			if services[i].ProjectID == "" && !composeHadService(previousServices, services[i].Name) {
 				services[i].ProjectID = opts.projectID
 			}
+		}
+	}
+	if opts.preview != nil {
+		if err := opts.preview.shape(services); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return composeDeployResponse{}, false
 		}
 	}
 	bindMounts := hasBindMount(services)
@@ -315,6 +325,31 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 	}
 
+	// After the foreign volume check, so teardown never records a volume this preview may not touch.
+	if opts.preview != nil {
+		if err := rt.isolatePreviewVolumes(r.Context(), name, services); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return composeDeployResponse{}, false
+		}
+	}
+	// Interpolation and magic vars can assemble a provider reference, so the final values are checked.
+	for _, it := range pending.items {
+		if !rt.allowProviderRefs(w, r, it.value) {
+			return composeDeployResponse{}, false
+		}
+	}
+	finishSnapshot := map[string]func(context.Context, string){}
+	if opts.source != store.ComposeRevisionSourceRollback {
+		for _, prev := range previousServices {
+			finish, err := rt.BeforeRelease(r.Context(), prev.Name, "")
+			if err != nil {
+				rt.writeSnapshotError(w, err, prev.Name)
+				return composeDeployResponse{}, false
+			}
+			finishSnapshot[prev.Name] = finish
+		}
+	}
+
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, name, previousServices, services)
 	if !portsOK {
 		return composeDeployResponse{}, false
@@ -327,6 +362,19 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	if err := pending.flush(r.Context()); err != nil {
 		rt.internalError(w, "api: deploy compose: save generated secrets failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
+	}
+	applied := false
+	if opts.preview != nil {
+		// Runs before the name locks release, so no other owner can take a name in between.
+		defer func() {
+			if !applied {
+				if len(previousServices) == 0 {
+					// A half applied first deploy has no gate or usable preview, so none of it may stay.
+					opts.preview.leftover = rt.teardownPreviewApp(context.WithoutCancel(r.Context()), name)
+				}
+				rt.undoPreviewSecrets(context.WithoutCancel(r.Context()), name, pending)
+			}
+		}()
 	}
 
 	quotaRelease, quotaOK := rt.admitComposeQuota(w, r, previousServices, services)
@@ -350,14 +398,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 	}
-	if !rt.storeComposeSecretFiles(w, r, services) {
+	if !rt.storeComposeSecretFiles(w, r, services, pending) {
 		return composeDeployResponse{}, false
 	}
 	rt.pruneStaleComposeSecretFiles(r.Context(), previousServices, services)
 	templateDefaults := rt.planTemplateDefaults(r.Context(), name, opts.templateID, file, services, previousServices)
 
 	now := time.Now().UTC().Format(time.RFC3339)
-	if err := rt.appCompose.SaveApp(r.Context(), store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}); err != nil {
+	app := store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}
+	if opts.preview != nil {
+		app.ProjectID = opts.preview.project
+	}
+	if err := rt.appCompose.SaveApp(r.Context(), app); err != nil {
 		rt.internalError(w, "api: deploy compose: save app failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
@@ -381,9 +433,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			return composeDeployResponse{}, false
 		}
 		// The save does not write the project column, so file a new service here under the same lock.
-		if opts.projectID != "" && svc.ProjectID == opts.projectID && !composeHadService(previousServices, svc.Name) {
-			if err := rt.apps.UpdateServiceProject(r.Context(), svc.Name, opts.projectID); err != nil {
-				rt.internalError(w, "api: deploy compose: assign project failed", err, slog.String("service", svc.Name), slog.String("project_id", opts.projectID))
+		newInProject := opts.projectID != "" && svc.ProjectID == opts.projectID && !composeHadService(previousServices, svc.Name)
+		if newInProject || (opts.preview != nil && svc.ProjectID != "") {
+			if err := rt.apps.UpdateServiceProject(r.Context(), svc.Name, svc.ProjectID); err != nil {
+				rt.internalError(w, "api: deploy compose: assign project failed", err, slog.String("service", svc.Name), slog.String("project_id", svc.ProjectID))
 				return composeDeployResponse{}, false
 			}
 		}
@@ -395,7 +448,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
-		rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		if finish := finishSnapshot[svc.Name]; finish != nil {
+			finish(r.Context(), attemptID)
+		}
 		rt.recreateIfConfigChanged(r.Context(), previousServices, svc, pending.changed[svc.Name])
 		out = append(out, toAppResource(svc))
 	}
@@ -414,15 +470,19 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 	}
 
 	revision := 0
-	if stored := redactedComposeBody(rt.logger, body); stored != nil {
-		revision = rt.recordComposeRevision(r, name, stored, opts)
+	// A preview is disposable: nothing that would outlive its teardown or lock its volumes.
+	if opts.preview == nil {
+		if stored := redactedComposeBody(rt.logger, body); stored != nil {
+			revision = rt.recordComposeRevision(r, name, stored, opts)
+		}
+		rt.autoProtectNewVolumes(r.Context(), previousServices, services)
 	}
-	rt.autoProtectNewVolumes(r.Context(), previousServices, services)
 	rt.nudgeReconciler()
 	contractDone()
-	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 {
+	if seeds := envContractSeedRules(name, file, envContractSeedSource(opts.templateID)); len(seeds) > 0 && opts.preview == nil {
 		go rt.seedEnvContract(r.Context(), seeds)
 	}
+	applied = true
 	return composeDeployResponse{AppID: name, Services: out, Notices: notices, Revision: revision, Skipped: skipped}, true
 }
 
@@ -516,7 +576,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			continue
 		}
 		rt.dropRotationPolicies(ctx, svc.Name)
-		rt.teardownServiceContainers(svc.Name, svc.NodeID)
+		rt.removePrunedService(svc.Name, svc.NodeID)
 		// A removed service must not leave encrypted values or its key behind.
 		if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
 			if err := rt.secrets.DeleteAll(ctx, svc.Name); err != nil {
@@ -588,6 +648,8 @@ type pendingComposeSecrets struct {
 	// changed marks namespaces whose prompted argv value differs from the sealed one,
 	// since the placeholder in desired state does not move when the value does.
 	changed map[string]bool
+	// written is every value this deploy stored, with what it replaced.
+	written []writtenComposeSecret
 }
 
 func (p *pendingComposeSecrets) add(ns, key, value string) {
@@ -648,6 +710,7 @@ func (p *pendingComposeSecrets) flush(ctx context.Context) error {
 			p.changed[it.namespace] = true
 		}
 	}
+	p.written = append(p.written, done...)
 	return nil
 }
 
@@ -795,7 +858,7 @@ func redactedComposeBody(logger *slog.Logger, body []byte) []byte {
 // secrets store and blanks them in desired state. A redacted marker (a
 // rollback or upgrade of a stored revision) reuses the stored value, and a
 // missing one refuses the deploy before anything is written.
-func (rt *Router) storeComposeSecretFiles(w http.ResponseWriter, r *http.Request, services []store.DesiredService) bool {
+func (rt *Router) storeComposeSecretFiles(w http.ResponseWriter, r *http.Request, services []store.DesiredService, written *pendingComposeSecrets) bool {
 	type pending struct {
 		svc, file int
 		plain     string
@@ -834,10 +897,13 @@ func (rt *Router) storeComposeSecretFiles(w http.ResponseWriter, r *http.Request
 	for _, p := range todo {
 		f := &services[p.svc].Files[p.file]
 		if p.write {
-			if err := rt.composeSecrets.SetValue(r.Context(), services[p.svc].Name, store.FileSecretKey(f.Path), p.plain); err != nil {
+			item := pendingComposeSecret{services[p.svc].Name, store.FileSecretKey(f.Path), p.plain}
+			prior, perr := rt.composeSecrets.Resolve(r.Context(), item.namespace, item.key)
+			if err := rt.composeSecrets.SetValue(r.Context(), item.namespace, item.key, item.value); err != nil {
 				rt.internalError(w, "api: deploy compose: store secret file failed", err, slog.String("service", services[p.svc].Name))
 				return false
 			}
+			written.written = append(written.written, writtenComposeSecret{item: item, prior: prior, existed: perr == nil && prior != ""})
 		}
 		f.Hash = store.FileContentHash(services[p.svc].Name, f.Path, p.plain)
 		f.Content = ""

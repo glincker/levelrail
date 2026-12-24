@@ -31,7 +31,7 @@ export function StepList({
             {t(s.done ? 'progress.done' : 'progress.todo')}
           </span>
           {s.done ? null : (
-            <span className="text-xs text-muted-foreground">{s.next}</span>
+            <span className="text-sm text-muted-foreground">{s.next}</span>
           )}
         </li>
       ))}

@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { SetupGuideStep, SetupGuideState } from '../../lib/setupGuide'
-import { isOpen } from '../../lib/setupGuide'
+import { isOpen, stepLink } from '../../lib/setupGuide'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATE_ICON: Record<SetupGuideState, ReactNode> = {
@@ -36,11 +36,6 @@ export interface StepCardProps {
   onSkip: () => void
   onUndo: () => void
   onMarkDone: () => void
-}
-
-// The access step lands on the panel, not the top of the Domains page.
-function stepHash(step: SetupGuideStep) {
-  return step.id === 'access' ? 'access' : undefined
 }
 
 export function StepCard({
@@ -86,7 +81,7 @@ export function StepCard({
             size="sm"
             variant="ghost"
             className="pointer-coarse:min-h-10"
-            render={<Link to={step.href} hash={stepHash(step)} />}
+            render={<Link {...stepLink(step.href)} />}
             nativeButton={false}
           >
             {t(`steps.${step.id}.cta`)}
@@ -150,7 +145,7 @@ export function StepCard({
                 size="sm"
                 variant={highlighted ? 'default' : 'outline'}
                 className="pointer-coarse:min-h-10"
-                render={<Link to={step.href} hash={stepHash(step)} />}
+                render={<Link {...stepLink(step.href)} />}
                 nativeButton={false}
               >
                 {t(`steps.${step.id}.cta`)}

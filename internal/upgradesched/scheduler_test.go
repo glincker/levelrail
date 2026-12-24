@@ -551,6 +551,8 @@ func TestAutoUpgradePolicyGating(t *testing.T) {
 			func(h *fakeHost) { h.latest.Tag = "v0.6.0" }, false, "not a patch release", false},
 		{"major jump is held", autoPolicy("any"),
 			func(h *fakeHost) { h.latest.Tag = "v1.0.0" }, false, "major version", true},
+		{"pinned container is held", autoPolicy("any"),
+			func(h *fakeHost) { h.plan.AutoHold = "pinned to 1.0.0" }, false, "pinned to 1.0.0", false},
 		{"informational breaking note does not hold", autoPolicy("any"),
 			func(h *fakeHost) { h.plan.Breaking = []Breaking{{ID: "i", RequiresAck: false}} }, true, "scheduled", true},
 	}

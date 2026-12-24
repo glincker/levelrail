@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
 import { ListChecksGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { usePreflightApp, usePreflightNewApp } from '../queries/preflight'
 import type { PreflightRequest } from '../types/preflight'
 import { PreflightReportList } from './PreflightReportList'
+import type { RegistryLogin } from '../lib/registryLogin'
 
 type RunnerState = ReturnType<typeof usePreflightApp>
 
@@ -13,7 +15,15 @@ function PreflightBody({
   pending,
   error,
   report,
+  onAddStorage,
+  mountedPaths,
+  login,
+  onAddLogin,
 }: {
+  login?: RegistryLogin | null
+  onAddLogin?: (host: string) => void
+  onAddStorage?: (path: string) => void
+  mountedPaths?: string[]
   run: () => void
   label: string
   pending: boolean
@@ -37,7 +47,15 @@ function PreflightBody({
           {error.message}
         </p>
       ) : null}
-      {report ? <PreflightReportList report={report} /> : null}
+      {report ? (
+        <PreflightReportList
+          report={report}
+          onAddStorage={onAddStorage}
+          mountedPaths={mountedPaths}
+          login={login}
+          onAddLogin={onAddLogin}
+        />
+      ) : null}
     </div>
   )
 }
@@ -67,8 +85,24 @@ export function AppPreflightCard({ appName }: { appName: string }) {
 }
 
 // Mounted in the create flow: checks the app being described before it exists.
-export function NewAppPreflight({ request }: { request: PreflightRequest }) {
+export function NewAppPreflight({
+  request,
+  onAddStorage,
+  login,
+  onAddLogin,
+}: {
+  request: PreflightRequest
+  onAddStorage?: (path: string) => void
+  login?: RegistryLogin | null
+  onAddLogin?: (host: string) => void
+}) {
   const preflight = usePreflightNewApp()
+  const loginName = login?.name
+  useEffect(() => {
+    if (loginName) preflight.mutate(request)
+    // Re-runs once per added login, not on every form edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loginName])
   return (
     <PreflightBody
       run={() => preflight.mutate(request)}
@@ -76,6 +110,10 @@ export function NewAppPreflight({ request }: { request: PreflightRequest }) {
       pending={preflight.isPending}
       error={preflight.error}
       report={preflight.data}
+      onAddStorage={onAddStorage}
+      mountedPaths={request.volume_paths}
+      login={login}
+      onAddLogin={onAddLogin}
     />
   )
 }

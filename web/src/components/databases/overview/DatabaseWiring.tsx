@@ -10,14 +10,12 @@ import {
   ChevronRightGlassIcon,
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { EngineMark } from '@/components/EngineMark'
 import { engineHasBackups } from '@/lib/databaseCatalog'
@@ -337,14 +335,19 @@ export function DatabaseWiring({
           </div>
         </div>
 
-        <Dialog open={appDialog} onOpenChange={setAppDialog}>
-          <DialogContent>
-            <DialogHeader>
+        <ModalShell
+          open={appDialog}
+          onOpenChange={setAppDialog}
+          size="md"
+          focusBody
+        >
+          <div className="grid gap-4">
+            <ModalHeader>
               <DialogTitle>{t('appDialogTitle')}</DialogTitle>
               <DialogDescription>{t('appDialogBody')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <p className="text-sm text-muted-foreground">{t('appDialogEnv')}</p>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="ghost"
@@ -355,9 +358,9 @@ export function DatabaseWiring({
               <Link to="/apps" className={buttonVariants()}>
                 {t('appDialogLink')}
               </Link>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </ModalFooter>
+          </div>
+        </ModalShell>
         {connectOpen ? (
           <Suspense fallback={null}>
             <ConnectDialog

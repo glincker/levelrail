@@ -48,6 +48,7 @@ function MaintenancePage() {
           icon={<WrenchGlassIcon size="1.4em" />}
           title={t('empty.title')}
           description={t('empty.description')}
+          action={notConfigured ? null : <ScheduleMaintenanceDialog />}
         />
       ) : null}
       <div className="space-y-3">

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,6 @@ import {
 } from '../../components/certificates/certHealth'
 import { certLifecycle } from '../../components/brand/certLifecycle'
 import { RenewCertificateButton } from '../../components/RenewCertificateButton'
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useAbilities } from '../../hooks/useAbilities'
 import { TRUST_BUNDLE_URL } from '../../queries/trustedCas'
 import { CTWatchCard } from '../../components/certificates/CTWatchCard'
@@ -113,38 +112,19 @@ function HubTabs({
   counts: Partial<Record<CertHubView, number>>
 }) {
   const { t } = useTranslation('https')
-  const reduced = usePrefersReducedMotion()
-  const list = useRef<HTMLUListElement>(null)
-  // On a phone the strip scrolls sideways, so centre the open tab once layout is done.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const ul = list.current
-      const tab = ul?.querySelector<HTMLElement>('[data-hub-tab-active]')
-      if (!ul || !tab) return
-      const left = Math.max(
-        0,
-        tab.offsetLeft - (ul.clientWidth - tab.offsetWidth) / 2,
-      )
-      ul.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' })
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-    }
-  }, [view, reduced])
   return (
     <nav aria-label={t('certHub.tabsLabel')}>
-      <ul ref={list} className="relative -mb-px flex gap-1 overflow-x-auto">
+      <ul className="-mb-px flex flex-wrap gap-x-1">
         {CERT_HUB_VIEWS.map((v) => (
-          <li key={v} className="shrink-0">
+          <li key={v}>
             <Link
               to="/domains/certificates"
               search={{ view: v === 'domains' ? undefined : v }}
               // An empty search matches every view, so only the open tab may count as current.
               activeOptions={{ includeSearch: true, explicitUndefined: true }}
               aria-current={v === view ? 'page' : undefined}
-              data-hub-tab-active={v === view ? '' : undefined}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'inline-flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-2 sm:px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 v === view
                   ? 'border-state-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -318,8 +298,8 @@ function CertificatesHub() {
       title={t('certHub.title')}
       helpPath="/domain-certificates"
       tabs={
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="min-w-0 flex-1 basis-full sm:basis-0">
             <HubTabs view={view} counts={{ domains: risk.length }} />
           </div>
           {view === 'trust' && canDownload ? (

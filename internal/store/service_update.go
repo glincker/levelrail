@@ -160,6 +160,7 @@ func (db *DB) updateServiceRow(ctx context.Context, what, name, query string, ar
 // only writer, the same separation-from-ordinary-update reasoning
 // UpdateServiceStorageTarget already establishes for StorageTargetID.
 // att nil clears the attachment (all three columns back to ”).
+// A changed attachment latches env_dirty: a running container keeps the old env.
 func (db *DB) UpdateServiceDatabaseAttachment(ctx context.Context, name string, att *DatabaseAttachment) error {
 	var dbName, envVar, field, instance string
 	if att != nil {
@@ -170,9 +171,10 @@ func (db *DB) UpdateServiceDatabaseAttachment(ctx context.Context, name string, 
 	}
 	return db.updateServiceRow(ctx, "update database attachment", name, `
 		UPDATE desired_services
-		SET database_attachment_name = ?, database_attachment_env_var = ?, database_attachment_field = ?, database_attachment_instance = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		SET env_dirty = CASE WHEN database_attachment_name IS NOT ? OR database_attachment_env_var IS NOT ? OR database_attachment_field IS NOT ? THEN 1 ELSE env_dirty END,
+			database_attachment_name = ?, database_attachment_env_var = ?, database_attachment_field = ?, database_attachment_instance = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE name = ?
-	`, dbName, envVar, field, instance, name)
+	`, dbName, envVar, field, dbName, envVar, field, instance, name)
 }
 
 // SetServiceVaultEnvVar adds, replaces (ref non-nil) or removes (ref nil) one

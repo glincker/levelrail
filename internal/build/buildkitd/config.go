@@ -6,13 +6,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 const (
@@ -147,7 +149,7 @@ func settingsFromEnv(get func(string) string, rootless bool) (Config, error) {
 	if v := get("APP_BUILDKIT_IMAGE"); v != "" {
 		cfg.Image = v
 	}
-	cfg.Image = registrymirror.Apply(cfg.Image, get("APP_REGISTRY_MIRROR_PREFIX"))
+	cfg.Image = registrypin.Apply(cfg.Image, get("APP_REGISTRY_MIRROR_PREFIX"))
 	if v := get("APP_BUILDKIT_SNAPSHOTTER"); v != "" {
 		switch v {
 		case "auto", "overlayfs", "fuse-overlayfs", "native":
@@ -240,6 +242,17 @@ func (c Config) tomlBody(total int64) string {
 		fmt.Fprintf(&b, "  snapshotter = %q\n", c.Snapshotter)
 	}
 	b.WriteString(c.gcPolicyTOML(total))
+	b.WriteString(mirrorTOML(registrypin.Current(context.Background())))
+	return b.String()
+}
+
+// mirrorTOML points the daemon's base image and frontend pulls at the image mirror.
+func mirrorTOML(m registrypin.Mirror) string {
+	targets := m.Targets()
+	var b strings.Builder
+	for _, host := range slices.Sorted(maps.Keys(targets)) {
+		fmt.Fprintf(&b, "[registry.%q]\n  mirrors = [%q]\n", host, targets[host])
+	}
 	return b.String()
 }
 

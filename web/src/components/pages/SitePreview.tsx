@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
 import { appDetailQueryOptions } from '../../queries/apps'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 // Any path no site serves, so the preview shows the site's own 404 page.
 const MISSING_PATH = '/__missing-page-preview__'
@@ -85,9 +86,10 @@ export function SitePreview({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
   const app = useQuery({ ...appDetailQueryOptions(name), retry: false })
   const domain = app.data?.domains?.[0]
+  const toUrl = useDomainUrl()
   const [device, setDevice] = useState<Exclude<Device, 'card'>>('desktop')
   const [missing, setMissing] = useState(false)
-  const base = domain ? `https://${domain}` : null
+  const base = domain ? toUrl(domain) : null
   const url = base && missing ? `${base}${MISSING_PATH}` : base
   return (
     <section

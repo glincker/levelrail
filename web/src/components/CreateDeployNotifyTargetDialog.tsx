@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { CirclePlusGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -63,9 +59,16 @@ export function CreateDeployNotifyTargetDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" />}>Add target</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>Add target</DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {channels.length === 0 ? (
           <>
             <CreateFlowHeader
@@ -82,7 +85,7 @@ export function CreateDeployNotifyTargetDialog({
               No channels connected yet. Connect one from Settings &rarr;
               Notification channels first.
             </p>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -92,7 +95,7 @@ export function CreateDeployNotifyTargetDialog({
               >
                 Close
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <CreateFlowShell
@@ -155,7 +158,7 @@ export function CreateDeployNotifyTargetDialog({
             </Field>
           </CreateFlowShell>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

@@ -2,6 +2,7 @@ package docker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -90,8 +91,7 @@ func detectRuntimeSocketProbe(lookupEnv func(string) (string, bool), exists, liv
 		return classifySocket(strings.TrimSpace(v), "DOCKER_HOST")
 	}
 	if goos == "windows" {
-		// The Docker SDK dials this pipe by default on Windows; report exactly what is dialed (ADR 093).
-		return classifySocket(windowsDefaultPipe, "default")
+		return detectWindowsPipe(live)
 	}
 	var dead []string
 	for _, path := range candidateSockets(lookupEnv, goos) {
@@ -154,7 +154,7 @@ func limaSockets(home string) []string {
 // the SDK's own DOCKER_HOST handling is right. On macOS the standard socket
 // path is often absent, so a detected desktop-runtime socket is used.
 func ConnectHost(info RuntimeInfo, goos string) string {
-	if info.Source == envRuntimeSocket || (info.Source == "detected" && goos == "darwin") {
+	if info.Source == envRuntimeSocket || (info.Source == "detected" && (goos == "darwin" || goos == "windows")) {
 		return info.Host
 	}
 	return ""
@@ -194,6 +194,42 @@ func kindFromPath(lower string) RuntimeKind {
 
 // windowsDefaultPipe is the Docker SDK's default engine address on Windows.
 const windowsDefaultPipe = "npipe:////./pipe/docker_engine"
+
+// WindowsPipes are the engine pipes tried in order: Docker or Rancher Desktop
+// (moby), Docker Desktop's Linux engine, then a Podman machine.
+var WindowsPipes = []string{
+	windowsDefaultPipe,
+	"npipe:////./pipe/dockerDesktopLinuxEngine",
+	"npipe:////./pipe/podman-machine-default",
+}
+
+// detectWindowsPipe falls back to the SDK default so what is reported is what is dialed (ADR 093).
+func detectWindowsPipe(live func(string) bool) RuntimeInfo {
+	if !live(windowsDefaultPipe) {
+		for _, h := range WindowsPipes[1:] {
+			if live(h) {
+				return classifySocket(h, "detected")
+			}
+		}
+	}
+	return classifySocket(windowsDefaultPipe, "default")
+}
+
+// PipeReachable reports whether an npipe:// engine address has a server. A busy
+// or access denied pipe counts, so the engine's own error reaches the operator.
+func PipeReachable(host string) bool {
+	f, err := os.OpenFile(pipePath(host), os.O_RDWR, 0)
+	if err != nil {
+		return !errors.Is(err, os.ErrNotExist)
+	}
+	_ = f.Close()
+	return true
+}
+
+// pipePath turns npipe:////./pipe/name into \\.\pipe\name.
+func pipePath(host string) string {
+	return strings.ReplaceAll(strings.TrimPrefix(host, "npipe://"), "/", `\`)
+}
 
 // EngineIdentity is what an engine says about itself on /version and /info.
 type EngineIdentity struct {
@@ -260,6 +296,9 @@ func socketExists(path string) bool {
 }
 
 func dialableSocket(path string) bool {
+	if strings.HasPrefix(path, "npipe://") {
+		return PipeReachable(path)
+	}
 	d := net.Dialer{Timeout: socketDialTimeout}
 	conn, err := d.DialContext(context.Background(), "unix", path)
 	if err != nil {

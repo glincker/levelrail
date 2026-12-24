@@ -33,9 +33,9 @@ Containers carrying Levelrail labels, from this instance or another one, are cou
 
 ## External apps
 
-An external app is a Compose stack or a single container that another tool runs, for example a project in a NAS container manager. Claiming it shows the same containers in **Apps**, with status, logs, start and stop. Nothing is copied, restarted or recreated, and a stopped stack can be claimed too.
+An external app is a Compose stack or a single container that another tool runs, for example a project in a NAS container manager. Claiming it shows the same containers in **Apps**, with status, logs, start, stop and restart. Nothing is copied, restarted or recreated, and a stopped stack can be claimed too.
 
-In the dashboard, choose **Keep it as it is** under **Migrate**, **Adopt this host**, or **Claim as app** on a container. From the CLI:
+In the dashboard, choose **Keep it as it is** under **Migrate**, **Adopt this host**, or **Claim as app** on a container. Either way the running container and its data are used as they are. From the CLI:
 
 ```bash
 levelrail-cli external-apps claim blog
@@ -43,16 +43,23 @@ levelrail-cli external-apps list
 levelrail-cli external-apps logs blog --container blog-web-1 --lines 100
 levelrail-cli external-apps stop blog
 levelrail-cli external-apps start blog
+levelrail-cli external-apps restart blog --yes
+levelrail-cli domains standalone add blog.example.com --target container:blog-web-1:80
+levelrail-cli external-apps volumes blog
+levelrail-cli external-apps backup blog --volume blog_data --target <target id>
+levelrail-cli external-apps download blog --volume blog_data --backup <backup id> --out blog_data.tar.zst.age
 levelrail-cli external-apps set-project blog --project <project id>
 levelrail-cli external-apps release blog
 ```
 
 `claim` takes a stack name or a container name. If the name fits more than one stack, the error lists the IDs to use instead, such as `compose:blog`.
 
-- **The other tool stays in charge.** Levelrail never creates, recreates or removes these containers. Deploys, domains, backups and settings stay where they are today.
+- **The other tool stays in charge.** Levelrail never creates, recreates or removes these containers. Deploys and settings stay where they are today.
 - **Cleanup leaves them alone.** Prune, app deletion and automatic repair skip the containers of an external app, running or stopped.
 - **Recreating is fine.** A Compose stack is followed by its project name, so containers that the other tool recreates show up again. If none are left, the app is shown as gone.
-- **Start and stop cover the whole stack.** Databases start first and stop last. Start also runs one-time containers of the stack again.
+- **Start, stop and restart cover the whole stack.** Databases start first and stop last. Start also runs one-time containers of the stack again. Restart only touches what is running. Stop and restart are refused for a container started with `--rm`, because stopping would delete it.
+- **Domain and HTTPS.** **Add domain** on the app page proxies a domain to one of its ports, as a [standalone domain](/standalone-domains). The container is not changed. Releasing the app keeps the domain.
+- **Backups.** Each named volume can be copied to a backup target and downloaded. The copy is taken while the app runs, so stop it first for a database. There is no schedule or one-click restore yet.
 - **Levelrail never claims itself.** Its own stack is left out of the list and cannot be claimed or stopped here. If Levelrail runs in a container and cannot tell which one, it refuses every stack that has the Docker socket mounted.
 - **Releasing or deleting it removes only the entry in Levelrail.** The containers keep running. Deleting its project keeps the external app.
 

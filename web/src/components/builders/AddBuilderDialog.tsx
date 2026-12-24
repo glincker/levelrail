@@ -19,13 +19,8 @@ import { optionCardClass } from '@/components/ui/option-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { BrandIcon } from '@/components/BrandIcon'
 import { WizardShell, type WizardPhase } from '@/components/addNode/WizardShell'
 import { cn } from '@/lib/utils'
@@ -394,7 +389,7 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
         </Alert>
       ) : null}
 
-      <DialogFooter>
+      <ModalFooter>
         {back && !joined ? (
           <Button
             variant="ghost"
@@ -455,7 +450,7 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
             {t('builders.add.done')}
           </Button>
         ) : null}
-      </DialogFooter>
+      </ModalFooter>
     </WizardShell>
   )
 }
@@ -472,15 +467,13 @@ export default function AddBuilderDialog({
     if (open) setSession((n) => n + 1)
   }
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <Wizard
-          key={session}
-          onClose={() => {
-            onOpenChange(false)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <Wizard
+        key={session}
+        onClose={() => {
+          onOpenChange(false)
+        }}
+      />
+    </ModalShell>
   )
 }

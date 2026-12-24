@@ -68,7 +68,22 @@ export interface CoverageEncryption {
   acknowledged_at?: string
 }
 
+export interface CoverageGap {
+  kind: 'control_plane' | 'database' | 'external_app'
+  name?: string
+  reason:
+    | 'off'
+    | 'not_configured'
+    | 'same_disk'
+    | 'failing'
+    | 'engine_unsupported'
+    | 'unmanaged'
+  action: 'enable' | 'setup' | 'review' | 'none'
+}
+
 export interface BackupCoverage {
+  gaps?: CoverageGap[]
+  same_disk?: boolean
   summary: CoverageSummary
   resources: CoverageRow[]
   targets: CoverageTarget[]

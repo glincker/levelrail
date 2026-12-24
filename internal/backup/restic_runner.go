@@ -53,7 +53,7 @@ func (r *Runner) runResticVolume(ctx context.Context, historyID, serviceName, vo
 			policy = p
 		}
 	}
-	if r.ArchiveExcludes != nil {
+	if r.ArchiveExcludes != nil && !IsExternalOwner(serviceName) {
 		if src.Excludes, err = r.ArchiveExcludes(ctx, serviceName, volumeName); err != nil {
 			return 0, "", fmt.Errorf("backup: resolve protected files of %q: %w", volumeName, err)
 		}

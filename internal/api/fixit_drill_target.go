@@ -136,9 +136,10 @@ func drillStaleRefFix(d drillTargetDeps) fixit.Fix {
 func drillRepointFix(d drillTargetDeps) fixit.Fix {
 	return fixit.Fix{
 		ID: drillRepointFixID, CheckID: drillTargetCheckID, Subject: "backup", Kind: fixit.KindAuto,
-		Title: "Point the drill at a current backup target",
-		Why:   "The drill points at a backup target that no longer exists. Choosing a current target moves the resource's backup schedule there and removes the stale drill rows, which cannot be restored. Existing backups and targets are never deleted.",
-		Risk:  fixit.RiskSafe, Reversible: false, Needs: "root",
+		Title:      "Point the drill at a current backup target",
+		NoStanding: true,
+		Why:        "The drill points at a backup target that no longer exists. Choosing a current target moves the resource's backup schedule there and removes the stale drill rows, which cannot be restored. Existing backups and targets are never deleted.",
+		Risk:       fixit.RiskSafe, Reversible: false, Needs: "root",
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			g, err := d.dangling(ctx)
 			if err != nil {

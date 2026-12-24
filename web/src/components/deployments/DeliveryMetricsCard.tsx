@@ -30,50 +30,70 @@ export function DeliveryMetricsCard({
   useEnvironmentScope()
   const { data, isPending, isError } = useDeliveryMetrics(window)
 
-  const tile = (
-    metric: DeliveryMetric | undefined,
-    format: (v: number) => string,
-  ) => {
-    if (!metric || metric.value === null) {
-      return {
-        value: t('delivery.unknown'),
-        hint: metric?.unknown_reason
-          ? t(`delivery.reason.${metric.unknown_reason}`)
-          : undefined,
-      }
-    }
-    return {
-      value: format(metric.value),
-      hint: t('delivery.samples', { count: metric.samples }),
-    }
-  }
   const duration = (seconds: number) =>
     formatDurationMs(seconds * 1000) ?? t('delivery.unknown')
 
-  const tiles = [
+  const metrics: {
+    key: 'frequency' | 'leadTime' | 'failureRate' | 'restore'
+    icon: typeof ClockGlassIcon
+    metric: DeliveryMetric | undefined
+    format: (v: number) => string
+  }[] = [
     {
       key: 'frequency',
       icon: ActivityGlassIcon,
-      ...tile(data?.deploy_frequency_per_day, (v) =>
-        t('delivery.perDay', { value: v.toFixed(2) }),
-      ),
+      metric: data?.deploy_frequency_per_day,
+      format: (v) => t('delivery.perDay', { value: v.toFixed(2) }),
     },
     {
       key: 'leadTime',
       icon: ClockGlassIcon,
-      ...tile(data?.lead_time_seconds, duration),
+      metric: data?.lead_time_seconds,
+      format: duration,
     },
     {
       key: 'failureRate',
       icon: TriangleAlertGlassIcon,
-      ...tile(data?.change_failure_rate, (v) => `${(v * 100).toFixed(1)}%`),
+      metric: data?.change_failure_rate,
+      format: (v) => `${(v * 100).toFixed(1)}%`,
     },
     {
       key: 'restore',
       icon: CircleCheckGlassIcon,
-      ...tile(data?.time_to_restore_seconds, duration),
+      metric: data?.time_to_restore_seconds,
+      format: duration,
     },
-  ] as const
+  ]
+
+  const tiles = metrics.flatMap((m) =>
+    m.metric && m.metric.value !== null
+      ? [
+          {
+            key: m.key,
+            icon: m.icon,
+            value: m.format(m.metric.value),
+            hint: t('delivery.samples', { count: m.metric.samples }),
+          },
+        ]
+      : [],
+  )
+  // Metrics missing for the same reason share one sentence.
+  const missing = new Map<string, string[]>()
+  for (const m of metrics) {
+    const reason =
+      m.metric?.value === null ? m.metric.unknown_reason : undefined
+    if (!reason) continue
+    missing.set(reason, [
+      ...(missing.get(reason) ?? []),
+      t(`delivery.${m.key}`),
+    ])
+  }
+  const waiting = [...missing]
+    .map(
+      ([reason, names]) =>
+        `${names.join(', ')}: ${t(`delivery.how.${reason}`)}`,
+    )
+    .join(' ')
 
   return (
     <Card
@@ -105,23 +125,30 @@ export function DeliveryMetricsCard({
           {t('delivery.failed')}
         </p>
       ) : (
-        <dl
-          aria-busy={isPending}
-          className="grid grid-cols-2 gap-2 @2xl:grid-cols-4"
-        >
-          {tiles.map((item) => (
-            <div key={item.key} className="rounded-lg bg-muted/40 p-3">
-              <dt className="flex items-center gap-2 text-xs text-muted-foreground">
-                <item.icon aria-hidden="true" className="size-4" />
-                {t(`delivery.${item.key}`)}
-              </dt>
-              <dd className="text-lg font-semibold">
-                {isPending ? '' : item.value}
-              </dd>
-              <dd className="text-xs text-muted-foreground">{item.hint}</dd>
-            </div>
-          ))}
-        </dl>
+        <>
+          {tiles.length > 0 || isPending ? (
+            <dl
+              aria-busy={isPending}
+              className="grid grid-cols-2 gap-2 @2xl:grid-cols-4"
+            >
+              {tiles.map((item) => (
+                <div key={item.key} className="rounded-lg bg-muted/40 p-3">
+                  <dt className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <item.icon aria-hidden="true" className="size-4" />
+                    {t(`delivery.${item.key}`)}
+                  </dt>
+                  <dd className="text-lg font-semibold">{item.value}</dd>
+                  <dd className="text-xs text-muted-foreground">{item.hint}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {waiting ? (
+            <p className="text-xs text-muted-foreground">
+              {t('delivery.waiting', { items: waiting })}
+            </p>
+          ) : null}
+        </>
       )}
       {data?.truncated ? (
         <p className="text-xs text-muted-foreground">

@@ -8,19 +8,14 @@ import {
   useUpdateGoogleCloudDns,
 } from '../queries/googleCloudDns'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldDescription } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { Switch } from '@/components/ui/switch'
 import { DnsProviderFields } from './dns/DnsProviderFields'
 import { SettingsFormAlerts } from './SettingsCard'
 import { DnsVerificationCallout } from './dns/DnsVerificationCallout'
+import { BriefText } from '@/components/ui/brief-text'
 
 // Instance-level Google Cloud DNS connection. Cloudflare and Route53 win
 // when several providers are enabled. The key is write-only: only the
@@ -80,7 +75,7 @@ export function GoogleCloudDnsCard() {
           <CloudGlassIcon className="size-5" />
           {t('googleCloudDns.title')}
         </CardTitle>
-        <CardDescription>{t('googleCloudDns.description')}</CardDescription>
+        <BriefText text={t('googleCloudDns.description')} />
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">

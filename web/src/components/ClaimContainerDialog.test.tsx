@@ -23,35 +23,7 @@ const report = {
 describe('ClaimContainerDialog', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('keeps in place by default and gates a copy on the listed losses', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(new Response(JSON.stringify(report)))),
-    )
-    const user = userEvent.setup()
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <ClaimContainerDialog
-          containerName="media"
-          open
-          onOpenChange={vi.fn()}
-        />
-      </QueryClientProvider>,
-    )
-    expect(
-      await screen.findByRole('button', { name: 'Keep as it is' }),
-    ).toBeEnabled()
-    await user.click(screen.getByRole('radio', { name: /new app as a copy/ }))
-    expect(
-      await screen.findByText(/Mounted data: \/config/),
-    ).toBeInTheDocument()
-    const create = screen.getByRole('button', { name: 'Create copy' })
-    expect(create).toBeDisabled()
-    await user.click(screen.getByRole('checkbox'))
-    expect(create).toBeEnabled()
-  })
-
-  it('claims the whole stack by its ID and opens the external app', async () => {
+  it('keeps the whole stack in place, never a copy, and opens it', async () => {
     const calls: string[] = []
     vi.stubGlobal(
       'fetch',
@@ -73,10 +45,10 @@ describe('ClaimContainerDialog', () => {
         />
       </QueryClientProvider>,
     )
-    await user.click(screen.getByRole('radio', { name: /new app as a copy/ }))
-    await screen.findByText(/Mounted data/)
-    await user.click(screen.getByRole('radio', { name: /Keep it as it is/ }))
-    await user.click(screen.getByRole('button', { name: 'Keep as it is' }))
+    expect(screen.queryByRole('radio')).toBeNull()
+    const keep = await screen.findByRole('button', { name: 'Keep as it is' })
+    await vi.waitFor(() => expect(keep).toBeEnabled())
+    await user.click(keep)
     await vi.waitFor(() => {
       expect(navigate).toHaveBeenCalledWith({
         to: '/external-apps/$name',

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { InfoTip } from '@/components/kit/InfoTip'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { CPHealthSlowRequest } from '../../queries/controlPlaneHealth'
 
@@ -13,7 +14,10 @@ export function SlowRequestsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('title', { ms: Math.round(thresholdMs) })}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          {t('title', { ms: Math.round(thresholdMs) })}
+          <InfoTip compact>{t('hint')}</InfoTip>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {requests.length === 0 ? (
@@ -22,7 +26,7 @@ export function SlowRequestsCard({
           requests.slice(0, 10).map((r) => (
             <div
               key={`${r.at}-${r.route}`}
-              className="flex items-start justify-between gap-3 text-xs"
+              className="flex items-start justify-between gap-3 text-sm"
             >
               <code className="min-w-0 break-all">{r.route}</code>
               <span className="shrink-0 tabular-nums">
@@ -31,7 +35,6 @@ export function SlowRequestsCard({
             </div>
           ))
         )}
-        <p className="text-xs text-muted-foreground">{t('hint')}</p>
       </CardContent>
     </Card>
   )

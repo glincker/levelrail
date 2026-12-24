@@ -1,6 +1,6 @@
 {
   "title": "外部应用",
-  "hint": "由此服务器上的其他工具运行。Levelrail 可以查看、启动和停止它们,但绝不会创建或删除其容器。",
+  "hint": "由这台服务器上的其他工具运行。Levelrail 从不创建或删除它们的容器。",
   "running": "{{total}} 个中有 {{running}} 个在运行",
   "start": "启动",
   "stop": "停止",
@@ -27,5 +27,29 @@
     "stopped": "已停止",
     "missing": "已不存在"
   },
-  "explain": "将此堆栈显示为外部应用,可查看状态和日志,并启动或停止。不会重启、复制或重建任何内容。"
+  "explain": "将此堆栈显示为外部应用,可查看状态和日志,并启动或停止。不会重启、复制或重建任何内容。",
+  "restart": "重启",
+  "restartLabel": "重启 {{name}}",
+  "restartTitle": "要重启 {{name}} 吗？",
+  "restartBody": "正在运行的容器会停止后再启动，不会重新创建。",
+  "domains": "域名",
+  "addDomain": "添加域名",
+  "addAnyway": "仍然添加",
+  "domain": "域名",
+  "port": "容器端口",
+  "domainNote": "HTTPS 会自动配置，容器不会改变。",
+  "cancel": "取消",
+  "backups": "数据卷备份",
+  "backupNote": "在运行中复制。如果是数据库，请先停止应用。",
+  "backUp": "备份",
+  "backUpLabel": "备份 {{name}}",
+  "target": "备份目标",
+  "addTarget": "添加备份目标",
+  "download": "下载（{{size}}）",
+  "backup": {
+    "running": "备份中",
+    "succeeded": "已备份",
+    "failed": "失败",
+    "never": "尚无备份"
+  }
 }

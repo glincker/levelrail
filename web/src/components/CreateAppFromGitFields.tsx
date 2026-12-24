@@ -3,7 +3,7 @@
 import { absoluteUrl } from '@/lib/utils'
 import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { ModalFooter } from '@/components/ui/modal-shell'
@@ -27,7 +27,7 @@ import {
   connectGitSourceFor,
   createAppFromGitSchema,
   envPayloadFrom,
-  missingEnvRows,
+  envRowsBlocked,
   repoSlugFrom,
   type EnvHintRow,
   type FormInput,
@@ -47,9 +47,12 @@ import {
 } from './GitRepoSourcePicker'
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
 import { CreateHttpsOption } from './CreateHttpsOption'
+import { CreateAppStorageFields } from './CreateAppStorageFields'
+import { volumesPayload } from '../lib/createAppVolumes'
 import { useRequestHttps } from '../hooks/useRequestHttps'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
+import { useSecretsOff } from '../hooks/useSecretsOff'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
 import { targetErrorKey, useK8sTargetState } from '../lib/k8sTarget'
 
@@ -159,6 +162,7 @@ export function CreateAppFromGitFields({
   const requestHttps = useRequestHttps()
   // Required env names the repo documents, filled in before the first deploy.
   const [envRows, setEnvRows] = useState<EnvHintRow[]>([])
+  const secretsOff = useSecretsOff()
   // The latest POST /api/v1/build/detect result for whatever repo/ref is
   // currently in the form (see GitBuildSourceFields' own onDetected doc
   // comment), sent along with the build trigger purely to be stored on
@@ -271,7 +275,7 @@ export function CreateAppFromGitFields({
       releasePort()
       setValue('port', String(preset.port), opts)
     }
-    setValue('healthCheckEnabled', true, opts)
+    setValue('healthCheckEnabled', preset.health_path !== '', opts)
     setValue('healthCheckPath', preset.health_path, opts)
   }
 
@@ -333,6 +337,11 @@ export function CreateAppFromGitFields({
     runBuild(name, values)
   }
 
+  // Repo-documented rows do not apply to a plain image.
+  function rowsFor(buildType: string): EnvHintRow[] {
+    return buildType === 'image' ? envRows.filter((r) => r.custom) : envRows
+  }
+
   const onSubmit = handleSubmit((values) => {
     if (createdName) {
       // Retry after a previous build failure: the app record already
@@ -348,11 +357,12 @@ export function CreateAppFromGitFields({
         image: `${values.name.trim()}:${PENDING_BUILD_TAG}`,
         port: values.port,
         domains: values.domain.trim() ? [values.domain.trim()] : undefined,
+        volumes: volumesPayload(values.volumes),
         health: healthCheckFrom(
           values.healthCheckEnabled,
           values.healthCheckPath,
         ),
-        ...(values.buildType === 'image' ? {} : envPayloadFrom(envRows)),
+        ...envPayloadFrom(rowsFor(values.buildType)),
         target:
           k8sTarget.enabled && k8sTarget.cluster !== ''
             ? {
@@ -372,7 +382,7 @@ export function CreateAppFromGitFields({
   })
 
   const envBlocked =
-    watch('buildType') !== 'image' && missingEnvRows(envRows).length > 0
+    !createdName && envRowsBlocked(rowsFor(watch('buildType')), secretsOff)
   const busy =
     createApp.isPending ||
     connectSourceMutation.isPending ||
@@ -473,17 +483,23 @@ export function CreateAppFromGitFields({
         />
       </div>
 
-      {watch('buildType') !== 'image' ? (
-        <GitRepoEnvFields
-          repoUrl={watch('repoUrl').trim()}
-          gitRef={watch('ref').trim()}
-          baseDirectory={watch('baseDirectory').trim()}
-          token={source?.token}
-          rows={envRows}
-          onRowsChange={setEnvRows}
-          disabled={buildFieldsLocked}
-        />
-      ) : null}
+      {/* Env rides the create call, so it locks with the record. */}
+      <GitRepoEnvFields
+        repoUrl={watch('buildType') === 'image' ? '' : watch('repoUrl').trim()}
+        gitRef={watch('ref').trim()}
+        baseDirectory={watch('baseDirectory').trim()}
+        token={source?.token}
+        rows={rowsFor(watch('buildType'))}
+        onRowsChange={(next) => {
+          // Editing in image mode must not drop the hidden repo rows.
+          setEnvRows(
+            watch('buildType') === 'image'
+              ? [...envRows.filter((r) => !r.custom), ...next]
+              : next,
+          )
+        }}
+        disabled={busy || locked}
+      />
 
       <CreateAppFromGitNetworkFields
         register={register}
@@ -501,6 +517,19 @@ export function CreateAppFromGitFields({
             disabled={locked}
           />
         }
+      />
+
+      {/* Volumes ride the create call, so they lock with the record. */}
+      <Controller
+        control={control}
+        name="volumes"
+        render={({ field }) => (
+          <CreateAppStorageFields
+            value={field.value ?? []}
+            onChange={field.onChange}
+            disabled={locked}
+          />
+        )}
       />
 
       {/* The target is immutable once the app record exists. */}

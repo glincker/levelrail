@@ -1,0 +1,9 @@
+{
+  "edit": "Editar",
+  "title": "Editar {{name}}",
+  "description": "Os apps que montam este compartilhamento usam os novos valores no próximo deploy.",
+  "passwordHint": "Deixe em branco para manter a senha atual.",
+  "passwordAgain": "Digite a senha novamente: ela seria enviada a outro servidor ou de outra forma.",
+  "submit": "Salvar alterações",
+  "saved": "{{name}} salvo."
+}

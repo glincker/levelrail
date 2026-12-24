@@ -343,6 +343,10 @@
         "title": "Arbeitsbereich",
         "description": "Profil, Organisationen, Umgebungen und Einrichtung."
       },
+      "deploys": {
+        "title": "Builds und Deployments",
+        "description": "Build-Limits, Deploy-Regeln, Sperren, Umgebungen und Stacks."
+      },
       "access": {
         "title": "Personen und Zugriff",
         "description": "Wer sich anmelden darf und was er tun kann."
@@ -352,8 +356,8 @@
         "description": "Secrets-Tresor, Host-Firewall und Sicherheitslage."
       },
       "developer": {
-        "title": "Entwickler",
-        "description": "CLI- und API-Zugriff."
+        "title": "Entwickler und Plugins",
+        "description": "CLI, API, Webhooks, Plugins und Add-ons."
       },
       "ai": {
         "title": "KI und Agenten",
@@ -369,23 +373,19 @@
       },
       "notifications": {
         "title": "Benachrichtigungen",
-        "description": "Alarmkanäle, E-Mail und die Statusseite."
+        "description": "Alarmkanäle, E-Mail, Statusseite und Wartung."
       },
       "integrations": {
         "title": "Git und Registries",
         "description": "Git-Provider-Apps und Container-Registries."
       },
-      "beta": {
-        "title": "Beta-Funktionen",
-        "description": "Funktionen, die laufen, aber noch feinjustiert werden."
-      },
       "updates": {
-        "title": "Updates",
-        "description": "Aktuelle Version und verfügbare Releases."
+        "title": "Updates und Beta",
+        "description": "Neue Releases, Datenbank-Upgrades und Beta-Funktionen."
       },
       "advanced": {
         "title": "System",
-        "description": "Provider, Container, Observability und Low-Level-Steuerung."
+        "description": "Zustand, Container, Bereinigung und Datenexport."
       }
     },
     "items": {
@@ -398,11 +398,11 @@
         "description": "Ressourcenbezogener Zugriff mit Erlauben und Verweigern, zusätzlich zu den eigenen Berechtigungen eines Tokens."
       },
       "security": {
-        "title": "Sicherheit",
+        "title": "Anmeldesicherheit",
         "description": "Sitzungen und Anmeldeschutz."
       },
       "security-runtime": {
-        "title": "Sicherheit und Laufzeit",
+        "title": "Laufzeiteinstellungen",
         "description": "Schutz vor Wiederholung von Webhooks, Grenzen für Bind-Mounts und weitere Schutzmechanismen, standardmäßig aktiv."
       },
       "security-center": {
@@ -565,6 +565,10 @@
         "title": "Cloudflare Tunnel",
         "description": "Diese Control Plane ohne offenen eingehenden Port bereitstellen."
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Dashboard und Apps über dein Tailnet erreichen."
+      },
       "vault": {
         "title": "Vault",
         "description": "App-Secrets live aus einer externen HashiCorp-Vault-Instanz auflösen."
@@ -670,7 +674,7 @@
         "description": "Jeder verbundene Dienst, sein Zustand und Ablauf sowie die Stelle, an der Sie weitere hinzufügen."
       },
       "git-connections": {
-        "title": "Git-Verbindungen",
+        "title": "Git-Anbieter",
         "description": "Alle GitHub-, GitLab-, Bitbucket-, Gitea- und Forgejo-Konten an einer Stelle."
       },
       "benchmarks": {
@@ -718,7 +722,10 @@
     "retry": "Erneut versuchen",
     "title": "Einstellungen",
     "description": "Konto-, Team- und Plattformkonfiguration.",
-    "jumpTo": "Zu einem Bereich springen"
+    "jumpTo": "Zu einem Bereich springen",
+    "recent": "Zuletzt verwendet",
+    "showAll": "Alle {{count}} anzeigen",
+    "showLess": "Weniger anzeigen"
   },
   "mobileDevices": {
     "title": "Mobilgeräte",
@@ -980,7 +987,7 @@
       "passkeysLink": "Passkeys"
     },
     "eyebrow": "Konto",
-    "title": "Sicherheit",
+    "title": "Anmeldesicherheit",
     "description": "Sitzungen, Zwei-Faktor-Authentifizierung, Passkeys und Anmeldeschutz für dieses Konto.",
     "help": "Sicherheitsleitfaden",
     "status": {
@@ -999,6 +1006,10 @@
     "loginProtection": {
       "title": "Anmeldeschutz",
       "body": "Fehlgeschlagene Anmeldeversuche sind pro IP-Adresse und Benutzername begrenzt, und jeder weitere Fehlversuch lässt die nächste erlaubte Anfrage länger warten als die vorherige. Ein paar falsch eingegebene Passwörter sperren Sie nie aus, aber wiederholtes automatisiertes Raten wird mit jedem Versuch langsamer."
+    },
+    "parts": {
+      "account": "Ihr Konto",
+      "server": "Dieser Server"
     }
   },
   "controlPlaneHealth": {
@@ -1059,14 +1070,15 @@
     },
     "guard": {
       "title": "Schutz der Abgleichung",
-      "summary": "{{deferred}} Durchläufe wurden verschoben, {{recent}} in den letzten 5 Minuten begrenzt, {{open}} Sicherungen offen.",
-      "none": "Kein Controller hat eine Sicherung ausgelöst oder ein Ratenlimit erreicht.",
       "counts": "{{trips}} Auslösungen, {{panics}} Panics, {{throttled}} gedrosselt",
       "state": {
         "closed": "Geschlossen",
         "open": "Pausiert",
         "half_open": "Probe"
-      }
+      },
+      "deferred": "Aufgeschobene Durchläufe",
+      "limited": "Begrenzt (5 Min.)",
+      "open": "Offene Schutzschalter"
     },
     "metrics": {
       "goroutines": "Goroutinen",
@@ -1165,14 +1177,6 @@
         "hint": "Neue Log- und Ereignisstreams werden am Limit abgelehnt. Erhöhen Sie das Limit für Live-Streams in den Laufzeiteinstellungen, wenn der Host Reserven hat."
       }
     },
-    "banner": {
-      "description": "Live-Auslastung dieser Instanz, mit einer Ein-Klick-Korrektur für jeden Befund.",
-      "diagram": {
-        "database": "Datenbank",
-        "disk": "Datenträger",
-        "certificates": "Zertifikate"
-      }
-    },
     "recheck": "Jetzt erneut prüfen",
     "rechecking": "Wird geprüft",
     "errorTitle": "Zustand der Steuerungsebene konnte nicht gelesen werden",
@@ -1211,12 +1215,16 @@
       "empty": "Bisher hat keine Anweisung die Grenze überschritten.",
       "loadError": "Langsame Anweisungen konnten nicht geladen werden.",
       "row": "Schlechtestes {{max}} ms, zuletzt {{last}} ms, {{count}}-mal gesehen"
+    },
+    "tabs": {
+      "runtime": "Laufzeit",
+      "database": "Datenbank",
+      "storage": "Speicher"
     }
   },
   "generalPage": {
-    "eyebrow": "Plattform",
     "title": "Allgemein",
-    "description": "Worauf diese Instanz läuft, wie viel Speicherplatz noch frei ist und welche Kernfunktionen konfiguriert sind.",
+    "description": "Zustand, Standards, Branding und Speicher dieser Instanz.",
     "help": "Leitfaden zur Fehlerbehebung",
     "density": {
       "title": "Oberflächendichte",
@@ -2566,12 +2574,10 @@
     "copyFailed": "Konnte nicht in die Zwischenablage kopiert werden",
     "noMatches": "Keine Prüfung passt zu diesem Filter.",
     "allPassedTitle": "Alle Prüfungen bestanden",
-    "allPassedBody": "Im Moment braucht nichts Aufmerksamkeit.",
     "failedTitle_one": "{{count}} Prüfung fehlgeschlagen",
     "failedTitle_other": "{{count}} Prüfungen fehlgeschlagen",
     "warnTitle_one": "{{count}} Prüfung braucht einen Blick",
     "warnTitle_other": "{{count}} Prüfungen brauchen einen Blick",
-    "reviewBelow": "Jedes Problem unten hat eine Korrektur oder einen nächsten Schritt sowie eine Schaltfläche Erneut prüfen.",
     "progress": "{{done}} von {{total}} Prüfungen abgeschlossen",
     "streamErrorTitle": "Der Prüfungsstream wurde unterbrochen",
     "streamErrorBody": "Bisherige Ergebnisse werden angezeigt. Verwenden Sie Prüfungen erneut ausführen, um neu zu starten.",
@@ -3111,7 +3117,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Git-Verbindungen",
+    "title": "Git-Anbieter",
     "description": "Jedes Git-Konto, das mit diesem Server verbunden ist, über alle Hosts hinweg.",
     "loadFailed": "Ihre Git-Konten konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
     "attention_one": "{{count}} Konto braucht Aufmerksamkeit. Verbinden Sie es neu, damit seine Apps weiter deployen.",
@@ -3876,5 +3882,22 @@
       "disconnectTitle": "{{account}} trennen?",
       "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
     }
+  },
+  "imageMirror": {
+    "title": "Image-Spiegel",
+    "description": "Images über einen Firmenspiegel wie Artifactory laden.",
+    "summary": "Woher Images geladen werden",
+    "prefixLabel": "Spiegel-Präfix",
+    "prefixHint": "Wird für die Images von Node-Agent und BuildKit vor den Registry-Host gesetzt.",
+    "allLabel": "Präfix für alle öffentlichen Downloads verwenden",
+    "allHint": "Apps, Datenbanken, Vorlagen, Hilfs-Images und FROM-Zeilen in Builds. Images mit eigenem Login werden direkt geladen.",
+    "rulesLabel": "Spiegel pro Registry",
+    "rulesHint": "Ein Eintrag registry=host/pfad pro Zeile. Eine Regel hat Vorrang vor dem Präfix.",
+    "credentialLabel": "Spiegel-Login",
+    "credentialHint": "Ein gespeicherter Login für den Spiegel-Host. Nutze ein Konto nur mit Leserechten auf die gespiegelten Repositorys.",
+    "anonymous": "Anonym",
+    "save": "Spiegel speichern",
+    "saved": "Image-Spiegel gespeichert",
+    "error": "Image-Spiegel konnte nicht gespeichert werden"
   }
 }

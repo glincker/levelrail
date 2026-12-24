@@ -2,14 +2,12 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RelativeTime } from '../kit/RelativeTime'
@@ -136,7 +134,7 @@ export function BulkRevokeDialog({
     selection.mode === 'ids' ? selection.ids.size : (preview?.count ?? 0)
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (open) return
@@ -149,11 +147,13 @@ export function BulkRevokeDialog({
             : null,
         )
       }}
+      size="sm"
+      initialFocus={cancelRef}
     >
-      <DialogContent size="confirm" initialFocus={cancelRef}>
+      <div className="grid gap-4">
         {result ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>{t('revoke.resultTitle')}</DialogTitle>
               <DialogDescription role="status" aria-live="polite">
                 {t('revoke.result', {
@@ -161,11 +161,11 @@ export function BulkRevokeDialog({
                   skipped: Math.max(0, requested - result.revoked),
                 })}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <p className="text-sm text-muted-foreground">
               {t('revoke.resultNote')}
             </p>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 ref={cancelRef}
                 onClick={() => {
@@ -177,11 +177,11 @@ export function BulkRevokeDialog({
               >
                 {t('revoke.close')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>
                 {t('revoke.title', { count: preview ? count : requested })}
               </DialogTitle>
@@ -190,7 +190,7 @@ export function BulkRevokeDialog({
                   ? t('revoke.willRevoke', { count })
                   : t('revoke.checking')}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             {preview && preview.sample.length > 0 ? (
               <p className="text-sm break-words text-muted-foreground">
                 {t('revoke.sample', { names: preview.sample.join(', ') })}
@@ -239,7 +239,7 @@ export function BulkRevokeDialog({
                 {t('revoke.failed', { message: error })}
               </p>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 ref={cancelRef}
                 variant="outline"
@@ -258,10 +258,10 @@ export function BulkRevokeDialog({
                   ? t('revoke.pending')
                   : t('revoke.confirm', { count })}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

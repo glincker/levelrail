@@ -9,13 +9,8 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { EngineMark } from '@/components/EngineMark'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { toast } from '@/components/ui/toast'
@@ -186,15 +181,15 @@ export function ConnectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent size="rich">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={handleOpenChange} size="lg" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <EngineMark engine={engine} className="size-5 shrink-0" />
             {t('connect.title', { name: database.name })}
           </DialogTitle>
           <DialogDescription>{t('connect.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         <SegmentedControl
           aria-label={t('connect.where')}
@@ -392,7 +387,7 @@ export function ConnectDialog({
           }}
           onCancel={gate.cancel}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

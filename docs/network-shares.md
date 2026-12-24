@@ -49,7 +49,7 @@ levelrail-cli network-shares delete <id>
 ```
 
 - `test` checks that the host answers on the protocol's port (2049 for NFS, 445 for CIFS, or the `port=` mount option), then mounts the share on the control plane's node and removes it again, so a wrong path, NFS rule or password shows before an app needs it. The mount needs a token with `write:sensitive`; with less, or where no mount can be tried, only reachability is checked and the result says so. It does not prove that an app on another node can mount the share: use `apps shares check` for that.
-- `update` takes the full set of required fields again. Omit `--password` to keep the existing password; pass it to rotate it.
+- `update` takes the full set of required fields again. Omit `--password` to keep the existing password; pass it to rotate it. A CIFS share needs the password again when its host, protocol or a `port`, `ip`, `addr`, `sec`, `unc` or `source` mount option changes.
 - `delete` removes the record, and is refused while an app has the share attached. The control plane's secrets store has no delete operation yet, so a deleted CIFS share's encrypted password stays in the store, unreferenced.
 
 All subcommands accept the standard `--token`, `--api-url`, `--profile`, `--json`, `--output` and `--query` flags.

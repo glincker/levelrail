@@ -5,11 +5,23 @@
 import {
   queryOptions,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import {
+  resolveRow,
+  type RestoreRecord,
+  type RestoreRow,
+} from '../components/backups/restoreProgress'
+import { cloneRestoreKeys, fetchCloneRestores } from './cloneRestore'
+import {
+  fetchVolumeCloneRestores,
+  volumeCloneRestoreKeys,
+} from './volumeCloneRestore'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
+  AppRestoreToNodeItem,
   AppRestoreToNodeRequest,
   AppRestoreToNodeResponse,
   BackupDrill,
@@ -216,6 +228,32 @@ export function useRestoreAppToNode(app: string) {
       if (!res.ok) return failure(res, 'restore app to node')
       return (await res.json()) as AppRestoreToNodeResponse
     },
+  })
+}
+
+// useRestoreAppProgress follows each started item in its restore history.
+export function useRestoreAppProgress(
+  app: string,
+  items: AppRestoreToNodeItem[],
+): RestoreRow[] {
+  return useQueries({
+    queries: items.map((item) => ({
+      queryKey:
+        item.kind === 'database'
+          ? cloneRestoreKeys.list(item.source)
+          : volumeCloneRestoreKeys.list(app, item.source),
+      queryFn: (): Promise<RestoreRecord[]> =>
+        item.kind === 'database'
+          ? fetchCloneRestores(item.source)
+          : fetchVolumeCloneRestores(app, item.source),
+      enabled: item.status === 'started',
+      refetchInterval: (query: { state: { data?: RestoreRecord[] } }) =>
+        resolveRow(item, query.state.data).status === 'started'
+          ? RUNNING_POLL_INTERVAL_MS
+          : false,
+    })),
+    combine: (results) =>
+      items.map((item, i) => resolveRow(item, results[i]?.data)),
   })
 }
 

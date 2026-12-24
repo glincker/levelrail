@@ -1,0 +1,82 @@
+{
+  "title": "Tailscale",
+  "pageDescription": "Diesen Server über dein privates Tailnet erreichen.",
+  "commands": "Befehle",
+  "expires": "Der Geräteschlüssel läuft am {{date}} ab.",
+  "health": {
+    "off": "Nicht verbunden",
+    "paused": "Pausiert",
+    "host": "Tailscale läuft auf diesem Server",
+    "connected": "Verbunden mit {{tailnet}}",
+    "connecting": "Verbindung wird hergestellt",
+    "degraded": "Verbunden, aber mit Problem",
+    "error": "Verbindung fehlgeschlagen",
+    "turnOn": "Einschalten",
+    "fix": "In Tailscale beheben",
+    "open": "Dashboard öffnen"
+  },
+  "problem": {
+    "bad_key": "Der Auth-Schlüssel wurde abgelehnt",
+    "bad_tags": "Die Tags sind nicht erlaubt",
+    "needs_login": "Anmeldung erforderlich",
+    "needs_approval": "Gerätefreigabe ausstehend",
+    "https_disabled": "HTTPS ist in deinem Tailnet deaktiviert",
+    "funnel_not_allowed": "Die Tailnet-Richtlinie erlaubt keinen öffentlichen Zugriff",
+    "firewall": "Eine Firewall blockiert die Verbindung",
+    "app_unreachable": "Eine App antwortet nicht"
+  },
+  "path": {
+    "label": "Weg einer Anfrage",
+    "device": "Deine Geräte",
+    "anyone": "Alle",
+    "server": "Dieser Server",
+    "app": "Freigegeben"
+  },
+  "form": {
+    "title": "Schlüssel und Gerätename",
+    "key": "Auth-Schlüssel",
+    "keyKept": "Gespeichert, zum Ersetzen einfügen",
+    "hostname": "Gerätename",
+    "tags": "Tags",
+    "connect": "Verbinden",
+    "connecting": "Verbindung wird hergestellt",
+    "save": "Speichern",
+    "saved": "Tailscale-Einstellungen gespeichert",
+    "getKey": "Auth-Schlüssel holen",
+    "masterKey": "Setze zuerst einen Master-Schlüssel auf dieser Steuerungsebene."
+  },
+  "serve": {
+    "title": "Freigeben",
+    "what": "Was freigeben",
+    "dashboard": "Dashboard",
+    "visibility": "Wer kann es öffnen",
+    "private": "Nur Tailnet",
+    "public": "Öffentlich",
+    "action": "Freigeben",
+    "stop": "Stoppen",
+    "stopNamed": "Freigabe von {{name}} beenden",
+    "port": "Port {{port}}",
+    "stepUpReason": "Eine Adresse für das Internet öffnen"
+  },
+  "funnel": {
+    "title": "{{name}} öffentlich machen?",
+    "anyone": "Jeder im Internet kann diese Adresse öffnen.",
+    "rules": "Die Anmelderegeln der App-Domains werden umgangen.",
+    "dashboard": "Nur die Dashboard-Anmeldung schützt es.",
+    "confirm": "Öffentlich machen"
+  },
+  "host": {
+    "title": "Befehle für Tailscale auf diesem Server",
+    "note": "Führe sie selbst auf dem Server aus.",
+    "undo": "Rückgängig:",
+    "useKey": "Stattdessen Auth-Schlüssel verwenden"
+  },
+  "disconnect": {
+    "title": "Tailscale trennen?",
+    "stops": "Alle Tailnet- und öffentlichen Adressen funktionieren nicht mehr.",
+    "key": "Der gespeicherte Schlüssel wird gelöscht. Tailscale auf dem Server bleibt unverändert.",
+    "confirm": "Trennen",
+    "pending": "Wird getrennt",
+    "done": "Tailscale getrennt"
+  }
+}

@@ -85,11 +85,8 @@
     "empty": "No membership changes recorded yet."
   },
   "switcher": {
-    "aria": "Team and project",
     "allTeams": "All teams",
-    "allProjects": "All projects",
     "team": "Team",
-    "project": "Project",
     "pinned": "Pinned",
     "recent": "Recent",
     "allOrgs": "All organizations",

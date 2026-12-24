@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { CommandBlock } from '@/components/ui/code-block'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { agentConnectCommand, agentEnvCommand } from '../../lib/agentNextStep'
 import type { AgentTokenIssued } from '../../queries/agentIdentities'
 
@@ -46,11 +46,11 @@ export function AgentIssuedToken({
         label={t('issued.connectLabel')}
       />
       <p className="text-xs text-muted-foreground">{t('issued.safety')}</p>
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" onClick={onDone}>
           {t('issued.done')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </div>
   )
 }

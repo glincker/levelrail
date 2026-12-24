@@ -203,6 +203,13 @@ func resolveMagicVars(
 	return secretEnv, unresolved, nil
 }
 
+func (f *File) urlFor(host string) string {
+	if f.PublicURL != nil {
+		return f.PublicURL(host)
+	}
+	return "https://" + host
+}
+
 // resolveDomainVar resolves ${SERVICE_FQDN_*} to the referencing service's
 // bare host and ${SERVICE_URL_*} to https://host. The token's own key
 // suffix is ignored: both mean "my own public address", a per-service
@@ -219,7 +226,7 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 		return "", false
 	}
 	if v.Kind == "URL" {
-		return "https://" + domain, true
+		return f.urlFor(domain), true
 	}
 	return domain, true
 }

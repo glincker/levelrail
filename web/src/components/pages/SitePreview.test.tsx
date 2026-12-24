@@ -4,6 +4,10 @@ import { SitePreview } from './SitePreview'
 
 const app = vi.hoisted(() => ({ domains: ['docs.localhost:5290'] as string[] }))
 
+vi.mock('../overview/useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../overview/useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }))

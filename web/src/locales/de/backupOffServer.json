@@ -1,6 +1,5 @@
 {
   "restoreProof": {
-    "title": "Letzter Wiederherstellungsnachweis",
     "headline": "{{count}} von {{total}} ohne aktuellen Wiederherstellungsnachweis",
     "never": "Nie getestet",
     "failed": "Fehlgeschlagen {{when}}",
@@ -8,7 +7,8 @@
     "run": "Wiederherstellungstest starten",
     "running": "Ein Wiederherstellungstest läuft bereits",
     "seeAll": "Alle anzeigen",
-    "allFresh": "Alle Wiederherstellungstests sind aktuell"
+    "allFresh": "Alle Wiederherstellungstests sind aktuell",
+    "more": "Weitere Kennzahlen"
   },
   "offServer": {
     "title": "Wiederherstellungstests brauchen eine externe Kopie",

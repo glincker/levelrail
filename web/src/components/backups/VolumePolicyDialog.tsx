@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -207,11 +200,11 @@ function PolicyForm({
           </p>
         </div>
       </div>
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" disabled={save.isPending} onClick={submit}>
           {t('policy.save')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }
@@ -237,12 +230,15 @@ export function VolumePolicyDialog({
   const policy = useVolumeBackupPolicy(app, volume, open)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('policy.title', { app, volume })}</DialogTitle>
-          <DialogDescription>{t('policy.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('policy.title', { app, volume })}
+      subtitle={t('policy.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {policy.isError ? (
           <p className="text-sm text-destructive">
             {t('policy.loadFailed', { error: policy.error.message })}
@@ -258,7 +254,7 @@ export function VolumePolicyDialog({
             }}
           />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

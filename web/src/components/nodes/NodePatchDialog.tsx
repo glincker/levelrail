@@ -4,14 +4,7 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -207,17 +200,17 @@ export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
   const errorSource = apply.error ?? preview.error
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {live
-              ? t('dialog.progress')
-              : t('dialog.title', { name: nodeName })}
-          </DialogTitle>
-          <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
-
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      title={
+        live ? t('dialog.progress') : t('dialog.title', { name: nodeName })
+      }
+      subtitle={t('dialog.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {live ? (
           <div className="space-y-3" aria-live="polite">
             <div className="flex items-center gap-2">
@@ -359,7 +352,7 @@ export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
           </div>
         )}
 
-        <DialogFooter>
+        <ModalFooter>
           {live ? (
             <Button type="button" variant="outline" onClick={onClose}>
               {t('dialog.close')}
@@ -383,8 +376,8 @@ export default function NodePatchDialog({ nodeId, nodeName, onClose }: Props) {
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

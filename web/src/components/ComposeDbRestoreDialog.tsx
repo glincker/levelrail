@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useComposeDbRestore } from '../queries/composeDbBackups'
@@ -42,17 +35,17 @@ export function ComposeDbRestoreDialog({
   const error = confirm.error ?? preview.error
 
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
+      size="sm"
+      title={t('composeDb.restoreTitle', { service })}
+      subtitle={t('composeDb.restoreWarning')}
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('composeDb.restoreTitle', { service })}</DialogTitle>
-          <DialogDescription>{t('composeDb.restoreWarning')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {info ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-muted-foreground">
@@ -101,7 +94,7 @@ export function ComposeDbRestoreDialog({
             {error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {started
               ? t('composeDb.restoreClose')
@@ -123,8 +116,8 @@ export function ComposeDbRestoreDialog({
                 : t('composeDb.restoreConfirm')}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

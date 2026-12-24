@@ -65,7 +65,6 @@
   "title": "Encryption keys",
   "description": "Every secret is encrypted with a data key for its app, and those keys are protected by the master key. Rotate them to limit how long any one key is in use.",
   "guide": "Key rotation guide",
-  "descriptionShort": "Keys that encrypt this instance's secrets.",
   "noMatch": "No keys match.",
   "groups": {
     "platform": "Platform",

@@ -1,0 +1,19 @@
+{
+  "title": "Sin copia de seguridad",
+  "setUp": "Configurar",
+  "review": "Revisar",
+  "controlPlane": "Datos del plano de control",
+  "schedule": "Programarlas",
+  "addDestination": "Añadir un destino",
+  "unscheduled_one": "{{count}} base de datos o volumen no tiene copia programada",
+  "unscheduled_many": "{{count}} bases de datos y volúmenes no tienen copia programada",
+  "unscheduled_other": "{{count}} bases de datos y volúmenes no tienen copia programada",
+  "reason": {
+    "off": "copias configuradas pero desactivadas",
+    "not_configured": "no tiene copia fuera del servidor",
+    "same_disk": "solo se copia en el disco de este servidor",
+    "failing": "las copias están fallando",
+    "engine_unsupported": "no se puede copiar: motor no compatible",
+    "unmanaged": "lo ejecuta otra herramienta y no se copia aquí"
+  }
+}

@@ -279,6 +279,7 @@ type Pipeline struct {
 	envContract   EnvContractHook    // nil skips the env contract gate
 	spendGuard    SpendGuardHook     // nil skips the block_deploys spend cap guard
 	imageSig      ImageSignatureHook // nil skips the image signature check
+	snapshot      SnapshotHook       // nil falls back to the process default
 
 	locks PublishLocks // nil is valid: no publish lock is ever consulted
 

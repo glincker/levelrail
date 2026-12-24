@@ -7,15 +7,16 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { ModalFooter } from '@/components/ui/modal-shell'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
+
 import { StepHeader } from './addNode/WizardShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AddNodeDone } from './addNode/AddNodeDone'
@@ -64,18 +65,23 @@ export function AddNodeDialog() {
   const { t } = useTranslation('nodes')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <PlusGlassIcon size="1.4em" />
-        {t('join.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <ManualEnrollFields
-          key={open ? 'open' : 'closed'}
-          onDone={() => setOpen(false)}
-        />
-      </DialogContent>
-    </Dialog>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>
+          <PlusGlassIcon size="1.4em" />
+          {t('join.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <ManualEnrollFields
+        key={open ? 'open' : 'closed'}
+        onDone={() => setOpen(false)}
+      />
+    </ModalShell>
   )
 }
 
@@ -139,8 +145,6 @@ export function ManualEnrollFields({
     )
   }
 
-  const Footer = inShell ? ModalFooter : DialogFooter
-
   if (created) {
     const commands = created.join_commands
     const fallbackCommand = [
@@ -166,12 +170,12 @@ export function ManualEnrollFields({
             description={t('join.createdDescription')}
           />
         ) : (
-          <DialogHeader>
+          <ModalHeader>
             <DialogTitle>{t('join.createdTitle')}</DialogTitle>
             <DialogDescription>
               {t('join.createdDescription')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
         )}
 
         <Alert variant="warning" className="flex items-start gap-2">
@@ -245,9 +249,9 @@ export function ManualEnrollFields({
           <LazyNodeOnboardingPanel nodeName={trimmedName} />
         ) : null}
 
-        <Footer>
+        <ModalFooter>
           <AddNodeDone nodeName={trimmedName || undefined} onClose={onDone} />
-        </Footer>
+        </ModalFooter>
       </>
     )
   }
@@ -275,12 +279,12 @@ export function ManualEnrollFields({
       {inShell ? (
         <StepHeader title={heading} description={t('join.description')} />
       ) : (
-        <DialogHeader>
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             {heading}
           </DialogTitle>
           <DialogDescription>{t('join.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">

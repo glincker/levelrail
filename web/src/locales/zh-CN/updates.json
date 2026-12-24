@@ -524,10 +524,18 @@
       "upToDate": "已是最新",
       "available": "有可用更新",
       "scheduled": "已安排升级",
-      "inProgress": "升级进行中",
       "checkFailed": "检查失败",
       "noReleases": "没有版本",
-      "hostBinary": "无法跟随"
+      "hostBinary": "无法跟随",
+      "idle": "就绪",
+      "checking": "正在检查",
+      "downloading": "正在下载",
+      "backingUp": "正在备份",
+      "restarting": "正在重启",
+      "verifying": "正在验证",
+      "done": "已完成",
+      "failed": "失败",
+      "rolledBack": "已回滚"
     },
     "runningVersion": "运行中的版本",
     "lastChecked": "上次检查 {{time}}",
@@ -539,7 +547,6 @@
     "checkFailedBody": "无法访问发布源：{{message}}。你的服务器不受影响。请检查此主机能否访问 github.com，然后重试。",
     "viewNotes": "查看发布说明",
     "delta": "{{from}} 到 {{to}}",
-    "inProgressBody": "升级正在运行。新版本响应后，此页面会重新加载。",
     "githubRepo": "打开 GitHub 仓库",
     "bannerAlt": "品牌横幅"
   },
@@ -606,28 +613,21 @@
     "reload": "重新加载",
     "bar": {
       "title": "正在升级到 {{version}}",
-      "step": "第 {{n}} 步，共 {{total}} 步",
       "view": "查看进度",
       "reconnecting": "正在重启控制平面，重新连接中..."
-    },
-    "sidebar": {
-      "running": "升级中"
     }
   },
   "stepper": {
     "label": "升级步骤",
     "step": {
-      "check": "检查",
-      "preflight": "预检",
       "download": "下载",
-      "apply": "应用",
+      "backup": "备份",
+      "restart": "重启",
       "verify": "验证"
     },
     "status": {
       "done": "已完成",
       "current": "进行中",
-      "failed": "失败",
-      "blocked": "已阻塞",
       "upcoming": "尚未开始"
     }
   },
@@ -646,7 +646,8 @@
     "running": "升级到 {{to}} 已在运行（尝试 {{id}}）。",
     "runningLink": "查看正在运行的尝试",
     "disabledRunning": "正在升级到 {{to}}，第 {{n}} 步，共 {{total}} 步",
-    "toast": "升级到 {{to}} 成功"
+    "toast": "升级到 {{to}} 成功",
+    "databaseRestored_other": "已从备份恢复数据库，丢失 {{count}} 分钟的更改。"
   },
   "control": {
     "barLabel": "更新操作",
@@ -659,10 +660,8 @@
     "liveLabel": "升级进度",
     "starting": "启动中",
     "elapsed": "已用时 {{time}}",
-    "lastProgress": "上次进展在 {{time}}前",
     "progressLabel": "{{step}} 的进度",
     "bytes": "{{done}} / {{total}}（{{percent}}%）",
-    "sizeUnknown": "尚未上报大小",
     "stuckTitle": "{{step}}步骤似乎卡住了",
     "stuckBody": "已有 {{time}}没有进展。在你决定期间，你的服务器继续运行当前版本。",
     "cancelHint": "取消会停止更新并保留当前版本。",
@@ -673,11 +672,11 @@
     "restartTitle": "重启控制平面？",
     "restartBody": "仪表盘会短暂离线，此页面会自动重新连接。应用继续运行。进行中的更新会在重启后继续。",
     "restartConfirm": "重启服务器",
-    "restarting": "重启中...",
+    "restarting": "正在重启。本页面会自动重新连接。",
     "cancelling": "取消中...",
-    "failedCause": "失败原因：{{cause}}",
-    "failedCli": "请在服务器上运行：{{cli}}",
-    "stuckShort": "升级似乎卡住了"
+    "stuckShort": "升级似乎卡住了",
+    "slow": "耗时超出预期。",
+    "slowShort": "耗时超出预期"
   },
   "autoUpdate": {
     "title": "自动更新",
@@ -832,5 +831,40 @@
       "fail": "失败",
       "skipped": "已跳过"
     }
+  },
+  "hero": {
+    "target": "目标版本",
+    "runsAs": "运行方式",
+    "lastBackup": "上次备份 {{time}}",
+    "install": {
+      "container": "容器",
+      "service": "系统服务",
+      "binary": "二进制文件"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "挂载 Docker 套接字，然后重新创建容器。",
+      "socket_denied": "将套接字的组 ID 加到 group_add 下，然后重新创建容器。",
+      "podman": "Podman 容器暂时无法自行升级，请手动升级。",
+      "no_container_id": "服务器无法识别自己的容器，请手动升级。",
+      "unknown_container": "Docker 不认识此容器，请手动升级。",
+      "swarm": "这是 Swarm 服务，请更新服务镜像。",
+      "kubernetes": "此服务器由 Kubernetes 管理，请更新工作负载镜像。",
+      "auto_remove": "去掉 --rm 后重新创建容器。",
+      "shared_network": "容器共享另一个容器的网络，请手动升级。",
+      "data_not_on_volume": "将数据目录放到卷上，然后重新创建容器。",
+      "nested_mount": "数据目录内的卷导致无法安全回滚。",
+      "not_root": "服务器未以 root 运行，请在主机上升级。",
+      "no_systemd": "此主机没有 systemd，请在主机上升级。",
+      "no_systemd_run": "缺少 systemd-run，请在主机上升级。",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "镜像固定为 {{image}}。下次重建前请在 compose 文件或 NAS 项目中修改。"
   }
 }

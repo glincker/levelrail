@@ -79,7 +79,7 @@ func authUsage(prog string) string {
   %[1]s auth login [flags]           authenticate and persist a new API token
   %[1]s auth rotate [flags]          replace the current token and update the saved profile
   %[1]s auth whoami [flags]          show who the current token authenticates as
-  %[1]s auth access --user ID|--token ID  show what another user or token can reach, per project and app
+  %[1]s auth access --user ID|--token-id ID  show what another user or token can reach, per project and app
   %[1]s auth status [flags]          show the server this profile is pinned to and check it
   %[1]s auth trust-server [flags]    pin the server at the profile's URL (after confirming its fingerprint)
   %[1]s auth 2fa <verb>             manage this account's own two-factor authentication

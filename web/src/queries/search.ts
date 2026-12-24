@@ -16,6 +16,12 @@ export type SearchKind =
   | 'doc'
   | 'action'
   | 'saved'
+  | 'external-app'
+  | 'volume'
+  | 'certificate'
+  | 'backup-target'
+  | 'tailscale'
+  | 'env-var'
 
 // Matches internal/search's ActionInfo.
 export interface SearchActionInfo {

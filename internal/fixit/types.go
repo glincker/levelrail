@@ -95,6 +95,8 @@ type Applicability struct {
 	Changes []Change `json:"changes"`
 	Command string   `json:"command,omitempty"`
 	Param   *Param   `json:"param,omitempty"`
+	// Targets counts what an apply touches; zero means len(Changes).
+	Targets int `json:"-"`
 }
 
 // Input is what Run receives.
@@ -117,6 +119,8 @@ type Fix struct {
 	Why          string
 	Risk         Risk
 	Reversible   bool
+	// NoStanding bars unattended applies: the fix needs a choice or changes whom the server trusts.
+	NoStanding bool
 	// Needs is the API ability the caller must hold to apply.
 	Needs string
 	// Detect re-runs the originating check and plans the fix.
@@ -166,6 +170,7 @@ type View struct {
 	Attempts   []Attempt     `json:"attempts"`
 	Blocked    string        `json:"blocked,omitempty"`
 	RetryAfter time.Duration `json:"-"`
+	Targets    int           `json:"-"`
 
 	aliases  []string
 	prefixes []string

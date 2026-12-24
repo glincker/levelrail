@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
-import { OrgSwitcher } from './OrgSwitcher'
+import { OrgList } from './OrgSwitcher'
 import type { TeamResource } from '../../queries/teams'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -25,12 +25,12 @@ function orgs(names: string[]): TeamResource[] {
 function show(list: TeamResource[]) {
   return render(
     <AllI18n>
-      <OrgSwitcher teams={list} value="" onChange={vi.fn()} />
+      <OrgList teams={list} value="" onChange={vi.fn()} onClose={vi.fn()} />
     </AllI18n>,
   )
 }
 
-describe('OrgSwitcher', () => {
+describe('OrgList', () => {
   it('renders nothing with a single org', () => {
     const { container } = show(orgs(['Solo']))
     expect(container).toBeEmptyDOMElement()
@@ -38,7 +38,6 @@ describe('OrgSwitcher', () => {
 
   it('filters the list by the search text', () => {
     show(orgs(['Acme', 'Globex', 'Initech']))
-    fireEvent.click(screen.getByRole('button', { name: /team/i }))
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'glo' },
     })

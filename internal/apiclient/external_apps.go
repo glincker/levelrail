@@ -78,6 +78,38 @@ func (c *Client) StartExternalApp(ctx context.Context, name string) (ExternalApp
 	return out, err
 }
 
+// RestartExternalApp calls POST /api/v1/external-apps/{name}/restart.
+func (c *Client) RestartExternalApp(ctx context.Context, name string) (ExternalApp, error) {
+	var out ExternalApp
+	err := c.do(ctx, http.MethodPost, externalAppPath(name)+"/restart", map[string]bool{"confirm": true}, &out)
+	return out, err
+}
+
+// ExternalAppVolume is a named volume of an external app with its recent backups.
+type ExternalAppVolume struct {
+	Name      string                  `json:"name"`
+	Container string                  `json:"container"`
+	Path      string                  `json:"path"`
+	Backups   []BackupHistoryResource `json:"backups"`
+}
+
+// ExternalAppVolumes calls GET /api/v1/external-apps/{name}/volumes.
+func (c *Client) ExternalAppVolumes(ctx context.Context, name string) ([]ExternalAppVolume, error) {
+	return getJSON[[]ExternalAppVolume](ctx, c, externalAppPath(name)+"/volumes")
+}
+
+// BackupExternalAppVolume calls POST /api/v1/external-apps/{name}/volumes/{volume}/backups.
+func (c *Client) BackupExternalAppVolume(ctx context.Context, name, volume, targetID string) (BackupHistoryResource, error) {
+	var out BackupHistoryResource
+	err := c.do(ctx, http.MethodPost, externalAppPath(name)+"/volumes/"+PathEscape(volume)+"/backups", map[string]string{"target_id": targetID}, &out)
+	return out, err
+}
+
+// DownloadExternalAppBackup calls GET .../volumes/{volume}/backups/{historyId}/download.
+func (c *Client) DownloadExternalAppBackup(ctx context.Context, name, volume, historyID string) ([]byte, error) {
+	return c.downloadRaw(ctx, externalAppPath(name)+"/volumes/"+PathEscape(volume)+"/backups/"+PathEscape(historyID)+"/download")
+}
+
 // StopExternalApp calls POST /api/v1/external-apps/{name}/stop.
 func (c *Client) StopExternalApp(ctx context.Context, name string) (ExternalApp, error) {
 	var out ExternalApp

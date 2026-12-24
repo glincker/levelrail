@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePruneTokens } from '../../queries/tokenList'
@@ -55,31 +56,35 @@ export function PruneTokensDialog({ disabled }: { disabled: boolean }) {
   const total = preview ? preview.revoked + preview.expired : 0
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) setPreview(null)
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              title={disabled ? t('prune.rootOnly') : undefined}
+            />
+          }
+        >
+          <BroomGlassIcon aria-hidden="true" />
+          {t('prune.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            title={disabled ? t('prune.rootOnly') : undefined}
-          />
-        }
-      >
-        <BroomGlassIcon aria-hidden="true" />
-        {t('prune.trigger')}
-      </DialogTrigger>
-      <DialogContent size="confirm">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('prune.title')}</DialogTitle>
           <DialogDescription>{t('prune.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-1.5">
           <Label htmlFor={id}>{t('prune.days')}</Label>
           <Input
@@ -108,7 +113,7 @@ export function PruneTokensDialog({ disabled }: { disabled: boolean }) {
             {t('prune.failed', { message: error })}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             variant="destructive-solid"
             disabled={!preview || total === 0 || prune.isPending}
@@ -127,8 +132,8 @@ export function PruneTokensDialog({ disabled }: { disabled: boolean }) {
               ? t('prune.pending')
               : t('prune.confirm', { count: total })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

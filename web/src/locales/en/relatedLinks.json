@@ -2,6 +2,9 @@
   "label": "Related pages",
   "heading": "Related",
   "links": {
+    "teams": "Teams",
+    "roles": "Roles",
+    "sso": "Single sign-on",
     "account": "Account",
     "alertRules": "Alert rules",
     "backups": "Backups",

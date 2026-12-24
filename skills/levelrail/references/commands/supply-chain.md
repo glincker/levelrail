@@ -31,10 +31,6 @@ Common flags:
 Subcommands: set, show
 
 ```
-error: unknown supply-chain subcommand "gate"
-why:   did you mean: levelrail-cli supply-chain gate?
-next:  levelrail-cli supply-chain --help
-
 Usage:
   levelrail-cli supply-chain gate show
   levelrail-cli supply-chain gate set open|closed [--yes]

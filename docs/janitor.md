@@ -14,7 +14,7 @@ Scheduled passes act by default, but only on unused data (see the table). Orphan
 | Stage | Removes | Never touches |
 | --- | --- | --- |
 | Stopped containers | Stopped containers no app or database still wants | Any container the reconciler may restart |
-| Dangling images | Untagged images only | Tagged images, which include every rollback target |
+| Dangling images | Untagged images Levelrail built only | Tagged images, which include every rollback target |
 | Build cache | Idle cache past the age limit, and all idle cache when the cache is over its budget or disk is short | Cache an in-flight build holds |
 | Orphaned volumes | Named volumes no app uses, after a quarantine | Database volumes (`db-*`), mounted volumes, volumes a live service or upgrade snapshot references |
 | Old deploy attempts | Failed, superseded, canceled and held attempts past retention | Succeeded attempts, pinned rollback targets, each app's newest attempts |

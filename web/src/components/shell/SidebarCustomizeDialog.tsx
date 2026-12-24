@@ -7,14 +7,12 @@ import {
   GripVerticalGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
 import { useRouteAvailable } from '@/lib/routeAvailability'
 import { useModeRanking } from '@/hooks/useUiMode'
@@ -269,12 +267,12 @@ export function SidebarCustomizeDialog({
   })
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="max-h-[60vh] overflow-y-auto overflow-x-hidden pr-1">
           <ul aria-label={t('groups')} className="space-y-3">
             {listIds.map((gid) => {
@@ -390,7 +388,7 @@ export function SidebarCustomizeDialog({
         <p role="status" aria-live="polite" className="sr-only">
           {announce}
         </p>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -415,8 +413,8 @@ export function SidebarCustomizeDialog({
           <Button type="button" onClick={() => onOpenChange(false)}>
             {t('done')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

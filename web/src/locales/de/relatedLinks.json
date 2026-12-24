@@ -2,6 +2,9 @@
   "label": "Verwandte Seiten",
   "heading": "Verwandt",
   "links": {
+    "teams": "Teams",
+    "roles": "Rollen",
+    "sso": "Single Sign-on",
     "account": "Konto",
     "alertRules": "Alarmregeln",
     "backups": "Backups",

@@ -20,6 +20,7 @@ import { domainDetailKeys } from '../../queries/domainDetail'
 import { useStartSync } from '../../queries/cloudflareInventory'
 import type { DomainDetail } from '../../types/domainDetail'
 import { StateDot } from './parts'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const Attach = lazy(() =>
   import('../domainAttach/AttachDialog').then((m) => ({
@@ -34,9 +35,10 @@ export function DomainHeader({
   const { t } = useTranslation('domainDetail')
   const qc = useQueryClient()
   const sync = useStartSync()
+  const toUrl = useDomainUrl()
   const [dialog, setDialog] = useState<'attach' | 'detach' | null>(null)
   const cf = d.cloudflare ?? null
-  const siteUrl = d.app?.url || `https://${d.hostname}`
+  const siteUrl = d.app?.url || toUrl(d.hostname)
   const open = (
     <a
       href={siteUrl}

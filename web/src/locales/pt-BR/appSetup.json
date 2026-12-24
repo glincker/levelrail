@@ -50,5 +50,21 @@
     "setBackup": "Configurar backup",
     "dismiss": "Dispensar próximos passos",
     "alertName": "Reinícios de {{name}}"
+  },
+  "envRows": {
+    "help": "Defina o que o app precisa antes da primeira inicialização. Os valores secretos são armazenados criptografados.",
+    "add": "Adicionar variável",
+    "paste": "Colar .env",
+    "pasteLabel": "Cole as linhas do .env",
+    "pasteAdd": "Adicionar linhas",
+    "cancel": "Cancelar",
+    "unnamed": "variável {{row}}",
+    "nameLabel": "Nome da variável {{row}}",
+    "secret": "Segredo",
+    "secretLabel": "Armazenar {{name}} como segredo",
+    "remove": "Remover {{name}}",
+    "invalidName": "Use letras, números, sublinhados, pontos ou hifens, sem começar com número.",
+    "duplicate": "Este nome já está em uso.",
+    "secretsOff": "Este servidor não pode armazenar segredos porque não há chave mestra definida. Defina uma ou desative Segredo."
   }
 }

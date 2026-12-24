@@ -40,6 +40,8 @@ import {
   writeDeviceViewMode,
   type ViewMode,
 } from '../lib/viewMode'
+import { domainUrl } from '../components/overview/useAppUrl'
+import { ingressSettingsQueryOptions } from '../queries/domains'
 
 // Actions for the page being viewed, built from the registry in lib/palettePageActions.ts.
 export function usePalettePageActions(): PaletteItem[] {
@@ -230,6 +232,11 @@ function useCanvasNodeActions(): PaletteItem[] {
   )
   const nodeParam = (search as Record<string, unknown>).node ?? focusedNode
   const onResourcePage = pageResource(pathname) !== null
+  // Only an app node offers a URL to copy, so nothing else reads the ports.
+  const { data: ingress } = useQuery({
+    ...ingressSettingsQueryOptions(),
+    enabled: typeof nodeParam === 'string' && nodeParam.startsWith('app:'),
+  })
   React.useEffect(() => {
     const ctx = normalizeViewContext({ node: nodeParam })
     if (ctx.node) recordRecentNode(ctx.node)
@@ -304,7 +311,7 @@ function useCanvasNodeActions(): PaletteItem[] {
     if (domain) {
       out.push(
         item('copyUrl', domain, () => {
-          void copyText(`https://${domain}`, undefined, {
+          void copyText(domainUrl(domain, ingress), undefined, {
             title: t('nodeActions.copied'),
           })
         }),
@@ -325,6 +332,7 @@ function useCanvasNodeActions(): PaletteItem[] {
     navigate,
     restartApp,
     redeployApp,
+    ingress,
   ])
 }
 

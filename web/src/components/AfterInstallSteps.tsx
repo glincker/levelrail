@@ -5,6 +5,7 @@ import { ExternalLinkGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useServiceTemplate } from '../queries/serviceTemplates'
 import type { AppDetail } from '../types/appDetail'
+import { useDomainUrl } from './overview/useAppUrl'
 
 type StepsApp = Pick<AppDetail, 'name' | 'domains' | 'template_id'>
 
@@ -26,6 +27,7 @@ export function AfterInstallSteps({ app }: { app: StepsApp }) {
   const { t } = useTranslation('nextSteps')
   const [dismissed, setDismissed] = useState(() => readDismissed(app.name))
   const template = useServiceTemplate(app.template_id ?? '')
+  const toUrl = useDomainUrl()
   const steps = template.data?.next_steps ?? []
   if (dismissed || steps.length === 0) return null
 
@@ -58,7 +60,7 @@ export function AfterInstallSteps({ app }: { app: StepsApp }) {
           <li key={step.key}>
             {step.key === 'open_admin' && host && step.path ? (
               <a
-                href={`https://${host}${step.path}`}
+                href={`${toUrl(host)}${step.path}`}
                 target="_blank"
                 rel="noreferrer noopener"
                 className="inline-flex items-center gap-1 text-primary underline underline-offset-4"

@@ -36,7 +36,7 @@ func TestComposeSecretFileRevisionsKeepValue(t *testing.T) {
 
 	// Revision 1 stores the body; revision 2 and 3 are redacted replays.
 	svcs := secretSvc("pa$$ ${X}")
-	if !rt.storeComposeSecretFiles(httptest.NewRecorder(), r, svcs) {
+	if !rt.storeComposeSecretFiles(httptest.NewRecorder(), r, svcs, &pendingComposeSecrets{}) {
 		t.Fatal("first deploy refused")
 	}
 	if svcs[0].Files[0].Content != "" || svcs[0].Files[0].Hash == "" {
@@ -45,7 +45,7 @@ func TestComposeSecretFileRevisionsKeepValue(t *testing.T) {
 	first := svcs[0].Files[0].Hash
 	for range 2 {
 		svcs = secretSvc(compose.RedactedSecretMarker)
-		if !rt.storeComposeSecretFiles(httptest.NewRecorder(), r, svcs) {
+		if !rt.storeComposeSecretFiles(httptest.NewRecorder(), r, svcs, &pendingComposeSecrets{}) {
 			t.Fatal("replay refused")
 		}
 		if svcs[0].Files[0].Hash != first {
@@ -60,7 +60,7 @@ func TestComposeSecretFileRevisionsKeepValue(t *testing.T) {
 func TestComposeSecretFileRefusesWithoutStoredValue(t *testing.T) {
 	rt := &Router{composeSecrets: memComposeSecrets{}}
 	rec := httptest.NewRecorder()
-	if rt.storeComposeSecretFiles(rec, httptest.NewRequest(http.MethodPost, "/", nil), secretSvc(compose.RedactedSecretMarker)) {
+	if rt.storeComposeSecretFiles(rec, httptest.NewRequest(http.MethodPost, "/", nil), secretSvc(compose.RedactedSecretMarker), &pendingComposeSecrets{}) {
 		t.Fatal("want refusal")
 	}
 	if rec.Code != http.StatusConflict {

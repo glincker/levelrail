@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CatchBoundary, Link, useRouterState } from '@tanstack/react-router'
 import {
   Sidebar,
@@ -23,11 +23,10 @@ import { AccountMenu } from './shell/AccountMenu'
 import { ShellModeToggle } from './shell/ShellModeToggle'
 import { appScopeName, databaseScopeName } from '../lib/sidebarScope'
 import { GlobalNav } from './shell/GlobalNav'
-import { sidebarArea } from './shell/sidebarArea'
+import { nextSidebarArea, sidebarArea } from './shell/sidebarArea'
 import { scheduleIdle } from '../i18n/prefetch'
 import { BrandMarkGlyph } from './BrandMarkGlyph'
 import { useRecordRecent } from './shell/useNavPrefs'
-import { VersionFooter } from './shell/VersionFooter'
 import {
   scheduleResetSidebarScroll,
   scheduleScrollActiveNavItem,
@@ -48,6 +47,10 @@ const loadSettingsScoped = () =>
   import('./SettingsScopedSidebar').then((m) => ({
     default: m.SettingsScopedSidebar,
   }))
+// Lazy: health and upgrade tracking are not needed for first paint.
+const VersionFooter = lazy(() =>
+  import('./shell/VersionFooter').then((m) => ({ default: m.VersionFooter })),
+)
 const AppScopedSidebar = lazy(loadAppScoped)
 const DatabaseScopedSidebar = lazy(loadDatabaseScoped)
 const SettingsScopedSidebar = lazy(loadSettingsScoped)
@@ -95,7 +98,10 @@ export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const scopedAppName = appScopeName(pathname)
   const scopedDatabaseName = databaseScopeName(pathname)
-  const isSettingsScoped = sidebarArea(pathname) === 'settings'
+  const [lastArea, setLastArea] = useState(() => sidebarArea(pathname))
+  const area = nextSidebarArea(lastArea, pathname)
+  if (area !== lastArea) setLastArea(area)
+  const isSettingsScoped = area === 'settings'
 
   // Keep the current page's entry visible in a long sidebar.
   useEffect(() => scheduleScrollActiveNavItem(), [pathname])
@@ -160,7 +166,9 @@ export function AppSidebar() {
               <ClipReveal text={brand.ShortName || brand.Name} />
               {brand.ShortName || brand.Name}
             </Link>
-            <VersionFooter />
+            <Suspense fallback={<div className="h-4" />}>
+              <VersionFooter />
+            </Suspense>
           </div>
         </div>
         <SidebarTrigger

@@ -1,0 +1,72 @@
+{
+  "column": "Reach",
+  "title": "How visitors reach this",
+  "open": "{{domain}}: {{mode}}. Show reason and change",
+  "auto": "Automatic",
+  "override": "Reach mode",
+  "close": "Close",
+  "save": "Save",
+  "saved": "Reach mode saved",
+  "leaveTunnel": "Contacts a public certificate authority.",
+  "tunnelSettings": "Tunnel settings",
+  "mode": {
+    "direct": "Direct",
+    "tunnel": "Tunnel",
+    "dns01": "DNS certificate",
+    "undetermined": "Check needed",
+    "not_applicable": "Not applicable",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "Set by you"
+  },
+  "reason": {
+    "override": "You chose this.",
+    "custom_certificate": "Uploaded certificate in use.",
+    "upstream_proxy": "A proxy handles TLS.",
+    "connector_route": "Routed through your tunnel.",
+    "existing_certificate": "Public certificate issued.",
+    "no_evidence": "Not checked yet.",
+    "tailnet_address": "Tailnet address detected."
+  },
+  "help": {
+    "auto": "Detected automatically.",
+    "direct": "Ports 80 and 443 reach this server.",
+    "tunnel": "Your tunnel serves the certificate.",
+    "dns01": "Certificate only, not reachability.",
+    "tailnet": "Only your tailnet can reach it."
+  },
+  "check": {
+    "run": "Check ports",
+    "running": "Checking",
+    "notConfigured": "Set doctor.reachability_dialback_url to test.",
+    "failed": "The check failed: {{error}}",
+    "reachable": "Port {{port}} answers",
+    "unreachable": "Port {{port}} is closed",
+    "unknown": "Port {{port}}: no answer",
+    "not_checked": "Port {{port}} not tested",
+    "recommendTunnel": "Ports are closed. Use a tunnel.",
+    "useTunnel": "Use a tunnel"
+  },
+  "forward": {
+    "title": "Router forwarding",
+    "copy": "Copy {{value}}"
+  },
+  "tls": {
+    "badge": "Tunnel",
+    "hint": "The tunnel serves the public certificate."
+  },
+  "problem": {
+    "notResolving": "Name does not exist yet",
+    "elsewhere": "Points somewhere else",
+    "notInZones": "Not in your DNS zones",
+    "youHave": "You have {{zone}} connected.",
+    "publishHint": "Publish it through your tunnel, no A record needed.",
+    "addRecord": "Add this DNS record.",
+    "use": "Use {{domain}}",
+    "publish": "Publish",
+    "checkNow": "Check now",
+    "details": "Details"
+  },
+  "tailscaleSettings": "Tailscale settings"
+}

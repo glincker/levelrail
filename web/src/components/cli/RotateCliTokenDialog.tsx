@@ -4,14 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { formatLeft, useCliPairing } from '../../hooks/useCliPairing'
 import { myCredentialsKey } from '../../queries/myCredentials'
 import { useRevokeToken } from '../../queries/tokens'
@@ -52,27 +45,27 @@ export function RotateCliTokenDialog({
   }
 
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(next) => {
         if (!next && step !== 'revoking') {
           onClose()
         }
       }}
+      size="sm"
+      title={
+        step === 'revoked'
+          ? t('cliModal.manage.rotateDoneTitle')
+          : t('cliModal.manage.rotateTitle')
+      }
+      subtitle={
+        step === 'revoked'
+          ? t('cliModal.manage.rotateDoneBody')
+          : t('cliModal.manage.rotateBody', { name: token.name })
+      }
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {step === 'revoked'
-              ? t('cliModal.manage.rotateDoneTitle')
-              : t('cliModal.manage.rotateTitle')}
-          </DialogTitle>
-          <DialogDescription>
-            {step === 'revoked'
-              ? t('cliModal.manage.rotateDoneBody')
-              : t('cliModal.manage.rotateBody', { name: token.name })}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>
@@ -110,7 +103,7 @@ export function RotateCliTokenDialog({
             )}
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           {step === 'revoked' ? (
             <>
               {p.live ? (
@@ -154,8 +147,8 @@ export function RotateCliTokenDialog({
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

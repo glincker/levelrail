@@ -109,18 +109,19 @@ export function RegisterForm({
               <CopyLine
                 value={
                   inContainer
-                    ? containerCommand(brand, 'setup-token')
+                    ? containerCommand(brand, 'setup-token', installKind)
                     : recoveryCommand(brand, 'setup-token', localVM)
                 }
               />
               {inContainer ? (
                 <>
                   <FieldDescription>
-                    {t('setup.containerName')}
+                    {t(
+                      installKind === 'synology'
+                        ? 'setup.synology'
+                        : 'setup.containerName',
+                    )}
                   </FieldDescription>
-                  {installKind === 'synology' ? (
-                    <FieldDescription>{t('setup.synology')}</FieldDescription>
-                  ) : null}
                   <FieldDescription>{t('setup.presetAdmin')}</FieldDescription>
                 </>
               ) : null}

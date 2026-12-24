@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import {
   DatabaseGlassIcon,
   DownloadGlassIcon,
@@ -42,6 +43,11 @@ const BulkActionsBar = lazy(() =>
   })),
 )
 import { AppsFilterBar } from '../../components/AppsFilterBar'
+const BaseImageRebuildBanner = lazy(() =>
+  import('../../components/apps/BaseImageRebuildBanner').then((m) => ({
+    default: m.BaseImageRebuildBanner,
+  })),
+)
 const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
 )
@@ -113,6 +119,7 @@ export const Route = createFileRoute('/apps/')({
 function AppListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('common')
+  usePageTitle(t('appsList.title', { defaultValue: 'Apps' }))
   const { data: staticSites } = useQuery(staticSitesQueryOptions())
   const hasExternalApps = (useExternalApps().data ?? []).length > 0
   const search = Route.useSearch()
@@ -458,6 +465,9 @@ function AppListPage() {
           <ListKeyboardHint open={hintOpen} onClose={closeHint} />
         </div>
       ) : null}
+      <Suspense fallback={null}>
+        <BaseImageRebuildBanner canAct={canDeploy} />
+      </Suspense>
       {noApps ? (
         <AppsFirstRun />
       ) : pages.isPending ? (

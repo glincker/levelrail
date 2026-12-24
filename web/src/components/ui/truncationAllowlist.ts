@@ -222,7 +222,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   },
   'components/audit/AgentActivityPanel.tsx': { max: 1, reason: 'revealable' },
   'components/backups/CoverageList.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/backups/CoverageSummary.tsx': { max: 1, reason: 'revealable' },
   'components/backups/DrillTimeline.tsx': { max: 1, reason: 'pending-wrap' },
   'components/backups/OrphanedDataPanel.tsx': { max: 1, reason: 'revealable' },
   'components/backups/ProtectAllDialog.tsx': { max: 1, reason: 'revealable' },
@@ -903,7 +902,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 1,
     reason: 'pending-wrap',
   },
-  'components/settings/CertificatesCard.tsx': { max: 1, reason: 'revealable' },
   'components/settings/ChoiceGroup.tsx': { max: 1, reason: 'revealable' },
   'components/settings/IntegrityCard.tsx': { max: 1, reason: 'revealable' },
   'components/settings/ReconcileGuardCard.tsx': {
@@ -976,7 +974,7 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/shell/BottomTabBar.tsx': { max: 1, reason: 'revealable' },
   'components/shell/CollapsibleSection.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/GetStartedNavItem.tsx': { max: 1, reason: 'revealable' },
-  'components/shell/NotificationCenter.tsx': { max: 2, reason: 'revealable' },
+  'components/shell/NotificationPanel.tsx': { max: 2, reason: 'revealable' },
   'components/shell/PageHeader.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/SectionTabs.tsx': { max: 1, reason: 'revealable' },
   'components/shell/SidebarCustomizeDialog.tsx': {
@@ -1108,5 +1106,4 @@ export const TRUNCATION_ALLOWLIST: Record<
   'lib/destructiveSql.ts': { max: 3, reason: 'pending-wrap' },
   'routes/settings/containers.tsx': { max: 3, reason: 'revealable' },
   'routes/settings/dr-report.tsx': { max: 1, reason: 'revealable' },
-  'routes/settings/index.tsx': { max: 2, reason: 'pending-wrap' },
 }

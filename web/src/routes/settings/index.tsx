@@ -1,5 +1,10 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+  useSearch as useRouteSearch,
+} from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   TriangleAlertGlassIcon,
@@ -10,99 +15,45 @@ import {
   filterSettingsNav,
   mergeSettingsHits,
   useSettingsNav,
-  type LabelledSettingsItem,
 } from '../../hooks/useSettingsNav'
 import { useSearch } from '../../queries/search'
 import {
   filterPlatformSettings,
   PLATFORM_PAGE_PATH,
 } from '../../lib/platformSettingsIndex'
-import { Badge } from '@/components/ui/badge'
-import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import { PageBanner } from '../../components/PageBanner'
 import { EmptyState } from '../../components/ui/empty-state'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import { Skeleton } from '../../components/ui/skeleton'
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '../../components/ui/card'
-import { ClipReveal } from '@/components/ui/ClipReveal'
+  SettingsAreaCard,
+  SettingsItemLink,
+} from '../../components/settings/SettingsAreaCard'
+import {
+  parseSettingsRecent,
+  SETTINGS_RECENT_KEY,
+} from '../../lib/settingsRecent'
+import { useStoredRaw } from '../../lib/usage/localStore'
 
 const MAX_SHORTCUTS = 3
 
-export const Route = createFileRoute('/settings/')({
-  component: SettingsHubPage,
-})
-
-// Focus ring sits on the link so it follows the card radius.
-const HUB_LINK =
-  'block rounded-(--glinr-radius-card) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
-
-function HubCardLink({ item }: { item: LabelledSettingsItem }) {
-  const { t } = useTranslation()
-  const card = (
-    <Card interactive className="h-full p-0">
-      <CardHeader className="gap-1 p-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <item.icon className="size-5" />
-          {item.title}
-          {item.locked ? (
-            <Badge variant="muted">{t('shell.locked.badge')}</Badge>
-          ) : null}
-        </CardTitle>
-        <CardDescription className="line-clamp-2 text-xs">
-          {item.description}
-        </CardDescription>
-      </CardHeader>
-    </Card>
-  )
-  if (item.locked && item.feature) {
-    return (
-      <Link
-        to={BETA_FEATURES_PATH}
-        search={lockedSearch(item.feature)}
-        className={HUB_LINK}
-        data-locked="true"
-      >
-        {card}
-      </Link>
-    )
-  }
-  return (
-    <Link to={item.to} className={HUB_LINK}>
-      {card}
-    </Link>
-  )
+interface SettingsHubSearch {
+  area?: string
 }
 
-// Sections after the first two are plain link lists: same destinations, a fraction of the height.
-function CompactHubLink({ item }: { item: LabelledSettingsItem }) {
-  const { t } = useTranslation()
-  const locked = item.locked && item.feature
-  const descId = useId()
-  return (
-    <Link
-      to={locked ? BETA_FEATURES_PATH : item.to}
-      search={locked && item.feature ? lockedSearch(item.feature) : undefined}
-      title={item.description}
-      aria-describedby={descId}
-      className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <item.icon className="size-4 shrink-0 text-muted-foreground" />
-      <span className="truncate">
-        <ClipReveal text={item.title} />
-        {item.title}
-      </span>
-      <span id={descId} className="sr-only">
-        {item.description}
-      </span>
-      {locked ? <Badge variant="muted">{t('shell.locked.badge')}</Badge> : null}
-    </Link>
-  )
+export const Route = createFileRoute('/settings/')({
+  component: SettingsHubPage,
+  // The open area lives in the URL, so Back returns to it.
+  validateSearch: (search: Record<string, unknown>): SettingsHubSearch =>
+    typeof search.area === 'string' ? { area: search.area } : {},
+})
+
+// Closed areas hide their pages on a phone; arrows must skip those.
+function focusables(root: HTMLElement | null): HTMLElement[] {
+  return Array.from(
+    root?.querySelectorAll<HTMLElement>('a, button') ?? [],
+  ).filter((el) => el.checkVisibility?.() !== false)
 }
 
 function SettingsHubPage() {
@@ -111,6 +62,14 @@ function SettingsHubPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const sections = useSettingsNav()
+  const { area: openArea } = useRouteSearch({ from: '/settings/' })
+  const recentRaw = useStoredRaw(SETTINGS_RECENT_KEY)
+  const recent = useMemo(() => {
+    const items = sections.flatMap((section) => section.items)
+    return parseSettingsRecent(recentRaw).flatMap(
+      (to) => items.find((item) => item.to === to) ?? [],
+    )
+  }, [recentRaw, sections])
   const [query, setQuery] = useState('')
   const q = query.trim()
   const settingHits = useSearch(
@@ -154,17 +113,15 @@ function SettingsHubPage() {
       void navigate({ to: firstMatch.to })
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
-      listRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()
+      focusables(listRef.current)[0]?.focus()
     }
   }
 
   const onListKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']
     if (!keys.includes(event.key)) return
-    const links = Array.from(
-      listRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [],
-    )
-    const at = links.indexOf(document.activeElement as HTMLAnchorElement)
+    const links = focusables(listRef.current)
+    const at = links.indexOf(document.activeElement as HTMLElement)
     if (at < 0) return
     event.preventDefault()
     const step =
@@ -275,40 +232,58 @@ function SettingsHubPage() {
         onKeyDown={onListKey}
         className="flex flex-col gap-(--glinr-page-gap)"
       >
-        {visible.map((section, index) => (
-          <section
-            key={section.id}
-            id={`settings-${section.id}`}
-            className="scroll-mt-20 space-y-2 pt-3"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-medium text-foreground">
-                  {section.title}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {section.description}
-                </p>
+        {q.length > 0 ? (
+          visible.map((section) => (
+            <section key={section.id} className="space-y-1">
+              <h2 className="px-2 text-sm font-medium text-foreground">
+                {section.title}
+              </h2>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-x-3 gap-y-0.5">
+                {section.items.map((item) => (
+                  <SettingsItemLink key={item.to} item={item} detailed />
+                ))}
               </div>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {section.items.length}
-              </span>
+            </section>
+          ))
+        ) : (
+          <>
+            {recent.length > 0 ? (
+              <nav
+                aria-label={t('nav.recent')}
+                className="flex flex-wrap items-center gap-1"
+              >
+                <span className="px-2 text-xs text-muted-foreground">
+                  {t('nav.recent')}
+                </span>
+                {recent.map((item) => (
+                  <SettingsItemLink
+                    key={item.to}
+                    item={item}
+                    className="border border-border bg-card max-sm:nth-[n+4]:hidden"
+                  />
+                ))}
+              </nav>
+            ) : null}
+            <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+              {visible.map((section) => (
+                <SettingsAreaCard
+                  key={section.id}
+                  section={section}
+                  open={openArea === section.id}
+                  onToggle={() => {
+                    void navigate({
+                      to: '/settings',
+                      search:
+                        openArea === section.id ? {} : { area: section.id },
+                      replace: true,
+                      resetScroll: false,
+                    })
+                  }}
+                />
+              ))}
             </div>
-            {index < 2 || q.length > 0 ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
-                {section.items.map((item) => (
-                  <HubCardLink key={item.to} item={item} />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-3 gap-y-0.5">
-                {section.items.map((item) => (
-                  <CompactHubLink key={item.to} item={item} />
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
+          </>
+        )}
       </div>
     </div>
   )

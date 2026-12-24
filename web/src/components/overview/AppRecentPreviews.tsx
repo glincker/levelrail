@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { RelativeTime } from '@/components/kit'
 import { usePreviewEnvironments } from '../../queries/previewEnvironments'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from './useAppUrl'
 
 /** Newest previews shown on the overview. */
 const SHOWN = 4
@@ -16,6 +17,7 @@ const DOT: Record<string, string> = {
 /** Latest preview environments with a calm empty line so the column never collapses. */
 export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('appOverview')
+  const toUrl = useDomainUrl()
   const rows = [...(usePreviewEnvironments(name).data ?? [])]
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
     .slice(0, SHOWN)
@@ -51,7 +53,7 @@ export function AppRecentPreviews({ name }: Readonly<{ name: string }>) {
               />
               {p.domain ? (
                 <a
-                  href={`https://${p.domain}`}
+                  href={toUrl(p.domain)}
                   target="_blank"
                   rel="noreferrer"
                   className="min-w-0 flex-1 truncate font-medium underline-offset-2 hover:underline focus-visible:underline"

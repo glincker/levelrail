@@ -200,5 +200,12 @@
         "failed": "Fehlgeschlagen"
       }
     }
+  },
+  "pause": {
+    "volume": "Kurze Unterbrechung: Die laufende Version wird zuerst gestoppt, weil diese App in dauerhaften Speicher schreibt.",
+    "port": "Kurze Unterbrechung: Die laufende Version wird zuerst gestoppt, weil diese App einen festen Host-Port belegt.",
+    "recreate": "Kurze Unterbrechung: Die laufende Version wird zuerst gestoppt, weil diese App die Strategie recreate nutzt.",
+    "lastStart": "Der letzte Start dauerte etwa {{seconds}} s.",
+    "held": "Anfragen an die Domain warten solange bis zu {{seconds}} s."
   }
 }

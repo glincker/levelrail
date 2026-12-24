@@ -11,14 +11,7 @@ import {
 import { isPasskeySupported } from '../../queries/passkeys'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -124,32 +117,27 @@ export function StepUpDialog({
           : t('stepUp.descriptionManage', { app: scope.app })
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
-      onOpenChange={(next, details) => {
+      // A password manager popup counts as an outside press; do not drop the typed input.
+      keepOpenOnOutsidePress
+      onOpenChange={(next) => {
         if (!next) {
-          // A password manager popup or a click away counts as an outside press; closing
-          // then would drop what the person typed. Escape and the close button still work.
-          if (
-            details.reason === 'outside-press' ||
-            details.reason === 'focus-out'
-          ) {
-            details.cancel()
-            return
-          }
           reset()
           onCancel()
         }
       }}
+      size="sm"
+      title={
+        <span className="flex items-center gap-2">
+          <LockGlassIcon aria-hidden className="size-5" />
+          {t('stepUp.title')}
+        </span>
+      }
+      subtitle={description}
+      focusBody
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <LockGlassIcon aria-hidden className="size-5" />
-            {t('stepUp.title')}
-          </DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {options.isSuccess && methods.length === 0 ? (
           <Alert>
             <AlertDescription>{t('stepUp.noMethods')}</AlertDescription>
@@ -222,7 +210,7 @@ export function StepUpDialog({
           </Alert>
         ) : null}
         {methods.includes('password') ? (
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="submit"
               form="step-up-form"
@@ -230,9 +218,9 @@ export function StepUpDialog({
             >
               {busy ? t('stepUp.confirming') : t('stepUp.confirm')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

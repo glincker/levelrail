@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -103,12 +96,15 @@ export function AddWidgetDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('add.title')}</DialogTitle>
-          <DialogDescription>{t('add.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('add.title')}
+      subtitle={t('add.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="widget-type">{t('add.type')}</Label>
@@ -240,15 +236,15 @@ export function AddWidgetDialog({
             </div>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
           <Button disabled={!canAdd} onClick={submit}>
             {t('add.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

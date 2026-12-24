@@ -36,6 +36,7 @@ advisor.auto_min_memory_mb
 advisor.auto_verify_minutes
 advisor.idle_hours
 advisor.node_prices
+agent.destructive_approval
 agent.fence_required
 agent.identity_default_days
 agent.identity_max_days
@@ -47,6 +48,8 @@ agent.sign_in_pending_max
 agent.sign_in_pending_per_ip_max
 agent.sign_in_poll_interval_seconds
 agent.sign_in_start_per_ip_per_hour
+agent.write_projects
+agent.write_scope
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.action_link_ttl
@@ -651,6 +654,8 @@ deploy.drain_timeout
 deploy.explain_log_lines
 deploy.git_history_scan_depth
 deploy.history_page_size
+deploy.hold_requests_max
+deploy.hold_requests_seconds
 deploy.hook_timeout
 deploy.image_config_scan
 deploy.inline_source_keep
@@ -814,6 +819,8 @@ events.docker_max_per_second
 events.max_live_streams
 explorer.external_superuser_reads
 firewall.confirm_window
+fixit.auto_max_reclaim_gb
+fixit.auto_max_targets
 fixit.max_per_hour
 fixit.repair_max_attempts
 fixit.repair_settle_seconds
@@ -1021,6 +1028,7 @@ metrics.cap_target_percent
 metrics.idle_interval
 metrics.max_db_bytes
 metrics.max_markers
+metrics.max_replica_series
 metrics.presence_window
 metrics.prune_every
 metrics.raw_query_max_range
@@ -1192,6 +1200,9 @@ policy.image_trusted_signers
 policy.proven_restore_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
+preview.compose_max_cpu_millis
+preview.compose_max_memory_mib
+preview.compose_max_services
 preview.default_mode
 preview.env_max_per_app
 preview.env_max_total
@@ -1308,8 +1319,11 @@ registry.dockerhub.tag_max_limit
 registry.dockerhub.tag_page_size
 registry.dockerhub.use_credential
 registry.match_credentials_by_host
+registry.mirror_all_pulls
+registry.mirror_credential
 registry.mirror_fallbacks
 registry.mirror_prefix
+registry.mirror_rules
 registry.token_rate_limit_rpm
 request_inspector.default_duration
 request_inspector.max_body_bytes

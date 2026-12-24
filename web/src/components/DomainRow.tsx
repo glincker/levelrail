@@ -94,6 +94,7 @@ import {
   LazyCloudflareApexActions,
   LazyCloudflareBadge,
 } from './cloudflareSource/lazy'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const DomainDiagnosePanel = lazy(() =>
   import('./domains/DomainDiagnosePanel').then((m) => ({
@@ -174,7 +175,8 @@ function inlineWarning(
     const text = t(`page.issue.${issue.code}`, { defaultValue: issue.message })
     return { text, title: issue.message }
   }
-  const proxyOwned = domain.tls_owner === 'proxy'
+  const proxyOwned =
+    domain.tls_owner === 'proxy' || domain.tls_owner === 'tunnel'
   // ACME cannot pass before DNS points here, so a DNS fix is the first step.
   const dnsWarning = dnsStepWarning(dns, t)
   if (dnsWarning) return dnsWarning
@@ -234,8 +236,16 @@ function CertCell({
 }) {
   const { t } = useTranslation('domains')
   const { t: tp } = useTranslation('domainProxy')
+  const { t: tr } = useTranslation('domainReach')
   if (!cert && domain.tls_owner === 'proxy') {
     return <Badge variant="info">{tp('proxyManaged.badge')}</Badge>
+  }
+  if (domain.tls_owner === 'tunnel') {
+    return (
+      <Badge variant="info" title={tr('tls.hint')}>
+        {tr('tls.badge')}
+      </Badge>
+    )
   }
   if (domain.fallback) {
     return (
@@ -487,6 +497,7 @@ export function DomainNameCell({
   const { t } = useTranslation('domains')
   const dns = useDomainDns(domain)
   const { data: ingress } = useQuery(ingressSettingsQueryOptions())
+  const toUrl = useDomainUrl()
   const isPrimary = isPrimaryDomain(domain.domain, ingress?.primary_domain)
   const warning = inlineWarning(domain, cert, dns.data, t)
   const flags = FLAGS.filter((flag) => domain[flag.key])
@@ -536,7 +547,7 @@ export function DomainNameCell({
           />
         )}
         <a
-          href={`https://${domain.domain.replace(/^\*\./, '')}`}
+          href={toUrl(domain.domain.replace(/^\*\./, ''))}
           target="_blank"
           rel="noreferrer noopener"
           aria-label={t('page.row.open', { domain: domain.domain })}

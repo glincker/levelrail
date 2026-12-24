@@ -258,7 +258,7 @@ func (rt *Router) imageUpdateSkipReason(ctx context.Context, svc store.DesiredSe
 		case errors.Is(err, store.ErrEnvironmentNotFound):
 		case err != nil:
 			return "could not check whether the environment is protected"
-		case env.Protected:
+		case rt.deployNeedsApproval(ctx, env):
 			return "protected environment, deploy it manually"
 		}
 	}

@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from '@tanstack/react-router'
+import { buttonVariants } from '@/components/ui/button'
 import { LayersGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -71,6 +73,16 @@ export function StacksPage({
           icon={<LayersGlassIcon className="size-6" />}
           title={t('empty.title')}
           description={t('empty.description')}
+          action={
+            isRoot ? (
+              <Link
+                to="/settings/stack-templates"
+                className={buttonVariants({ size: 'sm' })}
+              >
+                {t('templates.title')}
+              </Link>
+            ) : null
+          }
         />
       ) : (
         <StacksList

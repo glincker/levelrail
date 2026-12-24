@@ -1,5 +1,5 @@
 {
-  "title": "Sicherheit und Laufzeit",
+  "title": "Laufzeiteinstellungen",
   "description": "Schutzmaßnahmen sind standardmäßig aktiv. Ändern Sie sie hier, über die CLI oder die API; ein gespeicherter Wert hat Vorrang vor der Umgebung, die Vorrang vor dem Standard hat.",
   "loadError": "Laufzeiteinstellungen konnten nicht geladen werden: {{message}}",
   "retry": "Erneut versuchen",

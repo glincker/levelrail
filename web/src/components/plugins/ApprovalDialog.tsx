@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { useApprovePlugin, type Plugin } from '../../queries/plugins'
@@ -48,9 +46,14 @@ function ApprovalForm({
   const hasRead = selected.includes(READ)
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('approve.title', { name: plugin.name })}</DialogTitle>
           <DialogDescription>
             {t('approve.description', {
@@ -59,7 +62,7 @@ function ApprovalForm({
               publisher: plugin.publisher,
             })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">
@@ -113,7 +116,7 @@ function ApprovalForm({
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('approve.later')}
           </Button>
@@ -137,8 +140,8 @@ function ApprovalForm({
           >
             {approve.isPending ? t('approve.pending') : t('approve.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

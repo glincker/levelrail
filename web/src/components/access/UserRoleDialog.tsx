@@ -6,14 +6,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   Select,
   SelectContent,
@@ -132,20 +133,27 @@ export function UserRoleDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          <IdCardLanyardGlassIcon size="1.4em" />
-          {t('userRole.trigger')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="outline" size="sm" />}>
+            <IdCardLanyardGlassIcon size="1.4em" />
+            {t('userRole.trigger')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('userRole.title', { email: user.email })}
           </DialogTitle>
           <DialogDescription>{t('userRole.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-4">
           <Field>
             <FieldLabel htmlFor="user-role-select">
@@ -221,7 +229,7 @@ export function UserRoleDialog({
             <AlertDescription>{failure.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -245,7 +253,7 @@ export function UserRoleDialog({
           >
             {assign.isPending ? t('userRole.saving') : t('userRole.save')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
         <StepUpDialog
           scope={gate.pending?.scope ?? null}
           description={t('userRole.stepUp')}
@@ -254,7 +262,7 @@ export function UserRoleDialog({
           }}
           onCancel={gate.cancel}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

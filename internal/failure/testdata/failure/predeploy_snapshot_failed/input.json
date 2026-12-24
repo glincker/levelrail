@@ -1,0 +1,4 @@
+{
+  "Status": "failed",
+  "Error": "deploy: service \"web\": save desired state: pre-deploy snapshot failed and this app requires one: main: backup: local upload: no space left on device"
+}

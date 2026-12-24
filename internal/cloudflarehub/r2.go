@@ -69,7 +69,7 @@ func (r *R2Client) path(tail string) string {
 
 func (r *R2Client) check() error {
 	if r.AccountID == "" {
-		return errors.New("cloudflare account id is unknown, recheck the token")
+		return errors.New(AccountUnknownMessage(nil))
 	}
 	return nil
 }

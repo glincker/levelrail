@@ -1,12 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 
 const DomainDiagnosePanel = lazy(() =>
   import('./DomainDiagnosePanel').then((m) => ({
@@ -23,21 +17,21 @@ export function DomainDiagnoseDialog({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      title={t('diagnose.title', { domain })}
+      subtitle={t('diagnose.description')}
+      focusBody
     >
-      <DialogContent className="max-h-[85vh] overflow-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('diagnose.title', { domain })}</DialogTitle>
-          <DialogDescription>{t('diagnose.description')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <Suspense fallback={null}>
           <DomainDiagnosePanel domain={domain} />
         </Suspense>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

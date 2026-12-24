@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -182,74 +181,6 @@ func TestOrphanedContainerStopRemove_PlainWriteToken_Forbidden(t *testing.T) {
 	}
 }
 
-func TestHandleClaimOrphanedContainer_DerivesNameAndCreatesApp(t *testing.T) {
-	lister := &fakeContainerLister{containers: []docker.ContainerState{
-		{ID: "orphan-id", Name: "Leftover_Nginx", Image: "nginx:1.27", Ports: []docker.PortBinding{{ContainerPort: 8080, HostPort: 33000, Protocol: "tcp"}}},
-	}}
-	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
-	cookie := loginTestSession(t, rt, db)
-
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/Leftover_Nginx/claim", ""))
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusCreated, rec.Body.String())
-	}
-
-	var created appResource
-	if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if created.Name != "leftover-nginx" {
-		t.Errorf("created.Name = %q, want %q", created.Name, "leftover-nginx")
-	}
-	if created.Image != "nginx:1.27" {
-		t.Errorf("created.Image = %q, want %q", created.Image, "nginx:1.27")
-	}
-	if created.Port != 8080 {
-		t.Errorf("created.Port = %d, want 8080 (the container's own published port)", created.Port)
-	}
-
-	svc, err := db.GetDesiredService(context.Background(), "leftover-nginx")
-	if err != nil {
-		t.Fatalf("GetDesiredService: %v", err)
-	}
-	if svc.Image != "nginx:1.27" {
-		t.Errorf("stored service image = %q, want %q", svc.Image, "nginx:1.27")
-	}
-}
-
-func TestHandleClaimOrphanedContainer_ExplicitNameOverride(t *testing.T) {
-	lister := &fakeContainerLister{containers: []docker.ContainerState{
-		{ID: "orphan-id", Name: "leftover-nginx", Image: "nginx:1.27"},
-	}}
-	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
-	cookie := loginTestSession(t, rt, db)
-
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"marketing-site"}`))
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusCreated, rec.Body.String())
-	}
-	if _, err := db.GetDesiredService(context.Background(), "marketing-site"); err != nil {
-		t.Fatalf("GetDesiredService(marketing-site): %v", err)
-	}
-}
-
-func TestHandleClaimOrphanedContainer_NameConflict(t *testing.T) {
-	lister := &fakeContainerLister{containers: []docker.ContainerState{
-		{ID: "orphan-id", Name: "leftover-nginx", Image: "nginx:1.27"},
-	}}
-	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
-	seedWebAppForTest(t, db) // already an app named "web"
-	cookie := loginTestSession(t, rt, db)
-
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"web"}`))
-	if rec.Code != http.StatusConflict {
-		t.Fatalf("status = %d, want %d, body = %s", rec.Code, http.StatusConflict, rec.Body.String())
-	}
-}
-
 func TestHandleClaimOrphanedContainer_ManagedContainer_Conflict(t *testing.T) {
 	name := managedContainerName()
 	lister := &fakeContainerLister{containers: []docker.ContainerState{
@@ -322,58 +253,5 @@ func TestHandleListContainers_NonRootSeesOnlyManaged(t *testing.T) {
 	}
 	if len(got) != 1 || got[0].Name != managedName {
 		t.Fatalf("non-root saw %+v, want only %s", got, managedName)
-	}
-}
-
-func TestDeriveAppNameFromContainer(t *testing.T) {
-	cases := []struct {
-		in, want string
-	}{
-		{"leftover-nginx", "leftover-nginx"},
-		{"Leftover_Nginx", "leftover-nginx"},
-		{"  weird..name__1  ", "weird-name-1"},
-		{"---", ""},
-		{"", ""},
-	}
-	for _, c := range cases {
-		if got := deriveAppNameFromContainer(c.in); got != c.want {
-			t.Errorf("deriveAppNameFromContainer(%q) = %q, want %q", c.in, got, c.want)
-		}
-	}
-}
-
-func TestContainerClaimPort(t *testing.T) {
-	if got := containerClaimPort(docker.ContainerState{}); got != defaultClaimPort {
-		t.Errorf("no ports: containerClaimPort() = %d, want %d", got, defaultClaimPort)
-	}
-	c := docker.ContainerState{Ports: []docker.PortBinding{{ContainerPort: 9090, HostPort: 1234}}}
-	if got := containerClaimPort(c); got != 9090 {
-		t.Errorf("containerClaimPort() = %d, want 9090", got)
-	}
-}
-
-func TestHandleClaimOrphanedContainer_DenyRuleAppliesToCaller(t *testing.T) {
-	lister := &fakeContainerLister{containers: []docker.ContainerState{
-		{ID: "orphan-id", Name: "leftover-nginx", Image: "nginx:1.27"},
-	}}
-	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
-	loginTestSession(t, rt, db)
-	u := storeUserWithAbilitiesForTest(t, db, "claimdeny@example.com", []string{AbilityRead, AbilityWrite, AbilityDeploy, AbilityRoot})
-	cookie := sessionCookieForTest(t, rt, u.ID)
-	attachTestPolicy(t, db, "deny-a-star-claim", "Deny", AbilityWrite, "app:a-*", store.PrincipalTypeUser, u.ID)
-
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"a-x"}`))
-	if rec.Code != http.StatusForbidden {
-		t.Fatalf("claim under a deny wildcard = %d, want 403, body = %s", rec.Code, rec.Body.String())
-	}
-	if !strings.Contains(rec.Body.String(), "an access rule denies creating an app named a-x") {
-		t.Fatalf("deny body = %s", rec.Body.String())
-	}
-
-	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"b-x"}`))
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("claim under an allowed name = %d, want 201, body = %s", rec.Code, rec.Body.String())
 	}
 }

@@ -23,6 +23,7 @@ import type {
   LogDrain,
   LogDrainInput,
   ServiceHealth,
+  AppVolume,
 } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
@@ -237,10 +238,14 @@ export interface CreateAppRequest {
   domains?: string[]
   health?: ServiceHealth
   command?: string[]
+  /** Named volumes mounted on the first container. */
+  volumes?: AppVolume[]
   env?: Record<string, string>
   /** Names of env vars backed by encrypted secret storage, values in `secrets`. */
   secret_env?: string[]
   secrets?: Record<string, string>
+  /** Name of a stored registry login used to pull the image. */
+  registry_credential?: string
   resources?: { memory_bytes?: number }
   /** Run the app on a connected cluster; root only, needs k8s.app_target_enabled. */
   target?: { kind: 'kubernetes'; cluster: string; namespace: string }

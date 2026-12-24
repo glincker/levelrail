@@ -55,7 +55,8 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	// AbilityWrite, that route's own tier.
 	mux.HandleFunc("POST /api/v1/system/containers/{name}/stop", rt.requireAbility(AbilityRoot, rt.handleStopOrphanedContainer))
 	mux.HandleFunc("POST /api/v1/system/containers/{name}/remove", rt.requireAbility(AbilityRoot, rt.handleRemoveOrphanedContainer))
-	mux.HandleFunc("POST /api/v1/system/containers/{name}/claim", rt.requireAbility(AbilityWrite, rt.handleClaimOrphanedContainer))
+	// Shows an unmanaged container as an external app. Nothing is created or copied; root like adoption.
+	mux.HandleFunc("POST /api/v1/system/containers/{name}/claim", rt.requireAbility(AbilityRoot, rt.handleClaimOrphanedContainer))
 	// POST /system/prune deletes real Docker resources (stopped
 	// containers, dangling images, anonymous volumes, unused build
 	// cache) fleet-wide, not scoped to one app: AbilityRoot, the same

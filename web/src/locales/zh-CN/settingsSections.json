@@ -49,13 +49,12 @@
         "title": "磁盘用量",
         "summary": "已用 {{used}} / {{total}}",
         "dataDir": "数据目录",
-        "dataDirHint": "应用、数据库和控制平面状态的存放位置。",
-        "usedPercent": "已用 {{used}},共 {{total}} ({{percent}}%),可用 {{free}}",
-        "unavailable": "此实例未报告磁盘用量。"
+        "unavailable": "此实例未报告磁盘用量。",
+        "free": "剩余 {{free}}",
+        "used": "已用 {{used}}，共 {{total}}（{{percent}}%）"
       },
       "docker": {
         "title": "Docker 存储",
-        "description": "此守护进程上镜像、容器、卷和构建缓存占用的空间。",
         "summary": "已用 {{total}},可回收 {{reclaimable}}",
         "keywords": "docker 镜像 容器 卷 构建缓存 清理 磁盘",
         "fallback": "无法获取用量详情,但仍可执行清理。",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "孤立卷",
-        "summary": "没有容器使用的卷",
         "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。",
         "none": "没有孤立卷。",
         "loadError": "无法加载孤立卷。"
@@ -89,12 +87,7 @@
         "none": "尚未签发证书",
         "summary": "{{total}} 个中 {{healthy}} 个正常",
         "attention": "{{count}} 个即将过期或已过期",
-        "manage": "管理",
-        "healthy": "正常",
-        "expiringSoon": "即将过期",
-        "expired": "已过期",
-        "expiresOn": "{{date}} 到期",
-        "expiredOn": "已于 {{date}} 过期"
+        "manage": "管理"
       },
       "secrets": {
         "title": "密钥与密钥对",
@@ -115,7 +108,6 @@
       },
       "multiServer": {
         "title": "多服务器",
-        "description": "当你运行多台服务器时需要关注的设置。",
         "summary_one": "已添加 {{count}} 台服务器",
         "summary_other": "已添加 {{count}} 台服务器",
         "keywords": "多服务器 节点 代理 地址 私有网络 mesh 故障 策略 迁移 副本",
@@ -171,7 +163,6 @@
       "version": "版本",
       "releases": "更新",
       "dashboardUrl": "控制台 URL",
-      "dashboardUrlHint": "此控制台的公开地址。",
       "unset": "未设置",
       "change": "更改",
       "setUrl": "设置 URL",
@@ -263,6 +254,10 @@
       "mode": {
         "title": "智能体访问模式",
         "description": "选择 AI 智能体可执行的操作及其可用环境。"
+      },
+      "permissions": {
+        "title": "代理权限",
+        "description": "限制代理可写入的范围，以及哪些操作需要人工批准。"
       }
     }
   },

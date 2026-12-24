@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -54,9 +55,16 @@ export function CreateAgentTokenDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>Create agent token</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button />}>Create agent token</DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {created ? (
           <TokenCreatedView
             created={created}
@@ -66,12 +74,12 @@ export function CreateAgentTokenDialog() {
           />
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>Create agent token</DialogTitle>
               <DialogDescription>
                 A revocable credential for one AI agent, scoped by a preset.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <form onSubmit={submit} className="space-y-4">
               <Field>
                 <div className="flex items-center gap-1">
@@ -131,18 +139,18 @@ export function CreateAgentTokenDialog() {
                 </Alert>
               ) : null}
 
-              <DialogFooter>
+              <ModalFooter>
                 <Button
                   type="submit"
                   disabled={createToken.isPending || !trimmed}
                 >
                   {createToken.isPending ? 'Creating...' : 'Create token'}
                 </Button>
-              </DialogFooter>
+              </ModalFooter>
             </form>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

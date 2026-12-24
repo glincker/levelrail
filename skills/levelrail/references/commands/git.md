@@ -24,10 +24,6 @@ Run "levelrail-cli git remote <subcommand> -h" for a subcommand's own flags.
 Subcommands: get, put
 
 ```
-error: unknown git file subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli git file --help
-
 Usage:
   levelrail-cli git file get <owner/repo> <path> [--ref <ref>]       print one file of a connected repository
   levelrail-cli git file put <owner/repo> <path> --from <file|-> --message <text> [flags]   commit one file to a branch

@@ -1,14 +1,15 @@
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -71,15 +72,20 @@ export function EnvironmentFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger} />
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      trigger={<DialogTrigger render={trigger} />}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(environment ? 'form.editTitle' : 'form.createTitle')}
           </DialogTitle>
           <DialogDescription>{t('form.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label
@@ -144,7 +150,7 @@ export function EnvironmentFormDialog({
             </span>
           </label>
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -161,8 +167,8 @@ export function EnvironmentFormDialog({
           >
             {save.isPending ? t('form.saving') : t('form.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

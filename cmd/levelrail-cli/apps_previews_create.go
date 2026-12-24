@@ -81,7 +81,7 @@ func runAppsPreviewsCreate(prog string, args []string, stdout, stderr io.Writer,
 		}
 		out := waitedPreview{previewEnvironmentResource: final}
 		if code == exitOK && final.Domain != "" {
-			out.URL = "https://" + final.Domain
+			out.URL = domainURLBuilder(context.Background(), client)(final.Domain)
 		}
 		if rc := writeScheduledTaskResult(stdout, stderr, of, out, func() {
 			_, _ = fmt.Fprintf(stdout, "preview %s %s %s\n", final.PreviewAppID, waitedStatus(final.Status, code), out.URL)

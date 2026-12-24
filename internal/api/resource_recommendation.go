@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -108,10 +109,7 @@ func (rt *Router) handleAppResourceRecommendation(w http.ResponseWriter, r *http
 	from := now.Add(-lookback)
 	resourceID := resourceIDForApp(name)
 
-	memSamples, err := rt.telemetry.QueryMetrics(ctx, resourceID, "memory_usage_bytes", from, now)
-	if err != nil {
-		rt.logger.Warn("api: resource recommendation: query memory metrics failed", slog.String("error", err.Error()), slog.String("name", name))
-	}
+	memSamples, peakReplica := rt.worstReplicaMemory(ctx, resourceID, from, now)
 	cpuSamples, err := rt.telemetry.QueryMetrics(ctx, resourceID, "cpu_percent", from, now)
 	if err != nil {
 		rt.logger.Warn("api: resource recommendation: query cpu metrics failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -134,6 +132,9 @@ func (rt *Router) handleAppResourceRecommendation(w http.ResponseWriter, r *http
 		OOM:                rt.findOOMEvidence(ctx, name, resourceID, from, now),
 		Tuning:             tuning,
 	})
+	if peakReplica != nil && result.Memory.Reason != "" {
+		result.Memory.Reason += fmt.Sprintf(" Memory figures follow the busiest replica; replica %d peaked highest.", *peakReplica)
+	}
 
 	out := toResourceRecommendationResource(result)
 	applyRecommendationSaving(&out, result, currentMemory, currentNanoCPUs)

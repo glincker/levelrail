@@ -311,6 +311,11 @@ levelrail-cli apps deploy web --image nginx:1.27 --pull
 With `--pull` (API: `"pull": true`) a deploy fails with 502 when the
 registry is unreachable instead of deploying the cached image.
 
+A deploy stores the tag with the digest it resolved, for example
+`nginx:latest@sha256:...`. Redeploying that same reference with pull resolves
+the tag again. A digest you named yourself, or one you rolled back to, stays
+pinned. In the dashboard, Redeploy pulls when the tag is not a version number.
+
 `apps deploys list` shows the digest, the rollout state the controller
 last observed (`serving` or `mismatch`) and any reason.
 
@@ -405,7 +410,7 @@ A pinned rollback image can also back a retained deploy: for the newest `APP_DEP
 
 ## What visitors see during a deploy
 
-The ingress never serves a bare `502` or a TLS error for a domain that was recently routed. When a deploy leaves a domain without a ready container (a `recreate` deploy, a crash, a restart), the domain keeps its route and its certificate for `APP_INGRESS_HOLD_WINDOW` (default `10m`) and answers a styled `503` with `Retry-After` and a page that reloads itself. A request whose container refuses the connection is retried for `APP_INGRESS_RETRY_WINDOW` (default `2s`) first, and with two or more replicas it moves to another replica immediately. The windows that remain, with measured numbers, are listed in [resilience](/resilience#ingress-availability-windows-measured), and every knob is in [Edge limits, client IPs and failover](/domain-routing#edge-limits-client-ips-and-failover).
+The ingress never serves a bare `502` or a TLS error for a domain that was recently routed. When a deploy leaves a domain without a ready container (a `recreate` deploy, a crash, a restart), the domain keeps its route and its certificate for `APP_INGRESS_HOLD_WINDOW` (default `10m`) and answers a styled `503` with `Retry-After` and a page that reloads itself. A request whose container refuses the connection is retried for `APP_INGRESS_RETRY_WINDOW` (default `2s`) first, and with two or more replicas it moves to another replica immediately. When a deploy has to stop the old release first (a writable volume, a fixed host port or `recreate`), requests wait at the ingress and continue on the new release, behind the same access checks. They wait at most `deploy.hold_requests_seconds` seconds (default `30`, `0` turns it off) from the moment the old release begins to stop, and one app holds at most `deploy.hold_requests_max` requests (default `200`). Requests past either limit get the `503` page. Both are [runtime settings](/runtime-settings-deploys#deploy) and apply live. Apps behind a load balancer policy and apps spread over several servers do not hold requests. The windows that remain, with measured numbers, are listed in [resilience](/resilience#ingress-availability-windows-measured), and every knob is in [Edge limits, client IPs and failover](/domain-routing#edge-limits-client-ips-and-failover).
 
 ## Pinned host ports
 

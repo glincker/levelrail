@@ -49,7 +49,7 @@ export function DoctorFixAll({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-wrap items-start gap-2">
       {isRoot ? (
         <Button
           type="button"

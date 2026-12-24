@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { FolderGlassIcon, TagGlassIcon } from '@thesvg/ui-react'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import {
   useRegistryCredentialRepositories,
@@ -39,85 +32,99 @@ export function BrowseRegistryCredentialDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <FolderGlassIcon className="size-5" aria-hidden="true" />
         Browse
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Browse &ldquo;{credential.name}&rdquo;</DialogTitle>
-          <DialogDescription>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="md"
+        title={<>Browse &ldquo;{credential.name}&rdquo;</>}
+        subtitle={
+          <>
             Repositories and tags visible to this credential in{' '}
             <span className="font-mono">{credential.registry_host}</span>.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-muted-foreground">
-              Repositories
-            </p>
-            {repos.isLoading ? (
-              <ListSkeleton rows={3} />
-            ) : repos.isError ? (
-              <p className="text-sm text-destructive">{repos.error.message}</p>
-            ) : (repos.data ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No repositories found.
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Repositories
               </p>
-            ) : (
-              <ul className="max-h-64 space-y-0.5 overflow-y-auto">
-                {(repos.data ?? []).map((repo) => (
-                  <li key={repo}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRepo(repo)}
-                      className={`w-full truncate rounded px-2 py-1 text-left font-mono text-sm hover:bg-muted ${
-                        selectedRepo === repo
-                          ? 'bg-muted text-foreground'
-                          : 'text-muted-foreground'
-                      }`}
+              {repos.isLoading ? (
+                <ListSkeleton rows={3} />
+              ) : repos.isError ? (
+                <p className="text-sm text-destructive">
+                  {repos.error.message}
+                </p>
+              ) : (repos.data ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No repositories found.
+                </p>
+              ) : (
+                <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+                  {(repos.data ?? []).map((repo) => (
+                    <li key={repo}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedRepo(repo)}
+                        className={`w-full truncate rounded px-2 py-1 text-left font-mono text-sm hover:bg-muted ${
+                          selectedRepo === repo
+                            ? 'bg-muted text-foreground'
+                            : 'text-muted-foreground'
+                        }`}
+                      >
+                        {repo}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Tags</p>
+              {!selectedRepo ? (
+                <p className="text-sm text-muted-foreground">
+                  Select a repository.
+                </p>
+              ) : tags.isLoading ? (
+                <ListSkeleton rows={3} />
+              ) : tags.isError ? (
+                <p className="text-sm text-destructive">{tags.error.message}</p>
+              ) : (tags.data ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">No tags found.</p>
+              ) : (
+                <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+                  {(tags.data ?? []).map((tag) => (
+                    <li
+                      key={tag}
+                      className="flex items-center gap-1.5 truncate rounded px-2 py-1 font-mono text-sm text-muted-foreground"
                     >
-                      {repo}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-muted-foreground">Tags</p>
-            {!selectedRepo ? (
-              <p className="text-sm text-muted-foreground">
-                Select a repository.
-              </p>
-            ) : tags.isLoading ? (
-              <ListSkeleton rows={3} />
-            ) : tags.isError ? (
-              <p className="text-sm text-destructive">{tags.error.message}</p>
-            ) : (tags.data ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">No tags found.</p>
-            ) : (
-              <ul className="max-h-64 space-y-0.5 overflow-y-auto">
-                {(tags.data ?? []).map((tag) => (
-                  <li
-                    key={tag}
-                    className="flex items-center gap-1.5 truncate rounded px-2 py-1 font-mono text-sm text-muted-foreground"
-                  >
-                    <TagGlassIcon
-                      className="size-4.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            )}
+                      <TagGlassIcon
+                        className="size-4.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { appListQueryOptions } from '../../queries/apps'
@@ -57,7 +58,8 @@ import {
 export const Route = createFileRoute('/domains/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { q?: string; source?: SourceFilter } => ({
+  ): { q?: string; source?: SourceFilter; add?: 1 } => ({
+    ...(search.add === 1 || search.add === '1' ? { add: 1 as const } : {}),
     ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
     ...(isSourceFilter(search.source) ? { source: search.source } : {}),
   }),
@@ -86,6 +88,7 @@ export const Route = createFileRoute('/domains/')({
 
 function DomainsPage() {
   const { t } = useTranslation('domains')
+  usePageTitle(t('page.title'))
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const { connected, source, setSource } = useSourceFilter(
@@ -106,7 +109,8 @@ function DomainsPage() {
   const pending = usePendingRefetch(cloudflareMetaOf(domains), refetch)
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
-  const [addOpen, setAddOpen] = useState(false)
+  const linkedAdd = search.add === 1
+  const [addOpen, setAddOpen] = useState(linkedAdd && domains.length > 0)
   // Stays mounted once opened so the close animation runs.
   const [addSeen, setAddSeen] = useState(false)
   if (addOpen && !addSeen) setAddSeen(true)
@@ -151,7 +155,7 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
-  const [attachOpen, setAttachOpen] = useState(false)
+  const [attachOpen, setAttachOpen] = useState(linkedAdd && noDomains)
   // With no domain yet, every link opens the banner's dialog.
   const openAdd = () => {
     if (noDomains) setAttachOpen(true)

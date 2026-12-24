@@ -85,11 +85,13 @@ const ROLE_CARDS: { id: string; icon: ReactNode }[] = [
 export function InviteMemberDialog({
   callerAbilities,
   onCreated,
+  defaultOpen = false,
 }: {
   callerAbilities: Ability[]
+  defaultOpen?: boolean
   onCreated?: (invite: CreateInviteResponse) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { t } = useTranslation('connectSetup')

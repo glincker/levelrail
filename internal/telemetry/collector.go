@@ -26,6 +26,9 @@ type Target struct {
 	// so a StatsSource covering more than one node can route each poll
 	// correctly without Target carrying a whole Transport.
 	NodeID string
+	// Replica is this container's slot; Replicas the desired count, per replica series need more than one.
+	Replica  int
+	Replicas int
 }
 
 // StatsSource is the narrow Docker surface a Collector needs: a
@@ -51,7 +54,9 @@ type Collector struct {
 	idleInterval time.Duration
 	// intervalFn, when set, is read before every wait so a saved setting applies without a restart.
 	intervalFn func() time.Duration
-	now        func() time.Time
+	// replicaCapFn bounds the per replica series per resource; nil or 0 stores none.
+	replicaCapFn func() int
+	now          func() time.Time
 
 	// prevCPU replaces a one-shot stats response's own PreCPUStats (see
 	// docker.ContainerStats.CPUPercent): a container's first poll
@@ -96,6 +101,9 @@ func (c *Collector) SetPresence(p *Presence, idle time.Duration) {
 
 // SetIntervalFunc makes Run read its sampling interval from fn before each wait. Call before Run.
 func (c *Collector) SetIntervalFunc(fn func() time.Duration) { c.intervalFn = fn }
+
+// SetReplicaSeriesCap makes each tick also store CPU and memory per replica slot below fn(). Call before Run.
+func (c *Collector) SetReplicaSeriesCap(fn func() int) { c.replicaCapFn = fn }
 
 func (c *Collector) currentInterval() time.Duration {
 	if c.intervalFn != nil {
@@ -151,6 +159,11 @@ func (c *Collector) collect(ctx context.Context, targets []Target, prune bool) e
 	combined := map[string]*statsAgg{}
 	failed := map[string]bool{}
 	var order []string
+	replicas := replicaUsage{}
+	replicaCap := 0
+	if c.replicaCapFn != nil {
+		replicaCap = c.replicaCapFn()
+	}
 
 	for _, target := range targets {
 		stats, err := c.source.Stats(ctx, target.NodeID, target.ContainerID)
@@ -168,10 +181,14 @@ func (c *Collector) collect(ctx context.Context, targets []Target, prune bool) e
 			order = append(order, target.ResourceID)
 		}
 		acc.add(stats, haveCPU)
+		if target.Replicas > 1 && target.Replica < replicaCap {
+			replicas.add(target.ResourceID, target.Replica, stats, haveCPU)
+		}
 	}
 	for _, id := range order {
 		samples = append(samples, combined[id].samples(id, now, failed[id])...)
 	}
+	samples = append(samples, replicas.samples(now)...)
 
 	if err := c.store.WriteSamples(ctx, samples); err != nil {
 		errs = append(errs, fmt.Errorf("write samples: %w", err))

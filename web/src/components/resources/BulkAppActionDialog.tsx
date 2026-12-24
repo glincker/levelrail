@@ -4,14 +4,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useBulkApps, type BulkResponse } from '@/queries/appsBulk'
 import { TruncatedText } from '@/components/ui/TruncatedText'
@@ -136,16 +134,16 @@ export function BulkAppActionDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={reset}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={reset} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(`appAction.${action}Title`, { count: names.length })}
           </DialogTitle>
           <DialogDescription>
             {t(`appAction.${action}Description`)}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {done ? <Summary result={done} /> : null}
         {!done && previewed ? <Summary result={previewed} /> : null}
         {action === 'restart' && !done ? (
@@ -166,7 +164,7 @@ export function BulkAppActionDialog({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => reset(false)}>
             {done ? t('dialog.close') : t('dialog.cancel')}
           </Button>
@@ -191,8 +189,8 @@ export function BulkAppActionDialog({
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

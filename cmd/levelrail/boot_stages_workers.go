@@ -72,6 +72,12 @@ func (s *bootState) startTelemetry() {
 		}
 		return s.apiRouter.RuntimeSettings().Duration(context.Background(), runtimesettings.KeyMetricsSampleInterval)
 	})
+	collector.SetReplicaSeriesCap(func() int {
+		if s.apiRouter == nil {
+			return 0
+		}
+		return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyMetricsMaxReplicaSeries)
+	})
 	if s.apiRouter != nil {
 		s.apiRouter.SetPresence(presence)
 	}
@@ -328,6 +334,7 @@ func (s *bootState) startAlerting() {
 	if rs != nil {
 		db.SetTouchFlushInterval(rs.Duration(ctx, runtimesettings.KeyStoreTouchFlush))
 	}
+	wireImageMirror(rs, db, s.secretsManager, logger)
 	runLiveSettings(ctx, rs, logger)
 	go func() {
 		if err := api.RunSpoolSweeper(ctx, logger); err != nil && !errors.Is(err, context.Canceled) {
@@ -612,6 +619,7 @@ func (s *bootState) startSchedulers() {
 	footprint.Schedule(ctx, "image update check", imageupdate.IntervalFromEnv(logger), logger, imageUpdateScheduler.Tick)
 
 	apiRouter.StartAdvisorAutoApply(ctx)
+	apiRouter.StartFixitStanding(ctx)
 
 	go apiRouter.RunCertWatchdog(ctx)
 

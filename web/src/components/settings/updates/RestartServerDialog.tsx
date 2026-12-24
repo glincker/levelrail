@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 export function RestartServerDialog({
   open,
@@ -24,18 +17,21 @@ export function RestartServerDialog({
 }) {
   const { t } = useTranslation('updates')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('control.restartTitle')}</DialogTitle>
-          <DialogDescription>{t('control.restartBody')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('control.restartTitle')}
+      subtitle={t('control.restartBody')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -46,8 +42,8 @@ export function RestartServerDialog({
           <Button type="button" disabled={pending} onClick={onConfirm}>
             {pending ? t('control.restarting') : t('control.restartConfirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

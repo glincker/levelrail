@@ -1,4 +1,5 @@
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from './useAppUrl'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -78,6 +79,7 @@ function Domains({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('appOverview')
   const certs = useOptionalCertificates().data ?? []
   const domains = app.domains ?? []
+  const toUrl = useDomainUrl()
   const tones = domains.map((d) =>
     tlsTone(certs.find((c) => c.domain === d)?.status),
   )
@@ -108,7 +110,7 @@ function Domains({ app }: Readonly<{ app: AppDetail }>) {
                 <TruncatedText
                   as="a"
                   tagProps={{
-                    href: `https://${d}`,
+                    href: toUrl(d),
                     target: '_blank',
                     rel: 'noreferrer',
                   }}

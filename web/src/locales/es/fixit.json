@@ -118,5 +118,13 @@
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "standing": {
+    "off": "Auto desactivado",
+    "on": "Auto activado",
+    "applied": "Aplicado solo",
+    "refused": "Auto rechazado",
+    "stopped": "Auto detenido",
+    "label": "Aplicar automáticamente: {{title}}"
+  }
 }

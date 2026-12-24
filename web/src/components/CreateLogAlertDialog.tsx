@@ -1,12 +1,5 @@
 import { useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -129,14 +122,15 @@ export function CreateLogAlertDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('explorer.alertTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('explorer.alertDescription')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('explorer.alertTitle')}
+      subtitle={t('explorer.alertDescription')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-3">
           <p className="rounded bg-muted px-2 py-1 font-mono text-xs break-words text-muted-foreground">
             {defaults.regex ||
@@ -300,7 +294,7 @@ export function CreateLogAlertDialog({
             <p className="text-sm text-destructive">{create.error.message}</p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -317,8 +311,8 @@ export function CreateLogAlertDialog({
           >
             {t('explorer.createAlert')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

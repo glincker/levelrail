@@ -10,13 +10,7 @@ import {
   KeyboardGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -157,17 +151,18 @@ export function BuildQueueControls({
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Dialog open={pauseOpen} onOpenChange={setPauseOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t('buildQueue.pause.title')}</DialogTitle>
-              <DialogDescription>
-                {t('buildQueue.pause.description')}
-              </DialogDescription>
-            </DialogHeader>
+        <ModalShell
+          open={pauseOpen}
+          onOpenChange={setPauseOpen}
+          size="sm"
+          title={t('buildQueue.pause.title')}
+          subtitle={t('buildQueue.pause.description')}
+          focusBody
+        >
+          <div className="grid gap-4">
             <PauseForm pending={change.pending} onSubmit={submitPause} />
-          </DialogContent>
-        </Dialog>
+          </div>
+        </ModalShell>
         {killDialog}
       </>
     )

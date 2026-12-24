@@ -161,10 +161,6 @@ signin:approve for sessions; --user (another account) needs root.
 Subcommands: list, revoke, revoke-others
 
 ```
-error: unknown security sessions subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli security sessions --help
-
 Usage:
   levelrail-cli security posture [flags]                         score and prioritised checklist (the item list needs root)
   levelrail-cli security encryption [flags]                       per path encryption state from live state: encrypted, not encrypted or unknown (root)

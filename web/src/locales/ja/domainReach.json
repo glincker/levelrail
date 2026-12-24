@@ -1,0 +1,72 @@
+{
+  "column": "接続方式",
+  "title": "訪問者の接続経路",
+  "open": "{{domain}}: {{mode}}。理由を表示して変更",
+  "auto": "自動",
+  "override": "接続モード",
+  "close": "閉じる",
+  "save": "保存",
+  "saved": "接続モードを保存しました",
+  "leaveTunnel": "公開認証局に接続します。",
+  "tunnelSettings": "トンネル設定",
+  "mode": {
+    "direct": "直接",
+    "tunnel": "トンネル",
+    "dns01": "DNS 証明書",
+    "undetermined": "確認が必要",
+    "not_applicable": "対象外",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "手動設定"
+  },
+  "reason": {
+    "override": "手動で設定しました。",
+    "custom_certificate": "アップロード証明書を使用中。",
+    "upstream_proxy": "プロキシが TLS を処理します。",
+    "connector_route": "トンネル経由です。",
+    "existing_certificate": "公開証明書は発行済みです。",
+    "no_evidence": "未確認です。",
+    "tailnet_address": "tailnet アドレスを検出しました。"
+  },
+  "help": {
+    "auto": "自動で判定します。",
+    "direct": "ポート 80 と 443 がこのサーバーに届きます。",
+    "tunnel": "証明書はトンネルが提供します。",
+    "dns01": "証明書のみで、到達性は変わりません。",
+    "tailnet": "tailnet からのみアクセスできます。"
+  },
+  "check": {
+    "run": "ポートを確認",
+    "running": "確認中",
+    "notConfigured": "テストするには doctor.reachability_dialback_url を設定。",
+    "failed": "確認に失敗しました: {{error}}",
+    "reachable": "ポート {{port}} は応答しています",
+    "unreachable": "ポート {{port}} は閉じています",
+    "unknown": "ポート {{port}}: 応答なし",
+    "not_checked": "ポート {{port}} は未確認",
+    "recommendTunnel": "ポートが閉じています。トンネルを使ってください。",
+    "useTunnel": "トンネルを使う"
+  },
+  "forward": {
+    "title": "ルーター転送",
+    "copy": "{{value}} をコピー"
+  },
+  "tls": {
+    "badge": "トンネル",
+    "hint": "公開証明書はトンネルが提供します。"
+  },
+  "problem": {
+    "notResolving": "名前がまだ存在しません",
+    "elsewhere": "別の場所を指しています",
+    "notInZones": "DNS ゾーンにありません",
+    "youHave": "接続済みは {{zone}} です。",
+    "publishHint": "トンネルで公開できます。A レコードは不要です。",
+    "addRecord": "この DNS レコードを追加してください。",
+    "use": "{{domain}} を使う",
+    "publish": "公開",
+    "checkNow": "今すぐ確認",
+    "details": "詳細"
+  },
+  "tailscaleSettings": "Tailscale の設定"
+}

@@ -85,6 +85,12 @@
     "nestedDockerfile": "Ein Dockerfile in {{directory}}, aus diesem Verzeichnis gebaut.",
     "appRailpack": "{{directory}} wirkt wie eine Anwendung, aus diesem Verzeichnis automatisch erkannt."
   },
+  "healthFix": {
+    "label": "Korrekturen für den Health Check",
+    "returned": "{{path}} antwortete mit {{status}}.",
+    "useRoot": "/ prüfen und neu deployen",
+    "turnOff": "Prüfung abschalten und neu deployen"
+  },
   "failureActions": {
     "matchedFixes": "Aus dem Build-Log abgeleitete Lösungen",
     "buildSettings": "Build-Einstellungen prüfen",
@@ -103,6 +109,7 @@
     "deploys": "Deploy-Verlauf öffnen",
     "source": "Die Quelleneinstellungen prüfen",
     "freeSpace": "Festplattenplatz freigeben",
+    "snapshotSettings": "Snapshot-Einstellungen öffnen",
     "retry": "Deploy wiederholen"
   },
   "fromCache": {

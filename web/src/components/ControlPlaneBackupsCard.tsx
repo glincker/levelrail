@@ -11,14 +11,12 @@ import {
 import { SettingsSection } from './settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { formatAge, formatBytes } from '../lib/format'
 import {
@@ -231,7 +229,7 @@ function DeleteBackupDialog({
 }) {
   const del = useDeleteControlPlaneBackup()
   return (
-    <Dialog
+    <ModalShell
       open={name !== null}
       onOpenChange={(open) => {
         if (!open) {
@@ -239,19 +237,21 @@ function DeleteBackupDialog({
           onClose()
         }
       }}
+      size="sm"
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>Delete backup?</DialogTitle>
           <DialogDescription>
             <span className="font-mono">{name}</span> is permanently removed
             from this server. This cannot be undone.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {del.isError ? (
           <p className="text-sm text-destructive">{del.error.message}</p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -269,9 +269,9 @@ function DeleteBackupDialog({
           >
             {del.isPending ? 'Deleting...' : 'Delete'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

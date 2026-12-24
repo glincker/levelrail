@@ -123,7 +123,7 @@ func (c *Client) InspectContainerDetails(ctx context.Context, q DetailQuery) ([]
 			}
 			return out, fmt.Errorf("docker: inspect %s: %w", s.ID, err)
 		}
-		d := detailFromInspect(resp, q.LabelKey)
+		d := detailFromInspect(ctx, resp, q.LabelKey)
 		if d.InstanceID != q.LabelValue {
 			continue
 		}
@@ -148,7 +148,7 @@ func firstName(names []string) string {
 }
 
 // detailFromInspect copies only allowlisted fields out of a full inspect.
-func detailFromInspect(resp container.InspectResponse, labelKey string) ContainerDetail {
+func detailFromInspect(ctx context.Context, resp container.InspectResponse, labelKey string) ContainerDetail {
 	d := ContainerDetail{Ports: []PortBinding{}, Networks: []ContainerNetworkDetail{}, Mounts: []ContainerMountDetail{}}
 	if b := resp.ContainerJSONBase; b != nil {
 		d.ID, d.Name, d.ImageID, d.RestartCount = b.ID, strings.TrimPrefix(b.Name, "/"), b.Image, b.RestartCount
@@ -170,7 +170,7 @@ func detailFromInspect(resp container.InspectResponse, labelKey string) Containe
 		}
 	}
 	if resp.Config != nil {
-		d.Image = resp.Config.Image
+		d.Image = requestedImage(ctx, resp.Config.Labels, resp.Config.Image)
 		d.InstanceID = resp.Config.Labels[labelKey]
 	}
 	if ns := resp.NetworkSettings; ns != nil {

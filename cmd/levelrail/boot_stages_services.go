@@ -446,7 +446,7 @@ func (s *bootState) startMesh() error {
 	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
-	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, logger)
+	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
 	apiRouter.SetOrphanReaper(orphanReaper)
 	janitorEngine := apiRouter.NewJanitor(db, client)
 
@@ -538,6 +538,7 @@ func (s *bootState) startReconciler() {
 	// The ingress adds or drops its tunnel handler, so a switch must not wait for the resync.
 	tunnelpeer.SetOnToggle(func() { engine.NudgeController("ingress") })
 	sourceDeps := dynamicSourceDeps{
+		onboardingReports:            s.onboardingReports,
 		dockerAPI:                    dockerAPI,
 		workloadIdentity:             workloadIdentity,
 		spreadPlan:                   routerSpreadPlanner(s.apiRouter),
@@ -568,6 +569,7 @@ func (s *bootState) startReconciler() {
 		imageIDs:                     application.NewImageIDCache(reconcile.FullResyncFromEnv(os.Getenv)),
 		snapNodes:                    application.NewSnapshotNodes(),
 		restartBackoff:               restartBackoff,
+		handoffBackoff:               application.NewHandoffBackoff(),
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
 		ingressHTTPSAddr:             ingressHTTPSAddr(),

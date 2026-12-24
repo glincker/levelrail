@@ -1,7 +1,6 @@
 {
   "page": {
-    "title": "Configure seu painel",
-    "description": "Algumas escolhas rápidas. Pule o que quiser e volte depois."
+    "title": "Configure seu painel"
   },
   "rail": {
     "label": "Etapas de configuração",
@@ -22,12 +21,12 @@
     "preferences": {
       "label": "Preferências",
       "title": "Como o Levelrail aparece para você",
-      "description": "As alterações são aplicadas na hora. Você pode editar tudo isso depois em Configurações."
+      "description": "As alterações são salvas na hora."
     },
     "finish": {
       "label": "Concluir",
       "title": "Tudo configurado",
-      "description": "Suas escolhas foram salvas. Dois bons lugares para ir em seguida."
+      "description": "Suas escolhas foram salvas."
     },
     "server": {
       "label": "Servidor",
@@ -62,26 +61,25 @@
   },
   "footer": {
     "back": "Voltar",
-    "skip": "Pular por enquanto",
+    "skip": "Concluir depois",
     "continue": "Continuar",
     "finish": "Concluir",
-    "dismiss": "Não mostrar novamente"
+    "dismiss": "Não mostrar novamente",
+    "skipStep": "Pular esta etapa"
   },
   "profile": {
     "section": "Perfil",
     "name": "Nome de exibição",
-    "nameHint": "Até {{max}} caracteres.",
     "avatar": "Avatar",
-    "avatarHint": "Iniciais sobre uma cor escolhida a partir da sua conta. Cores personalizadas estão a caminho.",
+    "avatarHint": "Iniciais até você adicionar uma foto.",
     "gravatar": "Usar Gravatar",
-    "gravatarHint": "Carrega sua foto de gravatar.com, então seu navegador entra em contato com eles. Desativado por padrão."
+    "gravatarHint": "Seu navegador acessa gravatar.com."
   },
   "preferences": {
     "section": "Preferências"
   },
   "finish": {
-    "guide": "Siga o guia de configuração para HTTPS, backups e alertas",
-    "open": "Abrir",
+    "guide": "Guia de configuração",
     "starter": {
       "nginx": "Site estático",
       "postgres": "Banco de dados",
@@ -91,7 +89,11 @@
     "actionsLabel": "Experimente uma destas ações",
     "database": "Criar um banco de dados",
     "agent": "Conectar sua ferramenta de IA",
-    "source": "Conectar uma origem"
+    "source": "Conectar uma origem",
+    "bring": "Trazer o que já roda",
+    "invite": "Convidar um colega",
+    "statusLabel": "Status da configuração",
+    "set": "Pronto"
   },
   "card": {
     "title": "Configure seu painel",
@@ -116,9 +118,6 @@
     "step": "Não foi possível carregar esta etapa. Pule e configure depois em Configurações.",
     "role": "Não foi possível verificar o papel da sua conta.",
     "retry": "Tentar de novo"
-  },
-  "usage": {
-    "later": "Você pode mudar depois em Configurações."
   },
   "sample": {
     "label": "Primeiro app",
@@ -183,19 +182,22 @@
     "recheck": "Verificar de novo"
   },
   "address": {
-    "lan": "Você está em uma rede doméstica: os apps são acessíveis em {{host}} sem domínio.",
-    "tunnelHint": "Este painel não é público. No seu notebook, abra um túnel e depois acesse http://127.0.0.1:{{port}}.",
+    "lan": "Os apps funcionam em {{host}} sem domínio.",
+    "tunnelHint": "Ainda não é público. Abra um túnel e acesse http://127.0.0.1:{{port}}.",
     "tunnelLabel": "Comando do túnel SSH",
     "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>"
+    "tunnelUser": "<user>",
+    "method": "Como publicar o painel",
+    "domain": "Domínio",
+    "tunnel": "Cloudflare Tunnel"
   },
   "backups": {
-    "saved": "Armazenamento de backup salvo.",
-    "notify": "Adicione um canal para saber das falhas."
+    "saved": "Armazenamento de backup salvo."
   },
   "tour": {
     "apps": "Seus apps e bancos de dados estão na barra lateral.",
     "search": "Pressione Cmd ou Ctrl e K para buscar ou ir a qualquer lugar.",
     "help": "Ajuda e documentação ficam no rodapé da barra lateral."
-  }
+  },
+  "setUp": "Configurado"
 }

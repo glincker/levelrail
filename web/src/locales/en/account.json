@@ -117,6 +117,7 @@
     "noSecrets": "Contains no passwords, token secrets or recovery codes."
   },
   "email": {
+    "noAddress": "No email address yet",
     "title": "Email address",
     "description": "Change the address you sign in with. A confirmation link goes to the new address first.",
     "newEmail": "New email address",

@@ -194,6 +194,12 @@ choose to share.
   exist; the real check runs on a real Mac on every Lima pin bump. A per-app
   "allow LAN" or "allow host" exception (for a local model server on the
   host) is an explicit, audited setting, off by default.
+  Named private hosts are the first such exception (`vm egress`): exact host
+  and TCP port only, resolved and pinned on the host, never this computer,
+  link-local or metadata. They live in the host settings file, are loaded
+  into an nftables set that is empty on every boot, and the control plane in
+  the guest has no way to request one. A root process in the guest can still
+  change the guest firewall, as with every rule in this baseline.
 - **Control channel.** The CLI and the desktop app talk to the control
   plane over the loopback dashboard port with a per-install token. The
   token is created at `vm init`, stored in the OS keychain where available

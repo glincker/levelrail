@@ -65,10 +65,16 @@ export function usernameArg(username = ''): string {
   return `--username ${usable ? shellQuote(name) : 'YOUR_USERNAME'}`
 }
 
-// The server cannot know its container name, so it stays a placeholder.
-export function containerCommand(brand: ClientBrand, args: string): string {
+// The server cannot know its container name. The Synology guide fixes the
+// project name, so only there is it spelled out.
+export function containerCommand(
+  brand: ClientBrand,
+  args: string,
+  installKind?: InstallKind,
+): string {
   const bin = brand.BinaryName || 'levelrail'
-  return `sudo docker exec CONTAINER_NAME /app/${bin} ${args}`
+  const name = installKind === 'synology' ? `${bin}-${bin}-1` : 'CONTAINER_NAME'
+  return `sudo docker exec ${name} /app/${bin} ${args}`
 }
 
 export type InstallKind = 'host' | 'container' | 'synology'
@@ -85,6 +91,6 @@ export function recoveryCommand(
   installKind?: InstallKind,
 ): string {
   return isContainerInstall(installKind)
-    ? containerCommand(brand, args)
+    ? containerCommand(brand, args, installKind)
     : hostCommand(brand, args, localVM)
 }

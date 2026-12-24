@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"context"
 	"reflect"
 	"testing"
 
@@ -51,7 +52,7 @@ func TestLocalFromInspect(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := localFromInspect(tt.resp); !reflect.DeepEqual(got, tt.want) {
+			if got := localFromInspect(context.Background(), tt.resp); !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("got %+v\nwant %+v", got, tt.want)
 			}
 		})

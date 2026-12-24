@@ -535,7 +535,7 @@
       "gitlab": "Job GitLab CI",
       "circleci": "Étapes du job CircleCI"
     },
-    "snippetNote": "Définissez LEVELRAIL_API_URL sur l'adresse du tableau de bord. Elle est publique, pas un secret."
+    "snippetNote": "La tâche définit LEVELRAIL_API_URL avec l’adresse du tableau de bord (publique, non secrète). Pointez DEPLOY_IMAGE vers l’image publiée par votre build."
   },
   "buildHooks": {
     "title": "Hooks de build",
@@ -685,7 +685,8 @@
     "needsAttention": "Nécessite votre attention",
     "needsAttentionTip": "Déploiements retenus, images actives différentes de celles qui tournent, et apps dont le dernier déploiement a échoué ou été refusé. Sélectionnez pour les afficher.",
     "deploys14": "Deploys (14 jours)",
-    "deploys14Tip": "Deploys démarrés par jour sur les 14 derniers jours."
+    "deploys14Tip": "Deploys démarrés par jour sur les 14 derniers jours.",
+    "metrics": "Indicateurs"
   },
   "filterBar": {
     "searchPlaceholder": "Rechercher un commit, un sha ou une app",
@@ -1099,13 +1100,14 @@
       "30d": "30 jours",
       "90d": "90 jours"
     },
-    "reason": {
-      "no_finished_deploys": "Aucun déploiement terminé",
-      "not_enough_samples": "Pas assez d’échantillons",
-      "commit_time_unknown": "Heure du commit non enregistrée",
-      "no_failures": "Aucun changement en échec",
-      "not_restored_yet": "Pas encore rétabli",
-      "window_too_short": "Période trop courte"
+    "waiting": "Pas encore mesuré. {{items}}",
+    "how": {
+      "no_finished_deploys": "Déployez une application sur cette période.",
+      "not_enough_samples": "Il faut plus de déploiements ou une période plus longue.",
+      "commit_time_unknown": "Déployez depuis une source Git pour enregistrer l’heure des commits.",
+      "no_failures": "Aucun changement n’a échoué, il n’y a rien à rétablir.",
+      "not_restored_yet": "Livrez un déploiement réussi pour clore l’échec en cours.",
+      "window_too_short": "Choisissez une période plus longue."
     }
   },
   "promoteAll": {
@@ -1118,6 +1120,9 @@
     "count_one": "{{count}} déploiement en cours",
     "count_other": "{{count}} déploiements en cours",
     "progress": "Progression de l'étape",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "longRunning": "En cours depuis longtemps",
+    "showAll": "Afficher les {{count}}",
+    "showLess": "Afficher moins"
   }
 }

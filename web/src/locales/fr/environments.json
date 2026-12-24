@@ -86,7 +86,8 @@
     "frozen": "Un gel des déploiements est actif. Réessayez quand il se termine."
   },
   "picker": {
-    "aria": "Choisir le projet et l'environnement",
+    "aria": "Choisir l'équipe, le projet et l'environnement",
+    "clear": "Effacer la portée",
     "allProjects": "Tous les projets",
     "projects": "Projets",
     "environments": "Environnements",

@@ -1,5 +1,6 @@
+import type { DeployAttempt } from '../types/deployAttempt'
 import { describe, expect, it } from 'vitest'
-import { pickNextStep } from './nextStepBanner'
+import { deployIsHealthy, pickNextStep } from './nextStepBanner'
 import type { SetupGuide, SetupGuideStepId } from './setupGuide'
 
 function guide(open: SetupGuideStepId[]): SetupGuide {
@@ -58,5 +59,13 @@ describe('pickNextStep', () => {
         dismissed: new Set(),
       }),
     ).toBeNull()
+  })
+})
+
+describe('deployIsHealthy', () => {
+  it('is false while a stored success is still rolling out', () => {
+    const attempt = { status: 'succeeded' } as DeployAttempt
+    expect(deployIsHealthy({ ...attempt, outcome: 'in_progress' })).toBe(false)
+    expect(deployIsHealthy({ ...attempt, outcome: 'healthy' })).toBe(true)
   })
 })

@@ -59,7 +59,7 @@ func runAppsBulk(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 			req.Names = append(req.Names, n)
 		}
 	}
-	if len(req.Names) == 0 && tag == "" && env == "" && project == "" {
+	if len(req.Names) == 0 && tag == "" && env == "" && project == "" && req.Action != "rebuild-base-image" {
 		_, _ = fmt.Fprintf(stderr, "%s: select apps with --tag, --env, --project or --names\n", prog)
 		return exitUsage
 	}
@@ -145,11 +145,14 @@ set-environment <env>, move-to-project <project-id>, delete,
 set-memory <512Mi|2Gi>, set-cpu <cores, e.g. 0.5>, set-env <KEY=VALUE> (a raise is checked against quota;
 --dry-run shows each app's before and after),
 scale (--replicas N, or --min N --max M for autoscaled apps), rollback (each app
-goes back to its previous release; apps without one are skipped).
+goes back to its previous release; apps without one are skipped),
+rebuild-base-image (no cache rebuild of the running commit for apps whose base
+image moved; without a selector it covers every such app you can deploy. Builds
+run bulk.concurrency at a time. Protected, frozen and compose apps are skipped).
 
 Each app is authorized separately; denied apps are listed, not hidden, and
 do not fail the rest. Without --yes the targets are shown and confirmed
-first. restart, stop, redeploy and rollback of more than 10 apps (setting bulk.confirm_above)
+first. restart, stop, redeploy, rollback and rebuild of more than 10 apps (setting bulk.confirm_above)
 are also confirmed by count server side. delete always lists the exact apps it removes. redeploy skips apps in
 protected environments (deploy those individually). restart and stop skip
 protected apps and apps their min_available budget would break, with the reason.

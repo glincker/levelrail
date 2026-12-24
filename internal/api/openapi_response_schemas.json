@@ -627,6 +627,9 @@
         "deploy_attempt_id": {
           "type": "string"
         },
+        "deploy_pause": {
+          "$ref": "#/components/schemas/DeployPause"
+        },
         "dns": {
           "$ref": "#/components/schemas/DomainDNSResult"
         },
@@ -1109,6 +1112,23 @@
       ],
       "type": "object"
     },
+    "DeployPause": {
+      "properties": {
+        "cause": {
+          "type": "string"
+        },
+        "hold_seconds": {
+          "type": "integer"
+        },
+        "last_start_seconds": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cause"
+      ],
+      "type": "object"
+    },
     "DeployProvenanceResource": {
       "properties": {
         "builder": {
@@ -1340,6 +1360,18 @@
         },
         "proxy_certificate": {
           "$ref": "#/components/schemas/ServedCertificateResource"
+        },
+        "reach_mode": {
+          "type": "string"
+        },
+        "reach_reason": {
+          "type": "string"
+        },
+        "reach_source": {
+          "type": "string"
+        },
+        "reach_suggestion": {
+          "type": "string"
         },
         "reachable_reason": {
           "type": "string"

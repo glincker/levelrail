@@ -341,7 +341,7 @@
     "tokenHint": "インストールの最後に表示されます。もう一度確認するには、サーバーで次を実行し、「open:」の後のリンクを開きます。",
     "logHint": "コンテナのログにあるセットアップリンクを開いてください（Synology Container Manager：コンテナ、対象のコンテナ、ログ）。または次を実行します。",
     "containerName": "CONTAINER_NAME をコンテナ名に置き換えてください。sudo docker ps で確認できます。",
-    "synology": "Synology では SSH で実行します（コントロールパネル、端末と SNMP）。",
+    "synology": "Synology では SSH で実行します（コントロールパネル、端末と SNMP）。 名前が異なる場合は sudo docker ps で確認できます。",
     "presetAdmin": "初回サインインの前に compose ファイルで APP_ADMIN_USERNAME と APP_ADMIN_PASSWORD を設定すれば、ターミナルは不要です。"
   },
   "register": {

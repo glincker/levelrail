@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteDeployNotifyTarget } from '../queries/deployNotify'
@@ -38,60 +30,70 @@ export function DeleteDeployNotifyTargetDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+    <>
+      <Button
+        variant="destructive"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <TrashGlassIcon className="size-5" aria-hidden="true" />
         Delete
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
             Delete this deploy notify target?
-          </DialogTitle>
-          <DialogDescription>
-            This target stops receiving deploy-outcome notifications
-            immediately. This cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        {deleteTarget.isError ? (
-          <p className="text-sm text-destructive">
-            {deleteTarget.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={deleteTarget.isPending}
-            onClick={() => {
-              deleteTarget.mutate(target.id, {
-                onSuccess: () => {
-                  setOpen(false)
-                  toast.add({
-                    title: 'Deploy notify target deleted.',
-                    type: 'success',
-                  })
-                },
-              })
-            }}
-          >
-            {deleteTarget.isPending ? 'Deleting...' : 'Delete target'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </span>
+        }
+        subtitle="This target stops receiving deploy-outcome notifications immediately. This cannot be undone."
+        focusBody
+      >
+        <div className="grid gap-4">
+          {deleteTarget.isError ? (
+            <p className="text-sm text-destructive">
+              {deleteTarget.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteTarget.isPending}
+              onClick={() => {
+                deleteTarget.mutate(target.id, {
+                  onSuccess: () => {
+                    setOpen(false)
+                    toast.add({
+                      title: 'Deploy notify target deleted.',
+                      type: 'success',
+                    })
+                  },
+                })
+              }}
+            >
+              {deleteTarget.isPending ? 'Deleting...' : 'Delete target'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

@@ -310,3 +310,18 @@ func TestKindFromPathWindowsPipes(t *testing.T) {
 		}
 	}
 }
+
+func TestDetectRuntimeSocketWindowsPipes(t *testing.T) {
+	const podman = "npipe:////./pipe/podman-machine-default"
+	live := func(h string) bool { return h == podman }
+	got := detectRuntimeSocketProbe(lookupFrom(map[string]string{}), live, live, "windows")
+	if got.Host != podman || got.Kind != RuntimeKindPodman || got.Source != "detected" {
+		t.Fatalf("windows podman = %+v", got)
+	}
+	if h := ConnectHost(got, "windows"); h != podman {
+		t.Fatalf("ConnectHost = %q, want %q", h, podman)
+	}
+	if p := pipePath(podman); p != `\\.\pipe\podman-machine-default` {
+		t.Fatalf("pipePath = %q", p)
+	}
+}

@@ -3,14 +3,15 @@ import { SectionTitle } from '@/components/ui/typography'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import {
   Collapsible,
@@ -134,20 +135,27 @@ export function DeployModelDialog({
   const apiError = create.isError ? create.error.message : null
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <PlusGlassIcon size="1.4em" aria-hidden="true" />
-        {t('deploy.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="lg"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>
+          <PlusGlassIcon size="1.4em" aria-hidden="true" />
+          {t('deploy.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('deploy.title')}</DialogTitle>
           <DialogDescription>
             {compute === 'cpu'
               ? t('cpu.deploy.description')
               : t('deploy.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <DeployComputeSwitch value={compute} onChange={setCompute} />
         {compute === 'cpu' ? (
           <CpuDeployForm
@@ -332,7 +340,7 @@ export function DeployModelDialog({
                 {apiError}
               </p>
             ) : null}
-            <DialogFooter className="items-center sm:justify-between">
+            <ModalFooter>
               <p className="min-w-0 flex-1 text-xs text-muted-foreground">
                 {summary}
               </p>
@@ -352,10 +360,10 @@ export function DeployModelDialog({
                     : t('deploy.actions.deploy')}
                 </Button>
               </div>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

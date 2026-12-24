@@ -88,13 +88,6 @@ type functionRow struct {
 	P95Ms       float64 `json:"p95_ms"`
 }
 
-func appURL(domains []string, fallback string) string {
-	if len(domains) > 0 {
-		return "https://" + domains[0]
-	}
-	return fallback
-}
-
 func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "functions "+verb, "print the result as JSON to stdout and nothing else", stderr)
 	image := fs.String("image", "", "container image (deploy)")
@@ -183,7 +176,7 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if err := client.SetFunctionRoute(ctx, name, route); err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("function %q is live but its route could not be set: %w", name, err))
 		}
-		_, _ = fmt.Fprintf(stderr, "route: https://%s%s -> %s\n", route.Domain, route.Path, name)
+		_, _ = fmt.Fprintf(stderr, "route: %s%s -> %s\n", domainURLBuilder(ctx, client)(route.Domain), route.Path, name)
 		return exitOK
 	case "delete":
 		_ = client.DeleteFunctionRoutes(ctx, name, "", "")
@@ -224,7 +217,7 @@ func deployFunction(ctx context.Context, client *Client, name, image string, por
 	if _, err := client.SetAppSleepHold(ctx, name, int(idle.Minutes()), true); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("function %q was created but sleep could not be set (fix with: apps sleep enable %s --hold): %w", name, name, err))
 	}
-	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: appURL(app.Domains, app.FallbackURL)}
+	row := functionRow{Name: name, Image: app.Image, IdleMinutes: int(idle.Minutes()), URL: publicURL(ctx, client, app)}
 	return writeScheduledTaskResult(stdout, stderr, of, row, func() {
 		_, _ = fmt.Fprintf(stdout, "function %q deployed, sleeps after %dm idle\n", name, row.IdleMinutes)
 		if row.URL != "" {
@@ -238,7 +231,7 @@ func invokeFunction(ctx context.Context, client *Client, name, method, path, dat
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get function %q: %w", name, err))
 	}
-	base := appURL(app.Domains, app.FallbackURL)
+	base := publicURL(ctx, client, app)
 	if base == "" {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("function %q has no URL yet", name))
 	}

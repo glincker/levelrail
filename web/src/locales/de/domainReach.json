@@ -1,0 +1,72 @@
+{
+  "column": "Erreichbarkeit",
+  "title": "So erreichen Besucher diese Domain",
+  "open": "{{domain}}: {{mode}}. Grund anzeigen und ändern",
+  "auto": "Automatisch",
+  "override": "Erreichbarkeitsmodus",
+  "close": "Schließen",
+  "save": "Speichern",
+  "saved": "Modus gespeichert",
+  "leaveTunnel": "Kontaktiert eine öffentliche Zertifizierungsstelle.",
+  "tunnelSettings": "Tunnel-Einstellungen",
+  "mode": {
+    "direct": "Direkt",
+    "tunnel": "Tunnel",
+    "dns01": "DNS-Zertifikat",
+    "undetermined": "Prüfung nötig",
+    "not_applicable": "Nicht zutreffend",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "Von dir festgelegt"
+  },
+  "reason": {
+    "override": "Von dir gewählt.",
+    "custom_certificate": "Hochgeladenes Zertifikat.",
+    "upstream_proxy": "Ein Proxy übernimmt TLS.",
+    "connector_route": "Läuft über deinen Tunnel.",
+    "existing_certificate": "Öffentliches Zertifikat vorhanden.",
+    "no_evidence": "Noch nicht geprüft.",
+    "tailnet_address": "Tailnet-Adresse erkannt."
+  },
+  "help": {
+    "auto": "Automatisch erkannt.",
+    "direct": "Ports 80 und 443 erreichen diesen Server.",
+    "tunnel": "Der Tunnel liefert das Zertifikat.",
+    "dns01": "Nur Zertifikat, keine Erreichbarkeit.",
+    "tailnet": "Nur dein Tailnet kann darauf zugreifen."
+  },
+  "check": {
+    "run": "Ports prüfen",
+    "running": "Wird geprüft",
+    "notConfigured": "Zum Testen doctor.reachability_dialback_url setzen.",
+    "failed": "Prüfung fehlgeschlagen: {{error}}",
+    "reachable": "Port {{port}} antwortet",
+    "unreachable": "Port {{port}} ist geschlossen",
+    "unknown": "Port {{port}}: keine Antwort",
+    "not_checked": "Port {{port}} nicht getestet",
+    "recommendTunnel": "Ports geschlossen. Nutze einen Tunnel.",
+    "useTunnel": "Tunnel verwenden"
+  },
+  "forward": {
+    "title": "Portweiterleitung",
+    "copy": "{{value}} kopieren"
+  },
+  "tls": {
+    "badge": "Tunnel",
+    "hint": "Der Tunnel liefert das öffentliche Zertifikat."
+  },
+  "problem": {
+    "notResolving": "Name existiert noch nicht",
+    "elsewhere": "Zeigt woandershin",
+    "notInZones": "Nicht in deinen DNS-Zonen",
+    "youHave": "Verbunden ist {{zone}}.",
+    "publishHint": "Über den Tunnel veröffentlichen, kein A-Eintrag nötig.",
+    "addRecord": "Diesen DNS-Eintrag anlegen.",
+    "use": "{{domain}} verwenden",
+    "publish": "Veröffentlichen",
+    "checkNow": "Jetzt prüfen",
+    "details": "Details"
+  },
+  "tailscaleSettings": "Tailscale-Einstellungen"
+}

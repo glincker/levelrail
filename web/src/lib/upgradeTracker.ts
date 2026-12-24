@@ -5,6 +5,12 @@ export interface UpgradeTrack {
   target: string
   step: string
   startedAt: number
+  /** Progress signature and when it last changed, shared by every surface. */
+  signature?: string
+  changedAt?: number
+  /** Set while the control plane is restarting or not answering. */
+  quietSince?: number
+  expectedMs?: number
 }
 
 const STORAGE_KEY = 'upgrade-tracker'

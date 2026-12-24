@@ -20,7 +20,9 @@ import {
   type SectionAttention,
 } from './settingsPageContext'
 import { holdInView } from './holdInView'
+import { InfoTip } from '../kit/InfoTip'
 import { Button } from '@/components/ui/button'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 import { cn } from '@/lib/utils'
 
 const FLASH_MS = 2000
@@ -30,6 +32,8 @@ export interface SettingsSectionProps {
   icon: ReactNode
   title: string
   description?: string
+  /** Longer help, behind an info popover beside the title. */
+  info?: ReactNode
   /** Live state for the whole group, such as a StatusPill. */
   status?: ReactNode
   actions?: ReactNode
@@ -44,7 +48,7 @@ export interface SettingsSectionProps {
   /** Extra words for the page filter and palette. */
   keywords?: string
   className?: string
-  children: ReactNode
+  children?: ReactNode
 }
 
 // Component tests may mock the router module without useRouter, so a missing
@@ -106,6 +110,7 @@ export function SettingsSection({
   icon,
   title,
   description,
+  info,
   status,
   actions,
   persistentActions = false,
@@ -290,11 +295,15 @@ export function SettingsSection({
           ) : null}
         </span>
         <div className="flex min-w-24 flex-1 flex-col sm:min-w-0 sm:flex-row sm:items-baseline sm:gap-3">
-          <h2 id={headingId} className="glinr-panel-header shrink-0">
-            {titleNode}
-          </h2>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <h2 id={headingId} className="glinr-panel-header">
+              {titleNode}
+            </h2>
+            {info ? <InfoTip compact>{info}</InfoTip> : null}
+          </div>
           {line ? (
-            <div className="min-w-0 truncate text-xs text-muted-foreground">
+            <div className="min-w-0 truncate text-sm text-muted-foreground">
+              {typeof line === 'string' ? <ClipReveal text={line} /> : null}
               {line}
             </div>
           ) : null}
@@ -320,13 +329,15 @@ export function SettingsSection({
           />
         ) : null}
       </header>
-      <div
-        id={bodyId}
-        hidden={!open}
-        className="glinr-section-body divide-y divide-border border-t border-border"
-      >
-        {children}
-      </div>
+      {children ? (
+        <div
+          id={bodyId}
+          hidden={!open}
+          className="glinr-section-body divide-y divide-border border-t border-border"
+        >
+          {children}
+        </div>
+      ) : null}
     </section>
   )
 }

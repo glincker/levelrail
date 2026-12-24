@@ -109,6 +109,11 @@ function PluginsPage() {
                     icon={<PlugGlassIcon className="size-6" />}
                     title={t('empty.title')}
                     description={t('empty.description')}
+                    action={
+                      <Button type="button" onClick={() => setInstalling(true)}>
+                        {t('install')}
+                      </Button>
+                    }
                   />
                 ) : (
                   <>

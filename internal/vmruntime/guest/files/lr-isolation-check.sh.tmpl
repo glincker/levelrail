@@ -49,6 +49,24 @@ else
   add rules_loaded fail missing
 fi
 
+# Only pairs the host put on the list may be open. A missing one is fine, that is only stricter.
+# A table from before this list existed has no set, and so no exceptions.
+EXPECTED_HOSTS="{{.AllowedList}}"
+if open_hosts=$( (nft -j list set inet lr_isolation allowed_hosts 2>/dev/null || echo '{"nftables":[]}') | python3 -c '
+import json, sys
+want = set(sys.argv[1].split())
+have = set()
+for item in json.load(sys.stdin)["nftables"]:
+    for e in item.get("set", {}).get("elem", []):
+        e = e.get("elem", {}).get("val", e)
+        have.add("%s:%s" % tuple(e["concat"]))
+print(len(have))
+sys.exit(1 if have - want else 0)' "$EXPECTED_HOSTS" 2>/dev/null); then
+  add private_hosts pass "$open_hosts"
+else
+  add private_hosts fail unexpected_host
+fi
+
 # The control plane carves app networks from APP_NETWORK_POOL; a pool outside the allowed Docker range is silently firewalled.
 APP_POOL="{{.AppNetworkPool}}"
 ENV_POOL=$(sed -n 's/^APP_NETWORK_POOL=//p' /etc/levelrail/controlplane.env 2>/dev/null | tail -n1 | tr -d '"')

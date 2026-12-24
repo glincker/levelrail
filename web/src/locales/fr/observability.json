@@ -436,6 +436,13 @@
     "invalidPort": "Saisissez un port de 1 à 65535.",
     "invalidPath": "Utilisez un chemin simple comme /metrics."
   },
+  "replicas": {
+    "title": "Par réplique",
+    "subtitle": "Une réplique proche de sa limite disparaît dans la moyenne de l'application ci-dessus.",
+    "replica": "Réplique {{index}}",
+    "cpu": "CPU",
+    "memory": "Mémoire"
+  },
   "accessSearch": {
     "formLabel": "Filtres de requêtes",
     "status": "Statut",
@@ -460,5 +467,30 @@
     "newer": "Plus récent",
     "older": "Plus ancien",
     "tab": "Requêtes"
+  },
+  "databaseLogs": {
+    "download": "Télécharger les journaux",
+    "liveTab": "En direct",
+    "searchTab": "Recherche",
+    "title": "Recherche dans les journaux",
+    "description": "Recherche dans les journaux enregistrés du conteneur sur la période choisie. Ce n’est pas un flux en direct ; voir l’onglet En direct.",
+    "searchPlaceholder": "Rechercher des messages...",
+    "searchLabel": "Rechercher des messages de journal",
+    "clearSearch": "Effacer la recherche",
+    "entries": "Entrées : {{total}}",
+    "matching": "Entrées correspondant à « {{query}} » : {{total}}",
+    "lines": "Lignes : {{total}} (contexte récent, puis direct)",
+    "empty": "Aucune sortie pour le moment. Les nouvelles lignes apparaissent ici au fil de l’écriture.",
+    "noContainer": "Aucun conteneur en cours d’exécution pour produire des journaux : {{reason}}",
+    "troubleshoot": "Voir l’état pour diagnostiquer"
+  },
+  "logSearchEmpty": {
+    "title": "Aucune entrée de journal trouvée",
+    "nothingMatched": "Aucun résultat pour « {{query}} » sur la période choisie.",
+    "noOutput": {
+      "app": "Aucune sortie capturée pour cette application sur la période choisie.",
+      "database": "Aucune sortie capturée pour cette base de données sur la période choisie."
+    },
+    "clear": "Effacer les filtres"
   }
 }

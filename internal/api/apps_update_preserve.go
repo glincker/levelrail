@@ -2,12 +2,14 @@ package api
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/dockerguard"
 	"github.com/glincker/levelrail/internal/placement"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -131,5 +133,39 @@ func withoutHostGrants(caps []string) []string {
 			out = append(out, g)
 		}
 	}
+	return out
+}
+
+// reservedLabels are the labels only the platform may set.
+func reservedLabels(labels map[string]string) map[string]string {
+	out := map[string]string{}
+	for k, v := range labels {
+		if strings.HasPrefix(k, spec.ReservedLabelPrefix) {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+// withoutStoredLabels drops keys a client echoed back unchanged from stored.
+func withoutStoredLabels(labels, stored map[string]string) map[string]string {
+	if len(stored) == 0 {
+		return labels
+	}
+	out := maps.Clone(labels)
+	maps.DeleteFunc(out, func(k, v string) bool {
+		s, ok := stored[k]
+		return ok && s == v
+	})
+	return out
+}
+
+func withStoredLabels(labels, stored map[string]string) map[string]string {
+	if len(stored) == 0 {
+		return labels
+	}
+	out := make(map[string]string, len(labels)+len(stored))
+	maps.Copy(out, labels)
+	maps.Copy(out, stored)
 	return out
 }

@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
@@ -225,7 +226,7 @@ export function MigrateAgentPanel() {
   return (
     <div className="space-y-4">
       <Banner variant="info" title={t('agent.safetyTitle')}>
-        {t('agent.safety')}
+        <BriefText text={t('agent.safety')} />
       </Banner>
       <Card>
         <CardHeader>

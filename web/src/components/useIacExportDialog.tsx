@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { useExportIac } from '../queries/iac'
 import { IacExportView } from './IacExportView'
 
@@ -26,14 +21,14 @@ export function useIacExportDialog(
   }
 
   const element = (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={setOpen} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('iacExport.dialogTitle', { name })}</DialogTitle>
           <DialogDescription>
             {t('iacExport.dialogDescription')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {exportIac.isPending ? (
           <p className="text-sm text-muted-foreground" role="status">
             {t('iacExport.loading')}
@@ -47,8 +42,8 @@ export function useIacExportDialog(
         {exportIac.data && name ? (
           <IacExportView result={exportIac.data} fileName={name} />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 
   return { open: openDialog, element }

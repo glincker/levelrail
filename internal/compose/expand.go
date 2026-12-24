@@ -34,6 +34,7 @@ func ExpandBuildService(svc spec.Service, sourceDir string, opts ...ExpandOption
 	if err != nil {
 		return nil, nil, err
 	}
+	f.PublicURL = cfg.urlFor
 	if err := f.ResolveEnvFiles(sourceDir, filepath.Dir(svc.Build.Path)); err != nil {
 		return nil, nil, err
 	}

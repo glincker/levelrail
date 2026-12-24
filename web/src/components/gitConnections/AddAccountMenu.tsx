@@ -4,14 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { KeyGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -109,23 +102,21 @@ export function AddAccountMenu() {
           <ConnectWithTokenDialog open onOpenChange={setTokenOpen} />
         </Suspense>
       ) : null}
-      <Dialog
+      <ModalShell
         open={pending !== null}
         onOpenChange={(open) => {
           if (!open) setPending(null)
         }}
+        size="sm"
+        title={t('gitConnectionsHub.add.domainTitle')}
+        subtitle={t('gitConnectionsHub.add.domainBody')}
+        focusBody
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('gitConnectionsHub.add.domainTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('gitConnectionsHub.add.domainBody')}
-            </DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           <Suspense fallback={null}>
             <SetPrimaryDomainPrompt />
           </Suspense>
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               disabled={!hasDomain || pending === null}
@@ -135,9 +126,9 @@ export function AddAccountMenu() {
             >
               {t('gitConnectionsHub.add.continue')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

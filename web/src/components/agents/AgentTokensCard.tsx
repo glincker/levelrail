@@ -97,6 +97,7 @@ export function AgentTokensCard({
           icon={<BotGlassIcon size="1.4em" />}
           title="No agent tokens yet"
           description="Create one with a preset scope, then give it to your agent through the connect snippet above."
+          action={<CreateAgentTokenDialog />}
         />
       ) : (
         <ResponsiveTable

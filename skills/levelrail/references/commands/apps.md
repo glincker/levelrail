@@ -771,9 +771,12 @@ or from the variable named by --id-token-env.
 Subcommands: add, list, remove
 
 ```
-error: unknown trust subcommand "--help" (want list, add or remove)
-why:   no command with that name
-next:  levelrail-cli trust --help
+Usage:
+  levelrail-cli apps ci trust <subcommand> [flags]
+
+Subcommands: add, list, remove
+
+Run "levelrail-cli apps ci trust <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli apps compose-service
@@ -1268,9 +1271,12 @@ on stderr, never a failed deploy.
 Subcommands: add, list, remove
 
 ```
-error: unknown trust subcommand "--help" (want list, add or remove)
-why:   no command with that name
-next:  levelrail-cli trust --help
+Usage:
+  levelrail-cli apps github-actions trust <subcommand> [flags]
+
+Subcommands: add, list, remove
+
+Run "levelrail-cli apps github-actions trust <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli apps guest-link
@@ -1759,9 +1765,12 @@ Usage:
 Subcommands: create, delete, list, restore, show
 
 ```
-error: unknown restore-point command "--help"
-why:   no command with that name
-next:  levelrail-cli restore-point --help
+Usage:
+  levelrail-cli apps projects restore-point <subcommand> [flags]
+
+Subcommands: create, delete, list, restore, show
+
+Run "levelrail-cli apps projects restore-point <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli apps projects restore-points
@@ -1769,9 +1778,12 @@ next:  levelrail-cli restore-point --help
 Subcommands: create, delete, list, restore, show
 
 ```
-error: unknown restore-point command "--help"
-why:   no command with that name
-next:  levelrail-cli restore-point --help
+Usage:
+  levelrail-cli apps projects restore-points <subcommand> [flags]
+
+Subcommands: create, delete, list, restore, show
+
+Run "levelrail-cli apps projects restore-points <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli apps projects restore-schedule

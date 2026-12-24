@@ -67,6 +67,13 @@ export function UpgradeResultCard({
           {line}
         </p>
       </div>
+      {attempt.database_restored ? (
+        <p className="text-muted-foreground">
+          {t('result.databaseRestored', {
+            count: attempt.rolled_back_minutes ?? 0,
+          })}
+        </p>
+      ) : null}
       {!ok ? <FailureActions attempt={attempt} /> : null}
       <div className="flex flex-wrap gap-3 text-xs">
         {ok && releaseUrl ? (

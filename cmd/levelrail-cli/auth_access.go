@@ -6,22 +6,22 @@ import (
 	"io"
 )
 
-// runAuthAccess implements "auth access --user ID|--token ID": the effective
+// runAuthAccess implements "auth access --user ID|--token-id ID": the effective
 // access of another account, computed by the server's own gate logic.
 func runAuthAccess(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	// ref: cfa97913c977
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "auth access", "print the access matrix as JSON to stdout and nothing else", stderr)
 	userID := fs.String("user", "", "user id to inspect")
-	tokenID := fs.String("token", "", "API token id to inspect")
+	tokenID := fs.String("token-id", "", "API token id to inspect")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s auth access --user ID|--token ID [flags]\n\nShows per project and app what a user or token can do and why.\nNeeds an instance admin, or a team admin for members of their own team.\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s auth access --user ID|--token-id ID [flags]\n\nShows per project and app what a user or token can do and why.\nNeeds an instance admin, or a team admin for members of their own team.\n", prog)
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
 	}
 	if (*userID == "") == (*tokenID == "") {
-		_, _ = fmt.Fprintf(stderr, "%s auth access: pass exactly one of --user or --token\n", prog)
+		_, _ = fmt.Fprintf(stderr, "%s auth access: pass exactly one of --user or --token-id\n", prog)
 		return exitUsage
 	}
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)

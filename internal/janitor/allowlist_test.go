@@ -17,8 +17,8 @@ type imageDocker struct {
 
 func (d *imageDocker) ListAllImages(context.Context) ([]docker.ImageRecord, error) {
 	return []docker.ImageRecord{
-		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10},
-		{ID: "sha256:cccccccccccccccc", SizeBytes: 30},
+		{ID: "sha256:aaaaaaaaaaaaaaaa", Labels: ownedLabels, Instance: "me", SizeBytes: 10},
+		{ID: "sha256:cccccccccccccccc", Labels: ownedLabels, Instance: "me", SizeBytes: 30},
 		{ID: "sha256:bbbbbbbbbbbbbbbb", Tags: []string{"web:1"}, SizeBytes: 20},
 	}, nil
 }

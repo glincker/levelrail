@@ -133,8 +133,8 @@ func TestRunInteractiveWizard(t *testing.T) {
 				if a.domain != "" {
 					t.Errorf("domain = %q, want empty (skipped)", a.domain)
 				}
-				if a.healthPath != "/healthz" {
-					t.Errorf("healthPath = %q, want default /healthz", a.healthPath)
+				if a.healthPath != "" {
+					t.Errorf("healthPath = %q, want no health check by default", a.healthPath)
 				}
 				if a.memory != "" || a.cpu != 0 {
 					t.Errorf("memory/cpu = %q/%v, want no limits", a.memory, a.cpu)

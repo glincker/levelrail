@@ -2,14 +2,12 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useId, useState, type FormEvent } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import type { ProjectTopologyGraph } from '../../types/projectTopology'
@@ -67,68 +65,64 @@ export function AddAppDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit} noValidate className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('appForm.title')}</DialogTitle>
-            <DialogDescription>{t('appForm.description')}</DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-name`}>{t('appForm.name')}</FieldLabel>
-            <Input
-              id={`${uid}-name`}
-              value={name}
-              autoComplete="off"
-              aria-invalid={submitted && nameErr !== null}
-              aria-describedby={`${uid}-name-err`}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <FieldError
-              id={`${uid}-name-err`}
-              message={submitted && nameErr ? t(`errors.${nameErr}`) : null}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-image`}>
-              {t('appForm.image')}
-            </FieldLabel>
-            <Input
-              id={`${uid}-image`}
-              value={image}
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={submitted && imageErr !== null}
-              aria-describedby={`${uid}-image-err`}
-              onChange={(e) => setImage(e.target.value)}
-            />
-            <FieldDescription>{t('appForm.imageHint')}</FieldDescription>
-            <FieldError
-              id={`${uid}-image-err`}
-              message={submitted && imageErr ? t('errors.required') : null}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-port`}>{t('appForm.port')}</FieldLabel>
-            <Input
-              id={`${uid}-port`}
-              inputMode="numeric"
-              value={port}
-              aria-invalid={submitted && !portOk}
-              aria-describedby={`${uid}-port-err`}
-              onChange={(e) => setPort(e.target.value)}
-            />
-            <FieldError
-              id={`${uid}-port-err`}
-              message={submitted && !portOk ? t('errors.port') : null}
-            />
-          </Field>
-          <DialogFooter>
-            <Button type="submit">{t('appForm.submit')}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <ModalHeader>
+          <DialogTitle>{t('appForm.title')}</DialogTitle>
+          <DialogDescription>{t('appForm.description')}</DialogDescription>
+        </ModalHeader>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-name`}>{t('appForm.name')}</FieldLabel>
+          <Input
+            id={`${uid}-name`}
+            value={name}
+            autoComplete="off"
+            aria-invalid={submitted && nameErr !== null}
+            aria-describedby={`${uid}-name-err`}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <FieldError
+            id={`${uid}-name-err`}
+            message={submitted && nameErr ? t(`errors.${nameErr}`) : null}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-image`}>{t('appForm.image')}</FieldLabel>
+          <Input
+            id={`${uid}-image`}
+            value={image}
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={submitted && imageErr !== null}
+            aria-describedby={`${uid}-image-err`}
+            onChange={(e) => setImage(e.target.value)}
+          />
+          <FieldDescription>{t('appForm.imageHint')}</FieldDescription>
+          <FieldError
+            id={`${uid}-image-err`}
+            message={submitted && imageErr ? t('errors.required') : null}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-port`}>{t('appForm.port')}</FieldLabel>
+          <Input
+            id={`${uid}-port`}
+            inputMode="numeric"
+            value={port}
+            aria-invalid={submitted && !portOk}
+            aria-describedby={`${uid}-port-err`}
+            onChange={(e) => setPort(e.target.value)}
+          />
+          <FieldError
+            id={`${uid}-port-err`}
+            message={submitted && !portOk ? t('errors.port') : null}
+          />
+        </Field>
+        <ModalFooter>
+          <Button type="submit">{t('appForm.submit')}</Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 
@@ -166,67 +160,63 @@ export function AddDatabaseDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit} noValidate className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('databaseForm.title')}</DialogTitle>
-            <DialogDescription>
-              {t('databaseForm.description')}
-            </DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-name`}>
-              {t('databaseForm.name')}
-            </FieldLabel>
-            <Input
-              id={`${uid}-name`}
-              value={name}
-              autoComplete="off"
-              aria-invalid={submitted && nameErr !== null}
-              aria-describedby={`${uid}-name-err`}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <FieldError
-              id={`${uid}-name-err`}
-              message={submitted && nameErr ? t(`errors.${nameErr}`) : null}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-engine`}>
-              {t('databaseForm.engine')}
-            </FieldLabel>
-            <NativeSelect
-              id={`${uid}-engine`}
-              className="w-full"
-              value={engine}
-              onChange={(e) => setEngine(e.target.value as DraftEngine)}
-            >
-              {DRAFT_ENGINES.map((en) => (
-                <option key={en} value={en}>
-                  {en}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-version`}>
-              {t('databaseForm.version')}
-            </FieldLabel>
-            <Input
-              id={`${uid}-version`}
-              value={version}
-              autoComplete="off"
-              onChange={(e) => setVersion(e.target.value)}
-            />
-            <FieldDescription>{t('databaseForm.versionHint')}</FieldDescription>
-          </Field>
-          <DialogFooter>
-            <Button type="submit">{t('databaseForm.submit')}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <ModalHeader>
+          <DialogTitle>{t('databaseForm.title')}</DialogTitle>
+          <DialogDescription>{t('databaseForm.description')}</DialogDescription>
+        </ModalHeader>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-name`}>
+            {t('databaseForm.name')}
+          </FieldLabel>
+          <Input
+            id={`${uid}-name`}
+            value={name}
+            autoComplete="off"
+            aria-invalid={submitted && nameErr !== null}
+            aria-describedby={`${uid}-name-err`}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <FieldError
+            id={`${uid}-name-err`}
+            message={submitted && nameErr ? t(`errors.${nameErr}`) : null}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-engine`}>
+            {t('databaseForm.engine')}
+          </FieldLabel>
+          <NativeSelect
+            id={`${uid}-engine`}
+            className="w-full"
+            value={engine}
+            onChange={(e) => setEngine(e.target.value as DraftEngine)}
+          >
+            {DRAFT_ENGINES.map((en) => (
+              <option key={en} value={en}>
+                {en}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-version`}>
+            {t('databaseForm.version')}
+          </FieldLabel>
+          <Input
+            id={`${uid}-version`}
+            value={version}
+            autoComplete="off"
+            onChange={(e) => setVersion(e.target.value)}
+          />
+          <FieldDescription>{t('databaseForm.versionHint')}</FieldDescription>
+        </Field>
+        <ModalFooter>
+          <Button type="submit">{t('databaseForm.submit')}</Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 

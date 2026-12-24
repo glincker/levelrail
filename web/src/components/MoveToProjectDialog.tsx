@@ -3,15 +3,7 @@ import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
 import { toast } from '@/components/ui/toast'
@@ -87,83 +79,94 @@ export function MoveToProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
         Move
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Move &ldquo;{name}&rdquo; to a project</DialogTitle>
-          <DialogDescription>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={<>Move &ldquo;{name}&rdquo; to a project</>}
+        subtitle={
+          <>
             Purely organizational: this doesn&apos;t change how {name} runs or
             who can see it.
-          </DialogDescription>
-        </DialogHeader>
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {projects.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No projects yet. Create one from the Projects page first.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="move-target-project"
+                className="text-sm font-medium text-foreground"
+              >
+                Move to
+              </label>
+              <Combobox
+                id="move-target-project"
+                value={targetProjectId}
+                options={[
+                  {
+                    value: NO_PROJECT_VALUE,
+                    label: `No project${currentProjectId ? '' : ' (current)'}`,
+                  },
+                  ...projects.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+                searchPlaceholder="Search projects..."
+                onValueChange={(value) => {
+                  if (value) {
+                    setTargetProjectId(value)
+                  }
+                }}
+              />
+            </div>
+          )}
 
-        {projects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No projects yet. Create one from the Projects page first.
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="move-target-project"
-              className="text-sm font-medium text-foreground"
-            >
-              Move to
-            </label>
-            <Combobox
-              id="move-target-project"
-              value={targetProjectId}
-              options={[
-                {
-                  value: NO_PROJECT_VALUE,
-                  label: `No project${currentProjectId ? '' : ' (current)'}`,
-                },
-                ...projects.map((p) => ({ value: p.id, label: p.name })),
-              ]}
-              searchPlaceholder="Search projects..."
-              onValueChange={(value) => {
-                if (value) {
-                  setTargetProjectId(value)
-                }
+          {mutation.isError ? (
+            <p className="flex items-start gap-1.5 text-sm text-destructive">
+              <TriangleAlertGlassIcon
+                className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                aria-hidden="true"
+              />
+              {mutation.error.message}
+            </p>
+          ) : null}
+
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
               }}
-            />
-          </div>
-        )}
-
-        {mutation.isError ? (
-          <p className="flex items-start gap-1.5 text-sm text-destructive">
-            <TriangleAlertGlassIcon
-              className="mt-0.5 size-6 shrink-0 text-tone-warning"
-              aria-hidden="true"
-            />
-            {mutation.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            disabled={mutation.isPending || projects.length === 0 || isNoop}
-            onClick={handleMove}
-          >
-            {mutation.isPending ? 'Moving...' : 'Move'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={mutation.isPending || projects.length === 0 || isNoop}
+              onClick={handleMove}
+            >
+              {mutation.isPending ? 'Moving...' : 'Move'}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

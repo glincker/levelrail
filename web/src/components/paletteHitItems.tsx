@@ -4,6 +4,12 @@ import {
   BinaryTreeGlassIcon,
   BookOpenGlassIcon,
   BookmarkGlassIcon,
+  ArchiveGlassIcon,
+  BoxGlassIcon,
+  CertificateGlassIcon,
+  ContainerGlassIcon,
+  NetworkGlassIcon,
+  CodeGlassIcon,
   DatabaseGlassIcon,
   FolderGlassIcon,
   GlobeGlassIcon,
@@ -32,6 +38,12 @@ const KIND_ICONS: Record<string, React.ReactNode> = {
   doc: <BookOpenGlassIcon size="1.4em" />,
   action: <ZapGlassIcon size="1.4em" />,
   saved: <BookmarkGlassIcon size="1.4em" />,
+  'external-app': <ContainerGlassIcon size="1.4em" />,
+  volume: <BoxGlassIcon size="1.4em" />,
+  certificate: <CertificateGlassIcon size="1.4em" />,
+  'backup-target': <ArchiveGlassIcon size="1.4em" />,
+  tailscale: <NetworkGlassIcon size="1.4em" />,
+  'env-var': <CodeGlassIcon size="1.4em" />,
 }
 
 export function kindIcon(kind: string): React.ReactNode {
@@ -74,7 +86,7 @@ export function hitToItem(hit: SearchHit, ctx: HitItemContext): PaletteItem {
     label: hit.title,
     group: hit.kind,
     icon: kindIcon(hit.kind),
-    subtitle: isAction ? hit.app_name : hit.subtitle,
+    subtitle: isAction || hit.kind === 'env-var' ? hit.app_name : hit.subtitle,
     highlightSpans: hit.title_spans ?? [],
     searchRef: hit.ref,
     preview: {

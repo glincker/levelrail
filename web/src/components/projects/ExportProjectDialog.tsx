@@ -13,14 +13,15 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { activeClient } from '../../lib/cliCommand'
@@ -112,32 +113,36 @@ export function ExportProjectDialog({
 
   return (
     <>
-      <Dialog
+      <ModalShell
         open={open}
         onOpenChange={(next) => {
           setOpen(next)
           if (!next) reset()
         }}
+        size="sm"
+        trigger={
+          controlled ? null : (
+            <DialogTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={appNames.length === 0}
+                />
+              }
+            >
+              <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+              {t('trigger')}
+            </DialogTrigger>
+          )
+        }
+        focusBody
       >
-        {controlled ? null : (
-          <DialogTrigger
-            render={
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={appNames.length === 0}
-              />
-            }
-          >
-            <DownloadGlassIcon size="1.4em" aria-hidden="true" />
-            {t('trigger')}
-          </DialogTrigger>
-        )}
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('title')}</DialogTitle>
             <DialogDescription>{t('description')}</DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           <div className="space-y-1 text-sm text-muted-foreground">
             <p>{t('includes')}</p>
             <p>{t('gaps')}</p>
@@ -184,7 +189,7 @@ export function ExportProjectDialog({
               <CommandBlock code={cli} wrap />
             </CollapsiblePanel>
           </Collapsible>
-          <DialogFooter>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
               {t('cancel')}
             </Button>
@@ -195,9 +200,9 @@ export function ExportProjectDialog({
               <DownloadGlassIcon size="1.4em" aria-hidden="true" />
               {exportMutation.isPending ? t('downloading') : t('download')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
       <StepUpDialog
         scope={stepApp ? { action: 'export', app: stepApp } : null}
         subject={stepApp}

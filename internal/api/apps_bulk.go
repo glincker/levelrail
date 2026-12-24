@@ -29,6 +29,8 @@ const (
 	bulkActionDelete         = "delete"
 	bulkActionScale          = "scale"
 	bulkActionRollback       = "rollback"
+	// bulkActionRebuildBase rebuilds apps whose base image moved; no selector means every such app.
+	bulkActionRebuildBase = "rebuild-base-image"
 
 	bulkStatusOK       = "ok"
 	bulkStatusWouldRun = "would_apply"
@@ -52,6 +54,7 @@ var bulkActionAbility = map[string]string{
 	bulkActionDelete:         AbilityWrite,
 	bulkActionScale:          AbilityWrite,
 	bulkActionRollback:       AbilityDeploy,
+	bulkActionRebuildBase:    AbilityDeploy,
 	bulkActionSetMemory:      AbilityWrite,
 	bulkActionSetCPU:         AbilityWrite,
 	bulkActionSetEnv:         AbilityWrite,
@@ -155,12 +158,23 @@ func (rt *Router) handleBulkApps(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if req.Action == bulkActionRebuildBase && rt.baseImages == nil {
+		writeError(w, http.StatusNotImplemented, "base image checks are not configured on this control plane")
+		return
+	}
 	names, err := rt.resolveBulkTargets(r.Context(), req)
 	if err != nil {
 		rt.internalError(w, "api: bulk apps: resolve targets failed", err)
 		return
 	}
-	if len(names) == 0 {
+	everyRebuild := req.Action == bulkActionRebuildBase && len(req.Names) == 0 && req.Tag == "" && req.Environment == "" && req.Project == ""
+	if everyRebuild {
+		if names, err = rt.deployableBaseUpdates(r); err != nil {
+			rt.internalError(w, "api: bulk apps: list base image updates failed", err)
+			return
+		}
+	}
+	if len(names) == 0 && !everyRebuild {
 		writeError(w, http.StatusBadRequest, "no target apps: set names, tag, environment or project")
 		return
 	}
@@ -351,6 +365,14 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 		}
 		return bulkAppResult{Name: name, Status: status, Message: msg, Before: before, After: after}
 	}
+	if req.Action == bulkActionRebuildBase {
+		status, msg := rt.bulkRebuildBase(ctx, *svc, req.DryRun)
+		if status == bulkStatusOK {
+			// The rebuild is queued even if the caller hangs up, so its audit row must be too.
+			rt.recordBulkAudit(context.WithoutCancel(ctx), r, p, ability, req.Action, name)
+		}
+		return bulkAppResult{Name: name, Status: status, Message: msg}
+	}
 	// Checked before the dry run so a preview shows the same skips as the real run.
 	if req.Action == bulkActionRestart || req.Action == bulkActionStop {
 		action := disruptionRestart
@@ -378,7 +400,7 @@ func (rt *Router) applyBulkOne(ctx context.Context, r *http.Request, p bulkPrinc
 
 func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAppsRequest, svc store.DesiredService) (status, message string) {
 	fail := func(what string, err error) (string, string) {
-		if msg, ok := signatureRefusal(err); ok {
+		if msg, ok := deployRefusal(err); ok {
 			return bulkStatusError, what + " refused: " + msg
 		}
 		rt.logger.Error("api: bulk apps: "+what+" failed", slog.String("error", err.Error()), slog.String("name", svc.Name), slog.String("action", req.Action))
@@ -386,7 +408,11 @@ func (rt *Router) runBulkAction(ctx context.Context, r *http.Request, req bulkAp
 	}
 	switch req.Action {
 	case bulkActionRedeploy:
-		if env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID); err == nil && env.Protected {
+		if env, held, err := rt.protectedEnvironmentOf(ctx, svc.Name); err != nil {
+			return fail("approval check", err)
+		} else if held && !env.Protected {
+			return bulkStatusSkipped, "needs deploy approval: redeploy it individually to go through approval"
+		} else if held {
 			return bulkStatusSkipped, "protected environment: redeploy it individually to go through approval"
 		}
 		refusal, contractDone := rt.envContractDeployRefusal(ctx, &svc, rt.eventActor(r))
@@ -480,7 +506,7 @@ func (rt *Router) bulkSetEnvironment(ctx context.Context, value string, svc stor
 			rt.logger.Error("api: bulk apps: check protected environment failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
 			return bulkStatusError, "protected environment check failed"
 		}
-		if srcProtected || target.Protected {
+		if srcProtected || rt.deployNeedsApproval(ctx, target) {
 			return bulkStatusSkipped, "protected environment: move it individually to go through approval"
 		}
 	}

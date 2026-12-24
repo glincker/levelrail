@@ -19,7 +19,9 @@ import {
   type ExternalApp,
 } from '../../queries/externalApps'
 import { CreateProjectSelect } from '../projects/CreateProjectSelect'
+import { ExternalAppBackups } from './ExternalAppBackups'
 import { ExternalAppControls, ExternalStatus } from './ExternalAppControls'
+import { ExternalAppDomains } from './ExternalAppDomains'
 
 function Containers({ app }: Readonly<{ app: ExternalApp }>) {
   const { t } = useTranslation('externalApps')
@@ -192,6 +194,8 @@ export function ExternalAppPage({ name }: Readonly<{ name: string }>) {
             }}
           />
           <Containers app={app} />
+          <ExternalAppDomains app={app} />
+          <ExternalAppBackups name={name} />
           <Logs app={app} />
         </div>
       ) : null}

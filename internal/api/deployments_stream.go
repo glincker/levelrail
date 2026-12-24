@@ -111,6 +111,10 @@ func (rt *Router) handleDeploymentsStream(w http.ResponseWriter, r *http.Request
 			}
 			out := deploymentEvent{Type: deploymentEventType(ev.Kind), Deployment: rt.toDeploymentResource(d)}
 			applyDeploymentWait(&out.Deployment, rt.deploymentWaits(r.Context(), []store.Deployment{d})[d.Attempt.ID])
+			// Every event replaces the row, so each one carries the link.
+			linked := []deploymentResource{out.Deployment}
+			rt.attachCommitURLs(r.Context(), linked)
+			out.Deployment = linked[0]
 			if ev.Kind != deploylog.StateStep {
 				one := []deploymentResource{out.Deployment}
 				rt.attachPreviewURLs(r.Context(), one)

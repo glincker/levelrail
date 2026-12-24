@@ -3,13 +3,8 @@ import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CodeGlassIcon, UploadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { IacIssuesError, usePlanIac } from '../queries/iac'
@@ -58,17 +53,19 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
           {t('iacImport.button')}
         </Button>
       )}
-      <Dialog
+      <ModalShell
         open={control?.open ?? ownOpen}
         onOpenChange={control?.onOpenChange ?? setOwnOpen}
+        size="md"
+        focusBody
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('iacImport.dialogTitle', { name })}</DialogTitle>
             <DialogDescription>
               {t('iacImport.dialogDescription')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           <div className="space-y-2">
             <Label htmlFor="iac-import-yaml">{t('iacImport.textLabel')}</Label>
             <Textarea
@@ -144,8 +141,8 @@ export function IacImportPreview({ name, control }: IacImportPreviewProps) {
               {activeClient()} apply -f {fileName}
             </code>
           </p>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </>
   )
 }

@@ -11,11 +11,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -85,6 +87,9 @@ type vmEnv struct {
 	limaShort    bool
 	hostLabel    string           // model family of this Mac, empty when unknown
 	now          func() time.Time // nil means time.Now
+	resolve      vmruntime.Resolver
+	ownAddrs     func() ([]netip.Addr, error)           // addresses the VM must never be given
+	secretInput  func(stdout io.Writer) (string, error) // reads a proxy URL without echo
 }
 
 func (e *vmEnv) adminPath() string { return filepath.Join(e.dataDir, vmAdminFile) }
@@ -108,9 +113,17 @@ const vmUsage = `Usage:
   %[1]s vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
   (check and change ports with a restart and automatic restore: %[1]s ports, %[1]s ports set --runtime vm)
   %[1]s vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
+  %[1]s vm set private-hosts-max <N>
+  %[1]s vm set proxy <http://host:port|-|off>   (- reads the URL from standard input, needed when it has a password)
+  %[1]s vm set no-proxy <host,.domain,range|off>
+  %[1]s vm set ca-file <PEM file|off>   (company root certificates the VM should trust)
+  %[1]s vm egress add <host:port>   (let the VM reach one private host; everything else private stays blocked)
+  %[1]s vm egress rm <host:port>
+  %[1]s vm egress refresh   (look the names up again and take over changed addresses)
+  %[1]s vm egress list [--json]
   %[1]s vm docker-context [--apply]
   %[1]s vm recheck   (run the isolation check now; a failure stops the VM)
-  %[1]s vm watch     (recheck on the interval while host Docker access is on; vm start runs it)
+  %[1]s vm watch     (recheck on the interval while host Docker access is on or a private host is open; vm start runs it)
   %[1]s vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
   %[1]s vm share rm <host folder|guest path>
   %[1]s vm share list [--json]
@@ -137,6 +150,16 @@ APP_ADMIN_USERNAME, default admin) at vm init to create the admin without regist
 Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
 Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
+
+Work network: the VM reaches no private address until you name one with vm egress add. An entry is one
+exact host and TCP port. Names are looked up on this computer when added and pinned, so a later DNS
+change opens nothing until vm egress refresh. Loopback, link local, cloud metadata and this
+computer's own addresses are always refused. If an open address later becomes one of this computer's,
+the VM is cut off from it within isolation-recheck seconds. Egress changes apply at once; the proxy, no-proxy and
+CA apply on the next start, before the first download on a new VM. A proxy with a private address is
+opened by setting it, and apps can then reach whatever the proxy allows. HTTP_PROXY and similar
+variables on this computer are never copied into the VM. These settings live on this computer only:
+the dashboard and API inside the VM cannot change them.
 
 Host Docker access (docker-socket on) gives the docker command on this Mac the VM's engine through
 a private unix socket. Isolation is reduced while it is on: containers started that way skip
@@ -173,6 +196,8 @@ creation; it cannot change or delete an existing database. It lasts APP_VM_LOGIN
 one. The token is never printed, and is sent only while the VM forward holds the dashboard port.
 
 Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
+Seeds: APP_VM_PRIVATE_HOSTS (host:port, comma separated), APP_VM_PRIVATE_HOSTS_MAX (16, at most 64),
+APP_VM_PROXY, APP_VM_NO_PROXY, APP_VM_CA_FILE, read at the first vm init only.
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
 Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
 the watcher stops a VM with host Docker access on.
@@ -279,13 +304,16 @@ func parseVMFlags(prog, sub string, args []string, stderr io.Writer) (vmFlags, [
 func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	sub := args[0]
 	switch sub {
-	case "init", "start", "recreate", "stop", "status", "logs", "shell", "set", "share", "export", "upgrade", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch":
+	case "init", "start", "recreate", "stop", "status", "logs", "shell", "set", "share", "egress", "export", "upgrade", "reset", "uninstall", "destroy", "token", "login", "docker-context", "recheck", "watch":
 	default:
-		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, status, logs, shell, set, share, export, upgrade, reset, uninstall, destroy, token, login, docker-context, recheck, watch)\n", prog, sub)
+		_, _ = fmt.Fprintf(stderr, "%s vm: unknown command %q (init, start, recreate, stop, status, logs, shell, set, share, egress, export, upgrade, reset, uninstall, destroy, token, login, docker-context, recheck, watch)\n", prog, sub)
 		return exitUsage
 	}
 	if sub == "share" {
 		return env.share(ctx, prog, args[1:], stdout, stderr, lookupEnv)
+	}
+	if sub == "egress" {
+		return env.egress(ctx, prog, args[1:], stdout, stderr, lookupEnv)
 	}
 	f, rest, err := parseVMFlags(prog, sub, args[1:], stderr)
 	if err != nil {
@@ -347,7 +375,9 @@ func vmDispatch(ctx context.Context, env *vmEnv, prog string, args []string, std
 	case "docker-context":
 		err = env.dockerContext(ctx, f.apply, stdout)
 	case "recheck":
-		err = env.recheck(ctx, stdout, lookupEnv)
+		if err = env.guardOwn(ctx, stdout); err == nil {
+			err = env.recheck(ctx, stdout, lookupEnv)
+		}
 	case "watch":
 		err = env.watch(ctx, stdout, lookupEnv)
 	}
@@ -433,6 +463,10 @@ func (e *vmEnv) instance(ctx context.Context) (*vmInfo, error) {
 
 // sidecar describes the control plane unit; the binary is copied after first boot.
 func vmSidecar(s vmruntime.Settings) guest.Sidecar {
+	buildCA := ""
+	if s.CompanyCA != nil {
+		buildCA = "Environment=APP_BUILD_CA_FILE=" + guest.SystemCABundle + "\n"
+	}
 	unit := fmt.Sprintf(`[Unit]
 Description=Levelrail control plane
 After=docker.service network-online.target
@@ -454,13 +488,15 @@ Environment=APP_INGRESS_HTTPS_ADDR=127.0.0.1:%[7]d
 Environment=APP_AGENT_ADDR=127.0.0.1:%[8]d
 Environment=APP_NETWORK_POOL=%[10]s
 EnvironmentFile=-%[9]s
-Environment=APP_INGRESS_HTTP_REDIRECT=false
+EnvironmentFile=-%[11]s
+Environment=APP_BUILD_PROXY_FILE=%[11]s
+%[12]sEnvironment=APP_INGRESS_HTTP_REDIRECT=false
 Environment=APP_PUBLIC_HOST=localhost
 Environment=APP_CONTAINER_RUNTIME_SOCKET=unix:///var/run/docker.sock
 
 [Install]
 WantedBy=multi-user.target
-`, vmGuestBin, vmGuestData, lima.DefaultDashboardGuest, lima.DefaultIngressGuest, s.DashboardPort, s.IngressPort, vmGuestHTTPS, vmGuestAgent, vmGuestEnvFile, s.ToLima().Guest.AppNetworkPool)
+`, vmGuestBin, vmGuestData, lima.DefaultDashboardGuest, lima.DefaultIngressGuest, s.DashboardPort, s.IngressPort, vmGuestHTTPS, vmGuestAgent, vmGuestEnvFile, s.ToLima().Guest.AppNetworkPool, guest.ProxyEnvPath, buildCA)
 	return guest.Sidecar{BinaryPath: vmGuestBin, UnitName: vmGuestUnit, UnitContent: unit}
 }
 
@@ -474,6 +510,9 @@ func (e *vmEnv) render(s vmruntime.Settings, l lima.Limits) ([]byte, error) {
 	ls.Guest.HostLabel = e.hostLabel
 	if s.DockerSocket {
 		ls.DockerSocketHostPath = e.dockerSocketPath()
+	}
+	if err := s.LoadNetworkSecrets(e.dataDir, &ls.Guest.Network); err != nil {
+		return nil, err
 	}
 	return lima.Render(ls, l, lima.RenderOptions{Arch: e.arch, ImageSHA256Override: lima.ImageOverrideFromEnv()})
 }
@@ -592,6 +631,9 @@ func (e *vmEnv) init(ctx context.Context, f vmFlags, stdout io.Writer, lookupEnv
 	s, err := vmruntime.Load(e.settingsPath)
 	if errors.Is(err, vmruntime.ErrNotFound) {
 		if s, err = vmruntime.SeedFromEnv(lookupEnv); err != nil {
+			return err
+		}
+		if err := e.seedNetwork(ctx, &s, lookupEnv); err != nil {
 			return err
 		}
 	} else if err != nil {
@@ -782,8 +824,19 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		defer e.clearStarting()
 		// A longer window moves the recheck pause with it, so a killed start still ends it.
 		clock.extended = func(until time.Time) { _ = e.markStarting(until) }
-		// Before the boot, so a start that is killed cannot leave the socket open and unwatched.
-		if s.DockerSocket {
+		// The record of an earlier boot would hide what this one opens if it is cut off half way.
+		if len(s.AllowedPairs()) > 0 {
+			if err := e.updateSettings(func(cur *vmruntime.Settings) {
+				if cur.Applied != nil {
+					cur.Applied.Network = s.AppliedNow()
+					cur.Applied.Network.Unconfirmed = true
+				}
+			}); err != nil {
+				return err
+			}
+		}
+		// Before the boot, so a start that is killed cannot leave the socket or a private host unwatched.
+		if s.DockerSocket || len(s.AllowedPairs()) > 0 {
 			if err := e.ensureWatch(); err != nil {
 				return fmt.Errorf("could not start the isolation watcher, VM not started: %w", err)
 			}
@@ -816,6 +869,15 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		}
 		_, _ = fmt.Fprintf(stdout, "Warning: %s.\n", dockerReducedNote)
 	}
+	if !booting && len(openPairs(s)) > 0 {
+		own, err := e.ownAddrs()
+		if err := errors.Join(err, e.ensureWatch()); err != nil {
+			return fmt.Errorf("the private hosts of the running VM cannot be guarded: %w", err)
+		}
+		if err := e.closeOwn(ctx, own, stdout); err != nil {
+			return err
+		}
+	}
 	if err := e.waitCheck(ctx, clock); err != nil {
 		return fail(err, fmt.Errorf("%w; the VM was stopped (limit %s)", err, clock.limit()))
 	}
@@ -833,7 +895,7 @@ func (e *vmEnv) start(ctx context.Context, bin string, showLink bool, stdout io.
 		}
 	}
 	// Recorded once the guest is up, so mounted shares are known even if a later step fails.
-	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares, DockerSocket: s.DockerSocket}
+	s.Applied = &vmruntime.Applied{MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB, DashboardPort: s.DashboardPort, IngressPort: s.IngressPort, Shares: s.Shares, DockerSocket: s.DockerSocket, Network: s.AppliedNow()}
 	if s.DockerSocket {
 		s.Applied.RecheckSec = s.RecheckInterval()
 	}
@@ -918,6 +980,9 @@ func (e *vmEnv) adoptShares(s *vmruntime.Settings, l lima.Limits) error {
 // prepareStart re-renders the instance config so stored settings take effect.
 func (e *vmEnv) prepareStart(ctx context.Context, s *vmruntime.Settings, l lima.Limits, stdout io.Writer, lookupEnv vmruntime.Lookup) error {
 	if err := e.restartPorts(ctx, s, stdout, lookupEnv); err != nil {
+		return err
+	}
+	if err := e.checkPrivateHosts(ctx, *s, stdout); err != nil {
 		return err
 	}
 	yaml, err := e.render(*s, l)
@@ -1104,6 +1169,7 @@ type vmStatusReport struct {
 	Pending        []string                 `json:"pending_restart"`
 	EnvDiffers     []string                 `json:"env_differs,omitempty"`
 	DockerSocket   vmDockerStatus           `json:"docker_socket"`
+	Network        vmNetworkStatus          `json:"network"`
 	Isolation      string                   `json:"isolation"`
 	IsolationInfo  []guest.Check            `json:"isolation_checks,omitempty"`
 	DiskUsage      string                   `json:"disk_usage,omitempty"`
@@ -1127,9 +1193,16 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		}
 		return err
 	}
-	inst, err := e.instance(ctx)
-	if err != nil && !busy {
-		return err
+	var guardErr error
+	if !busy && !starting(s) {
+		guardErr = e.guardOwn(ctx, io.Discard)
+		if s, err = e.load(); err != nil {
+			return err
+		}
+	}
+	inst, lookupErr := e.instance(ctx)
+	if lookupErr != nil && !busy {
+		return lookupErr
 	}
 	r := vmStatusReport{
 		State: "not created", MemoryMiB: s.MemoryMiB, CPUs: s.CPUs, DiskGiB: s.DiskGiB,
@@ -1138,6 +1211,7 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 		Shares:   shareLines(s, inst != nil && inst.Status == "Running"), Pending: s.Pending(), Isolation: "unknown (VM not running)",
 		ImageOverride: lima.ImageOverrideFromEnv() != "", Notes: vmNotes,
 		LimaHomeShort: e.limaShort, UpgradeBackup: s.UpgradeBackup,
+		Network: networkStatus(s, inst != nil && inst.Status == "Running", lookupErr),
 	}
 	if r.Pending == nil {
 		r.Pending = []string{}
@@ -1184,10 +1258,18 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 			r.DiskUsage = strings.Join(strings.Fields(strings.ReplaceAll(string(out), "\n", " ")), " ")
 		}
 	}
+	if r.State == "running" && len(openPairs(s)) > 0 {
+		guardErr = errors.Join(guardErr, e.ensureWatch())
+	}
+	if guardErr != nil {
+		r.Notes = append(slices.Clone(r.Notes), "the private hosts could not be checked: "+guardErr.Error())
+	}
 	if err := e.dockerStatus(ctx, &r, s, inst != nil && inst.Status == "Running"); err != nil {
 		return err
 	}
 	if busy || starting(s) {
+		// A missing record is expected until this start has finished; a failed change or lookup is not.
+		r.Network.Unknown = r.Network.Unknown && (lookupErr != nil || s.Applied != nil)
 		r.holdFor(op, s)
 	} else {
 		e.guardStatus(ctx, &r, s, r.State == "running")
@@ -1215,6 +1297,9 @@ func (e *vmEnv) status(ctx context.Context, jsonOut bool, stdout io.Writer, look
 	}
 	for _, sh := range r.Shares {
 		_, _ = fmt.Fprintf(stdout, "Share:      %s\n", sh)
+	}
+	for _, line := range r.Network.lines() {
+		_, _ = fmt.Fprintln(stdout, line)
 	}
 	if r.DiskUsage != "" {
 		_, _ = fmt.Fprintf(stdout, "Disk use:   %s\n", r.DiskUsage)
@@ -1247,6 +1332,9 @@ func (e *vmEnv) set(ctx context.Context, key, value string, stdout io.Writer, lo
 	}
 	if key == "docker-socket" {
 		return e.setDockerSocket(ctx, value, stdout, lookupEnv)
+	}
+	if slices.Contains(networkKeys, key) {
+		return e.exclusive("set "+key, func() error { return e.setNetwork(ctx, key, value, stdout, lookupEnv) })
 	}
 	n, err := strconv.Atoi(strings.TrimSpace(value))
 	if err != nil {
@@ -1303,13 +1391,18 @@ func applySetting(s *vmruntime.Settings, key string, n int) error {
 			return fmt.Errorf("shares-max must be 1 to %d", lima.SharesCeiling)
 		}
 		s.SharesMax = n
+	case "private-hosts-max":
+		if n < 1 || n > vmruntime.PrivateHostsCeiling {
+			return fmt.Errorf("private-hosts-max must be 1 to %d", vmruntime.PrivateHostsCeiling)
+		}
+		s.PrivateHostsMax = n
 	case "isolation-recheck":
 		if n < guest.MinRecheckSec || n > guest.MaxRecheckSec {
 			return fmt.Errorf("isolation-recheck must be %d to %d seconds", guest.MinRecheckSec, guest.MaxRecheckSec)
 		}
 		s.RecheckSec = n
 	default:
-		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, docker-socket, isolation-recheck)", key)
+		return fmt.Errorf("unknown key %q (memory, cpus, disk, dashboard-port, ingress-port, shares-max, private-hosts-max, docker-socket, isolation-recheck, proxy, no-proxy, ca-file)", key)
 	}
 	return nil
 }

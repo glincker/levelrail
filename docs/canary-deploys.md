@@ -62,7 +62,7 @@ levelrail-cli apps canary start web --image myorg/web:next --stages 10,25,50,100
 ### Defaults and per-app policy
 
 Defaults are runtime settings, changed live in Settings (Deploys) or with
-`levelrail-cli settings set`. An `APP_CANARY_*` env variable only seeds a
+`levelrail-cli settings runtime set`. An `APP_CANARY_*` env variable only seeds a
 setting that was never saved.
 
 | Setting | Default | Meaning |

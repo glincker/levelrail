@@ -154,7 +154,7 @@ These rules apply to every source alike: screenshots, site images and cards.
 
 ## Settings
 
-The render settings are runtime settings: change them in **Settings**, with `levelrail-cli settings set <key> <value>` or through the API, and they apply to the next render without a restart. The environment variable only seeds the default. See the [runtime settings reference](/runtime-settings).
+The render settings are runtime settings: change them in **Settings**, with `levelrail-cli settings runtime set <key> <value>` or through the API, and they apply to the next render without a restart. The environment variable only seeds the default. See the [runtime settings reference](/runtime-settings).
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

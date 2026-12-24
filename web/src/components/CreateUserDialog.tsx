@@ -1,17 +1,9 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { TriangleAlertGlassIcon, UserPlusGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,6 +42,7 @@ const createUserSchema = z.object({
 type CreateUserFormValues = z.infer<typeof createUserSchema>
 
 export function CreateUserDialog() {
+  const formId = useId()
   const [open, setOpen] = useState(false)
   const createUser = useCreateUser()
   const { data: roles } = useRoles()
@@ -98,96 +91,110 @@ export function CreateUserDialog() {
   })
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>
+    <>
+      <Button
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <UserPlusGlassIcon size="1.4em" />
         Create user
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-2">
             <UserPlusGlassIcon className="size-5 text-muted-foreground" />
             Create user
-          </DialogTitle>
-          <DialogDescription>
-            A local-password account with the abilities you choose below.
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={(e) => {
-            void onSubmit(e)
-          }}
-          className="space-y-4"
-        >
-          <Field>
-            <FieldLabel htmlFor="new-user-email">Email</FieldLabel>
-            <Input
-              id="new-user-email"
-              type="email"
-              placeholder="e.g. teammate@example.com"
-              {...register('email')}
-            />
-            <FieldError errors={[formState.errors.email]} />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="new-user-display-name">
-              Display name
-            </FieldLabel>
-            <Input
-              id="new-user-display-name"
-              placeholder="Defaults to the email"
-              {...register('displayName')}
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="new-user-password">Password</FieldLabel>
-            <Input
-              id="new-user-password"
-              type="password"
-              autoComplete="new-password"
-              {...register('password')}
-            />
-            <FieldError errors={[formState.errors.password]} />
-          </Field>
-
-          <Controller
-            control={control}
-            name="abilities"
-            render={({ field }) => (
-              <div className="space-y-4">
-                <RoleSelect
-                  roles={roles}
-                  abilities={field.value}
-                  onChange={field.onChange}
-                />
-                <AbilitiesField
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={formState.errors.abilities}
-                />
-              </div>
-            )}
-          />
-
-          {createUser.isError ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
+          </span>
+        }
+        subtitle="A local-password account with the abilities you choose below."
+        focusBody
+      >
+        <div className="grid gap-4">
+          <form
+            id={formId}
+            onSubmit={(e) => {
+              void onSubmit(e)
+            }}
+            className="space-y-4"
+          >
+            <Field>
+              <FieldLabel htmlFor="new-user-email">Email</FieldLabel>
+              <Input
+                id="new-user-email"
+                type="email"
+                placeholder="e.g. teammate@example.com"
+                {...register('email')}
               />
-              <AlertDescription>{createUser.error.message}</AlertDescription>
-            </Alert>
-          ) : null}
+              <FieldError errors={[formState.errors.email]} />
+            </Field>
 
-          <DialogFooter>
-            <Button type="submit" disabled={createUser.isPending}>
-              {createUser.isPending ? 'Creating...' : 'Create user'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            <Field>
+              <FieldLabel htmlFor="new-user-display-name">
+                Display name
+              </FieldLabel>
+              <Input
+                id="new-user-display-name"
+                placeholder="Defaults to the email"
+                {...register('displayName')}
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="new-user-password">Password</FieldLabel>
+              <Input
+                id="new-user-password"
+                type="password"
+                autoComplete="new-password"
+                {...register('password')}
+              />
+              <FieldError errors={[formState.errors.password]} />
+            </Field>
+
+            <Controller
+              control={control}
+              name="abilities"
+              render={({ field }) => (
+                <div className="space-y-4">
+                  <RoleSelect
+                    roles={roles}
+                    abilities={field.value}
+                    onChange={field.onChange}
+                  />
+                  <AbilitiesField
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={formState.errors.abilities}
+                  />
+                </div>
+              )}
+            />
+
+            {createUser.isError ? (
+              <Alert variant="destructive">
+                <TriangleAlertGlassIcon
+                  className="text-tone-warning"
+                  size="1.7em"
+                />
+                <AlertDescription>{createUser.error.message}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            <ModalFooter>
+              <Button
+                type="submit"
+                form={formId}
+                disabled={createUser.isPending}
+              >
+                {createUser.isPending ? 'Creating...' : 'Create user'}
+              </Button>
+            </ModalFooter>
+          </form>
+        </div>
+      </ModalShell>
+    </>
   )
 }

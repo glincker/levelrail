@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
@@ -11,6 +12,8 @@ import {
   useRuntimeOnboarding,
 } from '../../queries/runtimeSettings'
 
+const ANCHOR = 'runtime-settings-review'
+
 /** Renders nothing until the review has items and is still unacknowledged. */
 export function RuntimeSettingsReview() {
   const { t } = useTranslation('runtimeSettings')
@@ -18,11 +21,20 @@ export function RuntimeSettingsReview() {
   const { data } = useRuntimeOnboarding()
   const ack = useAckRuntimeOnboarding()
 
-  if (!data || data.reviewed || !data.items?.length) return null
+  const shown = Boolean(data && !data.reviewed && data.items?.length)
+
+  // The section loads after the router's own hash scroll, so scroll again.
+  useEffect(() => {
+    if (shown && window.location.hash === `#${ANCHOR}`) {
+      document.getElementById(ANCHOR)?.scrollIntoView({ block: 'center' })
+    }
+  }, [shown])
+
+  if (!data || !shown) return null
 
   return (
     <section
-      aria-labelledby="runtime-settings-review"
+      aria-labelledby={ANCHOR}
       className="space-y-3 rounded-lg border border-border bg-card p-4"
     >
       <div className="flex items-start gap-3">
@@ -32,7 +44,7 @@ export function RuntimeSettingsReview() {
         />
         <div className="min-w-0 space-y-1">
           <h2
-            id="runtime-settings-review"
+            id={ANCHOR}
             className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground"
           >
             {t('onboarding.title')}
@@ -43,7 +55,7 @@ export function RuntimeSettingsReview() {
         </div>
       </div>
       <SettingRows>
-        {data.items.map((s) => (
+        {data.items?.map((s) => (
           <RuntimeSettingRow
             key={s.key}
             setting={s}

@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
-import type { CoverageRow } from '../../types/backupCoverage'
+import type { CoverageRow, CoverageSummary } from '../../types/backupCoverage'
 import { RestoreProofStrip } from './RestoreProofStrip'
 
 const abilities = vi.hoisted(() => ({ write: true }))
@@ -32,20 +33,48 @@ function renderStrip(
   rows: CoverageRow[],
   drills: unknown[] = [],
   targets: unknown[] = [],
+  summary: Partial<CoverageSummary> = {},
+  posture: Record<string, unknown> = {},
 ) {
+  const onProtect = vi.fn()
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL) => {
       const url = input instanceof Request ? input.url : String(input)
-      const body = url.includes('backup-targets') ? targets : drills
+      const body = url.includes('backup-targets')
+        ? targets
+        : url.includes('posture')
+          ? {
+              summary: { over_target: 0, ...posture },
+              target_rpo_hours: 24,
+              target_rto_minutes: 60,
+            }
+          : drills
       return Promise.resolve(new Response(JSON.stringify(body)))
     }),
   )
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RestoreProofStrip rows={rows} now={now} />
+      <RestoreProofStrip
+        rows={rows}
+        now={now}
+        onProtect={onProtect}
+        summary={{
+          total: 2,
+          protected: 2,
+          verified: 1,
+          unverified: 1,
+          never_ran: 0,
+          failing: 0,
+          unprotected: 0,
+          scratch: 0,
+          storage_bytes: 0,
+          ...summary,
+        }}
+      />
     </QueryClientProvider>,
   )
+  return onProtect
 }
 
 describe('RestoreProofStrip', () => {
@@ -117,8 +146,30 @@ describe('RestoreProofStrip', () => {
     ).toBeNull()
   })
 
-  it('renders nothing when no app has backups', () => {
-    renderStrip([row('x', { backup_count: 0 })])
-    expect(screen.queryByText('Last restore proof')).toBeNull()
+  it('offers Protect everything when nothing can be tested', async () => {
+    const onProtect = renderStrip([row('x', { backup_count: 0 })], [], [], {
+      protected: 1,
+      unprotected: 1,
+    })
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Protect everything' }),
+    )
+    expect(onProtect).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('1 of 2 resources protected')).toBeTruthy()
+  })
+
+  it('shows measured figures and the resources over target', async () => {
+    renderStrip(
+      [row('bad')],
+      [],
+      [],
+      {},
+      { over_target: 2, worst_rpo_seconds: 7200, worst_rto_seconds: 120 },
+    )
+    expect(
+      await screen.findByText('2 resources are over their target'),
+    ).toBeTruthy()
+    expect(screen.getByText('2h')).toBeTruthy()
+    expect(screen.getByText('2m')).toBeTruthy()
   })
 })

@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MoonGlassIcon, SunGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { appKeys } from '../../queries/apps'
 import { databaseKeys } from '../../queries/databases'
 import { sleepFleetKey } from '../../queries/sleepFleet'
@@ -120,14 +118,16 @@ function SleepBulkDialog({
   const error = apply.error ?? plan.error
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (!open && !apply.isPending) onClose(result !== undefined)
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(result ? `${action}.resultsTitle` : `${action}.title`)}
           </DialogTitle>
@@ -139,7 +139,7 @@ function SleepBulkDialog({
                 })
               : t(`${action}.description`)}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {items ? (
           <PlanList items={items} />
         ) : error ? null : (
@@ -152,7 +152,7 @@ function SleepBulkDialog({
             {error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -176,9 +176,9 @@ function SleepBulkDialog({
                 : t(`${action}.confirm`, { count: ready })}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

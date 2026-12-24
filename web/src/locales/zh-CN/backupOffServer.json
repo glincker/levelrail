@@ -1,6 +1,5 @@
 {
   "restoreProof": {
-    "title": "最近一次恢复验证",
     "headline": "{{total}} 项中有 {{count}} 项缺少最新的恢复验证",
     "never": "从未测试",
     "failed": "失败 {{when}}",
@@ -8,7 +7,8 @@
     "run": "运行恢复测试",
     "running": "恢复测试正在运行",
     "seeAll": "查看全部",
-    "allFresh": "所有恢复测试都是最新的"
+    "allFresh": "所有恢复测试都是最新的",
+    "more": "更多数据"
   },
   "offServer": {
     "title": "恢复测试需要异地副本",

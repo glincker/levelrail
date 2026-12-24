@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { KeyGlassIcon } from '@thesvg/ui-react'
+import { tokenListQueryOptions } from '../../queries/tokens'
+import { RevokedTokensCard } from '../../components/RevokedTokensCard'
 import {
   rootTokensQueryOptions,
   tokenCountsQueryOptions,
@@ -42,6 +44,7 @@ function TokensPage() {
   const counts = useQuery(tokenCountsQueryOptions({})).data?.counts
   const longLivedRoot = useQuery(rootTokensQueryOptions()).data ?? 0
   const active = counts?.active ?? 0
+  const tokens = useQuery(tokenListQueryOptions()).data
   // The empty state carries the create action when no token exists at all.
   const noTokens = useQuery(tokenCountsQueryOptions({})).data?.total === 0
 
@@ -91,6 +94,7 @@ function TokensPage() {
       <Suspense fallback={<TableSkeleton columnCount={6} />}>
         <TokensExplorer status={status} onStatus={setStatus} />
       </Suspense>
+      {tokens ? <RevokedTokensCard tokens={tokens} /> : null}
     </PageTemplate>
   )
 }

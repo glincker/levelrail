@@ -952,7 +952,14 @@
     "delete": "Eliminar...",
     "stopToast": "Deteniendo \"{{name}}\".",
     "startToast": "Iniciando \"{{name}}\".",
-    "branch": "Rama"
+    "branch": "Rama",
+    "stopTitle": "¿Detener {{name}}?",
+    "stopDescription": "El contenedor se elimina hasta que vuelvas a iniciar la base de datos. Los datos se conservan.",
+    "stopLinkedApps": "Estas apps vinculadas se quedan sin base de datos: {{apps}}.",
+    "stopNoApps": "Ninguna app está vinculada a esta base de datos.",
+    "stopChecking": "Comprobando apps vinculadas...",
+    "stopUnknownApps": "No se pudieron comprobar las apps vinculadas. Cualquier app que use esta base de datos la perderá.",
+    "stopConfirm": "Detener base de datos"
   },
   "connection": {
     "forApps": "Para aplicaciones (por la malla)",

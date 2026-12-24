@@ -17,6 +17,8 @@ import type { NodeResource } from '../../types/nodeDetail'
 import { CordonNodeDialog } from '../CordonNodeDialog'
 import { DeleteNodeDialog } from '../DeleteNodeDialog'
 import { DrainNodeDialog } from '../DrainNodeDialog'
+import { NodeHandoffDialog } from '../cloudAccounts/NodeHandoffDialog'
+import { useIsRoot } from '../../hooks/useIsRoot'
 import { DestroyServerAction } from './DestroyServerAction'
 import { WakeButton } from './WakeButton'
 
@@ -32,6 +34,9 @@ export function NodeDetailHeader({
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [releaseOpen, setReleaseOpen] = useState(false)
+  const { t: tc } = useTranslation('cloudAccounts', { useSuspense: false })
+  const isRoot = useIsRoot()
 
   const size = node.status === 'pending' ? 'hero' : 'compact'
   const state = node.schedulable ? node.status : 'cordoned'
@@ -77,6 +82,17 @@ export function NodeDetailHeader({
                     </Button>
                   }
                   items={[
+                    ...(isRoot
+                      ? [
+                          {
+                            id: 'release',
+                            label: tc('handoff.releaseTitle'),
+                            onSelect: () => {
+                              setReleaseOpen(true)
+                            },
+                          },
+                        ]
+                      : []),
                     {
                       id: 'delete',
                       label: t('delete.trigger'),
@@ -88,6 +104,18 @@ export function NodeDetailHeader({
                     },
                   ]}
                 />
+                {releaseOpen ? (
+                  <NodeHandoffDialog
+                    target={{
+                      mode: 'release',
+                      nodeId: node.id,
+                      nodeName: node.name,
+                    }}
+                    onClose={() => {
+                      setReleaseOpen(false)
+                    }}
+                  />
+                ) : null}
                 <DeleteNodeDialog
                   id={node.id}
                   name={node.name}

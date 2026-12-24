@@ -247,7 +247,6 @@
       "title": "Prueba el modo Canvas",
       "body": "Un muro de proyectos y un mapa en vivo en lugar de la barra lateral. Vuelve cuando quieras desde el dock.",
       "try": "Probar Canvas",
-      "later": "Ahora no",
       "dismiss": "Descartar"
     },
     "panel": {

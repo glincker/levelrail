@@ -13,6 +13,21 @@ Before you start: a server with Levelrail installed ([Getting started](/getting-
 
 This page is the short path from a fresh Linux server to a working HTTPS address. Do the steps in order. Each one links to the full page for the details.
 
+## Pick how visitors reach the server
+
+| Your situation | Use | You need |
+| --- | --- | --- |
+| Ports 80 and 443 are reachable from the internet | Direct, the steps below | An `A` record for your own domain |
+| Home network, carrier-grade NAT or no open ports | [Cloudflare Tunnel](/cloudflare-tunnel) | A domain on Cloudflare and a tunnel token |
+| Wildcard domain such as `*.example.com` | [DNS-01 certificate](/domain-certificates#wildcard-domains-dns-01-providers) | An API token for your DNS provider |
+
+The two commands that start the other paths (on Cloudflare for both):
+
+```bash
+levelrail-cli cloudflare-tunnel set --token-stdin < tunnel-token.txt   # tunnel
+levelrail-cli domains cloudflare-dns set --cf-api-token <token>        # DNS-01 for wildcards
+```
+
 ## 1. Install
 
 On a fresh server, as a user that can use `sudo`:

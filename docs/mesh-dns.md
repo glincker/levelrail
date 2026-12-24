@@ -10,7 +10,7 @@ Docker only forwards a container's lookups to port 53 of the DNS server address 
 
 ## Turn it on
 
-Set `dns.mesh_resolver_enabled` to true (Settings, `levelrail-cli settings set`, or the API). It applies live. The environment variable `LEVELRAIL_DNS_MESH_RESOLVER_ENABLED` only seeds the default.
+Set `dns.mesh_resolver_enabled` to true (Settings, `levelrail-cli settings runtime set`, or the API). It applies live. The environment variable `LEVELRAIL_DNS_MESH_RESOLVER_ENABLED` only seeds the default.
 
 When it is on, the node:
 

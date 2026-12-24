@@ -44,8 +44,10 @@ const VIEW_KEY = 'apps.viewMode.v1'
 
 export function loadViewMode(): ViewMode {
   try {
-    // Cards are the default; only an explicit table choice is remembered as table.
-    return window.localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'grid'
+    const stored = window.localStorage.getItem(VIEW_KEY)
+    if (stored === 'table' || stored === 'grid') return stored
+    // Phones start with rows: cards make a long list many screens tall.
+    return window.matchMedia?.('(max-width: 639px)').matches ? 'table' : 'grid'
   } catch {
     return 'grid'
   }

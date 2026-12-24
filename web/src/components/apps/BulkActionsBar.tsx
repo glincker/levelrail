@@ -11,14 +11,12 @@ import {
   TriangleAlertGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -58,6 +56,7 @@ const MORE: { value: BulkAction; needsValue: boolean }[] = [
   { value: 'set-cpu', needsValue: true },
   { value: 'set-env', needsValue: true },
   { value: 'rollback', needsValue: false },
+  { value: 'rebuild-base-image', needsValue: false },
   { value: 'delete', needsValue: false },
 ]
 
@@ -135,7 +134,7 @@ function ResultList({ results }: { results: BulkAppResult[] }) {
   )
 }
 
-function BulkDialog({
+export function BulkDialog({
   action,
   value,
   names,
@@ -214,14 +213,16 @@ function BulkDialog({
     : 0
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (!open && !running) onClose(applied !== null)
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {applied
               ? t('bulkBar.resultsTitle', { action: label })
@@ -238,7 +239,7 @@ function BulkDialog({
                 })
               : t('bulkBar.reviewDescription')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {applied ? (
           <ResultList results={applied.results} />
         ) : plan ? (
@@ -304,7 +305,7 @@ function BulkDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -332,9 +333,9 @@ function BulkDialog({
                   })}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

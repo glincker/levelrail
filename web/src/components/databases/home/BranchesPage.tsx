@@ -5,14 +5,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -86,119 +84,113 @@ export function CreateBranchDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={submit} className="space-y-3">
-          <DialogHeader>
-            <DialogTitle>{t('create.title')}</DialogTitle>
-            <DialogDescription>{t('create.description')}</DialogDescription>
-          </DialogHeader>
-          <div className="grid items-center gap-2 sm:grid-cols-[7rem_1fr]">
-            <label htmlFor="branch-name" className="text-sm">
-              {t('create.name')}
-            </label>
-            <Input
-              id="branch-name"
-              value={name}
-              required
-              autoComplete="off"
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-            />
-            <label htmlFor="branch-mode" className="text-sm">
-              {t('create.mode')}
-            </label>
-            <NativeSelect
-              id="branch-mode"
-              value={mode}
-              onChange={(e) => {
-                setMode(e.target.value)
-              }}
-            >
-              {MODES.map((m) => {
-                const cap = caps?.modes[m]
-                return (
-                  <option key={m} value={m} disabled={cap?.available === false}>
-                    {t(`mode.${m}`)}
-                    {cap?.available === false && cap.reason
-                      ? ` (${cap.reason})`
-                      : ''}
-                  </option>
-                )
-              })}
-            </NativeSelect>
-            <label htmlFor="branch-parent" className="text-sm">
-              {t('create.parent')}
-            </label>
-            <NativeSelect
-              id="branch-parent"
-              value={parent}
-              onChange={(e) => {
-                setParent(e.target.value)
-              }}
-            >
-              <option value="">{t('create.parentRoot')}</option>
-              {branches
-                .filter((b) => READY_STATES.has(b.state))
-                .map((b) => (
-                  <option key={b.name} value={b.name}>
-                    {b.name}
-                  </option>
-                ))}
-            </NativeSelect>
-            <label htmlFor="branch-ttl" className="text-sm">
-              {t('create.expiry')}
-            </label>
-            <NativeSelect
-              id="branch-ttl"
-              value={ttl}
-              onChange={(e) => {
-                setTtl(e.target.value)
-              }}
-            >
-              {EXPIRIES.map((x) => (
-                <option
-                  key={x}
-                  value={x}
-                  disabled={!expiryAllowed(x, minTtlMs)}
-                >
-                  {t(`expiry.${x}`)}
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <form onSubmit={submit} className="space-y-3">
+        <ModalHeader>
+          <DialogTitle>{t('create.title')}</DialogTitle>
+          <DialogDescription>{t('create.description')}</DialogDescription>
+        </ModalHeader>
+        <div className="grid items-center gap-2 sm:grid-cols-[7rem_1fr]">
+          <label htmlFor="branch-name" className="text-sm">
+            {t('create.name')}
+          </label>
+          <Input
+            id="branch-name"
+            value={name}
+            required
+            autoComplete="off"
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
+          />
+          <label htmlFor="branch-mode" className="text-sm">
+            {t('create.mode')}
+          </label>
+          <NativeSelect
+            id="branch-mode"
+            value={mode}
+            onChange={(e) => {
+              setMode(e.target.value)
+            }}
+          >
+            {MODES.map((m) => {
+              const cap = caps?.modes[m]
+              return (
+                <option key={m} value={m} disabled={cap?.available === false}>
+                  {t(`mode.${m}`)}
+                  {cap?.available === false && cap.reason
+                    ? ` (${cap.reason})`
+                    : ''}
+                </option>
+              )
+            })}
+          </NativeSelect>
+          <label htmlFor="branch-parent" className="text-sm">
+            {t('create.parent')}
+          </label>
+          <NativeSelect
+            id="branch-parent"
+            value={parent}
+            onChange={(e) => {
+              setParent(e.target.value)
+            }}
+          >
+            <option value="">{t('create.parentRoot')}</option>
+            {branches
+              .filter((b) => READY_STATES.has(b.state))
+              .map((b) => (
+                <option key={b.name} value={b.name}>
+                  {b.name}
                 </option>
               ))}
-            </NativeSelect>
-            <span className="text-sm">{t('create.protect')}</span>
-            <Switch
-              checked={protect}
-              aria-label={t('create.protect')}
-              onCheckedChange={setProtect}
-            />
-          </div>
-          {create.error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{create.error.message}</AlertDescription>
-            </Alert>
-          ) : null}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false)
-              }}
-            >
-              {t('cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={name.trim() === '' || create.isPending}
-            >
-              {t('create.submit')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </NativeSelect>
+          <label htmlFor="branch-ttl" className="text-sm">
+            {t('create.expiry')}
+          </label>
+          <NativeSelect
+            id="branch-ttl"
+            value={ttl}
+            onChange={(e) => {
+              setTtl(e.target.value)
+            }}
+          >
+            {EXPIRIES.map((x) => (
+              <option key={x} value={x} disabled={!expiryAllowed(x, minTtlMs)}>
+                {t(`expiry.${x}`)}
+              </option>
+            ))}
+          </NativeSelect>
+          <span className="text-sm">{t('create.protect')}</span>
+          <Switch
+            checked={protect}
+            aria-label={t('create.protect')}
+            onCheckedChange={setProtect}
+          />
+        </div>
+        {create.error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{create.error.message}</AlertDescription>
+          </Alert>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+            }}
+          >
+            {t('cancel')}
+          </Button>
+          <Button
+            type="submit"
+            disabled={name.trim() === '' || create.isPending}
+          >
+            {t('create.submit')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 
@@ -216,7 +208,7 @@ function ConfirmDialog({
   const [typed, setTyped] = useState('')
   if (!target) return null
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(o) => {
         if (!o) {
@@ -224,14 +216,16 @@ function ConfirmDialog({
           onClose()
         }
       }}
+      size="sm"
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t(`confirm.${target.action}.title`)}</DialogTitle>
           <DialogDescription>
             {t(`confirm.${target.action}.body`, { name: target.branch })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <label className="space-y-1 text-sm">
           <span>{t('confirm.typeName', { name: target.branch })}</span>
           <Input
@@ -251,7 +245,7 @@ function ConfirmDialog({
             </AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('cancel')}
           </Button>
@@ -269,9 +263,9 @@ function ConfirmDialog({
           >
             {t(`actions.${target.action}`)}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -8,14 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useNodeCertDrill, type CertDrillStep } from '../../queries/nodeTrust'
 import type { NodeResource } from '../../types/nodeDetail'
 
@@ -67,22 +60,18 @@ export function CertDrillDialog({ node }: { node: NodeResource }) {
         />
         {t('trust.drill.button')}
       </Button>
-      <Dialog
+      <ModalShell
         open={open}
         onOpenChange={(next) => {
           setOpen(next)
           if (!next) drill.reset()
         }}
+        size="sm"
+        title={t('trust.drill.title', { name: node.name })}
+        subtitle={t('trust.drill.description')}
+        focusBody
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {t('trust.drill.title', { name: node.name })}
-            </DialogTitle>
-            <DialogDescription>
-              {t('trust.drill.description')}
-            </DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           {drill.isError ? (
             <Alert variant="destructive">
               <AlertDescription>{drill.error.message}</AlertDescription>
@@ -115,7 +104,7 @@ export function CertDrillDialog({ node }: { node: NodeResource }) {
               </p>
             </div>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -139,9 +128,9 @@ export function CertDrillDialog({ node }: { node: NodeResource }) {
                   ? t('trust.drill.again')
                   : t('trust.drill.run')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

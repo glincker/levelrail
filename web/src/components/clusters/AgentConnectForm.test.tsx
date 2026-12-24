@@ -155,7 +155,7 @@ describe('AgentConnectForm', () => {
       await screen.findByText(/No cluster agent image is configured/),
     ).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Open Security and runtime' }),
+      screen.getByRole('link', { name: 'Open Runtime settings' }),
     ).toHaveAttribute('href', '/settings/security-runtime')
   })
 

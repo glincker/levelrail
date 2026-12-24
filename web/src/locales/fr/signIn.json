@@ -353,7 +353,7 @@
     "tokenHint": "Affiché à la fin de l'installation. Pour le revoir, exécutez ceci sur le serveur et ouvrez le lien après « open: » :",
     "logHint": "Ouvrez le lien de configuration dans le journal du conteneur (Synology Container Manager : Conteneur, votre conteneur, Journal). Ou exécutez ceci :",
     "containerName": "Remplacez CONTAINER_NAME par le nom de votre conteneur. sudo docker ps l'affiche.",
-    "synology": "Sur Synology, exécutez-le en SSH (Panneau de configuration, Terminal et SNMP).",
+    "synology": "Sur Synology, exécutez-le en SSH (Panneau de configuration, Terminal et SNMP). Si le nom diffère, sudo docker ps l'affiche.",
     "presetAdmin": "Aucun terminal n'est nécessaire si APP_ADMIN_USERNAME et APP_ADMIN_PASSWORD sont définis dans le fichier compose avant la première connexion."
   },
   "register": {

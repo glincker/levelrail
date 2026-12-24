@@ -32,6 +32,7 @@ import {
   type BrandingTemplateId,
 } from './emailBrandingTemplates'
 import { publicDomainOf } from './useEmailSuggestions'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const PREVIEW_DELAY_MS = 400
 
@@ -67,9 +68,10 @@ export function EmailBrandingCard() {
   const maxLinks = saved?.max_footer_links ?? 5
   const brand = useContext(BrandContext)
   const https = useQuery(httpsStatusQueryOptions())
+  const toUrl = useDomainUrl()
   const domain = publicDomainOf(https.data?.public_host)
   const dashboardUrl =
-    domain && https.data?.state === 'issued' ? `https://${domain}` : undefined
+    domain && https.data?.state === 'issued' ? toUrl(domain) : undefined
   const isHttps = (v: string) => /^https:\/\/\S+$/i.test(v.trim())
   const logoInvalid = draft.logo_url.trim() !== '' && !isHttps(draft.logo_url)
   const colorInvalid =

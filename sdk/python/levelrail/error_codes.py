@@ -120,6 +120,7 @@ PLAN_TIMEOUT = "plan_timeout"
 PLATFORM_MISMATCH = "platform_mismatch"
 PORT_INVALID = "port_invalid"
 PORT_NOT_LISTENING = "port_not_listening"
+PREDEPLOY_SNAPSHOT_FAILED = "predeploy_snapshot_failed"
 PROTECTED_RESOURCE = "protected_resource"
 PRUNE_GUARD = "prune_guard"
 QUOTA_EXCEEDED = "quota_exceeded"
@@ -275,6 +276,7 @@ ALL_CODES: Tuple[str, ...] = (
     PLATFORM_MISMATCH,
     PORT_INVALID,
     PORT_NOT_LISTENING,
+    PREDEPLOY_SNAPSHOT_FAILED,
     PROTECTED_RESOURCE,
     PRUNE_GUARD,
     QUOTA_EXCEEDED,

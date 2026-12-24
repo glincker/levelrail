@@ -912,7 +912,7 @@ Runs report to GitHub as check runs, one for the run and one per job. When the G
 
 ## Estimated cost
 
-Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail-cli settings set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
+Set the runtime setting `pipelines.cost_per_compute_minute_micros` (Settings, or `levelrail-cli settings runtime set`) to the price of one compute minute in millionths of your currency, for example 2000 for 0.002. Each run then shows an estimate of its summed job time times that rate, and pipeline insights add the cost of the runs in the window. The default is 0, which hides the estimate. A change applies to the next view and prices past runs too, because the estimate is computed on read.
 
 ## Permissions
 

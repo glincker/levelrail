@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/modedetect"
+	"github.com/glincker/levelrail/internal/tailnet"
 )
 
 // Kind names the private network a link belongs to.
@@ -27,12 +28,7 @@ type Link struct {
 	Addresses []string `json:"addresses"`
 }
 
-var (
-	tailnetV4 = netip.MustParsePrefix("100.64.0.0/10")
-	tailnetV6 = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
-)
-
-func inTailnet(a netip.Addr) bool { return tailnetV4.Contains(a) || tailnetV6.Contains(a) }
+func inTailnet(a netip.Addr) bool { return tailnet.ContainsAddr(a) }
 
 // Detect picks the Tailscale and WireGuard links out of an interface table.
 // Link-local addresses never count, they cannot carry a published port.

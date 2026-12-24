@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -55,66 +47,73 @@ export function ApprovePreviewDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" size="sm" />}>
+    <>
+      <Button
+        type="button"
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         {t('approve.button')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {t('approve.title', { number: preview.pr_number })}
-          </DialogTitle>
-          <DialogDescription>
-            {t('approve.fromRepo', {
-              repo: preview.head_repo ?? t('approve.anotherRepo'),
-            })}
-          </DialogDescription>
-        </DialogHeader>
-        <Alert variant="destructive">
-          <ShieldAlertGlassIcon
-            className="text-tone-warning"
-            size="1.4em"
-            aria-hidden="true"
-          />
-          <AlertDescription>{t('approve.warning')}</AlertDescription>
-        </Alert>
-        <div className="flex items-start gap-2">
-          <Checkbox
-            id="approve-share-secrets"
-            checked={shareSecrets}
-            onCheckedChange={(next) => {
-              setShareSecrets(next === true)
-            }}
-          />
-          <div className="space-y-0.5">
-            <Label htmlFor="approve-share-secrets">
-              {t('approve.shareSecrets')}
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              {t('approve.shareSecretsHint')}
-            </p>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={t('approve.title', { number: preview.pr_number })}
+        subtitle={t('approve.fromRepo', {
+          repo: preview.head_repo ?? t('approve.anotherRepo'),
+        })}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <Alert variant="destructive">
+            <ShieldAlertGlassIcon
+              className="text-tone-warning"
+              size="1.4em"
+              aria-hidden="true"
+            />
+            <AlertDescription>{t('approve.warning')}</AlertDescription>
+          </Alert>
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="approve-share-secrets"
+              checked={shareSecrets}
+              onCheckedChange={(next) => {
+                setShareSecrets(next === true)
+              }}
+            />
+            <div className="space-y-0.5">
+              <Label htmlFor="approve-share-secrets">
+                {t('approve.shareSecrets')}
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                {t('approve.shareSecretsHint')}
+              </p>
+            </div>
           </div>
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setOpen(false)
+              }}
+            >
+              {t('approve.cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={approve.isPending}
+              onClick={confirm}
+            >
+              {t('approve.confirm')}
+            </Button>
+          </ModalFooter>
         </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setOpen(false)
-            }}
-          >
-            {t('approve.cancel')}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={approve.isPending}
-            onClick={confirm}
-          >
-            {t('approve.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }

@@ -46,7 +46,7 @@ func (rt *Router) handleRestorePointList(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	head, _ := store.MaxSchemaVersion()
-	canLaunch, why := rt.selfUpgrade.canLaunch()
+	canLaunch, why := rt.selfUpgrade.canRestore()
 	for _, p := range pts {
 		item := restorePointItem{
 			ID: p.ID, Version: p.Version, Schema: p.Schema, CreatedAt: p.CreatedAt.UTC().Format(time.RFC3339),
@@ -99,7 +99,7 @@ func (rt *Router) handleRestorePointRestore(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "this restore point holds no binary, so it cannot be restored")
 		return
 	}
-	if ok, why := rt.selfUpgrade.canLaunch(); !ok {
+	if ok, why := rt.selfUpgrade.canRestore(); !ok {
 		writeError(w, http.StatusConflict, "this host cannot restore from the dashboard: "+why)
 		return
 	}

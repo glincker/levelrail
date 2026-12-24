@@ -1,0 +1,72 @@
+{
+  "column": "访问方式",
+  "title": "访问者如何到达",
+  "open": "{{domain}}:{{mode}}。查看原因并修改",
+  "auto": "自动",
+  "override": "访问模式",
+  "close": "关闭",
+  "save": "保存",
+  "saved": "访问模式已保存",
+  "leaveTunnel": "将联系公共证书颁发机构。",
+  "tunnelSettings": "隧道设置",
+  "mode": {
+    "direct": "直连",
+    "tunnel": "隧道",
+    "dns01": "DNS 证书",
+    "undetermined": "需要检查",
+    "not_applicable": "不适用",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "手动设置"
+  },
+  "reason": {
+    "override": "由你选择。",
+    "custom_certificate": "正在使用上传的证书。",
+    "upstream_proxy": "代理处理 TLS。",
+    "connector_route": "经由你的隧道。",
+    "existing_certificate": "公共证书已签发。",
+    "no_evidence": "尚未检查。",
+    "tailnet_address": "检测到 tailnet 地址。"
+  },
+  "help": {
+    "auto": "自动判断。",
+    "direct": "80 和 443 端口直达本机。",
+    "tunnel": "证书由隧道提供。",
+    "dns01": "仅签发证书,不解决访问。",
+    "tailnet": "仅您的 tailnet 可访问。"
+  },
+  "check": {
+    "run": "检查端口",
+    "running": "检查中",
+    "notConfigured": "设置 doctor.reachability_dialback_url 后可测试。",
+    "failed": "检查失败:{{error}}",
+    "reachable": "端口 {{port}} 可访问",
+    "unreachable": "端口 {{port}} 已关闭",
+    "unknown": "端口 {{port}}:无响应",
+    "not_checked": "端口 {{port}} 未测试",
+    "recommendTunnel": "端口已关闭,请使用隧道。",
+    "useTunnel": "使用隧道"
+  },
+  "forward": {
+    "title": "路由器转发",
+    "copy": "复制 {{value}}"
+  },
+  "tls": {
+    "badge": "隧道",
+    "hint": "公共证书由隧道提供。"
+  },
+  "problem": {
+    "notResolving": "该域名尚不存在",
+    "elsewhere": "指向了其他地址",
+    "notInZones": "不在你的 DNS 区域内",
+    "youHave": "已连接的是 {{zone}}。",
+    "publishHint": "通过隧道发布,无需 A 记录。",
+    "addRecord": "添加这条 DNS 记录。",
+    "use": "使用 {{domain}}",
+    "publish": "发布",
+    "checkNow": "立即检查",
+    "details": "详情"
+  },
+  "tailscaleSettings": "Tailscale 设置"
+}

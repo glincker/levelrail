@@ -60,6 +60,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'cloudflare api token scopes permissions dns tunnels r2 pages workers access certificates connect hub',
   'settings-deploy-freezes':
     'deploy freeze block window release weekend code freeze lock',
+  'settings-tailscale':
+    'tailscale tailnet funnel vpn private access magicdns auth key remote',
   'settings-cloudflare-tunnel':
     'tunnel cloudflare cloudflared expose hostname no ports token zero trust connector logs nat cgnat firewall ufw 502',
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',

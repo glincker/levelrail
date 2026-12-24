@@ -20,7 +20,10 @@ void i18n.use(initReactI18next).init({
 })
 
 const props: UpgradeLiveProgressProps = {
+  stage: 'download',
   step: 'download',
+  percent: 20,
+  slow: false,
   startedAtMs: 0,
   lastProgressMs: 0,
   now: 90_000,
@@ -55,12 +58,20 @@ describe('UpgradeLiveProgress', () => {
     expect(screen.getByText(/512.0 KB of 1.0 MB \(50%\)/)).toBeTruthy()
   })
 
-  it('is indeterminate without a total', () => {
-    view({})
-    expect(screen.getByText('Size not reported yet')).toBeTruthy()
+  it('marks the current stage in the stepper', () => {
+    view({ stage: 'backup', step: 'backup' })
+    expect(
+      screen.getByText('Back up', { selector: 'li span' }).closest('li'),
+    ).toHaveAttribute('aria-current', 'step')
   })
 
-  it('swaps the spinner for the stuck callout with all three actions', () => {
+  it('treats a restart as calm, not as an error', () => {
+    view({ stage: 'restart', step: 'start', reconnecting: true })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('status').textContent).toContain('reconnects')
+  })
+
+  it('shows the stuck callout with all three actions', () => {
     view({
       stalled: true,
       actions: deriveActions({
@@ -95,8 +106,8 @@ describe('UpgradeLiveProgress', () => {
     expect((btn as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('offers Retry now when status requests keep failing', () => {
-    view({ reconnecting: true })
+  it('offers Retry now once a restart overruns', () => {
+    view({ stage: 'restart', reconnecting: true, slow: true })
     expect(screen.getByRole('button', { name: 'Retry now' })).toBeTruthy()
   })
 })

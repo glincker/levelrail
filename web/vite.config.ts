@@ -9,6 +9,7 @@ import { docsAssetsPlugin } from './vite-plugins/docsAssets.js'
 import { docsRawSplitPlugin } from './vite-plugins/docsRawSplit.js'
 import { foldColorMixFallbackPlugin } from './vite-plugins/foldColorMixFallback.js'
 import { precompressPlugin } from './vite-plugins/precompress.js'
+import { mermaidDagreLayoutPlugin } from './vite-plugins/mermaidDagreLayout.js'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -130,6 +131,7 @@ export default defineConfig({
     docsManifestPlugin(),
     docsAssetsPlugin(),
     docsRawSplitPlugin(),
+    mermaidDagreLayoutPlugin(),
     foldColorMixFallbackPlugin(),
     precompressPlugin(),
     // Emits web/dist/stats.html, a treemap of final chunk sizes. Gated

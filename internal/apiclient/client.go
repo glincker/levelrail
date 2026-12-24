@@ -301,7 +301,13 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.RequestID == "" {
 			coded.RequestID = resp.Header.Get("X-Request-Id")
 		}
+		if coded.Code == "" && coded.codeInError() {
+			coded.Code = coded.Error
+		}
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Firewall: FirewallBlockOf(resp, data)}
+	}
+	if err := heldForApproval(resp.StatusCode, data); err != nil {
+		return err
 	}
 	if raw, ok := out.(*rawBody); ok {
 		raw.data = data
@@ -315,6 +321,22 @@ func decodeResponse(resp *http.Response, out any) error {
 	return nil
 }
 
+// CodeHeldForApproval marks a request the server parked for a person instead of running it.
+const CodeHeldForApproval = "held_for_approval"
+
+// heldForApproval turns a held 202 into an error, so no caller reports the action as done.
+func heldForApproval(status int, data []byte) error {
+	var held struct {
+		Held       bool   `json:"held"`
+		ApprovalID string `json:"approval_id"`
+		Message    string `json:"message"`
+	}
+	if status != http.StatusAccepted || json.Unmarshal(data, &held) != nil || !held.Held || held.ApprovalID == "" {
+		return nil
+	}
+	return &APIError{StatusCode: status, Code: CodeHeldForApproval, Message: held.Message}
+}
+
 // ExtractErrorMessage parses the control plane's {"error": "..."} body
 // shape (internal/api/respond.go). A body that doesn't match that shape
 // (a proxy's HTML error page, an empty body) falls back to the raw text
@@ -325,6 +347,9 @@ func decodeResponse(resp *http.Response, out any) error {
 func ExtractErrorMessage(data []byte) string {
 	var body apiErrorBody
 	if err := json.Unmarshal(data, &body); err == nil && body.Error != "" {
+		if body.codeInError() {
+			return body.Message
+		}
 		return body.Error
 	}
 	trimmed := strings.TrimSpace(string(data))
@@ -1273,6 +1298,14 @@ func (c *Client) StopDatabase(ctx context.Context, name string) (DatabaseResourc
 func (c *Client) StartDatabase(ctx context.Context, name string) (DatabaseResource, error) {
 	var out DatabaseResource
 	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/start", nil, &out)
+	return out, err
+}
+
+// RestartDatabase calls POST /api/v1/databases/{name}/restart: the container
+// is removed before the call returns and rebuilt on the same data.
+func (c *Client) RestartDatabase(ctx context.Context, name string) (DatabaseResource, error) {
+	var out DatabaseResource
+	err := c.do(ctx, http.MethodPost, "/api/v1/databases/"+PathEscape(name)+"/restart", nil, &out)
 	return out, err
 }
 
@@ -4391,20 +4424,11 @@ func (c *Client) RemoveOrphanedContainer(ctx context.Context, name string) error
 	return c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/remove", nil, nil)
 }
 
-// ClaimOrphanedContainerRequest is POST
-// /api/v1/system/containers/{name}/claim's optional request body. A
-// blank Name lets the server derive one from the container's own name.
-type ClaimOrphanedContainerRequest struct {
-	Name string `json:"name,omitempty"`
-}
-
-// ClaimOrphanedContainer calls POST
-// /api/v1/system/containers/{name}/claim: creates a real app
-// (build.type: image) from the container's own image, same path POST
-// /api/v1/apps itself uses. Returns the created app.
-func (c *Client) ClaimOrphanedContainer(ctx context.Context, name string, req ClaimOrphanedContainerRequest) (AppResource, error) {
-	var out AppResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/claim", req, &out)
+// ClaimOrphanedContainer calls POST /api/v1/system/containers/{name}/claim: the running container
+// becomes an external app. Nothing is created or copied.
+func (c *Client) ClaimOrphanedContainer(ctx context.Context, name string) (AdoptInPlace, error) {
+	var out AdoptInPlace
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/claim", nil, &out)
 	return out, err
 }
 

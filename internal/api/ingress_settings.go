@@ -492,8 +492,13 @@ type domainResource struct {
 	// stuck without a certificate shows why on the list.
 	ACMEFailure *acmeFailureResource `json:"acme_failure,omitempty"`
 	// TLSOwner is who terminates TLS for this hostname: acme, internal,
-	// proxy or custom. ProxyCertificate is what a managing proxy serves.
-	TLSOwner         string                     `json:"tls_owner,omitempty"`
+	// proxy, custom or tunnel. ProxyCertificate is what a managing proxy serves.
+	TLSOwner string `json:"tls_owner,omitempty"`
+	// ReachMode is direct, tunnel, dns01, undetermined or not_applicable.
+	ReachMode        string                     `json:"reach_mode,omitempty"`
+	ReachSource      string                     `json:"reach_source,omitempty"`
+	ReachReason      string                     `json:"reach_reason,omitempty"`
+	ReachSuggestion  string                     `json:"reach_suggestion,omitempty"`
 	ProxyCertificate *servedCertificateResource `json:"proxy_certificate,omitempty"`
 	// ReachableURL is the link a visitor can open now; when empty,
 	// ReachableReason says why (stopped, not_resolving, not_routed, held_back).
@@ -599,6 +604,7 @@ func (rt *Router) handleListDomains(w http.ResponseWriter, r *http.Request) {
 	out = rt.mergeCloudflareDomains(w, r, out, source)
 	out = pageQueryDefault(w, r, out, appListMaxLimit)
 	rt.annotateDomainTLS(r.Context(), out)
+	rt.annotateDomainReach(r.Context(), out)
 	rt.annotateDomainReachability(r.Context(), out)
 	rt.annotateDomainEnforcement(r.Context(), out)
 	rt.annotateDomainIssues(r.Context(), out)

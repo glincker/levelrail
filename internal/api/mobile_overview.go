@@ -166,7 +166,7 @@ func (rt *Router) mobileOverviewApps(r *http.Request) ([]mobileOverviewApp, int,
 	for _, s := range svcs {
 		a := mobileOverviewApp{Name: s.Name, Status: withSleepStatus(summarizeAppConditions(conds[applicationControllerName(s.Name)]), sleeping[s.Name])}
 		if len(s.Domains) > 0 {
-			a.URL = "https://" + s.Domains[0]
+			a.URL = rt.publicHTTPSURL(r.Context(), s.Domains[0])
 		}
 		if l, ok := latest[s.Name]; ok {
 			at := l.StartedAt

@@ -14,6 +14,8 @@ import (
 )
 
 type runner struct {
+	// dataUntouched is set when a container upgrade fails before the new release ran.
+	dataUntouched bool
 	d             Deps
 	a             *Attempt
 	healthTimeout time.Duration
@@ -199,31 +201,49 @@ func (r *runner) rollbackAndFinish(ctx context.Context, failedStep string, cause
 	}
 	timeout := r.rollbackHealthTimeout()
 	err := r.step(StepRollback, func() (string, error) {
-		_ = d.Stop(ctx)
+		if err := d.Stop(ctx); err != nil && d.Container {
+			// Restoring under a server that still writes would corrupt its data.
+			return "", fmt.Errorf("%w: stop the failed release: %w", errOldDown, err)
+		}
 		if a.PrevBinary != "" {
 			if err := swapBinary(a.PrevBinary, d.BinaryPath); err != nil {
 				return "", fmt.Errorf("restore previous binary: %w", err)
 			}
 		}
 		d.revertEngine()
-		detail := "previous binary restored"
-		if r.schemaChanged(ctx) && a.SnapshotPath != "" {
+		detail, source := "previous binary restored", a.BackupName
+		if d.Container {
+			detail, source = "previous container restored", filepath.Base(a.SnapshotPath)
+		}
+		// The archive covers every store, and the failed release may have migrated any of them.
+		changed := r.schemaChanged(ctx)
+		if d.Container {
+			changed = !r.dataUntouched
+		}
+		if changed && a.SnapshotPath != "" {
 			kept, err := d.RestoreDB(ctx, a.SnapshotPath)
 			if err != nil {
-				return "", fmt.Errorf("restore database snapshot: %w", err)
+				return "", fmt.Errorf("%w: restore database snapshot: %w", errOldDown, err)
 			}
 			a.DatabaseRestored = true
 			a.RolledBackMinutes = minutesSince(a.SnapshotAt, d.now())
-			detail += fmt.Sprintf(", database restored from %s (%d minutes of changes rolled back, failed run kept at %s)", a.BackupName, a.RolledBackMinutes, kept)
+			detail += fmt.Sprintf(", database restored from %s (%d minutes of changes rolled back, failed run kept at %s)", source, a.RolledBackMinutes, kept)
 		}
 		if err := d.Start(ctx); err != nil {
-			return "", fmt.Errorf("start previous release: %w", err)
+			return "", fmt.Errorf("%w: start previous release: %w", errOldDown, err)
 		}
 		if err := d.WaitHealthy(ctx, timeout); err != nil {
 			return "", fmt.Errorf("previous release did not become healthy: %w", err)
 		}
 		return detail + ", previous release healthy", nil
 	})
+	if err != nil && d.Container && errors.Is(err, errOldDown) {
+		if failedRollbacks(*a) < d.Limits.RollbackAttempts {
+			// Still running in the journal, so the restarted helper continues from here.
+			return *a, fmt.Errorf("%w: %w", ErrRollbackRetry, err)
+		}
+		err = r.lastResort(ctx, err)
+	}
 	if err != nil {
 		return r.close(OutcomeFailed, failedStep, fmt.Errorf("%w, and rollback failed: %w. Previous binary: %s, snapshot: %s", cause, err, a.PrevBinary, a.SnapshotPath))
 	}

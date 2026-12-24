@@ -89,6 +89,8 @@ var kindInfos = map[string]kindInfo{
 	KindFirewallAttackSuggested: {"Blocked traffic is spiking", "Open the firewall and turn on attack mode if this is an attack", linkFirewall, false},
 	KindUncleanRestart:          {"Control plane restarted after an unclean stop", "Open Doctor, read the Control plane protection row and the host memory rows", linkStatus, false},
 	KindLogBudgetNear:           {"Logs of %s are close to their budget", "Raise the app log budget or reduce what it logs, the oldest lines are trimmed at the limit", linkApps, true},
+	KindBaseImageRebuild:        {"Apps need a rebuild on a newer base image", "Open Apps and choose Rebuild all", linkApps, false},
+	KindFixStandingStopped:      {"The automatic fix %s stopped", "Open Status, check the fix, then turn automatic apply on again", linkStatus, false},
 	KindAccessReviewOverdue:     {"Access review %s is overdue", "Open the compliance tab and finish the review", linkCenter + "?tab=compliance", false},
 }
 

@@ -50,5 +50,21 @@
     "setBackup": "Set backup",
     "dismiss": "Dismiss next steps",
     "alertName": "{{name}} restarts"
+  },
+  "envRows": {
+    "help": "Set what the app needs before its first start. Secret values are stored encrypted.",
+    "add": "Add variable",
+    "paste": "Paste .env",
+    "pasteLabel": "Paste .env lines",
+    "pasteAdd": "Add lines",
+    "cancel": "Cancel",
+    "unnamed": "variable {{row}}",
+    "nameLabel": "Name of variable {{row}}",
+    "secret": "Secret",
+    "secretLabel": "Store {{name}} as a secret",
+    "remove": "Remove {{name}}",
+    "invalidName": "Use letters, numbers, underscores, dots or hyphens, not starting with a number.",
+    "duplicate": "This name is already used.",
+    "secretsOff": "This server cannot store secrets because no master key is set. Set one, or turn Secret off."
   }
 }

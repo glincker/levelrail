@@ -46,6 +46,7 @@ const BY_CAUSE: Record<string, DeployFixLink[]> = {
   'disk-space': [SOURCE],
   'permission-denied': [SOURCE],
   oom_killed: [RESOURCES],
+  predeploy_snapshot_failed: [SETTINGS],
 }
 
 // Without a matched cause, fall back to the page that owns the failing stage.

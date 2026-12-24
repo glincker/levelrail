@@ -251,7 +251,7 @@ func (rt *Router) controlPlaneDRFix() fixit.Fix {
 		ID: "control_plane.dr.enable", CheckID: "control_plane_dr", Subject: "backup", Kind: fixit.KindAuto,
 		Title: "Turn on off-box control plane backups",
 		Why:   "Without an encrypted off-box copy, losing this machine loses the control plane.",
-		Risk:  fixit.RiskSafe, Reversible: true, Needs: "root",
+		Risk:  fixit.RiskSafe, Reversible: true, Needs: "root", NoStanding: true,
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			if rt.cpDR == nil {
 				return fixit.Applicability{Detail: "off-box disaster recovery is not available on this instance", Changes: []fixit.Change{}}, nil

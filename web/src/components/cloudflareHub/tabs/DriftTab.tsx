@@ -4,14 +4,7 @@ import { CheckCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { toast } from '@/components/ui/toast'
@@ -76,18 +69,19 @@ function RevertDialog({
   const [ack, setAck] = useState(false)
   const { plan } = pending
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onCancel()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {t('drift.revertTitle', { name: pending.item.name })}
-          </DialogTitle>
-          <DialogDescription>
-            {plan.critical
-              ? (plan.reason ?? t('drift.criticalDefault'))
-              : t('drift.revertBody')}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => !o && !busy && onCancel()}
+      size="sm"
+      title={t('drift.revertTitle', { name: pending.item.name })}
+      subtitle={
+        plan.critical
+          ? (plan.reason ?? t('drift.criticalDefault'))
+          : t('drift.revertBody')
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         <ul className="grid gap-1 font-mono text-xs">
           {plan.diff.map((d) => (
             <li key={d.field} className="flex flex-wrap gap-2">
@@ -107,7 +101,7 @@ function RevertDialog({
             {t('drift.understand')}
           </label>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
             {t('cancel')}
           </Button>
@@ -119,9 +113,9 @@ function RevertDialog({
           >
             {t('drift.revert')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

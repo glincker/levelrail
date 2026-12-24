@@ -1,0 +1,72 @@
+{
+  "column": "Доступ",
+  "title": "Как посетители попадают сюда",
+  "open": "{{domain}}: {{mode}}. Показать причину и изменить",
+  "auto": "Автоматически",
+  "override": "Режим доступа",
+  "close": "Закрыть",
+  "save": "Сохранить",
+  "saved": "Режим сохранён",
+  "leaveTunnel": "Будет запрос в публичный центр сертификации.",
+  "tunnelSettings": "Настройки туннеля",
+  "mode": {
+    "direct": "Напрямую",
+    "tunnel": "Туннель",
+    "dns01": "DNS-сертификат",
+    "undetermined": "Нужна проверка",
+    "not_applicable": "Неприменимо",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "Задано вами"
+  },
+  "reason": {
+    "override": "Выбрано вами.",
+    "custom_certificate": "Используется загруженный сертификат.",
+    "upstream_proxy": "TLS обрабатывает прокси.",
+    "connector_route": "Идёт через ваш туннель.",
+    "existing_certificate": "Публичный сертификат выпущен.",
+    "no_evidence": "Ещё не проверено.",
+    "tailnet_address": "Обнаружен адрес tailnet."
+  },
+  "help": {
+    "auto": "Определяется автоматически.",
+    "direct": "Порты 80 и 443 ведут на этот сервер.",
+    "tunnel": "Сертификат отдаёт туннель.",
+    "dns01": "Только сертификат, не доступность.",
+    "tailnet": "Доступно только из вашей tailnet."
+  },
+  "check": {
+    "run": "Проверить порты",
+    "running": "Проверка",
+    "notConfigured": "Для проверки задайте doctor.reachability_dialback_url.",
+    "failed": "Проверка не удалась: {{error}}",
+    "reachable": "Порт {{port}} отвечает",
+    "unreachable": "Порт {{port}} закрыт",
+    "unknown": "Порт {{port}}: нет ответа",
+    "not_checked": "Порт {{port}} не проверен",
+    "recommendTunnel": "Порты закрыты. Используйте туннель.",
+    "useTunnel": "Использовать туннель"
+  },
+  "forward": {
+    "title": "Проброс портов",
+    "copy": "Копировать {{value}}"
+  },
+  "tls": {
+    "badge": "Туннель",
+    "hint": "Публичный сертификат отдаёт туннель."
+  },
+  "problem": {
+    "notResolving": "Имя ещё не существует",
+    "elsewhere": "Указывает в другое место",
+    "notInZones": "Нет в ваших DNS-зонах",
+    "youHave": "Подключена зона {{zone}}.",
+    "publishHint": "Опубликуйте через туннель, A-запись не нужна.",
+    "addRecord": "Добавьте эту DNS-запись.",
+    "use": "Использовать {{domain}}",
+    "publish": "Опубликовать",
+    "checkNow": "Проверить",
+    "details": "Подробности"
+  },
+  "tailscaleSettings": "Настройки Tailscale"
+}

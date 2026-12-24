@@ -206,10 +206,14 @@ type agentRequest struct {
 	Pattern               string
 	ResourceKind          string
 	ResourceName          string
+	ProjectPathID         string
 }
 
 func newAgentRequest(r *http.Request, required string) agentRequest {
 	req := agentRequest{Ability: required, Method: r.Method, Path: r.URL.Path, Pattern: r.Pattern}
+	if strings.HasPrefix(routePath(r.Pattern), agentProjectRoutePrefix) {
+		req.ProjectPathID = r.PathValue("id")
+	}
 	if m := agentResourcePath.FindStringSubmatch(r.URL.Path); m != nil {
 		req.ResourceKind = strings.TrimSuffix(m[1], "s")
 		req.ResourceName = r.PathValue("name")
@@ -288,6 +292,9 @@ func (rt *Router) agentAccessRefusal(ctx context.Context, rec *store.APIToken, r
 	if err != nil || !allowed {
 		return reason, err
 	}
+	if reason, err := rt.agentScopeRefusal(ctx, req); reason != "" || err != nil {
+		return reason, err
+	}
 	return rt.agentProductionRefusal(ctx, rec, req)
 }
 
@@ -319,6 +326,9 @@ func (rt *Router) aiControlRejects(w http.ResponseWriter, r *http.Request, rec *
 			return false
 		}
 		reason, status = verdict.Reason, http.StatusTooManyRequests
+		if reason == msgAgentNoApprovals {
+			status = http.StatusForbidden
+		}
 	}
 	rt.recordAudit(withAgentName(ctx, rec.AgentName), r, required, "token", rec.ID, rec.Name, status)
 	writeError(w, status, reason)

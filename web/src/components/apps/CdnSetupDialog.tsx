@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { CommandBlock } from '@/components/ui/code-block'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { toast } from '@/components/ui/toast'
@@ -60,12 +53,15 @@ export function CdnSetupDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('setup.title')}</DialogTitle>
-          <DialogDescription>{t('setup.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('setup.title')}
+      subtitle={t('setup.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {setup.error ? (
           <p role="alert" className="text-sm text-tone-danger">
             {t('setup.error', { message: setup.error.message })}
@@ -106,7 +102,7 @@ export function CdnSetupDialog({
             </ol>
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -131,8 +127,8 @@ export function CdnSetupDialog({
               {pendingApply ? t('setup.applying') : t('setup.apply')}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

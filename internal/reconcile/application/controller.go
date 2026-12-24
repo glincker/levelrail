@@ -331,6 +331,7 @@ type Controller struct {
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
 	stopFirstDefault     func(context.Context) bool                    // nil means stop first, see WithStopFirstDefault
+	requestHolder        RequestHolder                                 // nil never pauses requests, see WithRequestHolder
 	overlapWarned        atomic.Bool                                   // the stateful overlap warning was already recorded
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
@@ -338,6 +339,8 @@ type Controller struct {
 	deviceGrants         DeviceGrantLister                             // nil attaches no device, see WithDeviceGrants
 	deviceNode           string
 	deviceFS             dockerguard.DeviceFS
+	// nodeCPULimit answers for remote nodes, see WithNodeCPULimit.
+	nodeCPULimit func(nodeID string) docker.CPULimitSupport
 	// deviceSkips holds why granted devices were left out of this pass.
 	deviceSkips      []string
 	workloadIdentity WorkloadIdentityMounts // nil adds no identity mount, see WithWorkloadIdentity
@@ -351,8 +354,7 @@ type Controller struct {
 	createdResolved  map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
 	pinnedPortRetry  time.Duration                   // see WithPinnedPortRetry
 	reviveWatch      time.Duration                   // see WithReviveWatch
-	handoffMu        sync.Mutex                      // parallel replica starts share handoffFailed
-	handoffFailed    map[string]time.Time            // target name to the time its next pinned-port handoff may run
+	handoffBackoff   *HandoffBackoff                 // failed stop-first handoffs, see WithHandoffBackoff
 	pendingReady     *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
 	readinessRequeue time.Duration
 	deferReadiness   bool              // this run uses pendingReady: set per run from the strategy
@@ -695,13 +697,14 @@ func WithEgressReadyPollInterval(d time.Duration) Option {
 // New builds a Controller for serviceName.
 func New(serviceName string, svcStore ServiceStore, runtime docker.Runtime, opts ...Option) *Controller {
 	ctrl := &Controller{
-		serviceName: serviceName,
-		store:       svcStore,
-		runtime:     runtime,
-		httpClient:  &http.Client{Timeout: defaultHookTimeout, Transport: netguard.DefaultTrust.Transport(nil)},
-		readyBudget: defaultReadyBudget,
-		hookTimeout: defaultHookTimeout,
-		liveness:    NewLivenessTracker(),
+		serviceName:    serviceName,
+		store:          svcStore,
+		runtime:        runtime,
+		httpClient:     &http.Client{Timeout: defaultHookTimeout, Transport: netguard.DefaultTrust.Transport(nil)},
+		readyBudget:    defaultReadyBudget,
+		hookTimeout:    defaultHookTimeout,
+		liveness:       NewLivenessTracker(),
+		handoffBackoff: NewHandoffBackoff(),
 	}
 	if ts, ok := svcStore.(TraceStore); ok {
 		ctrl.traceStore = ts
@@ -763,6 +766,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil || started == nil {
 		return result, rerr
 	}
+	result = c.noteCPUWeight(ctx, started, result)
 	// A deploy or restart that landed mid-pass owns the next verdict. Publishing
 	// this one would stamp the old release's outcome on the new attempt; the
 	// nudge that deploy sent already queues the next pass.
@@ -1151,7 +1155,17 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 	// so the "already-running, already-current" targets staleContainers
 	// excluded above still need to go before ensureReplicaRunning
 	// recreates them fresh below.
-	if err := c.removeStale(ctx, nil); err != nil {
+	existing, err := c.staleContainers(ctx, nil)
+	if err != nil {
+		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: list existing containers: %w", c.serviceName, err)
+	}
+	stopped := func() {}
+	if anyRunning(existing) {
+		stopped = c.holdRequests(ctx)
+	}
+	err = c.removeContainers(ctx, existing)
+	stopped()
+	if err != nil {
 		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: stop existing containers: %w", c.serviceName, err)
 	}
 
@@ -2038,8 +2052,9 @@ func (c *Controller) streamPortBindings(ctx context.Context, serviceName string)
 // desired.SecretEnv's names, decrypted via the configured
 // SecretResolver. This is the only place in this controller a secret's.
 func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredService) (map[string]string, error) {
-	hasProjectEnv := desired.ProjectID != "" && c.projectEnv != nil
-	hasOrgEnv := desired.ProjectID != "" && c.orgEnv != nil
+	shares := desired.ProjectID != "" && desired.Labels[appspec.NoSharedEnvLabel] == ""
+	hasProjectEnv := shares && c.projectEnv != nil
+	hasOrgEnv := shares && c.orgEnv != nil
 	hasEnvironmentEnv := desired.EnvironmentID != "" && c.environmentEnv != nil
 	hasAppIntegrations := c.appIntegrations != nil
 	hasBucketBindings := c.bucketBindings != nil
@@ -2732,7 +2747,7 @@ var StorageEnvKeys = []string{
 func (c *Controller) registryAuthForService(ctx context.Context, desired *store.DesiredService) (*docker.RegistryAuth, error) {
 	id := desired.RegistryCredentialID
 	if id == "" {
-		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
+		if desired.Labels[appspec.NoRegistryMatchLabel] != "" || c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
 		lookup, _ := c.registryCreds.(store.ProjectOrgLookup)

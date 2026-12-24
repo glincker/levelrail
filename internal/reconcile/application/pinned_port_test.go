@@ -54,7 +54,12 @@ func TestPinnedPort_HandoffReplacesOldRelease(t *testing.T) {
 func TestPinnedPort_FailedHandoffRestoresOldAndBacksOff(t *testing.T) {
 	v1 := replicaContainerName("web", "img:v1", "", 0)
 	rt := pinnedRuntime(t, v1)
-	c := New("web", &fakeStore{svc: pinnedDesired("blue-green")}, rt, WithPinnedPortRetry(time.Hour))
+	// The control plane builds a new controller every pass.
+	shared := NewHandoffBackoff()
+	build := func() *Controller {
+		return New("web", &fakeStore{svc: pinnedDesired("blue-green")}, rt, WithPinnedPortRetry(time.Hour), WithHandoffBackoff(shared))
+	}
+	c := build()
 
 	rt.createErr = errors.New("pull denied")
 	res, err := c.Reconcile(context.Background())
@@ -70,6 +75,7 @@ func TestPinnedPort_FailedHandoffRestoresOldAndBacksOff(t *testing.T) {
 
 	rt.createErr = nil
 	stopsBefore := rt.stopCalls
+	c = build()
 	res, err = c.Reconcile(context.Background())
 	if err == nil {
 		t.Fatal("second pass error = nil, want the backoff error")
@@ -81,7 +87,7 @@ func TestPinnedPort_FailedHandoffRestoresOldAndBacksOff(t *testing.T) {
 		t.Fatalf("stop calls during backoff = %d, want no new outage", rt.stopCalls-stopsBefore)
 	}
 
-	c.handoffFailed[replicaContainerName("web", "img:v2", "", 0)] = time.Now().Add(-time.Second)
+	shared.set(replicaContainerName("web", "img:v2", "", 0), time.Now().Add(-time.Second))
 	res, err = c.Reconcile(context.Background())
 	if err != nil {
 		t.Fatalf("pass after backoff error = %v, want convergence", err)

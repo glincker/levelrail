@@ -8,6 +8,9 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/dbsleep"
+	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,6 +25,11 @@ var errCloneFilling = errors.New("a restore is still filling this database, wait
 // volume) exactly as they are.
 func (rt *Router) handleStopDatabase(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	release, ok := rt.holdDatabase(w, r, name)
+	if !ok {
+		return
+	}
+	defer release()
 
 	if err := rt.setDatabaseSuspended(r.Context(), name, true); errors.Is(err, store.ErrDatabaseNotFound) {
 		writeError(w, http.StatusNotFound, "database not found")
@@ -45,6 +53,86 @@ func (rt *Router) setDatabaseSuspended(ctx context.Context, name string, suspend
 	}
 	defer dbsleep.Lock(name)()
 	return rt.databases.UpdateDatabaseSuspended(ctx, name, suspended)
+}
+
+// holdDatabase keeps imports, restores and sleep off the database while its
+// container is taken away, and refuses one an upgrade or move is rewriting.
+func (rt *Router) holdDatabase(w http.ResponseWriter, r *http.Request, name string) (release func(), ok bool) {
+	clearBusy, free := backup.TryMarkImport(backup.DatabaseBusyKey(name))
+	if !free {
+		writeError(w, http.StatusConflict, msgDatabaseBusy)
+		return nil, false
+	}
+	// Point-in-time restores hold this lock, not the busy mark.
+	_, unlock, err := backup.LockRestore(context.WithoutCancel(r.Context()), databaseContainerName(name))
+	if err != nil {
+		clearBusy()
+		writeError(w, http.StatusConflict, "a restore of this database is running: wait for it to finish")
+		return nil, false
+	}
+	release = func() {
+		unlock()
+		clearBusy()
+	}
+	if rt.majorUpgrades != nil {
+		upgrades, err := rt.majorUpgrades.ListMajorUpgrades(r.Context(), name)
+		if err != nil {
+			release()
+			rt.internalError(w, "api: check running major upgrade failed", err, slog.String("name", name))
+			return nil, false
+		}
+		for _, u := range upgrades {
+			if u.Status == store.BackupStatusRunning {
+				release()
+				writeError(w, http.StatusConflict, "an upgrade of this database is running: wait for it to finish")
+				return nil, false
+			}
+		}
+	}
+	if rt.refuseWhileMoving(w, r, name) {
+		release()
+		return nil, false
+	}
+	return release, true
+}
+
+// checkRebuildable fails when the reconciler could not recreate the container
+// with the credentials and certificate the running one has.
+func (rt *Router) checkRebuildable(ctx context.Context, d *store.DesiredDatabase) error {
+	key, needed := database.PasswordSecretKey(d.Engine)
+	keys := []string{database.TLSCertEnvKey, database.TLSKeyEnvKey}
+	if database.SupportsRedisPassword(d.Engine) {
+		keys = append(keys, database.RedisPasswordEnvKey)
+	}
+	if rt.secrets == nil {
+		if needed {
+			return errors.New("secrets are not configured, so its password cannot be read")
+		}
+		return nil
+	}
+	// A control plane namespace is never read through a database name.
+	if secrets.AppNamespace(d.Name) != nil {
+		return errors.New("its name is reserved, so its secrets cannot be read")
+	}
+	if needed {
+		if v, err := rt.secrets.Resolve(ctx, d.Name, key); err != nil || v == "" {
+			return errors.New("its stored password cannot be read")
+		}
+	}
+	// Optional secrets only have to resolve when they exist.
+	for _, k := range keys {
+		exists, err := rt.secrets.Exists(ctx, d.Name, k)
+		if err != nil {
+			return errors.New("its stored secrets cannot be checked")
+		}
+		if !exists {
+			continue
+		}
+		if v, err := rt.secrets.Resolve(ctx, d.Name, k); err != nil || v == "" {
+			return errors.New("a stored secret of this database cannot be read")
+		}
+	}
+	return nil
 }
 
 // handleStartDatabase starts a stopped database.
@@ -81,4 +169,73 @@ func (rt *Router) handleStartDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rt.reloadAndWriteDatabase(w, r, name, "start database")
+}
+
+// databaseConditionWriter records a condition outside a reconcile pass.
+type databaseConditionWriter interface {
+	UpsertConditions(ctx context.Context, controllerName string, conditions []reconcile.Condition) error
+}
+
+// handleRestartDatabase replaces a running database's container.
+//
+// handleRestartDatabase handles POST /api/v1/databases/{name}/restart: the old
+// container is removed before answering, and the volumes stay.
+func (rt *Router) handleRestartDatabase(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	if rt.execRuntime == nil {
+		writeError(w, http.StatusNotImplemented, "database restart is not available on this control plane")
+		return
+	}
+	if backup.CloneFilling(name) {
+		writeError(w, http.StatusConflict, errCloneFilling.Error())
+		return
+	}
+	release, ok := rt.holdDatabase(w, r, name)
+	if !ok {
+		return
+	}
+	defer release()
+	defer dbsleep.Lock(name)()
+
+	d, err := rt.databases.GetDesiredDatabase(r.Context(), name)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		writeError(w, http.StatusNotFound, "database not found")
+		return
+	} else if err != nil {
+		rt.internalError(w, "api: restart database failed", err, slog.String("name", name))
+		return
+	}
+	if d.Suspended {
+		writeError(w, http.StatusConflict, "database is stopped, so there is nothing to restart; start it first")
+		return
+	}
+	runtime, err := rt.execRuntime(d.NodeID)
+	if err != nil {
+		writeError(w, http.StatusConflict, "the database's node is not reachable: "+err.Error())
+		return
+	}
+	// A closed tab must not abandon the removal halfway.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), databaseTeardownTimeout)
+	defer cancel()
+	if err := rt.checkRebuildable(ctx, d); err != nil {
+		writeError(w, http.StatusConflict, "not restarted, the container could not be rebuilt: "+err.Error())
+		return
+	}
+	// Staged params change the container labels, so the reconciler replaces it
+	// itself and can still roll them back.
+	if !rt.applyStagedDatabaseParams(r, name) {
+		if err := database.New(name, rt.databases, runtime).RemoveContainer(ctx); err != nil {
+			rt.internalError(w, "api: restart database failed", err, slog.String("name", name))
+			return
+		}
+	}
+	// The stored Ready belongs to the old container, so a waiter must not see it.
+	if cw, ok := rt.deploys.(databaseConditionWriter); ok {
+		if err := cw.UpsertConditions(ctx, databaseControllerName(name), []reconcile.Condition{{
+			Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionUnknown, Reason: "Restarting",
+		}}); err != nil {
+			rt.logger.Warn("api: record database restart condition failed", slog.String("name", name), slog.String("error", err.Error()))
+		}
+	}
+	rt.reloadAndWriteDatabase(w, r, name, "restart database")
 }

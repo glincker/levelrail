@@ -18,6 +18,7 @@ import {
   type AccessSetup,
 } from '../../queries/accessSetup'
 import { dashboardTarget, passing } from '../../lib/accessSetup'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 const CHECK_IDS = [
   'public_ip',
@@ -111,6 +112,7 @@ function Fix({
 }: FixProps) {
   const { t } = useTranslation('accessSetup')
   const id = knownId(check.id)
+  const toUrl = useDomainUrl()
   if (id === 'domain' && isRoot) {
     const initial = setup.domain || passing(option, 'domain')
     return <DomainForm key={initial} initial={initial} />
@@ -172,21 +174,23 @@ function Fix({
   if (id === 'dashboard_url') {
     const host = dashboardTarget(option)
     if (!host) return null
+    const url = toUrl(host)
     const here =
-      window.location.protocol === 'https:' && window.location.host === host
+      window.location.protocol === 'https:' &&
+      window.location.host === new URL(url).host
     return here ? (
       <Button
         type="button"
         size="xs"
         onClick={() => {
-          onApply('dashboard_url', `https://${host}`)
+          onApply('dashboard_url', url)
         }}
       >
         {t('check.dashboard_url.fix')}
       </Button>
     ) : (
       <a
-        href={`https://${host}/domains#access`}
+        href={`${url}/domains#access`}
         className={cn(buttonVariants({ size: 'xs', variant: 'outline' }))}
       >
         {t('check.dashboard_url.open', { host })}

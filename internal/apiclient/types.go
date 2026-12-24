@@ -3,6 +3,7 @@ package apiclient
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/iac"
@@ -86,6 +87,13 @@ type AppTarget struct {
 	Kind      string `json:"kind"`
 	Cluster   string `json:"cluster"`
 	Namespace string `json:"namespace,omitempty"`
+}
+
+// DeployPause mirrors internal/api's deployPause.
+type DeployPause struct {
+	Cause            string `json:"cause"`
+	LastStartSeconds int    `json:"last_start_seconds,omitempty"`
+	HoldSeconds      int    `json:"hold_seconds,omitempty"`
 }
 
 // ReplicaSpreadNote is why an app's replicas share one server, and the fix.
@@ -213,6 +221,8 @@ type AppResource struct {
 	MemoryFromTemplate bool   `json:"memory_from_template,omitempty"`
 	// ReplicaSpread says why several replicas share one server (GET only).
 	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
+	// DeployPause is set only when the next deploy will interrupt the app (GET only).
+	DeployPause *DeployPause `json:"deploy_pause,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).
@@ -5018,6 +5028,8 @@ type IngressSettingsResource struct {
 	PublicHTTPSPort int `json:"public_https_port"`
 	// TLSTerminatedUpstream: a proxy owns TLS, ACME is never attempted here.
 	TLSTerminatedUpstream bool `json:"tls_terminated_upstream"`
+	// IngressHTTPSPort is read-only, the port this server's ingress listens on.
+	IngressHTTPSPort int `json:"ingress_https_port,omitempty"`
 	// ACMESkippedUpstream and TrustedProxiesMissing are read-only.
 	ACMESkippedUpstream   bool `json:"acme_skipped_upstream,omitempty"`
 	TrustedProxiesMissing bool `json:"trusted_proxies_missing,omitempty"`
@@ -5441,6 +5453,7 @@ type StaticSiteResource struct {
 type apiErrorBody struct {
 	Error     string          `json:"error"`
 	Code      string          `json:"code,omitempty"`
+	Message   string          `json:"message,omitempty"`
 	RequestID string          `json:"request_id,omitempty"`
 	Fix       json.RawMessage `json:"fix,omitempty"`
 	// MissingVariables lists unset required compose variables (names and messages only).
@@ -5449,6 +5462,11 @@ type apiErrorBody struct {
 	Issues []iac.Issue `json:"issues,omitempty"`
 	// Tags is what a partly applied tag change left on the resource.
 	Tags []string `json:"tags,omitempty"`
+}
+
+// codeInError marks the {error: code, message: text} shape, where message is the sentence to show.
+func (b apiErrorBody) codeInError() bool {
+	return b.Message != "" && b.Error != "" && !strings.ContainsAny(b.Error, " :")
 }
 
 // MissingVariable is one required compose variable with no value.

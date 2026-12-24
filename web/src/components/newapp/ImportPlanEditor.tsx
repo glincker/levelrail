@@ -19,14 +19,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SecretInput } from '@/components/ui/secret-input'
@@ -490,19 +488,21 @@ export function ImportPlanEditor({
         </>
       ) : null}
 
-      <Dialog
+      <ModalShell
         open={envRow !== null}
         onOpenChange={(o) => {
           if (!o) setEnvOf(null)
         }}
+        size="md"
+        focusBody
       >
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>
               {t('plan.editor.envTitle', { name: envRow?.name ?? '' })}
             </DialogTitle>
             <DialogDescription>{t('plan.editor.envHint')}</DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {envRow ? (
             <EnvEditor
               entries={envRow.env}
@@ -511,7 +511,7 @@ export function ImportPlanEditor({
               }}
             />
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               size="sm"
@@ -521,9 +521,9 @@ export function ImportPlanEditor({
             >
               {t('plan.editor.envDone')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
 
       <ConfirmDialog
         open={confirmOpen}

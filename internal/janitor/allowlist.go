@@ -223,7 +223,7 @@ func (d scopedDocker) PruneDanglingImages(ctx context.Context) (docker.PruneImag
 	}
 	var res docker.PruneImagesResult
 	for _, r := range recs {
-		if len(r.Tags) > 0 || r.Containers > 0 {
+		if len(r.Tags) > 0 || r.Containers > 0 || !r.Owned() {
 			continue
 		}
 		if err := rm.RemoveImage(ctx, r.ID); err != nil {

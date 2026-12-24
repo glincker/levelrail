@@ -50,9 +50,12 @@ pipeline directory. Run "levelrail-cli pipelines <subcommand> -h" for its flags.
 Subcommands: apply, delete, list
 
 ```
-error: unknown pipelines project subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli pipelines project --help
+Usage:
+  levelrail-cli pipelines project <subcommand> [flags]
+
+Subcommands: apply, delete, list
+
+Run "levelrail-cli pipelines project <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli pipelines scoped

@@ -17,6 +17,7 @@ import {
   useStatusComponents,
   type StatusPageSettings,
 } from '../queries/statusPage'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const OVERALL = '__overall__'
 const WINDOWS = ['status', '30d', '90d'] as const
@@ -28,10 +29,11 @@ export function StatusPublicLinks({
 }) {
   const { t } = useTranslation('statusPage')
   const { data: components } = useStatusComponents()
+  const toUrl = useDomainUrl()
   const [target, setTarget] = useState(OVERALL)
   const [badgeWindow, setWindow] = useState<(typeof WINDOWS)[number]>('status')
   const origin = settings.custom_domain
-    ? `https://${settings.custom_domain}`
+    ? toUrl(settings.custom_domain)
     : window.location.origin
   // A custom domain serves the page at its root; the control plane host under /public.
   const prefix = settings.custom_domain ? origin : `${origin}/public`

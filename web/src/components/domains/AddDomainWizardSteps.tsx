@@ -12,6 +12,7 @@ import { proxyIntegrationQueryOptions } from '../../queries/proxyIntegration'
 import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainWwwCard } from './DomainWwwCard'
 import { allStepsDone, readinessSteps } from './domainReadiness'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('domains')
@@ -163,6 +164,7 @@ export function LiveStep({
   const check = useDomainCheck(app, domain, { poll: false })
   const proxy = useQuery(proxyIntegrationQueryOptions())
   const data = check.data
+  const toUrl = useDomainUrl()
   const proxyRow = findProxyDomain(proxy.data, domain)
   const input = data
     ? {
@@ -197,9 +199,7 @@ export function LiveStep({
             {t('addWizard.step3.addAnother')}
           </Button>
           <Button
-            render={
-              <a href={`https://${domain}`} target="_blank" rel="noreferrer" />
-            }
+            render={<a href={toUrl(domain)} target="_blank" rel="noreferrer" />}
             nativeButton={false}
           >
             {t('addWizard.step3.open', { domain })}

@@ -9,6 +9,37 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
+func printInstall(out io.Writer, s apiclient.SelfUpgradeStatus) {
+	i := s.Install
+	if i == nil {
+		return
+	}
+	runs := i.Kind
+	for _, extra := range []string{i.Manager, i.Host} {
+		if extra != "" {
+			runs += ", " + extra
+		}
+	}
+	_, _ = fmt.Fprintf(out, "runs as:         %s\n", runs)
+	if i.Blocker == "" {
+		_, _ = fmt.Fprintln(out, "self-upgrade:    ready")
+	} else {
+		_, _ = fmt.Fprintf(out, "self-upgrade:    blocked: %s\n", i.Reason)
+		if i.FixCommand != "" {
+			_, _ = fmt.Fprintf(out, "fix:             %s\n", i.FixCommand)
+		}
+		if i.ManualCommand != "" {
+			_, _ = fmt.Fprintf(out, "by hand:         %s\n", i.ManualCommand)
+		}
+	}
+	if i.PinnedImage != "" {
+		_, _ = fmt.Fprintf(out, "pinned image:    %s\n", i.PinnedImage)
+	}
+	if s.LastBackupAt != "" {
+		_, _ = fmt.Fprintf(out, "last backup:     %s\n", s.LastBackupAt)
+	}
+}
+
 func printAttemptStatus(out io.Writer, s apiclient.SelfUpgradeStatus) {
 	if r := s.Running; r != nil {
 		_, _ = fmt.Fprintf(out, "upgrade running: %s to %s (attempt %s, step %s, started %s)\n", r.FromVersion, r.ToVersion, r.ID, r.CurrentStep, r.StartedAt)
@@ -42,6 +73,7 @@ func runUpgradeStatus(prog string, args []string, stdout, stderr io.Writer, look
 	if err := renderResult(stdout, of.Format, of.Query, pre, func() {
 		printUpgradeStatus(stdout, pre)
 		if attemptsErr == nil {
+			printInstall(stdout, attempts)
 			printAttemptStatus(stdout, attempts)
 		}
 	}); err != nil {

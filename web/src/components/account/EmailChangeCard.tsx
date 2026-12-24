@@ -115,7 +115,12 @@ export function EmailRow() {
       }
       hint={
         <>
-          <p>{session.username}</p>
+          {/* The session's sign-in name can be a plain username. */}
+          <p className="break-all">
+            {session.username.includes('@')
+              ? session.username
+              : t('email.noAddress')}
+          </p>
           {available && !session.has_password ? (
             <p>{t('email.passwordRequired')}</p>
           ) : null}

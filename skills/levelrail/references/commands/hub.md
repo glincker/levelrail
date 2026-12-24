@@ -14,9 +14,9 @@ Usage:
   levelrail-cli hub get ID [--json]
   levelrail-cli hub inventory [--hub ID] [--kind K] [--region R] [--q TEXT] [--unlinked] [--limit N] [--offset N] [--json]   what runs where across every connected hub
   levelrail-cli hub cloudflare <subcommand>   same as levelrail-cli cloudflare ...
-  levelrail-cli hub hetzner <subcommand>   same as levelrail-cli hetzner ...
-  levelrail-cli hub digitalocean <subcommand>   same as above for DigitalOcean
-  levelrail-cli hub aws <subcommand>   same as levelrail-cli aws ... (read-only inventory)
+  levelrail-cli hub hetzner <subcommand>   Hetzner Cloud inventory and server actions
+  levelrail-cli hub digitalocean <subcommand>   DigitalOcean inventory and droplet actions
+  levelrail-cli hub aws <subcommand>   AWS connection and read-only inventory
 ```
 
 ## levelrail-cli hub cloudflare

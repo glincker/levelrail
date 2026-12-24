@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -107,15 +100,15 @@ export function RestoreWizardDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('restoreWizard.title', { app, volume })}</DialogTitle>
-          <DialogDescription>
-            {t('restoreWizard.description')}
-          </DialogDescription>
-        </DialogHeader>
-
+    <ModalShell
+      open={open}
+      onOpenChange={close}
+      size="sm"
+      title={t('restoreWizard.title', { app, volume })}
+      subtitle={t('restoreWizard.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {step === 0 ? (
           succeeded.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -271,7 +264,7 @@ export function RestoreWizardDialog({
           </div>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           {step === 3 ? (
             <Button
               type="button"
@@ -311,8 +304,8 @@ export function RestoreWizardDialog({
               {t('restoreWizard.start')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

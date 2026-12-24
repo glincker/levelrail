@@ -3,12 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import {
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader } from '@/components/ui/modal-shell'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useGitHubAppManifestPreview } from '../queries/githubApp'
 import {
@@ -285,23 +281,21 @@ export function GitHubAppManifestDialog({
       onOpenChange={onOpenChange}
       onReset={resetForm}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('githubApp.preview.title')}</DialogTitle>
-          <DialogDescription>
-            {t('githubApp.preview.description')}
-          </DialogDescription>
-        </DialogHeader>
-        {renderPreviewBody()}
-        <FormDialogFooter
-          onCancel={() => onOpenChange(false)}
-          submitDisabled={!preview || orgMissing}
-          pending={false}
-          onSubmit={handleConfirm}
-          submitLabel={t('githubApp.preview.continue')}
-          pendingLabel={t('githubApp.preview.continue')}
-        />
-      </DialogContent>
+      <ModalHeader>
+        <DialogTitle>{t('githubApp.preview.title')}</DialogTitle>
+        <DialogDescription>
+          {t('githubApp.preview.description')}
+        </DialogDescription>
+      </ModalHeader>
+      {renderPreviewBody()}
+      <FormDialogFooter
+        onCancel={() => onOpenChange(false)}
+        submitDisabled={!preview || orgMissing}
+        pending={false}
+        onSubmit={handleConfirm}
+        submitLabel={t('githubApp.preview.continue')}
+        pendingLabel={t('githubApp.preview.continue')}
+      />
     </ResettableDialog>
   )
 }

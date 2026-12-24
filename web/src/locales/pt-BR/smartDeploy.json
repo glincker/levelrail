@@ -201,5 +201,12 @@
         "failed": "Falhou"
       }
     }
+  },
+  "pause": {
+    "volume": "Pausa curta: a versão em execução para primeiro porque este app grava em armazenamento persistente.",
+    "port": "Pausa curta: a versão em execução para primeiro porque este app ocupa uma porta fixa do host.",
+    "recreate": "Pausa curta: a versão em execução para primeiro porque este app usa a estratégia recreate.",
+    "lastStart": "A última inicialização levou cerca de {{seconds}} s.",
+    "held": "Enquanto isso, as requisições ao domínio aguardam até {{seconds}} s."
   }
 }

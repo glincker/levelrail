@@ -34,8 +34,8 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	if len(args) > 0 {
 		sub, args = args[0], args[1:]
 	}
-	if sub != "list" && sub != "preview" && sub != "apply" {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s fixes list [--subject S] [--all]\n  %[1]s fixes preview <id>\n  %[1]s fixes apply <id> [--param k=v] [--yes]\n", prog)
+	if sub != "list" && sub != "preview" && sub != "apply" && sub != "auto" {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %[1]s fixes list [--subject S] [--all]\n  %[1]s fixes preview <id>\n  %[1]s fixes apply <id> [--param k=v] [--yes]\n  %[1]s fixes auto [list|enable <id>|disable <id>]\n", prog)
 		return exitUsage
 	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "fixes "+sub, "print the result as JSON to stdout and nothing else", stderr)
@@ -51,10 +51,12 @@ func runFixes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	ctx := context.Background()
 	rest := fs.Args()
-	if sub != "list" && len(rest) != 1 {
+	if sub != "list" && sub != "auto" && len(rest) != 1 {
 		return reportError(stdout, stderr, jsonOut, newValidationError("a fix id is required"))
 	}
 	switch sub {
+	case "auto":
+		return runFixesAuto(ctx, client, rest, fixesOutput{stdout: stdout, stderr: stderr, jsonOut: jsonOut, format: of})
 	case "list":
 		fixes, err := client.ListFixes(ctx, *subject, *all)
 		if err != nil {

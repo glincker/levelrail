@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -53,7 +54,7 @@ func (rt *Router) applyPreviewDatabaseStrategy(ctx context.Context, preview *sto
 // is true when this call created the preview database, so only that one may
 // be torn down on failure.
 func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview *store.PreviewEnvironment, appName, previewName string, gs store.GitSource, s store.PreviewAppSettings, ready bool) ([]string, bool, error) {
-	if len(gs.Services) > 0 || len(gs.Databases) > 0 {
+	if len(gs.Services) > 0 || len(gs.Databases) > 0 || gs.ComposePath != "" {
 		return nil, false, nil
 	}
 	switch s.DatabaseStrategy {
@@ -68,7 +69,7 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 	att := *prod.DatabaseAttachment
 
 	if s.DatabaseStrategy == store.PreviewDatabaseStrategyShared {
-		if err := rt.apps.UpdateServiceDatabaseAttachment(ctx, previewName, &att); err != nil {
+		if err := rt.attachSharedPreviewDatabase(ctx, previewName, att); err != nil {
 			rt.logger.Error("api: attach shared preview database failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
 			return strategySkippedNew(ready, "could not attach the shared database")
 		}
@@ -231,4 +232,20 @@ func seedEmpty(wait bool, msg string) ([]string, error) {
 		return nil, errors.New("migration skipped: " + msg)
 	}
 	return []string{msg}, nil
+}
+
+// attachSharedPreviewDatabase restarts on a change, so a new preview gets the
+// variable and never starts out marked as needing a restart.
+func (rt *Router) attachSharedPreviewDatabase(ctx context.Context, previewName string, att store.DatabaseAttachment) error {
+	cur, err := rt.apps.GetDesiredService(ctx, previewName)
+	if err != nil {
+		return fmt.Errorf("load preview app: %w", err)
+	}
+	if a := cur.DatabaseAttachment; a != nil && a.DatabaseName == att.DatabaseName && a.EnvVar == att.EnvVar && a.Field == att.Field {
+		return nil
+	}
+	if err := rt.apps.UpdateServiceDatabaseAttachment(ctx, previewName, &att); err != nil {
+		return err
+	}
+	return rt.apps.RestartService(ctx, previewName)
 }

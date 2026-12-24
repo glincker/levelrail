@@ -334,7 +334,8 @@ func pagesDeploy(ctx context.Context, c *apiclient.Client, in pagesInput) (pages
 	}
 	if site, err := c.GetStaticSite(ctx, name); err == nil {
 		if len(site.Domains) > 0 {
-			out.URL = "https://" + site.Domains[0]
+			ingress, _ := c.GetIngressSettings(ctx) // unreadable settings give a plain https link
+			out.URL = ingress.DomainURL(site.Domains[0])
 		}
 	}
 	return out, nil

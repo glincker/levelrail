@@ -322,7 +322,7 @@ function AppShell() {
             <TwoFactorNudge />
           </React.Suspense>
           <React.Suspense fallback={null}>
-            <CanvasOfferCard />
+            <CanvasOfferCard onHome={pathname === '/'} />
           </React.Suspense>
           <main
             id={MAIN_CONTENT_ID}

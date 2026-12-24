@@ -1,7 +1,7 @@
 import '../../../styles/upgradeMotion.css'
 import { useEffect } from 'react'
-import { Link } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
+import { Link, useRouterState } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -14,9 +14,8 @@ import { useUpgradeStatus } from '../../../hooks/useUpgradeStatus'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
 import { clearUpgrade } from '../../../lib/upgradeTracker'
 import { markSeen } from '../../../lib/upgradeSeen'
-import { formatElapsed, useNow } from '../../../lib/upgradeTime'
-import { isStalled, useLastChange } from '../../../lib/upgradeControl'
-import { selfUpgradeStatusQueryOptions } from '../../../queries/selfUpgrade'
+import { formatElapsed } from '../../../lib/upgradeTime'
+import { updatesKeys } from '../../../queries/updates'
 import { scaleClass } from './progressScale'
 
 const COLLAPSE_MS = 2_500
@@ -27,28 +26,22 @@ export function UpgradeGlobalBar() {
   const { t } = useTranslation('updates')
   const s = useUpgradeStatus()
   const motion = !usePrefersReducedMotion()
+  const queryClient = useQueryClient()
+  // The Updates page shows the same run in full, so the bar would repeat it.
+  const onPage = useRouterState({
+    select: (r) => r.location.pathname === '/settings/updates',
+  })
   const live = s.state === 'running' || s.state === 'reconnecting'
-  const now = useNow(live)
   const raw = s.attempt?.outcome
   const outcome = raw && raw !== 'running' ? raw : undefined
   const finished = s.state === 'finished'
-  const progress = useQuery({
-    ...selfUpgradeStatusQueryOptions(),
-    enabled: live,
-  }).data?.progress
-  const lastChangeAt = useLastChange(
-    `${progress?.bytes_downloaded ?? ''}|${s.view.currentStep}|${s.view.stepIndex}`,
-    live,
-  )
-  const stuck =
-    s.state === 'running' &&
-    isStalled({
-      serverStalled: progress?.stalled,
-      lastProgressAt: progress?.last_progress_at,
-      lastChangeAt,
-      now,
-    })
-  const cancelling = live && progress?.cancel_requested === true
+  const stuck = s.stalled || s.slow
+  const cancelling = s.cancelRequested
+
+  useEffect(() => {
+    if (finished)
+      void queryClient.invalidateQueries({ queryKey: updatesKeys.all })
+  }, [finished, queryClient])
 
   useEffect(() => {
     if (!finished) return
@@ -69,24 +62,21 @@ export function UpgradeGlobalBar() {
     return () => window.clearTimeout(id)
   }, [finished, outcome, s.target, s.attempt?.id, t])
 
-  if (s.state === 'idle') return null
+  if (s.state === 'idle' || onPage) return null
   const reconnecting = s.state === 'reconnecting'
   const ok = outcome === 'succeeded'
   const amber = (finished && !ok) || stuck
   const percent = finished ? 100 : s.view.percent
-  const step = s.view.currentStep || s.lastStep
   const stage = cancelling
     ? t('control.cancelling')
-    : stuck
+    : s.stalled
       ? t('control.stuckShort')
-      : reconnecting
-        ? t('pipeline.bar.reconnecting')
+      : s.slow
+        ? t('control.slowShort')
         : finished
           ? t(`progress.end.${outcome ?? 'failed'}`, { version: s.target })
-          : step
-            ? t(`selfUpgrade.step.${step}`, { defaultValue: step })
-            : t('progress.waiting')
-  const begin = s.startedAt ?? now
+          : t(`status.state.${s.phase}`)
+  const begin = s.startedAt ?? s.now
 
   return (
     <div
@@ -132,16 +122,8 @@ export function UpgradeGlobalBar() {
         >
           {stage}
         </span>
-        {!finished && s.view.total > 0 ? (
-          <span className="text-xs text-muted-foreground">
-            {t('pipeline.bar.step', {
-              n: s.view.stepIndex,
-              total: s.view.total,
-            })}
-          </span>
-        ) : null}
         <span className="font-mono text-xs text-muted-foreground">
-          {formatElapsed(now - begin)}
+          {formatElapsed(s.now - begin)}
         </span>
         <Link
           to="/settings/updates"

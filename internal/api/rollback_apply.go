@@ -26,7 +26,7 @@ func (rt *Router) rollbackOneClick(plan rollbackPlanResource) (bool, string) {
 	case !plan.Target.Retained:
 		return false, "this release is not kept on this host yet"
 	}
-	return rt.selfUpgrade.canLaunch()
+	return rt.selfUpgrade.canRestore()
 }
 
 type rollbackStartRequest struct {

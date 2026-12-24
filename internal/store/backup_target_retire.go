@@ -84,6 +84,13 @@ func (db *DB) retireBackupTarget(ctx context.Context, id string) (int, int, erro
 	if _, err := tx.ExecContext(ctx, `DELETE FROM storage_destination_options WHERE target_id = ?`, id); err != nil {
 		return 0, 0, fmt.Errorf("store: retire backup target %q: %w", id, err)
 	}
+	// Only apps waiting for an undo can still have these; a predeploy setting stays so a restored app keeps refusing unsafe deploys.
+	for _, table := range []string{"log_archive_policies", "build_cache_settings"} {
+		//nolint:gosec // constant table names
+		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE target_id = ?`, id); err != nil {
+			return 0, 0, fmt.Errorf("store: retire backup target %q: %s: %w", id, table, err)
+		}
+	}
 	// With no history left the row can go entirely.
 	if detached == 0 {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM backup_targets WHERE id = ?`, id); err != nil {
@@ -125,16 +132,16 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"database backup schedule", `SELECT name FROM desired_databases WHERE backup_target_id = ?`},
 		{"volume backup schedule", `SELECT service_name || '/' || volume_name FROM service_volume_backups WHERE backup_target_id = ?`},
 		appStorageCheck,
-		{"log archive policy", `SELECT CASE WHEN app_name = '' THEN 'global' ELSE app_name END FROM log_archive_policies WHERE target_id = ?`},
+		{"log archive policy", `SELECT CASE WHEN app_name = '' THEN 'global' ELSE app_name END FROM log_archive_policies WHERE target_id = ?` + notInUndoWindow("app_name")},
 		storageBucketCheck,
 		{"control plane DR backup", `SELECT 'settings' FROM control_plane_dr_settings WHERE target_id = ? OR escrow_target_id = ?`},
 		{"backup copy destination", `SELECT 'settings' FROM backup_copy_settings WHERE target_id = ?`},
 		{"control plane standby copy", `SELECT 'settings' FROM runtime_settings WHERE key = 'cp_standby.target' AND value = ?`},
 		{"queued backup copy", `SELECT backup_history_id FROM backup_copies WHERE target_id = ? AND status IN ('pending', 'copying')`},
-		{"predeploy snapshot setting", `SELECT app FROM app_predeploy_snapshot_settings WHERE target_id = ?`},
+		{"predeploy snapshot setting", `SELECT app FROM app_predeploy_snapshot_settings WHERE target_id = ?` + notInUndoWindow("app")},
 		{"running base backup", `SELECT database_name FROM base_backup_history WHERE target_id = ? AND status = 'running'`},
 		{"running backup drill", `SELECT backup_history_id FROM backup_drills WHERE target_id = ? AND status = 'running'`},
-		{"build cache", `SELECT app_name FROM build_cache_settings WHERE target_id = ?`},
+		{"build cache", `SELECT app_name FROM build_cache_settings WHERE target_id = ?` + notInUndoWindow("app_name")},
 		{"storage default", `SELECT data_class FROM storage_defaults WHERE target_id = ?`},
 		{"running backup", `SELECT COALESCE(NULLIF(database_name, ''), service_name) FROM backup_history WHERE target_id = ? AND status = 'running'`},
 		{"pending restore", `SELECT r.database_name FROM restore_history r JOIN backup_history h ON h.id = r.backup_history_id WHERE h.target_id = ? AND r.status = 'running'`},

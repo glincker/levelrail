@@ -9,6 +9,7 @@ import { useGitSource } from '../../queries/gitSources'
 import { usePagesSiteDetail } from '../../queries/pagesSites'
 import { repoLabel } from './overviewHelpers'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 /** One slim line: where the site lives and what its latest production deploy was. */
 export function SiteSummaryStrip({ name }: Readonly<{ name: string }>) {
@@ -17,6 +18,7 @@ export function SiteSummaryStrip({ name }: Readonly<{ name: string }>) {
   const { attempts } = useDeployProgress(name)
   const detail = usePagesSiteDetail(name).data
   const git = useGitSource(name).data
+  const toUrl = useDomainUrl()
   const domain = app.domains?.[0]
   const latest = attempts.find((a) => a.live) ?? attempts[0]
   const when =
@@ -25,7 +27,7 @@ export function SiteSummaryStrip({ name }: Readonly<{ name: string }>) {
     detail?.latest_deploy?.finished_at ??
     detail?.latest_deploy?.started_at
   const who = latest?.author ?? latest?.source
-  const url = domain ? `https://${domain}` : null
+  const url = domain ? toUrl(domain) : null
   return (
     <section
       aria-label={t('overview.strip.label')}

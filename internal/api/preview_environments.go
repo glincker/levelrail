@@ -224,6 +224,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		deployErr      error
 	)
 	static := isStaticPreviewSource(gs)
+	migrateService := previewName
 	runDeploy := func(domain string) (string, bool, error) {
 		if !static {
 			if err := rt.preGatePreviewContainer(ctx, appName, previewName, domain, policy); err != nil {
@@ -231,6 +232,10 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 			}
 		}
 		switch {
+		case gs.ComposePath != "":
+			used, public, err := rt.deployPreviewCompose(ctx, appName, previewName, gs, sourceDir, domain, vars)
+			migrateService = public
+			return used, false, err
 		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
 		case static:
@@ -311,7 +316,12 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes = append(notes, strategyNotes...)
 		var migrateNote string
 		if migrateErr == nil {
-			migrateNote, migrateErr = rt.runPreviewMigrate(ctx, previewName, policy, len(gs.Databases) > 0)
+			migratePolicy := policy
+			if gs.ComposePath != "" {
+				// A stack brings its own database, so the app's database strategy does not apply.
+				migratePolicy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
+			}
+			migrateNote, migrateErr = rt.runPreviewMigrate(ctx, migrateService, migratePolicy, len(gs.Databases) > 0)
 		}
 		if migrateErr != nil {
 			// Fail closed, but only a database this run created goes: an earlier push's seeded one stays.
@@ -610,7 +620,8 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		PublicURL: rt.publicURLFunc(ctx),
+		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
 		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)
@@ -747,7 +758,7 @@ func (rt *Router) ensurePreviewEnvironmentTier(ctx context.Context, appName stri
 // under previewName's own store.App for a fan-out one) with
 // environmentID.
 func (rt *Router) tagPreviewWithEnvironment(ctx context.Context, previewName string, gs store.GitSource, environmentID string) error {
-	if len(gs.Services) == 0 {
+	if len(gs.Services) == 0 && gs.ComposePath == "" {
 		return rt.environments.SetServiceEnvironment(ctx, previewName, environmentID)
 	}
 

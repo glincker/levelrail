@@ -1,0 +1,75 @@
+{
+  "menu": "トンネルで公開",
+  "title": "{{app}} を公開",
+  "publish": "公開",
+  "publishing": "公開しています...",
+  "preview": "変更内容を確認",
+  "cancel": "キャンセル",
+  "close": "閉じる",
+  "name": "名前",
+  "zone": "ゾーン",
+  "tunnel": "トンネル",
+  "autoTunnel": "自動",
+  "notConnected": "ここから公開するには Cloudflare アカウントを接続してください。",
+  "connect": "Cloudflare を接続",
+  "manual": "手動の場合は、トンネルのパブリックホスト名を {{service}} に向けてください。",
+  "willChange": "次の変更を行います",
+  "confirmReplace": "既存の内容を置き換える: {{items}}",
+  "section": {
+    "label": "Cloudflare トンネルで公開",
+    "hint": "ポートを開けずに、このアプリを公開ホスト名で配信します。"
+  },
+  "unpublish": {
+    "action": "公開を停止",
+    "actionFor": "{{host}} の公開を停止",
+    "title": "{{host}} の公開を停止しますか?",
+    "description": "このホスト名の公開で作成されたものだけを削除します。"
+  },
+  "done": {
+    "live": "公開済み、応答しています",
+    "pending": "設定しましたが、まだ応答がありません。"
+  },
+  "path": {
+    "label": "訪問者からアプリまでの経路",
+    "visitor": "訪問者",
+    "cloudflare": "Cloudflare",
+    "tunnel": "トンネル",
+    "server": "このサーバー",
+    "app": "アプリ"
+  },
+  "advice": {
+    "tunnel": "トンネルを推奨:",
+    "direct": "DNS を直接向ける方法も使えます:"
+  },
+  "reason": {
+    "nas": "NAS は通常、80 番と 443 番が使用中のルーターの内側にあります。",
+    "private_address": "このサーバーにはパブリックアドレスがありません。",
+    "nonstandard_ports": "このサーバーは 443 番ポートで HTTPS を提供していません。",
+    "tunnel_connected": "トンネルはすでに接続されています。",
+    "public_address": "このサーバーにはパブリックアドレスがあります。トンネルも使えます。"
+  },
+  "action": {
+    "create": "作成",
+    "keep": "維持",
+    "replace": "置き換え",
+    "start": "開始",
+    "internal": "独自の証明書",
+    "remove": "削除"
+  },
+  "change": {
+    "tunnel": "トンネル",
+    "route": "トンネルルート",
+    "dns_record": "DNS レコード",
+    "connector": "このサーバーのコネクタ",
+    "app_domain": "アプリのドメイン",
+    "certificate": "証明書"
+  },
+  "error": {
+    "app_not_found": "このアプリは存在しません。",
+    "not_connected": "先に Cloudflare アカウントを接続し、ホスト名を入力してください。",
+    "invalid_hostname": "接続済みアカウントのゾーン内のホスト名を指定してください (例: app.example.com)。",
+    "domain_in_use": "このホスト名は別のアプリが使用しています。",
+    "confirm_required": "既存の内容が置き換わります。もう一度確認して承認してください。",
+    "not_published": "このホスト名はここから公開されていません。"
+  }
+}

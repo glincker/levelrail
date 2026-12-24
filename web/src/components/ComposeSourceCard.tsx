@@ -1,6 +1,7 @@
 import { absoluteUrl } from '@/lib/utils'
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   GitBranchGlassIcon,
   RocketGlassIcon,
@@ -36,7 +37,10 @@ import {
   useDisconnectComposeSource,
   useSetComposeSource,
 } from '../queries/composeSource'
-import { useComposeStack } from '../queries/composeStack'
+import { composeKeys, useComposeStack } from '../queries/composeStack'
+import { deployAttemptsQueryOptions } from '../queries/deployAttempts'
+import { pollMs } from '../lib/pollTier'
+import type { DeployAttempt } from '../types/deployAttempt'
 import type { ComposePhase } from '../types/compose'
 import type { GitSourceTriggerMode } from '../types/gitSource'
 import { GitSourceCopyField } from './GitSourceCopyField'
@@ -58,6 +62,12 @@ interface OnceSecret {
   secret: string
 }
 
+const DEPLOY_POLL_MS = pollMs('active')
+
+function inFlight(a: DeployAttempt): boolean {
+  return ['queued', 'running'].includes(a.status)
+}
+
 // Connects a compose stack to a git repository. Rendered only for compose
 // apps; the webhook secret lives in component state for one view only.
 export default function ComposeSourceCard({ appName }: { appName: string }) {
@@ -66,6 +76,13 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
   const query = useComposeSource(appName)
   const save = useSetComposeSource(appName)
   const deploy = useDeployComposeSource(appName)
+  const queryClient = useQueryClient()
+  const attempts = useQuery({
+    ...deployAttemptsQueryOptions(appName),
+    enabled: query.isSuccess,
+    refetchInterval: (q) =>
+      q.state.data?.some(inFlight) ? DEPLOY_POLL_MS : false,
+  })
   const disconnect = useDisconnectComposeSource(appName)
   const ids = useId()
 
@@ -73,6 +90,19 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
   const [form, setForm] = useState<ComposeSourceForm>(emptyComposeSourceForm)
   const [once, setOnce] = useState<OnceSecret | null>(null)
   const [confirmDisconnect, setConfirmDisconnect] = useState(false)
+
+  const startedId = deploy.data?.deploy_id
+  const latest = startedId
+    ? attempts.data?.find((a) => a.id === startedId)
+    : attempts.data?.find(inFlight)
+  const deploying = latest ? inFlight(latest) : startedId !== undefined
+  const settled = latest !== undefined && !inFlight(latest)
+
+  useEffect(() => {
+    if (settled) {
+      void queryClient.invalidateQueries({ queryKey: composeKeys.all })
+    }
+  }, [settled, queryClient])
 
   if (!stack.data) return null
 
@@ -113,6 +143,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
     deploy.mutate(undefined, {
       onSuccess: () => {
         toast.add({ title: t('source.deployStarted'), type: 'success' })
+        void attempts.refetch()
       },
       onError: (error) => {
         toast.add({
@@ -371,15 +402,31 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                 value={absoluteUrl(source.webhook_url)}
               />
             )}
+            <div role="status" aria-live="polite" className="text-sm">
+              {latest && inFlight(latest) ? (
+                <p className="text-muted-foreground">
+                  {latest.wait_reason ?? t('source.deployRunning')}
+                </p>
+              ) : latest?.status === 'succeeded' ? (
+                <p className="text-muted-foreground">
+                  {t('source.deploySucceeded')}
+                </p>
+              ) : latest ? (
+                <p className="text-destructive">
+                  {t('source.deployFailed')}
+                  {latest.error ? `: ${latest.error}` : ''}
+                </p>
+              ) : null}
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 size="sm"
-                disabled={deploy.isPending}
-                aria-busy={deploy.isPending || undefined}
+                disabled={deploy.isPending || deploying}
+                aria-busy={deploy.isPending || deploying || undefined}
                 onClick={runDeploy}
               >
-                {deploy.isPending ? (
+                {deploy.isPending || deploying ? (
                   <LevelrailLoader size="row" decorative />
                 ) : (
                   <RocketGlassIcon className="size-5" />

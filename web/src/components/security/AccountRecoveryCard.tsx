@@ -131,9 +131,8 @@ function FixAction({
 
 export function AccountRecoveryCard() {
   const brand = useBrand()
-  const inContainer = isContainerInstall(
-    useQuery(loginOptionsQueryOptions()).data?.install_kind,
-  )
+  const installKind = useQuery(loginOptionsQueryOptions()).data?.install_kind
+  const inContainer = isContainerInstall(installKind)
   const { t } = useTranslation('accountRecovery')
   const { data } = useRecoveryStatus()
   const send = useSendRecoveryTestEmail()
@@ -247,14 +246,18 @@ export function AccountRecoveryCard() {
                   <CopyLine
                     value={
                       inContainer
-                        ? containerCommand(brand, subcommand(cmd.usage))
+                        ? containerCommand(
+                            brand,
+                            subcommand(cmd.usage),
+                            installKind,
+                          )
                         : cmd.usage
                     }
                   />
                 </li>
               ))}
             </ul>
-            {inContainer ? <ContainerNameHint /> : null}
+            {inContainer ? <ContainerNameHint kind={installKind} /> : null}
           </CollapsiblePanel>
         </Collapsible>
       ) : null}

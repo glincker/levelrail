@@ -49,13 +49,12 @@
         "title": "Disk usage",
         "summary": "{{used}} of {{total}} used",
         "dataDir": "Data directory",
-        "dataDirHint": "Where apps, databases and control plane state live.",
-        "usedPercent": "{{used}} used of {{total}} ({{percent}}%), {{free}} free",
-        "unavailable": "Disk usage is not reported by this instance."
+        "unavailable": "Disk usage is not reported by this instance.",
+        "free": "{{free}} free",
+        "used": "{{used}} of {{total}} used ({{percent}}%)"
       },
       "docker": {
         "title": "Docker storage",
-        "description": "Space claimed by images, containers, volumes and build cache on this daemon.",
         "summary": "{{total}} used, {{reclaimable}} reclaimable",
         "keywords": "docker images containers volumes build cache cleanup prune disk",
         "fallback": "Usage details are unavailable, but cleanup still works.",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "Orphaned volumes",
-        "summary": "Volumes no container uses",
         "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here.",
         "none": "No orphaned volumes.",
         "loadError": "Could not load orphaned volumes."
@@ -89,12 +87,7 @@
         "none": "No certificates issued yet",
         "summary": "{{healthy}} of {{total}} healthy",
         "attention": "{{count}} expiring or expired",
-        "manage": "Manage",
-        "healthy": "Healthy",
-        "expiringSoon": "Expiring soon",
-        "expired": "Expired",
-        "expiresOn": "Expires {{date}}",
-        "expiredOn": "Expired {{date}}"
+        "manage": "Manage"
       },
       "secrets": {
         "title": "Secrets and keys",
@@ -115,7 +108,6 @@
       },
       "multiServer": {
         "title": "Multi-server",
-        "description": "The settings that matter once you run more than one server.",
         "summary_one": "{{count}} added server",
         "summary_other": "{{count}} added servers",
         "keywords": "multi server nodes agent address private network mesh failure policy move copies",
@@ -171,7 +163,6 @@
       "version": "Version",
       "releases": "Updates",
       "dashboardUrl": "Dashboard URL",
-      "dashboardUrlHint": "The public address of this dashboard.",
       "unset": "Not set",
       "change": "Change",
       "setUrl": "Set URL",
@@ -267,6 +258,10 @@
       "mode": {
         "title": "Agent access mode",
         "description": "Choose what AI agents may do and in which environments."
+      },
+      "permissions": {
+        "title": "Agent permissions",
+        "description": "Limit where agents write and which actions need a person."
       }
     }
   },

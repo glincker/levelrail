@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -34,6 +35,8 @@ import (
 // API over the local socket. It never shells out to the `docker` CLI,
 // per the project's Docker Engine API only rule.
 type Client struct {
+	// cpuLimit caches how the host limits CPU time, see CPULimitSupport.
+	cpuLimit atomic.Int32
 	volSizes volumeSizeCache
 	devices  sync.Map
 
@@ -290,7 +293,7 @@ func (c *Client) InspectByName(ctx context.Context, name string) (*ContainerStat
 	if len(summaries) == 0 {
 		return nil, nil
 	}
-	state := toContainerState(summaries[0])
+	state := toContainerState(ctx, summaries[0])
 	if !state.Running {
 		state.ConfiguredPorts = c.configuredPorts(ctx, state.ID)
 	}
@@ -382,12 +385,12 @@ func (c *Client) ListByPrefix(ctx context.Context, prefix string) ([]ContainerSt
 	}
 	out := make([]ContainerState, 0, len(summaries))
 	for _, s := range summaries {
-		out = append(out, *toContainerState(s))
+		out = append(out, *toContainerState(ctx, s))
 	}
 	return out, nil
 }
 
-func toContainerState(s container.Summary) *ContainerState {
+func toContainerState(ctx context.Context, s container.Summary) *ContainerState {
 	name := ""
 	if len(s.Names) > 0 {
 		name = strings.TrimPrefix(s.Names[0], "/")
@@ -399,7 +402,7 @@ func toContainerState(s container.Summary) *ContainerState {
 	return &ContainerState{
 		ID:       s.ID,
 		Name:     name,
-		Image:    s.Image,
+		Image:    requestedImage(ctx, s.Labels, s.Image),
 		ImageID:  s.ImageID,
 		Created:  created,
 		Running:  s.State == "running",
@@ -487,15 +490,19 @@ func (c *Client) Create(ctx context.Context, spec ContainerSpec) (string, error)
 	c.hardening.applyReadOnlyRootfs(hostConfig, spec)
 	applyRuntimeOptions(hostConfig, spec)
 	c.hardening.clampTenantPids(hostConfig, spec)
+	c.labelImageVolumes(ctx, spec.Image, hostConfig)
+	c.weightCPULimit(ctx, spec.Name, &hostConfig.Resources)
 
+	runImage := c.runRef(ctx, spec.Image)
+	labels := mirrorLabels(c.workloadLabels(spec.Labels), spec.Image, runImage)
 	release := c.declare(spec)
 	defer release()
 	resp, err := c.cli.ContainerCreate(ctx,
 		&container.Config{
-			Image:        spec.Image,
+			Image:        runImage,
 			ExposedPorts: exposedPorts,
 			Env:          toDockerEnv(spec.Env),
-			Labels:       c.workloadLabels(spec.Labels),
+			Labels:       labels,
 			Cmd:          spec.Command,
 			Entrypoint:   spec.Entrypoint,
 			User:         spec.User,
@@ -1133,6 +1140,11 @@ func (c *Client) UpdateResources(ctx context.Context, id string, resources Resou
 			CpusetCpus: resources.CPUSetCPUs,
 		},
 	}
+	if update.NanoCPUs == 0 && c.CPULimitSupport(ctx) == CPULimitWeight {
+		// Shares of 0 mean unchanged, so a removed limit must restore the default weight.
+		update.CPUShares = sharesPerCPU
+	}
+	c.weightCPULimit(ctx, id, &update.Resources)
 	if _, err := c.cli.ContainerUpdate(ctx, id, update); err != nil {
 		return fmt.Errorf("docker: update resources for container %s: %w", id, err)
 	}
@@ -1391,7 +1403,7 @@ func (c *Client) ensureImage(ctx context.Context, ref string, auth *RegistryAuth
 // ensureImagePlatform is ensureImage for an image pinned to platform ("" keeps the node default).
 func (c *Client) ensureImagePlatform(ctx context.Context, ref string, auth *RegistryAuth, forcePull bool, onPull func(PullEvent), platform string) error {
 	if !forcePull {
-		inspect, err := c.cli.ImageInspect(ctx, ref)
+		inspect, err := c.inspectImage(ctx, ref)
 		if err == nil && platform != "" && !platformMatches(platform, inspect.Os, inspect.Architecture, inspect.Variant) {
 			err = cerrdefs.ErrNotFound.WithMessage("local image is not " + platform)
 		}
@@ -1416,6 +1428,10 @@ var pulls = newPullGroup()
 
 func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, onPull func(PullEvent), platform string) error {
 	pullOpts := image.PullOptions{Platform: platform}
+	from, mirrored := mirrorFrom(ctx, ref, auth)
+	if mirrored {
+		auth = mirrorAuth(ctx, from)
+	}
 	if auth != nil {
 		encoded, err := registry.EncodeAuthConfig(auth.authConfig())
 		if err != nil {
@@ -1428,9 +1444,9 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 	if capped := capPullEvents(onPull, cancel); capped != nil {
 		onPull = capped
 	}
-	rc, err := c.cli.ImagePull(ctx, ref, pullOpts)
+	rc, err := c.cli.ImagePull(ctx, from, pullOpts)
 	if err != nil {
-		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
+		return fmt.Errorf("docker: pull image %q: %w%s", from, err, pullAuthHint(from, auth, err))
 	}
 	defer func() {
 		_ = rc.Close() // read side, fully drained by io.Copy below; nothing actionable on a close error here
@@ -1439,13 +1455,25 @@ func (c *Client) pullImage(ctx context.Context, ref string, auth *RegistryAuth, 
 		if _, err := io.Copy(io.Discard, rc); err != nil {
 			return fmt.Errorf("docker: pull image %q: reading progress stream: %w", ref, err)
 		}
-		return nil
+		return c.tagMirrored(ctx, from, ref)
 	}
 	if err := NewPullTracker(ref, PullConfigFromEnv(os.LookupEnv), onPull).Consume(rc); err != nil {
 		if errors.Is(context.Cause(ctx), ErrPullTooLarge) {
 			return fmt.Errorf("docker: pull image %q stopped: %w (raise images.max_pull_mb to allow it)", ref, ErrPullTooLarge)
 		}
-		return fmt.Errorf("docker: pull image %q: %w%s", ref, err, pullAuthHint(ref, auth, err))
+		return fmt.Errorf("docker: pull image %q: %w%s", from, err, pullAuthHint(from, auth, err))
+	}
+	return c.tagMirrored(ctx, from, ref)
+}
+
+// tagMirrored names a mirrored pull as ref. The engine cannot tag a digest, so
+// a pinned pull stays under the mirror name and runRef finds it there.
+func (c *Client) tagMirrored(ctx context.Context, from, ref string) error {
+	if from == ref || strings.Contains(ref, "@") {
+		return nil
+	}
+	if err := c.cli.ImageTag(ctx, from, ref); err != nil {
+		return fmt.Errorf("docker: tag mirrored image %q as %q: %w", from, ref, err)
 	}
 	return nil
 }

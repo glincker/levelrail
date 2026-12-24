@@ -5,11 +5,8 @@ import { ingressSettingsQueryOptions } from '../../queries/domains'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader } from '@/components/ui/modal-shell'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -155,7 +152,7 @@ export function AddDomainWizard({
 
   return (
     <div className="space-y-4">
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>
           {state.step === 1
             ? t('addWizard.step1.title')
@@ -166,7 +163,7 @@ export function AddDomainWizard({
         <DialogDescription className="sr-only">
           {t('page.addDialog.description')}
         </DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <Progress step={state.step} />
 
       {state.step === 1 ? (

@@ -117,6 +117,7 @@
     "noSecrets": "Ne contient aucun mot de passe, secret de token ni code de récupération."
   },
   "email": {
+    "noAddress": "Pas encore d'adresse e-mail",
     "title": "Adresse e-mail",
     "description": "Modifiez l'adresse avec laquelle vous vous connectez. Un lien de confirmation est d'abord envoyé à la nouvelle adresse.",
     "newEmail": "Nouvelle adresse e-mail",

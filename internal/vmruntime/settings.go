@@ -75,6 +75,8 @@ type Applied struct {
 	Shares       []Share `json:"shares,omitempty"`
 	DockerSocket bool    `json:"docker_socket,omitempty"`
 	RecheckSec   int     `json:"isolation_recheck_seconds,omitempty"`
+	// Network is the work network access in effect.
+	Network *AppliedNetwork `json:"network,omitempty"`
 }
 
 // Recheck is the last isolation check the host ran while the Docker socket was on.
@@ -122,6 +124,13 @@ type Settings struct {
 	// Setup is set while setup is unfinished.
 	Setup         *Setup         `json:"setup,omitempty"`
 	UpgradeBackup *UpgradeBackup `json:"upgrade_backup,omitempty"`
+	// PrivateHosts are the only private addresses the VM may reach. Empty unless a user names one.
+	PrivateHosts    []PrivateHost `json:"private_hosts,omitempty"`
+	PrivateHostsMax int           `json:"private_hosts_max,omitempty"`
+	// Proxy never holds credentials; those live in their own 0600 file.
+	Proxy     *Proxy     `json:"proxy,omitempty"`
+	NoProxy   []string   `json:"no_proxy,omitempty"`
+	CompanyCA *CompanyCA `json:"company_ca,omitempty"`
 }
 
 // UpgradeBackup records the last guest data backup taken by vm upgrade.
@@ -275,6 +284,9 @@ func SeedFromEnv(env Lookup) (Settings, error) {
 	if err := s.seedBoot(env); err != nil {
 		return s, err
 	}
+	if err := s.seedNetwork(env); err != nil {
+		return s, err
+	}
 	return s, nil
 }
 
@@ -367,11 +379,17 @@ func (s Settings) ToLima() lima.Settings {
 	// The upgrade path renders the check script from here, without Render.
 	l.Guest.ExpectedShares = len(l.Shares)
 	l.Guest.DockerSocket, l.Guest.RecheckSec = s.DockerSocket, s.RecheckInterval()
+	l.Guest.Network = guest.Network{Allowed: s.AllowedPairs(), NoProxy: s.guestNoProxy()}
 	return l
 }
 
 // Validate checks the settings through the template validator.
-func (s Settings) Validate(l lima.Limits) error { return s.ToLima().Validate(l) }
+func (s Settings) Validate(l lima.Limits) error {
+	if err := s.validateNetwork(); err != nil {
+		return err
+	}
+	return s.ToLima().Validate(l)
+}
 
 // Pending lists settings whose stored value differs from the running one.
 func (s Settings) Pending() []string {
@@ -397,7 +415,7 @@ func (s Settings) Pending() []string {
 	} else if s.DockerSocket && s.RecheckInterval() != s.Applied.RecheckSec {
 		out = append(out, "isolation-recheck")
 	}
-	return out
+	return append(out, s.pendingNetwork()...)
 }
 
 // DefaultPath is the settings file under the user config dir.

@@ -4,7 +4,12 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"time"
+
+	"github.com/docker/docker/api/types/registry"
+
+	"github.com/glincker/levelrail/internal/registrypin"
 
 	"github.com/docker/docker/api/types/image"
 	dockerclient "github.com/docker/docker/client"
@@ -30,13 +35,7 @@ func buildWarmOption(settings *runtimesettings.Service, registry *agent.Registry
 func warmPull(registry *agent.Registry, local *dockerclient.Client) func(ctx context.Context, nodeID, ref string) error {
 	return func(ctx context.Context, nodeID, ref string) error {
 		if nodeID == "" {
-			rc, err := local.ImagePull(ctx, ref, image.PullOptions{})
-			if err != nil {
-				return fmt.Errorf("pull %s: %w", ref, err)
-			}
-			defer func() { _ = rc.Close() }()
-			_, err = io.Copy(io.Discard, rc)
-			return err
+			return warmLocal(ctx, local, ref)
 		}
 		t, err := registry.Get(nodeID)
 		if err != nil {
@@ -48,6 +47,34 @@ func warmPull(registry *agent.Registry, local *dockerclient.Client) func(ctx con
 		}
 		return p.PullImage(ctx, ref, nil)
 	}
+}
+
+// warmLocal pulls through the image mirror and keeps the requested name.
+func warmLocal(ctx context.Context, local *dockerclient.Client, ref string) error {
+	from, mirrored := registrypin.Current(ctx).Rewrite(ref)
+	opts := image.PullOptions{}
+	if mirrored {
+		host, _, _ := strings.Cut(from, "/")
+		if user, password, ok := registrypin.Credential(ctx, host); ok {
+			auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
+			if err != nil {
+				return fmt.Errorf("pull %s: encode mirror login: %w", from, err)
+			}
+			opts.RegistryAuth = auth
+		}
+	}
+	rc, err := local.ImagePull(ctx, from, opts)
+	if err != nil {
+		return fmt.Errorf("pull %s: %w", from, err)
+	}
+	defer func() { _ = rc.Close() }()
+	if _, err := io.Copy(io.Discard, rc); err != nil {
+		return fmt.Errorf("pull %s: %w", from, err)
+	}
+	if !mirrored || strings.Contains(ref, "@") {
+		return nil
+	}
+	return local.ImageTag(ctx, from, ref)
 }
 
 // runBaseWarm starts the warm loop; interval and timeout are read live each round.

@@ -8,14 +8,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from '@/components/ui/toast'
@@ -56,17 +57,24 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
-      >
-        <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-        Rotate secret
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+          Rotate secret
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {revealed ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5">
                 <CheckGlassIcon
                   className="size-5 text-emerald-600"
@@ -81,7 +89,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
                   ? ` ${t('connected.rotateGrace', { time: formatDateTime(new Date(graceUntil)) })}`
                   : ` ${t('connected.rotateNoGrace')}`}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
               <code className="min-w-0 flex-1 overflow-x-auto text-xs break-all">
                 {revealed}
@@ -100,7 +108,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
                 {copied ? 'Copied' : 'Copy'}
               </Button>
             </div>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 onClick={() => {
@@ -109,11 +117,11 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
               >
                 Done
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5">
                 <TriangleAlertGlassIcon
                   className="size-6 text-amber-600"
@@ -124,7 +132,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
               <DialogDescription>
                 {t('connected.rotateDescription')}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox
                 checked={revokeOld}
@@ -137,7 +145,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
             {rotate.isError ? (
               <p className="text-sm text-destructive">{rotate.error.message}</p>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -168,10 +176,10 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
               >
                 {rotate.isPending ? 'Rotating...' : 'Rotate secret'}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

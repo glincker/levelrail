@@ -5,6 +5,7 @@ import { pollMs } from '@/lib/pollTier'
 export type CPHealthSeverity = 'warn' | 'crit'
 
 export type CPHealthFindingId =
+  | 'docker_unreachable'
   | 'goroutines'
   | 'heap'
   | 'db_latency'
@@ -56,6 +57,7 @@ export interface CPHealthFinding {
   value: number
   threshold: number
   fix?: CPHealthFix
+  detail?: string
 }
 
 export interface CPHealthSlowQuery {

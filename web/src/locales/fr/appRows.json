@@ -11,6 +11,10 @@
     "noContainer": "Aucun conteneur n'est en cours d'exécution pour cette app, il n'y a donc rien à diffuser.",
     "deploy": "La déployer"
   },
+  "baseImageBanner": {
+    "title": "Applications sur une image de base obsolète : {{count}}",
+    "action": "Tout reconstruire"
+  },
   "bulkBar": {
     "region": "Actions groupées",
     "selected": "{{count}} sélectionnées",
@@ -42,7 +46,8 @@
       "remove-tag": "Retirer un tag",
       "set-environment": "Définir l'environnement",
       "move-to-project": "Déplacer vers un projet",
-      "delete": "Supprimer"
+      "delete": "Supprimer",
+      "rebuild-base-image": "Reconstruire l'image de base"
     },
     "value": {
       "add-tag": "Tag (clé ou clé:valeur)",

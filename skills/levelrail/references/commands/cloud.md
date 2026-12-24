@@ -720,7 +720,12 @@ read-only check and prints a class and a short reason. Config flags: --region,
 Subcommands: list, reboot, resize, rm, show, soft-reboot, soft-stop, start, stop, tag
 
 ```
-cloud instances --help: an account ID and instance ID are required
+Usage:
+  levelrail-cli cloud instances <subcommand> [flags]
+
+Subcommands: list, reboot, resize, rm, show, soft-reboot, soft-stop, start, stop, tag
+
+Run "levelrail-cli cloud instances <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli cloud oracle

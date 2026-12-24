@@ -112,6 +112,8 @@ type ProxyRoute struct {
 	// Stable names the app whose live backend this route dials per request;
 	// it pairs with the app's wake route in one switch route (stable_route.go).
 	Stable string
+	// DeployHold, if non-nil, makes requests wait while a stop-first deploy has no release running.
+	DeployHold *DeployHoldRoute
 }
 
 // ErrorPage is one status-code-to-body mapping for a domain
@@ -939,7 +941,7 @@ func (o *RoutesOptions) requestStatsHandler(host string) RequestStatsHandler {
 // proxyHandle builds a proxy route's handler chain, from the front policy
 // down to the reverse proxy; the caller adds the route's own matchers.
 func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
-	if r.Stable == "" && r.BackendDial == "" && (r.LB == nil || len(r.LB.Upstreams) == 0) {
+	if r.Stable == "" && r.BackendDial == "" && (r.DeployHold == nil || !r.DeployHold.Only) && (r.LB == nil || len(r.LB.Upstreams) == 0) {
 		return nil, fmt.Errorf("ingress: build routes config: route %d has no backend dial address", i)
 	}
 	handle := []any{NewReverseProxyHandler(r.BackendDial)}
@@ -1035,9 +1037,11 @@ func proxyHandle(opts *RoutesOptions, i int, r ProxyRoute) ([]any, error) {
 		}
 		handle = []any{SubrouteHandler{
 			Handler: "subroute",
-			Routes:  []Route{{Handle: handle}},
+			Routes:  []Route{{Handle: r.DeployHold.insert(handle)}},
 			Errors:  &ErrorsConfig{Routes: errorPageErrorRoutes(r.ErrorPages)},
 		}}
+	} else {
+		handle = r.DeployHold.insert(handle)
 	}
 	// Traffic controls, front side: redirects, geo and headers run first.
 	handle = r.Policy.wrapFront(r.Hosts[0], handle)

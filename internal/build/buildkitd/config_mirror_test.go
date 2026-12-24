@@ -3,6 +3,8 @@ package buildkitd
 import (
 	"context"
 	"testing"
+
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 const mirrorPinned = "docker.io/moby/buildkit:v0.34.1-rootless@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
@@ -38,5 +40,15 @@ func TestSupervisorLiveMirrorPrefix(t *testing.T) {
 				t.Errorf("image = %q, want %q", rt.created.Image, tc.want)
 			}
 		})
+	}
+}
+
+func TestMirrorTOML(t *testing.T) {
+	got := mirrorTOML(registrypin.Mirror{Rules: []string{"docker.io=art.example.com/hub"}})
+	if want := "[registry.\"docker.io\"]\n  mirrors = [\"art.example.com/hub\"]\n"; got != want {
+		t.Errorf("got %q", got)
+	}
+	if got := mirrorTOML(registrypin.Mirror{}); got != "" {
+		t.Errorf("off must add nothing: %q", got)
 	}
 }

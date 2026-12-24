@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UploadGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -168,256 +161,272 @@ export function CreateStorageDestinationDialog() {
     create.error instanceof ApiError && create.error.status === 501
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>Add destination</DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <>
+      <Button
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
+        Add destination
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="md"
+        title={
+          <span className="flex items-center gap-2">
             <UploadGlassIcon
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
             Add storage destination
-          </DialogTitle>
-          <DialogDescription>
-            An S3-compatible bucket for log archives and backups. Credentials
-            are encrypted and never shown again.
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!missing) submit()
-          }}
-        >
-          <RecommendFirstShell
-            bare
-            label={tx('storage.label')}
-            advancedOpen={advancedOpen}
-            onAdvancedChange={setAdvancedOpen}
-            advancedLabel={tx('storage.advanced')}
-            onSubmit={() => undefined}
-            recommended={
-              <>
-                <PresetCards
-                  ariaLabel={tx('storage.label')}
-                  className="grid-cols-2 sm:grid-cols-5 lg:grid-cols-5"
-                  value={form.preset}
-                  onChange={(id) => {
-                    handlePresetChange(id as StoragePreset)
-                  }}
-                  cards={primaryCards}
-                />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="storage-name">Name</FieldLabel>
-                    <Input
-                      id="storage-name"
-                      placeholder="e.g. log-archive"
-                      value={form.name}
-                      onChange={(e) => {
-                        set('name', e.target.value)
-                      }}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="storage-bucket">Bucket</FieldLabel>
-                    <Input
-                      id="storage-bucket"
-                      value={form.bucket}
-                      onChange={(e) => {
-                        set('bucket', e.target.value)
-                      }}
-                    />
-                  </Field>
-                </div>
-                {provider?.needs_account_id ? (
-                  <Field>
-                    <FieldLabel htmlFor="storage-account">
-                      {t(`storageDestinations.accountLabel.${form.preset}`, {
-                        defaultValue: t(
-                          'storageDestinations.accountLabel.default',
-                        ),
-                      })}
-                    </FieldLabel>
-                    <Input
-                      id="storage-account"
-                      className="font-mono"
-                      value={form.accountId}
-                      onChange={(e) => {
-                        set('accountId', e.target.value)
-                      }}
-                    />
-                    {form.preset === 'r2' ? (
-                      <FieldDescription>
-                        The endpoint becomes https://&lt;account-id&gt;
-                        .r2.cloudflarestorage.com.
-                      </FieldDescription>
-                    ) : null}
-                  </Field>
-                ) : null}
-                {provider?.needs_endpoint ? (
-                  <Field>
-                    <FieldLabel htmlFor="storage-endpoint">Endpoint</FieldLabel>
-                    <Input
-                      id="storage-endpoint"
-                      placeholder={ENDPOINT_HINT[form.preset]}
-                      value={form.endpoint}
-                      onChange={(e) => {
-                        set('endpoint', e.target.value)
-                      }}
-                    />
-                    <FieldDescription>
-                      Endpoints on private networks are blocked unless the
-                      control plane sets APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.
-                    </FieldDescription>
-                  </Field>
-                ) : null}
-                {provider?.needs_region ? (
-                  <Field>
-                    <FieldLabel htmlFor="storage-region">Region</FieldLabel>
-                    <Input
-                      id="storage-region"
-                      placeholder={
-                        provider.default_region || REGION_HINT[form.preset]
-                      }
-                      value={form.region}
-                      onChange={(e) => {
-                        set('region', e.target.value)
-                      }}
-                    />
-                  </Field>
-                ) : null}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="storage-access-key">
-                      Access key ID
-                    </FieldLabel>
-                    <Input
-                      id="storage-access-key"
-                      className="font-mono"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={form.accessKeyId}
-                      onChange={(e) => {
-                        set('accessKeyId', e.target.value)
-                      }}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="storage-secret-key">
-                      Secret access key
-                    </FieldLabel>
-                    <SecretInput
-                      id="storage-secret-key"
-                      className="font-mono"
-                      autoComplete="new-password"
-                      value={form.secretAccessKey}
-                      onChange={(e) => {
-                        set('secretAccessKey', e.target.value)
-                      }}
-                    />
-                  </Field>
-                </div>
-                {form.preset === 'gcs' ? (
-                  <FieldDescription>
-                    {t('storagePage.gcsHmacHint')}
-                  </FieldDescription>
-                ) : null}
-                {notConfigured ? (
-                  <Alert variant="destructive">
-                    <AlertTitle>
-                      Storage is not configured on this server
-                    </AlertTitle>
-                    <AlertDescription>
-                      Set APP_MASTER_KEY and restart the control plane so
-                      credentials can be encrypted.
-                    </AlertDescription>
-                  </Alert>
-                ) : create.isError ? (
-                  <p role="alert" className="text-sm text-destructive">
-                    {create.error.message}
-                  </p>
-                ) : null}
-              </>
-            }
-            advanced={
-              <div className="space-y-3">
-                {moreCards.length > 0 ? (
+          </span>
+        }
+        subtitle="An S3-compatible bucket for log archives and backups. Credentials are encrypted and never shown again."
+        focusBody
+      >
+        <div className="grid gap-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!missing) submit()
+            }}
+          >
+            <RecommendFirstShell
+              bare
+              label={tx('storage.label')}
+              advancedOpen={advancedOpen}
+              onAdvancedChange={setAdvancedOpen}
+              advancedLabel={tx('storage.advanced')}
+              onSubmit={() => undefined}
+              recommended={
+                <>
                   <PresetCards
-                    ariaLabel={tx('storage.more')}
-                    className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3"
+                    ariaLabel={tx('storage.label')}
+                    className="grid-cols-2 sm:grid-cols-5 lg:grid-cols-5"
                     value={form.preset}
                     onChange={(id) => {
                       handlePresetChange(id as StoragePreset)
                     }}
-                    cards={moreCards}
+                    cards={primaryCards}
                   />
-                ) : null}
-                {showRegion && !provider?.needs_region ? (
-                  <Field>
-                    <FieldLabel htmlFor="storage-region">
-                      Region
-                      <span className="text-muted-foreground"> (optional)</span>
-                    </FieldLabel>
-                    <Input
-                      id="storage-region"
-                      placeholder={
-                        provider?.default_region || REGION_HINT[form.preset]
-                      }
-                      value={form.region}
-                      onChange={(e) => {
-                        set('region', e.target.value)
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="storage-name">Name</FieldLabel>
+                      <Input
+                        id="storage-name"
+                        placeholder="e.g. log-archive"
+                        value={form.name}
+                        onChange={(e) => {
+                          set('name', e.target.value)
+                        }}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="storage-bucket">Bucket</FieldLabel>
+                      <Input
+                        id="storage-bucket"
+                        value={form.bucket}
+                        onChange={(e) => {
+                          set('bucket', e.target.value)
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  {provider?.needs_account_id ? (
+                    <Field>
+                      <FieldLabel htmlFor="storage-account">
+                        {t(`storageDestinations.accountLabel.${form.preset}`, {
+                          defaultValue: t(
+                            'storageDestinations.accountLabel.default',
+                          ),
+                        })}
+                      </FieldLabel>
+                      <Input
+                        id="storage-account"
+                        className="font-mono"
+                        value={form.accountId}
+                        onChange={(e) => {
+                          set('accountId', e.target.value)
+                        }}
+                      />
+                      {form.preset === 'r2' ? (
+                        <FieldDescription>
+                          The endpoint becomes https://&lt;account-id&gt;
+                          .r2.cloudflarestorage.com.
+                        </FieldDescription>
+                      ) : null}
+                    </Field>
+                  ) : null}
+                  {provider?.needs_endpoint ? (
+                    <Field>
+                      <FieldLabel htmlFor="storage-endpoint">
+                        Endpoint
+                      </FieldLabel>
+                      <Input
+                        id="storage-endpoint"
+                        placeholder={ENDPOINT_HINT[form.preset]}
+                        value={form.endpoint}
+                        onChange={(e) => {
+                          set('endpoint', e.target.value)
+                        }}
+                      />
+                      <FieldDescription>
+                        Endpoints on private networks are blocked unless the
+                        control plane sets
+                        APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true.
+                      </FieldDescription>
+                    </Field>
+                  ) : null}
+                  {provider?.needs_region ? (
+                    <Field>
+                      <FieldLabel htmlFor="storage-region">Region</FieldLabel>
+                      <Input
+                        id="storage-region"
+                        placeholder={
+                          provider.default_region || REGION_HINT[form.preset]
+                        }
+                        value={form.region}
+                        onChange={(e) => {
+                          set('region', e.target.value)
+                        }}
+                      />
+                    </Field>
+                  ) : null}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="storage-access-key">
+                        Access key ID
+                      </FieldLabel>
+                      <Input
+                        id="storage-access-key"
+                        className="font-mono"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={form.accessKeyId}
+                        onChange={(e) => {
+                          set('accessKeyId', e.target.value)
+                        }}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="storage-secret-key">
+                        Secret access key
+                      </FieldLabel>
+                      <SecretInput
+                        id="storage-secret-key"
+                        className="font-mono"
+                        autoComplete="new-password"
+                        value={form.secretAccessKey}
+                        onChange={(e) => {
+                          set('secretAccessKey', e.target.value)
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  {form.preset === 'gcs' ? (
+                    <FieldDescription>
+                      {t('storagePage.gcsHmacHint')}
+                    </FieldDescription>
+                  ) : null}
+                  {notConfigured ? (
+                    <Alert variant="destructive">
+                      <AlertTitle>
+                        Storage is not configured on this server
+                      </AlertTitle>
+                      <AlertDescription>
+                        Set APP_MASTER_KEY and restart the control plane so
+                        credentials can be encrypted.
+                      </AlertDescription>
+                    </Alert>
+                  ) : create.isError ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {create.error.message}
+                    </p>
+                  ) : null}
+                </>
+              }
+              advanced={
+                <div className="space-y-3">
+                  {moreCards.length > 0 ? (
+                    <PresetCards
+                      ariaLabel={tx('storage.more')}
+                      className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-3"
+                      value={form.preset}
+                      onChange={(id) => {
+                        handlePresetChange(id as StoragePreset)
+                      }}
+                      cards={moreCards}
+                    />
+                  ) : null}
+                  {showRegion && !provider?.needs_region ? (
+                    <Field>
+                      <FieldLabel htmlFor="storage-region">
+                        Region
+                        <span className="text-muted-foreground">
+                          {' '}
+                          (optional)
+                        </span>
+                      </FieldLabel>
+                      <Input
+                        id="storage-region"
+                        placeholder={
+                          provider?.default_region || REGION_HINT[form.preset]
+                        }
+                        value={form.region}
+                        onChange={(e) => {
+                          set('region', e.target.value)
+                        }}
+                      />
+                    </Field>
+                  ) : null}
+                  <div className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      id="storage-virtual-hosted"
+                      checked={form.virtualHosted}
+                      onCheckedChange={(v) => {
+                        set('virtualHosted', v === true)
                       }}
                     />
-                  </Field>
-                ) : null}
-                <div className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    id="storage-virtual-hosted"
-                    checked={form.virtualHosted}
-                    onCheckedChange={(v) => {
-                      set('virtualHosted', v === true)
-                    }}
-                  />
-                  <label htmlFor="storage-virtual-hosted">
-                    Use virtual-hosted addressing instead of path style
-                  </label>
+                    <label htmlFor="storage-virtual-hosted">
+                      Use virtual-hosted addressing instead of path style
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      id="storage-verify"
+                      checked={form.verify}
+                      onCheckedChange={(v) => {
+                        set('verify', v === true)
+                      }}
+                    />
+                    <label htmlFor="storage-verify">
+                      Test the connection before saving (writes and deletes a
+                      probe object)
+                    </label>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    id="storage-verify"
-                    checked={form.verify}
-                    onCheckedChange={(v) => {
-                      set('verify', v === true)
+              }
+              footer={
+                <>
+                  <Button type="submit" disabled={missing || create.isPending}>
+                    {create.isPending ? 'Connecting...' : 'Connect'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      handleOpenChange(false)
                     }}
-                  />
-                  <label htmlFor="storage-verify">
-                    Test the connection before saving (writes and deletes a
-                    probe object)
-                  </label>
-                </div>
-              </div>
-            }
-            footer={
-              <>
-                <Button type="submit" disabled={missing || create.isPending}>
-                  {create.isPending ? 'Connecting...' : 'Connect'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    handleOpenChange(false)
-                  }}
-                >
-                  Cancel
-                </Button>
-              </>
-            }
-          />
-        </form>
-      </DialogContent>
-    </Dialog>
+                  >
+                    Cancel
+                  </Button>
+                </>
+              }
+            />
+          </form>
+        </div>
+      </ModalShell>
+    </>
   )
 }

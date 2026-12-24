@@ -415,3 +415,15 @@ func TestLineFilterJoinsSplitReads(t *testing.T) {
 		t.Fatalf("long line = %q", got)
 	}
 }
+
+func TestVetModeWindows(t *testing.T) {
+	if err := vetMode("windows", "/opt/app-cli.EXE", 0o666); err != nil {
+		t.Fatalf("exe refused: %v", err)
+	}
+	if err := vetMode("windows", "/opt/app-cli", 0o666); err == nil {
+		t.Fatal("non exe accepted")
+	}
+	if err := vetMode("linux", "/opt/app-cli.exe", 0o666); err == nil {
+		t.Fatal("unix accepted a file without an exec bit")
+	}
+}

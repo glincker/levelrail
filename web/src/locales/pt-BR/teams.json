@@ -86,11 +86,8 @@
     "empty": "Nenhuma alteração de membros registrada ainda."
   },
   "switcher": {
-    "aria": "Equipe e projeto",
     "allTeams": "Todas as equipes",
-    "allProjects": "Todos os projetos",
     "team": "Equipe",
-    "project": "Projeto",
     "pinned": "Pinned",
     "recent": "Recent",
     "allOrgs": "All organizations",

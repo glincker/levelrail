@@ -1,14 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import type { TemplateCapability } from '../../queries/serviceTemplates'
 
 /** Lists the elevated grants an install carries and asks for one explicit yes. */
@@ -27,12 +20,15 @@ export function TemplateGrantDialog({
 }) {
   const { t } = useTranslation('templates')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('grantReview.title')}</DialogTitle>
-          <DialogDescription>{t('grantReview.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('grantReview.title')}
+      subtitle={t('grantReview.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <ul className="space-y-2 text-sm">
           {grants.map((g) => (
             <li
@@ -58,7 +54,7 @@ export function TemplateGrantDialog({
         <p className="text-xs text-muted-foreground">
           {t('grantReview.rootOnly')}
         </p>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             variant="outline"
             onClick={() => {
@@ -70,8 +66,8 @@ export function TemplateGrantDialog({
           <Button disabled={pending} onClick={onConfirm}>
             {t('grantReview.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

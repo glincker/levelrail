@@ -31,6 +31,7 @@ import { resourceErrorComponent } from '@/components/resourceErrorComponent'
 import { Skeleton } from '@/components/ui/skeleton'
 import { APP_SECTION_HELP } from '@/components/apps/appSectionHelp'
 import { useTranslation } from 'react-i18next'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 
 // Matches the 18 real section routes under /apps/$name/* (see
@@ -111,6 +112,7 @@ function AppDetailLayout() {
     select: (s) => s.location.pathname.split('/').filter(Boolean).pop(),
   })
   const helpPath = section ? APP_SECTION_HELP[section] : undefined
+  usePageTitle(app.name, section ? APP_SECTION_LABELS[section] : undefined)
   if (isViewingDeployLogs) {
     return <Outlet />
   }

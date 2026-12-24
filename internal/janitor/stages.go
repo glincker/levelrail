@@ -92,8 +92,13 @@ func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) Stage
 		if !dry && !canRemove {
 			return skipped(StageImages, "keeping images needs per image removal, which this runtime lacks")
 		}
+		var other skippedTotal
 		for _, r := range recs {
 			if len(r.Tags) != 0 || r.Containers > 0 {
+				continue
+			}
+			if !r.Owned() {
+				other.add(r.SizeBytes)
 				continue
 			}
 			if p.imageKept(r.Tags, r.RepoDigests, r.ID) {
@@ -116,6 +121,7 @@ func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) Stage
 			res.ReclaimedBytes += r.SizeBytes
 			res.Items = append(res.Items, Item{Name: shortID(r.ID), SizeBytes: r.SizeBytes, Action: ActionRemoved})
 		}
+		res.Items = other.appendTo(res.Items, "%d other images")
 		return res
 	}
 	pr, err := e.Docker.PruneDanglingImages(ctx)
@@ -126,7 +132,37 @@ func (e *Engine) images(ctx context.Context, p Policy, dry, pressure bool) Stage
 	for _, n := range pr.Removed {
 		res.Items = append(res.Items, Item{Name: shortID(n), Action: ActionRemoved})
 	}
+	// Reporting only: a failed listing must not turn a finished prune into a failure.
+	if recs, err := e.Docker.ListAllImages(ctx); err == nil {
+		var other skippedTotal
+		for _, r := range recs {
+			if len(r.Tags) == 0 && r.Containers <= 0 && !r.Owned() {
+				other.add(r.SizeBytes)
+			}
+		}
+		res.Items = other.appendTo(res.Items, "%d other images")
+	}
 	return res
+}
+
+const skippedForeign = "skipped: belongs to another tool or has no Levelrail label"
+
+// skippedTotal sums what cleanup left alone, reported as one kept row.
+type skippedTotal struct {
+	count int
+	bytes int64
+}
+
+func (s *skippedTotal) add(size int64) {
+	s.count++
+	s.bytes += max(size, 0)
+}
+
+func (s skippedTotal) appendTo(items []Item, nameFormat string) []Item {
+	if s.count == 0 {
+		return items
+	}
+	return append(items, Item{Name: fmt.Sprintf(nameFormat, s.count), Detail: skippedForeign, Count: s.count, SizeBytes: s.bytes, Action: ActionKept})
 }
 
 func shortID(id string) string {
@@ -294,6 +330,17 @@ func (e *Engine) volumes(ctx context.Context, p Policy, dry, pressure bool, now 
 			res.Items = append(res.Items, item)
 		}
 	}
+	if lister, ok := e.Docker.(unownedVolumeLister); ok {
+		unowned, err := lister.ListUnownedAnonymousVolumes(ctx)
+		if err != nil {
+			res.Status, res.Error = StatusFailed, err.Error()
+		}
+		var other skippedTotal
+		for _, v := range unowned {
+			other.add(v.SizeBytes)
+		}
+		res.Items = other.appendTo(res.Items, "%d anonymous volumes of unknown owner")
+	}
 	if pressure && !dry && !p.DeleteOrphanVolumes {
 		// Anonymous volumes can hold real data, so pressure never overrides the opt-in.
 		res.Items = append(res.Items, Item{Name: "anonymous volumes", Action: ActionKept,
@@ -396,4 +443,9 @@ func dropRecordsKeptChildrenNeed(all, plan []docker.BuildCacheRecord) []docker.B
 // anonymousVolumeLister is the optional read-only listing a local daemon offers.
 type anonymousVolumeLister interface {
 	ListDanglingAnonymousVolumes(ctx context.Context) ([]docker.AnonymousVolume, error)
+}
+
+// unownedVolumeLister lists the unused volumes cleanup will not claim.
+type unownedVolumeLister interface {
+	ListUnownedAnonymousVolumes(ctx context.Context) ([]docker.AnonymousVolume, error)
 }

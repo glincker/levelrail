@@ -133,7 +133,7 @@ describe('EksConnectForm', () => {
     await user.click(screen.getByRole('button', { name: 'Connect Amazon EKS' }))
     expect(await screen.findByText('Amazon EKS is turned off.')).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Open Security and runtime' }),
+      screen.getByRole('link', { name: 'Open Runtime settings' }),
     ).toHaveAttribute('href', '/settings/security-runtime')
   })
 

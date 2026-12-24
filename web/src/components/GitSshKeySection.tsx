@@ -11,14 +11,12 @@ import {
 import { Button } from '@/components/ui/button'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { Textarea } from '@/components/ui/textarea'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import {
   useDeleteGitSshKey,
@@ -166,14 +164,16 @@ export function GitSshKeySection({ appName }: { appName: string }) {
         </p>
       ) : null}
 
-      <Dialog
+      <ModalShell
         open={confirm !== null}
         onOpenChange={(open) => {
           if (!open) setConfirm(null)
         }}
+        size="sm"
+        focusBody
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>
               {confirm === 'rotate'
                 ? t('sshKey.rotateTitle')
@@ -184,7 +184,7 @@ export function GitSshKeySection({ appName }: { appName: string }) {
                 ? t('sshKey.rotateBody')
                 : t('sshKey.removeBody')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {confirm === 'rotate' ? (
             <GenerateForm
               mode={mode}
@@ -198,7 +198,7 @@ export function GitSshKeySection({ appName }: { appName: string }) {
               hideSubmit
             />
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -232,9 +232,9 @@ export function GitSshKeySection({ appName }: { appName: string }) {
                 {t('sshKey.removeConfirm')}
               </Button>
             )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </section>
   )
 }

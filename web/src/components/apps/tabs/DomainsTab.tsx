@@ -6,6 +6,7 @@ import { DomainEditor } from '../../DomainEditor'
 import { AppIngressLimitsCard } from '../../AppIngressLimitsCard'
 import { ShieldRecommendedCard } from '../../ShieldRecommendedCard'
 import { showDomainExtras } from '../../../lib/appTabState'
+import { PublishSection } from '../../tunnelPublish/PublishSection'
 
 export function DomainsTab({ name }: { name: string }) {
   const { data: app } = useApp(name)
@@ -17,6 +18,7 @@ export function DomainsTab({ name }: { name: string }) {
         <DomainAttachButton appId={name} />
       </div>
       <UpstreamHttpsNotice appName={name} />
+      <PublishSection app={name} domains={app.domains} />
       <DomainEditor app={app} />
       {showDomainExtras(app.domains) ? (
         <>

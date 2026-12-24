@@ -24,6 +24,7 @@ const idle = {
   isError: false,
 }
 
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
 vi.mock('../../hooks/useCloudAccountActions', () => ({
   useCloudAccountActions: () => ({ create: true, view: true }),
 }))

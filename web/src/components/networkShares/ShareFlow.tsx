@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
@@ -6,27 +6,27 @@ import {
   EyeOffGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { DraftBanner } from '../DraftBanner'
 import { useDraft } from '../../hooks/useDraft'
 import {
   useCreateNetworkShare,
   useNetworkSharesOptional,
+  useUpdateNetworkShare,
 } from '../../queries/networkShares'
-import type { NetworkShareProtocol } from '../../types/networkShare'
+import type {
+  NetworkShare,
+  NetworkShareProtocol,
+} from '../../types/networkShare'
 import { FieldError, FieldHelp } from './Fields'
 import {
   isReadOnly,
+  keepsPassword,
   normalizePath,
   remoteAddress,
   suggestName,
@@ -47,23 +47,52 @@ const INITIAL: ShareValues = {
   options: '',
 }
 
+function savedValues(share: NetworkShare): ShareValues {
+  return {
+    protocol: share.protocol,
+    name: share.name,
+    host: share.host,
+    path: share.remote_path,
+    username: share.username ?? '',
+    password: '',
+    options: share.mount_options ?? '',
+  }
+}
+
 export function ShareFlow({
   onClose,
   prefill,
-}: Readonly<{ onClose: () => void; prefill?: Partial<ShareValues> }>) {
+  share,
+}: Readonly<{
+  onClose: () => void
+  prefill?: Partial<ShareValues>
+  /** Edits this share instead of adding one. */
+  share?: NetworkShare
+}>) {
   const { t } = useTranslation('settings')
-  const draft = useDraft('network-share', { ...INITIAL, ...prefill })
+  const { t: te } = useTranslation('networkShareEdit')
+  const formId = useId()
+  const draft = useDraft(
+    share ? `network-share:${share.id}` : 'network-share',
+    share ? savedValues(share) : { ...INITIAL, ...prefill },
+  )
   const values = draft.value
   const setValues = draft.setValue
-  const [nameTouched, setNameTouched] = useState(false)
+  const [nameTouched, setNameTouched] = useState(share !== undefined)
   const [touched, setTouched] = useState<Set<keyof ShareValues>>(new Set())
   const [attempted, setAttempted] = useState(false)
   const [reveal, setReveal] = useState(false)
   const create = useCreateNetworkShare()
+  const change = useUpdateNetworkShare()
+  const save = share ? change : create
   const test = useShareTest()
   const existing = useNetworkSharesOptional()
-  const takenNames = (existing.data ?? []).map((s) => s.name)
-  const errors = validate(values, takenNames)
+  const takenNames = (existing.data ?? [])
+    .filter((s) => s.id !== share?.id)
+    .map((s) => s.name)
+  // The stored password is write-only, so blank keeps it.
+  const keepPassword = share !== undefined && keepsPassword(share, values)
+  const errors = validate(values, takenNames, keepPassword)
   const isSmb = values.protocol === 'cifs'
 
   function update(patch: Partial<ShareValues>) {
@@ -109,29 +138,32 @@ export function ShareFlow({
       return
     }
     const name = values.name.trim()
-    create.mutate(
-      {
-        name,
-        protocol: values.protocol,
-        host: values.host.trim(),
-        remote_path: normalizePath(values.protocol, values.path),
-        mount_options: values.options.trim() || undefined,
-        username: isSmb ? values.username.trim() : undefined,
-        password: isSmb ? values.password : undefined,
-      },
-      {
-        onSuccess: (share) => {
-          draft.clearOnSuccess()
-          onClose()
-          toast.add({
-            title: t('networkSharesPage.dialog.added', { name }),
-            type: 'success',
-          })
-          // Try it now, so a wrong path or password shows before an app needs it.
-          test.run(share.id, name)
-        },
-      },
-    )
+    const req = {
+      name,
+      protocol: values.protocol,
+      host: values.host.trim(),
+      remote_path: normalizePath(values.protocol, values.path),
+      mount_options: values.options.trim() || undefined,
+      username: isSmb ? values.username.trim() : undefined,
+      password: isSmb && values.password ? values.password : undefined,
+    }
+    const done = (saved: NetworkShare) => {
+      draft.clearOnSuccess()
+      onClose()
+      toast.add({
+        title: share
+          ? te('saved', { name })
+          : t('networkSharesPage.dialog.added', { name }),
+        type: 'success',
+      })
+      // Try it now, so a wrong path or password shows before an app needs it.
+      test.run(saved.id, name)
+    }
+    if (share) {
+      change.mutate({ id: share.id, req }, { onSuccess: done })
+    } else {
+      create.mutate(req, { onSuccess: done })
+    }
   }
 
   const nameFree =
@@ -144,17 +176,12 @@ export function ShareFlow({
 
   return (
     <form
+      id={formId}
       noValidate
       onSubmit={onSubmit}
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
+      className="flex min-w-0 flex-col gap-4"
     >
-      <DialogHeader>
-        <DialogTitle>{t('networkSharesPage.dialog.title')}</DialogTitle>
-        <DialogDescription>
-          {t('networkSharesPage.dialog.description')}
-        </DialogDescription>
-      </DialogHeader>
-      <div className="-mx-(--glinr-dialog-pad) min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-(--glinr-dialog-pad)">
+      <div className="min-w-0 space-y-4">
         <DraftBanner draft={draft} onRestore={() => setNameTouched(true)} />
         <ProtocolCards value={values.protocol} onChange={chooseProtocol} />
 
@@ -286,7 +313,11 @@ export function ShareFlow({
                 messageKey={shown('password')}
               />
               <FieldHelp id="share-password-help">
-                {t('networkSharesPage.dialog.passwordHint')}
+                {keepPassword
+                  ? te('passwordHint')
+                  : share?.protocol === 'cifs'
+                    ? te('passwordAgain')
+                    : t('networkSharesPage.dialog.passwordHint')}
               </FieldHelp>
             </div>
           </div>
@@ -338,14 +369,14 @@ export function ShareFlow({
           }}
         />
 
-        {create.isError ? (
+        {save.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
               className="text-tone-warning"
               size="1.7em"
               aria-hidden="true"
             />
-            <AlertDescription>{create.error.message}</AlertDescription>
+            <AlertDescription>{save.error.message}</AlertDescription>
           </Alert>
         ) : null}
       </div>
@@ -365,16 +396,18 @@ export function ShareFlow({
             })
           : t('networkSharesPage.dialog.summaryEmpty')}
       </p>
-      <DialogFooter className="sm:flex-wrap">
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t('networkSharesPage.dialog.cancel')}
         </Button>
-        <Button type="submit" disabled={create.isPending}>
-          {create.isPending
+        <Button type="submit" form={formId} disabled={save.isPending}>
+          {save.isPending
             ? t('networkSharesPage.dialog.submitting')
-            : t('networkSharesPage.dialog.submit')}
+            : share
+              ? te('submit')
+              : t('networkSharesPage.dialog.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
@@ -127,13 +126,13 @@ export function ScheduleDialog({
 
   const field = 'grid gap-1 text-xs text-muted-foreground'
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {schedule ? t('editTitle') : t('createTitle')}
           </DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <form onSubmit={submit} className="grid gap-3">
           <RecommendFirstShell
             bare
@@ -350,7 +349,7 @@ export function ScheduleDialog({
               {save.error.message}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -361,10 +360,10 @@ export function ScheduleDialog({
             <Button type="submit" disabled={problem !== null || save.isPending}>
               {save.isPending ? t('saving') : t('save')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -83,7 +84,8 @@ func (rt *Router) deployBlocker(ctx context.Context, name string) bool {
 		return false
 	}
 	for _, a := range queued {
-		if a.ServiceName == name && !retryWaiting(a, time.Now()) {
+		// A newer deploy never waits for a bulk rebuild, it supersedes it.
+		if a.ServiceName == name && !retryWaiting(a, time.Now()) && !isBulkRebuild(a) {
 			return true
 		}
 	}
@@ -147,6 +149,7 @@ func (rt *Router) enqueueDeploy(ctx context.Context, svc store.DesiredService, s
 		return "", err
 	}
 	rt.supersedeQueued(ctx, svc.Name, id, hr.Branch)
+	rt.supersedeRebuilds(ctx, svc.Name, id)
 	rt.supersedeWaiting(ctx, svc.Name, id, hr.Branch)
 	return id, nil
 }
@@ -293,6 +296,9 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 	for _, a := range running {
 		busy[a.ServiceName] = true
 	}
+	rebuilds := bulkRebuildApps(running)
+	// Other deploys take free slots first.
+	slices.SortStableFunc(queued, rebuildsLast)
 	for name, n := range rt.startingDeploys {
 		busy[name] = true
 		total += n
@@ -313,7 +319,11 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 				continue
 			}
 		}
-		if busy[a.ServiceName] {
+		bulk := isBulkRebuild(a)
+		if bulk && rt.dropRefusedRebuild(ctx, a) {
+			continue
+		}
+		if busy[a.ServiceName] || (bulk && rt.rebuildSlotsFull(ctx, a.ServiceName, rebuilds)) {
 			continue
 		}
 		if limit := rt.deployCap(ctx); limit > 0 && total >= limit {
@@ -326,6 +336,9 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 		if rt.projectBuildFull(ctx, a.ServiceName, append(rt.runningApps(attemptApps(running)), attemptApps(started)...)) {
 			continue
 		}
+		if rt.dropUnapprovedQueued(ctx, a) {
+			continue
+		}
 		moved, err := rt.deploySafety.StartQueuedDeployAttempt(ctx, a.ID, time.Now())
 		if err != nil || !moved {
 			if err != nil {
@@ -335,9 +348,34 @@ func (rt *Router) startQueued(ctx context.Context) []store.DeployAttempt {
 		}
 		busy[a.ServiceName] = true
 		total++
+		if bulk {
+			rebuilds = append(rebuilds, a.ServiceName)
+		}
 		started = append(started, a)
 	}
 	return started
+}
+
+// dropUnapprovedQueued ends a queued deploy whose app came under approval while it waited and
+// reports whether it must not start now. An approved deploy is replayed and never queued.
+func (rt *Router) dropUnapprovedQueued(ctx context.Context, a store.DeployAttempt) bool {
+	_, held, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+	if err != nil {
+		rt.logger.Warn("api: deploy queue: approval check failed, keeping deploy queued", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("error", err.Error()))
+		return true
+	}
+	if !held {
+		return false
+	}
+	const why = "needs deploy approval"
+	rt.logger.Info("api: deploy queue: dropped", slog.String("attempt_id", a.ID), slog.String("name", a.ServiceName), slog.String("why", why))
+	moved, err := rt.deploySafety.CancelDeployAttempt(ctx, a.ID, store.DeployAttemptStatusQueued, why, time.Now())
+	if err != nil {
+		rt.logger.Warn("api: deploy queue: cancel failed", slog.String("attempt_id", a.ID), slog.String("error", err.Error()))
+	} else if moved {
+		rt.recordWebhookDeliveryOutcome(ctx, a.ID, store.DeployAttemptStatusCanceled, why)
+	}
+	return true
 }
 
 const queuedFreezeUnreadableReason = "waiting: the deploy freeze could not be read, retrying"
@@ -516,6 +554,11 @@ func (rt *Router) waitFor(ctx context.Context, a store.DeployAttempt, app []stor
 	if !full && rt.deploySafety != nil {
 		if running, err := rt.deploySafety.ListRunningDeployAttempts(ctx); err == nil {
 			full = rt.projectBuildFull(ctx, a.ServiceName, rt.runningApps(attemptApps(running)))
+		}
+	}
+	if !full && isBulkRebuild(a) && rt.deploySafety != nil {
+		if running, err := rt.deploySafety.ListRunningDeployAttempts(ctx); err == nil {
+			full = rt.rebuildSlotsFull(ctx, a.ServiceName, bulkRebuildApps(running))
 		}
 	}
 	w := computeWait(a, app, frozen, frozenUntil, full)

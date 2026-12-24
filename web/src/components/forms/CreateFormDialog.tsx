@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useFormActions } from '../../queries/forms'
@@ -66,62 +64,60 @@ export function CreateFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={submit} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('create.title')}</DialogTitle>
-            <DialogDescription>{t('create.description')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label>{t('recipes.title')}</Label>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {FORM_RECIPES.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-pressed={recipe?.id === r.id}
-                  onClick={() => {
-                    const next = recipe?.id === r.id ? null : r
-                    setRecipe(next)
-                    if (next && !name) setName(next.name)
-                  }}
-                  className="rounded-lg border border-border p-2 text-left text-sm hover:bg-muted aria-pressed:border-ring aria-pressed:bg-muted"
-                >
-                  <span className="block font-medium">
-                    {t(`recipes.${r.id}.title`)}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {t(`recipes.${r.id}.body`)}
-                  </span>
-                </button>
-              ))}
-            </div>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <form onSubmit={submit} className="space-y-4">
+        <ModalHeader>
+          <DialogTitle>{t('create.title')}</DialogTitle>
+          <DialogDescription>{t('create.description')}</DialogDescription>
+        </ModalHeader>
+        <div className="space-y-1.5">
+          <Label>{t('recipes.title')}</Label>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {FORM_RECIPES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={recipe?.id === r.id}
+                onClick={() => {
+                  const next = recipe?.id === r.id ? null : r
+                  setRecipe(next)
+                  if (next && !name) setName(next.name)
+                }}
+                className="rounded-lg border border-border p-2 text-left text-sm hover:bg-muted aria-pressed:border-ring aria-pressed:bg-muted"
+              >
+                <span className="block font-medium">
+                  {t(`recipes.${r.id}.title`)}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t(`recipes.${r.id}.body`)}
+                </span>
+              </button>
+            ))}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="form-name">{t('create.name')}</Label>
-            <Input
-              id="form-name"
-              value={name}
-              onChange={(e) => setName(e.target.value.toLowerCase())}
-              placeholder={t('create.namePlaceholder')}
-              aria-invalid={name !== '' && !valid}
-              autoComplete="off"
-              autoFocus
-            />
-            {create.isError && (
-              <p role="alert" className="text-sm text-destructive">
-                {create.error.message}
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={!valid || create.isPending}>
-              {create.isPending ? t('create.submitting') : t('create.submit')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="form-name">{t('create.name')}</Label>
+          <Input
+            id="form-name"
+            value={name}
+            onChange={(e) => setName(e.target.value.toLowerCase())}
+            placeholder={t('create.namePlaceholder')}
+            aria-invalid={name !== '' && !valid}
+            autoComplete="off"
+            autoFocus
+          />
+          {create.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {create.error.message}
+            </p>
+          )}
+        </div>
+        <ModalFooter>
+          <Button type="submit" disabled={!valid || create.isPending}>
+            {create.isPending ? t('create.submitting') : t('create.submit')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }

@@ -80,10 +80,14 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	if !rt.vetSecretRefs(w, r, name, existing.EnvironmentID, existing.VaultEnv, &req) {
 		return
 	}
+	// Only submitted labels are validated; the platform's own stored ones are never dropped.
+	reserved := reservedLabels(existing.Labels)
+	req.Labels = withoutStoredLabels(req.Labels, reserved)
 	if err := validateAppUpdate(req, *existing); err != nil {
 		writeAppInvalid(w, err)
 		return
 	}
+	req.Labels = withStoredLabels(req.Labels, reserved)
 	if err := rt.checkThroughputCaps(r.Context(), req.Resources); err != nil {
 		writeAppInvalid(w, err)
 		return
@@ -183,6 +187,16 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	snapshotDeployID := ""
+	if imageChanged {
+		// Before ports and quota are reserved: a backup is slow.
+		finishSnapshot, serr := rt.BeforeRelease(r.Context(), name, "")
+		if serr != nil {
+			rt.writeSnapshotError(w, serr, name)
+			return
+		}
+		defer func() { finishSnapshot(r.Context(), snapshotDeployID) }()
+	}
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*existing}, []store.DesiredService{desired})
 	if !portsOK {
 		return
@@ -229,8 +243,16 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "app icons are not available")
 		return
 	}
-	desired, err = rt.saveOwned(r.Context(), desired, rebase)
+	reload := rt.apps.GetDesiredService
+	if imageChanged {
+		reload = rt.getUnmoved(existing.Image)
+	}
+	desired, err = store.SaveRebased(r.Context(), desired, reload, rt.apps.SaveDesiredService, rebase)
 	if err != nil {
+		if msg, refused := snapshotRefusal(err); refused {
+			writeError(w, http.StatusConflict, msg)
+			return
+		}
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
 			writeError(w, http.StatusConflict, domainTaken.Error())
@@ -251,7 +273,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	// that happens to change Image must not be a blind spot in deploy
 	// history just because it went through this endpoint instead.
 	if imageChanged {
-		rt.recordPlainDeployAttempt(r.Context(), desired, req.Image)
+		snapshotDeployID = rt.recordPlainDeployAttempt(r.Context(), desired, req.Image)
 	}
 	rt.recordEnvChanges(r, name, existing.Env, desired.Env, envChangeSourceAPI)
 	for _, ev := range updateEvents(name, *existing, desired) {

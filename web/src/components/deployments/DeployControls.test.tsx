@@ -105,6 +105,28 @@ describe('BuildingNowLane', () => {
     expect(onCancel).toHaveBeenCalledWith(queued)
   })
 
+  it('marks a long running build and keeps cancel', () => {
+    render(
+      <AllI18n>
+        <BuildingNowLane
+          rows={[
+            makeDeployment({
+              status: 'building',
+              started_at: new Date(0).toISOString(),
+              finished_at: null,
+              duration_ms: null,
+            }),
+          ]}
+          now={3_600_000}
+          onOpen={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </AllI18n>,
+    )
+    expect(screen.getByText('Long running')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+  })
+
   it('disables cancel with a reason once a deploy is live', () => {
     const live = makeDeployment({ status: 'building', is_live: true })
     render(

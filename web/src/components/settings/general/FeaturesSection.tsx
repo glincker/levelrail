@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
 import { SettingsSection } from '../../settingsKit/SettingsSection'
+import { cn } from '@/lib/utils'
 import type { SystemStatus } from '../../../queries/systemStatus'
 
 /** Which optional backend features this instance has wired up, two per row. */
@@ -44,32 +45,43 @@ export function FeaturesSection({ status }: { status: SystemStatus }) {
         total: items.length,
       })}
     >
-      <ul className="grid gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-2 px-4 py-4 lg:grid-cols-4">
         {items.map((item) => (
           <li
             key={item.label}
-            className="flex items-center justify-between gap-3 text-sm"
+            className={cn(
+              'flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm',
+              item.on
+                ? 'border-border bg-muted/40'
+                : 'border-tone-danger-border bg-tone-danger-soft',
+            )}
           >
-            <span className="min-w-0 text-foreground">{item.label}</span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-              {item.on ? (
-                <CircleCheckGlassIcon
-                  aria-hidden="true"
-                  className="size-4 text-tone-success"
-                />
-              ) : (
-                <CircleXGlassIcon
-                  aria-hidden="true"
-                  className="size-4 text-tone-danger"
-                />
-              )}
-              {item.text}
+            {item.on ? (
+              <CircleCheckGlassIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-tone-success"
+              />
+            ) : (
+              <CircleXGlassIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-tone-danger"
+              />
+            )}
+            <span className="min-w-0">
+              <span className="block font-medium text-foreground">
+                {item.label}
+              </span>
+              <span
+                className={item.on ? 'sr-only' : 'block text-muted-foreground'}
+              >
+                {item.text}
+              </span>
             </span>
           </li>
         ))}
       </ul>
       {!status.docker_connected && status.docker_error ? (
-        <p className="px-4 py-3 text-xs break-words text-muted-foreground">
+        <p className="px-4 py-3 text-sm break-words text-muted-foreground">
           {status.docker_error}
         </p>
       ) : null}

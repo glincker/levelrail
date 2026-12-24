@@ -1,6 +1,6 @@
-// Package registrypin is the one place image digests are recorded: the
-// helper images the control plane starts and the agent image digest of this
-// release. It is a leaf so provisioning and reconcile code can share it.
+// Package registrypin is the one place image digests are recorded and the
+// pull-through mirror policy is applied. It is a leaf so docker, provisioning
+// and reconcile code can share it.
 package registrypin
 
 import (

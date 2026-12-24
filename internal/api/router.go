@@ -420,6 +420,7 @@ type Router struct {
 	domainLimits            DomainLimitsStore           // always set, core Store
 	domainTuning            DomainTuningStore           // always set, core Store
 	domainACME              DomainACMEChallengeStore    // per-host DNS-01 flag, domain_cutover_cert.go
+	domainReach             DomainReachStore            // reach mode override and detection, domain_reach.go
 	domainPolicy            domainPolicyDeps            // per-domain traffic controls, domain_policies.go
 	cachePurges             CachePurgeStore             // purge history, cache_app.go
 	edgeFW                  edgeFirewallDeps            // ingress firewall rules, settings and live engine, firewall_edge.go
@@ -871,23 +872,25 @@ type Router struct {
 	gitAccountTried              sync.Map                 // connection ids whose account lookup was already attempted this process
 	githubUser                   GitHubUserClient
 	githubDeviceFlows            githubDeviceFlows
-	gitlabAppClient              GitLabAppClient                                            // always set (NewRouter defaults it to a real *gitlabapp.Client), overridable in this package's own tests
-	oauthSettings                OAuthSettingsStore                                         // always set, same "core Store interface" shape as ingressSettings above: both provider rows always exist (migrations/0035's own seeded rows)
-	oauthIdentities              OAuthIdentityStore                                         // always set, same shape as oauthSettings above
-	oauthSecrets                 OAuthSecrets                                               // nil is valid: every /auth/oauth/... sign-in route and PUT /settings/oauth/{provider} return 501/501, same "not configured" shape as gitSourceSecrets above
-	oauthState                   *oauthStateStore                                           // built in NewRouter unconditionally, the same "always present, not an Option" shape sessions itself has
-	oauthClientFactory           oauthClientFactory                                         // defaulted to defaultOAuthClientFactory in NewRouter, overridable in this package's own tests, the same "seam, not an interface" shape fetch/listBranches/gitSourceFetch above already use
-	emailSettings                EmailSettingsStore                                         // always set, same shape as ingressSettings above
-	emailProviders               EmailProviderStore                                         // always set, same shape as emailSettings above
-	emailSecrets                 EmailSecretsStore                                          // nil is valid: PUT /api/v1/settings/email returns 501
-	trafficExport                TrafficExportStore                                         // always set, same shape as emailProviders above
-	trafficExportSecrets         TrafficExportSecrets                                       // nil is valid: sink writes return 501, same shape as emailSecrets
-	trafficExporter              TrafficExporter                                            // nil is valid: status and test return 501
-	emailDeliveries              EmailDeliveryStore                                         // nil is valid: the delivery log endpoints return empty results
-	emailDNS                     email.DNSLookup                                            // nil means the system resolver; overridable in tests
-	observability                ObservabilityStore                                         // always set, same shape as emailSettings above
-	cloudflareTunnel             CloudflareTunnelStore                                      // always set, same shape as emailSettings above
-	cloudflareTunnelSecrets      CloudflareTunnelSecrets                                    // nil is valid: PUT/DELETE /api/v1/settings/cloudflare-tunnel return 501, same shape as emailSecrets above
+	gitlabAppClient              GitLabAppClient         // always set (NewRouter defaults it to a real *gitlabapp.Client), overridable in this package's own tests
+	oauthSettings                OAuthSettingsStore      // always set, same "core Store interface" shape as ingressSettings above: both provider rows always exist (migrations/0035's own seeded rows)
+	oauthIdentities              OAuthIdentityStore      // always set, same shape as oauthSettings above
+	oauthSecrets                 OAuthSecrets            // nil is valid: every /auth/oauth/... sign-in route and PUT /settings/oauth/{provider} return 501/501, same "not configured" shape as gitSourceSecrets above
+	oauthState                   *oauthStateStore        // built in NewRouter unconditionally, the same "always present, not an Option" shape sessions itself has
+	oauthClientFactory           oauthClientFactory      // defaulted to defaultOAuthClientFactory in NewRouter, overridable in this package's own tests, the same "seam, not an interface" shape fetch/listBranches/gitSourceFetch above already use
+	emailSettings                EmailSettingsStore      // always set, same shape as ingressSettings above
+	emailProviders               EmailProviderStore      // always set, same shape as emailSettings above
+	emailSecrets                 EmailSecretsStore       // nil is valid: PUT /api/v1/settings/email returns 501
+	trafficExport                TrafficExportStore      // always set, same shape as emailProviders above
+	trafficExportSecrets         TrafficExportSecrets    // nil is valid: sink writes return 501, same shape as emailSecrets
+	trafficExporter              TrafficExporter         // nil is valid: status and test return 501
+	emailDeliveries              EmailDeliveryStore      // nil is valid: the delivery log endpoints return empty results
+	emailDNS                     email.DNSLookup         // nil means the system resolver; overridable in tests
+	observability                ObservabilityStore      // always set, same shape as emailSettings above
+	cloudflareTunnel             CloudflareTunnelStore   // always set, same shape as emailSettings above
+	cloudflareTunnelSecrets      CloudflareTunnelSecrets // nil is valid: PUT/DELETE /api/v1/settings/cloudflare-tunnel return 501, same shape as emailSecrets above
+	tailscale                    TailscaleStore
+	tailscaleSecrets             TailscaleSecrets                                           // nil is valid: changing the connection returns 501
 	cloudflareDNS                CloudflareDNSStore                                         // always set, same shape as cloudflareTunnel above
 	cloudflareDNSSecrets         CloudflareDNSSecrets                                       // nil is valid: PUT/DELETE /api/v1/settings/cloudflare-dns return 501, same shape as cloudflareTunnelSecrets above
 	route53DNS                   Route53DNSStore                                            // always set, same shape as cloudflareDNS above: a second, independent ACME DNS-01 provider, not a replacement
@@ -1218,6 +1221,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		domainLimits:                s,
 		domainTuning:                s,
 		domainACME:                  s,
+		domainReach:                 s,
 		domainPolicy:                domainPolicyDeps{store: s},
 		cachePurges:                 s,
 		edgeFW:                      edgeFirewallDeps{store: s, engine: edgefw.Default()},
@@ -1304,6 +1308,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		trafficExport:               s,
 		observability:               s,
 		cloudflareTunnel:            s,
+		tailscale:                   s,
 		cloudflareDNS:               s,
 		route53DNS:                  s,
 		googleCloudDNS:              s,

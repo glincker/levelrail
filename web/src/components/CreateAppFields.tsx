@@ -1,7 +1,7 @@
 // id: 5fd764997dc4
 
 import { NewAppPreflight } from './PreflightPanel'
-import { lazy, Suspense, useEffect, useId } from 'react'
+import { lazy, Suspense, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
@@ -45,6 +45,23 @@ import {
   useOpenCreatedApp,
 } from '../lib/createResourcePlacement'
 import { CreateFormShell } from './CreateFormShell'
+import { CreateAppStorageFields } from './CreateAppStorageFields'
+import {
+  storagePaths,
+  storageRowsSchema,
+  volumesPayload,
+} from '../lib/createAppVolumes'
+import {
+  envPayloadFrom,
+  envRowsBlocked,
+  type EnvHintRow,
+} from '../lib/createAppFromGit'
+import { CreateAppEnvFields } from './CreateAppEnvFields'
+import { useSecretsOff } from '../hooks/useSecretsOff'
+import { usePortFromImage } from '../hooks/usePortFromImage'
+import { useCanWriteSensitive } from '../hooks/useCanWriteSensitive'
+import { imageRegistryHost, type RegistryLogin } from '../lib/registryLogin'
+import { CreateRegistryCredentialDialog } from './CreateRegistryCredentialDialog'
 import {
   AUTO_NODE_VALUE,
   LOCAL_NODE_VALUE,
@@ -147,6 +164,7 @@ const createAppSchema = z
         'Enter a valid domain, e.g. app.example.com',
       ),
     https: z.boolean(),
+    volumes: storageRowsSchema,
   })
   .superRefine((values, ctx) => {
     if (!values.healthCheckEnabled) return
@@ -176,14 +194,13 @@ const BASE_VALUES: CreateAppFormInput = {
   project: NO_PROJECT_VALUE,
   strategy: STRATEGY_DEFAULT_VALUE,
   replicas: '',
-  // Mirrors the CLI's interactive wizard default (apps_create_
-  // interactive.go): a health check is on by default at the documented
-  // /healthz convention, since most apps benefit from one and it's easy
-  // to turn off for the ones that don't implement it.
-  healthCheckEnabled: true,
-  healthCheckPath: HEALTH_CHECK_DEFAULT_PATH,
+  // Off by default: a guessed path fails the first deploy of an image that
+  // does not serve it. The port readiness gate still applies.
+  healthCheckEnabled: false,
+  healthCheckPath: '',
   domain: '',
   https: false,
+  volumes: [],
 }
 
 // New apps start in the project picked in the scope picker.
@@ -196,10 +213,8 @@ function initialValues(): CreateAppFormInput {
 // exact same validation/mutation code backs both that standalone dialog
 // and CreateResourceWizard's step 2 "Docker image" path: one schema, one
 // useCreateApp call, not copy-pasted a second time for the wizard.
-// domains/env/resources are real fields the backend accepts but stay out
-// of scope here, a manually-created app via this form is the "already
-// have a built image" path, distinct from and unaffected by the
-// git-push spec path.
+// A manually-created app via this form is the "already have a built image"
+// path, distinct from and unaffected by the git-push spec path.
 export function CreateAppFields({
   open,
   onCreated,
@@ -242,6 +257,13 @@ export function CreateAppFields({
   // first-time deploy needs to touch, so they start collapsed. The open
   // state is remembered per browser so a power user sets it once.
   const [showAdvanced, setShowAdvanced] = usePersistedFlag('lr.fold.createApp')
+  // Kept outside the form so values never reach the localStorage draft.
+  const [envRows, setEnvRows] = useState<EnvHintRow[]>([])
+  const secretsOff = useSecretsOff()
+  const envBlocked = envRowsBlocked(envRows, secretsOff)
+  const canAddLogin = useCanWriteSensitive()
+  const [login, setLogin] = useState<RegistryLogin | null>(null)
+  const [loginHost, setLoginHost] = useState<string | null>(null)
   // With several nodes the choice matters, so it is not hidden.
   const multiNode = nodes.length > 1
   const form = useAppForm<CreateAppFormInput, CreateAppFormOutput>(
@@ -263,6 +285,10 @@ export function CreateAppFields({
     if (!open) {
       reset(initialValues())
       createApp.reset()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEnvRows([])
+      setLogin(null)
+      setLoginHost(null)
     }
     // Only reacting to the dialog's open transition, not to reset/
     // createApp identity churn on every render.
@@ -289,6 +315,16 @@ export function CreateAppFields({
   const portOutOfRange =
     portRaw !== '' &&
     (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535)
+  const imagePort = usePortFromImage({
+    image: imageValue,
+    port: portRaw,
+    setPort: (value) => {
+      setValue('port', value, {
+        shouldValidate: value !== '',
+        shouldDirty: true,
+      })
+    },
+  })
   const nameFree = useNameFree('app', nameValue, open)
   const nameTaken = nameFree === false
   const missing = [
@@ -305,6 +341,12 @@ export function CreateAppFields({
         image: values.image.trim(),
         port: values.port,
         domains: values.domain ? [values.domain] : undefined,
+        volumes: volumesPayload(values.volumes),
+        ...envPayloadFrom(envRows),
+        registry_credential:
+          login && login.host === imageRegistryHost(values.image.trim())
+            ? login.name
+            : undefined,
         // Both left undefined (omitted from the request body entirely,
         // rather than sent as "" / 0) when the operator didn't touch
         // them, so the server's own default-fallthrough applies exactly
@@ -397,6 +439,7 @@ export function CreateAppFields({
               shouldValidate: true,
               shouldDirty: true,
             })
+            imagePort.lookUp(imageRef)
             if (!getValues('name').trim()) {
               const slug = imageSlugFrom(imageRef)
               if (slug) {
@@ -414,17 +457,22 @@ export function CreateAppFields({
           <Input
             id="app-image"
             placeholder={t('fields.imagePlaceholder')}
-            {...register('image')}
+            {...register('image', {
+              onBlur: () => {
+                imagePort.lookUp(getValues('image'))
+              },
+            })}
           />
           <Suspense fallback={null}>
             <DockerHubTagPopover
               image={watch('image') ?? ''}
-              onPick={(ref) =>
+              onPick={(ref) => {
                 setValue('image', ref, {
                   shouldValidate: true,
                   shouldDirty: true,
                 })
-              }
+                imagePort.lookUp(ref)
+              }}
             />
           </Suspense>
           <FieldHint>{t('fields.imageHint')}</FieldHint>
@@ -442,9 +490,21 @@ export function CreateAppFields({
             step="1"
             min="1"
             placeholder={t('fields.portPlaceholder')}
-            {...register('port')}
+            {...register('port', { onChange: imagePort.onPortEdit })}
           />
-          <FieldHint>{t('fields.portHint')}</FieldHint>
+          <FieldHint>
+            {imagePort.matches
+              ? t('fields.portFromImage', { ports: imagePort.exposed })
+              : t('fields.portHint')}
+          </FieldHint>
+          {imagePort.mismatch ? (
+            <p className="text-xs text-warning" role="status">
+              {t('fields.portNotExposed', {
+                ports: imagePort.exposed,
+                port: portRaw,
+              })}
+            </p>
+          ) : null}
           <FieldError errors={[formState.errors.port]} />
           {portOutOfRange && !formState.errors.port ? (
             <FieldError>{t('fields.portRange')}</FieldError>
@@ -470,6 +530,19 @@ export function CreateAppFields({
           }}
         />
       </div>
+
+      <CreateAppEnvFields rows={envRows} onRowsChange={setEnvRows} />
+
+      <Controller
+        control={control}
+        name="volumes"
+        render={({ field }) => (
+          <CreateAppStorageFields
+            value={field.value ?? []}
+            onChange={field.onChange}
+          />
+        )}
+      />
 
       <div className="space-y-4">
         <FieldSectionLabel>{t('fields.healthCheck')}</FieldSectionLabel>
@@ -622,12 +695,35 @@ export function CreateAppFields({
       ) : null}
 
       <NewAppPreflight
+        login={login}
+        onAddLogin={canAddLogin ? setLoginHost : undefined}
         request={{
           name: watch('name')?.trim() || undefined,
           image: watch('image')?.trim() || undefined,
           port: Number(watch('port')) || undefined,
+          volume_paths: storagePaths(watch('volumes')),
+          env_keys: envRows.map((r) => r.name.trim()).filter(Boolean),
+        }}
+        onAddStorage={(path) => {
+          setValue(
+            'volumes',
+            [...(getValues('volumes') ?? []), { name: '', path }],
+            { shouldDirty: true },
+          )
         }}
       />
+
+      {loginHost ? (
+        <CreateRegistryCredentialDialog
+          initialHost={loginHost}
+          onDismiss={() => {
+            setLoginHost(null)
+          }}
+          onCreated={(created) => {
+            setLogin({ name: created.name, host: created.registry_host })
+          }}
+        />
+      ) : null}
 
       <K8sTargetFields value={k8sTarget} onChange={setK8sTarget} />
 
@@ -648,7 +744,9 @@ export function CreateAppFields({
         <Button
           type="submit"
           form={formId}
-          disabled={createApp.isPending || nameTaken || portOutOfRange}
+          disabled={
+            createApp.isPending || nameTaken || portOutOfRange || envBlocked
+          }
         >
           {createApp.isPending
             ? t('fields.creating')

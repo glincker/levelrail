@@ -38,6 +38,7 @@ import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/formatDate'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { useDomainUrl } from './overview/useAppUrl'
 
 const HTTPS_SCHEME = 'https:'
 
@@ -45,14 +46,15 @@ function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
   const update = useUpdateDashboardUrl()
   const done = useRef(false)
   const { t } = useTranslation('https')
+  const toUrl = useDomainUrl()
   useEffect(() => {
     if (done.current || !status || status.state !== 'issued' || status.staging)
       return
-    const target = `https://${status.domain}`
+    const target = toUrl(status.domain ?? '')
     // Saved only from a tab already on that https URL, so it is proven to
     // work before sign-in over plain HTTP gets refused.
     if (window.location.protocol !== HTTPS_SCHEME) return
-    if (window.location.host !== status.domain) return
+    if (window.location.host !== new URL(target).host) return
     if (status.dashboard_url === target) return
     done.current = true
     update.mutate(
@@ -69,7 +71,7 @@ function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
         },
       },
     )
-  }, [status, update, t])
+  }, [status, update, t, toUrl])
   return update
 }
 
@@ -147,6 +149,7 @@ function StatusBody({
   rechecking: boolean
 }) {
   const { t } = useTranslation('https')
+  const toUrl = useDomainUrl()
   const library = libraryCertForHost(
     useQuery(ownCertsQueryOptions()).data?.items,
     status.domain,
@@ -189,7 +192,7 @@ function StatusBody({
           </Alert>
         ) : (
           <a
-            href={`https://${status.domain}`}
+            href={toUrl(status.domain ?? '')}
             rel="noreferrer"
             className={buttonVariants()}
           >

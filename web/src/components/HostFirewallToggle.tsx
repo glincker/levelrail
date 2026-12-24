@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { CodeBlock } from '@/components/ui/code-block'
 import { toast } from '@/components/ui/toast'
 import { useHostFirewall, useSetHostFirewall } from '../queries/hostFirewall'
@@ -59,35 +52,34 @@ export function HostFirewallToggle() {
       >
         {t(turningOn ? 'hostFirewall.turnOn' : 'hostFirewall.turnOff')}
       </Button>
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {t(
-                turningOn
-                  ? 'hostFirewall.confirmOnTitle'
-                  : 'hostFirewall.confirmOffTitle',
-              )}
-            </DialogTitle>
-            <DialogDescription>
-              {t(
-                turningOn
-                  ? 'hostFirewall.confirmOnBody'
-                  : 'hostFirewall.confirmOffBody',
-              )}
-            </DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={confirming}
+        onOpenChange={setConfirming}
+        size="sm"
+        title={t(
+          turningOn
+            ? 'hostFirewall.confirmOnTitle'
+            : 'hostFirewall.confirmOffTitle',
+        )}
+        subtitle={t(
+          turningOn
+            ? 'hostFirewall.confirmOnBody'
+            : 'hostFirewall.confirmOffBody',
+        )}
+        focusBody
+      >
+        <div className="grid gap-4">
           <CodeBlock code={commands.join('\n')} language="bash" />
-          <DialogFooter>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setConfirming(false)}>
               {t('hostFirewall.cancel')}
             </Button>
             <Button onClick={apply} disabled={setFirewall.isPending}>
               {t('hostFirewall.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

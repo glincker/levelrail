@@ -1,8 +1,11 @@
 package api
 
 import (
+	"context"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -54,5 +57,36 @@ func TestPresentedDeployStatus(t *testing.T) {
 		if got := presentedDeployStatus(tc.stored, tc.outcome); got != tc.want {
 			t.Errorf("%s/%s: got %s want %s", tc.stored, tc.outcome, got, tc.want)
 		}
+	}
+}
+
+func TestDeployPauseFor(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	port := 5432
+	pinned := store.DesiredService{Name: "db", Replicas: 1, Port: 5432, HostPort: &port}
+	if got := rt.deployPauseFor(ctx, pinned); got != nil {
+		t.Fatalf("never released: %+v, want nil", got)
+	}
+	start := time.Now().Add(-time.Minute)
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "att_1", ServiceName: "db", Image: "db:1", Status: store.DeployAttemptStatusSucceeded, StartedAt: start}); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []store.DeployTraceStep{
+		{Step: deploytrace.StepConfigValidate, Status: store.TraceStatusDone, StartedAt: start},
+		{Step: deploytrace.StepContainerStart, Status: store.TraceStatusDone, StartedAt: start.Add(2 * time.Second), EndedAt: start.Add(3 * time.Second)},
+		{Step: deploytrace.StepReadinessGate, Status: store.TraceStatusDone, StartedAt: start.Add(7500 * time.Millisecond)},
+	} {
+		s.AttemptID, s.Service = "att_1", "db"
+		if err := db.SaveDeployTraceStep(ctx, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := rt.deployPauseFor(ctx, pinned)
+	if got == nil || got.Cause != "port" || got.LastStartSeconds != 8 {
+		t.Fatalf("pause = %+v, want port, 8s", got)
+	}
+	if got := rt.deployPauseFor(ctx, store.DesiredService{Name: "db", Replicas: 1, Port: 80}); got != nil {
+		t.Fatalf("stateless: %+v, want nil", got)
 	}
 }

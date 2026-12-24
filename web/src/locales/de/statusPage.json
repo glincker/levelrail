@@ -144,7 +144,7 @@
     "title": "Email subscribers",
     "intro": "Visitors can subscribe on the public page and get a mail when an incident opens or resolves. Each mail has a one click unsubscribe link.",
     "count": "{{confirmed}} confirmed, {{pending}} pending",
-    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Security and runtime.",
+    "off": "Subscriptions are off. Turn on status_page.email_subscriptions under Settings, Runtime settings.",
     "noMail": "Subscriptions are on but no mail provider is configured, so the public form stays hidden.",
     "export": "Export CSV",
     "empty": "No subscribers yet.",

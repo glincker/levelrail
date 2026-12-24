@@ -1,0 +1,82 @@
+{
+  "title": "Tailscale",
+  "pageDescription": "Reach this server over your private tailnet.",
+  "commands": "Commands",
+  "expires": "The device key expires on {{date}}.",
+  "health": {
+    "off": "Not connected",
+    "paused": "Paused",
+    "host": "Tailscale runs on this server",
+    "connected": "Connected to {{tailnet}}",
+    "connecting": "Connecting",
+    "degraded": "Connected with a problem",
+    "error": "Connection failed",
+    "turnOn": "Turn on",
+    "fix": "Fix in Tailscale",
+    "open": "Open dashboard"
+  },
+  "problem": {
+    "bad_key": "The auth key was refused",
+    "bad_tags": "The tags are not allowed",
+    "needs_login": "Sign-in needed",
+    "needs_approval": "Waiting for device approval",
+    "https_disabled": "HTTPS is off in your tailnet",
+    "funnel_not_allowed": "Public access is not allowed by your tailnet policy",
+    "firewall": "A firewall blocks the connection",
+    "app_unreachable": "An app does not answer"
+  },
+  "path": {
+    "label": "Path of a request",
+    "device": "Your devices",
+    "anyone": "Anyone",
+    "server": "This server",
+    "app": "Served"
+  },
+  "form": {
+    "title": "Key and device name",
+    "key": "Auth key",
+    "keyKept": "Saved, paste to replace",
+    "hostname": "Device name",
+    "tags": "Tags",
+    "connect": "Connect",
+    "connecting": "Connecting",
+    "save": "Save",
+    "saved": "Tailscale settings saved",
+    "getKey": "Get an auth key",
+    "masterKey": "Set a master key on this control plane first."
+  },
+  "serve": {
+    "title": "Serve",
+    "what": "What to serve",
+    "dashboard": "Dashboard",
+    "visibility": "Who can open it",
+    "private": "Tailnet only",
+    "public": "Public",
+    "action": "Serve",
+    "stop": "Stop",
+    "stopNamed": "Stop serving {{name}}",
+    "port": "Port {{port}}",
+    "stepUpReason": "Opening an address to the internet"
+  },
+  "funnel": {
+    "title": "Make {{name}} public?",
+    "anyone": "Anyone on the internet can open this address.",
+    "rules": "The sign-in rules of the app’s domains are bypassed.",
+    "dashboard": "Only the dashboard sign-in protects it.",
+    "confirm": "Make public"
+  },
+  "host": {
+    "title": "Commands for Tailscale on this server",
+    "note": "Run these yourself on the server.",
+    "undo": "Undo:",
+    "useKey": "Use an auth key instead"
+  },
+  "disconnect": {
+    "title": "Disconnect Tailscale?",
+    "stops": "Every tailnet and public address stops working.",
+    "key": "The saved key is deleted. Tailscale on the server is not touched.",
+    "confirm": "Disconnect",
+    "pending": "Disconnecting",
+    "done": "Tailscale disconnected"
+  }
+}

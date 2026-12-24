@@ -1,12 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import {
-  ActivityGlassIcon,
-  ChartColumnGlassIcon,
-  CircleCheckGlassIcon,
-  ClockGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
-import { MetricTile } from '@/components/kit'
+import type { ReactNode } from 'react'
+import { InlineDisclosure } from '@/components/ui/inline-disclosure'
+import { cn } from '@/lib/utils'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { formatFailureRate } from '../../lib/deploymentPresentation'
 import type { DeploymentsSummary as Summary } from '../../types/deployment'
@@ -16,6 +11,8 @@ export interface DeploymentsSummaryProps {
   loading: boolean
   failed: boolean
   onNeedsAttention: () => void
+  /** Extra metrics shown inside the disclosure. */
+  metrics?: ReactNode
 }
 
 export function DeploymentsSummary({
@@ -23,6 +20,7 @@ export function DeploymentsSummary({
   loading,
   failed,
   onNeedsAttention,
+  metrics,
 }: DeploymentsSummaryProps) {
   const { t } = useTranslation('deploys')
   const na = t('summary.na')
@@ -31,64 +29,66 @@ export function DeploymentsSummary({
   const s = summary
   const median = s?.duration.median_ms ?? null
   const attention = s?.needs_attention ?? 0
-  const series = s ? s.per_day.map((d) => d.total) : []
-  const total14 = series.reduce((a, b) => a + b, 0)
+  const total14 = s ? s.per_day.reduce((a, d) => a + d.total, 0) : 0
   const queued = s?.counts.queued ?? 0
+  const show = (v: ReactNode) => (loading ? '...' : unavailable ? na : v)
+
+  const item = (label: string, tip: string, value: ReactNode, tone = '') => (
+    <div
+      className="flex items-baseline gap-1.5"
+      title={unavailable ? naTip : tip}
+    >
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn('font-semibold tabular-nums', tone)}>{show(value)}</dd>
+    </div>
+  )
 
   return (
-    <section
-      aria-label={t('summary.label')}
-      className="grid grid-cols-2 gap-3 lg:grid-cols-5"
-    >
-      <MetricTile
-        label={t('summary.inProgress')}
-        loading={loading}
-        icon={<ActivityGlassIcon size="1.4em" />}
-        value={unavailable ? na : (s?.in_progress ?? 0)}
-        tone={s && s.in_progress > 0 ? 'info' : 'neutral'}
-        info={unavailable ? naTip : t('summary.inProgressTip', { queued })}
-      />
-      <MetricTile
-        label={t('summary.failureRate')}
-        loading={loading}
-        icon={
-          <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-        }
-        value={
-          unavailable ? na : formatFailureRate(s?.failure_rate_24h ?? null)
-        }
-        info={unavailable ? naTip : t('summary.failureRateTip')}
-      />
-      <MetricTile
-        label={t('summary.medianDuration')}
-        loading={loading}
-        icon={<ClockGlassIcon size="1.4em" />}
-        value={
-          unavailable || median === null ? na : (formatDurationMs(median) ?? na)
-        }
-        info={unavailable ? naTip : t('summary.medianDurationTip')}
-      />
-      <MetricTile
-        label={t('summary.needsAttention')}
-        loading={loading}
-        icon={
-          <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
-        }
-        value={unavailable ? na : attention}
-        tone={attention > 0 ? 'warning' : 'neutral'}
-        onClick={attention > 0 ? onNeedsAttention : undefined}
-        info={unavailable ? naTip : t('summary.needsAttentionTip')}
-      />
-      <div className="col-span-2 lg:col-span-1">
-        <MetricTile
-          label={t('summary.deploys14')}
-          loading={loading}
-          icon={<ChartColumnGlassIcon size="1.4em" />}
-          value={unavailable ? na : total14}
-          series={unavailable ? undefined : series}
-          info={unavailable ? naTip : t('summary.deploys14Tip')}
-        />
-      </div>
+    <section aria-label={t('summary.label')} className="flex flex-col gap-2">
+      <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+        {item(
+          t('summary.inProgress'),
+          t('summary.inProgressTip', { queued }),
+          s?.in_progress ?? 0,
+        )}
+        {item(
+          t('summary.needsAttention'),
+          t('summary.needsAttentionTip'),
+          attention > 0 ? (
+            <button
+              type="button"
+              onClick={onNeedsAttention}
+              className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {attention}
+            </button>
+          ) : (
+            0
+          ),
+          attention > 0 ? 'text-tone-warning' : '',
+        )}
+        {item(
+          t('summary.failureRate'),
+          t('summary.failureRateTip'),
+          formatFailureRate(s?.failure_rate_24h ?? null),
+        )}
+      </dl>
+      <InlineDisclosure
+        summary={t('summary.metrics')}
+        persistKey="deployments-metrics"
+      >
+        <div className="flex flex-col gap-3">
+          <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+            {item(
+              t('summary.medianDuration'),
+              t('summary.medianDurationTip'),
+              median === null ? na : (formatDurationMs(median) ?? na),
+            )}
+            {item(t('summary.deploys14'), t('summary.deploys14Tip'), total14)}
+          </dl>
+          {metrics}
+        </div>
+      </InlineDisclosure>
     </section>
   )
 }

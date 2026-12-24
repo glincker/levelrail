@@ -46,10 +46,12 @@ import (
 	"github.com/glincker/levelrail/internal/reconcile/nodehealth"
 	proxyroutesreconcile "github.com/glincker/levelrail/internal/reconcile/proxyroutes"
 	registryreconcile "github.com/glincker/levelrail/internal/reconcile/registry"
+	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/secretprovider"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sharedenv"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/tailnet"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/vault"
 	"github.com/glincker/levelrail/kit/firewall"
@@ -62,6 +64,7 @@ type dynamicSourceDeps struct {
 	deployGate         deployGate
 	previewNotifier    previewNotifier
 	db                 *store.DB
+	onboardingReports  *agent.OnboardingStore
 	runtime            docker.Runtime
 	driver             *ingressdriver.Driver
 	logger             *slog.Logger
@@ -90,6 +93,8 @@ type dynamicSourceDeps struct {
 	snapNodes *application.SnapshotNodes
 	// restartBackoff is shared for the same reason as livenessTracker.
 	restartBackoff *application.RestartBackoff
+	// handoffBackoff is shared too, or a broken release would repeat its outage every pass.
+	handoffBackoff *application.HandoffBackoff
 	// retainedDeploys outlives the per-pass controllers so its failure counts survive them.
 	retainedDeploys *deployurls.Guard
 	// publicHost is APP_PUBLIC_HOST, threaded to the ingress controller
@@ -263,7 +268,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), deployHoldRouteOption(deps.settingsService), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithTLSLibrarySettings(deps.tlsLibrarySettings))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {
@@ -313,6 +318,21 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			cloudflaretunnel.WithContainerPrefix(deps.networkPrefix),
 			cloudflaretunnel.WithInstanceID(deps.instanceID),
 			cloudflaretunnel.WithOriginPorts(tunnelOriginPorts(ingressHTTPSAddr(), httpAddr())...)))
+
+		var tailscaleKeys tailscale.KeyResolver
+		if deps.secretsManager != nil {
+			tailscaleKeys = deps.secretsManager
+		}
+		controllers = append(controllers, tailscale.New(deps.db, tailscaleKeys, deps.runtime,
+			tailscale.WithContainerPrefix(deps.networkPrefix),
+			tailscale.WithInstanceID(deps.instanceID),
+			tailscale.WithDashboardOrigin(tailnet.DashboardOrigin(httpAddr())),
+			tailscale.WithAppTarget(func(s *store.DesiredService) tailscale.AppTarget {
+				if s.AppID == "" {
+					return tailscale.AppTarget{}
+				}
+				return tailscale.AppTarget{Network: application.NetworkName(deps.networkPrefix, s.AppID), Alias: application.ServiceAlias(s)}
+			})))
 
 		// The registry credential is generated when an operator enables the registry, so this only resolves an existing one.
 		var registryCreds registryreconcile.CredentialResolver
@@ -428,8 +448,10 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		application.WithStopGrace(application.StopGraceFromEnv(os.Getenv)),
 		removeAnonVolumesOption(deps.settingsService),
 		stopFirstDefaultOption(deps.settingsService),
+		requestHolderOption(deps.settingsService),
 		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
+		application.WithNodeCPULimit(nodeCPULimitSupport(deps.onboardingReports)),
 		application.WithHookRunRecorder(deps.db),
 		application.WithHookTimeoutSource(func(ctx context.Context) time.Duration {
 			if s := deps.settingsService(); s != nil {
@@ -495,6 +517,7 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		}),
 		application.WithLivenessTracker(deps.livenessTracker),
 		application.WithRestartBackoff(deps.restartBackoff),
+		application.WithHandoffBackoff(deps.handoffBackoff),
 		application.WithHealthDefaults(healthDefaultsLive(deps.settingsService)),
 		application.WithRolloutRecorder(rolloutRecorderFor(deps.db, deps.previewNotifier)),
 		application.WithInspectFailThreshold(func(ctx context.Context) int {
@@ -762,6 +785,7 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 			return svc.Limit(ctx, runtimesettings.KeyDBCrashLoopRestarts),
 				time.Duration(svc.Limit(ctx, runtimesettings.KeyDBCrashLoopWindowSeconds)) * time.Second
 		}))
+		dbOpts = append(dbOpts, database.WithNodeCPULimit(nodeCPULimitSupport(deps.onboardingReports)))
 		controllers = append(controllers, database.New(desired.Name, deps.db, dbRuntime, dbOpts...))
 	}
 	return controllers

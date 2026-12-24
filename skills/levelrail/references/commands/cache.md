@@ -25,10 +25,6 @@ With no --domain a command covers every domain of the app.
 Subcommands: clear, set, show
 
 ```
-error: unknown cache rules subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli cache rules --help
-
 Usage:
   levelrail-cli cache status [<app>]
   levelrail-cli cache rules show <app> [--domain D]

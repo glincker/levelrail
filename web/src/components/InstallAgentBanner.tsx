@@ -8,13 +8,8 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandIcon } from './BrandIcon'
 import { CommandBlock } from './nodes/CommandBlock'
@@ -208,17 +203,17 @@ export function InstallAgentBanner() {
         <ServerGlassIcon size="1.4em" />
         {t('installAgent.cta')}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
+      <ModalShell open={open} onOpenChange={setOpen} size="md" focusBody>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('installAgent.dialogTitle')}</DialogTitle>
             <DialogDescription>
               {t('installAgent.dialogDescription')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           <InstallAgentBody />
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </section>
   )
 }

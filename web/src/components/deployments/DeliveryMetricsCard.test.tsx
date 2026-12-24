@@ -19,7 +19,7 @@ import {
 } from '../../lib/projectScope'
 
 describe('DeliveryMetricsCard', () => {
-  it('shows unknown instead of zero', async () => {
+  it('folds missing metrics into one line instead of zeros', async () => {
     const none = {
       value: null,
       samples: 0,
@@ -48,7 +48,12 @@ describe('DeliveryMetricsCard', () => {
         <DeliveryMetricsCard window="30d" onWindowChange={() => {}} />
       </QueryClientProvider>,
     )
-    expect(await screen.findAllByText('Unknown')).toHaveLength(4)
+    expect(
+      await screen.findByText(
+        /Not measured yet\. Deploy frequency, Lead time, Change failure rate, Time to restore: Deploy an app/,
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('term')).toBeNull()
   })
 
   it('asks for the selected project and environment', async () => {

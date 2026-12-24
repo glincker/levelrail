@@ -1,13 +1,10 @@
 {
   "title": "Cloudflare Tunnel",
-  "pageDescription": "Expose this control plane to the internet without opening an inbound port.",
+  "pageDescription": "Put this server online without opening a port.",
   "steps": {
-    "title": "Setup steps",
     "create": "In Cloudflare, go to Networking > Tunnels and create a tunnel.",
     "openCloudflare": "Open Cloudflare",
     "copy": "Copy the tunnel token (only the token, not the whole install command).",
-    "paste": "Paste it below and save.",
-    "route": "In the tunnel, open Routes > Add route > Published application and use one of these service URLs:",
     "appsLabel": "Apps",
     "dashboardLabel": "Dashboard",
     "originNote": "For the https URL, set Origin Server Name to your domain. The dashboard URL does not work if the dashboard listens on 127.0.0.1 only; route it through the apps URL instead."
@@ -16,7 +13,6 @@
     "tokenLabel": "Tunnel token",
     "tokenPlaceholder": "Paste your tunnel token",
     "tokenStored": "A token is saved. Leave blank to keep it.",
-    "tokenMissing": "No token saved yet.",
     "tokenRequired": "A tunnel token is required to enable Cloudflare Tunnel.",
     "enabled": "Enabled",
     "enabledHint": "Runs the connector for your tunnel.",
@@ -52,8 +48,7 @@
     "unavailable": "No connector is running, so there are no logs."
   },
   "blocked": {
-    "title": "Visitors cannot reach this server",
-    "body": "Cloudflare is connected, but a firewall on this host blocks the connector network {{network}} (subnet {{subnet}}). Run this on the server, or add the same rule to your firewall. It is not run for you, and this notice clears at the next check.",
+    "body": "A firewall blocks the connector network {{network}} ({{subnet}}). Run this on the server:",
     "dsm": "A firewall on this NAS blocks the connector network {{network}} (subnet {{subnet}}). Allow it in DSM under Control Panel > Security > Firewall."
   },
   "guide": {
@@ -168,5 +163,12 @@
     "urlSet": "Done. The dashboard URL is now {{url}}.",
     "urlPending": "Set up, dashboard URL not changed yet.",
     "retry": "Check again"
+  },
+  "setup": {
+    "create": "Create a tunnel",
+    "connect": "Connect",
+    "connecting": "Connecting...",
+    "route": "In your tunnel, add a published application route to:",
+    "addresses": "Service addresses"
   }
 }

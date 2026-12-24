@@ -85,6 +85,12 @@
     "nestedDockerfile": "{{directory}} 中的 Dockerfile,从该目录构建。",
     "appRailpack": "{{directory}} 看起来像一个应用,从该目录自动检测。"
   },
+  "healthFix": {
+    "label": "健康检查修复",
+    "returned": "{{path}} 返回了 {{status}}。",
+    "useRoot": "检查 / 并重新部署",
+    "turnOff": "关闭检查并重新部署"
+  },
   "failureActions": {
     "matchedFixes": "根据构建日志匹配到的修复",
     "buildSettings": "检查构建设置",
@@ -103,6 +109,7 @@
     "deploys": "打开部署历史",
     "source": "检查来源设置",
     "freeSpace": "释放磁盘空间",
+    "snapshotSettings": "打开快照设置",
     "retry": "重试部署"
   },
   "fromCache": {

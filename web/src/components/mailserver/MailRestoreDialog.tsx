@@ -2,14 +2,7 @@ import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formatBytes } from '@/lib/modelPreflight'
@@ -72,22 +65,25 @@ export function MailRestoreDialog({
   const info = dry.data
   const dryError = dry.error instanceof Error ? dry.error : null
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('restore.title', { id: backupId })}</DialogTitle>
-          <DialogDescription>
-            {dry.isPending
-              ? t('restore.checking')
-              : info
-                ? t('restore.summary', {
-                    files: info.files ?? 0,
-                    size: formatBytes(info.bytes ?? 0),
-                    mox: info.mox_version ?? '',
-                  })
-                : ''}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(open) => !open && onClose()}
+      size="sm"
+      title={t('restore.title', { id: backupId })}
+      subtitle={
+        dry.isPending
+          ? t('restore.checking')
+          : info
+            ? t('restore.summary', {
+                files: info.files ?? 0,
+                size: formatBytes(info.bytes ?? 0),
+                mox: info.mox_version ?? '',
+              })
+            : ''
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {dryError && (
           <p role="alert" className="text-xs text-tone-danger">
             {dryError instanceof EnvApiError && dryError.status === 409
@@ -117,7 +113,7 @@ export function MailRestoreDialog({
             {error}
           </p>
         )}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             variant="destructive"
             disabled={!info || typed !== backupId || busy}
@@ -125,7 +121,7 @@ export function MailRestoreDialog({
           >
             {busy ? t('restore.working') : t('restore.submit')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
         <StepUpDialog
           scope={gate.pending?.scope ?? null}
           onVerified={() => {
@@ -136,7 +132,7 @@ export function MailRestoreDialog({
             gate.cancel()
           }}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

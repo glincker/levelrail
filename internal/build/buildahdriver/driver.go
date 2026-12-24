@@ -59,6 +59,7 @@ func New(ctx context.Context, cfg Config) (*Driver, error) {
 	if err := checkIsolation(cfg.Isolation); err != nil {
 		return nil, err
 	}
+	sweepLoginDirs()
 	d := &Driver{cfg: cfg, platforms: cfg.Platforms}
 	if d.platforms == nil {
 		p, err := probePlatform(ctx, cfg.Binary)
@@ -137,6 +138,13 @@ func (d *Driver) run(ctx context.Context, req build.Request, platform string, ou
 	if err != nil {
 		return nil, err
 	}
+
+	mirrorGlobal, mirrorBuild, cleanup, err := mirrorArgs(ctx, d.cfg.Isolation, tmp, progress)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+	argv = append(mirrorGlobal, append([]string{argv[0]}, append(mirrorBuild, argv[1:]...)...)...)
 
 	d.mu.RLock()
 	defer d.mu.RUnlock()

@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -71,14 +69,19 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
         <BroomGlassIcon className="size-5" />
         {t('nodeCapacity:freeSpace')}
       </Button>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent>
-          <DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="md"
+        focusBody
+      >
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('nodeCapacity:dialogTitle')}</DialogTitle>
             <DialogDescription>
               {t('nodeCapacity:dialogBody')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {preview.isPending ? (
             <p className="text-sm text-muted-foreground">
               {t('nodeCapacity:scanning')}
@@ -101,7 +104,7 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
               <AlertDescription>{run.error.message}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button variant="ghost" onClick={() => handleOpenChange(false)}>
               {t('nodeCapacity:cancel')}
             </Button>
@@ -125,9 +128,9 @@ export function FreeSpaceDialog({ nodeId }: Readonly<{ nodeId: string }>) {
                 ? t('nodeCapacity:freeing')
                 : t('nodeCapacity:confirm', { size: formatBytes(total) })}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

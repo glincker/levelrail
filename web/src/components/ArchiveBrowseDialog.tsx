@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { useArchiveRows } from '../queries/archives'
 import type { ArchiveBundle } from '../queries/archives'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -37,7 +36,7 @@ export function ArchiveBrowseDialog({
   const columns = rows.data?.rows[0] ? Object.keys(rows.data.rows[0]) : []
 
   return (
-    <Dialog
+    <ModalShell
       open={bundle !== null}
       onOpenChange={(open) => {
         if (!open) {
@@ -46,13 +45,15 @@ export function ArchiveBrowseDialog({
           onClose()
         }
       }}
+      size="xl"
+      focusBody
     >
-      <DialogContent className="sm:max-w-4xl">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="font-mono text-sm">
             {t('browseDialog.title', { id: bundle?.id ?? '' })}
           </DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
             {t('browseDialog.table')}
@@ -102,7 +103,7 @@ export function ArchiveBrowseDialog({
             </tbody>
           </table>
         </div>
-        <DialogFooter className="items-center sm:justify-between">
+        <ModalFooter>
           <span className="text-xs text-muted-foreground">
             {t('browseDialog.page', {
               from: total === 0 ? 0 : offset + 1,
@@ -135,8 +136,8 @@ export function ArchiveBrowseDialog({
               {t('browseDialog.close')}
             </Button>
           </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

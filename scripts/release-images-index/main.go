@@ -21,7 +21,7 @@ func main() {
 	br, err := brand.LoadEmbedded()
 	var b []byte
 	if err == nil {
-		b, err = bundle.BuildImagesIndex(context.Background(), bundle.ExecDocker, br.AgentName(), *version, strings.Split(*arch, ","))
+		b, err = bundle.BuildImagesIndex(context.Background(), bundle.ExecDocker, br.RepoSlug(), br.AgentName(), *version, strings.Split(*arch, ","))
 	}
 	if err == nil {
 		err = os.WriteFile(*out, append(b, '\n'), 0o644) //nolint:gosec // public release file

@@ -1,10 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { DomainDnsCheck } from './DomainDnsCheck'
 
 export function DomainDnsRecordDialog({
@@ -18,18 +13,18 @@ export function DomainDnsRecordDialog({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      title={t('page.dnsDialog.title', { domain })}
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('page.dnsDialog.title', { domain })}</DialogTitle>
-        </DialogHeader>
+      <div className="grid gap-4">
         <DomainDnsCheck appName={appName} domain={domain} />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

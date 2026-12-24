@@ -33,11 +33,32 @@ Every fix also states its risk (`safe`, `restarts`, `exposes`), whether it can b
 
 ## Loop protection
 
-- A fix never applies without an explicit click. Re-checks may run on their own.
+- A fix applies only after an explicit click, unless root gave it a [standing approval](#apply-without-a-click). Re-checks may run on their own.
 - Each attempt is stored with a fingerprint of the failing check result.
 - After a failed attempt the fix drops one tier (auto, then guided, then manual) and shows "tried at T, still blocked because X".
 - It re-arms only when the failing result changes.
 - A mutating fix runs at most `APP_FIXIT_MAX_PER_HOUR` times per hour (default 3).
+
+## Apply without a click
+
+Root can give a single fix a standing approval. It is off for every fix until then. Only one-click fixes marked `safe` that need no choice qualify. Fixes that change whom the server trusts, or need a parameter, never do.
+
+About once a minute the control plane checks approved fixes and applies at most one that is failing, then runs the check again.
+
+- The hourly cap below applies, and a demoted fix waits.
+- A fix is refused when the list of things it would change is empty, holds more than the `fixit.auto_max_targets` setting (default 25), or would remove more than `fixit.auto_max_reclaim_gb` (default 50).
+- If the check still fails afterwards, or the control plane restarted before re-checking, the fix stops. Turn it off and on again to re-arm it.
+- Stopped and refused fixes appear in the attention list for root.
+- Every automatic apply is in the audit log as `fixit.auto_apply`, by `system:fixit`.
+- Nothing is applied during an emergency lock.
+
+Turn it on from the switch beside the fix, or with the CLI:
+
+```bash
+levelrail-cli fixes auto list
+levelrail-cli fixes auto enable disk.reclaim
+levelrail-cli fixes auto disable disk.reclaim
+```
 
 ## CLI
 
@@ -49,7 +70,7 @@ levelrail-cli fixes apply mesh.public_address.set --param host=203.0.113.9 --yes
 
 ## API
 
-`GET /api/v1/fixes`, `POST /api/v1/fixes/{id}/preview`, and `POST /api/v1/fixes/{id}/apply` (root). Apply responds with `fixed`, `still_failing`, `cannot_fix_here`, or `skipped`.
+`GET /api/v1/fixes`, `POST /api/v1/fixes/{id}/preview`, and `POST /api/v1/fixes/{id}/apply` (root). Standing approvals are `GET /api/v1/fixes/standing` and `PUT /api/v1/fixes/standing` (root) with `{"fix_id": "disk.reclaim", "enabled": true}`. Apply responds with `fixed`, `still_failing`, `cannot_fix_here`, or `skipped`.
 
 ## Limits
 

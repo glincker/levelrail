@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { FileTextGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import {
   backupFolderUrl,
   useBackupFiles,
@@ -168,18 +166,25 @@ export function SnapshotBrowser(props: Props) {
   const { t } = useTranslation('snapshotBrowser')
   const [isOpen, setOpen] = useState(false)
   return (
-    <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <FolderGlassIcon className="size-5" aria-hidden="true" />
-        {t('browse')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={isOpen}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <FolderGlassIcon className="size-5" aria-hidden="true" />
+          {t('browse')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {isOpen ? <BrowserBody {...props} /> : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

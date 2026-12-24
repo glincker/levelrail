@@ -2,14 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -173,17 +166,19 @@ export function PolicyBuilder({
   const ready = catalog.data && resources.data
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
-        <DialogHeader>
-          <DialogTitle>
-            {policy
-              ? t('builder.editTitle', { name: policy.name })
-              : t('builder.createTitle')}
-          </DialogTitle>
-          <DialogDescription>{t('builder.description')}</DialogDescription>
-        </DialogHeader>
-
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="xl"
+      title={
+        policy
+          ? t('builder.editTitle', { name: policy.name })
+          : t('builder.createTitle')
+      }
+      subtitle={t('builder.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {!ready ? (
           catalog.isError || resources.isError ? (
             <Alert variant="destructive">
@@ -348,7 +343,7 @@ export function PolicyBuilder({
             <AlertDescription>{saveError}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -363,8 +358,8 @@ export function PolicyBuilder({
           >
             {saving ? t('builder.saving') : t('builder.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

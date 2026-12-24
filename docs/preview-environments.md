@@ -85,6 +85,33 @@ levelrail-cli apps previews limits                               # platform-wide
 
 A preview that the cap rejects is recorded with the status `limit_reached` and the reason.
 
+## Compose apps from git
+
+A compose app connected to a repository can have previews too. Each pull request
+gets a full copy of the stack from the compose file at the pull request head,
+named `<app>-pr-<number>`.
+
+- Services, the network, named volumes and generated `SERVICE_*` secrets belong
+  to the preview. It starts with empty volumes and never mounts production data.
+- No production environment variables are passed in. The file can read
+  `PREVIEW_PR_NUMBER`, `PR_NUMBER`, `PREVIEW_BRANCH` and `PREVIEW_URL`. A
+  required variable with no default makes the preview fail.
+- Only one service gets the preview address: the one that has a domain in
+  production, else one the file gives a domain.
+- Published host ports are dropped, host directory mounts are refused, extra
+  privileges are not granted, and each service runs one replica under the preview
+  resource ceiling.
+- The preview belongs to the production app's project, so its deploy policy,
+  signature rules and quota apply. Organization and project shared variables are
+  not passed to it, but the variables of the app's Preview environment do reach
+  compose previews, including approved fork ones. All production services must be in the same project.
+- The whole stack is capped by `preview.compose_max_services`,
+  `preview.compose_max_memory_mib` and `preview.compose_max_cpu_millis`.
+- Images are not built. The preview runs the images the compose file names, so a
+  pull request that changes only source code needs a file that points at an image
+  built for it.
+- Closing the pull request removes the services, volumes and generated secrets.
+
 ## Fork pull requests
 
 By default a pull request from a fork is held. It does not deploy until someone approves it. Approve a held pull request once with:
@@ -170,7 +197,7 @@ levelrail-cli apps branch-deploys delete web staging
 
 - `--mode` is `off`, `all`, or `patterns`. Only `all` and `patterns` give branches a deploy. In `patterns`, a pattern is an exact branch name or a glob where `*` matches any characters, including `/`. The production branch never gets one.
 - A branch deploy is removed when the branch is deleted, or after 14 days with no push. `APP_BRANCH_DEPLOY_TTL` changes the idle time.
-- Repeat pushes of one commit are folded: if a branch is still deploying a commit and the same commit arrives again within the coalesce window (for example a push and a variable change together), the repeat is skipped with an "already deploying this commit" note. The window is the runtime setting `deploys.coalesce_window` (default `15s`, from `1s` to `10m`, applies to the next push, environment seed `APP_DEPLOY_COALESCE_WINDOW`). Change it under Settings > Security and runtime, Deploys card, or with `levelrail-cli settings runtime set deploys.coalesce_window 30s`.
+- Repeat pushes of one commit are folded: if a branch is still deploying a commit and the same commit arrives again within the coalesce window (for example a push and a variable change together), the repeat is skipped with an "already deploying this commit" note. The window is the runtime setting `deploys.coalesce_window` (default `15s`, from `1s` to `10m`, applies to the next push, environment seed `APP_DEPLOY_COALESCE_WINDOW`). Change it under Settings > Runtime settings, Deploys card, or with `levelrail-cli settings runtime set deploys.coalesce_window 30s`.
 - `APP_BRANCH_DEPLOY_MAX_PER_APP` (default 10) caps live branch deploys per app. A push past the cap is ignored with a note.
 - Branch-scoped env overrides are set with `levelrail-cli apps branch-env`.
 

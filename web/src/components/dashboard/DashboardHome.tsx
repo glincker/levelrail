@@ -11,12 +11,8 @@ import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import { HALF_WIDTH, type WidgetId } from '../../lib/dashboardLayout'
 import { useRefocus } from '../../hooks/useRefocus'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
@@ -117,16 +113,16 @@ function UsageDetails() {
         {t('usageDetails.title')}
         <ChevronRightGlassIcon aria-hidden="true" className="size-5" />
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-3xl">
-          <DialogHeader>
+      <ModalShell open={open} onOpenChange={setOpen} size="lg" focusBody>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('usageDetails.title')}</DialogTitle>
-          </DialogHeader>
+          </ModalHeader>
           <Suspense fallback={<Skeleton className="h-40 w-full" />}>
             <UsageDetailsBody />
           </Suspense>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </section>
   )
 }

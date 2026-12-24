@@ -34,3 +34,5 @@ export const SPIN_ALLOWLIST: Readonly<Record<string, string>> = {
     'refresh arrow on the check now button',
   'routes/settings/system-status.tsx': 'refresh arrow on the recheck button',
 }
+
+// ref: 9ac64e7db9b8

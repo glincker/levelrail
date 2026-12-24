@@ -5,11 +5,10 @@ import type {
   CloudflareTunnelSettings,
   TunnelServices,
 } from '@/queries/cloudflareTunnel'
+import { InfoTip } from '@/components/kit'
 import { Summary } from '@/components/ui/summary'
 import { ConnectorGuide } from './ConnectorGuide'
 import { ServiceUrl } from './ServiceUrl'
-
-const DASHBOARD_URL = 'https://dash.cloudflare.com/?to=/:account/tunnels'
 
 // The ports the service URLs really use.
 function firewallPorts(services?: TunnelServices): number[] {
@@ -35,11 +34,7 @@ export function TunnelBlockedNotice({
 }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
-    <div
-      role="alert"
-      className="space-y-2 rounded-lg border border-tone-warning-border bg-tone-warning-soft p-3 text-sm"
-    >
-      <p className="font-medium text-foreground">{t('blocked.title')}</p>
+    <div role="alert" className="space-y-3 text-sm">
       <p className="break-words text-foreground">
         {t(settings.dsm ? 'blocked.dsm' : 'blocked.body', {
           network: settings.network,
@@ -53,70 +48,52 @@ export function TunnelBlockedNotice({
   )
 }
 
-function Disclosure({
+/** One row of the More list; rows share a border so the list reads as one block. */
+export function HelpRow({
   title,
-  defaultOpen,
+  defaultOpen = false,
   children,
-}: Readonly<{ title: string; defaultOpen: boolean; children: ReactNode }>) {
+}: Readonly<{ title: string; defaultOpen?: boolean; children: ReactNode }>) {
   return (
-    <details open={defaultOpen} className="rounded-lg border border-border">
-      <Summary className="rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+    <details open={defaultOpen}>
+      <Summary className="min-h-11 text-sm font-medium text-foreground">
         {title}
       </Summary>
-      <div className="space-y-3 px-3 pb-3 text-sm text-muted-foreground">
+      <div className="space-y-3 pt-1 pb-4 pl-5.5 text-sm text-foreground">
         {children}
       </div>
     </details>
   )
 }
 
-export function TunnelSetupSteps({
-  defaultOpen,
+/** The addresses a Cloudflare route has to point at. */
+export function TunnelServiceUrls({
   services,
-}: Readonly<{ defaultOpen: boolean; services?: TunnelServices }>) {
+}: Readonly<{ services: TunnelServices }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
-    <Disclosure title={t('steps.title')} defaultOpen={defaultOpen}>
-      <ol className="list-decimal space-y-2 pl-5">
-        <li>
-          {t('steps.create')}{' '}
-          <a
-            href={DASHBOARD_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-foreground underline underline-offset-2"
-          >
-            {t('steps.openCloudflare')}
-          </a>
-        </li>
-        <li>{t('steps.copy')}</li>
-        <li>{t('steps.paste')}</li>
-        <li className="space-y-2">
-          <p>{t('steps.route')}</p>
-          {services ? (
-            <>
-              <ServiceUrl url={services.apps} label={t('steps.appsLabel')} />
-              {services.dashboard ? (
-                <ServiceUrl
-                  url={services.dashboard}
-                  label={t('steps.dashboardLabel')}
-                />
-              ) : null}
-            </>
-          ) : null}
-          <p>{t('steps.originNote')}</p>
-        </li>
-      </ol>
-    </Disclosure>
+    <div className="space-y-2">
+      <div className="flex items-center gap-1.5 text-sm text-foreground">
+        {t('setup.route')}
+        <InfoTip compact>{t('steps.originNote')}</InfoTip>
+      </div>
+      <ServiceUrl url={services.apps} label={t('steps.appsLabel')} />
+      {services.dashboard ? (
+        <ServiceUrl
+          url={services.dashboard}
+          label={t('steps.dashboardLabel')}
+        />
+      ) : null}
+    </div>
   )
 }
 
 export function TunnelElsewhere() {
   const { t } = useTranslation('cloudflareTunnel')
   return (
-    <Disclosure title={t('guide.elsewhere')} defaultOpen={false}>
+    <HelpRow title={t('guide.elsewhere')}>
       <ConnectorGuide />
-    </Disclosure>
+    </HelpRow>
   )
 }
 
@@ -124,16 +101,14 @@ export function TunnelFirewallHelp({
   network,
   services,
   dsm,
-  defaultOpen,
 }: Readonly<{
   network?: string
   services?: TunnelServices
   dsm?: boolean
-  defaultOpen: boolean
 }>) {
   const { t } = useTranslation('cloudflareTunnel')
   return (
-    <Disclosure title={t('firewall.title')} defaultOpen={defaultOpen}>
+    <HelpRow title={t('firewall.title')}>
       <p>
         {dsm
           ? t('firewall.dsm', { ports: firewallPorts(services).join(', ') })
@@ -148,7 +123,7 @@ export function TunnelFirewallHelp({
             />
           ))
         : null}
-    </Disclosure>
+    </HelpRow>
   )
 }
 

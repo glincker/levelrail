@@ -2,15 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowUpGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -44,78 +36,86 @@ export function UpgradeNowDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button variant="outline" size="sm" disabled={disabled} />}
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={disabled}
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <ArrowUpGlassIcon className="size-5" aria-hidden="true" />
         {t('targets.upgradeNow')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {t('dialog.title', { name: databaseName, version })}
-          </DialogTitle>
-          <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
-        <UpgradeStepList databaseName={databaseName} kind={kind} />
-        <Field>
-          <FieldLabel htmlFor={`upgrade-confirm-${version}`}>
-            {t('dialog.confirmLabel', { name: databaseName })}
-          </FieldLabel>
-          <Input
-            id={`upgrade-confirm-${version}`}
-            value={typed}
-            autoComplete="off"
-            onChange={(e) => {
-              setTyped(e.target.value)
-            }}
-          />
-        </Field>
-        {upgrade.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {upgrade.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('dialog.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={typed !== databaseName || upgrade.isPending}
-            onClick={() => {
-              upgrade.mutate(
-                { version, confirm: typed },
-                {
-                  onSuccess: () => {
-                    handleOpenChange(false)
-                    toast.add({
-                      title: t('dialog.toast', { version }),
-                      type: 'success',
-                    })
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={t('dialog.title', { name: databaseName, version })}
+        subtitle={t('dialog.description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          <UpgradeStepList databaseName={databaseName} kind={kind} />
+          <Field>
+            <FieldLabel htmlFor={`upgrade-confirm-${version}`}>
+              {t('dialog.confirmLabel', { name: databaseName })}
+            </FieldLabel>
+            <Input
+              id={`upgrade-confirm-${version}`}
+              value={typed}
+              autoComplete="off"
+              onChange={(e) => {
+                setTyped(e.target.value)
+              }}
+            />
+          </Field>
+          {upgrade.isError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {upgrade.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              {t('dialog.cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={typed !== databaseName || upgrade.isPending}
+              onClick={() => {
+                upgrade.mutate(
+                  { version, confirm: typed },
+                  {
+                    onSuccess: () => {
+                      handleOpenChange(false)
+                      toast.add({
+                        title: t('dialog.toast', { version }),
+                        type: 'success',
+                      })
+                    },
+                    onError: (err) => {
+                      toast.add({
+                        title: t('dialog.failedToast'),
+                        description: err.message,
+                        type: 'error',
+                      })
+                    },
                   },
-                  onError: (err) => {
-                    toast.add({
-                      title: t('dialog.failedToast'),
-                      description: err.message,
-                      type: 'error',
-                    })
-                  },
-                },
-              )
-            }}
-          >
-            {upgrade.isPending ? t('dialog.starting') : t('dialog.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+                )
+              }}
+            >
+              {upgrade.isPending ? t('dialog.starting') : t('dialog.confirm')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

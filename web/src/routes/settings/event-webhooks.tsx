@@ -49,6 +49,7 @@ function EventWebhooksPage() {
           icon={<WebhookGlassIcon className="size-6" />}
           title={t('empty.title')}
           description={t('empty.description')}
+          action={notConfigured ? null : <CreateEventWebhookDialog />}
           className="border-0 bg-transparent py-6"
         />
       ) : null}

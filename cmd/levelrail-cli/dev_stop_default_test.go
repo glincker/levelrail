@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -47,5 +49,22 @@ func TestDevStopNotRunningNamesFlag(t *testing.T) {
 	code := runDev("levelrail-cli", []string{"stop"}, &out, &errb, devTestEnv(t.TempDir()))
 	if code != exitOK || !strings.Contains(out.String(), "--data-dir") {
 		t.Errorf("code %d out %q; want not running with a --data-dir hint", code, out.String())
+	}
+}
+
+func TestDevStopRequestEndsSupervisor(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, devStopFileName), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	exited := make(chan struct{})
+	s := &devSupervisor{opts: devOptions{dataDir: dir}, halt: func() { cancel(); close(exited) }}
+	if s.waitForExit(ctx, nil, exited) {
+		t.Fatal("stop request must not restart")
+	}
+	if ctx.Err() == nil || takeStopRequest(dir) {
+		t.Fatal("stop request not consumed")
 	}
 }

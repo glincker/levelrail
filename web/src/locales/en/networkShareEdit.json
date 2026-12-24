@@ -1,0 +1,9 @@
+{
+  "edit": "Edit",
+  "title": "Edit {{name}}",
+  "description": "Apps that mount this share use the new values the next time they are deployed.",
+  "passwordHint": "Leave blank to keep the current password.",
+  "passwordAgain": "Enter the password again: it would be sent to a different server or in a different way.",
+  "submit": "Save changes",
+  "saved": "Saved {{name}}."
+}

@@ -1,6 +1,6 @@
 {
   "title": "Centre de mises à jour",
-  "subtitle": "Mises à jour en attente par catégorie. Lecture seule : appliquez chacune depuis sa page source.",
+  "subtitle": "Appliquez ici les mises à jour sûres. Les changements plus importants ouvrent d'abord un aperçu.",
   "source": "Ouvrir la page source",
   "counts": "{{pending}} en attente, {{unknown}} inconnus, {{checked}} vérifiés",
   "checkedAt": "Données les plus anciennes : {{when}}",
@@ -62,5 +62,22 @@
     "title": "Tout est à jour",
     "description": "Aucune mise à jour en attente.",
     "checked": "Tout est à jour. Dernière vérification {{when}}."
+  },
+  "action": {
+    "apply": "Appliquer",
+    "applying": "Application",
+    "preview": "Aperçu",
+    "confirmTitle": "Mettre à jour {{name}} ?",
+    "confirmBody": "L'application est redéployée avec l'image plus récente. Les données des volumes ne sont pas restaurées en cas de retour arrière."
+  },
+  "backup": {
+    "yes": "Sauvegarde disponible",
+    "no": "Aucune sauvegarde",
+    "no_data": "Aucune donnée à sauvegarder",
+    "unknown": "Sauvegarde inconnue"
+  },
+  "to": {
+    "newerImage": "image plus récente",
+    "inPreview": "à choisir dans l'aperçu"
   }
 }

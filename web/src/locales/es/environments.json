@@ -86,7 +86,8 @@
     "frozen": "Hay un congelamiento de despliegues activo. Inténtalo de nuevo cuando termine."
   },
   "picker": {
-    "aria": "Elige proyecto y entorno",
+    "aria": "Elegir equipo, proyecto y entorno",
+    "clear": "Quitar el filtro de ámbito",
     "allProjects": "Todos los proyectos",
     "projects": "Proyectos",
     "environments": "Entornos",

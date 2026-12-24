@@ -87,11 +87,8 @@
     "empty": "Изменений состава пока не записано."
   },
   "switcher": {
-    "aria": "Команда и проект",
     "allTeams": "Все команды",
-    "allProjects": "Все проекты",
     "team": "Команда",
-    "project": "Проект",
     "pinned": "Pinned",
     "recent": "Recent",
     "allOrgs": "All organizations",

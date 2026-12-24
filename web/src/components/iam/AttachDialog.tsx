@@ -2,14 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -124,18 +117,19 @@ export function AttachDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {t(
-              mode === 'attach'
-                ? 'attachDialog.attachTitle'
-                : 'attachDialog.detachTitle',
-            )}
-          </DialogTitle>
-          <DialogDescription>{t('attachDialog.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t(
+        mode === 'attach'
+          ? 'attachDialog.attachTitle'
+          : 'attachDialog.detachTitle',
+      )}
+      subtitle={t('attachDialog.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-4">
           <Field>
             <FieldLabel htmlFor="attach-policy">
@@ -187,7 +181,7 @@ export function AttachDialog({
             </Alert>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -209,8 +203,8 @@ export function AttachDialog({
                     : 'attachDialog.confirmDetach',
                 )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

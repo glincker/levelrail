@@ -17,6 +17,10 @@ type selfUpgradeStatusResource struct {
 	Verified bool `json:"verified"`
 	// Progress is the live view of the newest attempt, with the valid buttons.
 	Progress *selfUpgradeProgress `json:"progress"`
+	// Install is how this server runs and whether it can upgrade itself.
+	Install *InstallInfo `json:"install,omitempty"`
+	// LastBackupAt is the newest control plane backup on disk, empty when none.
+	LastBackupAt string `json:"last_backup_at,omitempty"`
 }
 
 // handleSelfUpgradeStatus handles GET /api/v1/updates/self-upgrade/status:
@@ -29,6 +33,8 @@ func (rt *Router) handleSelfUpgradeStatus(w http.ResponseWriter, r *http.Request
 		return
 	}
 	rt.reapUpgrades(r.Context())
+	install := rt.selfUpgrade.install()
+	out.Install, out.LastBackupAt = &install, rt.newestBackupAt()
 	rows, err := rt.selfUpgrade.store.ListSelfUpgradeAttempts(r.Context(), selfUpgradeListLimit)
 	if err != nil {
 		rt.internalError(w, "api: read self-upgrade status failed", err)
@@ -74,10 +80,10 @@ func stepPassed(steps []selfUpgradeStepItem, name string) bool {
 
 // runningSelfUpgradeID returns the id of an attempt the host journal says is
 // still running: the single-upgrade lock.
-func (rt *Router) runningSelfUpgradeID() string {
-	running, _ := selfupgrade.NewJournal(rt.dataDir).Running()
-	if len(running) == 0 {
-		return ""
+func (rt *Router) runningSelfUpgradeID() (string, error) {
+	running, err := selfupgrade.NewJournal(rt.dataDir).Running()
+	if err != nil || len(running) == 0 {
+		return "", err
 	}
-	return running[len(running)-1].ID
+	return running[len(running)-1].ID, nil
 }

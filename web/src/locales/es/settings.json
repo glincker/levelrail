@@ -5,6 +5,10 @@
         "title": "Espacio de trabajo",
         "description": "Perfil, organizaciones, entornos y configuración inicial."
       },
+      "deploys": {
+        "title": "Builds y despliegues",
+        "description": "Límites de build, reglas de despliegue, bloqueos, entornos y stacks."
+      },
       "access": {
         "title": "Personas y acceso",
         "description": "Quién puede iniciar sesión y qué puede hacer."
@@ -14,8 +18,8 @@
         "description": "Bóveda de secretos, firewall del host y postura de seguridad."
       },
       "developer": {
-        "title": "Desarrollo",
-        "description": "Acceso por CLI y API."
+        "title": "Desarrollo y plugins",
+        "description": "CLI, API, webhooks, plugins y complementos."
       },
       "ai": {
         "title": "IA y agentes",
@@ -31,23 +35,19 @@
       },
       "notifications": {
         "title": "Notificaciones",
-        "description": "Canales de alerta, correo y la página de estado."
+        "description": "Canales de alerta, correo, página de estado y mantenimiento."
       },
       "integrations": {
         "title": "Git y registros",
         "description": "Aplicaciones de proveedores Git y registros de contenedores."
       },
-      "beta": {
-        "title": "Funciones beta",
-        "description": "Funciones que ya sirven pero aún se están afinando."
-      },
       "updates": {
-        "title": "Actualizaciones",
-        "description": "Versión actual y versiones disponibles."
+        "title": "Actualizaciones y beta",
+        "description": "Nuevas versiones, bases de datos y funciones beta."
       },
       "advanced": {
         "title": "Sistema",
-        "description": "Proveedores, contenedores, observabilidad y controles de bajo nivel."
+        "description": "Salud, contenedores, limpieza y exportación de datos."
       }
     },
     "items": {
@@ -60,11 +60,11 @@
         "description": "Acceso Allow/Deny por recurso, encima de las habilidades propias del token."
       },
       "security": {
-        "title": "Seguridad",
+        "title": "Seguridad de inicio de sesión",
         "description": "Sesiones y protección del inicio de sesión."
       },
       "security-runtime": {
-        "title": "Seguridad y runtime",
+        "title": "Ajustes de ejecución",
         "description": "Protección contra repetición de webhooks, límites de bind mounts y otras protecciones, activadas por defecto."
       },
       "security-center": {
@@ -227,6 +227,10 @@
         "title": "Cloudflare Tunnel",
         "description": "Expone este plano de control sin abrir un puerto de entrada."
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Accede al panel y las apps por tu tailnet."
+      },
       "vault": {
         "title": "Vault",
         "description": "Resuelve en vivo los secretos de las aplicaciones desde una instancia externa de HashiCorp Vault."
@@ -332,7 +336,7 @@
         "description": "Todos los servicios conectados, su estado y caducidad, y dónde añadir más."
       },
       "git-connections": {
-        "title": "Conexiones Git",
+        "title": "Proveedores Git",
         "description": "Todas las cuentas de GitHub, GitLab, Bitbucket, Gitea y Forgejo en un solo lugar."
       },
       "benchmarks": {
@@ -380,7 +384,10 @@
     "retry": "Reintentar",
     "title": "Configuración",
     "description": "Configuración de la cuenta, el equipo y la plataforma.",
-    "jumpTo": "Ir a un área"
+    "jumpTo": "Ir a un área",
+    "recent": "Usados recientemente",
+    "showAll": "Ver los {{count}}",
+    "showLess": "Ver menos"
   },
   "oauthPage": {
     "tenantId": {
@@ -623,8 +630,7 @@
       "description": "Compacta muestra más en pantalla. Cómoda agrega espacio. Se guarda solo en este navegador.",
       "title": "Densidad de la interfaz"
     },
-    "description": "Dónde se ejecuta esta instancia, cuánto disco le queda y qué funciones principales están configuradas.",
-    "eyebrow": "Plataforma",
+    "description": "Estado, valores por defecto, marca y almacenamiento de esta instancia.",
     "help": "Guía de solución de problemas",
     "status": {
       "attention": "Requiere atención",
@@ -713,7 +719,11 @@
       "open": "Solo contraseña",
       "protected": "Segundo factor activado"
     },
-    "title": "Seguridad"
+    "title": "Seguridad de inicio de sesión",
+    "parts": {
+      "account": "Tu cuenta",
+      "server": "Este servidor"
+    }
   },
   "tokens": {
     "scopeChip": {
@@ -1123,14 +1133,6 @@
   },
   "controlPlaneHealth": {
     "allClear": "Todas las mediciones están por debajo de su umbral.",
-    "banner": {
-      "description": "Saturación en vivo de esta instancia, con una corrección con un clic para cada hallazgo.",
-      "diagram": {
-        "certificates": "certificados",
-        "database": "base de datos",
-        "disk": "disco"
-      }
-    },
     "description": "Saturación en vivo de esta instancia: proceso, base de datos, bucle de reconciliación y streams abiertos.",
     "errorTitle": "No se pudo leer el estado del plano de control",
     "findings": {
@@ -1236,14 +1238,15 @@
     },
     "guard": {
       "counts": "{{trips}} disparos, {{panics}} pánicos, {{throttled}} limitados",
-      "none": "Ningún controlador ha disparado un disyuntor ni alcanzado un límite de frecuencia.",
       "state": {
         "closed": "Cerrado",
         "half_open": "En prueba",
         "open": "En pausa"
       },
-      "summary": "{{deferred}} ciclos aplazados, {{recent}} limitados en los últimos 5 minutos, {{open}} disyuntores abiertos.",
-      "title": "Protección de la reconciliación"
+      "title": "Protección de la reconciliación",
+      "deferred": "Pasadas aplazadas",
+      "limited": "Limitadas (5 min)",
+      "open": "Cortacircuitos abiertos"
     },
     "integrity": {
       "cancelRestore": "Cancelar",
@@ -1331,6 +1334,11 @@
       "empty": "Ninguna sentencia ha superado el umbral todavía.",
       "loadError": "No se pudieron cargar las sentencias lentas.",
       "row": "Peor {{max}} ms, última {{last}} ms, vista {{count}} veces"
+    },
+    "tabs": {
+      "runtime": "Ejecución",
+      "database": "Base de datos",
+      "storage": "Almacenamiento"
     }
   },
   "gitConnections": {
@@ -1958,7 +1966,6 @@
     }
   },
   "doctorPage": {
-    "allPassedBody": "Nada requiere atención en este momento.",
     "allPassedTitle": "Todas las comprobaciones pasaron",
     "checking": "Comprobando...",
     "copyDiagnostics": "Copiar diagnóstico",
@@ -2030,7 +2037,6 @@
     "noMatches": "Ninguna comprobación coincide con este filtro.",
     "progress": "{{done}} de {{total}} comprobaciones terminadas",
     "rerun": "Volver a ejecutar las comprobaciones",
-    "reviewBelow": "Cada problema de abajo tiene una corrección o un siguiente paso, y un botón para volver a comprobar.",
     "streamErrorBody": "Se muestran los resultados obtenidos hasta ahora. Usa Volver a ejecutar las comprobaciones para empezar de nuevo.",
     "streamErrorTitle": "Se interrumpió el stream de comprobaciones",
     "survivesCrash": "Qué sobrevive a una caída del plano de control",
@@ -2307,7 +2313,7 @@
       "apps": "Aplicaciones",
       "repos": "Repos"
     },
-    "title": "Conexiones de Git"
+    "title": "Proveedores Git"
   },
   "gitProviders": {
     "bitbucket": {
@@ -3876,5 +3882,22 @@
       "disconnectTitle": "¿Desconectar {{account}}?",
       "disconnectEffect": "Las apps elegidas desde esta cuenta dejan de clonar hasta que vuelva a iniciar sesión."
     }
+  },
+  "imageMirror": {
+    "title": "Espejo de imágenes",
+    "description": "Descarga imágenes a través de un espejo de la empresa, como Artifactory.",
+    "summary": "De dónde se descargan las imágenes",
+    "prefixLabel": "Prefijo del espejo",
+    "prefixHint": "Se antepone al host del registro para las imágenes del agente de nodo y de BuildKit.",
+    "allLabel": "Usar el prefijo en todas las descargas públicas",
+    "allHint": "Aplicaciones, bases de datos, plantillas, imágenes auxiliares y líneas FROM de las compilaciones. Las imágenes con credencial propia se descargan directamente.",
+    "rulesLabel": "Espejos por registro",
+    "rulesHint": "Una entrada registro=host/ruta por línea. Una regla tiene prioridad sobre el prefijo.",
+    "credentialLabel": "Credencial del espejo",
+    "credentialHint": "Una credencial guardada para el host del espejo. Usa una cuenta de solo lectura limitada a los repositorios replicados.",
+    "anonymous": "Anónimo",
+    "save": "Guardar espejo",
+    "saved": "Espejo de imágenes guardado",
+    "error": "No se pudo guardar el espejo de imágenes"
   }
 }

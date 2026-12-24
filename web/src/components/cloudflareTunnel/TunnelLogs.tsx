@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useCloudflareTunnelLogs } from '../../queries/cloudflareTunnel'
 
 // Fetched only when opened: reading connector logs needs the root ability.
@@ -11,20 +13,26 @@ export function TunnelLogs() {
   const { data, error, isFetching, refetch } = useCloudflareTunnelLogs(open)
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
+    <div>
+      <div className="flex min-h-11 flex-wrap items-center gap-2">
+        <button
           type="button"
-          size="sm"
-          variant="outline"
           aria-expanded={open}
           aria-controls="cloudflare-tunnel-logs"
           onClick={() => {
             setOpen((v) => !v)
           }}
+          className="flex min-h-11 flex-1 items-center gap-1.5 rounded-md text-left text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
+          <ChevronDownGlassIcon
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+              !open && '-rotate-90',
+            )}
+          />
           {open ? t('logs.hide') : t('logs.show')}
-        </Button>
+        </button>
         {open ? (
           <Button
             type="button"

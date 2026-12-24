@@ -19,6 +19,7 @@ const (
 	Internal Owner = "internal"
 	Proxy    Owner = "proxy"
 	Custom   Owner = "custom"
+	Tunnel   Owner = "tunnel"
 )
 
 // ProxyCert is the certificate a fronting proxy was last seen serving.
@@ -32,6 +33,7 @@ type Inputs struct {
 	Upstream    bool
 	ACMEEnabled bool
 	Custom      bool
+	Tunnel      bool
 	Route       *store.ProxyRouteStatus
 }
 
@@ -45,6 +47,8 @@ func Resolve(in Inputs) Owner {
 		return Proxy
 	case in.Custom:
 		return Custom
+	case in.Tunnel:
+		return Tunnel
 	case in.ACMEEnabled:
 		return ACME
 	default:
@@ -67,13 +71,18 @@ type Snapshot struct {
 	upstream bool
 	acme     bool
 	custom   map[string]bool
+	tunnel   map[string]bool
 	routes   map[string]store.ProxyRouteStatus
+}
+
+type tunnelReader interface {
+	ListTunnelReachDomains(ctx context.Context) ([]string, error)
 }
 
 // Load reads settings and route status. Either reader may be nil, and a
 // read error leaves that part empty so ownership degrades to the ingress's own.
 func Load(ctx context.Context, settings SettingsReader, routes RouteReader, custom map[string]bool) Snapshot {
-	snap := Snapshot{custom: make(map[string]bool, len(custom)), routes: map[string]store.ProxyRouteStatus{}}
+	snap := Snapshot{custom: make(map[string]bool, len(custom)), tunnel: map[string]bool{}, routes: map[string]store.ProxyRouteStatus{}}
 	for k, v := range custom {
 		if v {
 			snap.custom[strings.ToLower(k)] = true
@@ -82,6 +91,13 @@ func Load(ctx context.Context, settings SettingsReader, routes RouteReader, cust
 	if settings != nil {
 		if s, err := settings.GetIngressSettings(ctx); err == nil {
 			snap.upstream, snap.acme = s.TLSTerminatedUpstream, s.EffectiveACMEEnabled()
+		}
+	}
+	if tr, ok := settings.(tunnelReader); ok {
+		if hosts, err := tr.ListTunnelReachDomains(ctx); err == nil {
+			for _, h := range hosts {
+				snap.tunnel[strings.ToLower(h)] = true
+			}
 		}
 	}
 	if routes != nil {
@@ -100,7 +116,7 @@ func (s Snapshot) Upstream() bool { return s.upstream }
 // Owner returns the effective owner of domain.
 func (s Snapshot) Owner(domain string) Owner {
 	key := strings.ToLower(domain)
-	in := Inputs{Upstream: s.upstream, ACMEEnabled: s.acme, Custom: s.custom[key]}
+	in := Inputs{Upstream: s.upstream, ACMEEnabled: s.acme, Custom: s.custom[key], Tunnel: s.tunnel[key]}
 	if r, ok := s.routes[key]; ok {
 		in.Route = &r
 	}
@@ -137,7 +153,8 @@ func (s Snapshot) ProxyHosts() []string {
 }
 
 // Suppressed reports whether a stored certificate for domain must be
-// ignored: every host when TLS is upstream, else the proxy-owned ones.
+// ignored: every host when TLS is upstream, else the proxy and tunnel owned ones.
 func (s Snapshot) Suppressed(domain string) bool {
-	return s.upstream || s.ProxyManaged(domain)
+	owner := s.Owner(domain)
+	return s.upstream || owner == Proxy || owner == Tunnel
 }

@@ -58,7 +58,11 @@ func runDoctorBundle(ctx context.Context, path, prog, tokenFlag, apiURLFlag, pro
 		if st, err := client.GetRuntimeSettings(ctx); err != nil {
 			failures = append(failures, "settings: "+err.Error())
 		} else {
-			files = append(files, diagbundle.File{Name: "settings.json", Data: st})
+			if scrubbed, err := diagbundle.ScrubSettings(st); err != nil {
+				failures = append(failures, "settings: "+err.Error())
+			} else {
+				files = append(files, diagbundle.File{Name: "settings.json", Data: scrubbed})
+			}
 		}
 		if nodes, err := client.ListNodes(ctx); err != nil {
 			failures = append(failures, "nodes: "+err.Error())

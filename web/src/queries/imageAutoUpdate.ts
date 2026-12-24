@@ -8,6 +8,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { appKeys } from './apps'
+import { updateCenterKey } from './updateCenter'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export interface ImageAutoUpdate {
@@ -111,6 +112,7 @@ export function useCheckImageUpdate(appName: string) {
         queryKey: appKeys.detail(appName),
         exact: true,
       })
+      void queryClient.invalidateQueries({ queryKey: updateCenterKey })
     },
   })
 }

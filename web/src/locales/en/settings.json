@@ -343,6 +343,10 @@
         "title": "Workspace",
         "description": "Profile, organizations, environments and setup."
       },
+      "deploys": {
+        "title": "Builds and deploys",
+        "description": "Build limits, deploy rules, freezes, environments and stacks."
+      },
       "access": {
         "title": "People and access",
         "description": "Who can sign in and what they can do."
@@ -352,8 +356,8 @@
         "description": "Secrets vault, host firewall and posture."
       },
       "developer": {
-        "title": "Developer",
-        "description": "CLI and API access."
+        "title": "Developer and plugins",
+        "description": "CLI, API, webhooks, plugins and add-ons."
       },
       "ai": {
         "title": "AI and agents",
@@ -369,23 +373,19 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Alert channels, email and the status page."
+        "description": "Alert channels, email, the status page and maintenance."
       },
       "integrations": {
         "title": "Git and registries",
         "description": "Git provider apps and container registries."
       },
-      "beta": {
-        "title": "Beta features",
-        "description": "Features that work but are still being tuned."
-      },
       "updates": {
-        "title": "Updates",
-        "description": "Current version and available releases."
+        "title": "Updates and beta",
+        "description": "New releases, database upgrades and beta features."
       },
       "advanced": {
         "title": "System",
-        "description": "Providers, containers, observability and low-level controls."
+        "description": "Health, containers, cleanup and data export."
       }
     },
     "items": {
@@ -398,11 +398,11 @@
         "description": "Resource-scoped Allow/Deny access, layered on top of a token’s own abilities."
       },
       "security": {
-        "title": "Security",
+        "title": "Sign-in security",
         "description": "Sessions and login protection."
       },
       "security-runtime": {
-        "title": "Security and runtime",
+        "title": "Runtime settings",
         "description": "Webhook replay protection, bind mount limits and other protections, on by default."
       },
       "security-center": {
@@ -565,6 +565,10 @@
         "title": "Cloudflare Tunnel",
         "description": "Expose this control plane without opening an inbound port."
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Reach the dashboard and apps over your tailnet."
+      },
       "vault": {
         "title": "Vault",
         "description": "Resolve app secrets live from an external HashiCorp Vault instance."
@@ -670,7 +674,7 @@
         "description": "Every connected service, its health and expiry, and where to add more."
       },
       "git-connections": {
-        "title": "Git connections",
+        "title": "Git providers",
         "description": "Every GitHub, GitLab, Bitbucket, Gitea and Forgejo account in one place."
       },
       "benchmarks": {
@@ -718,7 +722,10 @@
     "retry": "Retry",
     "title": "Settings",
     "description": "Account, team, and platform configuration.",
-    "jumpTo": "Jump to an area"
+    "jumpTo": "Jump to an area",
+    "recent": "Recently used",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show less"
   },
   "mobileDevices": {
     "title": "Mobile devices",
@@ -980,7 +987,7 @@
       "passkeysLink": "Passkeys"
     },
     "eyebrow": "Account",
-    "title": "Security",
+    "title": "Sign-in security",
     "description": "Sessions, two-factor authentication, passkeys, and login protection for this account.",
     "help": "Security guide",
     "status": {
@@ -999,6 +1006,10 @@
     "loginProtection": {
       "title": "Login protection",
       "body": "Failed sign-in attempts are rate limited per IP address and username, with each additional failure making the next allowed attempt wait longer than the last. A handful of mistyped passwords will never lock you out, but repeated automated guessing gets slower with every try."
+    },
+    "parts": {
+      "account": "Your account",
+      "server": "This server"
     }
   },
   "controlPlaneHealth": {
@@ -1059,14 +1070,15 @@
     },
     "guard": {
       "title": "Reconcile protection",
-      "summary": "{{deferred}} passes were deferred, {{recent}} limited in the last 5 minutes, {{open}} breakers open.",
-      "none": "No controller has tripped a breaker or hit a rate limit.",
       "counts": "{{trips}} trips, {{panics}} panics, {{throttled}} throttled",
       "state": {
         "closed": "Closed",
         "open": "Paused",
         "half_open": "Trial"
-      }
+      },
+      "deferred": "Deferred passes",
+      "limited": "Limited (5 min)",
+      "open": "Open breakers"
     },
     "metrics": {
       "goroutines": "Goroutines",
@@ -1165,14 +1177,6 @@
         "hint": "New log and event streams are refused at the cap. Raise the live stream cap in runtime settings if the host has headroom."
       }
     },
-    "banner": {
-      "description": "Live saturation of this instance, with a one-click fix for each finding.",
-      "diagram": {
-        "database": "database",
-        "disk": "disk",
-        "certificates": "certificates"
-      }
-    },
     "recheck": "Re-check now",
     "rechecking": "Checking",
     "errorTitle": "Could not read control plane health",
@@ -1211,12 +1215,16 @@
       "empty": "No statement has crossed the threshold yet.",
       "loadError": "Could not load slow statements.",
       "row": "Worst {{max}} ms, last {{last}} ms, seen {{count}} times"
+    },
+    "tabs": {
+      "runtime": "Runtime",
+      "database": "Database",
+      "storage": "Storage"
     }
   },
   "generalPage": {
-    "eyebrow": "Platform",
     "title": "General",
-    "description": "What this instance is running on, how much disk it has left, and which core features are configured.",
+    "description": "Health, defaults, branding and storage for this instance.",
     "help": "Troubleshooting guide",
     "density": {
       "title": "Interface density",
@@ -2566,12 +2574,10 @@
     "copyFailed": "Could not copy to the clipboard",
     "noMatches": "No checks match this filter.",
     "allPassedTitle": "All checks passed",
-    "allPassedBody": "Nothing needs attention right now.",
     "failedTitle_one": "{{count}} check failed",
     "failedTitle_other": "{{count}} checks failed",
     "warnTitle_one": "{{count}} check needs a look",
     "warnTitle_other": "{{count}} checks need a look",
-    "reviewBelow": "Each problem below has a fix or a next step, and a Re-check button.",
     "progress": "{{done}} of {{total}} checks finished",
     "streamErrorTitle": "The check stream was interrupted",
     "streamErrorBody": "Results so far are shown. Use Re-run checks to start again.",
@@ -3111,7 +3117,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Git connections",
+    "title": "Git providers",
     "description": "Every Git account connected to this server, across all hosts.",
     "loadFailed": "Could not load your Git accounts. Try again in a moment.",
     "attention_one": "{{count}} account needs attention. Reconnect it so its apps keep deploying.",
@@ -3876,5 +3882,22 @@
       "disconnectTitle": "Disconnect {{account}}?",
       "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
+  },
+  "imageMirror": {
+    "title": "Image mirror",
+    "description": "Pull images through a company mirror such as Artifactory.",
+    "summary": "Where images are pulled from",
+    "prefixLabel": "Mirror prefix",
+    "prefixHint": "Put in front of the registry host for the node agent and BuildKit images.",
+    "allLabel": "Use the prefix for every public pull",
+    "allHint": "Apps, databases, templates, helper images and build FROM lines. Images with their own login are pulled directly.",
+    "rulesLabel": "Mirrors per registry",
+    "rulesHint": "One registry=host/path entry per line. A rule wins over the prefix.",
+    "credentialLabel": "Mirror login",
+    "credentialHint": "A saved login for the mirror host. Use a read only account limited to the mirrored repositories.",
+    "anonymous": "Anonymous",
+    "save": "Save mirror",
+    "saved": "Image mirror saved",
+    "error": "Could not save the image mirror"
   }
 }

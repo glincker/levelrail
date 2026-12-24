@@ -7,14 +7,12 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { useBrand } from '../../hooks/useBrand'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { ApiError } from '../../lib/apiError'
@@ -61,21 +59,23 @@ export function RotateTokenDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(next) => {
         if (!next && !rotate.isPending) close()
       }}
+      size="sm"
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
+      <div className="grid gap-4">
         {result ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>
                 {t('rotate.doneTitle', { name: token.name })}
               </DialogTitle>
               <DialogDescription>{t('rotate.doneBody')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <Alert variant="warning" className="flex items-start gap-2">
               <TriangleAlertGlassIcon
                 className="mt-0.5 size-6 shrink-0 text-tone-warning"
@@ -113,20 +113,20 @@ export function RotateTokenDialog({
                   })
                 : t('rotate.oldRevoked')}
             </p>
-            <DialogFooter>
+            <ModalFooter>
               <Button type="button" onClick={close}>
                 {t('rotate.done')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>
                 {t('rotate.title', { name: token.name })}
               </DialogTitle>
               <DialogDescription>{t('rotate.body')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <p className="text-sm text-muted-foreground">
               {grace ? t('rotate.grace', { grace }) : t('rotate.noGrace')}
             </p>
@@ -143,7 +143,7 @@ export function RotateTokenDialog({
                 </AlertDescription>
               </Alert>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -160,11 +160,11 @@ export function RotateTokenDialog({
               >
                 {rotate.isPending ? t('rotate.pending') : t('rotate.confirm')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

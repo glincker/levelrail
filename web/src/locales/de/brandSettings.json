@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "Branding zurücksetzen?",
     "description": "Alle eigenen Namen, Farben, Logos und Links werden entfernt."
-  }
+  },
+  "pickColor": "Auswählen: {{field}}"
 }

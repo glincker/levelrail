@@ -10,6 +10,12 @@ const AppScrapedMetricsCard = lazy(() =>
   })),
 )
 
+const ReplicaMetricsCard = lazy(() =>
+  import('../../ReplicaMetricsCard').then((m) => ({
+    default: m.ReplicaMetricsCard,
+  })),
+)
+
 interface MetricsTabProps {
   name: string
   search: MetricsSearch
@@ -28,6 +34,7 @@ export function MetricsTab({ name, search, onSearchChange }: MetricsTabProps) {
         onSearchChange={onSearchChange}
       />
       <Suspense fallback={null}>
+        <ReplicaMetricsCard appName={name} search={search} />
         <AppScrapedMetricsCard appName={name} />
       </Suspense>
     </div>

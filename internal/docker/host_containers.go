@@ -111,20 +111,20 @@ func (c *Client) InspectHostContainers(ctx context.Context, secret func(name, va
 			}
 			return nil, fmt.Errorf("docker: inspect host container %s: %w", s.ID, err)
 		}
-		out = append(out, hostFromInspect(resp, instance, secret))
+		out = append(out, hostFromInspect(ctx, resp, instance, secret))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
 }
 
-func hostFromInspect(resp container.InspectResponse, instance string, secret func(name, value string) bool) HostContainer {
+func hostFromInspect(ctx context.Context, resp container.InspectResponse, instance string, secret func(name, value string) bool) HostContainer {
 	var h HostContainer
 	ports := map[HostPort]bool{}
 	published := map[string]bool{}
 	addPort := func(p HostPort) { ports[p] = true }
 	if resp.Config != nil {
 		l := resp.Config.Labels
-		h.Image = resp.Config.Image
+		h.Image = requestedImage(ctx, resp.Config.Labels, resp.Config.Image)
 		h.ManagedBy = managedBy(l, instance)
 		h.ComposeProject, h.ComposeService = l[composeProjectLabel], l[composeServiceLabel]
 		h.ComposeWorkingDir, h.ComposeFiles = l[composeDirLabel], l[composeFilesLabel]
@@ -227,6 +227,9 @@ func managedBy(labels map[string]string, instance string) string {
 		return ManagedOtherInstance
 	}
 	for k := range labels {
+		if k == ImageBuiltLabel {
+			continue
+		}
 		if strings.HasPrefix(k, hostReservedLabelPrefix) || strings.HasPrefix(k, "levelrail.") {
 			return ManagedPlatform
 		}

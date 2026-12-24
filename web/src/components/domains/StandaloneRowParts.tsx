@@ -13,13 +13,8 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -67,12 +62,12 @@ export function EditStandaloneDialog({
   const { data } = useStandaloneDomains()
   const current = data?.find((d) => d.domain === domain)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('standalone.editTitle', { domain })}</DialogTitle>
           <DialogDescription>{t('standalone.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {open && current ? (
           <StandaloneDomainForm
             initial={current}
@@ -85,8 +80,8 @@ export function EditStandaloneDialog({
             }}
           />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

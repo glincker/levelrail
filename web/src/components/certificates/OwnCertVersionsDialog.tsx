@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import {
   lostHostsOf,
@@ -173,22 +167,18 @@ export function OwnCertVersionsDialog({
 }) {
   const { t } = useTranslation('ownCerts')
   return (
-    <Dialog
+    <ModalShell
       open={cert !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      title={t('versions.title', { name: cert?.name ?? '' })}
+      subtitle={t('versions.description')}
+      focusBody
     >
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
-            {t('versions.title', { name: cert?.name ?? '' })}
-          </DialogTitle>
-          <DialogDescription>{t('versions.description')}</DialogDescription>
-        </DialogHeader>
-        {cert ? <Versions cert={cert} /> : null}
-      </DialogContent>
-    </Dialog>
+      <div className="grid gap-4">{cert ? <Versions cert={cert} /> : null}</div>
+    </ModalShell>
   )
 }
 

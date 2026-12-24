@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useRestartProject } from '../queries/projects'
 import type { ProjectRestartResponse } from '../types/projectDetail'
@@ -34,17 +27,17 @@ export function SkippedAppsDialog({
 }) {
   const { t } = useTranslation('resources')
   return (
-    <Dialog
+    <ModalShell
       open={skipped.length > 0}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="sm"
+      title={title ?? t('projectRestart.skippedTitle')}
+      subtitle={description}
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{title ?? t('projectRestart.skippedTitle')}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <ul className="max-h-64 space-y-2 overflow-auto text-sm">
           {skipped.map((s) => (
             <li key={`${s.database ? 'database' : 'app'}:${s.name}`}>
@@ -59,7 +52,7 @@ export function SkippedAppsDialog({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('dialog.close')}
           </Button>
@@ -68,9 +61,9 @@ export function SkippedAppsDialog({
               {forceLabel}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -347,20 +347,8 @@
     "keep": "Keep it as it is",
     "recorded": "Recorded, running as before",
     "dialogTitle": "Claim {{name}}",
-    "choiceKeep": "Keep it as it is (recommended)",
-    "choiceCopy": "Create a new app as a copy",
-    "copyExplain": "Creates a second app from the image only. This container keeps running and its data is not moved.",
-    "lostTitle": "The copy will not get",
-    "lostMounts": "Mounted data: {{list}}",
-    "lostEnv": "Variables: {{list}}",
-    "lostUnknown": "The mounts and variables of this container could not be read. Assume none of them carry over.",
-    "lostNone": "No mounts or variables were found.",
-    "accept": "I understand the copy starts without these",
-    "appName": "App name",
     "cancel": "Cancel",
     "record": "Keep as it is",
-    "create": "Create copy",
-    "done": "Recorded {{name}}. Nothing was changed.",
-    "created": "Created app {{name}}."
+    "done": "Recorded {{name}}. Nothing was changed."
   }
 }

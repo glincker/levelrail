@@ -952,7 +952,14 @@
     "delete": "Löschen...",
     "stopToast": "\"{{name}}\" wird gestoppt.",
     "startToast": "\"{{name}}\" wird gestartet.",
-    "branch": "Branch"
+    "branch": "Branch",
+    "stopTitle": "{{name}} stoppen?",
+    "stopDescription": "Der Container wird entfernt, bis Sie die Datenbank wieder starten. Die Daten bleiben erhalten.",
+    "stopLinkedApps": "Diese verknüpften Apps verlieren ihre Datenbank: {{apps}}.",
+    "stopNoApps": "Mit dieser Datenbank ist keine App verknüpft.",
+    "stopChecking": "Verknüpfte Apps werden geprüft...",
+    "stopUnknownApps": "Verknüpfte Apps konnten nicht geprüft werden. Jede App, die diese Datenbank nutzt, verliert sie.",
+    "stopConfirm": "Datenbank stoppen"
   },
   "connection": {
     "forApps": "Für Apps (über das Mesh)",

@@ -417,7 +417,22 @@
     "create": "Crear aplicación",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "Almacenamiento",
+    "storageHint": "Los archivos guardados aquí se conservan al volver a desplegar.",
+    "storagePath": "Ruta en el contenedor",
+    "storageName": "Nombre del volumen",
+    "storageRemove": "Quitar",
+    "storageAdd": "Añadir almacenamiento",
+    "storageError": {
+      "path": "Usa una ruta completa, p. ej. /data",
+      "name": "Minúsculas, números y guiones, empezando por una letra",
+      "duplicate": "Esa ruta o nombre ya está en uso"
+    },
+    "portFromImage": "La imagen declara el puerto {{ports}}.",
+    "portNotExposed": "La imagen declara el puerto {{ports}}, no el {{port}}. Comprueba que tu app escucha en {{port}}.",
+    "registryAdd": "Añadir acceso al registro",
+    "registryAttached": "Se usará el acceso {{name}} para descargar esta imagen. Esta comprobación lee de forma anónima, así que el aviso puede seguir."
   },
   "upload": {
     "title": "Desplegar desde tu computadora",

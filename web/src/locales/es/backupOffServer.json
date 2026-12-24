@@ -1,6 +1,5 @@
 {
   "restoreProof": {
-    "title": "Última prueba de restauración",
     "headline": "{{count}} de {{total}} sin una prueba de restauración reciente",
     "never": "Nunca probado",
     "failed": "Falló {{when}}",
@@ -8,7 +7,8 @@
     "run": "Ejecutar prueba de restauración",
     "running": "Ya hay una prueba de restauración en curso",
     "seeAll": "Ver todo",
-    "allFresh": "Todas las pruebas de restauración están al día"
+    "allFresh": "Todas las pruebas de restauración están al día",
+    "more": "Más cifras"
   },
   "offServer": {
     "title": "Las pruebas de restauración necesitan una copia externa",

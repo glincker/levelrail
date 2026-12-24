@@ -57,7 +57,7 @@ export function SettingRow({
           {badge}
         </div>
         {description ? (
-          <p id={descId} className="text-xs text-muted-foreground">
+          <p id={descId} className="text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}

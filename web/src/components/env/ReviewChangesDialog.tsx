@@ -5,14 +5,7 @@ import { useScanEnvValues } from '../../queries/envScan'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 export interface ReviewChangesDialogProps {
   open: boolean
@@ -61,12 +54,15 @@ export function ReviewChangesDialog({
   const findings = scan.data ?? []
   const hidden = t('review.hiddenValue')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('review.title')}</DialogTitle>
-          <DialogDescription>{t('review.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('review.title')}
+      subtitle={t('review.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {changes.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('review.none')}</p>
         ) : (
@@ -134,7 +130,7 @@ export function ReviewChangesDialog({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="ghost"
@@ -152,8 +148,8 @@ export function ReviewChangesDialog({
           >
             {saving ? t('review.saving') : t('review.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

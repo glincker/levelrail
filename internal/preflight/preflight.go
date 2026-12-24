@@ -33,6 +33,10 @@ type Check struct {
 	Fix    string `json:"fix,omitempty"`
 	// Code is a stable machine readable id, set by policy checks.
 	Code string `json:"code,omitempty"`
+	// ImagePorts are the ports the image declares, set on the image check.
+	ImagePorts []int `json:"image_ports,omitempty"`
+	// RegistryHost is set when a login for that registry could clear the check.
+	RegistryHost string `json:"registry_host,omitempty"`
 }
 
 // Report is every check's result plus the worst status among them.
@@ -85,8 +89,10 @@ type Env struct {
 	Memory         func(ctx context.Context, nodeID string) (total, available int64, err error)
 	Image          ImageInspector
 	Git            GitChecker
-	GPUFit         func(ctx context.Context, nodeID string) error
-	Limits         Limits
+	// ImageVolumes lists the VOLUME paths of a locally present image, never pulling.
+	ImageVolumes func(ctx context.Context, ref string) ([]string, error)
+	GPUFit       func(ctx context.Context, nodeID string) error
+	Limits       Limits
 	// Policy is the effective guardrail rule set; empty skips the check.
 	Policy policy.Set
 }
@@ -177,6 +183,7 @@ func Run(ctx context.Context, req Request, env Env) Report {
 		func(c context.Context) []Check { return checkGit(c, req, env) },
 		func(_ context.Context) []Check { return checkEnv(req) },
 		func(_ context.Context) []Check { return checkMounts(req) },
+		func(c context.Context) []Check { return checkImageVolumes(c, req, env) },
 		func(c context.Context) []Check { return checkGPU(c, req, env) },
 		func(_ context.Context) []Check { return checkPolicy(req, env) },
 	}

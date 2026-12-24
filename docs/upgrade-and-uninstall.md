@@ -7,6 +7,17 @@ description: "Check for a new version, preview it, upgrade with automatic rollba
 
 Check first, then upgrade. The upgrade can roll itself back if the new version does not come up healthy.
 
+## Which upgrade path
+
+| You installed with | Do this |
+| --- | --- |
+| `install.sh` | `levelrail-cli upgrade --apply`, or **Settings > Updates** |
+| Docker or Compose | The same, see the **Docker** tab below |
+| Synology Container Manager | The same, or rebuild the Project, see [Synology updating](/synology#updating) |
+| Your own binary | See the **Manual binary swap** tab below |
+
+Preview without changing anything: `levelrail-cli upgrade --dry-run`.
+
 ## Upgrading
 
 To update only the CLI on your laptop, run `levelrail-cli update` (or `self-update`). `update --check --exit-code` exits 10 when a newer release exists, and the old binary stays beside the new one as `levelrail-cli.bak` for rollback. See [Updating the CLI](/cli-reference#updating).
@@ -15,7 +26,7 @@ Pick the path that matches how you installed. The self-update (next section) is 
 
 ### Check first, then upgrade
 
-`levelrail-cli upgrade` (or Settings > Updates in the dashboard) runs read-only preflight checks. Nothing is applied unless you start or schedule an upgrade, or automatic upgrades fire in their nightly window (on by default until you save a policy; turn off with `levelrail-cli upgrade auto set --mode off`, see [Upgrade safely](/upgrade-safely#automatic-upgrades)).
+`levelrail-cli upgrade` (or Settings > Updates in the dashboard) runs read-only preflight checks. Nothing is applied unless you start or schedule an upgrade, or automatic upgrades fire in their nightly window (on by default on a host install until you save a policy, off in a container until you turn them on; turn off with `levelrail-cli upgrade auto set --mode off`, see [Upgrade safely](/upgrade-safely#automatic-upgrades)).
 
 | Check | Detail |
 | --- | --- |
@@ -83,7 +94,15 @@ sudo LEVELRAIL_VERSION=<version> sh install.sh
 Re-running the installer without arguments also works: it repairs the installation and rewrites the unit file, still keeping the ports in the drop-in.
 </Tab>
 <Tab title="Docker">
-Pull the new tag and recreate the container:
+Use **Settings > Updates** in the dashboard, or `levelrail-cli upgrade --apply`. The server checks the signed image list of the release, pulls the image by digest, tries the migrations on a copy and then starts a short-lived helper container. The helper stops the old container, archives the data volume and reads the archive back, and recreates the container with the environment, mounts, networks, ports and labels it was running with. If the new release does not become healthy, the data and the old container are put back.
+
+- The Docker socket must be mounted and the data directory must be on a volume. Podman, Swarm and Kubernetes are not supported, the dashboard says why.
+- Do not redeploy the compose project while an upgrade runs. If the compose file pins a version, change the tag afterwards; `latest` needs no edit.
+- The newest archives stay in `upgrade-archives` in the data directory (`updates.restore_points_keep`, default 3). `APP_UPGRADE_STOP_TIMEOUT_SECONDS` (default 60) is how long the old container gets to stop.
+
+`levelrail-cli upgrade status` shows how the server runs (Docker, system service or binary), whether it can upgrade itself with the one fix when it cannot, and when the last backup was taken.
+
+To do it by hand, or to reach the first release that has this feature, pull the new tag and recreate the container:
 
 ```bash
 docker pull ghcr.io/glincker/levelrail:latest

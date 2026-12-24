@@ -33,6 +33,7 @@ import {
   SettingsSectionList,
 } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import { BriefText } from '@/components/ui/brief-text'
 
 // Loader-primed the same way routes/settings/tokens.tsx primes
 // tokenListQueryOptions: the component below only ever reads that warm
@@ -75,94 +76,103 @@ function SecuritySettingsPage() {
           <SettingsPageIndex
             label={t('securityPage.sections.index', { ns: 'settingsSections' })}
           />
-          <SettingsSectionList>
-            <SettingsSection
-              id="sessions"
-              icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('securityPage.session.title')}
-              description={t('securityPage.session.description')}
-              summary={t('securityPage.sections.sessionSummary', {
-                ns: 'settingsSections',
-                username: session.username,
-                until: formatAbsolute(session.expires_at),
-              })}
-              keywords={t('securityPage.sections.sessionKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <SettingRows>
-                <SettingRow
-                  title={t('securityPage.session.account')}
-                  description={t('securityPage.session.accountHelp')}
-                >
-                  <span className="text-sm font-medium text-foreground">
-                    {session.username}
-                  </span>
-                </SettingRow>
-                <SettingRow
-                  title={t('securityPage.session.until')}
-                  description={t('securityPage.session.untilHelp')}
-                >
-                  <span className="text-sm font-medium text-foreground">
-                    {formatAbsolute(session.expires_at)}
-                  </span>
-                </SettingRow>
-              </SettingRows>
-            </SettingsSection>
-
-            <SettingsSection
-              id="account"
-              icon={<UserGlassIcon size="1.4em" aria-hidden="true" />}
-              title={t('securityPage.account.title')}
-              description={t('securityPage.account.description')}
-              keywords={t('securityPage.sections.accountKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <Link
-                to="/settings/account"
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          <section aria-labelledby="security-account" className="space-y-2">
+            <h2 id="security-account" className="text-sm font-semibold">
+              {t('securityPage.parts.account')}
+            </h2>
+            <SettingsSectionList>
+              <SettingsSection
+                id="sessions"
+                icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
+                title={t('securityPage.session.title')}
+                description={t('securityPage.session.description')}
+                summary={t('securityPage.sections.sessionSummary', {
+                  ns: 'settingsSections',
+                  username: session.username,
+                  until: formatAbsolute(session.expires_at),
+                })}
+                keywords={t('securityPage.sections.sessionKeywords', {
+                  ns: 'settingsSections',
+                })}
               >
-                {t('securityPage.account.open')}
-              </Link>
-            </SettingsSection>
+                <SettingRows>
+                  <SettingRow
+                    title={t('securityPage.session.account')}
+                    description={t('securityPage.session.accountHelp')}
+                  >
+                    <span className="text-sm font-medium text-foreground">
+                      {session.username}
+                    </span>
+                  </SettingRow>
+                  <SettingRow
+                    title={t('securityPage.session.until')}
+                    description={t('securityPage.session.untilHelp')}
+                  >
+                    <span className="text-sm font-medium text-foreground">
+                      {formatAbsolute(session.expires_at)}
+                    </span>
+                  </SettingRow>
+                </SettingRows>
+              </SettingsSection>
 
-            <AccountRecoveryCard />
-            <SignInAccessCard />
-            <SignInSecurityCards />
-            <PendingPairingsCard />
-            <AuthEngineCard />
-            <DockerGuardCard />
-            <PrivateAccessCard />
+              <SettingsSection
+                id="account"
+                icon={<UserGlassIcon size="1.4em" aria-hidden="true" />}
+                title={t('securityPage.account.title')}
+                description={t('securityPage.account.description')}
+                keywords={t('securityPage.sections.accountKeywords', {
+                  ns: 'settingsSections',
+                })}
+              >
+                <Link
+                  to="/settings/account"
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  {t('securityPage.account.open')}
+                </Link>
+              </SettingsSection>
 
-            <SettingsSection
-              id="login-protection"
-              icon={
-                <ShieldCheckGlassIcon
-                  size="1.4em"
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
-              }
-              title={t('securityPage.loginProtection.title')}
-              summary={
-                hasSecondFactor
-                  ? t('securityPage.sections.loginProtected', {
-                      ns: 'settingsSections',
-                    })
-                  : t('securityPage.sections.loginOpen', {
-                      ns: 'settingsSections',
-                    })
-              }
-              keywords={t('securityPage.sections.loginKeywords', {
-                ns: 'settingsSections',
-              })}
-            >
-              <p className="text-sm text-muted-foreground">
-                {t('securityPage.loginProtection.body')}
-              </p>
-            </SettingsSection>
-          </SettingsSectionList>
+              <SignInSecurityCards />
+              <SettingsSection
+                id="login-protection"
+                icon={
+                  <ShieldCheckGlassIcon
+                    size="1.4em"
+                    aria-hidden="true"
+                    className="text-muted-foreground"
+                  />
+                }
+                title={t('securityPage.loginProtection.title')}
+                summary={
+                  hasSecondFactor
+                    ? t('securityPage.sections.loginProtected', {
+                        ns: 'settingsSections',
+                      })
+                    : t('securityPage.sections.loginOpen', {
+                        ns: 'settingsSections',
+                      })
+                }
+                keywords={t('securityPage.sections.loginKeywords', {
+                  ns: 'settingsSections',
+                })}
+              >
+                <BriefText text={t('securityPage.loginProtection.body')} />
+              </SettingsSection>
+            </SettingsSectionList>
+          </section>
+          <section aria-labelledby="security-server" className="space-y-2">
+            <h2 id="security-server" className="text-sm font-semibold">
+              {t('securityPage.parts.server')}
+            </h2>
+            <SettingsSectionList>
+              <AccountRecoveryCard />
+              <SignInAccessCard />
+              <PendingPairingsCard />
+              <AuthEngineCard />
+              <DockerGuardCard />
+              <PrivateAccessCard />
+            </SettingsSectionList>
+          </section>
         </div>
       </SettingsPage>
     </SecurityPageShell>

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/format'
@@ -36,13 +37,20 @@ export function CleanUpDockerDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <BroomGlassIcon className="size-5" aria-hidden="true" />
-        Clean up now
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <BroomGlassIcon className="size-5" aria-hidden="true" />
+          Clean up now
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -64,13 +72,13 @@ export function CleanUpDockerDialog() {
               database volume. This cannot be undone.
             </p>
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {triggerPrune.isError ? (
           <p className="text-sm text-destructive">
             {triggerPrune.error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -112,8 +120,8 @@ export function CleanUpDockerDialog() {
           >
             {triggerPrune.isPending ? 'Cleaning up...' : 'Clean up now'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -5,6 +5,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useProject } from '../../queries/projects'
 import { useOrganizationListOptional } from '../../queries/organizations'
 import { useProjectModel } from '../../queries/projectModel'
+import { ProjectCreateActions } from '../projects/ProjectCreateActions'
 import { LogSearchPanel } from '../LogSearchPanel'
 import { MetricsTab } from '../apps/tabs/MetricsTab'
 import { MoveToOrganizationDialog } from '../MoveToOrganizationDialog'
@@ -64,6 +65,7 @@ export function ProjectTabPanel({
           icon={<FolderGlassIcon className="size-6" />}
           title={t('shell.panel.noApps')}
           description={t('shell.panel.noAppsBody')}
+          action={<ProjectCreateActions projectId={projectId} />}
         />
       ) : null}
       <Suspense

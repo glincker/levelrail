@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { guideStep } from '../../lib/setupGuide'
+import { guideStep, stepLink } from '../../lib/setupGuide'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   pickNextStep,
   readNextStepDismissed,
   writeNextStepDismissed,
+  deployIsHealthy,
 } from '../../lib/nextStepBanner'
 import { useSetupGuide } from '../../queries/setupGuide'
 import type { AppDetail } from '../../types/appDetail'
@@ -32,7 +33,7 @@ export function NextStepBanner({
     appName: app.name,
     // An instance off the internet gets no domain suggestion.
     hasDomain: noDomains || (app.domains?.length ?? 0) > 0,
-    deploySucceeded: latest?.status === 'succeeded',
+    deploySucceeded: deployIsHealthy(latest),
     guide,
     dismissed,
   })
@@ -48,7 +49,7 @@ export function NextStepBanner({
           {t(`nextStep.${next.id}.body`)}
         </p>
       </div>
-      <Button render={<Link to={next.href} />} size="sm">
+      <Button render={<Link {...stepLink(next.href)} />} size="sm">
         {t(`nextStep.${next.id}.cta`)}
       </Button>
       <Button

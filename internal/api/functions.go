@@ -67,7 +67,7 @@ func (rt *Router) handleListFunctions(w http.ResponseWriter, r *http.Request) {
 		}
 		fn := functionResource{Name: svc.Name, Image: svc.Image, Port: svc.Port, IdleMinutes: s.IdleMinutes, Sleeping: s.Sleeping}
 		if len(svc.Domains) > 0 {
-			fn.URL = "https://" + svc.Domains[0]
+			fn.URL = rt.publicHTTPSURL(r.Context(), svc.Domains[0])
 		} else {
 			fn.URL = rt.fallbackURLFor(r.Context(), *svc)
 		}

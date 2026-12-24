@@ -1,0 +1,9 @@
+{
+  "edit": "Bearbeiten",
+  "title": "{{name}} bearbeiten",
+  "description": "Apps, die diese Freigabe einbinden, nutzen die neuen Werte beim nächsten Deployment.",
+  "passwordHint": "Leer lassen, um das aktuelle Passwort zu behalten.",
+  "passwordAgain": "Passwort erneut eingeben: Es würde an einen anderen Server oder auf andere Weise gesendet.",
+  "submit": "Änderungen speichern",
+  "saved": "{{name}} gespeichert."
+}

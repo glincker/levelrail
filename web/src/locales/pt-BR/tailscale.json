@@ -1,0 +1,82 @@
+{
+  "title": "Tailscale",
+  "pageDescription": "Acesse este servidor pela sua tailnet privada.",
+  "commands": "Comandos",
+  "expires": "A chave do dispositivo expira em {{date}}.",
+  "health": {
+    "off": "Não conectado",
+    "paused": "Pausado",
+    "host": "O Tailscale está em execução neste servidor",
+    "connected": "Conectado a {{tailnet}}",
+    "connecting": "Conectando",
+    "degraded": "Conectado com um problema",
+    "error": "Falha na conexão",
+    "turnOn": "Ativar",
+    "fix": "Corrigir no Tailscale",
+    "open": "Abrir painel"
+  },
+  "problem": {
+    "bad_key": "A chave de autenticação foi recusada",
+    "bad_tags": "As tags não são permitidas",
+    "needs_login": "É necessário fazer login",
+    "needs_approval": "Aguardando aprovação do dispositivo",
+    "https_disabled": "O HTTPS está desativado na sua tailnet",
+    "funnel_not_allowed": "A política da tailnet não permite acesso público",
+    "firewall": "Um firewall bloqueia a conexão",
+    "app_unreachable": "Um app não responde"
+  },
+  "path": {
+    "label": "Caminho de uma requisição",
+    "device": "Seus dispositivos",
+    "anyone": "Qualquer pessoa",
+    "server": "Este servidor",
+    "app": "Publicado"
+  },
+  "form": {
+    "title": "Chave e nome do dispositivo",
+    "key": "Chave de autenticação",
+    "keyKept": "Salva, cole para substituir",
+    "hostname": "Nome do dispositivo",
+    "tags": "Tags",
+    "connect": "Conectar",
+    "connecting": "Conectando",
+    "save": "Salvar",
+    "saved": "Configurações do Tailscale salvas",
+    "getKey": "Obter uma chave",
+    "masterKey": "Defina antes uma chave mestra neste plano de controle."
+  },
+  "serve": {
+    "title": "Publicar",
+    "what": "O que publicar",
+    "dashboard": "Painel",
+    "visibility": "Quem pode abrir",
+    "private": "Somente tailnet",
+    "public": "Público",
+    "action": "Publicar",
+    "stop": "Parar",
+    "stopNamed": "Parar de publicar {{name}}",
+    "port": "Porta {{port}}",
+    "stepUpReason": "Abrir um endereço para a internet"
+  },
+  "funnel": {
+    "title": "Tornar {{name}} público?",
+    "anyone": "Qualquer pessoa na internet pode abrir este endereço.",
+    "rules": "As regras de login dos domínios do app são ignoradas.",
+    "dashboard": "Apenas o login do painel o protege.",
+    "confirm": "Tornar público"
+  },
+  "host": {
+    "title": "Comandos para o Tailscale neste servidor",
+    "note": "Execute você mesmo no servidor.",
+    "undo": "Desfazer:",
+    "useKey": "Usar uma chave de autenticação"
+  },
+  "disconnect": {
+    "title": "Desconectar o Tailscale?",
+    "stops": "Todos os endereços da tailnet e públicos param de funcionar.",
+    "key": "A chave salva é excluída. O Tailscale do servidor não é alterado.",
+    "confirm": "Desconectar",
+    "pending": "Desconectando",
+    "done": "Tailscale desconectado"
+  }
+}

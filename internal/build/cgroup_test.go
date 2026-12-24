@@ -57,7 +57,7 @@ func TestWithCgroupParentRewritesExecOpsAndKeepsGraphConsistent(t *testing.T) {
 
 func TestNewSolveOptSetsCgroupParent(t *testing.T) {
 	dir := t.TempDir()
-	opt, err := newSolveOpt(Request{ContextDir: dir, Tag: "reg/web:abc", CgroupParent: "levelrail-builds/web"}, CacheConfig{}, nopWriteCloser{})
+	opt, err := newSolveOpt(context.Background(), Request{ContextDir: dir, Tag: "reg/web:abc", CgroupParent: "levelrail-builds/web"}, CacheConfig{}, nopWriteCloser{})
 	if err != nil {
 		t.Fatal(err)
 	}

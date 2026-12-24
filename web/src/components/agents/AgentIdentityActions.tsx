@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import {
   useAgentProduction,
   useAgentStatusChange,
@@ -175,19 +169,17 @@ export function AgentIdentityActions({
           <AlertDescription>{status.error.message}</AlertDescription>
         </Alert>
       ) : null}
-      <Dialog
+      <ModalShell
         open={issued !== null}
         onOpenChange={(next) => {
           if (!next) setIssued(null)
         }}
+        size="md"
+        title={t('issued.title')}
+        subtitle={t('issued.description', name)}
+        focusBody
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{t('issued.title')}</DialogTitle>
-            <DialogDescription>
-              {t('issued.description', name)}
-            </DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           {issued ? (
             <AgentIssuedToken
               issued={issued}
@@ -198,8 +190,8 @@ export function AgentIdentityActions({
               }}
             />
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </div>
   )
 }

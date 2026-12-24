@@ -1,3 +1,4 @@
+import type { DeployAttempt } from '../types/deployAttempt'
 import type { SetupGuide } from './setupGuide'
 import { isOpen } from './setupGuide'
 
@@ -15,6 +16,15 @@ export const NEXT_STEP_ORDER: readonly NextStepId[] = [
 export interface NextStep {
   id: NextStepId
   href: string
+}
+
+// An image deploy is stored "succeeded" before its rollout runs, so the
+// server's outcome decides. Older servers send no outcome.
+export function deployIsHealthy(attempt: DeployAttempt | undefined): boolean {
+  if (!attempt) return false
+  return attempt.outcome
+    ? attempt.outcome === 'healthy'
+    : attempt.status === 'succeeded'
 }
 
 // Picks the single banner an app shows after a successful deploy. The

@@ -11,14 +11,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -186,93 +184,96 @@ function FileDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-lg">
-        <form onSubmit={submit} className="space-y-3">
-          <DialogHeader>
-            <DialogTitle>
-              {file ? t('dialog.editTitle') : t('dialog.addTitle')}
-            </DialogTitle>
-            <DialogDescription>{t('dialog.description')}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="flex-1 space-y-1">
-              <Label htmlFor={`${id}-path`}>{t('dialog.path')}</Label>
-              <Input
-                id={`${id}-path`}
-                value={path}
-                onChange={(e) => setPath(e.target.value)}
-                disabled={file !== null}
-                className="font-mono"
-                placeholder={t('dialog.pathPlaceholder')}
-                aria-invalid={pathError !== null && path.length > 0}
-              />
-            </div>
-            <div className="space-y-1 sm:w-28">
-              <Label htmlFor={`${id}-mode`}>{t('dialog.mode')}</Label>
-              <Input
-                id={`${id}-mode`}
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
-                className="font-mono"
-                placeholder={t('dialog.modePlaceholder')}
-                aria-invalid={modeError !== null}
-              />
-            </div>
-          </div>
-          {modeError ? (
-            <p className="text-xs text-destructive">{modeError}</p>
-          ) : null}
-          <div className="space-y-1">
-            <Label htmlFor={`${id}-content`}>{t('dialog.content')}</Label>
-            <Textarea
-              id={`${id}-content`}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={8}
-              spellCheck={false}
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      focusBody
+    >
+      <form onSubmit={submit} className="space-y-3">
+        <ModalHeader>
+          <DialogTitle>
+            {file ? t('dialog.editTitle') : t('dialog.addTitle')}
+          </DialogTitle>
+          <DialogDescription>{t('dialog.description')}</DialogDescription>
+        </ModalHeader>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex-1 space-y-1">
+            <Label htmlFor={`${id}-path`}>{t('dialog.path')}</Label>
+            <Input
+              id={`${id}-path`}
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+              disabled={file !== null}
               className="font-mono"
+              placeholder={t('dialog.pathPlaceholder')}
+              aria-invalid={pathError !== null && path.length > 0}
             />
-            {file?.redacted ? (
+          </div>
+          <div className="space-y-1 sm:w-28">
+            <Label htmlFor={`${id}-mode`}>{t('dialog.mode')}</Label>
+            <Input
+              id={`${id}-mode`}
+              value={mode}
+              onChange={(e) => setMode(e.target.value)}
+              className="font-mono"
+              placeholder={t('dialog.modePlaceholder')}
+              aria-invalid={modeError !== null}
+            />
+          </div>
+        </div>
+        {modeError ? (
+          <p className="text-xs text-destructive">{modeError}</p>
+        ) : null}
+        <div className="space-y-1">
+          <Label htmlFor={`${id}-content`}>{t('dialog.content')}</Label>
+          <Textarea
+            id={`${id}-content`}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            rows={8}
+            spellCheck={false}
+            className="font-mono"
+          />
+          {file?.redacted ? (
+            <p className="text-xs text-muted-foreground">
+              {t('dialog.contentRedactedHint')}
+            </p>
+          ) : null}
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id={`${id}-secret`}
+              checked={secret}
+              onCheckedChange={(v) => setSecret(v === true)}
+            />
+            <div className="space-y-0.5">
+              <Label htmlFor={`${id}-secret`}>{t('dialog.secret')}</Label>
               <p className="text-xs text-muted-foreground">
-                {t('dialog.contentRedactedHint')}
+                {t('dialog.secretHelp')}
               </p>
-            ) : null}
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-start gap-2">
-              <Checkbox
-                id={`${id}-secret`}
-                checked={secret}
-                onCheckedChange={(v) => setSecret(v === true)}
-              />
-              <div className="space-y-0.5">
-                <Label htmlFor={`${id}-secret`}>{t('dialog.secret')}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t('dialog.secretHelp')}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id={`${id}-restart`}
-                checked={restart}
-                onCheckedChange={(v) => setRestart(v === true)}
-              />
-              <Label htmlFor={`${id}-restart`}>{t('dialog.restart')}</Label>
             </div>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              {t('dialog.cancel')}
-            </Button>
-            <Button type="submit" disabled={put.isPending || invalid}>
-              {put.isPending ? t('dialog.saving') : t('dialog.save')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id={`${id}-restart`}
+              checked={restart}
+              onCheckedChange={(v) => setRestart(v === true)}
+            />
+            <Label htmlFor={`${id}-restart`}>{t('dialog.restart')}</Label>
+          </div>
+        </div>
+        <ModalFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('dialog.cancel')}
+          </Button>
+          <Button type="submit" disabled={put.isPending || invalid}>
+            {put.isPending ? t('dialog.saving') : t('dialog.save')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 
@@ -309,14 +310,19 @@ function DeleteDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="sm"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('deleteDialog.title')}</DialogTitle>
           <DialogDescription>
             {t('deleteDialog.description', { path: file.path })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex items-center gap-2">
           <Checkbox
             id={`${id}-restart`}
@@ -325,7 +331,7 @@ function DeleteDialog({
           />
           <Label htmlFor={`${id}-restart`}>{t('deleteDialog.restart')}</Label>
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('dialog.cancel')}
           </Button>
@@ -339,8 +345,8 @@ function DeleteDialog({
               ? t('deleteDialog.deleting')
               : t('deleteDialog.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

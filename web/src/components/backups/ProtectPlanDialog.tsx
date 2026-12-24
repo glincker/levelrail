@@ -2,14 +2,12 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBackupCoverage } from '../../queries/backupCoverage'
@@ -32,19 +30,21 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
   const actionable = report?.items.some((i) => i.status === 'planned') ?? false
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('readiness.protect.title')}</DialogTitle>
           <DialogDescription>
             {t('readiness.protect.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {targets.length > 1 && !apply.data ? (
           <div className="space-y-1">
             <Label htmlFor="protect-target">
@@ -123,7 +123,7 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
             ) : null}
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="ghost" onClick={onClose}>
             {t('readiness.protect.close')}
           </Button>
@@ -137,9 +137,9 @@ export function ProtectPlanDialog({ onClose }: { onClose: () => void }) {
               {t('readiness.protect.apply')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

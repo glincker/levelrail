@@ -99,7 +99,7 @@ export function DashboardTabBar({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex max-w-full min-w-0 items-center gap-2">
       <div className="flex min-w-0 items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-full bg-(--glinr-surface-sunken) p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div role="tablist" aria-label={t('tabs.label')} className="contents">
           {visible.map((id, i) => {

@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { updateCenterKey } from './updateCenter'
 
 export type UpgradeRisk = 'none' | 'low' | 'medium' | 'high'
 
@@ -181,6 +182,7 @@ export function useApplyTemplateUpgrade(app: string) {
       void queryClient.invalidateQueries({
         queryKey: templateUpgradeKeys.fleet,
       })
+      void queryClient.invalidateQueries({ queryKey: updateCenterKey })
     },
   })
 }

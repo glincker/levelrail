@@ -1,4 +1,7 @@
-import type { NetworkShareProtocol } from '../../types/networkShare'
+import type {
+  NetworkShare,
+  NetworkShareProtocol,
+} from '../../types/networkShare'
 
 export interface ShareValues {
   protocol: NetworkShareProtocol
@@ -141,9 +144,32 @@ export function isReadOnly(options: string): boolean {
   return parts(options).includes('ro')
 }
 
+const ENDPOINT_OPTIONS = ['port', 'ip', 'addr', 'sec', 'unc', 'source']
+
+function endpointOptions(options: string): string {
+  return parts(options)
+    .map((part) => {
+      const [name = '', ...value] = part.split('=')
+      return `${name.toLowerCase()}=${value.join('=')}`
+    })
+    .filter((part) => ENDPOINT_OPTIONS.includes(part.split('=')[0] ?? ''))
+    .join(OPTION_SEPARATOR)
+}
+
+// Mirrors the server: a stored password never goes to a server it was not entered for.
+export function keepsPassword(saved: NetworkShare, v: ShareValues): boolean {
+  return (
+    saved.protocol === 'cifs' &&
+    v.protocol === 'cifs' &&
+    v.host.trim() === saved.host &&
+    endpointOptions(v.options) === endpointOptions(saved.mount_options ?? '')
+  )
+}
+
 export function validate(
   v: ShareValues,
   takenNames: readonly string[],
+  keepPassword = false,
 ): ShareErrors {
   const errors: ShareErrors = {}
   const name = v.name.trim()
@@ -160,7 +186,7 @@ export function validate(
   }
   if (v.protocol === 'cifs') {
     if (v.username.trim() === '') errors.username = 'usernameRequired'
-    if (v.password === '') errors.password = 'passwordRequired'
+    if (v.password === '' && !keepPassword) errors.password = 'passwordRequired'
   }
   return errors
 }

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { FolderGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -53,44 +54,50 @@ export function CreateProjectDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <PlusGlassIcon size="1.4em" />
-        {t('projectsPage.create.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm" glass>
-        <CreateFlowShell
-          icon={<FolderGlassIcon className="size-5 text-muted-foreground" />}
-          title={t('projectsPage.create.title')}
-          description={t('projectsPage.create.description')}
-          onSubmit={handleSubmit}
-          error={createProject.isError ? createProject.error.message : null}
-          errorId="project-name-error"
-          submitLabel={t('projectsPage.create.submit')}
-          submitPendingLabel={t('projectsPage.create.pending')}
-          pending={createProject.isPending}
-          submitDisabled={name.trim() === ''}
-        >
-          <Field>
-            <FieldLabel htmlFor="project-name">
-              {t('projectsPage.create.nameLabel')}
-            </FieldLabel>
-            <Input
-              id="project-name"
-              placeholder={t('projectsPage.create.namePlaceholder')}
-              aria-invalid={createProject.isError}
-              aria-describedby={
-                createProject.isError ? 'project-name-error' : undefined
-              }
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-              autoFocus
-            />
-          </Field>
-        </CreateFlowShell>
-      </DialogContent>
-    </Dialog>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>
+          <PlusGlassIcon size="1.4em" />
+          {t('projectsPage.create.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+      className="menu-surface-solid"
+    >
+      <CreateFlowShell
+        icon={<FolderGlassIcon className="size-5 text-muted-foreground" />}
+        title={t('projectsPage.create.title')}
+        description={t('projectsPage.create.description')}
+        onSubmit={handleSubmit}
+        error={createProject.isError ? createProject.error.message : null}
+        errorId="project-name-error"
+        submitLabel={t('projectsPage.create.submit')}
+        submitPendingLabel={t('projectsPage.create.pending')}
+        pending={createProject.isPending}
+        submitDisabled={name.trim() === ''}
+      >
+        <Field>
+          <FieldLabel htmlFor="project-name">
+            {t('projectsPage.create.nameLabel')}
+          </FieldLabel>
+          <Input
+            id="project-name"
+            placeholder={t('projectsPage.create.namePlaceholder')}
+            aria-invalid={createProject.isError}
+            aria-describedby={
+              createProject.isError ? 'project-name-error' : undefined
+            }
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
+            autoFocus
+          />
+        </Field>
+      </CreateFlowShell>
+    </ModalShell>
   )
 }

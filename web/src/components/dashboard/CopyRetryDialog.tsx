@@ -1,11 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { closeCopyRetry, useCopyRetry } from '../../lib/copyRetry'
 import { useDatabaseCopies } from '../../queries/migration'
 import { CopyForm } from '../MigrationDataCard'
@@ -17,19 +11,17 @@ export function CopyRetryDialog() {
   const copies = useDatabaseCopies()
   const db = copies.data?.find((c) => c.database === database)
   return (
-    <Dialog
+    <ModalShell
       open={database !== null}
       onOpenChange={(open) => {
         if (!open) closeCopyRetry()
       }}
+      size="md"
+      title={t('copyRetry.title', { name: database ?? '' })}
+      subtitle={t('copyRetry.description')}
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {t('copyRetry.title', { name: database ?? '' })}
-          </DialogTitle>
-          <DialogDescription>{t('copyRetry.description')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {db ? (
           <CopyForm db={db} onDone={closeCopyRetry} />
         ) : (
@@ -37,7 +29,7 @@ export function CopyRetryDialog() {
             {copies.isPending ? t('copyRetry.loading') : t('copyRetry.missing')}
           </p>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

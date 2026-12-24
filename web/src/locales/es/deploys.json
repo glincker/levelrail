@@ -529,7 +529,7 @@
       "gitlab": "Job de GitLab CI",
       "circleci": "Pasos del job de CircleCI"
     },
-    "snippetNote": "Define LEVELRAIL_API_URL con la dirección del panel. Es pública, no es un secreto."
+    "snippetNote": "El trabajo define LEVELRAIL_API_URL con la dirección del panel (pública, no es un secreto). Apunta DEPLOY_IMAGE a la imagen que publica tu compilación."
   },
   "buildHooks": {
     "title": "Build hooks",
@@ -679,7 +679,8 @@
     "needsAttention": "Requiere atención",
     "needsAttentionTip": "Despliegues retenidos, imágenes en vivo que difieren de lo que se ejecuta y apps cuyo último despliegue falló o fue rechazado. Selecciona para verlos.",
     "deploys14": "Despliegues (14 días)",
-    "deploys14Tip": "Despliegues iniciados por día en los últimos 14 días."
+    "deploys14Tip": "Despliegues iniciados por día en los últimos 14 días.",
+    "metrics": "Métricas"
   },
   "filterBar": {
     "searchPlaceholder": "Buscar commit, sha o aplicación",
@@ -1093,13 +1094,14 @@
       "30d": "30 días",
       "90d": "90 días"
     },
-    "reason": {
-      "no_finished_deploys": "Sin despliegues terminados",
-      "not_enough_samples": "Muestras insuficientes",
-      "commit_time_unknown": "Hora del commit no registrada",
-      "no_failures": "Sin cambios fallidos",
-      "not_restored_yet": "Aún sin recuperar",
-      "window_too_short": "Periodo demasiado corto"
+    "waiting": "Aún sin medir. {{items}}",
+    "how": {
+      "no_finished_deploys": "Despliega una app dentro de este periodo.",
+      "not_enough_samples": "Se necesitan más despliegues o un periodo más largo.",
+      "commit_time_unknown": "Despliega desde una fuente Git para registrar la hora de los commits.",
+      "no_failures": "Ningún cambio ha fallado, no hay nada que restaurar.",
+      "not_restored_yet": "Publica un despliegue correcto para cerrar el fallo abierto.",
+      "window_too_short": "Elige un periodo más largo."
     }
   },
   "whatChanged": {
@@ -1154,6 +1156,9 @@
     "count_one": "{{count}} despliegue en curso",
     "count_other": "{{count}} despliegues en curso",
     "progress": "Progreso del paso",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "longRunning": "Lleva mucho tiempo",
+    "showAll": "Mostrar los {{count}}",
+    "showLess": "Mostrar menos"
   }
 }

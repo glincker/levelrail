@@ -117,6 +117,7 @@
     "noSecrets": "不包含密码、令牌密钥或恢复码。"
   },
   "email": {
+    "noAddress": "尚未设置邮箱地址",
     "title": "邮箱地址",
     "description": "更改你登录所用的地址。确认链接会先发送到新地址。",
     "newEmail": "新邮箱地址",

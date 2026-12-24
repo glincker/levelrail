@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -101,6 +102,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 		}
 	}
 	buildReq.RefreshDesired = rt.keepStoredDomains
+	var dep *forgeDeployment
 	if m.buildType != spec.BuildImage {
 		rt.emitStep(id, "detecting", "running")
 		var sourceDir, commit string
@@ -132,6 +134,7 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 		if commit != "" {
 			buildReq.CommitSHA = commit
 			m.setCommit(ctx, commit)
+			dep = rt.beginManualForgeDeployment(ctx, name, m.repoURL, commit)
 		}
 		rt.emitStep(id, "detecting", "done")
 	}
@@ -149,6 +152,14 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 		rt.emitStep(id, "deploying", "done")
 	}
 	m.finish(err)
+	switch {
+	case err == nil:
+		dep.finish(ctx, githubapp.DeploymentSuccess, "deployed")
+	case canceled:
+		dep.finish(ctx, githubapp.DeploymentInactive, "deploy canceled")
+	default:
+		dep.finish(ctx, githubapp.DeploymentFailure, "deploy failed")
+	}
 	if err != nil {
 		if canceled {
 			rt.logger.Info("api: trigger build canceled", slog.String("name", name), slog.String("attempt_id", id))
@@ -161,6 +172,19 @@ func (rt *Router) runManualBuild(m manualBuildRun) {
 	}
 	rt.logger.Info("api: manual build triggered", slog.String("name", name), slog.String("repo_url", redactURLCredentials(m.repoURL)), slog.String("ref", m.ref), slog.String("build_type", m.buildType), slog.String("tag", tag))
 	rt.nudgeReconciler()
+}
+
+// beginManualForgeDeployment reports a manual build when it builds the app's
+// own git source. Uploads, pushed mirrors and other repos are skipped.
+func (rt *Router) beginManualForgeDeployment(ctx context.Context, name, repoURL, commit string) *forgeDeployment {
+	if rt.gitSources == nil {
+		return nil
+	}
+	gs, err := rt.gitSources.GetGitSource(ctx, name)
+	if err != nil || gs == nil || !sameRepoURL(gs.RepoURL, repoURL) {
+		return nil
+	}
+	return rt.beginForgeDeployment(ctx, name, *gs, commit, forgeEnvProduction, forgeEnvProduction, "")
 }
 
 // keepStoredDomains swaps the domains snapshotted when the build was

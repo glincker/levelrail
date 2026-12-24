@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -78,114 +77,109 @@ export function AnnouncementsCard() {
   ]
 
   return (
-    <Card id={ANNOUNCEMENTS_CARD_ID} className="scroll-mt-24">
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-base font-medium">{t('card.title')}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t('card.description')}
-            </p>
-          </div>
-          <Button
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-sm text-muted-foreground">
+          {t('card.description')}
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          render={<Link to="/settings/announcements" />}
+        >
+          {t('card.viewAll')}
+        </Button>
+      </div>
+
+      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+        <span className="text-sm font-medium">{t('card.mode')}</span>
+        <SegmentedControl
+          aria-label={t('card.modeLabel')}
+          value={mode}
+          options={modes}
+          disabled={save.isPending}
+          onValueChange={(v) => put(KEY_MODE, v)}
+        />
+        <span className="text-sm font-medium">{t('card.newsletter')}</span>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Switch
             size="sm"
-            variant="outline"
-            render={<Link to="/settings/announcements" />}
-          >
-            {t('card.viewAll')}
-          </Button>
-        </div>
-
-        <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-          <span className="text-sm font-medium">{t('card.mode')}</span>
-          <SegmentedControl
-            aria-label={t('card.modeLabel')}
-            value={mode}
-            options={modes}
-            disabled={save.isPending}
-            onValueChange={(v) => put(KEY_MODE, v)}
+            checked={newsletter}
+            disabled={save.isPending || mode !== 'all'}
+            aria-label={t('card.newsletter')}
+            onCheckedChange={(v) => put(KEY_NEWSLETTER, v)}
           />
-          <span className="text-sm font-medium">{t('card.newsletter')}</span>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Switch
-              size="sm"
-              checked={newsletter}
-              disabled={save.isPending || mode !== 'all'}
-              aria-label={t('card.newsletter')}
-              onCheckedChange={(v) => put(KEY_NEWSLETTER, v)}
-            />
-            {t('card.newsletterHint')}
-          </label>
-        </div>
+          {t('card.newsletterHint')}
+        </label>
+      </div>
 
-        <p className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {t('card.reveals')}.{' '}
-          </span>
+      <details>
+        <Summary className="text-sm font-medium">{t('card.reveals')}</Summary>
+        <p className="mt-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
           {t('card.revealsBody')}
         </p>
+      </details>
 
-        <details className="group">
-          <Summary className="text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {t('card.advanced')}
-          </Summary>
-          <form
-            className="mt-3 grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
-            onSubmit={(e) => {
-              e.preventDefault()
-              put(KEY_URL, shownUrl.trim(), () => setUrl(null))
-            }}
-          >
-            <label htmlFor="announcements-url" className="text-sm font-medium">
-              {t('card.url')}
-            </label>
-            <div className="space-y-1">
-              <div className="flex gap-2">
-                <Input
-                  id="announcements-url"
-                  type="url"
-                  inputMode="url"
-                  value={shownUrl}
-                  aria-describedby="announcements-url-hint"
-                  onChange={(e) => setUrl(e.target.value)}
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={save.isPending || url === null}
-                >
-                  {t('card.save')}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={reset.isPending || urlSetting?.source !== 'saved'}
-                  onClick={() =>
-                    reset.mutate(
-                      { key: KEY_URL },
-                      { onSuccess: () => setUrl(null) },
-                    )
-                  }
-                >
-                  {t('card.reset')}
-                </Button>
-              </div>
-              <p
-                id="announcements-url-hint"
-                className="text-xs text-muted-foreground"
+      <details className="group">
+        <Summary className="text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t('card.advanced')}
+        </Summary>
+        <form
+          className="mt-3 grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+          onSubmit={(e) => {
+            e.preventDefault()
+            put(KEY_URL, shownUrl.trim(), () => setUrl(null))
+          }}
+        >
+          <label htmlFor="announcements-url" className="text-sm font-medium">
+            {t('card.url')}
+          </label>
+          <div className="space-y-1">
+            <div className="flex gap-2">
+              <Input
+                id="announcements-url"
+                type="url"
+                inputMode="url"
+                value={shownUrl}
+                aria-describedby="announcements-url-hint"
+                onChange={(e) => setUrl(e.target.value)}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                disabled={save.isPending || url === null}
               >
-                {t('card.urlHint')}
-              </p>
+                {t('card.save')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={reset.isPending || urlSetting?.source !== 'saved'}
+                onClick={() =>
+                  reset.mutate(
+                    { key: KEY_URL },
+                    { onSuccess: () => setUrl(null) },
+                  )
+                }
+              >
+                {t('card.reset')}
+              </Button>
             </div>
-            <span className="text-sm font-medium">{t('card.interval')}</span>
-            <p className="text-sm text-muted-foreground">
-              <code className="font-mono">{interval}</code>{' '}
-              {t('card.intervalHint')}
+            <p
+              id="announcements-url-hint"
+              className="text-xs text-muted-foreground"
+            >
+              {t('card.urlHint')}
             </p>
-          </form>
-        </details>
-      </CardContent>
-    </Card>
+          </div>
+          <span className="text-sm font-medium">{t('card.interval')}</span>
+          <p className="text-sm text-muted-foreground">
+            <code className="font-mono">{interval}</code>{' '}
+            {t('card.intervalHint')}
+          </p>
+        </form>
+      </details>
+    </div>
   )
 }

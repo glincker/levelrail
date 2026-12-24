@@ -42,10 +42,6 @@ Common flags:
 Subcommands: remove, set, status
 
 ```
-error: unknown logs archive subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli logs archive --help
-
 Usage:
   levelrail-cli logs <app> [flags]                     an app's recent logs, the same as "apps logs <app>"
   levelrail-cli logs usage                             stored log volume per app, noisiest first, with budget and forecast
@@ -81,10 +77,6 @@ Common flags:
 Subcommands: create, delete, list, run
 
 ```
-error: unknown logs saved subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli logs saved --help
-
 Usage:
   levelrail-cli logs signatures <app> [--since 24h | --from T --to T] [--level error] [--q T] [--limit 25] [--new]
   levelrail-cli logs saved list [--app NAME]

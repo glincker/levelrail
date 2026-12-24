@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -67,12 +61,15 @@ export function TemplateDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{t('templates.title')}</DialogTitle>
-          <DialogDescription>{t('templates.lead')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={true}
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="md"
+      title={t('templates.title')}
+      subtitle={t('templates.lead')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <div className="space-y-3">
           <Select
             value={id}
@@ -130,7 +127,7 @@ export function TemplateDialog({
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

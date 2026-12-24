@@ -17,9 +17,10 @@ export function UpgradeAttempts({
   const { t } = useTranslation('updates')
   const attempts = useQuery(selfUpgradeAttemptsQueryOptions(false))
   const [shown, setShown] = useState(0)
-  const list = [...(attempts.data ?? [])].sort(
-    (a, b) => Date.parse(b.started_at) - Date.parse(a.started_at),
-  )
+  // The running attempt belongs to the hero; this list is the past.
+  const list = (attempts.data ?? [])
+    .filter((a) => a.outcome !== 'running')
+    .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))
   const latest = list[0]
   if (!latest) {
     return (

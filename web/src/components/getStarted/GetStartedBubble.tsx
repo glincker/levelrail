@@ -34,7 +34,12 @@ import { ProgressRing } from '@/components/ui/progress-ring'
 import { cn } from '@/lib/utils'
 import { useGuideBubble } from '../../lib/getStartedBubble'
 import type { SetupGuideStep, SetupGuideStepId } from '../../lib/setupGuide'
-import { essentialSplit, isOpen, stepCount } from '../../lib/setupGuide'
+import {
+  essentialSplit,
+  isOpen,
+  stepCount,
+  stepLink,
+} from '../../lib/setupGuide'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
@@ -61,10 +66,6 @@ const STEP_ICON: Record<SetupGuideStepId, IconType> = {
   upgrades: ArrowUpGlassIcon,
 }
 
-function stepHash(step: SetupGuideStep) {
-  return step.id === 'access' ? 'access' : undefined
-}
-
 function StepRow({
   step,
   next,
@@ -80,8 +81,7 @@ function StepRow({
   return (
     <li>
       <Link
-        to={step.href}
-        hash={stepHash(step)}
+        {...stepLink(step.href)}
         onClick={onPick}
         aria-current={next ? 'step' : undefined}
         className={cn(
@@ -204,7 +204,7 @@ export function GetStartedBubble() {
             </span>
             <Button
               size="sm"
-              render={<Link to={next.href} hash={stepHash(next)} />}
+              render={<Link {...stepLink(next.href)} />}
               nativeButton={false}
               onClick={close}
             >

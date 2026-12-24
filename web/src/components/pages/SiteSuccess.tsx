@@ -18,11 +18,13 @@ import { appDetailQueryOptions } from '../../queries/apps'
 import { pagesSiteDetailQueryOptions } from '../../queries/pagesSites'
 import { visibleSuccessChips, type SuccessChipId } from './successChips'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 /** Live URL as a chip with Open and Copy. Renders a no-domain hint when the site has none yet. */
 export function SiteUrlChip({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
   const { copied, copy } = useCopyToClipboard()
+  const toUrl = useDomainUrl()
   const app = useQuery({ ...appDetailQueryOptions(name), retry: false })
   const domain = app.data?.domains?.[0]
   if (!domain) {
@@ -30,7 +32,7 @@ export function SiteUrlChip({ name }: Readonly<{ name: string }>) {
       <span className="text-xs text-muted-foreground">{t('list.noUrl')}</span>
     )
   }
-  const url = `https://${domain}`
+  const url = toUrl(domain)
   return (
     <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted/50 py-0.5 pr-1 pl-3 text-sm">
       <TruncatedText
@@ -77,6 +79,7 @@ function LiveUrl({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('pagesSites')
   const { copied, copy } = useCopyToClipboard()
   const copyRef = useRef<HTMLButtonElement>(null)
+  const toUrl = useDomainUrl()
   const app = useQuery({ ...appDetailQueryOptions(name), retry: false })
   const domain = app.data?.domains?.[0]
   useEffect(() => {
@@ -87,7 +90,7 @@ function LiveUrl({ name }: Readonly<{ name: string }>) {
       <span className="text-xs text-muted-foreground">{t('list.noUrl')}</span>
     )
   }
-  const url = `https://${domain}`
+  const url = toUrl(domain)
   return (
     <div className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 py-1.5 pr-1.5 pl-3">
       <a

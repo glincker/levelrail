@@ -8,8 +8,11 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/docker/api/types/registry"
 	"github.com/docker/docker/api/types/volume"
 	dockerclient "github.com/docker/docker/client"
+
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 type dockerEngine struct{ cli *dockerclient.Client }
@@ -81,7 +84,15 @@ func (d dockerEngine) HasImage(ctx context.Context, ref string) (bool, error) {
 }
 
 func (d dockerEngine) PullImage(ctx context.Context, ref string) error {
-	rc, err := d.cli.ImagePull(ctx, ref, image.PullOptions{})
+	opts := image.PullOptions{}
+	if user, password, ok := registrypin.PlatformCredential(ctx, ref); ok {
+		auth, err := registry.EncodeAuthConfig(registry.AuthConfig{Username: user, Password: password})
+		if err != nil {
+			return err
+		}
+		opts.RegistryAuth = auth
+	}
+	rc, err := d.cli.ImagePull(ctx, ref, opts)
 	if err != nil {
 		return err
 	}

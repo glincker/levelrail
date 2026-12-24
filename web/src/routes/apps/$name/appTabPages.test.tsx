@@ -68,6 +68,9 @@ vi.mock('../../../queries/appHelpers', () => ({
   helperKey: () => '',
 }))
 
+vi.mock('../../../components/tunnelPublish/PublishSection', () => ({
+  PublishSection: () => null,
+}))
 vi.mock('../../../components/UpstreamHttpsNotice', () => ({
   UpstreamHttpsNotice: () => null,
 }))

@@ -13,7 +13,7 @@ import (
 
 func buildMarkerImage(ctx context.Context, t *testing.T, c *Client, tag, marker string) string {
 	t.Helper()
-	dockerfile := "FROM nginx:alpine\nRUN echo " + marker + " > /marker\n"
+	dockerfile := "FROM nginx:alpine\nLABEL " + ImageBuiltLabel + "=" + c.instanceLabelValue + "\nRUN echo " + marker + " > /marker\n"
 	var buf bytes.Buffer
 	tw := tar.NewWriter(&buf)
 	if err := tw.WriteHeader(&tar.Header{Name: "Dockerfile", Mode: 0o600, Size: int64(len(dockerfile))}); err != nil {
@@ -48,7 +48,7 @@ func TestClient_Prune_Live_KeepsPinnedAndInUseImages(t *testing.T) {
 	if testing.Short() {
 		t.Skip("live Docker test")
 	}
-	c := liveClient(t)
+	c := scopedLiveClient(t)
 	ctx := context.Background()
 	const name = "levelrail-test-prune-img-running"
 	removeIfExists(ctx, t, c, name)

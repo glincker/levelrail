@@ -88,6 +88,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	if f.unpin {
 		return unpinSignature(dataDir, stdout)
 	}
+	if f.stopCmd == "" && !f.dryRun && runsAsContainer() {
+		return errors.New("this server runs as a container, so the binary inside it is not replaced. Use Settings > Updates in the dashboard, or levelrail-cli upgrade --apply")
+	}
 	exe, err := executablePath()
 	if err != nil {
 		return err
@@ -538,14 +541,7 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 			return selfupgrade.BackupInfo{Name: info.Name, SnapshotPath: filepath.Join(dataDir, cpbackup.DirName, info.Name)}, nil
 		},
 		VerifyBackup: func(ctx context.Context, snapshot string) (string, error) {
-			if !verifyBackupEnabled(ctx, live) {
-				return "restore check off (upgrade.verify_backup is false)", nil
-			}
-			return selfupgrade.VerifyBackup(ctx, selfupgrade.BackupVerifyOptions{
-				Snapshot: snapshot, ScratchBase: dataDir, FreeBytes: dirFreeBytes,
-				Restore:  func(scratch, snap string) (string, error) { return rollback.SwapInBackup(scratch, snap, time.Now()) },
-				KeyFiles: []string{filepath.Join(dataDir, masterKeyFilename), selfupgrade.PinPath(dataDir)},
-			})
+			return verifySnapshot(ctx, dataDir, live, snapshot)
 		},
 		MigrateTest: func(ctx context.Context, binary, snapshot string) (int, error) {
 			return migrateCheckWith(ctx, binary, snapshot, dataDir)

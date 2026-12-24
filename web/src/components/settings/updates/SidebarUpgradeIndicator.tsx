@@ -64,10 +64,13 @@ export function SidebarUpgradeLabel() {
   if (s.state !== 'running' && s.state !== 'reconnecting') return null
   const text =
     s.view.percent === null
-      ? t('pipeline.sidebar.running')
+      ? t(`status.state.${s.phase}`)
       : `${s.view.percent}%`
   return (
-    <span className="ml-auto rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary group-data-[collapsible=icon]:hidden">
+    <span
+      title={t(`status.state.${s.phase}`)}
+      className="ml-auto rounded-full bg-primary/10 px-1.5 text-xs font-medium text-primary group-data-[collapsible=icon]:hidden"
+    >
       {text}
     </span>
   )

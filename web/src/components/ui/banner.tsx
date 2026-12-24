@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ChevronDownGlassIcon,
   CircleCheckGlassIcon,
   InfoGlassIcon,
   MegaphoneGlassIcon,
@@ -9,6 +10,7 @@ import {
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CompactBannerContext } from '@/components/ui/banner-compact'
 import { Display, Eyebrow } from '@/components/ui/typography'
 import { TONE, type Tone } from '@/components/kit/tone'
 import { dismissBanner, isBannerDismissed } from '@/lib/bannerDismissal'
@@ -79,10 +81,16 @@ export function Banner({
   const [hidden, setHidden] = useState(() =>
     dismissId ? isBannerDismissed(dismissId) : false,
   )
+  const inStack = use(CompactBannerContext)
+  const [open, setOpen] = useState(false)
   if (hidden) return null
   const v = VARIANT[variant]
   const tone = TONE[v.tone]
   const dismissible = Boolean(dismissId ?? onDismiss)
+  // Critical notices stay open: nothing urgent hides behind a tap.
+  const compact =
+    inStack && variant !== 'critical' && Boolean(children || action)
+  const folded = compact && !open && 'max-sm:hidden'
 
   return (
     <section
@@ -92,6 +100,7 @@ export function Banner({
         'flex items-start gap-3 rounded-lg border p-(--glinr-banner-pad)',
         tone.border,
         tone.soft,
+        compact && 'max-sm:flex-wrap max-sm:py-1.5',
         className,
       )}
     >
@@ -116,12 +125,46 @@ export function Banner({
           </p>
         )}
         {children ? (
-          <div className="max-w-prose text-sm text-pretty text-foreground/80">
+          <div
+            className={cn(
+              'max-w-prose text-sm text-pretty text-foreground/80',
+              folded,
+            )}
+          >
             {children}
           </div>
         ) : null}
       </div>
-      {action ? <div className="shrink-0 self-center">{action}</div> : null}
+      {compact ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="-my-1 shrink-0 sm:hidden"
+          aria-label={t('foundation.banner.details')}
+          aria-expanded={open}
+          onClick={() => {
+            setOpen((v) => !v)
+          }}
+        >
+          <ChevronDownGlassIcon
+            size="1.4em"
+            aria-hidden="true"
+            className={cn(open && 'rotate-180')}
+          />
+        </Button>
+      ) : null}
+      {action ? (
+        <div
+          className={cn(
+            'shrink-0 self-center',
+            compact && 'max-sm:order-last max-sm:w-full max-sm:pl-9',
+            folded,
+          )}
+        >
+          {action}
+        </div>
+      ) : null}
       {dismissible ? (
         <Button
           type="button"

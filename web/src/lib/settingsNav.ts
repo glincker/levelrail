@@ -10,6 +10,7 @@ import {
   ClipboardListGlassIcon,
   ClockGlassIcon,
   CloudCheckGlassIcon,
+  NetworkGlassIcon,
   CodeGlassIcon,
   CoffeeGlassIcon,
   DatabaseGlassIcon,
@@ -65,6 +66,8 @@ export interface SettingsNavItem {
   to: string
   icon: ComponentType<{ className?: string }>
   feature?: ExperimentalFeature
+  /** Listed on this page, so menus show the page instead; search still finds it. */
+  under?: SettingsItemId
 }
 
 export interface SettingsNavSection {
@@ -100,6 +103,31 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: UniversityGlassIcon,
       },
       {
+        id: 'import-platform',
+        to: '/migrate',
+        icon: DownloadGlassIcon,
+      },
+    ],
+  },
+  {
+    id: 'deploys',
+    items: [
+      {
+        id: 'deploy-policies',
+        to: '/settings/deploy-policies',
+        icon: ShieldCheckGlassIcon,
+      },
+      {
+        id: 'deploy-freezes',
+        to: '/settings/deploy-freezes',
+        icon: ShieldCheckGlassIcon,
+      },
+      {
+        id: 'build-performance',
+        to: '/settings/build-performance',
+        icon: ClockGlassIcon,
+      },
+      {
         id: 'environments',
         to: '/settings/environments',
         icon: LayersGlassIcon,
@@ -118,14 +146,10 @@ export const settingsNavSections: SettingsNavSection[] = [
         feature: 'iac',
       },
       {
-        id: 'import-platform',
-        to: '/migrate',
-        icon: DownloadGlassIcon,
-      },
-      {
-        id: 'data-export',
-        to: '/settings/data-export',
-        icon: ShareGlassIcon,
+        id: 'infrastructure',
+        to: '/settings/infrastructure',
+        icon: FileCodeGlassIcon,
+        feature: 'iac',
       },
     ],
   },
@@ -141,6 +165,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         id: 'teams',
         to: '/settings/teams',
         icon: UsersGlassIcon,
+      },
+      {
+        id: 'tokens',
+        to: '/settings/tokens',
+        icon: KeyGlassIcon,
       },
       {
         id: 'roles',
@@ -160,31 +189,20 @@ export const settingsNavSections: SettingsNavSection[] = [
         feature: 'saml-scim',
       },
       {
-        id: 'session-policy',
-        to: '/settings/session-policy',
-        icon: ClockGlassIcon,
-      },
-      {
         id: 'oauth',
         to: '/settings/oauth',
         icon: LockGlassIcon,
       },
       {
-        id: 'tokens',
-        to: '/settings/tokens',
-        icon: KeyGlassIcon,
+        id: 'session-policy',
+        to: '/settings/session-policy',
+        icon: ClockGlassIcon,
       },
       {
         id: 'mobile-devices',
         to: '/settings/mobile-devices',
         icon: SmartphoneGlassIcon,
         feature: 'mobile-api',
-      },
-      {
-        id: 'plugins',
-        to: '/settings/plugins',
-        icon: PlugGlassIcon,
-        feature: 'plugins',
       },
       {
         id: 'audit-log',
@@ -202,16 +220,6 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: ShieldGlassIcon,
       },
       {
-        id: 'security-center',
-        to: '/security',
-        icon: ShieldCheckGlassIcon,
-      },
-      {
-        id: 'security-runtime',
-        to: '/settings/security-runtime',
-        icon: SlidersHorizontalGlassIcon,
-      },
-      {
         id: 'vault',
         to: '/settings/vault',
         icon: LockGlassIcon,
@@ -220,6 +228,16 @@ export const settingsNavSections: SettingsNavSection[] = [
         id: 'firewall',
         to: '/settings/firewall',
         icon: ShieldGlassIcon,
+      },
+      {
+        id: 'security-center',
+        to: '/security',
+        icon: ShieldCheckGlassIcon,
+      },
+      {
+        id: 'security-runtime',
+        to: '/settings/security-runtime',
+        icon: SlidersHorizontalGlassIcon,
       },
       {
         id: 'ssh-keys',
@@ -240,6 +258,22 @@ export const settingsNavSections: SettingsNavSection[] = [
         id: 'api-explorer',
         to: '/settings/api-explorer',
         icon: CodeGlassIcon,
+      },
+      {
+        id: 'event-webhooks',
+        to: '/settings/event-webhooks',
+        icon: WebhookGlassIcon,
+      },
+      {
+        id: 'plugins',
+        to: '/settings/plugins',
+        icon: PlugGlassIcon,
+        feature: 'plugins',
+      },
+      {
+        id: 'addons',
+        to: '/settings/addons',
+        icon: PackageGlassIcon,
       },
     ],
   },
@@ -287,6 +321,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         to: '/settings/cloudflare-tunnel',
         icon: CloudCheckGlassIcon,
       },
+      {
+        id: 'tailscale',
+        to: '/settings/tailscale',
+        icon: NetworkGlassIcon,
+      },
     ],
   },
   {
@@ -296,6 +335,11 @@ export const settingsNavSections: SettingsNavSection[] = [
         id: 'backup-targets',
         to: '/settings/backup-targets',
         icon: UploadGlassIcon,
+      },
+      {
+        id: 'control-plane-backup',
+        to: '/settings/control-plane-backup',
+        icon: DatabaseGlassIcon,
       },
       {
         id: 'storage',
@@ -308,19 +352,9 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: DatabaseGlassIcon,
       },
       {
-        id: 'control-plane-backup',
-        to: '/settings/control-plane-backup',
-        icon: DatabaseGlassIcon,
-      },
-      {
         id: 'dr-report',
         to: '/settings/dr-report',
         icon: ClipboardListGlassIcon,
-      },
-      {
-        id: 'database-upgrades',
-        to: '/settings/database-upgrades',
-        icon: DatabaseGlassIcon,
       },
     ],
   },
@@ -333,19 +367,19 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: WebhookGlassIcon,
       },
       {
-        id: 'event-webhooks',
-        to: '/settings/event-webhooks',
-        icon: WebhookGlassIcon,
-      },
-      {
-        id: 'traffic-export',
-        to: '/settings/traffic-export',
-        icon: Share2GlassIcon,
-      },
-      {
         id: 'email',
         to: '/settings/email',
         icon: MailGlassIcon,
+      },
+      {
+        id: 'status-page',
+        to: '/settings/status-page',
+        icon: ActivityGlassIcon,
+      },
+      {
+        id: 'maintenance',
+        to: '/settings/maintenance',
+        icon: WrenchGlassIcon,
       },
       {
         id: 'email-templates',
@@ -370,31 +404,6 @@ export const settingsNavSections: SettingsNavSection[] = [
         to: '/settings/email-log',
         icon: FileSearchGlassIcon,
       },
-      {
-        id: 'status-page',
-        to: '/settings/status-page',
-        icon: ActivityGlassIcon,
-      },
-      {
-        id: 'maintenance',
-        to: '/settings/maintenance',
-        icon: WrenchGlassIcon,
-      },
-      {
-        id: 'deploy-policies',
-        to: '/settings/deploy-policies',
-        icon: ShieldCheckGlassIcon,
-      },
-      {
-        id: 'deploy-freezes',
-        to: '/settings/deploy-freezes',
-        icon: ShieldCheckGlassIcon,
-      },
-      {
-        id: 'build-performance',
-        to: '/settings/build-performance',
-        icon: ClockGlassIcon,
-      },
     ],
   },
   {
@@ -406,39 +415,9 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: GitBranchGlassIcon,
       },
       {
-        id: 'github-app',
-        to: '/settings/github-app',
-        icon: SocialGithubGlassIcon,
-      },
-      {
-        id: 'gitlab-app',
-        to: '/settings/gitlab-app',
-        icon: SocialGitlabGlassIcon,
-      },
-      {
-        id: 'bitbucket-app',
-        to: '/settings/bitbucket-app',
-        icon: GitBranchGlassIcon,
-      },
-      {
-        id: 'gitea-app',
-        to: '/settings/gitea-app',
-        icon: CoffeeGlassIcon,
-      },
-      {
-        id: 'forgejo-app',
-        to: '/settings/forgejo-app',
-        icon: GitForkGlassIcon,
-      },
-      {
-        id: 'bitbucket-server-app',
-        to: '/settings/bitbucket-server-app',
-        icon: GitBranchGlassIcon,
-      },
-      {
-        id: 'azure-devops-app',
-        to: '/settings/azure-devops-app',
-        icon: GitBranchGlassIcon,
+        id: 'registry-credentials',
+        to: '/settings/registry-credentials',
+        icon: KeyGlassIcon,
       },
       {
         id: 'registry',
@@ -446,24 +425,46 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: PackageGlassIcon,
       },
       {
-        id: 'registry-credentials',
-        to: '/settings/registry-credentials',
-        icon: KeyGlassIcon,
+        id: 'github-app',
+        under: 'git-connections',
+        to: '/settings/github-app',
+        icon: SocialGithubGlassIcon,
       },
       {
-        id: 'node-providers',
-        to: '/settings/node-providers',
-        icon: CloudCheckGlassIcon,
+        id: 'gitlab-app',
+        under: 'git-connections',
+        to: '/settings/gitlab-app',
+        icon: SocialGitlabGlassIcon,
       },
-    ],
-  },
-  {
-    id: 'beta',
-    items: [
       {
-        id: 'beta-features',
-        to: '/settings/beta-features',
-        icon: FlaskConicalGlassIcon,
+        id: 'bitbucket-app',
+        under: 'git-connections',
+        to: '/settings/bitbucket-app',
+        icon: GitBranchGlassIcon,
+      },
+      {
+        id: 'gitea-app',
+        under: 'git-connections',
+        to: '/settings/gitea-app',
+        icon: CoffeeGlassIcon,
+      },
+      {
+        id: 'forgejo-app',
+        under: 'git-connections',
+        to: '/settings/forgejo-app',
+        icon: GitForkGlassIcon,
+      },
+      {
+        id: 'bitbucket-server-app',
+        under: 'git-connections',
+        to: '/settings/bitbucket-server-app',
+        icon: GitBranchGlassIcon,
+      },
+      {
+        id: 'azure-devops-app',
+        under: 'git-connections',
+        to: '/settings/azure-devops-app',
+        icon: GitBranchGlassIcon,
       },
     ],
   },
@@ -476,6 +477,16 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: ArrowUpGlassIcon,
       },
       {
+        id: 'database-upgrades',
+        to: '/settings/database-upgrades',
+        icon: DatabaseGlassIcon,
+      },
+      {
+        id: 'beta-features',
+        to: '/settings/beta-features',
+        icon: FlaskConicalGlassIcon,
+      },
+      {
         id: 'announcements',
         to: '/settings/announcements',
         icon: BellGlassIcon,
@@ -485,6 +496,11 @@ export const settingsNavSections: SettingsNavSection[] = [
   {
     id: 'advanced',
     items: [
+      {
+        id: 'system-status',
+        to: '/settings/system-status',
+        icon: ActivityGlassIcon,
+      },
       {
         id: 'containers',
         to: '/settings/containers',
@@ -496,15 +512,14 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: BroomGlassIcon,
       },
       {
-        id: 'addons',
-        to: '/settings/addons',
-        icon: PackageGlassIcon,
+        id: 'control-plane-health',
+        to: '/settings/control-plane-health',
+        icon: GaugeGlassIcon,
       },
       {
-        id: 'infrastructure',
-        to: '/settings/infrastructure',
-        icon: FileCodeGlassIcon,
-        feature: 'iac',
+        id: 'node-providers',
+        to: '/settings/node-providers',
+        icon: CloudCheckGlassIcon,
       },
       {
         id: 'observability',
@@ -512,14 +527,14 @@ export const settingsNavSections: SettingsNavSection[] = [
         icon: ChartLineGlassIcon,
       },
       {
-        id: 'system-status',
-        to: '/settings/system-status',
-        icon: ActivityGlassIcon,
+        id: 'data-export',
+        to: '/settings/data-export',
+        icon: ShareGlassIcon,
       },
       {
-        id: 'control-plane-health',
-        to: '/settings/control-plane-health',
-        icon: GaugeGlassIcon,
+        id: 'traffic-export',
+        to: '/settings/traffic-export',
+        icon: Share2GlassIcon,
       },
       {
         id: 'benchmarks',

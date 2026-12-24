@@ -2,6 +2,7 @@ package canary
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -119,9 +120,12 @@ type Reconciler struct {
 	logger    *slog.Logger
 	// judge decides each tick; the built-in stage machine until a decider is wired in.
 	judge func(context.Context, Input) Decision
+	// background runs a promotion; Run makes it a goroutine, because a promotion may back up data first.
+	background func(func())
 
-	mu      sync.Mutex
-	windows map[string]*window
+	mu        sync.Mutex
+	windows   map[string]*window
+	promoting map[string]bool
 }
 
 // NewReconciler builds a reconciler. now may be nil for the wall clock.
@@ -132,7 +136,7 @@ func NewReconciler(s Store, stats Stats, dials *Dials, actions Actions, limits L
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &Reconciler{store: s, stats: stats, dials: dials, actions: actions, limits: limits, now: now, logger: logger, judge: func(_ context.Context, in Input) Decision { return Decide(in) }, windows: make(map[string]*window)}
+	return &Reconciler{store: s, stats: stats, dials: dials, actions: actions, limits: limits, now: now, logger: logger, judge: func(_ context.Context, in Input) Decision { return Decide(in) }, windows: make(map[string]*window), promoting: make(map[string]bool), background: func(f func()) { f() }}
 }
 
 // SetJudge routes every verdict through j, so a pluggable decider can replace the built-in stage machine.
@@ -163,6 +167,7 @@ func (r *Reconciler) refreshLimits() time.Duration {
 
 // Run reconciles every tick until ctx is done.
 func (r *Reconciler) Run(ctx context.Context) {
+	r.background = func(f func()) { go f() }
 	tick := r.refreshLimits()
 	t := time.NewTicker(tick)
 	defer t.Stop()
@@ -253,15 +258,7 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 		}
 		r.drop(app)
 	case Promote:
-		if err := r.actions.Promote(ctx, rel); err != nil {
-			rel.StatusReason = "promote failed: " + err.Error()
-			if serr := r.store.SetCanaryRelease(ctx, rel); serr != nil {
-				r.logger.WarnContext(ctx, "canary: record promote failure", slog.String("app", app), slog.String("error", serr.Error()))
-			}
-			r.drop(app)
-			return fmt.Errorf("canary: promote %q: %w", app, err)
-		}
-		r.drop(app)
+		return r.promote(ctx, rel)
 	case Rollback:
 		if err := r.actions.Rollback(ctx, rel, d.Reason); err != nil {
 			return fmt.Errorf("canary: roll back %q: %w", app, err)
@@ -269,6 +266,42 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 		r.drop(app)
 	}
 	return nil
+}
+
+// promote starts at most one promotion per app. The loop keeps judging meanwhile, so a breach can
+// still roll the canary back. The error is only returned when the promotion ran inline.
+func (r *Reconciler) promote(ctx context.Context, rel store.CanaryRelease) error {
+	app := rel.ServiceName
+	r.mu.Lock()
+	busy := r.promoting[app]
+	r.promoting[app] = true
+	r.mu.Unlock()
+	if busy {
+		return nil
+	}
+	errs := make(chan error, 1)
+	r.background(func() {
+		err := r.actions.Promote(ctx, rel)
+		if err != nil {
+			err = fmt.Errorf("canary: promote %q: %w", app, err)
+			r.logger.WarnContext(ctx, "canary: promote failed", slog.String("app", app), slog.String("error", err.Error()))
+			// Reason only: a whole-row save would bring back a canary aborted meanwhile.
+			if _, serr := r.store.SetCanaryStatusReason(ctx, app, rel.Image, rel.StageIndex, "promote failed: "+errors.Unwrap(err).Error()); serr != nil {
+				r.logger.WarnContext(ctx, "canary: record promote failure", slog.String("app", app), slog.String("error", serr.Error()))
+			}
+		}
+		r.mu.Lock()
+		delete(r.windows, app)
+		delete(r.promoting, app)
+		r.mu.Unlock()
+		errs <- err
+	})
+	select {
+	case err := <-errs:
+		return err
+	default:
+		return nil
+	}
 }
 
 func (r *Reconciler) judgeNow(ctx context.Context, in Input) Decision {

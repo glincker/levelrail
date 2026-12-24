@@ -14,6 +14,14 @@ func (rt *Router) registerExternalAppRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/external-apps/{name}/start", rt.requireAbility(AbilityRoot, rt.handleStartExternalApp))
 	// Stops the app's running containers. Nothing is removed.
 	mux.HandleFunc("POST /api/v1/external-apps/{name}/stop", rt.requireAbility(AbilityRoot, rt.handleStopExternalApp))
+	// Stops and starts the running containers again. Nothing is recreated.
+	mux.HandleFunc("POST /api/v1/external-apps/{name}/restart", rt.requireAbility(AbilityRoot, rt.handleRestartExternalApp))
+	// Lists the app's named volumes with their recent backups.
+	mux.HandleFunc("GET /api/v1/external-apps/{name}/volumes", rt.requireAbility(AbilityRoot, rt.handleListExternalAppVolumes))
+	// Copies one named volume to a backup target. The volume is only read.
+	mux.HandleFunc("POST /api/v1/external-apps/{name}/volumes/{volume}/backups", rt.requireAbility(AbilityRoot, rt.handleBackupExternalAppVolume))
+	// Downloads one finished volume backup.
+	mux.HandleFunc("GET /api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download", rt.requireAbility(AbilityRoot, rt.handleDownloadExternalAppBackup))
 	// Files the app under a project, or under none.
 	mux.HandleFunc("PUT /api/v1/external-apps/{name}/project", rt.requireAbility(AbilityRoot, rt.handleSetExternalAppProject))
 	// Forgets the app. Its containers keep running.

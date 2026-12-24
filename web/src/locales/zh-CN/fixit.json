@@ -117,5 +117,13 @@
   },
   "fixShort": "Fix",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "standing": {
+    "off": "自动已关闭",
+    "on": "自动已开启",
+    "applied": "已自动应用",
+    "refused": "自动应用被拒绝",
+    "stopped": "自动应用已停止",
+    "label": "自动应用：{{title}}"
+  }
 }

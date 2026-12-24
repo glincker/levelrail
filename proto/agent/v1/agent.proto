@@ -254,6 +254,8 @@ message OnboardingReport {
   string docker_cgroup_version = 26;
   string docker_storage_driver = 27;
   string docker_root_dir = 28;
+  // Inverted so an older agent, which never sets it, does not read as lacking shares.
+  bool docker_no_cpu_shares = 29;
 }
 
 // RenewalReport describes the agent's renewal schedule and last failure.
@@ -398,6 +400,18 @@ message AgentRequest {
     // only to agents advertising "image_load".
     InspectImageRequest inspect_image = 35;
   }
+  // image_mirror is the control plane's mirror policy for this one request. The agent keeps it
+  // in memory only. Sent only to agents advertising "image_mirror".
+  ImageMirror image_mirror = 36;
+}
+
+// ImageMirror mirrors the registry.mirror_* settings. The login is set only on requests that pull.
+message ImageMirror {
+  string prefix = 1;
+  repeated string rules = 2;
+  string login_host = 3;
+  string username = 4;
+  string password = 5;
 }
 
 // AgentResponse is the agent's answer to exactly one AgentRequest,
@@ -1200,6 +1214,8 @@ message BuildRequest {
   string driver = 11;
   // platform is the target os/arch, empty for the node's own.
   string platform = 12;
+  // instance_id is the control plane the image is labelled for.
+  string instance_id = 13;
 }
 
 // PushTarget is a job-scoped, short-lived push credential for one repo and tag.
@@ -1436,6 +1452,8 @@ message CleanupRequest {
   string fence_target = 4;
   // keep_images are image refs of stopped apps the node must not remove.
   repeated string keep_images = 5;
+  // instance_id is the asking control plane; without it no image is removed.
+  string instance_id = 6;
 }
 
 message CleanupItem {

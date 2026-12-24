@@ -664,10 +664,14 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 			undo()
 			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, refusal + "; the approval is still pending, fix the env and approve again"}
 		}
-		updated, err = rt.setDesiredImage(ctx, target, image)
+		if a.SourceServiceName == "" {
+			// Only the undo of a promotion has no source app.
+			updated, _, err = rt.restoreImage(ctx, target, image)
+		} else {
+			updated, err = rt.promoteImage(ctx, target, image)
+		}
 		if err == nil {
 			contractDone()
-			rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 			rt.recordApprovedPromotion(ctx, a, *svc, updated)
 			rt.nudgeReconciler()
 		} else {
@@ -697,17 +701,18 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 				deploy.MarkRollback(&target, t)
 			}
 		}
-		if _, _, rollback := parseRollbackNote(a.FreezeOverride); !rollback {
+		_, _, rollback := parseRollbackNote(a.FreezeOverride)
+		if !rollback {
 			note = strings.TrimSpace(note + " " + rt.migrationLintNote(ctx, target))
 		}
-		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note})
+		updated, err = rt.executeConfirmedDeploy(ctx, target, a.Image, confirmedDeployOptions{pull: a.Pull, reason: note, claimedRollback: rollback})
 		if err != nil {
 			undo()
 		} else {
 			contractDone()
 		}
 	}
-	if msg, ok := signatureRefusal(err); ok {
+	if msg, ok := deployRefusal(err); ok {
 		return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, msg}
 	}
 	if err != nil && a.Pull && a.Action != store.DeployApprovalActionPromote {

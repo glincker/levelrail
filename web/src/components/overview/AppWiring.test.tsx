@@ -4,6 +4,10 @@ import type { AppDetail } from '../../types/appDetail'
 import { AppWiring } from './AppWiring'
 import { linkedDatabases, registryHost } from './wiringModel'
 
+vi.mock('./useAppUrl', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./useAppUrl')>()
+  return { ...real, useDomainUrl: () => (d: string) => real.domainUrl(d) }
+})
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, o?: Record<string, unknown>) =>

@@ -2,14 +2,12 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { CloudInstance, CloudResizeInput } from '../../types/cloudAccounts'
@@ -48,9 +46,9 @@ export function ResizeInstanceDialog({
     ? type.trim() !== ''
     : Number(ocpus) > 0 && Number(mem) > 0
   return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent size="confirm">
-        <DialogHeader>
+    <ModalShell open onOpenChange={onOpenChange} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('instances.resize.title', {
               name: instance.name || instance.id,
@@ -59,7 +57,7 @@ export function ResizeInstanceDialog({
           <DialogDescription>
             {t('instances.resize.current', { shape: instance.shape })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {provider === 'oracle' ? (
           <Alert variant="warning">
             <AlertDescription>
@@ -124,7 +122,7 @@ export function ResizeInstanceDialog({
               {error}
             </p>
           ) : null}
-          <DialogFooter className="sm:col-span-2">
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -137,9 +135,9 @@ export function ResizeInstanceDialog({
             <Button type="submit" disabled={!valid || pending}>
               {t('instances.resize.confirm')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

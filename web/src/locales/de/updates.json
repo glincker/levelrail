@@ -530,10 +530,18 @@
       "upToDate": "Aktuell",
       "available": "Update verfügbar",
       "scheduled": "Upgrade geplant",
-      "inProgress": "Upgrade läuft",
       "checkFailed": "Prüfung fehlgeschlagen",
       "noReleases": "Keine Releases",
-      "hostBinary": "Nicht verfolgbar"
+      "hostBinary": "Nicht verfolgbar",
+      "idle": "Bereit",
+      "checking": "Wird geprüft",
+      "downloading": "Wird heruntergeladen",
+      "backingUp": "Wird gesichert",
+      "restarting": "Neustart",
+      "verifying": "Wird überprüft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "rolledBack": "Zurückgesetzt"
     },
     "runningVersion": "Laufende Version",
     "lastChecked": "Zuletzt geprüft {{time}}",
@@ -545,7 +553,6 @@
     "checkFailedBody": "Die Release-Quelle war nicht erreichbar: {{message}}. Ihr Server ist nicht betroffen. Prüfen Sie, ob dieser Host github.com erreichen kann, und versuchen Sie es dann erneut.",
     "viewNotes": "Release-Notes anzeigen",
     "delta": "{{from}} auf {{to}}",
-    "inProgressBody": "Das Upgrade läuft. Diese Seite lädt neu, sobald das neue Release antwortet.",
     "githubRepo": "Das GitHub-Repository öffnen",
     "bannerAlt": "Markenbanner"
   },
@@ -613,28 +620,21 @@
     "reload": "Neu laden",
     "bar": {
       "title": "Upgrade auf {{version}}",
-      "step": "Schritt {{n}} von {{total}}",
       "view": "Fortschritt anzeigen",
       "reconnecting": "Die Control Plane startet neu, Verbindung wird wiederhergestellt..."
-    },
-    "sidebar": {
-      "running": "Upgrade läuft"
     }
   },
   "stepper": {
     "label": "Upgrade-Schritte",
     "step": {
-      "check": "Prüfen",
-      "preflight": "Vorabprüfung",
       "download": "Herunterladen",
-      "apply": "Anwenden",
-      "verify": "Verifizieren"
+      "backup": "Sichern",
+      "restart": "Neustart",
+      "verify": "Prüfen"
     },
     "status": {
       "done": "erledigt",
       "current": "in Arbeit",
-      "failed": "fehlgeschlagen",
-      "blocked": "blockiert",
       "upcoming": "nicht gestartet"
     }
   },
@@ -653,7 +653,9 @@
     "running": "Ein Upgrade auf {{to}} läuft bereits (Versuch {{id}}).",
     "runningLink": "Den laufenden Versuch anzeigen",
     "disabledRunning": "Upgrade auf {{to}}, Schritt {{n}} von {{total}}",
-    "toast": "Upgrade auf {{to}} erfolgreich"
+    "toast": "Upgrade auf {{to}} erfolgreich",
+    "databaseRestored_one": "Datenbank aus der Sicherung wiederhergestellt, {{count}} Minute an Änderungen verloren.",
+    "databaseRestored_other": "Datenbank aus der Sicherung wiederhergestellt, {{count}} Minuten an Änderungen verloren."
   },
   "control": {
     "barLabel": "Update-Aktionen",
@@ -666,10 +668,8 @@
     "liveLabel": "Fortschritt des Upgrades",
     "starting": "Wird gestartet",
     "elapsed": "Vergangen {{time}}",
-    "lastProgress": "Letzter Fortschritt vor {{time}}",
     "progressLabel": "Fortschritt von {{step}}",
     "bytes": "{{done}} von {{total}} ({{percent}} %)",
-    "sizeUnknown": "Größe noch nicht gemeldet",
     "stuckTitle": "Der Schritt {{step}} scheint zu hängen",
     "stuckBody": "Seit {{time}} kein Fortschritt. Ihr Server läuft weiter mit der aktuellen Version, während Sie entscheiden.",
     "cancelHint": "Abbrechen stoppt das Update und behält die aktuelle Version.",
@@ -680,11 +680,11 @@
     "restartTitle": "Die Control Plane neu starten?",
     "restartBody": "Das Dashboard geht für kurze Zeit offline, und diese Seite verbindet sich von selbst neu. Apps laufen weiter. Ein laufendes Update wird nach dem Neustart fortgesetzt.",
     "restartConfirm": "Server neu starten",
-    "restarting": "Wird neu gestartet...",
+    "restarting": "Neustart läuft. Diese Seite verbindet sich selbst wieder.",
     "cancelling": "Wird abgebrochen...",
-    "failedCause": "Warum es fehlgeschlagen ist: {{cause}}",
-    "failedCli": "Auf dem Server ausführen: {{cli}}",
-    "stuckShort": "Das Upgrade scheint zu hängen"
+    "stuckShort": "Das Upgrade scheint zu hängen",
+    "slow": "Dauert länger als erwartet.",
+    "slowShort": "Dauert länger als erwartet"
   },
   "autoUpdate": {
     "title": "Automatische Updates",
@@ -840,5 +840,40 @@
       "fail": "fehlgeschlagen",
       "skipped": "übersprungen"
     }
+  },
+  "hero": {
+    "target": "Ziel",
+    "runsAs": "Läuft als",
+    "lastBackup": "Letzte Sicherung {{time}}",
+    "install": {
+      "container": "Container",
+      "service": "Systemdienst",
+      "binary": "Programmdatei"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Binden Sie den Docker-Socket ein und erstellen Sie den Container neu.",
+      "socket_denied": "Tragen Sie die Gruppen-ID des Sockets unter group_add ein und erstellen Sie den Container neu.",
+      "podman": "Podman-Container können sich noch nicht selbst aktualisieren. Bitte manuell.",
+      "no_container_id": "Der Server konnte seinen eigenen Container nicht bestimmen. Bitte manuell aktualisieren.",
+      "unknown_container": "Docker kennt diesen Container nicht. Bitte manuell aktualisieren.",
+      "swarm": "Dies ist ein Swarm-Dienst. Aktualisieren Sie das Image des Dienstes.",
+      "kubernetes": "Kubernetes verwaltet diesen Server. Aktualisieren Sie das Workload-Image.",
+      "auto_remove": "Erstellen Sie den Container ohne --rm neu.",
+      "shared_network": "Der Container nutzt das Netzwerk eines anderen. Bitte manuell aktualisieren.",
+      "data_not_on_volume": "Legen Sie das Datenverzeichnis auf ein Volume und erstellen Sie den Container neu.",
+      "nested_mount": "Ein Volume im Datenverzeichnis verhindert ein sicheres Zurücksetzen.",
+      "not_root": "Der Server läuft nicht als root. Vom Host aus aktualisieren.",
+      "no_systemd": "Dieser Host hat kein systemd. Vom Host aus aktualisieren.",
+      "no_systemd_run": "systemd-run fehlt. Vom Host aus aktualisieren.",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "Das Image ist auf {{image}} festgelegt. Ändern Sie es vor dem nächsten Neubau in Ihrer Compose-Datei oder im NAS-Projekt."
   }
 }

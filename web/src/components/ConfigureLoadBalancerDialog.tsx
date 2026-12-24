@@ -7,13 +7,8 @@ import type { ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PackageGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { useAppListOptional } from '../queries/apps'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -131,14 +126,14 @@ export function ConfigureLoadBalancerDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('lb.picker.title')}</DialogTitle>
           <DialogDescription>{t('lb.picker.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {body}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

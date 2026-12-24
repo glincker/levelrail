@@ -181,6 +181,9 @@ type backupCoverageResponse struct {
 	Defaults           backupDefaults              `json:"defaults"`
 	Encryption         coverageEncryptionResource  `json:"encryption"`
 	RepositoryProblems []repositoryProblemResource `json:"repository_problems,omitempty"`
+	Gaps               []coverageGapResource       `json:"gaps"`
+	// SameDisk is true when every destination shares the server's own disk.
+	SameDisk bool `json:"same_disk"`
 }
 
 // backupKeyAckStore is satisfied by *store.DB. It is asserted rather than
@@ -394,6 +397,11 @@ func (rt *Router) handleBackupCoverage(w http.ResponseWriter, r *http.Request) {
 			TotalBytes: c.TotalBytes, BackupCount: c.BackupCount, Encrypted: c.Encrypted, ProtectionLevel: c.ProtectionLevel,
 		})
 	}
+	if resp.Gaps, err = rt.coverageGaps(r, targets, hidden); err != nil {
+		rt.internalError(w, "api: backup coverage: list gaps failed", err)
+		return
+	}
+	resp.SameDisk = rt.onlySameDisk(targets)
 	// A caller with hidden resources sees only the targets its own rows use.
 	for _, t := range targets {
 		if hidden && !used[t.ID] {

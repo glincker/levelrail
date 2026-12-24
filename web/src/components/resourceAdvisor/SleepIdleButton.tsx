@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useApplyFinding } from '../../queries/resourceAdvisor'
 import { sleepableFindings } from '../../lib/advisorSavings'
@@ -58,14 +51,15 @@ export function SleepIdleButton({ findings }: { findings: AdvisorFinding[] }) {
       >
         {t('sleepAll.button', { count: idle.length })}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('sleepAll.title')}</DialogTitle>
-            <DialogDescription>
-              {t('sleepAll.description', { count: idle.length })}
-            </DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="sm"
+        title={t('sleepAll.title')}
+        subtitle={t('sleepAll.description', { count: idle.length })}
+        focusBody
+      >
+        <div className="grid gap-4">
           <ul className="max-h-48 space-y-1 overflow-auto font-mono text-xs">
             {idle.map((f) => (
               <li key={f.id} className="rounded bg-muted px-2 py-1">
@@ -80,7 +74,7 @@ export function SleepIdleButton({ findings }: { findings: AdvisorFinding[] }) {
               </AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               variant="outline"
               onClick={() => {
@@ -97,9 +91,9 @@ export function SleepIdleButton({ findings }: { findings: AdvisorFinding[] }) {
             >
               {running ? t('apply.pending') : t('sleepAll.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

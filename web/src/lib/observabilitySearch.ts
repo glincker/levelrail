@@ -131,6 +131,29 @@ export function parseLogsSearch(raw: Record<string, unknown>): LogsSearch {
   return out
 }
 
+export interface DatabaseLogsSearch {
+  tab?: 'live' | 'search'
+  q?: string
+  range?: TimeRangeKey
+}
+
+export function parseDatabaseLogsSearch(
+  raw: Record<string, unknown>,
+): DatabaseLogsSearch {
+  const out: DatabaseLogsSearch = {}
+  if (raw.tab === 'live' || raw.tab === 'search') {
+    out.tab = raw.tab
+  }
+  const q = stringOrUndefined(raw.q)
+  if (q) {
+    out.q = q
+  }
+  if (typeof raw.range === 'string' && PRESET_KEYS.has(raw.range)) {
+    out.range = raw.range as TimeRangeKey
+  }
+  return out
+}
+
 // resolveMetricsRange turns search params into a concrete window. A custom
 // range ignores `now`, so a shared link shows the same data.
 export function resolveMetricsRange(

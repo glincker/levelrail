@@ -4,14 +4,15 @@ import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { CirclePlusGlassIcon, PencilGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -116,24 +117,31 @@ export function FeatureFlagDialog({
   })
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          isEdit ? (
-            <Button variant="outline" size="sm">
-              <PencilGlassIcon className="size-5" aria-hidden="true" />
-              Edit
-            </Button>
-          ) : (
-            <Button size="sm">
-              <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
-              Create flag
-            </Button>
-          )
-        }
-      />
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
+            isEdit ? (
+              <Button variant="outline" size="sm">
+                <PencilGlassIcon className="size-5" aria-hidden="true" />
+                Edit
+              </Button>
+            ) : (
+              <Button size="sm">
+                <CirclePlusGlassIcon className="size-5" aria-hidden="true" />
+                Create flag
+              </Button>
+            )
+          }
+        />
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {isEdit ? (
               <PencilGlassIcon
@@ -153,7 +161,7 @@ export function FeatureFlagDialog({
             <code>GET /api/v1/flags/evaluate/{'{key}'}</code>. Changes take
             effect immediately, no redeploy or restart needed.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -240,7 +248,7 @@ export function FeatureFlagDialog({
             <p className="text-sm text-destructive">{mutation.error.message}</p>
           ) : null}
 
-          <DialogFooter>
+          <ModalFooter>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending
                 ? isEdit
@@ -250,9 +258,9 @@ export function FeatureFlagDialog({
                   ? 'Save changes'
                   : 'Create flag'}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

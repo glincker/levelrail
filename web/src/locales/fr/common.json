@@ -129,6 +129,7 @@
     "backToApps": "Retour aux applications",
     "viewOverview": "Voir l'aperçu",
     "viewApp": "Voir l'application",
+    "redeployCached": "Redéployer l'image en cache",
     "viewDatabase": "Voir la base de données",
     "closeToast": "Fermer la notification"
   },
@@ -760,6 +761,8 @@
       "fewer": "Afficher moins"
     },
     "notifications": {
+      "markAllRead": "Tout marquer comme lu",
+      "caughtUp": "Vous êtes à jour.",
       "title": "Notifications",
       "unread": "Notifications : {{count}} non lues",
       "allRead": "Notifications : tout est lu"
@@ -1023,7 +1026,8 @@
       "ssoNoRoute": "Aucune authentification unique n'est configurée pour cette adresse. Connectez-vous avec votre mot de passe ou une autre option."
     },
     "banner": {
-      "dismiss": "Ignorer"
+      "dismiss": "Ignorer",
+      "details": "Détails"
     },
     "saveBar": {
       "label": "Modifications non enregistrées",
@@ -1707,7 +1711,14 @@
   "kit": {
     "jumpTo": "Aller à",
     "onThisPage": "Sur cette page",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "path": {
+      "ok": "fonctionne",
+      "busy": "connexion en cours",
+      "warn": "à vérifier",
+      "down": "ne fonctionne pas",
+      "idle": "inactif"
+    }
   },
   "roleGate": {
     "needsAdmin": "Réservé aux administrateurs",
@@ -1974,5 +1985,38 @@
   "clipboard": {
     "copied": "Copié",
     "failed": "Copie impossible. Sélectionnez le texte ci-dessous."
+  },
+  "databaseAttachment": {
+    "title": "Base de données",
+    "injected": "Injectée en tant que <code>{{envVar}}</code> ({{field}}) au démarrage du conteneur.",
+    "detachTitle": "Détacher la base de données ?",
+    "detachBody": "{{app}} ne recevra plus <code>{{envVar}}</code> au prochain démarrage du conteneur. La base de données n’est pas modifiée.",
+    "detach": "Détacher",
+    "detaching": "Détachement...",
+    "none": "Aucune base de données attachée. Attachez une base de données gérée pour injecter sa valeur de connexion en variable d’environnement, sans recopier hôte, port ni mot de passe.",
+    "noDatabases": "Aucune base de données gérée pour le moment. Créez-en une depuis la page Bases de données.",
+    "collision": "Cette application a déjà une variable <code>{{envVar}}</code>. Attacher cette base la remplacera sans avertissement au démarrage du conteneur.",
+    "choose": "Choisir une base de données gérée",
+    "attach": "Attacher",
+    "attaching": "Attachement...",
+    "attached": "Base de données attachée.",
+    "attachedBody": "{{app}} reçoit désormais sa valeur de connexion dans {{envVar}}.",
+    "attachFailed": "Impossible d’attacher la base de données.",
+    "detached": "Base de données détachée.",
+    "detachedBody": "{{app}} ne reçoit plus de valeur de connexion.",
+    "detachFailed": "Impossible de détacher la base de données.",
+    "showOptions": "Options de variable et de champ",
+    "hideOptions": "Masquer les options",
+    "envVarLabel": "Nom de la variable",
+    "fieldLabel": "Champ",
+    "fields": {
+      "url": "URL de connexion complète",
+      "host": "Hôte",
+      "port": "Port",
+      "username": "Nom d’utilisateur",
+      "password": "Mot de passe",
+      "database": "Nom de la base"
+    },
+    "specNote": "Équivaut à la syntaxe <code>{{syntax}}</code> d’app.yaml, pour une application sans fichier de spécification édité à la main."
   }
 }

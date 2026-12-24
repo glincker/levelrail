@@ -24,6 +24,7 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
   useRouter: () => ({ invalidate: vi.fn() }),
 }))
+vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => false }))
 vi.mock('../CordonNodeDialog', () => ({ CordonNodeDialog: () => null }))
 vi.mock('../DrainNodeDialog', () => ({
   DrainNodeDialog: () => <button type="button">Drain</button>,

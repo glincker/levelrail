@@ -33,6 +33,12 @@ const DockerHubConnectionCard = lazy(
   () => import('../../components/registry/DockerHubConnectionCard'),
 )
 
+const ImageMirrorCard = lazy(() =>
+  import('../../components/ImageMirrorCard').then((m) => ({
+    default: m.ImageMirrorCard,
+  })),
+)
+
 // Account-level, same reasoning settings/backup-targets.tsx's own doc
 // comment gives: a registry credential isn't scoped to one app, it's
 // referenced by name from any app.yaml's build.registryCredential
@@ -151,6 +157,20 @@ function RegistryCredentialsPage() {
                 <RegistryCredentialTable credentials={credentials} />
                 <RegistryVendorGrid />
               </div>
+            </SettingsSection>
+            <SettingsSection
+              id="image-mirror"
+              icon={<KeyGlassIcon className="size-5" />}
+              title={t('imageMirror.title')}
+              description={t('imageMirror.description')}
+              summary={t('imageMirror.summary')}
+              keywords="image mirror artifactory proxy pull through cache prefix rules"
+            >
+              <Suspense fallback={null}>
+                <ImageMirrorCard
+                  credentialNames={credentials.map((c) => c.name)}
+                />
+              </Suspense>
             </SettingsSection>
             {extras ? <PackageRegistriesCard /> : null}
           </SettingsSectionList>

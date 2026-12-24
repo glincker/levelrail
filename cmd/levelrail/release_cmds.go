@@ -33,6 +33,8 @@ type versionInfo struct {
 	SchemaVersion int    `json:"schema_version"`
 	OS            string `json:"os"`
 	Arch          string `json:"arch"`
+	// ContainerUpgrade says this build can finish a container upgrade as the helper.
+	ContainerUpgrade bool `json:"container_upgrade,omitempty"`
 }
 
 func currentVersionInfo() (versionInfo, error) {
@@ -40,7 +42,7 @@ func currentVersionInfo() (versionInfo, error) {
 	if err != nil {
 		return versionInfo{}, fmt.Errorf("read schema version: %w", err)
 	}
-	return versionInfo{Version: version.Version, SchemaVersion: schema, OS: runtime.GOOS, Arch: runtime.GOARCH}, nil
+	return versionInfo{Version: version.Version, SchemaVersion: schema, OS: runtime.GOOS, Arch: runtime.GOARCH, ContainerUpgrade: true}, nil
 }
 
 // runVersion implements "levelrail version [--json]". The release workflow

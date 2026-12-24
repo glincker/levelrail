@@ -944,7 +944,14 @@
     "delete": "删除...",
     "stopToast": "正在停止“{{name}}”。",
     "startToast": "正在启动“{{name}}”。",
-    "branch": "分支"
+    "branch": "分支",
+    "stopTitle": "要停止 {{name}} 吗？",
+    "stopDescription": "容器会被移除，直到你再次启动数据库。数据会保留。",
+    "stopLinkedApps": "以下关联应用将无法访问数据库：{{apps}}。",
+    "stopNoApps": "没有应用关联到此数据库。",
+    "stopChecking": "正在检查关联应用...",
+    "stopUnknownApps": "无法检查关联应用。使用此数据库的应用都会失去访问。",
+    "stopConfirm": "停止数据库"
   },
   "connection": {
     "forApps": "供应用使用（通过 mesh）",

@@ -1,3 +1,4 @@
+import { domainUrl } from '../../overview/useAppUrl'
 import type { Domain } from '../../../queries/domains'
 import type { GitRepoItem } from '../../../types/gitRepos'
 
@@ -172,13 +173,15 @@ export function previewUrls(input: {
   routeDomain: string
   routePath: string
   domains: Domain[]
+  toUrl?: (domain: string) => string
 }): UrlPreview {
+  const toUrl = input.toUrl ?? domainUrl
   const host = functionHost(input.name.trim(), input.domains)
   const path = normalizePath(input.routePath)
   return {
-    functionUrl: host ? `https://${host}` : null,
+    functionUrl: host ? toUrl(host) : null,
     routeUrl:
-      input.routeDomain && path ? `https://${input.routeDomain}${path}` : null,
+      input.routeDomain && path ? `${toUrl(input.routeDomain)}${path}` : null,
   }
 }
 

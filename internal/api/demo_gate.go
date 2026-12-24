@@ -87,6 +87,8 @@ var demoReadDenylist = []string{
 	"/api/v1/system/control-plane-dr/backups",
 	"/api/v1/databases/{name}/backups/{historyId}/download",
 	"/api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/download",
+	"/api/v1/external-apps/{name}/volumes",
+	"/api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download",
 	"/api/v1/apps/{name}/logs/download",
 	"/api/v1/apps/{name}/deploys/{deployId}/logs/download",
 	"/api/v1/log-archive/objects",

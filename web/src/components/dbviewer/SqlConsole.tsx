@@ -9,14 +9,7 @@ import {
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -359,32 +352,37 @@ export function SqlConsole({
         }}
       />
 
-      <Dialog open={destructiveOpen} onOpenChange={setDestructiveOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-1.5 text-destructive">
-              <TriangleAlertGlassIcon
-                className="size-6 text-tone-warning"
-                aria-hidden="true"
-              />
-              {destructive
-                ? t('viewer.console.destructive.title', {
-                    kind: t(
-                      `viewer.console.destructive.kind.${destructive.kind}`,
-                    ),
-                  })
-                : null}
-            </DialogTitle>
-            <DialogDescription>
-              {destructive
-                ? t(`viewer.console.destructive.body.${destructive.kind}`, {
-                    object:
-                      destructive.object ||
-                      t('viewer.console.destructive.unknownObject'),
-                  })
-                : null}
-            </DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={destructiveOpen}
+        onOpenChange={setDestructiveOpen}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
+            <TriangleAlertGlassIcon
+              className="size-6 text-tone-warning"
+              aria-hidden="true"
+            />
+            {destructive
+              ? t('viewer.console.destructive.title', {
+                  kind: t(
+                    `viewer.console.destructive.kind.${destructive.kind}`,
+                  ),
+                })
+              : null}
+          </span>
+        }
+        subtitle={
+          destructive
+            ? t(`viewer.console.destructive.body.${destructive.kind}`, {
+                object:
+                  destructive.object ||
+                  t('viewer.console.destructive.unknownObject'),
+              })
+            : null
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
           {destructive?.typeToConfirm ? (
             <label className="space-y-1 text-sm">
               <span>
@@ -402,7 +400,7 @@ export function SqlConsole({
               />
             </label>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -426,15 +424,18 @@ export function SqlConsole({
             >
               {t('viewer.console.destructive.run')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
 
-      <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t('viewer.console.saved.dialogTitle')}</DialogTitle>
-          </DialogHeader>
+      <ModalShell
+        open={saveOpen}
+        onOpenChange={setSaveOpen}
+        size="sm"
+        title={t('viewer.console.saved.dialogTitle')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <label className="space-y-1 text-sm">
             <span>{t('viewer.console.saved.nameLabel')}</span>
             <Input
@@ -450,7 +451,7 @@ export function SqlConsole({
               {save.error.message}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               disabled={saveName.trim() === '' || save.isPending}
@@ -479,9 +480,9 @@ export function SqlConsole({
             >
               {t('viewer.console.saved.submit')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </div>
   )
 }

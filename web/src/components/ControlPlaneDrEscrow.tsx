@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { KeyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -76,20 +69,17 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
         </Button>
       </div>
 
-      <Dialog
+      <ModalShell
         open={open}
         onOpenChange={(o) => {
           if (!o) close()
         }}
+        size="md"
+        title="Master key escrow bundle"
+        subtitle="The master key is encrypted on the server to your public keys. Only a holder of a matching private key can open the file."
+        focusBody
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Master key escrow bundle</DialogTitle>
-            <DialogDescription>
-              The master key is encrypted on the server to your public keys.
-              Only a holder of a matching private key can open the file.
-            </DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           <div
             role="note"
             className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground"
@@ -139,7 +129,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                   {build.error.message}
                 </p>
               ) : null}
-              <DialogFooter>
+              <ModalFooter>
                 <Button variant="outline" onClick={close}>
                   Cancel
                 </Button>
@@ -166,7 +156,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                 >
                   {build.isPending ? 'Generating...' : 'Generate and download'}
                 </Button>
-              </DialogFooter>
+              </ModalFooter>
             </>
           ) : (
             <>
@@ -181,7 +171,7 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
               {ack.isError ? (
                 <p className="text-sm text-destructive">{ack.error.message}</p>
               ) : null}
-              <DialogFooter>
+              <ModalFooter>
                 <Button variant="outline" onClick={close}>
                   Not stored yet
                 </Button>
@@ -201,11 +191,11 @@ export function ControlPlaneDrEscrow({ status }: { status: ControlPlaneDr }) {
                 >
                   I stored it offline
                 </Button>
-              </DialogFooter>
+              </ModalFooter>
             </>
           )}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </div>
   )
 }

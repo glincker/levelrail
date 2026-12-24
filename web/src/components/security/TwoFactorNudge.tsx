@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { cn } from '@/lib/utils'
 import { BrandIcon } from '../BrandIcon'
 import { BrandMarkGlyph } from '../BrandMarkGlyph'
@@ -36,8 +35,9 @@ const WINDOW_SECONDS = 30
 const RING_RADIUS = 9
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-// Routes where a prompt would get in the way of signing in or first setup.
-const QUIET_PATHS = ['/login', '/onboarding', '/setup', '/reset-password']
+// Prompt only on a bare landing page, so it never covers what a deep link or guide step opened.
+// Advisory only: enforced two-factor policy is applied by the server.
+const LANDING_URLS = ['/', '/apps']
 
 function otherDialogOpen(): boolean {
   return (
@@ -218,33 +218,23 @@ export function TwoFactorNudgeDialog({
 }) {
   const { t } = useTranslation('twoFactorNudge')
   return (
-    <Dialog
+    <ModalShell
       open={open}
-      onOpenChange={(next, details) => {
-        if (next) return
-        // A stray click or a focus change (password manager, another window) must not
-        // silently snooze the prompt for a day. Only a deliberate dismissal counts.
-        if (
-          details.reason === 'outside-press' ||
-          details.reason === 'focus-out'
-        ) {
-          details.cancel()
-          return
-        }
-        // Escape and the close button count as "remind me later".
-        onRemind()
+      // A stray click or focus change must not snooze the prompt for a day.
+      keepOpenOnOutsidePress
+      // Escape and the close button count as "remind me later".
+      onOpenChange={(next) => {
+        if (!next) onRemind()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent
-        size="confirm"
-        data-two-factor-nudge=""
-        className="sm:max-w-[27.5rem]"
-      >
+      <div className="grid gap-4" data-two-factor-nudge="">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-36 rounded-t-container bg-gradient-to-b from-amber-400/25 to-transparent"
         />
-        <DialogHeader className="relative items-center text-center">
+        <ModalHeader>
           <span className="relative">
             <span
               aria-hidden="true"
@@ -260,12 +250,12 @@ export function TwoFactorNudgeDialog({
             </span>
           </span>
           <DialogTitle>{t('title')}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <NudgeBody />
         <p className="text-center text-xs text-muted-foreground">
           {t('future')}
         </p>
-        <DialogFooter className="flex-col sm:flex-col">
+        <ModalFooter>
           <Button type="button" className="w-full" onClick={onSetup}>
             {t('setup')}
           </Button>
@@ -277,9 +267,9 @@ export function TwoFactorNudgeDialog({
           >
             {t('remind')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -288,14 +278,18 @@ export function TwoFactorNudgeDialog({
 export default function TwoFactorNudge() {
   const username = useAuthUsername()
   const navigate = useNavigate()
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  // One string so a query or hash (which opens dialogs and sections) also defers the prompt.
+  const url = useRouterState({
+    select: ({ location }) =>
+      `${location.pathname}${location.searchStr}${location.hash ? `#${location.hash}` : ''}`,
+  })
   const [snoozed, setSnoozed] = useState(
     () => (username ? readRemindUntil(username) : 0) > Date.now(),
   )
-  const quiet = QUIET_PATHS.some((p) => pathname.startsWith(p))
+  const landing = LANDING_URLS.includes(url)
   const onboarding = useMeOnboarding()
   const onboardingShown = useOnboardingCardShown()
-  const eligible = Boolean(username) && !snoozed && !quiet
+  const eligible = Boolean(username) && !snoozed && landing
 
   const session = useQuery({ ...sessionQueryOptions(), enabled: eligible })
   const status = useQuery({
@@ -328,7 +322,7 @@ export default function TwoFactorNudge() {
     // A microtask keeps the first read out of the effect body's synchronous path.
     queueMicrotask(() => setOtherOpen(otherDialogOpen()))
     return () => observer.disconnect()
-  }, [eligible, pathname])
+  }, [eligible, url])
 
   // Once shown, only a deliberate action or a gained factor may close it.
   const [latched, setLatched] = useState(false)

@@ -4,14 +4,15 @@ import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -162,25 +163,29 @@ export function ScheduleMaintenanceDialog() {
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (next) setOpenedAt(Date.now())
         if (!next) reset()
       }}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button />}>
+          <PlusGlassIcon className="size-5" aria-hidden="true" />
+          {t('schedule')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button />}>
-        <PlusGlassIcon className="size-5" aria-hidden="true" />
-        {t('schedule')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('form.title')}</DialogTitle>
           <DialogDescription>
             {t('form.description', { zone })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form onSubmit={submit} className="space-y-3">
           <RecommendFirstShell
             bare
@@ -348,7 +353,7 @@ export function ScheduleMaintenanceDialog() {
               </AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -362,9 +367,9 @@ export function ScheduleMaintenanceDialog() {
             <Button type="submit" disabled={create.isPending}>
               {t('form.submit')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

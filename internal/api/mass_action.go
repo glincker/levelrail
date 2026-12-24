@@ -13,7 +13,7 @@ import (
 // Delete has its own stricter confirm_names rule, so it is not repeated here.
 func bulkNeedsCountConfirm(action string, n, above int) bool {
 	switch action {
-	case bulkActionRedeploy, bulkActionRestart, bulkActionStop, bulkActionRollback:
+	case bulkActionRedeploy, bulkActionRestart, bulkActionStop, bulkActionRollback, bulkActionRebuildBase:
 		return n > above
 	default:
 		return false

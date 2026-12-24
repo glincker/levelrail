@@ -4,13 +4,8 @@ import { UploadGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -37,16 +32,18 @@ export function BucketBrowserDialog({
   onClose,
 }: Readonly<{ bucket: StorageBucket | null; onClose: () => void }>) {
   return (
-    <Dialog
+    <ModalShell
       open={bucket !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="lg"
+      focusBody
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <div className="grid gap-4">
         {bucket ? <BrowserBody bucket={bucket} /> : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -84,10 +81,10 @@ function BrowserBody({ bucket }: Readonly<{ bucket: StorageBucket }>) {
 
   return (
     <>
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('browser.title', { name: bucket.name })}</DialogTitle>
         <DialogDescription>{t('browser.description')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       {usage.data ? (
         <div className="space-y-1">
           <p className="text-sm text-muted-foreground">

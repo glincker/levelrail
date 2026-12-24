@@ -29,7 +29,7 @@ import {
   SidebarUpgradeLabel,
 } from './settings/updates/SidebarUpgradeIndicator'
 import { LockedFeatureMark } from './shell/LockedFeatureMark'
-import { matchesPrefix } from './shell/navModel'
+import { activeSettingsPath, menuItems } from '../lib/settingsAreas'
 import { cn } from '@/lib/utils'
 import {
   LAYOUT_KEYS,
@@ -84,11 +84,11 @@ const ROW_PAD = 'group-focus-within/menu-item:pr-7 group-hover/menu-item:pr-7'
 
 function SettingsNavLink({
   item,
-  pathname,
+  active,
   pin,
 }: {
   item: LabelledSettingsItem
-  pathname: string
+  active: boolean
   pin: PinControl
 }) {
   const describedBy = useId()
@@ -119,7 +119,7 @@ function SettingsNavLink({
     <SidebarMenuItem>
       <SidebarMenuButton
         render={<Link to={item.to} />}
-        isActive={matchesPrefix(pathname, item.to)}
+        isActive={active}
         tooltip={item.title}
         className={ROW_PAD}
       >
@@ -161,17 +161,27 @@ export function SettingsScopedSidebar() {
   }, [])
 
   const trimmedQuery = query.trim().toLowerCase()
-  const isSearching = trimmedQuery.length > 0
+  const onHub = /^\/settings\/?$/.test(pathname)
+  const isSearching = trimmedQuery.length > 0 && !onHub
 
   const visibleSections = useMemo(
     () => filterSettingsNav(sections, query),
     [sections, query],
   )
 
+  const allItems = sections.flatMap((section) => section.items)
+  const activeTo = activeSettingsPath(
+    pathname,
+    allItems.map((item) => item.to),
+  )
+  // A page listed under another one (a Git host) highlights that page.
+  const parentId = allItems.find((item) => item.to === activeTo)?.under
+  const menuTo = parentId
+    ? allItems.find((item) => item.id === parentId)?.to
+    : activeTo
   const pathArea =
-    sections.find((section) =>
-      section.items.some((item) => matchesPrefix(pathname, item.to)),
-    )?.id ?? null
+    sections.find((section) => section.items.some((i) => i.to === activeTo))
+      ?.id ?? null
   const isOpen = (id: string) => toggled[id] ?? id === pathArea
 
   const pinFor = (id: string): PinControl => ({
@@ -212,7 +222,8 @@ export function SettingsScopedSidebar() {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      <SidebarGroup className="py-0">
+      {/* The settings page has its own search box; one is enough. */}
+      <SidebarGroup className={cn('py-0', onHub && 'hidden')}>
         <SidebarGroupContent>
           <div className="relative min-w-0">
             <SearchGlassIcon
@@ -238,7 +249,7 @@ export function SettingsScopedSidebar() {
                 <SettingsNavLink
                   key={item.to}
                   item={item}
-                  pathname={pathname}
+                  active={item.to === activeTo}
                   pin={pinFor(item.to)}
                 />
               ))}
@@ -256,7 +267,7 @@ export function SettingsScopedSidebar() {
                     <SettingsNavLink
                       key={item.to}
                       item={item}
-                      pathname={pathname}
+                      active={item.to === menuTo}
                       pin={pinFor(item.to)}
                     />
                   ))}
@@ -268,6 +279,7 @@ export function SettingsScopedSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 {sections.map((section) => {
+                  const items = menuItems(section.items)
                   const open = isOpen(section.id)
                   const listId = `settings-group-${section.id}`
                   return (
@@ -298,10 +310,10 @@ export function SettingsScopedSidebar() {
                         <span
                           className="ml-auto text-xs text-sidebar-foreground/45 tabular-nums"
                           title={t('nav.groupCount', {
-                            count: section.items.length,
+                            count: items.length,
                           })}
                         >
-                          {section.items.length}
+                          {items.length}
                         </span>
                       </SidebarMenuButton>
                       {open ? (
@@ -309,11 +321,11 @@ export function SettingsScopedSidebar() {
                           id={listId}
                           className="mt-0.5 mb-1 ml-4 w-auto min-w-0 border-l pl-1"
                         >
-                          {section.items.map((item) => (
+                          {items.map((item) => (
                             <SettingsNavLink
                               key={item.to}
                               item={item}
-                              pathname={pathname}
+                              active={item.to === menuTo}
                               pin={pinFor(item.to)}
                             />
                           ))}

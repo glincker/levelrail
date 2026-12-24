@@ -49,13 +49,12 @@
         "title": "Speicherplatz",
         "summary": "{{used}} von {{total}} belegt",
         "dataDir": "Datenverzeichnis",
-        "dataDirHint": "Hier liegen Apps, Datenbanken und der Zustand der Steuerungsebene.",
-        "usedPercent": "{{used}} von {{total}} belegt ({{percent}}%), {{free}} frei",
-        "unavailable": "Diese Instanz meldet keine Speicherbelegung."
+        "unavailable": "Diese Instanz meldet keine Speicherbelegung.",
+        "free": "{{free}} frei",
+        "used": "{{used}} von {{total}} belegt ({{percent}} %)"
       },
       "docker": {
         "title": "Docker-Speicher",
-        "description": "Von Images, Containern, Volumes und Build-Cache belegter Speicher auf diesem Daemon.",
         "summary": "{{total}} belegt, {{reclaimable}} freigebbar",
         "keywords": "docker images container volumes build cache bereinigen aufräumen speicher",
         "fallback": "Nutzungsdetails sind nicht verfügbar, die Bereinigung funktioniert aber weiterhin.",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "Verwaiste Volumes",
-        "summary": "Volumes, die kein Container nutzt",
         "description": "Benannte Volumes, deren App oder Datenbank gelöscht wurde. \"Jetzt bereinigen\" oben berührt sie nie; prüfen und entfernen Sie sie hier.",
         "none": "Keine verwaisten Volumes.",
         "loadError": "Verwaiste Volumes konnten nicht geladen werden."
@@ -89,12 +87,7 @@
         "none": "Noch keine Zertifikate ausgestellt",
         "summary": "{{healthy}} von {{total}} in Ordnung",
         "attention": "{{count}} laufen ab oder sind abgelaufen",
-        "manage": "Verwalten",
-        "healthy": "Gültig",
-        "expiringSoon": "Läuft bald ab",
-        "expired": "Abgelaufen",
-        "expiresOn": "Läuft ab am {{date}}",
-        "expiredOn": "Abgelaufen am {{date}}"
+        "manage": "Verwalten"
       },
       "secrets": {
         "title": "Geheimnisse und Schlüssel",
@@ -115,7 +108,6 @@
       },
       "multiServer": {
         "title": "Mehrere Server",
-        "description": "Einstellungen, die ab dem zweiten Server wichtig sind.",
         "summary_one": "{{count}} hinzugefügter Server",
         "summary_other": "{{count}} hinzugefügte Server",
         "keywords": "mehrere server knoten agent adresse privates netzwerk mesh ausfall richtlinie verschieben kopien",
@@ -171,7 +163,6 @@
       "version": "Version",
       "releases": "Updates",
       "dashboardUrl": "Dashboard-URL",
-      "dashboardUrlHint": "Die öffentliche Adresse dieses Dashboards.",
       "unset": "Nicht festgelegt",
       "change": "Ändern",
       "setUrl": "URL festlegen",
@@ -267,6 +258,10 @@
       "mode": {
         "title": "Zugriffsmodus für Agenten",
         "description": "Legen Sie fest, was KI-Agenten tun dürfen und in welchen Umgebungen."
+      },
+      "permissions": {
+        "title": "Agentenberechtigungen",
+        "description": "Legen Sie fest, wo Agenten schreiben dürfen und welche Aktionen eine Person freigeben muss."
       }
     }
   },

@@ -129,6 +129,7 @@
     "backToApps": "返回应用",
     "viewOverview": "查看概览",
     "viewApp": "查看应用",
+    "redeployCached": "重新部署缓存的镜像",
     "viewDatabase": "查看数据库",
     "closeToast": "关闭通知"
   },
@@ -756,6 +757,8 @@
       "fewer": "收起"
     },
     "notifications": {
+      "markAllRead": "全部标为已读",
+      "caughtUp": "没有新通知。",
       "title": "通知",
       "unread": "通知：{{count}} 条未读",
       "allRead": "通知：全部已读"
@@ -1019,7 +1022,8 @@
       "ssoNoRoute": "该邮箱未设置单点登录。请使用密码或其他方式登录。"
     },
     "banner": {
-      "dismiss": "忽略"
+      "dismiss": "忽略",
+      "details": "详情"
     },
     "saveBar": {
       "label": "未保存的更改",
@@ -1703,7 +1707,14 @@
   "kit": {
     "jumpTo": "跳转到",
     "onThisPage": "本页内容",
-    "retry": "重试"
+    "retry": "重试",
+    "path": {
+      "ok": "正常",
+      "busy": "连接中",
+      "warn": "需要关注",
+      "down": "不可用",
+      "idle": "未使用"
+    }
   },
   "roleGate": {
     "needsAdmin": "需要管理员",
@@ -1970,5 +1981,38 @@
   "clipboard": {
     "copied": "已复制",
     "failed": "无法复制，请选择下面的文本。"
+  },
+  "databaseAttachment": {
+    "title": "数据库",
+    "injected": "容器启动时以 <code>{{envVar}}</code>（{{field}}）注入。",
+    "detachTitle": "要解除数据库绑定吗？",
+    "detachBody": "{{app}} 下次启动容器时将不再注入 <code>{{envVar}}</code>。数据库本身不受影响。",
+    "detach": "解除绑定",
+    "detaching": "正在解除...",
+    "none": "尚未绑定数据库。绑定现有的托管数据库即可将连接值作为环境变量注入，无需复制主机、端口或密码。",
+    "noDatabases": "还没有托管数据库。请先在数据库页面创建一个。",
+    "collision": "此应用已有名为 <code>{{envVar}}</code> 的环境变量。绑定此数据库会在容器启动时静默覆盖它。",
+    "choose": "选择托管数据库",
+    "attach": "绑定",
+    "attaching": "正在绑定...",
+    "attached": "数据库已绑定。",
+    "attachedBody": "{{app}} 现在通过 {{envVar}} 获取连接值。",
+    "attachFailed": "无法绑定数据库。",
+    "detached": "数据库已解除绑定。",
+    "detachedBody": "{{app}} 不再注入连接值。",
+    "detachFailed": "无法解除数据库绑定。",
+    "showOptions": "环境变量和字段选项",
+    "hideOptions": "隐藏选项",
+    "envVarLabel": "环境变量名",
+    "fieldLabel": "字段",
+    "fields": {
+      "url": "完整连接 URL",
+      "host": "主机",
+      "port": "端口",
+      "username": "用户名",
+      "password": "密码",
+      "database": "数据库名"
+    },
+    "specNote": "相当于 app.yaml 中的 <code>{{syntax}}</code> 环境变量语法，适用于不手动编辑规格文件的应用。"
   }
 }

@@ -140,6 +140,28 @@ func validateMountOptions(options string) error {
 	return nil
 }
 
+// Options that change which server gets the login or how it is sent.
+var endpointMountOptions = []string{"port", "ip", "addr", "sec", "unc", "source"}
+
+func shareEndpointOptions(options string) []string {
+	var out []string
+	for _, part := range strings.Split(options, ",") {
+		name, value, _ := strings.Cut(strings.TrimSpace(part), "=")
+		if name = strings.ToLower(name); slices.Contains(endpointMountOptions, name) {
+			out = append(out, name+"="+value)
+		}
+	}
+	return out
+}
+
+// sharePasswordNeededAgain stops an edit from sending the stored password to a
+// server its owner never entered it for.
+func sharePasswordNeededAgain(current store.NetworkShare, req updateNetworkShareRequest) bool {
+	return req.Protocol == store.NetworkShareProtocolCIFS && req.Password == "" &&
+		(req.Protocol != current.Protocol || req.Host != current.Host ||
+			!slices.Equal(shareEndpointOptions(req.MountOptions), shareEndpointOptions(current.MountOptions)))
+}
+
 // handleGetNetworkShare handles GET /api/v1/network-shares/{id}.
 func (rt *Router) handleGetNetworkShare(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
@@ -238,14 +260,17 @@ type updateNetworkShareRequest struct {
 // handleUpdateNetworkShare handles PUT /api/v1/network-shares/{id}:
 // AbilityWriteSensitive, same tier as create. A full replace of
 // name/protocol/host/remote_path/mount_options/username; a CIFS
-// password rotates only when the request includes one.
+// password rotates only when the request includes one, and must be sent again
+// when the server it goes to changes.
 func (rt *Router) handleUpdateNetworkShare(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	if _, err := rt.networkShares.GetNetworkShare(r.Context(), id); errors.Is(err, store.ErrNetworkShareNotFound) {
+	current, err := rt.networkShares.GetNetworkShare(r.Context(), id)
+	if errors.Is(err, store.ErrNetworkShareNotFound) {
 		writeError(w, http.StatusNotFound, "network share not found")
 		return
-	} else if err != nil {
+	}
+	if err != nil {
 		rt.internalError(w, "api: update network share: load failed", err, slog.String("id", id))
 		return
 	}
@@ -260,6 +285,11 @@ func (rt *Router) handleUpdateNetworkShare(w http.ResponseWriter, r *http.Reques
 	}
 	if err := validateMountOptions(req.MountOptions); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	if sharePasswordNeededAgain(current, req) {
+		writeError(w, http.StatusBadRequest, "enter the password again: the host, protocol or a port, ip, addr, sec, unc or source mount option changed")
 		return
 	}
 

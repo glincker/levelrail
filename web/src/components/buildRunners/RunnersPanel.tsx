@@ -111,7 +111,7 @@ export function RunnersPanel({
           >
             {t('runners.title')}
           </h2>
-          <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+          <ul className="flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-1 sm:w-auto sm:flex-1">
             {runners.map((r) => (
               <RunnerStrip key={r.id} runner={r} />
             ))}

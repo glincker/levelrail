@@ -43,6 +43,7 @@ func OrphansFix(d OrphansDeps) Fix {
 			add("Build cache", r.BuildCacheBytes)
 			if n := len(r.OrphanNetworks); n > 0 {
 				a.Changes = append(a.Changes, Change{Label: "Orphaned networks", Detail: fmt.Sprintf("%d network(s): %v", n, r.OrphanNetworks)})
+				a.Targets = len(a.Changes) - 1 + n
 			}
 			return a, nil
 		},
@@ -84,6 +85,7 @@ func LegacyTokensFix(d LegacyTokensDeps) Fix {
 				return a, nil
 			}
 			a.Detail = fmt.Sprintf("%d token(s) not yet migrated", n)
+			a.Targets = n
 			a.Changes = []Change{{Label: "Import pending tokens into the auth library", Detail: fmt.Sprintf("%d token(s); expired or revoked ones are skipped", n)}}
 			return a, nil
 		},

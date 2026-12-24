@@ -34,7 +34,7 @@ Port 8080 should stay closed to the internet, so tunnel it first. On your laptop
 ssh -L 8080:127.0.0.1:8080 <user>@<server-ip>
 ```
 
-Open `http://127.0.0.1:8080/login#setup=<token>` (the link from the installer output with `127.0.0.1` as the host) and choose a password. You should land on the dashboard. If the link is lost or rejected, print the token again on the server:
+Open `http://127.0.0.1:8080/login#setup=<token>` (the link from the installer output with `127.0.0.1` as the host) and choose a password. The setup wizard opens: fill in what you know, skip the rest, and finish it. See [Setup wizard](/getting-started#setup-wizard). If the link is lost or rejected, print the token again on the server:
 
 ```bash
 sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token
@@ -44,7 +44,7 @@ If the installer chose another port, use that port in both places. Why 8080 stay
 
 ## 3. Turn on HTTPS
 
-Press **Enable HTTPS** on the dashboard banner. No DNS record is needed. You get an address like `203-0-113-10.sslip.io` with a Let's Encrypt certificate. From a terminal:
+If you have no domain yet, press **Enable HTTPS** on the dashboard banner. No DNS record is needed. You get an address like `203-0-113-10.sslip.io` with a Let's Encrypt certificate. From a terminal:
 
 ```bash
 levelrail-cli settings ingress https enable --wait 2m
@@ -55,7 +55,7 @@ After this, open the dashboard on the https address, because sign-in over plain 
 
 ## 4. Deploy an app
 
-Open **Get started** and deploy the sample app, pick a template under **Browse templates**, or paste a repository URL under **New app**. You should see the app turn healthy and get a live link. If the build fails, the dashboard shows a diagnosis and a link to the logs. More options: [Getting started](/getting-started#3-deploy-a-one-click-template) and [Templates](/templates-and-registry).
+Use **Deploy a sample app** on the wizard's **Finish** step or on **Get started**, pick a template under **Browse templates**, or paste a repository URL under **New app**. You should see the app turn healthy and get a live link. If the build fails, the dashboard shows a diagnosis and a link to the logs. More options: [Getting started](/getting-started#3-deploy-a-one-click-template) and [Templates](/templates-and-registry).
 
 ## 5. Take your first backup
 

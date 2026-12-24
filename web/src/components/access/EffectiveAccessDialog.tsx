@@ -1,13 +1,7 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import type { EffectiveAccess } from '../../queries/effectiveAccess'
 
 // Same order the API evaluates, so columns match the server matrix.
@@ -70,12 +64,15 @@ export function EffectiveAccessDialog({
   const { t } = useTranslation('teams')
   const projects = data?.projects ?? []
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('access.title', { name })}</DialogTitle>
-          <DialogDescription>{t('access.hint')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={t('access.title', { name })}
+      subtitle={t('access.hint')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {loading ? (
           <p className="text-sm text-muted-foreground">{t('access.loading')}</p>
         ) : error ? (
@@ -151,8 +148,8 @@ export function EffectiveAccessDialog({
             </table>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

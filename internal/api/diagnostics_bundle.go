@@ -26,7 +26,8 @@ const AuditActionDiagnosticsBundle = "system.diagnostics_bundle"
 var diagBundleBusy atomic.Bool
 
 // handleDiagnosticsBundle handles GET /api/v1/system/diagnostics-bundle: the same redacted zip as
-// "doctor --bundle" (versions, doctor checks, runtime settings, nodes, redacted environment).
+// "doctor --bundle" (versions, doctor checks,
+// runtime settings, nodes, environment names, runtime facts, recent logs).
 func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request) {
 	// ref: e276a2c64948
 	if !diagBundleBusy.CompareAndSwap(false, true) {
@@ -52,8 +53,9 @@ func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request
 		if captured += n; opts.MaxBytes > 0 && captured > opts.MaxBytes {
 			tooLarge = true
 		}
-		if name == "nodes.json" {
-			if v, err = diagbundle.ScrubNodes(v); err != nil {
+		scrub := map[string]func(any) (any, error){"nodes.json": diagbundle.ScrubNodes, "settings.json": diagbundle.ScrubSettings}[name]
+		if scrub != nil {
+			if v, err = scrub(v); err != nil {
 				opts.Failures = append(opts.Failures, what+": "+err.Error())
 				return nil
 			}
@@ -84,13 +86,14 @@ func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusRequestEntityTooLarge, "the diagnostics bundle is over the size limit; raise "+runtimesettings.KeySystemDiagnosticsBundleMaxMB)
 		return
 	}
-	sensitiveEnv := map[string]bool{}
-	for _, d := range runtimesettings.Definitions() {
-		if d.Sensitive && d.Env != "" {
-			sensitiveEnv[d.Env] = true
-		}
+	opts.Files = append([]diagbundle.File{
+		{Name: "versions.json", Data: meta},
+		{Name: "env.json", Data: diagbundle.RedactEnv(os.Environ(), safeEnvNames(), "APP_", "LEVELRAIL_")},
+		{Name: "runtime.json", Data: rt.diagnosticsRuntimeFacts(r.Context())},
+	}, opts.Files...)
+	if logs := diagbundle.Recent.Text(); logs != "" {
+		opts.Files = append(opts.Files, diagbundle.File{Name: "logs.jsonl", Text: logs})
 	}
-	opts.Files = append([]diagbundle.File{{Name: "versions.json", Data: meta}, {Name: "env.json", Data: diagbundle.RedactEnv(os.Environ(), sensitiveEnv, "APP_", "LEVELRAIL_")}}, opts.Files...)
 
 	var buf bytes.Buffer
 	if err := diagbundle.Write(&buf, opts); err != nil {
@@ -106,6 +109,42 @@ func (rt *Router) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="levelrail-diagnostics-%s.zip"`, now.Format("20060102-150405")))
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(buf.Bytes())
+}
+
+// safeEnvNames are the env names whose values cannot carry a credential.
+func safeEnvNames() map[string]bool {
+	safe := map[string]bool{"APP_LOG_LEVEL": true}
+	for _, d := range runtimesettings.Definitions() {
+		if !d.Sensitive && d.Env != "" && (d.Kind == runtimesettings.KindBool || d.Kind == runtimesettings.KindInt || d.Kind == runtimesettings.KindDuration) {
+			safe[d.Env] = true
+		}
+	}
+	return safe
+}
+
+// diagnosticsRuntimeFacts reports process and Docker state; a Docker error is reported, not fatal.
+func (rt *Router) diagnosticsRuntimeFacts(ctx context.Context) map[string]any {
+	var mem runtime.MemStats
+	runtime.ReadMemStats(&mem)
+	dk := map[string]any{"configured": rt.dockerPinger != nil}
+	if rt.dockerPinger != nil {
+		err := rt.dockerPinger.Ping(ctx)
+		dk["connected"] = err == nil
+		if err != nil {
+			dk["error"] = err.Error()
+		}
+	}
+	if version := rt.dockerEngineVersion(); version != nil {
+		if v, err := version(ctx); err == nil {
+			dk["server_version"] = v
+		}
+	}
+	if rt.dockerDiskUsage != nil {
+		if du, err := rt.dockerDiskUsage.DiskUsage(ctx); err == nil {
+			dk["disk_usage"] = du
+		}
+	}
+	return map[string]any{"cpus": runtime.NumCPU(), "goroutines": runtime.NumGoroutine(), "heap_bytes": mem.HeapAlloc, "sys_bytes": mem.Sys, "docker": dk}
 }
 
 // captureJSON runs a read handler in process and decodes its JSON body, so the bundle carries exactly what the API shows.

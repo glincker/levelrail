@@ -107,7 +107,7 @@ export function NextStepsRow({
       className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card px-3 py-2"
     >
       <p className="text-sm font-medium">{t('nextSteps.title')}</p>
-      <ul className="grid min-w-0 flex-1 list-none grid-cols-2 gap-2 p-0 sm:flex sm:flex-wrap">
+      <ul className="order-last grid w-full min-w-0 list-none grid-cols-2 gap-2 p-0 sm:order-none sm:flex sm:w-auto sm:flex-1 sm:flex-wrap">
         {showUrl ? (
           <li>
             <a
@@ -173,6 +173,7 @@ export function NextStepsRow({
         type="button"
         size="sm"
         variant="ghost"
+        className="ml-auto"
         aria-label={t('nextSteps.dismiss')}
         onClick={dismiss}
       >

@@ -3,13 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CloudGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
@@ -129,14 +123,15 @@ export function CloudAccountsSection() {
           ))}
         </ul>
       )}
-      <Dialog open={oracleOpen} onOpenChange={setOracleOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('section.addOracleTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('section.addOracleDescription')}
-            </DialogDescription>
-          </DialogHeader>
+      <ModalShell
+        open={oracleOpen}
+        onOpenChange={setOracleOpen}
+        size="sm"
+        title={t('section.addOracleTitle')}
+        subtitle={t('section.addOracleDescription')}
+        focusBody
+      >
+        <div className="grid gap-4">
           <OracleCredentialForm
             provider={{ provider: 'oracle', has_token: false }}
             label={t('providers.oracle')}
@@ -144,8 +139,8 @@ export function CloudAccountsSection() {
             cloudAccount
             onSaved={() => setOracleOpen(false)}
           />
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
       <ConnectionProfilesSection />
     </section>
   )

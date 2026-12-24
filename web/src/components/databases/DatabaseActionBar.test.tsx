@@ -8,6 +8,7 @@ import { DatabaseActionBar } from './DatabaseActionBar'
 
 const backupMutate = vi.fn()
 const deleteMutate = vi.fn()
+const stopMutate = vi.fn()
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -33,13 +34,22 @@ vi.mock('../../queries/backupHistory', () => ({
 }))
 vi.mock('../../queries/databases', () => ({
   useStartDatabase: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
-  useStopDatabase: () => ({ mutate: vi.fn(), mutateAsync: vi.fn() }),
+  useStopDatabase: () => ({ mutate: stopMutate, mutateAsync: vi.fn() }),
+  useRestartDatabase: () => ({ mutate: vi.fn(), isPending: false }),
   useDeleteDatabase: () => ({
     mutate: deleteMutate,
     reset: vi.fn(),
     isPending: false,
     isError: false,
     error: null,
+  }),
+}))
+
+vi.mock('../../queries/databaseLinks', () => ({
+  useDatabaseLinks: () => ({
+    data: [{ app: 'shop-web', env_var: 'DATABASE_URL', field: 'url' }],
+    isPending: false,
+    isError: false,
   }),
 }))
 
@@ -76,6 +86,16 @@ describe('DatabaseActionBar', () => {
   it('leads with Start when the database is stopped', () => {
     renderBar({ ...base, suspended: true })
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+  })
+
+  it('asks before stopping and names the linked apps', async () => {
+    renderBar(base)
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    await userEvent.click(await screen.findByText('Stop'))
+    expect(stopMutate).not.toHaveBeenCalled()
+    expect(await screen.findByText(/shop-web/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Stop database' }))
+    expect(stopMutate).toHaveBeenCalledWith('orders-db', expect.anything())
   })
 
   it('requires typing the name before deleting, without window.confirm', async () => {

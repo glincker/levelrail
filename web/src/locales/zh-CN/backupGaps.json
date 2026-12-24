@@ -1,0 +1,17 @@
+{
+  "title": "未备份的内容",
+  "setUp": "去设置",
+  "review": "查看",
+  "controlPlane": "控制面数据",
+  "schedule": "安排备份",
+  "addDestination": "添加目标",
+  "unscheduled_other": "{{count}} 个数据库和卷没有备份计划",
+  "reason": {
+    "off": "已配置备份但已关闭",
+    "not_configured": "没有异地备份",
+    "same_disk": "仅备份到本服务器的磁盘",
+    "failing": "备份持续失败",
+    "engine_unsupported": "无法备份：不支持该引擎",
+    "unmanaged": "由其他工具运行，未在此备份"
+  }
+}

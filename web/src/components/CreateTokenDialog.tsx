@@ -11,7 +11,8 @@ import {
   ShieldGlassIcon,
   SlidersHorizontalGlassIcon,
 } from '@thesvg/ui-react'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -324,11 +325,18 @@ export function CreateTokenDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>
-        {t('tokens.create.title')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button />}>
+          {t('tokens.create.title')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {created ? (
           <TokenCreatedView
             created={created}
@@ -593,7 +601,7 @@ export function CreateTokenDialog() {
             />
           </CreateFlowShell>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

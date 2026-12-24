@@ -347,7 +347,7 @@
     "tokenHint": "Wird am Ende der Installation ausgegeben. Um es erneut zu sehen, führen Sie dies auf dem Server aus und öffnen Sie den Link nach \"open:\":",
     "logHint": "Öffnen Sie den Einrichtungslink im Container-Protokoll (Synology Container Manager: Container, Ihr Container, Protokoll). Oder führen Sie dies aus:",
     "containerName": "Ersetzen Sie CONTAINER_NAME durch den Namen Ihres Containers. sudo docker ps listet ihn auf.",
-    "synology": "Auf Synology per SSH ausführen (Systemsteuerung, Terminal & SNMP).",
+    "synology": "Auf Synology per SSH ausführen (Systemsteuerung, Terminal & SNMP). Falls der Name abweicht, zeigt ihn sudo docker ps.",
     "presetAdmin": "Kein Terminal nötig, wenn APP_ADMIN_USERNAME und APP_ADMIN_PASSWORD vor der ersten Anmeldung in der Compose-Datei gesetzt sind."
   },
   "register": {

@@ -9,6 +9,8 @@ import (
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
+const memoryUsageMetric = "memory_usage_bytes"
+
 // MetricsSource is the narrow surface a threshold evaluation needs.
 // *telemetry.Federator satisfies this structurally; a hand-written fake
 // in tests avoids needing a real store for pure evaluation-logic tests.
@@ -23,6 +25,7 @@ func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now ti
 	const lookback = 60 * time.Second
 
 	var samples []telemetry.Sample
+	var replica *int
 	if IsRequestSignal(r.Metric) {
 		v, ok, err := requestSignalValue(ctx, source, r, now)
 		if err != nil {
@@ -31,6 +34,13 @@ func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now ti
 		if ok {
 			samples = []telemetry.Sample{{ResourceID: r.ResourceID, Metric: r.Metric, Timestamp: now, Value: v}}
 		}
+	} else if r.Metric == memoryUsageMetric {
+		// The stored series is the replica average, which hides one replica near its limit.
+		worst, err := telemetry.QueryWorstReplica(ctx, source, r.ResourceID, r.Metric, telemetry.MaxReplicaSeries, now.Add(-lookback), now)
+		if err != nil {
+			return r, fmt.Errorf("alerting: evaluate rule %q: query metrics: %w", r.ID, err)
+		}
+		samples, replica = worst.Samples, worst.Latest
 	} else {
 		var err error
 		samples, err = source.QueryMetrics(ctx, r.ResourceID, r.Metric, now.Add(-lookback), now)
@@ -41,6 +51,7 @@ func EvaluateThreshold(ctx context.Context, source MetricsSource, r Rule, now ti
 
 	next := r
 	next.LastEvaluatedAt = &now
+	next.WorstReplica = replica
 
 	if len(samples) == 0 {
 		// No recent data counts as not satisfied, so a silent service does not keep a firing alert alive. LastValue is kept so the last reading stays visible.

@@ -38,26 +38,15 @@ import type {
   RuntimeSettingValue,
   RuntimeSettingWrite,
 } from '../../types/runtimeSettings'
+import { INLINE_MAX, splitSentence } from '@/lib/splitSentence'
 
 const INT_RE = /^-?\d+$/
-// Longer help moves behind the info tip so rows stay a heading plus one line.
-const DESCRIPTION_INLINE_MAX = Number(
-  import.meta.env.VITE_SETTING_DESCRIPTION_INLINE_MAX ?? 90,
-)
-
-// First sentence stays inline; the rest is only worth a tip when it exists.
-function splitDescription(text: string): { lead: string; long: boolean } {
-  if (text.length <= DESCRIPTION_INLINE_MAX) return { lead: text, long: false }
-  const end = text.search(/[.!?](\s|$)/)
-  const lead = end > 0 ? text.slice(0, end + 1) : text
-  return { lead, long: lead.length < text.length || end <= 0 }
-}
-
 export function RuntimeSettingRow({
   setting,
   canEdit,
   showDefault = false,
   highlight = '',
+  plain = false,
 }: {
   setting: RuntimeSetting
   canEdit: boolean
@@ -65,6 +54,8 @@ export function RuntimeSettingRow({
   showDefault?: boolean
   /** Search text to mark inside the title, description and key. */
   highlight?: string
+  /** Leaves out the key and variable name, for pages that are not the settings registry. */
+  plain?: boolean
 }) {
   const { t } = useTranslation('runtimeSettings')
   const fieldId = useId()
@@ -83,7 +74,8 @@ export function RuntimeSettingRow({
   const description = t(`items.${itemId}.description`, {
     defaultValue: setting.description,
   })
-  const { lead, long } = splitDescription(description)
+  const { lead } = splitSentence(description)
+  const long = description.length > INLINE_MAX
   const busy = save.isPending || reset.isPending
   // A switch that needs a yes to turn on enables something, so say that.
   const confirmKey = confirming === true ? 'confirm.turnOn' : 'confirm'
@@ -192,9 +184,11 @@ export function RuntimeSettingRow({
       className="py-2.5"
       title={<HighlightedText text={title} query={highlight} />}
       description={
-        <span className="line-clamp-1">
-          <HighlightedText text={lead} query={highlight} />
-        </span>
+        plain && long ? undefined : (
+          <span className="line-clamp-1">
+            <HighlightedText text={lead} query={highlight} />
+          </span>
+        )
       }
       badge={badges}
     >
@@ -314,7 +308,7 @@ export function RuntimeSettingRow({
             ) : null}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground empty:hidden">
           {showDefault || setting.source !== 'default' ? (
             <span>
               {showDefault
@@ -333,10 +327,12 @@ export function RuntimeSettingRow({
               })}
             </span>
           ) : null}
-          <code className="font-mono text-xs text-muted-foreground/70">
-            <HighlightedText text={setting.key} query={highlight} />
-          </code>
-          {setting.env ? (
+          {plain ? null : (
+            <code className="font-mono text-xs text-muted-foreground/70">
+              <HighlightedText text={setting.key} query={highlight} />
+            </code>
+          )}
+          {setting.env && !plain ? (
             <button
               type="button"
               className="inline-flex min-h-7 items-center gap-1.5 rounded px-1.5 font-mono text-xs text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"

@@ -1,6 +1,6 @@
 {
   "title": "Update center",
-  "subtitle": "Pending updates by class. Read only: apply each one from its source page.",
+  "subtitle": "Apply safe updates here. Larger changes open a preview first.",
   "source": "Open source page",
   "counts": "{{pending}} pending, {{unknown}} unknown, {{checked}} checked",
   "checkedAt": "Oldest data: {{when}}",
@@ -62,5 +62,22 @@
     "title": "All up to date",
     "description": "Nothing is waiting to be updated.",
     "checked": "All up to date. Last checked {{when}}."
+  },
+  "action": {
+    "apply": "Apply",
+    "applying": "Applying",
+    "preview": "Preview",
+    "confirmTitle": "Update {{name}}?",
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back."
+  },
+  "backup": {
+    "yes": "Backup exists",
+    "no": "No backup",
+    "no_data": "No data to back up",
+    "unknown": "Backup unknown"
+  },
+  "to": {
+    "newerImage": "newer image",
+    "inPreview": "pick in preview"
   }
 }

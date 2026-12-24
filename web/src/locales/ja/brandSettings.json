@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "ブランディングをリセットしますか?",
     "description": "独自の名前、色、ロゴ、リンクはすべて削除されます。"
-  }
+  },
+  "pickColor": "選択: {{field}}"
 }

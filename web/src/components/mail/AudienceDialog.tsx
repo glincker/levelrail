@@ -4,14 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import {
   Field,
   FieldDescription,
@@ -158,16 +151,19 @@ export function AudienceDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {group
-              ? t('audiences.dialog.editTitle')
-              : t('audiences.dialog.createTitle')}
-          </DialogTitle>
-          <DialogDescription>{t('audiences.description')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title={
+        group
+          ? t('audiences.dialog.editTitle')
+          : t('audiences.dialog.createTitle')
+      }
+      subtitle={t('audiences.description')}
+      focusBody
+    >
+      <div className="grid gap-4">
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="mail-group-name">
@@ -327,7 +323,7 @@ export function AudienceDialog({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -343,8 +339,8 @@ export function AudienceDialog({
           >
             {save.isPending ? t('common.saving') : t('audiences.dialog.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

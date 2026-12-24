@@ -432,6 +432,13 @@
     "invalidPort": "Geben Sie einen Port von 1 bis 65535 ein.",
     "invalidPath": "Verwenden Sie einen einfachen Pfad wie /metrics."
   },
+  "replicas": {
+    "title": "Pro Replikat",
+    "subtitle": "Ein Replikat nahe am Limit geht im App-Durchschnitt oben unter.",
+    "replica": "Replikat {{index}}",
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher"
+  },
   "accessSearch": {
     "formLabel": "Anfragefilter",
     "status": "Status",
@@ -456,5 +463,30 @@
     "newer": "Neuer",
     "older": "Älter",
     "tab": "Anfragen"
+  },
+  "databaseLogs": {
+    "download": "Logs herunterladen",
+    "liveTab": "Live",
+    "searchTab": "Suche",
+    "title": "Log-Suche",
+    "description": "Durchsucht gespeicherte Container-Logs im gewählten Zeitraum. Kein Live-Stream; dafür gibt es den Tab Live.",
+    "searchPlaceholder": "Log-Meldungen durchsuchen...",
+    "searchLabel": "Log-Meldungen durchsuchen",
+    "clearSearch": "Suche löschen",
+    "entries": "Einträge: {{total}}",
+    "matching": "Treffer für „{{query}}“: {{total}}",
+    "lines": "Zeilen: {{total}} (letzter Kontext, dann live)",
+    "empty": "Noch keine Ausgabe. Neue Zeilen erscheinen hier, sobald sie geschrieben werden.",
+    "noContainer": "Es läuft kein Container, der Logs erzeugt: {{reason}}",
+    "troubleshoot": "Status zur Fehlersuche ansehen"
+  },
+  "logSearchEmpty": {
+    "title": "Keine Log-Einträge gefunden",
+    "nothingMatched": "Keine Treffer für „{{query}}“ im gewählten Zeitraum.",
+    "noOutput": {
+      "app": "Für diese App wurde im gewählten Zeitraum keine Ausgabe erfasst.",
+      "database": "Für diese Datenbank wurde im gewählten Zeitraum keine Ausgabe erfasst."
+    },
+    "clear": "Filter zurücksetzen"
   }
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -85,7 +86,7 @@ func (rt *Router) failedAttempt(w http.ResponseWriter, r *http.Request) (selfUpg
 		writeError(w, http.StatusConflict, "this attempt has no failed step to act on")
 		return item, false
 	}
-	if running, _ := selfupgrade.NewJournal(rt.dataDir).Running(); len(running) > 0 {
+	if id, err := rt.runningSelfUpgradeID(); err != nil || id != "" {
 		writeError(w, http.StatusConflict, "an upgrade is running or did not finish; wait for it or run self-upgrade --recover on the host")
 		return item, false
 	}
@@ -150,6 +151,10 @@ func (rt *Router) handleSelfUpgradeAttemptRetry(w http.ResponseWriter, r *http.R
 	}
 	if err := rt.selfUpgrade.launch(r.Context(), args); err != nil {
 		rt.logger.Error("api: retry self-upgrade failed", slog.String("attempt", item.ID), slog.String("error", err.Error()))
+		if errors.Is(err, selfupgrade.ErrBusy) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "could not start the upgrade on the host")
 		return
 	}
@@ -168,7 +173,7 @@ func (rt *Router) handleSelfUpgradeAttemptRollback(w http.ResponseWriter, r *htt
 		writeError(w, http.StatusConflict, "no restore point is available to roll this attempt back to")
 		return
 	}
-	if ok, why := rt.selfUpgrade.canLaunch(); !ok {
+	if ok, why := rt.selfUpgrade.canRestore(); !ok {
 		writeError(w, http.StatusConflict, "this host cannot restore from the dashboard: "+why)
 		return
 	}

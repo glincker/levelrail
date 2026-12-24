@@ -1,5 +1,5 @@
 {
-  "title": "Seguridad y ejecución",
+  "title": "Ajustes de ejecución",
   "description": "Las protecciones vienen activadas por defecto. Cámbialas aquí, desde la CLI o la API; un valor guardado gana al entorno, que gana al valor por defecto.",
   "loadError": "No se pudieron cargar los ajustes de ejecución: {{message}}",
   "retry": "Reintentar",

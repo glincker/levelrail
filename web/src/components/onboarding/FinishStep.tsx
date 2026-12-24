@@ -1,57 +1,92 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRightGlassIcon } from '@thesvg/ui-react'
+import { ArrowRightGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { TemplateLogoTile } from '../TemplateLogoTile'
 import { SampleAppDeploy } from './SampleAppDeploy'
+import { useStepDone } from './useStepDone'
 
-const NEXT = [{ key: 'guide', to: '/get-started' }] as const
-
-const CONNECT = [
+const QUIET = [
+  { key: 'invite', to: '/settings/users', search: { invite: 1 } },
   { key: 'source', to: '/settings/github-app', search: undefined },
   { key: 'database', to: '/databases', search: { create: '1' } },
   { key: 'agent', to: '/settings/agents', search: undefined },
+  { key: 'guide', to: '/get-started', search: undefined },
+] as const
+
+const STATUS = [
+  { key: 'address', to: '/domains', hash: 'access' },
+  { key: 'backups', to: '/settings/backup-targets', hash: undefined },
+  { key: 'email', to: '/settings/email', hash: undefined },
 ] as const
 
 // Catalog ids: a static site, a database and one popular app.
 const STARTERS = ['nginx', 'postgres', 'gitea'] as const
 
-/** FinishStep offers real first actions, next places and starter template tiles. */
+/** FinishStep shows what is set up and offers real first actions. */
 export function FinishStep() {
   const t = useUntypedNamespaceT('onboarding')
+  // Only admins reach this step.
+  const done = useStepDone(true)
   return (
     <div className="space-y-3">
+      <ul
+        aria-label={t('finish.statusLabel')}
+        className="divide-y divide-border rounded-lg border border-border"
+      >
+        {STATUS.map((item) => (
+          <li
+            key={item.key}
+            className="flex min-h-10 items-center justify-between gap-3 px-3 py-1.5 text-sm"
+          >
+            <span className="min-w-0">{t(`steps.${item.key}.label`)}</span>
+            {done.has(item.key) ? (
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <CircleCheckGlassIcon
+                  aria-hidden="true"
+                  className="size-4 text-tone-success"
+                />
+                {t('finish.set')}
+              </span>
+            ) : (
+              <Link
+                to={item.to}
+                hash={item.hash}
+                aria-label={`${t('setUp')}: ${t(`steps.${item.key}.label`)}`}
+                className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+              >
+                {t('setUp')}
+                <ArrowRightGlassIcon aria-hidden="true" />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
       <SampleAppDeploy />
+      <Link
+        to="/migrate"
+        search={{ tab: 'adopt' }}
+        className={buttonVariants({ size: 'sm', variant: 'outline' })}
+      >
+        {t('finish.bring')}
+        <ArrowRightGlassIcon aria-hidden="true" />
+      </Link>
       <ul
         aria-label={t('finish.actionsLabel')}
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-x-4 gap-y-1"
       >
-        {CONNECT.map((item) => (
+        {QUIET.map((item) => (
           <li key={item.key}>
             <Link
               to={item.to}
               search={item.search}
-              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+              className={buttonVariants({
+                size: 'sm',
+                variant: 'link',
+                className: 'px-0',
+              })}
             >
               {t(`finish.${item.key}`)}
-              <ArrowRightGlassIcon aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <ul className="space-y-2">
-        {NEXT.map((item) => (
-          <li
-            key={item.key}
-            className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5"
-          >
-            <span className="min-w-0 text-sm">{t(`finish.${item.key}`)}</span>
-            <Link
-              to={item.to}
-              className={buttonVariants({ size: 'sm', variant: 'outline' })}
-            >
-              {t('finish.open')}
-              <ArrowRightGlassIcon aria-hidden="true" />
             </Link>
           </li>
         ))}

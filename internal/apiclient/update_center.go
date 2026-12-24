@@ -11,6 +11,12 @@ type UpdateCenterUndo struct {
 	Note string `json:"note"`
 }
 
+// UpdateCenterBackup says whether a copy of what an update touches exists: yes, no, no_data or unknown.
+type UpdateCenterBackup struct {
+	State string     `json:"state"`
+	At    *time.Time `json:"at,omitempty"`
+}
+
 // UpdateCenterItem is one pending update.
 type UpdateCenterItem struct {
 	ID      string           `json:"id"`
@@ -21,6 +27,9 @@ type UpdateCenterItem struct {
 	Detail  string           `json:"detail,omitempty"`
 	Undo    UpdateCenterUndo `json:"undo"`
 	Link    string           `json:"link"`
+	// Backup and CanApply mirror the server's per item answers.
+	Backup   UpdateCenterBackup `json:"backup"`
+	CanApply bool               `json:"can_apply,omitempty"`
 }
 
 // UpdateCenterClass groups pending updates of one kind.

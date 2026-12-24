@@ -11,6 +11,10 @@
     "noContainer": "No container is running for this app, so there is nothing to stream.",
     "deploy": "Deploy it"
   },
+  "baseImageBanner": {
+    "title": "Apps on an outdated base image: {{count}}",
+    "action": "Rebuild all"
+  },
   "bulkBar": {
     "region": "Bulk actions",
     "selected": "{{count}} selected",
@@ -42,7 +46,8 @@
       "remove-tag": "Remove tag",
       "set-environment": "Set environment",
       "move-to-project": "Move to project",
-      "delete": "Delete"
+      "delete": "Delete",
+      "rebuild-base-image": "Rebuild base image"
     },
     "value": {
       "add-tag": "Tag (key or key:value)",

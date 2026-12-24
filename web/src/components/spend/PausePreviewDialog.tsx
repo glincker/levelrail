@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatMoney } from '../../lib/usageFormat'
 import type { PausePreview } from '../../queries/spendCap'
@@ -31,12 +29,12 @@ export function PausePreviewDialog({
   const { t } = useTranslation('budget')
   const currency = preview?.currency || 'USD'
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('preview.title')}</DialogTitle>
           <DialogDescription>{t('preview.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {pending ? (
           <Skeleton className="h-20 w-full" aria-label={t('loading')} />
         ) : null}
@@ -86,7 +84,7 @@ export function PausePreviewDialog({
             </p>
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -94,8 +92,8 @@ export function PausePreviewDialog({
           >
             {t('preview.close')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

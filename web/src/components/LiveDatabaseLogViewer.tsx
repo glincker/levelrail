@@ -1,4 +1,5 @@
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { Link } from '@tanstack/react-router'
 import { useLogStream } from '../hooks/useLogStream'
@@ -6,7 +7,6 @@ import { buildLiveDatabaseLogStreamUrl } from '../queries/liveDatabaseLogs'
 import type { ReconcileCondition } from '../types/deploy'
 import { LogConnectionBadge } from './LogConnectionBadge'
 import { LogTerminal } from './LogTerminal'
-import { LOG_EMPTY_MESSAGE } from '../lib/logMessages'
 
 // Live-tailing terminal view for one managed database's container
 // output: GET /api/v1/databases/{name}/logs/stream
@@ -27,6 +27,7 @@ export function LiveDatabaseLogViewer({
    *  conditions prop serves. */
   conditions?: ReconcileCondition[]
 }) {
+  const { t } = useTranslation('observability')
   const url = buildLiveDatabaseLogStreamUrl(databaseName)
   const { lines, connectionState, isPaused, pause, resume } = useLogStream(url)
   const problem =
@@ -39,8 +40,8 @@ export function LiveDatabaseLogViewer({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {lines.length > 0
-            ? `${lines.length.toLocaleString()} lines (recent context, then live)`
-            : LOG_EMPTY_MESSAGE}
+            ? t('databaseLogs.lines', { total: lines.length.toLocaleString() })
+            : t('databaseLogs.empty')}
         </p>
         <LogConnectionBadge state={connectionState} />
       </div>
@@ -53,7 +54,7 @@ export function LiveDatabaseLogViewer({
           />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-medium">
-              No container is running to produce logs: {problem.Reason}
+              {t('databaseLogs.noContainer', { reason: problem.Reason })}
             </p>
             {problem.Message ? (
               <p className="mt-0.5 text-amber-800 dark:text-amber-300/90">
@@ -65,7 +66,7 @@ export function LiveDatabaseLogViewer({
               params={{ name: databaseName }}
               className="mt-1.5 inline-block underline underline-offset-2"
             >
-              View status to troubleshoot
+              {t('databaseLogs.troubleshoot')}
             </Link>
           </div>
         </Alert>
@@ -77,6 +78,7 @@ export function LiveDatabaseLogViewer({
         pause={pause}
         resume={resume}
         heightClassName="h-[65vh]"
+        emptyStateMessage={t('databaseLogs.empty')}
       />
     </div>
   )

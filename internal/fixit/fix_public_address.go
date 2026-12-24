@@ -41,7 +41,7 @@ func PublicAddressFix(d PublicAddressDeps) Fix {
 		ID: "mesh.public_address.set", CheckID: "public_address", Subject: "mesh", Kind: KindAuto,
 		Title: "Set this server's public address",
 		Why:   "Other nodes dial this address to enroll and to reach the WireGuard hub. Without one they cannot find the control plane.",
-		Risk:  RiskSafe, Reversible: true, Needs: "root",
+		Risk:  RiskSafe, Reversible: true, Needs: "root", NoStanding: true,
 		Detect: func(ctx context.Context) (Applicability, error) {
 			c, err := d.Check(ctx)
 			if err != nil {

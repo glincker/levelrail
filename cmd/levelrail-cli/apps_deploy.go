@@ -126,6 +126,9 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if image != "" || (src.commit != "" && src.latest) {
 			return reportError(stdout, stderr, jsonOut, newValidationError("use exactly one of --image, --commit, or --latest"))
 		}
+		if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+			printDeployPause(stderr, cur.DeployPause)
+		}
 		return deployFromSource(prog, client, name, src, stdout, stderr, jsonOut, of)
 	}
 	if image == "" && extra.pull {
@@ -133,7 +136,8 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("load app %q: %w", name, err))
 		}
-		image = unpinnedImage(current.Image)
+		// The server drops a pin it added itself, so an operator's digest stays put.
+		image = current.Image
 	}
 	if image == "" && cfg.knownImagesOnly && releaseID == "" {
 		previous, err := previousDeployImage(ctx, client, name)
@@ -167,8 +171,9 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 
 	// Read before the change so the undo hint can name the image to go back to.
 	priorImage := ""
-	if !cfg.knownImagesOnly {
-		if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+	if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+		printDeployPause(stderr, cur.DeployPause)
+		if !cfg.knownImagesOnly {
 			priorImage = cur.Image
 		}
 	}
@@ -202,6 +207,25 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		return waitForAppRollout(client, name, priorAttempt, waitTimeout, "rollback", stdout, stderr, jsonOut)
 	}
 	return code
+}
+
+// printDeployPause says nothing for a deploy without downtime.
+func printDeployPause(w io.Writer, p *apiclient.DeployPause) {
+	if p == nil {
+		return
+	}
+	why := map[string]string{"volume": "it writes to persistent storage", "port": "it holds a fixed host port", "recreate": "its strategy is recreate"}[p.Cause]
+	line := "note: short pause, the running release stops first"
+	if why != "" {
+		line += " because " + why
+	}
+	if p.LastStartSeconds > 0 {
+		line += fmt.Sprintf("; last start took about %ds", p.LastStartSeconds)
+	}
+	if p.HoldSeconds > 0 {
+		line += fmt.Sprintf("; domain requests are held up to %ds", p.HoldSeconds)
+	}
+	_, _ = fmt.Fprintln(w, line)
 }
 
 func hasWaitFlag(args []string) bool {
@@ -273,7 +297,7 @@ Flags:
   --dockerfile-file string   build the Dockerfile at this local path, no git repository needed
   --context-file string      add a relative local file to that build context (repeatable, symlinks refused)
   --pull                     re-resolve the tag against its registry, failing rather than deploying a cached
-                             image; without --image, redeploys the app's current tag at its newest digest
+                             image; without --image, redeploys the app's current tag at its newest digest (a digest you named stays)
   --diff                     show what this deploy would change (config, env keys, image) against the last
                              successful deploy, then exit without deploying
   --at string                schedule the deploy once instead of running it now: an RFC 3339 time or "in 2h".

@@ -7,14 +7,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -66,15 +67,22 @@ export function RotateMasterKeyDialog() {
   const confirmed = confirmText === CONFIRM_PHRASE && newKey.trim().length > 0
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <KeyGlassIcon className="size-5" aria-hidden="true" />
-        Rotate master key
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <KeyGlassIcon className="size-5" aria-hidden="true" />
+          Rotate master key
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {result ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5">
                 <CircleCheckGlassIcon
                   className="size-5 text-green-600 dark:text-green-400"
@@ -87,7 +95,7 @@ export function RotateMasterKeyDialog() {
                 stored secret was re-wrapped under the new key; nothing else
                 changed.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             {result.persistedToFile ? (
               <Alert>
                 <CircleCheckGlassIcon
@@ -129,7 +137,7 @@ export function RotateMasterKeyDialog() {
                 slot, {result.rebind.remaining} remaining.
               </p>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 onClick={() => {
@@ -138,11 +146,11 @@ export function RotateMasterKeyDialog() {
               >
                 Done
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5 text-destructive">
                 <TriangleAlertGlassIcon
                   className="size-6 text-tone-warning"
@@ -164,7 +172,7 @@ export function RotateMasterKeyDialog() {
                 />{' '}
                 before doing this for the first time.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
 
             <Field>
               <FieldLabel htmlFor="master-key-new-value">
@@ -227,7 +235,7 @@ export function RotateMasterKeyDialog() {
               <p className="text-sm text-destructive">{rotate.error.message}</p>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -251,10 +259,10 @@ export function RotateMasterKeyDialog() {
               >
                 {rotate.isPending ? 'Rotating...' : 'Rotate now'}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

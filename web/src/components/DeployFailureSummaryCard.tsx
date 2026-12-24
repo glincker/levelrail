@@ -17,6 +17,7 @@ import {
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { EnvContractFailure } from './env/EnvContractFailure'
 import { DiagnosisFixes } from './DiagnosisFixes'
+import { HealthCheckFix } from './HealthCheckFix'
 import { CopyReportButton } from './deployDetail/CopyReportButton'
 import { DeployFixRow } from './deployDetail/DeployFixRow'
 import { useDeployDetailT } from './deployDetail/useDeployDetailT'
@@ -221,6 +222,11 @@ export function DeployFailureSummaryCard({
           appName={appName}
           code={(detail?.failure ?? attempt.failure)?.code}
           message={summary.message}
+        />
+        <HealthCheckFix
+          code={(detail?.failure ?? attempt.failure)?.code}
+          appName={appName}
+          deployId={attempt.id}
         />
         <DiagnosisFixes appName={appName} deployId={attempt.id} />
         <DeployFixRow

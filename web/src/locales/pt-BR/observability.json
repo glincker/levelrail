@@ -436,6 +436,13 @@
     "invalidPort": "Informe uma porta de 1 a 65535.",
     "invalidPath": "Use um caminho simples como /metrics."
   },
+  "replicas": {
+    "title": "Por réplica",
+    "subtitle": "Uma réplica perto do limite fica escondida na média do aplicativo acima.",
+    "replica": "Réplica {{index}}",
+    "cpu": "CPU",
+    "memory": "Memória"
+  },
   "accessSearch": {
     "formLabel": "Filtros de requisições",
     "status": "Status",
@@ -460,5 +467,30 @@
     "newer": "Mais novas",
     "older": "Mais antigas",
     "tab": "Requisições"
+  },
+  "databaseLogs": {
+    "download": "Baixar logs",
+    "liveTab": "Ao vivo",
+    "searchTab": "Pesquisa",
+    "title": "Pesquisa de logs",
+    "description": "Pesquisa os logs armazenados do contêiner no intervalo escolhido. Não é ao vivo; para isso, use a aba Ao vivo.",
+    "searchPlaceholder": "Pesquisar mensagens de log...",
+    "searchLabel": "Pesquisar mensagens de log",
+    "clearSearch": "Limpar pesquisa",
+    "entries": "Entradas: {{total}}",
+    "matching": "Entradas com \"{{query}}\": {{total}}",
+    "lines": "Linhas: {{total}} (contexto recente e depois ao vivo)",
+    "empty": "Ainda não há saída. Novas linhas aparecem aqui conforme são gravadas.",
+    "noContainer": "Não há contêiner em execução para gerar logs: {{reason}}",
+    "troubleshoot": "Ver o status para solucionar"
+  },
+  "logSearchEmpty": {
+    "title": "Nenhuma entrada de log encontrada",
+    "nothingMatched": "Nada corresponde a \"{{query}}\" no intervalo escolhido.",
+    "noOutput": {
+      "app": "Nenhuma saída deste app foi capturada no intervalo escolhido.",
+      "database": "Nenhuma saída deste banco foi capturada no intervalo escolhido."
+    },
+    "clear": "Limpar filtros"
   }
 }

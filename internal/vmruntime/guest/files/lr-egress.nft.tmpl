@@ -4,9 +4,19 @@
 add table inet lr_isolation
 delete table inet lr_isolation
 table inet lr_isolation {
+  # Empty on every boot. The host fills them with the exact private address and port pairs a user named.
+  set allowed_hosts {
+    type ipv4_addr . inet_service
+  }
+  set revoked_hosts {
+    type ipv4_addr . inet_service
+  }
+
   chain forward {
     type filter hook forward priority -10; policy accept;
+    ip daddr . tcp dport @revoked_hosts drop
     ct state established,related accept
+    ip daddr . tcp dport @allowed_hosts accept
 {{- range .DNSServers}}
     ip daddr {{.}} udp dport 53 accept
     ip daddr {{.}} tcp dport 53 accept
@@ -21,7 +31,9 @@ table inet lr_isolation {
   chain output {
     type filter hook output priority -10; policy accept;
     oifname "lo" accept
+    ip daddr . tcp dport @revoked_hosts drop
     ct state established,related accept
+    ip daddr . tcp dport @allowed_hosts accept
     ip daddr {{.HostGateway}} udp dport 67 accept
 {{- range .DNSServers}}
     ip daddr {{.}} udp dport 53 accept

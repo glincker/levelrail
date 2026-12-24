@@ -5,11 +5,13 @@ import { StatusPill } from '@/components/kit'
 import { formatRelative } from '@/components/kit/formatRelative'
 import type {
   UpdateClass,
+  UpdateClassId,
   UpdateItem,
   UpdateRisk,
   UpdateStatus,
 } from '../../queries/updateCenter'
 import { shownStatus } from './filters'
+import { UpdateItemAction } from './UpdateItemAction'
 
 const STATUS_TONE = {
   pending: 'warning',
@@ -29,17 +31,30 @@ const RISK_TONE = {
 const LINK_CLASS =
   'rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
-function ItemRow({ item }: { item: UpdateItem }) {
+function ItemRow({
+  item,
+  classId,
+}: {
+  item: UpdateItem
+  classId: UpdateClassId
+}) {
   const { t } = useTranslation('updateCenter')
+  const target =
+    item.target ??
+    (classId === 'images'
+      ? t('to.newerImage')
+      : classId === 'databases'
+        ? t('to.inPreview')
+        : undefined)
   return (
-    <li className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)]">
+    <li className="grid gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)_auto]">
       <div className="min-w-0">
         <Link to={item.link} className={`${LINK_CLASS} break-words`}>
           {item.name}
         </Link>
-        {item.current || item.target ? (
+        {item.current || target ? (
           <p className="break-all font-mono text-xs text-muted-foreground">
-            {[item.current, item.target].filter(Boolean).join(' -> ')}
+            {[item.current, target].filter(Boolean).join(' -> ')}
           </p>
         ) : null}
         {item.detail ? (
@@ -56,8 +71,24 @@ function ItemRow({ item }: { item: UpdateItem }) {
         />
       </div>
       <div className="min-w-0 text-xs">
+        <p className="font-medium">
+          {t(`backup.${item.backup.state}`)}
+          {item.backup.at ? (
+            <time
+              dateTime={item.backup.at}
+              title={item.backup.at}
+              className="font-normal text-muted-foreground"
+            >
+              {' '}
+              {formatRelative(item.backup.at)}
+            </time>
+          ) : null}
+        </p>
         <p className="font-medium">{t(`undo.${item.undo.kind}`)}</p>
         <p className="break-words text-muted-foreground">{item.undo.note}</p>
+      </div>
+      <div className="sm:self-start sm:justify-self-end">
+        <UpdateItemAction item={item} classId={classId} />
       </div>
     </li>
   )
@@ -105,7 +136,7 @@ export function UpdateClassSection({ data }: { data: UpdateClass }) {
       {data.items.length > 0 ? (
         <ul className="divide-y">
           {data.items.map((item) => (
-            <ItemRow key={item.id} item={item} />
+            <ItemRow key={item.id} item={item} classId={data.class} />
           ))}
         </ul>
       ) : null}

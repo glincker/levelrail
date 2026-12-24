@@ -2,12 +2,7 @@ import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
@@ -112,11 +107,14 @@ export function NewSiteDialog({
   const stageLabel = phase.state === 'busy' ? t(`new.stage.${phase.stage}`) : ''
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('new.title')}</DialogTitle>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      title={t('new.title')}
+      focusBody
+    >
+      <div className="grid gap-4">
         {phase.state === 'done' ? (
           <SiteSuccess name={name} onNavigate={() => handleOpenChange(false)} />
         ) : (
@@ -220,7 +218,7 @@ export function NewSiteDialog({
             )}
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

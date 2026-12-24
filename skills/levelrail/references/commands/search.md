@@ -14,7 +14,8 @@ Usage:
   levelrail-cli search saved rm <id> [flags]                       delete a saved search
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
-Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action.
+Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
+external-app, volume, certificate, backup-target, tailscale, env-var.
 Example: levelrail-cli search kind:action restart api
 ```
 
@@ -23,10 +24,6 @@ Example: levelrail-cli search kind:action restart api
 Subcommands: add, list, rm
 
 ```
-error: unknown search saved subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli search saved --help
-
 Usage:
   levelrail-cli search <query...> [--kind K] [--limit N] [flags]   search apps, databases, nodes, domains, templates, settings and actions you may use
   levelrail-cli search saved list [flags]                          your saved searches
@@ -34,7 +31,8 @@ Usage:
   levelrail-cli search saved rm <id> [flags]                       delete a saved search
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
-Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action.
+Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
+external-app, volume, certificate, backup-target, tailscale, env-var.
 Example: levelrail-cli search kind:action restart api
 ```
 

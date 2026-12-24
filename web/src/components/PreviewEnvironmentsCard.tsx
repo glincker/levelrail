@@ -47,6 +47,7 @@ import type {
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { useDomainUrl } from './overview/useAppUrl'
 
 // Preview environments per pull request (internal/api/preview_environments.go):
 // the opt-in toggle plus the active-preview list, rendered alongside
@@ -234,6 +235,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
   const teardown = useTeardownPreviewEnvironment(app.name)
   const sweep = useSweepStalePreviewEnvironments()
   const previews = usePreviewEnvironments(app.name)
+  const toUrl = useDomainUrl()
 
   const connected = !!gitSource.data
   const enabled = gitSource.data?.preview_enabled ?? false
@@ -436,7 +438,7 @@ export function PreviewEnvironmentsCard({ app }: { app: AppDetail }) {
                         <>
                           {' · '}
                           <a
-                            href={`https://${preview.domain}`}
+                            href={toUrl(preview.domain)}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 font-mono text-foreground hover:underline"

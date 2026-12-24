@@ -629,6 +629,9 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	}
 	if err != nil {
 		rt.logger.Error("api: git push webhook: deploy failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("commit", commitLabel))
+		if msg, ok := snapshotRefusal(err); ok {
+			return http.StatusConflict, msg + "\n"
+		}
 		return http.StatusInternalServerError, "deploy failed"
 	}
 	rt.logger.Info("api: git push webhook: deploy triggered", slog.String("name", name), slog.String("commit", commitLabel), slog.String("tag", tag))
@@ -844,8 +847,9 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 
 	var siblingReason string
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName:  appName,
-		Services: gs.Services,
+		PublicURL: rt.publicURLFunc(ctx),
+		AppName:   appName,
+		Services:  gs.Services,
 		CheckServices: func(ctx context.Context, names []string) error {
 			siblingReason = rt.siblingNamesRefusal(ctx, owner, ownerEnv, names)
 			if siblingReason != "" {

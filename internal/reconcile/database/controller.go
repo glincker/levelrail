@@ -244,6 +244,7 @@ type Controller struct {
 	// isn't set, meaning "use defaultSlowQueryThresholdMs"; see
 	// effectiveSlowQueryThresholdMs.
 	slowQueryThresholdMs int
+	nodeCPULimit         func(nodeID string) docker.CPULimitSupport
 	paramsMaxMemoryMB    func() int
 	crashLoopLive        func() (int, time.Duration)
 	provRec              *dbprovision.Recorder
@@ -403,13 +404,13 @@ func WithProvisionRecorder(rec *dbprovision.Recorder) Option {
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if c.provRec == nil {
 		res, err := c.reconcileOnce(ctx)
-		return c.rollbackFailedParams(ctx, res), err
+		return c.noteCPUWeight(ctx, c.rollbackFailedParams(ctx, res)), err
 	}
 	c.prov = c.provRec.Open(ctx, c.dbName)
 	defer func() { c.prov = nil }()
 	res, err := c.reconcileOnce(ctx)
 	c.finishProvision(ctx, res, err)
-	res = c.rollbackFailedParams(ctx, res)
+	res = c.noteCPUWeight(ctx, c.rollbackFailedParams(ctx, res))
 	return res, err
 }
 
@@ -645,6 +646,19 @@ func (c *Controller) reconcilePlaced(ctx context.Context) (reconcile.Result, err
 // retried into an error. Does not remove the container's data volume;
 // see dataVolumeName's own doc comment.
 func (c *Controller) Teardown(ctx context.Context) error {
+	if err := c.RemoveContainer(ctx); err != nil {
+		return err
+	}
+	// A foreign container on the network must not block deleting the database.
+	if err := c.runtime.RemoveNetwork(ctx, PrivateNetworkName(c.dbName)); err != nil && !errors.Is(err, docker.ErrNetworkInUse) {
+		return fmt.Errorf("database/%s: remove private network: %w", c.dbName, err)
+	}
+	return c.removeCertsHelpers(ctx)
+}
+
+// RemoveContainer stops and removes the container and its pooler. Volumes and
+// the network stay, so the next reconcile pass rebuilds it on the same data.
+func (c *Controller) RemoveContainer(ctx context.Context) error {
 	c.shared.clearWatch(c.dbName)
 	// The pooler shares the database's namespace, so it goes first.
 	if err := c.removePooler(ctx); err != nil {
@@ -665,11 +679,7 @@ func (c *Controller) Teardown(ctx context.Context) error {
 			return fmt.Errorf("database/%s: remove %q: %w", c.dbName, target, err)
 		}
 	}
-	// A foreign container on the network must not block deleting the database.
-	if err := c.runtime.RemoveNetwork(ctx, PrivateNetworkName(c.dbName)); err != nil && !errors.Is(err, docker.ErrNetworkInUse) {
-		return fmt.Errorf("database/%s: remove private network: %w", c.dbName, err)
-	}
-	return c.removeCertsHelpers(ctx)
+	return nil
 }
 
 // removeCertsHelpers drops certs helper containers a dropped connection or crash left behind.

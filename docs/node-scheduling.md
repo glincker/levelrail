@@ -104,7 +104,7 @@ levelrail-cli settings runtime set placement.score_mode spread
 - `spread` (default) picks the node that keeps the most headroom.
 - `binpack` fills the fullest node that still fits, which leaves whole nodes free.
 - Failure-domain spread needs the decision engine. Without it zone labels do not change the pick.
-- The setting is read on every placement and needs no restart. `APP_PLACEMENT_SCORE_MODE` only seeds the default. The dashboard has it under Settings, Security and runtime.
+- The setting is read on every placement and needs no restart. `APP_PLACEMENT_SCORE_MODE` only seeds the default. The dashboard has it under Settings, Runtime settings.
 
 ## See why a node was picked or skipped
 

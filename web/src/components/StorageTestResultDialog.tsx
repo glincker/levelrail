@@ -6,14 +6,7 @@ import {
   CircleXGlassIcon,
   WrenchGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -138,14 +131,15 @@ export function StorageTestResultDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {t('storageDestinations.test.failedTitle', { name: dest.name })}
-          </DialogTitle>
-          <DialogDescription>{result.message}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      title={t('storageDestinations.test.failedTitle', { name: dest.name })}
+      subtitle={result.message}
+      focusBody
+    >
+      <div className="grid gap-4">
         <ul className="space-y-1 text-sm">
           {result.steps.map((s) => (
             <li key={s.name} className="flex items-center gap-2">
@@ -202,7 +196,7 @@ export function StorageTestResultDialog({
             {update.error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -224,8 +218,8 @@ export function StorageTestResultDialog({
                 ? t(`storageDestinations.fix.${fix}.action`)
                 : t('storageDestinations.test.recheck')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

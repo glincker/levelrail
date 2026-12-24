@@ -11,14 +11,15 @@ import {
 } from '@/components/ui/responsive-table'
 import { useTranslation } from 'react-i18next'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -109,31 +110,35 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
   const [open, setOpen] = useState(false)
   const del = useDeleteStorageDestination()
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) del.reset()
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          <TrashGlassIcon className="size-5" aria-hidden="true" />
+          Delete
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        <TrashGlassIcon className="size-5" aria-hidden="true" />
-        Delete
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>Delete &ldquo;{dest.name}&rdquo;?</DialogTitle>
           <DialogDescription>
             This removes the connection. Objects already in the bucket are not
             deleted. Log archive policies using it must be removed first.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {del.isError ? (
           <p role="alert" className="text-sm text-destructive">
             {del.error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -161,9 +166,9 @@ function DeleteButton({ dest }: { dest: StorageDestination }) {
           >
             {del.isPending ? 'Deleting...' : 'Delete'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -5,14 +5,15 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/format'
 import {
@@ -81,9 +82,6 @@ export function OrphanedVolumesCard() {
 
   return (
     <div className="space-y-3 px-4 py-3">
-      <p className="text-xs text-muted-foreground">
-        {t('general.sections.volumes.description', { ns: 'settingsSections' })}
-      </p>
       <div className="space-y-1 divide-y divide-border">
         {volumes.map((v) => (
           <Label
@@ -115,22 +113,29 @@ export function OrphanedVolumesCard() {
             ? `${selectedNames.length} selected`
             : `${volumes.length} orphaned volume(s) found`}
         </p>
-        <Dialog open={confirmOpen} onOpenChange={handleConfirmOpenChange}>
-          <DialogTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={selectedNames.length === 0}
-              />
-            }
-          >
-            <TrashGlassIcon className="size-5" aria-hidden="true" />
-            Clean up selected
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
+        <ModalShell
+          open={confirmOpen}
+          onOpenChange={handleConfirmOpenChange}
+          size="sm"
+          trigger={
+            <DialogTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={selectedNames.length === 0}
+                />
+              }
+            >
+              <TrashGlassIcon className="size-5" aria-hidden="true" />
+              Clean up selected
+            </DialogTrigger>
+          }
+          focusBody
+        >
+          <div className="grid gap-4">
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5">
                 <TriangleAlertGlassIcon
                   className="size-6 text-tone-warning"
@@ -154,13 +159,13 @@ export function OrphanedVolumesCard() {
                   skipped instead. This cannot be undone.
                 </p>
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             {cleanup.isError ? (
               <p className="text-sm text-destructive">
                 {cleanup.error.message}
               </p>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -199,9 +204,9 @@ export function OrphanedVolumesCard() {
               >
                 {cleanup.isPending ? 'Deleting...' : 'Delete'}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </ModalFooter>
+          </div>
+        </ModalShell>
       </div>
     </div>
   )

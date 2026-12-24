@@ -86,11 +86,8 @@
     "empty": "Aucun changement d'appartenance enregistré pour l'instant."
   },
   "switcher": {
-    "aria": "Équipe et projet",
     "allTeams": "Toutes les équipes",
-    "allProjects": "Tous les projets",
     "team": "Équipe",
-    "project": "Projet",
     "pinned": "Pinned",
     "recent": "Recent",
     "allOrgs": "All organizations",

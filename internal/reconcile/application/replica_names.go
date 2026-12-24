@@ -1,5 +1,10 @@
 package application
 
+import (
+	"strconv"
+	"strings"
+)
+
 // ReplicaContainerName returns the container name of replica index for the
 // given image and restart nonce; index 0 equals ContainerName.
 func ReplicaContainerName(serviceName, image, restartNonce string, index int) string {
@@ -20,4 +25,17 @@ func ReleaseKey(serviceName, name string) string {
 		return ""
 	}
 	return name[len(serviceName)+1 : len(serviceName)+1+hashLen]
+}
+
+// ReplicaIndex returns the replica slot of one of serviceName's container names, false when not owned.
+func ReplicaIndex(serviceName, name string) (int, bool) {
+	if !ownsContainer(serviceName, name) {
+		return 0, false
+	}
+	rest := name[len(serviceName)+1+hashLen:]
+	if rest == "" {
+		return 0, true
+	}
+	i, err := strconv.Atoi(strings.TrimPrefix(rest, "-r"))
+	return i, err == nil
 }

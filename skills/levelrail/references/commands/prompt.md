@@ -33,6 +33,11 @@ Environment:
 Subcommands: bash, fish, zsh
 
 ```
-unknown shell "--help", use bash, zsh or fish
+Usage:
+  levelrail-cli prompt init <subcommand> [flags]
+
+Subcommands: bash, fish, zsh
+
+Run "levelrail-cli prompt init <subcommand> --help" for its flags.
 ```
 

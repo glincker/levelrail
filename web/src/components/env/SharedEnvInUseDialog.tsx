@@ -1,14 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import type { SharedEnvScope } from '../../queries/sharedEnv'
 import { usageCount, useSharedEnvUsage } from '../../queries/sharedEnvUsage'
 import { SharedEnvUsedBy } from './SharedEnvUsedBy'
@@ -37,23 +30,25 @@ export function SharedEnvInUseDialog({
     (u) => keys.includes(u.key) && usageCount(u) > 0,
   )
   return (
-    <Dialog
-      open
+    <ModalShell
+      open={true}
       onOpenChange={(open) => {
         if (!open) onCancel()
       }}
+      size="sm"
+      title={
+        <span className="flex items-center gap-2">
+          <TriangleAlertGlassIcon
+            className="size-6 text-tone-warning"
+            aria-hidden="true"
+          />
+          {t('sharedUsage.confirmTitle')}
+        </span>
+      }
+      subtitle={t('sharedUsage.confirmBody')}
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TriangleAlertGlassIcon
-              className="size-6 text-tone-warning"
-              aria-hidden="true"
-            />
-            {t('sharedUsage.confirmTitle')}
-          </DialogTitle>
-          <DialogDescription>{t('sharedUsage.confirmBody')}</DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         {query.isLoading ? (
           <p className="text-sm text-muted-foreground">
             {t('sharedUsage.loading')}
@@ -77,7 +72,7 @@ export function SharedEnvInUseDialog({
             {errorMessage}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
             {t('sharedUsage.cancel')}
           </Button>
@@ -89,9 +84,9 @@ export function SharedEnvInUseDialog({
           >
             {t('sharedUsage.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

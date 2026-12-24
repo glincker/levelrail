@@ -67,6 +67,7 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"apps_models.go:Router.deleteAttachedSecret":                  "removes only the key an attachment injected, which the contract does not cover",
 	"apps_connections.go:Router.createAppConnection":              "adds or repoints a database link, never removes a key",
 	"apps_vault_env.go:Router.handleSetAppVaultEnv":               "adds a reference, never removes a key; a plain home of the same key stays until it is unset",
+	"apps_create.go:Router.saveNewOnly":                           "reviewed safe: creates a new app only, the revision check refuses an existing row, so no contracted env is touched",
 	"canary.go:Router.handleStartCanary":                          "reviewed safe: saves a new canary clone app, which has no contract and leaves the stable app's env alone",
 	"cloud_do_oauth.go:Router.doOAuthAccessToken":                 "cloud account token slot, not an app env key",
 	"cloud_do_oauth.go:Router.revokeDOOAuthAccount":               "cloud account token slot, not an app env key",

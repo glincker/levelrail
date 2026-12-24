@@ -13,6 +13,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/registrypin"
+
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/session"
@@ -62,6 +65,8 @@ type RailpackRequest struct {
 	Platform string
 	// Provider, when set, is the provider the app's build settings require.
 	Provider string
+	// InstanceID is the control plane the image is labelled for. Set by the Router.
+	InstanceID string
 
 	perAppCache bool
 }
@@ -246,6 +251,10 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if _, userSet := req.Env["NODE_OPTIONS"]; req.NodeHeapMB > 0 && !userSet {
 		image.Config.Env = dropBuildHeapEnv(image.Config.Env, req.NodeHeapMB)
 	}
+	if image.Config.Labels == nil {
+		image.Config.Labels = map[string]string{}
+	}
+	image.Config.Labels[docker.ImageBuiltLabel] = builtLabelValue(req.InstanceID)
 	imageConfig, err := json.Marshal(image)
 	if err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: marshal image config: %w", err)
@@ -264,12 +273,15 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if def, err = req.Network.applyRailpack(def); err != nil {
 		return nil, nil, err
 	}
+	if def, err = mirrorSources(ctx, def); err != nil {
+		return nil, nil, fmt.Errorf("build: railpack: apply image mirror: %w", err)
+	}
 
 	opt := &bkclient.SolveOpt{
 		LocalMounts: map[string]fsutil.FS{
 			"context": contextFS,
 		},
-		Session: railpackSession(req.Env),
+		Session: railpackSession(req.Env, nil),
 		Exports: []bkclient.ExportEntry{
 			{
 				Type: bkclient.ExporterDocker,
@@ -283,8 +295,11 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 			},
 		},
 	}
-	if err := applyPush(opt, req.Push, CacheConfig{}); err != nil {
+	if err := applyPush(ctx, opt, req.Push, CacheConfig{}); err != nil {
 		return nil, nil, err
+	}
+	if req.Push == nil && len(registrypin.Current(ctx).Targets()) > 0 {
+		opt.Session = append(opt.Session, mirrorAuthProvider(ctx))
 	}
 	return def, opt, nil
 }
@@ -430,6 +445,15 @@ func (c *Client) solveRailpack(ctx context.Context, req RailpackRequest, out io.
 	if err != nil {
 		return nil, err
 	}
+	wn := loadWorkNetwork()
+	if def, err = wn.applyRailpack(def); err != nil {
+		return nil, fmt.Errorf("build: railpack: apply work network: %w", err)
+	}
+	// One secrets provider per session, so the CA joins the app's env secrets.
+	solveOpt.Session = railpackSession(req.Env, wn.ca)
+	for _, line := range wn.railpackNotes() {
+		progress(ProgressEvent{Step: "work network", Log: line, Stream: "stdout"})
+	}
 
 	statusCh := make(chan *bkclient.SolveStatus)
 	eg, egCtx := errgroup.WithContext(ctx)
@@ -474,11 +498,14 @@ func railpackEnvHash(env map[string]string) string {
 
 // railpackSession serves the env values as BuildKit secrets, the channel
 // Railpack's plan reads them from.
-func railpackSession(env map[string]string) []session.Attachable {
-	if len(env) == 0 {
+func railpackSession(env map[string]string, ca []byte) []session.Attachable {
+	if len(env) == 0 && len(ca) == 0 {
 		return nil
 	}
-	m := make(map[string][]byte, len(env))
+	m := make(map[string][]byte, len(env)+1)
+	if len(ca) > 0 {
+		m[CASecretID] = ca
+	}
 	for k, v := range env {
 		m[k] = []byte(v)
 	}

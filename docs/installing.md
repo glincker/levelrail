@@ -323,7 +323,7 @@ Environment=APP_ALLOW_INSECURE_LOGIN=true
 
 </Accordion>
 
-AI chat, AI models, the [load balancer](/load-balancing), [platform as code](/platform-as-code) and Cloudflare Tunnel are hidden until you opt in with `APP_EXPERIMENTAL`. See [experimental features](/experimental-features).
+AI chat, AI models, the [load balancer](/load-balancing) and [platform as code](/platform-as-code) are hidden until you opt in with `APP_EXPERIMENTAL`. See [experimental features](/experimental-features).
 
 ### Verifying release binaries
 

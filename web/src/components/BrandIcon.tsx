@@ -242,6 +242,8 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
   // White fill by default; the mono mark follows the theme's text colour.
   godaddy: 'mono',
   onepassword: 'mono',
+  vercel: 'mono',
+  patreon: 'mono',
 }
 
 // Brands with a single-colour variant that follows currentColor.

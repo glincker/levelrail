@@ -8,6 +8,8 @@ export interface PreflightCheck {
   status: PreflightStatus
   reason: string
   fix?: string
+  image_ports?: number[]
+  registry_host?: string
 }
 
 export interface PreflightReport {

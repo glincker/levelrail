@@ -108,7 +108,6 @@ import {
   InfraCanvasNodeExpand,
   InfraCanvasNodePopover,
 } from './InfraCanvasFocus'
-import { InfraCanvasFind } from './InfraCanvasFind'
 import {
   CAMERA_ENTER_MS,
   EXPAND_PANEL_HEIGHT,
@@ -166,6 +165,9 @@ const CardQuickActions = lazy(() =>
 )
 const ProjectSaveTemplateDialog = lazy(
   () => import('./ProjectSaveTemplateDialog'),
+)
+const InfraCanvasFind = lazy(() =>
+  import('./InfraCanvasFind').then((m) => ({ default: m.InfraCanvasFind })),
 )
 const InfraCanvasTimeline = lazy(() => import('./InfraCanvasTimeline'))
 
@@ -1233,14 +1235,16 @@ export function InfraCanvas({
 
       {finding && !wall ? (
         <HudSlot name="bottom-left">
-          <InfraCanvasFind
-            docked={hud !== null}
-            nodes={graph.nodes}
-            rootRef={containerRef}
-            onFly={flyTo}
-            onClose={() => setFinding(false)}
-            leftRail={leftRail}
-          />
+          <Suspense fallback={null}>
+            <InfraCanvasFind
+              docked={hud !== null}
+              nodes={graph.nodes}
+              rootRef={containerRef}
+              onFly={flyTo}
+              onClose={() => setFinding(false)}
+              leftRail={leftRail}
+            />
+          </Suspense>
         </HudSlot>
       ) : null}
 

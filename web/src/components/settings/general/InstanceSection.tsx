@@ -37,12 +37,9 @@ export function InstanceSection() {
     >
       <SettingRow
         label={t('general.instance.dashboardUrl', { ns: 'settingsSections' })}
-        hint={t('general.instance.dashboardUrlHint', {
-          ns: 'settingsSections',
-        })}
         status={
           dashboard.data ? (
-            <span className="font-mono text-xs break-all text-foreground">
+            <span className="font-mono text-sm break-all text-foreground">
               {url || t('general.instance.unset', { ns: 'settingsSections' })}
             </span>
           ) : null
@@ -70,7 +67,7 @@ export function InstanceSection() {
         status={
           updates.data ? (
             <>
-              <span className="font-mono text-xs text-foreground">
+              <span className="font-mono text-sm text-foreground">
                 {updates.data.current_version}
               </span>
               <Badge

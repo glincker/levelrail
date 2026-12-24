@@ -117,6 +117,36 @@ const ENGINE_TRAITS: Record<string, EngineTraits> = {
   },
 }
 
+// Mirrors the server's default (internal/reconcile/database/engine_env.go) so
+// the form can show the name it will get when none is typed.
+const ENV_PREFIX: Readonly<Record<string, string>> = {
+  redis: 'REDIS',
+  keydb: 'REDIS',
+  dragonfly: 'REDIS',
+  valkey: 'VALKEY',
+  meilisearch: 'MEILISEARCH',
+  qdrant: 'QDRANT',
+  typesense: 'TYPESENSE',
+  memcached: 'MEMCACHED',
+  dynamodb: 'DYNAMODB',
+  nats: 'NATS',
+}
+
+export function expectedEnvVar(engine: string, field: string): string {
+  const prefix = ENV_PREFIX[engine]
+  if (!prefix) return 'DATABASE_URL'
+  if (field === 'url') {
+    if (engine === 'memcached') return `${prefix}_SERVERS`
+    if (engine === 'dynamodb') return `${prefix}_ENDPOINT`
+    return `${prefix}_URL`
+  }
+  if (field === 'password') {
+    const password = ['REDIS', 'VALKEY', 'NATS'].includes(prefix)
+    return `${prefix}_${password ? 'PASSWORD' : 'API_KEY'}`
+  }
+  return `${prefix}_${field === 'username' ? 'USER' : field.toUpperCase()}`
+}
+
 /** Whether engine keeps data a backup can capture (Memcached does not). */
 export function engineHasBackups(engineId: string): boolean {
   return ENGINE_TRAITS[engineId]?.backup !== 'none'

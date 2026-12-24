@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -37,5 +38,24 @@ func TestRegistryHostMatchStaysWithinAppScope(t *testing.T) {
 		if got := rt.lastCreateSpec.RegistryAuth != nil; got != wantMatch {
 			t.Errorf("project %q: matched = %v, want %v", project, got, wantMatch)
 		}
+	}
+}
+
+func TestRegistryHostMatchSkipsAMarkedService(t *testing.T) {
+	creds := &fakeRegistryCredentialStore{credentials: map[string]store.RegistryCredential{
+		"regcred_1": {ID: "regcred_1", RegistryHost: "ghcr.io", Username: "bot"},
+	}}
+	secrets := newFakeSecretResolver(map[string]string{ //nolint:gosec // fake fixture
+		"registry-credential/regcred_1/password": "tok",
+	})
+	rt := newFakeRuntime(0)
+	desired := &store.DesiredService{Name: "web", Image: "ghcr.io/org/app:v1", Port: 80, Labels: map[string]string{spec.NoRegistryMatchLabel: "true"}}
+	c := New("web", &fakeStore{svc: desired}, rt, WithRegistryCredentials(creds), WithSecretResolver(secrets),
+		WithRegistryCredentialHostMatch(func(context.Context) bool { return true }))
+	if _, err := c.Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if rt.lastCreateSpec.RegistryAuth != nil {
+		t.Fatal("a marked service must pull without a stored credential")
 	}
 }

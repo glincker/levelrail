@@ -60,6 +60,13 @@ export function DeployFreezesPage() {
           icon={<SnowflakeGlassIcon className="size-6" />}
           title={t('emptyTitle')}
           description={t('emptyBody')}
+          action={
+            canWrite ? (
+              <Button type="button" onClick={() => setCreating(true)}>
+                {t('newFreeze')}
+              </Button>
+            ) : null
+          }
         />
       ) : (
         <ul className="grid gap-2">

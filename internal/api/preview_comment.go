@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log/slog"
@@ -63,6 +64,8 @@ func renderPreviewComment(p store.PreviewEnvironment, state, detail string, now 
 // previewCommentExtras is the optional context a comment links to: the
 // preview's build logs and when it will be cleaned up.
 type previewCommentExtras struct {
+	// URL is the preview address with its public port.
+	URL       string
 	LogsURL   string
 	ExpiresAt time.Time
 	// DeployTook is the build and deploy time, zero when unknown.
@@ -84,7 +87,7 @@ func renderPreviewCommentWith(p store.PreviewEnvironment, state, detail string, 
 	sb.WriteString("\n\n- **Status:** ")
 	sb.WriteString(state)
 	if state == previewCommentReady && p.Domain != "" {
-		fmt.Fprintf(&sb, "\n- **URL:** https://%s", p.Domain)
+		fmt.Fprintf(&sb, "\n- **URL:** %s", cmp.Or(x.URL, "https://"+p.Domain))
 	}
 	if p.HeadSHA != "" {
 		fmt.Fprintf(&sb, "\n- **Commit:** `%s`", shortSHA(p.HeadSHA))
@@ -186,7 +189,7 @@ func (rt *Router) upsertPreviewCommentTimed(ctx context.Context, gs store.GitSou
 }
 
 func (rt *Router) previewCommentExtras(ctx context.Context, p store.PreviewEnvironment) previewCommentExtras {
-	var x previewCommentExtras
+	x := previewCommentExtras{URL: rt.previewURLFor(ctx, p.Domain)}
 	if base := strings.TrimRight(rt.dashboardURL(), "/"); base != "" {
 		x.LogsURL = base + "/apps/" + p.PreviewAppID + "/logs"
 		x.DeployURL = base + "/apps/" + p.AppName + "/deployments"

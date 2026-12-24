@@ -5,13 +5,7 @@ import {
   ArrowUpGlassIcon,
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import {
   Table,
   TableBody,
@@ -125,14 +119,15 @@ export default function VitalsRoutesDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90dvh] min-w-0 flex-col gap-3 overflow-hidden sm:max-h-[90dvh] sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{t('routesTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('windowNote', { days: data.days })}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="lg"
+      title={t('routesTitle')}
+      subtitle={t('windowNote', { days: data.days })}
+      focusBody
+    >
+      <div className="grid gap-4">
         {rows.length === 0 ? (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
@@ -171,7 +166,7 @@ export default function VitalsRoutesDialog({
           </div>
         )}
         <p className="text-xs text-muted-foreground">{t('legend')}</p>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

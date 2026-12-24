@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useSweepTokens } from '../../queries/tokenList'
@@ -55,31 +56,35 @@ export function SweepTokensDialog({ disabled }: { disabled: boolean }) {
   }, [open, valid, n, run])
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) setPreview(null)
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              title={disabled ? t('sweep.rootOnly') : undefined}
+            />
+          }
+        >
+          <BroomGlassIcon aria-hidden="true" />
+          {t('sweep.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            title={disabled ? t('sweep.rootOnly') : undefined}
-          />
-        }
-      >
-        <BroomGlassIcon aria-hidden="true" />
-        {t('sweep.trigger')}
-      </DialogTrigger>
-      <DialogContent size="confirm">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('sweep.title')}</DialogTitle>
           <DialogDescription>{t('sweep.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-1.5">
           <Label htmlFor={id}>{t('sweep.days')}</Label>
           <Input
@@ -125,7 +130,7 @@ export function SweepTokensDialog({ disabled }: { disabled: boolean }) {
             {t('sweep.failed', { message: error })}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             variant="destructive-solid"
             disabled={!preview || preview.count === 0 || sweep.isPending}
@@ -144,9 +149,9 @@ export function SweepTokensDialog({ disabled }: { disabled: boolean }) {
               ? t('sweep.pending')
               : t('sweep.confirm', { count: preview?.count ?? 0 })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

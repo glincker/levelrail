@@ -70,12 +70,52 @@ export function useExternalAppLogs(name: string, container: string) {
 }
 
 export function useRunExternalApp(name: string) {
-  return useApiMutation<ExternalApp, 'start' | 'stop'>({
+  return useApiMutation<ExternalApp, 'start' | 'stop' | 'restart'>({
     fn: (action) =>
       apiRequest<ExternalApp>(`${pathOf(name)}/${action}`, {
         ...options,
         method: 'POST',
+        // The dialog has asked before this runs.
+        body: action === 'restart' ? { confirm: true } : undefined,
       }),
+    invalidate: [externalAppsKey],
+  })
+}
+
+export interface ExternalAppVolume {
+  name: string
+  container: string
+  path: string
+  backups: {
+    id: string
+    status: 'running' | 'succeeded' | 'failed'
+    size_bytes: number
+    started_at: string
+    error?: string
+  }[]
+}
+
+export function useExternalAppVolumes(name: string) {
+  return useQuery({
+    queryKey: [...externalAppsKey, name, 'volumes'],
+    queryFn: () =>
+      apiRequest<ExternalAppVolume[]>(`${pathOf(name)}/volumes`, options),
+    refetchInterval: pollMs('active'),
+    retry: false,
+  })
+}
+
+export function externalBackupUrl(name: string, volume: string, id: string) {
+  return `${pathOf(name)}/volumes/${encodeURIComponent(volume)}/backups/${encodeURIComponent(id)}/download`
+}
+
+export function useBackupExternalVolume(name: string) {
+  return useApiMutation<unknown, { volume: string; targetId: string }>({
+    fn: ({ volume, targetId }) =>
+      apiRequest<unknown>(
+        `${pathOf(name)}/volumes/${encodeURIComponent(volume)}/backups`,
+        { ...options, method: 'POST', body: { target_id: targetId } },
+      ),
     invalidate: [externalAppsKey],
   })
 }

@@ -139,7 +139,7 @@ describe('GkeConnectForm', () => {
     await user.click(screen.getByRole('button', { name: 'Connect Google GKE' }))
     expect(await screen.findByText('Google GKE is turned off.')).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Open Security and runtime' }),
+      screen.getByRole('link', { name: 'Open Runtime settings' }),
     ).toHaveAttribute('href', '/settings/security-runtime')
   })
 

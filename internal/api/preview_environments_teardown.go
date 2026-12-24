@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -115,7 +117,23 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 		rt.logger.Error("api: teardown preview app: record volumes failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewAppID))
 		return []string{previewAppID + ":volumes"}
 	}
+	// Only a compose preview generates secrets itself; the shared bucket goes first, while members still mark it.
+	composePreview := slices.ContainsFunc(services, func(s store.DesiredService) bool { return s.Labels[spec.NoSharedEnvLabel] != "" })
+	if composePreview {
+		if err := rt.deletePreviewSecrets(ctx, previewAppID); err != nil {
+			rt.logger.Error("api: teardown preview app: delete secrets failed", slog.String("error", err.Error()), slog.String("preview_app_id", previewAppID))
+			return []string{previewAppID + ":secrets"}
+		}
+	}
 	for _, svc := range services {
+		if composePreview {
+			// The row stays on failure so a retry finds the name again.
+			if err := rt.deletePreviewSecrets(ctx, svc.Name); err != nil {
+				rt.logger.Error("api: teardown preview app: delete secrets failed", slog.String("error", err.Error()), slog.String("service", svc.Name))
+				failed = append(failed, svc.Name+":secrets")
+				continue
+			}
+		}
 		if err := rt.apps.DeleteDesiredService(ctx, svc.Name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 			rt.logger.Error("api: teardown preview app: delete service failed", slog.String("error", err.Error()), slog.String("service", svc.Name))
 			failed = append(failed, svc.Name)

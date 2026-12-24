@@ -237,6 +237,7 @@ type Store interface {
 	DomainLimitsStore
 	DomainTuningStore
 	DomainACMEChallengeStore
+	DomainReachStore
 	DomainTrafficPolicyStore
 	CachePurgeStore
 	EdgeFirewallStore
@@ -271,6 +272,7 @@ type Store interface {
 	TrafficExportStore
 	ObservabilityStore
 	CloudflareTunnelStore
+	TailscaleStore
 	RegistryStore
 	CloudflareDNSStore
 	Route53DNSStore

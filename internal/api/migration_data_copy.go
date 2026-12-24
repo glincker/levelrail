@@ -108,7 +108,7 @@ func (rt *Router) loadImportDatabase(w http.ResponseWriter, r *http.Request, nam
 // The source password lives in the request and the helper container only.
 func (rt *Router) handleCopyDatabaseData(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	db, ok := rt.loadImportDatabase(w, r, name, AbilityWriteSensitive, "api: copy database data: load database failed")
+	db, ok := rt.loadImportDatabase(w, r, name, AbilityRoot, "api: copy database data: load database failed")
 	if !ok {
 		return
 	}

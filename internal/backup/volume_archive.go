@@ -70,7 +70,7 @@ var errCannotExclude = errors.New("backup: this volume has protected files and t
 // archiveVolume archives one app volume without the files ArchiveExcludes names for it.
 func (r *Runner) archiveVolume(ctx context.Context, serviceName, volumeName, dockerVolumeName string) (io.ReadCloser, error) {
 	var excludes []string
-	if r.ArchiveExcludes != nil {
+	if r.ArchiveExcludes != nil && !IsExternalOwner(serviceName) {
 		ex, err := r.ArchiveExcludes(ctx, serviceName, volumeName)
 		if err != nil {
 			return nil, fmt.Errorf("backup: resolve protected files of %q: %w", volumeName, err)

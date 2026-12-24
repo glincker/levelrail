@@ -26,7 +26,7 @@ func rerenderMember(domains []string, env map[string]string) store.DesiredServic
 
 func patchFor(t *testing.T, rev string, m store.DesiredService, before []string) envPatch {
 	t.Helper()
-	got, err := rerenderMemberEnv(store.ComposeRevision{AppID: "app", Compose: rev}, "app", []store.DesiredService{m}, m.Name, before)
+	got, err := rerenderMemberEnv(store.ComposeRevision{AppID: "app", Compose: rev}, "app", []store.DesiredService{m}, m.Name, before, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,5 +177,18 @@ func TestEditDomains_WriteOnlyCallerSkipsRestartedMember(t *testing.T) {
 	svc, _ := db.GetDesiredService(context.Background(), "app-n8n")
 	if svc.Env["WEBHOOK_URL"] != "http://localhost:5678" || len(svc.Domains) != 1 {
 		t.Fatalf("env must stay, domain must land: %+v", svc)
+	}
+}
+
+func TestRerenderMemberEnv_CustomHTTPSPort(t *testing.T) {
+	// The stored URL predates the port, so it must be patched and not kept as a hand edit.
+	m := rerenderMember([]string{"b.example.com"}, map[string]string{"WEBHOOK_URL": "https://a.example.com", "HOST": "a.example.com"})
+	urlFor := func(host string) string { return httpsURL(host, 8443) }
+	got, err := rerenderMemberEnv(store.ComposeRevision{AppID: "app", Compose: rerenderBody}, "app", []store.DesiredService{m}, m.Name, []string{"a.example.com"}, urlFor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Set["WEBHOOK_URL"] != "https://b.example.com:8443" || got[0].Set["HOST"] != "b.example.com" {
+		t.Errorf("patches = %+v", got)
 	}
 }

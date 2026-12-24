@@ -17,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/core"
+	"github.com/glincker/levelrail/internal/diagbundle"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/selfupgrade"
@@ -140,7 +141,7 @@ func main() {
 	if code, handled := bootArgsExit(os.Args[1:], os.Args[0], os.Stdout, os.Stderr); handled {
 		os.Exit(code)
 	}
-	logger := slog.New(secretmask.Handler(slog.NewTextHandler(os.Stdout, nil)))
+	logger := slog.New(secretmask.Handler(diagbundle.Recent.Handler(slog.NewTextHandler(os.Stdout, nil))))
 
 	if len(os.Args) > 1 && hostCommands[os.Args[1]] {
 		adoptInstalledDataDir(systemdUnitDir)
@@ -271,6 +272,14 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "setup-token" {
 		if err := runSetupToken(context.Background(), os.Stdout, hasArg("--plain"), hasArg("--rotate"), openStore); err != nil {
 			logger.Error("setup-token failed", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		return
+	}
+
+	if len(os.Args) > 1 && os.Args[1] == containerUpgradeCommand {
+		if err := runContainerUpgrade(context.Background(), os.Args[2:], dataDirFromEnv(), logger); err != nil {
+			logger.Error("container upgrade failed", slog.String("error", err.Error()))
 			os.Exit(1)
 		}
 		return

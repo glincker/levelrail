@@ -84,3 +84,30 @@ func (c *Client) ApplyFix(ctx context.Context, id string, params map[string]stri
 	err := c.do(ctx, http.MethodPost, "/api/v1/fixes/"+url.PathEscape(id)+"/apply", map[string]any{"params": params}, &out)
 	return out, err
 }
+
+// StandingFix is a fix that may apply without a click.
+type StandingFix struct {
+	FixID     string `json:"fix_id"`
+	Title     string `json:"title"`
+	Enabled   bool   `json:"enabled"`
+	Status    string `json:"status,omitempty"`
+	Message   string `json:"message,omitempty"`
+	AppliedAt string `json:"applied_at,omitempty"`
+	UpdatedBy string `json:"updated_by,omitempty"`
+}
+
+// ListStandingFixes calls GET /api/v1/fixes/standing.
+func (c *Client) ListStandingFixes(ctx context.Context) ([]StandingFix, error) {
+	var out struct {
+		Fixes []StandingFix `json:"fixes"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/fixes/standing", nil, &out)
+	return out.Fixes, err
+}
+
+// SetStandingFix calls PUT /api/v1/fixes/standing.
+func (c *Client) SetStandingFix(ctx context.Context, id string, enabled bool) (StandingFix, error) {
+	var out StandingFix
+	err := c.do(ctx, http.MethodPut, "/api/v1/fixes/standing", map[string]any{"fix_id": id, "enabled": enabled}, &out)
+	return out, err
+}

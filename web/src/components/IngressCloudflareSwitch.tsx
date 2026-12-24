@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import {
   useIngressCloudflare,
@@ -34,7 +35,7 @@ export function IngressCloudflareSwitch() {
       hint={t('cloudflare.hint')}
       info={
         <div className="space-y-1.5">
-          <p>{t('cloudflare.helper')}</p>
+          <BriefText text={t('cloudflare.helper')} />
           <p>
             {t('cloudflare.ranges', {
               count: data.ranges,

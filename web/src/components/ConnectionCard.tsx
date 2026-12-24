@@ -8,14 +8,15 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 
 /** ConnectionActions is the separated action row of a connection card: 16px above, right-aligned, primary action last. */
@@ -83,12 +84,19 @@ export function DisconnectConnectionDialog({
   pendingLabel?: string
 }>) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        {actionLabel}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          {actionLabel}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -97,8 +105,8 @@ export function DisconnectConnectionDialog({
             {title}
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -114,9 +122,9 @@ export function DisconnectConnectionDialog({
           >
             {pending ? pendingLabel : actionLabel}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -135,8 +143,10 @@ export function ResettableDialog({
   children: ReactNode
 }>) {
   return (
-    <Dialog
+    <ModalShell
       open={open}
+      size="md"
+      focusBody
       onOpenChange={(next) => {
         if (!next) {
           onReset()
@@ -144,8 +154,8 @@ export function ResettableDialog({
         onOpenChange(next)
       }}
     >
-      {children}
-    </Dialog>
+      <div className="grid gap-4">{children}</div>
+    </ModalShell>
   )
 }
 
@@ -165,14 +175,14 @@ export function FormDialogFooter({
   pendingLabel: string
 }>) {
   return (
-    <DialogFooter>
+    <ModalFooter>
       <Button type="button" variant="outline" onClick={onCancel}>
         Cancel
       </Button>
       <Button type="button" disabled={submitDisabled} onClick={onSubmit}>
         {pending ? pendingLabel : submitLabel}
       </Button>
-    </DialogFooter>
+    </ModalFooter>
   )
 }
 

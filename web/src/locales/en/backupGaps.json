@@ -1,0 +1,18 @@
+{
+  "title": "Not backed up",
+  "setUp": "Set up",
+  "review": "Review",
+  "controlPlane": "Control plane data",
+  "schedule": "Schedule them",
+  "addDestination": "Add a destination",
+  "unscheduled_one": "{{count}} database or volume has no backup schedule",
+  "unscheduled_other": "{{count}} databases and volumes have no backup schedule",
+  "reason": {
+    "off": "has backups set up but switched off",
+    "not_configured": "has no off-server backup",
+    "same_disk": "is backed up only to this server's own disk",
+    "failing": "backups are failing",
+    "engine_unsupported": "cannot be backed up: engine not supported",
+    "unmanaged": "is run by another tool and not backed up here"
+  }
+}

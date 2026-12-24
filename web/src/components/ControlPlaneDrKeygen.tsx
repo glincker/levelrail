@@ -9,14 +9,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import {
@@ -70,19 +63,17 @@ export function ControlPlaneDrKeygen({
         <KeyGlassIcon className="size-5" aria-hidden="true" />
         {t('controlPlaneDrKeygen.trigger')}
       </Button>
-      <Dialog
+      <ModalShell
         open={pair !== null}
         onOpenChange={(next) => {
           if (!next) close()
         }}
+        size="md"
+        title={t('controlPlaneDrKeygen.title')}
+        subtitle={t('controlPlaneDrKeygen.description')}
+        focusBody
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('controlPlaneDrKeygen.title')}</DialogTitle>
-            <DialogDescription>
-              {t('controlPlaneDrKeygen.description')}
-            </DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           {pair !== null ? (
             <div className="space-y-3">
               <Alert>
@@ -131,7 +122,7 @@ export function ControlPlaneDrKeygen({
               </div>
             </div>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               disabled={pair === null || (!saved && !copied)}
@@ -142,9 +133,9 @@ export function ControlPlaneDrKeygen({
             >
               {t('controlPlaneDrKeygen.use')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

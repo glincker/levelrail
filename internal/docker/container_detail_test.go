@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -29,7 +30,7 @@ func TestDetailFromInspect_AllowlistOnly(t *testing.T) {
 		}},
 		Mounts: []container.MountPoint{{Type: "volume", Name: "web-data", Source: "/var/lib/x", Destination: "/data", RW: false}},
 	}
-	d := detailFromInspect(resp, "owner")
+	d := detailFromInspect(context.Background(), resp, "owner")
 	raw, _ := json.Marshal(d)
 	if strings.Contains(string(raw), "topsecret") {
 		t.Fatalf("detail leaks: %s", raw)

@@ -6,14 +6,12 @@ import {
   LoaderCircleGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
@@ -178,7 +176,7 @@ export function BackupSetupDialog({
   const runError = setSchedule.error ?? trigger.error
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) {
@@ -189,9 +187,11 @@ export function BackupSetupDialog({
         }
         onOpenChange(next)
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('backupSetup.title', { name: database.name })}
           </DialogTitle>
@@ -201,7 +201,7 @@ export function BackupSetupDialog({
               total: STEPS.length,
             })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         <div className="min-w-0 space-y-4 overflow-y-auto">
           <DrillStatus database={database.name} />
@@ -329,7 +329,7 @@ export function BackupSetupDialog({
           ) : null}
         </div>
 
-        <DialogFooter className="flex-wrap">
+        <ModalFooter>
           {step === 'run' ? (
             <Button
               type="button"
@@ -371,8 +371,8 @@ export function BackupSetupDialog({
               )}
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

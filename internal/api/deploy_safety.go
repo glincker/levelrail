@@ -161,7 +161,7 @@ func (rt *Router) imageTrigger(_ context.Context, existing store.DesiredService,
 		Store: deployTriggerImageStore{rt}, Nudger: rt.reconcileNudger, Resolver: rt.imageResolver,
 		Logger: rt.logger, Source: store.DeployAttemptSourceImage, RequireFresh: pull, Reason: reason,
 	}
-	t.Signature = routerImageSignatureHook{rt}
+	t.Signature, t.Snapshot = routerImageSignatureHook{rt}, rt
 	if rt.deploySafety != nil {
 		t.Ordered, t.Sequencer = rt.deploySafety, rt.deploySafety
 	}
@@ -432,6 +432,15 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 			return rt.replayHeldCompose(ctx, a.ServiceName, a.ID, req)
 		},
 		deploy.HeldKindImage: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			if a.Status == store.DeployAttemptStatusHeld {
+				_, held, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+				if err != nil {
+					return fmt.Errorf("%w: the approval rules could not be checked", deploy.ErrDeferred)
+				}
+				if held {
+					return errors.New("deploys to this app need approval now; deploy the image again so it can be approved")
+				}
+			}
 			existing, err := rt.apps.GetDesiredService(ctx, a.ServiceName)
 			if err != nil {
 				return fmt.Errorf("load app: %w", err)

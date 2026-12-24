@@ -16,6 +16,7 @@ type CPHealthFinding struct {
 	Value     float64 `json:"value"`
 	Threshold float64 `json:"threshold"`
 	Fix       string  `json:"fix,omitempty"`
+	Detail    string  `json:"detail,omitempty"`
 }
 
 // CPHealth is the /api/v1/system/control-plane-health resource.

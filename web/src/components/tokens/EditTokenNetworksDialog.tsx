@@ -2,14 +2,12 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -58,7 +56,7 @@ export function EditTokenNetworksDialog({ token, open, onOpenChange }: Props) {
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) {
@@ -67,71 +65,69 @@ export function EditTokenNetworksDialog({ token, open, onOpenChange }: Props) {
         }
         onOpenChange(next)
       }}
+      size="sm"
+      focusBody
     >
-      <DialogContent className="sm:max-w-md">
-        <form
-          className="space-y-3"
-          onSubmit={submit}
-          aria-label={t('edit.title', { name: token.name })}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('edit.title', { name: token.name })}</DialogTitle>
-            <DialogDescription>{t('edit.description')}</DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${hintId}-input`}>
-              {t('field.label')}
-            </FieldLabel>
-            <Textarea
-              id={`${hintId}-input`}
-              rows={3}
-              className="font-mono"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={t('field.placeholder')}
-              aria-describedby={hintId}
-              aria-invalid={problem ? true : undefined}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value)
-              }}
-            />
-            <FieldDescription id={hintId} className="text-xs">
-              {t('field.hint')}
-            </FieldDescription>
-          </Field>
-          {problem ? (
-            <p role="alert" className="text-sm text-destructive">
-              {problem}
-            </p>
-          ) : null}
-          {save.isError ? (
-            <Alert variant="destructive" role="alert">
-              <AlertDescription>
-                {errorText(save.error).message}
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false)
-              }}
-            >
-              {t('edit.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              writeAction
-              disabled={save.isPending || problem !== null || text === initial}
-            >
-              {save.isPending ? t('edit.saving') : t('edit.save')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <form
+        className="space-y-3"
+        onSubmit={submit}
+        aria-label={t('edit.title', { name: token.name })}
+      >
+        <ModalHeader>
+          <DialogTitle>{t('edit.title', { name: token.name })}</DialogTitle>
+          <DialogDescription>{t('edit.description')}</DialogDescription>
+        </ModalHeader>
+        <Field>
+          <FieldLabel htmlFor={`${hintId}-input`}>
+            {t('field.label')}
+          </FieldLabel>
+          <Textarea
+            id={`${hintId}-input`}
+            rows={3}
+            className="font-mono"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={t('field.placeholder')}
+            aria-describedby={hintId}
+            aria-invalid={problem ? true : undefined}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+            }}
+          />
+          <FieldDescription id={hintId} className="text-xs">
+            {t('field.hint')}
+          </FieldDescription>
+        </Field>
+        {problem ? (
+          <p role="alert" className="text-sm text-destructive">
+            {problem}
+          </p>
+        ) : null}
+        {save.isError ? (
+          <Alert variant="destructive" role="alert">
+            <AlertDescription>{errorText(save.error).message}</AlertDescription>
+          </Alert>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+            }}
+          >
+            {t('edit.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            writeAction
+            disabled={save.isPending || problem !== null || text === initial}
+          >
+            {save.isPending ? t('edit.saving') : t('edit.save')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }

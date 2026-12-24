@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon } from '@thesvg/ui-react'
+import { InfoTip } from '@/components/kit/InfoTip'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -59,6 +60,14 @@ export function StatementTimingCard() {
           <CardTitle className="flex items-center gap-2">
             <DatabaseGlassIcon size="1.4em" aria-hidden="true" />
             {t('title')}
+            {data ? (
+              <InfoTip compact>
+                {t('basis', {
+                  threshold: data.slow_threshold_ms,
+                  size: data.ring_size,
+                })}
+              </InfoTip>
+            ) : null}
           </CardTitle>
           {data ? (
             <Badge variant={data.enabled ? 'success' : 'muted'}>
@@ -66,14 +75,6 @@ export function StatementTimingCard() {
             </Badge>
           ) : null}
         </div>
-        {data ? (
-          <p className="text-sm text-muted-foreground">
-            {t('basis', {
-              threshold: data.slow_threshold_ms,
-              size: data.ring_size,
-            })}
-          </p>
-        ) : null}
       </CardHeader>
       <CardContent className="space-y-3">
         {isPending ? <Skeleton className="h-16 w-full" /> : null}
@@ -90,10 +91,10 @@ export function StatementTimingCard() {
           <ul className="space-y-3">
             {data.statements.map((s) => (
               <li key={s.sql} className="space-y-1">
-                <code className="block break-all font-mono text-xs">
+                <code className="block break-all font-mono text-sm">
                   {s.sql}
                 </code>
-                <p className="text-xs tabular-nums text-muted-foreground">
+                <p className="text-sm tabular-nums text-muted-foreground">
                   {t('row', {
                     max: s.max_ms.toFixed(1),
                     last: s.last_ms.toFixed(1),

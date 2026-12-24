@@ -128,7 +128,10 @@ func (e *Engine) view(ctx context.Context, f Fix, a Applicability) (View, error)
 		ID: f.ID, CheckID: f.CheckID, Subject: f.Subject, Title: f.Title, Why: f.Why, Risk: f.Risk,
 		Reversible: f.Reversible, Needs: f.Needs, BaseKind: f.Kind, Kind: eff, Failing: a.Failing,
 		Detail: a.Detail, Reason: a.Reason, Changes: a.Changes, Command: a.Command, Param: a.Param,
-		Attempts: attempts, State: StateOffer, aliases: f.Aliases, prefixes: f.CodePrefixes,
+		Attempts: attempts, State: StateOffer, aliases: f.Aliases, prefixes: f.CodePrefixes, Targets: a.Targets,
+	}
+	if v.Targets == 0 {
+		v.Targets = len(a.Changes)
 	}
 	if v.Changes == nil {
 		v.Changes = []Change{}
@@ -214,6 +217,11 @@ func (e *Engine) Preview(ctx context.Context, id string) (View, error) {
 // then re-verifies by re-running the originating check. It never runs a
 // mutation the demotion or rate limit has withdrawn.
 func (e *Engine) Apply(ctx context.Context, id, actor string, params map[string]string) (Result, error) {
+	return e.apply(ctx, id, actor, params, nil)
+}
+
+// apply runs gate on the same plan it would execute; a gate error changes and records nothing.
+func (e *Engine) apply(ctx context.Context, id, actor string, params map[string]string, gate func(View) error) (Result, error) {
 	f, err := e.get(id)
 	if err != nil {
 		return Result{}, err
@@ -227,6 +235,11 @@ func (e *Engine) Apply(ctx context.Context, id, actor string, params map[string]
 		return Result{}, err
 	}
 	res := Result{FixID: id, View: v}
+	if gate != nil {
+		if err := gate(v); err != nil {
+			return res, err
+		}
+	}
 	if !a.Failing {
 		res.Outcome, res.Detail = OutcomeSkipped, "already healthy, nothing to do"
 		return res, nil

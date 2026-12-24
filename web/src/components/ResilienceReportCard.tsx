@@ -79,7 +79,7 @@ export function ResilienceReportCard() {
       id="resilience-report"
       icon={<ShieldCheckGlassIcon className="size-5" />}
       title={t('title')}
-      description={t('description')}
+      info={t('description')}
       summary={summary}
       attention={failed > 0 ? { label: summary } : undefined}
       actions={

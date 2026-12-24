@@ -7,7 +7,6 @@ import (
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/registrypin"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 	"github.com/glincker/levelrail/internal/version"
 	"net"
 	"strconv"
@@ -137,7 +136,7 @@ func (rt *Router) buildJoinCommands(ctx context.Context, addr, token, caFingerpr
 	}
 	agent := rt.brand.AgentName()
 	// Pin after the mirror prefix, same order as SSH provisioning.
-	image := registrypin.PinAgent(registrymirror.Apply(sshProvisionAgentImage(agent), rt.registryMirrorPrefix(ctx)), agent)
+	image := registrypin.PinAgent(registrypin.Apply(sshProvisionAgentImage(agent), rt.registryMirrorPrefix(ctx)), agent)
 	dataDir := "/var/lib/" + agent + "-data"
 	env = append(env, "APP_AGENT_IDENTITY_FILE="+dataDir+"/identity.json")
 	if mesh {

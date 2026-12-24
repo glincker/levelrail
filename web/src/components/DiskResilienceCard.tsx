@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { FillBar } from '@/components/kit/FillBar'
 import { Button } from '@/components/ui/button'
 import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -17,6 +18,12 @@ const LEVEL_VARIANT = {
   unknown: 'muted',
 } as const
 
+const LEVEL_TONE = {
+  ok: 'success',
+  low: 'warning',
+  critical: 'danger',
+} as const
+
 const MIB = 1024 * 1024
 
 function formatMib(bytes: number): string {
@@ -30,11 +37,11 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
   const level: DiskLevel = volume.level
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-      <div className="space-y-0.5">
+      <div className="min-w-0 space-y-0.5 wrap-anywhere">
         <p className="text-sm font-medium">
           {t(`disk.volume.${volume.name}`, { defaultValue: volume.name })}
         </p>
-        <p className="text-xs text-muted-foreground">{volume.path}</p>
+        <p className="text-sm text-muted-foreground">{volume.path}</p>
       </div>
       <div className="flex items-center gap-3 text-sm">
         {level !== 'unknown' && (
@@ -47,6 +54,14 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
         )}
         <Badge variant={LEVEL_VARIANT[level]}>{t(`disk.level.${level}`)}</Badge>
       </div>
+      {level !== 'unknown' && volume.total_bytes > 0 ? (
+        <FillBar
+          className="basis-full"
+          value={(1 - volume.free_bytes / volume.total_bytes) * 100}
+          label={t(`disk.volume.${volume.name}`, { defaultValue: volume.name })}
+          tone={LEVEL_TONE[level]}
+        />
+      ) : null}
     </li>
   )
 }
@@ -83,7 +98,19 @@ export function DiskResilienceCard() {
       id="disk-resilience"
       icon={<ServerGlassIcon className="size-5" />}
       title={t('disk.title')}
-      description={t('disk.description')}
+      info={
+        <>
+          <p>{t('disk.description')}</p>
+          {data ? (
+            <p className="mt-2">
+              {t('disk.thresholds', {
+                low: formatMib(data.thresholds.low_free_bytes),
+                critical: formatMib(data.thresholds.critical_free_bytes),
+              })}
+            </p>
+          ) : null}
+        </>
+      }
       summary={summary}
       attention={needsFix ? { label: summary } : undefined}
       actions={
@@ -124,16 +151,6 @@ export function DiskResilienceCard() {
             <VolumeRow key={v.name} volume={v} />
           ))}
         </ul>
-      )}
-      {data && (
-        <div className="p-4">
-          <p className="text-xs text-muted-foreground">
-            {t('disk.thresholds', {
-              low: formatMib(data.thresholds.low_free_bytes),
-              critical: formatMib(data.thresholds.critical_free_bytes),
-            })}
-          </p>
-        </div>
       )}
     </SettingsSection>
   )

@@ -5,14 +5,15 @@ import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { useCreateEventWebhook } from '../../queries/eventWebhooks'
 import {
   FIELD_RESOURCES,
@@ -63,22 +64,26 @@ export function CreateEventWebhookDialog() {
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) reset()
       }}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button />}>
+          <PlusGlassIcon className="size-5" aria-hidden="true" />
+          {t('add')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button />}>
-        <PlusGlassIcon className="size-5" aria-hidden="true" />
-        {t('add')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('form.title')}</DialogTitle>
           <DialogDescription>{t('form.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {secret ? (
           <div className="space-y-4">
             <Alert>
@@ -89,7 +94,7 @@ export function CreateEventWebhookDialog() {
                 </code>
               </AlertDescription>
             </Alert>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 onClick={() => {
                   setOpen(false)
@@ -98,7 +103,7 @@ export function CreateEventWebhookDialog() {
               >
                 {t('form.done')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
@@ -121,7 +126,7 @@ export function CreateEventWebhookDialog() {
                 <AlertDescription>{create.error.message}</AlertDescription>
               </Alert>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -142,10 +147,10 @@ export function CreateEventWebhookDialog() {
               >
                 {create.isPending ? t('form.submitting') : t('form.submit')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

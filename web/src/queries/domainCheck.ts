@@ -75,7 +75,7 @@ export type NameserverProvider =
 export type DnsProvider = 'cloudflare' | 'route53' | 'googleclouddns' | 'none'
 
 // Who terminates TLS for a hostname (internal/tlsowner).
-export type TlsOwner = 'acme' | 'internal' | 'proxy' | 'custom'
+export type TlsOwner = 'acme' | 'internal' | 'proxy' | 'custom' | 'tunnel'
 
 // The certificate a managing proxy serves, as last verified.
 export interface ProxyCertificate {

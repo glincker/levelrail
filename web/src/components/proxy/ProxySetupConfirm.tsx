@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 
 export function ProxySetupConfirm({
   open,
@@ -26,16 +24,16 @@ export function ProxySetupConfirm({
 }) {
   const { t } = useTranslation('domainProxy')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('proxySetup.confirm.title')}</DialogTitle>
           <DialogDescription>
             {directory
               ? t('proxySetup.confirm.directory', { dir: directory })
               : t('proxySetup.confirm.directoryUnknown')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">
             {t('proxySetup.confirm.domainsLabel')}
@@ -52,7 +50,7 @@ export function ProxySetupConfirm({
             </ul>
           )}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -63,8 +61,8 @@ export function ProxySetupConfirm({
           <Button type="button" disabled={pending} onClick={onConfirm}>
             {t('proxySetup.confirm.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

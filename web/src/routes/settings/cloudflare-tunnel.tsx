@@ -9,7 +9,8 @@ import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '../../components/settings/SettingsSkeletons'
-import { PageHeader } from '@/components/shell/PageHeader'
+import { BrandTile } from '@/components/BrandLogoBadge'
+import { PageTemplate } from '@/components/shell/PageTemplate'
 
 // Instance-level, not scoped to one app: lives under routes/settings/
 // next to email.tsx and github-app.tsx, the same reasoning those files'
@@ -40,10 +41,12 @@ function CloudflareTunnelSettingsPage() {
   const { t } = useTranslation('cloudflareTunnel')
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('pageDescription')} />
-
+    <PageTemplate
+      logo={<BrandTile name="cloudflare" label="Cloudflare" size="lg" />}
+      title={t('title')}
+      description={t('pageDescription')}
+    >
       <CloudflareTunnelCard settings={settings} />
-    </div>
+    </PageTemplate>
   )
 }

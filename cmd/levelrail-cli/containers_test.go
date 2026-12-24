@@ -101,25 +101,19 @@ func TestRun_Containers_Remove(t *testing.T) {
 }
 
 func TestRun_Containers_Claim(t *testing.T) {
-	var gotMethod, gotPath, gotBody string
+	var gotMethod, gotPath string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotMethod, gotPath = r.Method, r.URL.Path
-		buf := make([]byte, r.ContentLength)
-		_, _ = r.Body.Read(buf)
-		gotBody = string(buf)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(appResource{Name: "my-app", Image: "postgres:16"})
+		_, _ = w.Write([]byte(`{"plan":{"records":[{"name":"media"}]}}`))
 	}))
 	defer srv.Close()
 
-	stdout, _ := runCLIExpectOK(t, []string{"containers", "claim", "some-other-container", "--as", "my-app", "--api-url", srv.URL})
+	stdout, _ := runCLIExpectOK(t, []string{"containers", "claim", "some-other-container", "--api-url", srv.URL})
 	if gotMethod != http.MethodPost || gotPath != "/api/v1/system/containers/some-other-container/claim" {
 		t.Errorf("request = %s %s, want POST .../system/containers/some-other-container/claim", gotMethod, gotPath)
 	}
-	if !strings.Contains(gotBody, `"my-app"`) {
-		t.Errorf("request body = %q, want the --as name sent through", gotBody)
-	}
-	if !strings.Contains(stdout, "my-app") {
-		t.Errorf("stdout = %q, want the claimed app name", stdout)
+	if !strings.Contains(stdout, "media is now an external app") {
+		t.Errorf("stdout = %q, want the external app name", stdout)
 	}
 }

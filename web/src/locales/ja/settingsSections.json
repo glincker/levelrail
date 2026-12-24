@@ -49,13 +49,12 @@
         "title": "ディスク使用量",
         "summary": "{{total}} 中 {{used}} 使用",
         "dataDir": "データディレクトリ",
-        "dataDirHint": "アプリ、データベース、コントロールプレーンの状態が保存される場所です。",
-        "usedPercent": "{{total}} 中 {{used}} 使用 ({{percent}}%)、空き {{free}}",
-        "unavailable": "このインスタンスはディスク使用量を報告していません。"
+        "unavailable": "このインスタンスはディスク使用量を報告していません。",
+        "free": "空き {{free}}",
+        "used": "{{total}} 中 {{used}} 使用（{{percent}}%）"
       },
       "docker": {
         "title": "Docker ストレージ",
-        "description": "このデーモン上のイメージ、コンテナ、ボリューム、ビルドキャッシュが使用している容量。",
         "summary": "{{total}} 使用中、{{reclaimable}} 回収可能",
         "keywords": "docker イメージ コンテナ ボリューム ビルドキャッシュ クリーンアップ ディスク",
         "fallback": "使用状況の詳細は利用できませんが、クリーンアップは引き続き使えます。",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "孤立したボリューム",
-        "summary": "どのコンテナも使っていないボリューム",
         "description": "アプリまたはデータベースが削除された名前付きボリューム。上の「今すぐクリーンアップ」では削除されません。ここで確認して削除してください。",
         "none": "孤立したボリュームはありません。",
         "loadError": "孤立したボリュームを読み込めませんでした。"
@@ -89,12 +87,7 @@
         "none": "証明書はまだ発行されていません",
         "summary": "{{total}} 件中 {{healthy}} 件が正常",
         "attention": "{{count}} 件が期限間近または期限切れ",
-        "manage": "管理",
-        "healthy": "正常",
-        "expiringSoon": "まもなく期限切れ",
-        "expired": "期限切れ",
-        "expiresOn": "有効期限 {{date}}",
-        "expiredOn": "{{date}} に期限切れ"
+        "manage": "管理"
       },
       "secrets": {
         "title": "シークレットと鍵",
@@ -115,7 +108,6 @@
       },
       "multiServer": {
         "title": "複数サーバー",
-        "description": "サーバーが 2 台以上になると重要になる設定です。",
         "summary_one": "追加サーバー {{count}} 台",
         "summary_other": "追加サーバー {{count}} 台",
         "keywords": "複数サーバー ノード エージェント アドレス プライベートネットワーク メッシュ 障害 ポリシー 移動 コピー",
@@ -171,7 +163,6 @@
       "version": "バージョン",
       "releases": "アップデート",
       "dashboardUrl": "ダッシュボード URL",
-      "dashboardUrlHint": "このダッシュボードの公開アドレスです。",
       "unset": "未設定",
       "change": "変更",
       "setUrl": "URL を設定",
@@ -263,6 +254,10 @@
       "mode": {
         "title": "エージェントのアクセスモード",
         "description": "AIエージェントが何を、どの環境で実行できるかを選びます。"
+      },
+      "permissions": {
+        "title": "エージェントの権限",
+        "description": "エージェントが書き込める場所と、人の承認が必要な操作を制限します。"
       }
     }
   },

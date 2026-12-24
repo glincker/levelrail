@@ -4,14 +4,12 @@ import { CertificateGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -282,14 +280,14 @@ function ExportForm({
           {run.error.message}
         </p>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('cancel')}
         </Button>
         <Button type="submit" disabled={!confirmed || run.isPending}>
           {run.isPending ? t('preparing') : t('download')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -297,14 +295,14 @@ function ExportForm({
 export function CertExportDialog({ open, onOpenChange, source, label }: Props) {
   const { t } = useTranslation('certExport')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
             {t('description', { name: label })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <ExportForm
           source={source}
           label={label}
@@ -312,8 +310,8 @@ export function CertExportDialog({ open, onOpenChange, source, label }: Props) {
             onOpenChange(false)
           }}
         />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

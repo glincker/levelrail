@@ -427,7 +427,7 @@ func (rt *Router) environmentProtected(ctx context.Context, environmentID string
 		return false
 	}
 	env, err := rt.environments.GetEnvironment(ctx, environmentID)
-	return err == nil && env.Protected
+	return err == nil && rt.deployNeedsApproval(ctx, env)
 }
 
 func (rt *Router) imagePushIgnoreReason(svc store.DesiredService, push registryPush, currentTag string) string {

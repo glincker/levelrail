@@ -9,6 +9,9 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { appPagesQueryOptions } from '../../queries/appPages'
+import { useExternalApps } from '../../queries/externalApps'
+import { useStandaloneDomains } from '../../queries/standaloneDomains'
+import { ExternalLaunchTile } from './ExternalLaunchTile'
 import { NewAppMenu } from '../NewAppMenu'
 import { LaunchTile } from './LaunchTile'
 
@@ -26,6 +29,10 @@ export function LaunchPage() {
     fetchNextPage,
   } = useInfiniteQuery(appPagesQueryOptions({ q }))
   const apps = data?.pages.flatMap((p) => p.items) ?? []
+  const external = (useExternalApps().data ?? []).filter((a) =>
+    a.name.toLowerCase().includes(q.toLowerCase()),
+  )
+  const domains = useStandaloneDomains().data ?? []
 
   return (
     <PageTemplate
@@ -52,7 +59,7 @@ export function LaunchPage() {
         <p role="alert" className="text-sm text-destructive">
           {t('loadFailed')}
         </p>
-      ) : apps.length === 0 ? (
+      ) : apps.length === 0 && external.length === 0 ? (
         q === '' ? (
           <EmptyState
             className="gap-2 border-0 bg-transparent py-4"
@@ -68,6 +75,13 @@ export function LaunchPage() {
         <ul className="grid grid-cols-1 gap-2 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {apps.map((app) => (
             <LaunchTile key={app.name} app={app} />
+          ))}
+          {external.map((app) => (
+            <ExternalLaunchTile
+              key={`external:${app.name}`}
+              app={app}
+              domains={domains}
+            />
           ))}
         </ul>
       )}

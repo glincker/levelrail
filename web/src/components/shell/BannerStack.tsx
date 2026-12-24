@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { CompactBannerContext } from '@/components/ui/banner-compact'
 import { cn } from '@/lib/utils'
 
 /** On phones only the first banner shows; children come most urgent first. */
@@ -34,7 +35,7 @@ export function BannerStack({ children }: Readonly<{ children: ReactNode }>) {
           !expanded && 'max-sm:[&>*:nth-child(n+2)]:hidden',
         )}
       >
-        {children}
+        <CompactBannerContext value={true}>{children}</CompactBannerContext>
       </div>
       {count > 1 ? (
         <Button

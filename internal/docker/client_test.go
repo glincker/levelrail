@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"context"
 	"reflect"
 	"testing"
 	"time"
@@ -487,7 +488,7 @@ func TestToContainerState(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := toContainerState(tt.summary)
+			got := toContainerState(context.Background(), tt.summary)
 			if got.ID != tt.want.ID || got.Name != tt.want.Name || got.Image != tt.want.Image || got.Running != tt.want.Running {
 				t.Errorf("toContainerState() = %+v, want %+v", got, tt.want)
 			}

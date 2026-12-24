@@ -17,13 +17,13 @@ Scopes narrow the result, everything else is free text. Free text matches any pa
 | `env:NAME` | Only things in an environment |
 | `tag:NAME` | Only apps with a tag |
 | `node:NAME` | Only things on a node |
-| `kind:KIND` | One kind: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action |
+| `kind:KIND` | One kind: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action, external-app, volume, certificate, backup-target, tailscale, env-var |
 
 Example: `env:prod kind:app api` lists production apps with `api` in the name.
 
 ## Actions
 
-An action is something you can do to an app or database: deploy, restart, open logs, rollback, stop, add a domain, back up a database now. `search kind:action restart api` returns the Restart action for every app whose name matches `api` and that you may deploy, and nothing else. Each action hit carries the ability it needs and whether it asks to confirm. Search lists actions and never runs them.
+An action is something you can do to an app or database: deploy, restart, open logs, rollback, stop, add a domain, back up a database now, back up an app's data, open a terminal, protect everything, invite a teammate, connect a Git provider. `search kind:action restart api` returns the Restart action for every app whose name matches `api` and that you may deploy, and nothing else. Each action hit carries the ability it needs and whether it asks to confirm. Search lists actions and never runs them.
 
 ## What you can see
 

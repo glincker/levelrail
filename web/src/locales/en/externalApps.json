@@ -1,6 +1,6 @@
 {
   "title": "External apps",
-  "hint": "Run by another tool on this server. Levelrail shows, starts and stops them, and never creates or removes their containers.",
+  "hint": "Run by another tool on this server. Levelrail never creates or removes their containers.",
   "running": "{{running}} of {{total}} running",
   "start": "Start",
   "stop": "Stop",
@@ -27,5 +27,29 @@
     "stopped": "Stopped",
     "missing": "Gone"
   },
-  "explain": "Shows this stack as an external app with its state, logs, start and stop. Nothing is restarted, copied or recreated."
+  "explain": "Shows this stack as an external app with its state, logs, start and stop. Nothing is restarted, copied or recreated.",
+  "restart": "Restart",
+  "restartLabel": "Restart {{name}}",
+  "restartTitle": "Restart {{name}}?",
+  "restartBody": "Running containers stop and start again. Nothing is recreated.",
+  "domains": "Domains",
+  "addDomain": "Add domain",
+  "addAnyway": "Add anyway",
+  "domain": "Domain",
+  "port": "Container port",
+  "domainNote": "HTTPS is set up for you. The container is not changed.",
+  "cancel": "Cancel",
+  "backups": "Volume backups",
+  "backupNote": "Copied while running. Stop the app first for a database.",
+  "backUp": "Back up",
+  "backUpLabel": "Back up {{name}}",
+  "target": "Target",
+  "addTarget": "Add a backup target",
+  "download": "Download ({{size}})",
+  "backup": {
+    "running": "Backing up",
+    "succeeded": "Backed up",
+    "failed": "Failed",
+    "never": "No backup yet"
+  }
 }

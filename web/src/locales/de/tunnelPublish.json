@@ -1,0 +1,75 @@
+{
+  "menu": "Über Tunnel veröffentlichen",
+  "title": "{{app}} veröffentlichen",
+  "publish": "Veröffentlichen",
+  "publishing": "Wird veröffentlicht...",
+  "preview": "Änderungen ansehen",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "name": "Name",
+  "zone": "Zone",
+  "tunnel": "Tunnel",
+  "autoTunnel": "Automatisch",
+  "notConnected": "Verbinde ein Cloudflare-Konto, um von hier aus zu veröffentlichen.",
+  "connect": "Cloudflare verbinden",
+  "manual": "Manuell: Richte einen öffentlichen Tunnel-Hostnamen auf {{service}}.",
+  "willChange": "Das wird passieren",
+  "confirmReplace": "Vorhandenes ersetzen: {{items}}",
+  "section": {
+    "label": "Über Cloudflare Tunnel veröffentlichen",
+    "hint": "Stelle diese App unter einem öffentlichen Hostnamen bereit, ohne Ports zu öffnen."
+  },
+  "unpublish": {
+    "action": "Zurückziehen",
+    "actionFor": "{{host}} zurückziehen",
+    "title": "{{host}} zurückziehen?",
+    "description": "Entfernt wird nur, was beim Veröffentlichen dieses Hostnamens angelegt wurde."
+  },
+  "done": {
+    "live": "Veröffentlicht und erreichbar",
+    "pending": "Eingerichtet, antwortet aber noch nicht."
+  },
+  "path": {
+    "label": "Weg vom Besucher zur App",
+    "visitor": "Besucher",
+    "cloudflare": "Cloudflare",
+    "tunnel": "Tunnel",
+    "server": "Dieser Server",
+    "app": "App"
+  },
+  "advice": {
+    "tunnel": "Tunnel empfohlen:",
+    "direct": "DNS direkt hierher zu zeigen funktioniert:"
+  },
+  "reason": {
+    "nas": "Ein NAS steht meist hinter einem Router, bei dem die Ports 80 und 443 belegt sind.",
+    "private_address": "Dieser Server hat keine öffentliche Adresse.",
+    "nonstandard_ports": "Dieser Server liefert HTTPS nicht auf Port 443 aus.",
+    "tunnel_connected": "Ein Tunnel ist bereits verbunden.",
+    "public_address": "Dieser Server hat eine öffentliche Adresse, ein Tunnel funktioniert ebenfalls."
+  },
+  "action": {
+    "create": "Erstellen",
+    "keep": "Behalten",
+    "replace": "Ersetzen",
+    "start": "Starten",
+    "internal": "Eigenes Zertifikat",
+    "remove": "Entfernen"
+  },
+  "change": {
+    "tunnel": "Tunnel",
+    "route": "Tunnel-Route",
+    "dns_record": "DNS-Eintrag",
+    "connector": "Connector auf diesem Server",
+    "app_domain": "App-Domain",
+    "certificate": "Zertifikat"
+  },
+  "error": {
+    "app_not_found": "Diese App existiert nicht mehr.",
+    "not_connected": "Verbinde zuerst das Cloudflare-Konto und gib einen Hostnamen ein.",
+    "invalid_hostname": "Verwende einen einfachen Hostnamen in einer Zone des verbundenen Kontos, etwa app.example.com.",
+    "domain_in_use": "Eine andere App bedient diesen Hostnamen bereits.",
+    "confirm_required": "Damit würde Vorhandenes ersetzt. Sieh dir die Änderungen erneut an und bestätige.",
+    "not_published": "Dieser Hostname wurde nicht von hier veröffentlicht."
+  }
+}

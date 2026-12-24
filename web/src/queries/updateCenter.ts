@@ -18,6 +18,8 @@ export type UpdateStatus =
 export type UpdateUndoKind =
   'restore_point' | 'backup' | 'redeploy_previous' | 'none' | 'unknown'
 
+export type UpdateBackupState = 'yes' | 'no' | 'no_data' | 'unknown'
+
 export interface UpdateItem {
   id: string
   name: string
@@ -27,6 +29,8 @@ export interface UpdateItem {
   detail?: string
   undo: { kind: UpdateUndoKind; note: string }
   link: string
+  backup: { state: UpdateBackupState; at?: string }
+  can_apply?: boolean
 }
 
 export interface UpdateClass {
@@ -59,8 +63,10 @@ export async function fetchUpdateCenter(): Promise<UpdateCenter> {
   return (await res.json()) as UpdateCenter
 }
 
+export const updateCenterKey = ['update-center'] as const
+
 export const updateCenterQueryOptions = queryOptions({
-  queryKey: ['update-center'],
+  queryKey: updateCenterKey,
   queryFn: fetchUpdateCenter,
 })
 

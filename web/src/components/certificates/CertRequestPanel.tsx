@@ -1,18 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CertificateGlassIcon, LinkGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -61,6 +54,7 @@ function CsrView({ request }: { request: CertRequest }) {
 }
 
 function NewRequestForm({ onDone }: { onDone: () => void }) {
+  const formId = useId()
   const { t } = useTranslation('ownCerts')
   const create = useCreateCertRequest()
   const [name, setName] = useState('')
@@ -84,7 +78,7 @@ function NewRequestForm({ onDone }: { onDone: () => void }) {
 
   if (create.data) return <CsrView request={create.data} />
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <div className="space-y-1">
         <Label htmlFor="csr-sans">{t('request.sans')}</Label>
         <Textarea
@@ -158,18 +152,19 @@ function NewRequestForm({ onDone }: { onDone: () => void }) {
           messages={[create.error.message]}
         />
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('upload.cancel')}
         </Button>
         <Button
           type="submit"
+          form={formId}
           writeAction
           disabled={names.length === 0 || create.isPending}
         >
           {t('request.create')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -181,6 +176,7 @@ function CompleteForm({
   request: CertRequest
   onDone: () => void
 }) {
+  const formId = useId()
   const { t } = useTranslation('ownCerts')
   const complete = useCompleteCertRequest(request.id)
   const [cert, setCert] = useState('')
@@ -215,7 +211,7 @@ function CompleteForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <DropZone
         title={t('upload.drop')}
         hint={t('request.dropHint')}
@@ -270,18 +266,19 @@ function CompleteForm({
           messages={[complete.error.message]}
         />
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onDone}>
           {t('upload.cancel')}
         </Button>
         <Button
           type="submit"
+          form={formId}
           writeAction
           disabled={!cert.trim() || complete.isPending}
         >
           {t('request.complete')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -463,27 +460,27 @@ export function CertRequestPanel() {
           }}
         />
       ) : null}
-      <Dialog
+      <ModalShell
         open={open?.kind === 'new' || open?.kind === 'complete'}
         onOpenChange={(next) => {
           if (!next) close()
         }}
+        size="md"
+        title={
+          open?.kind === 'complete'
+            ? t('request.completeLabel', { name: open.request.name })
+            : t('request.open')
+        }
+        subtitle={t('request.description')}
+        focusBody
       >
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {open?.kind === 'complete'
-                ? t('request.completeLabel', { name: open.request.name })
-                : t('request.open')}
-            </DialogTitle>
-            <DialogDescription>{t('request.description')}</DialogDescription>
-          </DialogHeader>
+        <div className="grid gap-4">
           {open?.kind === 'new' ? <NewRequestForm onDone={close} /> : null}
           {open?.kind === 'complete' ? (
             <CompleteForm request={open.request} onDone={close} />
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
       <ConfirmDialog
         open={open?.kind === 'cancel'}
         onOpenChange={(next) => {

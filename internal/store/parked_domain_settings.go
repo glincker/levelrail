@@ -25,6 +25,7 @@ var parkedSettingTables = []string{
 	"domain_traffic_policies",
 	"domain_limits",
 	"domain_tuning",
+	"domain_reach",
 }
 
 var settingColumnName = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)

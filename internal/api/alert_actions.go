@@ -68,9 +68,9 @@ func (rt *Router) appActionRefusal(ctx context.Context, svc store.DesiredService
 			return "app is protected", nil
 		}
 	}
-	if _, protected, err := rt.protectedEnvironmentOf(ctx, svc.Name); err != nil {
+	if env, _, err := rt.protectedEnvironmentOf(ctx, svc.Name); err != nil {
 		return "", err
-	} else if protected {
+	} else if env.Protected {
 		return "app is in a protected environment", nil
 	}
 	if svc.Suspended {
@@ -110,6 +110,11 @@ func (rt *Router) runAppRuleAction(ctx context.Context, action, app string) (str
 			_ = s.AddAppEvent(ctx, store.AppEvent{AppName: app, Kind: store.AppEventRestart, Title: "Restarted by an alert rule", Actor: "system"})
 		}
 		return "restarted", nil
+	}
+	if _, held, err := rt.protectedEnvironmentOf(ctx, app); err != nil {
+		return "", err
+	} else if held {
+		return "skipped: deploys to this app need approval", nil
 	}
 	if _, err := rt.executeConfirmedDeploy(ctx, *svc, svc.Image, confirmedDeployOptions{pull: true, reason: "alert rule action", source: store.DeployAttemptSourceManual}); err != nil {
 		return "", err

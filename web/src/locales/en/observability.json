@@ -432,6 +432,13 @@
     "invalidPort": "Enter a port from 1 to 65535.",
     "invalidPath": "Use a plain path like /metrics."
   },
+  "replicas": {
+    "title": "Per replica",
+    "subtitle": "One replica near its limit hides in the app average above.",
+    "replica": "Replica {{index}}",
+    "cpu": "CPU",
+    "memory": "Memory"
+  },
   "accessSearch": {
     "formLabel": "Request filters",
     "status": "Status",
@@ -456,5 +463,30 @@
     "newer": "Newer",
     "older": "Older",
     "tab": "Requests"
+  },
+  "databaseLogs": {
+    "download": "Download logs",
+    "liveTab": "Live",
+    "searchTab": "Search",
+    "title": "Log search",
+    "description": "Searches stored container log entries in the selected range. Not a live tail; see the Live tab for that.",
+    "searchPlaceholder": "Search log messages...",
+    "searchLabel": "Search log messages",
+    "clearSearch": "Clear search",
+    "entries": "Entries: {{total}}",
+    "matching": "Entries matching \"{{query}}\": {{total}}",
+    "lines": "Lines: {{total}} (recent context, then live)",
+    "empty": "No output yet. New lines appear here as they are written.",
+    "noContainer": "No container is running to produce logs: {{reason}}",
+    "troubleshoot": "View status to troubleshoot"
+  },
+  "logSearchEmpty": {
+    "title": "No log entries found",
+    "nothingMatched": "Nothing matched \"{{query}}\" in the selected time range.",
+    "noOutput": {
+      "app": "No log output was captured for this app in the selected time range.",
+      "database": "No log output was captured for this database in the selected time range."
+    },
+    "clear": "Clear filters"
   }
 }

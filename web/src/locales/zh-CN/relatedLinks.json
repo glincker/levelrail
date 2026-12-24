@@ -2,6 +2,9 @@
   "label": "相关页面",
   "heading": "相关",
   "links": {
+    "teams": "团队",
+    "roles": "角色",
+    "sso": "单点登录",
     "account": "账户",
     "alertRules": "告警规则",
     "backups": "备份",

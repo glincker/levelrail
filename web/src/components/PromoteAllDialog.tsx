@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { PromoteSbomLink } from './PromoteSbomLink'
 import { RocketGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -119,18 +120,25 @@ export function PromoteAllDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <RocketGlassIcon className="size-5" data-icon="inline-start" />
-        {t('promoteAll.button')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>
+          <RocketGlassIcon className="size-5" data-icon="inline-start" />
+          {t('promoteAll.button')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('promoteAll.title', { from: fromName, to: toName })}
           </DialogTitle>
           <DialogDescription>{t('promoteAll.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {result ? (
           <div role="status" className="space-y-2 text-sm">
@@ -235,7 +243,7 @@ export function PromoteAllDialog({
           }}
           onCancel={gate.cancel}
         />
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -265,8 +273,8 @@ export function PromoteAllDialog({
               {t('promoteAll.run')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

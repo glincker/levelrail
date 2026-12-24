@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -8,7 +9,18 @@ import (
 	bkclient "github.com/moby/buildkit/client"
 	"github.com/moby/buildkit/session/secrets/secretsprovider"
 	"github.com/tonistiigi/fsutil"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
+
+// builtLabelValue is the docker.ImageBuiltLabel value. A build without an instance
+// still sets it, so an id inherited from a base image never claims the result.
+func builtLabelValue(instanceID string) string {
+	if instanceID == "" {
+		return "unknown"
+	}
+	return instanceID
+}
 
 // newSolveOpt turns a Request into the SolveOpt BuildKit's client needs.
 // It uses the dockerfile.v0 frontend so any plain Dockerfile is accepted,
@@ -25,7 +37,7 @@ import (
 // whatever the previous build left in each configured backend, then
 // updates it. A zero-value cache disables caching for this build
 // entirely, not an empty-but-present cache.
-func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.SolveOpt, error) {
+func newSolveOpt(ctx context.Context, req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.SolveOpt, error) {
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
@@ -84,6 +96,7 @@ func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.
 	for k, v := range req.BuildArgs {
 		attrs["build-arg:"+k] = v
 	}
+	attrs["label:"+docker.ImageBuiltLabel] = builtLabelValue(req.InstanceID)
 
 	opt := &bkclient.SolveOpt{
 		Frontend:      "dockerfile.v0",
@@ -105,12 +118,13 @@ func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.
 		},
 	}
 
-	if err := applyPush(opt, req.Push, cache); err != nil {
+	if err := applyPush(ctx, opt, req.Push, cache); err != nil {
 		return nil, err
 	}
 	if req.Push == nil {
-		applyCacheAuth(opt, req.CacheAuth, cache)
+		applyCacheAuth(ctx, opt, req.CacheAuth, cache)
 	}
+	applyImageMirror(ctx, opt, dockerfilePath, req.BuildArgs)
 	if len(req.Secrets) > 0 {
 		opt.Session = append(opt.Session, secretsprovider.FromMap(req.Secrets))
 	}

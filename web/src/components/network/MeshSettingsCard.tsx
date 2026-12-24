@@ -72,7 +72,14 @@ function CheckRow({ check }: { check: MeshCheck }) {
   )
 }
 
-export function AgentAddressForm({ settings }: { settings: MeshSettings }) {
+export function AgentAddressForm({
+  settings,
+  embedded = false,
+}: {
+  settings: MeshSettings
+  /** The surrounding row already shows the title and help. */
+  embedded?: boolean
+}) {
   const { t } = useTranslation('network')
   const update = useUpdateMeshSettings()
   const [host, setHost] = useState(
@@ -95,7 +102,7 @@ export function AgentAddressForm({ settings }: { settings: MeshSettings }) {
     >
       <label
         htmlFor="mesh-agent-host"
-        className="text-sm font-medium text-foreground"
+        className={embedded ? 'sr-only' : 'text-sm font-medium text-foreground'}
       >
         {t('mesh.agentHost')}
       </label>
@@ -110,7 +117,11 @@ export function AgentAddressForm({ settings }: { settings: MeshSettings }) {
           {t('mesh.agentHostSave')}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">{t('mesh.agentHostHint')}</p>
+      {embedded ? null : (
+        <p className="text-sm text-muted-foreground">
+          {t('mesh.agentHostHint')}
+        </p>
+      )}
       {update.error ? (
         <p className="text-sm text-destructive" role="alert">
           {update.error.message}

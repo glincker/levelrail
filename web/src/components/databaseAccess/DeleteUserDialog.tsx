@@ -1,13 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { useDeleteDatabaseUser } from '../../queries/databaseAccess'
 
@@ -41,20 +39,22 @@ export function DeleteUserDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={name !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent>
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('users.deleteTitle', { name: name ?? '' })}
           </DialogTitle>
           <DialogDescription>{t('users.deleteBody')}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('users.cancel')}
           </Button>
@@ -65,8 +65,8 @@ export function DeleteUserDialog({
           >
             {t('users.deleteConfirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

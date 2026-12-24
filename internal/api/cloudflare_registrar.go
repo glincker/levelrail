@@ -46,7 +46,7 @@ func (rt *Router) cloudflareRegistrarClient(w http.ResponseWriter, r *http.Reque
 	}
 	acct := rt.cloudflareAccountID(r.Context())
 	if acct == "" {
-		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
+		writeCloudflareError(w, http.StatusConflict, "account_unknown", rt.cloudflareAccountHint(r.Context()))
 		return nil, nil, false
 	}
 	c := rt.workersConsole(tok)

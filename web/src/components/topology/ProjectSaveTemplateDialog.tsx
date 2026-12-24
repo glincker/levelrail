@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { PackageGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast, toastAction } from '@/components/ui/toast'
@@ -51,69 +52,69 @@ export default function ProjectSaveTemplateDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) save.reset()
       }}
-    >
-      <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            title={t('saveTemplate.trigger')}
-          />
-        }
-      >
-        <PackageGlassIcon className="size-4" aria-hidden="true" />
-        <span className="max-xl:sr-only">{t('saveTemplate.trigger')}</span>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <form onSubmit={submit} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('saveTemplate.title')}</DialogTitle>
-            <DialogDescription>
-              {t('saveTemplate.description')}
-            </DialogDescription>
-          </DialogHeader>
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">{t('saveTemplate.name')}</span>
-            <Input
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-              required
-              aria-invalid={trimmed === ''}
-            />
-          </label>
-          {save.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {save.error.message}
-            </p>
-          ) : null}
-          <DialogFooter>
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
             <Button
               type="button"
-              variant="ghost"
-              onClick={() => {
-                setOpen(false)
-              }}
-            >
-              {t('saveTemplate.cancel')}
-            </Button>
-            <Button type="submit" disabled={save.isPending || trimmed === ''}>
-              {save.isPending
-                ? t('saveTemplate.saving')
-                : t('saveTemplate.submit')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+              variant="outline"
+              size="sm"
+              title={t('saveTemplate.trigger')}
+            />
+          }
+        >
+          <PackageGlassIcon className="size-4" aria-hidden="true" />
+          <span className="max-xl:sr-only">{t('saveTemplate.trigger')}</span>
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <ModalHeader>
+          <DialogTitle>{t('saveTemplate.title')}</DialogTitle>
+          <DialogDescription>{t('saveTemplate.description')}</DialogDescription>
+        </ModalHeader>
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">{t('saveTemplate.name')}</span>
+          <Input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
+            required
+            aria-invalid={trimmed === ''}
+          />
+        </label>
+        {save.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {save.error.message}
+          </p>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setOpen(false)
+            }}
+          >
+            {t('saveTemplate.cancel')}
+          </Button>
+          <Button type="submit" disabled={save.isPending || trimmed === ''}>
+            {save.isPending
+              ? t('saveTemplate.saving')
+              : t('saveTemplate.submit')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 

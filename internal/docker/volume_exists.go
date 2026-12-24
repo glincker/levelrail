@@ -34,6 +34,33 @@ func (c *Client) VolumeOwnedByPlatform(ctx context.Context, name string) (bool, 
 	return platformLabels(v.Labels, c.instanceLabelKey), nil
 }
 
+// VolumeOwnerChecker is implemented by runtimes that can prove who created a volume.
+type VolumeOwnerChecker interface {
+	VolumeOwnedBy(ctx context.Context, name string, owner VolumeOwner) (bool, error)
+}
+
+// VolumeOwnedBy reports whether this instance created the volume for owner. A
+// missing or unlabelled volume is not owned.
+func (c *Client) VolumeOwnedBy(ctx context.Context, name string, owner VolumeOwner) (bool, error) {
+	v, err := c.cli.VolumeInspect(ctx, name)
+	if err != nil {
+		if cerrdefs.IsNotFound(err) {
+			return false, nil
+		}
+		return false, fmt.Errorf("docker: inspect volume %q: %w", name, err)
+	}
+	return ownerLabelsMatch(v.Labels, c.withInstanceLabel(owner.labels())), nil
+}
+
+func ownerLabelsMatch(have, want map[string]string) bool {
+	for k, v := range want {
+		if have[k] != v {
+			return false
+		}
+	}
+	return len(want) > 0
+}
+
 func platformLabels(labels map[string]string, instanceKey string) bool {
 	for k := range labels {
 		if strings.HasPrefix(k, hostReservedLabelPrefix) || strings.HasPrefix(k, "levelrail.") || (instanceKey != "" && k == instanceKey) {

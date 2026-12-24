@@ -548,6 +548,31 @@ func (rt *Router) teardownServiceContainers(name, nodeID string) {
 	}()
 }
 
+// removePrunedService stops a dropped compose service, then removes its image holders, rollback pins and images.
+// It runs in the background: the caller still holds the name lock and must not wait for a slow stop.
+func (rt *Router) removePrunedService(name, nodeID string) {
+	finalizer := rt.deleteFinalizer()
+	if finalizer != nil {
+		if err := finalizer.Begin(context.Background(), name, nodeID); err != nil {
+			rt.logger.Error("api: teardown containers: record tombstone failed", slog.String("error", err.Error()), slog.String("name", name))
+			return
+		}
+	}
+	go func() { //nolint:gosec // deliberately outlives the request, same as teardownServiceContainers
+		if finalizer != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), rt.deleteTeardownTimeout())
+			err := finalizer.Finalize(ctx, name, nodeID)
+			cancel()
+			if err != nil {
+				rt.logger.Error("api: teardown containers pending, will retry", slog.String("error", err.Error()), slog.String("name", name), slog.String("node_id", nodeID))
+			}
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), rt.deleteTeardownTimeout())
+		defer cancel()
+		rt.removeAppArtifactsUnlessReused(ctx, name, nodeID)
+	}()
+}
+
 func (rt *Router) deleteComposeBackupsFor(ctx context.Context, app string) {
 	cd, ok := rt.composeDBBackups.(interface {
 		DeleteComposeServiceBackupsForApp(ctx context.Context, app string) error

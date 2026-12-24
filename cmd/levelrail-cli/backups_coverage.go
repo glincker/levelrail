@@ -37,7 +37,49 @@ func runBackupsCoverage(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		cov.Resources = rows
 	}
-	return c.render(cov, func() { printCoverage(stdout, cov) })
+	return c.render(cov, func() {
+		printCoverage(stdout, cov)
+		printCoverageGaps(stdout, prog, cov)
+	})
+}
+
+var coverageGapText = map[string]string{
+	"off":                "set up but switched off",
+	"not_configured":     "no off-server backup is set up",
+	"same_disk":          "the backup is on the same disk as this server",
+	"failing":            "backups are failing",
+	"engine_unsupported": "backups are not supported for this engine",
+	"unmanaged":          "run by another tool, not backed up here",
+}
+
+// printCoverageGaps lists what no schedule covers, with the command that fixes it.
+func printCoverageGaps(out io.Writer, prog string, cov apiclient.BackupCoverageResponse) {
+	if cov.SameDisk {
+		_, _ = fmt.Fprintln(out, "\nWARNING: every backup destination is on this server's own disk. A disk failure loses data and backups together.")
+	}
+	if len(cov.Gaps) > 0 {
+		_, _ = fmt.Fprintln(out, "\nAlso not backed up:")
+	}
+	for _, g := range cov.Gaps {
+		name := g.Name
+		if g.Kind == "control_plane" {
+			name = "control plane data"
+		}
+		text := coverageGapText[g.Reason]
+		if text == "" {
+			text = g.Reason
+		}
+		_, _ = fmt.Fprintf(out, "  %s: %s\n", name, text)
+		switch {
+		case g.Action == "enable":
+			_, _ = fmt.Fprintf(out, "    fix: %s fixes apply control_plane.dr.enable --param confirm=enable\n", prog)
+		case g.Kind == "control_plane":
+			_, _ = fmt.Fprintf(out, "    fix: %s control-plane-backups schedule set\n", prog)
+		}
+	}
+	if cov.Summary.Unprotected > 0 {
+		_, _ = fmt.Fprintf(out, "\nschedule every unprotected resource: %s backups protect-all --target ID --apply\n", prog)
+	}
 }
 
 func printCoverage(out io.Writer, cov apiclient.BackupCoverageResponse) {

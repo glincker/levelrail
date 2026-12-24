@@ -55,7 +55,7 @@ type forgeDeployment struct {
 // beginForgeDeployment creates a deployment for sha and marks it in_progress.
 // environment is the GitHub environment name and scope keys which earlier
 // deployments this one supersedes. It returns nil when reporting is off, the
-// app is not on GitHub, or the forge rejects the call; a rejection is logged,
+// app has no usable forge, or the forge rejects the call; a rejection is logged,
 // recorded as an error row with its warning, and never blocks the deploy.
 func (rt *Router) beginForgeDeployment(ctx context.Context, app string, gs store.GitSource, sha, environment, scope, envURL string) *forgeDeployment {
 	if !gitStatusEnabled() || !gs.ReportStatus || rt.forgeDeployments == nil || sha == "" {
@@ -70,6 +70,12 @@ func (rt *Router) beginForgeDeployment(ctx context.Context, app string, gs store
 		return rt.beginOnForge(ctx, f, app, sha, environment, scope, envURL)
 	case forgeGitLab:
 		return rt.beginOnGitLab(ctx, f, gs, app, sha, environment, scope, envURL)
+	case forgeGitea, forgeBitbucket:
+		// Pull request previews already post their own commit status.
+		if environment == forgeEnvPreview && !strings.HasPrefix(scope, branchDeployScope("")) {
+			return nil
+		}
+		return rt.beginOnCommitStatus(ctx, f, app, sha, scope, envURL)
 	}
 	return nil
 }
@@ -119,8 +125,11 @@ func newForgeDeploymentID() string {
 }
 
 func (d *forgeDeployment) post(ctx context.Context, state githubapp.DeploymentState, description string) string {
-	if d.f.kind == forgeGitLab {
+	switch d.f.kind {
+	case forgeGitLab:
 		return d.postGitLab(ctx, state, description)
+	case forgeGitea, forgeBitbucket:
+		return d.postCommitStatus(ctx, state, description)
 	}
 	owner, repo := d.f.ownerName()
 	url := ""
@@ -224,10 +233,10 @@ func (d *forgeDeployment) finish(ctx context.Context, state githubapp.Deployment
 	}
 }
 
-// retireDeployment marks an earlier deployment inactive on the forge. GitLab
-// keeps only the newest deployment current by itself, so it needs no call.
+// retireDeployment marks an earlier deployment inactive on the forge. Only
+// GitHub needs the call: the others keep the newest deploy current by itself.
 func (f *forge) retireDeployment(ctx context.Context, externalID int64, description string) error {
-	if f.kind == forgeGitLab {
+	if f.kind != forgeGitHub {
 		return nil
 	}
 	owner, repo := f.ownerName()
@@ -409,4 +418,42 @@ func (rt *Router) stopGitLabEnvironment(ctx context.Context, f *forge, gs store.
 			rt.recordGitLabDeploymentPost(ctx, app, o.CommitSHA, pipeline.ReportError, "", "Environment not stopped", errors.New(warning))
 		}
 	}
+}
+
+// beginOnCommitStatus reports a deploy as a commit status, for forges with no
+// deployments API.
+func (rt *Router) beginOnCommitStatus(ctx context.Context, f *forge, app, sha, scope, envURL string) *forgeDeployment {
+	now := time.Now().UTC()
+	d := &forgeDeployment{rt: rt, f: f, envURL: envURL, logURL: rt.dashboardLink(ctx, "/apps/"+app+"/deployments"), rec: store.ForgeDeployment{
+		ID: newForgeDeploymentID(), AppName: app, Environment: scope, Provider: f.kind,
+		CommitSHA: sha, State: string(githubapp.DeploymentInProgress), CreatedAt: now, UpdatedAt: now,
+	}}
+	d.rec.Warning = d.postCommitStatus(ctx, githubapp.DeploymentInProgress, "Deploying "+app)
+	if err := rt.forgeDeployments.CreateForgeDeployment(ctx, d.rec); err != nil {
+		rt.logger.Warn("api: record forge deployment failed", slog.String("app_name", app), slog.String("error", err.Error()))
+	}
+	return d
+}
+
+// commitStatusContext separates apps and environments sharing one commit.
+func commitStatusContext(app, scope string) string {
+	if scope == forgeEnvProduction {
+		return "levelrail/deploy/" + app
+	}
+	return "levelrail/deploy/" + app + "/" + strings.TrimPrefix(scope, forgeEnvPreview+":")
+}
+
+func (d *forgeDeployment) postCommitStatus(ctx context.Context, state githubapp.DeploymentState, description string) string {
+	name := commitStatusContext(d.rec.AppName, d.rec.Environment)
+	description = truncateStatusDescription(description, githubStatusDescriptionMax)
+	err := d.f.postStatus(ctx, d.rec.CommitSHA, reportStateFor(state), d.logURL, description, name)
+	d.rt.recordForgeStatus(ctx, store.ForgeStatusReport{
+		AppName: d.rec.AppName, Provider: d.f.kind, SHA: d.rec.CommitSHA, Context: name, State: reportStateFor(state),
+		Description: description, TargetURL: d.logURL, Source: forgeStatusSourceDeployment,
+	}, err)
+	if err != nil {
+		d.rt.logger.Warn("api: post deploy commit status failed", slog.String("app_name", d.rec.AppName), slog.String("state", string(state)), slog.String("error", describeForgeError(err)))
+		return fmt.Sprintf("commit status %s not reported: %s", state, describeForgeError(err))
+	}
+	return ""
 }

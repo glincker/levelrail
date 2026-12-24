@@ -37,6 +37,7 @@ import {
 } from './wiringKit'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 export { Group }
 
@@ -62,6 +63,7 @@ function Domains({
   const { data: app } = useApp(name)
   const certs = useCertificates().data ?? []
   const domains = app.domains ?? []
+  const toUrl = useDomainUrl()
   const tones = domains.map((d) =>
     tlsTone(certs.find((c) => c.domain === d)?.status),
   )
@@ -89,7 +91,7 @@ function Domains({
                   className={`size-1.5 shrink-0 rounded-full ${cert ? (TLS_DOT[cert.status] ?? DOT.warn) : DOT.warn}`}
                 />
                 <a
-                  href={`https://${d}`}
+                  href={toUrl(d)}
                   target="_blank"
                   rel="noreferrer"
                   className="min-w-0 flex-1 truncate font-mono underline-offset-2 hover:underline focus-visible:underline"

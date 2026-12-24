@@ -3,15 +3,7 @@ import {
   ArrowLeftRightGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -142,112 +134,124 @@ export function MoveToOrganizationDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
         {t('trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('title', { name: projectName })}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
-
-        {organizations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noTeams')}</p>
-        ) : (
-          <div className="space-y-1.5">
-            <label
-              htmlFor="move-target-organization"
-              className="text-sm font-medium text-foreground"
-            >
-              {t('target')}
-            </label>
-            <Select
-              value={targetOrgId}
-              onValueChange={(value) => {
-                if (value) {
-                  setTargetOrgId(value)
-                  setConfirmName('')
-                }
-              }}
-            >
-              <SelectTrigger id="move-target-organization" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_ORGANIZATION_VALUE}>
-                  {t('noTeam')}
-                  {currentOrgId ? '' : ` ${t('current')}`}
-                </SelectItem>
-                {organizations.map((o) => (
-                  <SelectItem key={o.id} value={o.id}>
-                    {o.name}
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={t('title', { name: projectName })}
+        subtitle={t('description')}
+        focusBody
+      >
+        <div className="grid gap-4">
+          {organizations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('noTeams')}</p>
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="move-target-organization"
+                className="text-sm font-medium text-foreground"
+              >
+                {t('target')}
+              </label>
+              <Select
+                value={targetOrgId}
+                onValueChange={(value) => {
+                  if (value) {
+                    setTargetOrgId(value)
+                    setConfirmName('')
+                  }
+                }}
+              >
+                <SelectTrigger id="move-target-organization" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_ORGANIZATION_VALUE}>
+                    {t('noTeam')}
+                    {currentOrgId ? '' : ` ${t('current')}`}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+                  {organizations.map((o) => (
+                    <SelectItem key={o.id} value={o.id}>
+                      {o.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
-        {preview.isFetching ? (
-          <p className="text-sm text-muted-foreground" role="status">
-            {t('checking')}
-          </p>
-        ) : null}
-        {preview.data ? <PlanSummary plan={preview.data} /> : null}
-        {preview.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {preview.error.message}
-          </p>
-        ) : null}
-        {!isNoop && preview.data?.blockers.length === 0 ? (
-          <div className="space-y-1.5">
-            <label htmlFor="move-confirm-name" className="text-sm font-medium">
-              {t('confirmLabel', { name: projectName })}
-            </label>
-            <Input
-              id="move-confirm-name"
-              autoComplete="off"
-              value={confirmName}
-              onChange={(e) => {
-                setConfirmName(e.target.value)
+          {preview.isFetching ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              {t('checking')}
+            </p>
+          ) : null}
+          {preview.data ? <PlanSummary plan={preview.data} /> : null}
+          {preview.isError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {preview.error.message}
+            </p>
+          ) : null}
+          {!isNoop && preview.data?.blockers.length === 0 ? (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="move-confirm-name"
+                className="text-sm font-medium"
+              >
+                {t('confirmLabel', { name: projectName })}
+              </label>
+              <Input
+                id="move-confirm-name"
+                autoComplete="off"
+                value={confirmName}
+                onChange={(e) => {
+                  setConfirmName(e.target.value)
+                }}
+              />
+            </div>
+          ) : null}
+
+          {setProjectOrganization.isError ? (
+            <p className="flex items-start gap-1.5 text-sm text-destructive">
+              <TriangleAlertGlassIcon
+                className="mt-0.5 size-6 shrink-0 text-tone-warning"
+                aria-hidden="true"
+              />
+              {setProjectOrganization.error.message}
+            </p>
+          ) : null}
+
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
               }}
-            />
-          </div>
-        ) : null}
-
-        {setProjectOrganization.isError ? (
-          <p className="flex items-start gap-1.5 text-sm text-destructive">
-            <TriangleAlertGlassIcon
-              className="mt-0.5 size-6 shrink-0 text-tone-warning"
-              aria-hidden="true"
-            />
-            {setProjectOrganization.error.message}
-          </p>
-        ) : null}
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            {t('cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={setProjectOrganization.isPending || !ready}
-            onClick={handleMove}
-          >
-            {setProjectOrganization.isPending ? t('moving') : t('move')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              type="button"
+              disabled={setProjectOrganization.isPending || !ready}
+              onClick={handleMove}
+            >
+              {setProjectOrganization.isPending ? t('moving') : t('move')}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

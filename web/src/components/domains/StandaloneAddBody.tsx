@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter, ModalHeader } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
 import { STANDALONE_SCOPE } from '../../lib/standaloneDomain'
 import { useRunGoLive } from '../../queries/goLive'
@@ -35,10 +31,10 @@ function StandaloneResult({
   }, [run])
   return (
     <>
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('standalone.resultTitle')}</DialogTitle>
         <DialogDescription>{t('standalone.resultBody')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <p className="font-mono text-sm break-all">
         {saved.domain}
         <span className="text-muted-foreground"> {'->'} </span>
@@ -54,11 +50,11 @@ function StandaloneResult({
         domain={saved.domain}
         initial={run.data}
       />
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" onClick={onClose}>
           {t('standalone.doneLabel')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }
@@ -72,10 +68,10 @@ export function StandaloneAddBody({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('standalone.title')}</DialogTitle>
         <DialogDescription>{t('standalone.description')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <StandaloneDomainForm
         onSaved={(d) => {
           toast.add({

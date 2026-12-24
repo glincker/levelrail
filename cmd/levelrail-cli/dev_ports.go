@@ -143,7 +143,7 @@ func (s *devSupervisor) finishSwitch(healthy bool, failure string) {
 
 // stopChild asks the control plane to shut down and kills it when it does not.
 func stopChild(cmd *exec.Cmd, exited <-chan struct{}) {
-	if err := cmd.Process.Signal(os.Interrupt); err != nil && !errors.Is(err, os.ErrProcessDone) {
+	if err := interruptProcess(cmd.Process); err != nil && !errors.Is(err, os.ErrProcessDone) {
 		_ = cmd.Process.Kill()
 	}
 	select {

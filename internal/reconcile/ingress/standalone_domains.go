@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/adopt"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/standalone"
@@ -249,15 +251,31 @@ func (p standalonePlan) condition() *reconcile.Condition {
 }
 
 func (c *Controller) containerDial(ctx context.Context, t standalone.Target) (string, string, error) {
-	state, err := c.runtime.InspectByName(ctx, t.Container)
+	// Not InspectByName: it only sees this instance's own containers, and a target is often someone else's.
+	all, err := c.runtime.ListByPrefix(ctx, "")
 	if err != nil {
 		return "", "", fmt.Errorf("inspect container %s: %w", t.Container, err)
+	}
+	var state *docker.ContainerState
+	for i := range all {
+		if all[i].Name == t.Container {
+			state = &all[i]
+			break
+		}
 	}
 	if state == nil || !state.Running {
 		return "", "", fmt.Errorf("container %s is not running", t.Container)
 	}
+	if err := c.refuseControlPlane(ctx, state.ID); err != nil {
+		return "", "", err
+	}
 	for _, p := range state.Ports {
 		if p.ContainerPort == t.Port && p.HostPort > 0 {
+			// Host is the container name, so any of this server's own ports is refused.
+			published := standalone.Target{Kind: standalone.KindPort, Host: t.Container, Port: p.HostPort}
+			if err := standalone.CheckDial(published, netip.AddrFrom4([4]byte{127, 0, 0, 1}), c.standaloneControlPorts); err != nil {
+				return "", "", err
+			}
 			return "127.0.0.1:" + strconv.Itoa(p.HostPort), "", nil
 		}
 	}
@@ -266,12 +284,32 @@ func (c *Controller) containerDial(ctx context.Context, t standalone.Target) (st
 		if err != nil {
 			continue
 		}
-		if err := standalone.CheckAddr(addr); err != nil {
+		if err := standalone.CheckDial(t, addr, c.standaloneControlPorts); err != nil {
 			return "", "", err
 		}
 		return net.JoinHostPort(addr.String(), strconv.Itoa(t.Port)), "", nil
 	}
 	return "", "", fmt.Errorf("container %s has no published port %d and no network address", t.Container, t.Port)
+}
+
+// readSelf is a variable so tests can place the control plane in a container.
+var readSelf = docker.ReadSelf
+
+// refuseControlPlane keeps a domain off the stack this process runs in. It fails closed.
+func (c *Controller) refuseControlPlane(ctx context.Context, id string) error {
+	self := readSelf()
+	if self == (docker.Self{}) {
+		return nil
+	}
+	inspector, ok := c.runtime.(docker.HostContainerInspector)
+	if !ok {
+		return errors.New("cannot check that the target is not the control plane")
+	}
+	hosts, err := inspector.InspectHostContainers(ctx, func(string, string) bool { return true })
+	if err != nil {
+		return fmt.Errorf("check that the target is not the control plane: %w", err)
+	}
+	return adopt.FindOwn(hosts, self)[id]
 }
 
 // WithStandaloneControlPorts names this server's own listeners so every

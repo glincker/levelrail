@@ -7,13 +7,11 @@ import {
 import { Button } from '../ui/button'
 import { ConfirmDialog } from '../ui/confirm-dialog'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../ui/dialog'
+} from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { EmptyState } from '../ui/empty-state'
 import { Input } from '../ui/input'
 import { NativeSelect } from '../ui/native-select'
@@ -226,26 +224,33 @@ export function ProjectGroupsDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t('wall.groups.manage', { name: projectName })}
-            title={t('wall.groups.manage', { name: projectName })}
-          />
-        }
-      >
-        <FolderGlassIcon aria-hidden="true" className="size-4" />
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t('wall.groups.manage', { name: projectName })}
+              title={t('wall.groups.manage', { name: projectName })}
+            />
+          }
+        >
+          <FolderGlassIcon aria-hidden="true" className="size-4" />
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('wall.groups.title', { name: projectName })}
           </DialogTitle>
           <DialogDescription>{t('wall.groups.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form onSubmit={submit} className="flex gap-2">
           <Input
             value={name}
@@ -294,8 +299,8 @@ export function ProjectGroupsDialog({
             ))}
           </ul>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

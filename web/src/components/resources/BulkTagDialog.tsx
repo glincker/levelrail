@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -139,16 +137,16 @@ export function BulkTagDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={reset}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={reset} size="sm" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(action === 'add' ? 'dialog.addTitle' : 'dialog.removeTitle', {
               count: selected.length,
             })}
           </DialogTitle>
           <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-1.5">
           <Label htmlFor={inputId}>{t('dialog.tagLabel')}</Label>
           <Input
@@ -178,7 +176,7 @@ export function BulkTagDialog({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => reset(false)}>
             {done ? t('dialog.close') : t('dialog.cancel')}
           </Button>
@@ -205,8 +203,8 @@ export function BulkTagDialog({
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

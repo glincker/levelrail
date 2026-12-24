@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
+  GlobeGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
   RestoreGlassIcon,
@@ -12,14 +13,12 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +30,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
+import PublishDialog from './tunnelPublish/PublishDialog'
 import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 
@@ -38,6 +38,8 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
   const { t } = useTranslation('appRows')
   const navigate = useNavigate()
   const [confirmStop, setConfirmStop] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const { t: tp } = useTranslation('tunnelPublish')
   const restartApp = useRestartApp()
   const stopApp = useStopApp()
   const startApp = useStartApp()
@@ -116,6 +118,10 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             <RocketGlassIcon size="1.4em" />
             {t('rowActions.redeploy')}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setPublishOpen(true)}>
+            <GlobeGlassIcon size="1.4em" />
+            {tp('menu')}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             render={<Link to="/apps/$name/logs" params={{ name: app.name }} />}
@@ -143,17 +149,29 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={confirmStop} onOpenChange={setConfirmStop}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
+      {publishOpen ? (
+        <PublishDialog
+          app={app.name}
+          domains={app.domains}
+          onClose={() => setPublishOpen(false)}
+        />
+      ) : null}
+      <ModalShell
+        open={confirmStop}
+        onOpenChange={setConfirmStop}
+        size="sm"
+        focusBody
+      >
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>
               {t('rowActions.stopTitle', { name: app.name })}
             </DialogTitle>
             <DialogDescription>
               {t('rowActions.stopDescription')}
             </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </ModalHeader>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setConfirmStop(false)}>
               {t('rowActions.cancel')}
             </Button>
@@ -170,9 +188,9 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             >
               {t('rowActions.stopApp')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

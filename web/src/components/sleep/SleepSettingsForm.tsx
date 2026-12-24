@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
@@ -31,7 +32,7 @@ function Setting({
     <div className="flex items-start justify-between gap-4 border-t border-border pt-3">
       <div className="min-w-0 space-y-0.5">
         <p className="text-sm font-medium text-foreground">{title}</p>
-        <p className="text-xs text-muted-foreground">{help}</p>
+        <BriefText text={help} />
       </div>
       {children}
     </div>

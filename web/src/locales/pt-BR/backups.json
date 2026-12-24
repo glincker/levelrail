@@ -703,7 +703,7 @@
   "newServer": {
     "open": "Restaurar em um novo servidor",
     "title": "Restaurar em um novo servidor",
-    "description": "Traz um app, seus volumes e bancos de dados de volta em outro nó a partir dos backups mais recentes. Nada existente é sobrescrito.",
+    "description": "Backups mais recentes, restaurados como novas cópias. Nada é sobrescrito.",
     "stepProgress": "Progresso",
     "app": "App",
     "appPlaceholder": "Selecione um app",
@@ -722,7 +722,8 @@
       "planned": "Pronto",
       "started": "Restaurando",
       "skipped": "Ignorado",
-      "failed": "Falhou"
+      "failed": "Falhou",
+      "done": "Concluído"
     },
     "asName": "restaurado como {{name}}",
     "nothingRestorable": "Nenhum item tem um backup bem-sucedido, então não há o que iniciar.",
@@ -733,9 +734,11 @@
     "done": "Concluído",
     "planFailed": "Não foi possível planejar a restauração: {{error}}",
     "startFailed": "Não foi possível iniciar a restauração: {{error}}",
-    "startedTitle": "Restauração iniciada",
-    "startedBody": "Cada item é restaurado em segundo plano em um novo recurso em {{node}}. Acompanhe o progresso no histórico de restaurações abaixo.",
-    "openApp": "Abrir o app"
+    "openApp": "Abrir o app",
+    "checkDomain": "Verificar domínio",
+    "restoring": "{{count}} restaurando",
+    "failedCount": "{{count}} com falha",
+    "allDone": "Tudo concluído"
   },
   "readiness": {
     "title": "Você conseguiria recuperar hoje?",

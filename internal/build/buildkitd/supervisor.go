@@ -13,7 +13,7 @@ import (
 	bkclient "github.com/moby/buildkit/client"
 
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/kit/diskspace"
 )
 
@@ -156,7 +156,7 @@ func (s *Supervisor) reconcile(ctx context.Context) error {
 	}
 	s.image = s.cfg.Image
 	if s.cfg.MirrorPrefix != nil {
-		s.image = registrymirror.Apply(s.cfg.Image, s.cfg.MirrorPrefix(ctx))
+		s.image = registrypin.Platform(ctx, s.cfg.Image, s.cfg.MirrorPrefix(ctx))
 	}
 	s.pids = 0
 	if s.cfg.PidsLimit != nil {

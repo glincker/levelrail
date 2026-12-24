@@ -9,14 +9,12 @@ import {
   TriangleAlertGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { SleepBulkActions } from './sleep/SleepBulkActions'
 import {
@@ -130,14 +128,16 @@ function BulkDialog({
     : null
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (!open && !running) onClose(results !== null)
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {results
               ? t('bulk.resultsTitle', { action: label })
@@ -149,7 +149,7 @@ function BulkDialog({
           <DialogDescription>
             {summary ? t('bulk.summary', summary) : t('bulk.reviewDescription')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <ResultList results={results ?? plan} />
         {action === 'stop' && !results && targets.length > 0 ? (
           <p className="flex items-start gap-1.5 text-sm text-foreground">
@@ -160,7 +160,7 @@ function BulkDialog({
             {t('bulk.stopWarning', { count: targets.length })}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -185,9 +185,9 @@ function BulkDialog({
                 : t('bulk.confirm', { action: label, count: targets.length })}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

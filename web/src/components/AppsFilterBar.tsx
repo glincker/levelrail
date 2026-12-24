@@ -40,12 +40,12 @@ export function AppsFilterBar({
   }, [debounced])
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Input
         value={text}
         placeholder="Search apps"
         aria-label="Search apps"
-        className="h-8 w-56"
+        className="h-8 min-w-0 flex-1 sm:w-56 sm:flex-none"
         onChange={(e) => {
           setText(e.target.value)
         }}

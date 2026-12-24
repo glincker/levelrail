@@ -5,6 +5,8 @@
     "about": "Sobre {{label}}"
   },
   "resources": {
+    "cpuNotEnforced": "O kernel deste host não oferece suporte a cota nem a pesos de CPU. O limite de CPU não é aplicado.",
+    "cpuWeightOnly": "O kernel deste host não oferece suporte a cota de CPU. O limite de CPU é aplicado como um peso relativo: só atua quando as CPUs estão ocupadas e não é um teto rígido.",
     "summary": "Resumo de recursos",
     "replicas": "Réplicas",
     "limits": "Limites",

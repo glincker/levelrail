@@ -1,7 +1,7 @@
 import { Alert } from '@/components/ui/alert'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { CommandBlock } from '@/components/ui/code-block'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { CreateFlowHeader, CreateFlowSteps } from './CreateFlowKit'
 import { TOKEN_STEPS } from './tokenCreateSteps'
@@ -31,11 +31,11 @@ export function TokenCreatedView({
         </p>
       </Alert>
       <CommandBlock code={created.token} prompt={false} wrap />
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" onClick={onDone}>
           Done
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }

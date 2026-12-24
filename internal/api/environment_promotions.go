@@ -304,7 +304,7 @@ func (rt *Router) handleUndoEnvironmentPromotion(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusConflict, conflict)
 		return
 	}
-	out := promotionUndoResult{PromotionID: promo.ID, DryRun: req.DryRun, NeedsApproval: env.Protected, Apps: rows}
+	out := promotionUndoResult{PromotionID: promo.ID, DryRun: req.DryRun, NeedsApproval: rt.deployNeedsApproval(ctx, env), Apps: rows}
 	if req.DryRun {
 		writeJSON(w, http.StatusOK, out)
 		return
@@ -324,7 +324,7 @@ func (rt *Router) handleUndoEnvironmentPromotion(w http.ResponseWriter, r *http.
 			return
 		}
 	}
-	if env.Protected {
+	if out.NeedsApproval {
 		rt.requestUndoApprovals(w, r, env, promo, rows, out)
 		return
 	}

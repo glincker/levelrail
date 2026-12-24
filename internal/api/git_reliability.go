@@ -408,7 +408,7 @@ func (rt *Router) webhookPublicURLFix() fixit.Fix {
 		ID: "settings.webhook_url.public", CheckID: "webhook_public_url", Subject: SubjectSettings, Kind: fixit.KindAuto,
 		Title: "Set a public URL for git webhooks",
 		Why:   "Git hosts call this control plane's webhook URL when you push. Without an address they can reach, pushes never arrive and nothing deploys.",
-		Risk:  fixit.RiskSafe, Reversible: true, Needs: "root",
+		Risk:  fixit.RiskSafe, Reversible: true, Needs: "root", NoStanding: true,
 		Detect: func(ctx context.Context) (fixit.Applicability, error) {
 			a := fixit.Applicability{Changes: []fixit.Change{}}
 			sources, err := rt.gitSources.ListGitSources(ctx)

@@ -4,12 +4,8 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { pagesDeployLogQueryOptions } from '../../queries/pagesDeployLog'
 import DeployFailHint from './DeployFailHint'
 
@@ -49,11 +45,11 @@ export default function DeployLogDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="rich">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="lg" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('logs.title')}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex gap-1">
           <Button
             size="xs"
@@ -110,7 +106,7 @@ export default function DeployLogDialog({
         {data?.status === 'failed' ? (
           <DeployFailHint lines={lines.map((l) => l.line)} />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

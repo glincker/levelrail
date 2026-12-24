@@ -33,6 +33,7 @@ func buildRequestToPB(req build.RemoteRequest) (*agentpb.BuildRequest, error) {
 		Push:             pushToPB(req.Push),
 		Driver:           req.Driver,
 		Platform:         req.Platform,
+		InstanceId:       req.InstanceID,
 	}, nil
 }
 
@@ -57,6 +58,7 @@ func buildRequestFromPB(req *agentpb.BuildRequest) (build.RemoteRequest, error) 
 		RailpackProvider: req.GetRailpackProvider(),
 		Driver:           req.GetDriver(),
 		Platform:         req.GetPlatform(),
+		InstanceID:       req.GetInstanceId(),
 		Push:             pushFromPB(req.GetPush()),
 		Cache: build.CacheConfig{
 			RegistryRef:      req.GetCache().GetRegistryRef(),

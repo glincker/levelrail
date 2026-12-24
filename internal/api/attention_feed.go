@@ -53,6 +53,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.dockerGuardAttentionItems(r, abilities, now)...)
 	items = append(items, rt.hostPressureAttentionItems(abilities)...)
 	items = append(items, rt.logBudgetAttentionItems(r, abilities)...)
+	items = append(items, rt.baseImageAttentionItems(r, abilities)...)
 	items = append(items, rt.upgradeScheduleAttentionItems(r, abilities)...)
 	items = append(items, rt.secretRotationAttentionItems(r, abilities)...)
 	items = append(items, rt.envChangeAttentionItems(r, abilities, now)...)
@@ -72,6 +73,7 @@ func (rt *Router) attentionFeedItems(r *http.Request, abilities []string, now ti
 	items = append(items, rt.uncleanRestartAttentionItems(r.Context(), abilities, now)...)
 	items = append(items, rt.restoreNeedsAttentionItems(r, abilities)...)
 	items = append(items, rt.restoreScheduleAttentionItems(r, abilities)...)
+	items = append(items, rt.fixitStandingAttentionItems(r, abilities)...)
 	items = append(items, rt.announcementAttentionItems(r, abilities, now)...)
 	return withoutSilenced(items, rt.activeSilences(r.Context(), now), now)
 }

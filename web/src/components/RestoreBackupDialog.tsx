@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { RestoreGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -93,92 +85,109 @@ export function ConfirmRestoreDialog({
   const confirmed = confirmText === target
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          handleOpenChange(true)
+        }}
+      >
         <RestoreGlassIcon className="size-5" aria-hidden="true" />
         Restore
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        title={
+          <span className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
               aria-hidden="true"
             />
             Restore &ldquo;{target}&rdquo;?
-          </DialogTitle>
-          <DialogDescription>
+          </span>
+        }
+        subtitle={
+          <>
             This overwrites &ldquo;{target}&rdquo;&apos;s current {subjectLabel}{' '}
             with this backup&apos;s contents. Anything written since this backup
             was taken is permanently lost. This cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
-        {open && previewDatabase ? (
-          <RestorePreviewPanel
-            databaseName={previewDatabase}
-            backupId={backupId}
-          />
-        ) : null}
-        <Field>
-          <FieldLabel htmlFor={confirmInputId}>
-            Type &ldquo;{target}&rdquo; to confirm
-          </FieldLabel>
-          <Input
-            id={confirmInputId}
-            autoComplete="off"
-            spellCheck={false}
-            value={confirmText}
-            onChange={(event) => {
-              setConfirmText(event.target.value)
-            }}
-          />
-        </Field>
-        {triggerRestore.isError ? (
-          <p className="text-sm text-destructive">
-            {triggerRestore.error.message}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              handleOpenChange(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={!confirmed || triggerRestore.isPending}
-            onClick={() => {
-              triggerRestore.mutate(backupId, {
-                onSuccess: () => {
-                  setOpen(false)
-                  setConfirmText('')
-                  toast.add({
-                    title: 'Restore started.',
-                    description:
-                      'This list updates automatically once it finishes.',
-                    type: 'success',
-                  })
-                },
-                onError: (error) => {
-                  toast.add({
-                    title: 'Could not start restore.',
-                    description: error.message,
-                    type: 'error',
-                  })
-                },
-              })
-            }}
-          >
-            {triggerRestore.isPending ? 'Starting...' : confirmButtonLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </>
+        }
+        focusBody
+      >
+        <div className="grid gap-4">
+          {note ? (
+            <p className="text-sm text-muted-foreground">{note}</p>
+          ) : null}
+          {open && previewDatabase ? (
+            <RestorePreviewPanel
+              databaseName={previewDatabase}
+              backupId={backupId}
+            />
+          ) : null}
+          <Field>
+            <FieldLabel htmlFor={confirmInputId}>
+              Type &ldquo;{target}&rdquo; to confirm
+            </FieldLabel>
+            <Input
+              id={confirmInputId}
+              autoComplete="off"
+              spellCheck={false}
+              value={confirmText}
+              onChange={(event) => {
+                setConfirmText(event.target.value)
+              }}
+            />
+          </Field>
+          {triggerRestore.isError ? (
+            <p className="text-sm text-destructive">
+              {triggerRestore.error.message}
+            </p>
+          ) : null}
+          <ModalFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                handleOpenChange(false)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={!confirmed || triggerRestore.isPending}
+              onClick={() => {
+                triggerRestore.mutate(backupId, {
+                  onSuccess: () => {
+                    setOpen(false)
+                    setConfirmText('')
+                    toast.add({
+                      title: 'Restore started.',
+                      description:
+                        'This list updates automatically once it finishes.',
+                      type: 'success',
+                    })
+                  },
+                  onError: (error) => {
+                    toast.add({
+                      title: 'Could not start restore.',
+                      description: error.message,
+                      type: 'error',
+                    })
+                  },
+                })
+              }}
+            >
+              {triggerRestore.isPending ? 'Starting...' : confirmButtonLabel}
+            </Button>
+          </ModalFooter>
+        </div>
+      </ModalShell>
+    </>
   )
 }

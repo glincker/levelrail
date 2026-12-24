@@ -69,7 +69,6 @@
   "title": "Chaves de criptografia",
   "description": "Cada segredo é criptografado com uma chave de dados do seu app, e essas chaves são protegidas pela chave mestra. Rotacione-as para limitar por quanto tempo uma mesma chave fica em uso.",
   "guide": "Guia de rotação de chaves",
-  "descriptionShort": "Keys that encrypt this instance's secrets.",
   "noMatch": "No keys match.",
   "groups": {
     "platform": "Platform",

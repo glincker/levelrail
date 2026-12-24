@@ -13,6 +13,8 @@ const (
 	ScopeApp      Scope = "app"
 	ScopeDatabase Scope = "database"
 	ScopeGlobal   Scope = "global"
+	// ScopeVolumeApp is an app that has a volume.
+	ScopeVolumeApp Scope = "volume-app"
 )
 
 // ActionDef is one entry of the action registry. Ability and Confirm mirror
@@ -49,6 +51,11 @@ var Actions = []ActionDef{
 	{ID: "app.stop", Title: "Stop", Keywords: "stop halt pause", Scope: ScopeApp, Ability: abilityDeploy, Confirm: true, Href: "/apps/{name}?action=stop"},
 	{ID: "app.add-domain", Title: "Add a domain to", Keywords: "add domain hostname dns", Scope: ScopeApp, Ability: abilityWrite, Href: "/apps/{name}/domains", MCPTool: "set_app_domains", MCPNeeds: []string{"domains"}},
 	{ID: "db.backup-now", Title: "Back up now", Keywords: "backup now snapshot dump", Scope: ScopeDatabase, Ability: abilityWriteSensitive, Confirm: true, Href: "/databases/{name}?action=backup"},
+	{ID: "app.backup", Title: "Back up data of", Keywords: "backup snapshot volume app data", Scope: ScopeVolumeApp, Ability: abilityWriteSensitive, Href: "/apps/{name}/volumes"},
+	{ID: "app.terminal", Title: "Open a terminal in", Keywords: "terminal shell exec console ssh", Scope: ScopeApp, Ability: abilityRoot, Href: "/apps/{name}/exec"},
+	{ID: "global.protect-all", Title: "Protect everything with backups", Keywords: "protect all backups schedule everything", Scope: ScopeGlobal, Ability: abilityWriteSensitive, Href: "/backups"},
+	{ID: "global.invite", Title: "Invite a teammate", Keywords: "invite user teammate member", Scope: ScopeGlobal, Ability: abilityWrite, Href: "/settings/users"},
+	{ID: "global.connect-git", Title: "Connect a Git provider", Keywords: "connect git github gitlab gitea repository", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/settings/git-connections"},
 	{ID: "global.new-app", Title: "Create a new app", Keywords: "new app create deploy", Scope: ScopeGlobal, Ability: abilityWrite, Href: "/apps/new"},
 	{ID: "global.add-node", Title: "Add a node", Keywords: "add node server enroll join", Scope: ScopeGlobal, Ability: abilityRoot, Href: "/nodes"},
 }
@@ -57,6 +64,8 @@ var Actions = []ActionDef{
 type ActionsProvider struct {
 	AppNames      func(ctx context.Context) ([]string, error)
 	DatabaseNames func(ctx context.Context) ([]string, error)
+	// VolumeAppNames is optional; without it no volume action is listed.
+	VolumeAppNames func(ctx context.Context) ([]string, error)
 }
 
 // Kind implements Provider.
@@ -72,11 +81,21 @@ func (p ActionsProvider) Docs(ctx context.Context) ([]Doc, error) {
 	if err != nil {
 		return nil, err
 	}
+	var volumeApps []string
+	if p.VolumeAppNames != nil {
+		if volumeApps, err = p.VolumeAppNames(ctx); err != nil {
+			return nil, err
+		}
+	}
 	var out []Doc
 	for _, a := range Actions {
 		switch a.Scope {
 		case ScopeApp:
 			for _, n := range apps {
+				out = append(out, actionDoc(a, "app:", n, a.Title+" "+n, n))
+			}
+		case ScopeVolumeApp:
+			for _, n := range volumeApps {
 				out = append(out, actionDoc(a, "app:", n, a.Title+" "+n, n))
 			}
 		case ScopeDatabase:

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"os"
+	"runtime"
 
 	dockerclient "github.com/docker/docker/client"
 
@@ -68,6 +70,9 @@ func rawDockerClient(guardHost string) (*dockerclient.Client, error) {
 	opts := []dockerclient.Opt{dockerclient.FromEnv, dockerclient.WithAPIVersionNegotiation()}
 	if guardHost != "" {
 		opts = append(opts, dockerclient.WithHost(guardHost))
+	} else if h := docker.ConnectHost(docker.DetectRuntimeSocket(os.LookupEnv), runtime.GOOS); h != "" {
+		// Without the guard, dial the same detected engine NewClient does.
+		opts = append(opts, dockerclient.WithHost(h))
 	}
 	return dockerclient.NewClientWithOpts(opts...)
 }

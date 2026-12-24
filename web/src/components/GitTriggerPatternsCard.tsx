@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useGitSource } from '../queries/gitSources'
 import { useSetGitDeploySettings } from '../queries/gitDeploySettings'
+import { BriefText } from '@/components/ui/brief-text'
 
 // GitTriggerPatternsCard narrows which tags (release mode) or branches (push
 // mode) deploy. The server stores one pattern per line and validates on save.
@@ -94,9 +95,7 @@ function TriggerPatternsForm({
             className="font-mono text-xs"
             placeholder={release ? 'v*\n!v*-rc*' : 'main\nrelease/*'}
           />
-          <p className="text-xs text-muted-foreground">
-            {t('triggerPatterns.syntax')}
-          </p>
+          <BriefText text={t('triggerPatterns.syntax')} className="text-xs" />
         </div>
         <Button
           size="sm"

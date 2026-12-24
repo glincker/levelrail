@@ -1,6 +1,6 @@
 {
   "title": "Central de atualizações",
-  "subtitle": "Atualizações pendentes por classe. Somente leitura: aplique cada uma na página de origem.",
+  "subtitle": "Aplique aqui as atualizações seguras. Mudanças maiores abrem antes uma prévia.",
   "source": "Abrir página de origem",
   "counts": "{{pending}} pendentes, {{unknown}} desconhecidos, {{checked}} verificados",
   "checkedAt": "Dados mais antigos: {{when}}",
@@ -62,5 +62,22 @@
     "title": "Tudo atualizado",
     "description": "Nada aguardando atualização.",
     "checked": "Tudo atualizado. Última verificação {{when}}."
+  },
+  "action": {
+    "apply": "Aplicar",
+    "applying": "Aplicando",
+    "preview": "Prévia",
+    "confirmTitle": "Atualizar {{name}}?",
+    "confirmBody": "O app é reimplantado com a imagem mais nova. Os dados dos volumes não são restaurados em um rollback."
+  },
+  "backup": {
+    "yes": "Há backup",
+    "no": "Sem backup",
+    "no_data": "Sem dados para backup",
+    "unknown": "Backup desconhecido"
+  },
+  "to": {
+    "newerImage": "imagem mais nova",
+    "inPreview": "escolher na prévia"
   }
 }

@@ -12,14 +12,12 @@ import {
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   Select,
   SelectContent,
@@ -198,13 +196,13 @@ function RevokeOthersButton({
         <LogOutGlassIcon size="1.4em" aria-hidden="true" />
         {label}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
+      <ModalShell open={open} onOpenChange={setOpen} size="md" focusBody>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('sessions.confirmTitle')}</DialogTitle>
             <DialogDescription>{t('sessions.confirmBody')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </ModalHeader>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -237,9 +235,9 @@ function RevokeOthersButton({
             >
               {t('sessions.confirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

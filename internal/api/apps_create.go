@@ -276,12 +276,13 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	save := rt.apps.SaveDesiredService
-	if stopped, _ := r.Context().Value(createStoppedKey{}).(bool); stopped {
-		// Insert-only: a stopped adoption must never overwrite a row or fall back to a running save.
-		save = insertedSaver(rt.appCompose, true, noStoppedInsert)
-	}
-	if err := save(r.Context(), desired); err != nil {
+	// Insert-only: a create must never overwrite an app that took the name meanwhile.
+	if err := insertedSaver(rt.apps, false, rt.saveNewOnly)(r.Context(), desired); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The image repo claim now belongs to the other app, so it is not released here.
+			rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
+			return
+		}
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
@@ -466,6 +467,12 @@ func (rt *Router) authorizeSpecRegistryCredentials(w http.ResponseWriter, r *htt
 	return true
 }
 
-func noStoppedInsert(context.Context, store.DesiredService) error {
-	return errors.New("this store cannot create an app in the stopped state")
+// saveNewOnly creates svc through the revision check for a store with no insert: no row has revision -1, so an existing app is refused.
+func (rt *Router) saveNewOnly(ctx context.Context, svc store.DesiredService) error {
+	svc.Rev, svc.CheckRev = -1, true
+	err := rt.apps.SaveDesiredService(ctx, svc)
+	if errors.Is(err, store.ErrStaleDesiredService) {
+		return store.ErrServiceExists
+	}
+	return err
 }

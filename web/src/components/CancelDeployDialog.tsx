@@ -1,12 +1,5 @@
 import { BanGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -40,22 +33,27 @@ export function CancelDeployDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-1.5 text-destructive">
-            <TriangleAlertGlassIcon
-              className="size-6 text-tone-warning"
-              aria-hidden="true"
-            />
-            Cancel this deploy?
-          </DialogTitle>
-          <DialogDescription>
-            {running
-              ? 'Stops the build in progress. The release currently serving traffic is untouched.'
-              : 'Removes this deploy from the queue.'}
-          </DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      title={
+        <span className="flex items-center gap-1.5 text-destructive">
+          <TriangleAlertGlassIcon
+            className="size-6 text-tone-warning"
+            aria-hidden="true"
+          />
+          Cancel this deploy?
+        </span>
+      }
+      subtitle={
+        running
+          ? 'Stops the build in progress. The release currently serving traffic is untouched.'
+          : 'Removes this deploy from the queue.'
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {cancelDeploy.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -65,7 +63,7 @@ export function CancelDeployDialog({
             <AlertDescription>{cancelDeploy.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -91,8 +89,8 @@ export function CancelDeployDialog({
             <BanGlassIcon className="size-5" aria-hidden="true" />
             {cancelDeploy.isPending ? 'Canceling...' : 'Cancel deploy'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

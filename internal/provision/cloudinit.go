@@ -69,7 +69,7 @@ func (p CloudInitParams) agentImage() string {
 	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") || commitSuffix.MatchString(tag) {
 		tag = "edge"
 	}
-	return registrymirror.Apply(agentImageOwner+p.AgentName+":"+tag, p.RegistryMirrorPrefix)
+	return registrypin.Apply(agentImageOwner+p.AgentName+":"+tag, p.RegistryMirrorPrefix)
 }
 
 // RenderCloudInit renders the user-data cloud-init runs on first boot: it

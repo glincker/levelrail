@@ -85,9 +85,13 @@ func wireSafetyNet(deps *selfupgrade.Deps, name, dataDir, live, healthBase strin
 // verifyRelease checks readiness (which includes the reconcile engine), that
 // the database is at the release's schema head, and that agents came back.
 func verifyRelease(ctx context.Context, healthBase, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
+	return verifyReleaseWith(ctx, func(ctx context.Context, t time.Duration) error { return rollback.WaitHealthy(ctx, healthBase, t) }, live, window, want)
+}
+
+func verifyReleaseWith(ctx context.Context, wait func(context.Context, time.Duration) error, live string, window time.Duration, want selfupgrade.VerifyExpect) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, window)
 	defer cancel()
-	if err := rollback.WaitHealthy(ctx, healthBase, window); err != nil {
+	if err := wait(ctx, window); err != nil {
 		return "", err
 	}
 	schema, err := rollback.DBSchemaVersion(ctx, live)

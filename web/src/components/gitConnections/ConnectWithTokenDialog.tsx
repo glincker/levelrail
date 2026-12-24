@@ -2,14 +2,7 @@ import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
@@ -102,20 +95,18 @@ export default function ConnectWithTokenDialog({
 
   const result = probe.data
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) reset()
         onOpenChange(next)
       }}
+      size="md"
+      title={t('gitConnections.token.title')}
+      subtitle={t('gitConnections.token.description')}
+      focusBody
     >
-      <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{t('gitConnections.token.title')}</DialogTitle>
-          <DialogDescription>
-            {t('gitConnections.token.description')}
-          </DialogDescription>
-        </DialogHeader>
+      <div className="grid gap-4">
         <form
           noValidate
           className="min-w-0 flex-1 space-y-4 overflow-y-auto"
@@ -264,7 +255,7 @@ export default function ConnectWithTokenDialog({
             </p>
           ) : null}
         </form>
-        <DialogFooter className="flex-wrap">
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -282,8 +273,8 @@ export default function ConnectWithTokenDialog({
               ? t('gitConnections.add.verifying')
               : t('gitConnections.add.connect')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

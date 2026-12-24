@@ -12,6 +12,14 @@ See what your apps are doing and get told when something breaks. Metrics and log
 levelrail-cli apps metrics my-app --metric cpu_percent --since 1h --step 5m
 ```
 
+The app series is the average over replicas. For an app with more than one replica, CPU and memory are also stored per replica slot, so one busy replica does not hide in the average. Read them with `--by-replica` (API: `by=replica`, returned in `replicas`), or in the Per replica card on the app's Metrics tab:
+
+```bash
+levelrail-cli apps metrics my-app --by-replica --metric memory_usage_bytes
+```
+
+The `metrics.max_replica_series` setting (default 10, 0 turns it off) caps the replicas stored per app. Alerts still use the average.
+
 In the dashboard, open an app to see its metrics and logs. Next, add an [alert rule](/alert-rules-and-channels#alert-rules).
 
 Every app gets CPU, memory, network, disk IO and request metrics without any setup. You also get full-text log search with live tail, and alert rules that can notify you by email, Slack, Discord, or a webhook. Metrics and logs stay in each node's local store and the control plane queries them on demand, so there is no separate observability stack to install.
@@ -259,7 +267,7 @@ How to confirm: Check the rule: `levelrail-cli apps alerts list <app>` shows ena
 
 Fix: Enable the rule if it is disabled: `levelrail-cli apps alerts update <app> <rule-id>`. Remove any silence: `levelrail-cli alerts silences delete <silence-id>`. If the metric is not being collected, ensure the app is running and has traffic.
 
-Still stuck: Check rule details with `levelrail-cli apps alerts get <app> <rule-id> --json | jq`.
+Still stuck: Check rule details with `levelrail-cli apps alerts list <app> --json | jq`.
 
 </Accordion>
 <Accordion title="Notification channel test fails">

@@ -27,6 +27,11 @@ const (
 	portDialTimeout    = time.Second
 )
 
+// imageVolumeLister is satisfied by *docker.Client, wired as the pruner.
+type imageVolumeLister interface {
+	LocalImageVolumes(ctx context.Context, ref string) ([]string, error)
+}
+
 var (
 	preflightImagesOnce sync.Once
 	preflightImages     *preflight.RegistryInspector
@@ -200,6 +205,9 @@ func (rt *Router) preflightEnv(req preflight.Request, existing bool) preflight.E
 		},
 	}
 	if rt.isLocalNode(req.NodeID) {
+		if d, ok := rt.dockerPruner.(imageVolumeLister); ok {
+			env.ImageVolumes = d.LocalImageVolumes
+		}
 		env.FreeDisk = func(_ context.Context, _ string) (int64, error) {
 			free, err := diskspace.Free(dockerRootDir)
 			if err != nil {

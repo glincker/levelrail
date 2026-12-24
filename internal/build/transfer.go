@@ -286,7 +286,7 @@ func VerifyPushedDigest(ctx context.Context, v DigestVerifier, ref, digest strin
 
 // applyPush turns a solve's docker-tar export into a registry push by digest
 // and attaches the job token as the only registry credential.
-func applyPush(opt *bkclient.SolveOpt, g *PushGrant, cache CacheConfig) error {
+func applyPush(ctx context.Context, opt *bkclient.SolveOpt, g *PushGrant, cache CacheConfig) error {
 	if g == nil {
 		return nil
 	}
@@ -306,9 +306,13 @@ func applyPush(opt *bkclient.SolveOpt, g *PushGrant, cache CacheConfig) error {
 	opt.Exports[0] = bkclient.ExportEntry{Type: bkclient.ExporterImage, Attrs: attrs}
 	host := repo[:strings.Index(repo, "/")]
 	provider := pushAuthConfigWithCache(host, repo[len(host)+1:], cacheRepoPath(cache, host), g.Token)
+	mirrorCtx := context.WithoutCancel(ctx)
 	opt.Session = append(opt.Session, authprovider.NewDockerAuthProvider(authprovider.DockerAuthProviderConfig{
 		AuthConfigProvider: func(_ context.Context, h string, scopes []string, _ authprovider.ExpireCachedAuthCheck) (types.AuthConfig, error) {
-			return provider(h, scopes), nil
+			if a := provider(h, scopes); a != (types.AuthConfig{}) {
+				return a, nil
+			}
+			return mirrorBuildAuth(mirrorCtx, h, scopes), nil
 		},
 	}))
 	return nil
@@ -345,7 +349,7 @@ func cacheRepoPath(cache CacheConfig, host string) string {
 }
 
 // applyCacheAuth attaches the cache-only token for builds that export a tar and push nothing.
-func applyCacheAuth(opt *bkclient.SolveOpt, a *CacheAuth, cache CacheConfig) {
+func applyCacheAuth(ctx context.Context, opt *bkclient.SolveOpt, a *CacheAuth, cache CacheConfig) {
 	if a == nil || a.Token == "" || cache.RegistryRef == "" {
 		return
 	}
@@ -355,9 +359,13 @@ func applyCacheAuth(opt *bkclient.SolveOpt, a *CacheAuth, cache CacheConfig) {
 	}
 	host := repo[:strings.Index(repo, "/")]
 	provider := pushAuthConfigWithCache(host, "", repo[len(host)+1:], a.Token)
+	mirrorCtx := context.WithoutCancel(ctx)
 	opt.Session = append(opt.Session, authprovider.NewDockerAuthProvider(authprovider.DockerAuthProviderConfig{
 		AuthConfigProvider: func(_ context.Context, h string, scopes []string, _ authprovider.ExpireCachedAuthCheck) (types.AuthConfig, error) {
-			return provider(h, scopes), nil
+			if a := provider(h, scopes); a != (types.AuthConfig{}) {
+				return a, nil
+			}
+			return mirrorBuildAuth(mirrorCtx, h, scopes), nil
 		},
 	}))
 }

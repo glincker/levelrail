@@ -117,6 +117,12 @@ export interface AppDetail {
   // Response-only classification, see AppKind.
   app_kind?: AppKind
   kind_source?: AppKindSource
+  /** Set only when the next deploy interrupts the app; single-app read only. */
+  deploy_pause?: {
+    cause: 'volume' | 'port' | 'recreate'
+    last_start_seconds?: number
+    hold_seconds?: number
+  }
   /** When the held previous release is removed; absent when none is held. */
   previous_release_held_until?: string
   // Name of the stack managing this app, absent when none or iac is off.

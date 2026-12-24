@@ -171,6 +171,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesUpgradePolicy(prog, rest, stdout, stderr, lookupEnv)
 	case "upgrade-now":
 		return runDatabasesUpgradeNow(prog, rest, stdout, stderr, lookupEnv)
+	case "restart":
+		return runDatabasesRestart(prog, rest, stdout, stderr, lookupEnv)
 	case "link":
 		return runDatabasesLink(prog, rest, stdout, stderr, lookupEnv)
 	case "links":
@@ -209,6 +211,7 @@ func databasesUsage(prog string) string {
   %[1]s databases delete <name> [flags]  stop and remove a database, keep its data volume (--force if apps use it)
   %[1]s databases stop <name> [flags]     stop a database's container, keep its data
   %[1]s databases start <name> [flags]    bring a stopped database's container back
+  %[1]s databases restart <name> [flags]  replace a database's container, keep its data
   %[1]s databases sleep <name> [flags]    put a database to sleep ("sleep status <name>" shows blockers)
   %[1]s databases wake <name> [flags]     wake a sleeping database
   %[1]s databases restore-test <name> [flags]  restore the newest backup into a throwaway container and report ok or failed

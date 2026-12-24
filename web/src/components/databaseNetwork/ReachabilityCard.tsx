@@ -10,14 +10,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DataTableCard } from '@/components/ui/data-table-card'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -222,22 +220,27 @@ export function ReachabilityCard({
           </p>
         ) : null}
       </DataTableCard>
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent>
-          <DialogHeader>
+      <ModalShell
+        open={confirming}
+        onOpenChange={setConfirming}
+        size="md"
+        focusBody
+      >
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('reach.makePrivateTitle')}</DialogTitle>
             <DialogDescription>{t('reach.makePrivateBody')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </ModalHeader>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setConfirming(false)}>
               {t('users.cancel')}
             </Button>
             <Button disabled={makePrivate.isPending} onClick={confirm}>
               {t('reach.makePrivateConfirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

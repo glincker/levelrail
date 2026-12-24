@@ -178,6 +178,12 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	if appID == "" {
 		appID = svc.Name
 	}
+	finishSnapshot, err := rt.BeforeRelease(r.Context(), svc.Name, "")
+	if err != nil {
+		rt.writeSnapshotError(w, err, svc.Name)
+		return
+	}
+	defer finishSnapshot(r.Context(), deployID)
 	// Ports were admitted at hold time; another app may have taken one since.
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*svc}, []store.DesiredService{*held})
 	if !portsOK {
@@ -186,10 +192,14 @@ func (rt *Router) handlePublishHeldBuild(w http.ResponseWriter, r *http.Request)
 	mine := *held
 	mine.Rev = svc.Rev
 	mine.ProcessAttemptID = deployID
-	_, err = rt.saveOwned(r.Context(), mine, func(fresh store.DesiredService) store.DesiredService {
+	_, err = store.SaveRebased(r.Context(), mine, rt.getUnmoved(svc.Image), rt.apps.SaveDesiredService, func(fresh store.DesiredService) store.DesiredService {
 		return store.RebaseEnvColumns(*svc, mine, fresh)
 	})
 	portsRelease()
+	if msg, refused := snapshotRefusal(err); refused {
+		writeError(w, http.StatusConflict, msg)
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: publish held build failed", err, slog.String("deploy_id", deployID))
 		return

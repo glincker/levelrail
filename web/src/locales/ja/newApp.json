@@ -409,7 +409,22 @@
     "create": "アプリを作成",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "ストレージ",
+    "storageHint": "ここに書いたファイルは再デプロイ後も残ります。",
+    "storagePath": "コンテナ内のパス",
+    "storageName": "ボリューム名",
+    "storageRemove": "削除",
+    "storageAdd": "ストレージを追加",
+    "storageError": {
+      "path": "/data のような絶対パスを指定してください",
+      "name": "英小文字で始め、英小文字・数字・ハイフンを使います",
+      "duplicate": "そのパスまたは名前は使用済みです"
+    },
+    "portFromImage": "イメージはポート {{ports}} を宣言しています。",
+    "portNotExposed": "イメージが宣言しているのはポート {{ports}} で、{{port}} ではありません。アプリが {{port}} で待ち受けていることを確認してください。",
+    "registryAdd": "レジストリのログインを追加",
+    "registryAttached": "このイメージの取得にはログイン {{name}} を使います。このチェックは匿名で読み取るため、警告が残る場合があります。"
   },
   "upload": {
     "title": "自分のコンピューターからデプロイ",

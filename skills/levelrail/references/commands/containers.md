@@ -11,7 +11,7 @@ Usage:
   levelrail-cli containers [list] [flags]                       list every container on this node, managed or not
   levelrail-cli containers stop <name> [flags]                   stop an orphaned container
   levelrail-cli containers remove <name> [flags]                 remove an orphaned container
-  levelrail-cli containers claim <name> [--as app-name] [flags]  adopt an orphaned container into a new app
+  levelrail-cli containers claim <name> [flags]                  keep the container as it is, as an external app
   levelrail-cli containers orphans [flags]                       leftover containers and volumes, with grace status
   levelrail-cli containers reap [--dry-run] [flags]              remove due leftovers now (the reaper also runs on a schedule)
 

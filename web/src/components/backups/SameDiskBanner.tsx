@@ -7,9 +7,16 @@ import type { CoverageTarget } from '../../types/backupCoverage'
 import { allTargetsOnSameDisk } from './coverageHelpers'
 
 /** SameDiskBanner nudges toward off-server storage when no backup would survive this server. */
-export function SameDiskBanner({ targets }: { targets: CoverageTarget[] }) {
+export function SameDiskBanner({
+  targets,
+  sameDisk,
+}: {
+  targets: CoverageTarget[]
+  /** The server's answer, which also sees a local target on a second disk. */
+  sameDisk?: boolean
+}) {
   const { t } = useTranslation('backups')
-  if (!allTargetsOnSameDisk(targets)) return null
+  if (!(sameDisk ?? allTargetsOnSameDisk(targets))) return null
   return (
     <Alert>
       <TriangleAlertGlassIcon

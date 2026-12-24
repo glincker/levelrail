@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   isValidHost,
+  keepsPassword,
   normalizePath,
   remoteAddress,
   suggestName,
@@ -100,5 +101,51 @@ describe('options and summary', () => {
     expect(remoteAddress('cifs', 'nas.lan', 'backups')).toBe(
       '//nas.lan/backups',
     )
+  })
+})
+
+describe('editing an SMB share', () => {
+  it('lets a blank password keep the stored one', () => {
+    const smb = {
+      ...base,
+      protocol: 'cifs' as const,
+      path: 'backups',
+      username: 'u',
+    }
+    expect(validate(smb, [], true).password).toBeUndefined()
+    expect(validate(smb, []).password).toBe('passwordRequired')
+  })
+})
+
+describe('keepsPassword', () => {
+  const saved = {
+    id: 'ns_1',
+    name: 'media-nas',
+    protocol: 'cifs' as const,
+    host: 'nas.lan',
+    remote_path: '/media',
+    mount_options: 'ro,sec=ntlmssp',
+    username: 'u',
+    created_at: '',
+  }
+  const same: ShareValues = {
+    ...base,
+    protocol: 'cifs',
+    path: '/media',
+    username: 'u',
+    options: 'ro,sec=ntlmssp',
+  }
+  it.each([
+    ['nothing changed', {}, true],
+    ['an unrelated option', { options: 'sec=ntlmssp,uid=1' }, true],
+    ['the host', { host: 'evil.lan' }, false],
+    ['the port', { options: 'ro,sec=ntlmssp,PORT=1445' }, false],
+    ['the address', { options: 'ro,sec=ntlmssp,ip=10.0.0.9' }, false],
+    ['the sign in mode', { options: 'ro' }, false],
+  ])('decides for %s', (_name, patch, want) => {
+    expect(keepsPassword(saved, { ...same, ...patch })).toBe(want)
+  })
+  it('asks again when an NFS share becomes SMB', () => {
+    expect(keepsPassword({ ...saved, protocol: 'nfs' }, same)).toBe(false)
   })
 })

@@ -13,6 +13,7 @@ import { StatusPill } from '../kit/StatusPill'
 import type { Tone } from '../kit/tone'
 import { CopyRow } from './CopyRow'
 import { Gate } from './Gate'
+import { useDomainUrl } from '../overview/useAppUrl'
 
 interface SetupStep {
   id: StatusSettingId
@@ -39,10 +40,11 @@ export function StatusHero({
   const { t: kit } = useTranslation('settingsKit')
   const { can } = useAbilities()
   const save = useSaveStatusPageSettings()
+  const toUrl = useDomainUrl()
   const host = settings.custom_domain
   const domainLive = host !== '' && verdict === 'live'
   const path = `${window.location.origin}${settings.public_path ?? '/public/status'}`
-  const link = domainLive ? (domainUrl ?? `https://${host}`) : path
+  const link = domainLive ? (domainUrl ?? toUrl(host)) : path
 
   let tone: Tone = 'success'
   let headline = domainLive ? t('hero.liveAt', { where: host }) : t('hero.live')

@@ -523,7 +523,7 @@
       "gitlab": "GitLab CI 作业",
       "circleci": "CircleCI 作业步骤"
     },
-    "snippetNote": "将 LEVELRAIL_API_URL 设为仪表盘地址。它是公开的,不是密钥。"
+    "snippetNote": "该任务将 LEVELRAIL_API_URL 设为控制台地址（公开信息，不是密钥）。请将 DEPLOY_IMAGE 指向构建推送的镜像。"
   },
   "buildHooks": {
     "title": "构建钩子",
@@ -673,7 +673,8 @@
     "needsAttention": "需要处理",
     "needsAttentionTip": "已暂停的部署、与运行中不一致的在线镜像，以及最近一次部署失败或被拒绝的应用。点击查看。",
     "deploys14": "部署(14 天)",
-    "deploys14Tip": "最近 14 天每天开始的部署数。"
+    "deploys14Tip": "最近 14 天每天开始的部署数。",
+    "metrics": "指标"
   },
   "filterBar": {
     "searchPlaceholder": "搜索提交、sha 或应用",
@@ -1082,13 +1083,14 @@
       "30d": "30 天",
       "90d": "90 天"
     },
-    "reason": {
-      "no_finished_deploys": "没有已完成的部署",
-      "not_enough_samples": "样本不足",
-      "commit_time_unknown": "未记录提交时间",
-      "no_failures": "没有失败的变更",
-      "not_restored_yet": "尚未恢复",
-      "window_too_short": "时间范围过短"
+    "waiting": "尚无法统计。{{items}}",
+    "how": {
+      "no_finished_deploys": "在此时间范围内部署一个应用。",
+      "not_enough_samples": "需要更多部署，或选择更长的时间范围。",
+      "commit_time_unknown": "从 Git 来源部署以记录提交时间。",
+      "no_failures": "没有失败的变更，无需恢复。",
+      "not_restored_yet": "完成一次成功部署以结束未恢复的故障。",
+      "window_too_short": "请选择更长的时间范围。"
     }
   },
   "whatChanged": {
@@ -1139,6 +1141,9 @@
     "none": "没有进行中的部署",
     "count_other": "{{count}} 个部署进行中",
     "progress": "步骤进度",
-    "cancel": "取消"
+    "cancel": "取消",
+    "longRunning": "运行时间过长",
+    "showAll": "显示全部 {{count}} 项",
+    "showLess": "收起"
   }
 }

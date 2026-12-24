@@ -11,13 +11,11 @@ import {
 } from 'react-hook-form'
 import { CirclePlusGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { PresetCards, type PresetCard } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
@@ -282,12 +280,21 @@ export function CreateAlertRuleDialog({
   )
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {prefill ? null : (
-        <DialogTrigger render={<Button size="sm" />}>Create rule</DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        prefill ? null : (
+          <DialogTrigger render={<Button size="sm" />}>
+            Create rule
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             <CirclePlusGlassIcon
               className="size-5 text-muted-foreground"
@@ -298,7 +305,7 @@ export function CreateAlertRuleDialog({
           <DialogDescription>
             {tPreset('presets.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -865,7 +872,7 @@ export function CreateAlertRuleDialog({
             }
           />
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

@@ -65,7 +65,6 @@
   "title": "Claves de cifrado",
   "description": "Cada secreto se cifra con una clave de datos de su app, y esas claves están protegidas por la clave maestra. Rótalas para limitar durante cuánto tiempo se usa cada clave.",
   "guide": "Guía de rotación de claves",
-  "descriptionShort": "Keys that encrypt this instance's secrets.",
   "noMatch": "No keys match.",
   "groups": {
     "platform": "Platform",

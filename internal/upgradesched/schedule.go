@@ -270,6 +270,10 @@ func (s *Scheduler) considerAuto(ctx context.Context) error {
 		s.decide(ctx, row, cand.Tag, "held: this host cannot apply upgrades from the control plane: "+plan.CannotApplyWhy, false)
 		return nil
 	}
+	if plan.AutoHold != "" {
+		s.decide(ctx, row, cand.Tag, "held: "+plan.AutoHold, false)
+		return nil
+	}
 	if s.priorAutoFailed(ctx, cand.Tag) {
 		s.decide(ctx, row, cand.Tag, "held: an automatic upgrade to this release failed earlier, apply it manually", false)
 		return nil

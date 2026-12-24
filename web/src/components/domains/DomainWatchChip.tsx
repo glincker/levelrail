@@ -31,7 +31,11 @@ export function WatchChipView({
         ? t('watch.nextInSeconds', { count: secs })
         : t('watch.nextInMinutes', { count: Math.ceil(secs / 60) })
   return (
-    <Badge variant={VARIANT[entry.state]} className="gap-1" role="status">
+    <Badge
+      variant={VARIANT[entry.state]}
+      className="h-auto max-w-full flex-wrap justify-start gap-x-1 whitespace-normal"
+      role="status"
+    >
       <span>{t(`watch.state.${entry.state}`)}</span>
       {next ? <span className="font-normal opacity-80">{next}</span> : null}
     </Badge>

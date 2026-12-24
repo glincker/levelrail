@@ -200,5 +200,12 @@
         "failed": "Failed"
       }
     }
+  },
+  "pause": {
+    "volume": "Short pause: the running release stops first because this app writes to persistent storage.",
+    "port": "Short pause: the running release stops first because this app holds a fixed host port.",
+    "recreate": "Short pause: the running release stops first because this app uses the recreate strategy.",
+    "lastStart": "Last start took about {{seconds}} s.",
+    "held": "Requests to its domain wait up to {{seconds}} s meanwhile."
   }
 }

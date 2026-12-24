@@ -2,6 +2,9 @@
   "label": "Pages associées",
   "heading": "Associé",
   "links": {
+    "teams": "Équipes",
+    "roles": "Rôles",
+    "sso": "Authentification unique",
     "account": "Compte",
     "alertRules": "Règles d'alerte",
     "backups": "Sauvegardes",

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { BroomGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/modelPreflight'
@@ -70,21 +71,28 @@ export function PruneModelCacheDialog({
       : null
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={reclaimableBytes <= 0}
-          />
-        }
-      >
-        <BroomGlassIcon size="1.4em" aria-hidden="true" />
-        Prune unused
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={reclaimableBytes <= 0}
+            />
+          }
+        >
+          <BroomGlassIcon size="1.4em" aria-hidden="true" />
+          Prune unused
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -98,7 +106,7 @@ export function PruneModelCacheDialog({
             a running container, are never removed. Removed weights download
             again if you deploy that model later.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {outcome ? (
           <div role="status" className="space-y-1.5 text-sm">
             <p>
@@ -159,7 +167,7 @@ export function PruneModelCacheDialog({
             {failure}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -181,8 +189,8 @@ export function PruneModelCacheDialog({
               ? 'Removing...'
               : `Remove ${candidates.length} volume${candidates.length === 1 ? '' : 's'}`}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

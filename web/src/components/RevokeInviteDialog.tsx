@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -39,14 +40,21 @@ export function RevokeInviteDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-          Revoke
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+            Revoke
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
             Revoke invite for {invite.email}?
@@ -54,7 +62,7 @@ export function RevokeInviteDialog({
           <DialogDescription>
             The invite link stops working immediately. This cannot be undone.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {revokeInvite.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -64,7 +72,7 @@ export function RevokeInviteDialog({
             <AlertDescription>{revokeInvite.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -92,8 +100,8 @@ export function RevokeInviteDialog({
           >
             {revokeInvite.isPending ? 'Revoking...' : 'Revoke invite'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

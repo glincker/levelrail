@@ -33,6 +33,9 @@ vi.mock('./PreferencesStep', () => ({
 }))
 vi.mock('./UsageStep', () => ({ default: () => <p>usage body</p> }))
 vi.mock('./TourStep', () => ({ TourStep: () => <p>tour body</p> }))
+vi.mock('./SigninStep', () => ({ default: () => <p>signin body</p> }))
+let done = new Set<string>()
+vi.mock('./useStepDone', () => ({ useStepDone: () => done }))
 
 import { OnboardingFlow } from './OnboardingFlow'
 
@@ -51,6 +54,7 @@ beforeEach(() => {
   mutate.mockClear()
   leave.mockClear()
   root = true
+  done = new Set()
   fetchMock.mockReset()
   fetchMock.mockImplementation((_url: string, init?: RequestInit) =>
     Promise.resolve(
@@ -134,11 +138,28 @@ describe('OnboardingFlow', () => {
   it('skip snoozes and leaves to the dashboard', () => {
     current = onboarding({ state: 'in_progress', current_step: 'profile' })
     render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
-    fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish later' }))
     const call = mutate.mock.calls[0]
     expect(call?.[0]).toEqual({ state: 'snoozed', current_step: 'profile' })
     call?.[1]?.onSuccess?.()
     expect(leave).toHaveBeenCalled()
+  })
+
+  it('marks only server-confirmed steps done and offers to skip the rest', () => {
+    current = onboarding({ state: 'in_progress', current_step: 'signin' })
+    const first = render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(screen.getByRole('button', { name: 'Skip this step' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /, done$/ })).toBeNull()
+    first.unmount()
+    done = new Set(['signin'])
+    render(<OnboardingFlow onLeave={leave} />, { wrapper: Wrap })
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Sign-in, done/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Profile/ }))
+    expect(mutate.mock.calls[0]?.[0]).toEqual({
+      state: 'in_progress',
+      current_step: 'profile',
+    })
   })
 
   it('finishes with completed', () => {

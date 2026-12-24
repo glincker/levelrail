@@ -195,7 +195,12 @@ func (rt *Router) advisorSeries(ctx context.Context, r *resourceadvisor.Resource
 		}
 		return toAdvisorSamples(s)
 	}
-	r.Memory = q("memory_usage_bytes")
+	if r.Ref.Kind == resourceadvisor.ResourceApp {
+		memory, peak := rt.worstReplicaMemory(ctx, resourceID, from, now)
+		r.Memory, r.PeakReplica = toAdvisorSamples(memory), peak
+	} else {
+		r.Memory = q("memory_usage_bytes")
+	}
 	r.CPUPercent = q("cpu_percent")
 	if r.Ref.Kind == resourceadvisor.ResourceApp && r.ServesTraffic {
 		r.Requests = q(telemetry.MetricHTTPRequests)
@@ -210,6 +215,18 @@ func (rt *Router) advisorSeries(ctx context.Context, r *resourceadvisor.Resource
 			r.OOM = &resourceadvisor.OOM{At: oom.DetectedAt, Excerpt: oom.Excerpt}
 		}
 	}
+}
+
+// worstReplicaMemory is the app's memory series raised to its busiest replica, plus that replica's slot.
+func (rt *Router) worstReplicaMemory(ctx context.Context, resourceID string, from, to time.Time) ([]telemetry.Sample, *int) {
+	if ctx.Err() != nil {
+		return nil, nil
+	}
+	worst, err := telemetry.QueryWorstReplica(ctx, rt.telemetry, resourceID, "memory_usage_bytes", rt.replicaSeriesCap(ctx), from, to)
+	if err != nil && ctx.Err() == nil {
+		rt.logger.Warn("resource advisor: query memory", slog.String("resource", resourceID), slog.String("error", err.Error()))
+	}
+	return worst.Samples, worst.Peak
 }
 
 func (rt *Router) advisorNodes(ctx context.Context, from, now time.Time) []resourceadvisor.Node {

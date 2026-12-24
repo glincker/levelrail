@@ -15,12 +15,18 @@ import {
   type OnboardingUpdate,
 } from '../../queries/meOnboarding'
 import { FinishStep } from './FinishStep'
-import { ADMIN_STEPS, MEMBER_STEPS, stepIndex } from './onboardingSteps'
+import {
+  ADMIN_STEPS,
+  MEMBER_STEPS,
+  SKIPPABLE_STEPS,
+  stepIndex,
+} from './onboardingSteps'
 import { OnboardingShell } from './OnboardingShell'
 import type { OnboardingStepId } from './onboardingSteps'
 import { PreferencesStep } from './PreferencesStep'
 import { ProfileStep } from './ProfileStep'
 import { TourStep } from './TourStep'
+import { useStepDone } from './useStepDone'
 
 const UsageStep = lazy(() => import('./UsageStep'))
 const ServerCheckStep = lazy(() => import('./ServerCheckStep'))
@@ -122,12 +128,23 @@ function ActiveFlow({
   }
 
   const step = stepAt(index)
+  const done = useStepDone(root)
+  const skippable = SKIPPABLE_STEPS.includes(step) && !done.has(step)
   return (
     <OnboardingShell
       steps={steps}
       index={index}
       busy={busy}
-      continueLabel={index === last ? t('footer.finish') : undefined}
+      done={done}
+      onSelect={go}
+      quietContinue={skippable || (root && step === 'finish')}
+      continueLabel={
+        index === last
+          ? t('footer.finish')
+          : skippable
+            ? t('footer.skipStep')
+            : undefined
+      }
       onBack={() => go(Math.max(0, index - 1))}
       onSkip={() =>
         send({ state: 'snoozed', current_step: stepAt(index) }, true)

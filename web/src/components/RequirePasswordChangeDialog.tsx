@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from './ui/dialog'
+} from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import { toast } from './ui/toast'
@@ -40,16 +41,23 @@ export function RequirePasswordChangeDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          {requiring
-            ? t('usersPage.passwordChange.require')
-            : t('usersPage.passwordChange.clear')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="outline" size="sm" />}>
+            {requiring
+              ? t('usersPage.passwordChange.require')
+              : t('usersPage.passwordChange.clear')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <KeyGlassIcon className="size-5" />
             {requiring
@@ -63,7 +71,7 @@ export function RequirePasswordChangeDialog({
               ? t('usersPage.passwordChange.requireBody')
               : t('usersPage.passwordChange.clearBody')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {mutation.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -73,7 +81,7 @@ export function RequirePasswordChangeDialog({
             <AlertDescription>{mutation.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -114,8 +122,8 @@ export function RequirePasswordChangeDialog({
                 ? t('usersPage.passwordChange.confirmRequire')
                 : t('usersPage.passwordChange.confirmClear')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

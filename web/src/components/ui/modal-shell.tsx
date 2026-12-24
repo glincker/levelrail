@@ -14,6 +14,7 @@ import { CornerButton, CornerTab } from '@/components/ui/corner-tab'
 import {
   Dialog,
   DialogDescription,
+  DialogHeader,
   DialogOverlay,
   DialogPortal,
   DialogTitle,
@@ -31,10 +32,15 @@ export const MODAL_SIZE: Record<ModalShellSize, string> = {
 const MODAL_EXPANDED = 'max-w-[calc(100vw-3rem)] sm:h-[calc(100dvh-3rem)]'
 
 export type ModalShellProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** A DialogTrigger rendered in place, so focus returns to it. */
+  trigger?: React.ReactNode
+  /** Ignore outside presses and focus loss, so typed input is not dropped. */
+  keepOpenOnOutsidePress?: boolean
   size?: ModalShellSize
-  title: React.ReactNode
+  /** Omit when the body renders a ModalHeader instead. */
+  title?: React.ReactNode
   subtitle?: React.ReactNode
   /** Leading logo or mark beside the title. */
   logo?: React.ReactNode
@@ -49,6 +55,8 @@ export type ModalShellProps = {
   finalFocus?: React.RefObject<HTMLElement | null>
   /** Defaults to the first tabbable, which is a window control. */
   initialFocus?: React.RefObject<HTMLElement | null>
+  /** Focus the first control of the body (then the footer) instead of a window control. */
+  focusBody?: boolean
   className?: string
   bodyClassName?: string
   children: React.ReactNode
@@ -58,6 +66,7 @@ type FooterCtx = {
   statusEl: HTMLElement | null
   actionsEl: HTMLElement | null
   setUsed: (v: boolean) => void
+  headerEl: HTMLElement | null
 }
 const ModalFooterContext = React.createContext<FooterCtx | null>(null)
 
@@ -70,6 +79,20 @@ export function ModalFooter({
   children: React.ReactNode
 }) {
   const ctx = React.useContext(ModalFooterContext)
+  const markerRef = React.useRef<HTMLSpanElement>(null)
+  const actionsRef = React.useRef<HTMLDivElement>(null)
+  const formId = React.useId()
+  // The portal leaves the form's DOM, so submit buttons need an explicit owner.
+  React.useLayoutEffect(() => {
+    const form = markerRef.current?.closest('form')
+    if (!form) return
+    actionsRef.current
+      ?.querySelectorAll('[type="submit"]:not([form])')
+      .forEach((el) => {
+        if (!form.id) form.id = formId
+        el.setAttribute('form', form.id)
+      })
+  })
   const setUsed = ctx?.setUsed
   React.useLayoutEffect(() => {
     setUsed?.(true)
@@ -86,9 +109,24 @@ export function ModalFooter({
   return (
     <>
       {ctx.statusEl && status ? createPortal(status, ctx.statusEl) : null}
-      {ctx.actionsEl ? createPortal(children, ctx.actionsEl) : null}
+      <span ref={markerRef} hidden />
+      {ctx.actionsEl
+        ? createPortal(
+            <div ref={actionsRef} className="contents">
+              {children}
+            </div>,
+            ctx.actionsEl,
+          )
+        : null}
     </>
   )
+}
+
+/** Puts a DialogTitle and DialogDescription from the body into the shell header. */
+export function ModalHeader({ children }: { children?: React.ReactNode }) {
+  const ctx = React.useContext(ModalFooterContext)
+  if (!ctx) return <DialogHeader>{children}</DialogHeader>
+  return ctx.headerEl ? createPortal(children, ctx.headerEl) : null
 }
 
 // Same control plate as the sheets. Minimize is sheet only: a modal blocks the page, so a docked chip would contradict that.
@@ -204,10 +242,15 @@ function ScrollBody({
   )
 }
 
+const TABBABLE =
+  'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+
 // Surface is the shared menu-surface glass (popovers, menus), so modals, sheets and menus read as one material.
 function ModalShell({
   open,
   onOpenChange,
+  trigger,
+  keepOpenOnOutsidePress,
   size = 'lg',
   title,
   subtitle,
@@ -218,6 +261,7 @@ function ModalShell({
   footerStatus,
   finalFocus,
   initialFocus,
+  focusBody,
   className,
   bodyClassName,
   children,
@@ -226,85 +270,119 @@ function ModalShell({
   const [statusEl, setStatusEl] = React.useState<HTMLElement | null>(null)
   const [actionsEl, setActionsEl] = React.useState<HTMLElement | null>(null)
   const [used, setUsed] = React.useState(false)
+  const [headerEl, setHeaderEl] = React.useState<HTMLElement | null>(null)
   const footerCtx = React.useMemo(
-    () => ({ statusEl, actionsEl, setUsed }),
-    [statusEl, actionsEl],
+    () => ({ statusEl, actionsEl, setUsed, headerEl }),
+    [statusEl, actionsEl, headerEl],
   )
-  const handleOpenChange = (next: boolean) => {
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  const firstInBody = () =>
+    popupRef.current
+      ?.querySelector('[data-slot="modal-main"]')
+      ?.querySelector<HTMLElement>(TABBABLE) ??
+    popupRef.current
+      ?.querySelector('[data-slot="modal-footer"]')
+      ?.querySelector<HTMLElement>(TABBABLE) ??
+    true
+  const handleOpenChange = (
+    next: boolean,
+    details: ModalPrimitive.Root.ChangeEventDetails,
+  ) => {
+    if (
+      !next &&
+      keepOpenOnOutsidePress &&
+      (details.reason === 'outside-press' || details.reason === 'focus-out')
+    ) {
+      details.cancel()
+      return
+    }
     if (!next) setExpanded(false)
-    onOpenChange(next)
+    onOpenChange?.(next)
   }
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {trigger}
       <DialogPortal>
         <DialogOverlay className="bg-black/45 supports-[backdrop-filter]:backdrop-blur-[3px]" />
         <ModalPrimitive.Popup
+          ref={popupRef}
           data-slot="modal-shell"
           data-size={size}
           data-expanded={expanded ? '' : undefined}
           finalFocus={finalFocus}
-          initialFocus={initialFocus}
+          initialFocus={focusBody ? firstInBody : initialFocus}
           className={cn(
             'menu-surface motion-overlay motion-depth fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-clip-padding text-sm text-foreground outline-none motion-reduce:duration-0',
             expanded ? MODAL_EXPANDED : MODAL_SIZE[size],
             className,
           )}
         >
-          <ModalControls
-            expanded={expanded}
-            onToggle={() => setExpanded((v) => !v)}
-          />
-          <div
-            data-slot="modal-header"
-            className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
-          >
-            {logo ? <div className="shrink-0">{logo}</div> : null}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <DialogTitle>{title}</DialogTitle>
-              {subtitle ? (
-                <DialogDescription>{subtitle}</DialogDescription>
+          {/* Same slot name as DialogContent, so callers can find the content of either. */}
+          <div data-slot="dialog-content" className="contents">
+            <ModalControls
+              expanded={expanded}
+              onToggle={() => setExpanded((v) => !v)}
+            />
+            <div
+              data-slot="modal-header"
+              className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
+            >
+              {logo ? <div className="shrink-0">{logo}</div> : null}
+              <div
+                ref={setHeaderEl}
+                className="flex min-w-0 flex-1 flex-col gap-1"
+              >
+                {title ? <DialogTitle>{title}</DialogTitle> : null}
+                {subtitle ? (
+                  <DialogDescription>{subtitle}</DialogDescription>
+                ) : null}
+              </div>
+              {actions ? (
+                <div className="flex shrink-0 items-center gap-2">
+                  {actions}
+                </div>
               ) : null}
             </div>
-            {actions ? (
-              <div className="flex shrink-0 items-center gap-2">{actions}</div>
-            ) : null}
-          </div>
-          <ModalFooterContext.Provider value={footerCtx}>
-            <ScrollBody className={bodyClassName}>
-              <div
-                className={cn(
-                  'p-4',
-                  aside &&
-                    'grid gap-4 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-6',
-                )}
-              >
-                {aside ? (
-                  <aside data-slot="modal-aside" className="min-w-0 space-y-3">
-                    {aside}
-                  </aside>
-                ) : null}
-                <div data-slot="modal-main" className="min-w-0">
-                  {children}
+            <ModalFooterContext.Provider value={footerCtx}>
+              <ScrollBody className={bodyClassName}>
+                <div
+                  className={cn(
+                    'p-4',
+                    aside &&
+                      'grid gap-4 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-6',
+                  )}
+                >
+                  {aside ? (
+                    <aside
+                      data-slot="modal-aside"
+                      className="min-w-0 space-y-3"
+                    >
+                      {aside}
+                    </aside>
+                  ) : null}
+                  <div data-slot="modal-main" className="min-w-0">
+                    {children}
+                  </div>
                 </div>
+              </ScrollBody>
+            </ModalFooterContext.Provider>
+            <div
+              data-slot="modal-footer"
+              hidden={!(used || footer || footerStatus)}
+              className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/10 bg-(--menu-solid) bg-linear-to-b from-foreground/3 to-foreground/3 px-4 py-3 [&[hidden]]:hidden"
+            >
+              <div
+                ref={setStatusEl}
+                className="min-w-0 text-sm text-muted-foreground"
+              >
+                {footerStatus}
               </div>
-            </ScrollBody>
-          </ModalFooterContext.Provider>
-          <div
-            data-slot="modal-footer"
-            hidden={!(used || footer || footerStatus)}
-            className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/10 bg-(--menu-solid) bg-linear-to-b from-foreground/3 to-foreground/3 px-4 py-3 [&[hidden]]:hidden"
-          >
-            <div
-              ref={setStatusEl}
-              className="min-w-0 text-xs text-muted-foreground"
-            >
-              {footerStatus}
-            </div>
-            <div
-              ref={setActionsEl}
-              className="ml-auto flex flex-wrap items-center justify-end gap-2"
-            >
-              {footer}
+              <div
+                ref={setActionsEl}
+                className="ml-auto flex flex-wrap items-center justify-end gap-2"
+              >
+                {footer}
+              </div>
             </div>
           </div>
         </ModalPrimitive.Popup>

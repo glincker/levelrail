@@ -29,7 +29,7 @@ func (c *Client) chownFreshVolumes(ctx context.Context, containerID, image, user
 	}
 	explicit := user != ""
 	if !explicit {
-		inspect, err := c.cli.ImageInspect(ctx, image)
+		inspect, err := c.inspectImage(ctx, image)
 		if err != nil {
 			return fmt.Errorf("inspect image %q: %w", image, err)
 		}
@@ -290,7 +290,7 @@ func (c *Client) chownVolume(ctx context.Context, volumeName string, uid, gid in
 		return err
 	}
 	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{Image: chownHelperImage, Cmd: []string{"chown", fmt.Sprintf("%d:%d", uid, gid), "/v"}, Labels: c.withInstanceLabel(nil)},
+		&container.Config{Image: c.runRef(ctx, chownHelperImage), Cmd: []string{"chown", fmt.Sprintf("%d:%d", uid, gid), "/v"}, Labels: c.withInstanceLabel(nil)},
 		&container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v"}}},
 		nil, nil, "")
 	if err != nil {

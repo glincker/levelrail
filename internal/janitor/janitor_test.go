@@ -73,13 +73,15 @@ type fakeDocker struct {
 	containersPruned, imagesPruned, cachePruned int
 }
 
+var ownedLabels = map[string]string{docker.ImageBuiltLabel: "me"}
+
 func (d *fakeDocker) DiskUsage(context.Context) (docker.DiskUsage, error) {
 	return docker.DiskUsage{ContainersReclaimableBytes: 100}, nil
 }
 
 func (d *fakeDocker) ListAllImages(context.Context) ([]docker.ImageRecord, error) {
 	return []docker.ImageRecord{
-		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10},
+		{ID: "sha256:aaaaaaaaaaaaaaaa", Labels: ownedLabels, Instance: "me", SizeBytes: 10},
 		{ID: "sha256:bbbbbbbbbbbbbbbb", Tags: []string{"web:1"}, SizeBytes: 20},
 	}, nil
 }
@@ -362,11 +364,11 @@ func TestKeepImagesSurvivePressurePass(t *testing.T) {
 		t.Fatal(err)
 	}
 	kd := &keepDocker{fakeDocker: &fakeDocker{}, recs: []docker.ImageRecord{
-		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10, RepoDigests: []string{"registry.example/keep@sha256:1"}},
-		{ID: "sha256:cccccccccccccccc", SizeBytes: 20},
-		{ID: "sha256:dddddddddddddddd", SizeBytes: 30},
-		{ID: "sha256:eeeeeeeeeeeeeeee", SizeBytes: 40, Containers: 1},
-		{ID: "sha256:ffffffffffffffff", SizeBytes: 50, Tags: []string{"web:1"}},
+		{ID: "sha256:aaaaaaaaaaaaaaaa", Labels: ownedLabels, Instance: "me", SizeBytes: 10, RepoDigests: []string{"registry.example/keep@sha256:1"}},
+		{ID: "sha256:cccccccccccccccc", Labels: ownedLabels, Instance: "me", SizeBytes: 20},
+		{ID: "sha256:dddddddddddddddd", Labels: ownedLabels, Instance: "me", SizeBytes: 30},
+		{ID: "sha256:eeeeeeeeeeeeeeee", Labels: ownedLabels, Instance: "me", SizeBytes: 40, Containers: 1},
+		{ID: "sha256:ffffffffffffffff", Labels: ownedLabels, Instance: "me", SizeBytes: 50, Tags: []string{"web:1"}},
 	}}
 	now := time.Now()
 	var removed []string
@@ -426,8 +428,8 @@ func TestAutoReclaimStagesNeverTouchVolumesAndStandDownWhenBusy(t *testing.T) {
 func TestStoppedAppImagesSurviveCleanup(t *testing.T) {
 	fs := &fakeStore{quarantine: map[string]store.JanitorQuarantine{}}
 	kd := &keepDocker{fakeDocker: &fakeDocker{}, recs: []docker.ImageRecord{
-		{ID: "sha256:aaaaaaaaaaaaaaaa", SizeBytes: 10, RepoDigests: []string{"registry.example/app@sha256:1"}},
-		{ID: "sha256:dddddddddddddddd", SizeBytes: 30},
+		{ID: "sha256:aaaaaaaaaaaaaaaa", Labels: ownedLabels, Instance: "me", SizeBytes: 10, RepoDigests: []string{"registry.example/app@sha256:1"}},
+		{ID: "sha256:dddddddddddddddd", Labels: ownedLabels, Instance: "me", SizeBytes: 30},
 	}}
 	now := time.Now()
 	var removed []string

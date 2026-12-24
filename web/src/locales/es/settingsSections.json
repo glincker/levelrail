@@ -49,13 +49,12 @@
         "title": "Uso de disco",
         "summary": "{{used}} de {{total}} usados",
         "dataDir": "Directorio de datos",
-        "dataDirHint": "Donde residen las apps, las bases de datos y el estado del plano de control.",
-        "usedPercent": "{{used}} usados de {{total}} ({{percent}}%), {{free}} libres",
-        "unavailable": "Esta instancia no informa el uso de disco."
+        "unavailable": "Esta instancia no informa el uso de disco.",
+        "free": "{{free}} libres",
+        "used": "{{used}} de {{total}} en uso ({{percent}} %)"
       },
       "docker": {
         "title": "Almacenamiento de Docker",
-        "description": "Espacio ocupado por imágenes, contenedores, volúmenes y caché de compilación en este demonio.",
         "summary": "{{total}} usados, {{reclaimable}} recuperables",
         "keywords": "docker imágenes contenedores volúmenes caché compilación limpiar disco",
         "fallback": "Los detalles de uso no están disponibles, pero la limpieza sigue funcionando.",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "Volúmenes huérfanos",
-        "summary": "Volúmenes que ningún contenedor usa",
         "description": "Volúmenes con nombre cuya aplicación o base de datos fue eliminada. \"Limpiar ahora\" de arriba nunca los toca; revíselos y elimínelos aquí.",
         "none": "No hay volúmenes huérfanos.",
         "loadError": "No se pudieron cargar los volúmenes huérfanos."
@@ -89,12 +87,7 @@
         "none": "Aún no se han emitido certificados",
         "summary": "{{healthy}} de {{total}} en buen estado",
         "attention": "{{count}} por caducar o caducados",
-        "manage": "Administrar",
-        "healthy": "En buen estado",
-        "expiringSoon": "Caduca pronto",
-        "expired": "Caducado",
-        "expiresOn": "Caduca el {{date}}",
-        "expiredOn": "Caducó el {{date}}"
+        "manage": "Administrar"
       },
       "secrets": {
         "title": "Secretos y claves",
@@ -115,7 +108,6 @@
       },
       "multiServer": {
         "title": "Varios servidores",
-        "description": "Los ajustes que importan cuando usas más de un servidor.",
         "summary_one": "{{count}} servidor añadido",
         "summary_other": "{{count}} servidores añadidos",
         "keywords": "varios servidores nodos agente dirección red privada malla fallo política mover copias",
@@ -171,7 +163,6 @@
       "version": "Versión",
       "releases": "Actualizaciones",
       "dashboardUrl": "URL del panel",
-      "dashboardUrlHint": "La dirección pública de este panel.",
       "unset": "Sin definir",
       "change": "Cambiar",
       "setUrl": "Definir URL",
@@ -267,6 +258,10 @@
       "mode": {
         "title": "Modo de acceso de agentes",
         "description": "Elige qué pueden hacer los agentes de IA y en qué entornos."
+      },
+      "permissions": {
+        "title": "Permisos de los agentes",
+        "description": "Limite dónde escriben los agentes y qué acciones requieren una persona."
       }
     }
   },

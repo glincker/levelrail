@@ -50,7 +50,13 @@
     "setting": "Settings",
     "doc": "Docs",
     "action": "Actions",
-    "saved": "Saved searches"
+    "saved": "Saved searches",
+    "external-app": "External apps",
+    "volume": "Volumes",
+    "certificate": "Certificates",
+    "backup-target": "Backup targets",
+    "tailscale": "Tailscale",
+    "env-var": "Environment variables"
   },
   "showAll": "Show all {{count}}",
   "loading": "Searching...",
@@ -206,6 +212,7 @@
       "settings-deploy-freezes": "Block deploys during a release window or every weekend.",
       "settings-ssh-keys": "List, add and remove account SSH public keys.",
       "settings-cloudflare-tunnel": "Reach apps through a tunnel with no open ports.",
+      "settings-tailscale": "Reach the dashboard and apps over your tailnet.",
       "action-status": "Health of the platform and your apps.",
       "action-create-app": "Create a new app from a repo, an image or a template.",
       "action-new-app": "Create a new app from a repo, an image or a template.",

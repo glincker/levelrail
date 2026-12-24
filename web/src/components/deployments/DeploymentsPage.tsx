@@ -59,7 +59,12 @@ import { BuildQueuePanel } from '../buildQueue/BuildQueuePanel'
 import { RunnersPanel } from '../buildRunners/RunnersPanel'
 import { BuildingNowLane } from './BuildingNowLane'
 import { CancelSupersededPopover } from './CancelSupersededPopover'
-import { DeploymentList, DeploymentsSkeleton, LoadMore } from './DeploymentList'
+import {
+  DeploymentList,
+  DeploymentsSkeleton,
+  LoadMore,
+  VIRTUALIZE_AFTER,
+} from './DeploymentList'
 import { DeploymentsFilterBar } from './DeploymentsFilterBar'
 import { DeploymentsSummary } from './DeploymentsSummary'
 import { ShortcutsHelp } from './ShortcutsHelp'
@@ -79,6 +84,7 @@ const ConfirmActionDialog = lazy(() =>
 
 const AT_TOP_PX = 32
 const MIN_AUTHOR_ROWS = 20
+const WINDOW_ROWS = Number(import.meta.env.VITE_DEPLOYMENTS_WINDOW_ROWS) || 20
 
 export interface DeploymentsPageProps {
   search: DeploymentsSearch
@@ -88,6 +94,8 @@ export interface DeploymentsPageProps {
   onOpenDetails?: (d: Deployment) => void
   /** Section tab strip shown under the page hero. */
   tabs?: ReactNode
+  /** Delivery metrics, kept behind the summary disclosure. */
+  metrics?: ReactNode
 }
 
 function filtersOf(s: DeploymentsSearch): DeploymentFilters {
@@ -108,6 +116,7 @@ export function DeploymentsPage({
   onViewApproval,
   onOpenDetails,
   tabs,
+  metrics,
 }: DeploymentsPageProps) {
   const { t } = useTranslation('deploys')
   const filters = filtersOf(search)
@@ -131,6 +140,19 @@ export function DeploymentsPage({
     [all, filters.author],
   )
   const laneRows = lane.data ?? []
+  // Only a window of rows renders; a new filter set starts over.
+  const filterKey = JSON.stringify(filters)
+  const [win, setWin] = useState({ key: filterKey, size: WINDOW_ROWS })
+  const size = win.key === filterKey ? win.size : WINDOW_ROWS
+  const focusAt = rows.findIndex((d) => d.id === (focusId || openId))
+  const visible = rows.slice(0, Math.max(size, focusAt + 1))
+  const showMore = () => {
+    const next = visible.length + WINDOW_ROWS
+    setWin({ key: filterKey, size: next })
+    if (next > rows.length && listQuery.hasNextPage) {
+      void listQuery.fetchNextPage()
+    }
+  }
   const anyBuilding =
     laneRows.some((d) => d.status === 'building') ||
     rows.some((d) => d.status === 'building')
@@ -348,6 +370,7 @@ export function DeploymentsPage({
       <div ref={topRef} className="hidden" />
       {!isEmpty && (
         <DeploymentsSummary
+          metrics={metrics}
           summary={summary.data}
           loading={summary.isPending}
           failed={summary.isError}
@@ -426,24 +449,26 @@ export function DeploymentsPage({
       {listQuery.isPending ? (
         <DeploymentsSkeleton />
       ) : listQuery.isError && all.length === 0 ? (
-        <EmptyState
-          icon={
-            <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-          }
-          title={t('page.loadFailed')}
-          description={listQuery.error.message}
-          action={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                void listQuery.refetch()
-              }}
-            >
-              {t('page.retry')}
-            </Button>
-          }
-        />
+        <div role="alert">
+          <EmptyState
+            icon={
+              <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
+            }
+            title={t('page.loadFailed')}
+            description={listQuery.error.message}
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void listQuery.refetch()
+                }}
+              >
+                {t('page.retry')}
+              </Button>
+            }
+          />
+        </div>
       ) : rows.length === 0 && !listQuery.hasNextPage ? (
         filtered ? (
           <EmptyState
@@ -497,7 +522,7 @@ export function DeploymentsPage({
       ) : (
         <div>
           <DeploymentList
-            rows={rows}
+            rows={visible}
             now={now}
             openId={openId}
             focusId={focusId}
@@ -508,12 +533,14 @@ export function DeploymentsPage({
             scrollRef={scrollRef}
           />
           <LoadMore
-            hasNext={Boolean(listQuery.hasNextPage)}
+            hasNext={
+              visible.length < rows.length || Boolean(listQuery.hasNextPage)
+            }
             fetching={listQuery.isFetchingNextPage}
             failed={listQuery.isFetchNextPageError}
-            onLoad={() => {
-              void listQuery.fetchNextPage()
-            }}
+            // A virtualized list has a fixed height, so auto load would run away.
+            auto={visible.length < VIRTUALIZE_AFTER}
+            onLoad={showMore}
           />
         </div>
       )}

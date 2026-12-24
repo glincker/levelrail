@@ -47,6 +47,8 @@ type Deps struct {
 	Certs    CertBackend
 	// ServedHosts reports the hostnames ingress serves; known is false until it has applied a config.
 	ServedHosts func(ctx context.Context) (hosts []string, known bool, err error)
+	// KeepVolumes names platform volumes that no app or database row accounts for.
+	KeepVolumes func(ctx context.Context) ([]string, error)
 	InstanceID  string
 	Config      Config
 	Logger      *slog.Logger
@@ -114,6 +116,15 @@ func (r *Reaper) scan(ctx context.Context, record bool) (Report, error) {
 	desired, err := LoadDesired(ctx, r.Store, r.NormNode)
 	if err != nil {
 		return rep, fmt.Errorf("orphans: %w", err)
+	}
+	if r.KeepVolumes != nil {
+		keep, err := r.KeepVolumes(ctx)
+		if err != nil {
+			return rep, fmt.Errorf("orphans: list platform volumes: %w", err)
+		}
+		for _, name := range keep {
+			desired.VolumeNames[name] = true
+		}
 	}
 	sightings, err := r.Store.ListOrphanSightings(ctx)
 	if err != nil {

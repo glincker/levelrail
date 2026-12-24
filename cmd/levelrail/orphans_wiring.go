@@ -9,13 +9,14 @@ import (
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/orphans"
+	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // newOrphanReaper builds the reaper shared by the reconcile loop and the API.
 // Remote nodes are scanned for containers through their agents; volumes are
 // only scanned on the control plane's own node.
-func newOrphanReaper(db *store.DB, local *docker.Client, registry *agent.Registry, localNodeID, instanceID string, logger *slog.Logger) *orphans.Reaper {
+func newOrphanReaper(db *store.DB, local *docker.Client, registry *agent.Registry, localNodeID, instanceID, prefix string, logger *slog.Logger) *orphans.Reaper {
 	normalize := func(id string) string {
 		if id == "" || id == localNodeID {
 			return ""
@@ -44,6 +45,7 @@ func newOrphanReaper(db *store.DB, local *docker.Client, registry *agent.Registr
 		Volumes:     local,
 		Certs:       db,
 		ServedHosts: db.ServedHosts,
+		KeepVolumes: func(ctx context.Context) ([]string, error) { return tailscale.DesiredVolumes(ctx, db, prefix) },
 		InstanceID:  instanceID,
 		Config:      orphans.ConfigFromEnv(os.LookupEnv),
 		Logger:      logger,

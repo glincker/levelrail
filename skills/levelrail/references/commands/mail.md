@@ -72,10 +72,6 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: list
 
 ```
-error: unknown subcommand "mail audiences --help"
-why:   no command with that name
-next:  levelrail-cli --help
-
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
   levelrail-cli mail ports [--app name]                  list the four mail ports, their bind and firewall state
@@ -141,10 +137,6 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: cancel, list, send
 
 ```
-error: unknown subcommand "mail broadcasts --help"
-why:   no command with that name
-next:  levelrail-cli --help
-
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
   levelrail-cli mail ports [--app name]                  list the four mail ports, their bind and firewall state
@@ -210,10 +202,6 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: apply, check, plan, status
 
 ```
-error: unknown mail dns subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli mail dns --help
-
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
   levelrail-cli mail ports [--app name]                  list the four mail ports, their bind and firewall state
@@ -279,10 +267,6 @@ Presets: fastmail, google, mailgun, postmark, proton, ses, zoho.
 Subcommands: add, list, remove
 
 ```
-error: unknown subcommand "mail suppressions --help"
-why:   no command with that name
-next:  levelrail-cli --help
-
 Usage:
   levelrail-cli mail status                       show whether the mail server is installed, running and ready
   levelrail-cli mail ports [--app name]                  list the four mail ports, their bind and firewall state

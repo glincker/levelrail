@@ -16,10 +16,7 @@ export default function BackupsStep() {
       ) : (
         <TargetSetupForm onCreated={() => setSaved(true)} />
       )}
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">{t('backups.notify')}</p>
-        <CreateNotificationChannelDialog />
-      </div>
+      <CreateNotificationChannelDialog triggerVariant="outline" />
     </div>
   )
 }

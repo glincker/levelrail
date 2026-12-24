@@ -1,6 +1,5 @@
 {
   "restoreProof": {
-    "title": "最新の復元確認",
     "headline": "{{total}} 件中 {{count}} 件に最新の復元確認がありません",
     "never": "未テスト",
     "failed": "失敗 {{when}}",
@@ -8,7 +7,8 @@
     "run": "復元テストを実行",
     "running": "復元テストは実行中です",
     "seeAll": "すべて表示",
-    "allFresh": "すべての復元テストが最新です"
+    "allFresh": "すべての復元テストが最新です",
+    "more": "その他の数値"
   },
   "offServer": {
     "title": "リストアテストには外部コピーが必要です",

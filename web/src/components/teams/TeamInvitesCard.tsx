@@ -19,7 +19,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { toast } from '@/components/ui/toast'
-import { useTeamScope } from '../../lib/teamScope'
+import { useProjectScope } from '../../lib/projectScope'
 import { projectListQueryOptions } from '../../queries/projects'
 import {
   teamInvitesQueryOptions,
@@ -61,14 +61,14 @@ export function TeamInvitesCard({
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<TeamRole>('developer')
   const [hours, setHours] = useState('')
-  const scope = useTeamScope()
+  const scopedProject = useProjectScope()
   const { data: allProjects = [] } = useQuery(projectListQueryOptions())
   const teamProjects = allProjects.filter((p) => p.org_id === team.id)
   const [picked, setPicked] = useState<string[] | null>(null)
   // Prefilled with the project the shell is scoped to, when it belongs to this team.
   const selected =
     picked ??
-    teamProjects.filter((p) => p.id === scope.project).map((p) => p.id)
+    teamProjects.filter((p) => p.id === scopedProject).map((p) => p.id)
   const [link, setLink] = useState('')
 
   const fail = (e: Error) =>

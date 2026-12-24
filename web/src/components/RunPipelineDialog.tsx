@@ -3,14 +3,15 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { PlayGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -44,7 +45,7 @@ export function RunPipelineDialog({
     )
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -54,19 +55,23 @@ export function RunPipelineDialog({
           start.reset()
         }
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={<Button size="sm" disabled={!canRun} />}
+          title={canRun ? undefined : t('run.disabledHint')}
+        >
+          <PlayGlassIcon size="1.4em" aria-hidden="true" />
+          {params.length > 0 ? t('run.withParams') : t('run.button')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger
-        render={<Button size="sm" disabled={!canRun} />}
-        title={canRun ? undefined : t('run.disabledHint')}
-      >
-        <PlayGlassIcon size="1.4em" aria-hidden="true" />
-        {params.length > 0 ? t('run.withParams') : t('run.button')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('run.title', { name: pipeline.name })}</DialogTitle>
           <DialogDescription>{t('run.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="run-ref">{t('run.ref')}</Label>
@@ -105,7 +110,7 @@ export function RunPipelineDialog({
             <AlertDescription>{start.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -136,8 +141,8 @@ export function RunPipelineDialog({
           >
             {start.isPending ? t('run.starting') : t('run.start')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -27,9 +27,12 @@ Every command needs a root token. Run "levelrail-cli sso <area> <verb> -h" for i
 Subcommands: list, set
 
 ```
-error: unknown sso mappings subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli sso mappings --help
+Usage:
+  levelrail-cli sso mappings <subcommand> [flags]
+
+Subcommands: list, set
+
+Run "levelrail-cli sso mappings <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso oidc
@@ -37,9 +40,12 @@ next:  levelrail-cli sso mappings --help
 Subcommands: evaluate, get, list, set
 
 ```
-error: unknown sso oidc subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli sso oidc --help
+Usage:
+  levelrail-cli sso oidc <subcommand> [flags]
+
+Subcommands: evaluate, get, list, set
+
+Run "levelrail-cli sso oidc <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso saml
@@ -47,9 +53,12 @@ next:  levelrail-cli sso oidc --help
 Subcommands: create, delete, get, import-metadata, list, metadata, update
 
 ```
-error: unknown sso saml subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli sso saml --help
+Usage:
+  levelrail-cli sso saml <subcommand> [flags]
+
+Subcommands: create, delete, get, import-metadata, list, metadata, update
+
+Run "levelrail-cli sso saml <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso scim
@@ -77,9 +86,12 @@ Every command needs a root token. Run "levelrail-cli sso <area> <verb> -h" for i
 Subcommands: create, list, revoke, rotate
 
 ```
-error: unknown sso scim tokens subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli sso scim tokens --help
+Usage:
+  levelrail-cli sso scim tokens <subcommand> [flags]
+
+Subcommands: create, list, revoke, rotate
+
+Run "levelrail-cli sso scim tokens <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli sso settings
@@ -87,8 +99,11 @@ next:  levelrail-cli sso scim tokens --help
 Subcommands: get, set
 
 ```
-error: unknown sso settings subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli sso settings --help
+Usage:
+  levelrail-cli sso settings <subcommand> [flags]
+
+Subcommands: get, set
+
+Run "levelrail-cli sso settings <subcommand> --help" for its flags.
 ```
 

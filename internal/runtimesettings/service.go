@@ -682,6 +682,15 @@ func (s *Service) List(ctx context.Context, key string) []string {
 	return listOf(s.value(ctx, key))
 }
 
+// ListChecked is List for an approval decision: it errors where StringChecked would.
+func (s *Service) ListChecked(ctx context.Context, key string) ([]string, error) {
+	v, err := s.StringChecked(ctx, key)
+	if err != nil {
+		return nil, err
+	}
+	return listOf(v), nil
+}
+
 // String returns a string setting.
 func (s *Service) String(ctx context.Context, key string) string {
 	return s.value(ctx, key)
