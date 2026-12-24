@@ -36,7 +36,7 @@ describe('CurrentVersionCard backup call to action', () => {
         <CurrentVersionCard
           databaseName="main"
           data={data([
-            'no backup target is configured: every upgrade starts from a fresh backup, so none can run',
+            'no saved backup target: every upgrade starts from a fresh backup, so none can run',
           ])}
         />
       </I18nextProvider>,

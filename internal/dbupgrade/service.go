@@ -81,7 +81,7 @@ func (m *Manager) Overview(ctx context.Context, name string) (Overview, error) {
 func blockers(db store.DesiredDatabase, a Advice, p Policy) []string {
 	var out []string
 	if db.BackupTargetID == "" {
-		out = append(out, "no backup target is configured: every upgrade starts from a fresh backup, so none can run")
+		out = append(out, "no saved backup target: every upgrade starts from a fresh backup, so none can run. Set one on the Backups tab of this database, or with the CLI command \"backups schedule set "+db.Name+" --target ID --cron EXPR\"")
 	}
 	if db.Suspended {
 		out = append(out, "the database is stopped")

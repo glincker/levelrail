@@ -172,7 +172,7 @@ func (r *Runner) stepBackup(ctx context.Context, run *store.DBUpgradeRun) error 
 		return r.finish(ctx, run, store.DBUpgradeStateFailed, "load database: "+err.Error())
 	}
 	if db.BackupTargetID == "" {
-		return r.finish(ctx, run, store.DBUpgradeStateFailed, "no backup target is configured for this database; a fresh backup is required before every upgrade")
+		return r.finish(ctx, run, store.DBUpgradeStateFailed, "no saved backup target on this database; a fresh backup is required before every upgrade. Set one on its Backups tab, or with the CLI command \"backups schedule set "+run.DatabaseName+" --target ID --cron EXPR\"")
 	}
 	if run.Phase == PhaseVerifyBackup {
 		return r.stepVerifyBackup(ctx, run, db)

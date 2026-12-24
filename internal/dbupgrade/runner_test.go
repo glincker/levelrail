@@ -115,7 +115,7 @@ func TestRunnerStateMachine(t *testing.T) {
 			d := fx.store.dbs["main"]
 			d.BackupTargetID = ""
 			fx.store.dbs["main"] = d
-		}, wantState: store.DBUpgradeStateFailed, wantVersion: fakeFrom, wantReason: "no backup target", wantNoBump: true},
+		}, wantState: store.DBUpgradeStateFailed, wantVersion: fakeFrom, wantReason: "no saved backup target", wantNoBump: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

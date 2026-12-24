@@ -1,0 +1,13 @@
+{
+  "title": "Advisor findings",
+  "openConsole": "Open in console",
+  "empty": "No findings. The advisor saw nothing to change.",
+  "noAccess": "You need query access to this database to see advisor findings.",
+  "error": "Could not run the advisor: {{message}}",
+  "truncated": "More findings exist than the configured limit.",
+  "severity": {
+    "info": "Info",
+    "warn": "Warning",
+    "critical": "Critical"
+  }
+}

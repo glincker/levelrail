@@ -22,7 +22,7 @@ const BackupSetupDialog = lazy(() =>
 )
 
 // The server words this blocker; matching its prefix turns it into a call to action.
-const NO_TARGET_PREFIX = 'no backup target is configured'
+const NO_TARGET_PREFIX = 'no saved backup target'
 
 /** CurrentVersionCard states what the database runs, how long it is supported and what blocks an upgrade. */
 export function CurrentVersionCard({

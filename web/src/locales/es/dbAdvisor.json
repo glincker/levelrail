@@ -1,0 +1,13 @@
+{
+  "title": "Hallazgos del asesor",
+  "openConsole": "Abrir en la consola",
+  "empty": "Sin hallazgos. El asesor no ve nada que cambiar.",
+  "noAccess": "Necesitas acceso de consulta a esta base de datos para ver los hallazgos.",
+  "error": "No se pudo ejecutar el asesor: {{message}}",
+  "truncated": "Hay más hallazgos que el límite configurado.",
+  "severity": {
+    "info": "Información",
+    "warn": "Advertencia",
+    "critical": "Crítico"
+  }
+}

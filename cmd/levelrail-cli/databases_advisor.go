@@ -14,8 +14,10 @@ var advisorSeverityRank = map[string]int{"info": 1, "warn": 2, "critical": 3}
 
 func runDatabasesAdvisor(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	var severity string
-	c, code, ok := parseDBAccess(prog, "databases advisor", "databases advisor <name> [--severity info|warn|critical] [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
+	var sqlOnly bool
+	c, code, ok := parseDBAccess(prog, "databases advisor", "databases advisor <name> [--severity info|warn|critical] [--sql] [flags]", args, 1, "a database name", stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
 		fs.StringVar(&severity, "severity", "", "show only findings at this severity or above: info, warn or critical")
+		fs.BoolVar(&sqlOnly, "sql", false, "print only the suggested SQL statements, one per line; nothing is run")
 	})
 	if !ok {
 		return code
@@ -38,6 +40,19 @@ func runDatabasesAdvisor(prog string, args []string, stdout, stderr io.Writer, l
 		}
 	}
 	rep.Findings = kept
+	if sqlOnly {
+		statements := []string{}
+		for _, f := range kept {
+			if s := advisorStatement(f); s != "" {
+				statements = append(statements, s)
+			}
+		}
+		return c.result(map[string][]string{"statements": statements}, func() {
+			for _, s := range statements {
+				_, _ = fmt.Fprintln(stdout, safeTerminalText(s))
+			}
+		})
+	}
 	return c.result(rep, func() { printAdvisor(stdout, rep) })
 }
 
@@ -66,4 +81,24 @@ func printAdvisor(out io.Writer, rep apiclient.DatabaseAdvisor) {
 			_, _ = fmt.Fprintf(out, "  docs: %s\n", safeTerminalText(f.Docs))
 		}
 	}
+}
+
+// advisorStatement is the runnable SQL that opens a suggestion, or "". Only kinds whose suggestion
+// starts with a complete statement qualify: others hold placeholders or would end a session.
+func advisorStatement(f apiclient.DatabaseAdvisorFinding) string {
+	switch f.Kind {
+	case "unused_index", "missing_fk_index", "dead_tuples":
+	default:
+		return ""
+	}
+	quoted := false
+	for i, r := range f.Suggestion {
+		switch {
+		case r == '"':
+			quoted = !quoted
+		case r == ';' && !quoted:
+			return f.Suggestion[:i+1]
+		}
+	}
+	return ""
 }

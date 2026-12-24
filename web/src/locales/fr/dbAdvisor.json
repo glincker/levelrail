@@ -1,0 +1,13 @@
+{
+  "title": "Constats du conseiller",
+  "openConsole": "Ouvrir dans la console",
+  "empty": "Aucun constat. Le conseiller ne voit rien à modifier.",
+  "noAccess": "Il faut un accès en requête à cette base de données pour voir les constats.",
+  "error": "Impossible de lancer le conseiller : {{message}}",
+  "truncated": "Il existe plus de constats que la limite configurée.",
+  "severity": {
+    "info": "Information",
+    "warn": "Avertissement",
+    "critical": "Critique"
+  }
+}

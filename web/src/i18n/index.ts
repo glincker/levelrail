@@ -104,6 +104,7 @@ export const NAMESPACES = [
   'dbBackupSetup',
   'dbExplorerStrip',
   'databaseUpgrades',
+  'dbAdvisor',
   'oplog',
   'updateCenter',
   'databaseVersions',
