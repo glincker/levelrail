@@ -37,15 +37,19 @@ func testReportCounts(r store.PipelineTestReport) string {
 	return s
 }
 
+// testFailuresQuotable keeps test output off checks that anyone can read.
+func testFailuresQuotable(run store.PipelineRun, r store.PipelineTestReport, limit int, private func() bool) bool {
+	return run.Isolation != store.PipelineIsolationFork && limit > 0 && len(r.Failures) > 0 &&
+		(run.Isolation == store.PipelineIsolationRestricted && pipeline.PullRequestRun(run) || private())
+}
+
 // testReportSummary is the check run text. Names and messages are quoted only
 // where a log excerpt would be allowed: never for forks or public repositories.
 func (rt *Router) testReportSummary(ctx context.Context, run store.PipelineRun, r store.PipelineTestReport, private func() bool) string {
 	var b strings.Builder
 	b.WriteString("Tests: " + testReportCounts(r) + "\n")
 	limit := rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPipelineReportCheckFailures)
-	quote := run.Isolation != store.PipelineIsolationFork && limit > 0 && len(r.Failures) > 0 &&
-		(run.Isolation == store.PipelineIsolationRestricted && pipeline.PullRequestRun(run) || private())
-	if !quote {
+	if !testFailuresQuotable(run, r, limit, private) {
 		return b.String()
 	}
 	b.WriteString("\n```text\n")

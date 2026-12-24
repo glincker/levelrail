@@ -77,6 +77,8 @@ type previewCommentExtras struct {
 	DeployURL string
 	// Protected means the preview sits behind the basic auth gate; the comment says where the credentials are, never what they are.
 	Protected bool
+	// Tests are the finished test count and coverage lines for this commit.
+	Tests []string
 }
 
 func renderPreviewCommentWith(p store.PreviewEnvironment, state, detail string, now time.Time, x previewCommentExtras) string {
@@ -101,7 +103,12 @@ func renderPreviewCommentWith(p store.PreviewEnvironment, state, detail string, 
 	if x.EnvOverrides > 0 && state != previewCommentRemoved {
 		fmt.Fprintf(&sb, "\n- **Env overrides:** %d for this pull request", x.EnvOverrides)
 	}
-	fmt.Fprintf(&sb, "\n- **Last updated:** %s", now.UTC().Format("2006-01-02 15:04:05 UTC"))
+	if state != previewCommentRemoved {
+		for _, l := range x.Tests {
+			sb.WriteString("\n" + l)
+		}
+	}
+	fmt.Fprintf(&sb, "\n%s%s", previewUpdatedPrefix, now.UTC().Format("2006-01-02 15:04:05 UTC"))
 	if x.LogsURL != "" && state != previewCommentRemoved {
 		fmt.Fprintf(&sb, "\n- **Build logs:** %s", x.LogsURL)
 	}
@@ -189,7 +196,7 @@ func (rt *Router) upsertPreviewCommentTimed(ctx context.Context, gs store.GitSou
 }
 
 func (rt *Router) previewCommentExtras(ctx context.Context, p store.PreviewEnvironment) previewCommentExtras {
-	x := previewCommentExtras{URL: rt.previewURLFor(ctx, p.Domain)}
+	x := previewCommentExtras{URL: rt.previewURLFor(ctx, p.Domain), Tests: rt.previewTestLines(ctx, p)}
 	if base := strings.TrimRight(rt.dashboardURL(), "/"); base != "" {
 		x.LogsURL = base + "/apps/" + p.PreviewAppID + "/logs"
 		x.DeployURL = base + "/apps/" + p.AppName + "/deployments"

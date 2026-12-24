@@ -130,11 +130,13 @@ func (rt *Router) syncPipelineProgress(ctx context.Context, runID string) {
 	}
 	checks := rt.runtimeSettings.Bool(ctx, runtimesettings.KeyPipelineCheckRuns)
 	comments := rt.runtimeSettings.Bool(ctx, runtimesettings.KeyPipelinePRComment)
-	if !checks && !comments {
-		return
-	}
 	run, err := st.GetPipelineRun(ctx, runID)
 	if err != nil || run.CommitSHA == "" {
+		return
+	}
+	// The preview comment has its own opt-in, so it does not depend on the settings below.
+	rt.refreshPreviewTests(ctx, run)
+	if !checks && !comments {
 		return
 	}
 	def, err := pipeline.Parse([]byte(run.Definition))
@@ -210,10 +212,19 @@ func (rt *Router) upsertPipelineCheck(ctx context.Context, st pipelineReportStor
 		return nil
 	}
 	owner, repo := f.ownerName()
-	if id == 0 {
-		id, err = c.CreateCheckRun(ctx, f.instanceURL, f.token, owner, repo, spec)
-	} else {
-		err = c.UpdateCheckRun(ctx, f.instanceURL, f.token, owner, repo, id, spec)
+	send := func() error {
+		if id != 0 {
+			return c.UpdateCheckRun(ctx, f.instanceURL, f.token, owner, repo, id, spec)
+		}
+		created, err := c.CreateCheckRun(ctx, f.instanceURL, f.token, owner, repo, spec)
+		id = created
+		return err
+	}
+	err = send()
+	// Annotations come from test output, so a refused one must not cost the check itself.
+	if len(spec.Annotations) > 0 && isForgeStatus(err, http.StatusUnprocessableEntity) {
+		spec.Annotations = nil
+		err = send()
 	}
 	if err != nil {
 		rt.pipelineProg.block(blockKey, rt.pipelineRetryAt(ctx))
@@ -247,6 +258,7 @@ func (rt *Router) syncPipelineChecks(ctx context.Context, st pipelineReportStore
 		if rep, ok := reports[j.Key]; ok && status == "completed" {
 			spec.Title = title + ": " + testReportCounts(rep)
 			spec.Summary = title + "\n\n" + rt.testReportSummary(ctx, run, rep, private)
+			spec.Annotations = rt.testFailureAnnotations(ctx, f.repo, run, rep, private)
 		}
 		if err := rt.upsertPipelineCheck(ctx, st, f, run.ID, j.Key, spec); err != nil {
 			if !errors.Is(err, errNoForge) {
@@ -266,9 +278,11 @@ func (rt *Router) pipelineContext(name string) string {
 	return prefix + "/pipeline/" + name
 }
 
-func isForgeNotFound(err error) bool {
+func isForgeNotFound(err error) bool { return isForgeStatus(err, http.StatusNotFound) }
+
+func isForgeStatus(err error, status int) bool {
 	var apiErr *gitprovider.APIError
-	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
+	return errors.As(err, &apiErr) && apiErr.StatusCode == status
 }
 
 // reportRunCheck posts the run level check and reports whether it replaces the
