@@ -110,14 +110,22 @@ func checkFixInputs(prog, name string, n int, fix apiclient.DiagnosisFix, inputs
 		n, strings.Join(missing, ", "), prog, name, strings.Join(pairs, " "), missing[0])
 }
 
-// redeployAfterFix deploys the app's current image so the saved change
+// desiredImage is what the app should run; GET shows the older serving image after a failed rollout.
+func desiredImage(app appResource) string {
+	if app.PendingImage != "" {
+		return app.PendingImage
+	}
+	return app.Image
+}
+
+// redeployAfterFix deploys the app's desired image so the saved change
 // reaches a fresh container, and returns the new deploy id.
 func redeployAfterFix(ctx context.Context, client *Client, name string) (string, error) {
 	app, err := client.GetApp(ctx, name)
 	if err != nil {
 		return "", err
 	}
-	res, err := client.DeployApp(ctx, name, app.Image, false)
+	res, err := client.DeployApp(ctx, name, desiredImage(app), false)
 	if err != nil {
 		return "", err
 	}

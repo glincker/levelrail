@@ -105,6 +105,14 @@ The data comes from `GET /api/v1/apps/{name}/timeline` and `GET /api/v1/apps/{na
 | `apps wait` exits 5 | CI step | The deploy finished as a failure. Run `apps deploys show NAME` for the reason. |
 | `apps wait` exits 6 | CI step | The wait timed out before the deploy finished. Raise `--timeout` or check the attempt's status. |
 
+### Fix offered after a failed deploy
+
+When `levelrail-cli up` or a directory `levelrail-cli deploy` fails and the server knows a likely fix, the CLI names it. At a terminal it shows each old and new value and asks `Apply and redeploy? [y/N]`. On yes it saves the change, redeploys once and follows the result, and the exit code is that of the last deploy.
+
+It never asks with `--yes`, `--json`, CI mode or without a terminal. It prints the command to run instead, and JSON output carries it as `fix_command`. A fix that needs a value, or a failed build with no new image to redeploy, also only prints a command. `--watch` and static sites get no offer.
+
+A port fix is kept by the next `up`. If your app spec or `--port` still names the old port, the CLI says so.
+
 ### Still stuck
 
 For every failure code, see [Deploy failures](/deploy-failures). Run `levelrail-cli apps diagnose <name>` to explain a failed deploy or crash loop, and attach its output to a support request.

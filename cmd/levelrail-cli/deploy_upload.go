@@ -46,6 +46,12 @@ type deployUploadResult struct {
 	Error    string                   `json:"error,omitempty"`
 	DryRun   bool                     `json:"dry_run,omitempty"`
 	FileList []string                 `json:"file_list,omitempty"`
+	// FixCommand applies the known fix for a failed deploy.
+	FixCommand string `json:"fix_command,omitempty"`
+	// askFix is the terminal the fix may be offered on, nil means never ask.
+	askFix     io.Reader
+	retryFlags string
+	retryNamed []string
 }
 
 // wantsUploadDeploy reports whether "deploy" args mean a local directory rather than a git or image deploy.
@@ -202,6 +208,10 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	}
 	ctx := context.Background()
 	res := deployUploadResult{App: inf.Flags.name, DryRun: dryRun}
+	if deployFixAsks(stdin, yes, jsonOut) {
+		res.askFix = stdin
+	}
+	res.retryFlags, res.retryNamed = retryFlags(args)
 	if watch {
 		res.watch = &watchOpts
 	}
@@ -379,6 +389,7 @@ func ensureUploadApp(ctx context.Context, client *Client, inf upInference, vars 
 	}
 	if len(vars.plain) > 0 {
 		existing.Env = mergedEnv(existing.Env, vars.plain)
+		existing.Image = desiredImage(existing) // never write the older serving image back
 		if _, err := client.UpdateApp(ctx, name, existing); err != nil {
 			return fmt.Errorf("update env of app %q: %w", name, err)
 		}
@@ -525,6 +536,13 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	if res.Status == apiclient.DeployOutcomeHealthy && res.CertificateKind == "" && res.Certificate == "" && res.URL != "" {
 		res.CertificateKind = fallbackCertKind(ctx, client, res.URL)
 	}
+	var offer *deployFixOffer
+	if !inf.Static {
+		retry := prog + " deploy --app " + shellQuote(name) + res.retryFlags
+		if offer = findDeployFix(ctx, client, prog, name, res.DeployID, res.Status, retry, inf.Dir, res.retryNamed, res.Failure); offer != nil {
+			res.FixCommand = offer.command
+		}
+	}
 	code := writeScheduledTaskResult(stdout, stderr, of, res, func() {
 		if res.Status == apiclient.DeployOutcomeHealthy && res.URL != "" {
 			_, _ = fmt.Fprintln(stdout, res.URL)
@@ -552,6 +570,11 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	})
 	if code != exitOK {
 		return code
+	}
+	if offer != nil && !jsonOut {
+		if fixed, ran := offer.run(ctx, client, timeout, res.askFix, stdout, stderr, deployFixNotes(inf, offer)); ran {
+			return fixed
+		}
 	}
 	switch {
 	case !wait.Done:

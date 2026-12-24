@@ -40,7 +40,9 @@ type upResult struct {
 	CertificateKind string                   `json:"certificate_kind,omitempty"`
 	Failure         *apiclient.DeployFailure `json:"failure,omitempty"`
 	Error           string                   `json:"error,omitempty"`
-	elapsed         time.Duration
+	// FixCommand applies the known fix for a failed deploy.
+	FixCommand string `json:"fix_command,omitempty"`
+	elapsed    time.Duration
 }
 
 // runUp implements "up [dir]": infer an app from the directory, then create or update it, connect databases, build and add the domain.
@@ -188,6 +190,14 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 			return reportError(stdout, stderr, jsonOut, err)
 		}
 	}
+	var offer *deployFixOffer
+	if waited && !inf.Static {
+		flags, named := retryFlags(args)
+		retry := prog + " up --name " + shellQuote(result.App) + flags
+		if offer = findDeployFix(ctx, client, prog, result.App, result.DeployID, result.Status, retry, dir, named, result.Failure); offer != nil {
+			result.FixCommand = offer.command
+		}
+	}
 	code := writeScheduledTaskResult(stdout, stderr, of, result, func() {
 		if waited {
 			printUpWaitVerdict(stderr, prog, &result)
@@ -204,6 +214,15 @@ func runUp(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(
 	})
 	if code != exitOK || !waited {
 		return code
+	}
+	if offer != nil && !jsonOut {
+		var ask io.Reader
+		if deployFixAsks(stdin, yes, jsonOut) {
+			ask = stdin
+		}
+		if fixed, ran := offer.run(ctx, client, timeout, ask, stdout, stderr, deployFixNotes(inf, offer)); ran {
+			return fixed
+		}
 	}
 	return upWaitExit(result.Status)
 }
@@ -500,6 +519,7 @@ func updateExistingApp(ctx context.Context, client *Client, app appResource, pla
 		app.Env, changed = mergedEnv(app.Env, inf.Env), append(changed, fmt.Sprintf("%d env var(s)", len(inf.Env)))
 	}
 	if len(changed) > 0 {
+		app.Image = desiredImage(app) // never write the older serving image back
 		if _, err := client.UpdateApp(ctx, app.Name, app); err != nil {
 			return fmt.Errorf("update app %q: %w", app.Name, err)
 		}
