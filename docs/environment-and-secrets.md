@@ -107,8 +107,8 @@ An app owner can also make one app's secrets write-only from **Protection** on t
 
 ## The editor
 
-<img src="/assets/screenshots/app-environment-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
-<img src="/assets/screenshots/app-environment.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
+<img src="/assets/screenshots/app-env-overrides-light.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="block dark:hidden" />
+<img src="/assets/screenshots/app-env-overrides.png" alt="Levelrail Environment tab with preview and branch overrides and the keep out of previews control" className="hidden dark:block" />
 
 - **Table**: Key, Value, Type (Plain, Secret, Vault) and Scope (own value, or inherited from the organization, project or environment, with an **Override** action).
 - **Add variable** suggests Secret when the name looks sensitive.

@@ -1,0 +1,184 @@
+# Shot list for capture_isolated.py: pages that need a real control plane (see docs/screenshots.md).
+# __RUN_ID__ is the seeded pipeline run; __BASE_URL__, __OUT_DIR__ and __CHROME_JS__ as in shots-demo.yml.
+
+- output: __OUT_DIR__/account-activity.png
+  url: __BASE_URL__/settings/account
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 40; n++) { const h = [...document.querySelectorAll('h1,h2,h3,h4,[data-slot=card-title]')].find((e) => /^My activity$/.test((e.textContent || '').trim())); if (h) { await wait(900); document.querySelector('main').style.paddingBottom = '900px'; h.scrollIntoView({block: 'start', behavior: 'instant'}); await wait(200); let p = h.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || document.scrollingElement).scrollTop += h.getBoundingClientRect().top - 80; break; } await wait(200); } setTimeout(done, 900); })"
+
+- output: __OUT_DIR__/account-passkeys.png
+  url: __BASE_URL__/settings/account
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 40; n++) { const h = [...document.querySelectorAll('h1,h2,h3,h4,[data-slot=card-title]')].find((e) => /^Sign-in and security$/.test((e.textContent || '').trim())); if (h) { await wait(900); document.querySelector('main').style.paddingBottom = '900px'; h.scrollIntoView({block: 'start', behavior: 'instant'}); await wait(200); let p = h.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || document.scrollingElement).scrollTop += h.getBoundingClientRect().top - 80; break; } await wait(200); } setTimeout(done, 900); })"
+
+- output: __OUT_DIR__/app-deploy-settings.png
+  url: __BASE_URL__/apps/checkout-api/deploy-settings
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/app-environment.png
+  url: __BASE_URL__/apps/checkout-api/environment
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/app-sleep.png
+  url: __BASE_URL__/apps/image-resizer/sleep
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/app-source.png
+  url: __BASE_URL__/apps/checkout-api/source
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/backups.png
+  url: __BASE_URL__/backups/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/cli-access.png
+  url: __BASE_URL__/settings/cli-access
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/control-plane-health.png
+  url: __BASE_URL__/settings/control-plane-health
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/database-backups.png
+  url: __BASE_URL__/databases/acme-orders/overview
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 40; n++) { const h = [...document.querySelectorAll('h1,h2,h3,h4,[data-slot=card-title]')].find((e) => /^Backups$/.test((e.textContent || '').trim())); if (h) { await wait(900); document.querySelector('main').style.paddingBottom = '900px'; h.scrollIntoView({block: 'start', behavior: 'instant'}); await wait(200); let p = h.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || document.scrollingElement).scrollTop += h.getBoundingClientRect().top - 80; break; } await wait(200); } setTimeout(done, 900); })"
+
+- output: __OUT_DIR__/database-overview.png
+  url: __BASE_URL__/databases/acme-orders/overview
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { document.querySelectorAll('main, main *, body').forEach((e) => { if (e.scrollTop > 0) e.scrollTop = 0; }); let p = document.querySelector('main'); while (p) { p.scrollTop = 0; p = p.parentElement; } setTimeout(done, 700); }, 1500))"
+
+- output: __OUT_DIR__/database-schema-map.png
+  url: __BASE_URL__/databases/acme-orders/explorer
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { for (let n = 0; n < 40; n++) { const b = [...document.querySelectorAll('button,[role=tab],a')].find((e) => /^Diagram$/.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0); if (b) { b.click(); break; } await new Promise((r) => setTimeout(r, 200)); } setTimeout(done, 4000); })"
+
+- output: __OUT_DIR__/database-sql-editor.png
+  url: __BASE_URL__/databases/acme-orders/console
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const box = document.querySelector('main textarea'); if (box) { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'SELECT c.name, c.city, count(o.id) AS orders,\\n       round(sum(o.total_cents) / 100.0, 2) AS revenue\\nFROM customers c JOIN orders o ON o.customer_id = c.id\\nGROUP BY c.name, c.city ORDER BY revenue DESC LIMIT 12;'); box.dispatchEvent(new Event('input', {bubbles: true})); await wait(600); const run = [...document.querySelectorAll('main button')].find((e) => (e.textContent || '').trim() === 'Run'); if (run) run.click(); } setTimeout(done, 4000); })"
+
+- output: __OUT_DIR__/databases-list.png
+  url: __BASE_URL__/databases/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/encryption-keys.png
+  url: __BASE_URL__/settings/general
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise(async (done) => { for (let n = 0; n < 40; n++) { const b = [...document.querySelectorAll('main button, main [role=tab]')].find((e) => /^Security/.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0); if (b) { b.click(); break; } await new Promise((r) => setTimeout(r, 200)); } setTimeout(done, 1200); }); new Promise(async (done) => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); for (let n = 0; n < 40; n++) { const h = [...document.querySelectorAll('h1,h2,h3,h4,[data-slot=card-title]')].find((e) => /^Encryption keys$/.test((e.textContent || '').trim())); if (h) { await wait(900); document.querySelector('main').style.paddingBottom = '900px'; h.scrollIntoView({block: 'start', behavior: 'instant'}); await wait(200); let p = h.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || document.scrollingElement).scrollTop += h.getBoundingClientRect().top - 80; break; } await wait(200); } setTimeout(done, 900); })"
+
+- output: __OUT_DIR__/load-balancer.png
+  url: __BASE_URL__/apps/checkout-api/loadbalancer
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/logs.png
+  url: __BASE_URL__/apps/docs-site/logs
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/mesh-network.png
+  url: __BASE_URL__/network/private
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/network-topology.png
+  url: __BASE_URL__/network/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/node-providers.png
+  url: __BASE_URL__/settings/node-providers
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/pipeline-run.png
+  url: __BASE_URL__/apps/checkout-api/pipelines/runs/__RUN_ID__
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/pipelines.png
+  url: __BASE_URL__/pipelines/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/security-center.png
+  url: __BASE_URL__/security/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { document.querySelectorAll('main, main *, body').forEach((e) => { if (e.scrollTop > 0) e.scrollTop = 0; }); let p = document.querySelector('main'); while (p) { p.scrollTop = 0; p = p.parentElement; } setTimeout(done, 700); }, 1500))"
+
+- output: __OUT_DIR__/setup-wizard.png
+  url: __BASE_URL__/get-started
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/storage-destinations.png
+  url: __BASE_URL__/settings/storage
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/templates-catalog.png
+  url: __BASE_URL__/templates/
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"

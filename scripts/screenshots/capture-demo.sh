@@ -195,7 +195,7 @@ python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$STATE_OLED" "$BASE_URL
 import json, os, sys
 src, dark, light, oled, origin = sys.argv[1:6]
 base = json.load(open(src))
-stored = {"shell.mode.dismissed": "1", "apps.viewMode.v1": "table", **json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")}
+stored = {"shell.mode.dismissed": "1", "levelrail.recovery.nudge.snoozedUntil.v1": "4102444800000", "apps.viewMode.v1": "table", **json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")}
 managed = {"levelrail-theme", "demo.tour.dismissed.v1", *stored}
 for path, theme in ((dark, "dark"), (light, "light"), (oled, "oled")):
     state = dict(base)
@@ -221,7 +221,7 @@ PY
 # The banner is a role=status strip; the blocked-write toast lives in the
 # toast portal; the floating help bubble is the small fixed element in the
 # bottom-right corner. All are hidden with display:none so React keeps its nodes.
-CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('section,div').forEach(e => { if (e.children.length < 12 && /Could you recover today/.test(e.textContent || '') && e.getBoundingClientRect().height < 260) e.style.display = 'none'; }); document.querySelectorAll('[data-state=none]').forEach(e => { if (e.parentElement && /command line/i.test(e.parentElement.getAttribute('aria-label') || '')) e.style.display = 'none'; }); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
+CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport],[aria-label^=Get][class*=fixed],[aria-label*=dock][class*=fixed]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('section,div').forEach(e => { if (e.children.length < 12 && /Could you recover today/.test(e.textContent || '') && e.getBoundingClientRect().height < 260) e.style.display = 'none'; }); document.querySelectorAll('[data-state=none]').forEach(e => { if (e.parentElement && /command line/i.test(e.parentElement.getAttribute('aria-label') || '')) e.style.display = 'none'; }); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
 
 # Escape the sed replacement metacharacters that appear in the snippet.
 CHROME_JS_SED="${CHROME_JS//\\/\\\\}"
