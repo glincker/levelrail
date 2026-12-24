@@ -23,6 +23,8 @@ export interface RowEditResult {
   inserted: number
   deleted: number
   referenced_by?: string
+  /** A row to delete holds binary data, so there will be no undo. */
+  no_undo?: boolean
   undo?: RowChange[]
 }
 

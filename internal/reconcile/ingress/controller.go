@@ -2038,6 +2038,7 @@ func (c *Controller) dialForService(ctx context.Context, svc store.DesiredServic
 	target := application.ContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce)
 
 	state, inspectErr := c.inspectLocal(ctx, target)
+	withheldDial := ""
 	if inspectErr != nil {
 		c.logger.WarnContext(ctx, "ingress: inspecting service container failed, keeping the last known backend",
 			slog.String("service", svc.Name), slog.String("container", target), slog.String("error", inspectErr.Error()))
@@ -2045,7 +2046,10 @@ func (c *Controller) dialForService(ctx context.Context, svc store.DesiredServic
 			return dial, true
 		}
 	} else if dial, ok := dialAddr(state, svc.Port); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
-		return c.rememberLocalDial(svc, dial), true
+		if !c.nameWithheld(ctx, c.runtime, svc, state) {
+			return c.rememberLocalDial(svc, dial), true
+		}
+		withheldDial = dial
 	} else if dial, ok := hostNetworkDial(svc, state, c.hostNetworkOn(ctx)); ok && (targetReady || c.passedReadiness(ctx, svc.Name, state)) {
 		return c.rememberLocalDial(svc, dial), true
 	}
@@ -2060,11 +2064,28 @@ func (c *Controller) dialForService(ctx context.Context, svc store.DesiredServic
 			return c.rememberLocalDial(svc, dial), true
 		}
 	}
+	if withheldDial != "" {
+		return c.rememberLocalDial(svc, withheldDial), true
+	}
 	// The engine answered and nothing serves, so the old port may now be another app's.
 	c.remoteDials.forgetLocal(svc.Name)
 	c.logger.DebugContext(ctx, "ingress: no ready backend for service, skipping",
 		slog.String("service", svc.Name), slog.String("container", target))
 	return "", false
+}
+
+// nameWithheld reports a rollback target whose network names are still to be
+// given back. That reconnect moves its published port, so the serving release
+// keeps the traffic until then. A container newer than the last deploy was never held.
+func (c *Controller) nameWithheld(ctx context.Context, rt docker.Runtime, svc store.DesiredService, state *docker.ContainerState) bool {
+	if attempts, ok := c.deployAttempts(ctx, svc.Name); ok && len(attempts) > 0 && !state.Created.Before(attempts[0].StartedAt) {
+		return false
+	}
+	withheld, err := application.NameWithheld(ctx, rt, svc.AppID, *state)
+	if err != nil {
+		c.logger.WarnContext(ctx, "ingress: reading network names failed", slog.String("service", svc.Name), slog.String("container", state.Name), slog.String("error", err.Error()))
+	}
+	return withheld
 }
 
 // passedReadiness reports whether state is a container that already

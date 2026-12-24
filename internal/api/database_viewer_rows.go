@@ -26,6 +26,8 @@ type databaseRowEditResponse struct {
 	Deleted    int      `json:"deleted"`
 	// ReferencedBy names tables with foreign keys to a table that loses rows; undo does not restore theirs.
 	ReferencedBy string `json:"referenced_by,omitempty"`
+	// NoUndo says these changes cannot be undone, because a deleted row holds binary data.
+	NoUndo bool `json:"no_undo,omitempty"`
 	// Undo holds the changes that restore the edited rows, to be sent to this same route.
 	Undo []dbviewer.RowChange `json:"undo,omitempty"`
 }
@@ -51,7 +53,7 @@ func (rt *Router) handleEditDatabaseRows(w http.ResponseWriter, r *http.Request)
 		rt.writeViewerError(w, "api: database row edit plan failed", desired.Name, err)
 		return
 	}
-	resp := databaseRowEditResponse{Statements: plan.Statements, ReferencedBy: plan.ReferencedBy}
+	resp := databaseRowEditResponse{Statements: plan.Statements, ReferencedBy: plan.ReferencedBy, NoUndo: plan.NoUndo}
 	for _, c := range req.Changes {
 		switch c.Op {
 		case dbviewer.RowUpdate:

@@ -113,13 +113,14 @@ type NameCollision struct {
 
 // NameCollisions lists names already held by two kinds (app and database, or app and stack, or database and stack).
 func (db *DB) NameCollisions(ctx context.Context) ([]NameCollision, error) {
+	// Retained deploy copies and candidates share their app's app_id without making it a stack.
+	const ownCopies = ` AND s.name NOT IN (SELECT service_name FROM deploy_urls UNION ALL SELECT service_name FROM deploy_candidates)`
 	rows, err := db.QueryContext(ctx, `
 		SELECT d.name, 'app' FROM desired_databases d JOIN desired_services s ON s.name = d.name
 		UNION ALL
-		SELECT s.app_id, 'stack_database' FROM desired_services s JOIN desired_databases d ON d.name = s.app_id WHERE s.name <> s.app_id
+		SELECT s.app_id, 'stack_database' FROM desired_services s JOIN desired_databases d ON d.name = s.app_id WHERE s.name <> s.app_id`+ownCopies+`
 		UNION ALL
-		SELECT s.app_id, 'stack_app' FROM desired_services s JOIN desired_services o ON o.name = s.app_id WHERE s.name <> s.app_id
-	`)
+		SELECT s.app_id, 'stack_app' FROM desired_services s JOIN desired_services o ON o.name = s.app_id WHERE s.name <> s.app_id`+ownCopies)
 	if err != nil {
 		return nil, fmt.Errorf("store: list name collisions: %w", err)
 	}

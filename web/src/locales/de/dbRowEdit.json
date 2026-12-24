@@ -36,6 +36,7 @@
     "sql": "Auszuführendes SQL",
     "drop": "Entfernen",
     "referenced": "Diese Tabellen verweisen auf diese Tabelle: {{tables}}. Rückgängig stellt dort kaskadierend gelöschte Zeilen nicht wieder her.",
+    "noUndo": "Diese Änderungen lassen sich nicht rückgängig machen: Eine zu löschende Zeile enthält Binärdaten.",
     "status": "Alles oder nichts, in einer Transaktion.",
     "apply_one": "{{count}} Änderung anwenden",
     "apply_other": "{{count}} Änderungen anwenden"

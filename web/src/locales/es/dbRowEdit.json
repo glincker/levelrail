@@ -36,6 +36,7 @@
     "sql": "SQL que se ejecutará",
     "drop": "Quitar",
     "referenced": "Estas tablas hacen referencia a esta: {{tables}}. Deshacer no recupera las filas que un borrado en cascada elimine allí.",
+    "noUndo": "Estos cambios no se pueden deshacer: una fila que se va a eliminar contiene datos binarios.",
     "status": "Todo o nada, en una sola transacción.",
     "apply_one": "Aplicar {{count}} cambio",
     "apply_other": "Aplicar {{count}} cambios"

@@ -51,6 +51,8 @@ type RowEditPlan struct {
 	Statements   []string
 	ReferencedBy string
 	Fingerprint  string
+	// NoUndo says a deleted row holds binary data the viewer cannot write back.
+	NoUndo bool
 
 	table   string
 	meta    editTable
@@ -114,11 +116,17 @@ func (t Target) PlanRowEdit(ctx context.Context, schema, table string, changes [
 		_, _ = fmt.Fprintf(shape, "%s %q\n", c.Op, meta.ordered(c.Values))
 		if c.Op == RowDelete {
 			p.ReferencedBy = meta.referencedBy
+			p.NoUndo = p.NoUndo || meta.losesBinary(c.Original)
 		}
 		p.Statements = append(p.Statements, t.changeSQL(p.table, meta, c))
 	}
 	p.Fingerprint = hex.EncodeToString(shape.Sum(nil))[:16]
 	return p, nil
+}
+
+// losesBinary reports a row whose binary cells an insert could not restore.
+func (m editTable) losesBinary(original map[string]*string) bool {
+	return slices.ContainsFunc(m.cols, func(c editColumn) bool { return c.binary && !c.generated && original[c.name] != nil })
 }
 
 func systemSchema(s string) bool {
@@ -160,8 +168,8 @@ func (t Target) checkChange(meta editTable, c RowChange, seen map[string]bool) e
 		if len(c.Values) == 0 {
 			return fmt.Errorf("%w: a change needs at least one value", ErrNotAllowed)
 		}
-		for name := range c.Values {
-			if col, _ := meta.column(name); col.generated || col.binary {
+		for name, v := range c.Values {
+			if col, _ := meta.column(name); col.generated || (col.binary && v != nil) {
 				return fmt.Errorf("%w: column %q is generated or binary and cannot be set here", ErrNotAllowed, name)
 			}
 		}
@@ -420,11 +428,11 @@ func (p RowEditPlan) reverse(d Dialect, res Result) []RowChange {
 			if d == DialectPostgres {
 				next++
 			}
+			if p.meta.losesBinary(c.Original) {
+				return nil
+			}
 			values := map[string]*string{}
 			for _, col := range p.meta.cols {
-				if col.binary {
-					return nil
-				}
 				if !col.generated {
 					values[col.name] = c.Original[col.name]
 				}

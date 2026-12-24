@@ -36,6 +36,7 @@
     "sql": "SQL a executar",
     "drop": "Remover",
     "referenced": "Estas tabelas fazem referência a esta: {{tables}}. Desfazer não recupera as linhas que uma exclusão em cascata remover nelas.",
+    "noUndo": "Estas alterações não podem ser desfeitas: uma linha a excluir contém dados binários.",
     "status": "Tudo ou nada, em uma única transação.",
     "apply_one": "Aplicar {{count}} alteração",
     "apply_other": "Aplicar {{count}} alterações"

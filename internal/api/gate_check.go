@@ -1,12 +1,15 @@
 package api
 
 import (
+	"context"
 	"crypto/subtle"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -168,10 +171,35 @@ func (rt *Router) gateRefuse(w http.ResponseWriter, r *http.Request, req gateReq
 	rt.writeGatePage(w, http.StatusForbidden, gatePage{Title: "Access denied", Message: msg})
 }
 
+// gateOrigins returns the dashboard origin and the gated app's own, both with
+// the port browsers use: the configured public one, else the one this request
+// came in on, since one ingress serves both hosts.
+func (rt *Router) gateOrigins(ctx context.Context, req gateRequest) (dashboard, app string, err error) {
+	dashboard, source, err := rt.controlPlaneBase(ctx)
+	if err != nil {
+		return "", "", err
+	}
+	if !req.https {
+		return dashboard, "http://" + strings.ToLower(req.authority), nil
+	}
+	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
+	if err != nil {
+		return "", "", fmt.Errorf("api: get ingress settings: %w", err)
+	}
+	port := settings.PublicLinkPort()
+	if _, p, splitErr := net.SplitHostPort(req.authority); port == 0 && splitErr == nil {
+		port, _ = strconv.Atoi(p) // parseGateRequest already checked it
+	}
+	if source == webhookSourcePrimary {
+		dashboard = httpsURL(settings.PrimaryDomain, port)
+	}
+	return dashboard, httpsURL(req.host, port), nil
+}
+
 func (rt *Router) gateLoginRedirect(w http.ResponseWriter, r *http.Request, req gateRequest, reason string) {
 	ctx := r.Context()
 	rt.recordGateCoalesced(ctx, store.GateEvent{Domain: req.host, Decision: store.GateDecisionLoginRedirect, Reason: reason, IP: req.ip})
-	base, err := rt.controlPlaneBaseURL(ctx)
+	base, origin, err := rt.gateOrigins(ctx, req)
 	if err != nil {
 		rt.logger.Warn("api: gate check: no dashboard address for sign-in", slog.String("domain", req.host), slog.String("error", err.Error()))
 		if req.xhr {
@@ -186,11 +214,7 @@ func (rt *Router) gateLoginRedirect(w http.ResponseWriter, r *http.Request, req 
 		rt.internalError(w, "api: gate check: mint state failed", err)
 		return
 	}
-	scheme := "http"
-	if req.https {
-		scheme = "https"
-	}
-	rd := scheme + "://" + strings.ToLower(req.authority) + req.uri
+	rd := origin + req.uri
 	loginURL := base + "/gate/login?" + url.Values{"rd": {rd}, "state": {state}}.Encode()
 	setGateCookie(w, gateCookieState, state, req.https, gateStateMaxAge)
 	if req.xhr {

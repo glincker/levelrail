@@ -137,8 +137,9 @@ func builtinAuthGate(row store.DomainAuthGate, b builtinGate, timeout time.Durat
 		CopyHeaders: headers,
 		Timeout:     timeout,
 		SetHeaders: map[string]string{
-			ingress.GateHeaderSecret:   b.secret,
-			ingress.GateHeaderHost:     "{http.request.host}",
+			ingress.GateHeaderSecret: b.secret,
+			// With the port, so sign-in returns the browser to the address it used.
+			ingress.GateHeaderHost:     "{http.request.hostport}",
 			ingress.GateHeaderProto:    "{http.request.scheme}",
 			ingress.GateHeaderClientIP: "{http.request.remote.host}",
 			// Set even when empty, so a client cannot pick the mode.

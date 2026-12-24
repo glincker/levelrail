@@ -36,6 +36,7 @@
     "sql": "SQL to run",
     "drop": "Remove",
     "referenced": "These tables reference this one: {{tables}}. Undo does not bring back rows a cascading delete removes there.",
+    "noUndo": "These changes cannot be undone: a row to delete holds binary data.",
     "status": "All or nothing, in one transaction.",
     "apply_one": "Apply {{count}} change",
     "apply_other": "Apply {{count}} changes"

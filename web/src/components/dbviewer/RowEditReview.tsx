@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -212,6 +212,15 @@ function ChangeItem({
         </dl>
       ) : null}
     </li>
+  )
+}
+
+function ReviewWarning({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <p className="flex items-start gap-2 text-sm text-tone-warning">
+      <TriangleAlertGlassIcon className="size-5 shrink-0" aria-hidden="true" />
+      {children}
+    </p>
   )
 }
 
@@ -442,13 +451,12 @@ export function RowEdits({
       >
         <div className="grid gap-3">
           {plan?.referenced_by ? (
-            <p className="flex items-start gap-2 text-sm text-tone-warning">
-              <TriangleAlertGlassIcon
-                className="size-5 shrink-0"
-                aria-hidden="true"
-              />
+            <ReviewWarning>
               {t('review.referenced', { tables: plan.referenced_by })}
-            </p>
+            </ReviewWarning>
+          ) : null}
+          {plan?.no_undo ? (
+            <ReviewWarning>{t('review.noUndo')}</ReviewWarning>
           ) : null}
           <ul className="space-y-2">
             {pending.map((change, i) => (

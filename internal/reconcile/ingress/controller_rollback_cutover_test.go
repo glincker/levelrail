@@ -181,3 +181,73 @@ func TestDeploy_BuildInProgress_KeepsServingTarget(t *testing.T) {
 		t.Errorf("dial = %s, want the serving v2 target 127.0.0.1:34562", got)
 	}
 }
+
+// aliasedRuntime answers alias lookups by container name.
+type aliasedRuntime struct {
+	*startedRuntime
+	aliases map[string][]string
+}
+
+func (r *aliasedRuntime) NetworkAliases(_ context.Context, _, id string) ([]string, error) {
+	return r.aliases[id], nil
+}
+
+func (r *aliasedRuntime) NetworkConnectAliased(context.Context, string, string, []string) error {
+	return nil
+}
+
+// A held release without its network names is about to be reconnected, which
+// moves its published port, so a rollback keeps v2 serving until that is done.
+func TestRollback_HeldReleaseWithoutNamesWaits(t *testing.T) {
+	now := time.Now()
+	v1, v2 := application.ContainerName("web", "img:v1", ""), application.ContainerName("web", "img:v2", "")
+	for _, tt := range []struct {
+		name, want string
+		aliases    []string
+		dropV2     bool
+	}{
+		{"names withheld", "127.0.0.1:34562", []string{"held.release"}, false},
+		{"names restored", "127.0.0.1:34561", []string{"web"}, false},
+		{"nothing else serves", "127.0.0.1:34561", []string{"held.release"}, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			c, applier := rollbackRig(t, now.Add(-time.Hour), true, time.Time{})
+			rt := &aliasedRuntime{startedRuntime: c.runtime.(*startedRuntime), aliases: map[string][]string{"id1": tt.aliases}}
+			c.runtime = rt
+			c.store.(*fakeStore).services[0].AppID = "web"
+			rt.containers[v1].ID = "id1"
+			rt.containers[v1].Networks = []docker.ContainerNetwork{{Name: application.NetworkName("", "web")}}
+			if tt.dropV2 {
+				delete(rt.containers, v2)
+			}
+			if _, err := c.Reconcile(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			if got := onlyUpstream(t, applier); got != tt.want {
+				t.Errorf("dial = %s, want %s", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRollback_LoadBalancerWaitsForHeldReleaseNames(t *testing.T) {
+	now := time.Now()
+	for _, tt := range []struct{ alias, want string }{{"held.release", "127.0.0.1:34562"}, {"web", "127.0.0.1:34561"}} {
+		c, _ := rollbackRig(t, now.Add(-time.Hour), true, time.Time{})
+		rt := &aliasedRuntime{startedRuntime: c.runtime.(*startedRuntime), aliases: map[string][]string{"id1": {tt.alias}}}
+		c.runtime = rt
+		v1 := rt.containers[application.ContainerName("web", "img:v1", "")]
+		v1.ID, v1.Networks = "id1", []docker.ContainerNetwork{{Name: application.NetworkName("", "web")}}
+		svc := c.store.(*fakeStore).services[0]
+		svc.AppID = "web"
+		var dials []string
+		for _, u := range c.discoverUpstreams(context.Background(), svc) {
+			if u.Running {
+				dials = append(dials, u.Dial)
+			}
+		}
+		if len(dials) != 1 || dials[0] != tt.want {
+			t.Errorf("alias %s: dials = %v, want %s", tt.alias, dials, tt.want)
+		}
+	}
+}

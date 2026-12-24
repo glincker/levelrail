@@ -333,6 +333,7 @@ type Controller struct {
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
 	stopFirstDefault     func(context.Context) bool                    // nil means stop first, see WithStopFirstDefault
 	requestHolder        RequestHolder                                 // nil never pauses requests, see WithRequestHolder
+	namesRequeue         atomic.Bool                                   // a container's names changed or are due to, so ingress and this app run again soon
 	overlapWarned        atomic.Bool                                   // the stateful overlap warning was already recorded
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
@@ -959,7 +960,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return notReady(reasonProcessStore, perr), fmt.Errorf("application/%s: processes: %w", c.serviceName, perr)
 	}
 	if blocked, berr := c.releaseGate(ctx, ps, procs, desired); blocked != nil {
-		c.reviveLastReady(ctx, targets, desired)
+		c.coverNotReady(ctx, targets, desired, blocked)
 		return *blocked, berr
 	}
 
@@ -987,6 +988,10 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 		return notReady("StrategyUnrecognized", fmt.Errorf("unrecognized deploy strategy %q", strategy)), nil
 	}
 	if isReady(result) {
+		if c.namesRequeue.Swap(false) && result.RequeueAfter == 0 {
+			// No Docker event follows a reconnect, and ingress moves only after this Ready is stored.
+			result.RequeueAfter = aliasRestoreRequeue
+		}
 		// Recover first so RecordRollout then supersedes the older serving rows.
 		c.recoverRestart(ctx, desired)
 		c.recordRollout(ctx, desired, store.RolloutStateServing, c.servingImageID)
@@ -997,7 +1002,7 @@ func (c *Controller) reconcileDesired(ctx context.Context, desired *store.Desire
 			}
 		}
 	} else {
-		c.reviveLastReady(ctx, targets, desired)
+		c.coverNotReady(ctx, targets, desired, &result)
 	}
 	result.Conditions = append(result.Conditions, c.reconcileBroker(ctx, targets))
 	return c.appendVolumeWriteCondition(c.appendEgressCondition(ctx, result, targets, desired), targets), err
@@ -1385,6 +1390,20 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 	if c.defersReadiness(desired) && state != nil && !state.Running {
 		if out, ok, err := c.stoppedCandidate(ctx, target, state, desired); ok {
 			return out, err
+		}
+	}
+
+	if state != nil {
+		restored, err := c.restoreNames(ctx, *state, desired)
+		if err != nil {
+			return replicaOutcome{reason: reasonNameRestoreFailed}, fmt.Errorf("restore network names of %q: %w", target, err)
+		}
+		if restored {
+			c.namesRequeue.Store(true)
+			// The reconnect gave it a new published port.
+			if state, err = c.runtime.InspectByName(ctx, target); err != nil {
+				return replicaOutcome{reason: "InspectFailed"}, fmt.Errorf("re-inspect %q after reconnecting it: %w", target, err)
+			}
 		}
 	}
 
@@ -3573,7 +3592,7 @@ func NetworkName(prefix, appID string) string {
 	if prefix == "" {
 		prefix = defaultNetworkPrefix
 	}
-	return prefix + "-app-" + appID
+	return prefix + appNetworkInfix + appID
 }
 
 // serviceAlias picks the name a sibling service on desired's per-app

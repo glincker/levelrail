@@ -310,7 +310,7 @@ func (rt *Router) handleAppsSleepOverview(w http.ResponseWriter, r *http.Request
 	for _, a := range rows {
 		settings[a.ServiceName] = a
 	}
-	out := rt.buildAppsSleepOverview(fleet, settings, canRead, time.Now())
+	out := rt.buildAppsSleepOverview(fleet, settings, rt.withoutDeployCopies(r.Context(), canRead), time.Now())
 	out.Apps, out.Page = pageWithInfo(w, r, out.Apps)
 	for i := range out.Apps {
 		out.Apps[i].MeasuredMemoryBytes = rt.lastMeasuredMemory(r.Context(), out.Apps[i].Name, time.Now())

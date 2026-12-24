@@ -210,6 +210,7 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 	current := make(map[string]bool, replicas)
 	var out []loadbalancer.UpstreamObservation
 	unanswered := false
+	withheld := map[int]loadbalancer.UpstreamObservation{}
 	for i := 0; i < replicas; i++ {
 		name := application.ReplicaContainerName(svc.Name, application.NameImage(svc), svc.RestartNonce, i)
 		current[name] = true
@@ -238,12 +239,21 @@ func (c *Controller) discoverUpstreams(ctx context.Context, svc store.DesiredSer
 			if u.Running && node != svc.NodeID && state.Health != "" && state.Health != "healthy" {
 				u.Dial, u.Running, u.Note = "", false, "replica is not healthy yet"
 			}
+			if u.Running && c.nameWithheld(ctx, repRT, svc, state) {
+				withheld[i] = u
+				u.Dial, u.Running, u.Note = "", false, "waiting for its network names"
+			}
 		}
 		out = append(out, u)
 	}
 
 	if !anyRunning(out) {
 		out = append(out, c.previousReleaseUpstreams(ctx, rt, host, svc, current, len(out))...)
+		if !anyRunning(out) {
+			for i, u := range withheld {
+				out[i] = u
+			}
+		}
 	}
 	switch {
 	case svc.NodeID == "":

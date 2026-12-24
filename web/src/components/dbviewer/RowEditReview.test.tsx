@@ -6,7 +6,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import { RowEdits } from './RowEditReview'
-import type { RowEditState } from '../../queries/databaseRowEdit'
+import type { RowChange, RowEditState } from '../../queries/databaseRowEdit'
 import rowEditEn from '../../locales/en/dbRowEdit.json'
 
 const testI18n = i18next.createInstance()
@@ -23,9 +23,11 @@ afterEach(() => {
   window.sessionStorage.clear()
 })
 
-function Harness() {
-  const [state, setState] = useState<RowEditState>({ pending: [], undo: [] })
-  const [editing, setEditing] = useState<number | 'new' | null>(0)
+function Harness({ pending = [] }: { pending?: RowChange[] }) {
+  const [state, setState] = useState<RowEditState>({ pending, undo: [] })
+  const [editing, setEditing] = useState<number | 'new' | null>(
+    pending.length > 0 ? null : 0,
+  )
   return (
     <RowEdits
       databaseName="main"
@@ -106,4 +108,35 @@ it('reviews an edit before it is applied, then sends the reverse on undo', async
       { changes: undo, confirm: 'main' },
     ])
   })
+})
+
+it('warns in the review when a delete cannot be undone', async () => {
+  window.sessionStorage.setItem('lr.dbWrite.main', '0')
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            applied: false,
+            statements: ['DELETE FROM users'],
+            no_undo: true,
+          }),
+        ),
+      ),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={testI18n}>
+        <Harness
+          pending={[{ op: 'delete', original: { id: '1', name: 'ada' } }]}
+        />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  )
+  await userEvent.click(
+    await screen.findByRole('button', { name: rowEditEn.review.open }),
+  )
+  expect(await screen.findByText(rowEditEn.review.noUndo)).toBeInTheDocument()
 })

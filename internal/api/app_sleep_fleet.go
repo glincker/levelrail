@@ -59,6 +59,7 @@ func (rt *Router) handleSleepFleet(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: sleep fleet: list apps", err)
 		return
 	}
+	canRead = rt.withoutDeployCopies(r.Context(), canRead)
 	now := time.Now()
 	measured, asleep7d := rt.fleetSleepStats(r.Context(), rows, canRead, now)
 	out := buildSleepFleet(rows, svcs, measured, canRead)

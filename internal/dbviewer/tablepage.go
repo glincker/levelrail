@@ -168,6 +168,10 @@ func (t Target) TablePage(ctx context.Context, q PageQuery) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
+	if len(res.Columns) == 0 {
+		// The MySQL client prints no header for an empty result.
+		res.Columns = cols
+	}
 	p := Page{Result: res}
 	if len(res.Rows) > limit {
 		p.HasMore = true

@@ -145,6 +145,15 @@ func (c *Controller) attach(ctx context.Context, network string, ct docker.Conta
 	if ok {
 		aliases, owned = names.forContainer(app, ct.Name)
 	}
+	if owned && len(aliases) > 0 {
+		withheld, err := application.NameWithheld(ctx, c.rt, app, ct)
+		if err != nil {
+			return fmt.Errorf("check held release %q: %w", ct.Name, err)
+		}
+		if withheld {
+			aliases = nil
+		}
+	}
 	if attached(ct, network) {
 		// A service container left with no names still has to lose stale ones.
 		if !owned {

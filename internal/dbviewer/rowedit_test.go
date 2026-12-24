@@ -273,3 +273,35 @@ func TestRowEdit_CancelAndTimeout(t *testing.T) {
 		t.Errorf("err = %v, want outcome unknown after a timeout", err)
 	}
 }
+
+// A deleted row comes back unless it held binary data, and the plan says so before it is applied.
+func TestRowEdit_MySQLDeleteWithBlobColumn(t *testing.T) {
+	meta := mysqlMeta([4]string{"id", "t", "", "int"}, [4]string{"doc", "f", "", "blob"})
+	for _, tc := range []struct {
+		name   string
+		doc    *string
+		noUndo bool
+	}{{"empty blob", nil, false}, {"blob with data", ptr("x"), true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := &editExec{outs: []string{meta, "", meta}}
+			tg := editTarget(DialectMySQL, f)
+			p, err := tg.PlanRowEdit(context.Background(), "app", "docs", []RowChange{{Op: RowDelete, Original: map[string]*string{"id": ptr("1"), "doc": tc.doc}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			undo, err := tg.ApplyRowEdit(context.Background(), p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.NoUndo != tc.noUndo || (len(undo) == 0) != tc.noUndo {
+				t.Fatalf("NoUndo = %v, undo = %+v", p.NoUndo, undo)
+			}
+			if tc.noUndo {
+				return
+			}
+			if back, err := tg.PlanRowEdit(context.Background(), "app", "docs", undo); err != nil || !strings.HasSuffix(back.Statements[0], "(`id`, `doc`) VALUES ('1', NULL)") {
+				t.Errorf("undo plan = %v, err = %v", back.Statements, err)
+			}
+		})
+	}
+}

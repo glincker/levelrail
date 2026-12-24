@@ -36,6 +36,7 @@
     "sql": "要执行的 SQL",
     "drop": "移除",
     "referenced": "以下表引用了此表：{{tables}}。撤销无法恢复其中被级联删除的行。",
+    "noUndo": "这些更改无法撤销：要删除的行包含二进制数据。",
     "status": "在一个事务中全部应用或全部不应用。",
     "apply_one": "应用 {{count}} 项更改",
     "apply_other": "应用 {{count}} 项更改"

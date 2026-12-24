@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"sync"
@@ -22,6 +23,13 @@ type DrainTracker struct {
 	replaced map[string]string
 	retired  map[string]map[string]time.Time
 	shrink   map[string]bool
+	steady   map[string]steadyRelease
+}
+
+// steadyRelease is a release and since when it has been ready without a break.
+type steadyRelease struct {
+	release string
+	since   time.Time
 }
 
 // NewDrainTracker builds an empty tracker.
@@ -29,7 +37,7 @@ func NewDrainTracker() *DrainTracker {
 	return &DrainTracker{
 		cutover: make(map[string]time.Time), serving: make(map[string]string),
 		replaced: make(map[string]string), retired: make(map[string]map[string]time.Time),
-		shrink: make(map[string]bool),
+		shrink: make(map[string]bool), steady: make(map[string]steadyRelease),
 	}
 }
 
@@ -44,6 +52,32 @@ func (t *DrainTracker) shrinking(service string, surplus bool) bool {
 	opened := surplus && !t.shrink[service]
 	t.shrink[service] = surplus
 	return opened
+}
+
+// settled reports whether ingress had time to move onto release: it was ready on
+// an earlier pass, at least aliasRestoreRequeue ago. deployed restarts the wait.
+func (t *DrainTracker) settled(service, release string, deployed bool, at time.Time) bool {
+	if t == nil {
+		return !deployed
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	cur, ok := t.steady[service]
+	if deployed || !ok || cur.release != release {
+		t.steady[service] = steadyRelease{release: release, since: at}
+		return false
+	}
+	return !at.Before(cur.since.Add(aliasRestoreRequeue))
+}
+
+// unsettle records that service is not ready, so ingress may be on an older release.
+func (t *DrainTracker) unsettle(service string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.steady, service)
 }
 
 // retire records when traffic left release; a release serving again is
@@ -188,6 +222,11 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 		justDeployed = true
 		c.drain.retire(c.serviceName, c.drain.previous(c.serviceName), releaseOf(targets[0]), now)
 	}
+	current := ""
+	if len(targets) > 0 {
+		current = releaseOf(targets[0])
+	}
+	settled := c.drain.settled(c.serviceName, current, justDeployed, now)
 	// The scale-down check and the drain branch share one listing per pass.
 	var listed []docker.ContainerState
 	list := func() ([]docker.ContainerState, error) {
@@ -241,6 +280,7 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 	var (
 		due       []docker.ContainerState
 		heldUntil time.Time
+		nameErr   error
 	)
 	if hold <= 0 {
 		stale, err := c.staleContainers(ctx, targets)
@@ -255,6 +295,7 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 		}
 		due, heldUntil = c.heldFilterFor(all, targets, now, hold)
 		c.recordHold(ctx, heldUntil)
+		nameErr = c.withholdNames(ctx, all, due, targets, desired, settled)
 	}
 	running := 0
 	for _, cs := range due {
@@ -267,7 +308,7 @@ func (c *Controller) retireStale(ctx context.Context, targets []string, desired 
 		c.recordGate(ctx, desired, "", deploysafety.PhaseDrain, deploysafety.StatusPassed, "",
 			fmt.Sprintf("stopped %d container(s) of the previous release after draining", running))
 	}
-	return err
+	return errors.Join(err, nameErr)
 }
 
 // hasSurplusReplicas reports whether a stale replica of the current release

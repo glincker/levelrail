@@ -203,6 +203,37 @@ func TestGateCheck_AnonymousRedirectAndXHR(t *testing.T) {
 	}
 }
 
+func TestGateCheck_RedirectKeepsCustomHTTPSPort(t *testing.T) {
+	for name, tc := range map[string]struct {
+		public          int
+		host, login, rd string
+	}{
+		"port of the request":        {0, testGateHost + ":56625", testGateCP + ":56625", "https://app.example.com:56625/orders"},
+		"configured public port":     {8443, testGateHost, testGateCP + ":8443", "https://app.example.com:8443/orders"},
+		"public port over a proxy's": {443, testGateHost + ":3000", testGateCP, "https://app.example.com/orders"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newAuthGateFixture(t, "admin")
+			settings, err := f.db.GetIngressSettings(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			settings.PublicHTTPSPort = tc.public
+			if err := f.db.UpdateIngressSettings(context.Background(), settings); err != nil {
+				t.Fatal(err)
+			}
+			loc, _ := url.Parse(f.check(tc.host, "/orders", nil).Header().Get("Location"))
+			if loc.Host != tc.login || loc.Query().Get("rd") != tc.rd {
+				t.Fatalf("Location = %s, want login on %s and rd %s", loc, tc.login, tc.rd)
+			}
+			back, _ := url.Parse(f.login(loc.RawQuery, true).Header().Get("Location"))
+			if got := back.Scheme + "://" + back.Host + back.Path; got != tc.rd {
+				t.Errorf("after sign-in = %s, want %s", got, tc.rd)
+			}
+		})
+	}
+}
+
 func TestGateFlow_SignInAllowAndCookie(t *testing.T) {
 	f := newAuthGateFixture(t, "admin")
 	token, state := f.mintToken(testGateHost, "/orders?id=7")

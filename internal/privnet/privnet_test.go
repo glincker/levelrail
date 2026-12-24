@@ -317,3 +317,27 @@ func TestNamesPublishesExtraDNSNamesAsAliases(t *testing.T) {
 		t.Errorf("a1 withheld = %s, want cache", got)
 	}
 }
+
+func TestControllerLeavesHeldReleaseWithoutNames(t *testing.T) {
+	held, current := ctr("c1", "web"), ctr("c2", "web")
+	held.Name, current.Name = "web-0123abcd", "web-4567abcd"
+	held.Networks = append(held.Networks, docker.ContainerNetwork{Name: "t-pn-n1"})
+	rt := &aliasRuntime{
+		aliases:     map[string][]string{"t-app-web/c1": {"held.release"}, "t-app-web/c2": {"web"}, "t-pn-n1/c1": {"web"}},
+		fakeRuntime: &fakeRuntime{networks: map[string]bool{}, containers: []docker.ContainerState{held, current}},
+	}
+	src := fakeSource{
+		apps: []store.App{{ID: "web", Name: "web"}},
+		nets: []store.PrivateNetwork{{ID: "n1", Name: "data", Members: []string{"web"}}},
+		svcs: []store.DesiredService{{Name: "web", AppID: "web"}},
+	}
+	if _, err := NewController(&src, &dropAliases{rt}, "t", "").Reconcile(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.aliases["t-pn-n1/c1"]; len(got) != 0 {
+		t.Errorf("held release aliases = %v, want none", got)
+	}
+	if got := strings.Join(rt.aliases["t-pn-n1/c2"], ","); got != "c2,web" {
+		t.Errorf("current release aliases = %q", got)
+	}
+}

@@ -1,6 +1,7 @@
 package dbviewer
 
 import (
+	"bufio"
 	"context"
 	"encoding/csv"
 	"encoding/xml"
@@ -148,9 +149,64 @@ type xmlField struct {
 	val  *string
 }
 
+// xmlSafeReader writes bytes XML cannot carry as \xNN: the MySQL client prints
+// binary and control bytes raw, and one of them would fail the whole result.
+// An edit of such a cell is refused, because the text no longer matches the value.
+type xmlSafeReader struct {
+	src     *bufio.Reader
+	pending []byte
+}
+
+func (x *xmlSafeReader) Read(p []byte) (int, error) {
+	n := 0
+	for n < len(p) {
+		if len(x.pending) == 0 {
+			if n > 0 && x.src.Buffered() == 0 {
+				break
+			}
+			if err := x.next(); err != nil {
+				if n > 0 {
+					break // bufio keeps the error for the next Read
+				}
+				return 0, err
+			}
+		}
+		c := copy(p[n:], x.pending)
+		x.pending = x.pending[c:]
+		n += c
+	}
+	return n, nil
+}
+
+func (x *xmlSafeReader) next() error {
+	r, size, err := x.src.ReadRune()
+	if err != nil {
+		return err
+	}
+	raw := utf8.AppendRune(nil, r)
+	if r == utf8.RuneError && size == 1 {
+		if err := x.src.UnreadRune(); err != nil {
+			return err
+		}
+		b, err := x.src.ReadByte()
+		if err != nil {
+			return err
+		}
+		raw = []byte{b}
+	} else if r == '\t' || r == '\n' || r == '\r' || (r >= 0x20 && r != 0xFFFE && r != 0xFFFF) {
+		x.pending = raw
+		return nil
+	}
+	x.pending = nil
+	for _, b := range raw {
+		x.pending = fmt.Appendf(x.pending, `\x%02X`, b)
+	}
+	return nil
+}
+
 func parseXML(r io.Reader, lim Limits) (Result, error) {
 	capped := &capReader{r: r, left: lim.MaxBytes}
-	dec := xml.NewDecoder(capped)
+	dec := xml.NewDecoder(&xmlSafeReader{src: bufio.NewReader(capped)})
 	dec.Strict = false
 	res := Result{Columns: []string{}, Rows: [][]*string{}}
 

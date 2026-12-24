@@ -5,8 +5,20 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
+
+func TestPreviewHost_AddressesTheReleaseNotTheSharedAlias(t *testing.T) {
+	svc := &store.DesiredService{Name: "web", AppID: "web"}
+	state := &docker.ContainerState{Networks: []docker.ContainerNetwork{{Name: "lr-pn-1", IPAddress: "172.30.0.9"}, {Name: "lr-app-web", IPAddress: "172.20.0.3"}}}
+	if got := releaseHost(state, "lr-app-web", svc); got != "172.20.0.3" {
+		t.Errorf("host = %q, want the container's own address", got)
+	}
+	if got := releaseHost(&docker.ContainerState{}, "lr-app-web", svc); got != "web" {
+		t.Errorf("host without an address = %q, want the alias", got)
+	}
+}
 
 type recordingRollouts struct {
 	calls int

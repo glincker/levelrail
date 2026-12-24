@@ -36,6 +36,7 @@
     "sql": "SQL à exécuter",
     "drop": "Retirer",
     "referenced": "Ces tables font référence à celle-ci : {{tables}}. L'annulation ne rétablit pas les lignes qu'une suppression en cascade y retire.",
+    "noUndo": "Ces modifications ne peuvent pas être annulées : une ligne à supprimer contient des données binaires.",
     "status": "Tout ou rien, dans une seule transaction.",
     "apply_one": "Appliquer {{count}} modification",
     "apply_other": "Appliquer {{count}} modifications"
