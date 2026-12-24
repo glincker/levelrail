@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3256 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3263 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1145,6 +1145,13 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/databases/{name}/sleep/now", Ability: "AbilityWriteSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleSleepDatabaseNow", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/sleep/wake", Ability: "AbilityDeploy", Group: "Databases CRUD / Engines / Resources", Handler: "handleWakeDatabase", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/slow-queries", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleQueryDatabaseSlowQueries", Description: "Slow query log, Postgres/MySQL only (database_slow_queries.go's own doc comment explains why Redis and every other engine return 400): parses the same stored container log lines the routes above expose, rather than a new telemetry source."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/sql-schedules", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListSQLSchedules", Description: "Scheduled SQL. A statement that writes has its own route, behind the same gate as the write console. Lists your scheduled statements of a database with their last run. Administrators see all."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleCreateSQLSchedule", Description: "Runs a read only SELECT on a cron schedule as you."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/write", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleCreateSQLWriteSchedule", Description: "Runs a statement that changes data on a cron schedule as you. The body must repeat the database name."},
+	{Method: "DELETE", Path: "/api/v1/databases/{name}/sql-schedules/{id}", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleDeleteSQLSchedule", Description: "Deletes a scheduled statement and its run history."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/pause", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handlePauseSQLSchedule", Description: "Pauses a scheduled statement. A run that already started finishes."},
+	{Method: "POST", Path: "/api/v1/databases/{name}/sql-schedules/{id}/resume", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleResumeSQLSchedule", Description: "Resumes a paused statement from now, when its creator may still run it."},
+	{Method: "GET", Path: "/api/v1/databases/{name}/sql-schedules/{id}/runs", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleListSQLScheduleRuns", Description: "Lists the runs of one scheduled statement, newest first, with row count and first rows."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseStatus", Description: "Conditions are the only place a postgres database waiting on credentials shows up."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseTableRows", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows/edit", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleEditDatabaseRows", Description: "Updates, inserts and deletes rows of one table in one transaction, or with dry_run only returns the SQL."},

@@ -120,6 +120,8 @@ func (t Target) run(ctx context.Context, sql, kind string, write bool) (Result, 
 		return Result{}, wrapExecError(ctx, err)
 	}
 	defer func() { _ = rc.Close() }()
+	// A local exec stream does not end with ctx, so without this a silent statement would hold the caller past the limit.
+	defer context.AfterFunc(ctx, func() { _ = rc.Close() })()
 
 	var (
 		res    Result

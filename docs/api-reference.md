@@ -1314,6 +1314,13 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/schema-compare | AbilityReadSensitive | handleCompareDatabaseSchemas |
 | POST | /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit | AbilityRoot | handleEditDatabaseRows |
 | POST | /api/v1/databases/{name}/tables/{schema}/{table}/rows/import | AbilityRoot | handleImportDatabaseCSV |
+| GET | /api/v1/databases/{name}/sql-schedules | AbilityReadSensitive | handleListSQLSchedules |
+| POST | /api/v1/databases/{name}/sql-schedules | AbilityReadSensitive | handleCreateSQLSchedule |
+| POST | /api/v1/databases/{name}/sql-schedules/write | AbilityRoot | handleCreateSQLWriteSchedule |
+| GET | /api/v1/databases/{name}/sql-schedules/{id}/runs | AbilityReadSensitive | handleListSQLScheduleRuns |
+| POST | /api/v1/databases/{name}/sql-schedules/{id}/pause | AbilityReadSensitive | handlePauseSQLSchedule |
+| POST | /api/v1/databases/{name}/sql-schedules/{id}/resume | AbilityReadSensitive | handleResumeSQLSchedule |
+| DELETE | /api/v1/databases/{name}/sql-schedules/{id} | AbilityReadSensitive | handleDeleteSQLSchedule |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

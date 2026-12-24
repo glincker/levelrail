@@ -1,6 +1,6 @@
 ---
 title: "Observability runtime settings"
-description: The 479 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
+description: The 488 runtime settings in the Observability area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-observability"
 ---
 
@@ -249,6 +249,15 @@ description: The 479 runtime settings in the Observability area, with defaults, 
 | `database_viewer.max_sql_bytes` | `65536` | Largest SQL text the console and saved queries accept. | int; value must be between 256 and 16777216; seed `APP_DB_QUERY_MAX_SQL_BYTES` |
 | `database_viewer.query_timeout` | `15s` | How long one console query may run before it is cancelled, from 1s to 10m. | duration; value must be a duration between 1s and 10m0s; seed `APP_DB_QUERY_TIMEOUT` |
 | `database_viewer.queue_wait_ms` | `2000` | How long a document read waits for a free slot before it is refused as too busy, 0 refuses at once. | int; value must be between 0 and 30000; seed `APP_DB_VIEWER_QUEUE_WAIT_MS` |
+| `database_viewer.schedule_check_interval` | `15s` | How often due statements are looked for, from 1s to 1m. | duration; value must be a duration between 1s and 1m0s; seed `APP_DB_SCHEDULE_CHECK_INTERVAL` |
+| `database_viewer.schedule_late_window` | `10m` | How late a statement may still start, for example after a restart, from 1m to 24h. Later than this the run is recorded as missed. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DB_SCHEDULE_LATE_WINDOW` |
+| `database_viewer.schedule_max_concurrent` | `2` | Most scheduled statements running at the same time on all databases; the rest wait for the next check. | int; value must be between 1 and 50; seed `APP_DB_SCHEDULE_MAX_CONCURRENT` |
+| `database_viewer.schedule_max_per_database` | `20` | Most scheduled statements one database may have. | int; value must be between 1 and 1000; seed `APP_DB_SCHEDULE_MAX_PER_DATABASE` |
+| `database_viewer.schedule_min_interval` | `1m` | Shortest time between two runs of a new scheduled statement, from 1m to 24h. Existing schedules keep theirs. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_DB_SCHEDULE_MIN_INTERVAL` |
+| `database_viewer.schedule_runs_kept` | `50` | Finished runs kept for each scheduled statement. | int; value must be between 1 and 1000; seed `APP_DB_SCHEDULE_RUNS_KEPT` |
+| `database_viewer.schedule_sample_bytes` | `16384` | Most bytes of first rows stored with each run; rows past it are left out. | int; value must be between 256 and 1048576; seed `APP_DB_SCHEDULE_SAMPLE_BYTES` |
+| `database_viewer.schedule_sample_rows` | `5` | First result rows stored with each run. 0 stores only the row count. | int; value must be between 0 and 100; seed `APP_DB_SCHEDULE_SAMPLE_ROWS` |
+| `database_viewer.schedule_timeout` | `1m` | How long one scheduled statement may run before it is cancelled, from 1s to 1h. | duration; value must be a duration between 1s and 1h0m0s; seed `APP_DB_SCHEDULE_TIMEOUT` |
 | `database_viewer.schema_max_rows` | `5000` | Tables listed by the schema browser. | int; value must be between 1 and 10000000; seed `APP_DB_SCHEMA_MAX_ROWS` |
 | `database_viewer.watch_max_per_database` | `10` | Most saved queries one database may have under watch. | int; value must be between 1 and 1000; seed `APP_DB_WATCH_MAX_PER_DATABASE` |
 | `database_viewer.watch_max_rows` | `1` | Rows a watched query may return; only the first cell of the first row is read. | int; value must be between 1 and 100; seed `APP_DB_WATCH_MAX_ROWS` |

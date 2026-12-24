@@ -520,12 +520,13 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		}
 		return ErrDatabaseNotFound
 	}
-	// Copies, fences and query watches must not outlive the name: a new database reusing it would inherit them.
+	// Copies, fences, query watches and scheduled SQL must not outlive the name: a new database reusing it would inherit them.
 	for _, q := range []string{
 		`DELETE FROM database_provision_events WHERE database_name = ?`,
 		`DELETE FROM database_copies WHERE database_name = ?`,
 		`DELETE FROM database_fences WHERE database_name = ?`,
 		`DELETE FROM database_query_watches WHERE database_name = ?`,
+		`DELETE FROM database_sql_schedules WHERE database_name = ?`,
 	} {
 		if _, err := tx.ExecContext(ctx, q, name); err != nil {
 			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)

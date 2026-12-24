@@ -262,49 +262,18 @@ func (rt *Router) handleDeleteSleepSchedule(w http.ResponseWriter, r *http.Reque
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// creatorRefusal is a lasting reason a schedule's creator may no longer act. Any other error is a failed lookup.
+type creatorRefusal string
+
+func (c creatorRefusal) Error() string { return string(c) }
+
 // scheduleActor rebuilds the creator's permissions as they are now, or refuses.
 func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID string) (sleepActor, error) {
-	c := &refCaller{principalType: principalType, principalID: principalID}
-	switch principalType {
-	case store.PrincipalTypeUser:
-		if rt.roles != nil {
-			if _, err := rt.roles.RevertExpiredRoleGrants(ctx, principalID, time.Now()); err != nil {
-				return sleepActor{}, fmt.Errorf("end expired grants: %w", err)
-			}
-		}
-		user, err := rt.auth.GetUserByID(ctx, principalID)
-		if err != nil {
-			return sleepActor{}, fmt.Errorf("load creator: %w", err)
-		}
-		if rt.accountDisabled(ctx, principalID) {
-			return sleepActor{}, errors.New("the creator's account is disabled")
-		}
-		if err := rt.scheduleAccessRefusal(ctx, principalID, ""); err != nil {
-			return sleepActor{}, err
-		}
-		c.abilities = user.Abilities
-	case store.PrincipalTypeToken:
-		rec, err := rt.tokens.GetAPITokenByID(ctx, principalID)
-		if err != nil {
-			return sleepActor{}, fmt.Errorf("load creator token: %w", err)
-		}
-		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
-			return sleepActor{}, errors.New("the creator token is revoked or expired")
-		}
-		if gone, err := rt.tokenOwnerGone(ctx, rec); err != nil || gone {
-			return sleepActor{}, errors.Join(errors.New("the creator token's owner is gone or disabled"), err)
-		}
-		if err := rt.scheduleAccessRefusal(ctx, rec.OwnerUserID, rec.ID); err != nil {
-			return sleepActor{}, err
-		}
-		rec.Abilities = rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities)
-		if err := rt.bindAgent(ctx, rec); err != nil || rec.AgentID != "" {
-			return sleepActor{}, errors.Join(errors.New("an agent token cannot run a schedule"), err)
-		}
-		c.abilities = rec.Abilities
-	default:
-		return sleepActor{}, errors.New("unknown creator type")
+	abilities, err := rt.scheduleCreatorAbilities(ctx, principalType, principalID)
+	if err != nil {
+		return sleepActor{}, err
 	}
+	c := &refCaller{principalType: principalType, principalID: principalID, abilities: abilities}
 	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, principalType, principalID)
 	if err != nil {
 		return sleepActor{}, fmt.Errorf("load creator policies: %w", err)
@@ -320,6 +289,76 @@ func (rt *Router) scheduleActor(ctx context.Context, principalType, principalID 
 	return a, nil
 }
 
+// scheduleCreatorAbilities loads what a schedule's creator may do now, with the refusals that apply to work without a request.
+func (rt *Router) scheduleCreatorAbilities(ctx context.Context, principalType, principalID string) ([]string, error) {
+	switch principalType {
+	case store.PrincipalTypeUser:
+		if rt.roles != nil {
+			if _, err := rt.roles.RevertExpiredRoleGrants(ctx, principalID, time.Now()); err != nil {
+				return nil, fmt.Errorf("end expired grants: %w", err)
+			}
+		}
+		user, err := rt.auth.GetUserByID(ctx, principalID)
+		if err != nil {
+			return nil, fmt.Errorf("load creator: %w", err)
+		}
+		if disabled, err := rt.readAccountDisabled(ctx, principalID); err != nil {
+			return nil, fmt.Errorf("check the creator's account: %w", err)
+		} else if disabled {
+			return nil, creatorRefusal("the creator's account is disabled")
+		}
+		if err := rt.scheduleAccessRefusal(ctx, principalID, ""); err != nil {
+			return nil, err
+		}
+		return user.Abilities, nil
+	case store.PrincipalTypeToken:
+		rec, err := rt.tokens.GetAPITokenByID(ctx, principalID)
+		if err != nil {
+			return nil, fmt.Errorf("load creator token: %w", err)
+		}
+		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(time.Now())) {
+			return nil, creatorRefusal("the creator token is revoked or expired")
+		}
+		if err := rt.tokenOwnerRefusal(ctx, rec.OwnerUserID); err != nil {
+			return nil, err
+		}
+		if err := rt.scheduleAccessRefusal(ctx, rec.OwnerUserID, rec.ID); err != nil {
+			return nil, err
+		}
+		if rec.Abilities, err = rt.readOwnerClamp(ctx, rec.OwnerUserID, rec.Abilities); err != nil {
+			return nil, fmt.Errorf("check the creator token's owner: %w", err)
+		}
+		if err := rt.bindAgent(ctx, rec); err != nil {
+			return nil, fmt.Errorf("check the creator token for an agent: %w", err)
+		} else if rec.AgentID != "" || rec.AgentName != "" {
+			return nil, creatorRefusal("an agent token cannot run a schedule")
+		}
+		return rec.Abilities, nil
+	}
+	return nil, creatorRefusal("unknown creator type")
+}
+
+// tokenOwnerRefusal is tokenOwnerGone with a failed lookup kept apart, since a refusal pauses the schedule.
+func (rt *Router) tokenOwnerRefusal(ctx context.Context, ownerID string) error {
+	const gone = creatorRefusal("the creator token's owner is gone or disabled")
+	if ownerID == "" {
+		return nil
+	}
+	if _, err := rt.auth.GetUserByID(ctx, ownerID); errors.Is(err, store.ErrUserNotFound) {
+		return gone
+	} else if err != nil {
+		return fmt.Errorf("load the creator token's owner: %w", err)
+	}
+	disabled, err := rt.readAccountDisabled(ctx, ownerID)
+	if err != nil {
+		return fmt.Errorf("check the creator token's owner: %w", err)
+	}
+	if disabled {
+		return gone
+	}
+	return nil
+}
+
 // scheduleAccessRefusal applies the network and second factor rules a call with no client address
 // or sign-in would face. tokenID is empty when the creator is the user.
 func (rt *Router) scheduleAccessRefusal(ctx context.Context, userID, tokenID string) error {
@@ -329,7 +368,7 @@ func (rt *Router) scheduleAccessRefusal(ctx context.Context, userID, tokenID str
 			return fmt.Errorf("read creator token networks: %w", err)
 		}
 		if len(list) > 0 {
-			return errors.New("the creator token is limited to allowed networks, and a scheduled action has no client address")
+			return creatorRefusal("the creator token is limited to allowed networks, and a scheduled action has no client address")
 		}
 	}
 	if rt.accessPolicy == nil || userID == "" {
@@ -340,7 +379,7 @@ func (rt *Router) scheduleAccessRefusal(ctx context.Context, userID, tokenID str
 		return fmt.Errorf("read session policy: %w", err)
 	}
 	if !rules.IPAllowed(netip.Addr{}) {
-		return errors.New("the session policy limits network addresses, and a scheduled action has no client address")
+		return creatorRefusal("the session policy limits network addresses, and a scheduled action has no client address")
 	}
 	// A bearer token is not asked for a second factor; a person is.
 	if tokenID == "" && rules.RequireMFA {
@@ -349,7 +388,7 @@ func (rt *Router) scheduleAccessRefusal(ctx context.Context, userID, tokenID str
 			return fmt.Errorf("read second factor: %w", err)
 		}
 		if !ok {
-			return errors.New("the session policy requires two-factor sign-in and the creator has none")
+			return creatorRefusal("the session policy requires two-factor sign-in and the creator has none")
 		}
 	}
 	return nil

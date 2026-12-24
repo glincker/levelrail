@@ -94,15 +94,20 @@ func (rt *Router) samlReady(w http.ResponseWriter) bool {
 
 // accountDisabled reports whether a user is disabled; a lookup failure counts as disabled.
 func (rt *Router) accountDisabled(ctx context.Context, userID string) bool {
-	if rt.authEngine == nil {
-		return false
-	}
-	disabled, err := rt.authEngine.UserDisabled(ctx, userID)
+	disabled, err := rt.readAccountDisabled(ctx, userID)
 	if err != nil {
 		rt.logger.Error("api: read disabled flag failed, refusing", slog.String("user_id", userID), slog.String("error", err.Error()))
 		return true
 	}
 	return disabled
+}
+
+// readAccountDisabled is accountDisabled for callers that must tell a disabled account from a failed lookup.
+func (rt *Router) readAccountDisabled(ctx context.Context, userID string) (bool, error) {
+	if rt.authEngine == nil {
+		return false, nil
+	}
+	return rt.authEngine.UserDisabled(ctx, userID)
 }
 
 // samlBaseURL is the https origin the SP entity ID and ACS URL hang off. It

@@ -145,6 +145,48 @@ The slow statements check reads `pg_stat_statements` with a login that is not a 
 
 `db` works as a short alias for `databases`.
 
+## Scheduled SQL
+
+Run one statement on a cron schedule, for example to delete old sessions or to
+count the orders of the day. It needs no extra container and no extension.
+
+```bash
+levelrail-cli databases sql-schedules add main --name orders-today --cron "0 18 * * *" --timezone Europe/Berlin \
+  --sql "select count(*) from orders where created_at > current_date"
+levelrail-cli databases sql-schedules add main --name old-sessions --cron "0 3 * * *" \
+  --sql "delete from sessions where expires_at < now()" --write --confirm main
+levelrail-cli databases sql-schedules list main
+levelrail-cli databases sql-schedules runs main <id> --rows
+levelrail-cli databases sql-schedules pause main <id>
+levelrail-cli databases sql-schedules resume main <id>
+levelrail-cli databases sql-schedules delete main <id> --yes
+```
+
+- The statement runs as the person or token that created it, and that access is
+  checked again before every run. When it is gone, the schedule pauses and says
+  why. Agent tokens and session links cannot create or resume a schedule.
+- A statement that changes data needs `root` and the database name, like write
+  mode. The same statement rules as in the console apply. `REFRESH MATERIALIZED
+  VIEW` is not accepted by the console, so it cannot be scheduled either.
+- Each run keeps its status, row count and first rows. A plain `DELETE` or
+  `UPDATE` returns no rows, so its count is empty; add `RETURNING` on PostgreSQL
+  to see one.
+- A failed run says what kind of failure it was, never the database's own
+  message. Run the statement in the console to see that.
+- `unknown` means the database did not confirm a change, and `interrupted` means
+  the control plane stopped during the run. After either one, a schedule that
+  changes data pauses. Check the data, then resume it.
+- While a run is going, the next one is skipped. A run is also skipped while
+  the database sleeps, and the database is not woken. A change is skipped while
+  a stack with the `lock` drift policy manages the database.
+- After a restart, a run that is up to 10 minutes late still starts once. An
+  older one is recorded as missed.
+- PostgreSQL and MariaDB can schedule reads and changes. MySQL and ClickHouse
+  can schedule reads only: MySQL has no time limit for a change, so one could
+  still be running when the next is due.
+
+The limits are runtime settings named `database_viewer.schedule_*`.
+
 ## Permissions
 
 | Action | Ability |
@@ -183,6 +225,9 @@ Defaults are tunable through environment variables on the control plane.
 | `GET /api/v1/databases/{name}/keys`, `GET /api/v1/databases/{name}/key?key=` | Redis-compatible key browser. |
 | `GET`, `DELETE /api/v1/databases/{name}/query-history` | Your statement history. |
 | `GET`, `POST /api/v1/databases/{name}/saved-queries`, `DELETE .../{id}` | Your saved statements. |
+| `GET`, `POST /api/v1/databases/{name}/sql-schedules`, `DELETE .../{id}` | Your scheduled reads (`{"name": "...", "sql": "...", "cron": "0 3 * * *", "timezone": "UTC"}`). |
+| `POST /api/v1/databases/{name}/sql-schedules/write` | Schedule a statement that changes data, with `"confirm": "<name>"`. `root` only. |
+| `GET .../sql-schedules/{id}/runs`, `POST .../{id}/pause`, `POST .../{id}/resume` | Runs of one schedule, pause and resume. |
 
 ## Security notes
 
@@ -191,5 +236,6 @@ Defaults are tunable through environment variables on the control plane.
   protection, not a reduced-privilege role. Do not grant `read:sensitive` to
   principals you would not trust with the data.
 - Statement text is stored in your history. Results are never stored or
-  logged. Server logs carry only the database name, mode, a literal-free
+  logged, except the first rows of each scheduled run (5 by default, 0 turns
+  that off), which its creator and administrators can read. Server logs carry only the database name, mode, a literal-free
   fingerprint, duration, and row count.

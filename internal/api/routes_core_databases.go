@@ -97,6 +97,22 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	// Lists your watched saved queries of a database with their state, never the statement. Administrators see all.
 	mux.HandleFunc("GET /api/v1/databases/{name}/query-watches", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListDatabaseQueryWatches))
 
+	// Scheduled SQL. A statement that writes has its own route, behind the same gate as the write console.
+	// Lists your scheduled statements of a database with their last run. Administrators see all.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListSQLSchedules))
+	// Runs a read only SELECT on a cron schedule as you.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleCreateSQLSchedule))
+	// Runs a statement that changes data on a cron schedule as you. The body must repeat the database name.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleCreateSQLWriteSchedule))
+	// Lists the runs of one scheduled statement, newest first, with row count and first rows.
+	mux.HandleFunc("GET /api/v1/databases/{name}/sql-schedules/{id}/runs", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleListSQLScheduleRuns))
+	// Pauses a scheduled statement. A run that already started finishes.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/pause", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handlePauseSQLSchedule))
+	// Resumes a paused statement from now, when its creator may still run it.
+	mux.HandleFunc("POST /api/v1/databases/{name}/sql-schedules/{id}/resume", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleResumeSQLSchedule))
+	// Deletes a scheduled statement and its run history.
+	mux.HandleFunc("DELETE /api/v1/databases/{name}/sql-schedules/{id}", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDeleteSQLSchedule))
+
 	// Resource right-sizing, the database counterpart to
 	// GET /apps/{name}/resource-recommendation above
 	// (database_resource_recommendation.go).

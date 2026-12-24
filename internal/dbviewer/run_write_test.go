@@ -126,3 +126,31 @@ func TestRunWrite_TruncatedResultStillReportsFailure(t *testing.T) {
 		}
 	}
 }
+
+type silentExec struct{ r *io.PipeReader }
+
+func (s silentExec) ExecWithInput(context.Context, string, []string, io.Reader) (io.ReadCloser, error) {
+	return s.r, nil
+}
+
+// A local exec stream ignores its context, so Run itself has to let go of a silent statement.
+func TestRunEndsWithItsContext(t *testing.T) {
+	r, w := io.Pipe()
+	defer func() { _ = w.Close() }()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	done := make(chan error, 1)
+	go func() {
+		tg := Target{Exec: silentExec{r}, Dialect: DialectPostgres, Limits: Limits{Timeout: time.Hour, MaxRows: 1, MaxBytes: 1 << 10, MaxCellBytes: 1 << 10}}
+		_, err := tg.Run(ctx, Statement{SQL: "select 1", Kind: KindQuery}, false)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Error("a cut off read reported success")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Run did not return when its context ended")
+	}
+}

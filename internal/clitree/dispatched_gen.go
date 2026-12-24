@@ -1088,6 +1088,7 @@ var DispatchedVerbs = []string{
 	"spam",
 	"spend",
 	"split",
+	"sql-schedules",
 	"ssh-guard",
 	"ssh-key",
 	"ssh-keys",

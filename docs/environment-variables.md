@@ -1159,6 +1159,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DB_QUERY_MAX_SQL_BYTES` | [`database_viewer.max_sql_bytes`](/runtime-settings-observability#database_viewer) | `65536` |
 | `APP_DB_QUERY_TIMEOUT` | [`database_viewer.query_timeout`](/runtime-settings-observability#database_viewer) | `15s` |
 | `APP_DB_VIEWER_QUEUE_WAIT_MS` | [`database_viewer.queue_wait_ms`](/runtime-settings-observability#database_viewer) | `2000` |
+| `APP_DB_SCHEDULE_CHECK_INTERVAL` | [`database_viewer.schedule_check_interval`](/runtime-settings-observability#database_viewer) | `15s` |
+| `APP_DB_SCHEDULE_LATE_WINDOW` | [`database_viewer.schedule_late_window`](/runtime-settings-observability#database_viewer) | `10m` |
+| `APP_DB_SCHEDULE_MAX_CONCURRENT` | [`database_viewer.schedule_max_concurrent`](/runtime-settings-observability#database_viewer) | `2` |
+| `APP_DB_SCHEDULE_MAX_PER_DATABASE` | [`database_viewer.schedule_max_per_database`](/runtime-settings-observability#database_viewer) | `20` |
+| `APP_DB_SCHEDULE_MIN_INTERVAL` | [`database_viewer.schedule_min_interval`](/runtime-settings-observability#database_viewer) | `1m` |
+| `APP_DB_SCHEDULE_RUNS_KEPT` | [`database_viewer.schedule_runs_kept`](/runtime-settings-observability#database_viewer) | `50` |
+| `APP_DB_SCHEDULE_SAMPLE_BYTES` | [`database_viewer.schedule_sample_bytes`](/runtime-settings-observability#database_viewer) | `16384` |
+| `APP_DB_SCHEDULE_SAMPLE_ROWS` | [`database_viewer.schedule_sample_rows`](/runtime-settings-observability#database_viewer) | `5` |
+| `APP_DB_SCHEDULE_TIMEOUT` | [`database_viewer.schedule_timeout`](/runtime-settings-observability#database_viewer) | `1m` |
 | `APP_DB_SCHEMA_MAX_ROWS` | [`database_viewer.schema_max_rows`](/runtime-settings-observability#database_viewer) | `5000` |
 | `APP_DB_WATCH_MAX_PER_DATABASE` | [`database_viewer.watch_max_per_database`](/runtime-settings-observability#database_viewer) | `10` |
 | `APP_DB_WATCH_MAX_ROWS` | [`database_viewer.watch_max_rows`](/runtime-settings-observability#database_viewer) | `1` |
