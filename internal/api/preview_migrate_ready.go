@@ -12,11 +12,16 @@ import (
 )
 
 // previewDatabaseProbe is the in-container readiness command per engine. It
-// probes over TCP because the image init server only listens on the socket.
+// probes over TCP because the image init servers only listen on the socket.
 // An engine without an entry cannot be verified, so a migration is refused.
 func previewDatabaseProbe(engine string) []string {
-	if engine == spec.EnginePostgres {
+	switch engine {
+	case spec.EnginePostgres:
 		return []string{"pg_isready", "-q", "-h", "127.0.0.1"}
+	case spec.EngineMySQL:
+		return []string{"sh", "-c", `exec mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent`}
+	case spec.EngineMariaDB:
+		return []string{"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`}
 	}
 	return nil
 }

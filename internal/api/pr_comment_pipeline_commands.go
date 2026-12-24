@@ -63,7 +63,7 @@ func (rt *Router) prCommandCIRerun(ctx context.Context, name string, ev webhook.
 		if err != nil || p.AppName != name || !p.Enabled {
 			continue
 		}
-		if _, err := rerunner.RerunPullRequest(ctx, r.ID, "github:"+ev.Commenter, pr.BaseRef, p); err != nil {
+		if _, err := rerunner.RerunPullRequest(ctx, r.ID, prCommentActor(ev, ev.Commenter), pr.BaseRef, p); err != nil {
 			rt.logger.Warn("api: pr comment command: rerun failed", slog.String("run_id", r.ID), slog.String("error", err.Error()))
 			continue
 		}

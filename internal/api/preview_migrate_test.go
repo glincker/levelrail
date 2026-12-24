@@ -75,6 +75,16 @@ func TestWaitPreviewDatabaseReady(t *testing.T) {
 	if err := waitPreviewDatabaseReady(ctx, up, "db-x", "postgres", time.Second); err != nil || up.gotCmd[0] != "pg_isready" {
 		t.Fatalf("ready database: err=%v cmd=%v", err, up.gotCmd)
 	}
+	for engine, tool := range map[string]string{"mysql": "mysqladmin ping -h 127.0.0.1", "mariadb": "mariadb-admin ping -h 127.0.0.1"} {
+		rtm := &fakeExecAppRuntime{inspectState: &docker.ContainerState{ID: "c1", Running: true}, execReader: io.NopCloser(strings.NewReader(""))}
+		if err := waitPreviewDatabaseReady(ctx, rtm, "db-x", engine, time.Second); err != nil || !strings.Contains(strings.Join(rtm.gotCmd, " "), tool) {
+			t.Fatalf("ready %s: err=%v cmd=%v", engine, err, rtm.gotCmd)
+		}
+		rtm = &fakeExecAppRuntime{inspectState: &docker.ContainerState{ID: "c1", Running: true}, execErr: errors.New("refused")}
+		if err := waitPreviewDatabaseReady(ctx, rtm, "db-x", engine, time.Millisecond); err == nil {
+			t.Fatalf("%s that never answers must fail closed", engine)
+		}
+	}
 	down := &fakeExecAppRuntime{inspectState: &docker.ContainerState{ID: "c1", Running: true}, execErr: errors.New("refused")}
 	if err := waitPreviewDatabaseReady(ctx, down, "db-x", "postgres", time.Millisecond); err == nil || !strings.Contains(err.Error(), "not ready") {
 		t.Fatalf("unready database must time out: %v", err)

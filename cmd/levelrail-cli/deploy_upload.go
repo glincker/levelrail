@@ -93,6 +93,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	var port int
 	var dryRun, yes, static, waitURL, watch bool
 	var watchTimeout string
+	var notify bool
 	vars, buildEnv := newDeployEnv(), stringMapFlag{}
 	var include []string
 	fs.StringVar(&appName, "app", "", "app to deploy to (default: the directory name, created on the first deploy)")
@@ -110,6 +111,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	fs.BoolVar(&waitURL, "wait-url", false, "after a healthy deploy, wait for the domain certificate to be issued (limit: "+envDeployCertWait+")")
 	fs.BoolVar(&watch, "watch", false, "follow the deploy live with folded phase logs and a final verdict; with a deploy id, re-attach to it")
 	fs.StringVar(&watchTimeout, "watch-timeout", "", "stop watching after this long, exit code 6 (default: "+envWatchTimeout+", then "+defaultWatchTimeout+")")
+	fs.BoolVar(&notify, "notify", false, "with --watch: ring the terminal bell and show a desktop notice when the deploy ends")
 	fs.BoolVar(&dryRun, "dry-run", false, "list the files that would be uploaded and change nothing")
 	fs.BoolVar(&yes, "yes", false, "do not ask for confirmation on a terminal")
 	fs.BoolVar(&yes, "y", false, "shorthand for --yes")
@@ -119,10 +121,14 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	if !ok {
 		return exitCode
 	}
+	if notify && !watch {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--notify needs --watch"))
+	}
+	watchOpts := deployWatchOpts{timeoutFlag: watchTimeout, notify: notify}
 	if watch && len(fs.Args()) == 1 && !strings.ContainsAny(fs.Args()[0], `/\.`) {
 		if _, serr := os.Stat(fs.Args()[0]); serr != nil {
 			client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-			return runWatchedDeploy(context.Background(), client, prog, fs.Args()[0], watchTimeout, stdout, stderr, jsonOut, lookupEnv)
+			return runWatchedDeploy(context.Background(), client, prog, fs.Args()[0], watchOpts, stdout, stderr, jsonOut, lookupEnv)
 		}
 	}
 	dir := "."
@@ -197,7 +203,7 @@ func runDeployUploadLimited(prog string, args []string, stdout, stderr io.Writer
 	ctx := context.Background()
 	res := deployUploadResult{App: inf.Flags.name, DryRun: dryRun}
 	if watch {
-		res.watch = &deployWatchOpts{timeoutFlag: watchTimeout}
+		res.watch = &watchOpts
 	}
 
 	if fromHash == "" {
@@ -460,7 +466,7 @@ func finishUploadDeploy(ctx context.Context, client *Client, prog string, inf up
 	}
 	res.DeployID = trig.ID
 	if res.watch != nil {
-		return runWatchedDeploy(ctx, client, prog, trig.ID, res.watch.timeoutFlag, stdout, stderr, jsonOut, lookupEnv)
+		return runWatchedDeploy(ctx, client, prog, trig.ID, *res.watch, stdout, stderr, jsonOut, lookupEnv)
 	}
 	buildStart := time.Now()
 	var logDone chan struct{}
@@ -599,6 +605,7 @@ Flags:
   --watch               follow the deploy live: phases, folded logs, final verdict (Ctrl-C detaches, the deploy keeps running)
                         "%[1]s deploy --watch DEPLOY-ID" re-attaches. Exit 0 healthy, 7 failed, 6 watch timeout, 130 detached
   --watch-timeout dur   stop watching after this long (env APP_DEPLOY_WATCH_TIMEOUT, default 30m)
+  --notify              with --watch: terminal bell and desktop notice when the deploy ends (macOS, Linux with notify-send)
   --dry-run             list the files that would be uploaded, send nothing
   --yes, -y             do not ask for confirmation on a terminal
   --token, --api-url, --profile, --json, --output, --query as for every command

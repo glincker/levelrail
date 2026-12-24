@@ -117,7 +117,7 @@ func codeSpan(s string) string { return "`" + sanitizeCommentText(s, prCommentFi
 
 // handleIssueCommentWebhook is called after the delivery signature has been
 // verified. It never acts for a commenter it could not prove has write access.
-func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs store.GitSource, body []byte) (int, string) {
+func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs store.GitSource, provider string, body []byte) (int, string) {
 	pc := rt.prCommands
 	off := pc == nil || pc.cfg.Disabled || !gs.PRCommentCommands
 	ignore := func(msg string) (int, string) {
@@ -126,7 +126,7 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 		}
 		return http.StatusOK, msg
 	}
-	ev, err := webhook.ParseIssueCommentEvent(body)
+	ev, err := webhook.ParseCommentEvent(provider, body)
 	if err != nil {
 		if off {
 			return ignore("")
@@ -182,12 +182,12 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 		refuse(cmd, prRefusedBot)
 		return http.StatusOK, "ignored: comment is from a bot\n"
 	}
-	if !githubLoginPattern.MatchString(ev.Commenter) {
+	if !validCommenterLogin(ev) {
 		refuse(cmd, prRefusedInvalidLogin)
 		return http.StatusOK, "ignored: unusable commenter login\n"
 	}
-	inst, token, owner, repo, ok := rt.githubTargetFor(ctx, name, gs)
-	if !ok || !strings.EqualFold(ev.RepoFullName, owner+"/"+repo) {
+	forge, ok := rt.prCommandForgeFor(ctx, name, gs, provider)
+	if !ok || !strings.EqualFold(ev.RepoFullName, forge.repo) {
 		rt.logger.Info("api: pr comment command ignored: repository does not match the connected one", slog.String("app_name", name))
 		refuse(cmd, prRefusedRepoMismatch)
 		return http.StatusOK, "ignored: repository does not match\n"
@@ -214,7 +214,7 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 	job := func() {
 		jctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pc.cfg.RunTimeout)
 		defer cancel()
-		rt.runPRCommentCommand(jctx, name, gs, ev, cmd, parseErr, inst, token, owner, repo)
+		rt.runPRCommentCommand(jctx, name, gs, ev, cmd, parseErr, forge)
 	}
 	pc.run(job)
 	return http.StatusAccepted, "pull request command accepted\n"
@@ -223,9 +223,9 @@ func (rt *Router) handleIssueCommentWebhook(ctx context.Context, name string, gs
 // runPRCommentCommand checks the commenter and the pull request, runs the
 // command, and posts one short reply. A commenter without write access gets
 // no reply at all.
-func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store.GitSource, ev webhook.IssueCommentEvent, cmd prcommand.Command, parseErr error, inst, token, owner, repo string) {
+func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store.GitSource, ev webhook.IssueCommentEvent, cmd prcommand.Command, parseErr error, forge prCommandForge) {
 	log := rt.logger.With(slog.String("app_name", name), slog.Int("pr_number", ev.Number), slog.String("actor", ev.Commenter))
-	if ok, why := rt.commenterCanWrite(ctx, inst, token, owner, repo, ev.Commenter); !ok {
+	if ok, why := rt.commenterAllowed(forge.permKey(ev), func() (bool, error) { return forge.canWrite(ctx, ev) }); !ok {
 		log.Info("api: pr comment command refused: commenter lacks write access or the check failed", slog.String("reason", why))
 		rt.auditPRRefusalWindowed(ctx, rt.prCommands, name, ev, cmd, why)
 		return
@@ -236,7 +236,7 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 		if len(body) > prCommentReplyMax+len(prCommentMarker) {
 			body = body[:prCommentReplyMax+len(prCommentMarker)]
 		}
-		if _, err := rt.githubAppClient.CreateIssueComment(ctx, inst, token, owner, repo, ev.Number, body); err != nil {
+		if err := forge.reply(ctx, ev.Number, body); err != nil {
 			log.Warn("api: pr comment command reply failed", slog.String("error", err.Error()))
 		}
 	}
@@ -251,7 +251,7 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 		reply(prCommandHelpText())
 		return
 	}
-	pr, err := rt.githubAppClient.GetPullRequest(ctx, inst, token, owner, repo, ev.Number)
+	pr, err := forge.pull(ctx, ev.Number)
 	if err != nil {
 		log.Warn("api: pr comment command: load pull request failed", slog.String("error", err.Error()))
 		refuse(prRefusedPRLookup, "")
@@ -262,7 +262,7 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 		reply("This pull request is not open. Nothing was run.")
 		return
 	}
-	if !strings.EqualFold(pr.BaseRepoFullName, owner+"/"+repo) {
+	if !strings.EqualFold(pr.BaseRepoFullName, forge.repo) {
 		log.Warn("api: pr comment command: pull request base is not the connected repository")
 		refuse(prRefusedRepoMismatch, "")
 		return
@@ -294,14 +294,21 @@ func (rt *Router) runPRCommentCommand(ctx context.Context, name string, gs store
 		refuse(prRefusedBlocked, strings.TrimPrefix(text, prNotRun))
 	}
 	rt.recordPRCommandEvent(ctx, name, ev, cmd)
-	reply(fmt.Sprintf("%s (requested by %s)", text, codeSpan(ev.Commenter)))
+	reply(fmt.Sprintf("%s (requested by %s)", text, "`"+prCommentLogin(ev)+"`"))
 }
 
-// commenterCanWrite asks GitHub for the commenter's permission and fails
+// commenterCanWrite asks GitHub for a login's permission and fails
 // closed on any error. Only a positive answer is cached, and only briefly.
 func (rt *Router) commenterCanWrite(ctx context.Context, inst, token, owner, repo, login string) (bool, string) {
+	return rt.commenterAllowed(owner+"/"+repo+"/"+login, func() (bool, error) {
+		return rt.githubLoginCanWrite(ctx, inst, token, owner, repo, login)
+	})
+}
+
+// commenterAllowed runs one forge's write check behind the short positive cache.
+func (rt *Router) commenterAllowed(key string, lookup func() (bool, error)) (bool, string) {
 	pc := rt.prCommands
-	key := strings.ToLower(owner + "/" + repo + "/" + login)
+	key = strings.ToLower(key)
 	now := pc.now()
 	pc.permMu.Lock()
 	if e, ok := pc.perm[key]; ok && now.Before(e.until) {
@@ -310,12 +317,11 @@ func (rt *Router) commenterCanWrite(ctx context.Context, inst, token, owner, rep
 	}
 	pc.permMu.Unlock()
 
-	perm, err := rt.githubAppClient.GetCollaboratorPermission(ctx, inst, token, owner, repo, login)
+	allowed, err := lookup()
 	if err != nil {
 		rt.logger.Warn("api: pr comment command: permission lookup failed, refusing", slog.String("error", err.Error()))
 		return false, prRefusedPermissionLookup
 	}
-	allowed := perm == "admin" || perm == "write"
 	if !allowed {
 		return false, prRefusedNoWriteAccess
 	}
@@ -398,7 +404,7 @@ func (rt *Router) prCommandRedeploy(ctx context.Context, name string, gs store.G
 		return prNotRun + why + "."
 	}
 	ctx = context.WithValue(ctx, commitMetaKey{}, commitMeta{Branch: branch, Author: ev.Commenter, Message: fmt.Sprintf("Redeploy requested by PR comment on #%d", ev.Number)})
-	ctx = withGitDeployActor(ctx, ApprovalActor{Type: "pr_comment", ID: ev.Commenter, Name: ev.Commenter})
+	ctx = withGitDeployActor(ctx, ApprovalActor{Type: "pr_comment", ID: prCommandActorID(ev), Name: ev.Commenter})
 	msg, err := rt.triggerGitDeploy(ctx, name, branch, store.DeployAttemptSourcePRComment)
 	if err != nil {
 		rt.logger.Error("api: pr comment redeploy failed", slog.String("error", err.Error()), slog.String("app_name", name))
@@ -546,7 +552,7 @@ func (rt *Router) recordPRCommandEvent(ctx context.Context, name string, ev webh
 	if s == nil {
 		return
 	}
-	e := store.AppEvent{AppName: name, Kind: appEventPRCommand, Actor: prCommentActorTmpl + ev.Commenter,
+	e := store.AppEvent{AppName: name, Kind: appEventPRCommand, Actor: prCommentActor(ev, ev.Commenter),
 		Title: "Pull request command: " + string(cmd), Detail: fmt.Sprintf("pull request #%d, comment %d", ev.Number, ev.CommentID)}
 	if err := s.AddAppEvent(ctx, e); err != nil {
 		rt.logger.Error("api: record pr comment command event failed", slog.String("error", err.Error()), slog.String("app_name", name))
@@ -611,7 +617,7 @@ func (rt *Router) auditPRCommandRefused(ctx context.Context, name string, ev web
 	if err != nil {
 		return
 	}
-	login := sanitizeCommentText(ev.Commenter, prCommentFieldMax)
+	login := prCommentLogin(ev)
 	raw, err := json.Marshal(prCommandRefusalDetail{
 		App: name, Login: login, Repo: sanitizeCommentText(ev.RepoFullName, prCommentFieldMax),
 		PR: ev.Number, Comment: ev.CommentID, Command: string(cmd), Reason: reason,
@@ -621,7 +627,7 @@ func (rt *Router) auditPRCommandRefused(ctx context.Context, name string, ev web
 		return
 	}
 	entry := store.AuditEntry{
-		ID: id, ActorType: auditActorSystem, ActorID: "pr-comment-command", ActorName: prCommentActorTmpl + login,
+		ID: id, ActorType: auditActorSystem, ActorID: "pr-comment-command", ActorName: prCommentActor(ev, login),
 		Ability: AbilityDeploy, Method: http.MethodPost, StatusCode: http.StatusForbidden,
 		Path:      "/api/v1/webhooks/github/" + name + "#pr-" + fmt.Sprint(ev.Number),
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: auditClientKindSystem,

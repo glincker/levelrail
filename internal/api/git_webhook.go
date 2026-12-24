@@ -197,8 +197,8 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, "ping event acknowledged\n"
 	}
 
-	if webhook.IsIssueCommentEvent(header) {
-		return rt.handleIssueCommentWebhook(ctx, name, gs, body)
+	if provider := webhook.CommentProvider(header); provider != "" {
+		return rt.handleIssueCommentWebhook(ctx, name, gs, provider, body)
 	}
 
 	if webhook.IsCheckEvent(header) {

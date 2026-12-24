@@ -7,14 +7,18 @@ import (
 	"strings"
 )
 
-// IssueCommentEvent is the part of a GitHub issue_comment delivery that
-// pull request comment commands need.
+// IssueCommentEvent is the part of a pull request comment delivery that
+// comment commands need, for every forge that supports them.
 type IssueCommentEvent struct {
+	// Provider is a CommentProvider value; empty means GitHub.
+	Provider      string
 	Action        string
 	CommentID     int64
 	Body          string
 	Commenter     string
 	CommenterType string
+	// CommenterID is the forge's stable user id, set for GitLab and Gitea.
+	CommenterID int64
 	// PerformedViaApp is true when a GitHub App wrote the comment.
 	PerformedViaApp bool
 	SenderType      string
