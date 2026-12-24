@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/healthpreset"
 )
 
@@ -38,6 +40,8 @@ const (
 	healthRowApplied = "applied"
 	healthRowSkipped = "skipped"
 	healthRowFailed  = "failed"
+
+	healthChangedDetail = "health config changed since the plan"
 )
 
 func hasHealthCheck(h *serviceHealth) bool {
@@ -159,7 +163,7 @@ func applyHealthRow(ctx context.Context, client *Client, row *healthPlanRow) {
 	before, _ := json.Marshal(row.shown)
 	now, _ := json.Marshal(current.Health)
 	if hasHealthCheck(current.Health) || string(before) != string(now) {
-		row.Result, row.Detail = healthRowSkipped, "health config changed since the plan"
+		row.Result, row.Detail = healthRowSkipped, healthChangedDetail
 		return
 	}
 	health := serviceHealth{}
@@ -172,7 +176,13 @@ func applyHealthRow(ctx context.Context, client *Client, row *healthPlanRow) {
 		Interval: (time.Duration(timing.IntervalSeconds) * time.Second).Nanoseconds(),
 		Timeout:  (time.Duration(timing.TimeoutSeconds) * time.Second).Nanoseconds(),
 	}
-	if _, err := client.SetAppHealth(ctx, row.App, health); err != nil {
+	_, err = client.SetAppHealth(apiclient.WithIfMatch(ctx, current.Revision), row.App, health)
+	var apiErr *apiError
+	if errors.As(err, &apiErr) && apiErr.Code == "health_changed" {
+		row.Result, row.Detail = healthRowSkipped, healthChangedDetail
+		return
+	}
+	if err != nil {
 		row.Result, row.Detail = healthRowFailed, err.Error()
 		return
 	}

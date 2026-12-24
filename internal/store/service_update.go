@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 )
 
 // UpdateServiceNode reassigns svc to run on nodeID ("" for this control
@@ -118,6 +119,40 @@ func (db *DB) UpdateServiceHealth(ctx context.Context, name string, health *Serv
 	return db.updateServiceJSONColumn(ctx, name, "health", `
 		UPDATE desired_services SET health = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?
 	`, health)
+}
+
+// UpdateServiceHealthIf is UpdateServiceHealth for a row whose health is still
+// expected. False means it changed, and nothing was written.
+func (db *DB) UpdateServiceHealthIf(ctx context.Context, name string, expected, next *ServiceHealth) (bool, error) {
+	var stored string
+	err := db.QueryRowContext(ctx, `SELECT health FROM desired_services WHERE name = ?`, name).Scan(&stored)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, ErrServiceNotFound
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: read health for service %q: %w", name, err)
+	}
+	// The stored key order can differ from Go's (json_set appends), so compare decoded and swap on the raw text.
+	var current *ServiceHealth
+	if err := json.Unmarshal([]byte(stored), &current); err != nil {
+		return false, fmt.Errorf("store: decode health for service %q: %w", name, err)
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return false, nil
+	}
+	set, err := json.Marshal(next)
+	if err != nil {
+		return false, fmt.Errorf("store: marshal health for service %q: %w", name, err)
+	}
+	res, err := db.ExecContext(ctx, `UPDATE desired_services SET health = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ? AND health = ?`, string(set), name, stored)
+	if err != nil {
+		return false, fmt.Errorf("store: update health for service %q: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: update health for service %q: %w", name, err)
+	}
+	return n == 1, nil
 }
 
 // SetServiceSelfHealOverride writes only the operator switch, so a concurrent probe edit is never lost.

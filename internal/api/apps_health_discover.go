@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -43,7 +44,7 @@ type healthDiscoveryResponse struct {
 	Found    string                   `json:"found,omitempty"`
 }
 
-// Returns 409 with no port or no running container, and 501 when no NodeRuntimeResolver is configured.
+// Returns 409 with no port, no running container or no way to reach the app's node, and 501 when no NodeRuntimeResolver is configured.
 func (rt *Router) handleDiscoverAppHealth(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	svc, ok := rt.loadExecApp(w, r, name)
@@ -82,23 +83,40 @@ func (rt *Router) handleDiscoverAppHealth(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	addr, err := application.PrimaryAddr(state, svc.Port)
+	nodeID := svc.NodeID
+	if rt.isLocalNode(nodeID) {
+		nodeID = ""
+	}
+	probeTarget, err := application.PortProbeTarget(r.Context(), rt.meshPaths, nodeRuntime, state, svc.Port, nodeID)
 	if err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
 
-	writeJSON(w, http.StatusOK, discoverAppHealth(r.Context(), name, addr))
+	writeJSON(w, http.StatusOK, discoverAppHealth(r.Context(), name, probeTarget))
+}
+
+// remoteOnly hides ErrRemoteUnsupported, which would make the prober dial this host's loopback instead.
+type remoteOnly struct{ probe.RemoteChecker }
+
+func (c remoteOnly) CheckRemote(ctx context.Context, addr string, cfg probe.Config) error {
+	err := c.RemoteChecker.CheckRemote(ctx, addr, cfg)
+	if errors.Is(err, probe.ErrRemoteUnsupported) {
+		return errors.New("the node's agent can no longer run probes")
+	}
+	return err
 }
 
 // discoverAppHealth runs the actual probing, split out from the HTTP
 // handler so it is testable without an httptest round trip per case.
-func discoverAppHealth(ctx context.Context, name, addr string) healthDiscoveryResponse {
+func discoverAppHealth(ctx context.Context, name string, target probe.Target) healthDiscoveryResponse {
 	budgetCtx, cancel := context.WithTimeout(ctx, discoverHealthTotalBudget)
 	defer cancel()
 
 	prober := probe.New(nil, nil, probe.Limits{DefaultTimeout: discoverHealthPerPathTimeout})
-	target := probe.Target{Addr: addr}
+	if target.Remote != nil {
+		target.Remote = remoteOnly{target.Remote}
+	}
 
 	attempts := make([]healthDiscoveryAttempt, 0, len(discoverHealthCandidatePaths))
 	var successes []string

@@ -21,18 +21,27 @@ func TestRun_AppsHealth_DiscoverAll(t *testing.T) {
 		app := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/v1/apps/"), "/")[0]
 		switch {
 		case r.URL.Path == "/api/v1/fleet-audit":
-			_, _ = w.Write([]byte(`{"no_health_check":["web","quiet","raced"]}`))
+			_, _ = w.Write([]byte(`{"no_health_check":["web","quiet","raced","late"]}`))
 		case strings.HasSuffix(r.URL.Path, "/health/discover"):
 			ok := app != "quiet"
 			_ = json.NewEncoder(w).Encode(healthDiscoveryResponse{Name: app, Attempts: []healthDiscoveryAttempt{{Path: "/healthz"}, {Path: "/health", Success: ok}}})
 		case r.Method == http.MethodPut:
+			if r.Header.Get("If-Match") != `"rev-`+app+`"` {
+				t.Errorf("%s: If-Match = %q", app, r.Header.Get("If-Match"))
+			}
+			// "late" changes after the CLI's last read, so only the server can see it.
+			if app == "late" {
+				w.WriteHeader(http.StatusConflict)
+				_, _ = w.Write([]byte(`{"error":"health config changed","code":"health_changed"}`))
+				return
+			}
 			var h serviceHealth
 			_ = json.NewDecoder(r.Body).Decode(&h)
 			puts = append(puts, app+" "+h.Readiness.Path)
 			_ = json.NewEncoder(w).Encode(appHealthResource{Name: app, Health: &h})
 		default:
 			gets[app]++
-			res := appHealthResource{Name: app}
+			res := appHealthResource{Name: app, Revision: "rev-" + app}
 			// "raced" gets a check from someone else between the plan and the write.
 			if app == "raced" && gets[app] > 1 {
 				res.Health = &serviceHealth{Readiness: &serviceProbe{Path: "/theirs"}}
@@ -48,7 +57,7 @@ func TestRun_AppsHealth_DiscoverAll(t *testing.T) {
 		want     []string
 	}{
 		{nil, "", []string{"planned", "no path", "nothing changed"}},
-		{[]string{"--apply"}, "web /health", []string{"applied", "health config changed since the plan"}},
+		{[]string{"--apply"}, "web /health", []string{"applied", "raced  no check  /health        skipped  health config changed since the plan", "late   no check  /health        skipped  health config changed since the plan"}},
 	} {
 		puts, gets = nil, map[string]int{}
 		var stdout, stderr bytes.Buffer

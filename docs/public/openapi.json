@@ -47324,7 +47324,7 @@
         "x-required-ability": "read"
       },
       "put": {
-        "description": "Replaces only an app's health config.\n\nRequires the `write` ability.",
+        "description": "Replaces only an app's health config; an optional If-Match with the revision from GET refuses with 409 when the config changed since.\n\nRequires the `write` ability.",
         "operationId": "handleSetAppHealth",
         "parameters": [
           {
@@ -47414,7 +47414,7 @@
             ]
           }
         ],
-        "summary": "Replaces only an app's health config.",
+        "summary": "Replaces only an app's health config; an optional If-Match with the revision from GET refuses with 409 when the config changed since.",
         "tags": [
           "Apps CRUD / Lifecycle / Deploy"
         ],

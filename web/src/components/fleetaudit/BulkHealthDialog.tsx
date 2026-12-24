@@ -31,15 +31,24 @@ interface PlanRow {
 
 type Outcome = { state: 'saved' | 'changed' } | { state: 'error'; text: string }
 
+interface HealthRead {
+  health: ServiceHealth | null
+  revision?: string
+}
+
 async function healthRequest(
   app: string,
   body?: ServiceHealth,
-): Promise<ServiceHealth | null> {
+  revision?: string,
+): Promise<HealthRead> {
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(app)}/health`,
     body && {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(revision && { 'If-Match': `"${revision}"` }),
+      },
       body: JSON.stringify(body),
     },
   )
@@ -49,12 +58,12 @@ async function healthRequest(
       await readErrorMessage(res, `health failed: ${String(res.status)}`),
     )
   }
-  return ((await res.json()) as { health: ServiceHealth | null }).health
+  return (await res.json()) as HealthRead
 }
 
 async function planRow(app: string): Promise<PlanRow> {
   try {
-    const shown = await healthRequest(app)
+    const { health: shown } = await healthRequest(app)
     const found = await discoverAppHealth(app)
     const paths = found.attempts.filter((a) => a.success).map((a) => a.path)
     return { app, shown, paths }
@@ -105,7 +114,7 @@ export function BulkHealthDialog({
         const [path] = row.paths
         if (!path) continue
         try {
-          const now = await healthRequest(row.app)
+          const { health: now, revision } = await healthRequest(row.app)
           // Write only over the config this list was built from.
           if (
             now?.readiness ||
@@ -114,7 +123,7 @@ export function BulkHealthDialog({
           ) {
             outcome = { state: 'changed' }
           } else {
-            await healthRequest(row.app, {
+            const next = {
               ...now,
               readiness: {
                 path,
@@ -123,11 +132,15 @@ export function BulkHealthDialog({
                   timeout: timing.timeout_seconds * NS_PER_SECOND,
                 }),
               },
-            })
+            }
+            await healthRequest(row.app, next, revision)
             outcome = { state: 'saved' }
           }
         } catch (err) {
-          outcome = { state: 'error', text: (err as Error).message }
+          outcome =
+            err instanceof ApiError && err.code === 'health_changed'
+              ? { state: 'changed' }
+              : { state: 'error', text: (err as Error).message }
         }
         setOutcomes((prev) => ({ ...prev, [row.app]: outcome }))
       }

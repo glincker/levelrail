@@ -1,11 +1,15 @@
 package api
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
@@ -15,6 +19,21 @@ import (
 type appHealthResource struct {
 	Name   string               `json:"name"`
 	Health *store.ServiceHealth `json:"health"`
+	// Revision identifies Health; send it back as If-Match to write only over what was read.
+	Revision string `json:"revision"`
+}
+
+const healthChangedMessage = "health config changed since you read it, read again and retry"
+
+// healthUpdater is the compare-and-swap write; the real store has it.
+type healthUpdater interface {
+	UpdateServiceHealthIf(ctx context.Context, name string, expected, next *store.ServiceHealth) (bool, error)
+}
+
+func healthView(name string, h *store.ServiceHealth) appHealthResource {
+	raw, _ := json.Marshal(h)
+	sum := sha256.Sum256(raw)
+	return appHealthResource{Name: name, Health: h, Revision: hex.EncodeToString(sum[:])[:16]}
 }
 
 func validateHealth(h *store.ServiceHealth) error {
@@ -46,11 +65,12 @@ func (rt *Router) handleGetAppHealth(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get app health: load app failed", err, slog.String("name", name))
 		return
 	}
-	writeJSON(w, http.StatusOK, appHealthResource{Name: name, Health: svc.Health})
+	writeJSON(w, http.StatusOK, healthView(name, svc.Health))
 }
 
-// handleSetAppHealth replaces only an app's health config. A body with
-// neither probe (or a null health) clears it.
+// handleSetAppHealth replaces only an app's health config; an optional If-Match
+// with the revision from GET refuses with 409 when the config changed since.
+// A body with neither probe (or a null health) clears it.
 func (rt *Router) handleSetAppHealth(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	var req store.ServiceHealth
@@ -78,7 +98,23 @@ func (rt *Router) saveAppHealth(w http.ResponseWriter, r *http.Request, name str
 	if err == nil {
 		health = keepSelfHeal(health, existing.Health)
 		health = store.KeepComposeHealth(health, existing.Health)
-		err = rt.apps.UpdateServiceHealth(r.Context(), name, health)
+		if match := strings.Trim(strings.TrimPrefix(strings.TrimSpace(r.Header.Get("If-Match")), "W/"), `"`); match != "" {
+			upd, canSwap := rt.apps.(healthUpdater)
+			if !canSwap {
+				writeError(w, http.StatusNotImplemented, "conditional health updates are not available on this store")
+				return
+			}
+			swapped := false
+			if match == healthView(name, existing.Health).Revision {
+				swapped, err = upd.UpdateServiceHealthIf(r.Context(), name, existing.Health, health)
+			}
+			if err == nil && !swapped {
+				writeCodedError(w, http.StatusConflict, "health_changed", healthChangedMessage)
+				return
+			}
+		} else {
+			err = rt.apps.UpdateServiceHealth(r.Context(), name, health)
+		}
 	}
 	if errors.Is(err, store.ErrServiceNotFound) {
 		writeError(w, http.StatusNotFound, "app not found")
@@ -94,5 +130,5 @@ func (rt *Router) saveAppHealth(w http.ResponseWriter, r *http.Request, name str
 	} else {
 		rt.nudgeReconciler()
 	}
-	writeJSON(w, http.StatusOK, appHealthResource{Name: name, Health: health})
+	writeJSON(w, http.StatusOK, healthView(name, health))
 }

@@ -1359,7 +1359,7 @@ export function createResources(op: Bind) {
       setAppFile: op("handleSetAppFile"),
       /** Set App Git Hub Actions Requires `write:sensitive`. PUT /api/v1/apps/{name}/github-actions */
       setAppGitHubActions: op("handleSetAppGitHubActions"),
-      /** Replaces only an app's health config. Requires `write`. PUT /api/v1/apps/{name}/health */
+      /** Replaces only an app's health config; an optional If-Match with the revision from GET refuses with 409 when... Requires `write`. PUT /api/v1/apps/{name}/health */
       setAppHealth: op("handleSetAppHealth"),
       /** Set App Log Drain Requires `write:sensitive`. PUT /api/v1/apps/{name}/log-drain */
       setAppLogDrain: op("handleSetAppLogDrain"),

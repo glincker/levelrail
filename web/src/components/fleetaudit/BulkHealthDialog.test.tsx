@@ -28,6 +28,14 @@ describe('BulkHealthDialog', () => {
             }),
           )
         if (init?.method === 'PUT') {
+          expect(new Headers(init.headers).get('If-Match')).toBe(`"rev-${app}"`)
+          // "late" changes after the last read, so only the server sees it.
+          if (app === 'late')
+            return Promise.resolve(
+              new Response('{"error":"changed","code":"health_changed"}', {
+                status: 409,
+              }),
+            )
           puts.push(app)
           return Promise.resolve(json({ health: null }))
         }
@@ -36,19 +44,23 @@ describe('BulkHealthDialog', () => {
         return Promise.resolve(
           json({
             health: changed ? { readiness: { path: '/theirs' } } : null,
+            revision: `rev-${app}`,
           }),
         )
       }),
     )
     renderWithQueryI18n(
-      <BulkHealthDialog apps={['web', 'quiet', 'raced']} onClose={vi.fn()} />,
+      <BulkHealthDialog
+        apps={['web', 'quiet', 'raced', 'late']}
+        onClose={vi.fn()}
+      />,
     )
     expect(await screen.findByText('No path answered')).toBeInTheDocument()
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: 'Apply selected (2)' }))
+      .click(screen.getByRole('button', { name: 'Apply selected (3)' }))
     expect(await screen.findByText('Saved')).toBeInTheDocument()
-    expect(await screen.findByText(/^Skipped:/)).toBeInTheDocument()
+    expect(await screen.findAllByText(/^Skipped:/)).toHaveLength(2)
     expect(puts).toEqual(['web'])
   })
 })
