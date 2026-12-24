@@ -410,7 +410,7 @@ var Tree = map[string]*Node{
 	"env":                {Subs: map[string]*Node{"revisions": {Subs: map[string]*Node{"diff": nil}}, "set": nil, "unset": nil, "pull": nil, "push": nil, "run": nil}},
 	"shared-env":         {Subs: map[string]*Node{"list": nil, "set": nil, "delete": nil, "usage": nil, "rotate": nil}},
 	"commit-signing":     {Subs: map[string]*Node{"show": nil, "set": nil}},
-	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "scan-host-key": nil, "incremental": nil, "peer": {Subs: map[string]*Node{"code": nil, "add": nil, "list": nil, "revoke": nil}}}},
+	"backup-targets":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "recover": nil, "scan-host-key": nil, "incremental": nil, "peer": {Subs: map[string]*Node{"code": nil, "add": nil, "list": nil, "revoke": nil}}}},
 	"firewall": {Subs: map[string]*Node{"edge-series": nil, "list": nil, "allow": nil, "deny": nil, "delete": nil, "exposure": nil, "restrict": nil, "unrestrict": nil,
 		"ingress": {Subs: map[string]*Node{
 			"status": nil, "traffic": nil, "audit": nil, "block": nil, "bypass": nil,
@@ -453,7 +453,7 @@ var Tree = map[string]*Node{
 	"clusters":     {Subs: map[string]*Node{"connect": nil, "list": nil, "show": nil, "test": nil, "nodes": nil, "namespaces": nil, "workloads": nil, "disconnect": nil, "rbac": nil, "local": {Subs: map[string]*Node{"plan": nil}}, "deploy": nil, "deployments": nil, "status": nil, "logs": nil, "remove": nil, "pull-secret": {Subs: map[string]*Node{"add": nil, "list": nil, "remove": nil}}}},
 	"nodes": {Subs: map[string]*Node{"provider-spend": nil,
 		"reserve": {Subs: map[string]*Node{"list": nil, "set": nil, "clear": nil}}, "maintenance": {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil}}, "ssh-guard": nil, "host-key": nil, "build-trust": nil, "build-pool": nil, "list": nil, "get": nil, "delete": nil, "join-token": nil, "join-tokens": nil, "revoke-join-token": nil,
-		"failure-timeline": nil, "pressure": nil, "cordon": nil, "uncordon": nil, "wake": nil, "wait": nil, "bulk": nil, "drain": nil, "workloads": nil, "set-labels": nil,
+		"failure-timeline": nil, "pressure": nil, "cordon": nil, "uncordon": nil, "undrain": nil, "wake": nil, "wait": nil, "bulk": nil, "drain": nil, "workloads": nil, "set-labels": nil,
 		"health": nil, "patch-status": nil, "patch": {Subs: map[string]*Node{"preview": nil, "apply": nil, "runs": nil}}, "events": nil, "doctor": nil, "timeline": nil, "version-skew": nil, "agent-update": nil, "metrics": nil, "resource-usage": nil,
 		"capacity-forecast": nil, "thresholds": {Subs: map[string]*Node{"get": nil, "set": nil}}, "capacity": nil, "cleanup": nil,
 		"add": nil, "move": nil, "moves": nil, "drains": nil, "resources": nil, "labels": nil, "taint": nil, "zones": nil, "simulate": nil, "failure": nil, "failure-policy": {Subs: map[string]*Node{"get": nil, "set": nil}}, "lost": nil, "failure-resolve": nil, "placement": nil, "allocations": nil, "pools": nil, "connectivity": nil, "scale-in": nil,

@@ -79,6 +79,7 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 		}
 		if err := renderResult(stdout, of.Format, of.Query, updated, func() {
 			_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated, using the key of %s\n", updated.Name, updated.ID, useConnection)
+			printRecoverHint(stdout, prog, updated.ID)
 		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
@@ -106,11 +107,16 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 
 	if err := renderResult(stdout, of.Format, of.Query, updated, func() {
 		_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated\n", updated.Name, updated.ID)
+		printRecoverHint(stdout, prog, updated.ID)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
 	}
 	return exitOK
+}
+
+func printRecoverHint(out io.Writer, prog, id string) {
+	_, _ = fmt.Fprintf(out, "to rerun backups that failed on it: %s backup-targets recover %s\n", prog, id)
 }
 
 func backupTargetsUpdateUsage(prog string) string {

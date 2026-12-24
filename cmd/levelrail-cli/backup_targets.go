@@ -27,6 +27,8 @@ func runBackupTargets(prog string, args []string, stdout, stderr io.Writer, look
 		return runBackupTargetsDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	case "test":
 		return runBackupTargetsTest(prog, args[1:], stdout, stderr, lookupEnv)
+	case "recover":
+		return runBackupTargetsRecover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "scan-host-key":
 		return runBackupTargetsScanHostKey(prog, args[1:], stdout, stderr, lookupEnv)
 	case "incremental":
@@ -50,6 +52,7 @@ func backupTargetsUsage(prog string) string {
   %[1]s backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [flags]        update a backup target, optionally rotating its credentials
   %[1]s backup-targets delete <id> [flags]                                                        disconnect a backup target
   %[1]s backup-targets test <id> [flags]                                                          probe a target's bucket over its stored credentials, without uploading or deleting anything
+  %[1]s backup-targets recover <id> [--dry-run] [flags]                                          test a target, then rerun the backups that failed on it
   %[1]s backup-targets scan-host-key --endpoint HOST[:PORT] [flags]                              show the SSH host key an SFTP server offers, to verify and pin (sends no credentials)
   %[1]s backup-targets incremental <id> [--off] [flags]                                           turn encrypted, deduplicated volume backups on or off
   %[1]s backup-targets drill <id> [flags]                                                         write a sample object, restore it and compare, then clean up

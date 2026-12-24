@@ -48,6 +48,19 @@ Volume and database restores, retention, deleting backups and troubleshooting.
 </Card>
 </CardGroup>
 
+## Rerun backups after fixing a target
+
+When a storage key expires, update the target and then rerun what failed on it:
+
+```bash
+levelrail-cli backup-targets recover <id> --dry-run
+levelrail-cli backup-targets recover <id>
+```
+
+`recover` tests the target first and starts nothing if the test fails. It then picks every database, app volume and compose database whose newest backup went to that target and failed, and backs them up one at a time. A resource with a newer successful or running backup is left alone. Failed second destination copies are not rerun.
+
+The command prints one result per resource and exits non-zero if any backup failed, was still running at `--timeout` (default 30 minutes each), or could not be checked.
+
 ## Next steps
 
 <CardGroup cols={2}>
