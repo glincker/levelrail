@@ -77,6 +77,7 @@ it('shows what a sync changed and approves the hash of the text on screen', asyn
           review: 'needs_review',
           manifest: 'name: blog',
           compose: 'services: {}',
+          flags: [{ file: 'compose', line: 5, name: 'API_TOKEN' }],
         })
       }
       if (url.endsWith('/templates')) return json(rows)
@@ -101,6 +102,8 @@ it('shows what a sync changed and approves the hash of the text on screen', asyn
   await user.click(
     await screen.findByRole('button', { name: 'Review acme/blog' }),
   )
+  expect(await screen.findByText('API_TOKEN')).toBeInTheDocument()
+  expect(screen.getByText(en.review.flagged)).toBeInTheDocument()
   await user.click(
     await screen.findByRole('button', { name: en.review.approve }),
   )

@@ -182,7 +182,7 @@ After a sync the page lists what is new, changed, removed or skipped. Open a tem
 </Step>
 </Steps>
 
-Approved templates are named `source/template` and never replace a built-in one. Install one with `levelrail-cli templates install acme/blog`. Values that look like secrets are masked in the review. Removing a source removes its templates and approvals; apps already installed from it keep running.
+Approved templates are named `source/template` and never replace a built-in one. Install one with `levelrail-cli templates install acme/blog`. The review shows the files exactly as they are and flags hard-coded values that look like secrets. Removing a source removes its templates and approvals; apps already installed from it keep running.
 
 ```bash
 levelrail-cli templates sources add acme https://github.com/acme/templates.git

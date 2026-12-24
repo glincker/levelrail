@@ -38,12 +38,19 @@ export interface TemplateSourceEntry {
   review?: string
 }
 
+export interface TemplateSourceFlag {
+  file: 'manifest' | 'compose'
+  line: number
+  name: string
+}
+
 export interface TemplateSourceEntryDetail {
   id: string
   content_hash: string
   review: string
   manifest: string
   compose: string
+  flags?: TemplateSourceFlag[]
 }
 
 export interface CreateTemplateSourceRequest {

@@ -27,6 +27,7 @@ export function ReviewTemplateDialog({
   const detail = useTemplateSourceEntry(source, entry.id)
   const approve = useApproveTemplateSourceEntry(source)
   const data = detail.data
+  const flags = data?.flags ?? []
   const approved = data?.review === 'approved'
   const failure = detail.error ?? approve.error
 
@@ -62,6 +63,28 @@ export function ReviewTemplateDialog({
         {detail.isPending ? <ListSkeleton /> : null}
         {data ? (
           <>
+            {flags.length > 0 ? (
+              <Alert variant="warning">
+                <AlertDescription>
+                  <p>{t('review.flagged')}</p>
+                  <ul className="mt-1 list-disc ps-5">
+                    {flags.map((f, i) => (
+                      <li key={i} className="break-all">
+                        {t('review.flagLine', {
+                          file: t(
+                            f.file === 'manifest'
+                              ? 'review.manifestFile'
+                              : 'review.composeFile',
+                          ),
+                          line: f.line,
+                        })}{' '}
+                        <span className="font-mono">{f.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            ) : null}
             <CodeBlock
               title={t('review.manifestFile')}
               language="yaml"
@@ -83,7 +106,7 @@ export function ReviewTemplateDialog({
           </>
         ) : null}
       </div>
-      <ModalFooter status={approved ? t('review.already') : t('review.masked')}>
+      <ModalFooter status={approved ? t('review.already') : t('review.exact')}>
         <Button variant="outline" onClick={onClose}>
           {t('close')}
         </Button>

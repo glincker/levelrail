@@ -178,6 +178,9 @@ func runTemplatesSourcesApprove(prog string, args []string, stdout, stderr io.Wr
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("read source template: %w", err))
 		}
+		for _, f := range detail.Flags {
+			_, _ = fmt.Fprintf(stderr, "warning: %s line %d: %s has a hard-coded value that looks like a secret\n", f.File, f.Line, f.Name)
+		}
 		_, _ = fmt.Fprintf(stdout, "content hash: %s\n\n--- template.yaml\n%s\n--- compose\n%s\n\nreview it, then approve with: %s templates sources approve %s --hash %s\n",
 			detail.ContentHash, detail.Manifest, detail.Compose, prog, fs.Arg(0), detail.ContentHash)
 		return exitOK
