@@ -19,6 +19,7 @@ import (
 	"github.com/go-git/go-git/v5/storage/memory"
 
 	"github.com/glincker/levelrail/internal/deploy"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/sourcecache"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -145,6 +146,9 @@ func (rt *Router) sealHeldVariables(app string, vars map[string]string) ([]byte,
 	if len(vars) == 0 {
 		return nil, nil
 	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return nil, err
+	}
 	sealer, ok := rt.secrets.(envSnapshotSealer)
 	if !ok {
 		return nil, errors.New("secrets are not configured")
@@ -159,6 +163,9 @@ func (rt *Router) sealHeldVariables(app string, vars map[string]string) ([]byte,
 func (rt *Router) openHeldVariables(app string, blob []byte) (map[string]string, error) {
 	if len(blob) == 0 {
 		return nil, nil
+	}
+	if err := secrets.AppNamespace(app); err != nil {
+		return nil, err
 	}
 	sealer, ok := rt.secrets.(envSnapshotSealer)
 	if !ok {
@@ -176,6 +183,11 @@ func (rt *Router) sealHeldBuildArgs(app string, req deploy.HeldRequest) (deploy.
 	sealer, ok := rt.secrets.(envSnapshotSealer)
 	if !ok {
 		return req, nil
+	}
+	if len(req.BuildArgs) > 0 || len(req.Build) > 0 {
+		if err := secrets.AppNamespace(app); err != nil {
+			return req, fmt.Errorf("seal held build: %w", err)
+		}
 	}
 	if len(req.BuildArgs) > 0 {
 		blob, err := sealer.SealEnvRevision(app, req.BuildArgs)
