@@ -80,6 +80,10 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 			before[a.ID] = true
 		}
 	}
+	var base upgradeBaseline
+	if opts.watch {
+		base = captureUpgradeBaseline(ctx, client)
+	}
 	if _, err := client.StartSelfUpgrade(ctx, plan.TargetVersion, acked, opts.skipBackup); err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("start upgrade: %w", err))
 	}
@@ -92,12 +96,19 @@ func runUpgradeApply(ctx context.Context, client *Client, opts upgradeApplyOptio
 		}
 		return exitOK
 	}
-	return watchUpgrade(ctx, client, plan.TargetVersion, before, jsonOut, of, stdout, stderr)
+	return watchUpgrade(ctx, client, plan.TargetVersion, before, base, opts.prog, jsonOut, of, stdout, stderr)
+}
+
+// upgradeResult is the attempt with the post-upgrade check added to it.
+type upgradeResult struct {
+	apiclient.SelfUpgradeAttempt
+	PostUpgrade *upgradeAfter `json:"post_upgrade,omitempty"`
 }
 
 // watchUpgrade follows the run this command started (attempts that existed
-// before the start are ignored) and prints each live log line once.
-func watchUpgrade(ctx context.Context, client *Client, target string, before map[string]bool, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
+// before the start are ignored) and prints each live log line once. A
+// successful run is followed by the check of what stopped working.
+func watchUpgrade(ctx context.Context, client *Client, target string, before map[string]bool, base upgradeBaseline, prog string, jsonOut bool, of outputFlags, stdout, stderr io.Writer) int {
 	deadline := time.Now().Add(upgradeWatchTimeout)
 	printed := 0
 	for time.Now().Before(deadline) {
@@ -130,11 +141,22 @@ func watchUpgrade(ctx context.Context, client *Client, target string, before map
 		if last.Outcome == "running" {
 			continue
 		}
-		if err := renderResult(stdout, of.Format, of.Query, *last, func() { printUpgradeAttempt(stdout, *last) }); err != nil {
+		result := upgradeResult{SelfUpgradeAttempt: *last}
+		if last.Outcome == "succeeded" {
+			_, _ = fmt.Fprintln(stderr, "checking apps, domains, certificates and backups")
+			after := checkAfterUpgrade(ctx, client, base, prog)
+			result.PostUpgrade = &after
+		}
+		if err := renderResult(stdout, of.Format, of.Query, result, func() {
+			printUpgradeAttempt(stdout, *last)
+			if result.PostUpgrade != nil {
+				printUpgradeAfter(stdout, *result.PostUpgrade)
+			}
+		}); err != nil {
 			_, _ = fmt.Fprintln(stderr, err)
 			return exitCodeForError(err)
 		}
-		if last.Outcome == "succeeded" {
+		if result.PostUpgrade != nil && result.PostUpgrade.OK {
 			return exitOK
 		}
 		return exitCheckFailed

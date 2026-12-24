@@ -66,7 +66,5 @@ func (c *Client) StartTableRestore(ctx context.Context, name string, in TableRes
 
 // ListTableRestores lists the runs since the control plane started, newest first.
 func (c *Client) ListTableRestores(ctx context.Context, name string) ([]TableRestoreResource, error) {
-	var out []TableRestoreResource
-	err := c.do(ctx, http.MethodGet, "/api/v1/databases/"+url.PathEscape(name)+"/table-restores", nil, &out)
-	return out, err
+	return getJSON[[]TableRestoreResource](ctx, c, "/api/v1/databases/"+url.PathEscape(name)+"/table-restores")
 }
