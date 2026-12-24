@@ -27,7 +27,6 @@ import { DiagnosisCard } from './DiagnosisCard'
 import { useDiagnosisShown } from './useDiagnosisShown'
 import { RecommendedNextCard } from './RecommendedNextCard'
 import { AppHealthScorePanel } from '../AppHealthScorePanel'
-import { ActivityTimeline } from './ActivityTimeline'
 import type { DeployTab } from './DeploySheet'
 import { LazyDeploySheet } from './LazyDeploySheet'
 import { DetailsSection } from './DetailsSection'
@@ -46,13 +45,13 @@ import { AppAccessDetails } from '../templates/AppAccessDetails'
 import { useAppUrls } from '../../queries/appUrls'
 import { pickOpenUrl } from '../appAccessRows'
 import { useAppTraffic } from '../../queries/appTraffic'
-import { ResourceTiles } from './ResourceTiles'
 import { useResourceReading } from './useResourceReading'
 import { isImageDeploy } from './suggestions'
-import { TrafficTiles } from './TrafficTiles'
 import { StaticStatStrip } from './StaticStatStrip'
 import { RecentDeploys } from './RecentDeploys'
-import { AppDeploys } from './AppDeploys'
+import { DeployActivity } from './DeployActivity'
+import { HeroFacts, TrafficRetry } from './HeroFacts'
+import { RailLayout } from '../shell/RailLayout'
 import { appIsDown } from './heroStatus'
 import { AppStatusStrip } from './AppStatusStrip'
 import { pickFix } from './pickFix'
@@ -178,6 +177,9 @@ export function OverviewPage({
     onDeploy: () => setDeployTab('existing-image'),
   })
 
+  const serverOutcome = appStatus?.outcome
+    ? { outcome: appStatus.outcome, reason: appStatus.outcome_reason }
+    : undefined
   const sections: Record<OverviewSection, ReactNode> = {
     attention: (
       <OverviewSuggestions
@@ -194,32 +196,16 @@ export function OverviewPage({
         <AppAccessDetails app={app} />
       </div>
     ),
-    kpis: (
-      <div className="space-y-4">
-        {isStatic ? null : (
-          <section
-            aria-label={t('liveTrafficLabel')}
-            className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-3"
-          >
-            {layout.containerMetrics ? (
-              <ResourceTiles reading={reading} />
-            ) : null}
-            {layout.traffic !== 'hidden' ? (
-              <TrafficTiles appName={app.name} url={url} hideEmpty />
-            ) : null}
-          </section>
-        )}
-        {layout.traffic !== 'hidden' ? (
-          <Suspense fallback={null}>
-            <VisitorsCard
-              appName={app.name}
-              window={isStatic ? range : undefined}
-              onWindowChange={isStatic ? setRange : undefined}
-            />
-          </Suspense>
-        ) : null}
-      </div>
-    ),
+    kpis:
+      layout.traffic === 'hidden' ? null : (
+        <Suspense fallback={null}>
+          <VisitorsCard
+            appName={app.name}
+            window={isStatic ? range : undefined}
+            onWindowChange={isStatic ? setRange : undefined}
+          />
+        </Suspense>
+      ),
     diagnosis: app.suspended ? null : (
       <DiagnosisCard
         appName={app.name}
@@ -234,7 +220,7 @@ export function OverviewPage({
     ),
     health: <AppHealthScorePanel appName={app.name} />,
     activity: (
-      <div className="space-y-6">
+      <div className="space-y-3">
         {isStatic ? <DropDeployCard appName={app.name} /> : null}
         {uploadAttempt && !isStatic ? (
           <DropDeployCard appName={app.name} source />
@@ -246,14 +232,15 @@ export function OverviewPage({
             isStatic={isStatic}
           />
         ) : null}
-        <div className="grid grid-cols-1 items-start gap-6 *:min-w-0">
-          <ActivityTimeline
-            app={app}
-            attempts={attempts}
-            conditions={conditions}
-          />
-          <LogsTail appName={app.name} />
-        </div>
+        <DeployActivity
+          app={app}
+          attempts={attempts}
+          conditions={conditions}
+          appDown={appIsDown(conditions, serverOutcome)}
+          activityOnly={isStatic}
+          onDeploy={() => setDeployTab('existing-image')}
+        />
+        {isStatic ? <LogsTail appName={app.name} /> : null}
       </div>
     ),
     setup: (
@@ -271,9 +258,6 @@ export function OverviewPage({
       <DetailsSection app={app} conditions={conditions} isStatic={isStatic} />
     ),
   }
-  const serverOutcome = appStatus?.outcome
-    ? { outcome: appStatus.outcome, reason: appStatus.outcome_reason }
-    : undefined
   const preview = (
     <Suspense
       fallback={<div className="aspect-[8/5] w-full rounded-md bg-muted" />}
@@ -287,12 +271,9 @@ export function OverviewPage({
       />
     </Suspense>
   )
-  // Failures stay full width above the grid; the access card moves to the side column.
+  const shows = (id: OverviewSection) => layout.sections.includes(id)
   const top = layout.sections.filter(
     (id) => id === 'attention' || id === 'diagnosis',
-  )
-  const main = layout.sections.filter(
-    (id) => id !== 'attention' && id !== 'diagnosis' && id !== 'access',
   )
   const hero = (
     <OverviewHero
@@ -318,20 +299,41 @@ export function OverviewPage({
         ) : undefined
       }
       preview={isStatic ? preview : undefined}
+      facts={
+        isStatic ? undefined : (
+          <HeroFacts
+            app={app}
+            latest={latest}
+            reading={reading}
+            showResources={layout.containerMetrics}
+            showRequests={layout.traffic !== 'hidden'}
+          />
+        )
+      }
       summary={
         isStatic ? undefined : (
-          <AppStatusStrip
-            app={app}
-            attempts={attempts}
-            url={openUrl}
-            attentionCount={suggestions.attention.length}
-            fix={pickFix({
-              conditions,
-              suspended: app.suspended,
-              latest,
-              serverOutcome: appStatus?.outcome,
-            })}
-          />
+          <div className="space-y-3">
+            <AppStatusStrip
+              app={app}
+              attempts={attempts}
+              url={openUrl}
+              attentionCount={suggestions.attention.length}
+              fix={pickFix({
+                conditions,
+                suspended: app.suspended,
+                latest,
+                serverOutcome: appStatus?.outcome,
+              })}
+            />
+            {app.suspended ? null : (
+              <Suspense fallback={null}>
+                <RunningNow app={app} attempts={attempts} />
+              </Suspense>
+            )}
+            {layout.traffic !== 'hidden' ? (
+              <TrafficRetry app={app.name} />
+            ) : null}
+          </div>
         )
       }
     />
@@ -369,46 +371,38 @@ export function OverviewPage({
       </div>
     )
   }
+  const rail = (
+    <>
+      {preview}
+      {sections.access}
+      {sections.health}
+      {shows('setup') ? sections.setup : null}
+      <Suspense fallback={null}>
+        <AppRecentPreviews name={app.name} />
+      </Suspense>
+    </>
+  )
+  // The overview skips PageTemplate, so it declares the container RailLayout measures.
   return (
-    <div className="space-y-3">
+    <div className="@container/page space-y-4">
       {actions.confirmDialog}
       {hero}
-      {app.suspended ? null : (
-        <Suspense fallback={null}>
-          <RunningNow app={app} attempts={attempts} />
-        </Suspense>
-      )}
-      {next}
-      {top.map((id) => (
-        <Fragment key={id}>{sections[id]}</Fragment>
-      ))}
-      <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-3">
-          <AppWiring
-            app={app}
-            conditions={conditions}
-            latest={latest}
-            serverOutcome={serverOutcome}
-          />
-          <AppDeploys
-            name={app.name}
-            attempts={attempts}
-            appDown={appIsDown(conditions, serverOutcome)}
-            onDeploy={() => setDeployTab('existing-image')}
-          />
-          {/* In the column, not below the grid, so the tall side column leaves no gap. */}
-          {main.map((id) => (
-            <Fragment key={id}>{sections[id]}</Fragment>
-          ))}
-        </div>
-        <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4 @2xl:max-h-[calc(100dvh-2rem)] @2xl:overflow-y-auto">
-          {preview}
-          {sections.access}
-          <Suspense fallback={null}>
-            <AppRecentPreviews name={app.name} />
-          </Suspense>
-        </div>
-      </div>
+      <RailLayout rail={rail} railLabel={t('railLabel')}>
+        {next}
+        {top.map((id) => (
+          <Fragment key={id}>{sections[id]}</Fragment>
+        ))}
+        <AppWiring
+          app={app}
+          conditions={conditions}
+          latest={latest}
+          serverOutcome={serverOutcome}
+        />
+        {sections.activity}
+        {sections.kpis}
+        <LogsTail appName={app.name} />
+        {sections.details}
+      </RailLayout>
       {sheet}
     </div>
   )

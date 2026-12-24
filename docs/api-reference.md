@@ -225,6 +225,8 @@ Endpoints for:
 | PUT | /api/v1/settings/observability | AbilityRoot | handleUpdateObservabilitySettings |
 | POST | /api/v1/auth/session-links | AbilityRoot | handleMintSessionLink |
 | GET | /api/v1/auth/session-links/{token}/consume | Public | handleConsumeSessionLinkGET |
+| GET | /api/v1/auth/session/status | Session | handleSessionStatus |
+| POST | /api/v1/auth/session/extend | Session | handleExtendSession |
 | GET | /api/v1/auth/whoami | Public | handleWhoami |
 | POST | /api/v1/roles | AbilityRoot | handleCreateRole |
 | PUT | /api/v1/roles/{id} | AbilityRoot | handleUpdateRole |
@@ -269,6 +271,7 @@ Endpoints for:
 | GET | /api/v1/security/sessions | Public | handleListSecuritySessions |
 | DELETE | /api/v1/security/sessions/{id} | Public | handleRevokeSecuritySession |
 | POST | /api/v1/security/sessions/revoke-others | Public | handleRevokeOtherSecuritySessions |
+| POST | /api/v1/security/sessions/revoke-all | AbilityRoot | handleRevokeAllSessions |
 | GET | /api/v1/security/account | Public | handleGetAccountSecurity |
 | PUT | /api/v1/security/account | Public | handlePutAccountSecurity |
 | GET | /api/v1/settings/database-upgrades | AbilityRead | handleGetPlatformUpgradePolicy |
@@ -292,6 +295,9 @@ Endpoints for:
 | GET | /api/v1/security/session-policies | AbilityRoot | handleListSessionPolicies |
 | PUT | /api/v1/security/session-policies/{team_id} | AbilityRoot | handlePutSessionPolicy |
 | DELETE | /api/v1/security/session-policies/{team_id} | AbilityRoot | handleDeleteSessionPolicy |
+| GET | /api/v1/security/session-policies/{team_id}/impact | AbilityRoot | handleSessionPolicyImpact |
+| GET | /api/v1/security/session-policy/instance | AbilityRoot | handleGetInstanceSessionPolicy |
+| PUT | /api/v1/security/session-policy/instance | AbilityRoot | handlePutInstanceSessionPolicy |
 | GET | /api/v1/security/session-policy/effective | Public | handleEffectiveSessionPolicy |
 | PUT | /api/v1/settings/database-catalog | AbilityRoot | handlePutDatabaseCatalogSettings |
 | PUT | /api/v1/users/{id}/password-change-required | AbilityRoot | handleSetPasswordChangeRequired |

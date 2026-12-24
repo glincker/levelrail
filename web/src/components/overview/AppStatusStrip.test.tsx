@@ -23,16 +23,8 @@ vi.mock('@tanstack/react-router', () => ({
     <a href="#x">{children}</a>
   ),
 }))
-vi.mock('@/components/kit', () => ({ RelativeTime: () => <span>ago</span> }))
 vi.mock('../../queries/gitSources', () => ({
   useGitSource: () => ({ data: undefined }),
-}))
-vi.mock('../../queries/healthScore', () => ({
-  useAppHealthScore: () => ({
-    data: {
-      categories: [{ key: 'a', label: 'A', status: 'warn', reason: 'r' }],
-    },
-  }),
 }))
 vi.mock('./useUrlReachability', () => ({
   useUrlReachability: () => reach.value,
@@ -69,10 +61,9 @@ describe('AppStatusStrip', () => {
     localStorage.clear()
   })
 
-  it('shows deploy, warnings and the health suggestion', () => {
+  it('shows the health suggestion and leaves the numbers to the tiles', () => {
     strip()
-    expect(screen.getByText('state.succeeded')).toBeInTheDocument()
-    expect(screen.getByText('status.warnings.label')).toBeInTheDocument()
+    expect(screen.queryByText('state.succeeded')).toBeNull()
     expect(screen.getByText('status.health.add')).toBeInTheDocument()
   })
 

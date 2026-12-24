@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { Input } from '@/components/ui/input'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -16,6 +17,8 @@ import {
 import { useTunnels } from '../../queries/cloudflareTunnels'
 import { useCloudflareZones } from '../../queries/cloudflareZones'
 import { ServiceUrl } from '../cloudflareTunnel/ServiceUrl'
+import { RailRow } from '../account/AccountCardStates'
+import { BrandIcon } from '../BrandIcon'
 
 const DEFAULT_SUBDOMAIN = 'panel'
 
@@ -237,44 +240,54 @@ export function DashboardTunnelCard() {
   const url = settings?.services?.dashboard
   return (
     <section aria-label={t('dashboard.title')}>
-      <Card className="p-0">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="min-w-0 space-y-1">
-            <h2 className="text-sm font-semibold">{t('dashboard.title')}</h2>
-            {url ? (
-              <ServiceUrl url={url} label={t('steps.dashboardLabel')} />
-            ) : null}
-          </div>
-          {connected ? (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <a
-                href="/settings/cloudflare-tunnel"
-                className="underline underline-offset-4"
-              >
-                {t('routes.status')}
-              </a>
-              <Button type="button" size="sm" onClick={() => setOpen(true)}>
-                {t('dashboard.open')}
-              </Button>
+      <Card size="sm">
+        <CardContent>
+          <RailRow
+            icon={
+              <GlassTile tone={url ? 'success' : 'muted'} size="sm">
+                <BrandIcon name="cloudflare" className="size-5" />
+              </GlassTile>
+            }
+            title={<h2>{t('dashboard.title')}</h2>}
+            hint={
+              url ? (
+                <ServiceUrl url={url} label={t('steps.dashboardLabel')} />
+              ) : undefined
+            }
+          >
+            <div className="flex flex-wrap items-center gap-3 pl-11 text-xs">
+              {connected ? (
+                <>
+                  <Button type="button" size="xs" onClick={() => setOpen(true)}>
+                    {t('dashboard.open')}
+                  </Button>
+                  <a
+                    href="/settings/cloudflare-tunnel"
+                    className="underline underline-offset-4"
+                  >
+                    {t('routes.status')}
+                  </a>
+                </>
+              ) : (
+                <>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    render={<a href="/hubs/cloudflare" />}
+                    nativeButton={false}
+                  >
+                    {t('dashboard.connect')}
+                  </Button>
+                  <a
+                    href="/settings/cloudflare-tunnel"
+                    className="underline underline-offset-4"
+                  >
+                    {t('dashboard.manual')}
+                  </a>
+                </>
+              )}
             </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <a
-                href="/settings/cloudflare-tunnel"
-                className="underline underline-offset-4"
-              >
-                {t('dashboard.manual')}
-              </a>
-              <Button
-                size="sm"
-                variant="outline"
-                render={<a href="/hubs/cloudflare" />}
-                nativeButton={false}
-              >
-                {t('dashboard.connect')}
-              </Button>
-            </div>
-          )}
+          </RailRow>
         </CardContent>
       </Card>
       <ModalShell

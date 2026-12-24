@@ -26,6 +26,7 @@ import { classifyPasskeyError } from '../lib/passkeyErrors'
 import { NewDeviceApprovalWait } from './NewDeviceApprovalWait'
 import { ResumedApprovalWait } from './ResumedApprovalWait'
 import { SignInOtherWays } from './SignInOtherWays'
+import { KeepSignedIn } from './signin/KeepSignedIn'
 
 type Step =
   | { kind: 'username' }
@@ -241,6 +242,7 @@ export function SignInFlow({
               }}
             />
           </Field>
+          <KeepSignedIn days={options.data?.remember_days ?? 0} />
           <Button
             type="submit"
             className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"

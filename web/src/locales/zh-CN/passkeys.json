@@ -92,13 +92,11 @@
     "unknown": "通行密钥请求失败。请重试。"
   },
   "blocked": {
-    "title": "通行密钥在此处还不能使用",
     "no_url": "尚未设置控制台 URL。通行密钥与该地址绑定。",
     "ip_address": "控制台 URL 是 IP 地址。通行密钥需要域名。",
     "invalid": "此控制台 URL 不能用于通行密钥。请检查地址。",
     "other_host": "通行密钥绑定到 {{rpId}}，但此页面是在 {{host}} 上打开的。请在 {{rpId}} 上打开控制台。",
-    "insecure": "此页面未使用 https。请通过 https 打开控制台以使用通行密钥。",
-    "link": "控制台 URL 设置"
+    "insecure": "此页面未使用 https。请通过 https 打开控制台以使用通行密钥。"
   },
   "urlChange": {
     "title": "已注册的通行密钥将停止工作",

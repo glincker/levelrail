@@ -38,11 +38,6 @@
     "managePasskeys": "Gérer les passkeys",
     "manageProviders": "Gérer les fournisseurs"
   },
-  "access": {
-    "allAllowed": "Vous pouvez utiliser les {{count}} zones.",
-    "showAll": "Afficher toutes les zones",
-    "showMissing": "Afficher seulement les manquantes"
-  },
   "preview": {
     "run": "Prévisualiser",
     "running": "Vérification...",

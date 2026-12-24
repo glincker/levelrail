@@ -18,7 +18,7 @@
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "themeOled": "OLED",
-    "landing": "Diese Seite nach der Anmeldung öffnen",
+    "landing": "Startseite",
     "landingDefault": "Dashboard-Übersicht",
     "landingApps": "Apps",
     "landingDatabases": "Datenbanken",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Letzte und laufende Deployments",
     "landingAlertsHint": "Offene Alarme",
     "landingAccountHint": "Diese Seite",
-    "reset": "Auf Standards zurücksetzen"
+    "reset": "Auf Standards zurücksetzen",
+    "moreAppearance": "Weitere Darstellungsoptionen"
   },
   "activity": {
     "title": "Meine Aktivität",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Anmeldeanbieter getrennt",
       "account_email_change_requested": "E-Mail-Änderung angefordert",
       "account_email_changed": "E-Mail-Adresse geändert",
+      "account_session_extended": "Sitzung verlängert",
       "account_deleted": "Konto gelöscht",
       "step_up_verified": "Identität erneut bestätigt",
       "step_up_failed": "Identitätsprüfung fehlgeschlagen",
@@ -132,7 +134,6 @@
     "rateLimited": "Zu viele Anfragen zur E-Mail-Änderung. Versuchen Sie es in einer Stunde erneut.",
     "badAddress": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "notConfigured": "Dieser Server kann noch keine E-Mails senden, daher lässt sich eine Adressänderung nicht verifizieren.",
-    "configure": "E-Mail konfigurieren",
     "confirming": "Ihre neue Adresse wird bestätigt",
     "confirmed": "Ihre E-Mail-Adresse lautet jetzt {{email}}.",
     "confirmFailed": "Dieser Bestätigungslink ist ungültig, abgelaufen oder bereits verwendet. Fordern Sie einen neuen an.",

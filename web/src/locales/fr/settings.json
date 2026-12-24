@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "Prochaine étape",
+    "nextOff": "Le pare-feu est désactivé : cet hôte ne filtre pas les connexions entrantes.",
+    "keptOpenHelp": "SSH, les ports du plan de contrôle et HTTP/3 sont autorisés avant l'activation du pare-feu, vous ne pouvez donc pas vous bloquer dehors.",
+    "guide": "Guide de configuration du pare-feu",
+    "webFirewall": "Pare-feu des requêtes web",
+    "webFirewallHint": "Filtre les requêtes HTTP vers vos applications.",
+    "open": "Ouvrir",
     "title": "Pare-feu de l'hôte",
     "description": "Active ou désactive le pare-feu ufw de ce serveur. L'activer autorise d'abord SSH, les ports du plan de contrôle et HTTP/3, pour éviter de vous enfermer dehors.",
     "statusOn": "Activé",
@@ -223,7 +230,6 @@
     "disabledToast": "Le pare-feu est désactivé",
     "failedToast": "Impossible de modifier le pare-feu",
     "sshNote": "SSH utilise un autre port ? Définissez APP_FIREWALL_SSH_PORTS sur le plan de contrôle avant d'activer ce réglage.",
-    "published": "Ports publiés",
     "allowed": "Autorisé",
     "notAllowed": "Non autorisé",
     "localOnly": "Local uniquement",
@@ -231,7 +237,6 @@
     "notChecked": "Non vérifié",
     "statusUnmanaged": "{{backend}} (lecture seule)",
     "statusNone": "Aucun pare-feu",
-    "guidance": "Commandes à vérifier et à exécuter vous-même sur ce serveur. Levelrail ne les exécute pas.",
     "unmanagedHelp": "Levelrail ne gère que ufw, il ne modifiera donc pas ce pare-feu. Les ports ci-dessous sont ceux que vos règles doivent autoriser.",
     "noneHelp": "Aucun outil de pare-feu lisible par ce processus n'a été trouvé. Chaque port publié est donc accessible, sauf filtrage par votre fournisseur cloud. Installez ufw ici pour le gérer depuis cette page."
   },
@@ -1766,7 +1771,6 @@
       "revokedOthers_one": "{{count}} autre session terminée",
       "revokedOthers_other": "{{count}} autres sessions terminées",
       "devices": "Appareils de confiance",
-      "devicesEmpty": "Aucun appareil de confiance.",
       "deviceRemove": "Retirer",
       "deviceRemoved": "Appareil de confiance retiré",
       "canApprove": "Peut approuver les connexions",
@@ -1807,15 +1811,16 @@
         "network_and_browser_changed": "The network and browser changed since this session signed in."
       },
       "revokedOthers_many": "{{count}} autres sessions terminées",
-      "networks_many": "{{count}} réseaux"
+      "networks_many": "{{count}} réseaux",
+      "showAll": "Afficher les {{total}} sessions",
+      "showFewer": "Afficher moins"
     },
     "providers": {
       "title": "Fournisseurs de connexion liés",
       "description": "Liez un fournisseur d'identité pour vous connecter avec lui. La liaison nécessite cette session active.",
       "none": "Aucun fournisseur de connexion n'est activé sur cette instance.",
       "linked": "Lié",
-      "link": "Lier",
-      "configure": "Configurer les fournisseurs"
+      "link": "Lier"
     },
     "tokens": {
       "title": "Mes tokens d'API",
@@ -1827,7 +1832,6 @@
     "access": {
       "title": "Mon accès",
       "description": "Ce que ce compte peut et ne peut pas gérer, et quelle permission manque lorsqu'il ne peut pas.",
-      "tier": "Niveau d'accès",
       "tiers": {
         "admin": "Administrateur",
         "operator": "Opérateur",
@@ -1848,9 +1852,6 @@
         "users_and_access": "Gérer les utilisateurs, rôles et politiques",
         "platform_settings": "Modifier les paramètres de toute la plateforme"
       },
-      "colArea": "Capacité",
-      "colStatus": "Statut",
-      "colAction": "Action",
       "allowed": "Autorisé",
       "request": "Demander l'accès",
       "requestLabel": "Demander l'accès pour : {{area}}"
@@ -1892,8 +1893,6 @@
     "twoFactor": {
       "title": "Authentification à deux facteurs",
       "description": "Exiger un code de votre application d'authentification en plus de votre mot de passe lors de la connexion.",
-      "enabled_one": "Activée. {{count}} code de récupération restant.",
-      "enabled_other": "Activée. {{count}} codes de récupération restants.",
       "enable": "Activer l'authentification à deux facteurs",
       "setupTitle": "Configurer l'authentification à deux facteurs",
       "setupBody": "Ajoutez ceci dans une application d'authentification (1Password, Google Authenticator, Authy), puis saisissez le code à 6 chiffres affiché pour confirmer.",
@@ -1902,6 +1901,7 @@
       "qrLoading": "Chargement du QR code",
       "setupKey": "Clé de configuration",
       "setupLink": "Ou utilisez ce lien",
+      "back": "Retour",
       "codeLabel": "Code de votre application d'authentification",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1932,16 +1932,18 @@
       "disabling": "Désactivation...",
       "download": "Télécharger",
       "closeWarning": "Ces codes ne seront plus affichés. Copiez-les ou téléchargez-les, puis fermez à nouveau.",
-      "enabled_many": "Activée. {{count}} codes de récupération restants."
+      "codesLeft_one": "{{count}} code de récupération restant",
+      "codesLeft_many": "{{count}} codes de récupération restants",
+      "codesLeft_other": "{{count}} codes de récupération restants"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "Envoyer une photo",
+      "remove": "Supprimer la photo",
+      "input": "Fichier de la photo de profil",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "Changer la photo de profil",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1957,8 +1959,36 @@
       "enable": "Activer",
       "password": "Mot de passe",
       "sso": "Authentification unique",
-      "changeEmail": "Modifier l'e-mail"
-    }
+      "changeEmail": "Modifier l'e-mail",
+      "next": "Étape suivante",
+      "nextReason": {
+        "twoFactor": "Ajoute une seconde vérification : un mot de passe volé ne suffit plus.",
+        "passkeys": "Connectez-vous sans mot de passe exposé au phishing.",
+        "password": "Vous donne un second accès si votre fournisseur est indisponible."
+      },
+      "strength": {
+        "basic": "Protection de base",
+        "good": "Bonne protection",
+        "strong": "Protection forte",
+        "unknown": "Niveau de protection inconnu"
+      },
+      "score": "{{done}} protections actives sur {{total}}",
+      "setUp": "Configurer",
+      "setUpLabel": "Configurer : {{name}}",
+      "recoveryCodes": "Codes de récupération",
+      "turnOff": "Désactiver",
+      "left": {
+        "todo": "Reste à faire : {{items}}",
+        "optional": "En option : {{items}}",
+        "none": "Toutes les protections sont actives"
+      }
+    },
+    "facts": {
+      "label": "Résumé du compte",
+      "sessions": "Sessions actives",
+      "tokens": "Tokens d'API"
+    },
+    "railLabel": "Préférences et données du compte"
   },
   "apiExplorerPage": {
     "title": "Explorateur d'API",
@@ -2316,6 +2346,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "État du pare-feu et liens",
+    "statsLabel": "Chiffres du pare-feu",
+    "statOpen": "Ouverts à internet",
+    "statPublished": "Ports publiés",
+    "statRules": "Règles",
+    "toolNone": "Aucun outil de pare-feu visible",
+    "state": {
+      "protected": "Protégé",
+      "off": "Désactivé",
+      "unmanaged": "Non géré",
+      "unknown": "Inconnu"
+    },
     "title": "Pare-feu",
     "description": "Règles déclaratives du pare-feu de l'hôte, appliquées au pare-feu de ce nœud (ufw)."
   },
@@ -2666,6 +2708,24 @@
     }
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "OK",
+      "warn": "Avertissement",
+      "fail": "Échec",
+      "unknown": "Non vérifié"
+    },
+    "presets": "Recommandés",
+    "who": "Qui peut se connecter",
+    "whoAnyone": "Tout le monde",
+    "whoPrivate": "Réseau privé",
+    "whoCustom": "Personnalisé",
+    "range": "Plage privée",
+    "summaryPick": "Choisissez un port pour voir ce que fera cette règle.",
+    "summaryAllow": "Autorise le port {{protocol}} {{port}} depuis {{source}}.",
+    "summaryDeny": "Bloque le port {{protocol}} {{port}} depuis {{source}}.",
+    "sourceAnyone": "n'importe où",
+    "dockerNote": "Un conteneur publie ce port et Docker contourne ufw. Restreignez-le dans Ports publiés.",
+    "cidr": "CIDR source",
     "liveStatus": "État du pare-feu en direct",
     "liveStatusNote": "Issu de la vérification préalable de cet hôte. Consultez Paramètres, Diagnostic pour la liste complète de durcissement.",
     "emptyTitle": "Aucune règle de pare-feu configurée",
@@ -2693,8 +2753,6 @@
     "addTitle": "Ajouter une règle de pare-feu",
     "addBody": "Autorisez ou refusez le trafic vers un port, éventuellement limité à un CIDR source. Appliqué au prochain passage de réconciliation.",
     "createdToast": "Règle de pare-feu pour le port {{port}} créée.",
-    "sourceCidr": "CIDR source (facultatif)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (laisser vide pour toute source)",
     "labelOptional": "Libellé (facultatif)",
     "labelPlaceholder": "à quoi sert cette règle",
     "cancel": "Annuler",
@@ -3773,50 +3831,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "Seules les images PNG ou JPEG fonctionnent.",
+    "tooLarge": "L'image est trop lourde.",
+    "dimensions": "L'image a trop de pixels.",
+    "invalid": "Ce fichier n'est pas une image lisible.",
+    "rateLimited": "Trop de tentatives. Patientez un peu, puis réessayez.",
+    "generic": "Échec de l'envoi. Réessayez.",
+    "urlInvalid": "Ce n'est pas une adresse d'image valide.",
+    "urlBlocked": "Cette adresse n'est pas autorisée.",
+    "urlFetchFailed": "Le serveur n'a pas pu télécharger l'image.",
+    "urlDisabled": "L'import depuis une URL est désactivé.",
+    "fromUrl": "Depuis une URL",
+    "urlLabel": "Adresse de l'image",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "Importer",
+    "cancel": "Annuler"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "Photo de profil",
+    "showingPhoto": "Affiché : votre photo",
+    "showingGravatar": "Affiché : votre Gravatar",
+    "showingGenerated": "Affiché : avatar généré",
+    "preview": "Aperçu",
+    "upload": "Fichier",
     "url": "URL",
     "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "gravatar": "Gravatar",
+    "generated": "Généré",
+    "drop": "Déposez une image ou cliquez pour choisir",
+    "fileHint": "PNG, JPEG, WebP ou GIF, jusqu'à {{max}} Mo. Réduite dans votre navigateur.",
+    "unsupported": "Utilisez une image PNG, JPEG, WebP ou GIF.",
+    "move": "Faites glisser l'image pour la placer ou utilisez les flèches.",
+    "zoom": "Zoom",
+    "another": "En choisir une autre",
+    "shuffle": "Mélanger",
+    "color": "Couleur",
+    "urlHint": "Le serveur la télécharge une fois et garde sa propre petite copie. PNG, JPEG ou GIF.",
+    "urlUnsupported": "Ce lien n'est pas un PNG, JPEG ou GIF. Enregistrez l'image puis envoyez-la.",
+    "imported": "Importée. C'est maintenant votre photo.",
+    "paste": "Coller",
+    "useGravatar": "Utiliser mon Gravatar",
+    "gravatarShort": "Utilisez l'image liée à votre e-mail.",
+    "gravatarStop": "Désactiver Gravatar",
+    "gravatarTip": "Fonctionnement de Gravatar",
+    "gravatarNote": "Le serveur la récupère, votre navigateur ne contacte jamais Gravatar. Un administrateur doit l'autoriser et une photo envoyée est toujours prioritaire.",
+    "save": "Enregistrer la photo",
+    "done": "Terminé",
+    "styles": {
+      "monogram": "Initiales",
+      "aurora": "Aurore",
+      "orbit": "Orbite",
+      "prism": "Prisme",
+      "waves": "Vagues",
+      "bloom": "Fleur",
+      "rails": "Rails",
+      "pixels": "Pixels",
+      "buddy": "Copain"
+    },
+    "colors": {
+      "violet": "Violet",
+      "ocean": "Océan",
+      "forest": "Forêt",
+      "ember": "Braise",
+      "rose": "Rose",
+      "dusk": "Crépuscule",
+      "mint": "Menthe",
+      "graphite": "Graphite"
+    }
   },
   "cpBackupStatus": {
     "title": "État de la planification",

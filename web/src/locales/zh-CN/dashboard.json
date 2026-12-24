@@ -471,6 +471,7 @@
     "afternoonPlain": "下午好",
     "eveningPlain": "晚上好",
     "latePlain": "夜深了还在忙",
+    "firstRun": "还没有应用。从下方上线第一个吧。",
     "failing_other": "{{count}} 个应用出现故障",
     "disk": "磁盘已用 {{percent}}%",
     "backups_other": "{{count}} 个资源需要检查备份",

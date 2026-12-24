@@ -325,7 +325,9 @@
     "signingIn": "Connexion en cours...",
     "continue": "Continuer",
     "signingInAs": "Connexion en tant que <name>{{name}}</name>",
-    "notYou": "Ce n'est pas vous ?"
+    "notYou": "Ce n'est pas vous ?",
+    "remember": "Rester connecté",
+    "rememberHint": "Dure {{days}}. Uniquement sur un appareil de confiance."
   },
   "otherWays": {
     "label": "Autres façons de se connecter",

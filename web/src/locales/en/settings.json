@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "Next step",
+    "nextOff": "The firewall is off, so this host does not filter incoming connections.",
+    "keptOpenHelp": "SSH, the control plane ports and HTTP/3 are allowed before the firewall is switched on, so turning it on cannot lock you out.",
+    "guide": "Firewall setup guide",
+    "webFirewall": "Web request firewall",
+    "webFirewallHint": "Filters HTTP requests to your apps.",
+    "open": "Open",
     "title": "Host firewall",
     "description": "Turns this server's ufw firewall on or off. Turning it on first allows SSH, the control plane ports and HTTP/3, so you cannot lock yourself out.",
     "statusOn": "On",
@@ -223,7 +230,6 @@
     "disabledToast": "Firewall is off",
     "failedToast": "Could not change the firewall",
     "sshNote": "SSH is on a different port? Set APP_FIREWALL_SSH_PORTS on the control plane before turning this on.",
-    "published": "Published ports",
     "allowed": "Allowed",
     "notAllowed": "Not allowed",
     "localOnly": "Local only",
@@ -231,7 +237,6 @@
     "notChecked": "Not checked",
     "statusUnmanaged": "{{backend}} (read only)",
     "statusNone": "No firewall",
-    "guidance": "Commands to review and run yourself on this server. Levelrail does not run them.",
     "unmanagedHelp": "Levelrail only manages ufw, so it will not change this firewall. The ports below are what your rules need to allow.",
     "noneHelp": "No firewall tool was found that this process can read, so every published port is reachable unless your cloud provider filters it. Install ufw here to manage it from this page."
   },
@@ -1758,7 +1763,6 @@
       "revokedOthers_one": "{{count}} other session ended",
       "revokedOthers_other": "{{count}} other sessions ended",
       "devices": "Trusted devices",
-      "devicesEmpty": "No trusted devices.",
       "deviceRemove": "Remove",
       "deviceRemoved": "Trusted device removed",
       "canApprove": "Can approve sign-ins",
@@ -1797,15 +1801,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "Show all {{total}} sessions",
+      "showFewer": "Show fewer"
     },
     "providers": {
       "title": "Linked sign-in providers",
       "description": "Link an identity provider to sign in with it. Linking needs this live session.",
       "none": "No sign-in providers are enabled on this instance.",
       "linked": "Linked",
-      "link": "Link",
-      "configure": "Set up providers"
+      "link": "Link"
     },
     "tokens": {
       "title": "My API tokens",
@@ -1817,7 +1822,6 @@
     "access": {
       "title": "My access",
       "description": "What this account can and cannot manage, and which permission is missing when it cannot.",
-      "tier": "Access level",
       "tiers": {
         "admin": "Administrator",
         "operator": "Operator",
@@ -1838,9 +1842,6 @@
         "users_and_access": "Manage users, roles and policies",
         "platform_settings": "Change platform-wide settings"
       },
-      "colArea": "Capability",
-      "colStatus": "Status",
-      "colAction": "Action",
       "allowed": "Allowed",
       "request": "Request access",
       "requestLabel": "Request access for: {{area}}"
@@ -1882,8 +1883,6 @@
     "twoFactor": {
       "title": "Two-factor authentication",
       "description": "Require a code from an authenticator app in addition to your password when signing in.",
-      "enabled_one": "Enabled. {{count}} recovery code remaining.",
-      "enabled_other": "Enabled. {{count}} recovery codes remaining.",
       "enable": "Enable two-factor authentication",
       "setupTitle": "Set up two-factor authentication",
       "setupBody": "Add this to an authenticator app (1Password, Google Authenticator, Authy), then enter the 6-digit code it shows to confirm.",
@@ -1892,6 +1891,7 @@
       "qrLoading": "Loading QR code",
       "setupKey": "Setup key",
       "setupLink": "Or use this link",
+      "back": "Back",
       "codeLabel": "Code from your authenticator app",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1911,7 +1911,7 @@
       "regeneratedTitle": "New recovery codes generated",
       "regeneratedBody": "Save these somewhere safe. The old codes no longer work, and these will not be shown again.",
       "done": "Done",
-      "disable": "Disable two-factor authentication",
+      "disable": "Turn off two-factor authentication",
       "disableTitle": "Disable two-factor authentication?",
       "disableBody": "Signing in will only require a password afterward. Enter a current code to confirm.",
       "recoveryCodeLabel": "Recovery code",
@@ -1921,7 +1921,9 @@
       "disableAction": "Disable",
       "disabling": "Disabling...",
       "download": "Download",
-      "closeWarning": "These codes will not be shown again. Copy or download them first, then close again to discard this view."
+      "closeWarning": "These codes will not be shown again. Copy or download them first, then close again to discard this view.",
+      "codesLeft_one": "{{count}} recovery code left",
+      "codesLeft_other": "{{count}} recovery codes left"
     },
     "photo": {
       "upload": "Upload photo",
@@ -1946,8 +1948,36 @@
       "enable": "Enable",
       "password": "Password",
       "sso": "Single sign-on",
-      "changeEmail": "Change email"
-    }
+      "changeEmail": "Change email",
+      "next": "Next step",
+      "nextReason": {
+        "twoFactor": "Adds a second check, so a stolen password is not enough.",
+        "passkeys": "Sign in without a password that can be phished.",
+        "password": "Gives you a second way in if your provider is down."
+      },
+      "strength": {
+        "basic": "Basic protection",
+        "good": "Good protection",
+        "strong": "Strong protection",
+        "unknown": "Protection level unknown"
+      },
+      "score": "{{done}} of {{total}} protections on",
+      "setUp": "Set up",
+      "setUpLabel": "Set up {{name}}",
+      "recoveryCodes": "Recovery codes",
+      "turnOff": "Turn off",
+      "left": {
+        "todo": "Still to do: {{items}}",
+        "optional": "Optional extra: {{items}}",
+        "none": "Every protection is on"
+      }
+    },
+    "facts": {
+      "label": "Account summary",
+      "sessions": "Active sessions",
+      "tokens": "API tokens"
+    },
+    "railLabel": "Preferences and account data"
   },
   "apiExplorerPage": {
     "title": "API explorer",
@@ -2305,6 +2335,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "Firewall status and links",
+    "statsLabel": "Firewall figures",
+    "statOpen": "Open to internet",
+    "statPublished": "Published ports",
+    "statRules": "Rules",
+    "toolNone": "No firewall tool visible",
+    "state": {
+      "protected": "Protected",
+      "off": "Off",
+      "unmanaged": "Not managed",
+      "unknown": "Unknown"
+    },
     "title": "Firewall",
     "description": "Declarative host firewall rules, reconciled onto this node's firewall (ufw)."
   },
@@ -2655,6 +2697,24 @@
     }
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "OK",
+      "warn": "Warning",
+      "fail": "Failed",
+      "unknown": "Not checked"
+    },
+    "presets": "Recommended",
+    "who": "Who may connect",
+    "whoAnyone": "Anyone",
+    "whoPrivate": "Private network",
+    "whoCustom": "Custom",
+    "range": "Private range",
+    "summaryPick": "Pick a port to see what this rule will do.",
+    "summaryAllow": "Allows {{protocol}} port {{port}} from {{source}}.",
+    "summaryDeny": "Blocks {{protocol}} port {{port}} from {{source}}.",
+    "sourceAnyone": "anyone",
+    "dockerNote": "A container publishes this port, and Docker bypasses ufw for it. Restrict it under Published ports.",
+    "cidr": "Source CIDR",
     "liveStatus": "Live firewall status",
     "liveStatusNote": "From this host's own preflight check. See Settings, Doctor for the full hardening checklist.",
     "emptyTitle": "No firewall rules configured",
@@ -2682,8 +2742,6 @@
     "addTitle": "Add firewall rule",
     "addBody": "Allow or deny traffic to a port, optionally restricted to a source CIDR. Applied on the next reconcile pass.",
     "createdToast": "Firewall rule for port {{port}} created.",
-    "sourceCidr": "Source CIDR (optional)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (leave blank for any source)",
     "labelOptional": "Label (optional)",
     "labelPlaceholder": "what this rule is for",
     "cancel": "Cancel",
@@ -3766,6 +3824,7 @@
     "tooLarge": "That image is too large.",
     "dimensions": "That image has too many pixels.",
     "invalid": "That file is not a readable image.",
+    "rateLimited": "Too many tries. Wait a little, then try again.",
     "generic": "Upload failed. Try again.",
     "urlInvalid": "That is not a valid image address.",
     "urlBlocked": "That address is not allowed.",
@@ -3779,33 +3838,55 @@
   },
   "avatarPicker": {
     "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
+    "showingPhoto": "Showing: your photo",
     "showingGravatar": "Showing: your Gravatar",
     "showingGenerated": "Showing: generated avatar",
+    "preview": "Preview",
     "upload": "Upload",
+    "url": "URL",
+    "style": "Style",
     "gravatar": "Gravatar",
     "generated": "Generated",
     "drop": "Drop an image or click to choose",
+    "fileHint": "PNG, JPEG, WebP or GIF, up to {{max}} MB. Resized in your browser.",
+    "unsupported": "Use a PNG, JPEG, WebP or GIF image.",
+    "move": "Drag the picture to position it, or use the arrow keys.",
+    "zoom": "Zoom",
+    "another": "Choose another",
+    "shuffle": "Shuffle",
+    "color": "Color",
+    "urlHint": "The server downloads it once and keeps its own small copy. PNG, JPEG or GIF.",
+    "urlUnsupported": "That link is not a PNG, JPEG or GIF. Save the picture and upload it instead.",
+    "imported": "Imported. This is your photo now.",
+    "paste": "Paste",
     "useGravatar": "Use my Gravatar",
+    "gravatarShort": "Use the picture linked to your email.",
+    "gravatarStop": "Turn off Gravatar",
     "gravatarTip": "How Gravatar works",
     "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
+    "save": "Save photo",
     "done": "Done",
     "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
+      "monogram": "Initials",
+      "aurora": "Aurora",
+      "orbit": "Orbit",
+      "prism": "Prism",
+      "waves": "Waves",
+      "bloom": "Bloom",
+      "rails": "Rails",
+      "pixels": "Pixels",
+      "buddy": "Buddy"
     },
-    "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "colors": {
+      "violet": "Violet",
+      "ocean": "Ocean",
+      "forest": "Forest",
+      "ember": "Ember",
+      "rose": "Rose",
+      "dusk": "Dusk",
+      "mint": "Mint",
+      "graphite": "Graphite"
+    }
   },
   "cpBackupStatus": {
     "title": "Schedule status",

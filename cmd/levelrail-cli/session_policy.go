@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -19,6 +20,10 @@ func sessionPolicyUsage(prog string) string {
                                                     replace a team's policy (omitted values turn that rule off)
   %[1]s session-policy clear <team-id>              remove a team's policy
   %[1]s session-policy effective                    show the policy that applies to you and your address
+  %[1]s session-policy instance                     show the limits that apply to everyone
+  %[1]s session-policy instance-set [--max-age 24h] [--idle 8h|off] [--remember-days N] [--max-sessions N] [--notice 5m] [--yes]
+                                                    change them; omitted values stay, team policies can only tighten them
+  %[1]s session-policy sign-out-everyone --yes      end every dashboard session (API tokens keep working)
 
 Locked out by an IP allowlist? On the host run: levelrail access-policy-reset --yes
 `, prog)
@@ -76,6 +81,16 @@ func runSessionPolicy(prog string, args []string, stdout, stderr io.Writer, look
 				_, _ = fmt.Fprintf(c.stdout, "session policy for %s removed\n", team)
 				return nil, nil, nil
 			})
+	case "instance":
+		return c.runAPI("session-policy instance", "session-policy instance [flags]", rest, nil,
+			func(ctx context.Context, cl *Client, _ *flag.FlagSet) (any, func(), error) {
+				p, err := cl.InstanceSessionPolicy(ctx)
+				return p, c.printInstanceSessionPolicy(p), err
+			})
+	case "instance-set":
+		return c.runInstanceSessionPolicySet(rest)
+	case "sign-out-everyone":
+		return c.runSignOutEveryone(rest)
 	case "effective":
 		return c.runAPI("session-policy effective", "session-policy effective [flags]", rest, nil,
 			func(ctx context.Context, cl *Client, _ *flag.FlagSet) (any, func(), error) {
@@ -117,4 +132,84 @@ func sessionCapLabel(n int, onLimit string) string {
 		return "off"
 	}
 	return fmt.Sprintf("%d (%s)", n, onLimit)
+}
+
+func (c cliCtx) runInstanceSessionPolicySet(args []string) int {
+	var maxAge, idle, notice string
+	var remember, maxSessions int
+	var yes bool
+	return c.runAPI("session-policy instance-set", "session-policy instance-set [limit flags] [flags]", args,
+		func(fs *flag.FlagSet) {
+			fs.StringVar(&maxAge, "max-age", "", "longest a session lasts after sign-in, 15m to 2160h")
+			fs.StringVar(&idle, "idle", "", "sign out after this long unused, 5m to 2160h, or off")
+			fs.IntVar(&remember, "remember-days", 0, "days a session lasts with Keep me signed in, 0 to 90, 0 hides the choice")
+			fs.IntVar(&maxSessions, "max-sessions", 0, "sessions one person can hold, the oldest is signed out over it, 0 for no limit")
+			fs.StringVar(&notice, "notice", "", "warn this long before a session ends, 1m to 1h")
+			fs.BoolVar(&yes, "yes", false, "accept longer sessions, or ending sessions that are live now")
+		},
+		func(ctx context.Context, cl *Client, fs *flag.FlagSet) (any, func(), error) {
+			req := apiclient.InstanceSessionPolicyRequest{Confirm: yes}
+			changed := false
+			fs.Visit(func(f *flag.Flag) {
+				switch f.Name {
+				case "max-age":
+					req.MaxLifetime = &maxAge
+				case "idle":
+					if idle == "off" {
+						idle = ""
+					}
+					req.IdleTimeout = &idle
+				case "remember-days":
+					req.RememberDays = &remember
+				case "max-sessions":
+					req.MaxSessions = &maxSessions
+				case "notice":
+					req.ExpiryNotice = &notice
+				default:
+					return
+				}
+				changed = true
+			})
+			if !changed {
+				return nil, nil, errors.New("nothing to change: pass at least one of --max-age, --idle, --remember-days, --max-sessions, --notice")
+			}
+			p, err := cl.SetInstanceSessionPolicy(ctx, req)
+			var apiErr *apiclient.APIError
+			if !yes && errors.As(err, &apiErr) && apiErr.Code == "confirmation_required" {
+				err = fmt.Errorf("%w (rerun with --yes)", err)
+			}
+			return p, c.printInstanceSessionPolicy(p), err
+		})
+}
+
+func (c cliCtx) runSignOutEveryone(args []string) int {
+	var yes bool
+	return c.runAPI("session-policy sign-out-everyone", "session-policy sign-out-everyone --yes [flags]", args,
+		func(fs *flag.FlagSet) {
+			fs.BoolVar(&yes, "yes", false, "confirm ending every dashboard session")
+		},
+		func(ctx context.Context, cl *Client, _ *flag.FlagSet) (any, func(), error) {
+			if !yes {
+				return nil, nil, errors.New("this signs everyone out of the dashboard: rerun with --yes")
+			}
+			res, err := cl.RevokeAllSessions(ctx, true)
+			if err == nil && res.Failed > 0 {
+				err = fmt.Errorf("%d sessions ended, but %d accounts failed: run it again", res.Revoked, res.Failed)
+			}
+			return res, func() { _, _ = fmt.Fprintf(c.stdout, "signed out %d sessions; API tokens keep working\n", res.Revoked) }, err
+		})
+}
+
+func (c cliCtx) printInstanceSessionPolicy(p apiclient.InstanceSessionPolicy) func() {
+	return func() {
+		remember, perPerson := "off", "no limit"
+		if p.RememberDays > 0 {
+			remember = fmt.Sprintf("%d days", p.RememberDays)
+		}
+		if p.MaxSessions > 0 {
+			perPerson = fmt.Sprintf("%d (evict_oldest)", p.MaxSessions)
+		}
+		_, _ = fmt.Fprintf(c.stdout, "max lifetime:   %s\nidle timeout:   %s\nkeep signed in: %s\nmax sessions:   %s\nwarn before:    %s\nlive now:       %d sessions, %d people\n",
+			p.MaxLifetime, orOff(p.IdleTimeout), remember, perPerson, p.ExpiryNotice, p.LiveSessions, p.LivePeople)
+	}
 }

@@ -1,24 +1,39 @@
 {
   "title": "Sichere dein Konto mit 2FA",
+  "slides": {
+    "label": "So funktioniert die Anmeldung mit 2FA",
+    "password": "Ein gestohlenes Passwort reicht nicht aus.",
+    "phone": "Dein Handy zeigt alle 30 Sekunden einen neuen Code.",
+    "done": "Code eingeben und du bist drin.",
+    "pause": "Animation anhalten",
+    "play": "Animation abspielen"
+  },
   "preview": {
     "label": "Beispielcodes, nicht echt",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "Eine Authenticator-App kann künftig erforderlich werden.",
   "remind": "In 1 Tag erinnern",
   "setup": "Authenticator-App einrichten",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "Drei kurze Schritte, etwa eine Minute.",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "Authenticator-App öffnen",
+      "body": "Auf deinem Handy oder in deinem Passwortmanager."
+    },
+    "scan": {
+      "title": "Scannen und bestätigen",
+      "body": "QR-Code scannen und die 6 angezeigten Ziffern eingeben."
+    },
+    "recovery": {
+      "title": "Wiederherstellungscodes sichern",
+      "body": "Damit kommst du rein, wenn du dein Handy verlierst."
+    },
+    "worksWith": "Funktioniert mit",
+    "continue": "Weiter"
   }
 }

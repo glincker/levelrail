@@ -15,8 +15,6 @@ import (
 const (
 	// EnvSessionTTL is the absolute session lifetime (Go duration), shared with the legacy store.
 	EnvSessionTTL = "APP_SESSION_TTL"
-	// EnvSessionIdleTimeout expires a session unused for this long (default 8h); 0 disables it.
-	EnvSessionIdleTimeout = "APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT"
 	// EnvSessionLinkTTL is how long a minted session link can be exchanged.
 	EnvSessionLinkTTL = "APP_AUTH_ENGINE_SESSION_LINK_TTL"
 	// EnvLoginGraceFailures is the failed logins per (IP, username) before backoff starts.
@@ -46,7 +44,10 @@ const (
 	defaultUserLockout       = 15 * time.Minute
 	defaultRatePerMinute     = 60
 	defaultStreamWatchPeriod = 5 * time.Second
-	defaultSessionIdle       = 8 * time.Hour
+	// The live idle limit is sessions.idle_timeout, checked by the API on every request;
+	// the library is fixed at boot, so it only holds the outer bound.
+	sessionIdleCeiling   = 90 * 24 * time.Hour
+	sessionTouchInterval = 5 * time.Minute
 )
 
 // SessionsHooks are the callbacks the sessions area needs from its host.
@@ -104,9 +105,9 @@ func applySessionsConfig(tcfg *theauth.Config, s *Sessions, throttle theauth.Log
 		ttl = defaultSessionTTL
 	}
 	tcfg.SessionTTL = ttl
-	tcfg.SessionIdleTimeout = envDuration(EnvSessionIdleTimeout, defaultSessionIdle)
-	if tcfg.SessionIdleTimeout > 0 && tcfg.SessionTouchInterval <= 0 {
-		tcfg.SessionTouchInterval = tcfg.SessionIdleTimeout / 4
+	tcfg.SessionIdleTimeout = sessionIdleCeiling
+	if tcfg.SessionTouchInterval <= 0 {
+		tcfg.SessionTouchInterval = sessionTouchInterval
 	}
 	tcfg.SessionLinks = &theauth.SessionLinksConfig{
 		TTL:               sessionLinkTTL(),

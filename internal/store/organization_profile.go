@@ -109,6 +109,7 @@ func (db *DB) UpdateOrganizationProfile(ctx context.Context, id string, p OrgPro
 type OrgAvatar struct {
 	Mime      string
 	Bytes     []byte
+	Small     []byte // list-size copy, only set for user photos
 	SHA       string
 	UpdatedAt string
 }

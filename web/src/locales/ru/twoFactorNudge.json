@@ -1,24 +1,39 @@
 {
   "title": "Защитите аккаунт с помощью 2FA",
+  "slides": {
+    "label": "Как работает вход с 2FA",
+    "password": "Украденного пароля недостаточно для входа.",
+    "phone": "Телефон показывает новый код каждые 30 секунд.",
+    "done": "Введите код, и вы вошли.",
+    "pause": "Приостановить анимацию",
+    "play": "Воспроизвести анимацию"
+  },
   "preview": {
     "label": "Примеры кодов, не настоящие",
+    "app": "Аутентификатор",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "В будущем приложение-аутентификатор может стать обязательным.",
   "remind": "Напомнить через 1 день",
   "setup": "Настроить приложение-аутентификатор",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "Три быстрых шага, около минуты.",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "Откройте приложение-аутентификатор",
+      "body": "На телефоне или в менеджере паролей."
+    },
+    "scan": {
+      "title": "Отсканируйте и подтвердите",
+      "body": "Отсканируйте QR-код и введите 6 цифр из приложения."
+    },
+    "recovery": {
+      "title": "Сохраните коды восстановления",
+      "body": "С ними вы войдёте, если потеряете телефон."
+    },
+    "worksWith": "Работает с",
+    "continue": "Продолжить"
   }
 }

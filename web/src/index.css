@@ -583,7 +583,8 @@ body {
   --sidebar-accent: var(--glinr-surface-overlay);
   --sidebar-accent-foreground: var(--glinr-color-fg);
   --border: var(--glinr-border);
-  --input: var(--glinr-border-control);
+  /* Faint on purpose: controls read by their fill. The strong control border stays on checkboxes and radios. */
+  --input: oklch(1 0 0 / 8%);
   --sidebar-border: var(--glinr-border);
 }
 

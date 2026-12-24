@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3273 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3279 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -786,6 +786,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/auth/session-links/consume", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleConsumeSessionLink", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/session-links/preview", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePreviewSessionLink", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/session-links/{token}/consume", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleConsumeSessionLinkGET", Description: "Answers the retired GET form, which put the bearer-equivalent token in the URL path."},
+	{Method: "POST", Path: "/api/v1/auth/session/extend", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleExtendSession", Description: "Restarts the idle clock of the caller's own session."},
+	{Method: "GET", Path: "/api/v1/auth/session/status", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSessionStatus", Description: "Session only: a token or CI has no idle clock to read or extend."},
 	{Method: "POST", Path: "/api/v1/auth/sessions/revoke-others", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeOtherSessions", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/setup-status", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSetupStatus", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/sign-in-alert/disown", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDisownSignIn", Description: ""},
@@ -856,8 +858,12 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/security/session-policies", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListSessionPolicies", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/security/session-policies/{team_id}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDeleteSessionPolicy", Description: ""},
 	{Method: "PUT", Path: "/api/v1/security/session-policies/{team_id}", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutSessionPolicy", Description: ""},
+	{Method: "GET", Path: "/api/v1/security/session-policies/{team_id}/impact", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSessionPolicyImpact", Description: "Reports how many team members would be asked to enroll a second factor."},
 	{Method: "GET", Path: "/api/v1/security/session-policy/effective", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleEffectiveSessionPolicy", Description: "Shows the caller the rules that apply to them."},
+	{Method: "GET", Path: "/api/v1/security/session-policy/instance", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetInstanceSessionPolicy", Description: "Returns the instance-wide session limits."},
+	{Method: "PUT", Path: "/api/v1/security/session-policy/instance", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutInstanceSessionPolicy", Description: "Saves the instance-wide session limits."},
 	{Method: "GET", Path: "/api/v1/security/sessions", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListSecuritySessions", Description: ""},
+	{Method: "POST", Path: "/api/v1/security/sessions/revoke-all", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeAllSessions", Description: "Signs everyone out."},
 	{Method: "POST", Path: "/api/v1/security/sessions/revoke-others", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeOtherSecuritySessions", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/security/sessions/{id}", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRevokeSecuritySession", Description: ""},
 	{Method: "GET", Path: "/api/v1/security/summary", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleSecuritySummary", Description: ""},

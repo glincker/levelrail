@@ -8,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { SegmentMeter } from '../account/AccountCardStates'
 import { OverviewSuggestions } from './OverviewSuggestions'
 import { computeSetup, type SuggestionDescriptor } from './suggestions'
 
@@ -39,15 +40,21 @@ export function RecommendedSetup({
   const { t } = useTranslation('appAccess')
   const { items, done } = computeSetup({ app, hasGitSource, imageDeployed })
   return (
-    <details className="group rounded-xl border border-border bg-card">
+    <details className="group glinr-surface-raised">
       <Summary className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
         <span className="font-medium">{t('setup.title')}</span>
         <span className="flex items-center gap-2 text-muted-foreground">
+          <SegmentMeter
+            value={done}
+            total={items.length}
+            tone={done === items.length ? 'success' : 'accent'}
+            className="h-1.5 w-12"
+          />
           {t('setup.progress', { done, total: items.length })}
         </span>
       </Summary>
       <div className="space-y-3 border-t border-border px-4 py-3">
-        <ul className="grid gap-1 sm:grid-cols-2">
+        <ul className="grid gap-1">
           {items.map((i) => (
             <li key={i.id}>
               {i.done ? (

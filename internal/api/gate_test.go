@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -530,5 +531,121 @@ func TestSetDomainAuthGate_BuiltinValidation(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &got)
 	if got.Provider != store.GateProviderBuiltin || len(got.Allow) != 1 || got.Allow[0].Label != testAdminUsername || !got.BuiltinAvailable {
 		t.Errorf("get = %+v", got)
+	}
+}
+
+func TestGateCheck_ParentSessionPastLiveLimits(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		age  func(f *authGateFixture)
+		want int
+	}{
+		{"idle", func(f *authGateFixture) {
+			setSessionLimit(f.t, f.rt, runtimesettings.KeySessionsIdleTimeout, "1h")
+			ageActivity(f.t, f.db, 2*time.Hour)
+		}, http.StatusFound},
+		{"lifetime", func(f *authGateFixture) {
+			setSessionLimit(f.t, f.rt, runtimesettings.KeySessionsMaxLifetime, "1h")
+			ageSessions(f.t, f.db, 2*time.Hour)
+		}, http.StatusFound},
+		{"unreadable policy", func(f *authGateFixture) {
+			if _, err := f.db.ExecContext(context.Background(), `ALTER TABLE session_policies RENAME TO gone_policies`); err != nil {
+				f.t.Fatal(err)
+			}
+		}, http.StatusInternalServerError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newAuthGateFixture(t, "admin")
+			sess := f.signIn(testGateHost, "/")
+			if rec := f.check(testGateHost, "/", nil, sess); rec.Code != http.StatusOK {
+				t.Fatalf("inside the limits = %d %s", rec.Code, rec.Body.String())
+			}
+			tc.age(f)
+			rec := f.check(testGateHost, "/", nil, sess)
+			if rec.Code != tc.want || rec.Header().Get("X-User") != "" {
+				t.Fatalf("past the limits = %d, want %d", rec.Code, tc.want)
+			}
+			if tc.want != http.StatusFound {
+				return
+			}
+			loc, err := url.Parse(rec.Header().Get("Location"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if again := f.login(loc.RawQuery, true); again.Code != http.StatusFound || !strings.HasPrefix(again.Header().Get("Location"), "/login?") {
+				t.Fatalf("gate login with the ended session = %d %q", again.Code, again.Header().Get("Location"))
+			}
+		})
+	}
+}
+
+func TestGateExchange_RefusesParentPastLiveLimits(t *testing.T) {
+	f := newAuthGateFixture(t, "admin")
+	token, state := f.mintToken(testGateHost, "/")
+	setSessionLimit(t, f.rt, runtimesettings.KeySessionsMaxLifetime, "1h")
+	ageSessions(t, f.db, 2*time.Hour)
+	rec := f.check(testGateHost, "/?"+gateTokenParam+"="+token, nil, state)
+	if rec.Code != http.StatusForbidden || cookieNamed(rec, "__Host-gate_session") != nil {
+		t.Fatalf("exchange = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestGateCheck_AppUseKeepsParentSessionActive(t *testing.T) {
+	f := newAuthGateFixture(t, "admin")
+	setSessionLimit(t, f.rt, runtimesettings.KeySessionsIdleTimeout, "1h")
+	sess := f.signIn(testGateHost, "/")
+	sid := f.dashboardSessionID()
+	activity := func() store.SessionActivity {
+		t.Helper()
+		act, err := f.db.GetSessionActivity(context.Background(), sid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return act
+	}
+	use := func(want int) {
+		t.Helper()
+		if rec := f.check(testGateHost, "/", nil, sess); rec.Code != want {
+			t.Fatalf("app request = %d, want %d: %s", rec.Code, want, rec.Body.String())
+		}
+	}
+
+	created := activity().CreatedAt
+	ageActivity(t, f.db, 50*time.Minute)
+	f.rt.policyTouches.forget(sid)
+	use(http.StatusOK)
+	act := activity()
+	if time.Since(act.LastSeenAt) > time.Minute || !act.CreatedAt.Equal(created) {
+		t.Fatalf("app use did not restart only the idle clock: %+v", act)
+	}
+
+	// Inside the throttle interval nothing is written.
+	ageActivity(t, f.db, 50*time.Minute)
+	use(http.StatusOK)
+	if time.Since(activity().LastSeenAt) < 45*time.Minute {
+		t.Fatal("the idle clock was written twice inside one interval")
+	}
+
+	// Past the idle limit the session ends and is not revived.
+	ageActivity(t, f.db, 2*time.Hour)
+	f.rt.policyTouches.forget(sid)
+	use(http.StatusFound)
+	if time.Since(activity().LastSeenAt) < time.Hour {
+		t.Fatal("a session past its idle limit was revived")
+	}
+	use(http.StatusFound)
+}
+
+func TestGateCheck_AppUseNeverExtendsTheLifetime(t *testing.T) {
+	f := newAuthGateFixture(t, "admin")
+	setSessionLimit(t, f.rt, runtimesettings.KeySessionsMaxLifetime, "1h")
+	sess := f.signIn(testGateHost, "/")
+	f.rt.policyTouches.forget(f.dashboardSessionID())
+	if rec := f.check(testGateHost, "/", nil, sess); rec.Code != http.StatusOK {
+		t.Fatalf("inside the lifetime = %d", rec.Code)
+	}
+	ageSessions(t, f.db, 2*time.Hour)
+	if rec := f.check(testGateHost, "/", nil, sess); rec.Code != http.StatusFound {
+		t.Fatalf("active session past the lifetime = %d, want %d", rec.Code, http.StatusFound)
 	}
 }

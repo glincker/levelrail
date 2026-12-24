@@ -1,24 +1,39 @@
 {
   "title": "Sécurisez votre compte avec la 2FA",
+  "slides": {
+    "label": "Fonctionnement de la connexion 2FA",
+    "password": "Un mot de passe volé ne suffit pas pour entrer.",
+    "phone": "Votre téléphone affiche un nouveau code toutes les 30 secondes.",
+    "done": "Saisissez le code et vous êtes connecté.",
+    "pause": "Mettre l'animation en pause",
+    "play": "Lire l'animation"
+  },
   "preview": {
     "label": "Codes d'exemple, non réels",
+    "app": "Authentificateur",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "Une application d'authentification pourrait devenir obligatoire à l'avenir.",
   "remind": "Me le rappeler dans 1 jour",
   "setup": "Configurer l'application d'authentification",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "Trois étapes rapides, environ une minute.",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "Ouvrez une application d'authentification",
+      "body": "Sur votre téléphone ou dans votre gestionnaire de mots de passe."
+    },
+    "scan": {
+      "title": "Scannez et confirmez",
+      "body": "Scannez un QR code, puis saisissez les 6 chiffres affichés."
+    },
+    "recovery": {
+      "title": "Enregistrez vos codes de récupération",
+      "body": "Ils vous permettent d'entrer si vous perdez votre téléphone."
+    },
+    "worksWith": "Compatible avec",
+    "continue": "Continuer"
   }
 }

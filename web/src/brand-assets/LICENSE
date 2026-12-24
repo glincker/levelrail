@@ -1,0 +1,25 @@
+Levelrail Brand Assets License
+
+Copyright (c) 2026 GLINCKER. All rights reserved.
+Levelrail is a GLINR Studios product.
+
+This license covers every file in this folder. These files are NOT licensed
+under the Apache License 2.0 that covers the rest of this repository.
+
+You may:
+  - build, run and self-host Levelrail with these files included;
+  - redistribute these files unmodified, only as part of Levelrail.
+
+Without written permission from GLINCKER you may not:
+  - copy, adapt or reuse these files, or work derived from them, in any other
+    product, website, design or marketing material;
+  - redistribute these files on their own;
+  - use these files as input to generate or train a system to generate a copy
+    or a derivative of them.
+
+If you fork or rebrand Levelrail, remove or replace these files.
+
+Third party names and logos shown by these files belong to their owners and are
+not covered by this license.
+
+The files are provided as is, without warranty of any kind.

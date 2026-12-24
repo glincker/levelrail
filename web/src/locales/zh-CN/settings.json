@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "下一步",
+    "nextOff": "防火墙已关闭，因此此主机不会过滤传入连接。",
+    "keptOpenHelp": "开启防火墙之前会先放行 SSH、控制平面端口和 HTTP/3，因此你不会被锁在外面。",
+    "guide": "防火墙设置指南",
+    "webFirewall": "Web 请求防火墙",
+    "webFirewallHint": "过滤发往你应用的 HTTP 请求。",
+    "open": "打开",
     "title": "主机防火墙",
     "description": "开启或关闭此服务器的 ufw 防火墙。开启时会先放行 SSH、控制平面端口和 HTTP/3，因此你不会把自己锁在外面。",
     "statusOn": "开",
@@ -223,7 +230,6 @@
     "disabledToast": "防火墙已关闭",
     "failedToast": "无法更改防火墙",
     "sshNote": "SSH 使用了不同的端口？请在开启之前，在控制平面上设置 APP_FIREWALL_SSH_PORTS。",
-    "published": "已发布的端口",
     "allowed": "已允许",
     "notAllowed": "未允许",
     "localOnly": "仅限本地",
@@ -231,7 +237,6 @@
     "notChecked": "未检查",
     "statusUnmanaged": "{{backend}}（只读）",
     "statusNone": "无防火墙",
-    "guidance": "请在此服务器上自行查看并运行的命令。Levelrail 不会运行它们。",
     "unmanagedHelp": "Levelrail 只管理 ufw，因此不会更改此防火墙。下面列出的端口是你的规则需要放行的。",
     "noneHelp": "没有找到此进程可以读取的防火墙工具，因此除非你的云服务商进行过滤，否则每个已发布的端口都可以访问。请在这里安装 ufw，以便从此页面管理它。"
   },
@@ -1758,7 +1763,6 @@
       "revokedOthers_one": "已结束 {{count}} 个其他会话",
       "revokedOthers_other": "已结束 {{count}} 个其他会话",
       "devices": "受信任的设备",
-      "devicesEmpty": "没有受信任的设备。",
       "deviceRemove": "移除",
       "deviceRemoved": "已移除受信任的设备",
       "canApprove": "可以批准登录",
@@ -1797,15 +1801,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "显示全部 {{total}} 个会话",
+      "showFewer": "收起"
     },
     "providers": {
       "title": "已关联的登录提供商",
       "description": "关联身份提供商后即可使用它登录。关联需要此实时会话。",
       "none": "此实例上没有启用任何登录提供商。",
       "linked": "已关联",
-      "link": "关联",
-      "configure": "设置提供商"
+      "link": "关联"
     },
     "tokens": {
       "title": "我的 API 令牌",
@@ -1817,7 +1822,6 @@
     "access": {
       "title": "我的访问权限",
       "description": "此账户可以管理和不可以管理的内容，以及在不可以管理时缺少哪项权限。",
-      "tier": "访问级别",
       "tiers": {
         "admin": "管理员",
         "operator": "运维员",
@@ -1838,9 +1842,6 @@
         "users_and_access": "管理用户、角色和策略",
         "platform_settings": "更改平台级设置"
       },
-      "colArea": "能力",
-      "colStatus": "状态",
-      "colAction": "操作",
       "allowed": "已允许",
       "request": "申请访问权限",
       "requestLabel": "为以下项申请访问权限：{{area}}"
@@ -1882,8 +1883,6 @@
     "twoFactor": {
       "title": "双重验证",
       "description": "登录时，除密码之外，还需要验证器应用中的代码。",
-      "enabled_one": "已启用。剩余 {{count}} 个恢复代码。",
-      "enabled_other": "已启用。还剩 {{count}} 个恢复码。",
       "enable": "启用双重验证",
       "setupTitle": "设置双重验证",
       "setupBody": "将此添加到验证器应用（1Password、Google Authenticator、Authy），然后输入它显示的 6 位代码进行确认。",
@@ -1892,6 +1891,7 @@
       "qrLoading": "正在加载二维码",
       "setupKey": "设置密钥",
       "setupLink": "或使用此链接",
+      "back": "返回",
       "codeLabel": "验证器应用中的代码",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1921,16 +1921,18 @@
       "disableAction": "停用",
       "disabling": "停用中...",
       "download": "下载",
-      "closeWarning": "这些代码不会再次显示。请先复制或下载，然后再次关闭。"
+      "closeWarning": "这些代码不会再次显示。请先复制或下载，然后再次关闭。",
+      "codesLeft_one": "还剩 {{count}} 个恢复码",
+      "codesLeft_other": "还剩 {{count}} 个恢复码"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "上传照片",
+      "remove": "移除照片",
+      "input": "个人照片文件",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "更换个人照片",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1946,8 +1948,36 @@
       "enable": "启用",
       "password": "密码",
       "sso": "单点登录",
-      "changeEmail": "更改邮箱"
-    }
+      "changeEmail": "更改邮箱",
+      "next": "下一步",
+      "nextReason": {
+        "twoFactor": "增加第二重验证，仅凭被盗的密码无法登录。",
+        "passkeys": "无需可能被钓鱼的密码即可登录。",
+        "password": "当登录提供商不可用时，为你提供另一种登录方式。"
+      },
+      "strength": {
+        "basic": "基础保护",
+        "good": "良好保护",
+        "strong": "强力保护",
+        "unknown": "无法确定保护级别"
+      },
+      "score": "已开启 {{total}} 项保护中的 {{done}} 项",
+      "setUp": "设置",
+      "setUpLabel": "设置{{name}}",
+      "recoveryCodes": "恢复码",
+      "turnOff": "停用",
+      "left": {
+        "todo": "待完成：{{items}}",
+        "optional": "可选：{{items}}",
+        "none": "所有保护均已开启"
+      }
+    },
+    "facts": {
+      "label": "账户概览",
+      "sessions": "活跃会话",
+      "tokens": "API 令牌"
+    },
+    "railLabel": "偏好设置与账户数据"
   },
   "apiExplorerPage": {
     "title": "API 浏览器",
@@ -2305,6 +2335,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "防火墙状态和链接",
+    "statsLabel": "防火墙数据",
+    "statOpen": "对互联网开放",
+    "statPublished": "已发布的端口",
+    "statRules": "规则",
+    "toolNone": "未发现防火墙工具",
+    "state": {
+      "protected": "受保护",
+      "off": "已关闭",
+      "unmanaged": "未托管",
+      "unknown": "未知"
+    },
     "title": "防火墙",
     "description": "声明式的主机防火墙规则，会协调应用到此节点的防火墙（ufw）。"
   },
@@ -2655,6 +2697,24 @@
     "downloadFailed": "无法生成诊断包：{{error}}"
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "正常",
+      "warn": "警告",
+      "fail": "失败",
+      "unknown": "未检查"
+    },
+    "presets": "推荐",
+    "who": "谁可以连接",
+    "whoAnyone": "任何人",
+    "whoPrivate": "私有网络",
+    "whoCustom": "自定义",
+    "range": "私有网段",
+    "summaryPick": "选择一个端口以查看此规则的作用。",
+    "summaryAllow": "允许来自 {{source}} 的 {{protocol}} 端口 {{port}}。",
+    "summaryDeny": "阻止来自 {{source}} 的 {{protocol}} 端口 {{port}}。",
+    "sourceAnyone": "任何来源",
+    "dockerNote": "此端口由容器发布，Docker 会绕过 ufw。请在“已发布的端口”中限制它。",
+    "cidr": "来源 CIDR",
     "liveStatus": "实时防火墙状态",
     "liveStatusNote": "来自此主机自身的预检。完整的加固清单请见“设置”中的“诊断”。",
     "emptyTitle": "尚未配置防火墙规则",
@@ -2682,8 +2742,6 @@
     "addTitle": "添加防火墙规则",
     "addBody": "允许或拒绝访问某个端口，可选择限制为某个来源 CIDR。将在下一次协调周期生效。",
     "createdToast": "已为端口 {{port}} 创建防火墙规则。",
-    "sourceCidr": "来源 CIDR（可选）",
-    "sourceCidrPlaceholder": "10.0.0.0/24（留空表示任意来源）",
     "labelOptional": "标签（可选）",
     "labelPlaceholder": "此规则的用途",
     "cancel": "取消",
@@ -3762,50 +3820,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "仅支持 PNG 或 JPEG 图片。",
+    "tooLarge": "图片太大。",
+    "dimensions": "图片像素过多。",
+    "invalid": "该文件不是可读取的图片。",
+    "rateLimited": "尝试次数过多。请稍等片刻再试。",
+    "generic": "上传失败，请重试。",
+    "urlInvalid": "这不是有效的图片地址。",
+    "urlBlocked": "不允许使用该地址。",
+    "urlFetchFailed": "服务器无法下载该图片。",
+    "urlDisabled": "从 URL 导入已关闭。",
+    "fromUrl": "从 URL",
+    "urlLabel": "图片地址",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "导入",
+    "cancel": "取消"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "个人照片",
+    "showingPhoto": "当前显示：你的照片",
+    "showingGravatar": "当前显示：你的 Gravatar",
+    "showingGenerated": "当前显示：生成的头像",
+    "preview": "预览",
+    "upload": "上传",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "样式",
+    "gravatar": "Gravatar",
+    "generated": "生成",
+    "drop": "拖入图片或点击选择",
+    "fileHint": "PNG、JPEG、WebP 或 GIF，最大 {{max}} MB。在浏览器中缩小。",
+    "unsupported": "请使用 PNG、JPEG、WebP 或 GIF 图片。",
+    "move": "拖动图片调整位置，或使用方向键。",
+    "zoom": "缩放",
+    "another": "选择其他图片",
+    "shuffle": "随机",
+    "color": "颜色",
+    "urlHint": "服务器只下载一次，并保存自己的小尺寸副本。支持 PNG、JPEG 或 GIF。",
+    "urlUnsupported": "该链接不是 PNG、JPEG 或 GIF。请保存图片后再上传。",
+    "imported": "已导入。这是你现在的照片。",
+    "paste": "粘贴",
+    "useGravatar": "使用我的 Gravatar",
+    "gravatarShort": "使用与你的邮箱关联的图片。",
+    "gravatarStop": "关闭 Gravatar",
+    "gravatarTip": "Gravatar 的工作方式",
+    "gravatarNote": "由服务器获取图片，你的浏览器不会连接 Gravatar。需要管理员允许，且上传的照片始终优先。",
+    "save": "保存照片",
+    "done": "完成",
+    "styles": {
+      "monogram": "首字母",
+      "aurora": "极光",
+      "orbit": "轨道",
+      "prism": "棱镜",
+      "waves": "波浪",
+      "bloom": "花朵",
+      "rails": "轨线",
+      "pixels": "像素",
+      "buddy": "伙伴"
+    },
+    "colors": {
+      "violet": "紫罗兰",
+      "ocean": "海洋",
+      "forest": "森林",
+      "ember": "余烬",
+      "rose": "玫瑰",
+      "dusk": "黄昏",
+      "mint": "薄荷",
+      "graphite": "石墨"
+    }
   },
   "cpBackupStatus": {
     "title": "计划状态",

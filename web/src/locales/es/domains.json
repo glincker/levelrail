@@ -249,10 +249,32 @@
     "notReachable": "Todavía no es accesible.",
     "error": "No se pudo generar la configuración"
   },
+  "hero": {
+    "reach": {
+      "ip": "Se accede por la IP del servidor {{value}}",
+      "domain": "Se accede en {{value}}",
+      "tunnel": "Se accede por un túnel de Cloudflare"
+    },
+    "statsLabel": "Resumen de dominios",
+    "statDomains": "Dominios",
+    "statAttention": "Requieren atención",
+    "statExpiring": "Por caducar",
+    "httpsOn": "Sí",
+    "httpsOff": "No"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} dominio requiere atención",
+    "attentionTitle_other": "{{count}} dominios requieren atención",
+    "attentionBody": "Hay un problema de certificado, redirección o enrutamiento.",
+    "show": "Mostrarlos",
+    "httpsTitle": "Activar HTTPS",
+    "dashboardTitle": "Dar al panel su propio dominio"
+  },
   "page": {
     "title": "Dominios",
     "description": "Todos los dominios enrutados a tus aplicaciones.",
     "helpLabel": "Guía de dominios e ingress",
+    "railLabel": "Acceso al servidor",
     "add": "Agregar dominio",
     "count_one": "{{count}} dominio",
     "count_other": "{{count}} dominios",
@@ -262,6 +284,7 @@
     "noMatchBody": "Revisa la ortografía o borra el filtro.",
     "clearSearch": "Borrar filtro",
     "col": {
+      "health": "Estado",
       "domain": "Dominio",
       "app": "Aplicación",
       "dns": "DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "No se enruta: su destino no está disponible."
     },
     "filter": {
+      "expiring": "Por caducar",
       "label": "Filtrar por estado",
       "all": "Todos",
       "attention": "Requiere atención",
@@ -871,16 +895,6 @@
     "reset": "Usar el valor del servidor",
     "saved": "Tope de tamaño de solicitud guardado."
   },
-  "banner": {
-    "description": "Apunta tu propia dirección web a una aplicación. Los certificados HTTPS se configuran por ti.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "certificado",
-      "server": "servidor",
-      "browser": "navegador"
-    },
-    "noAppsAction": "Nueva aplicación"
-  },
   "editor": {
     "title": "Dominios",
     "descriptionBefore": "Dominios enrutados a esta aplicación a través de la capa de ingress. Los ajustes de ACME de toda la plataforma y del dominio principal están en ",
@@ -960,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Estado de dominios",
-    "httpsOn": "HTTPS activado",
-    "httpsOff": "HTTPS no activado",
     "enableHttps": "Activar HTTPS",
     "parked": "{{count}} aparcados",
     "httpsLabel": "HTTPS",
@@ -1366,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Primeros pasos",
-    "step": "Paso {{n}}",
     "done": "Hecho",
-    "current": "Siguiente",
     "deploy": {
       "title": "Despliega una aplicación",
       "body": "Un dominio apunta a una aplicación, así que despliega una primero.",

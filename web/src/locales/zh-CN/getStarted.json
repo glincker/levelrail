@@ -205,6 +205,11 @@
     "started": "示例应用已在运行。打开即可查看其地址。"
   },
   "first": {
+    "import": {
+      "title": "其他平台",
+      "description": "从 Coolify、Dokku 等平台逐步迁移应用。",
+      "cta": "导入应用"
+    },
     "title": "部署你的第一个应用",
     "titleLive": "你的第一个应用正在运行",
     "primary": "选择部署方式",

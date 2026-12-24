@@ -7,10 +7,16 @@ import {
   CircleCheckGlassIcon,
   CircleDashedGlassIcon,
   ExternalLinkGlassIcon,
+  GlobeGlassIcon,
   LoaderCircleGlassIcon,
+  RocketGlassIcon,
+  ServerGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { CARD_SURFACE } from '@/components/ui/card'
+import { GlassTile, type GlassTileTone } from '@/components/ui/glass-tile'
+import { PageHero } from '@/components/ui/page-hero'
 import { cn } from '@/lib/utils'
 import type {
   FirstRunModel,
@@ -66,6 +72,20 @@ function StateIcon({ state }: { state: FirstRunStepState }) {
   )
 }
 
+const STEP_ICON = {
+  server: ServerGlassIcon,
+  domain: GlobeGlassIcon,
+  deploy: RocketGlassIcon,
+}
+
+const STEP_TONE: Record<FirstRunStepState, GlassTileTone> = {
+  done: 'success',
+  working: 'accent',
+  failed: 'danger',
+  attention: 'warning',
+  todo: 'muted',
+}
+
 function StepItem({
   index,
   step,
@@ -76,16 +96,20 @@ function StepItem({
   children?: ReactNode
 }) {
   const { t } = useTranslation('getStarted')
+  const Icon = STEP_ICON[step.id]
   return (
     <li
       data-step={step.id}
       data-state={step.state}
-      className="flex min-w-0 flex-1 items-start gap-2 rounded-lg border border-border bg-card p-3"
+      className="flex min-w-0 flex-1 items-start gap-3"
     >
-      <StateIcon state={step.state} />
+      <GlassTile tone={STEP_TONE[step.state]}>
+        <Icon />
+      </GlassTile>
       <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="text-sm font-medium text-foreground">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           {index}. {t(`strip.steps.${step.id}.title`)}
+          {step.state === 'todo' ? null : <StateIcon state={step.state} />}
         </p>
         <p className="line-clamp-2 text-xs text-muted-foreground">
           {step.detail || t(`strip.steps.${step.id}.${step.state}`)}
@@ -116,7 +140,10 @@ export function FirstRunStrip({
     return (
       <section
         aria-label={t('strip.title')}
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-border bg-card p-3"
+        className={cn(
+          CARD_SURFACE,
+          'flex flex-wrap items-center gap-x-3 gap-y-2 p-3',
+        )}
       >
         <CircleCheckGlassIcon
           aria-hidden
@@ -170,67 +197,71 @@ export function FirstRunStrip({
         : t('strip.deploy')
 
   return (
-    <section aria-label={t('strip.title')} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">
-          {t('strip.title')}
-        </h2>
-        {model.primary === 'server' ? (
-          <Link
-            data-primary
-            to="/inbox"
-            className={buttonVariants({ size: 'sm' })}
-          >
-            {primaryLabel}
-          </Link>
-        ) : (
-          <Button
-            data-primary
-            size="sm"
-            onClick={onDeploy}
-            disabled={deployBusy}
-          >
-            {primaryLabel}
-          </Button>
-        )}
-      </div>
-      <ol className="flex flex-col gap-2 md:flex-row">
-        {model.steps.map((step, i) => (
-          <StepItem key={step.id} index={i + 1} step={step}>
-            {step.id === 'server' &&
-            step.state !== 'done' &&
-            step.state !== 'todo' ? (
-              <Link to="/inbox" className={LINK}>
-                {t('strip.review')}
-                <ArrowRightGlassIcon aria-hidden className="size-4" />
-              </Link>
-            ) : null}
-            {step.id === 'deploy' && step.state === 'todo' ? (
-              <Link to="/apps/new" className={LINK}>
-                {t('strip.gitUrl')}
-                <ArrowRightGlassIcon aria-hidden className="size-4" />
-              </Link>
-            ) : null}
-            {step.id === 'deploy' &&
-            step.state === 'failed' &&
-            model.appName ? (
+    <section aria-label={t('strip.title')}>
+      <PageHero>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-foreground">
+              {t('strip.title')}
+            </h2>
+            {model.primary === 'server' ? (
               <Link
-                to="/apps/$name"
-                params={{ name: model.appName }}
-                className={LINK}
+                data-primary
+                to="/inbox"
+                className={buttonVariants({ size: 'sm' })}
               >
-                {t('strip.viewApp')}
-                <ArrowRightGlassIcon aria-hidden className="size-4" />
+                {primaryLabel}
               </Link>
-            ) : null}
-          </StepItem>
-        ))}
-      </ol>
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
+            ) : (
+              <Button
+                data-primary
+                size="sm"
+                onClick={onDeploy}
+                disabled={deployBusy}
+              >
+                {primaryLabel}
+              </Button>
+            )}
+          </div>
+          <ol className="flex flex-col gap-4 md:flex-row">
+            {model.steps.map((step, i) => (
+              <StepItem key={step.id} index={i + 1} step={step}>
+                {step.id === 'server' &&
+                step.state !== 'done' &&
+                step.state !== 'todo' ? (
+                  <Link to="/inbox" className={LINK}>
+                    {t('strip.review')}
+                    <ArrowRightGlassIcon aria-hidden className="size-4" />
+                  </Link>
+                ) : null}
+                {step.id === 'deploy' && step.state === 'todo' ? (
+                  <Link to="/apps/new" className={LINK}>
+                    {t('strip.gitUrl')}
+                    <ArrowRightGlassIcon aria-hidden className="size-4" />
+                  </Link>
+                ) : null}
+                {step.id === 'deploy' &&
+                step.state === 'failed' &&
+                model.appName ? (
+                  <Link
+                    to="/apps/$name"
+                    params={{ name: model.appName }}
+                    className={LINK}
+                  >
+                    {t('strip.viewApp')}
+                    <ArrowRightGlassIcon aria-hidden className="size-4" />
+                  </Link>
+                ) : null}
+              </StepItem>
+            ))}
+          </ol>
+          {error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      </PageHero>
     </section>
   )
 }

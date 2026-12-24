@@ -11,6 +11,9 @@ vi.mock('@tanstack/react-router', () => ({
     </a>
   ),
 }))
+vi.mock('../../hooks/useBrand', () => ({
+  useBrand: () => ({ BinaryName: 'cli' }),
+}))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, o?: { n?: number }) => (o?.n ? `${k}:${o.n}` : k),

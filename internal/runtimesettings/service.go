@@ -552,6 +552,9 @@ func weaker(d Definition, base, next string) bool {
 		}
 		return next == "false"
 	case KindDuration:
+		if d.HigherIsWeaker {
+			return durationOf(next) > durationOf(base)
+		}
 		return durationOf(next) < durationOf(base)
 	case KindString:
 		order := d.StrengthOrder

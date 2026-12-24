@@ -178,6 +178,7 @@
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "配置与诊断",
+  "moreTrigger": "资源、备注、链接和标签",
   "activityLabel": "活动",
   "activityTitle": "活动",
   "activityViewAll": "查看全部活动",
@@ -188,8 +189,6 @@
   "liveTrafficLabel": "实时流量与资源",
   "trafficUnavailable": "实时流量数据暂时不可用。",
   "trafficRetry": "重试",
-  "noTrafficTitle": "暂无流量",
-  "noTrafficHint": "发送一个请求即可查看实时数据。",
   "status": {
     "chips": "状态",
     "openAnyway": "仍然打开",
@@ -262,19 +261,12 @@
         "hours_other": "{{count}} 小时"
       }
     },
-    "deploy": {
-      "title": "最近一次部署"
-    },
     "health": {
       "title": "健康检查",
       "on": "已启用健康检查",
       "none": "没有健康检查",
       "add": "添加健康检查",
       "dismiss": "忽略健康检查建议"
-    },
-    "warnings": {
-      "label_other": "{{count}} 条警告",
-      "title_other": "{{count}} 条警告，打开健康状态"
     },
     "resources": "资源",
     "domains": "域名",
@@ -330,5 +322,31 @@
     "replicas": "{{running}}/{{total}} 个副本运行中",
     "healthy": "{{healthy}}/{{total}} 健康",
     "restarts": "重启次数: {{restarts}}"
-  }
+  },
+  "heroFacts": {
+    "lastDeploy": "最近部署",
+    "never": "从未",
+    "neverHint": "部署后开始",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "运行中的容器",
+    "stopped": "已停止",
+    "unknown": "无",
+    "resources": "CPU",
+    "noReading": "暂无读数",
+    "memory": "内存 {{used}} / {{limit}}",
+    "memoryNoLimit": "内存 {{used}}，无上限",
+    "requests": "请求",
+    "traffic": "错误 {{errors}}%，p95 {{ms}} ms",
+    "noRequests": "最近 {{minutes}} 分钟无请求",
+    "loading": "正在读取流量"
+  },
+  "deployActivity": {
+    "title": "部署与活动"
+  },
+  "logs": {
+    "open": "打开日志",
+    "empty": "暂无输出。",
+    "unavailable": "日志流不可用。"
+  },
+  "railLabel": "应用详情"
 }

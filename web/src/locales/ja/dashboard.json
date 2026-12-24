@@ -471,6 +471,7 @@
     "afternoonPlain": "こんにちは",
     "eveningPlain": "こんばんは",
     "latePlain": "遅くまでお疲れさまです",
+    "firstRun": "アプリはまだありません。下から最初のアプリを公開しましょう。",
     "failing_other": "{{count}} 件のアプリが失敗しています",
     "disk": "ディスク使用率 {{percent}}%",
     "backups_other": "{{count}} 件のリソースでバックアップの確認が必要です",

@@ -20,6 +20,7 @@ func (rt *Router) registerSecurityRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/security/sessions", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleListSecuritySessions))
 	mux.HandleFunc("DELETE /api/v1/security/sessions/{id}", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleRevokeSecuritySession))
 	mux.HandleFunc("POST /api/v1/security/sessions/revoke-others", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleRevokeOtherSecuritySessions))
+	mux.HandleFunc("POST /api/v1/security/sessions/revoke-all", rt.requireAbility(AbilityRoot, rt.handleRevokeAllSessions))
 	mux.HandleFunc("GET /api/v1/security/account", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleGetAccountSecurity))
 	mux.HandleFunc("PUT /api/v1/security/account", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handlePutAccountSecurity))
 	mux.HandleFunc("POST /api/v1/auth/sign-in-alert/disown", rt.handleDisownSignIn)

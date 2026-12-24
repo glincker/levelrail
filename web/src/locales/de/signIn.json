@@ -319,7 +319,9 @@
     "signingIn": "Wird angemeldet...",
     "continue": "Weiter",
     "signingInAs": "Anmeldung als <name>{{name}}</name>",
-    "notYou": "Nicht Sie?"
+    "notYou": "Nicht Sie?",
+    "remember": "Angemeldet bleiben",
+    "rememberHint": "Gilt {{days}}. Nur auf einem Gerät, dem Sie vertrauen."
   },
   "otherWays": {
     "label": "Weitere Anmeldewege",

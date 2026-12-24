@@ -94,13 +94,11 @@
     "unknown": "Die Passkey-Anfrage ist fehlgeschlagen. Versuchen Sie es erneut."
   },
   "blocked": {
-    "title": "Passkeys funktionieren hier noch nicht",
     "no_url": "Es ist keine Dashboard-URL festgelegt. Passkeys sind an diese Adresse gebunden.",
     "ip_address": "Die Dashboard-URL ist eine IP-Adresse. Passkeys brauchen einen Domainnamen.",
     "invalid": "Die Dashboard-URL kann nicht für Passkeys verwendet werden. Prüfe die Adresse.",
     "other_host": "Passkeys sind an {{rpId}} gebunden, diese Seite ist aber auf {{host}} geöffnet. Öffne das Dashboard auf {{rpId}}.",
-    "insecure": "Diese Seite läuft nicht über https. Öffne das Dashboard über https, um Passkeys zu nutzen.",
-    "link": "Einstellungen zur Dashboard-URL"
+    "insecure": "Diese Seite läuft nicht über https. Öffne das Dashboard über https, um Passkeys zu nutzen."
   },
   "urlChange": {
     "title": "Registrierte Passkeys funktionieren dann nicht mehr",

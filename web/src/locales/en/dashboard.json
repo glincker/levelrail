@@ -496,6 +496,7 @@
     "afternoonPlain": "Good afternoon",
     "eveningPlain": "Good evening",
     "latePlain": "Working late",
+    "firstRun": "No apps yet. Get the first one live below.",
     "failing_one": "{{count}} app is failing",
     "failing_other": "{{count}} apps are failing",
     "disk": "Disk is {{percent}}% full",

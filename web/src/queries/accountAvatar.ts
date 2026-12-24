@@ -1,15 +1,11 @@
 // Own profile photo: raw-body PUT/DELETE /api/v1/account/avatar (internal/api/profile_images.go).
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  readAvatarStyle,
-  writeAvatarStyle,
-  type AvatarStyle,
-} from '../lib/generatedAvatar'
+import { useQuery } from '@tanstack/react-query'
+import { readAvatarStyle } from '../lib/generatedAvatar'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { postImageImport, putImage } from './organizationProfile'
 import { useApiMutation } from './useApiMutation'
-import { sessionKeys } from './security'
+import { sessionKeys, sessionQueryOptions } from './security'
 
 export const ACCOUNT_AVATAR_MAX_BYTES = Number(
   import.meta.env.VITE_ACCOUNT_AVATAR_MAX_BYTES ?? 262144,
@@ -20,13 +16,16 @@ export const selfAvatarVersionKey = ['account', 'avatar-version'] as const
 
 const PATH = '/api/v1/account/avatar'
 
-export function useSelfAvatarVersion(): number {
-  return useQuery({
+// The server's own version when it sends one; older servers get a timestamp after each change.
+export function useSelfAvatarVersion(): number | string {
+  const changedAt = useQuery({
     queryKey: selfAvatarVersionKey,
     queryFn: () => Date.now(),
     initialData: 0,
     staleTime: Infinity,
   }).data
+  const stored = useQuery(sessionQueryOptions()).data?.avatar_version
+  return stored || changedAt
 }
 
 export function useUploadMyAvatar() {
@@ -67,28 +66,13 @@ export function useImportMyAvatar() {
   })
 }
 
-// The generated style has no API field, so it is kept per user in localStorage and mirrored in the cache.
+// Read only: designs are now saved to the account as a photo, this is what older versions kept in the browser.
 export function useSelfAvatarStyle(username: string) {
-  const qc = useQueryClient()
-  const key = ['account', 'avatar-style', username] as const
   const { data } = useQuery({
-    queryKey: key,
+    queryKey: ['account', 'avatar-style', username],
     queryFn: () => readAvatarStyle(username),
     initialData: () => readAvatarStyle(username),
     staleTime: Infinity,
   })
-  const set = (style: AvatarStyle) => {
-    writeAvatarStyle(username, style)
-    qc.setQueryData(key, style)
-  }
-  return [data ?? null, set] as const
-}
-
-// Resolves which source is shown: an uploaded photo is the only one the client can confirm.
-export function useSelfHasUploadedPhoto(version: number) {
-  return useQuery({
-    queryKey: ['account', 'avatar-present', version],
-    queryFn: async () => (await fetch(PATH, { cache: 'no-store' })).ok,
-    staleTime: Infinity,
-  }).data
+  return [data ?? null] as const
 }

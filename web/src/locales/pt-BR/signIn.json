@@ -325,7 +325,9 @@
     "signingIn": "Entrando...",
     "continue": "Continuar",
     "signingInAs": "Entrando como <name>{{name}}</name>",
-    "notYou": "Não é você?"
+    "notYou": "Não é você?",
+    "remember": "Manter conectado",
+    "rememberHint": "Dura {{days}}. Só em um dispositivo confiável."
   },
   "otherWays": {
     "label": "Outras formas de entrar",

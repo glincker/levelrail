@@ -6,9 +6,16 @@ describe('UserAvatar', () => {
   it('requests the user route lazily and async', () => {
     render(<UserAvatar userId="u-1" name="Ann Lee" />)
     const img = screen.getByRole('img')
-    expect(img.getAttribute('src')).toBe('/api/v1/users/u-1/avatar')
+    expect(img.getAttribute('src')).toBe('/api/v1/users/u-1/avatar?size=small')
     expect(img.getAttribute('loading')).toBe('lazy')
     expect(img.getAttribute('decoding')).toBe('async')
+  })
+
+  it('names the photo version in the URL and asks for the large copy when big', () => {
+    render(<UserAvatar userId="u-2" version="abc" size="xl" name="Ann Lee" />)
+    expect(screen.getByRole('img').getAttribute('src')).toBe(
+      '/api/v1/users/u-2/avatar?v=abc',
+    )
   })
 
   it('falls back to initials on error and remembers the miss', () => {

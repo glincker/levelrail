@@ -18,7 +18,7 @@
     "themeLight": "Claro",
     "themeDark": "Escuro",
     "themeOled": "OLED",
-    "landing": "Abrir esta página após o login",
+    "landing": "Página inicial",
     "landingDefault": "Visão geral do dashboard",
     "landingApps": "Apps",
     "landingDatabases": "Bancos de dados",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Deploys recentes e em andamento",
     "landingAlertsHint": "Alertas abertos",
     "landingAccountHint": "Esta página",
-    "reset": "Restaurar padrões"
+    "reset": "Restaurar padrões",
+    "moreAppearance": "Mais opções de aparência"
   },
   "activity": {
     "title": "Minha atividade",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Provedor de login desvinculado",
       "account_email_change_requested": "Alteração de e-mail solicitada",
       "account_email_changed": "Endereço de e-mail alterado",
+      "account_session_extended": "Sessão mantida",
       "account_deleted": "Conta excluída",
       "step_up_verified": "Identidade confirmada novamente",
       "step_up_failed": "Verificação de identidade falhou",
@@ -132,7 +134,6 @@
     "rateLimited": "Muitas solicitações de alteração de e-mail. Tente novamente em uma hora.",
     "badAddress": "Informe um endereço de e-mail válido.",
     "notConfigured": "Este servidor ainda não pode enviar e-mails, então uma alteração de endereço não pode ser verificada.",
-    "configure": "Configurar e-mail",
     "confirming": "Confirmando seu novo endereço",
     "confirmed": "Seu endereço de e-mail agora é {{email}}.",
     "confirmFailed": "Este link de confirmação é inválido, expirou ou já foi usado. Solicite um novo.",

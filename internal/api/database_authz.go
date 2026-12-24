@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/dbauthz"
@@ -110,6 +112,26 @@ func (rt *Router) requireAbilityForDatabase(ability string, action dbauthz.Actio
 		}
 		rt.withDatabaseAudit(ability, action, rt.requireAbilityDecided(ability, decision, gated))(w, r)
 	}
+}
+
+// stillAuthorizedForDatabase re-runs requireAbilityForDatabase's decision for an open connection.
+// It fails closed on any lookup error.
+func (rt *Router) stillAuthorizedForDatabase(ctx context.Context, r *http.Request, action dbauthz.Action, resource string) bool {
+	principalType, principalID, abilities, err := rt.resolveCaller(ctx, r)
+	if err != nil {
+		if !errors.Is(err, errCallerGone) {
+			rt.logger.Warn("api: database re-authorization lookup failed", slog.String("error", err.Error()))
+		}
+		return false
+	}
+	// A new engine per check, since it keeps the policies it loaded.
+	resolver := &dbauthz.Resolver{Engine: &dbPolicyEngine{rt: rt}}
+	d, err := resolver.Resolve(ctx, dbauthz.Caller{PrincipalType: principalType, PrincipalID: principalID, Abilities: abilities}, resource, action)
+	if err != nil {
+		rt.logger.Warn("api: database re-authorization failed", slog.String("error", err.Error()))
+		return false
+	}
+	return d.Allowed && !d.Hidden
 }
 
 // impliedActions lists the action and the stronger ones that also grant it on one database:

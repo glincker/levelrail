@@ -20,6 +20,7 @@ import { AppLinksPanel } from '../../apps/links/AppLinksPanel'
 import { OfficeHoursPanel } from '../../apps/officehours/OfficeHoursPanel'
 import { PanelHost } from '../../plugins/PanelHost'
 import { AppIconPicker } from '../AppIconPicker'
+import { MoreSection } from '../../overview/MoreSection'
 import { UpstreamHttpsNotice } from '../../UpstreamHttpsNotice'
 
 // These sections render nothing in many setups, so they load as their own
@@ -83,25 +84,29 @@ export function OverviewTab({ name }: { name: string }) {
       <RestoreProofCard appName={name} />
       <SleepOverviewRow appName={name} />
       <Suspense fallback={null}>
-        <AppResourceTree app={app} conditions={conditions} />
         <NextStatusCard app={app} />
         <AppReleases appName={name} />
         <AppAnalysis appName={name} />
         <AppCloudflareCard appId={name} />
-        <ResourceNotesCard path="apps" name={name} />
       </Suspense>
       {app.template_id === 'kafka-cluster' ? (
         <Suspense fallback={null}>
           <KafkaViewPanel appName={name} />
         </Suspense>
       ) : null}
-      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
-        <AppLinksPanel appName={name} />
-        <OfficeHoursPanel appName={name} />
-      </div>
-      <AppIconPicker app={app} />
-      <ResourceLabelsCard path="apps" name={name} />
       <PanelHost slot="app-detail" appId={name} />
+      <MoreSection>
+        <Suspense fallback={null}>
+          <AppResourceTree app={app} conditions={conditions} />
+          <ResourceNotesCard path="apps" name={name} />
+        </Suspense>
+        <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
+          <AppLinksPanel appName={name} />
+          <OfficeHoursPanel appName={name} />
+        </div>
+        <AppIconPicker app={app} />
+        <ResourceLabelsCard path="apps" name={name} />
+      </MoreSection>
     </div>
   )
 }

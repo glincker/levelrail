@@ -1,45 +1,26 @@
 import { useTranslation } from 'react-i18next'
-import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
+import { Link } from '@tanstack/react-router'
+import { FlameGlassIcon } from '@thesvg/ui-react'
+import { CardLoading, RailRow } from '@/components/account/AccountCardStates'
 import { Badge } from '@/components/ui/badge'
-import { DataListRow } from '@/components/ui/data-list-row'
+import { buttonVariants } from '@/components/ui/button'
+import { GlassTile } from '@/components/ui/glass-tile'
+import { InfoTip } from '@/components/ui/info-tip'
 import { SectionCard } from '@/components/ui/section-card'
-import { CodeBlock } from '@/components/ui/code-block'
 import { RuntimeSettingsButton } from './settingsKit/RuntimeSettingsButton'
 import { HostFirewallToggle } from './HostFirewallToggle'
+import { hostFacts } from './hostfirewall/firewallState'
 import { useHostFirewall } from '../queries/hostFirewall'
-import type { HostFirewallPublishedPort } from '../types/hostFirewall'
 
 const SSH_KEYS = ['firewall.ssh_ports'] as const
-const LOOPBACK_BINDS = new Set(['127.0.0.1', '::1', 'localhost'])
-
-function portState(
-  p: HostFirewallPublishedPort,
-  managed: boolean,
-): {
-  variant: 'success' | 'muted' | 'warning'
-  label:
-    | 'hostFirewall.notFiltered'
-    | 'hostFirewall.notChecked'
-    | 'hostFirewall.allowed'
-    | 'hostFirewall.localOnly'
-    | 'hostFirewall.notAllowed'
-} {
-  if (p.filtered === false)
-    return { variant: 'warning', label: 'hostFirewall.notFiltered' }
-  if (!managed) return { variant: 'muted', label: 'hostFirewall.notChecked' }
-  if (p.allowed) return { variant: 'success', label: 'hostFirewall.allowed' }
-  return LOOPBACK_BINDS.has(p.bind_address)
-    ? { variant: 'muted', label: 'hostFirewall.localOnly' }
-    : { variant: 'warning', label: 'hostFirewall.notAllowed' }
-}
 
 export function HostFirewallCard() {
   const { t } = useTranslation('settings')
   const { t: ti } = useTranslation('inlineSettings')
-  const { data, refetch } = useHostFirewall()
-  if (!data) return null
-  const managed = data.managed ?? data.installed
-  const backend = data.backend ?? (data.installed ? 'ufw' : 'none')
+  const { data, isPending, refetch } = useHostFirewall()
+  // A failed read is reported once, by the next step card, with a retry.
+  if (!data) return isPending ? <CardLoading rows={3} /> : null
+  const { managed, backend } = hostFacts(data)
   const statusKey = managed
     ? data.active
       ? 'hostFirewall.statusOn'
@@ -47,18 +28,18 @@ export function HostFirewallCard() {
     : backend === 'none'
       ? 'hostFirewall.statusNone'
       : 'hostFirewall.statusUnmanaged'
-
-  const helpKey = managed
-    ? 'hostFirewall.description'
-    : backend === 'none'
-      ? 'hostFirewall.noneHelp'
-      : 'hostFirewall.unmanagedHelp'
+  const detail = !managed ? data.detail : undefined
 
   return (
     <SectionCard
-      icon={<ShieldCheckGlassIcon className="size-5" />}
       title={t('hostFirewall.title')}
-      description={t(helpKey)}
+      help={
+        managed || detail ? (
+          <InfoTip label={t('hostFirewall.title')}>
+            {managed ? t('hostFirewall.description') : detail}
+          </InfoTip>
+        ) : null
+      }
       actions={
         <Badge variant={data.active ? 'success' : 'muted'}>
           {t(statusKey, { backend })}
@@ -66,69 +47,67 @@ export function HostFirewallCard() {
       }
     >
       <div className="space-y-3 text-sm">
-        {!managed && data.detail ? (
-          <p className="text-xs text-muted-foreground">{data.detail}</p>
-        ) : null}
-        <p className="text-xs text-muted-foreground">
-          {t('hostFirewall.required')}:{' '}
-          <span className="break-all font-mono">
-            {data.required.map((p) => `${p.port}/${p.protocol}`).join(', ')}
-          </span>
-        </p>
-        {data.published_ports?.length ? (
-          <ul aria-label={t('hostFirewall.published')}>
-            {data.published_ports.map((p) => {
-              const state = portState(p, managed)
-              return (
-                <DataListRow
-                  key={`${p.port}/${p.protocol}/${p.app}/${p.service ?? ''}`}
-                  title={
-                    <span className="flex items-center gap-1.5">
-                      <span className="font-mono">{p.port}</span>
-                      <Badge variant={p.protocol === 'udp' ? 'info' : 'muted'}>
-                        {p.protocol.toUpperCase()}
-                      </Badge>
-                    </span>
-                  }
-                  subtitle={
-                    <>
-                      <span>
-                        {p.service ? `${p.app} / ${p.service}` : p.app}
-                      </span>
-                      {' · '}
-                      <span className="font-mono">{p.bind_address}</span>
-                    </>
-                  }
-                  status={
-                    <Badge variant={state.variant}>{t(state.label)}</Badge>
-                  }
-                />
-              )
-            })}
-          </ul>
-        ) : null}
-        {!managed && data.commands?.length ? (
-          <div className="space-y-1.5">
-            <p className="text-xs text-muted-foreground">
-              {t('hostFirewall.guidance')}
-            </p>
-            <CodeBlock code={data.commands.join('\n')} language="bash" />
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {t('hostFirewall.required')}
+            <InfoTip label={t('hostFirewall.required')}>
+              {t('hostFirewall.keptOpenHelp')}
+            </InfoTip>
           </div>
-        ) : null}
+          <ul
+            aria-label={t('hostFirewall.required')}
+            className="flex flex-wrap gap-1.5"
+          >
+            {(data.required ?? []).map((p) => (
+              <li key={`${p.port}/${p.protocol}`}>
+                <Badge variant="outline" className="font-mono">
+                  {p.port}/{p.protocol}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
         {managed ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <>
             <p className="text-xs text-muted-foreground">
               {t('hostFirewall.sshNote')}
             </p>
-            <RuntimeSettingsButton
-              title={ti('titles.sshPorts')}
-              settingKeys={SSH_KEYS}
-              onClosed={() => void refetch()}
-            />
-          </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <HostFirewallToggle />
+              <RuntimeSettingsButton
+                title={ti('titles.sshPorts')}
+                settingKeys={SSH_KEYS}
+                onClosed={() => void refetch()}
+              />
+            </div>
+          </>
         ) : null}
-        {managed ? <HostFirewallToggle /> : null}
       </div>
+    </SectionCard>
+  )
+}
+
+/** Points at the other firewall: the one that filters requests to apps. */
+export function WebFirewallLink() {
+  const { t } = useTranslation('settings')
+  return (
+    <SectionCard title={t('hostFirewall.webFirewall')}>
+      <RailRow
+        icon={
+          <GlassTile tone="accent">
+            <FlameGlassIcon />
+          </GlassTile>
+        }
+        title={t('hostFirewall.webFirewallHint')}
+        control={
+          <Link
+            to="/firewall"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {t('hostFirewall.open')}
+          </Link>
+        }
+      />
     </SectionCard>
   )
 }

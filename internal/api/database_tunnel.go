@@ -14,6 +14,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/glincker/levelrail/internal/dbauthz"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/database"
 	"github.com/glincker/levelrail/internal/store"
@@ -60,6 +61,13 @@ func (rt *Router) handleDatabaseTunnel(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	client := websocket.NetConn(ctx, ws, websocket.MessageBinary)
 	defer func() { _ = client.Close() }()
+	resource := databaseResourceFromPath(r)
+	defer rt.watchGate(r, func() {
+		rt.logger.Warn("api: database tunnel: caller lost access, closing", slog.String("name", d.Name))
+		cancel()
+	}, func(ctx context.Context, probe *http.Request) bool {
+		return rt.stillAuthorizedForDatabase(ctx, probe, dbauthz.ActionTunnel, resource)
+	})()
 
 	rt.auditDatabaseAccess(r, "database.tunnel.open", d.Name, "", http.StatusSwitchingProtocols)
 	done := make(chan struct{}, 2)

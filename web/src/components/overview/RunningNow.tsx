@@ -9,9 +9,7 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { imageTagOf } from './imageTag'
 import { SHORT_SHA } from '../pages/overviewHelpers'
 
-const linkClass = 'font-medium hover:underline focus-visible:underline'
-
-/** Commit, image, uptime and replica health of what is serving now; hidden without containers. */
+/** Commit, image and uptime of what is serving now; hidden without containers. */
 export default function RunningNow({
   app,
   attempts,
@@ -32,23 +30,17 @@ export default function RunningNow({
   const since = running
     .flatMap((c) => (c.started_at ? [c.started_at] : []))
     .sort()[0]
-  const checked = running.filter((c) => c.health)
-  const healthy = checked.filter((c) => c.health?.status === 'healthy').length
-  const restarts = containers.reduce((n, c) => n + (c.restart_count ?? 0), 0)
 
   return (
-    <section
-      aria-label={t('runningNow.label')}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground"
-    >
-      <h2 className="text-sm font-semibold text-foreground">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">
         {t('runningNow.label')}
-      </h2>
+      </span>
       {live?.commit_sha ? (
         <Link
           to="/apps/$name/deploys/$deployId/logs"
           params={{ name: app.name, deployId: live.id }}
-          className={`font-mono text-foreground ${linkClass}`}
+          className="font-mono font-medium text-foreground hover:underline focus-visible:underline"
         >
           {live.commit_sha.slice(0, SHORT_SHA)}
         </Link>
@@ -56,37 +48,13 @@ export default function RunningNow({
       <TruncatedText
         as="span"
         text={digest ? `${shortTag} @ ${shortDigest(digest)}` : shortTag}
-        className="max-w-64 truncate font-mono"
+        className="max-w-64 font-mono"
       />
       {since ? (
         <span>
           {t('runningNow.since')} <RelativeTime at={since} live />
         </span>
       ) : null}
-      <span className="tabular-nums">
-        {t('runningNow.replicas', {
-          running: running.length,
-          total: containers.length,
-        })}
-      </span>
-      {checked.length > 0 ? (
-        <Link
-          to="/apps/$name/health"
-          params={{ name: app.name }}
-          className={`${linkClass} ${healthy === checked.length ? 'text-tone-success' : 'text-tone-warning'}`}
-        >
-          {t('runningNow.healthy', { healthy, total: checked.length })}
-        </Link>
-      ) : null}
-      {restarts > 0 ? (
-        <Link
-          to="/apps/$name/logs"
-          params={{ name: app.name }}
-          className={`text-tone-warning ${linkClass}`}
-        >
-          {t('runningNow.restarts', { restarts })}
-        </Link>
-      ) : null}
-    </section>
+    </p>
   )
 }

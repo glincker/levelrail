@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { ClipReveal } from '@/components/ui/ClipReveal'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -272,9 +271,8 @@ export function BreakdownCard({
                           <button
                             type="button"
                             onClick={() => onSelect({ scope: d.domain })}
-                            className="ml-8 block max-w-72 truncate rounded-sm font-mono text-[13px] underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="ml-8 block max-w-72 rounded-sm text-left wrap-anywhere font-mono text-[13px] underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                           >
-                            <ClipReveal text={d.domain} />
                             {d.domain}
                           </button>
                         </TableCell>

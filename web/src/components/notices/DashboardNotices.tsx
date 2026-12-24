@@ -169,7 +169,14 @@ function useSetupNotice(): QuietNotice | null {
 }
 
 /** DashboardNotices is the dashboard's one home for informational notes; the dock bubble adds platform warnings. */
-export function DashboardNotices({ bubble = false }: { bubble?: boolean }) {
+export function DashboardNotices({
+  bubble = false,
+  warningsOnly = false,
+}: {
+  bubble?: boolean
+  /** The page already lists the notes, so the bubble does not repeat them. */
+  warningsOnly?: boolean
+}) {
   const notices = [
     useSetupNotice(),
     useRestoreNotice(),
@@ -177,7 +184,7 @@ export function DashboardNotices({ bubble = false }: { bubble?: boolean }) {
     useAutoUpdateNotice(),
   ].filter((n): n is QuietNotice => n !== null)
   return bubble ? (
-    <NoticesBubble notices={notices} />
+    <NoticesBubble notices={warningsOnly ? [] : notices} />
   ) : (
     <QuietNotices notices={notices} />
   )

@@ -179,6 +179,7 @@
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "Configuration and diagnostics",
+  "moreTrigger": "Resources, notes, links and labels",
   "activityLabel": "Activity",
   "activityTitle": "Activity",
   "activityViewAll": "View all activity",
@@ -189,8 +190,6 @@
   "liveTrafficLabel": "Live traffic and resources",
   "trafficUnavailable": "Live traffic numbers are unavailable right now.",
   "trafficRetry": "Retry",
-  "noTrafficTitle": "No traffic yet",
-  "noTrafficHint": "Send a request to see live numbers.",
   "status": {
     "chips": "Status",
     "openAnyway": "Open anyway",
@@ -263,21 +262,12 @@
         "hours_other": "{{count}} hours"
       }
     },
-    "deploy": {
-      "title": "Latest deploy"
-    },
     "health": {
       "title": "Health checks",
       "on": "Health check on",
       "none": "No health check",
       "add": "Add a health check",
       "dismiss": "Dismiss the health check suggestion"
-    },
-    "warnings": {
-      "label_one": "{{count}} warning",
-      "label_other": "{{count}} warnings",
-      "title_one": "{{count}} warning, open health",
-      "title_other": "{{count}} warnings, open health"
     },
     "resources": "Resources",
     "domains": "Domains",
@@ -333,5 +323,31 @@
     "replicas": "{{running}} of {{total}} replicas running",
     "healthy": "{{healthy}} of {{total}} healthy",
     "restarts": "Restarts: {{restarts}}"
-  }
+  },
+  "heroFacts": {
+    "lastDeploy": "Last deploy",
+    "never": "Never",
+    "neverHint": "Deploy to start",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "Containers running",
+    "stopped": "Stopped",
+    "unknown": "n/a",
+    "resources": "CPU",
+    "noReading": "No readings yet",
+    "memory": "{{used}} of {{limit}} memory",
+    "memoryNoLimit": "{{used}} memory, no limit",
+    "requests": "Requests",
+    "traffic": "{{errors}}% errors, p95 {{ms}} ms",
+    "noRequests": "None in the last {{minutes}} min",
+    "loading": "Reading traffic"
+  },
+  "deployActivity": {
+    "title": "Deploys and activity"
+  },
+  "logs": {
+    "open": "Open logs",
+    "empty": "No output yet.",
+    "unavailable": "Log stream unavailable."
+  },
+  "railLabel": "App details"
 }

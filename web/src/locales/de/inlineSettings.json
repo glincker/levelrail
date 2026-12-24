@@ -38,11 +38,6 @@
     "managePasskeys": "Passkeys verwalten",
     "manageProviders": "Anbieter verwalten"
   },
-  "access": {
-    "allAllowed": "Sie können alle {{count}} Bereiche nutzen.",
-    "showAll": "Alle Bereiche anzeigen",
-    "showMissing": "Nur fehlende anzeigen"
-  },
   "preview": {
     "run": "Jetzt prüfen",
     "running": "Wird geprüft...",

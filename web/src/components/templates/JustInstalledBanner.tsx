@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useTranslation } from 'react-i18next'
 import {
   ExternalLinkGlassIcon,
@@ -68,9 +69,10 @@ export default function JustInstalledBanner({
           <ScrollGlassIcon size="1.4em" aria-hidden="true" />
           {t('result.viewLogs')}
         </Link>
-        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-          {address || t('result.addressPending')}
-        </span>
+        <TruncatedText
+          text={address || t('result.addressPending')}
+          className="font-mono text-xs text-muted-foreground"
+        />
       </div>
     </section>
   )

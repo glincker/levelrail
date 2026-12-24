@@ -319,7 +319,9 @@
     "signingIn": "Iniciando sesión...",
     "continue": "Continuar",
     "signingInAs": "Iniciando sesión como <name>{{name}}</name>",
-    "notYou": "¿No eres tú?"
+    "notYou": "¿No eres tú?",
+    "remember": "Mantener la sesión iniciada",
+    "rememberHint": "Dura {{days}}. Solo en un dispositivo de confianza."
   },
   "otherWays": {
     "label": "Otras formas de iniciar sesión",

@@ -15,7 +15,7 @@ func TestPinnedSessionExpiredRowDoesNotLoadAfterRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	restarted := NewRouter(rt.logger, testBrand(), db)
-	if _, ok := restarted.sessions.getPinned("expired-cookie"); ok {
+	if _, ok, err := restarted.sessions.getPinnedCtx(context.Background(), "expired-cookie"); ok || err != nil {
 		t.Fatal("expired pinned session loaded after restart")
 	}
 }

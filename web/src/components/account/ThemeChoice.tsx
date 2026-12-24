@@ -31,12 +31,15 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
   onChange,
   labelledBy,
   includeOled = false,
+  compact = false,
 }: {
   value: V
   onChange: (next: V) => void
   labelledBy: string
   /** OLED is a local display mode, so only surfaces that do not sync the choice to the server offer it. */
   includeOled?: boolean
+  /** Small window previews without visible names, for a row that names the choice itself. */
+  compact?: boolean
 }) {
   const { t } = useTranslation('account')
   const choices = includeOled
@@ -63,15 +66,52 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
       role="radiogroup"
       aria-labelledby={labelledBy}
       className={cn(
-        'grid gap-1',
-        includeOled
-          ? 'grid-cols-[1.7fr_1fr_1fr_1.2fr]'
-          : 'grid-cols-[1.7fr_1fr_1fr]',
-        'rounded-lg border border-input p-1',
+        compact
+          ? 'flex gap-2.5 px-1'
+          : [
+              'grid gap-1 rounded-lg border border-input p-1 dark:border-transparent dark:bg-foreground/8',
+              includeOled
+                ? 'grid-cols-[1.7fr_1fr_1fr_1.2fr]'
+                : 'grid-cols-[1.7fr_1fr_1fr]',
+            ],
       )}
     >
       {choices.map((c, i) => {
         const active = c.value === value
+        if (compact) {
+          return (
+            <button
+              key={c.value}
+              ref={(el) => {
+                refs.current[i] = el
+              }}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={t(c.key)}
+              title={t(c.key)}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(c.value as V)}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              className={cn(
+                'flex h-9 w-12 gap-1 rounded-inner p-1.5 outline-2 outline-offset-2 focus-visible:ring-2 focus-visible:ring-ring',
+                c.swatch,
+                active
+                  ? 'outline-state-accent'
+                  : 'shadow-(--elev-1) outline-transparent',
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="h-full w-2 rounded-sm bg-neutral-500/45"
+              />
+              <span aria-hidden="true" className="flex-1 space-y-1 pt-0.5">
+                <span className="block h-1 rounded-full bg-neutral-500/70" />
+                <span className="block h-1 w-2/3 rounded-full bg-tone-accent-solid" />
+              </span>
+            </button>
+          )
+        }
         return (
           <button
             key={c.value}

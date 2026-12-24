@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -19,6 +20,12 @@ func TestAccessPolicyReset(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := db.SaveSessionPolicy(ctx, store.SessionPolicy{TeamID: store.DefaultTeamID, IPAllowlist: []string{"10.0.0.0/8"}, UpdatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetRuntimeSetting(ctx, runtimesettings.KeySessionsMaxLifetime, "15m0s", "test", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetRuntimeSetting(ctx, runtimesettings.KeyAuditSensitiveReads, "false", "test", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	_ = db.Close()
@@ -41,5 +48,9 @@ func TestAccessPolicyReset(t *testing.T) {
 	defer func() { _ = db.Close() }()
 	if ps, _ := db.ListSessionPolicies(ctx); len(ps) != 0 {
 		t.Fatalf("policies left: %+v", ps)
+	}
+	rows, err := db.ListRuntimeSettings(ctx)
+	if err != nil || len(rows) != 1 || rows[0].Key != runtimesettings.KeyAuditSensitiveReads {
+		t.Fatalf("settings after reset: %+v %v", rows, err)
 	}
 }

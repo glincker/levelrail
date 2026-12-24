@@ -313,7 +313,9 @@
     "signingIn": "登录中...",
     "continue": "继续",
     "signingInAs": "以 <name>{{name}}</name> 登录",
-    "notYou": "不是你?"
+    "notYou": "不是你?",
+    "remember": "保持登录",
+    "rememberHint": "持续 {{days}}。仅在信任的设备上使用。"
   },
   "otherWays": {
     "label": "其他登录方式",

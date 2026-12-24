@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 import { cn } from '@/lib/utils'
 import { matchesText } from '@/lib/textMatch'
 
@@ -123,12 +124,13 @@ export function SearchSelect({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         className={cn(
-          'flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none',
+          'flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors hover:bg-muted/50 dark:border-transparent dark:bg-foreground/8 dark:hover:bg-foreground/12 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none',
           className,
         )}
       >
         {icon}
         <span className="min-w-0 flex-1 truncate text-left">
+          <ClipReveal text={selected?.label ?? value} />
           {selected?.label ?? value}
         </span>
         <ChevronDownGlassIcon

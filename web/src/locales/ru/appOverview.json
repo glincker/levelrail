@@ -183,6 +183,7 @@
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "Конфигурация и диагностика",
+  "moreTrigger": "Ресурсы, заметки, ссылки и метки",
   "activityLabel": "Активность",
   "activityTitle": "Активность",
   "activityViewAll": "Показать всю активность",
@@ -193,8 +194,6 @@
   "liveTrafficLabel": "Трафик и ресурсы в реальном времени",
   "trafficUnavailable": "Данные о трафике сейчас недоступны.",
   "trafficRetry": "Повторить",
-  "noTrafficTitle": "Трафика пока нет",
-  "noTrafficHint": "Отправьте запрос, чтобы увидеть данные в реальном времени.",
   "status": {
     "chips": "Статус",
     "openAnyway": "Всё равно открыть",
@@ -271,25 +270,12 @@
         "hours_many": "{{count}} часов"
       }
     },
-    "deploy": {
-      "title": "Последний деплой"
-    },
     "health": {
       "title": "Проверки состояния",
       "on": "Проверка состояния включена",
       "none": "Нет проверки состояния",
       "add": "Добавить проверку состояния",
       "dismiss": "Скрыть предложение о проверке состояния"
-    },
-    "warnings": {
-      "label_one": "{{count}} предупреждение",
-      "label_few": "{{count}} предупреждения",
-      "label_many": "{{count}} предупреждений",
-      "label_other": "{{count}} предупреждения",
-      "title_one": "{{count}} предупреждение, открыть состояние",
-      "title_few": "{{count}} предупреждения, открыть состояние",
-      "title_many": "{{count}} предупреждений, открыть состояние",
-      "title_other": "{{count}} предупреждения, открыть состояние"
     },
     "resources": "Ресурсы",
     "domains": "Домены",
@@ -345,5 +331,31 @@
     "replicas": "Реплики: {{running}} из {{total}} запущены",
     "healthy": "Исправны: {{healthy}} из {{total}}",
     "restarts": "Перезапуски: {{restarts}}"
-  }
+  },
+  "heroFacts": {
+    "lastDeploy": "Последний деплой",
+    "never": "Никогда",
+    "neverHint": "Запустите деплой",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "Работающие контейнеры",
+    "stopped": "Остановлено",
+    "unknown": "н/д",
+    "resources": "CPU",
+    "noReading": "Замеров пока нет",
+    "memory": "Память: {{used}} из {{limit}}",
+    "memoryNoLimit": "Память: {{used}}, без лимита",
+    "requests": "Запросы",
+    "traffic": "Ошибки {{errors}}%, p95 {{ms}} мс",
+    "noRequests": "Нет за последние {{minutes}} мин",
+    "loading": "Чтение трафика"
+  },
+  "deployActivity": {
+    "title": "Деплои и активность"
+  },
+  "logs": {
+    "open": "Открыть логи",
+    "empty": "Вывода пока нет.",
+    "unavailable": "Поток логов недоступен."
+  },
+  "railLabel": "Сведения о приложении"
 }

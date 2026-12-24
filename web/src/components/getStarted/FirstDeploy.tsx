@@ -6,12 +6,14 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowRightGlassIcon,
+  DownloadGlassIcon,
   GitBranchGlassIcon,
   LayoutGridGlassIcon,
   RocketGlassIcon,
 } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { CreateResourceWizard } from '../CreateResourceWizard'
 import { EnableHttpsCard } from '../EnableHttpsCard'
 import { ApiError } from '../../lib/apiError'
@@ -41,9 +43,7 @@ function PathCard({
   return (
     <Card>
       <CardContent className="flex h-full items-center gap-3 sm:flex-col sm:items-stretch sm:gap-2">
-        <span aria-hidden="true" className="shrink-0">
-          {icon}
-        </span>
+        <GlassTile className="mb-1">{icon}</GlassTile>
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="text-sm font-medium text-foreground">{title}</p>
           <p className="text-xs text-muted-foreground">{description}</p>
@@ -118,30 +118,33 @@ export function FirstDeploy({
 
   const paths = (
     <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
+      {/* The strip above already deploys the sample, so it is not offered twice. */}
+      {secondary ? null : (
+        <PathCard
+          icon={<RocketGlassIcon />}
+          title={t('first.sample.title')}
+          description={t('first.sample.description', {
+            image: SAMPLE_APP.image,
+            path: SAMPLE_APP.readinessPath,
+          })}
+          action={
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={deploySample}
+              disabled={createApp.isPending}
+            >
+              {createApp.isPending
+                ? t('first.sample.creating')
+                : createError
+                  ? t('first.sample.retry')
+                  : t('first.sample.cta')}
+            </Button>
+          }
+        />
+      )}
       <PathCard
-        icon={<RocketGlassIcon className="size-6 text-primary" />}
-        title={t('first.sample.title')}
-        description={t('first.sample.description', {
-          image: SAMPLE_APP.image,
-          path: SAMPLE_APP.readinessPath,
-        })}
-        action={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={deploySample}
-            disabled={createApp.isPending}
-          >
-            {createApp.isPending
-              ? t('first.sample.creating')
-              : createError
-                ? t('first.sample.retry')
-                : t('first.sample.cta')}
-          </Button>
-        }
-      />
-      <PathCard
-        icon={<LayoutGridGlassIcon className="size-6 text-muted-foreground" />}
+        icon={<LayoutGridGlassIcon />}
         title={t('first.template.title')}
         description={t('first.template.description')}
         action={
@@ -156,7 +159,7 @@ export function FirstDeploy({
         }
       />
       <PathCard
-        icon={<GitBranchGlassIcon className="size-6 text-muted-foreground" />}
+        icon={<GitBranchGlassIcon />}
         title={t('first.repo.title')}
         description={t('first.repo.description')}
         action={
@@ -170,6 +173,21 @@ export function FirstDeploy({
           />
         }
       />
+      {secondary ? (
+        <PathCard
+          icon={<DownloadGlassIcon />}
+          title={t('first.import.title')}
+          description={t('first.import.description')}
+          action={
+            <Link
+              to="/migrate"
+              className={buttonVariants({ size: 'sm', variant: 'outline' })}
+            >
+              {t('first.import.cta')}
+            </Link>
+          }
+        />
+      ) : null}
     </div>
   )
 
@@ -213,13 +231,15 @@ export function FirstDeploy({
             <FirstRunTemplates />
           </Suspense>
           <p className="flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground sm:gap-y-1">
-            <Link
-              to="/migrate"
-              className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-2 sm:min-h-0 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t('first.more.import')}
-              <ArrowRightGlassIcon aria-hidden="true" className="size-4.5" />
-            </Link>
+            {secondary ? null : (
+              <Link
+                to="/migrate"
+                className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-2 sm:min-h-0 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {t('first.more.import')}
+                <ArrowRightGlassIcon aria-hidden="true" className="size-4.5" />
+              </Link>
+            )}
             <Link
               to="/settings/github-app"
               className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-2 sm:min-h-0 hover:underline focus-visible:outline-2 focus-visible:outline-ring"

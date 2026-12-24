@@ -1,34 +1,38 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
-  AVATAR_STYLES,
-  generatedAvatarSpec,
+  defaultAvatarRecipe,
+  readAvatarRecipe,
   readAvatarStyle,
-  writeAvatarStyle,
+  seededRandom,
+  writeAvatarRecipe,
 } from './generatedAvatar'
 
+const draw = (seed: string) => {
+  const rand = seededRandom(seed)
+  return Array.from({ length: 5 }, rand)
+}
+
 describe('generatedAvatar', () => {
-  beforeEach(() => window.localStorage.clear())
-
-  it('is deterministic for the same id and name', () => {
-    expect(generatedAvatarSpec('u1', 'Ann Lee')).toEqual(
-      generatedAvatarSpec('u1', 'Ann Lee'),
-    )
-    expect(generatedAvatarSpec('u1', 'Ann Lee').initials).toBe('AL')
+  it('gives the same numbers for a seed and different ones for another', () => {
+    expect(draw('u1')).toEqual(draw('u1'))
+    expect(draw('u1')).not.toEqual(draw('u2'))
+    expect(draw('u1').every((n) => n >= 0 && n < 1)).toBe(true)
   })
 
-  it('mirrors the identicon grid and differs per id', () => {
-    const a = generatedAvatarSpec('u1', 'A').cells
-    expect(a).toHaveLength(25)
-    expect(a[0]).toBe(a[4])
-    expect(a).not.toEqual(generatedAvatarSpec('u2', 'A').cells)
-  })
-
-  it('stores the chosen style per key and ignores unknown values', () => {
-    expect(readAvatarStyle('ann')).toBeNull()
-    writeAvatarStyle('ann', 'rings')
-    expect(readAvatarStyle('ann')).toBe('rings')
+  it('maps style names stored before the redraw and ignores unknown ones', () => {
+    window.localStorage.setItem('avatar-style:ann', 'rings')
     window.localStorage.setItem('avatar-style:bo', 'nope')
+    expect(readAvatarStyle('ann')).toBe('orbit')
     expect(readAvatarStyle('bo')).toBeNull()
-    expect(AVATAR_STYLES).toHaveLength(6)
+  })
+
+  it('restores the last design and rejects damaged ones', () => {
+    const recipe = { ...defaultAvatarRecipe('ann'), seed: 'x1' }
+    writeAvatarRecipe('ann', recipe)
+    expect(readAvatarRecipe('ann')).toEqual(recipe)
+    for (const bad of ['{', 'null', '{"style":"orbit","palette":"neon"}']) {
+      window.localStorage.setItem('avatar-recipe:ann', bad)
+      expect(readAvatarRecipe('ann')).toBeNull()
+    }
   })
 })

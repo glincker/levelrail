@@ -313,7 +313,9 @@
     "signingIn": "サインイン中...",
     "continue": "続行",
     "signingInAs": "<name>{{name}}</name> としてサインイン",
-    "notYou": "あなたではありませんか?"
+    "notYou": "あなたではありませんか?",
+    "remember": "サインインしたままにする",
+    "rememberHint": "{{days}}有効です。信頼できるデバイスでのみ使ってください。"
   },
   "otherWays": {
     "label": "その他のサインイン方法",

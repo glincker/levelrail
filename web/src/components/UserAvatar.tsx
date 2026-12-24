@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { avatarInitials, avatarTone } from '../lib/avatar'
-import { avatarUrlFor, misses } from '../lib/avatarMisses'
-import { GeneratedAvatar } from './GeneratedAvatar'
+import { avatarUrlFor, misses, photoUrl } from '../lib/avatarMisses'
 import type { AvatarStyle } from '../lib/generatedAvatar'
 import { cn } from '@/lib/utils'
+
+// Only drawn for a style kept in this browser, so the art stays out of the first load.
+const GeneratedAvatar = lazy(() =>
+  import('./GeneratedAvatar').then((m) => ({ default: m.GeneratedAvatar })),
+)
 
 const SIZES = {
   xs: 'size-7 text-xs',
@@ -14,12 +18,15 @@ const SIZES = {
   lg: 'size-16 text-xl',
 } as const
 
+// These sizes are covered by the server's small copy, also on dense screens.
+const SMALL: ReadonlySet<string> = new Set(['xs', 'sm', 'md'])
+
 export interface UserAvatarProps {
   userId?: string
   /** Overrides the per-user route, used for the signed-in user's own photo. */
   src?: string
-  /** Changes after an upload or removal so the browser refetches. */
-  version?: number
+  /** Names the photo in the URL, so a new one is fetched and an unchanged one is not. */
+  version?: number | string
   name: string
   /** Generated art for the fallback chip; omitted keeps the initials. */
   avatarStyle?: AvatarStyle
@@ -39,7 +46,7 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const { t } = useTranslation('account')
   const base = src ?? (userId ? avatarUrlFor(userId) : '')
-  const url = base && version > 0 ? `${base}?v=${String(version)}` : base
+  const url = photoUrl(base, version, SMALL.has(size))
   const [failed, setFailed] = useState<string | null>(null)
   const missed = base === '' || misses.has(base) || failed === url
 
@@ -54,15 +61,16 @@ export function UserAvatar({
         className,
       )}
     >
+      <span aria-hidden="true">{avatarInitials(name)}</span>
       {avatarStyle ? (
-        <GeneratedAvatar
-          id={userId ?? base ?? name}
-          name={name}
-          style={avatarStyle}
-        />
-      ) : (
-        <span aria-hidden="true">{avatarInitials(name)}</span>
-      )}
+        <Suspense fallback={null}>
+          <GeneratedAvatar
+            id={userId ?? name}
+            name={name}
+            variant={avatarStyle}
+          />
+        </Suspense>
+      ) : null}
       {missed ? null : (
         <img
           src={url}

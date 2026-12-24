@@ -178,6 +178,7 @@
     "pr": "PR #{{number}}"
   },
   "detailsTrigger": "設定と診断",
+  "moreTrigger": "リソース、メモ、リンク、ラベル",
   "activityLabel": "アクティビティ",
   "activityTitle": "アクティビティ",
   "activityViewAll": "すべてのアクティビティを表示",
@@ -188,8 +189,6 @@
   "liveTrafficLabel": "ライブトラフィックとリソース",
   "trafficUnavailable": "ライブのトラフィック数値は現在利用できません。",
   "trafficRetry": "再試行",
-  "noTrafficTitle": "まだトラフィックがありません",
-  "noTrafficHint": "リクエストを送信すると、ライブの数値が表示されます。",
   "status": {
     "chips": "ステータス",
     "openAnyway": "このまま開く",
@@ -262,19 +261,12 @@
         "hours_other": "{{count}} 時間"
       }
     },
-    "deploy": {
-      "title": "最新のデプロイ"
-    },
     "health": {
       "title": "ヘルスチェック",
       "on": "ヘルスチェック有効",
       "none": "ヘルスチェックなし",
       "add": "ヘルスチェックを追加",
       "dismiss": "ヘルスチェックの提案を閉じる"
-    },
-    "warnings": {
-      "label_other": "警告{{count}}件",
-      "title_other": "警告{{count}}件、ヘルスを開く"
     },
     "resources": "リソース",
     "domains": "ドメイン",
@@ -330,5 +322,31 @@
     "replicas": "レプリカ {{running}}/{{total}} 稼働中",
     "healthy": "正常 {{healthy}}/{{total}}",
     "restarts": "再起動: {{restarts}}"
-  }
+  },
+  "heroFacts": {
+    "lastDeploy": "最新のデプロイ",
+    "never": "未実行",
+    "neverHint": "デプロイして開始",
+    "running": "{{running}}/{{total}}",
+    "runningHint": "稼働中のコンテナ",
+    "stopped": "停止中",
+    "unknown": "なし",
+    "resources": "CPU",
+    "noReading": "まだ計測値がありません",
+    "memory": "メモリ {{used}} / {{limit}}",
+    "memoryNoLimit": "メモリ {{used}}、上限なし",
+    "requests": "リクエスト",
+    "traffic": "エラー {{errors}}%、p95 {{ms}} ms",
+    "noRequests": "直近 {{minutes}} 分はありません",
+    "loading": "トラフィックを読み込み中"
+  },
+  "deployActivity": {
+    "title": "デプロイとアクティビティ"
+  },
+  "logs": {
+    "open": "ログを開く",
+    "empty": "出力はまだありません。",
+    "unavailable": "ログストリームを利用できません。"
+  },
+  "railLabel": "アプリの詳細"
 }

@@ -7,3 +7,6 @@ This product includes software developed by the Levelrail project
 
 The Levelrail name, logos and the brand files in docs/assets/brand are not
 licensed under the Apache License 2.0. See TRADEMARK.md.
+
+The files in web/src/brand-assets are Copyright (c) GLINCKER and are not
+licensed under the Apache License 2.0. See web/src/brand-assets/LICENSE.

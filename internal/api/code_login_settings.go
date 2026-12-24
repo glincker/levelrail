@@ -27,6 +27,8 @@ type codeLoginSettingsRequest struct {
 type loginOptionsResponse struct {
 	CodeLogin         bool `json:"code_login"`
 	TrustedDeviceDays int  `json:"trusted_device_days"`
+	// RememberDays is how long Keep me signed in lasts; 0 hides the choice.
+	RememberDays int `json:"remember_days"`
 	// EmailConfigured is whether this server can send email at all, so the
 	// sign-in page can say so instead of promising a code that cannot arrive.
 	EmailConfigured bool `json:"email_configured"`
@@ -123,6 +125,9 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 	out.InstallKind = installKind()
 	out.SSORoute = rt.routeSSODomain(r)
 	out.SSOAutoRedirect, out.SSOProvider = rt.ssoAutoRedirect(r)
+	if lim, err := rt.sessionLimits(r.Context()); err == nil && lim.remembers() {
+		out.RememberDays = lim.RememberDays
+	}
 	if rt.newDeviceApproval {
 		out.TrustedDeviceDays = max(1, int(rt.codeLogin.trustTTL.Hours()/24))
 	}

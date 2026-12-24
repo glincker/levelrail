@@ -75,7 +75,7 @@ function StateCell({
   )
 }
 
-/** Latest deploys as a compact table; a row opens the deploy logs, the last cell rolls back or compares. */
+/** Latest deploys as a compact table inside DeployActivity; a row opens the deploy logs, the last cell rolls back or compares. */
 export function AppDeploys({
   name,
   attempts,
@@ -97,27 +97,12 @@ export function AppDeploys({
       params: { name, deployId },
     })
   return (
-    <section
-      aria-labelledby="app-deploys-title"
-      className="space-y-2 rounded-lg border border-border bg-card p-3"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="app-deploys-title" className="text-sm font-semibold">
-          {t('deploys.title')}
-        </h2>
-        <Link
-          to="/apps/$name/deploys"
-          params={{ name }}
-          className={buttonVariants({ variant: 'ghost', size: 'xs' })}
-        >
-          {t('deploys.viewAll')}
-        </Link>
-      </div>
+    <div>
       {rows.length === 0 ? (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{t('deploys.none')}</span>
           {onDeploy ? (
-            <Button size="xs" onClick={onDeploy}>
+            <Button size="xs" variant="outline" onClick={onDeploy}>
               {t('deploys.deployNow')}
             </Button>
           ) : null}
@@ -254,6 +239,6 @@ export function AppDeploys({
           />
         </Suspense>
       ) : null}
-    </section>
+    </div>
   )
 }

@@ -18,7 +18,7 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeOled": "OLED",
-    "landing": "Open this page after sign-in",
+    "landing": "Start page",
     "landingDefault": "Dashboard overview",
     "landingApps": "Apps",
     "landingDatabases": "Databases",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Recent and running deploys",
     "landingAlertsHint": "Open alerts",
     "landingAccountHint": "This page",
-    "reset": "Reset to defaults"
+    "reset": "Reset to defaults",
+    "moreAppearance": "More appearance options"
   },
   "activity": {
     "title": "My activity",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Sign-in provider unlinked",
       "account_email_change_requested": "Email change requested",
       "account_email_changed": "Email address changed",
+      "account_session_extended": "Session kept signed in",
       "account_deleted": "Account deleted",
       "step_up_verified": "Identity re-confirmed",
       "step_up_failed": "Identity check failed",
@@ -132,7 +134,6 @@
     "rateLimited": "Too many email change requests. Try again in an hour.",
     "badAddress": "Enter a valid email address.",
     "notConfigured": "This server cannot send email yet, so an address change cannot be verified.",
-    "configure": "Configure email",
     "confirming": "Confirming your new address",
     "confirmed": "Your email address is now {{email}}.",
     "confirmFailed": "This confirmation link is invalid, expired or already used. Request a new one.",

@@ -33,17 +33,22 @@ func (rt *Router) ComplianceSecuritySnapshot(ctx context.Context) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("security policy: %w", err)
 	}
+	limits, err := rt.sessionLimits(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("session limits: %w", err)
+	}
 	checks, at := rt.posture(ctx, time.Now())
 	return map[string]any{
 		"policy":                 policy,
 		"posture_checks":         checks,
 		"posture_generated_at":   at,
-		"session_ttl_hours":      rt.sessionLifetime().Hours(),
+		"session_ttl_hours":      limits.Lifetime.Hours(),
 		"audit_retention_days":   int(rt.effectiveAuditLogRetention(ctx).Hours() / 24),
 		"new_device_approval_on": rt.newDeviceApproval,
 	}, nil
 }
 
+// sessionLifetime is the boot value behind sessions.max_lifetime.
 func (rt *Router) sessionLifetime() time.Duration {
 	if rt.sessionTTL > 0 {
 		return rt.sessionTTL

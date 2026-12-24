@@ -548,6 +548,7 @@
     "afternoonPlain": "Добрый день",
     "eveningPlain": "Добрый вечер",
     "latePlain": "Работаете допоздна",
+    "firstRun": "Приложений пока нет. Запустите первое ниже.",
     "failing_few": "Сбойных приложений: {{count}}",
     "failing_many": "Сбойных приложений: {{count}}",
     "failing_one": "Сбойных приложений: {{count}}",

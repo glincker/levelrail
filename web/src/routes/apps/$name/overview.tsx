@@ -40,78 +40,34 @@ function OverviewSection() {
   return <OverviewTab name={name} />
 }
 
-// Mirrors OverviewPage's own section order (hero, setup ring, suggestions,
-// tile grid, timeline/logs columns, details) so the layout does not jump
-// once real data swaps in.
+// Mirrors OverviewPage (hero with four facts, then main column and rail) so nothing jumps.
 function AppOverviewSkeleton() {
   return (
-    <div className="@container space-y-6" aria-hidden="true">
-      <Card>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="@container space-y-4" aria-hidden="true">
+      <Card size="sm">
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
             <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-9 w-32 rounded-md" />
           </div>
           <Skeleton className="h-4 w-64" />
-          <div className="flex gap-2">
-            <Skeleton className="h-9 w-24 rounded-md" />
-            <Skeleton className="h-9 w-24 rounded-md" />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Skeleton className="h-2 w-full rounded-full" />
-
-      <Card>
-        <CardContent className="space-y-2">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-full" />
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-3">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Card key={i} size="sm">
-            <CardContent className="space-y-2">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-6 w-20" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-2">
-        <Card>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-4 w-32" />
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @4xl:grid-cols-4">
             {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-3">
-            <Skeleton className="h-4 w-24" />
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-3 w-full" />
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardContent className="space-y-3">
-          <Skeleton className="h-4 w-28" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="space-y-1">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-4 w-24" />
-              </div>
+              <Skeleton key={i} className="h-20 w-full" />
             ))}
           </div>
         </CardContent>
       </Card>
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      </div>
     </div>
   )
 }

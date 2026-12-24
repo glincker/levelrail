@@ -143,6 +143,8 @@ type SessionActivity struct {
 	LastSeenAt time.Time
 	Method     string
 	Seen       bool
+	// Remembered marks a session signed in with "Keep me signed in".
+	Remembered bool
 	// UserAgent and IP are what the session was created from, for coarse binding checks only.
 	UserAgent string
 	IP        string
@@ -156,9 +158,10 @@ func (db *DB) GetSessionActivity(ctx context.Context, sessionID string) (Session
 		created int64
 		seen    sql.NullInt64
 		method  sql.NullString
+		kept    sql.NullInt64
 	)
-	err := db.QueryRowContext(ctx, `SELECT s.created_at, a.last_seen_at, a.method, s.user_agent, s.ip FROM theauth_sessions s
-		LEFT JOIN session_activity a ON a.session_id = s.id WHERE s.id = ?`, sessionID).Scan(&created, &seen, &method, &a.UserAgent, &a.IP)
+	err := db.QueryRowContext(ctx, `SELECT s.created_at, a.last_seen_at, a.method, a.remembered, s.user_agent, s.ip FROM theauth_sessions s
+		LEFT JOIN session_activity a ON a.session_id = s.id WHERE s.id = ?`, sessionID).Scan(&created, &seen, &method, &kept, &a.UserAgent, &a.IP)
 	if err != nil {
 		return SessionActivity{}, fmt.Errorf("store: session activity %q: %w", sessionID, err)
 	}
@@ -166,7 +169,10 @@ func (db *DB) GetSessionActivity(ctx context.Context, sessionID string) (Session
 	if seen.Valid {
 		a.Seen, a.LastSeenAt = true, time.Unix(seen.Int64, 0).UTC()
 	}
-	a.Method = method.String
+	if at, ok := db.pendingSessionTouch(sessionID); ok && at.After(a.LastSeenAt) {
+		a.Seen, a.LastSeenAt = true, at.UTC()
+	}
+	a.Method, a.Remembered = method.String, kept.Int64 == 1
 	return a, nil
 }
 
@@ -191,4 +197,27 @@ func (db *DB) SetSessionMethod(ctx context.Context, sessionID, userID, method st
 		return fmt.Errorf("store: set session method: %w", err)
 	}
 	return nil
+}
+
+// SetSessionRemembered marks a new session as one the person asked to keep.
+func (db *DB) SetSessionRemembered(ctx context.Context, sessionID, userID string, now time.Time) error {
+	_, err := db.ExecContext(ctx, `INSERT INTO session_activity (session_id, user_id, remembered, last_seen_at) VALUES (?, ?, 1, ?)
+		ON CONFLICT (session_id) DO UPDATE SET remembered = 1`, sessionID, userID, now.Unix())
+	if err != nil {
+		return fmt.Errorf("store: remember session: %w", err)
+	}
+	return nil
+}
+
+// CountSessionsOlderThan counts live full sessions past the given lifetimes, remembered ones against their own.
+func (db *DB) CountSessionsOlderThan(ctx context.Context, now time.Time, normal, remembered time.Duration) (int, error) {
+	var n int
+	err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM theauth_sessions s LEFT JOIN session_activity a ON a.session_id = s.id
+		WHERE s.revoked_at IS NULL AND s.expires_at > ? AND s.auth_level IN ('', 'full')
+		AND s.created_at < CASE WHEN COALESCE(a.remembered, 0) = 1 THEN ? ELSE ? END`,
+		now.UnixMicro(), now.Add(-remembered).UnixMicro(), now.Add(-normal).UnixMicro()).Scan(&n)
+	if err != nil {
+		return 0, fmt.Errorf("store: count sessions past a lifetime: %w", err)
+	}
+	return n, nil
 }

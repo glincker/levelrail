@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 282 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 294 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -32,8 +32,14 @@ description: The 282 runtime settings in the Security area, with defaults, range
 
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
+| `account.avatar_changes_per_hour` | `30` | How many photo uploads and link imports one user may try per hour, from 1 to 1000. Failed tries count. | int; value must be between 1 and 1000; seed `APP_ACCOUNT_AVATAR_CHANGES_PER_HOUR` |
+| `account.avatar_import_max_bytes` | `3145728` | Most bytes the server downloads for a profile photo given as a link, from 16384 to 10485760. Only small re-encoded copies are kept. | int; value must be between 16384 and 10485760; seed `APP_ACCOUNT_AVATAR_IMPORT_MAX_BYTES` |
+| `account.avatar_import_max_dimension` | `4096` | Widest or tallest a downloaded profile photo may be, from 64 to 8192 pixels. Checked from the image header before any pixels are decoded. | int; value must be between 64 and 8192; seed `APP_ACCOUNT_AVATAR_IMPORT_MAX_DIMENSION` |
 | `account.avatar_max_bytes` | `262144` | Most bytes a user profile photo upload may have, from 16384 to 2097152. The next upload uses a changed value. | int; value must be between 16384 and 2097152; seed `APP_ACCOUNT_AVATAR_MAX_BYTES` |
 | `account.avatar_max_dimension` | `1024` | Widest or tallest a user profile photo may be, from 64 to 4096 pixels. Checked from the image header before any pixels are decoded. | int; value must be between 64 and 4096; seed `APP_ACCOUNT_AVATAR_MAX_DIMENSION` |
+| `account.avatar_max_pixels` | `8388608` | Width times height a profile photo may have before it is decoded, from 4096 to 25000000. It bounds the memory one photo can use, up to 20 bytes per pixel. | int; value must be between 4096 and 25000000; seed `APP_ACCOUNT_AVATAR_MAX_PIXELS` |
+| `account.avatar_size` | `256` | Side in pixels of the stored square photo, from 64 to 512. The next photo uses a changed value. | int; value must be between 64 and 512; seed `APP_ACCOUNT_AVATAR_SIZE` |
+| `account.avatar_small_size` | `96` | Side in pixels of the second, smaller copy used in lists and menus, from 32 to 256. The next photo uses a changed value. | int; value must be between 32 and 256; seed `APP_ACCOUNT_AVATAR_SMALL_SIZE` |
 
 ## agent
 
@@ -394,6 +400,7 @@ description: The 282 runtime settings in the Security area, with defaults, range
 | `profile.gravatar_cache_max` | `256` | Most Gravatar images kept in memory at once, from 16 to 500, which keeps the cache under about 64 MiB. | int; value must be between 16 and 500; seed `APP_PROFILE_GRAVATAR_CACHE_MAX` |
 | `profile.gravatar_cache_ttl` | `1h` | How long a fetched Gravatar, or a missing one, is kept in memory, from 1m to 24h. | duration; value must be a duration between 1m0s and 24h0m0s; seed `APP_PROFILE_GRAVATAR_CACHE_TTL` |
 | `profile.gravatar_enabled` | `false` | Let the server fetch a Gravatar for users who turned Gravatar on and have no uploaded photo. Only a hash of the email goes to gravatar.com, browsers never contact it. | bool; any valid bool; seed `APP_PROFILE_GRAVATAR_ENABLED` |
+| `profile.image_import_timeout` | `5s` | Longest the server spends downloading a profile image from a link, and longest it spends decoding a profile photo, from 1s to 30s. | duration; value must be a duration between 1s and 30s; seed `APP_PROFILE_IMAGE_IMPORT_TIMEOUT` |
 | `profile.image_url_import_enabled` | `true` | Let users give an https link for their photo or an organization banner. The server downloads, checks and re-encodes the image and never stores the link. | bool; any valid bool; seed `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` |
 
 ## projects
@@ -473,6 +480,11 @@ description: The 282 runtime settings in the Security area, with defaults, range
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `sessions.binding` | `off` | Compares each request with the browser family and network (IPv4 /24, IPv6 /48) a session signed in from. off ignores changes, warn records one security event per change and shows it in Sessions and devices, require ends the session with session_rebind_required so the person signs in again. Keep off for people on mobile networks; require suits fixed-location admins. The next request uses a changed value. Weakening it asks for confirmation. | string; one of off, warn, require; must be one of [off warn require]; seed `APP_SESSIONS_BINDING` |
+| `sessions.expiry_notice` | `5m` | How long before a session ends the dashboard shows a warning with a Stay signed in button, from 1m to 1h. | duration; value must be a duration between 1m0s and 1h0m0s; seed `APP_SESSIONS_EXPIRY_NOTICE` |
+| `sessions.idle_timeout` | `8h` | Sign a dashboard session out after this long without a request, from 5m to 2160h. 2160h means no idle limit. Team session policies can only tighten it. Weakening it asks for confirmation. | duration; value must be a duration between 5m0s and 2160h0m0s; seed `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` |
+| `sessions.max_lifetime` | `24h` | Longest a dashboard session lasts after sign-in, however active, from 15m to 2160h (90 days). A shorter value also ends sessions that are already older. A longer value applies to new sign-ins. Team session policies can only tighten it. API tokens are not affected. Weakening it asks for confirmation. | duration; value must be a duration between 15m0s and 2160h0m0s; seed `APP_SESSION_TTL` |
+| `sessions.max_per_user` | `0` | Most dashboard sessions one person can hold at once, from 0 to 1000. Over the limit the oldest session is signed out. 0 means no limit. | int; value must be between 0 and 1000; seed `APP_SESSIONS_MAX_PER_USER` |
+| `sessions.remember_days` | `0` | Days a session lasts when the person ticks Keep me signed in, from 0 to 90. 0 hides the choice. A remembered session skips the instance idle timeout, but team policies still apply. Weakening it asks for confirmation. | int; value must be between 0 and 90; seed `APP_SESSIONS_REMEMBER_DAYS` |
 
 ## setup
 

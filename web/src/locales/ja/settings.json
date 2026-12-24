@@ -205,6 +205,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "次のステップ",
+    "nextOff": "ファイアウォールがオフのため、このホストは受信接続を絞り込んでいません。",
+    "keptOpenHelp": "SSH、コントロールプレーンのポート、HTTP/3 は有効化の前に許可されるため、締め出されることはありません。",
+    "guide": "ファイアウォール設定ガイド",
+    "webFirewall": "Web リクエストファイアウォール",
+    "webFirewallHint": "アプリへの HTTP リクエストを絞り込みます。",
+    "open": "開く",
     "title": "ホストファイアウォール",
     "description": "このサーバーの ufw ファイアウォールをオンまたはオフにします。オンにする前に SSH、コントロールプレーンのポート、HTTP/3 を許可するため、締め出されることはありません。",
     "statusOn": "オン",
@@ -223,7 +230,6 @@
     "disabledToast": "ファイアウォールはオフです",
     "failedToast": "ファイアウォールを変更できませんでした",
     "sshNote": "SSH が別のポートで動いていますか？この機能をオンにする前に、コントロールプレーンで APP_FIREWALL_SSH_PORTS を設定してください。",
-    "published": "公開ポート",
     "allowed": "許可",
     "notAllowed": "許可しない",
     "localOnly": "ローカルのみ",
@@ -231,7 +237,6 @@
     "notChecked": "未確認",
     "statusUnmanaged": "{{backend}}（読み取り専用）",
     "statusNone": "ファイアウォールなし",
-    "guidance": "このサーバーで自分で確認して実行するコマンドです。Levelrail は実行しません。",
     "unmanagedHelp": "Levelrail が管理するのは ufw のみのため、このファイアウォールは変更されません。以下のポートは、ルールで許可が必要なものです。",
     "noneHelp": "このプロセスが読み取れるファイアウォールツールが見つからなかったため、クラウドプロバイダーがフィルタリングしない限り、公開されたすべてのポートに到達できます。このページから管理するには、ここに ufw をインストールしてください。"
   },
@@ -1758,7 +1763,6 @@
       "revokedOthers_one": "他のセッション {{count}} 件を終了しました",
       "revokedOthers_other": "他のセッション {{count}} 件を終了しました",
       "devices": "信頼済みデバイス",
-      "devicesEmpty": "信頼済みデバイスはありません。",
       "deviceRemove": "削除",
       "deviceRemoved": "信頼済みデバイスを削除しました",
       "canApprove": "サインインを承認できます",
@@ -1797,15 +1801,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "{{total}} 件のセッションをすべて表示",
+      "showFewer": "表示を減らす"
     },
     "providers": {
       "title": "連携済みのサインインプロバイダー",
       "description": "ID プロバイダーを接続すると、それでサインインできます。接続には、このログイン中のセッションが必要です。",
       "none": "このインスタンスで有効なサインインプロバイダーはありません。",
       "linked": "連携済み",
-      "link": "連携",
-      "configure": "プロバイダーを設定"
+      "link": "連携"
     },
     "tokens": {
       "title": "自分の API トークン",
@@ -1817,7 +1822,6 @@
     "access": {
       "title": "自分のアクセス",
       "description": "このアカウントが管理できることとできないこと、できない場合に不足している権限です。",
-      "tier": "アクセスレベル",
       "tiers": {
         "admin": "管理者",
         "operator": "オペレーター",
@@ -1838,9 +1842,6 @@
         "users_and_access": "ユーザー、ロール、ポリシーを管理",
         "platform_settings": "プラットフォーム全体の設定を変更"
       },
-      "colArea": "機能",
-      "colStatus": "ステータス",
-      "colAction": "操作",
       "allowed": "許可",
       "request": "アクセスを申請",
       "requestLabel": "アクセスを申請: {{area}}"
@@ -1882,8 +1883,6 @@
     "twoFactor": {
       "title": "二要素認証",
       "description": "サインイン時にパスワードに加えて、認証アプリのコードを求めます。",
-      "enabled_one": "有効です。残りのリカバリーコードは {{count}} 個です。",
-      "enabled_other": "有効です。残りのリカバリーコードは {{count}} 個です。",
       "enable": "二要素認証を有効にする",
       "setupTitle": "二要素認証を設定",
       "setupBody": "認証アプリ（1Password、Google Authenticator、Authy など）に追加し、表示される 6 桁のコードを入力して確定してください。",
@@ -1892,6 +1891,7 @@
       "qrLoading": "QR コードを読み込み中",
       "setupKey": "セットアップキー",
       "setupLink": "またはこのリンクを使用",
+      "back": "戻る",
       "codeLabel": "認証アプリのコード",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1921,16 +1921,18 @@
       "disableAction": "無効にする",
       "disabling": "無効にしています...",
       "download": "ダウンロード",
-      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。"
+      "closeWarning": "これらのコードは二度と表示されません。コピーかダウンロードをしてから、もう一度閉じてください。",
+      "codesLeft_one": "リカバリーコードは残り {{count}} 個",
+      "codesLeft_other": "リカバリーコードは残り {{count}} 個"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "写真をアップロード",
+      "remove": "写真を削除",
+      "input": "プロフィール写真のファイル",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "プロフィール写真を変更",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1946,8 +1948,36 @@
       "enable": "有効にする",
       "password": "パスワード",
       "sso": "シングルサインオン",
-      "changeEmail": "メールを変更"
-    }
+      "changeEmail": "メールを変更",
+      "next": "次のステップ",
+      "nextReason": {
+        "twoFactor": "2 段階目の確認が加わり、パスワードが盗まれてもサインインできなくなります。",
+        "passkeys": "フィッシングされるパスワードを使わずにサインインできます。",
+        "password": "プロバイダーが停止したときの別のサインイン手段になります。"
+      },
+      "strength": {
+        "basic": "基本的な保護",
+        "good": "良好な保護",
+        "strong": "強力な保護",
+        "unknown": "保護レベルを確認できません"
+      },
+      "score": "{{total}} 件中 {{done}} 件の保護が有効",
+      "setUp": "設定",
+      "setUpLabel": "{{name}}を設定",
+      "recoveryCodes": "リカバリーコード",
+      "turnOff": "無効にする",
+      "left": {
+        "todo": "未設定: {{items}}",
+        "optional": "任意で追加: {{items}}",
+        "none": "すべての保護が有効です"
+      }
+    },
+    "facts": {
+      "label": "アカウントの概要",
+      "sessions": "アクティブなセッション",
+      "tokens": "API トークン"
+    },
+    "railLabel": "環境設定とアカウントデータ"
   },
   "apiExplorerPage": {
     "title": "API エクスプローラー",
@@ -2305,6 +2335,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "ファイアウォールの状態とリンク",
+    "statsLabel": "ファイアウォールの数値",
+    "statOpen": "インターネットに開放",
+    "statPublished": "公開ポート",
+    "statRules": "ルール",
+    "toolNone": "ファイアウォールツールが検出されません",
+    "state": {
+      "protected": "保護中",
+      "off": "オフ",
+      "unmanaged": "管理対象外",
+      "unknown": "不明"
+    },
     "title": "ファイアウォール",
     "description": "このノードのファイアウォール（ufw）に反映される、宣言的なホストのファイアウォールルールです。"
   },
@@ -2655,6 +2697,24 @@
     }
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "正常",
+      "warn": "警告",
+      "fail": "失敗",
+      "unknown": "未確認"
+    },
+    "presets": "おすすめ",
+    "who": "接続できる相手",
+    "whoAnyone": "すべて",
+    "whoPrivate": "プライベートネットワーク",
+    "whoCustom": "カスタム",
+    "range": "プライベート範囲",
+    "summaryPick": "ポートを選ぶと、このルールの動作が表示されます。",
+    "summaryAllow": "{{source}} からの {{protocol}} ポート {{port}} を許可します。",
+    "summaryDeny": "{{source}} からの {{protocol}} ポート {{port}} を拒否します。",
+    "sourceAnyone": "すべての送信元",
+    "dockerNote": "このポートはコンテナが公開しており、Docker は ufw を迂回します。「公開ポート」で制限してください。",
+    "cidr": "送信元 CIDR",
     "liveStatus": "ファイアウォールの現在の状態",
     "liveStatusNote": "このホスト自身の事前チェックによる結果です。ハードニングの完全なチェックリストは、設定の Doctor を確認してください。",
     "emptyTitle": "ファイアウォールのルールは設定されていません",
@@ -2682,8 +2742,6 @@
     "addTitle": "ファイアウォールのルールを追加",
     "addBody": "ポートへのトラフィックを許可または拒否します。必要に応じて送信元の CIDR で制限できます。次回の再調整で適用されます。",
     "createdToast": "ポート {{port}} のファイアウォールルールを作成しました。",
-    "sourceCidr": "送信元の CIDR（任意）",
-    "sourceCidrPlaceholder": "10.0.0.0/24（すべての送信元は空欄）",
     "labelOptional": "ラベル（任意）",
     "labelPlaceholder": "このルールの用途",
     "cancel": "キャンセル",
@@ -3762,50 +3820,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "PNG または JPEG の画像のみ使えます。",
+    "tooLarge": "画像が大きすぎます。",
+    "dimensions": "画像のピクセル数が多すぎます。",
+    "invalid": "読み取れる画像ではありません。",
+    "rateLimited": "試行回数が多すぎます。少し待ってから再試行してください。",
+    "generic": "アップロードに失敗しました。もう一度お試しください。",
+    "urlInvalid": "有効な画像アドレスではありません。",
+    "urlBlocked": "このアドレスは許可されていません。",
+    "urlFetchFailed": "サーバーが画像をダウンロードできませんでした。",
+    "urlDisabled": "URL からの取り込みはオフになっています。",
+    "fromUrl": "URL から",
+    "urlLabel": "画像のアドレス",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "取り込む",
+    "cancel": "キャンセル"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "プロフィール写真",
+    "showingPhoto": "表示中: あなたの写真",
+    "showingGravatar": "表示中: あなたの Gravatar",
+    "showingGenerated": "表示中: 生成アバター",
+    "preview": "プレビュー",
+    "upload": "アップロード",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "スタイル",
+    "gravatar": "Gravatar",
+    "generated": "生成",
+    "drop": "画像をドロップするか、クリックして選択",
+    "fileHint": "PNG、JPEG、WebP、GIF、最大 {{max}} MB。ブラウザーで縮小されます。",
+    "unsupported": "PNG、JPEG、WebP、GIF の画像を使ってください。",
+    "move": "画像をドラッグするか、矢印キーで位置を調整します。",
+    "zoom": "ズーム",
+    "another": "別の画像を選択",
+    "shuffle": "シャッフル",
+    "color": "色",
+    "urlHint": "サーバーが一度だけダウンロードし、小さなコピーを保存します。PNG、JPEG、GIF に対応。",
+    "urlUnsupported": "このリンクは PNG、JPEG、GIF ではありません。画像を保存してアップロードしてください。",
+    "imported": "取り込みました。現在の写真になりました。",
+    "paste": "貼り付け",
+    "useGravatar": "自分の Gravatar を使う",
+    "gravatarShort": "メールアドレスに紐づく画像を使います。",
+    "gravatarStop": "Gravatar をオフにする",
+    "gravatarTip": "Gravatar の仕組み",
+    "gravatarNote": "取得はサーバーが行い、ブラウザーが Gravatar に接続することはありません。管理者の許可が必要で、アップロードした写真が常に優先されます。",
+    "save": "写真を保存",
+    "done": "完了",
+    "styles": {
+      "monogram": "イニシャル",
+      "aurora": "オーロラ",
+      "orbit": "軌道",
+      "prism": "プリズム",
+      "waves": "波",
+      "bloom": "花",
+      "rails": "レール",
+      "pixels": "ピクセル",
+      "buddy": "なかま"
+    },
+    "colors": {
+      "violet": "バイオレット",
+      "ocean": "オーシャン",
+      "forest": "フォレスト",
+      "ember": "エンバー",
+      "rose": "ローズ",
+      "dusk": "夕暮れ",
+      "mint": "ミント",
+      "graphite": "グラファイト"
+    }
   },
   "cpBackupStatus": {
     "title": "スケジュールの状態",

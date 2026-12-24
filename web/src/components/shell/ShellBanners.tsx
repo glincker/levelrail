@@ -5,6 +5,7 @@ import { AccountRecoveryBanner } from '../security/AccountRecoveryBanner'
 import { EmergencyLockBanner } from '../security/EmergencyLockBanner'
 import { LocalModeBanner } from '../LocalModeBanner'
 import { RestartBanner } from '../RestartBanner'
+import { SessionExpiryBanner } from '../sessionPolicy/SessionExpiryBanner'
 import { DomainMaintenanceBanner } from '../maintenance/DomainMaintenanceBanner'
 import { MaintenanceBanner } from '../maintenance/MaintenanceBanner'
 import { UpgradeGlobalBar } from '../settings/updates/UpgradeGlobalBar'
@@ -16,6 +17,7 @@ export default function ShellBanners() {
   return (
     <>
       <EmergencyLockBanner />
+      <SessionExpiryBanner />
       <DeviceLoginBanner />
       <SignInRequestsBanner />
       <RestartBanner />

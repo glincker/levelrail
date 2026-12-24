@@ -548,7 +548,7 @@ var Tree = map[string]*Node{
 	"volumes-orphaned-cleanup": nil,
 	"users":                    {Subs: map[string]*Node{"list": nil, "create": nil, "set-abilities": nil, "delete": nil, "roles": nil, "role": {Subs: map[string]*Node{"set": nil}}, "grants": {Subs: map[string]*Node{"get": nil, "set": nil}}, "require-password-change": nil, "reset-2fa": nil}},
 	"roles":                    {Subs: map[string]*Node{"list": nil, "create": nil, "update": nil, "delete": nil}},
-	"session-policy":           {Subs: map[string]*Node{"list": nil, "set": nil, "clear": nil, "effective": nil}},
+	"session-policy":           {Subs: map[string]*Node{"list": nil, "set": nil, "clear": nil, "effective": nil, "instance": nil, "instance-set": nil, "sign-out-everyone": nil}},
 	"sso": {Subs: map[string]*Node{"oidc-test-result": nil, "saml-test-result": nil,
 		"saml":     {Subs: map[string]*Node{"list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "import-metadata": nil, "metadata": nil}},
 		"oidc":     {Subs: map[string]*Node{"list": nil, "get": nil, "set": nil, "evaluate": nil}},

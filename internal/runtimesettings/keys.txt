@@ -13,8 +13,14 @@ abuse.max_tracked_clients
 abuse.shards
 abuse.suggest_burst_seconds
 abuse.suggest_client_share
+account.avatar_changes_per_hour
+account.avatar_import_max_bytes
+account.avatar_import_max_dimension
 account.avatar_max_bytes
 account.avatar_max_dimension
+account.avatar_max_pixels
+account.avatar_size
+account.avatar_small_size
 account.preferences_max_bytes
 addons.auto_update_data_packs
 addons.enabled
@@ -1301,6 +1307,7 @@ privateaccess.interface
 profile.gravatar_cache_max
 profile.gravatar_cache_ttl
 profile.gravatar_enabled
+profile.image_import_timeout
 profile.image_url_import_enabled
 projects.archive_max_entries
 projects.archive_max_spec_bytes
@@ -1519,6 +1526,11 @@ security.webhook_replay_window
 security.webhook_require_signed_commits
 security.webhook_secret_grace
 sessions.binding
+sessions.expiry_notice
+sessions.idle_timeout
+sessions.max_lifetime
+sessions.max_per_user
+sessions.remember_days
 setup.https_issuing_window_minutes
 setup.token_ttl
 sharing.deploy_logs_enabled

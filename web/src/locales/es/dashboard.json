@@ -496,6 +496,7 @@
     "afternoonPlain": "Buenas tardes",
     "eveningPlain": "Buenas noches",
     "latePlain": "Trabajando hasta tarde",
+    "firstRun": "Aún no hay apps. Publica la primera aquí abajo.",
     "failing_one": "{{count}} app está fallando",
     "failing_other": "{{count}} apps están fallando",
     "disk": "El disco está al {{percent}} %",

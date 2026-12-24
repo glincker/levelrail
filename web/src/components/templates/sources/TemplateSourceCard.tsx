@@ -64,7 +64,7 @@ export function TemplateSourceCard({
           text={
             source.ref ? `${source.git_url} (${source.ref})` : source.git_url
           }
-          className="block truncate font-mono text-xs"
+          className="font-mono text-xs"
         />
       }
       actions={

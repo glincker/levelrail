@@ -107,6 +107,8 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"PUT /api/v1/security/policy",
 		"PUT /api/v1/security/session-policies/{team_id}",
 		"DELETE /api/v1/security/session-policies/{team_id}",
+		"PUT /api/v1/security/session-policy/instance",
+		"POST /api/v1/security/sessions/revoke-all",
 	},
 })
 
@@ -126,6 +128,7 @@ var (
 	agentSafetySettingPrefixes = []string{
 		"ai_control.",               // AI control mode and agent scopes
 		"auth.",                     // sign-in, session and second factor policy
+		"sessions.",                 // dashboard session limits and binding
 		"agent.",                    // agent.fence_required feeds the node agent fence
 		"nodes.",                    // node agent updates, patching and scale-in
 		"policy.",                   // deploy policy knobs, including the trusted image signers

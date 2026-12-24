@@ -52,7 +52,11 @@ export default function OverviewPreview({
       >
         <ImageGlassIcon className="size-5 shrink-0" aria-hidden="true" />
         <p className="min-w-0 flex-1">{t('preview.empty')}</p>
-        <Button size="sm" onClick={() => onDeploy('existing-image')}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onDeploy('existing-image')}
+        >
           <RocketGlassIcon className="size-5" data-icon="inline-start" />
           {t('preview.deploy')}
         </Button>

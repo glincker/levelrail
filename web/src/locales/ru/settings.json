@@ -225,6 +225,13 @@
     "rowActions": "Actions for {{name}}"
   },
   "hostFirewall": {
+    "nextTitle": "Следующий шаг",
+    "nextOff": "Файервол выключен, поэтому этот хост не фильтрует входящие подключения.",
+    "keptOpenHelp": "SSH, порты панели управления и HTTP/3 разрешаются до включения файервола, поэтому вы не потеряете доступ.",
+    "guide": "Руководство по настройке файервола",
+    "webFirewall": "Файервол веб-запросов",
+    "webFirewallHint": "Фильтрует HTTP-запросы к вашим приложениям.",
+    "open": "Открыть",
     "title": "Файервол хоста",
     "description": "Включает и выключает файервол ufw на этом сервере. При включении сначала разрешаются SSH, порты панели управления и HTTP/3, так что вы не заблокируете себя.",
     "statusOn": "Включён",
@@ -243,7 +250,6 @@
     "disabledToast": "Файервол выключен",
     "failedToast": "Не удалось изменить файервол",
     "sshNote": "SSH на другом порту? Перед включением задайте APP_FIREWALL_SSH_PORTS в панели управления.",
-    "published": "Опубликованные порты",
     "allowed": "Разрешён",
     "notAllowed": "Не разрешён",
     "localOnly": "Только локально",
@@ -251,7 +257,6 @@
     "notChecked": "Не проверено",
     "statusUnmanaged": "{{backend}} (только чтение)",
     "statusNone": "Нет файервола",
-    "guidance": "Команды, которые нужно проверить и выполнить самостоятельно на этом сервере. Levelrail их не запускает.",
     "unmanagedHelp": "Levelrail управляет только ufw, поэтому этот файервол не будет изменён. Ниже перечислены порты, которые должны разрешать ваши правила.",
     "noneHelp": "Не найдено ни одного файервола, который может прочитать этот процесс, поэтому все опубликованные порты доступны, если их не фильтрует облачный провайдер. Установите здесь ufw, чтобы управлять им с этой страницы."
   },
@@ -1828,7 +1833,6 @@
       "revokedOthers_many": "Завершено {{count}} других сессий",
       "revokedOthers_other": "Завершено {{count}} другой сессии",
       "devices": "Доверенные устройства",
-      "devicesEmpty": "Нет доверенных устройств.",
       "deviceRemove": "Удалить",
       "deviceRemoved": "Доверенное устройство удалено",
       "canApprove": "Может подтверждать входы",
@@ -1869,15 +1873,16 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "Показать все сессии ({{total}})",
+      "showFewer": "Показать меньше"
     },
     "providers": {
       "title": "Привязанные провайдеры входа",
       "description": "Привяжите провайдера идентификации, чтобы входить через него. Для привязки нужна эта активная сессия.",
       "none": "На этом экземпляре не включено ни одного провайдера входа.",
       "linked": "Привязан",
-      "link": "Привязать",
-      "configure": "Настроить провайдеры"
+      "link": "Привязать"
     },
     "tokens": {
       "title": "Мои токены API",
@@ -1889,7 +1894,6 @@
     "access": {
       "title": "Мой доступ",
       "description": "Чем этот аккаунт может и не может управлять и какого разрешения не хватает, когда не может.",
-      "tier": "Уровень доступа",
       "tiers": {
         "admin": "Администратор",
         "operator": "Оператор",
@@ -1910,9 +1914,6 @@
         "users_and_access": "Управление пользователями, ролями и политиками",
         "platform_settings": "Изменение настроек всей платформы"
       },
-      "colArea": "Возможность",
-      "colStatus": "Статус",
-      "colAction": "Действие",
       "allowed": "Разрешено",
       "request": "Запросить доступ",
       "requestLabel": "Запросить доступ: {{area}}"
@@ -1954,10 +1955,6 @@
     "twoFactor": {
       "title": "Двухфакторная аутентификация",
       "description": "Требовать при входе код из приложения-аутентификатора в дополнение к паролю.",
-      "enabled_one": "Включена. Остался {{count}} резервный код.",
-      "enabled_few": "Включена. Осталось {{count}} резервных кода.",
-      "enabled_many": "Включена. Осталось {{count}} резервных кодов.",
-      "enabled_other": "Включена. Осталось {{count}} резервного кода.",
       "enable": "Включить двухфакторную аутентификацию",
       "setupTitle": "Настройка двухфакторной аутентификации",
       "setupBody": "Добавьте это в приложение-аутентификатор (1Password, Google Authenticator, Authy), затем введите показанный им 6-значный код для подтверждения.",
@@ -1966,6 +1963,7 @@
       "qrLoading": "Загрузка QR-кода",
       "setupKey": "Ключ настройки",
       "setupLink": "Или используйте эту ссылку",
+      "back": "Назад",
       "codeLabel": "Код из приложения-аутентификатора",
       "codePlaceholder": "123456",
       "recoveryPlaceholder": "xxxx-xxxx-xxxx-xxxx",
@@ -1995,16 +1993,20 @@
       "disableAction": "Отключить",
       "disabling": "Отключение...",
       "download": "Скачать",
-      "closeWarning": "Эти коды больше не будут показаны. Сначала скопируйте или скачайте их, затем закройте ещё раз."
+      "closeWarning": "Эти коды больше не будут показаны. Сначала скопируйте или скачайте их, затем закройте ещё раз.",
+      "codesLeft_one": "Остался {{count}} резервный код",
+      "codesLeft_few": "Осталось {{count}} резервных кода",
+      "codesLeft_many": "Осталось {{count}} резервных кодов",
+      "codesLeft_other": "Осталось {{count}} резервного кода"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "Загрузить фото",
+      "remove": "Удалить фото",
+      "input": "Файл фото профиля",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "Изменить фото профиля",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -2020,8 +2022,36 @@
       "enable": "Включить",
       "password": "Пароль",
       "sso": "Единый вход",
-      "changeEmail": "Изменить email"
-    }
+      "changeEmail": "Изменить email",
+      "next": "Следующий шаг",
+      "nextReason": {
+        "twoFactor": "Добавляет вторую проверку: одного украденного пароля будет мало.",
+        "passkeys": "Вход без пароля, который можно выманить фишингом.",
+        "password": "Второй способ войти, если ваш провайдер недоступен."
+      },
+      "strength": {
+        "basic": "Базовая защита",
+        "good": "Хорошая защита",
+        "strong": "Надёжная защита",
+        "unknown": "Уровень защиты неизвестен"
+      },
+      "score": "Включено средств защиты: {{done}} из {{total}}",
+      "setUp": "Настроить",
+      "setUpLabel": "Настроить: {{name}}",
+      "recoveryCodes": "Резервные коды",
+      "turnOff": "Отключить",
+      "left": {
+        "todo": "Осталось сделать: {{items}}",
+        "optional": "Дополнительно: {{items}}",
+        "none": "Все средства защиты включены"
+      }
+    },
+    "facts": {
+      "label": "Сводка по аккаунту",
+      "sessions": "Активные сессии",
+      "tokens": "Токены API"
+    },
+    "railLabel": "Предпочтения и данные аккаунта"
   },
   "apiExplorerPage": {
     "title": "Обозреватель API",
@@ -2383,6 +2413,18 @@
     }
   },
   "firewallPage": {
+    "railLabel": "Состояние файервола и ссылки",
+    "statsLabel": "Показатели файервола",
+    "statOpen": "Открыто в интернет",
+    "statPublished": "Опубликованные порты",
+    "statRules": "Правила",
+    "toolNone": "Инструменты файервола не обнаружены",
+    "state": {
+      "protected": "Защищено",
+      "off": "Выключен",
+      "unmanaged": "Не управляется",
+      "unknown": "Неизвестно"
+    },
     "title": "Файервол",
     "description": "Декларативные правила файервола хоста, применяемые к файерволу (ufw) этого узла."
   },
@@ -2745,6 +2787,24 @@
     "downloadFailed": "Не удалось собрать пакет диагностики: {{error}}"
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "OK",
+      "warn": "Предупреждение",
+      "fail": "Ошибка",
+      "unknown": "Не проверено"
+    },
+    "presets": "Рекомендуемые",
+    "who": "Кто может подключаться",
+    "whoAnyone": "Все",
+    "whoPrivate": "Частная сеть",
+    "whoCustom": "Свой вариант",
+    "range": "Частный диапазон",
+    "summaryPick": "Выберите порт, чтобы увидеть, что сделает правило.",
+    "summaryAllow": "Разрешает порт {{protocol}} {{port}} для источника: {{source}}.",
+    "summaryDeny": "Блокирует порт {{protocol}} {{port}} для источника: {{source}}.",
+    "sourceAnyone": "любой",
+    "dockerNote": "Этот порт публикует контейнер, и Docker обходит ufw. Ограничьте его в разделе «Опубликованные порты».",
+    "cidr": "CIDR источника",
     "liveStatus": "Текущий статус файервола",
     "liveStatusNote": "Из собственной предварительной проверки этого хоста. Полный чек-лист усиления защиты см. в Настройки, Доктор.",
     "emptyTitle": "Правила файервола не настроены",
@@ -2772,8 +2832,6 @@
     "addTitle": "Добавить правило файервола",
     "addBody": "Разрешите или запретите трафик на порт, при необходимости ограничив исходным CIDR. Применяется при следующем проходе реконсайла.",
     "createdToast": "Правило файервола для порта {{port}} создано.",
-    "sourceCidr": "Исходный CIDR (необязательно)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (оставьте пустым для любого источника)",
     "labelOptional": "Метка (необязательно)",
     "labelPlaceholder": "для чего это правило",
     "cancel": "Отмена",
@@ -3870,50 +3928,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "Подходят только изображения PNG или JPEG.",
+    "tooLarge": "Изображение слишком большое.",
+    "dimensions": "В изображении слишком много пикселей.",
+    "invalid": "Файл не удалось прочитать как изображение.",
+    "rateLimited": "Слишком много попыток. Подождите немного и повторите.",
+    "generic": "Не удалось загрузить. Попробуйте ещё раз.",
+    "urlInvalid": "Это неверный адрес изображения.",
+    "urlBlocked": "Этот адрес не разрешён.",
+    "urlFetchFailed": "Серверу не удалось скачать изображение.",
+    "urlDisabled": "Импорт по URL отключён.",
+    "fromUrl": "По URL",
+    "urlLabel": "Адрес изображения",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "Импортировать",
+    "cancel": "Отмена"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "Фото профиля",
+    "showingPhoto": "Сейчас: ваше фото",
+    "showingGravatar": "Сейчас: ваш Gravatar",
+    "showingGenerated": "Сейчас: созданный аватар",
+    "preview": "Предпросмотр",
+    "upload": "Файл",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "Стиль",
+    "gravatar": "Gravatar",
+    "generated": "Создать",
+    "drop": "Перетащите изображение или нажмите, чтобы выбрать",
+    "fileHint": "PNG, JPEG, WebP или GIF, до {{max}} МБ. Уменьшается в браузере.",
+    "unsupported": "Используйте изображение PNG, JPEG, WebP или GIF.",
+    "move": "Перетащите изображение или сдвиньте его стрелками.",
+    "zoom": "Масштаб",
+    "another": "Выбрать другое",
+    "shuffle": "Перемешать",
+    "color": "Цвет",
+    "urlHint": "Сервер скачает его один раз и сохранит свою маленькую копию. PNG, JPEG или GIF.",
+    "urlUnsupported": "По ссылке не PNG, JPEG или GIF. Сохраните изображение и загрузите файл.",
+    "imported": "Импортировано. Теперь это ваше фото.",
+    "paste": "Вставить",
+    "useGravatar": "Использовать мой Gravatar",
+    "gravatarShort": "Изображение, связанное с вашей почтой.",
+    "gravatarStop": "Отключить Gravatar",
+    "gravatarTip": "Как работает Gravatar",
+    "gravatarNote": "Изображение получает сервер, браузер не обращается к Gravatar. Администратор должен это разрешить, а загруженное фото всегда важнее.",
+    "save": "Сохранить фото",
+    "done": "Готово",
+    "styles": {
+      "monogram": "Инициалы",
+      "aurora": "Сияние",
+      "orbit": "Орбита",
+      "prism": "Призма",
+      "waves": "Волны",
+      "bloom": "Цветок",
+      "rails": "Рельсы",
+      "pixels": "Пиксели",
+      "buddy": "Приятель"
+    },
+    "colors": {
+      "violet": "Фиолетовый",
+      "ocean": "Океан",
+      "forest": "Лес",
+      "ember": "Угли",
+      "rose": "Розовый",
+      "dusk": "Закат",
+      "mint": "Мята",
+      "graphite": "Графит"
+    }
   },
   "cpBackupStatus": {
     "title": "Состояние расписания",

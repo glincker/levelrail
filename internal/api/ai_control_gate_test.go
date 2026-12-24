@@ -343,6 +343,21 @@ func TestAgentSafetySettingWrite_Auth(t *testing.T) {
 	}
 }
 
+func TestAgentsCannotChangeSessionLimits(t *testing.T) {
+	for _, pattern := range []string{"PUT /api/v1/security/session-policy/instance", "POST /api/v1/security/sessions/revoke-all"} {
+		if agentRefusedRoutes[pattern] != msgAgentNoLift {
+			t.Errorf("an agent may call %s", pattern)
+		}
+	}
+	for _, key := range append(runtimesettings.SessionPolicyKeys(), "sessions.binding") {
+		for _, m := range []string{http.MethodPut, http.MethodDelete} {
+			if !agentSafetySettingWrite(m, runtimeSettingsPath+key) {
+				t.Errorf("an agent may %s %s", m, key)
+			}
+		}
+	}
+}
+
 func TestAgentSafetySettingWrite_EdgeAndNetworkKeys(t *testing.T) {
 	for _, key := range []string{
 		runtimesettings.KeyIngressTrustedProxies, runtimesettings.KeyIngressTrustedProxyPreset, runtimesettings.KeyIngressGeoIPDatabase,

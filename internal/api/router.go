@@ -1450,6 +1450,12 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// sessionStore reads its TTL once at construction, it isn't a field
 	// re-read on every create() call.
 	rt.sessions = newSessionStore(rt.sessionTTL)
+	if rt.sessionTTL > 0 && rt.runtimeSettings != nil {
+		// WithSessionTTL seeds the default only; a saved sessions.max_lifetime wins.
+		_ = rt.runtimeSettings.SetDefault(runtimesettings.KeySessionsMaxLifetime,
+			min(max(rt.sessionTTL, runtimesettings.SessionLifetimeFloor), runtimesettings.SessionLimitCeiling).String())
+	}
+	rt.sessions.liveTTL = rt.pinnedLifetime
 	if ps, ok := any(s).(PinnedSessionStore); ok {
 		rt.sessions.db = ps
 	}

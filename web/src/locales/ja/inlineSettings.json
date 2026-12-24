@@ -38,11 +38,6 @@
     "managePasskeys": "パスキーを管理",
     "manageProviders": "プロバイダーを管理"
   },
-  "access": {
-    "allAllowed": "{{count}} 個すべての領域を利用できます。",
-    "showAll": "すべての領域を表示",
-    "showMissing": "不足分のみ表示"
-  },
   "preview": {
     "run": "今すぐプレビュー",
     "running": "確認中...",

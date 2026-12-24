@@ -11,9 +11,7 @@ const ReachDialog = lazy(() =>
 export function ReachCell({ domain }: { domain: Domain }) {
   const { t } = useTranslation('domainReach')
   const [open, setOpen] = useState(false)
-  if (!domain.reach_mode) {
-    return <span className="text-xs text-muted-foreground/60">-</span>
-  }
+  if (!domain.reach_mode) return null
   const reason = t(`reason.${domain.reach_reason ?? 'no_evidence'}`)
   return (
     <>

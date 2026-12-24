@@ -1030,6 +1030,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"PUT /api/v1/server-links/{id}/grants":                                                  "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleSetServerLinkGrants",
 	"GET /api/v1/external-apps/{name}":                                                      "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleGetExternalApp",
 	"GET /api/v1/external-apps/{name}/logs":                                                 "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleExternalAppLogs",
+	"GET /api/v1/security/session-policies/{team_id}/impact":                                "requireAbility, handler checks scope: handleSessionPolicyImpact",
 	"POST /api/v1/external-apps/{name}/start":                                               "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleStartExternalApp",
 	"POST /api/v1/external-apps/{name}/stop":                                                "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleStopExternalApp",
 	"PUT /api/v1/external-apps/{name}/project":                                              "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleSetExternalAppProject",

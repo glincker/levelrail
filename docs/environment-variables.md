@@ -60,8 +60,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SHARDS` | [`abuse.shards`](/runtime-settings-security#abuse) | `64` |
 | `APP_ABUSE_SUGGEST_BURST_SECONDS` | [`abuse.suggest_burst_seconds`](/runtime-settings-security#abuse) | `2` |
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings-security#abuse) | `0.25` |
+| `APP_ACCOUNT_AVATAR_CHANGES_PER_HOUR` | [`account.avatar_changes_per_hour`](/runtime-settings-security#account) | `30` |
+| `APP_ACCOUNT_AVATAR_IMPORT_MAX_BYTES` | [`account.avatar_import_max_bytes`](/runtime-settings-security#account) | `3145728` |
+| `APP_ACCOUNT_AVATAR_IMPORT_MAX_DIMENSION` | [`account.avatar_import_max_dimension`](/runtime-settings-security#account) | `4096` |
 | `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings-security#account) | `262144` |
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings-security#account) | `1024` |
+| `APP_ACCOUNT_AVATAR_MAX_PIXELS` | [`account.avatar_max_pixels`](/runtime-settings-security#account) | `8388608` |
+| `APP_ACCOUNT_AVATAR_SIZE` | [`account.avatar_size`](/runtime-settings-security#account) | `256` |
+| `APP_ACCOUNT_AVATAR_SMALL_SIZE` | [`account.avatar_small_size`](/runtime-settings-security#account) | `96` |
 | `APP_AGENT_DESTRUCTIVE_APPROVAL` | [`agent.destructive_approval`](/runtime-settings-security#agent) | `false` |
 | `APP_AGENT_IDENTITY_DEFAULT_DAYS` | [`agent.identity_default_days`](/runtime-settings-security#agent) | `30` |
 | `APP_AGENT_IDENTITY_MAX_DAYS` | [`agent.identity_max_days`](/runtime-settings-security#agent) | `90` |
@@ -204,6 +210,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PROFILE_GRAVATAR_CACHE_MAX` | [`profile.gravatar_cache_max`](/runtime-settings-security#profile) | `256` |
 | `APP_PROFILE_GRAVATAR_CACHE_TTL` | [`profile.gravatar_cache_ttl`](/runtime-settings-security#profile) | `1h` |
 | `APP_PROFILE_GRAVATAR_ENABLED` | [`profile.gravatar_enabled`](/runtime-settings-security#profile) | `false` |
+| `APP_PROFILE_IMAGE_IMPORT_TIMEOUT` | [`profile.image_import_timeout`](/runtime-settings-security#profile) | `5s` |
 | `APP_PROFILE_IMAGE_URL_IMPORT_ENABLED` | [`profile.image_url_import_enabled`](/runtime-settings-security#profile) | `true` |
 | `APP_PROJECT_ARCHIVE_MIN_PASSPHRASE` | [`projects.archive_min_passphrase`](/runtime-settings-security#projects) | `12` |
 | `APP_REGISTRY_MATCH_CREDENTIALS_BY_HOST` | [`registry.match_credentials_by_host`](/runtime-settings-security#registry) | `false` |
@@ -249,6 +256,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_WEBHOOK_REQUIRE_SIGNED_COMMITS` | [`security.webhook_require_signed_commits`](/runtime-settings-security#security) | `false` |
 | `APP_WEBHOOK_SECRET_GRACE` | [`security.webhook_secret_grace`](/runtime-settings-security#security) | `24h` |
 | `APP_SESSIONS_BINDING` | [`sessions.binding`](/runtime-settings-security#sessions) | `off` |
+| `APP_SESSIONS_EXPIRY_NOTICE` | [`sessions.expiry_notice`](/runtime-settings-security#sessions) | `5m` |
+| `APP_AUTH_ENGINE_SESSION_IDLE_TIMEOUT` | [`sessions.idle_timeout`](/runtime-settings-security#sessions) | `8h` |
+| `APP_SESSION_TTL` | [`sessions.max_lifetime`](/runtime-settings-security#sessions) | `24h` |
+| `APP_SESSIONS_MAX_PER_USER` | [`sessions.max_per_user`](/runtime-settings-security#sessions) | `0` |
+| `APP_SESSIONS_REMEMBER_DAYS` | [`sessions.remember_days`](/runtime-settings-security#sessions) | `0` |
 | `APP_SHARING_DEPLOY_LOGS_ENABLED` | [`sharing.deploy_logs_enabled`](/runtime-settings-security#sharing) | `false` |
 | `APP_SHARING_MAX_TTL` | [`sharing.max_ttl`](/runtime-settings-security#sharing) | `24h` |
 | `APP_SHARING_VIEW_AUDIT_WINDOW` | [`sharing.view_audit_window`](/runtime-settings-security#sharing) | `10m` |

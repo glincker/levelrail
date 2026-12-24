@@ -38,11 +38,6 @@
     "managePasskeys": "管理通行密钥",
     "manageProviders": "管理提供商"
   },
-  "access": {
-    "allAllowed": "你可以使用全部 {{count}} 个区域。",
-    "showAll": "显示全部区域",
-    "showMissing": "仅显示缺少的"
-  },
   "preview": {
     "run": "立即预览",
     "running": "正在检查...",

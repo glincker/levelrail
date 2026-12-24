@@ -104,6 +104,7 @@ export function loginOptionsQueryOptions() {
       send<{
         code_login: boolean
         trusted_device_days: number
+        remember_days?: number
         email_configured: boolean
         sso_auto_redirect?: boolean
         sso_provider?: string

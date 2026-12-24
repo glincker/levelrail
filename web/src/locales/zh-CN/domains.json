@@ -248,10 +248,32 @@
     "notReachable": "暂时不可达。",
     "error": "无法生成配置"
   },
+  "hero": {
+    "reach": {
+      "ip": "通过服务器 IP {{value}} 访问",
+      "domain": "通过 {{value}} 访问",
+      "tunnel": "通过 Cloudflare 隧道访问"
+    },
+    "statsLabel": "域名概览",
+    "statDomains": "域名",
+    "statAttention": "需要处理",
+    "statExpiring": "即将过期",
+    "httpsOn": "开启",
+    "httpsOff": "关闭"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} 个域名需要处理",
+    "attentionTitle_other": "{{count}} 个域名需要处理",
+    "attentionBody": "发现证书、重定向或路由问题。",
+    "show": "查看",
+    "httpsTitle": "开启 HTTPS",
+    "dashboardTitle": "为控制台设置专属域名"
+  },
   "page": {
     "title": "域名",
     "description": "路由到你的应用的所有域名。",
     "helpLabel": "域名与入口指南",
+    "railLabel": "服务器访问",
     "add": "添加域名",
     "count_other": "{{count}} 个域名",
     "search": "筛选域名",
@@ -260,6 +282,7 @@
     "noMatchBody": "请检查拼写或清除筛选。",
     "clearSearch": "清除筛选",
     "col": {
+      "health": "状态",
       "domain": "域名",
       "app": "应用",
       "dns": "DNS",
@@ -404,6 +427,7 @@
       "target_unavailable": "未路由:其目标不可用。"
     },
     "filter": {
+      "expiring": "即将过期",
       "label": "按状态筛选",
       "all": "全部",
       "attention": "需要处理",
@@ -861,16 +885,6 @@
     "reset": "使用服务器值",
     "saved": "请求大小上限已保存。"
   },
-  "banner": {
-    "description": "将你自己的网址指向应用。HTTPS 证书会自动为你设置。",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "证书",
-      "server": "服务器",
-      "browser": "浏览器"
-    },
-    "noAppsAction": "新建应用"
-  },
   "editor": {
     "title": "域名",
     "descriptionBefore": "通过入口层路由到此应用的域名。平台范围的 ACME 和主域名设置位于",
@@ -950,9 +964,6 @@
     }
   },
   "statusBar": {
-    "label": "域名状态",
-    "httpsOn": "已启用 HTTPS",
-    "httpsOff": "未启用 HTTPS",
     "enableHttps": "启用 HTTPS",
     "parked": "{{count}} 个已暂放",
     "httpsLabel": "HTTPS",
@@ -1345,9 +1356,7 @@
   },
   "firstRun": {
     "label": "第一步",
-    "step": "第 {{n}} 步",
     "done": "完成",
-    "current": "下一步",
     "deploy": {
       "title": "部署应用",
       "body": "域名指向应用,因此请先部署一个。",

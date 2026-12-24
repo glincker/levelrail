@@ -38,11 +38,6 @@
     "managePasskeys": "Manage passkeys",
     "manageProviders": "Manage providers"
   },
-  "access": {
-    "allAllowed": "You can use all {{count}} areas.",
-    "showAll": "Show all areas",
-    "showMissing": "Show missing only"
-  },
   "preview": {
     "run": "Preview now",
     "running": "Checking...",

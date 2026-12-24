@@ -19,7 +19,7 @@ const buttonVariants = cva(
         'destructive-solid':
           'bg-(--glinr-status-danger-solid) text-(--glinr-accent-ink) [box-shadow:var(--glinr-specular)] hover:brightness-95 active:brightness-90',
         outline:
-          'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+          'border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-transparent dark:bg-foreground/8 dark:hover:bg-foreground/12',
         secondary:
           'border-(--glinr-color-border-strong) bg-(--glinr-surface-raised) text-(--glinr-color-fg) [box-shadow:var(--glinr-specular),var(--glinr-shadow-1)] hover:bg-(--glinr-hover) active:bg-(--glinr-press) aria-expanded:bg-(--glinr-hover)',
         ghost:

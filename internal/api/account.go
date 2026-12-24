@@ -82,6 +82,8 @@ type sessionInfoResponse struct {
 	ExpiresAt     string `json:"expires_at"`
 	// HasAvatar lets the dashboard skip a photo request that would 404; absent when unknown.
 	HasAvatar *bool `json:"has_avatar,omitempty"`
+	// AvatarVersion goes into the photo URL as ?v=, which makes that URL cacheable for good.
+	AvatarVersion string `json:"avatar_version,omitempty"`
 }
 
 // Email stays under the 'username' wire key for frontend compatibility.
@@ -116,13 +118,15 @@ func (rt *Router) handleGetSession(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get session: load user failed", err)
 		return
 	}
+	hasAvatar, avatarVersion := rt.ownAvatar(r.Context(), sess.userID)
 	writeJSON(w, http.StatusOK, sessionInfoResponse{
 		Email:         user.Email,
 		DisplayName:   user.DisplayName,
 		HasPassword:   user.PasswordHash != nil,
 		EmailVerified: rt.authEngine.EmailVerified(r.Context(), user.Email),
 		ExpiresAt:     sess.expiresAt.UTC().Format(time.RFC3339),
-		HasAvatar:     rt.hasOwnAvatar(r.Context(), sess.userID),
+		HasAvatar:     hasAvatar,
+		AvatarVersion: avatarVersion,
 	})
 }
 

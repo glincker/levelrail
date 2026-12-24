@@ -6,12 +6,13 @@ import {
   GlobeGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
+import { CardError, CardLoading } from '@/components/account/AccountCardStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DataListRow } from '@/components/ui/data-list-row'
 import { InfoTip } from '@/components/ui/info-tip'
 import { SectionCard } from '@/components/ui/section-card'
-import { EmptyState } from '@/components/ui/empty-state'
+import { GlassTile, type GlassTileTone } from '@/components/ui/glass-tile'
 import { toast } from '@/components/ui/toast'
 import type {
   ExposureClass,
@@ -19,6 +20,13 @@ import type {
   ExposureSeverity,
 } from '../../types/exposure'
 import { useExposure, useRemoveRestriction } from '../../queries/exposure'
+import { useHostFirewall } from '../../queries/hostFirewall'
+import type { HostFirewallPublishedPort } from '../../types/hostFirewall'
+import {
+  hostFacts,
+  portState,
+  publishedRows,
+} from '../hostfirewall/firewallState'
 import { ExposureRestrictDialog } from './ExposureRestrictDialog'
 
 const SEVERITY_VARIANT: Record<
@@ -42,14 +50,76 @@ const CLASS_VARIANT: Record<
   loopback: 'muted',
 }
 
+const CLASS_TONE: Record<ExposureClass, GlassTileTone> = {
+  exposed: 'danger',
+  unknown: 'warning',
+  restricted: 'success',
+  private: 'muted',
+  loopback: 'muted',
+}
+
+function HostBadge({
+  port,
+  managed,
+}: {
+  port: HostFirewallPublishedPort
+  managed: boolean
+}) {
+  const { t } = useTranslation('settings')
+  const state = portState(port, managed)
+  return <Badge variant={state.variant}>{t(state.label)}</Badge>
+}
+
+// A port the firewall reports but the audit does not list.
+function HostPortRow({
+  port,
+  managed,
+}: {
+  port: HostFirewallPublishedPort
+  managed: boolean
+}) {
+  return (
+    <DataListRow
+      wrapStatus
+      leading={
+        <GlassTile tone="muted" size="sm">
+          <GlobeGlassIcon />
+        </GlassTile>
+      }
+      title={
+        <span className="flex items-center gap-1.5">
+          <span className="font-mono">{port.port}</span>
+          <Badge variant={port.protocol === 'udp' ? 'info' : 'muted'}>
+            {port.protocol.toUpperCase()}
+          </Badge>
+        </span>
+      }
+      subtitle={
+        <>
+          <span>
+            {port.service ? `${port.app} / ${port.service}` : port.app}
+          </span>
+          {' · '}
+          <span className="font-mono">{port.bind_address}</span>
+        </>
+      }
+      status={<HostBadge port={port} managed={managed} />}
+    />
+  )
+}
+
 function FindingRow({
   finding,
   local,
+  host,
+  managed,
   open,
   onToggle,
 }: {
   finding: ExposureFinding
   local: boolean
+  host?: HostFirewallPublishedPort
+  managed: boolean
   open: boolean
   onToggle: () => void
 }) {
@@ -77,7 +147,12 @@ function FindingRow({
   return (
     <Fragment>
       <DataListRow
-        leading={<GlobeGlassIcon className="size-5" />}
+        wrapStatus
+        leading={
+          <GlassTile tone={CLASS_TONE[finding.class]} size="sm">
+            <GlobeGlassIcon />
+          </GlassTile>
+        }
         title={
           <span className="font-mono">
             {port} <span className="font-sans">{finding.container}</span>
@@ -85,7 +160,10 @@ function FindingRow({
         }
         subtitle={`${t(`owner.${finding.owner.kind}`, { name: finding.owner.name })} · ${finding.binds.join(', ')}`}
         status={
-          <span className="flex items-center gap-1">
+          <span className="flex flex-wrap items-center gap-1">
+            {host && portState(host, managed).variant !== 'muted' ? (
+              <HostBadge port={host} managed={managed} />
+            ) : null}
             <Badge variant={SEVERITY_VARIANT[finding.severity]}>
               {t(`severity.${finding.severity}`)}
             </Badge>
@@ -171,17 +249,16 @@ export function ExposureCard() {
   const { t } = useTranslation('exposure')
   const [probe, setProbe] = useState(false)
   const [openKey, setOpenKey] = useState<string | null>(null)
-  const { data, isFetching } = useExposure(probe)
-  if (!data) return null
+  const { data, isFetching, isError, refetch } = useExposure(probe)
+  const host = useHostFirewall()
+  const managed = host.data ? hostFacts(host.data).managed : false
 
-  const rows = data.nodes.flatMap((n) =>
-    n.findings.map((f) => ({ node: n, finding: f })),
-  )
-  const unreadable = data.nodes.filter((n) => !n.rules_readable && n.local)
+  const rows = publishedRows(data, host.data)
+  const nodes = data?.nodes ?? []
+  const unreadable = nodes.filter((n) => !n.rules_readable && n.local)
 
   return (
     <SectionCard
-      icon={<GlobeGlassIcon className="size-5" />}
       title={t('title')}
       help={<InfoTip label={t('title')}>{t('description')}</InfoTip>}
       actions={
@@ -199,7 +276,7 @@ export function ExposureCard() {
         {probe ? (
           <p className="text-xs text-muted-foreground">{t('probeNote')}</p>
         ) : null}
-        {data.nodes
+        {nodes
           .filter((n) => n.status !== 'ok')
           .map((n) => (
             <p key={n.node_id || 'local'} className="text-xs text-destructive">
@@ -214,29 +291,40 @@ export function ExposureCard() {
             {t('rulesUnreadable', { reason: n.rules_note })}
           </p>
         ))}
-        {rows.length === 0 ? (
-          <EmptyState
-            className="gap-2 border-0 bg-transparent py-4"
-            icon={<ShieldCheckGlassIcon className="size-6 text-tone-success" />}
-            title={t('emptyTitle')}
-            description={t('emptyBody')}
-          />
-        ) : (
+        {isError ? (
+          <CardError retrying={isFetching} onRetry={() => void refetch()} />
+        ) : null}
+        {!data && !isError ? <CardLoading /> : null}
+        {data && rows.length === 0 ? (
+          <div className="flex items-center gap-3">
+            <GlassTile tone="success">
+              <ShieldCheckGlassIcon />
+            </GlassTile>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{t('emptyTitle')}</p>
+              <p className="text-xs text-muted-foreground">{t('emptyBody')}</p>
+            </div>
+          </div>
+        ) : null}
+        {rows.length > 0 ? (
           <ul aria-label={t('tableLabel')}>
-            {rows.map(({ node, finding }) => {
-              const key = `${node.node_id}:${finding.protocol}:${finding.host_port}:${finding.container}`
-              return (
+            {rows.map(({ key, finding, local, host: port }) =>
+              finding ? (
                 <FindingRow
                   key={key}
                   finding={finding}
-                  local={node.local}
+                  local={local}
+                  host={port}
+                  managed={managed}
                   open={openKey === key}
                   onToggle={() => setOpenKey(openKey === key ? null : key)}
                 />
-              )
-            })}
+              ) : port ? (
+                <HostPortRow key={key} port={port} managed={managed} />
+              ) : null,
+            )}
           </ul>
-        )}
+        ) : null}
       </div>
     </SectionCard>
   )

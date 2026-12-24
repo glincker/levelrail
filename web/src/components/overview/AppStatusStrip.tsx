@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
-  CircleAlertGlassIcon,
   GitBranchGlassIcon,
   ActivityGlassIcon,
   XGlassIcon,
@@ -10,13 +9,11 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { readDismissed, writeDismissed } from '@/lib/appRecommendations'
-import { useAppHealthScore } from '../../queries/healthScore'
 import { useGitSource } from '../../queries/gitSources'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { AppHeaderBadges } from '../apps/AppHeaderBadges'
 import { repoLabel } from '../pages/overviewHelpers'
-import { dotClass, stateKey } from './deployState'
 import { LastChange } from './LastChange'
 import type { AppFix } from './pickFix'
 import { AutoUrlInfo } from './AutoUrlInfo'
@@ -36,7 +33,7 @@ function Chip({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** One strip for the address and every compact status: deploy, health, warnings and quick links. */
+/** Address, last change and quick links inside the hero; numbers live in HeroFacts. */
 export function AppStatusStrip({
   app,
   attempts,
@@ -53,22 +50,14 @@ export function AppStatusStrip({
   const { t } = useTranslation('appOverview')
   const git = useGitSource(app.name).data
   const { reach, shareUrl } = useUrlReachability(app, url)
-  const score = useAppHealthScore(app.name).data
   const [dismissed, setDismissed] = useState(() => readDismissed(app.name))
-  const latest = attempts.find((a) => a.live) ?? attempts[0]
-  // Attempts are newest first; the live one can be older than the last change.
   const newest = attempts[0]
   const hasCheck = Boolean(app.health?.readiness ?? app.health?.liveness)
-  const warnings =
-    score?.categories.filter((c) => c.status !== 'pass').length ?? 0
   const suggestCheck = !hasCheck && !dismissed.has('add_health_check')
   const domainCount = app.domains?.length ?? 0
 
   return (
-    <section
-      aria-label={t('summary.label')}
-      className="space-y-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"
-    >
+    <section aria-label={t('summary.label')} className="space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center gap-0.5">
           <UrlLine
@@ -90,23 +79,6 @@ export function AppStatusStrip({
         aria-label={t('status.chips')}
         className="flex flex-wrap items-center gap-1.5"
       >
-        {latest ? (
-          <li>
-            <Link
-              to="/apps/$name/deploys"
-              params={{ name: app.name }}
-              className={linkChipClass}
-              title={t('status.deploy.title')}
-            >
-              <span
-                aria-hidden="true"
-                className={`size-2 shrink-0 rounded-full ${dotClass(latest.status)}`}
-              />
-              <span className="sr-only">{t('status.deploy.title')}: </span>
-              {t(`state.${stateKey(latest.status)}`)}
-            </Link>
-          </li>
-        ) : null}
         <li>
           {hasCheck ? (
             <Link
@@ -152,22 +124,6 @@ export function AppStatusStrip({
             </Chip>
           )}
         </li>
-        {warnings > 0 ? (
-          <li>
-            <Link
-              to="/apps/$name/health"
-              params={{ name: app.name }}
-              className={linkChipClass}
-              title={t('status.warnings.title', { count: warnings })}
-            >
-              <CircleAlertGlassIcon
-                className="size-4 text-tone-warning"
-                aria-hidden="true"
-              />
-              {t('status.warnings.label', { count: warnings })}
-            </Link>
-          </li>
-        ) : null}
         {git ? (
           <li>
             <Badge variant="outline" className="max-w-48">
@@ -189,7 +145,7 @@ export function AppStatusStrip({
             isStatic={false}
           />
         </li>
-        <li className="ml-auto flex items-center gap-1">
+        <li className="flex items-center gap-1">
           <Link
             to="/apps/$name/resources"
             params={{ name: app.name }}

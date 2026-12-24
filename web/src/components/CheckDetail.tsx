@@ -34,7 +34,7 @@ export function CheckDetail({
   )
 }
 
-function ExplainCheck({ code }: { code: string }) {
+export function ExplainCheck({ code }: { code: string }) {
   const { t } = useTranslation('fixit')
   const [open, setOpen] = useState(false)
   const [asked, setAsked] = useState(false)

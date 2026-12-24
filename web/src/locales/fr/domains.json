@@ -249,10 +249,32 @@
     "notReachable": "Pas encore accessible.",
     "error": "Impossible de générer la configuration"
   },
+  "hero": {
+    "reach": {
+      "ip": "Accessible par l'IP du serveur {{value}}",
+      "domain": "Accessible à {{value}}",
+      "tunnel": "Accessible via un tunnel Cloudflare"
+    },
+    "statsLabel": "Résumé des domaines",
+    "statDomains": "Domaines",
+    "statAttention": "À vérifier",
+    "statExpiring": "Expire bientôt",
+    "httpsOn": "Oui",
+    "httpsOff": "Non"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domaine demande attention",
+    "attentionTitle_other": "{{count}} domaines demandent attention",
+    "attentionBody": "Un problème de certificat, de redirection ou de routage a été détecté.",
+    "show": "Les afficher",
+    "httpsTitle": "Activer HTTPS",
+    "dashboardTitle": "Donner au tableau de bord son propre domaine"
+  },
   "page": {
     "title": "Domaines",
     "description": "Chaque domaine routé vers vos applications.",
     "helpLabel": "Guide des domaines et de l'entrée",
+    "railLabel": "Accès au serveur",
     "add": "Ajouter un domaine",
     "count_one": "{{count}} domaine",
     "count_other": "{{count}} domaines",
@@ -262,6 +284,7 @@
     "noMatchBody": "Vérifiez l'orthographe ou effacez le filtre.",
     "clearSearch": "Effacer le filtre",
     "col": {
+      "health": "État",
       "domain": "Domaine",
       "app": "Application",
       "dns": "DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Non routé : sa cible est indisponible."
     },
     "filter": {
+      "expiring": "Expire bientôt",
       "label": "Filtrer par statut",
       "all": "Tous",
       "attention": "Nécessite une action",
@@ -871,16 +895,6 @@
     "reset": "Utiliser la valeur du serveur",
     "saved": "Plafond de taille des requêtes enregistré."
   },
-  "banner": {
-    "description": "Pointez votre propre adresse web vers une application. Les certificats HTTPS sont configurés pour vous.",
-    "diagram": {
-      "domain": "app.exemple.com",
-      "certificate": "certificat",
-      "server": "serveur",
-      "browser": "navigateur"
-    },
-    "noAppsAction": "Nouvelle application"
-  },
   "editor": {
     "title": "Domaines",
     "descriptionBefore": "Domaines routés vers cette application via la couche d'entrée. Les paramètres ACME et de domaine principal de la plateforme se trouvent sous ",
@@ -960,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Statut des domaines",
-    "httpsOn": "HTTPS activé",
-    "httpsOff": "HTTPS non activé",
     "enableHttps": "Activer HTTPS",
     "parked": "{{count}} en attente",
     "httpsLabel": "HTTPS",
@@ -1366,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Premiers pas",
-    "step": "Étape {{n}}",
     "done": "Terminé",
-    "current": "Suivant",
     "deploy": {
       "title": "Déployer une application",
       "body": "Un domaine pointe vers une application, déployez donc d'abord une application.",

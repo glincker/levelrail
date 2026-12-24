@@ -103,7 +103,7 @@ func (rt *Router) registerPublicRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/system/volumes/{name}", rt.requireAbility(AbilityRead, rt.handleInspectSystemVolume))
 	mux.HandleFunc("DELETE /api/v1/system/volumes/{name}", rt.requireAbility(AbilityRoot, rt.handleDeleteSystemVolume))
 	// Whitelisted docker daemon events as SSE, AbilityRoot because daemon activity is fleet wide.
-	mux.HandleFunc("GET /api/v1/system/docker/events", rt.requireAbility(AbilityRoot, rt.handleDockerEvents))
+	mux.HandleFunc("GET /api/v1/system/docker/events", rt.requireAbility(AbilityRoot, rt.withRootStreamReauth(rt.handleDockerEvents)))
 	mux.HandleFunc("GET /api/v1/system/volumes/orphaned", rt.requireAbility(AbilityRead, rt.handleListOrphanedVolumes))
 	mux.HandleFunc("POST /api/v1/system/volumes/orphaned/cleanup", rt.requireAbility(AbilityRoot, rt.handleCleanupOrphanedVolumes))
 	rt.registerStorageInventoryRoutes(mux)

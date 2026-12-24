@@ -1,4 +1,4 @@
-import { type FormEvent, lazy, Suspense, useId, useState } from 'react'
+import { type FormEvent, lazy, Suspense, useId, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -26,6 +26,7 @@ import {
   CardError,
   CardLoading,
   SecurityRow,
+  SegmentMeter,
 } from '../account/AccountCardStates'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
@@ -33,6 +34,34 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 const RecoveryCodesStep = lazy(async () => ({
   default: (await import('./RecoveryCodesStep')).RecoveryCodesStep,
 }))
+
+const TwoFactorIntroStep = lazy(async () => ({
+  default: (await import('./TwoFactorIntroStep')).TwoFactorIntroStep,
+}))
+
+// A full set, as issued at setup and on regenerate.
+const RECOVERY_CODE_SET = 10
+
+function RecoveryCodesLeft({ count }: { count: number }) {
+  const { t } = useTranslation('settings')
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <SegmentMeter
+        value={count}
+        total={Math.max(count, RECOVERY_CODE_SET)}
+        tone={
+          count === 0
+            ? 'danger'
+            : count * 3 <= RECOVERY_CODE_SET
+              ? 'warning'
+              : 'success'
+        }
+        className="h-1.5 w-24"
+      />
+      {t('accountPage.twoFactor.codesLeft', { count })}
+    </span>
+  )
+}
 
 // Reads GET /api/v1/auth/2fa (works with no master key configured) and
 // branches into either the enable flow or the enabled-state actions.
@@ -57,22 +86,18 @@ export function TwoFactorRow({ id }: { id: string }) {
       icon={<ShieldCheckGlassIcon />}
       title={t('accountPage.twoFactor.title')}
       info={t('accountPage.twoFactor.description')}
+      on={status?.enabled}
       badge={
         status
-          ? {
-              label: status.enabled
-                ? t('accountPage.signIn.on')
-                : t('accountPage.signIn.off'),
-              on: status.enabled,
-            }
+          ? status.enabled
+            ? t('accountPage.signIn.on')
+            : t('accountPage.signIn.off')
           : undefined
       }
       hint={
-        status?.enabled
-          ? t('accountPage.twoFactor.enabled', {
-              count: status.recovery_codes_remaining,
-            })
-          : undefined
+        status?.enabled ? (
+          <RecoveryCodesLeft count={status.recovery_codes_remaining} />
+        ) : undefined
       }
       actions={
         <>
@@ -83,7 +108,16 @@ export function TwoFactorRow({ id }: { id: string }) {
             </>
           ) : null}
           {/* Stays mounted after enabling, or the status refetch drops the codes. */}
-          {status ? <EnableTwoFactorDialog enabled={status.enabled} /> : null}
+          {status ? (
+            <EnableTwoFactorDialog
+              enabled={status.enabled}
+              linked={
+                status.available !== false &&
+                !status.enabled &&
+                window.location.hash === `#${id}`
+              }
+            />
+          ) : null}
         </>
       }
     >
@@ -136,20 +170,28 @@ function CopyableValue({ value, label }: { value: string; label: string }) {
   )
 }
 
-// The enable flow is two steps in one dialog: setup (show the secret,
-// collect a confirming code) then, on success, the recovery codes
-// (shown exactly once, per handleConfirmTwoFactor's own contract).
-// Opening the dialog calls setup immediately rather than waiting for a
-// second click, since there is nothing else to configure first.
-function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
+// Three steps in one dialog: intro, setup (secret plus a confirming code), then
+// the recovery codes, shown exactly once. No secret exists until Continue.
+function EnableTwoFactorDialog({
+  enabled,
+  linked,
+}: {
+  enabled: boolean
+  /** Arrived through a deep link, so the dialog opens without another click. */
+  linked: boolean
+}) {
   const { t } = useTranslation('settings')
-  const [open, setOpen] = useState(false)
-  const [step, setStep] = useState<'setup' | 'recovery-codes'>('setup')
+  const [open, setOpen] = useState(linked)
+  const [step, setStep] = useState<'intro' | 'setup' | 'recovery-codes'>(
+    'intro',
+  )
   const [code, setCode] = useState('')
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const setup = useSetupTwoFactor()
   const confirm = useConfirmTwoFactor()
   const formId = useId()
+  // Holds focus while steps swap and load, or it would fall to the close button.
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   const [closeWarning, setCloseWarning] = useState(false)
 
@@ -166,9 +208,8 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
     setCloseWarning(false)
     setOpen(next)
     if (next) {
-      setStep('setup')
+      setStep('intro')
       setCode('')
-      setup.mutate()
     } else {
       setup.reset()
       confirm.reset()
@@ -185,14 +226,32 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
     })
   }
 
+  function goTo(next: 'intro' | 'setup') {
+    setStep(next)
+    bodyRef.current?.focus()
+  }
+
+  function startSetup() {
+    goTo('setup')
+    // After Back, keep the secret: it may already be in the authenticator app.
+    if (!setup.data) setup.mutate()
+  }
+
+  const inIntro = step === 'intro'
   const inSetup = step === 'setup'
+  const done = step === 'recovery-codes'
+  const backButton = (
+    <Button type="button" variant="outline" onClick={() => goTo('intro')}>
+      {t('accountPage.twoFactor.back')}
+    </Button>
+  )
 
   return (
     <>
       {enabled ? null : (
         <Button
           size="sm"
-          variant="outline"
+          variant="tinted"
           aria-label={t('accountPage.twoFactor.enable')}
           onClick={() => handleOpenChange(true)}
         >
@@ -202,21 +261,26 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
       <ModalShell
         open={open}
         onOpenChange={requestOpenChange}
-        size={inSetup ? 'md' : 'sm'}
+        size={done ? 'sm' : 'md'}
+        expandable={false}
+        initialFocus={bodyRef}
         logo={
-          inSetup ? undefined : (
+          done ? (
             <CircleCheckGlassIcon className="size-6 text-tone-success" />
-          )
+          ) : undefined
         }
         title={
-          inSetup
-            ? t('accountPage.twoFactor.setupTitle')
-            : t('accountPage.twoFactor.enabledTitle')
+          done
+            ? t('accountPage.twoFactor.enabledTitle')
+            : t('accountPage.twoFactor.setupTitle')
         }
+        // The intro step brings its own, so its strings load with it.
         subtitle={
-          inSetup
-            ? t('accountPage.twoFactor.setupBody')
-            : t('accountPage.twoFactor.recoveryBody')
+          inIntro
+            ? undefined
+            : inSetup
+              ? t('accountPage.twoFactor.setupBody')
+              : t('accountPage.twoFactor.recoveryBody')
         }
         aside={
           inSetup && setup.data ? (
@@ -229,94 +293,99 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
           ) : undefined
         }
       >
-        {!inSetup ? (
-          <Suspense fallback={<CardLoading rows={2} />}>
-            <RecoveryCodesStep
-              codes={recoveryCodes}
-              closeWarning={closeWarning}
-              confirmLabel={t('accountPage.twoFactor.saved')}
-              onClose={() => {
-                handleOpenChange(false)
-              }}
-            />
-          </Suspense>
-        ) : setup.isPending ? (
-          <CardLoading rows={2} />
-        ) : setup.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{setup.error.message}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setup.mutate()
-                }}
-              >
-                {t('accountPage.retry')}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : setup.data ? (
-          <form id={formId} onSubmit={handleConfirm} className="space-y-3">
-            <CopyableValue
-              value={setup.data.secret}
-              label={t('accountPage.twoFactor.setupKey')}
-            />
-            <CopyableValue
-              value={setup.data.provisioning_uri}
-              label={t('accountPage.twoFactor.setupLink')}
-            />
-            <Field>
-              <FieldLabel htmlFor="totp-confirm-code">
-                {t('accountPage.twoFactor.codeLabel')}
-              </FieldLabel>
-              <Input
-                id="totp-confirm-code"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value)
-                }}
-                placeholder={t('accountPage.twoFactor.codePlaceholder')}
+        <div ref={bodyRef} tabIndex={-1} className="outline-none">
+          {inIntro ? (
+            <Suspense fallback={<CardLoading rows={3} />}>
+              <TwoFactorIntroStep
+                cancelLabel={t('accountPage.twoFactor.cancel')}
+                onCancel={() => handleOpenChange(false)}
+                onContinue={startSetup}
               />
-            </Field>
-            {confirm.isError ? (
+            </Suspense>
+          ) : done ? (
+            <Suspense fallback={<CardLoading rows={2} />}>
+              <RecoveryCodesStep
+                codes={recoveryCodes}
+                closeWarning={closeWarning}
+                confirmLabel={t('accountPage.twoFactor.saved')}
+                onClose={() => {
+                  handleOpenChange(false)
+                }}
+              />
+            </Suspense>
+          ) : setup.isPending ? (
+            <CardLoading rows={2} />
+          ) : setup.isError ? (
+            <>
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
                   className="text-tone-warning"
                   size="1.7em"
                 />
-                <AlertDescription>{confirm.error.message}</AlertDescription>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{setup.error.message}</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setup.mutate()
+                    }}
+                  >
+                    {t('accountPage.retry')}
+                  </Button>
+                </AlertDescription>
               </Alert>
-            ) : null}
-            <ModalFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  handleOpenChange(false)
-                }}
-              >
-                {t('accountPage.twoFactor.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                form={formId}
-                disabled={confirm.isPending || code === ''}
-              >
-                {confirm.isPending
-                  ? t('accountPage.twoFactor.verifying')
-                  : t('accountPage.twoFactor.verify')}
-              </Button>
-            </ModalFooter>
-          </form>
-        ) : null}
+              <ModalFooter>{backButton}</ModalFooter>
+            </>
+          ) : setup.data ? (
+            <form id={formId} onSubmit={handleConfirm} className="space-y-3">
+              <CopyableValue
+                value={setup.data.secret}
+                label={t('accountPage.twoFactor.setupKey')}
+              />
+              <CopyableValue
+                value={setup.data.provisioning_uri}
+                label={t('accountPage.twoFactor.setupLink')}
+              />
+              <Field>
+                <FieldLabel htmlFor="totp-confirm-code">
+                  {t('accountPage.twoFactor.codeLabel')}
+                </FieldLabel>
+                <Input
+                  id="totp-confirm-code"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value)
+                  }}
+                  placeholder={t('accountPage.twoFactor.codePlaceholder')}
+                />
+              </Field>
+              {confirm.isError ? (
+                <Alert variant="destructive">
+                  <TriangleAlertGlassIcon
+                    className="text-tone-warning"
+                    size="1.7em"
+                  />
+                  <AlertDescription>{confirm.error.message}</AlertDescription>
+                </Alert>
+              ) : null}
+              <ModalFooter>
+                {backButton}
+                <Button
+                  type="submit"
+                  form={formId}
+                  disabled={confirm.isPending || code === ''}
+                >
+                  {confirm.isPending
+                    ? t('accountPage.twoFactor.verifying')
+                    : t('accountPage.twoFactor.verify')}
+                </Button>
+              </ModalFooter>
+            </form>
+          ) : null}
+        </div>
       </ModalShell>
     </>
   )
@@ -374,10 +443,10 @@ function RegenerateRecoveryCodesDialog() {
       <Button
         size="sm"
         variant="outline"
+        aria-label={t('accountPage.twoFactor.regenerate')}
         onClick={() => handleOpenChange(true)}
       >
-        <KeyGlassIcon size="1.4em" />
-        {t('accountPage.twoFactor.regenerate')}
+        {t('accountPage.signIn.recoveryCodes')}
       </Button>
       <ModalShell
         open={open}
@@ -497,10 +566,11 @@ function DisableTwoFactorDialog() {
     <>
       <Button
         size="sm"
-        variant="outline"
+        variant="ghost"
+        aria-label={t('accountPage.twoFactor.disable')}
         onClick={() => handleOpenChange(true)}
       >
-        {t('accountPage.twoFactor.disable')}
+        {t('accountPage.signIn.turnOff')}
       </Button>
       <ModalShell
         open={open}

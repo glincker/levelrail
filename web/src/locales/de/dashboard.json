@@ -496,6 +496,7 @@
     "afternoonPlain": "Guten Tag",
     "eveningPlain": "Guten Abend",
     "latePlain": "Noch spät am Werk",
+    "firstRun": "Noch keine Apps. Bringe unten die erste online.",
     "failing_one": "{{count}} App schlägt fehl",
     "failing_other": "{{count}} Apps schlagen fehl",
     "disk": "Datenträger zu {{percent}} % belegt",

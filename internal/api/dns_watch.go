@@ -180,6 +180,8 @@ func (rt *Router) dnsWatchVisible(w http.ResponseWriter, r *http.Request) (func(
 	}, true
 }
 
+func domainsWatchResource(*http.Request) string { return "" }
+
 // AbilityRead: reads watcher state only. Without Accept: text/event-stream it answers a JSON list.
 func (rt *Router) handleDomainsWatch(w http.ResponseWriter, r *http.Request) {
 	watcher := rt.dnsWatch()

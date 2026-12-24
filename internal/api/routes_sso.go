@@ -37,6 +37,9 @@ func (rt *Router) registerSSORoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/security/session-policies", rt.requireAbility(AbilityRoot, rt.handleListSessionPolicies))
 	mux.HandleFunc("PUT /api/v1/security/session-policies/{team_id}", rt.requireAbility(AbilityRoot, rt.handlePutSessionPolicy))
 	mux.HandleFunc("DELETE /api/v1/security/session-policies/{team_id}", rt.requireAbility(AbilityRoot, rt.handleDeleteSessionPolicy))
+	mux.HandleFunc("GET /api/v1/security/session-policies/{team_id}/impact", rt.requireAbility(AbilityRoot, rt.handleSessionPolicyImpact))
+	mux.HandleFunc("GET /api/v1/security/session-policy/instance", rt.requireAbility(AbilityRoot, rt.handleGetInstanceSessionPolicy))
+	mux.HandleFunc("PUT /api/v1/security/session-policy/instance", rt.requireAbility(AbilityRoot, rt.handlePutInstanceSessionPolicy))
 	mux.HandleFunc("GET /api/v1/security/session-policy/effective", rt.requireAbilityDecided(AbilityRead, allowAnyAuthenticated, rt.handleEffectiveSessionPolicy))
 
 	// SCIM 2.0, served by the auth library behind handleSCIM: authenticated by a

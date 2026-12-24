@@ -169,6 +169,7 @@ export const TRUNCATION_ALLOWLIST: Record<
     reason: 'revealable',
   },
   'components/account/AvatarPickerDialog.tsx': { max: 4, reason: 'revealable' },
+  'components/account/LandingSelect.tsx': { max: 1, reason: 'revealable' },
   'components/account/MyActivityCard.tsx': { max: 2, reason: 'pending-wrap' },
   'components/account/ProfileCard.tsx': { max: 2, reason: 'revealable' },
   'components/account/SessionDeviceRow.tsx': { max: 1, reason: 'revealable' },
@@ -649,6 +650,7 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/kit/SettingsLayout.tsx': { max: 1, reason: 'revealable' },
   'components/kit/TileGrid.tsx': { max: 1, reason: 'revealable' },
   'components/language/LanguageMenu.tsx': { max: 4, reason: 'pending-wrap' },
+  'components/language/LanguageSelect.tsx': { max: 1, reason: 'revealable' },
   'components/launch/LaunchTile.tsx': { max: 2, reason: 'revealable' },
   'components/loadbalancer/LbTrafficCell.tsx': {
     max: 1,
@@ -892,7 +894,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/security/PostureOverview.tsx': { max: 1, reason: 'revealable' },
   'components/security/RotationsPanel.tsx': { max: 1, reason: 'pending-wrap' },
   'components/security/SessionsPanel.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/security/TwoFactorNudge.tsx': { max: 1, reason: 'pending-wrap' },
   'components/settings/ApiExplorerRoute.tsx': {
     max: 2,
     reason: 'pending-wrap',

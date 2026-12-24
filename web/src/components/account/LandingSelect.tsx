@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 import { LANDING, landingFor } from './preferenceOptions'
 
 /** LandingSelect picks the page Levelrail opens after sign-in. */
@@ -13,10 +14,13 @@ export function LandingSelect({
   id,
   value,
   onChange,
+  hideIcon = false,
 }: {
   id: string
   value: string
   onChange: (next: string) => void
+  /** For a narrow row that already shows the page's icon. */
+  hideIcon?: boolean
 }) {
   const { t } = useTranslation('account')
   return (
@@ -31,9 +35,12 @@ export function LandingSelect({
           {(v: string) => {
             const item = landingFor(v)
             return (
-              <span className="flex items-center gap-2">
-                {item.icon}
-                {t(item.label)}
+              <span className="flex min-w-0 items-center gap-2">
+                {hideIcon ? null : item.icon}
+                <span className="truncate">
+                  <ClipReveal text={t(item.label)} />
+                  {t(item.label)}
+                </span>
               </span>
             )
           }}

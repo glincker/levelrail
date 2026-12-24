@@ -18,7 +18,7 @@
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "themeOled": "OLED",
-    "landing": "Abrir esta página tras iniciar sesión",
+    "landing": "Página de inicio",
     "landingDefault": "Resumen del panel",
     "landingApps": "Apps",
     "landingDatabases": "Bases de datos",
@@ -45,7 +45,8 @@
     "landingDeploymentsHint": "Despliegues recientes y en curso",
     "landingAlertsHint": "Alertas abiertas",
     "landingAccountHint": "Esta página",
-    "reset": "Restablecer los valores por defecto"
+    "reset": "Restablecer los valores por defecto",
+    "moreAppearance": "Más opciones de apariencia"
   },
   "activity": {
     "title": "Mi actividad",
@@ -96,6 +97,7 @@
       "account_provider_unlinked": "Proveedor de inicio de sesión desvinculado",
       "account_email_change_requested": "Cambio de correo solicitado",
       "account_email_changed": "Dirección de correo cambiada",
+      "account_session_extended": "Sesión prolongada",
       "account_deleted": "Cuenta eliminada",
       "step_up_verified": "Identidad confirmada de nuevo",
       "step_up_failed": "Falló la comprobación de identidad",
@@ -132,7 +134,6 @@
     "rateLimited": "Demasiadas solicitudes de cambio de correo. Inténtalo de nuevo en una hora.",
     "badAddress": "Introduce una dirección de correo válida.",
     "notConfigured": "Este servidor aún no puede enviar correo, así que no se puede verificar un cambio de dirección.",
-    "configure": "Configurar el correo",
     "confirming": "Confirmando tu nueva dirección",
     "confirmed": "Tu dirección de correo ahora es {{email}}.",
     "confirmFailed": "Este enlace de confirmación no es válido, caducó o ya se usó. Solicita uno nuevo.",

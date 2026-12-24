@@ -205,6 +205,11 @@
     "started": "L’app exemple tourne. Ouvrez-la pour voir son adresse."
   },
   "first": {
+    "import": {
+      "title": "Autre plateforme",
+      "description": "Importez vos applications depuis Coolify, Dokku et d'autres, étape par étape.",
+      "cta": "Importer"
+    },
     "title": "Déployer votre première app",
     "titleLive": "Votre première app est en cours d'exécution",
     "primary": "Choisir comment déployer",

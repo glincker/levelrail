@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -27,9 +28,7 @@ export function CloudflareAccounts({
             key={account.id}
             className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border py-1 pr-1 pl-2.5 text-sm"
           >
-            <span className="max-w-48 truncate" title={account.name}>
-              {account.name}
-            </span>
+            <TruncatedText text={account.name} className="max-w-48" />
             {account.primary ? (
               <Badge variant="muted">{t('accounts.primary')}</Badge>
             ) : null}

@@ -520,6 +520,7 @@
     "afternoonPlain": "Boa tarde",
     "eveningPlain": "Boa noite",
     "latePlain": "Trabalhando até tarde",
+    "firstRun": "Nenhum app ainda. Coloque o primeiro no ar abaixo.",
     "failing_many": "{{count}} apps estão falhando",
     "failing_one": "{{count}} app está falhando",
     "failing_other": "{{count}} apps estão falhando",

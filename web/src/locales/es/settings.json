@@ -926,9 +926,6 @@
         "users_and_access": "Administrar usuarios, roles y políticas",
         "view": "Ver aplicaciones, servicios y registros"
       },
-      "colAction": "Acción",
-      "colArea": "Capacidad",
-      "colStatus": "Estado",
       "description": "Lo que esta cuenta puede y no puede administrar, y qué permiso falta cuando no puede.",
       "missing": "Permiso faltante: {{ability}}",
       "noPolicies": "No hay políticas asociadas.",
@@ -937,7 +934,6 @@
       "request": "Solicitar acceso",
       "requestLabel": "Solicitar acceso para: {{area}}",
       "teams": "Equipos",
-      "tier": "Nivel de acceso",
       "tiers": {
         "admin": "Administrador",
         "developer": "Desarrollador",
@@ -996,7 +992,6 @@
       "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "providers": {
-      "configure": "Configurar proveedores",
       "description": "Vincula un proveedor de identidad para iniciar sesión con él. Vincular requiere esta sesión activa.",
       "link": "Vincular",
       "linked": "Vinculado",
@@ -1015,7 +1010,6 @@
       "deviceRemoved": "Dispositivo de confianza quitado",
       "deviceRemoving": "Quitando...",
       "devices": "Dispositivos de confianza",
-      "devicesEmpty": "No hay dispositivos de confianza.",
       "empty": "No hay sesiones activas",
       "emptyBody": "Las sesiones aparecen aquí después de iniciar sesión desde un navegador.",
       "lastSeen": "visto por última vez",
@@ -1054,7 +1048,9 @@
         "network_changed": "The network changed since this session signed in.",
         "browser_changed": "The browser changed since this session signed in.",
         "network_and_browser_changed": "The network and browser changed since this session signed in."
-      }
+      },
+      "showAll": "Mostrar las {{total}} sesiones",
+      "showFewer": "Mostrar menos"
     },
     "title": "Cuenta",
     "tokens": {
@@ -1081,8 +1077,6 @@
       "done": "Listo",
       "enable": "Activar la autenticación en dos pasos",
       "enabledTitle": "Autenticación en dos pasos activada",
-      "enabled_one": "Activada. Queda {{count}} código de recuperación.",
-      "enabled_other": "Activada. Quedan {{count}} códigos de recuperación.",
       "qrFallback": "¿No puedes escanear? Escribe esta clave",
       "qrLabel": "Código QR para tu aplicación de autenticación",
       "qrLoading": "Cargando el código QR",
@@ -1099,6 +1093,7 @@
       "setupBody": "Agrégalo a una aplicación de autenticación (1Password, Google Authenticator, Authy) y luego escribe el código de 6 dígitos que muestra para confirmar.",
       "setupKey": "Clave de configuración",
       "setupLink": "O usa este enlace",
+      "back": "Atrás",
       "setupTitle": "Configurar la autenticación en dos pasos",
       "title": "Autenticación en dos pasos",
       "useAuthCode": "Usar el código del autenticador",
@@ -1106,16 +1101,18 @@
       "verify": "Verificar y activar",
       "verifying": "Verificando...",
       "download": "Descargar",
-      "closeWarning": "Estos códigos no se volverán a mostrar. Cópialos o descárgalos y vuelve a cerrar."
+      "closeWarning": "Estos códigos no se volverán a mostrar. Cópialos o descárgalos y vuelve a cerrar.",
+      "codesLeft_one": "Queda {{count}} código de recuperación",
+      "codesLeft_other": "Quedan {{count}} códigos de recuperación"
     },
     "photo": {
-      "upload": "Upload photo",
-      "remove": "Remove photo",
-      "input": "Profile photo file",
+      "upload": "Subir foto",
+      "remove": "Quitar foto",
+      "input": "Archivo de la foto de perfil",
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "change": "Change profile photo",
+      "change": "Cambiar foto de perfil",
       "gravatarOn": "Use Gravatar"
     },
     "signIn": {
@@ -1131,8 +1128,36 @@
       "enable": "Activar",
       "password": "Contraseña",
       "sso": "Inicio de sesión único",
-      "changeEmail": "Cambiar correo"
-    }
+      "changeEmail": "Cambiar correo",
+      "next": "Siguiente paso",
+      "nextReason": {
+        "twoFactor": "Añade una segunda comprobación, para que una contraseña robada no baste.",
+        "passkeys": "Inicia sesión sin una contraseña que puedan robarte con phishing.",
+        "password": "Te da una segunda forma de entrar si tu proveedor falla."
+      },
+      "strength": {
+        "basic": "Protección básica",
+        "good": "Buena protección",
+        "strong": "Protección fuerte",
+        "unknown": "Nivel de protección desconocido"
+      },
+      "score": "{{done}} de {{total}} protecciones activas",
+      "setUp": "Configurar",
+      "setUpLabel": "Configurar: {{name}}",
+      "recoveryCodes": "Códigos de recuperación",
+      "turnOff": "Desactivar",
+      "left": {
+        "todo": "Pendiente: {{items}}",
+        "optional": "Opcional: {{items}}",
+        "none": "Todas las protecciones están activas"
+      }
+    },
+    "facts": {
+      "label": "Resumen de la cuenta",
+      "sessions": "Sesiones activas",
+      "tokens": "Tokens de API"
+    },
+    "railLabel": "Preferencias y datos de la cuenta"
   },
   "controlPlaneHealth": {
     "allClear": "Todas las mediciones están por debajo de su umbral.",
@@ -2819,10 +2844,40 @@
     "warnings": "Advertencias"
   },
   "firewallPage": {
+    "railLabel": "Estado del firewall y enlaces",
+    "statsLabel": "Cifras del firewall",
+    "statOpen": "Abiertos a internet",
+    "statPublished": "Puertos publicados",
+    "statRules": "Reglas",
+    "toolNone": "No se ve ninguna herramienta de firewall",
+    "state": {
+      "protected": "Protegido",
+      "off": "Apagado",
+      "unmanaged": "No gestionado",
+      "unknown": "Desconocido"
+    },
     "title": "Firewall",
     "description": "Reglas declarativas del firewall del host, aplicadas al firewall (ufw) de este nodo."
   },
   "firewallRules": {
+    "checkStatus": {
+      "ok": "Correcto",
+      "warn": "Aviso",
+      "fail": "Error",
+      "unknown": "Sin comprobar"
+    },
+    "presets": "Recomendados",
+    "who": "Quién puede conectarse",
+    "whoAnyone": "Cualquiera",
+    "whoPrivate": "Red privada",
+    "whoCustom": "Personalizado",
+    "range": "Rango privado",
+    "summaryPick": "Elija un puerto para ver qué hará esta regla.",
+    "summaryAllow": "Permite el puerto {{protocol}} {{port}} desde {{source}}.",
+    "summaryDeny": "Bloquea el puerto {{protocol}} {{port}} desde {{source}}.",
+    "sourceAnyone": "cualquier origen",
+    "dockerNote": "Un contenedor publica este puerto y Docker omite ufw. Restrínjalo en Puertos publicados.",
+    "cidr": "CIDR de origen",
     "addBody": "Permita o deniegue el tráfico a un puerto, opcionalmente limitado a un CIDR de origen. Se aplica en la siguiente pasada de reconciliación.",
     "addDeny": "Añadir regla de denegación",
     "addRule": "Añadir regla",
@@ -2859,8 +2914,6 @@
     "removing": "Quitando...",
     "restrictBody": "El tráfico desde fuera de este CIDR ya no llegará a este puerto. Una regla que apunte a la API de gestión, a las conexiones de agentes o al ingreso se rechaza automáticamente.",
     "restrictTitle": "Esta regla restringe un puerto a un solo origen",
-    "sourceCidr": "CIDR de origen (opcional)",
-    "sourceCidrPlaceholder": "10.0.0.0/24 (déjelo en blanco para cualquier origen)",
     "rulesTitle": "Rules",
     "rulesCount": "{{count}} rules, applied on the next reconcile pass",
     "rowActions": "Actions for rule {{target}}"
@@ -2991,6 +3044,13 @@
     "urlSet": "Haciendo ping a {{host}}. Pegue una URL nueva para reemplazarla."
   },
   "hostFirewall": {
+    "nextTitle": "Siguiente paso",
+    "nextOff": "El firewall está apagado, así que este host no filtra las conexiones entrantes.",
+    "keptOpenHelp": "SSH, los puertos del plano de control y HTTP/3 se permiten antes de encender el firewall, así que no puede quedarse fuera.",
+    "guide": "Guía de configuración del firewall",
+    "webFirewall": "Firewall de peticiones web",
+    "webFirewallHint": "Filtra las peticiones HTTP a sus apps.",
+    "open": "Abrir",
     "allowed": "Permitido",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
@@ -3003,13 +3063,11 @@
     "disabledToast": "El firewall está desactivado",
     "enabledToast": "El firewall está activado",
     "failedToast": "No se pudo cambiar el firewall",
-    "guidance": "Comandos para revisar y ejecutar usted mismo en este servidor. Levelrail no los ejecuta.",
     "localOnly": "Solo local",
     "noneHelp": "No se encontró ninguna herramienta de firewall que este proceso pueda leer, así que cada puerto publicado es accesible salvo que su proveedor de nube lo filtre. Instale ufw aquí para gestionarlo desde esta página.",
     "notAllowed": "No permitido",
     "notChecked": "Sin comprobar",
     "notFiltered": "Sin filtrar",
-    "published": "Puertos publicados",
     "required": "Puertos mantenidos abiertos",
     "sshNote": "¿SSH está en otro puerto? Defina APP_FIREWALL_SSH_PORTS en el plano de control antes de activar esto.",
     "statusNone": "Sin firewall",
@@ -3762,50 +3820,73 @@
     "saved": "Organization profile saved."
   },
   "imageUpload": {
-    "unsupportedType": "Only PNG or JPEG images work.",
-    "tooLarge": "That image is too large.",
-    "dimensions": "That image has too many pixels.",
-    "invalid": "That file is not a readable image.",
-    "generic": "Upload failed. Try again.",
-    "urlInvalid": "That is not a valid image address.",
-    "urlBlocked": "That address is not allowed.",
-    "urlFetchFailed": "The server could not download that image.",
-    "urlDisabled": "Importing from a URL is turned off.",
-    "fromUrl": "From URL",
-    "urlLabel": "Image address",
+    "unsupportedType": "Solo funcionan imágenes PNG o JPEG.",
+    "tooLarge": "La imagen es demasiado grande.",
+    "dimensions": "La imagen tiene demasiados píxeles.",
+    "invalid": "El archivo no es una imagen legible.",
+    "rateLimited": "Demasiados intentos. Espera un poco y vuelve a intentarlo.",
+    "generic": "Error al subir. Inténtalo de nuevo.",
+    "urlInvalid": "No es una dirección de imagen válida.",
+    "urlBlocked": "Esa dirección no está permitida.",
+    "urlFetchFailed": "El servidor no pudo descargar la imagen.",
+    "urlDisabled": "La importación desde una URL está desactivada.",
+    "fromUrl": "Desde URL",
+    "urlLabel": "Dirección de la imagen",
     "urlPlaceholder": "https://example.com/photo.png",
-    "import": "Import",
-    "cancel": "Cancel"
+    "import": "Importar",
+    "cancel": "Cancelar"
   },
   "avatarPicker": {
-    "title": "Profile photo",
-    "showingPhoto": "Showing: uploaded photo",
-    "showingGravatar": "Showing: your Gravatar",
-    "showingGenerated": "Showing: generated avatar",
-    "upload": "Upload",
-    "gravatar": "Gravatar",
-    "generated": "Generated",
-    "drop": "Drop an image or click to choose",
-    "useGravatar": "Use my Gravatar",
-    "gravatarTip": "How Gravatar works",
-    "gravatarNote": "The server fetches it, your browser never contacts Gravatar. An admin must allow it, and an uploaded photo always wins.",
-    "done": "Done",
-    "styles": {
-      "solid": "Initials",
-      "duotone": "Duotone",
-      "identicon": "Pattern",
-      "rings": "Rings",
-      "stripes": "Stripes",
-      "dots": "Dots"
-    },
+    "title": "Foto de perfil",
+    "showingPhoto": "Se muestra: tu foto",
+    "showingGravatar": "Se muestra: tu Gravatar",
+    "showingGenerated": "Se muestra: avatar generado",
+    "preview": "Vista previa",
+    "upload": "Subir",
     "url": "URL",
-    "style": "Style",
-    "paste": "Paste",
-    "fetch": "Fetch",
-    "save": "Save",
-    "cropPreview": "Round crop preview",
-    "gravatarShort": "Use the picture linked to your email.",
-    "gravatarStop": "Turn off Gravatar"
+    "style": "Estilo",
+    "gravatar": "Gravatar",
+    "generated": "Generado",
+    "drop": "Suelta una imagen o haz clic para elegir",
+    "fileHint": "PNG, JPEG, WebP o GIF, hasta {{max}} MB. Se reduce en tu navegador.",
+    "unsupported": "Usa una imagen PNG, JPEG, WebP o GIF.",
+    "move": "Arrastra la imagen para colocarla o usa las flechas.",
+    "zoom": "Zoom",
+    "another": "Elegir otra",
+    "shuffle": "Mezclar",
+    "color": "Color",
+    "urlHint": "El servidor la descarga una vez y guarda su propia copia pequeña. PNG, JPEG o GIF.",
+    "urlUnsupported": "Ese enlace no es PNG, JPEG ni GIF. Guarda la imagen y súbela.",
+    "imported": "Importada. Esta es ahora tu foto.",
+    "paste": "Pegar",
+    "useGravatar": "Usar mi Gravatar",
+    "gravatarShort": "Usa la imagen vinculada a tu correo.",
+    "gravatarStop": "Desactivar Gravatar",
+    "gravatarTip": "Cómo funciona Gravatar",
+    "gravatarNote": "El servidor la obtiene, tu navegador nunca contacta con Gravatar. Un administrador debe permitirlo y una foto subida siempre tiene prioridad.",
+    "save": "Guardar foto",
+    "done": "Listo",
+    "styles": {
+      "monogram": "Iniciales",
+      "aurora": "Aurora",
+      "orbit": "Órbita",
+      "prism": "Prisma",
+      "waves": "Olas",
+      "bloom": "Flor",
+      "rails": "Raíles",
+      "pixels": "Píxeles",
+      "buddy": "Amigo"
+    },
+    "colors": {
+      "violet": "Violeta",
+      "ocean": "Océano",
+      "forest": "Bosque",
+      "ember": "Brasa",
+      "rose": "Rosa",
+      "dusk": "Atardecer",
+      "mint": "Menta",
+      "graphite": "Grafito"
+    }
   },
   "cpBackupStatus": {
     "title": "Estado de la programación",

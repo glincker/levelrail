@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { LogOutGlassIcon, MonitorGlassIcon } from '@thesvg/ui-react'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  LogOutGlassIcon,
+  MonitorGlassIcon,
+  ShieldCheckGlassIcon,
+} from '@thesvg/ui-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { InfoTip } from '@/components/ui/info-tip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RelativeTime } from '../kit/RelativeTime'
 import { CardError, CardLoading } from './AccountCardStates'
@@ -25,6 +24,8 @@ import { SessionDeviceRow } from './SessionDeviceRow'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SELF = ''
+// Enough to spot a stranger at a glance; the rest expands in place.
+const VISIBLE_SESSIONS = 4
 
 export function AccountSessionsCard() {
   const { t } = useTranslation('settings')
@@ -34,6 +35,7 @@ export function AccountSessionsCard() {
   const revoke = useRevokeSession()
   const revokeOthers = useRevokeOtherSessions()
   const removeDevice = useRevokeTrustedDevice()
+  const [showAll, setShowAll] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -43,17 +45,24 @@ export function AccountSessionsCard() {
       window.clearInterval(id)
     }
   }, [])
+  // The current session always leads, so the short list never hides it.
+  const ordered = [...(data?.sessions ?? [])].sort(
+    (a, b) => Number(b.current) - Number(a.current),
+  )
+  const visible = showAll ? ordered : ordered.slice(0, VISIBLE_SESSIONS)
   const onError = (e: Error) => toast.add({ title: e.message, type: 'error' })
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('accountPage.sessions.title')}</CardTitle>
-        <CardDescription>
-          {t('accountPage.sessions.description')}
-        </CardDescription>
+        <CardTitle className="flex items-center gap-2">
+          {t('accountPage.sessions.title')}
+          <InfoTip label={t('accountPage.sessions.title')}>
+            {t('accountPage.sessions.description')}
+          </InfoTip>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4">
         {isPending ? <CardLoading rows={3} /> : null}
         {isError ? (
           <CardError
@@ -75,7 +84,7 @@ export function AccountSessionsCard() {
               />
             ) : (
               <ul className="divide-y divide-border text-sm">
-                {data.sessions.map((s) => (
+                {visible.map((s) => (
                   <SessionDeviceRow
                     key={s.id}
                     session={s}
@@ -100,53 +109,74 @@ export function AccountSessionsCard() {
                 ))}
               </ul>
             )}
-            <ConfirmAction
-              trigger={(open) => (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={revokeOthers.isPending || data.sessions.length < 2}
-                  onClick={open}
-                >
-                  <LogOutGlassIcon size="1.4em" aria-hidden="true" />
-                  {t('accountPage.sessions.revokeOthers')}
-                </Button>
-              )}
-              title={t('accountPage.sessions.revokeOthersConfirmTitle')}
-              consequences={[
-                t('accountPage.sessions.revokeOthersConsequence'),
-                t('accountPage.sessions.revokeOthersKeep'),
-              ]}
-              confirmLabel={t('accountPage.sessions.revokeOthers')}
-              pending={revokeOthers.isPending}
-              onConfirm={(done) => {
-                revokeOthers.mutate(SELF, {
-                  onSuccess: (res) => {
-                    done()
-                    toast.add({
-                      title: t('accountPage.sessions.revokedOthers', {
-                        count: res.revoked,
-                      }),
-                      type: 'success',
+            {data.sessions.length > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {data.sessions.length > VISIBLE_SESSIONS ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-expanded={showAll}
+                    onClick={() => setShowAll((v) => !v)}
+                  >
+                    {showAll
+                      ? t('accountPage.sessions.showFewer')
+                      : t('accountPage.sessions.showAll', {
+                          total: data.sessions.length,
+                        })}
+                  </Button>
+                ) : null}
+                <ConfirmAction
+                  trigger={(open) => (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={revokeOthers.isPending}
+                      onClick={open}
+                    >
+                      <LogOutGlassIcon size="1.4em" aria-hidden="true" />
+                      {t('accountPage.sessions.revokeOthers')}
+                    </Button>
+                  )}
+                  title={t('accountPage.sessions.revokeOthersConfirmTitle')}
+                  consequences={[
+                    t('accountPage.sessions.revokeOthersConsequence'),
+                    t('accountPage.sessions.revokeOthersKeep'),
+                  ]}
+                  confirmLabel={t('accountPage.sessions.revokeOthers')}
+                  pending={revokeOthers.isPending}
+                  onConfirm={(done) => {
+                    revokeOthers.mutate(SELF, {
+                      onSuccess: (res) => {
+                        done()
+                        toast.add({
+                          title: t('accountPage.sessions.revokedOthers', {
+                            count: res.revoked,
+                          }),
+                          type: 'success',
+                        })
+                      },
+                      onError,
                     })
-                  },
-                  onError,
-                })
-              }}
-            />
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium">
-                {t('accountPage.sessions.devices')}
-              </h3>
-              {data.trusted_devices.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t('accountPage.sessions.devicesEmpty')}
-                </p>
-              ) : (
+                  }}
+                />
+              </div>
+            ) : null}
+            {data.trusted_devices.length > 0 ? (
+              <div className="space-y-2 border-t border-border pt-4">
+                <h3 className="text-sm font-medium">
+                  {t('accountPage.sessions.devices')}
+                </h3>
                 <ul className="divide-y divide-border text-sm">
                   {data.trusted_devices.map((d) => (
                     <li key={d.id} className="flex items-center gap-3 py-2">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+                      >
+                        <ShieldCheckGlassIcon className="size-5" />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <TruncatedText
                           as="p"
@@ -213,8 +243,8 @@ export function AccountSessionsCard() {
                     </li>
                   ))}
                 </ul>
-              )}
-            </div>
+              </div>
+            ) : null}
           </>
         ) : null}
       </CardContent>
@@ -232,7 +262,8 @@ function NetworkSummary({
   for (const s of sessions) {
     counts.set(s.network, (counts.get(s.network) ?? 0) + 1)
   }
-  if (counts.size === 0) {
+  // One network is already on every row.
+  if (counts.size < 2) {
     return null
   }
   return (

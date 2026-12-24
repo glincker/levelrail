@@ -208,7 +208,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `self-update` |  |
 | `server-links` | accept, confirm, grants, invite, list, phrase, resume, revoke, show, status, suspend |
 | `service-map` |  |
-| `session-policy` | clear, effective, list, set |
+| `session-policy` | clear, effective, instance, instance-set, list, set, sign-out-everyone |
 | `settings` | ai-assistant, beta-features, brand, dashboard-url, ddns, deploy-freeze, deploy-url-copies, domain-automation, edge, email, heartbeat, ingress, ingress-check, oauth, profile, route53-test, runtime, runtime-onboarding, runtime-onboarding-ack, ssh-keys, supply-chain, telemetry, updates, vacation |
 | `setup` | access, next, reset, skip, status, undo |
 | `shared-env` | delete, list, rotate, set, usage |

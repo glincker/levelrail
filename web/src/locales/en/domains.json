@@ -249,10 +249,32 @@
     "notReachable": "Not reachable yet.",
     "error": "Could not build the configuration"
   },
+  "hero": {
+    "reach": {
+      "ip": "Reached by server IP {{value}}",
+      "domain": "Reached at {{value}}",
+      "tunnel": "Reached through a Cloudflare tunnel"
+    },
+    "statsLabel": "Domain summary",
+    "statDomains": "Domains",
+    "statAttention": "Need attention",
+    "statExpiring": "Expiring soon",
+    "httpsOn": "On",
+    "httpsOff": "Off"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domain needs attention",
+    "attentionTitle_other": "{{count}} domains need attention",
+    "attentionBody": "A certificate, redirect or routing problem was found.",
+    "show": "Show them",
+    "httpsTitle": "Turn on HTTPS",
+    "dashboardTitle": "Give the dashboard its own domain"
+  },
   "page": {
     "title": "Domains",
     "description": "Every domain routed to your apps.",
     "helpLabel": "Domains and ingress guide",
+    "railLabel": "Server access",
     "add": "Add domain",
     "count_one": "{{count}} domain",
     "count_other": "{{count}} domains",
@@ -262,6 +284,7 @@
     "noMatchBody": "Check the spelling or clear the filter.",
     "clearSearch": "Clear filter",
     "col": {
+      "health": "Health",
       "domain": "Domain",
       "app": "App",
       "dns": "DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Not routed: its target is unavailable."
     },
     "filter": {
+      "expiring": "Expiring",
       "label": "Filter by status",
       "all": "All",
       "attention": "Needs attention",
@@ -871,16 +895,6 @@
     "reset": "Use server value",
     "saved": "Request size cap saved."
   },
-  "banner": {
-    "description": "Point your own web address at an app. HTTPS certificates are set up for you.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "certificate",
-      "server": "server",
-      "browser": "browser"
-    },
-    "noAppsAction": "New app"
-  },
   "editor": {
     "title": "Domains",
     "descriptionBefore": "Domains routed to this app through the ingress layer. Platform-wide ACME and primary domain settings live under ",
@@ -960,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Domains status",
-    "httpsOn": "HTTPS enabled",
-    "httpsOff": "HTTPS not enabled",
     "enableHttps": "Enable HTTPS",
     "parked": "{{count}} parked",
     "httpsLabel": "HTTPS",
@@ -1366,9 +1377,7 @@
   },
   "firstRun": {
     "label": "First steps",
-    "step": "Step {{n}}",
     "done": "Done",
-    "current": "Next",
     "deploy": {
       "title": "Deploy an app",
       "body": "A domain points at an app, so deploy one first.",

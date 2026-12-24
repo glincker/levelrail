@@ -1,24 +1,39 @@
 {
   "title": "Secure your account with 2FA",
+  "slides": {
+    "label": "How two-factor sign-in works",
+    "password": "A stolen password is not enough to get in.",
+    "phone": "Your phone shows a new code every 30 seconds.",
+    "done": "Enter the code and you are in.",
+    "pause": "Pause animation",
+    "play": "Play animation"
+  },
   "preview": {
     "label": "Example codes, not real",
+    "app": "Authenticator",
     "account": {
       "google": "Google",
-      "github": "GitHub",
-      "levelrail": "Levelrail"
+      "github": "GitHub"
     }
   },
   "future": "An authenticator app may be required in the future.",
   "remind": "Remind me in 1 day",
   "setup": "Set up authenticator app",
-  "rows": {
-    "second": {
-      "title": "Add a second check",
-      "body": "Help protect your account if your login details are stolen."
-    },
+  "intro": {
+    "body": "Three quick steps, about a minute.",
     "app": {
-      "title": "Have an authenticator app ready",
-      "body": "Use an app like 1Password or Google Authenticator. You will add this instance to the app and save your recovery codes."
-    }
+      "title": "Open an authenticator app",
+      "body": "On your phone or in your password manager."
+    },
+    "scan": {
+      "title": "Scan and confirm",
+      "body": "Scan a QR code, then type the 6 digits it shows."
+    },
+    "recovery": {
+      "title": "Save your recovery codes",
+      "body": "They get you in if you lose your phone."
+    },
+    "worksWith": "Works with",
+    "continue": "Continue"
   }
 }

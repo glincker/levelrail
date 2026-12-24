@@ -96,13 +96,11 @@
     "unknown": "La demande de passkey a échoué. Réessayez."
   },
   "blocked": {
-    "title": "Les passkeys ne peuvent pas encore fonctionner ici",
     "no_url": "Aucune URL de tableau de bord n'est définie. Les passkeys sont liées à cette adresse.",
     "ip_address": "L'URL du tableau de bord est une adresse IP. Les passkeys ont besoin d'un nom de domaine.",
     "invalid": "L'URL du tableau de bord ne convient pas aux passkeys. Vérifiez l'adresse.",
     "other_host": "Les passkeys sont liées à {{rpId}}, mais cette page est ouverte sur {{host}}. Ouvrez le tableau de bord sur {{rpId}}.",
-    "insecure": "Cette page n'est pas en https. Ouvrez le tableau de bord en https pour utiliser les passkeys.",
-    "link": "Réglages de l'URL du tableau de bord"
+    "insecure": "Cette page n'est pas en https. Ouvrez le tableau de bord en https pour utiliser les passkeys."
   },
   "urlChange": {
     "title": "Les passkeys enregistrées ne fonctionneront plus",

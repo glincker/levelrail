@@ -94,13 +94,11 @@
     "unknown": "Algo salió mal con la passkey. Inténtalo de nuevo."
   },
   "blocked": {
-    "title": "Las passkeys aún no funcionan aquí",
     "no_url": "No hay una URL del panel configurada. Las passkeys están vinculadas a esa dirección.",
     "ip_address": "La URL del panel es una dirección IP. Las passkeys necesitan un nombre de dominio.",
     "invalid": "La URL del panel no sirve para passkeys. Revisa la dirección.",
     "other_host": "Las passkeys están vinculadas a {{rpId}}, pero esta página está abierta en {{host}}. Abre el panel en {{rpId}}.",
-    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys.",
-    "link": "Ajustes de la URL del panel"
+    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys."
   },
   "urlChange": {
     "title": "Las passkeys registradas dejarán de funcionar",

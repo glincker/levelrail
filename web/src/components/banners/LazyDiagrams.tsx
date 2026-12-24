@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
 
 const AppsDiagram = lazy(() => import('./AppsDiagram'))
-const DomainsDiagram = lazy(() => import('./DomainsDiagram'))
 const TemplatesDiagram = lazy(() => import('./TemplatesDiagram'))
 const BuildsDiagram = lazy(() => import('./BuildsDiagram'))
 const DeploymentsDiagram = lazy(() => import('./DeploymentsDiagram'))
@@ -15,14 +14,6 @@ export function LazyAppsDiagram({ size }: { size: Size }) {
   return (
     <Suspense fallback={null}>
       <AppsDiagram size={size} />
-    </Suspense>
-  )
-}
-
-export function LazyDomainsDiagram({ size }: { size: Size }) {
-  return (
-    <Suspense fallback={null}>
-      <DomainsDiagram size={size} />
     </Suspense>
   )
 }

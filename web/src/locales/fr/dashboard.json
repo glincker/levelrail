@@ -520,6 +520,7 @@
     "afternoonPlain": "Bon après-midi",
     "eveningPlain": "Bonsoir",
     "latePlain": "Encore au travail",
+    "firstRun": "Aucune application pour l'instant. Mettez la première en ligne ci-dessous.",
     "failing_many": "{{count}} applications en échec",
     "failing_one": "{{count}} application en échec",
     "failing_other": "{{count}} applications en échec",

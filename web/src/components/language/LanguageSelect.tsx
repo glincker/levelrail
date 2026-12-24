@@ -1,13 +1,26 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 import { NativeSelect } from '@/components/ui/native-select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { normalizeDetectedLanguage } from '../../i18n/detect'
+import { htmlLang } from '../../i18n/direction'
+import { languageFlag } from '../../lib/languageFlags'
 import { useAddonLanguages } from '../../hooks/useAddonLanguages'
 import {
+  isSupportedLanguage,
   resolveSupportedLanguage,
   supportedLanguages,
 } from '../../lib/languages'
+import { LanguageFlagIcon } from './LanguageFlagIcon'
 
 export interface LanguageSelectProps {
   /** Language code, or '' for "follow the browser" when allowDefault is set. */
@@ -24,7 +37,7 @@ export interface LanguageSelectProps {
   renderFlag?: (code: string) => ReactNode
 }
 
-/** LanguageSelect lists every supported language by its own name with its code, using a native select so keyboard and screen readers work everywhere. */
+/** LanguageSelect lists every supported language by its own name with its code, with its flag. The field is a themed select, because native options cannot show an image. */
 export function LanguageSelect({
   value,
   onChange,
@@ -90,15 +103,80 @@ export function LanguageSelect({
     )
   }
 
+  // Follows the browser, so it shows the flag that choice leads to.
+  const detected = normalizeDetectedLanguage(navigator.language)
+  const flagCode = (code: string) =>
+    code !== '' ? code : isSupportedLanguage(i18n, detected) ? detected : 'en'
+  const nameOf = (code: string) =>
+    languageFlag(code)?.native ??
+    options.find((o) => o.code === code)?.name ??
+    code
+  const triggerText = (code: string) =>
+    code === '' ? t('language.browserDefault') : nameOf(code)
+
   return (
-    <NativeSelect
-      id={selectId}
+    <Select
       value={active}
       disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className={cn('w-full', className)}
+      onValueChange={(v) => {
+        if (typeof v === 'string') onChange(v)
+      }}
     >
-      {list}
-    </NativeSelect>
+      <SelectTrigger id={selectId} className={cn('w-full', className)}>
+        <SelectValue>
+          {(code: string) => (
+            <>
+              <LanguageFlagIcon code={flagCode(code)} />
+              <span className="truncate">
+                <ClipReveal text={triggerText(code)} />
+                {triggerText(code)}
+              </span>
+            </>
+          )}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent align="end" className="max-h-80">
+        {allowDefault ? (
+          <SelectItem value="">
+            <LanguageOptionBody
+              code={flagCode('')}
+              name={t('language.browserDefault')}
+              detail={nameOf(flagCode(''))}
+            />
+          </SelectItem>
+        ) : null}
+        {options.map((o) => (
+          <SelectItem key={o.code} value={o.code} lang={htmlLang(o.code)}>
+            <LanguageOptionBody
+              code={o.code}
+              name={nameOf(o.code)}
+              detail={`${languageFlag(o.code)?.english ?? o.code}${
+                addonCodes.has(o.code) ? ` · ${t('language.addon')}` : ''
+              }`}
+            />
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function LanguageOptionBody({
+  code,
+  name,
+  detail,
+}: {
+  code: string
+  name: string
+  detail: string
+}) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <LanguageFlagIcon code={code} />
+      <span className="flex flex-col leading-tight">
+        <span>{name}</span>
+        <span className="text-xs text-muted-foreground">{detail}</span>
+      </span>
+    </span>
   )
 }

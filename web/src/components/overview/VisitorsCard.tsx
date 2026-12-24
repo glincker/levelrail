@@ -252,6 +252,33 @@ export function VisitorsCard({
 
   if (isError && isVisitorsUnavailable(error)) return null
 
+  // A failed read is one row with its retry, not a card with controls that cannot work.
+  const failed = !isPending && (isError || !data)
+  if (failed) {
+    return (
+      <section
+        aria-label={t('visitors.title')}
+        className="flex scroll-mt-24 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-muted-foreground"
+      >
+        <h3 className="flex items-center gap-1.5 font-medium text-foreground">
+          <UsersGlassIcon size="1.3em" aria-hidden="true" />
+          {t('visitors.title')}
+        </h3>
+        <span>{t('visitors.loadError')}</span>
+        <Button size="xs" variant="outline" onClick={() => void refetch()}>
+          {t('visitors.retry')}
+        </Button>
+        <Link
+          to="/apps/$name/traffic"
+          params={{ name: appName }}
+          className="ml-auto text-xs underline-offset-2 hover:text-foreground hover:underline"
+        >
+          {t('visitors.viewTraffic')}
+        </Link>
+      </section>
+    )
+  }
+
   return (
     <section
       aria-label={t('visitors.title')}
@@ -295,18 +322,11 @@ export function VisitorsCard({
           </Link>
         </div>
       </div>
-      {isPending ? (
+      {!data ? (
         <div
           aria-hidden="true"
           className="h-10 animate-pulse rounded bg-muted motion-reduce:animate-none"
         />
-      ) : isError || !data ? (
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <span>{t('visitors.loadError')}</span>
-          <Button size="sm" variant="ghost" onClick={() => void refetch()}>
-            {t('visitors.retry')}
-          </Button>
-        </div>
       ) : (
         <VisitorsBody
           data={data}

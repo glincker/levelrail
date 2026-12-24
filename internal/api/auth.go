@@ -58,7 +58,9 @@ type sessionStore struct {
 	mu       sync.Mutex
 	sessions map[string]session // keyed by cookie hash, used only without db
 	ttl      time.Duration
-	lib      *authengine.Sessions
+	// liveTTL is the current sessions.max_lifetime; nil keeps ttl.
+	liveTTL func() time.Duration
+	lib     *authengine.Sessions
 	// db keeps pinned sessions across a restart; nil keeps them in memory only.
 	db PinnedSessionStore
 	// onRevokeAll lets other credentials of a user end with their sessions.
@@ -71,6 +73,15 @@ func newSessionStore(ttl time.Duration) *sessionStore {
 		ttl = defaultSessionTTL
 	}
 	return &sessionStore{sessions: make(map[string]session), ttl: ttl}
+}
+
+func (s *sessionStore) lifetime() time.Duration {
+	if s.liveTTL != nil {
+		if d := s.liveTTL(); d > 0 {
+			return d
+		}
+	}
+	return s.ttl
 }
 
 // createPinned mints a session for an API token principal: principalID names
@@ -87,7 +98,7 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 		principalType:     store.PrincipalTypeToken,
 		pinnedAbilities:   abilities,
 		pinnedDisplayName: displayName,
-		expiresAt:         now.Add(s.ttl),
+		expiresAt:         now.Add(s.lifetime()),
 	}
 	if s.db != nil {
 		rec := store.PinnedSession{TokenHash: hashToken(token), PrincipalID: principalID, Abilities: abilities, DisplayName: displayName, CreatedAt: now, ExpiresAt: sess.expiresAt}
@@ -103,7 +114,7 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 }
 
 // lookup resolves token to the real user ID it authenticates as. A pinned
-// session has no user row, so it reads as "not signed in" here; getPinned
+// session has no user row, so it reads as "not signed in" here; getPinnedCtx
 // resolves that kind instead.
 func (s *sessionStore) lookup(token string) (string, bool) {
 	return s.lookupCtx(context.Background(), token)
@@ -140,14 +151,9 @@ func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
 	return err
 }
 
-// getPinned is lookup's counterpart for a session minted from an API token.
+// getPinnedCtx is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
-func (s *sessionStore) getPinned(token string) (session, bool) {
-	sess, ok, _ := s.getPinnedCtx(context.Background(), token)
-	return sess, ok
-}
-
-// getPinnedCtx also returns a read error (not "not found"), so a caller never memoizes a failed read as a miss.
+// It returns a read error (not "not found"), so a caller never takes a failed read for a miss.
 func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool, error) {
 	key := hashToken(token)
 	if s.db != nil {
@@ -157,6 +163,10 @@ func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session,
 				return session{}, false, nil
 			}
 			return session{}, false, err
+		}
+		// A lifetime shortened since the link was opened applies to it too.
+		if !rec.CreatedAt.IsZero() && time.Since(rec.CreatedAt) > s.lifetime() {
+			return session{}, false, nil
 		}
 		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true, nil
 	}

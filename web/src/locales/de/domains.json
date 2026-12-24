@@ -249,10 +249,32 @@
     "notReachable": "Noch nicht erreichbar.",
     "error": "Die Konfiguration konnte nicht erstellt werden"
   },
+  "hero": {
+    "reach": {
+      "ip": "Erreichbar über die Server-IP {{value}}",
+      "domain": "Erreichbar unter {{value}}",
+      "tunnel": "Erreichbar über einen Cloudflare-Tunnel"
+    },
+    "statsLabel": "Domain-Übersicht",
+    "statDomains": "Domains",
+    "statAttention": "Handlungsbedarf",
+    "statExpiring": "Läuft bald ab",
+    "httpsOn": "Ein",
+    "httpsOff": "Aus"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} Domain braucht Aufmerksamkeit",
+    "attentionTitle_other": "{{count}} Domains brauchen Aufmerksamkeit",
+    "attentionBody": "Es gibt ein Problem mit Zertifikat, Weiterleitung oder Routing.",
+    "show": "Anzeigen",
+    "httpsTitle": "HTTPS einschalten",
+    "dashboardTitle": "Dem Dashboard eine eigene Domain geben"
+  },
   "page": {
     "title": "Domains",
     "description": "Jede Domain, die zu deinen Apps geroutet wird.",
     "helpLabel": "Anleitung zu Domains und Ingress",
+    "railLabel": "Serverzugriff",
     "add": "Domain hinzufügen",
     "count_one": "{{count}} Domain",
     "count_other": "{{count}} Domains",
@@ -262,6 +284,7 @@
     "noMatchBody": "Prüfe die Schreibweise oder leere den Filter.",
     "clearSearch": "Filter leeren",
     "col": {
+      "health": "Zustand",
       "domain": "Domain",
       "app": "App",
       "dns": "DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Nicht geroutet: Das Ziel ist nicht verfügbar."
     },
     "filter": {
+      "expiring": "Läuft bald ab",
       "label": "Nach Status filtern",
       "all": "Alle",
       "attention": "Braucht Aufmerksamkeit",
@@ -871,16 +895,6 @@
     "reset": "Serverwert verwenden",
     "saved": "Obergrenze für Anfragegröße gespeichert."
   },
-  "banner": {
-    "description": "Zeige deine eigene Webadresse auf eine App. HTTPS-Zertifikate werden für dich eingerichtet.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "Zertifikat",
-      "server": "Server",
-      "browser": "Browser"
-    },
-    "noAppsAction": "Neue App"
-  },
   "editor": {
     "title": "Domains",
     "descriptionBefore": "Domains, die über die Ingress-Schicht zu dieser App geroutet werden. Plattformweite ACME- und primäre Domain-Einstellungen liegen unter ",
@@ -960,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Domain-Status",
-    "httpsOn": "HTTPS aktiv",
-    "httpsOff": "HTTPS nicht aktiviert",
     "enableHttps": "HTTPS aktivieren",
     "parked": "{{count}} geparkt",
     "httpsLabel": "HTTPS",
@@ -1366,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Erste Schritte",
-    "step": "Schritt {{n}}",
     "done": "Fertig",
-    "current": "Als Nächstes",
     "deploy": {
       "title": "Eine App bereitstellen",
       "body": "Eine Domain zeigt auf eine App, stelle daher zuerst eine bereit.",

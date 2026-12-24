@@ -249,10 +249,32 @@
     "notReachable": "Ainda não alcançável.",
     "error": "Não foi possível gerar a configuração"
   },
+  "hero": {
+    "reach": {
+      "ip": "Acessado pelo IP do servidor {{value}}",
+      "domain": "Acessado em {{value}}",
+      "tunnel": "Acessado por um túnel da Cloudflare"
+    },
+    "statsLabel": "Resumo de domínios",
+    "statDomains": "Domínios",
+    "statAttention": "Precisam de atenção",
+    "statExpiring": "Expirando",
+    "httpsOn": "Ativo",
+    "httpsOff": "Inativo"
+  },
+  "next": {
+    "attentionTitle_one": "{{count}} domínio precisa de atenção",
+    "attentionTitle_other": "{{count}} domínios precisam de atenção",
+    "attentionBody": "Há um problema de certificado, redirecionamento ou roteamento.",
+    "show": "Mostrar",
+    "httpsTitle": "Ativar HTTPS",
+    "dashboardTitle": "Dê ao painel um domínio próprio"
+  },
   "page": {
     "title": "Domínios",
     "description": "Todo domínio roteado para os seus apps.",
     "helpLabel": "Guia de domínios e ingress",
+    "railLabel": "Acesso ao servidor",
     "add": "Adicionar domínio",
     "count_one": "{{count}} domínio",
     "count_other": "{{count}} domínios",
@@ -262,6 +284,7 @@
     "noMatchBody": "Confira a grafia ou limpe o filtro.",
     "clearSearch": "Limpar filtro",
     "col": {
+      "health": "Situação",
       "domain": "Domínio",
       "app": "App",
       "dns": "DNS",
@@ -410,6 +433,7 @@
       "target_unavailable": "Não roteado: o destino está indisponível."
     },
     "filter": {
+      "expiring": "Expirando",
       "label": "Filtrar por status",
       "all": "Todos",
       "attention": "Precisa de atenção",
@@ -871,16 +895,6 @@
     "reset": "Usar o valor do servidor",
     "saved": "Limite de tamanho da requisição salvo."
   },
-  "banner": {
-    "description": "Aponte o seu próprio endereço web para um app. Os certificados HTTPS são configurados para você.",
-    "diagram": {
-      "domain": "app.example.com",
-      "certificate": "certificado",
-      "server": "servidor",
-      "browser": "navegador"
-    },
-    "noAppsAction": "Novo app"
-  },
   "editor": {
     "title": "Domínios",
     "descriptionBefore": "Domínios roteados para este app pela camada de ingress. O ACME e as configurações de domínio principal da plataforma ficam em ",
@@ -960,9 +974,6 @@
     }
   },
   "statusBar": {
-    "label": "Status dos domínios",
-    "httpsOn": "HTTPS ativado",
-    "httpsOff": "HTTPS não ativado",
     "enableHttps": "Ativar HTTPS",
     "parked": "{{count}} em espera",
     "httpsLabel": "HTTPS",
@@ -1366,9 +1377,7 @@
   },
   "firstRun": {
     "label": "Primeiros passos",
-    "step": "Passo {{n}}",
     "done": "Concluído",
-    "current": "Próximo",
     "deploy": {
       "title": "Fazer deploy de um app",
       "body": "Um domínio aponta para um app, então faça o deploy de um primeiro.",

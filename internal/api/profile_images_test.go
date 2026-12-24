@@ -318,7 +318,7 @@ func TestProfileImages_URLImport(t *testing.T) {
 			t.Errorf("%s = %d %s", name, rec.Code, rec.Body.String())
 		}
 	}
-	fake.body = append(orgPNG(t, 20, 20), make([]byte, 300<<10)...)
+	fake.body = append(orgPNG(t, 20, 20), make([]byte, 3<<20)...)
 	if rec := importPost(t, f, acct, "https://img.example/big", store.TeamRoleDeveloper); rec.Code != http.StatusRequestEntityTooLarge {
 		t.Errorf("oversize = %d %s", rec.Code, rec.Body.String())
 	}

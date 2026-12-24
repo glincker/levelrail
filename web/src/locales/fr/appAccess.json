@@ -142,5 +142,7 @@
     "updated": "Mis à jour {{when}}",
     "domains": "Domaines personnalisés",
     "addDomain": "Ajouter un domaine"
-  }
+  },
+  "noAddress": "Pas encore d'adresse publique.",
+  "addDomain": "Ajouter un domaine"
 }

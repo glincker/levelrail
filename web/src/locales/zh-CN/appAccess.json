@@ -142,5 +142,7 @@
     "updated": "更新于 {{when}}",
     "domains": "自定义域名",
     "addDomain": "添加域名"
-  }
+  },
+  "noAddress": "暂无公开地址。",
+  "addDomain": "添加域名"
 }

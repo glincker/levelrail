@@ -142,5 +142,7 @@
     "updated": "更新 {{when}}",
     "domains": "カスタムドメイン",
     "addDomain": "ドメインを追加"
-  }
+  },
+  "noAddress": "公開アドレスはまだありません。",
+  "addDomain": "ドメインを追加"
 }

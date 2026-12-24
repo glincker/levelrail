@@ -4,18 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { DownloadGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
+import { InfoTip } from '@/components/ui/info-tip'
 import {
   accountExportDownloadUrl,
   accountExportQueryOptions,
   useStartAccountExport,
 } from '../../queries/accountSelf'
+import { RailRow } from './AccountCardStates'
 import { formatSize } from '../../lib/format'
 
 export function DataExportCard() {
@@ -33,61 +30,81 @@ export function DataExportCard() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{t('export.title')}</CardTitle>
-        <CardDescription>{t('export.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">{t('export.noSecrets')}</p>
-        {failed ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription className="flex items-center justify-between gap-3">
-              <span>
-                {start.isError ? t('export.startFailed') : t('export.failed')}
-              </span>
-              <Button type="button" size="sm" variant="outline" onClick={begin}>
-                {t('common.retry')}
+      <CardContent className="-my-2">
+        <RailRow
+          icon={
+            <GlassTile size="sm">
+              <DownloadGlassIcon />
+            </GlassTile>
+          }
+          title={<CardTitle>{t('export.title')}</CardTitle>}
+          info={
+            <InfoTip label={t('export.title')}>
+              {t('export.description')} {t('export.noSecrets')}
+            </InfoTip>
+          }
+          control={
+            status === 'ready' ? null : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={begin}
+                disabled={busy}
+                aria-busy={busy}
+              >
+                {busy ? t('export.preparing') : t('export.start')}
               </Button>
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {status === 'ready' && jobId !== null ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm" role="status">
-              {t('export.ready', {
-                size: formatSize(job.data?.size_bytes ?? 0),
-              })}
+            )
+          }
+        >
+          {failed ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription className="flex items-center justify-between gap-3">
+                <span>
+                  {start.isError ? t('export.startFailed') : t('export.failed')}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={begin}
+                >
+                  {t('common.retry')}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          {status === 'ready' && jobId !== null ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm" role="status">
+                {t('export.ready', {
+                  size: formatSize(job.data?.size_bytes ?? 0),
+                })}
+              </p>
+              <a
+                className={buttonVariants({ size: 'sm' })}
+                href={accountExportDownloadUrl(jobId)}
+                download
+              >
+                <DownloadGlassIcon size="1.4em" aria-hidden="true" />
+                {t('export.download')}
+              </a>
+              <Button type="button" size="sm" variant="outline" onClick={begin}>
+                {t('export.again')}
+              </Button>
+            </div>
+          ) : null}
+          {status === 'ready' ? (
+            <p className="text-xs text-muted-foreground">
+              {t('export.expires')}
             </p>
-            <a
-              className={buttonVariants({ size: 'sm' })}
-              href={accountExportDownloadUrl(jobId)}
-              download
-            >
-              <DownloadGlassIcon size="1.4em" aria-hidden="true" />
-              {t('export.download')}
-            </a>
-            <Button type="button" size="sm" variant="outline" onClick={begin}>
-              {t('export.again')}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            size="sm"
-            onClick={begin}
-            disabled={busy}
-            aria-busy={busy}
-          >
-            {busy ? t('export.preparing') : t('export.start')}
-          </Button>
-        )}
-        {status === 'ready' ? (
-          <p className="text-xs text-muted-foreground">{t('export.expires')}</p>
-        ) : null}
+          ) : null}
+        </RailRow>
       </CardContent>
     </Card>
   )

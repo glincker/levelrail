@@ -6,6 +6,7 @@ import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { GlassTile } from '@/components/ui/glass-tile'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { toast } from '@/components/ui/toast'
@@ -23,6 +24,8 @@ import {
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
 import { PasskeyResetConfirm } from '../passkeys/PasskeyResetConfirm'
 import { PrimaryDomainField } from '../PrimaryDomainField'
+import { RailRow } from '../account/AccountCardStates'
+import { hostOf, isOwnDomain } from './domainStats'
 
 const HTTPS_VARIANT = {
   issued: 'success',
@@ -30,15 +33,6 @@ const HTTPS_VARIANT = {
   off: 'warning',
   failed: 'destructive',
 } as const
-
-// A generated sslip.io name is a fallback, not a domain the operator set.
-function isOwnDomain(name: string | undefined): boolean {
-  return Boolean(name) && !name?.endsWith('.sslip.io')
-}
-
-function hostOf(url: string): string {
-  return URL.canParse(url) ? new URL(url).hostname : ''
-}
 
 // Second step: passkeys and links follow the dashboard URL, not the domain.
 function UseAsDashboardUrl({
@@ -181,13 +175,22 @@ function DashboardDomainForm({
   )
 }
 
-// The control plane's own domain: a setup card until set, then one row.
-export function DashboardDomainCard() {
+// The control plane's own domain as one rail row.
+export function DashboardDomainCard({
+  open: controlled,
+  onOpenChange,
+}: {
+  /** Set both when another control on the page opens the same dialog. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+} = {}) {
   const { t } = useTranslation('domains')
   const { data: settings } = useIngressSettings()
   const dashboard = useQuery(dashboardUrlQueryOptions())
   const https = useQuery(httpsStatusQueryOptions())
-  const [open, setOpen] = useState(false)
+  const [own, setOwn] = useState(false)
+  const open = controlled ?? own
+  const setOpen = onOpenChange ?? setOwn
   const primary = settings.primary_domain
   const dashboardUrl = dashboard.data?.dashboard_url ?? ''
   // The tunnel flow saves only dashboard_url, so either one counts as set.
@@ -198,79 +201,55 @@ export function DashboardDomainCard() {
   // HTTPS status describes the primary domain only.
   const state =
     urlSet && hostOf(dashboardUrl) !== primary ? undefined : https.data?.state
-  const httpsBadge = state ? (
-    <Badge variant={HTTPS_VARIANT[state]}>
-      {t(`dashboardDomain.https.${state}`)}
-    </Badge>
-  ) : null
 
   return (
     <section aria-label={t('dashboardDomain.title')}>
-      <Card className={isSet ? 'p-0' : 'border-tone-warning-border p-0'}>
-        <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
-          <GlobeGlassIcon className="size-6 shrink-0" aria-hidden="true" />
-          {isSet ? (
-            <>
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <h2 className="text-sm text-muted-foreground">
-                  {t('dashboardDomain.title')}
-                </h2>
-                <span className="font-mono text-sm font-medium break-all">
-                  {address}
-                </span>
-                {httpsBadge}
+      <Card size="sm">
+        <CardContent>
+          <RailRow
+            icon={
+              <GlassTile tone={isSet ? 'success' : 'muted'} size="sm">
+                <GlobeGlassIcon />
+              </GlassTile>
+            }
+            title={
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h2>{t('dashboardDomain.title')}</h2>
+                {isSet && state ? (
+                  <Badge variant={HTTPS_VARIANT[state]}>
+                    {t(`dashboardDomain.https.${state}`)}
+                  </Badge>
+                ) : null}
+                {isSet ? null : (
+                  <Badge variant="muted">{t('dashboardDomain.notSet')}</Badge>
+                )}
               </div>
-              {state && state !== 'issued' ? (
-                <Link
-                  to="/settings/platform/https"
-                  className="text-sm underline underline-offset-4"
-                >
-                  {t('dashboardDomain.httpsSettings')}
-                </Link>
-              ) : null}
+            }
+            hint={
+              <span className="font-mono">{isSet ? address : current}</span>
+            }
+          >
+            <div className="flex flex-wrap items-center gap-3 pl-11">
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="outline"
                 onClick={() => {
                   setOpen(true)
                 }}
               >
-                {t('dashboardDomain.change')}
+                {isSet ? t('dashboardDomain.change') : t('dashboardDomain.set')}
               </Button>
-            </>
-          ) : (
-            <>
-              <div className="min-w-48 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-semibold">
-                    {t('dashboardDomain.title')}
-                  </h2>
-                  <Badge variant="warning">{t('dashboardDomain.notSet')}</Badge>
-                  {httpsBadge}
-                </div>
-                <p className="text-sm">
-                  <span className="text-muted-foreground">
-                    {t('dashboardDomain.current')}{' '}
-                  </span>
-                  <span className="font-mono break-all">{current}</span>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t('dashboardDomain.needs')}
-                </p>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                className="w-full sm:w-auto"
-                onClick={() => {
-                  setOpen(true)
-                }}
-              >
-                {t('dashboardDomain.set')}
-              </Button>
-            </>
-          )}
+              {isSet && state && state !== 'issued' ? (
+                <Link
+                  to="/settings/platform/https"
+                  className="text-xs underline underline-offset-4"
+                >
+                  {t('dashboardDomain.httpsSettings')}
+                </Link>
+              ) : null}
+            </div>
+          </RailRow>
         </CardContent>
       </Card>
       <ModalShell

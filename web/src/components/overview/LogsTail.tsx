@@ -1,62 +1,56 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
+import { buttonVariants } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { useLogStream } from '../../hooks/useLogStream'
 import { levelOf } from './logLevels'
 import { LogLevelTag } from '../LogLevelTag'
 import { stripAnsiCodes } from '../../lib/ansi'
 import { buildLiveLogStreamUrl } from '../../queries/liveLogs'
-import { LOG_EMPTY_MESSAGE } from '../../lib/logMessages'
 
 const TAIL_LINES = 6
 
-function TailBody({ appName }: { appName: string }) {
+export function LogsTail({ appName }: { appName: string }) {
+  const { t } = useTranslation('appOverview')
   const { lines, connectionState } = useLogStream(
     buildLiveLogStreamUrl(appName),
   )
   const tail = lines.slice(-TAIL_LINES)
-  if (tail.length === 0) {
-    return (
-      <p className="px-3 py-2 text-xs text-muted-foreground">
-        {connectionState === 'error'
-          ? 'Log stream unavailable.'
-          : LOG_EMPTY_MESSAGE}
-      </p>
-    )
-  }
-  return (
-    <ul className="space-y-0.5 px-3 py-2 font-mono text-xs">
-      {tail.map((l) => (
-        <li key={l.id} className="flex items-start gap-2">
-          <LogLevelTag level={levelOf(l)} />
-          <span className="min-w-0 break-words whitespace-pre-wrap">
-            {stripAnsiCodes(l.line)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-export function LogsTail({ appName }: { appName: string }) {
-  const { t } = useTranslation('appOverview')
 
   // Always open: a collapsible tail would shift the page when toggled.
   return (
-    <section
-      aria-label={t('liveLogsLabel')}
-      className="rounded-xl border border-border bg-card"
-    >
-      <div className="flex items-center justify-between px-3 py-2">
-        <h2 className="text-sm font-medium">Live logs</h2>
-        <Link
-          to="/apps/$name/logs"
-          params={{ name: appName }}
-          className="text-xs text-primary underline-offset-2 hover:underline"
-        >
-          Open logs
-        </Link>
-      </div>
-      <TailBody appName={appName} />
-    </section>
+    <Card size="sm" aria-label={t('liveLogsLabel')} role="region">
+      <CardContent className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="text-sm font-semibold">{t('liveLogsLabel')}</h2>
+          {tail.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {connectionState === 'error'
+                ? t('logs.unavailable')
+                : t('logs.empty')}
+            </p>
+          ) : null}
+          <Link
+            to="/apps/$name/logs"
+            params={{ name: appName }}
+            className={`${buttonVariants({ variant: 'ghost', size: 'xs' })} ml-auto`}
+          >
+            {t('logs.open')}
+          </Link>
+        </div>
+        {tail.length > 0 ? (
+          <ul className="space-y-0.5 font-mono text-xs">
+            {tail.map((l) => (
+              <li key={l.id} className="flex items-start gap-2">
+                <LogLevelTag level={levelOf(l)} />
+                <span className="min-w-0 break-words whitespace-pre-wrap">
+                  {stripAnsiCodes(l.line)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </CardContent>
+    </Card>
   )
 }

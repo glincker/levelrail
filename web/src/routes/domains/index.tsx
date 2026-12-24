@@ -1,9 +1,9 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
+import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { appListQueryOptions } from '../../queries/apps'
 import { certificatesQueryOptions } from '../../queries/certificates'
@@ -17,7 +17,19 @@ import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { DomainsTable } from '../../components/DomainsTable'
 import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
-import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
+import {
+  DomainsHeading,
+  DomainsHero,
+} from '../../components/domains/DomainsHero'
+import { DomainsNextAction } from '../../components/domains/DomainsNextAction'
+import {
+  hostOf,
+  isExpiring,
+  isOwnDomain,
+  isStatusFilter,
+  needsAttention,
+  type StatusFilter,
+} from '../../components/domains/domainStats'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
 import { DashboardDomainCard } from '../../components/domains/DashboardDomainCard'
 import { DashboardTunnelCard } from '../../components/domains/DashboardTunnelCard'
@@ -31,8 +43,6 @@ import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
 import { DASHBOARD_URL_ANCHOR } from '../../queries/dashboardUrl'
 import { HelpLink } from '../../components/HelpLink'
-import { PageBanner } from '../../components/PageBanner'
-import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'
 
 const AddDomainsDialog = lazy(() =>
   import('../../components/AddDomainsDialog').then((m) => ({
@@ -59,7 +69,10 @@ import {
 export const Route = createFileRoute('/domains/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { q?: string; source?: SourceFilter; add?: 1 } => ({
+  ): { q?: string; source?: SourceFilter; add?: 1; filter?: StatusFilter } => ({
+    ...(isStatusFilter(search.filter) && search.filter !== 'all'
+      ? { filter: search.filter }
+      : {}),
     ...(search.add === 1 || search.add === '1' ? { add: 1 as const } : {}),
     ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
     ...(isSourceFilter(search.source) ? { source: search.source } : {}),
@@ -128,6 +141,20 @@ function DomainsPage() {
     })
   }
 
+  const status = search.filter ?? 'all'
+  const setStatus = (next: StatusFilter) => {
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        filter: next === 'all' ? undefined : next,
+      }),
+      replace: true,
+    })
+  }
+  const [dashboardOpen, setDashboardOpen] = useState(false)
+  const { data: ingress } = useSuspenseQuery(ingressSettingsQueryOptions())
+  const { data: dashboard } = useSuspenseQuery(dashboardUrlQueryOptions())
+
   const { data: proxy } = useProxyIntegration()
   const certByDomain = useMemo(() => {
     const byDomain = new Map(certificates.map((cert) => [cert.domain, cert]))
@@ -168,118 +195,73 @@ function DomainsPage() {
     setSeenLinked(linkedAdd)
     if (linkedAdd) openAdd()
   }
-  // With domains, the table comes first and setup guidance follows it.
-  const access = (
-    <Fragment key="access">
-      <AccessSuggestionBanner />
-      <AccessPanel onAdd={openAdd} hideAdd={noDomains} />
-    </Fragment>
-  )
-  const table = (
-    <Fragment key="table">
-      <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-      <div ref={setListContainer} className="contents">
-        <DomainsTable
-          domains={domains}
-          certByDomain={certByDomain}
-          appCount={apps.length}
-          query={query}
-          onQueryChange={setQuery}
-          toolbar={
-            <>
-              <CopyListView resource="domains" partial={query !== ''} />
-              <DomainTools domains={domains} apps={appChoices} />
-              <Suspense fallback={null}>
-                <SavedViewsMenu
-                  list="domains"
-                  current={{ q: query }}
-                  onApply={(f) => {
-                    setQuery(f.q ?? '')
-                  }}
-                />
-              </Suspense>
-            </>
-          }
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
-      </div>
-    </Fragment>
-  )
-  const emptyStates = (
-    <Fragment key="empty">
-      {noDomains && apps.length > 0 ? (
-        <DomainsEmptyState total={domains.length} onAdd={openAdd} />
-      ) : null}
+  const attention = domains.filter((d) =>
+    needsAttention(d, certByDomain.get(d.domain)),
+  ).length
+  const expiring = domains.filter((d) =>
+    isExpiring(d, certByDomain.get(d.domain)),
+  ).length
+  const dashboardSet =
+    isOwnDomain(hostOf(dashboard.dashboard_url ?? '')) ||
+    isOwnDomain(ingress.primary_domain)
 
-      {noDomains && apps.length === 0 ? (
-        <DomainsFirstRun
-          appCount={apps.length}
-          domainCount={domains.length}
-          httpsOff={httpsOff}
-          onAdd={openAdd}
-        />
-      ) : null}
-    </Fragment>
+  const help = (
+    <HelpLink path="/domains-and-ingress" label={t('page.helpLabel')} />
+  )
+  const railCards = (
+    <>
+      <DashboardDomainCard
+        open={dashboardOpen}
+        onOpenChange={setDashboardOpen}
+      />
+      <DashboardTunnelCard />
+      <AccessPanel onAdd={openAdd} />
+    </>
   )
   return (
     <PageTemplate
       title={t('page.title')}
-      description={t('page.description')}
-      helpPath={noDomains ? undefined : '/domains-and-ingress'}
-      helpLabel={noDomains ? undefined : t('page.helpLabel')}
-      actions={
-        noDomains ? undefined : (
-          <>
-            <FixDomainsButton domains={domains} />
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setAddOpen(true)
-              }}
-            >
-              <PlusGlassIcon size="1.4em" />
-              {t('page.add')}
-            </Button>
-          </>
-        )
-      }
+      className="gap-4 [--glinr-card-pad:--spacing(4)]"
       banner={
         noDomains ? (
-          <PageBanner
-            icon={<GlobeGlassIcon size="1.4em" />}
-            titleKey="domains:page.title"
-            descriptionKey="domains:banner.description"
-            action={
+          <DomainsFirstRun
+            appCount={apps.length}
+            domainCount={domains.length}
+            httpsOff={httpsOff}
+            onAdd={openAdd}
+            heading={<DomainsHeading>{help}</DomainsHeading>}
+            domainAction={
+              <DomainAttachButton
+                variant="default"
+                open={attachOpen}
+                onOpenChange={setAttachOpen}
+              />
+            }
+          />
+        ) : (
+          <DomainsHero
+            total={domains.length}
+            attention={attention}
+            expiring={expiring}
+            httpsOff={httpsOff}
+            help={help}
+            actions={
               <>
-                {apps.length === 0 ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    render={<Link to="/apps/new" />}
-                    nativeButton={false}
-                  >
-                    {t('banner.noAppsAction')}
-                  </Button>
-                ) : null}
-                <DomainAttachButton
-                  variant="default"
-                  open={attachOpen}
-                  onOpenChange={setAttachOpen}
-                />
-                <HelpLink
-                  path="/domains-and-ingress"
-                  label={t('page.helpLabel')}
-                  labelOnMobile
-                />
+                <FixDomainsButton domains={domains} />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setAddOpen(true)
+                  }}
+                >
+                  <PlusGlassIcon size="1.4em" />
+                  {t('page.add')}
+                </Button>
               </>
             }
-            illustration={<LazyDomainsDiagram size="hero" />}
-            size="hero"
           />
-        ) : undefined
+        )
       }
     >
       <LazySourceFilterBar
@@ -289,11 +271,69 @@ function DomainsPage() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
-      <DashboardDomainCard />
-      <DashboardTunnelCard />
-      {noDomains ? [access, emptyStates] : [table, access]}
-
-      <ParkedDomainsGroup />
+      {noDomains ? (
+        <>
+          <AccessSuggestionBanner />
+          <div className="grid grid-cols-1 items-start gap-4 @min-[52rem]/page:grid-cols-3">
+            {railCards}
+          </div>
+          <ParkedDomainsGroup />
+        </>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-4 @min-[68rem]/page:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <DomainsNextAction
+              attention={status === 'attention' ? 0 : attention}
+              httpsOff={httpsOff}
+              dashboardSet={dashboardSet}
+              onShowAttention={() => {
+                setStatus('attention')
+              }}
+              onSetDashboard={() => {
+                setDashboardOpen(true)
+              }}
+            />
+            <AccessSuggestionBanner />
+            <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+            <div ref={setListContainer} className="contents">
+              <DomainsTable
+                domains={domains}
+                certByDomain={certByDomain}
+                appCount={apps.length}
+                query={query}
+                onQueryChange={setQuery}
+                status={status}
+                onStatusChange={setStatus}
+                toolbar={
+                  <>
+                    <CopyListView resource="domains" partial={query !== ''} />
+                    <DomainTools domains={domains} apps={appChoices} />
+                    <Suspense fallback={null}>
+                      <SavedViewsMenu
+                        list="domains"
+                        current={{ q: query }}
+                        onApply={(f) => {
+                          setQuery(f.q ?? '')
+                        }}
+                      />
+                    </Suspense>
+                  </>
+                }
+                onAdd={() => {
+                  setAddOpen(true)
+                }}
+              />
+            </div>
+            <ParkedDomainsGroup />
+          </div>
+          <aside
+            aria-label={t('page.railLabel')}
+            className="grid min-w-0 grid-cols-1 items-start gap-4 @min-[48rem]/page:grid-cols-3 @min-[68rem]/page:grid-cols-1"
+          >
+            {railCards}
+          </aside>
+        </div>
+      )}
 
       {addSeen ? (
         <Suspense fallback={null}>
