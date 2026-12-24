@@ -55,7 +55,8 @@
     "markSensitive": "Mark as sensitive",
     "markPlain": "Show value to readers",
     "useAutomatic": "Use automatic detection",
-    "convert": "Convert to secret"
+    "convert": "Convert to secret",
+    "rename": "Rename"
   },
   "drop": {
     "hint": "Drag an env file onto this card to review its variables before saving.",
@@ -160,6 +161,18 @@
     "confirm": "Convert",
     "pending": "Converting...",
     "done": "{{key}} is now a secret."
+  },
+  "rename": {
+    "title": "Rename {{key}}",
+    "description": "The value stays as it is and is moved on the server. It is never shown.",
+    "label": "New name",
+    "consequence": "The running app keeps the old name until you restart or redeploy. Update the code that reads it.",
+    "cancel": "Cancel",
+    "confirm": "Rename",
+    "pending": "Renaming...",
+    "done": "{{from}} is now {{to}}.",
+    "locked": "This secret is locked. Rename it anyway? It keeps its value and stays locked.",
+    "confirmLocked": "Rename locked secret"
   },
   "errors": {
     "revealDisabled": "Reveal is turned off on this server.",

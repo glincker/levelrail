@@ -142,6 +142,10 @@ export function TemplateMarketplace({
     () => rankCategories(countCategories(templates), ranking),
     [templates, ranking],
   )
+  const added = useMemo(
+    () => templates.filter((template) => template.new_in_version),
+    [templates],
+  )
   const suggested = useMemo(
     () => suggestTemplates(templates, ranking),
     [templates, ranking],
@@ -336,6 +340,23 @@ export function TemplateMarketplace({
             </Suspense>
           ) : null}
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
+          {showFeatured && added.length > 0 ? (
+            <div className="mb-4 min-w-0">
+              <TemplateFeaturedStrip
+                id="template-new"
+                heading={{
+                  title: t('marketplace.newInVersion.title'),
+                  subtitle: t('marketplace.newInVersion.subtitle'),
+                  hide: t('marketplace.newInVersion.hide'),
+                  show: t('marketplace.newInVersion.show'),
+                }}
+                templates={added}
+                onSelect={onSelect}
+                onDeployNow={onDeployNow}
+                deployingId={deployingId}
+              />
+            </div>
+          ) : null}
           {showFeatured && suggested.length > 0 ? (
             <div className="mb-4 min-w-0">
               <TemplateFeaturedStrip

@@ -92,6 +92,12 @@
       "hide": "Ocultar kits iniciais",
       "show": "Mostrar kits iniciais"
     },
+    "newInVersion": {
+      "title": "Novo nesta versão",
+      "subtitle": "Modelos incluídos pela primeira vez nesta versão.",
+      "hide": "Ocultar modelos novos",
+      "show": "Mostrar modelos novos"
+    },
     "card": {
       "favorite": "Favoritar {{name}}",
       "recent": "Recente",

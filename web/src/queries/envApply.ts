@@ -10,6 +10,8 @@ export interface EnvApplyBody {
   vault_clear?: string[]
   overwrite_locked?: boolean
   dry_run?: boolean
+  // Old name to new name; the server keeps the value and never returns it.
+  rename?: Record<string, string>
 }
 
 export interface EnvApplyResult {
@@ -28,6 +30,14 @@ export class EnvVersionConflictError extends ApiError {
     this.name = 'EnvVersionConflictError'
     this.currentVersion = currentVersion
     this.planKeys = planKeys
+  }
+}
+
+// The plan touches a locked secret; resend with overwrite_locked to confirm.
+export class EnvLockedSecretError extends ApiError {
+  constructor(message: string) {
+    super(409, message)
+    this.name = 'EnvLockedSecretError'
   }
 }
 
@@ -56,6 +66,9 @@ export async function applyEnv(
       err.current_version ?? 0,
       err.plan_keys ?? [],
     )
+  }
+  if (res.status === 409 && err?.code === 'env_locked_secret') {
+    throw new EnvLockedSecretError(message)
   }
   throw new ApiError(res.status, message)
 }

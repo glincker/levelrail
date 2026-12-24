@@ -92,6 +92,12 @@
       "hide": "隐藏入门套件",
       "show": "显示入门套件"
     },
+    "newInVersion": {
+      "title": "此版本新增",
+      "subtitle": "此版本首次提供的模板。",
+      "hide": "隐藏新增模板",
+      "show": "显示新增模板"
+    },
     "card": {
       "favorite": "收藏 {{name}}",
       "recent": "最近使用",

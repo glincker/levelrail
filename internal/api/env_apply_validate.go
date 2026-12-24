@@ -23,6 +23,8 @@ type envApplyRequest struct {
 	VaultClear      []string                         `json:"vault_clear"`
 	OverwriteLocked bool                             `json:"overwrite_locked"`
 	DryRun          bool                             `json:"dry_run"`
+	// Rename maps an old key to a new one; the server moves the value and never returns it.
+	Rename map[string]string `json:"rename"`
 }
 
 // touchesSensitive is true when the plan writes secrets, conversions or vault references.
@@ -31,7 +33,7 @@ func (p envApplyRequest) touchesSensitive() bool {
 }
 
 func (p envApplyRequest) empty() bool {
-	return len(p.Set) == 0 && len(p.Unset) == 0 && !p.touchesSensitive()
+	return len(p.Set) == 0 && len(p.Unset) == 0 && len(p.Rename) == 0 && !p.touchesSensitive()
 }
 
 // validateEnvPlan applies the same key and value rules as the single-key
@@ -73,6 +75,13 @@ func validateEnvPlan(p envApplyRequest) string {
 			return msg
 		}
 	}
+	for from, to := range p.Rename {
+		for _, k := range []string{from, to} {
+			if msg := claim(k, "rename"); msg != "" {
+				return msg
+			}
+		}
+	}
 	for _, group := range []struct {
 		keys []string
 		kind string
@@ -93,7 +102,7 @@ func validateEnvPlan(p envApplyRequest) string {
 // writes, against what the app holds, so old legacy keys never block a save.
 func (rt *Router) validateEnvPlanRules(ctx context.Context, svc *store.DesiredService, p envApplyRequest) string {
 	pol := rt.envPolicy(ctx)
-	ex := existingEnv(svc)
+	ex := existingEnv(withoutRenamedKeys(svc, p.Rename))
 	if msg := envrules.Validate(p.Set, ex, pol, envrules.Options{Multiline: true}).Err(); msg != "" {
 		return msg
 	}

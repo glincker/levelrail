@@ -40,6 +40,8 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAppsEnvCheck(prog, args[1:], stdout, stderr, lookupEnv)
 	case "convert-to-secret":
 		return runAppsEnvConvertToSecret(prog, args[1:], stdout, stderr, lookupEnv)
+	case "rename":
+		return runAppsEnvRename(prog, args[1:], stdout, stderr, lookupEnv)
 	case "contract":
 		return runAppsEnvContract(prog, args[1:], stdout, stderr, lookupEnv)
 	case "history":
@@ -58,6 +60,7 @@ func appsEnvUsage(prog string) string {
   %[1]s apps env list <name> [flags]                                              list variable names and types, never values
   %[1]s apps env get <name> <KEY> [--reveal] [flags]                              print one variable
   %[1]s apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
+  %[1]s apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   %[1]s apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)
   %[1]s apps env check <name> [--fix] [flags]                                     find empty, shadowed, duplicate and missing variables
   %[1]s apps env history <name> [--limit N] [flags]                               list who added, changed or removed which variable

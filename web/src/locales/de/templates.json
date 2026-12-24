@@ -92,6 +92,12 @@
       "hide": "Starterpakete ausblenden",
       "show": "Starterpakete anzeigen"
     },
+    "newInVersion": {
+      "title": "Neu in dieser Version",
+      "subtitle": "Vorlagen, die diese Version zum ersten Mal enthält.",
+      "hide": "Neue Vorlagen ausblenden",
+      "show": "Neue Vorlagen anzeigen"
+    },
     "card": {
       "favorite": "{{name}} als Favorit markieren",
       "recent": "Zuletzt genutzt",

@@ -28,9 +28,9 @@ type composeExportDoc struct {
 // Secret, database, and vault env values never carry over as real
 // values, only a ${SERVICE_SECRET_<key>} placeholder (no secret value
 // is ever captured, the whole point of this function). Domains,
-// HostPort/BindAddress, bind mounts, resources, health checks, and
-// egress policy are dropped too: none of those round-trips through this
-// package's own compose model (see compose.go's doc comment).
+// HostPort/BindAddress, bind mounts and egress policy are dropped too:
+// none of those round-trips through this package's own compose model.
+// Health checks and hard limits do, see export_health.go.
 func FromDesiredServices(appName string, services []store.DesiredService) (string, error) {
 	if len(services) == 0 {
 		return "", fmt.Errorf("compose: export %q: no services to export", appName)
@@ -79,6 +79,8 @@ func exportServiceBody(appName, serviceKey string, d store.DesiredService) map[s
 	for k, v := range d.Runtime.ComposeKeys() {
 		body[k] = v
 	}
+	exportHealth(body, d)
+	exportLimits(body, d.Resources)
 	if d.PullPolicy != "" {
 		body["pull_policy"] = d.PullPolicy
 	}

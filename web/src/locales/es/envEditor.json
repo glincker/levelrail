@@ -55,7 +55,8 @@
     "markSensitive": "Marcar como sensible",
     "markPlain": "Mostrar el valor a los lectores",
     "useAutomatic": "Usar detección automática",
-    "convert": "Convertir en secreto"
+    "convert": "Convertir en secreto",
+    "rename": "Cambiar nombre"
   },
   "toolbar": {
     "add": "Añadir variable",
@@ -154,6 +155,18 @@
     "confirm": "Convertir",
     "pending": "Convirtiendo...",
     "done": "{{key}} ahora es un secreto."
+  },
+  "rename": {
+    "title": "Cambiar el nombre de {{key}}",
+    "description": "El valor no cambia y se mueve en el servidor. Nunca se muestra.",
+    "label": "Nombre nuevo",
+    "consequence": "La app en ejecución conserva el nombre anterior hasta que la reinicies o la vuelvas a desplegar. Actualiza el código que lo lee.",
+    "cancel": "Cancelar",
+    "confirm": "Cambiar nombre",
+    "pending": "Cambiando nombre...",
+    "done": "{{from}} ahora es {{to}}.",
+    "locked": "Este secreto está bloqueado. ¿Cambiar el nombre de todos modos? Conserva su valor y sigue bloqueado.",
+    "confirmLocked": "Cambiar nombre del secreto bloqueado"
   },
   "errors": {
     "revealDisabled": "Revelar está desactivado en este servidor.",

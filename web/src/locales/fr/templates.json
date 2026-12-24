@@ -92,6 +92,12 @@
       "hide": "Masquer les kits de démarrage",
       "show": "Afficher les kits de démarrage"
     },
+    "newInVersion": {
+      "title": "Nouveau dans cette version",
+      "subtitle": "Modèles inclus pour la première fois dans cette version.",
+      "hide": "Masquer les nouveaux modèles",
+      "show": "Afficher les nouveaux modèles"
+    },
     "card": {
       "favorite": "Ajouter {{name}} aux favoris",
       "recent": "Récent",

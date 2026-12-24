@@ -238,7 +238,7 @@ entries:
     run: ["go:./scripts/gen-template-updated"]
     unchecked: true
     inputs: ["registry/templates/**", "internal/catalog/manifests/**", "scripts/gen-template-updated/**"]
-    outputs: ["internal/catalog/template_updated.json"]
+    outputs: ["internal/catalog/template_updated.json", "internal/catalog/template_added.json"]
     deterministic: history
     note: reads git history, so only reproducible for one commit; regenerate after a rebase finishes
 

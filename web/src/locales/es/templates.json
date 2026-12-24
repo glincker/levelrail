@@ -92,6 +92,12 @@
       "hide": "Ocultar kits de inicio",
       "show": "Mostrar kits de inicio"
     },
+    "newInVersion": {
+      "title": "Nuevas en esta versión",
+      "subtitle": "Plantillas que esta versión incluye por primera vez.",
+      "hide": "Ocultar plantillas nuevas",
+      "show": "Mostrar plantillas nuevas"
+    },
     "card": {
       "favorite": "Marcar {{name}} como favorita",
       "recent": "Reciente",

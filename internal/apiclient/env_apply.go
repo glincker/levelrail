@@ -27,6 +27,8 @@ type EnvApplyRequest struct {
 	VaultClear      []string               `json:"vault_clear,omitempty"`
 	OverwriteLocked bool                   `json:"overwrite_locked,omitempty"`
 	DryRun          bool                   `json:"dry_run,omitempty"`
+	// Rename maps an old key to a new one; the server keeps the value.
+	Rename map[string]string `json:"rename,omitempty"`
 }
 
 // EnvPlanChange is one key and what the plan does to it; never a value.

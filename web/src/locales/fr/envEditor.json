@@ -55,7 +55,8 @@
     "markSensitive": "Marquer comme sensible",
     "markPlain": "Afficher la valeur aux lecteurs",
     "useAutomatic": "Utiliser la détection automatique",
-    "convert": "Convertir en secret"
+    "convert": "Convertir en secret",
+    "rename": "Renommer"
   },
   "toolbar": {
     "add": "Ajouter une variable",
@@ -154,6 +155,18 @@
     "confirm": "Convertir",
     "pending": "Conversion...",
     "done": "{{key}} est maintenant un secret."
+  },
+  "rename": {
+    "title": "Renommer {{key}}",
+    "description": "La valeur reste la même et est déplacée sur le serveur. Elle n'est jamais affichée.",
+    "label": "Nouveau nom",
+    "consequence": "L'app en cours d'exécution conserve l'ancien nom jusqu'à ce que vous la redémarriez ou la redéployiez. Mettez à jour le code qui le lit.",
+    "cancel": "Annuler",
+    "confirm": "Renommer",
+    "pending": "Renommage...",
+    "done": "{{from}} s'appelle maintenant {{to}}.",
+    "locked": "Ce secret est verrouillé. Le renommer quand même ? Il garde sa valeur et reste verrouillé.",
+    "confirmLocked": "Renommer le secret verrouillé"
   },
   "errors": {
     "revealDisabled": "La révélation est désactivée sur ce serveur.",

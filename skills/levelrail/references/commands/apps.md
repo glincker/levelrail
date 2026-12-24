@@ -1016,7 +1016,7 @@ Run "levelrail-cli apps egress <subcommand> -h" for a subcommand's own flags.
 
 ## levelrail-cli apps env
 
-Subcommands: check, contract, convert-to-secret, diff, export, get, history, import, pull, push
+Subcommands: check, contract, convert-to-secret, diff, export, get, history, import, pull, push, rename
 
 ```
 Usage:
@@ -1025,6 +1025,7 @@ Usage:
   levelrail-cli apps env list <name> [flags]                                              list variable names and types, never values
   levelrail-cli apps env get <name> <KEY> [--reveal] [flags]                              print one variable
   levelrail-cli apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
+  levelrail-cli apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value
   levelrail-cli apps env diff <app-a> <app-b> [flags]                                     compare two apps' env vars (secrets by key only)
   levelrail-cli apps env check <name> [--fix] [flags]                                     find empty, shadowed, duplicate and missing variables
   levelrail-cli apps env history <name> [--limit N] [flags]                               list who added, changed or removed which variable

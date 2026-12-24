@@ -92,6 +92,12 @@
       "hide": "Hide starter kits",
       "show": "Show starter kits"
     },
+    "newInVersion": {
+      "title": "New in this version",
+      "subtitle": "Templates this release ships for the first time.",
+      "hide": "Hide new templates",
+      "show": "Show new templates"
+    },
     "card": {
       "favorite": "Favorite {{name}}",
       "recent": "Recent",

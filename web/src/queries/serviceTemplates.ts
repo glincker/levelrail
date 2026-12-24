@@ -88,6 +88,10 @@ export interface TemplateFacts {
   needs_domain?: boolean
   // Date the template files last changed, YYYY-MM-DD.
   updated_at?: string
+  // Release that first shipped the template, without the leading v.
+  added_in?: string
+  // True when that release is the running one.
+  new_in_version?: boolean
 }
 
 // Mirrors serviceTemplateDetail's wire shape: the list item's fields plus

@@ -174,10 +174,10 @@ export function SaveAsTemplateDialog({
                 Save &ldquo;{appName}&rdquo; as a template
               </DialogTitle>
               <DialogDescription>
-                Captures this app&apos;s image, ports, env, volumes, and command
-                as a one-click template you or a teammate can deploy again.
-                Secret, database, and vault-backed env values are never
-                captured, only their key names.
+                Captures this app&apos;s image, ports, env, volumes, command,
+                health check, and limits as a one-click template you or a
+                teammate can deploy again. Secret, database, and vault-backed
+                env values are never captured, only their key names.
               </DialogDescription>
             </ModalHeader>
             <form

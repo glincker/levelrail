@@ -39,6 +39,7 @@ const (
 	EnvApplyCodeVersionConflict = "env_version_conflict"
 	EnvApplyCodeLockedSecret    = "env_locked_secret" //nolint:gosec // error code, not a credential
 	EnvApplyCodeDualHome        = "env_dual_home"
+	EnvApplyCodeRenameBlocked   = "env_rename_blocked"
 	EnvApplyCodeKeyIsSecret     = "env_key_is_secret" //nolint:gosec // error code, not a credential
 )
 
@@ -66,6 +67,9 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	if len(req.Rename) > 0 && rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
+		return
+	}
 	if req.touchesSensitive() && !rt.callerHasAbility(r, AbilityWriteSensitive) {
 		writeError(w, http.StatusForbidden, "secret and vault changes need the write:sensitive ability")
 		return
@@ -76,12 +80,19 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer lockAppName(name)()
+	if len(req.Rename) > 0 && !rt.pinEnvVersion(w, r, st, name, &req) {
+		return
+	}
 	svc, ok := rt.loadRevealApp(w, r, name)
 	if !ok {
 		return
 	}
+	sensitive, ok := rt.expandEnvRenames(w, r, svc, &req)
+	if !ok {
+		return
+	}
 	adds := slices.Concat(slices.Collect(maps.Keys(req.Set)), slices.Collect(maps.Keys(req.SecretSet)),
-		slices.Collect(maps.Keys(req.VaultSet)), req.Convert, req.SecretDelete)
+		slices.Collect(maps.Keys(req.VaultSet)), req.Convert, req.SecretDelete, slices.Collect(maps.Keys(req.Rename)))
 	if rt.refuseModelOwned(w, r, name, adds...) {
 		return
 	}
@@ -89,10 +100,11 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
-	plan, ok := rt.buildEnvPlan(w, r, name, svc, req)
+	plan, ok := rt.buildEnvPlan(w, r, name, withRenamedVaultRefs(svc, req.Rename), req)
 	if !ok {
 		return
 	}
+	plan.Rename, plan.Sensitive = req.Rename, sensitive
 	if req.ExpectedVersion != nil {
 		if cur, err := st.EnvVersion(r.Context(), name); err == nil && cur != *req.ExpectedVersion {
 			rt.writeEnvApplyError(w, name, req, &store.EnvVersionConflict{Current: cur})
@@ -236,6 +248,10 @@ func (rt *Router) writeEnvApplyError(w http.ResponseWriter, name string, req env
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeDualHome, "a key in the plan would be both a plain and a secret value; remove one copy first")
 	case errors.Is(err, store.ErrEnvKeyIsSecret):
 		writeCodedError(w, http.StatusConflict, EnvApplyCodeKeyIsSecret, "a plain key in the plan is stored as a secret; remove the secret first")
+	case errors.Is(err, store.ErrEnvRenameOverridden):
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this variable has a preview, branch or pull request value under its old name; remove that value first, then rename")
+	case errors.Is(err, store.ErrEnvRenameRotating):
+		writeCodedError(w, http.StatusConflict, EnvApplyCodeRenameBlocked, "this secret was just rotated and its previous value is still kept; rename it after the grace period ends")
 	default:
 		rt.internalError(w, "api: env apply failed", err, slog.String("name", name))
 	}
@@ -283,8 +299,12 @@ func (rt *Router) afterEnvApply(r *http.Request, name string, req envApplyReques
 	if len(req.SecretSet) > 0 || len(req.SecretDelete) > 0 || len(req.Convert) > 0 {
 		kind = store.AppEventSecretChange
 	}
-	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: kind, Keys: keys, Title: "Env applied"})
-	detail, _ := json.Marshal(map[string]any{"app": name, "version": res.Version, "plan": res.Changes})
+	rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: kind, Keys: keys, Title: envApplyTitle(req)})
+	fields := map[string]any{"app": name, "version": res.Version, "plan": res.Changes}
+	if len(req.Rename) > 0 {
+		fields["renamed"] = req.Rename
+	}
+	detail, _ := json.Marshal(fields)
 	a := rt.accessActor(r)
 	rt.saveAppExpiryAudit(r.Context(), store.AuditEntry{
 		ActorType: a.kind, ActorID: a.id, ActorName: a.name,

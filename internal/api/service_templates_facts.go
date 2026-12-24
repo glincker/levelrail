@@ -33,6 +33,10 @@ type templateFacts struct {
 	NeedsDomain bool `json:"needs_domain,omitempty"`
 	// UpdatedAt is the date the template files last changed, YYYY-MM-DD.
 	UpdatedAt string `json:"updated_at,omitempty"`
+	// AddedIn is the release that first shipped the template, without the leading v.
+	AddedIn string `json:"added_in,omitempty"`
+	// NewInVersion is true when that release is the running one.
+	NewInVersion bool `json:"new_in_version,omitempty"`
 }
 
 func factsFor(id string) templateFacts {
@@ -52,6 +56,8 @@ func factsFor(id string) templateFacts {
 		Preview:      catalog.IsPreview(id),
 		NeedsDomain:  m.NeedsDomain,
 		UpdatedAt:    m.UpdatedAt,
+		AddedIn:      m.AddedIn,
+		NewInVersion: m.NewInVersion,
 	}
 }
 

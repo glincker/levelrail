@@ -3,6 +3,7 @@ import {
   EllipsisGlassIcon,
   WrenchGlassIcon,
   LockGlassIcon,
+  PencilGlassIcon,
   PlusGlassIcon,
   ReplyGlassIcon,
   ShieldCheckGlassIcon,
@@ -45,6 +46,8 @@ export interface EnvVarRowProps {
   onOverride: () => void
   onSensitivity: (value: boolean | null) => void
   onConvert: () => void
+  /** Absent while there are unsaved edits, which a rename would discard. */
+  onRename?: () => void
 }
 
 export function EnvVarRow(props: EnvVarRowProps) {
@@ -203,6 +206,12 @@ export function EnvVarRow(props: EnvVarRowProps) {
                   ) : null}
                   <DropdownMenuSeparator />
                 </>
+              ) : null}
+              {props.onRename && row.original !== undefined ? (
+                <DropdownMenuItem onClick={props.onRename}>
+                  <PencilGlassIcon size="1.4em" />
+                  {t('actions.rename')}
+                </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem
                 onClick={() => {

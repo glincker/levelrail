@@ -44,6 +44,11 @@ type EnvPlan struct {
 	VaultClear      []string
 	OverwriteLocked bool
 	DryRun          bool
+	// Rename maps an old key to its new one. The value move itself is in the
+	// Set, SecretSet or VaultSet fields; this carries what is stored beside it.
+	Rename map[string]string
+	// Sensitive holds the sensitivity override each renamed key ends up with.
+	Sensitive map[string]bool
 }
 
 // EnvPlanChange is one planned change, names only.
@@ -205,6 +210,11 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 		}
 		add(k, "secret_set")
 	}
+	for from, to := range plan.Rename {
+		if old, isSecret := declared[from]; isSecret {
+			declared[to] = SecretEnvRef{Name: to, Required: old.Required}
+		}
+	}
 	for _, k := range deleteKeys {
 		delete(declared, k)
 		add(k, "secret_delete")
@@ -241,6 +251,9 @@ func (db *DB) applyEnvPlanTx(ctx context.Context, name string, plan EnvPlan) (En
 			name, k, plan.SecretSet[k]); err != nil {
 			return EnvApplyResult{}, wrap("save secret "+k, err)
 		}
+	}
+	if err := txCarryRenames(ctx, conn, name, plan); err != nil {
+		return EnvApplyResult{}, wrap("rename", err)
 	}
 	for _, k := range deleteKeys {
 		if _, err := conn.ExecContext(ctx, `DELETE FROM service_secret_values WHERE service_name = ? AND env_key = ?`, name, k); err != nil {

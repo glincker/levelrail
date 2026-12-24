@@ -3,6 +3,7 @@ package api
 import (
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -109,6 +110,7 @@ func templateSafeService(s store.DesiredService) store.DesiredService {
 	out.HostPort, out.PublishedPorts = nil, nil
 	out.Command = templateSafeArgv(s.Name, "COMMAND", s.Command)
 	out.Entrypoint = templateSafeArgv(s.Name, "ENTRYPOINT", s.Entrypoint)
+	out.Health = templateSafeHealth(s.Name, s.Health)
 	secrets := make(map[string]bool, len(s.SecretEnv))
 	out.SecretEnv = append([]store.SecretEnvRef(nil), s.SecretEnv...)
 	for _, ref := range s.SecretEnv {
@@ -126,4 +128,24 @@ func templateSafeService(s store.DesiredService) store.DesiredService {
 		out.Env[k] = v
 	}
 	return out
+}
+
+// templateSafeHealth leaves out a check whose command or path carries a
+// secret: a health check cannot ask the installer for a value.
+func templateSafeHealth(service string, h *store.ServiceHealth) *store.ServiceHealth {
+	if h == nil {
+		return nil
+	}
+	out := *h
+	safe := func(p *store.ServiceProbe) *store.ServiceProbe {
+		if p == nil || !slices.Equal(templateSafeArgv(service, "HEALTH", p.Exec), p.Exec) {
+			return nil
+		}
+		if p.Path != "" && !slices.Equal(templateSafeArgv(service, "HEALTH", []string{p.Path}), []string{p.Path}) {
+			return nil
+		}
+		return p
+	}
+	out.Readiness, out.Liveness, out.Startup = safe(h.Readiness), safe(h.Liveness), safe(h.Startup)
+	return &out
 }

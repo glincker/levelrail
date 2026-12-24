@@ -154,7 +154,8 @@ The saved Compose body does not capture everything about the app:
 
 - Domains stay with the source app. A new app starts with none, as with `apps clone`.
 - Host port, bind address and bind mounts are specific to the source machine.
-- Resources and health checks have no Compose representation Levelrail can read back, so they are dropped.
+- Memory and CPU limits, the `/dev/shm` size and the health check are kept. Placement requests, swap, CPU pinning, disk and network limits are not.
+- A health check keeps its path without the query string and without a custom `Host` header. A check whose command or path contains a secret is left out.
 
 ### Import from a GitHub repo
 

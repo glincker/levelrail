@@ -55,7 +55,8 @@
     "markSensitive": "标记为敏感",
     "markPlain": "向读者显示值",
     "useAutomatic": "使用自动检测",
-    "convert": "转换为密钥"
+    "convert": "转换为密钥",
+    "rename": "重命名"
   },
   "toolbar": {
     "add": "添加变量",
@@ -154,6 +155,18 @@
     "confirm": "转换",
     "pending": "转换中...",
     "done": "{{key}} 现已成为密钥。"
+  },
+  "rename": {
+    "title": "重命名 {{key}}",
+    "description": "该值保持不变，并在服务器上移动。它绝不会显示。",
+    "label": "新名称",
+    "consequence": "在你重启或重新部署之前，运行中的应用仍使用旧名称。请更新读取它的代码。",
+    "cancel": "取消",
+    "confirm": "重命名",
+    "pending": "重命名中...",
+    "done": "{{from}} 现已改为 {{to}}。",
+    "locked": "此密钥已锁定。仍要重命名吗？它会保留其值并保持锁定。",
+    "confirmLocked": "重命名已锁定的密钥"
   },
   "errors": {
     "revealDisabled": "此服务器已关闭显示功能。",

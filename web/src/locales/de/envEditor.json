@@ -55,7 +55,8 @@
     "markSensitive": "Als sensibel markieren",
     "markPlain": "Wert für Leser anzeigen",
     "useAutomatic": "Automatische Erkennung verwenden",
-    "convert": "In Secret umwandeln"
+    "convert": "In Secret umwandeln",
+    "rename": "Umbenennen"
   },
   "toolbar": {
     "add": "Variable hinzufügen",
@@ -154,6 +155,18 @@
     "confirm": "Umwandeln",
     "pending": "Wird umgewandelt...",
     "done": "{{key}} ist jetzt ein Secret."
+  },
+  "rename": {
+    "title": "{{key}} umbenennen",
+    "description": "Der Wert bleibt unverändert und wird auf dem Server verschoben. Er wird nie angezeigt.",
+    "label": "Neuer Name",
+    "consequence": "Die laufende App behält den alten Namen, bis Sie neu starten oder erneut deployen. Passen Sie den Code an, der ihn liest.",
+    "cancel": "Abbrechen",
+    "confirm": "Umbenennen",
+    "pending": "Wird umbenannt...",
+    "done": "{{from}} heißt jetzt {{to}}.",
+    "locked": "Dieses Secret ist gesperrt. Trotzdem umbenennen? Es behält seinen Wert und bleibt gesperrt.",
+    "confirmLocked": "Gesperrtes Secret umbenennen"
   },
   "errors": {
     "revealDisabled": "Das Anzeigen ist auf diesem Server ausgeschaltet.",

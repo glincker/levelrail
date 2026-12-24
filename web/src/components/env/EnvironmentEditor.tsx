@@ -1,5 +1,12 @@
 import { copyText } from '@/lib/clipboard'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail } from '../../types/appDetail'
@@ -58,6 +65,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
 
+const RenameVariableDialog = lazy(() => import('./RenameVariableDialog'))
+
 // A name filter only helps once the list no longer fits on a screen.
 const REVEAL_KEYS = ['auth.secret_reveal'] as const
 
@@ -113,6 +122,7 @@ export function EnvironmentEditor({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [convertKey, setConvertKey] = useState<string | null>(null)
+  const [renameKey, setRenameKey] = useState<string | null>(null)
   const [focusNote, setFocusNote] = useState<{
     key: string
     reason: string
@@ -344,6 +354,13 @@ export function EnvironmentEditor({
       onConvert={() => {
         setConvertKey(row.key)
       }}
+      onRename={
+        state.dirty
+          ? undefined
+          : () => {
+              setRenameKey(row.key)
+            }
+      }
     />
   )
 
@@ -661,6 +678,17 @@ export function EnvironmentEditor({
         }}
         onCancel={gate.cancel}
       />
+      {renameKey !== null ? (
+        <Suspense fallback={null}>
+          <RenameVariableDialog
+            app={app.name}
+            name={renameKey}
+            onClose={() => {
+              setRenameKey(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <ConfirmDialog
         open={convertKey !== null}
         onOpenChange={(open) => {

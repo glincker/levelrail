@@ -36,8 +36,8 @@ export function TemplateFeaturedStrip({
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
   deployingId?: string
-  /** Overrides the starter kit title and subtitle. */
-  heading?: { title: string; subtitle: string }
+  /** Overrides the starter kit title, subtitle and toggle labels. */
+  heading?: { title: string; subtitle: string; hide?: string; show?: string }
   id?: string
 }) {
   const { t } = useTranslation('templates')
@@ -79,8 +79,8 @@ export function TemplateFeaturedStrip({
             className={cn('transition-transform', !open && '-rotate-90')}
           />
           {open
-            ? t('marketplace.featured.hide')
-            : t('marketplace.featured.show')}
+            ? (heading?.hide ?? t('marketplace.featured.hide'))
+            : (heading?.show ?? t('marketplace.featured.show'))}
         </Button>
       </div>
       <ul
