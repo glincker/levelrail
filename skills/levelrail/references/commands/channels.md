@@ -15,6 +15,7 @@ Usage:
   levelrail-cli channels test <id> [flags]                                       send a real test message to a connected channel
   levelrail-cli channels deliveries <id> [flags]                                lists a channel's recorded send history, newest first
   levelrail-cli channels quiet-hours <id> [--start HH:MM --end HH:MM | --clear]  hold non-critical alerts during a daily window
+  levelrail-cli channels commands <id> [--conversation C --allow APPS]           apps a chat conversation may ask about
 
 Valid --kind values: generic, slack, discord, telegram, email, pushover, pagerduty, teams, resend, ntfy, gotify, mattermost, lark, rocketchat, opsgenie, webex, googlechat, matrix, zulip.
 

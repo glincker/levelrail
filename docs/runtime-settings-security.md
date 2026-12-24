@@ -1,6 +1,6 @@
 ---
 title: "Security runtime settings"
-description: The 280 runtime settings in the Security area, with defaults, ranges and environment seed variables.
+description: The 281 runtime settings in the Security area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-security"
 ---
 
@@ -106,6 +106,12 @@ description: The 280 runtime settings in the Security area, with defaults, range
 | `base_images.max_checks_per_pass` | `20` | Caps registry requests in one hourly pass, so many apps are spread over several passes. | int; value must be between 1 and 200; seed `APP_BASE_IMAGE_MAX_CHECKS_PER_PASS` |
 | `base_images.max_scans_per_pass` | `2` | When a base image moved and scanning is on for the app, both versions are scanned to see whether the new one has fewer findings. 0 never scans, so updates are not labelled as security fixes. | int; value must be between 0 and 20; seed `APP_BASE_IMAGE_MAX_SCANS_PER_PASS` |
 | `base_images.recheck_seconds` | `60` | A manual check reuses a result newer than this, to spare registry rate limits. | int; value must be between 0 and 3600; seed `APP_BASE_IMAGE_RECHECK_SECONDS` |
+
+## chat
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `chat.command_apps` | empty | Each entry lets one Slack or Discord conversation read the status and deploys of one app. Anyone who can write in that conversation can ask. Empty means chat commands show no app. Weakening it asks for confirmation. | string_list; colon separated list |
 
 ## cloud
 

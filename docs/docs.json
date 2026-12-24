@@ -302,6 +302,7 @@
               "deploy-timeline",
               "deploy-receipts",
               "previews",
+              "chat-commands",
               "chat-deploy-approvals",
               "supply-chain",
               "secret-scanning",

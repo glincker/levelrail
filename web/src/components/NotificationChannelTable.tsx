@@ -100,6 +100,7 @@ function PauseButton({ channel }: { channel: NotificationChannel }) {
           notify_device_login: channel.notify_device_login,
           notify_device_login_expired: channel.notify_device_login_expired,
           message_template: channel.message_template ?? '',
+          project_id: channel.project_id,
         },
       },
       {

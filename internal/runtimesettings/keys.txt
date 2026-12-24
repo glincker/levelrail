@@ -387,6 +387,8 @@ canvas.views_zoom_min_pct
 cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn
+chat.command_apps
+chat.command_deploys
 cleanup.enabled
 cleanup.failing_floor
 cleanup.failing_window

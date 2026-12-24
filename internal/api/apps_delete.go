@@ -379,6 +379,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	}
 	rt.forgetBaseImages(ctx, name)
 	rt.forgetAppImageKeep(ctx, name)
+	rt.forgetAppChatGrants(ctx, name)
 	if existing.AppID != "" {
 		// Name lock covers the window where a same-name create has saved its row but not yet linked it.
 		unlockSweep := lockAppName(name)

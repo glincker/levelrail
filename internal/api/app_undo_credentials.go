@@ -19,6 +19,8 @@ const (
 	undoBuildHooks   = "build_hooks"
 	// undoBranchDatabases is the data of the app's branch deploys, which go with the app.
 	undoBranchDatabases = "branch_databases"
+	// undoChatCommands is the chat conversations allowed to ask about the app.
+	undoChatCommands = "chat_commands"
 
 	// undoNeedsLabel rides in the undo snapshot's labels so a restore knows what was lost.
 	undoNeedsLabel = "restore-needs-attention"
@@ -56,6 +58,9 @@ func (rt *Router) undoLostCategories(ctx context.Context, svc store.DesiredServi
 	}
 	if rt.deleteDropsBranchDatabases(ctx, svc) {
 		out = append(out, undoBranchDatabases)
+	}
+	if rt.hasAppChatGrants(ctx, svc.Name) {
+		out = append(out, undoChatCommands)
 	}
 	return out
 }
@@ -123,6 +128,8 @@ func (rt *Router) undoFixCommand(category, app string) string {
 	case undoBranchDatabases:
 		// The next push of a branch creates its database again; this shows which branches qualify.
 		return cli + " apps branch-deploys list " + app
+	case undoChatCommands:
+		return cli + " channels commands <channel-id>"
 	}
 	return ""
 }
@@ -168,6 +175,9 @@ func (rt *Router) undoCategoryMissing(ctx context.Context, app, category string)
 		}
 		cfg, err := rt.branchDeploys.GetBranchDeploySettings(ctx, app)
 		return err == nil && cfg.DatabaseStrategy != store.PreviewDatabaseStrategyNone && !rt.hasBranchDatabases(ctx, app)
+	case undoChatCommands:
+		_, had, err := rt.chatGrantsWithout(ctx, app)
+		return err == nil && !had
 	}
 	return false
 }

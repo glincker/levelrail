@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -63,7 +64,7 @@ func readChatInteractionBody(r *http.Request) ([]byte, bool) {
 
 // interactiveChannelsOf returns every enabled channel of kind with a
 // non-empty InteractiveSecret: the candidate pool both
-// verifySlackChannelSignature and verifyDiscordChannelSignature try
+// slackVerifiedChannels and discordVerifiedChannels try
 // against, since neither platform's request identifies which Levelrail
 // channel (and therefore which secret) sent the original message before
 // the signature is itself verified.
@@ -92,6 +93,22 @@ func (rt *Router) revealInteractiveChannels(ctx context.Context, channels []aler
 	return out
 }
 
+// chatSignatureLimited refuses an address that spent its budget on bad signatures.
+// Verified requests are never charged here: the platforms share their addresses.
+func (rt *Router) chatSignatureLimited(w http.ResponseWriter, key string) bool {
+	if rt.webhookRateLimit == nil || rt.webhookRateLimit.peek(key) {
+		return false
+	}
+	writeRateLimited(w, time.Minute)
+	return true
+}
+
+func (rt *Router) chatSignatureFailed(key string) {
+	if rt.webhookRateLimit != nil {
+		rt.webhookRateLimit.spend(key)
+	}
+}
+
 // verifySlackSignature checks sigHeader (X-Slack-Signature) against an
 // HMAC-SHA256 of "v0:<timestamp>:<body>" keyed by secret
 // (api.slack.com/authentication/verifying-requests-from-slack), the
@@ -115,17 +132,12 @@ func verifySlackSignature(secret, timestamp, body, sigHeader string) bool {
 	return hmac.Equal([]byte(expected), []byte(sigHeader))
 }
 
-// verifySlackChannelSignature tries sigHeader against every Slack
-// candidate channel's own secret, returning the first match. Fails
-// closed (ok=false) when none verifies, including when there are no
-// candidate channels at all.
-func verifySlackChannelSignature(channels []alerting.NotificationChannel, timestamp, body, sigHeader string) (alerting.NotificationChannel, bool) {
-	for _, c := range channels {
-		if verifySlackSignature(c.InteractiveSecret, timestamp, body, sigHeader) {
-			return c, true
-		}
-	}
-	return alerting.NotificationChannel{}, false
+// slackVerifiedChannels returns every candidate whose secret verifies, since one
+// Slack app can back several channels. Empty means the request is not authentic.
+func slackVerifiedChannels(candidates []alerting.NotificationChannel, timestamp, body, sigHeader string) []alerting.NotificationChannel {
+	return slices.DeleteFunc(slices.Clone(candidates), func(c alerting.NotificationChannel) bool {
+		return !verifySlackSignature(c.InteractiveSecret, timestamp, body, sigHeader)
+	})
 }
 
 // verifyDiscordSignature checks sigHeader (X-Signature-Ed25519) as an
@@ -149,15 +161,11 @@ func verifyDiscordSignature(publicKeyHex, timestamp string, body []byte, sigHead
 	return ed25519.Verify(ed25519.PublicKey(pub), msg, sig)
 }
 
-// verifyDiscordChannelSignature is verifySlackChannelSignature's
-// Discord counterpart.
-func verifyDiscordChannelSignature(channels []alerting.NotificationChannel, timestamp string, body []byte, sigHeader string) (alerting.NotificationChannel, bool) {
-	for _, c := range channels {
-		if verifyDiscordSignature(c.InteractiveSecret, timestamp, body, sigHeader) {
-			return c, true
-		}
-	}
-	return alerting.NotificationChannel{}, false
+// discordVerifiedChannels is slackVerifiedChannels' Discord counterpart.
+func discordVerifiedChannels(candidates []alerting.NotificationChannel, timestamp string, body []byte, sigHeader string) []alerting.NotificationChannel {
+	return slices.DeleteFunc(slices.Clone(candidates), func(c alerting.NotificationChannel) bool {
+		return !verifyDiscordSignature(c.InteractiveSecret, timestamp, body, sigHeader)
+	})
 }
 
 // slackInteractionPayload is the subset of Slack's block_actions
@@ -186,11 +194,9 @@ type slackInteractionPayload struct {
 func (rt *Router) handleSlackInteraction(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
-	if rt.webhookRateLimit != nil {
-		if allowed, retryAfter := rt.webhookRateLimit.allow(clientIP(r) + "|slack-interactions"); !allowed {
-			writeRateLimited(w, retryAfter)
-			return
-		}
+	failureKey := clientIP(r) + "|slack-interactions"
+	if rt.chatSignatureLimited(w, failureKey) {
+		return
 	}
 	if rt.notificationChannels == nil {
 		writeError(w, http.StatusNotImplemented, "notification channels are not configured on this control plane")
@@ -209,16 +215,26 @@ func (rt *Router) handleSlackInteraction(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	candidates := rt.revealInteractiveChannels(r.Context(), interactiveChannelsOf(channels, alerting.NotifySlack))
-	channel, ok := verifySlackChannelSignature(candidates, r.Header.Get("X-Slack-Request-Timestamp"), string(body), r.Header.Get("X-Slack-Signature"))
-	if !ok {
+	verified := slackVerifiedChannels(candidates, r.Header.Get("X-Slack-Request-Timestamp"), string(body), r.Header.Get("X-Slack-Signature"))
+	if len(verified) == 0 {
+		rt.chatSignatureFailed(failureKey)
 		rt.logger.Warn("api: slack interaction: signature verification failed", slog.String("remote_addr", r.RemoteAddr))
 		writeError(w, http.StatusUnauthorized, "invalid signature")
 		return
 	}
+	channel := verified[0]
 
 	form, err := url.ParseQuery(string(body))
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "malformed request body")
+		return
+	}
+	if form.Get("command") != "" {
+		verb, app := parseChatCommandText(form.Get("text"))
+		writeSlackCommandReply(w, rt.runChatCommand(r, chatCommandRequest{
+			platform: "Slack", verb: verb, app: app, user: form.Get("user_name"), userID: form.Get("user_id"),
+			conversation: form.Get("channel_id"), channels: verified,
+		}))
 		return
 	}
 	var payload slackInteractionPayload
@@ -254,9 +270,11 @@ func (rt *Router) handleSlackInteraction(w http.ResponseWriter, r *http.Request)
 type discordInteractionPayload struct {
 	Type int `json:"type"`
 	Data struct {
-		CustomID string `json:"custom_id"`
+		CustomID string                 `json:"custom_id"`
+		Options  []discordCommandOption `json:"options"`
 	} `json:"data"`
-	Member struct {
+	ChannelID string `json:"channel_id"`
+	Member    struct {
 		User discordInteractionUser `json:"user"`
 	} `json:"member"`
 	User discordInteractionUser `json:"user"`
@@ -287,11 +305,9 @@ const (
 func (rt *Router) handleDiscordInteraction(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
-	if rt.webhookRateLimit != nil {
-		if allowed, retryAfter := rt.webhookRateLimit.allow(clientIP(r) + "|discord-interactions"); !allowed {
-			writeRateLimited(w, retryAfter)
-			return
-		}
+	failureKey := clientIP(r) + "|discord-interactions"
+	if rt.chatSignatureLimited(w, failureKey) {
+		return
 	}
 	if rt.notificationChannels == nil {
 		writeError(w, http.StatusNotImplemented, "notification channels are not configured on this control plane")
@@ -310,12 +326,14 @@ func (rt *Router) handleDiscordInteraction(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	candidates := rt.revealInteractiveChannels(r.Context(), interactiveChannelsOf(channels, alerting.NotifyDiscord))
-	channel, ok := verifyDiscordChannelSignature(candidates, r.Header.Get("X-Signature-Timestamp"), body, r.Header.Get("X-Signature-Ed25519"))
-	if !ok {
+	verified := discordVerifiedChannels(candidates, r.Header.Get("X-Signature-Timestamp"), body, r.Header.Get("X-Signature-Ed25519"))
+	if len(verified) == 0 {
+		rt.chatSignatureFailed(failureKey)
 		rt.logger.Warn("api: discord interaction: signature verification failed", slog.String("remote_addr", r.RemoteAddr))
 		writeError(w, http.StatusUnauthorized, "invalid signature")
 		return
 	}
+	channel := verified[0]
 
 	var payload discordInteractionPayload
 	if err := json.Unmarshal(body, &payload); err != nil {
@@ -326,6 +344,23 @@ func (rt *Router) handleDiscordInteraction(w http.ResponseWriter, r *http.Reques
 	if payload.Type == discordInteractionTypePing {
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(map[string]int{"type": discordResponseTypePong})
+		return
+	}
+	if payload.Type == discordInteractionTypeApplicationCommand {
+		ts := r.Header.Get("X-Signature-Timestamp")
+		if !discordTimestampFresh(ts) {
+			writeError(w, http.StatusUnauthorized, "stale request")
+			return
+		}
+		user := payload.Member.User
+		if user.ID == "" {
+			user = payload.User
+		}
+		verb, app := parseChatCommandText(discordCommandText(payload.Data.Options))
+		writeDiscordCommandReply(w, rt.runChatCommand(r, chatCommandRequest{
+			platform: "Discord", verb: verb, app: app, user: user.Username, userID: user.ID,
+			conversation: payload.ChannelID, channels: verified,
+		}))
 		return
 	}
 	if payload.Type != discordInteractionTypeMessageComponent {

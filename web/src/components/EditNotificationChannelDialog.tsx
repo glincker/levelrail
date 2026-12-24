@@ -217,6 +217,7 @@ export function EditNotificationChannelDialog({
           notify_device_login: values.notifyDeviceLogin,
           notify_device_login_expired: values.notifyDeviceLoginExpired,
           message_template: values.messageTemplate.trim(),
+          project_id: channel.project_id,
         },
       },
       {

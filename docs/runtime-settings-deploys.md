@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 604 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 605 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -268,6 +268,12 @@ description: The 604 runtime settings in the Deploys area, with defaults, ranges
 | Key | Default | Description | Type, range, seed |
 | --- | --- | --- | --- |
 | `cdn.purge_coalesce_seconds` | `30` | Seconds during which repeated deploys of one app share a single CDN cache purge, from 0 to 86400. 0 purges on every deploy. The Cloudflare Free plan allows about 5 purge requests per minute, which is why coalescing exists. Applies to the next deploy. | int; value must be between 0 and 86400; seed `APP_CDN_PURGE_COALESCE_SECONDS` |
+
+## chat
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `chat.command_deploys` | `5` | How many of an app's latest deploys the chat "deploys" command shows. | int; must be between 1 and 20 |
 
 ## cloud
 

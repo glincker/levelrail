@@ -61,7 +61,7 @@ Run `levelrail-cli <command> --help` for any row. A subcommand takes `--help` to
 | `cdn` | overview |
 | `certs` | budget, calendar, ct, digest, export, hooks, internal-ca, library, rotate, served, trust |
 | `changelog` |  |
-| `channels` | create, delete, deliveries, list, quiet-hours, test, update |
+| `channels` | commands, create, delete, deliveries, list, quiet-hours, test, update |
 | `cleanup` | list, mode, preview, run, runs |
 | `cloud` | account-probe, accounts, aws, aws-control-identity, connect, connection, doctor, grants, instances, oracle, spend |
 | `cloudflare` | access, activity, analytics, cache, certs, connect, disconnect, dns, drift, grants, inventory, overview, pages, protect, protect-confirm, r2, registrar, roll, scopes, status, sync, test, tokens, tunnels, workers, zone, zone-favicon, zones |
@@ -1502,6 +1502,7 @@ levelrail-cli channels delete <id> [flags]
 levelrail-cli channels test <id> [flags]
 levelrail-cli channels deliveries <id> [flags]
 levelrail-cli channels quiet-hours <id> [--start HH:MM --end HH:MM [--timezone Z] | --clear]
+levelrail-cli channels commands <id> [--conversation C [--allow APPS] [--remove APPS] [--confirm PLAN]]
 ```
 Valid `--kind` values: `generic`, `slack`, `discord`, `telegram`, `email`, `pushover`, `pagerduty`, `teams`, `resend`, `ntfy`, `gotify`, `mattermost`, `lark`, `rocketchat`, `opsgenie`, `webex`, `googlechat`, `matrix`, `zulip`. For `telegram`, add `&message_thread_id=N` to the sendMessage URL to post into one forum topic. `update` changes only what you pass and keeps the stored destination; changing `--kind` needs a new one. `--notify-device-login` opts a channel into a link-only notice when a CLI login is waiting. `test` sends a real test message; `deliveries` lists a channel's recorded send history, newest first. See [Email notifications](/email-notifications).
 

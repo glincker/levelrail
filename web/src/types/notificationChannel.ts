@@ -40,6 +40,8 @@ export interface NotificationChannel {
   notify_device_login_expired: boolean
   // Custom message text with {{app}} style variables, empty for the default.
   message_template?: string
+  // Empty when the channel is not limited to one project.
+  project_id?: string
   // Failed deliveries in a row, 0 when the last send worked.
   failing_streak?: number
   created_at: string
@@ -59,6 +61,8 @@ export interface CreateNotificationChannelRequest {
   notify_device_login?: boolean
   notify_device_login_expired?: boolean
   message_template?: string
+  // The update replaces it: leaving it out clears the channel's project.
+  project_id?: string
 }
 
 export interface TestNotificationChannelRequest {

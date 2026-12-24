@@ -359,7 +359,7 @@ func (rt *Router) handleUpdateNotificationChannel(w http.ResponseWriter, r *http
 		req.NotifyURL = existing.NotifyURL
 	}
 	setupChanged := chatApprovalSetupChanged(*existing, req)
-	if setupChanged && !rt.requireRootForChatApprovals(w, r) {
+	if (setupChanged || chatApprovalScopeChanged(*existing, req)) && !rt.requireRootForChatApprovals(w, r) {
 		return
 	}
 	if securityNoticeFlagTurnedOn(*existing, req) && !rt.requireRootForSecurityNotices(w, r) {
@@ -613,6 +613,12 @@ func chatApprovalSetupChanged(existing alerting.NotificationChannel, req createN
 		string(existing.Kind) != req.Kind ||
 		(req.InteractiveSecret != "" && req.InteractiveSecret != existing.InteractiveSecret) ||
 		req.NotifyURL != existing.NotifyURL
+}
+
+// chatApprovalScopeChanged is true when a channel that keeps approvals on moves
+// project: clearing or changing it widens what the chat can decide and see.
+func chatApprovalScopeChanged(existing alerting.NotificationChannel, req createNotificationChannelRequest) bool {
+	return existing.InteractiveApprovals && req.InteractiveApprovals && strings.TrimSpace(req.ProjectID) != existing.ProjectID
 }
 
 // discordPublicKeyHex matches an ed25519 public key as Discord shows it.
