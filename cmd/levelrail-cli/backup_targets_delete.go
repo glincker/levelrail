@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/http"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -37,6 +38,9 @@ func runBackupTargetsDelete(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	if err := client.DeleteBackupTarget(context.Background(), id); err != nil {
+		if moveStatusIs(err, http.StatusConflict) {
+			err = fmt.Errorf("%w\nto move its schedules to another target: %s backup-targets move %s <new-target-id> --dry-run", err, prog, id)
+		}
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete backup target %q: %w", id, err))
 	}
 

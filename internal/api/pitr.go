@@ -223,6 +223,19 @@ type baseBackupScheduleSetter interface {
 	SetDatabaseBaseBackupSchedule(ctx context.Context, name, schedule, targetID string) error
 }
 
+// refuseAgentTarget answers 400 when targetID is a node directory, which WAL and base backups cannot use.
+func (rt *Router) refuseAgentTarget(w http.ResponseWriter, r *http.Request, targetID string) bool {
+	if targetID == "" {
+		return false
+	}
+	target, err := rt.backupTargets.GetBackupTarget(r.Context(), targetID)
+	if err != nil || !strings.HasPrefix(target.Endpoint, store.AgentEndpointScheme) {
+		return false
+	}
+	writeError(w, http.StatusBadRequest, "point-in-time restore needs an S3 compatible backup target, not a node directory: pick an S3 target first")
+	return true
+}
+
 // applyBaseBackupSchedule validates and stores req's schedule, writing the
 // error response itself and returning false on failure.
 func (rt *Router) applyBaseBackupSchedule(w http.ResponseWriter, r *http.Request, db *store.DesiredDatabase, req enablePITRRequest) bool {
@@ -240,7 +253,7 @@ func (rt *Router) applyBaseBackupSchedule(w http.ResponseWriter, r *http.Request
 			writeError(w, http.StatusBadRequest, "base_backup_target_id is required when the database has no backup target")
 			return false
 		}
-		if rt.refuseAzureTarget(w, r, targetID, "a base backup") {
+		if rt.refuseAgentTarget(w, r, targetID) || rt.refuseAzureTarget(w, r, targetID, "a base backup") {
 			return false
 		}
 		if !rt.loadBackupTarget(w, r, targetID, "api: set base backup schedule: load backup target failed", db.BackupTargetID, db.BaseBackupTargetID) {
@@ -277,14 +290,6 @@ func (rt *Router) handleEnablePITR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if db.BackupTargetID != "" {
-		target, err := rt.backupTargets.GetBackupTarget(r.Context(), db.BackupTargetID)
-		if err == nil && strings.HasPrefix(target.Endpoint, store.AgentEndpointScheme) {
-			writeError(w, http.StatusBadRequest, "point-in-time restore needs an S3 compatible backup target, not a node directory: pick an S3 target first")
-			return
-		}
-	}
-
 	var req enablePITRRequest
 	if r.ContentLength != 0 {
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes)).Decode(&req); err != nil && !errors.Is(err, io.EOF) {
@@ -292,7 +297,25 @@ func (rt *Router) handleEnablePITR(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Clearing the base backup schedule needs no usable target and never turns PITR on.
+	if req.BaseBackupSchedule != nil && *req.BaseBackupSchedule == "" {
+		// With PITR on, clearing sends base backups and WAL back to the dump target.
+		if db.PITREnabled && (rt.refuseAgentTarget(w, r, db.BackupTargetID) || rt.refuseAzureTarget(w, r, db.BackupTargetID, "point-in-time restore")) {
+			return
+		}
+		if rt.applyBaseBackupSchedule(w, r, db, req) {
+			rt.reloadAndWriteDatabase(w, r, name, "clear base backup schedule")
+		}
+		return
+	}
 	// WAL ships to the base backup target, which defaults to the database's own.
+	if rt.refuseAgentTarget(w, r, cmp.Or(req.BaseBackupTargetID, db.BaseBackupTargetID, db.BackupTargetID)) {
+		return
+	}
+	// Without a new schedule a target in the request is not stored, so check the one in use too.
+	if req.BaseBackupSchedule == nil && rt.refuseAgentTarget(w, r, cmp.Or(db.BaseBackupTargetID, db.BackupTargetID)) {
+		return
+	}
 	if rt.refuseAzureTarget(w, r, cmp.Or(req.BaseBackupTargetID, db.BaseBackupTargetID, db.BackupTargetID), "point-in-time restore") {
 		return
 	}

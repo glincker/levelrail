@@ -16,6 +16,7 @@ type ComposeDBServiceResource struct {
 	Retain     int    `json:"retain,omitempty"`
 	RetainDays int    `json:"retain_days,omitempty"`
 	Enabled    bool   `json:"enabled"`
+	Paused     bool   `json:"paused,omitempty"`
 	SkipReason string `json:"skip_reason,omitempty"`
 }
 

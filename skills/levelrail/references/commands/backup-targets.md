@@ -13,6 +13,7 @@ Usage:
   levelrail-cli backup-targets create --name NAME --provider PROVIDER --bucket BUCKET --access-key-id ID --secret-access-key KEY [flags]   connect a new backup target
   levelrail-cli backup-targets update <id> --name NAME --provider PROVIDER --bucket BUCKET [flags]        update a backup target, optionally rotating its credentials
   levelrail-cli backup-targets delete <id> [flags]                                                        disconnect a backup target
+  levelrail-cli backup-targets move <old> <new> [--dry-run] [--yes] [--backup-now] [flags]             point every schedule at another target
   levelrail-cli backup-targets test <id> [flags]                                                          probe a target's bucket over its stored credentials, without uploading or deleting anything
   levelrail-cli backup-targets recover <id> [--dry-run] [flags]                                          test a target, then rerun the backups that failed on it
   levelrail-cli backup-targets scan-host-key --endpoint HOST[:PORT] [flags]                              show the SSH host key an SFTP server offers, to verify and pin (sends no credentials)

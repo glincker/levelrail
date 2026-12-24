@@ -61,6 +61,21 @@ levelrail-cli backup-targets recover <id>
 
 The command prints one result per resource and exits non-zero if any backup failed, was still running at `--timeout` (default 30 minutes each), or could not be checked.
 
+## Move every schedule to another target
+
+When you change storage provider, add the new target, then move the schedules in one step:
+
+```bash
+levelrail-cli backup-targets move <old> <new> --dry-run
+levelrail-cli backup-targets move <old> <new> --backup-now
+```
+
+`move` tests the new target first and changes nothing if the test fails. It lists every database, app volume and compose database schedule on the old target, asks before it changes them (`--yes` skips the question), and saves each one against the new target with the same cron, retention, paused state and SQLite settings. `--backup-now` also starts a first backup for each moved schedule that is not paused.
+
+Old backups are not copied or deleted, and the old target stays. Each schedule's retention still ages old backups out as before. A schedule whose retention would change is reported as blocked and left alone: set a retain count or days first. So is a database with point-in-time restore on and no base backup target of its own, when the new target is not plain S3. Moving from an encrypting target to one that does not encrypt is refused, even with `--yes`, unless you pass `--allow-unencrypted`.
+
+Base backups with their own target and oplog capture are listed per database for you to change. Backup copies, control plane backups, log archive, build cache, app and bucket storage, predeploy snapshots and storage defaults are not moved. The command exits non-zero if any schedule was not moved, and it is safe to run again.
+
 ## Next steps
 
 <CardGroup cols={2}>

@@ -435,3 +435,100 @@ func TestHandleTriggerPITRRestore_RemoteNode_Refused(t *testing.T) {
 		t.Fatal("RunPITRRestore called for a remote database")
 	}
 }
+
+func TestHandleEnablePITR_AgentTarget(t *testing.T) {
+	cases := []struct {
+		name, dump, base, body string
+		code                   int
+		enabled                bool
+	}{
+		{"agent dump target", "node", "", "", http.StatusBadRequest, false},
+		{"agent stored base target", "s3", "node", "", http.StatusBadRequest, false},
+		{"agent requested base target", "s3", "", `{"base_backup_schedule":"0 3 * * *","base_backup_target_id":"node"}`, http.StatusBadRequest, false},
+		{"new schedule falls back to an agent dump target", "node", "s3", `{"base_backup_schedule":"0 3 * * *"}`, http.StatusBadRequest, false},
+		{"unused requested target does not hide the stored one", "s3", "node", `{"base_backup_target_id":"s3"}`, http.StatusBadRequest, false},
+		{"s3 base target with agent dumps", "node", "s3", "", http.StatusOK, true},
+		{"clear with an agent target", "node", "node", `{"base_backup_schedule":""}`, http.StatusOK, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			cookie := loginTestSession(t, rt, db)
+			seedPostgresDatabaseForAPI(t, db)
+			ctx := context.Background()
+			for id, endpoint := range map[string]string{"node": store.AgentEndpointScheme + "n1", "s3": "https://s3.example.com"} {
+				if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: id, Name: id, Provider: store.BackupProviderCustom, Endpoint: endpoint, Bucket: "b"}); err != nil {
+					t.Fatalf("SaveBackupTarget() error = %v", err)
+				}
+			}
+			if err := db.SetDatabaseBackupSchedule(ctx, "main", tc.dump, "0 1 * * *", 1, 0); err != nil {
+				t.Fatalf("SetDatabaseBackupSchedule() error = %v", err)
+			}
+			if tc.base != "" {
+				if err := db.SetDatabaseBaseBackupSchedule(ctx, "main", "0 2 * * *", tc.base); err != nil {
+					t.Fatalf("SetDatabaseBaseBackupSchedule() error = %v", err)
+				}
+			}
+
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/pitr", tc.body))
+			if rec.Code != tc.code {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.code, rec.Body.String())
+			}
+			got, err := db.GetDesiredDatabase(ctx, "main")
+			if err != nil {
+				t.Fatalf("GetDesiredDatabase() error = %v", err)
+			}
+			if got.PITREnabled != tc.enabled {
+				t.Errorf("PITREnabled = %v, want %v", got.PITREnabled, tc.enabled)
+			}
+		})
+	}
+}
+
+func TestHandleEnablePITR_ClearChecksDumpTargetWhenEnabled(t *testing.T) {
+	cases := []struct {
+		name, endpoint string
+		code           int
+		base           string
+	}{
+		{"agent dump target", store.AgentEndpointScheme + "n1", http.StatusBadRequest, "s3"},
+		{"azure dump target", store.AzureEndpointScheme + "https://a.blob.core.windows.net", http.StatusBadRequest, "s3"},
+		{"s3 dump target", "https://s3.example.com", http.StatusOK, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db := newTestRouter(t)
+			cookie := loginTestSession(t, rt, db)
+			seedPostgresDatabaseForAPI(t, db)
+			ctx := context.Background()
+			for id, endpoint := range map[string]string{"dump": tc.endpoint, "s3": "https://s3.example.com"} {
+				if err := db.SaveBackupTarget(ctx, store.BackupTarget{ID: id, Name: id, Provider: store.BackupProviderCustom, Endpoint: endpoint, Bucket: "b"}); err != nil {
+					t.Fatalf("SaveBackupTarget() error = %v", err)
+				}
+			}
+			if err := db.SetDatabaseBackupSchedule(ctx, "main", "dump", "0 1 * * *", 1, 0); err != nil {
+				t.Fatalf("SetDatabaseBackupSchedule() error = %v", err)
+			}
+			if err := db.SetDatabaseBaseBackupSchedule(ctx, "main", "0 2 * * *", "s3"); err != nil {
+				t.Fatalf("SetDatabaseBaseBackupSchedule() error = %v", err)
+			}
+			if err := db.SetDatabasePITR(ctx, "main", true, "2026-01-01T00:00:00Z"); err != nil {
+				t.Fatalf("SetDatabasePITR() error = %v", err)
+			}
+
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/databases/main/pitr", `{"base_backup_schedule":""}`))
+			if rec.Code != tc.code {
+				t.Fatalf("status = %d, want %d, body = %s", rec.Code, tc.code, rec.Body.String())
+			}
+			got, err := db.GetDesiredDatabase(ctx, "main")
+			if err != nil {
+				t.Fatalf("GetDesiredDatabase() error = %v", err)
+			}
+			if got.BaseBackupTargetID != tc.base {
+				t.Errorf("BaseBackupTargetID = %q, want %q", got.BaseBackupTargetID, tc.base)
+			}
+		})
+	}
+}

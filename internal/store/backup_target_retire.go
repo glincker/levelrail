@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -117,6 +118,17 @@ type queryer interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }
 
+const composeRunsBlocker = "compose database backup runs of existing app"
+
+// Remedy is what the user can do, since some blockers cannot be deleted.
+func (e *BackupTargetInUseError) Remedy() string {
+	out := "remove or delete those first (for backup history, delete the listed backups or the database itself)"
+	if slices.ContainsFunc(e.Blockers, func(b string) bool { return strings.Contains(b, composeRunsBlocker) }) {
+		out += "; compose database backup runs cannot be deleted by hand: they age out only while that service has an active backup schedule with retention on another target, so keep this target until then, or remove that service from its app"
+	}
+	return out
+}
+
 type targetCheck struct{ label, query string }
 
 // These two hand the target's own key to an app, so they also block switching to a borrowed one.
@@ -127,15 +139,17 @@ var (
 	buildCacheCheck    = targetCheck{"build cache", `SELECT app_name FROM build_cache_settings WHERE target_id = ?` + notInUndoWindow("app_name")}
 )
 
-// azureRefusedChecks find the features that refuse Azure Blob when they are configured. WAL ships to the
-// target of the latest succeeded base backup, whatever the database points at now.
+// WAL ships to the target of the latest succeeded base backup, whatever the database points at now.
+var walArchiveCheck = targetCheck{"WAL archive", `SELECT d.name FROM desired_databases d WHERE d.pitr_enabled = 1 AND (
+	SELECT h.target_id FROM base_backup_history h
+	WHERE h.database_name = d.name AND h.status = 'succeeded' AND (h.instance_id = '' OR h.instance_id = d.instance_id)
+	ORDER BY h.started_at DESC LIMIT 1) = ?`}
+
+// azureRefusedChecks find the features that refuse Azure Blob when they are configured.
 var azureRefusedChecks = []targetCheck{
 	{"base backup or point-in-time restore", `SELECT name FROM desired_databases
 		WHERE (pitr_enabled = 1 OR base_backup_schedule <> '') AND COALESCE(NULLIF(base_backup_target_id, ''), backup_target_id) = ?`},
-	{"WAL archive", `SELECT d.name FROM desired_databases d WHERE d.pitr_enabled = 1 AND (
-		SELECT h.target_id FROM base_backup_history h
-		WHERE h.database_name = d.name AND h.status = 'succeeded' AND (h.instance_id = '' OR h.instance_id = d.instance_id)
-		ORDER BY h.started_at DESC LIMIT 1) = ?`},
+	walArchiveCheck,
 	{"oplog capture", `SELECT name FROM desired_databases WHERE oplog_target_id = ?`},
 	{"control plane DR backup", `SELECT 'settings' FROM control_plane_dr_settings WHERE target_id = ? OR escrow_target_id = ? OR copy_target_id = ?`},
 }
@@ -160,6 +174,11 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 	return runTargetChecks(ctx, q, id, []targetCheck{
 		{"database backup schedule", `SELECT name FROM desired_databases WHERE backup_target_id = ?`},
 		{"volume backup schedule", `SELECT service_name || '/' || volume_name FROM service_volume_backups WHERE backup_target_id = ?`},
+		{"compose database backup schedule", `SELECT app || '/' || service FROM compose_service_backups WHERE backup_target_id = ?`},
+		{"base backup schedule", `SELECT name FROM desired_databases WHERE base_backup_target_id = ?`},
+		{"oplog capture", `SELECT name FROM desired_databases WHERE oplog_target_id = ?`},
+		walArchiveCheck,
+		{"base backups of a point-in-time database", `SELECT DISTINCT d.name FROM base_backup_history h JOIN desired_databases d ON d.name = h.database_name AND (h.instance_id = '' OR h.instance_id = d.instance_id) WHERE h.target_id = ? AND h.status = 'succeeded' AND d.pitr_enabled = 1`},
 		appStorageCheck,
 		logArchiveCheck,
 		storageBucketCheck,
@@ -176,6 +195,7 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"pending restore", `SELECT r.database_name FROM restore_history r JOIN backup_history h ON h.id = r.backup_history_id WHERE h.target_id = ? AND r.status = 'running'`},
 		{"pending volume restore", `SELECT h.service_name FROM volume_clone_restores c JOIN backup_history h ON h.id = c.backup_history_id WHERE h.target_id = ? AND c.status = 'running'`},
 		{"backup history of existing database", `SELECT DISTINCT h.database_name FROM backup_history h JOIN desired_databases d ON d.name = h.database_name WHERE h.target_id = ? AND h.resource_kind = 'database'`},
+		{composeRunsBlocker, `SELECT DISTINCT r.app || '/' || r.service FROM compose_service_backup_runs r WHERE r.target_id = ? AND r.status IN ('succeeded', 'running') AND EXISTS (SELECT 1 FROM desired_services s WHERE s.app_id = r.app AND (s.name = r.app || '-' || r.service OR s.name = r.service))`},
 		{"backup history of existing app", `SELECT DISTINCT h.service_name FROM backup_history h JOIN desired_services s ON s.name = h.service_name WHERE h.target_id = ? AND h.resource_kind = 'volume'`},
 	})
 }

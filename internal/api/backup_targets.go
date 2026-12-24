@@ -1203,7 +1203,7 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		writeError(w, http.StatusNotFound, noun+" not found")
 		return
 	case errors.As(err, &inUse):
-		writeError(w, http.StatusConflict, noun+" is still in use by "+strings.Join(inUse.Blockers, "; ")+"; remove or delete those first (for backup history, delete the listed backups or the database itself)")
+		writeError(w, http.StatusConflict, noun+" is still in use by "+strings.Join(inUse.Blockers, "; ")+"; "+inUse.Remedy())
 		return
 	case err != nil && strings.Contains(err.Error(), "FOREIGN KEY"):
 		writeError(w, http.StatusConflict, noun+" is still referenced by other records; remove those first")
