@@ -2065,6 +2065,7 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 	}
 
 	env := make(map[string]string, len(desired.Env)+len(desired.SecretEnv))
+	noSharedDatabase := desired.Labels[appspec.NoSharedDatabaseEnvLabel] != ""
 
 	if hasOrgEnv {
 		orgVars, err := c.orgEnv.ListOrganizationEnvVarsForProject(ctx, desired.ProjectID)
@@ -2072,6 +2073,9 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, fmt.Errorf("resolve organization env vars: %w", err)
 		}
 		for k, v := range orgVars {
+			if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
+				continue
+			}
 			env[k] = v
 		}
 	}
@@ -2082,6 +2086,9 @@ func (c *Controller) resolveEnv(ctx context.Context, desired *store.DesiredServi
 			return nil, fmt.Errorf("resolve project env vars: %w", err)
 		}
 		for k, v := range projectVars {
+			if noSharedDatabase && appspec.IsDatabaseEnv(k, v) {
+				continue
+			}
 			env[k] = v
 		}
 	}

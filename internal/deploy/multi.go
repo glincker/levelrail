@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"sort"
 	"time"
 
@@ -140,6 +141,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		// Compose expansion can add runtime options from the repo; a preview never runs with them.
 		for key, svc := range req.Services {
 			svc.Runtime = nil
+			svc.Labels = withSharedEnvMarks(svc.Labels, submitted)
 			req.Services[key] = svc
 		}
 		previewDomainsFromCompose(req.Services, submitted)
@@ -459,4 +461,23 @@ func checkHostBindMounts(services map[string]spec.Service, allow bool) error {
 		}
 	}
 	return nil
+}
+
+// withSharedEnvMarks carries the shared env limits of the submitted services onto one that
+// compose expansion added, which would otherwise inherit everything.
+func withSharedEnvMarks(labels map[string]string, submitted map[string]spec.Service) map[string]string {
+	out := labels
+	for _, mark := range []string{spec.NoSharedEnvLabel, spec.NoSharedDatabaseEnvLabel} {
+		for _, svc := range submitted {
+			if svc.Labels[mark] == "" || out[mark] != "" {
+				continue
+			}
+			out = maps.Clone(out)
+			if out == nil {
+				out = map[string]string{}
+			}
+			out[mark] = svc.Labels[mark]
+		}
+	}
+	return out
 }

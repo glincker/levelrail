@@ -39,6 +39,8 @@ type BranchDeployStore interface {
 	ListBranchDeploysByApp(ctx context.Context, appName string) ([]store.BranchDeploy, error)
 	ListBranchDeploys(ctx context.Context) ([]store.BranchDeploy, error)
 	DeleteBranchDeploy(ctx context.Context, id string) error
+	MarkBranchDeploysRemoving(ctx context.Context, appName string) error
+	CreateBranchDeployDatabase(ctx context.Context, p store.PreviewEphemeralDatabase) (store.PreviewEphemeralDatabase, error)
 }
 
 // branchDeployTTL is how long a branch deploy may go without a push before the sweep removes it.
@@ -166,6 +168,11 @@ func (rt *Router) beginBranchDeploy(ctx context.Context, appName, branch, slug s
 		if branchDeployCoalesced(row, ev.After, time.Now().UTC(), window) {
 			return nil, http.StatusOK, fmt.Sprintf("ignored: %q is already deploying this commit\n", branch)
 		}
+		// In use again: a failed teardown left on a database would let the sweep delete its data.
+		if cerr := rt.clearBranchTeardowns(ctx, row.ID); cerr != nil {
+			rt.logger.Error("api: branch deploy: reset database teardown failed", slog.String("error", cerr.Error()), slog.String("app_name", appName))
+			return nil, http.StatusInternalServerError, "internal error\n"
+		}
 		row.Branch, row.HeadSHA, row.HeadMessage = branch, ev.After, firstLine(ev.HeadMessage, branchMessageMax)
 		row.Status, row.StatusReason, row.UpdatedAt = store.BranchDeployDeploying, "", now
 		if uerr := rt.branchDeploys.UpdateBranchDeploy(ctx, *row); uerr != nil {
@@ -230,6 +237,14 @@ func (rt *Router) deployBranch(ctx context.Context, appName string, gs store.Git
 }
 
 func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs store.GitSource, branch, slug string, choice previewHostChoice, ev webhook.PushEvent) (int, string) {
+	asked := time.Now().UTC()
+	if rt.branchDeployRunning(ctx, appName, slug, ev.After) {
+		return http.StatusOK, fmt.Sprintf("ignored: %q is already deploying this commit\n", branch)
+	}
+	defer lockBranchDeploy(appName, slug)()
+	if status, message := rt.settleBranchDeploy(ctx, appName, branch, slug, ev.After, asked); status != 0 {
+		return status, message
+	}
 	row, status, message := rt.beginBranchDeploy(ctx, appName, branch, slug, ev)
 	if row == nil {
 		return status, message
@@ -259,6 +274,15 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 	defer cleanup()
 
 	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
+	dbPlan, err := rt.planBranchDatabases(ctx, row)
+	if err != nil {
+		// Fail closed: deploying blind could leave the branch on production's database settings.
+		rt.logger.Error("api: branch deploy: plan database failed", slog.String("error", err.Error()), slog.String("app_name", appName))
+		rt.failBranchDeploy(ctx, row, "the branch database setting could not be read")
+		return http.StatusInternalServerError, "deploy failed\n"
+	}
+	// Always the branch setting: the shared strategy opts pull request previews into production, never branches.
+	policy.DatabaseStrategy = dbPlan.strategy
 	vars := previewEnvVars{Branch: branch, Policy: policy}
 	var (
 		usedDomain     string
@@ -303,6 +327,14 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		rt.failBranchDeploy(ctx, row, reason)
 		return http.StatusInternalServerError, "deploy gate failed\n"
 	}
+	dbNotes, dbErr := rt.applyBranchDatabases(ctx, row, gs, policy, dbPlan)
+	notes = append(notes, dbNotes...)
+	if dbErr != nil {
+		rt.logger.Error("api: branch deploy: database step failed", slog.String("error", dbErr.Error()), slog.String("app_name", appName), slog.String("branch", branch))
+		row.Domain = usedDomain
+		rt.failBranchDeploy(ctx, row, dbErr.Error())
+		return http.StatusInternalServerError, "branch database step failed\n"
+	}
 	row.Status, row.Domain, row.StatusReason = store.BranchDeployActive, usedDomain, strings.Join(notes, "; ")
 	statusCode := http.StatusOK
 	if domainConflict {
@@ -318,11 +350,135 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 	return statusCode, fmt.Sprintf("branch deployed: %s\n", row.DeployAppID)
 }
 
-// teardownBranchDeploy removes the app, DNS and row. A partial failure keeps
-// the row, marked failed with what is left, so a retry or the sweep finds it.
+func branchDeployLockKey(appName, slug string) string { return "branch-deploy/" + appName + "/" + slug }
+
+// lockBranchDeploy serializes deploy, teardown and sweep of one branch, so none works on resources another is changing.
+func lockBranchDeploy(appName, slug string) func() {
+	return lockAppName(branchDeployLockKey(appName, slug))
+}
+
+// branchDeployRunning lets a repeated trigger answer at once instead of waiting for the branch lock.
+func (rt *Router) branchDeployRunning(ctx context.Context, appName, slug, sha string) bool {
+	row, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, appName, slug)
+	if err != nil {
+		return false
+	}
+	window := rt.tunableDuration(ctx, runtimesettings.KeyDeployCoalesceWindow, envDeployCoalesceWindow, defaultDeployCoalesceWindow)
+	return branchDeployCoalesced(row, sha, time.Now().UTC(), window)
+}
+
+// settleBranchDeploy handles what changed before this push got the branch lock. A zero status means go on.
+func (rt *Router) settleBranchDeploy(ctx context.Context, appName, branch, slug, sha string, asked time.Time) (int, string) {
+	row, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, appName, slug)
+	if err != nil {
+		return 0, "" // beginBranchDeploy reports a store failure
+	}
+	if row.Status == store.BranchDeployRemoving {
+		// Left by a deleted app of the same name: nothing of it may be reused.
+		if status, _ := rt.teardownBranchDeployLocked(ctx, *row); status != http.StatusOK {
+			return http.StatusConflict, fmt.Sprintf("refused: %q of a deleted app is still being removed, push again later\n", row.DeployAppID)
+		}
+		return 0, ""
+	}
+	done, perr := time.Parse(time.RFC3339Nano, row.UpdatedAt)
+	if perr == nil && sha != "" && row.HeadSHA == sha && row.Status == store.BranchDeployActive && done.After(asked) {
+		return http.StatusOK, fmt.Sprintf("ignored: %q was just deployed at this commit\n", branch)
+	}
+	return 0, ""
+}
+
+// teardownBranchDeploy waits for a running deploy of the branch, then removes what is there now.
 func (rt *Router) teardownBranchDeploy(ctx context.Context, row store.BranchDeploy) (int, string) {
+	defer lockBranchDeploy(row.AppName, row.Slug)()
+	cur, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, row.AppName, row.Slug)
+	if errors.Is(err, store.ErrBranchDeployNotFound) {
+		return http.StatusOK, fmt.Sprintf("branch deploy %q removed\n", row.DeployAppID)
+	}
+	if err != nil {
+		rt.logger.Error("api: branch deploy teardown: reload failed", slog.String("error", err.Error()), slog.String("branch_deploy_id", row.ID))
+		return http.StatusInternalServerError, "internal error\n"
+	}
+	return rt.teardownBranchDeployLocked(ctx, *cur)
+}
+
+// sweepBranchDeploy tears row down if it is still due once locked. A busy branch is in use and is left alone.
+func (rt *Router) sweepBranchDeploy(ctx context.Context, row store.BranchDeploy) (status int, message string) {
+	release, ok := tryLockAppName(branchDeployLockKey(row.AppName, row.Slug))
+	if !ok {
+		return 0, ""
+	}
+	defer release()
+	cur, err := rt.branchDeploys.GetBranchDeployBySlug(ctx, row.AppName, row.Slug)
+	if errors.Is(err, store.ErrBranchDeployNotFound) {
+		return 0, ""
+	}
+	if err != nil {
+		return http.StatusInternalServerError, err.Error()
+	}
+	if !rt.branchDeployDue(ctx, *cur, time.Now().UTC()) {
+		return 0, ""
+	}
+	return rt.teardownBranchDeployLocked(ctx, *cur)
+}
+
+// branchDeployDue reports a branch deploy that is idle, half removed, or left behind by a deleted app.
+func (rt *Router) branchDeployDue(ctx context.Context, b store.BranchDeploy, now time.Time) bool {
+	if b.Status == store.BranchDeployRemoving {
+		return true
+	}
+	updated, err := time.Parse(time.RFC3339Nano, b.UpdatedAt)
+	if err == nil && now.After(updated.Add(branchDeployTTL())) {
+		return true
+	}
+	return rt.branchTeardownPending(ctx, b) || rt.branchParentGone(ctx, b.AppName)
+}
+
+// branchParentGone is true only when both lookups say so; any other error keeps the branch deploy.
+func (rt *Router) branchParentGone(ctx context.Context, appName string) bool {
+	if _, err := rt.apps.GetDesiredService(ctx, appName); !errors.Is(err, store.ErrServiceNotFound) {
+		return false
+	}
+	_, err := rt.appGroups.GetAppByName(ctx, appName)
+	return errors.Is(err, store.ErrAppNotFound)
+}
+
+// markBranchDeploysRemoving runs while the deleted app's name is still locked, before anyone can create it again.
+func (rt *Router) markBranchDeploysRemoving(ctx context.Context, appName string) {
+	if rt.branchDeploys == nil {
+		return
+	}
+	if err := rt.branchDeploys.MarkBranchDeploysRemoving(context.WithoutCancel(ctx), appName); err != nil {
+		rt.logger.Error("api: delete app: mark branch deploys failed", slog.String("error", err.Error()), slog.String("name", appName))
+	}
+}
+
+// teardownRemovedBranchDeploys removes a deleted app's branch deploys and their databases. What fails or is busy stays marked for the sweep.
+func (rt *Router) teardownRemovedBranchDeploys(ctx context.Context, appName string) {
+	if rt.branchDeploys == nil {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	rows, err := rt.branchDeploys.ListBranchDeploysByApp(ctx, appName)
+	if err != nil {
+		rt.logger.Error("api: delete app: list branch deploys failed", slog.String("error", err.Error()), slog.String("name", appName))
+		return
+	}
+	for _, row := range rows {
+		if row.Status != store.BranchDeployRemoving {
+			continue
+		}
+		if status, _ := rt.sweepBranchDeploy(ctx, row); status != http.StatusOK {
+			rt.logger.Warn("api: delete app: branch deploy removal pending", slog.String("name", appName), slog.String("deploy_app", row.DeployAppID))
+		}
+	}
+}
+
+// teardownBranchDeployLocked removes the app, its own databases, DNS and row. A partial failure keeps
+// the row, marked failed with what is left, so a retry or the sweep finds it.
+func (rt *Router) teardownBranchDeployLocked(ctx context.Context, row store.BranchDeploy) (int, string) {
 	failed := rt.removePreviewDNS(ctx, store.PreviewEnvironment{AppName: row.AppName, PreviewAppID: row.DeployAppID, Domain: row.Domain})
 	failed = append(failed, rt.teardownPreviewApp(ctx, row.DeployAppID)...)
+	failed = append(failed, rt.teardownPreviewEphemeralDatabases(ctx, row.ID)...)
 	if len(failed) > 0 {
 		row.Status = store.BranchDeployFailed
 		row.StatusReason = fmt.Sprintf("teardown left %d resource(s) undeleted: %s", len(failed), strings.Join(failed, ", "))
@@ -351,15 +507,15 @@ func (rt *Router) SweepStaleBranchDeploys(ctx context.Context) (swept int, err e
 	if listErr != nil {
 		return 0, fmt.Errorf("api: sweep branch deploys: list: %w", listErr)
 	}
-	now := time.Now().UTC()
-	ttl := branchDeployTTL()
 	var errs []error
 	for _, b := range all {
-		updated, perr := time.Parse(time.RFC3339Nano, b.UpdatedAt)
-		if perr != nil || !now.After(updated.Add(ttl)) {
+		if !rt.branchDeployDue(ctx, b, time.Now().UTC()) {
 			continue
 		}
-		status, message := rt.teardownBranchDeploy(ctx, b)
+		status, message := rt.sweepBranchDeploy(ctx, b)
+		if status == 0 {
+			continue
+		}
 		if status >= http.StatusInternalServerError {
 			errs = append(errs, fmt.Errorf("branch deploy %q (app %q): %s", b.ID, b.AppName, message))
 			continue

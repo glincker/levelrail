@@ -209,6 +209,29 @@ levelrail-cli apps branch-deploys delete web staging
 - `APP_BRANCH_DEPLOY_MAX_PER_APP` (default 10) caps live branch deploys per app. A push past the cap is ignored with a note.
 - Branch-scoped env overrides are set with `levelrail-cli apps branch-env`.
 
+### A database for each branch
+
+By default a branch deploy gets no database of its own. Choose a strategy to give each branch one:
+
+```sh
+levelrail-cli apps branch-deploys set web --mode patterns --branch staging --database fresh
+```
+
+| `--database` | What each branch gets |
+| --- | --- |
+| `none` | No branch database. This is the default. |
+| `fresh` | An empty database with the engine and version of the app's attached database. |
+| `seed` | A copy of the latest backup. This copies production data, so set masking rules on the source database first if it holds personal data. The source and the required masking profile come from the app's preview policy (`--seed-database`), else the app's own database. |
+
+- Copying any database other than the app's own attached one, through `--seed-database` or `seedFrom: latest`, needs export access to it. The access of whoever saved the setting is checked again on each copy. If it is gone, or the setting predates this check, nothing is copied until someone with access saves the setting again. A branch database that already exists stays connected.
+- The database is created on the first push, kept with its data on later pushes, and never seeded twice.
+- Deleting the app deletes its branch databases right away. Undoing the delete does not bring them back, and the delete response lists them as `branch_databases` under `will_not_restore`.
+- Changing masking rules can replace a seeded branch database. If it was copied before its source had masking rules, the next push removes it with everything written to it, because it holds unmasked data. Delete the branch deploy and push again to get a masked copy. A copy that was already masked is kept.
+- It is deleted, with its data, when the branch deploy is removed: branch deleted, idle TTL reached, or `apps branch-deploys delete`. A removal that could not finish is retried by the preview sweep. Only databases created for that branch are deleted. If the name is already used by another database, that one is left alone and the branch gets none.
+- Changing the setting applies to branch deploys that have no database yet. Existing ones keep theirs until the branch deploy is removed.
+- Production database variables are never passed to a branch by default, with any strategy, also when the preview policy is `shared`. To give a branch a database of your choice, set a preview or branch variable override for it. With `fresh` or `seed`, the app's `migrate_command`, if set, runs on every push.
+- A multi-service app, or an app whose `app.yaml` declares `databases:`, gets one for each database marked `ephemeralInPreviews: true`. `seedFrom` there is used only with `seed`. `migrate_command` does not run for these apps, and `isolatedInPreviews` applies to pull request previews only.
+
 ## Migration step and prebuilt images
 
 Two optional settings per app, both off by default. They are set through `PUT /api/v1/apps/{name}/preview-policy` (`migrate_command`, `migrate_timeout_seconds`, `image_tag_template`).
@@ -244,7 +267,6 @@ The commenter must have `write` or `admin` permission on the repository, checked
 ## Not yet
 
 - **Migration step with `shared`, `app.yaml` databases or a non-PostgreSQL `fresh` database.** `migrate_command` works with the `none` and `seed` strategies, and with `fresh` on PostgreSQL. With the others the preview fails with a message saying so.
-- **Preview databases for branch deploys.** Branch deploys are app-only. The branch deploy code path never creates, seeds or removes a database, so a branch deploy uses the app's own database env. Database strategies apply to pull request previews only.
 - **Comment commands outside GitHub.** GitLab, Gitea and Bitbucket pull requests do not accept comment commands.
 
 ## Preview host templates

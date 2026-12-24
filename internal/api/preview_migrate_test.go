@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -83,5 +85,73 @@ func TestWaitPreviewDatabaseReady(t *testing.T) {
 	}
 	if err := waitPreviewDatabaseReady(ctx, up, "db-x", "redis", time.Second); err == nil || !strings.Contains(err.Error(), "cannot be verified") {
 		t.Fatalf("unprobed engine must fail closed: %v", err)
+	}
+}
+
+func TestCheckPreviewMigrateEnv(t *testing.T) {
+	rt, db, _, _ := setUpPreviewApp(t)
+	ctx := context.Background()
+	vars := previewEnvVars{PRNumber: 42, Branch: "dev", Policy: store.PreviewAppSettings{MigrateCommand: "migrate", DatabaseStrategy: store.PreviewDatabaseStrategyFresh}}
+	attach := func(app, name string) {
+		t.Helper()
+		if err := db.UpdateServiceDatabaseAttachment(ctx, app, &store.DatabaseAttachment{DatabaseName: name, EnvVar: "DATABASE_URL", Field: "url"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"main", "copy"} {
+		if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: name, Engine: "postgres", Version: "16"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	save := func(env map[string]string) {
+		t.Helper()
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web-pr-42", Image: "img", Port: 80, Env: env}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(want string) {
+		t.Helper()
+		err := rt.checkPreviewMigrateEnv(ctx, "web", "web-pr-42", store.GitSource{Branch: "main"}, vars)
+		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+			t.Fatalf("err = %v, want %q", err, want)
+		}
+	}
+	save(map[string]string{"FOO": "bar", "DATABASE_URL": "stale"})
+	attach("web", "main")
+	attach("web-pr-42", "copy")
+	check("")
+	attach("web-pr-42", "main")
+	check("production database main")
+	attach("web-pr-42", "copy")
+	save(map[string]string{"DIRECT_URL": "postgres://prod"})
+	check("DIRECT_URL")
+	staging := "postgres://staging"
+	if err := db.SetServicePreviewEnvOverride(ctx, "web", "DIRECT_URL", &staging); err != nil {
+		t.Fatal(err)
+	}
+	check("")
+}
+
+func TestPreviewPolicy_SeedDatabaseNeedsAccessToIt(t *testing.T) {
+	rt, db, _, _ := setUpPreviewApp(t)
+	seedDatabase(t, db, "prod")
+	plain := seedMatrixToken(t, db, "seeder", []string{AbilityRoot})
+	put := func() int {
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/preview-policy", strings.NewReader(`{"database_strategy":"seed","seed_database":"prod"}`))
+		req.Header.Set("Authorization", "Bearer "+plain)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec.Code
+	}
+	attachDoc(t, db, stmtDoc("Deny", `"read:sensitive"`, `"database:prod"`), store.PrincipalTypeToken, "seeder")
+	if code := put(); !routeDenied(t, code) {
+		t.Fatalf("status = %d, a caller without access to the database must not seed from it", code)
+	}
+	if s := rt.previewSettings(context.Background(), "web"); s.SeedDatabase != "" {
+		t.Fatalf("a refused request saved seed_database %q", s.SeedDatabase)
+	}
+	plain = seedMatrixToken(t, db, "allowed", []string{AbilityRoot})
+	if code := put(); code != http.StatusOK {
+		t.Fatalf("status = %d, want 200 for a caller with access", code)
 	}
 }

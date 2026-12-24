@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/glincker/levelrail/internal/experimental"
@@ -50,7 +51,7 @@ func ephemeralDatabaseName(previewName, sourceKey string) string {
 //
 // Also returns one note per database whose seedFrom restore started or
 // fell back to an empty database, for the preview's status reason.
-func (rt *Router) provisionEphemeralDatabases(ctx context.Context, previewEnvironmentID, previewName string, databases map[string]spec.Database) ([]store.PreviewEphemeralDatabase, []string) {
+func (rt *Router) provisionEphemeralDatabases(ctx context.Context, appName, previewEnvironmentID, previewName string, databases map[string]spec.Database) ([]store.PreviewEphemeralDatabase, []string) {
 	var provisioned []store.PreviewEphemeralDatabase
 	var notes []string
 	for key, d := range databases {
@@ -67,7 +68,7 @@ func (rt *Router) provisionEphemeralDatabases(ctx context.Context, previewEnviro
 		}
 		provisioned = append(provisioned, p)
 		if created && d.SeedFrom == spec.SeedFromLatest {
-			notes = append(notes, rt.seedEphemeralFromParent(ctx, key, p)...)
+			notes = append(notes, rt.seedEphemeralFromParent(ctx, appName, key, p)...)
 		}
 	}
 	return provisioned, notes
@@ -82,7 +83,10 @@ func (rt *Router) seedPreviewDatabaseNotes(ctx context.Context, source string, d
 // parent database (the one named by the app.yaml key) into the preview
 // database through the existing clone restore path, so the preview gets its
 // own generated credentials and none of the parent's secrets.
-func (rt *Router) seedEphemeralFromParent(ctx context.Context, parentName string, db store.PreviewEphemeralDatabase) []string {
+func (rt *Router) seedEphemeralFromParent(ctx context.Context, appName, parentName string, db store.PreviewEphemeralDatabase) []string {
+	if !rt.seedSourceAllowed(ctx, appName, parentName) {
+		return []string{"seedFrom skipped: " + seedRefusedMessage(parentName) + ", " + db.DatabaseName + " is empty"}
+	}
 	parent, err := rt.databases.GetDesiredDatabase(ctx, parentName)
 	if err != nil {
 		return []string{"seedFrom skipped: database " + parentName + " was not found, " + db.DatabaseName + " is empty"}
@@ -96,29 +100,31 @@ func (rt *Router) seedEphemeralFromParent(ctx context.Context, parentName string
 // The bool is true only when this call created the database, so a
 // redeploy never re-seeds one that already holds data.
 func (rt *Router) provisionOneEphemeralDatabase(ctx context.Context, previewEnvironmentID, previewName, sourceKey string, d spec.Database) (store.PreviewEphemeralDatabase, bool, error) {
+	if store.IsBranchDeployID(previewEnvironmentID) {
+		return rt.provisionBranchDatabase(ctx, previewEnvironmentID, previewName, sourceKey, d)
+	}
 	existing, err := rt.previewEnvironments.GetPreviewEphemeralDatabaseByPreviewAndKey(ctx, previewEnvironmentID, sourceKey)
 	if err == nil {
-		return *existing, false, nil
+		return *existing, false, rt.clearBranchDatabaseTeardown(ctx, existing)
 	}
 	if !errors.Is(err, store.ErrPreviewEphemeralDatabaseNotFound) {
 		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("check existing ephemeral database: %w", err)
 	}
 
-	if d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
-		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("engine %q is not supported", d.Engine)
-	}
-	version := d.Version
-	if version == "" {
-		version = "latest"
-		if d.Engine == spec.EngineDocumentDB {
-			version = documentDBDefaultVersion
-		}
-		if d.Engine == spec.EngineDynamoDB {
-			version = dynamoDBDefaultVersion
-		}
+	version, err := ephemeralDatabaseVersion(d)
+	if err != nil {
+		return store.PreviewEphemeralDatabase{}, false, err
 	}
 
 	dbName := ephemeralDatabaseName(previewName, sourceKey)
+	// A row without a tracking row is this function's own crash leftover, so only a new name is checked.
+	if _, gerr := rt.databases.GetDesiredDatabase(ctx, dbName); errors.Is(gerr, store.ErrDatabaseNotFound) {
+		if verr := rt.refuseExistingDatabaseVolume(ctx, dbName); verr != nil {
+			return store.PreviewEphemeralDatabase{}, false, verr
+		}
+	} else if gerr != nil {
+		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("check desired database %q: %w", dbName, gerr)
+	}
 	if err := rt.databases.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: dbName, Engine: d.Engine, Version: version}); err != nil {
 		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("save desired database %q: %w", dbName, err)
 	}
@@ -143,6 +149,42 @@ func (rt *Router) provisionOneEphemeralDatabase(ctx context.Context, previewEnvi
 		return store.PreviewEphemeralDatabase{}, false, fmt.Errorf("save ephemeral database tracking row: %w", err)
 	}
 	return p, true, nil
+}
+
+// errDatabaseVolumeExists refuses a database whose data volume was there first: teardown would delete someone else's data.
+var errDatabaseVolumeExists = errors.New("a data volume of this name already exists")
+
+func (rt *Router) refuseExistingDatabaseVolume(ctx context.Context, dbName string) error {
+	if rt.orphanedVolumes == nil {
+		return nil
+	}
+	existing, err := rt.orphanedVolumes.ListNamedVolumes(ctx)
+	if err != nil {
+		return fmt.Errorf("check data volumes of %q: %w", dbName, err)
+	}
+	names := databaseVolumeNames(dbName)
+	for _, v := range existing {
+		if slices.Contains(names, v.Name) {
+			return fmt.Errorf("%w: %s", errDatabaseVolumeExists, v.Name)
+		}
+	}
+	return nil
+}
+
+// ephemeralDatabaseVersion is the version to run, or an error for an engine this control plane does not offer.
+func ephemeralDatabaseVersion(d spec.Database) (string, error) {
+	if d.Engine == spec.EngineDynamoDB && !experimental.Enabled(experimental.DynamoDB) {
+		return "", fmt.Errorf("engine %q is not supported", d.Engine)
+	}
+	switch {
+	case d.Version != "":
+		return d.Version, nil
+	case d.Engine == spec.EngineDocumentDB:
+		return documentDBDefaultVersion, nil
+	case d.Engine == spec.EngineDynamoDB:
+		return dynamoDBDefaultVersion, nil
+	}
+	return "latest", nil
 }
 
 // attachEphemeralDatabase points previewName's own DesiredService at
@@ -241,9 +283,37 @@ func (rt *Router) teardownPreviewEphemeralDatabases(ctx context.Context, preview
 // failure, so a retried teardown always converges instead of getting
 // stuck re-reporting the same already-finished step.
 func (rt *Router) teardownOneEphemeralDatabase(ctx context.Context, d store.PreviewEphemeralDatabase) error {
+	cur, err := rt.databases.GetDesiredDatabase(ctx, d.DatabaseName)
+	if err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+		return fmt.Errorf("load database: %w", err)
+	}
+	if err == nil && d.InstanceID != "" && cur.InstanceID != d.InstanceID {
+		return rt.dropEphemeralDatabaseClaim(ctx, d)
+	}
+	instanceID := ""
+	if err == nil {
+		instanceID = cur.InstanceID
+	}
 	// A protected branch or a parent with live children must keep its container and data.
 	if err := rt.checkDatabaseDeletable(ctx, d.DatabaseName); isBranchBlock(err) {
 		return fmt.Errorf("%w: %s", errEphemeralDatabaseRefused, branchBlockMessage(err))
+	}
+	if instanceID != "" && !cur.Suspended {
+		// Suspended first, so the reconciler neither restarts the container nor settles the volume meanwhile.
+		if err := rt.databases.UpdateDatabaseSuspended(ctx, d.DatabaseName, true); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+			return fmt.Errorf("suspend database: %w", err)
+		}
+	}
+	if _, same, err := rt.reloadEphemeralDatabase(ctx, d.DatabaseName, instanceID); err != nil {
+		return err
+	} else if !same {
+		if instanceID != "" && !cur.Suspended {
+			// The suspend above landed on the database that took the name.
+			if err := rt.databases.UpdateDatabaseSuspended(ctx, d.DatabaseName, false); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+				return fmt.Errorf("resume database: %w", err)
+			}
+		}
+		return rt.dropEphemeralDatabaseClaim(ctx, d)
 	}
 	if rt.execRuntime != nil {
 		runtime, err := rt.execRuntime("")
@@ -255,15 +325,46 @@ func (rt *Router) teardownOneEphemeralDatabase(ctx context.Context, d store.Prev
 		}
 	}
 
-	volumes := databaseVolumeNames(d.DatabaseName)
-	if failed := rt.removeExistingVolumes(ctx, volumes, true); len(failed) > 0 {
-		return fmt.Errorf("remove data volumes: %v", failed)
+	// Read again: stopping a container is slow and the name can change hands meanwhile.
+	ownsVolumes, same, err := rt.reloadEphemeralDatabase(ctx, d.DatabaseName, instanceID)
+	if err != nil {
+		return err
+	}
+	if !same {
+		return rt.dropEphemeralDatabaseClaim(ctx, d)
+	}
+	if ownsVolumes {
+		if failed := rt.removeExistingVolumes(ctx, databaseVolumeNames(d.DatabaseName), true); len(failed) > 0 {
+			return fmt.Errorf("remove data volumes: %v", failed)
+		}
+	} else {
+		rt.logger.Info("api: ephemeral preview database volumes left alone", slog.String("database", d.DatabaseName))
 	}
 
 	if err := rt.databases.DeleteDesiredDatabase(ctx, d.DatabaseName); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
 		return fmt.Errorf("delete desired database: %w", err)
 	}
 
+	return rt.dropEphemeralDatabaseClaim(ctx, d)
+}
+
+// reloadEphemeralDatabase reports whether name still is the given instance (a missing row counts, nobody took it)
+// and whether its volume is this copy's: not before the reconciler settled it, nor when an operator reused one.
+func (rt *Router) reloadEphemeralDatabase(ctx context.Context, name, instanceID string) (ownsVolumes, same bool, err error) {
+	cur, err := rt.databases.GetDesiredDatabase(ctx, name)
+	if errors.Is(err, store.ErrDatabaseNotFound) {
+		return false, true, nil
+	}
+	if err != nil {
+		return false, false, fmt.Errorf("reload database: %w", err)
+	}
+	if cur.InstanceID != instanceID {
+		return false, false, nil
+	}
+	return cur.VolumeResolved && cur.ExistingVolume != existingVolumeReuse, true, nil
+}
+
+func (rt *Router) dropEphemeralDatabaseClaim(ctx context.Context, d store.PreviewEphemeralDatabase) error {
 	if err := rt.previewEnvironments.DeletePreviewEphemeralDatabase(ctx, d.ID); err != nil && !errors.Is(err, store.ErrPreviewEphemeralDatabaseNotFound) {
 		return fmt.Errorf("delete tracking row: %w", err)
 	}

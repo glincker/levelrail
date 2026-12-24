@@ -237,6 +237,7 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	}
 
 	s := rt.previewSettings(ctx, name)
+	before := s
 	if req.OnLimit != nil {
 		if *req.OnLimit != store.PreviewOnLimitEvictOldest && *req.OnLimit != store.PreviewOnLimitReject {
 			writeError(w, http.StatusBadRequest, "on_limit must be evict_oldest or reject")
@@ -256,6 +257,18 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	}
 	if msg := rt.applyPreviewPolicyLifecycleFields(ctx, name, &s, req); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	var changedSeed, resentSeed []string
+	switch {
+	case s.SeedDatabase == "":
+	case s.SeedDatabase != before.SeedDatabase || s.DatabaseStrategy != before.DatabaseStrategy:
+		changedSeed = []string{s.SeedDatabase}
+	case req.SeedDatabase != nil:
+		resentSeed = []string{s.SeedDatabase}
+	}
+	seedGrants, ok := rt.authorizeSeedSources(w, r, name, changedSeed, resentSeed)
+	if !ok {
 		return
 	}
 	if code, msg := rt.checkPreviewSeedMask(ctx, name, s); code != 0 {
@@ -280,6 +293,10 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	}
 	if err := rt.previewEnvironments.SavePreviewAppSettings(ctx, s); err != nil {
 		rt.internalError(w, "api: set preview policy: save", err)
+		return
+	}
+	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
+		rt.internalError(w, "api: set preview policy: record seed access", err)
 		return
 	}
 	kept, gerr := rt.applyPreviewGateHosts(ctx, name, req)

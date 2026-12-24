@@ -3,6 +3,8 @@
 
 export type BranchDeployMode = 'off' | 'all' | 'patterns'
 
+export type BranchDatabaseStrategy = 'none' | 'fresh' | 'seed'
+
 export type BranchDeployStatus = 'deploying' | 'active' | 'failed'
 
 export interface BranchDeploySettings {
@@ -10,6 +12,15 @@ export interface BranchDeploySettings {
   patterns: string[]
   production_branch: string
   idle_ttl_hours: number
+  database_strategy?: BranchDatabaseStrategy
+}
+
+export interface BranchDatabase {
+  source_key: string
+  database_name: string
+  engine: string
+  status: string
+  status_reason?: string
 }
 
 export interface BranchDeploy {
@@ -25,6 +36,7 @@ export interface BranchDeploy {
   created_at: string
   updated_at: string
   expires_at?: string
+  databases?: BranchDatabase[]
 }
 
 export interface BranchDeploys {
@@ -35,4 +47,5 @@ export interface BranchDeploys {
 export interface BranchDeploySettingsUpdate {
   mode: BranchDeployMode
   patterns: string[]
+  database_strategy?: BranchDatabaseStrategy
 }

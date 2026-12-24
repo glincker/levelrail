@@ -31,6 +31,7 @@ import {
   useSetBranchDeploySettings,
 } from '../queries/branchDeploys'
 import type {
+  BranchDatabaseStrategy,
   BranchDeploy,
   BranchDeployMode,
   BranchDeployStatus,
@@ -55,6 +56,8 @@ const STATUS_TONE: Record<
 }
 
 const MODES: BranchDeployMode[] = ['off', 'all', 'patterns']
+
+const DATABASE_STRATEGIES: BranchDatabaseStrategy[] = ['none', 'fresh', 'seed']
 
 function splitPatterns(text: string): string[] {
   return text
@@ -110,6 +113,20 @@ function BranchDeployRow({
         {deploy.status === 'failed' && deploy.status_reason ? (
           <p className="text-xs text-destructive">{deploy.status_reason}</p>
         ) : null}
+        {deploy.status === 'active' && deploy.status_reason ? (
+          <p className="text-xs text-muted-foreground">
+            {deploy.status_reason}
+          </p>
+        ) : null}
+        {deploy.databases?.map((d) => (
+          <div key={d.source_key} className="text-xs text-muted-foreground">
+            {t('list.database')}{' '}
+            <span className="font-mono">{d.database_name}</span> ({d.engine})
+            {d.status_reason ? (
+              <p className="text-destructive">{d.status_reason}</p>
+            ) : null}
+          </div>
+        ))}
         {deploy.expires_at ? (
           <p className="text-xs text-muted-foreground">
             {t('list.expires')} <RelativeTime at={deploy.expires_at} live />
@@ -132,7 +149,12 @@ function BranchDeployRow({
         <ConfirmAction
           title={t('deleteDialog.title', { branch: deploy.branch })}
           description={t('deleteDialog.description')}
-          consequences={[t('deleteDialog.consequence')]}
+          consequences={[
+            t('deleteDialog.consequence'),
+            ...(deploy.databases?.length
+              ? [t('deleteDialog.consequenceDatabase')]
+              : []),
+          ]}
           confirmLabel={t('deleteDialog.confirm')}
           pendingLabel={t('deleteDialog.pending')}
           pending={deleting}
@@ -166,13 +188,19 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
   const [draft, setDraft] = useState<{
     mode: BranchDeployMode
     text: string
+    database: BranchDatabaseStrategy
   } | null>(null)
   const mode = draft?.mode ?? settings?.mode ?? 'off'
   const patternText = draft?.text ?? settings?.patterns.join('\n') ?? ''
+  const database = draft?.database ?? settings?.database_strategy ?? 'none'
 
   function onSave() {
     save.mutate(
-      { mode, patterns: splitPatterns(patternText) },
+      {
+        mode,
+        patterns: splitPatterns(patternText),
+        database_strategy: database,
+      },
       {
         onSuccess: () => {
           setDraft(null)
@@ -210,6 +238,11 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
     all: t('settings.modeAll'),
     patterns: t('settings.modePatterns'),
   }
+  const databaseLabel: Record<BranchDatabaseStrategy, string> = {
+    none: t('settings.databaseNone'),
+    fresh: t('settings.databaseFresh'),
+    seed: t('settings.databaseSeed'),
+  }
   const deploys = query.data?.deploys ?? []
 
   return (
@@ -231,6 +264,7 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
                   setDraft({
                     mode: value,
                     text: patternText,
+                    database,
                   })
               }}
             >
@@ -260,10 +294,43 @@ export function BranchDeploysCard({ appName }: { appName: string }) {
                 value={patternText}
                 placeholder={t('settings.patternsPlaceholder')}
                 onChange={(e) => {
-                  setDraft({ mode, text: e.target.value })
+                  setDraft({ mode, text: e.target.value, database })
                 }}
               />
               <FieldHint>{t('settings.patternsHint')}</FieldHint>
+            </Field>
+          ) : null}
+          {mode !== 'off' ? (
+            <Field>
+              <FieldLabel htmlFor="branch-deploy-database">
+                {t('settings.database')}
+              </FieldLabel>
+              <Select
+                value={database}
+                onValueChange={(value) => {
+                  if (value)
+                    setDraft({ mode, text: patternText, database: value })
+                }}
+              >
+                <SelectTrigger
+                  id="branch-deploy-database"
+                  className="w-full max-w-xs"
+                >
+                  <SelectValue>{databaseLabel[database]}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {DATABASE_STRATEGIES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {databaseLabel[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldHint>
+                {database === 'seed'
+                  ? t('settings.databaseSeedWarning')
+                  : t('settings.databaseHint')}
+              </FieldHint>
             </Field>
           ) : null}
           {settings ? (

@@ -14,7 +14,13 @@
     "save": "保存",
     "saving": "保存中",
     "saved": "分支部署设置已保存。",
-    "saveError": "无法保存设置。"
+    "saveError": "无法保存设置。",
+    "database": "每个分支的数据库",
+    "databaseNone": "无",
+    "databaseFresh": "空数据库",
+    "databaseSeed": "最新备份的副本",
+    "databaseHint": "每个分支部署都有自己的数据库，推送后保留，并随部署一起移除。更改此设置时，已有的数据库会保留。",
+    "databaseSeedWarning": "您数据库中的数据会复制到每个分支部署。请为数据库设置脱敏规则以隐藏个人数据。"
   },
   "list": {
     "title": "运行中的分支部署",
@@ -27,7 +33,8 @@
     "openLabel": "打开 {{branch}} 部署",
     "delete": "删除",
     "deleteLabel": "删除 {{branch}} 部署",
-    "loadError": "无法加载分支部署。"
+    "loadError": "无法加载分支部署。",
+    "database": "数据库"
   },
   "status": {
     "deploying": "部署中",
@@ -41,6 +48,7 @@
     "confirm": "删除部署",
     "pending": "删除中",
     "success": "分支部署已删除。",
-    "error": "无法删除分支部署。"
+    "error": "无法删除分支部署。",
+    "consequenceDatabase": "它自己的数据库及其中所有数据都将被删除。"
   }
 }

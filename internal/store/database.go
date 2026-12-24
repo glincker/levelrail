@@ -256,26 +256,36 @@ func (db *DB) CreateDesiredDatabase(ctx context.Context, d DesiredDatabase) erro
 	if err := db.checkNewNameKind(ctx, d.Name, NameKindDatabase); err != nil {
 		return err
 	}
+	_, err := insertDesiredDatabase(ctx, db, d)
+	return err
+}
+
+type execContexter interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// insertDesiredDatabase inserts d on ex and returns its instance ID, or ErrDatabaseExists when the name is taken.
+func insertDesiredDatabase(ctx context.Context, ex execContexter, d DesiredDatabase) (string, error) {
 	resourcesJSON, err := json.Marshal(d.Resources)
 	if err != nil {
-		return fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: marshal resources for database %q: %w", d.Name, err)
 	}
 	instanceID, err := newDatabaseInstanceID()
 	if err != nil {
-		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
-	res, err := db.ExecContext(ctx, `
+	res, err := ex.ExecContext(ctx, `
 		INSERT INTO desired_databases (name, engine, version, resources, node_id, project_id, existing_volume, volume_resolved, instance_id, wal_root, suspended, created_at, updated_at)
 		VALUES (?, ?, ?, ?, '', NULL, ?, 0, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 		ON CONFLICT (name) DO NOTHING
 	`, d.Name, d.Engine, d.Version, string(resourcesJSON), d.ExistingVolume, instanceID, newWALRoot(d.Name, instanceID), d.Suspended)
 	if err != nil {
-		return fmt.Errorf("store: create desired database %q: %w", d.Name, err)
+		return "", fmt.Errorf("store: create desired database %q: %w", d.Name, err)
 	}
 	if n, err := res.RowsAffected(); err == nil && n == 0 {
-		return ErrDatabaseExists
+		return "", ErrDatabaseExists
 	}
-	return nil
+	return instanceID, nil
 }
 
 func newWALRoot(name, instanceID string) string { return name + "/i-" + instanceID }

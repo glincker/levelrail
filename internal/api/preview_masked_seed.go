@@ -14,6 +14,7 @@ import (
 )
 
 // applyMaskedPreviewSeed seeds and masks a preview database and attaches it only afterwards.
+// Adding masking rules drops an earlier unmasked copy with its data, branch databases included.
 func (rt *Router) applyMaskedPreviewSeed(ctx context.Context, previewID, previewName, source string, db store.PreviewEphemeralDatabase, plan maskingPlan, created, ready bool) ([]string, error) {
 	// ref: 472bbd508201
 	attach := func(ctx context.Context) error {

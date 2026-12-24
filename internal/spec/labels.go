@@ -100,5 +100,9 @@ func ValidateLabels(labels map[string]string) error {
 // still belongs to a project, such as a pull request copy of a stack.
 const NoSharedEnvLabel = ReservedLabelPrefix + "no-shared-env"
 
+// NoSharedDatabaseEnvLabel drops database connection settings from the organization and project env
+// a preview or branch copy inherits, so it cannot reach the production database.
+const NoSharedDatabaseEnvLabel = ReservedLabelPrefix + "no-shared-database-env"
+
 // NoRegistryMatchLabel keeps a service from pulling with a stored registry credential it does not name.
 const NoRegistryMatchLabel = ReservedLabelPrefix + "no-registry-match"

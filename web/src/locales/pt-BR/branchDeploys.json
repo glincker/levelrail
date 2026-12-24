@@ -14,7 +14,13 @@
     "save": "Salvar",
     "saving": "Salvando",
     "saved": "Configurações de deploy de branch salvas.",
-    "saveError": "Não foi possível salvar as configurações."
+    "saveError": "Não foi possível salvar as configurações.",
+    "database": "Banco de dados por branch",
+    "databaseNone": "Nenhum",
+    "databaseFresh": "Banco de dados vazio",
+    "databaseSeed": "Cópia do backup mais recente",
+    "databaseHint": "Cada deploy de branch tem seu próprio banco de dados, mantido entre pushes e removido com o deploy. Os que já têm um o mantêm quando isso muda.",
+    "databaseSeedWarning": "Os dados do seu banco são copiados para cada deploy de branch. Defina regras de mascaramento no banco para ocultar dados pessoais."
   },
   "list": {
     "title": "Deploys de branch ativos",
@@ -27,7 +33,8 @@
     "openLabel": "Abrir o deploy de {{branch}}",
     "delete": "Excluir",
     "deleteLabel": "Excluir o deploy de {{branch}}",
-    "loadError": "Não foi possível carregar os deploys de branch."
+    "loadError": "Não foi possível carregar os deploys de branch.",
+    "database": "Banco de dados"
   },
   "status": {
     "deploying": "Fazendo deploy",
@@ -41,6 +48,7 @@
     "confirm": "Excluir deploy",
     "pending": "Excluindo",
     "success": "Deploy de branch excluído.",
-    "error": "Não foi possível excluir o deploy de branch."
+    "error": "Não foi possível excluir o deploy de branch.",
+    "consequenceDatabase": "O banco de dados próprio e todos os seus dados são excluídos."
   }
 }

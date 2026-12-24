@@ -54,6 +54,11 @@ func (rt *Router) applyPreviewDatabaseStrategy(ctx context.Context, preview *sto
 // is true when this call created the preview database, so only that one may
 // be torn down on failure.
 func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview *store.PreviewEnvironment, appName, previewName string, gs store.GitSource, s store.PreviewAppSettings, ready bool) ([]string, bool, error) {
+	// First, so no skip below can leave a preview on production's database.
+	if err := rt.dropInheritedDatabase(ctx, appName, previewName, s.DatabaseStrategy); err != nil {
+		rt.logger.Error("api: detach production database from preview failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
+		return nil, false, errors.New("the production database could not be disconnected from the preview")
+	}
 	if len(gs.Services) > 0 || len(gs.Databases) > 0 || gs.ComposePath != "" {
 		return nil, false, nil
 	}
@@ -80,6 +85,10 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 	if s.DatabaseStrategy == store.PreviewDatabaseStrategySeed && s.SeedDatabase != "" {
 		source = s.SeedDatabase
 	}
+	granted := s.DatabaseStrategy != store.PreviewDatabaseStrategySeed || rt.seedSourceAllowed(ctx, appName, source)
+	if !granted && !rt.previewDatabaseExists(ctx, preview.ID) {
+		return strategySkippedNew(ready, seedRefusedMessage(source)+", no preview database was created")
+	}
 	src, err := rt.databases.GetDesiredDatabase(ctx, source)
 	if err != nil {
 		rt.logger.Error("api: preview database source not found", slog.String("error", err.Error()), slog.String("database", source))
@@ -91,10 +100,24 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 			return strategySkippedNew(ready, "database "+source+" has no masking rules, so the masked seed was not started and no preview database was created")
 		}
 	}
-	db, created, err := rt.provisionOneEphemeralDatabase(ctx, preview.ID, previewName, previewDatabaseSourceKey, spec.Database{Engine: src.Engine, Version: src.Version})
+	want := spec.Database{Engine: src.Engine, Version: src.Version}
+	if s.DatabaseStrategy == store.PreviewDatabaseStrategySeed {
+		want.SeedFrom = spec.SeedFromLatest
+	}
+	db, created, err := rt.provisionOneEphemeralDatabase(ctx, preview.ID, previewName, previewDatabaseSourceKey, want)
+	if errors.Is(err, store.ErrDatabaseExists) {
+		return strategySkippedNew(ready, "a database named "+ephemeralDatabaseName(previewName, previewDatabaseSourceKey)+" already exists and was not created here, no database was created")
+	}
+	if errors.Is(err, errDatabaseVolumeExists) {
+		return strategySkippedNew(ready, err.Error()+", it was not created here, no database was created")
+	}
 	if err != nil {
 		rt.logger.Error("api: provision preview database failed", slog.String("error", err.Error()), slog.String("preview_app", previewName))
 		return strategySkippedNew(ready, "could not create the preview database")
+	}
+	if created && !granted {
+		// The earlier copy vanished since the check, so this one is new and needs the grant after all.
+		return nil, created, errors.New(seedRefusedMessage(source))
 	}
 	var plan *maskingPlan
 	if s.DatabaseStrategy != store.PreviewDatabaseStrategyFresh {
@@ -108,6 +131,12 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 			return notes, created, err
 		}
 	}
+	if !created && store.IsBranchDeployID(preview.ID) {
+		// The masking rules may have been deleted since, but the copy can still hold original values.
+		if bad, merr := rt.unfinishedMaskedCopy(ctx, db.DatabaseName); merr != nil || bad {
+			return seedOnly(seedEmpty(ready, db.DatabaseName+" is not a finished masked copy, it was not connected"))
+		}
+	}
 	attached := rt.attachEphemeralDatabase(ctx, previewName, db)
 	if ready && !attached {
 		return nil, created, errors.New("migration skipped: the preview database could not be attached to the preview")
@@ -118,10 +147,68 @@ func (rt *Router) applyPreviewDatabaseStrategyReady(ctx context.Context, preview
 				return nil, created, err
 			}
 		}
+		if !created && store.IsBranchDeployID(preview.ID) {
+			return []string{"kept the branch database " + db.DatabaseName}, false, nil
+		}
 		return []string{"empty " + src.Engine + " database " + db.DatabaseName + " created for this preview"}, created, nil
+	}
+	if !created && store.IsBranchDeployID(preview.ID) {
+		// A branch database outlives a push, so its data is never replaced by a later backup.
+		return []string{"kept the branch database " + db.DatabaseName}, false, nil
+	}
+	if !granted {
+		return seedOnly(seedEmpty(ready, seedRefusedMessage(source)+", "+db.DatabaseName+" keeps its current data"))
 	}
 	notes, seedErr := rt.seedPreviewFromPlan(ctx, source, db, src.Engine, ready, plan)
 	return notes, created, seedErr
+}
+
+// previewDatabaseExists reports whether the preview already has its own database, so nothing new is copied. Any doubt says no.
+func (rt *Router) previewDatabaseExists(ctx context.Context, previewID string) bool {
+	d, err := rt.previewEnvironments.GetPreviewEphemeralDatabaseByPreviewAndKey(ctx, previewID, previewDatabaseSourceKey)
+	if err != nil {
+		return false
+	}
+	if !store.IsBranchDeployID(previewID) {
+		return true
+	}
+	owned, err := rt.branchDatabaseOwned(ctx, *d)
+	return err == nil && owned
+}
+
+// dropInheritedDatabase disconnects a preview from the production database unless the shared strategy still applies.
+// An attachment to any other database was made by hand and stays.
+func (rt *Router) dropInheritedDatabase(ctx context.Context, appName, previewName, strategy string) error {
+	cur, err := rt.apps.GetDesiredService(ctx, previewName)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("load preview app: %w", err)
+	}
+	if cur.DatabaseAttachment == nil {
+		return nil
+	}
+	prod, err := rt.apps.GetDesiredService(ctx, appName)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("load production app: %w", err)
+	}
+	attached := cur.DatabaseAttachment.DatabaseName
+	if strategy == store.PreviewDatabaseStrategyShared {
+		// Shared mirrors production, so it ends when production has no database.
+		if prod.DatabaseAttachment != nil || attached == ephemeralDatabaseName(previewName, previewDatabaseSourceKey) {
+			return nil
+		}
+	} else if prod.DatabaseAttachment == nil || prod.DatabaseAttachment.DatabaseName != attached {
+		return nil
+	}
+	if err := rt.apps.UpdateServiceDatabaseAttachment(ctx, previewName, nil); err != nil {
+		return fmt.Errorf("clear attachment: %w", err)
+	}
+	return rt.apps.RestartService(ctx, previewName)
 }
 
 // strategySkippedNew is strategySkipped for returns that created no database.

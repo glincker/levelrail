@@ -35,13 +35,17 @@ func runAppsBranchDeploys(prog string, args []string, stdout, stderr io.Writer, 
 func appsBranchDeploysUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps branch-deploys list <name> [flags]                                       list an app's branch deploy policy and live branch deploys
-  %[1]s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [flags]   choose which branches get a branch deploy
+  %[1]s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [--database none|fresh|seed] [flags]   choose which branches get a branch deploy
   %[1]s apps branch-deploys delete <name> <slug> [flags]                              remove one branch deploy now
 
 A branch deploy gives a branch its own stable URL and rebuilds on every push to
 that branch. It is removed when the branch is deleted, or after the idle TTL.
 The production branch never gets one. --branch is an exact name or a glob where
 "*" matches any characters (for example "feature/*"), and repeats.
+
+--database gives each branch its own database: none (default), fresh (empty) or
+seed (a copy of the latest backup). It is kept across pushes and removed with
+the branch deploy.
 `, prog)
 }
 
@@ -71,31 +75,32 @@ func printBranchDeploysHuman(stdout io.Writer, out apiclient.BranchDeploys) {
 	if len(out.Settings.Patterns) > 0 {
 		_, _ = fmt.Fprintf(stdout, " (%s)", strings.Join(out.Settings.Patterns, ", "))
 	}
-	_, _ = fmt.Fprintln(stdout)
+	_, _ = fmt.Fprintf(stdout, "\ndatabase: %s\n", out.Settings.DatabaseStrategy)
 	if len(out.Deploys) == 0 {
 		_, _ = fmt.Fprintln(stdout, "no branch deploys")
 		return
 	}
 	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "BRANCH\tSLUG\tSTATUS\tCOMMIT\tURL")
+	_, _ = fmt.Fprintln(tw, "BRANCH\tSLUG\tSTATUS\tCOMMIT\tDATABASE\tURL")
 	for _, d := range out.Deploys {
 		sha := d.HeadSHA
 		if len(sha) > 8 {
 			sha = sha[:8]
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", d.Branch, d.Slug, d.Status, sha, d.URL)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", d.Branch, d.Slug, d.Status, sha, previewEphemeralDatabasesSummary(d.Databases), d.URL)
 	}
 	_ = tw.Flush()
 }
 
 func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps branch-deploys set", "print the resulting branch deploys as JSON to stdout and nothing else", stderr)
-	var mode string
+	var mode, database string
 	var branches stringList
 	fs.StringVar(&mode, "mode", "", "off, all or patterns (required)")
+	fs.StringVar(&database, "database", "", "database for each branch: none, fresh or seed (default: keep the saved value)")
 	fs.Var(&branches, "branch", "exact branch name or glob like \"feature/*\"; repeat for several (patterns mode)")
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [flags]\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [--database none|fresh|seed] [flags]\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps branch-deploys set", "app name"}, lookupEnv)
@@ -107,7 +112,7 @@ func runAppsBranchDeploysSet(prog string, args []string, stdout, stderr io.Write
 		fs.Usage()
 		return exitUsage
 	}
-	out, err := client.SetBranchDeploySettings(context.Background(), name, mode, branches)
+	out, err := client.SetBranchDeploySettings(context.Background(), name, mode, branches, database)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set branch deploys for app %q: %w", name, err))
 	}

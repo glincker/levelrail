@@ -211,6 +211,10 @@ func TestPreviewCleanup_Idempotent(t *testing.T) {
 		allVols := databaseVolumeNames(tracked.DatabaseName)
 		vols := newFakeVolumeManager(append(allVols, "web-pr-42-data", "shared-data")...)
 		rt.orphanedVolumes = vols
+		// The reconciler latches this once it started the database on a volume it made.
+		if err := db.SetDatabaseVolumeResolved(context.Background(), tracked.DatabaseName); err != nil {
+			t.Fatalf("resolve volume: %v", err)
+		}
 		// The preview mounts its own volume plus one a production service also mounts.
 		if err := db.SaveDesiredService(context.Background(), store.DesiredService{Name: "web-pr-42", Image: "img", Port: 80, Volumes: []store.ServiceVolume{{Name: "web-pr-42-data", ContainerPath: "/d"}, {Name: "shared-data", ContainerPath: "/s"}}}); err != nil {
 			t.Fatalf("preview volumes: %v", err)

@@ -11,6 +11,7 @@ type BranchDeploySettings struct {
 	Patterns         []string `json:"patterns"`
 	ProductionBranch string   `json:"production_branch"`
 	IdleTTLHours     int      `json:"idle_ttl_hours"`
+	DatabaseStrategy string   `json:"database_strategy"`
 }
 
 // BranchDeploy is one live branch deployment.
@@ -27,6 +28,8 @@ type BranchDeploy struct {
 	CreatedAt    string `json:"created_at"`
 	UpdatedAt    string `json:"updated_at"`
 	ExpiresAt    string `json:"expires_at,omitempty"`
+
+	Databases []PreviewEphemeralDatabaseResource `json:"databases,omitempty"`
 }
 
 // BranchDeploys is the settings plus live branch deploys of one app.
@@ -36,8 +39,9 @@ type BranchDeploys struct {
 }
 
 type setBranchDeploySettingsRequest struct {
-	Mode     string   `json:"mode"`
-	Patterns []string `json:"patterns"`
+	Mode             string   `json:"mode"`
+	Patterns         []string `json:"patterns"`
+	DatabaseStrategy string   `json:"database_strategy,omitempty"`
 }
 
 // ListBranchDeploys calls GET /api/v1/apps/{name}/branch-deploys.
@@ -46,12 +50,13 @@ func (c *Client) ListBranchDeploys(ctx context.Context, name string) (BranchDepl
 }
 
 // SetBranchDeploySettings calls PUT /api/v1/apps/{name}/branch-deploys.
-func (c *Client) SetBranchDeploySettings(ctx context.Context, name, mode string, patterns []string) (BranchDeploys, error) {
+// An empty databaseStrategy keeps the saved one.
+func (c *Client) SetBranchDeploySettings(ctx context.Context, name, mode string, patterns []string, databaseStrategy string) (BranchDeploys, error) {
 	var out BranchDeploys
 	if patterns == nil {
 		patterns = []string{}
 	}
-	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys", setBranchDeploySettingsRequest{Mode: mode, Patterns: patterns}, &out)
+	err := c.do(ctx, http.MethodPut, "/api/v1/apps/"+PathEscape(name)+"/branch-deploys", setBranchDeploySettingsRequest{Mode: mode, Patterns: patterns, DatabaseStrategy: databaseStrategy}, &out)
 	return out, err
 }
 

@@ -14,7 +14,13 @@
     "save": "Guardar",
     "saving": "Guardando",
     "saved": "Ajustes de despliegues de ramas guardados.",
-    "saveError": "No se pudieron guardar los ajustes."
+    "saveError": "No se pudieron guardar los ajustes.",
+    "database": "Base de datos por rama",
+    "databaseNone": "Ninguna",
+    "databaseFresh": "Base de datos vacía",
+    "databaseSeed": "Copia de la última copia de seguridad",
+    "databaseHint": "Cada despliegue de rama tiene su propia base de datos, que se conserva entre pushes y se elimina con el despliegue. Los que ya tienen una la conservan si cambias esto.",
+    "databaseSeedWarning": "Los datos de tu base de datos se copian en cada despliegue de rama. Define reglas de enmascaramiento para ocultar los datos personales."
   },
   "list": {
     "title": "Despliegues de ramas activos",
@@ -27,7 +33,8 @@
     "openLabel": "Abrir el despliegue de {{branch}}",
     "delete": "Eliminar",
     "deleteLabel": "Eliminar el despliegue de {{branch}}",
-    "loadError": "No se pudieron cargar los despliegues de ramas."
+    "loadError": "No se pudieron cargar los despliegues de ramas.",
+    "database": "Base de datos"
   },
   "status": {
     "deploying": "Desplegando",
@@ -41,6 +48,7 @@
     "confirm": "Eliminar despliegue",
     "pending": "Eliminando",
     "success": "Despliegue de rama eliminado.",
-    "error": "No se pudo eliminar el despliegue de la rama."
+    "error": "No se pudo eliminar el despliegue de la rama.",
+    "consequenceDatabase": "Se eliminan su propia base de datos y todos sus datos."
   }
 }

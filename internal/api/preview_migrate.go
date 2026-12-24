@@ -6,13 +6,16 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploycontext"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/secretmask"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -203,4 +206,101 @@ func tailMasked(s string) string {
 		s = "..." + s[len(s)-previewMigrateReasonCap:]
 	}
 	return s
+}
+
+// checkPreviewMigrateEnv refuses a migration when the copy's env could name a database that neither its own
+// attachment nor a preview, branch or pull request override set, since that may be production.
+func (rt *Router) checkPreviewMigrateEnv(ctx context.Context, appName, previewName string, gs store.GitSource, vars previewEnvVars) error {
+	// The shared strategy never migrates, runPreviewMigrate refuses it; a stack brings its own database.
+	if vars.Policy.MigrateCommand == "" || previewName == "" || gs.ComposePath != "" || vars.Policy.DatabaseStrategy == store.PreviewDatabaseStrategyShared {
+		return nil
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, previewName)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nil // nothing to run in, runPreviewMigrate reports it
+	}
+	if err != nil {
+		return fmt.Errorf("migration skipped: load preview service: %w", err)
+	}
+	prod, err := rt.apps.GetDesiredService(ctx, appName)
+	if err != nil {
+		return fmt.Errorf("migration skipped: load app: %w", err)
+	}
+	if svc.ProjectID != "" && svc.Labels[spec.NoSharedEnvLabel] == "" && svc.Labels[spec.NoSharedDatabaseEnvLabel] == "" {
+		return errors.New("migration skipped: shared project variables are not filtered for this copy, deploy it again")
+	}
+	attached := ""
+	if a := svc.DatabaseAttachment; a != nil {
+		if p := prod.DatabaseAttachment; p != nil && p.DatabaseName == a.DatabaseName {
+			return errors.New("migration skipped: " + previewName + " is connected to the production database " + a.DatabaseName)
+		}
+		attached = a.EnvVar
+	}
+	explicit, err := rt.explicitPreviewEnv(ctx, appName, prod.PreviewEnvOverrides, gs, vars)
+	if err != nil {
+		return fmt.Errorf("migration skipped: %w", err)
+	}
+	var unknown []string
+	check := func(key, value string) {
+		if _, ok := explicit[key]; !ok && key != attached && spec.IsDatabaseEnv(key, value) {
+			unknown = append(unknown, key)
+		}
+	}
+	for k, v := range svc.Env {
+		check(k, v)
+	}
+	for _, k := range store.SecretEnvNames(svc.SecretEnv) {
+		check(k, "")
+	}
+	for k := range svc.VaultEnv {
+		check(k, "")
+	}
+	for k := range svc.DatabaseEnv {
+		if k != attached {
+			unknown = append(unknown, k)
+		}
+	}
+	if len(unknown) == 0 {
+		return nil
+	}
+	slices.Sort(unknown)
+	return fmt.Errorf("migration skipped: %s may point at production; set a preview override for it", strings.Join(slices.Compact(unknown), ", "))
+}
+
+// explicitPreviewEnv is every variable an operator set for this copy on purpose, resolved the way the deploy does.
+func (rt *Router) explicitPreviewEnv(ctx context.Context, appName string, overrides map[string]string, gs store.GitSource, vars previewEnvVars) (map[string]spec.EnvVar, error) {
+	var set spec.Service
+	if !previewInheritsEnv(vars.Fork, vars.Policy) {
+		return nil, nil
+	}
+	applyPreviewEnvOverrides(&set, overrides)
+	contexts, err := rt.loadContextConfigs(ctx, appName)
+	if err != nil {
+		return nil, fmt.Errorf("load deploy contexts: %w", err)
+	}
+	applyContextConfig(&set, deploycontext.For(vars.PRNumber, vars.Branch, productionBranch(gs)), vars.Branch, contexts)
+	branch, err := rt.apps.ListServiceBranchEnvOverrides(ctx, appName)
+	if err != nil {
+		return nil, fmt.Errorf("load branch env overrides: %w", err)
+	}
+	if err := applyBranchEnvOverrides(ctx, &set, appName, vars.Branch, branch, rt.secrets); err != nil {
+		return nil, fmt.Errorf("apply branch env overrides: %w", err)
+	}
+	if err := rt.applyPRPreviewEnv(ctx, &set, appName, vars.PRNumber); err != nil {
+		return nil, fmt.Errorf("apply pr env overrides: %w", err)
+	}
+	return set.Env, nil
+}
+
+// restartIfNewlyFiltered replaces a container started before the shared env limit, which still holds the old variables.
+func (rt *Router) restartIfNewlyFiltered(ctx context.Context, previewName string, before *store.DesiredService, labels map[string]string) error {
+	if before == nil {
+		return nil
+	}
+	for _, mark := range []string{spec.NoSharedEnvLabel, spec.NoSharedDatabaseEnvLabel} {
+		if labels[mark] != "" && before.Labels[mark] == "" {
+			return rt.apps.RestartService(ctx, previewName)
+		}
+	}
+	return nil
 }

@@ -40,6 +40,8 @@ type PreviewEnvironmentStore interface {
 	ListPreviewAppSettings(ctx context.Context) (map[string]store.PreviewAppSettings, error)
 	GatedDomains(ctx context.Context, domains []string) (map[string]bool, error)
 	SavePreviewAppSettings(ctx context.Context, s store.PreviewAppSettings) error
+	SaveDatabaseSeedGrant(ctx context.Context, g store.DatabaseSeedGrant) error
+	GetDatabaseSeedGrant(ctx context.Context, appName, databaseName string) (store.DatabaseSeedGrant, error)
 
 	// The PR env override methods back per-pull-request env overrides
 	// (preview_pr_env.go), removed with the preview.
@@ -267,7 +269,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	var seedNotes []string
 	if len(gs.Databases) > 0 && !static {
 		var provisioned []store.PreviewEphemeralDatabase
-		provisioned, seedNotes = rt.provisionEphemeralDatabases(ctx, preview.ID, previewName, gs.Databases)
+		provisioned, seedNotes = rt.provisionEphemeralDatabases(ctx, appName, preview.ID, previewName, gs.Databases)
 		if len(gs.Services) == 0 && len(provisioned) == 1 {
 			rt.attachEphemeralDatabase(ctx, previewName, provisioned[0])
 		}
@@ -327,7 +329,9 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 				// A stack brings its own database, so the app's database strategy does not apply.
 				migratePolicy.DatabaseStrategy = store.PreviewDatabaseStrategyNone
 			}
-			migrateNote, migrateErr = rt.runPreviewMigrate(ctx, migrateService, migratePolicy, len(gs.Databases) > 0)
+			if migrateErr = rt.checkPreviewMigrateEnv(ctx, appName, migrateService, gs, vars); migrateErr == nil {
+				migrateNote, migrateErr = rt.runPreviewMigrate(ctx, migrateService, migratePolicy, len(gs.Databases) > 0)
+			}
 		}
 		if migrateErr != nil {
 			// Fail closed, but only a database this run created goes: an earlier push's seeded one stays.
@@ -545,6 +549,11 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
+	before, err := rt.apps.GetDesiredService(ctx, previewName)
+	if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		return "", false, fmt.Errorf("load earlier copy %q: %w", previewName, err)
+	}
+
 	_, deployErr := rt.builder.Deploy(ctx, req, build.SlogProgress(rt.logger))
 	usedDomain = wantDomain
 	var domainTaken *store.ErrDomainTaken
@@ -558,6 +567,9 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	}
 	if deployErr != nil {
 		return "", false, deployErr
+	}
+	if err := rt.restartIfNewlyFiltered(ctx, previewName, before, svcSpec.Labels); err != nil {
+		return "", false, fmt.Errorf("restart %q without shared database settings: %w", previewName, err)
 	}
 
 	if _, linkErr := rt.ensureAppLinked(ctx, previewName, previewName); linkErr != nil {
@@ -629,6 +641,14 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	if err != nil {
 		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
 	}
+	members, err := rt.appGroups.ListServicesByApp(ctx, previewName)
+	if err != nil {
+		return "", false, fmt.Errorf("load earlier copies of %q: %w", previewName, err)
+	}
+	before := make(map[string]*store.DesiredService, len(members))
+	for i := range members {
+		before[members[i].Name] = &members[i]
+	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		PublicURL: rt.publicURLFunc(ctx),
 		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
@@ -664,6 +684,17 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	primaryFailed := false
 	for _, o := range outcomes {
 		if o.Err == nil {
+			// A failed service keeps its old labels, so its restart is due on the deploy that succeeds.
+			if old := before[o.ServiceName]; old != nil {
+				// The saved labels, since a compose file can add services the request does not name.
+				saved, err := rt.apps.GetDesiredService(ctx, o.ServiceName)
+				if err != nil {
+					return "", false, fmt.Errorf("load preview service %q: %w", o.ServiceName, err)
+				}
+				if err := rt.restartIfNewlyFiltered(ctx, o.ServiceName, old, saved.Labels); err != nil {
+					return "", false, fmt.Errorf("restart %q without shared database settings: %w", o.ServiceName, err)
+				}
+			}
 			continue
 		}
 		failed = append(failed, o.ServiceKey)

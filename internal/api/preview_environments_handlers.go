@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -169,7 +170,7 @@ func (rt *Router) listPreviewEphemeralDatabaseResources(ctx context.Context, pre
 	for _, d := range dbs {
 		out = append(out, previewEphemeralDatabaseResource{
 			SourceKey: d.SourceKey, DatabaseName: d.DatabaseName, Engine: d.Engine, Version: d.Version,
-			Status: d.Status, StatusReason: d.StatusReason,
+			Status: d.Status, StatusReason: secretmask.Mask(d.StatusReason),
 			Ready:     summarizeAppConditions(conditionsByController[databaseControllerName(d.DatabaseName)]),
 			CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
 		})

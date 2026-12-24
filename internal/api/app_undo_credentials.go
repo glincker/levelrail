@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -16,6 +17,8 @@ const (
 	undoLogDrain     = "log_drain"
 	undoIntegrations = "integrations"
 	undoBuildHooks   = "build_hooks"
+	// undoBranchDatabases is the data of the app's branch deploys, which go with the app.
+	undoBranchDatabases = "branch_databases"
 
 	// undoNeedsLabel rides in the undo snapshot's labels so a restore knows what was lost.
 	undoNeedsLabel = "restore-needs-attention"
@@ -51,7 +54,43 @@ func (rt *Router) undoLostCategories(ctx context.Context, svc store.DesiredServi
 			out = append(out, undoBuildHooks)
 		}
 	}
+	if rt.deleteDropsBranchDatabases(ctx, svc) {
+		out = append(out, undoBranchDatabases)
+	}
 	return out
+}
+
+// deleteDropsBranchDatabases also covers a multi-service app, whose branch deploys go with its last service.
+func (rt *Router) deleteDropsBranchDatabases(ctx context.Context, svc store.DesiredService) bool {
+	if rt.hasBranchDatabases(ctx, svc.Name) {
+		return true
+	}
+	if svc.AppID == "" || rt.appGroups == nil {
+		return false
+	}
+	group := rt.appGroupName(ctx, svc.AppID)
+	if group == "" || group == svc.Name {
+		return false
+	}
+	members, err := rt.appGroups.ListServicesByApp(ctx, svc.AppID)
+	return err == nil && len(members) <= 1 && rt.hasBranchDatabases(ctx, group)
+}
+
+func (rt *Router) hasBranchDatabases(ctx context.Context, app string) bool {
+	if rt.branchDeploys == nil || rt.previewEnvironments == nil {
+		return false
+	}
+	rows, err := rt.branchDeploys.ListBranchDeploysByApp(ctx, app)
+	if err != nil {
+		rt.logger.Warn("api: list branch deploys failed", slog.String("error", err.Error()), slog.String("name", app))
+		return false
+	}
+	for _, b := range rows {
+		if dbs, err := rt.previewEnvironments.ListPreviewEphemeralDatabasesByPreview(ctx, b.ID); err == nil && len(dbs) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // undoCategoriesFromSnapshot reads the categories recorded at delete time.
@@ -81,6 +120,9 @@ func (rt *Router) undoFixCommand(category, app string) string {
 		return cli + " apps integrations attach " + app
 	case undoBuildHooks:
 		return cli + " apps build-hooks create " + app
+	case undoBranchDatabases:
+		// The next push of a branch creates its database again; this shows which branches qualify.
+		return cli + " apps branch-deploys list " + app
 	}
 	return ""
 }
@@ -120,6 +162,12 @@ func (rt *Router) undoCategoryMissing(ctx context.Context, app, category string)
 		}
 		rows, err := rt.buildHooks.ListBuildHooks(ctx, app)
 		return err == nil && len(rows) == 0
+	case undoBranchDatabases:
+		if rt.branchDeploys == nil {
+			return false
+		}
+		cfg, err := rt.branchDeploys.GetBranchDeploySettings(ctx, app)
+		return err == nil && cfg.DatabaseStrategy != store.PreviewDatabaseStrategyNone && !rt.hasBranchDatabases(ctx, app)
 	}
 	return false
 }

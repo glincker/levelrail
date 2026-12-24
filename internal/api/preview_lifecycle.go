@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -114,14 +114,6 @@ func clampPreviewResources(svc *spec.Service, memory string, cpu float64) {
 	svc.Resources = &r
 }
 
-var databaseEnvKey = regexp.MustCompile(`(?i)(^|_)(DATABASE|DB|POSTGRES|POSTGRESQL|PG|MYSQL|MARIADB|MONGO|MONGODB|REDIS|DSN)(_|$)`)
-
-// isDatabaseEnvKey reports whether an env var name looks like a database
-// connection setting, the class a preview must not inherit from production.
-func isDatabaseEnvKey(key string) bool {
-	return databaseEnvKey.MatchString(key)
-}
-
 // dropDatabaseEnv removes database connection variables from env, plus the
 // attachment variable production uses, so a preview starts with no route to
 // production data unless a preview override adds one back.
@@ -131,7 +123,7 @@ func dropDatabaseEnv(env map[string]spec.EnvVar, attachmentVar string) map[strin
 	}
 	out := make(map[string]spec.EnvVar, len(env))
 	for k, v := range env {
-		if v.From != "" || isDatabaseEnvKey(k) || (attachmentVar != "" && k == attachmentVar) {
+		if v.From != "" || spec.IsDatabaseEnv(k, v.Value) || (attachmentVar != "" && k == attachmentVar) {
 			continue
 		}
 		out[k] = v
@@ -152,11 +144,22 @@ func previewInheritsEnv(fork bool, s store.PreviewAppSettings) bool {
 func applyPreviewPolicy(svc *spec.Service, vars previewEnvVars, attachmentVar string) {
 	if !previewInheritsEnv(vars.Fork, vars.Policy) {
 		svc.Env = nil
+		svc.Labels = withLabel(svc.Labels, spec.NoSharedEnvLabel)
 	} else if vars.Policy.DatabaseStrategy != store.PreviewDatabaseStrategyShared {
+		// Organization and project env merge at container start, so the service itself carries the limit.
+		svc.Labels = withLabel(svc.Labels, spec.NoSharedDatabaseEnvLabel)
 		svc.Env = dropDatabaseEnv(svc.Env, attachmentVar)
 	}
 	memory, cpu := previewResourceLimits(vars.Policy)
 	clampPreviewResources(svc, memory, cpu)
+}
+
+// withLabel copies labels first: they may be the production app's own map.
+func withLabel(labels map[string]string, key string) map[string]string {
+	out := make(map[string]string, len(labels)+1)
+	maps.Copy(out, labels)
+	out[key] = "true"
+	return out
 }
 
 // previewHost is the hostname a preview is served on. Under the apps base

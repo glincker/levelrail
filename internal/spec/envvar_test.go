@@ -92,3 +92,18 @@ func TestEnvVar_UnmarshalYAML_InvalidShape(t *testing.T) {
 		t.Fatal("expected an error for a sequence value, want string or object")
 	}
 }
+
+func TestIsDatabaseEnv(t *testing.T) {
+	for _, tt := range []struct {
+		key, value string
+		want       bool
+	}{
+		{"DIRECT_URL", "", true}, {"PRISMA_DIRECT_URL", "", true}, {"DATABASE_URL", "", true}, {"PGHOST", "", true},
+		{"PGPASSWORD", "", true}, {"PRIMARY", "postgresql+asyncpg://u@h/x", true}, {"JOBS", "rediss://h:6379", true},
+		{"REDIRECT_URL", "https://x.example", false}, {"PGP_KEY", "k", false}, {"API_URL", "https://x.example", false},
+	} {
+		if got := IsDatabaseEnv(tt.key, tt.value); got != tt.want {
+			t.Errorf("IsDatabaseEnv(%q, %q) = %v, want %v", tt.key, tt.value, got, tt.want)
+		}
+	}
+}

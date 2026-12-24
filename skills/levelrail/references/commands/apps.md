@@ -522,13 +522,17 @@ Subcommands: delete, list, set
 ```
 Usage:
   levelrail-cli apps branch-deploys list <name> [flags]                                       list an app's branch deploy policy and live branch deploys
-  levelrail-cli apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [flags]   choose which branches get a branch deploy
+  levelrail-cli apps branch-deploys set <name> --mode off|all|patterns [--branch PATTERN]... [--database none|fresh|seed] [flags]   choose which branches get a branch deploy
   levelrail-cli apps branch-deploys delete <name> <slug> [flags]                              remove one branch deploy now
 
 A branch deploy gives a branch its own stable URL and rebuilds on every push to
 that branch. It is removed when the branch is deleted, or after the idle TTL.
 The production branch never gets one. --branch is an exact name or a glob where
 "*" matches any characters (for example "feature/*"), and repeats.
+
+--database gives each branch its own database: none (default), fresh (empty) or
+seed (a copy of the latest backup). It is kept across pushes and removed with
+the branch deploy.
 ```
 
 ## levelrail-cli apps branch-env

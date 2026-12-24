@@ -146,6 +146,7 @@ describe('BranchDeploysCard', () => {
       expect(JSON.parse(bodyOf(put?.[1] as RequestInit | undefined))).toEqual({
         mode: 'patterns',
         patterns: ['feature/*'],
+        database_strategy: 'none',
       })
     })
   })

@@ -14,7 +14,13 @@
     "save": "Save",
     "saving": "Saving",
     "saved": "Branch deploy settings saved.",
-    "saveError": "Could not save the settings."
+    "saveError": "Could not save the settings.",
+    "database": "Database for each branch",
+    "databaseNone": "None",
+    "databaseFresh": "Empty database",
+    "databaseSeed": "Copy of the latest backup",
+    "databaseHint": "Each branch deploy gets its own database, kept across pushes and removed with the deploy. Deploys that already have one keep it when this changes.",
+    "databaseSeedWarning": "Data from your database is copied into every branch deploy. Set masking rules on the database to hide personal data."
   },
   "list": {
     "title": "Live branch deploys",
@@ -27,7 +33,8 @@
     "openLabel": "Open the {{branch}} deploy",
     "delete": "Delete",
     "deleteLabel": "Delete the {{branch}} deploy",
-    "loadError": "Could not load branch deploys."
+    "loadError": "Could not load branch deploys.",
+    "database": "Database"
   },
   "status": {
     "deploying": "Deploying",
@@ -41,6 +48,7 @@
     "confirm": "Delete deploy",
     "pending": "Deleting",
     "success": "Branch deploy deleted.",
-    "error": "Could not delete the branch deploy."
+    "error": "Could not delete the branch deploy.",
+    "consequenceDatabase": "Its own database and all data in it are deleted."
   }
 }

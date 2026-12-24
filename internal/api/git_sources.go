@@ -721,6 +721,11 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	_, databasesSent := sent["databases"]
+	seedGrants, ok := rt.authorizeGitSourceSeeds(w, r, name, req.Databases, databasesSent)
+	if !ok {
+		return
+	}
 	triggerMode, err := normalizeGitSourceTriggerMode(req.TriggerMode)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -738,6 +743,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.internalError(w, "api: set git source failed", err, slog.String("name", name))
+		return
+	}
+	if err := rt.recordSeedGrants(r, name, seedGrants); err != nil {
+		rt.internalError(w, "api: set git source: record seed access failed", err, slog.String("name", name))
 		return
 	}
 

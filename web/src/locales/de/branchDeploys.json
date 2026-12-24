@@ -14,7 +14,13 @@
     "save": "Speichern",
     "saving": "Wird gespeichert",
     "saved": "Einstellungen für Branch-Deployments gespeichert.",
-    "saveError": "Die Einstellungen konnten nicht gespeichert werden."
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+    "database": "Datenbank pro Branch",
+    "databaseNone": "Keine",
+    "databaseFresh": "Leere Datenbank",
+    "databaseSeed": "Kopie des neuesten Backups",
+    "databaseHint": "Jedes Branch-Deployment erhält eine eigene Datenbank, die über Pushes hinweg bestehen bleibt und mit dem Deployment entfernt wird. Vorhandene Datenbanken bleiben bei einer Änderung erhalten.",
+    "databaseSeedWarning": "Daten aus deiner Datenbank werden in jedes Branch-Deployment kopiert. Lege Maskierungsregeln für die Datenbank fest, um personenbezogene Daten zu verbergen."
   },
   "list": {
     "title": "Aktive Branch-Deployments",
@@ -27,7 +33,8 @@
     "openLabel": "Deployment von {{branch}} öffnen",
     "delete": "Löschen",
     "deleteLabel": "Deployment von {{branch}} löschen",
-    "loadError": "Branch-Deployments konnten nicht geladen werden."
+    "loadError": "Branch-Deployments konnten nicht geladen werden.",
+    "database": "Datenbank"
   },
   "status": {
     "deploying": "Wird deployt",
@@ -41,6 +48,7 @@
     "confirm": "Deployment löschen",
     "pending": "Wird gelöscht",
     "success": "Branch-Deployment gelöscht.",
-    "error": "Das Branch-Deployment konnte nicht gelöscht werden."
+    "error": "Das Branch-Deployment konnte nicht gelöscht werden.",
+    "consequenceDatabase": "Die eigene Datenbank und alle Daten darin werden gelöscht."
   }
 }

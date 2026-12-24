@@ -14,7 +14,13 @@
     "save": "Enregistrer",
     "saving": "Enregistrement",
     "saved": "Paramètres de déploiement de branche enregistrés.",
-    "saveError": "Impossible d'enregistrer les paramètres."
+    "saveError": "Impossible d'enregistrer les paramètres.",
+    "database": "Base de données par branche",
+    "databaseNone": "Aucune",
+    "databaseFresh": "Base de données vide",
+    "databaseSeed": "Copie de la dernière sauvegarde",
+    "databaseHint": "Chaque déploiement de branche a sa propre base de données, conservée entre les pushs et supprimée avec le déploiement. Celles qui existent déjà sont conservées si vous changez ce réglage.",
+    "databaseSeedWarning": "Les données de votre base sont copiées dans chaque déploiement de branche. Définissez des règles de masquage pour cacher les données personnelles."
   },
   "list": {
     "title": "Déploiements de branche actifs",
@@ -27,7 +33,8 @@
     "openLabel": "Ouvrir le déploiement {{branch}}",
     "delete": "Supprimer",
     "deleteLabel": "Supprimer le déploiement {{branch}}",
-    "loadError": "Impossible de charger les déploiements de branche."
+    "loadError": "Impossible de charger les déploiements de branche.",
+    "database": "Base de données"
   },
   "status": {
     "deploying": "Déploiement en cours",
@@ -41,6 +48,7 @@
     "confirm": "Supprimer le déploiement",
     "pending": "Suppression",
     "success": "Déploiement de branche supprimé.",
-    "error": "Impossible de supprimer le déploiement de branche."
+    "error": "Impossible de supprimer le déploiement de branche.",
+    "consequenceDatabase": "Sa propre base de données et toutes ses données sont supprimées."
   }
 }

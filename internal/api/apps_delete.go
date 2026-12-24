@@ -161,26 +161,49 @@ type appNameLock struct {
 	refs int
 }
 
-// lockAppName blocks until name is free and returns the release func.
-func lockAppName(name string) func() {
+func refAppNameLock(name string) *appNameLock {
 	appNameLocks.mu.Lock()
+	defer appNameLocks.mu.Unlock()
 	l := appNameLocks.m[name]
 	if l == nil {
 		l = &appNameLock{}
 		appNameLocks.m[name] = l
 	}
 	l.refs++
-	appNameLocks.mu.Unlock()
+	return l
+}
+
+func unrefAppNameLock(name string, l *appNameLock) {
+	appNameLocks.mu.Lock()
+	defer appNameLocks.mu.Unlock()
+	if l.refs--; l.refs == 0 {
+		delete(appNameLocks.m, name)
+	}
+}
+
+// lockAppName blocks until name is free and returns the release func.
+func lockAppName(name string) func() {
+	l := refAppNameLock(name)
 	l.mu.Lock()
+	return releaseAppName(name, l)
+}
+
+// tryLockAppName is lockAppName for a caller that can come back later.
+func tryLockAppName(name string) (release func(), ok bool) {
+	l := refAppNameLock(name)
+	if !l.mu.TryLock() {
+		unrefAppNameLock(name, l)
+		return nil, false
+	}
+	return releaseAppName(name, l), true
+}
+
+func releaseAppName(name string, l *appNameLock) func() {
 	var once sync.Once
 	return func() {
 		once.Do(func() {
 			l.mu.Unlock()
-			appNameLocks.mu.Lock()
-			if l.refs--; l.refs == 0 {
-				delete(appNameLocks.m, name)
-			}
-			appNameLocks.mu.Unlock()
+			unrefAppNameLock(name, l)
 		})
 	}
 }
@@ -258,6 +281,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 		}
 		return nil, fmt.Errorf("delete app %q: %w", name, err)
 	}
+	rt.markBranchDeploysRemoving(ctx, name)
 	for _, a := range attached {
 		rt.deleteAttachedSecret(context.WithoutCancel(ctx), a)
 	}
@@ -296,6 +320,7 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	// Nudge before the slow teardown so the ingress route drops right away.
 	rt.nudgeReconciler()
 	rt.removeRetainedSiblings(ctx, name, copies)
+	rt.teardownRemovedBranchDeploys(ctx, name)
 	if finalizer != nil {
 		tctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), rt.deleteTeardownTimeout())
 		teardownErr = finalizer.Finalize(tctx, name, existing.NodeID)
@@ -356,8 +381,17 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	if existing.AppID != "" {
 		// Name lock covers the window where a same-name create has saved its row but not yet linked it.
 		unlockSweep := lockAppName(name)
+		groupName := rt.appGroupName(ctx, existing.AppID)
 		orphaned := rt.deleteAppIfOrphaned(ctx, existing.AppID)
+		// The branch deploys of a multi-service app are kept under the app's name, not a service's.
+		groupGone := orphaned && groupName != "" && groupName != name
+		if groupGone {
+			rt.markBranchDeploysRemoving(ctx, groupName)
+		}
 		unlockSweep()
+		if groupGone {
+			rt.teardownRemovedBranchDeploys(ctx, groupName)
+		}
 		if orphaned {
 			// Compose schedules are keyed by app id; a recreated app of the same name must not inherit them.
 			rt.deleteComposeBackupsFor(ctx, existing.AppID)
@@ -586,6 +620,21 @@ func (rt *Router) deleteComposeBackupsFor(ctx context.Context, app string) {
 	if err := cd.DeleteComposeServiceBackupsForApp(ctx, app); err != nil {
 		rt.logger.Warn("api: delete app: remove compose backup schedules failed", slog.String("error", err.Error()), slog.String("app_id", app))
 	}
+}
+
+func (rt *Router) appGroupName(ctx context.Context, appID string) string {
+	g, ok := rt.appGroups.(interface {
+		GetApp(ctx context.Context, id string) (store.App, error)
+	})
+	if !ok {
+		return ""
+	}
+	app, err := g.GetApp(ctx, appID)
+	if err != nil {
+		rt.logger.Warn("api: delete app: load app group failed", slog.String("error", err.Error()), slog.String("app_id", appID))
+		return ""
+	}
+	return app.Name
 }
 
 // deleteAppIfOrphaned deletes the store.App row identified by appID once
