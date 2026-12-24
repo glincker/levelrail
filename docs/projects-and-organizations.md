@@ -124,6 +124,20 @@ levelrail-cli shared-env delete --scope project --id proj_abc123 DB_PASSWORD --s
 
 The API is `GET /api/v1/{scope}s/{id}/env/usage`, and `?force=true` on the delete or full replace request removes the key anyway.
 
+### Restarting the apps after a change
+
+Without `--apply`, `shared-env set` and `shared-env delete` save the change and list the apps still running on the old value. With `--apply` they show the old value (never a secret) and the apps, ask for confirmation (`--yes` skips it), then restart those apps one at a time and wait for each to be healthy (`--timeout`).
+
+```bash
+levelrail-cli shared-env set --scope project --id proj_abc123 LOG_LEVEL info --apply
+levelrail-cli shared-env delete --scope project --id proj_abc123 OLD_FLAG --force --apply
+```
+
+- The run stops at the first app that does not come back healthy and lists the ones it did not restart.
+- Stopped apps, protected apps and apps in a protected environment are skipped. A refused restart (for example by a disruption budget) is reported and the run continues.
+- Apps that override the key are not restarted. Apps you cannot read are only counted.
+- A restart also applies any other pending change of that app. Build-time values such as `NEXT_PUBLIC_` and `VITE_` keys need a redeploy instead.
+
 From the API:
 
 ```bash

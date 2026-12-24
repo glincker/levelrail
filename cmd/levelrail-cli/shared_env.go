@@ -52,8 +52,8 @@ func runSharedEnv(prog string, args []string, stdout, stderr io.Writer, lookupEn
 func sharedEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
-  %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
-  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force]  remove one shared var
+  %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret] [--apply]    set (or replace) one shared var
+  %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply]  remove one shared var
   %[1]s shared-env usage  --scope SCOPE --id ID [key]                       show which apps inherit each shared var
   %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|-]  rotate a secret shared var and restart its apps one at a time
 
@@ -156,8 +156,9 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	scopeP, idP := sharedEnvScopeFlags(fs)
 	var secret bool
 	fs.BoolVar(&secret, "secret", false, "encrypt the value (internal/secrets), never shown again")
+	applyFlags := bindSharedApplyFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [flags]\n\nSets (or replaces) one shared var's value.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env set --scope SCOPE --id ID <key> <value> [--secret] [--apply] [--yes] [flags]\n\nSets (or replaces) one shared var's value. With --apply the apps that inherit it restart one at a time.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -182,10 +183,14 @@ func runSharedEnvSet(prog string, args []string, stdout, stderr io.Writer, looku
 	ctx := context.Background()
 
 	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client}
-	return applySharedEnvKey(c, *scopeP, *idP, key, "set", "set", secret,
-		func() error { return client.SetSharedEnvSecret(ctx, *scopeP, *idP, key, value) },
-		func(current map[string]string) { current[key] = value },
-	)
+	change := sharedEnvChange{c: c, prog: prog, scope: *scopeP, id: *idP, key: key, secret: secret, value: value,
+		write: func(c cliContext) int {
+			return applySharedEnvKey(c, *scopeP, *idP, key, "set", "set", secret,
+				func() error { return client.SetSharedEnvSecret(ctx, *scopeP, *idP, key, value) },
+				func(current map[string]string) { current[key] = value },
+			)
+		}}
+	return change.finish(applyFlags, lookupEnv)
 }
 
 func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -194,8 +199,9 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	var secret, force bool
 	fs.BoolVar(&secret, "secret", false, "the key is secret-marked, not a plain var")
 	fs.BoolVar(&force, "force", false, "remove the key even when apps still inherit it")
+	applyFlags := bindSharedApplyFlags(fs)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply] [--yes] [flags]\n\nRemoves one shared var. A var apps still inherit is refused without --force. With --apply those apps restart one at a time.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -219,15 +225,19 @@ func runSharedEnvDelete(prog string, args []string, stdout, stderr io.Writer, lo
 	ctx := context.Background()
 
 	c := cliContext{ctx: ctx, stdout: stdout, stderr: stderr, jsonOut: jsonOut, client: client, force: force}
-	return applySharedEnvKey(c, *scopeP, *idP, key, "delete", "removed", secret,
-		func() error {
-			if force {
-				return client.ForceDeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
-			}
-			return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
-		},
-		func(current map[string]string) { delete(current, key) },
-	)
+	change := sharedEnvChange{c: c, prog: prog, scope: *scopeP, id: *idP, key: key, secret: secret, remove: true,
+		write: func(c cliContext) int {
+			return applySharedEnvKey(c, *scopeP, *idP, key, "delete", "removed", secret,
+				func() error {
+					if force {
+						return client.ForceDeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+					}
+					return client.DeleteSharedEnvSecret(ctx, *scopeP, *idP, key)
+				},
+				func(current map[string]string) { delete(current, key) },
+			)
+		}}
+	return change.finish(applyFlags, lookupEnv)
 }
 
 // Secret values use the encrypted single-key route; plain values use a read-merge-write.

@@ -9,8 +9,8 @@ Subcommands: delete, list, rotate, set, usage
 ```
 Usage:
   levelrail-cli shared-env list   --scope SCOPE --id ID [flags]                     list shared vars, plain and secret-marked alike
-  levelrail-cli shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
-  levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret] [--force]  remove one shared var
+  levelrail-cli shared-env set    --scope SCOPE --id ID <key> <value> [--secret] [--apply]    set (or replace) one shared var
+  levelrail-cli shared-env delete --scope SCOPE --id ID <key> [--secret] [--force] [--apply]  remove one shared var
   levelrail-cli shared-env usage  --scope SCOPE --id ID [key]                       show which apps inherit each shared var
   levelrail-cli shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|-]  rotate a secret shared var and restart its apps one at a time
 

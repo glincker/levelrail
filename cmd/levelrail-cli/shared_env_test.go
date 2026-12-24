@@ -74,6 +74,10 @@ func TestRun_SharedEnvSet_Secret(t *testing.T) {
 	var gotPath, gotMethod string
 	var gotBody map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/env/usage") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
 		gotPath, gotMethod = r.URL.Path, r.Method
 		_ = json.NewDecoder(r.Body).Decode(&gotBody)
 		w.WriteHeader(http.StatusNoContent)
@@ -96,6 +100,10 @@ func TestRun_SharedEnvSet_Plain_ReadsMergesWrites(t *testing.T) {
 	var requests []string
 	var putBody map[string]string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/env/usage") || strings.HasSuffix(r.URL.Path, "/env/all") {
+			_, _ = w.Write([]byte("[]"))
+			return
+		}
 		requests = append(requests, r.Method+" "+r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		switch r.Method {
