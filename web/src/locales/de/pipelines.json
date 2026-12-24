@@ -475,5 +475,29 @@
     "copied": "Link kopiert",
     "finally": "immer",
     "copyLink": "Link zum Schritt {{name}} kopieren"
+  },
+  "compare": {
+    "title": "Läufe vergleichen",
+    "open": "Läufe vergleichen",
+    "hide": "Vergleich ausblenden",
+    "base": "Von",
+    "next": "Zu",
+    "job": "Job",
+    "delta": "Zeitänderung",
+    "change": "Ergebnis",
+    "steady": "Kein Job ist neu fehlgeschlagen oder langsamer geworden.",
+    "failedStep": "bei Schritt {{step}}",
+    "newFailures_one": "{{count}} Job schlägt neu fehl",
+    "newFailures_other": "{{count}} Jobs schlagen neu fehl",
+    "slowerJobs_one": "{{count}} Job ist langsamer",
+    "slowerJobs_other": "{{count}} Jobs sind langsamer",
+    "kind": {
+      "newFailure": "Neu fehlgeschlagen",
+      "slower": "Langsamer",
+      "fixed": "Behoben",
+      "added": "Neuer Job",
+      "removed": "Entfernt",
+      "same": "Unverändert"
+    }
   }
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { ChevronDownGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatAbsoluteTime, formatRelativeTime } from '../../lib/relativeTime'
@@ -128,6 +129,7 @@ export function PromotionHistoryCard({
   const items = q.data?.pages.flatMap((pg) => pg.items) ?? []
   const envName = (id?: string) =>
     environments.find((e) => e.id === id)?.name ?? id ?? '-'
+  const source = environments.find((e) => e.id !== envId)
 
   return (
     <Card>
@@ -142,9 +144,19 @@ export function PromotionHistoryCard({
             {q.error.message}
           </p>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('promotions.empty')}
-          </p>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>{t('promotions.empty')}</span>
+            {source ? (
+              <Link
+                to="/projects/$id/environments/compare"
+                params={{ id: projectId }}
+                search={{ a: source.id, b: envId }}
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              >
+                {t('promotions.emptyAction', { env: source.name })}
+              </Link>
+            ) : null}
+          </div>
         ) : (
           <ul className="divide-y divide-border">
             {items.map((p) => (

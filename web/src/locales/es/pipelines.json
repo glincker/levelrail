@@ -476,5 +476,29 @@
     "copied": "Enlace copiado",
     "finally": "siempre",
     "copyLink": "Copiar enlace al paso {{name}}"
+  },
+  "compare": {
+    "title": "Comparar ejecuciones",
+    "open": "Comparar ejecuciones",
+    "hide": "Ocultar comparación",
+    "base": "Desde",
+    "next": "Hasta",
+    "job": "Trabajo",
+    "delta": "Cambio de tiempo",
+    "change": "Resultado",
+    "steady": "Ningún trabajo empezó a fallar ni se volvió más lento.",
+    "failedStep": "en el paso {{step}}",
+    "newFailures_one": "{{count}} trabajo empezó a fallar",
+    "newFailures_other": "{{count}} trabajos empezaron a fallar",
+    "slowerJobs_one": "{{count}} trabajo más lento",
+    "slowerJobs_other": "{{count}} trabajos más lentos",
+    "kind": {
+      "newFailure": "Empezó a fallar",
+      "slower": "Más lento",
+      "fixed": "Corregido",
+      "added": "Trabajo nuevo",
+      "removed": "Eliminado",
+      "same": "Sin cambios"
+    }
   }
 }

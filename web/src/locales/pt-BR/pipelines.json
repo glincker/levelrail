@@ -475,5 +475,29 @@
     "copied": "Link copiado",
     "finally": "sempre",
     "copyLink": "Copiar link da etapa {{name}}"
+  },
+  "compare": {
+    "title": "Comparar execuções",
+    "open": "Comparar execuções",
+    "hide": "Ocultar comparação",
+    "base": "De",
+    "next": "Para",
+    "job": "Job",
+    "delta": "Variação de tempo",
+    "change": "Resultado",
+    "steady": "Nenhum job passou a falhar ou ficou mais lento.",
+    "failedStep": "na etapa {{step}}",
+    "newFailures_one": "{{count}} job passou a falhar",
+    "newFailures_other": "{{count}} jobs passaram a falhar",
+    "slowerJobs_one": "{{count}} job ficou mais lento",
+    "slowerJobs_other": "{{count}} jobs ficaram mais lentos",
+    "kind": {
+      "newFailure": "Passou a falhar",
+      "slower": "Mais lento",
+      "fixed": "Corrigido",
+      "added": "Job novo",
+      "removed": "Removido",
+      "same": "Sem mudança"
+    }
   }
 }

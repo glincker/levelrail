@@ -474,5 +474,29 @@
     "copied": "链接已复制",
     "finally": "始终执行",
     "copyLink": "复制步骤 {{name}} 的链接"
+  },
+  "compare": {
+    "title": "比较运行",
+    "open": "比较运行",
+    "hide": "隐藏比较",
+    "base": "基准",
+    "next": "对比",
+    "job": "作业",
+    "delta": "耗时变化",
+    "change": "结果",
+    "steady": "没有作业开始失败或变慢。",
+    "failedStep": "步骤 {{step}}",
+    "newFailures_one": "{{count}} 个作业开始失败",
+    "newFailures_other": "{{count}} 个作业开始失败",
+    "slowerJobs_one": "{{count}} 个作业变慢",
+    "slowerJobs_other": "{{count}} 个作业变慢",
+    "kind": {
+      "newFailure": "开始失败",
+      "slower": "变慢",
+      "fixed": "已修复",
+      "added": "新作业",
+      "removed": "已移除",
+      "same": "无变化"
+    }
   }
 }

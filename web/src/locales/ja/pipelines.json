@@ -474,5 +474,29 @@
     "copied": "リンクをコピーしました",
     "finally": "常に実行",
     "copyLink": "ステップ {{name}} へのリンクをコピー"
+  },
+  "compare": {
+    "title": "実行を比較",
+    "open": "実行を比較",
+    "hide": "比較を隠す",
+    "base": "比較元",
+    "next": "比較先",
+    "job": "ジョブ",
+    "delta": "時間の変化",
+    "change": "結果",
+    "steady": "新たに失敗または遅くなったジョブはありません。",
+    "failedStep": "ステップ {{step}}",
+    "newFailures_one": "{{count}} 件のジョブが新たに失敗",
+    "newFailures_other": "{{count}} 件のジョブが新たに失敗",
+    "slowerJobs_one": "{{count}} 件のジョブが遅くなりました",
+    "slowerJobs_other": "{{count}} 件のジョブが遅くなりました",
+    "kind": {
+      "newFailure": "新たに失敗",
+      "slower": "遅くなった",
+      "fixed": "修正済み",
+      "added": "新規ジョブ",
+      "removed": "削除",
+      "same": "変化なし"
+    }
   }
 }

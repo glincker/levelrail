@@ -205,7 +205,8 @@
       "summary": "每个应用都会恢复到之前运行的镜像。"
     },
     "undo_of": "撤销{{time}}的推广",
-    "undo_of_earlier": "撤销较早的推广"
+    "undo_of_earlier": "撤销较早的推广",
+    "emptyAction": "从 {{env}} 提升"
   },
   "panel": {
     "title": "环境",

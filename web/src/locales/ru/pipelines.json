@@ -481,5 +481,33 @@
     "copied": "Ссылка скопирована",
     "finally": "всегда",
     "copyLink": "Скопировать ссылку на шаг {{name}}"
+  },
+  "compare": {
+    "title": "Сравнить запуски",
+    "open": "Сравнить запуски",
+    "hide": "Скрыть сравнение",
+    "base": "Откуда",
+    "next": "Куда",
+    "job": "Задача",
+    "delta": "Изменение времени",
+    "change": "Результат",
+    "steady": "Ни одна задача не начала падать и не стала медленнее.",
+    "failedStep": "на шаге {{step}}",
+    "newFailures_one": "{{count}} задача начала падать",
+    "newFailures_other": "{{count}} задач начали падать",
+    "slowerJobs_one": "{{count}} задача стала медленнее",
+    "slowerJobs_other": "{{count}} задач стали медленнее",
+    "newFailures_few": "{{count}} задачи начали падать",
+    "newFailures_many": "{{count}} задач начали падать",
+    "slowerJobs_few": "{{count}} задачи стали медленнее",
+    "slowerJobs_many": "{{count}} задач стали медленнее",
+    "kind": {
+      "newFailure": "Начала падать",
+      "slower": "Медленнее",
+      "fixed": "Исправлена",
+      "added": "Новая задача",
+      "removed": "Удалена",
+      "same": "Без изменений"
+    }
   }
 }

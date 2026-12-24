@@ -209,7 +209,8 @@
       "summary": "Cada app volta para a imagem que executava antes."
     },
     "undo_of": "Desfaz a promoção {{time}}",
-    "undo_of_earlier": "Desfaz uma promoção anterior"
+    "undo_of_earlier": "Desfaz uma promoção anterior",
+    "emptyAction": "Promover de {{env}}"
   },
   "panel": {
     "title": "Ambientes",

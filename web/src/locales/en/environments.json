@@ -209,7 +209,8 @@
       "summary": "Each app returns to the image it ran before."
     },
     "undo_of": "Undo of the promotion {{time}}",
-    "undo_of_earlier": "Undo of an earlier promotion"
+    "undo_of_earlier": "Undo of an earlier promotion",
+    "emptyAction": "Promote from {{env}}"
   },
   "panel": {
     "title": "Environments",

@@ -476,5 +476,29 @@
     "copied": "Lien copié",
     "finally": "toujours",
     "copyLink": "Copier le lien vers l’étape {{name}}"
+  },
+  "compare": {
+    "title": "Comparer les exécutions",
+    "open": "Comparer les exécutions",
+    "hide": "Masquer la comparaison",
+    "base": "De",
+    "next": "À",
+    "job": "Tâche",
+    "delta": "Écart de durée",
+    "change": "Résultat",
+    "steady": "Aucune tâche ne s'est mise à échouer ni n'a ralenti.",
+    "failedStep": "à l'étape {{step}}",
+    "newFailures_one": "{{count}} tâche s'est mise à échouer",
+    "newFailures_other": "{{count}} tâches se sont mises à échouer",
+    "slowerJobs_one": "{{count}} tâche plus lente",
+    "slowerJobs_other": "{{count}} tâches plus lentes",
+    "kind": {
+      "newFailure": "Nouvel échec",
+      "slower": "Plus lente",
+      "fixed": "Corrigée",
+      "added": "Nouvelle tâche",
+      "removed": "Supprimée",
+      "same": "Inchangée"
+    }
   }
 }

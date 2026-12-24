@@ -37,6 +37,26 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
     names.has(n),
   )
 
+  const ladderButton = ladderComplete ? null : (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={ladder.isPending}
+      onClick={() =>
+        ladder.mutate(undefined, {
+          onError: (err) =>
+            toast.add({
+              title: t('panel.ladderFailed'),
+              description: err.message,
+              type: 'error',
+            }),
+        })
+      }
+    >
+      {t('panel.ladder')}
+    </Button>
+  )
+
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
@@ -64,31 +84,16 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
               {t('panel.compare')}
             </Button>
           ) : null}
-          {ladderComplete ? null : (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={ladder.isPending}
-              onClick={() =>
-                ladder.mutate(undefined, {
-                  onError: (err) =>
-                    toast.add({
-                      title: t('panel.ladderFailed'),
-                      description: err.message,
-                      type: 'error',
-                    }),
-                })
-              }
-            >
-              {t('panel.ladder')}
-            </Button>
-          )}
+          {environments.length > 0 ? ladderButton : null}
           <CreateEnvironmentDialog projectId={projectId} />
         </div>
       </CardHeader>
       <CardContent>
         {environments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('panel.empty')}</p>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span>{t('panel.empty')}</span>
+            {ladderButton}
+          </div>
         ) : (
           <div className="flex flex-wrap gap-2">
             {environments.map((env) => (

@@ -209,7 +209,8 @@
       "summary": "Jede App kehrt zu dem Image zurück, das sie vorher ausgeführt hat."
     },
     "undo_of": "Rückgängig gemacht: Promotion {{time}}",
-    "undo_of_earlier": "Rückgängig gemacht: frühere Promotion"
+    "undo_of_earlier": "Rückgängig gemacht: frühere Promotion",
+    "emptyAction": "Aus {{env}} übernehmen"
   },
   "panel": {
     "title": "Umgebungen",

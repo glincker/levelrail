@@ -205,7 +205,8 @@
       "summary": "各アプリは以前に実行していたイメージに戻ります。"
     },
     "undo_of": "{{time}}のプロモーションを取り消し",
-    "undo_of_earlier": "以前のプロモーションを取り消し"
+    "undo_of_earlier": "以前のプロモーションを取り消し",
+    "emptyAction": "{{env}} から昇格"
   },
   "panel": {
     "title": "環境",

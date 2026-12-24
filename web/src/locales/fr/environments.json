@@ -209,7 +209,8 @@
       "summary": "Chaque app revient à l'image qu'elle exécutait avant."
     },
     "undo_of": "Annulation de la promotion {{time}}",
-    "undo_of_earlier": "Annulation d'une promotion antérieure"
+    "undo_of_earlier": "Annulation d'une promotion antérieure",
+    "emptyAction": "Promouvoir depuis {{env}}"
   },
   "panel": {
     "title": "Environnements",

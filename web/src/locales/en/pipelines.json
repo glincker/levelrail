@@ -475,5 +475,29 @@
     "copied": "Link copied",
     "finally": "finally",
     "copyLink": "Copy link to step {{name}}"
+  },
+  "compare": {
+    "title": "Compare runs",
+    "open": "Compare runs",
+    "hide": "Hide comparison",
+    "base": "From",
+    "next": "To",
+    "job": "Job",
+    "delta": "Time change",
+    "change": "Result",
+    "steady": "No job started failing or got slower.",
+    "failedStep": "at step {{step}}",
+    "newFailures_one": "{{count}} job started failing",
+    "newFailures_other": "{{count}} jobs started failing",
+    "slowerJobs_one": "{{count}} job got slower",
+    "slowerJobs_other": "{{count}} jobs got slower",
+    "kind": {
+      "newFailure": "Started failing",
+      "slower": "Slower",
+      "fixed": "Fixed",
+      "added": "New job",
+      "removed": "Removed",
+      "same": "No change"
+    }
   }
 }
