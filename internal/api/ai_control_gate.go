@@ -41,6 +41,7 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"POST /api/v1/deploy-approvals/{id}/approve",
 		"POST /api/v1/deploy-approvals/batches/{batch}/approve",
 		"POST /api/v1/apps/{name}/repairs/{id}/approve",
+		"POST /api/v1/apps/{name}/repo-fix/pull-request",
 		"POST /api/v1/deploy-approvals/{id}/reject",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/approvals/{approval}",
 		"POST /api/v1/apps/{name}/pipeline-runs/{id}/hold",

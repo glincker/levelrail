@@ -430,6 +430,21 @@
     "rollbackFailed": "无法回滚。",
     "retryWhy": "重新构建分支上的最新提交，而不是失败的那次提交。"
   },
+  "repoFix": {
+    "title": "在仓库中修复",
+    "intro": "对 {{repo}} 的这项更改可解决失败原因。在您打开拉取请求之前不会写入任何内容，也绝不会自动合并。",
+    "newFile": "{{path}}（新文件）",
+    "changed": "此文件在部署失败后已更改。预览显示的是当前版本。",
+    "switchBuild": "合并后，请将构建方式改为 Dockerfile。",
+    "open": "打开拉取请求",
+    "opening": "正在打开...",
+    "target": "将打开合并到 {{base}} 的拉取请求。",
+    "defaultBranch": "默认分支",
+    "opened": "拉取请求 #{{number}} 已打开",
+    "diffLabel": "对 {{path}} 的更改",
+    "noConnection": "更改代码可能修复此构建，但此应用没有可以打开拉取请求的 GitHub 连接。",
+    "hasSecret": "更改代码可能修复此构建，但该文件似乎包含凭据，因此未显示。请先移除凭据。"
+  },
   "repair": {
     "title": "修复助手",
     "intro": "为这次失败的部署提供类型化的修复方案。在您批准之前不会做任何更改。",

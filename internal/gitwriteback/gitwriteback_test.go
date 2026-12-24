@@ -3,6 +3,7 @@ package gitwriteback
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -135,5 +136,41 @@ func TestGitHubCommitCreatesBranchAndCommit(t *testing.T) {
 	committer, _ := gotCommit["committer"].(map[string]any)
 	if author["name"] != "levelrail-bot" || committer["email"] != "bot@x" {
 		t.Errorf("identity not set: %+v", gotCommit)
+	}
+}
+
+func TestCommitOnPinnedBase(t *testing.T) {
+	var parents []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method + " " + r.URL.Path {
+		case "GET /repos/a/b/git/commits/reviewed":
+			_, _ = w.Write([]byte(`{"tree":{"sha":"reviewedtree"}}`))
+		case "POST /repos/a/b/git/blobs", "POST /repos/a/b/git/trees":
+			_, _ = w.Write([]byte(`{"sha":"x"}`))
+		case "POST /repos/a/b/git/commits":
+			var in struct {
+				Parents []string `json:"parents"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&in)
+			parents = in.Parents
+			_, _ = w.Write([]byte(`{"sha":"newcommit"}`))
+		case "POST /repos/a/b/git/refs":
+			_, _ = w.Write([]byte(`{}`))
+		default:
+			// Any branch lookup would pick up a commit nobody reviewed.
+			t.Errorf("unexpected call %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(http.StatusTeapot)
+		}
+	}))
+	defer srv.Close()
+	req := CommitRequest{Repo: Repo{"a", "b"}, Base: "main", BaseSHA: "reviewed", Branch: "levelrail/x", Message: "m", Changes: []Change{{Path: "a", Content: "x"}}}
+	if _, err := (&GitHub{HTTP: srv.Client(), API: srv.URL}).Commit(context.Background(), "tok", req); err != nil {
+		t.Fatal(err)
+	}
+	if len(parents) != 1 || parents[0] != "reviewed" {
+		t.Errorf("parents = %v, want the pinned commit", parents)
+	}
+	if _, err := (&SSH{}).Commit(context.Background(), "", req); !errors.Is(err, ErrUnsupported) {
+		t.Errorf("ssh must refuse a pinned base it cannot honour, got %v", err)
 	}
 }

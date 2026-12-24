@@ -4,7 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/fixit"
+	"github.com/glincker/levelrail/internal/repofix"
 )
 
 func TestRunAppsRepair_OpenListsProposals(t *testing.T) {
@@ -25,5 +27,18 @@ func TestRunAppsRepair_ApproveNeedsSession(t *testing.T) {
 	var out, errOut strings.Builder
 	if code := run("levelrail-cli-test", []string{"apps", "repair", "web", "--approve", "1"}, &out, &errOut, envMap()); code != exitValidation {
 		t.Errorf("exit = %d, want %d: %s", code, exitValidation, errOut.String())
+	}
+}
+
+func TestRunAppsRepair_RepoFixPreview(t *testing.T) {
+	var gotPath string
+	srv := newListEchoServer(t, &gotPath, apiclient.RepoFixPreview{DeployID: "dep_1", Repo: "acme/web", Fixes: []repofix.Fix{{
+		Code: repofix.CodeNodeVersion, Path: "package.json", Digest: "d1", Diff: []repofix.DiffLine{{Op: "+", Text: "x\x1b[2J"}},
+	}}})
+	t.Cleanup(srv.Close)
+
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "repair", "web", "--repo-fix", "--api-url", srv.URL})
+	if gotPath != "/api/v1/apps/web/repo-fix" || !strings.Contains(stdout, "--open-pr node_version --digest d1 --deploy dep_1") || strings.Contains(stdout, "\x1b") {
+		t.Errorf("path = %q stdout = %q", gotPath, stdout)
 	}
 }

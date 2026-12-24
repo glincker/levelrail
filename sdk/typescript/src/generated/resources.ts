@@ -1221,6 +1221,10 @@ export function createResources(op: Bind) {
       replayPipelineWebhookDelivery: op("handleReplayPipelineWebhookDelivery"),
       /** Replay Webhook Delivery Requires `deploy`. POST /api/v1/apps/{name}/webhook-deliveries/{id}/replay */
       replayWebhookDelivery: op("handleReplayWebhookDelivery"),
+      /** Opens a pull request with one reviewed file change, using only the app's own git connection. Requires `write:sensitive`. POST /api/v1/apps/{name}/repo-fix/pull-request */
+      repoFixOpenPR: op("handleRepoFixOpenPR"),
+      /** Shows the exact file change that would fix a failed build, without writing anything. Requires `read:sensitive`. GET /api/v1/apps/{name}/repo-fix */
+      repoFixPreview: op("handleRepoFixPreview"),
       /** Returns a reviewable plan (stack, draft spec, masked env names, ports, warnings) for a repository. Requires `write`. POST /api/v1/apps/repo-plan */
       repoPlan: op("handleRepoPlan"),
       /** Handles POST .../pipeline-runs/{id}/rerun. Requires `deploy`. POST /api/v1/apps/{name}/pipeline-runs/{id}/rerun */

@@ -438,6 +438,21 @@
     "rollbackFailed": "Não foi possível reverter.",
     "retryWhy": "Refaz o build do commit mais recente da branch, não do commit que falhou."
   },
+  "repoFix": {
+    "title": "Corrigir no seu repositório",
+    "intro": "Esta mudança em {{repo}} corrige a causa. Nada é gravado até você abrir o pull request, e ele nunca é mesclado automaticamente.",
+    "newFile": "{{path}} (arquivo novo)",
+    "changed": "Este arquivo mudou depois da implantação com falha. A prévia mostra a versão atual.",
+    "switchBuild": "Depois de mesclar, mude o método de build para Dockerfile.",
+    "open": "Abrir pull request",
+    "opening": "Abrindo...",
+    "target": "Abre um pull request para {{base}}.",
+    "defaultBranch": "a branch padrão",
+    "opened": "O pull request #{{number}} está aberto",
+    "diffLabel": "Mudança em {{path}}",
+    "noConnection": "Uma mudança no código poderia corrigir este build, mas este app não tem uma conexão do GitHub que possa abrir um pull request.",
+    "hasSecret": "Uma mudança no código poderia corrigir este build, mas o arquivo parece conter uma credencial e não é exibido. Remova a credencial primeiro."
+  },
   "repair": {
     "title": "Reparo assistido",
     "intro": "Receba propostas de correção tipadas para esta implantação com falha. Nada muda até você aprovar uma.",

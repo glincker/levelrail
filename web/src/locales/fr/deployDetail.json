@@ -433,6 +433,21 @@
     "rollbackStarted": "Retour arrière lancé.",
     "rollbackFailed": "Retour arrière impossible."
   },
+  "repoFix": {
+    "title": "Corriger dans votre dépôt",
+    "intro": "Cette modification de {{repo}} corrige la cause. Rien n'est écrit avant l'ouverture de la pull request, et elle n'est jamais fusionnée automatiquement.",
+    "newFile": "{{path}} (nouveau fichier)",
+    "changed": "Ce fichier a changé après le déploiement en échec. L'aperçu montre la version actuelle.",
+    "switchBuild": "Après la fusion, choisissez Dockerfile comme méthode de build.",
+    "open": "Ouvrir la pull request",
+    "opening": "Ouverture...",
+    "target": "Ouvre une pull request vers {{base}}.",
+    "defaultBranch": "la branche par défaut",
+    "opened": "La pull request #{{number}} est ouverte",
+    "diffLabel": "Modification de {{path}}",
+    "noConnection": "Une modification du code pourrait corriger ce build, mais cette application n'a pas de connexion GitHub capable d'ouvrir une pull request.",
+    "hasSecret": "Une modification du code pourrait corriger ce build, mais le fichier semble contenir un identifiant secret et n'est pas affiché. Retirez-le d'abord."
+  },
   "repair": {
     "title": "Réparation assistée",
     "intro": "Obtenez des propositions de correction typées pour ce déploiement en échec. Rien ne change sans votre approbation.",

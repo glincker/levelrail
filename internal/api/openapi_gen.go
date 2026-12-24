@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3238 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3240 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -547,6 +547,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/repairs/{id}", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetRepair", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs/{id}/approve", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleApproveRepair", Description: "Approving also needs whatever ability each change needs, checked by the route that makes it."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/repairs/{id}/close", Ability: "AbilityDeploy", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCloseRepair", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/repo-fix", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRepoFixPreview", Description: "Shows the exact file change that would fix a failed build, without writing anything."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/repo-fix/pull-request", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRepoFixOpenPR", Description: "Opens a pull request with one reviewed file change, using only the app's own git connection."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/request-capture", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStopRequestCapture", Description: "Stop the capture and discard everything it holds."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/request-capture", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListRequestCapture", Description: "Capture status and the captured requests, newest first, with secret values masked."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/request-capture", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleStartRequestCapture", Description: "Start a time limited, memory only capture of the requests hitting this app. Body: {\"duration_seconds\":900}, optional."},

@@ -661,6 +661,8 @@ export const operations = {
   handleGetRepair: ["GET","/api/v1/apps/{name}/repairs/{id}",0,0],
   handleApproveRepair: ["POST","/api/v1/apps/{name}/repairs/{id}/approve",1,0],
   handleCloseRepair: ["POST","/api/v1/apps/{name}/repairs/{id}/close",1,0],
+  handleRepoFixPreview: ["GET","/api/v1/apps/{name}/repo-fix",0,0],
+  handleRepoFixOpenPR: ["POST","/api/v1/apps/{name}/repo-fix/pull-request",1,0],
   handleListRequestCapture: ["GET","/api/v1/apps/{name}/request-capture",0,0],
   handleStartRequestCapture: ["POST","/api/v1/apps/{name}/request-capture",1,0],
   handleStopRequestCapture: ["DELETE","/api/v1/apps/{name}/request-capture",0,0],

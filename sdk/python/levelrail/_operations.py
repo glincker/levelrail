@@ -2542,6 +2542,8 @@ OPERATIONS: Dict[str, Operation] = {
     "handleReplayFunctionInvocation": Operation("POST", "/api/v1/functions/{name}/invocations/{id}/replay", True, False),
     "handleReplayPipelineWebhookDelivery": Operation("POST", "/api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries/{did}/replay", True, False),
     "handleReplayWebhookDelivery": Operation("POST", "/api/v1/apps/{name}/webhook-deliveries/{id}/replay", True, False),
+    "handleRepoFixOpenPR": Operation("POST", "/api/v1/apps/{name}/repo-fix/pull-request", True, False),
+    "handleRepoFixPreview": Operation("GET", "/api/v1/apps/{name}/repo-fix", False, False),
     "handleRepoPlan": Operation("POST", "/api/v1/apps/repo-plan", True, False),
     "handleRequestAssetUpload": Operation("POST", "/api/v1/assets/buckets/{id}/uploads", True, False),
     "handleRequestEmailChange": Operation("POST", "/api/v1/auth/email-change", True, False),

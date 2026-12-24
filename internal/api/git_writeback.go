@@ -64,7 +64,7 @@ func (rt *Router) writebackError(w http.ResponseWriter, logMsg string, err error
 	case errors.Is(err, gitwriteback.ErrNotFound):
 		writeError(w, http.StatusNotFound, "not found in the repository")
 	case errors.Is(err, gitwriteback.ErrNeedsWriteApp):
-		writeError(w, http.StatusConflict, "the GitHub App needs contents and pull request write access: accept the permission update on GitHub")
+		writeError(w, http.StatusConflict, "the GitHub App or access token needs contents and pull request write access: accept the permission update on GitHub, or connect a token that has it")
 	case errors.Is(err, gitwriteback.ErrPullRequestUnsupported):
 		writeError(w, http.StatusNotImplemented, "a deploy key can push a branch but cannot open a pull request: open it on the git host")
 	case errors.Is(err, errGitHubAppNotConnected), errors.Is(err, errGitHubAppNotInstalled):
@@ -145,6 +145,8 @@ type gitCommitBody struct {
 	OpenPR  bool                  `json:"open_pr"`
 	PRTitle string                `json:"pr_title"`
 	PRBody  string                `json:"pr_body"`
+	// baseSHA pins the commit the changes were computed from. Never client input.
+	baseSHA string
 }
 
 type gitCommitResponse struct {
@@ -175,8 +177,8 @@ func (rt *Router) handleGitCommit(w http.ResponseWriter, r *http.Request) {
 
 // commitAndOpenPR runs the shared write path. On any failure it has already written the response and reports false.
 func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, repo gitwriteback.Repo, body gitCommitBody) (gitCommitResponse, bool) {
-	id, lim := rt.writebackSettings(r.Context(), repo)
 	if body.Branch == "" {
+		_, lim := rt.writebackSettings(r.Context(), repo)
 		body.Branch = lim.BranchPrefix + time.Now().UTC().Format("20060102-150405")
 	}
 	prov, tok, err := rt.connectWriteback(r.Context(), repo.Owner, repo.Name, true)
@@ -184,9 +186,26 @@ func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, repo g
 		rt.writebackError(w, "api: git commit: connect failed", err)
 		return gitCommitResponse{}, false
 	}
-	req := gitwriteback.CommitRequest{Repo: repo, Base: body.Base, Branch: body.Branch, Message: body.Message, Changes: body.Changes, Author: id}
+	return rt.writeAndOpenPR(w, r, repo, body, gitWriteCredential{prov: prov, tok: tok, via: "github_app", anyDeployKey: true})
+}
+
+// gitWriteCredential is the connection one write uses.
+type gitWriteCredential struct {
+	prov gitwriteback.Provider
+	tok  string
+	via  string
+	// anyDeployKey lets a refused write fall back to a deploy key stored for the
+	// same repository by any app. Off for writes bound to one app's connection.
+	anyDeployKey bool
+}
+
+// writeAndOpenPR commits with cred and opens the pull request when asked.
+func (rt *Router) writeAndOpenPR(w http.ResponseWriter, r *http.Request, repo gitwriteback.Repo, body gitCommitBody, cred gitWriteCredential) (gitCommitResponse, bool) {
+	id, lim := rt.writebackSettings(r.Context(), repo)
+	prov, tok := cred.prov, cred.tok
+	req := gitwriteback.CommitRequest{Repo: repo, Base: body.Base, Branch: body.Branch, Message: body.Message, Changes: body.Changes, Author: id, BaseSHA: body.baseSHA}
 	out, err := gitwriteback.Write(r.Context(), prov, tok, req, lim, secretscan.DefaultLimits())
-	if errors.Is(err, gitwriteback.ErrNeedsWriteApp) {
+	if cred.anyDeployKey && errors.Is(err, gitwriteback.ErrNeedsWriteApp) {
 		if ssh, ok := rt.sshWritebackProvider(r.Context(), repo.Owner, repo.Name); ok {
 			prov, tok = ssh, ""
 			out, err = gitwriteback.Write(r.Context(), prov, tok, req, lim, secretscan.DefaultLimits())
@@ -203,7 +222,7 @@ func (rt *Router) commitAndOpenPR(w http.ResponseWriter, r *http.Request, repo g
 		writeJSON(w, http.StatusUnprocessableEntity, gitRefusalResponse{Error: "commit refused", Refusals: out.Refusals, Findings: out.Findings})
 		return gitCommitResponse{}, false
 	}
-	resp := gitCommitResponse{CommitResult: out.Result, Via: "github_app"}
+	resp := gitCommitResponse{CommitResult: out.Result, Via: cred.via}
 	detail := map[string]any{"repo": repo.Owner + "/" + repo.Name, "branch": out.Result.Branch, "base": out.Result.Base, "commit_sha": out.Result.CommitSHA, "files": paths}
 	if viaKey {
 		resp.Via, detail["via"] = "deploy_key", "deploy_key"

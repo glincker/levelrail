@@ -188,11 +188,15 @@ func (g *GitHub) Commit(ctx context.Context, token string, req CommitRequest) (C
 			return CommitResult{}, err
 		}
 	}
-	parent, exists, err := g.branchHead(ctx, token, req.Repo, req.Branch)
-	if err != nil {
-		return CommitResult{}, err
+	// With a pinned base the ref is only ever created, so GitHub refuses an existing branch.
+	parent, exists := req.BaseSHA, false
+	var err error
+	if parent == "" {
+		if parent, exists, err = g.branchHead(ctx, token, req.Repo, req.Branch); err != nil {
+			return CommitResult{}, err
+		}
 	}
-	if !exists {
+	if parent == "" {
 		if parent, _, err = g.branchHead(ctx, token, req.Repo, base); err != nil {
 			return CommitResult{}, err
 		}

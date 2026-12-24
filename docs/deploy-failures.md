@@ -176,7 +176,7 @@ Runtime settings control it, each applies to the next failed deploy: `deploys.au
 
 ## Repair a failed deploy
 
-A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and nothing is written to your repository.
+A repair session turns one failed deploy into typed proposals, applies the one you approve, redeploys and checks the result. It uses the same deterministic rules as the diagnosis. No model is called and a repair never writes to your repository. For a change in the repository itself, see [Fix a build with a pull request](#fix-a-build-with-a-pull-request).
 
 1. Open a session from the failed deploy: the "Fix-it repair" panel on the deploy page, or `levelrail-cli apps repair <name>`.
 2. Review a proposal. It is an environment variable edit, a port, memory limit or health path change, a plain redeploy, or advice only.
@@ -253,3 +253,22 @@ When a build fails, the log is also matched against common errors (registry time
 If the control plane stops while a deploy is running (an out-of-memory kill, a crash, a host reboot), the build dies with it. On the next start every attempt still marked running is settled before the queue drains: it is marked failed with the reason `interrupted: the control plane restarted while this deploy was running`, the app gets a timeline event and an attention item, and queued deploys stay queued and run again. A deploy that had already written desired state is not failed: it is marked succeeded and the reconciler finishes the rollout.
 
 A stuck running deploy can also be canceled by hand. When no build in this control plane owns it and it started longer ago than `deploy.orphan_grace_seconds` (default 120, `APP_DEPLOY_ORPHAN_GRACE_SECONDS`), cancel finishes it as canceled with the reason `orphaned: no build is running for this deploy`. Inside the grace window cancel answers 409, so a deploy that is only just starting is never canceled by mistake. Deploy the app again afterwards.
+
+## Fix a build with a pull request
+
+Some failed builds need a change in the repository. For these causes the failed deploy page shows the exact file change with an "Open pull request" button:
+
+| Cause | Change |
+| --- | --- |
+| The build uses the wrong Node version | `engines.node` in `package.json`, or the `FROM node:` lines of your Dockerfile |
+| No start script was found | `scripts.start` in `package.json`, from a `start:prod` script, a known framework, `main` or a common entry file |
+| Railpack cannot work out how to build the project | A new Dockerfile for a recognised Go, Spring Boot, Quarkus or Micronaut project. After merging, set the build method to Dockerfile |
+
+From the CLI, `levelrail-cli apps repair <name> --repo-fix` prints the change, and the command to open the pull request.
+
+- The change comes from fixed rules. No model is called, and build log text is never copied into the change or the pull request.
+- The pull request goes from a new branch into the branch the app deploys from. That branch is never written to and nothing is merged for you.
+- Opening needs `write:sensitive` on the app, and reading the change needs `read:sensitive`. Agents cannot open it.
+- Only the app's own git connection is used: its access token, its selected connection, or the GitHub App when the app was connected with it. An ssh deploy key cannot open a pull request.
+- If the file changes after you looked at it, the request is refused and you review the new change. A file that looks like it contains a credential is not shown or written.
+- GitHub and GitHub Enterprise Server only.

@@ -434,6 +434,21 @@
     "rollbackStarted": "Reversión iniciada.",
     "rollbackFailed": "No se pudo revertir."
   },
+  "repoFix": {
+    "title": "Corregir en tu repositorio",
+    "intro": "Este cambio en {{repo}} corrige la causa. No se escribe nada hasta que abras el pull request, y nunca se fusiona automáticamente.",
+    "newFile": "{{path}} (archivo nuevo)",
+    "changed": "Este archivo cambió después del despliegue fallido. La vista previa muestra la versión actual.",
+    "switchBuild": "Después de fusionar, cambia el método de compilación a Dockerfile.",
+    "open": "Abrir pull request",
+    "opening": "Abriendo...",
+    "target": "Abre un pull request hacia {{base}}.",
+    "defaultBranch": "la rama predeterminada",
+    "opened": "El pull request #{{number}} está abierto",
+    "diffLabel": "Cambio en {{path}}",
+    "noConnection": "Un cambio de código podría corregir esta compilación, pero esta app no tiene una conexión de GitHub que pueda abrir un pull request.",
+    "hasSecret": "Un cambio de código podría corregir esta compilación, pero el archivo parece contener una credencial y no se muestra. Elimina primero la credencial."
+  },
   "repair": {
     "title": "Reparación asistida",
     "intro": "Obtén propuestas de corrección tipadas para este despliegue fallido. Nada cambia hasta que apruebes una.",

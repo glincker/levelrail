@@ -429,6 +429,21 @@
     "rollbackStarted": "Zurücksetzen ausgelöst.",
     "rollbackFailed": "Zurücksetzen fehlgeschlagen."
   },
+  "repoFix": {
+    "title": "Im Repository beheben",
+    "intro": "Diese Änderung an {{repo}} behebt die Ursache. Es wird nichts geschrieben, bis Sie den Pull Request öffnen, und er wird nie automatisch gemergt.",
+    "newFile": "{{path}} (neue Datei)",
+    "changed": "Diese Datei wurde nach dem fehlgeschlagenen Deployment geändert. Die Vorschau zeigt die aktuelle Version.",
+    "switchBuild": "Stellen Sie nach dem Merge die Build-Methode auf Dockerfile um.",
+    "open": "Pull Request öffnen",
+    "opening": "Wird geöffnet...",
+    "target": "Öffnet einen Pull Request nach {{base}}.",
+    "defaultBranch": "den Standard-Branch",
+    "opened": "Pull Request #{{number}} ist offen",
+    "diffLabel": "Änderung an {{path}}",
+    "noConnection": "Eine Codeänderung könnte diesen Build beheben, aber diese App hat keine GitHub-Verbindung, die einen Pull Request öffnen kann.",
+    "hasSecret": "Eine Codeänderung könnte diesen Build beheben, aber die Datei scheint Zugangsdaten zu enthalten und wird daher nicht angezeigt. Entfernen Sie diese zuerst."
+  },
   "repair": {
     "title": "Fix-it-Reparatur",
     "intro": "Typisierte Lösungsvorschläge für dieses fehlgeschlagene Deployment. Ohne Ihre Freigabe ändert sich nichts.",

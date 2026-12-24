@@ -2534,6 +2534,8 @@ var Operations = map[string]Operation{
 	"handleReplayFunctionInvocation":           {Method: "POST", Path: "/api/v1/functions/{name}/invocations/{id}/replay", HasBody: true, Stream: false},
 	"handleReplayPipelineWebhookDelivery":      {Method: "POST", Path: "/api/v1/apps/{name}/pipelines/{pname}/webhook/deliveries/{did}/replay", HasBody: true, Stream: false},
 	"handleReplayWebhookDelivery":              {Method: "POST", Path: "/api/v1/apps/{name}/webhook-deliveries/{id}/replay", HasBody: true, Stream: false},
+	"handleRepoFixOpenPR":                      {Method: "POST", Path: "/api/v1/apps/{name}/repo-fix/pull-request", HasBody: true, Stream: false},
+	"handleRepoFixPreview":                     {Method: "GET", Path: "/api/v1/apps/{name}/repo-fix", HasBody: false, Stream: false},
 	"handleRepoPlan":                           {Method: "POST", Path: "/api/v1/apps/repo-plan", HasBody: true, Stream: false},
 	"handleRequestAssetUpload":                 {Method: "POST", Path: "/api/v1/assets/buckets/{id}/uploads", HasBody: true, Stream: false},
 	"handleRequestEmailChange":                 {Method: "POST", Path: "/api/v1/auth/email-change", HasBody: true, Stream: false},

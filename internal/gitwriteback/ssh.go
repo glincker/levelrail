@@ -149,6 +149,9 @@ func (s *SSH) ListDir(ctx context.Context, _ string, _ Repo, ref, p string) ([]E
 
 // Commit applies the changes on a branch and pushes it, never forcing.
 func (s *SSH) Commit(ctx context.Context, tok string, req CommitRequest) (CommitResult, error) {
+	if req.BaseSHA != "" {
+		return CommitResult{}, fmt.Errorf("%w: commit on a pinned base", ErrUnsupported)
+	}
 	base := req.Base
 	if base == "" {
 		var err error
