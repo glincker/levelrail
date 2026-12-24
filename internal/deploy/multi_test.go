@@ -543,6 +543,31 @@ services:
 	}
 }
 
+func TestDeploySpec_ShapeServiceRunsAfterComposeExpansion(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFixture(t, sourceDir, `
+services:
+  web:
+    image: nginx:1.27
+    environment:
+      SMTP_HOST: smtp.real.example
+`)
+	svcStore := &fakeServiceStore{}
+	p := New(&fakeBuilder{result: &build.Result{Tag: "irrelevant:sha"}}, svcStore, WithAppStore(newFakeAppStore()))
+
+	if _, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName:   "myapp",
+		Services:  map[string]spec.Service{"stack": {Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}},
+		SourceDir: sourceDir, CommitSHA: "abc123", ImageRepoBase: "levelrail/myapp",
+		ShapeService: func(s *spec.Service) { s.Env = map[string]spec.EnvVar{"SMTP_HOST": {Value: "catcher"}} },
+	}, nil); err != nil {
+		t.Fatalf("DeploySpec() error = %v", err)
+	}
+	if got := svcStore.savedByName["myapp-web"].Env["SMTP_HOST"]; got != "catcher" {
+		t.Fatalf("SMTP_HOST = %q, want the shaped value", got)
+	}
+}
+
 // TestDeploySpec_ComposeService_KeyCollision_FailsBeforeAnyWork proves
 // expansion happens before ensureApp or any build starts: a compose
 // file whose own service key collides with a sibling in the same

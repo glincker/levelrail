@@ -94,6 +94,7 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	headExclude := fs.String("head-exclude", "", "comma separated head branch globs that never get a preview, for example dependabot/* (empty clears it)")
 	requireLabels := fs.String("require-labels", "", "comma separated labels, a pull request needs any one of them (empty clears it)")
 	imageTag := fs.String("image-tag-template", "", "deploy a prebuilt image per pull request, for example ghcr.io/org/app:pr-{number} (empty clears it)")
+	catchMail := fs.Bool("catch-mail", false, "give each preview its own mail inbox and point its SMTP variables there, from the next preview deploy")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsSettingsUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -108,6 +109,8 @@ func runAppsPreviewsSettings(prog string, args []string, stdout, stderr io.Write
 	var req apiclient.SetPreviewPolicyRequest
 	fs.Visit(func(f *flag.Flag) {
 		switch f.Name {
+		case "catch-mail":
+			req.CatchMail = catchMail
 		case "on-limit":
 			req.OnLimit = onLimit
 		case "allow-forks":
@@ -211,6 +214,7 @@ func printPreviewSettings(out io.Writer, appName string, p apiclient.PreviewPoli
 	_, _ = fmt.Fprintf(tw, "fork previews get secrets\t%s\n", yes[p.AllowForkSecrets])
 	_, _ = fmt.Fprintf(tw, "basic auth gate\t%s\n", yes[p.GateBasicAuth])
 	_, _ = fmt.Fprintf(tw, "indexed by search engines\t%s\n", yes[p.AllowIndexing])
+	_, _ = fmt.Fprintf(tw, "catch mail\t%s\n", yes[p.CatchMail])
 	if p.MigrateCommand != "" {
 		_, _ = fmt.Fprintf(tw, "migrate command\t%s (timeout %ds)\n", p.MigrateCommand, p.EffectiveMigrateTimeoutSeconds)
 	}
@@ -264,6 +268,8 @@ Flags:
   --gate-username string     basic auth username
   --gate-password string     basic auth password (write-only)
   --allow-indexing           let search engines index preview URLs
+  --catch-mail               give each preview its own mail inbox and point SMTP variables there
+                             (from the next preview deploy; mail sent through a provider's HTTP API is not caught)
   --migrate-command string   command run once in the preview before it goes live (needs database strategy none)
   --migrate-timeout int      seconds the migrate command may run (0 uses the platform default)
   --host-template str        preview hostname pattern, placeholders {number} {branch} {domain}

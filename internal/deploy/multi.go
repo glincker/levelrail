@@ -69,6 +69,8 @@ type MultiRequest struct {
 	// CheckServices, when set, sees every service name about to be deployed (after Procfile
 	// detection and compose expansion) before anything is written; an error aborts the spec.
 	CheckServices func(ctx context.Context, names []string) error
+	// ShapeService, when set, edits every service after compose expansion and before it deploys.
+	ShapeService func(*spec.Service)
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -164,6 +166,14 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 				return nil, fmt.Errorf("deploy: app %q: service %q: %w", req.AppName, key, err)
 			}
 		}
+	}
+	if req.ShapeService != nil {
+		shaped := make(map[string]spec.Service, len(req.Services))
+		for key, svc := range req.Services {
+			req.ShapeService(&svc)
+			shaped[key] = svc
+		}
+		req.Services = shaped
 	}
 	if req.SingleServiceName != "" && len(req.Services) != 1 {
 		return nil, fmt.Errorf("deploy: app %q: single_service_name requires exactly one service, got %d", req.AppName, len(req.Services))

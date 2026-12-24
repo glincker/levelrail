@@ -204,6 +204,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: deploy compose: list previous services failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	// A preview's mail catcher is not in the file, so a redeploy must not prune it.
+	if opts.preview != nil {
+		previousServices = withoutPreviewMail(previousServices)
+	}
 	// A replace never moves an existing stack to another project.
 	if len(previousServices) > 0 {
 		opts.projectID = ""
@@ -318,6 +322,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		services[i].SecretEnv = append(services[i].SecretEnv, store.SecretEnvRefsFromNames(secretEnv[key])...)
 		services[i].IsTrial = isTrial
 		services[i].TemplateID = opts.templateID
+		// Generated secrets were appended after shape and would override the catcher's values.
+		if opts.preview != nil && opts.preview.mail != nil {
+			catchPreviewMailService(&services[i], opts.preview.mail.shared)
+		}
 	}
 	if msg := rt.composeEnvRefusal(r.Context(), services); msg != "" {
 		writeError(w, http.StatusBadRequest, msg)

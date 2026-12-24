@@ -127,6 +127,8 @@ type previewPolicyResource struct {
 	HeadInclude    []string `json:"head_include"`
 	HeadExclude    []string `json:"head_exclude"`
 	RequireLabels  []string `json:"require_labels"`
+	// CatchMail gives each preview its own mail catcher and points its SMTP variables there.
+	CatchMail bool `json:"catch_mail"`
 	// GateKeptDomains lists preview hosts a change left alone because they have their own password.
 	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
@@ -162,6 +164,7 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		ExcludeServices: append([]string{}, splitExcludeServices(s.ExcludeServices)...), RequireLabel: s.RequireLabel,
 		TargetBranches: nonNilStrings(s.TargetBranches), HeadInclude: nonNilStrings(s.HeadInclude),
 		HeadExclude: nonNilStrings(s.HeadExclude), RequireLabels: nonNilStrings(s.RequireLabels),
+		CatchMail: s.CatchMail,
 	}, nil
 }
 
@@ -210,6 +213,7 @@ type setPreviewPolicyRequest struct {
 	HeadInclude    *[]string `json:"head_include,omitempty"`
 	HeadExclude    *[]string `json:"head_exclude,omitempty"`
 	RequireLabels  *[]string `json:"require_labels,omitempty"`
+	CatchMail      *bool     `json:"catch_mail,omitempty"`
 }
 
 // handleSetPreviewPolicy handles PUT /api/v1/apps/{name}/preview-policy.
@@ -247,6 +251,9 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 	}
 	if req.AllowForkPreviews != nil {
 		s.AllowForkPreviews = *req.AllowForkPreviews
+	}
+	if req.CatchMail != nil {
+		s.CatchMail = *req.CatchMail
 	}
 	if req.TTLHours != nil {
 		if *req.TTLHours < 0 || *req.TTLHours > maxPreviewTTLHours {

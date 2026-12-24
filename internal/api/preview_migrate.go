@@ -242,6 +242,10 @@ func (rt *Router) checkPreviewMigrateEnv(ctx context.Context, appName, previewNa
 	}
 	var unknown []string
 	check := func(key, value string) {
+		// The mail catcher's own URL, as in MAILER_DSN, is not a database.
+		if value == previewMailURL {
+			return
+		}
 		if _, ok := explicit[key]; !ok && key != attached && spec.IsDatabaseEnv(key, value) {
 			unknown = append(unknown, key)
 		}

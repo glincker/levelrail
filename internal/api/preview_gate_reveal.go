@@ -342,8 +342,15 @@ func (rt *Router) removePreviewPasswordGates(ctx context.Context, appName string
 	if err != nil {
 		return nil, nil, err
 	}
+	inboxes, err := rt.previewMailDomains(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
 	var left []string
 	for _, domain := range hosts {
+		if inboxes[domain] {
+			continue
+		}
 		_, gated, gerr := rt.domainBasicAuth.GetDomainBasicAuth(ctx, domain)
 		managed, _, cerr := rt.previewGateCopyLocked(ctx, domain, password)
 		switch {

@@ -78,6 +78,8 @@ type composePreview struct {
 	stillCurrent func(ctx context.Context) error
 	// noRegistryMatch keeps stored registry credentials away from the preview's image pulls.
 	noRegistryMatch bool
+	// mail points every service's mail variables at the preview's catcher; nil is off.
+	mail *previewMailCatch
 	// leftover lists what the cleanup of a failed first deploy could not remove.
 	leftover []string
 	// caps bound the whole preview, not one service.
@@ -162,6 +164,9 @@ func (p *composePreview) shape(services []store.DesiredService) error {
 			}
 		}
 		d.Env = env
+		if p.mail != nil {
+			catchPreviewMailService(d, p.mail.shared)
+		}
 	}
 	if p.maxMemory > 0 && totalMemory > p.maxMemory {
 		return fmt.Errorf("the preview asks for %d MiB of memory, over the %d MiB limit (setting %s)", totalMemory/bytesPerMiB, p.maxMemory/bytesPerMiB, runtimesettings.KeyPreviewComposeMaxMemoryMiB)
@@ -271,7 +276,15 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	if u := rt.previewURLFor(ctx, domain); u != "" {
 		env["PREVIEW_URL"] = u
 	}
-	p := &composePreview{name: previewName, public: public, domain: domain, env: env, memory: previewMemoryBytes(memory), cpu: cpu,
+	// Compose services take no organization or project variables, only the preview environment's.
+	mail, err := rt.previewMailFor(ctx, appName, "")
+	if err != nil {
+		return "", "", err
+	}
+	if mail != nil {
+		maps.Copy(env, previewMailVars)
+	}
+	p := &composePreview{mail: mail, name: previewName, public: public, domain: domain, env: env, memory: previewMemoryBytes(memory), cpu: cpu,
 		project:         project,
 		stillCurrent:    vars.StillCurrent,
 		noRegistryMatch: !previewInheritsEnv(vars.Fork, vars.Policy),

@@ -93,16 +93,14 @@ func (rt *Router) PreviewGateRequiredServices(ctx context.Context) ([]string, er
 			ids[b.DeployAppID] = true
 		}
 	}
-	if len(ids) == 0 {
-		return out, nil
-	}
 	// A fanned out service belongs to the preview through its app id, never through a shared name prefix.
 	svcs, err := rt.apps.ListDesiredServices(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list services: %w", err)
 	}
 	for _, s := range svcs {
-		if ids[s.AppID] && !ids[s.Name] {
+		// A mail inbox is gated even when the app's previews are open.
+		if (ids[s.AppID] || isPreviewMail(s)) && !ids[s.Name] {
 			out = append(out, s.Name)
 		}
 	}

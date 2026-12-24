@@ -32,6 +32,7 @@ func (rt *Router) finishPreviewExposure(ctx context.Context, appName, previewNam
 	if err != nil {
 		return notes, err
 	}
+	notes = append(notes, rt.ensurePreviewMail(ctx, appName, previewName, domain, s)...)
 	rt.sleepIdlePreview(ctx, previewName, s)
 	return notes, nil
 }

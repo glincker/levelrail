@@ -546,6 +546,11 @@ func (rt *Router) deployPreviewSingle(ctx context.Context, appName, previewName 
 	}
 	svcSpec.Domains = domainSlice(wantDomain)
 	svcSpec.Env = injectPreviewEnv(svcSpec.Env, vars, rt.previewURLFor(ctx, wantDomain))
+	if mail, err := rt.previewMailFor(ctx, appName, prod.ProjectID); err != nil {
+		return "", false, err
+	} else if mail != nil {
+		svcSpec.Env = catchPreviewMailEnv(svcSpec.Env, mail.shared)
+	}
 	req := deploy.Request{ServiceName: previewName, Service: svcSpec, Stored: prod, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepo: previewName, Preview: true, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: prod.ProjectID}
 	ctx = imagesig.WithProjectID(ctx, prod.ProjectID)
 
@@ -597,6 +602,15 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		if stored, err = rt.loadContextConfigs(ctx, appName); err != nil {
 			return "", false, fmt.Errorf("load deploy contexts for %q: %w", appName, err)
 		}
+	}
+	mail, err := rt.previewMailFor(ctx, appName, rt.ownerProjectOfApp(ctx, appName))
+	if err != nil {
+		return "", false, err
+	}
+	// Applied after build.type compose expansion, which replaces a service and its env.
+	var shape func(*spec.Service)
+	if mail != nil {
+		shape = func(s *spec.Service) { s.Env = catchPreviewMailEnv(s.Env, mail.shared) }
 	}
 	var sized []previewSizing
 	for k, svc := range services {
@@ -650,8 +664,9 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		before[members[i].Name] = &members[i]
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		PublicURL: rt.publicURLFunc(ctx),
-		AppName:   previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		PublicURL:    rt.publicURLFunc(ctx),
+		ShapeService: shape,
+		AppName:      previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, CheckBaseImage: rt.previewImageCheck(previewName), ProjectID: rt.ownerProjectOfApp(ctx, appName),
 		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)
@@ -811,7 +826,8 @@ func (rt *Router) tagPreviewWithEnvironment(ctx context.Context, previewName str
 	if err != nil {
 		return fmt.Errorf("list preview services: %w", err)
 	}
-	for _, svc := range services {
+	// The mail catcher takes no environment variables.
+	for _, svc := range withoutPreviewMail(services) {
 		if err := rt.environments.SetServiceEnvironment(ctx, svc.Name, environmentID); err != nil {
 			return fmt.Errorf("tag %q: %w", svc.Name, err)
 		}

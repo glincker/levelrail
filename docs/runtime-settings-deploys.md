@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 605 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 607 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -663,6 +663,8 @@ description: The 605 runtime settings in the Deploys area, with defaults, ranges
 | `preview.env_max_per_app` | `10` | Most live previews one app may hold, from 0 to 1000; 0 means no cap. An app's own cap wins. When full, the oldest preview is replaced, or the new one is refused if the app's policy says reject. Applies to the next preview. | int; value must be between 0 and 1000; seed `APP_PREVIEW_ENV_MAX_PER_APP` |
 | `preview.env_max_total` | `50` | Most live previews across all apps, from 0 to 1000; 0 means no cap. Applies to the next preview. | int; value must be between 0 and 1000; seed `APP_PREVIEW_ENV_MAX_TOTAL` |
 | `preview.idle_stop_seconds` | `120` | The headless browser is started on demand and stopped once no render has needed it for this long, so it holds no memory while idle. 0 stops it right after each render. | int; value must be between 0 and 3600; seed `APP_PREVIEW_IDLE_STOP_SECONDS` |
+| `preview.mail_max_messages` | `200` | Messages one preview's mail inbox keeps before the oldest is dropped, from 10 to 5000. Applies on the next preview deploy. | int; value must be between 10 and 5000 |
+| `preview.mail_memory_mib` | `128` | Memory limit of one preview's mail catcher container, from 32 to 1024 MiB. Applies on the next preview deploy. | int; value must be between 32 and 1024 |
 | `preview.max_concurrent` | `1` | How many app pages may be rendered at the same time, from 1 to 8. Each render uses one headless browser, so keep 1 on small hosts. | int; value must be between 1 and 8; seed `APP_PREVIEW_MAX_CONCURRENT` |
 | `preview.min_interval_seconds` | `3600` | An app is not rendered again sooner than this, so a burst of redeploys costs one render. 0 turns the limit off. A manual recapture ignores it. | int; value must be between 0 and 604800; seed `APP_PREVIEW_MIN_INTERVAL_SECONDS` |
 | `preview.render_timeout_seconds` | `30` | Seconds one page render may take, browser start included, from 5 to 300. A slow page is recorded as failed, never retried in a loop. | int; value must be between 5 and 300; seed `APP_PREVIEW_RENDER_TIMEOUT_SECONDS` |

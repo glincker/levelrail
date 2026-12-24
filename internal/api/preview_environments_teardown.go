@@ -184,6 +184,11 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 		}
 	}
 	for _, svc := range services {
+		if isPreviewMail(svc) {
+			for _, d := range svc.Domains {
+				failed = append(failed, rt.dropPreviewMailDomain(ctx, svc.Name, d)...)
+			}
+		}
 		if composePreview {
 			// The row stays on failure so a retry finds the name again.
 			if err := rt.deletePreviewSecrets(ctx, svc.Name); err != nil {
