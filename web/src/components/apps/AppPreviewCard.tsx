@@ -1,5 +1,5 @@
 import { TruncatedText } from '@/components/ui/TruncatedText'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,8 @@ import { RolloutPill } from './RolloutPill'
 import { isAsleepStatus } from '../../lib/appStatus'
 import { LastDeployCell } from './AppMetricCells'
 import { useAppRowMetrics } from './useAppRowMetrics'
+
+const CardShare = lazy(() => import('./CardShare'))
 
 const CARD_CLASS =
   'group/card relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md motion-reduce:transition-none'
@@ -199,10 +201,15 @@ export function AppPreviewCard({
             <AppRowActions app={app} />
           </span>
         </div>
-        <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+        <div className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
           <GlobeGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
           <TruncatedText text={address ?? t('card.noDomain')} />
-        </p>
+          {address && !isBackendKind(app.app_kind) ? (
+            <Suspense fallback={null}>
+              <CardShare app={app} address={address} />
+            </Suspense>
+          ) : null}
+        </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           {failing ? (
             <FailureReason

@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "Couches",
+    "open": "Afficher les couches de {{name}}",
+    "title": "Couches de {{name}}",
+    "total": "{{size}} au total, les plus grandes en premier",
+    "loading": "Chargement des couches",
+    "error": "Impossible de charger les couches.",
+    "empty": "Cette image n'indique aucune couche.",
+    "unknownStep": "Étape de build non enregistrée"
+  },
   "viewLabel": "Grouper la liste",
   "view": {
     "type": "Par type",

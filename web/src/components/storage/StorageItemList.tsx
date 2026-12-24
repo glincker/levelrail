@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LockGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
 import { StorageEmptyState } from '../empty/StorageEmptyState'
@@ -29,6 +29,8 @@ import {
 } from './itemRows'
 import { parseFilter } from './storageTabs'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const ImageLayersSheet = lazy(() => import('../images/ImageLayersSheet'))
 
 export interface StorageItemListProps {
   node: string
@@ -155,6 +157,7 @@ export function StorageItemList({
   const { t } = useTranslation('storageList')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('size')
+  const [layersOf, setLayersOf] = useState<StorageItemRow | null>(null)
   const inventory = useStorageInventory(node)
   const images = useImageInventory(node)
   const largeBytes = largeUnmanagedBytes(
@@ -343,6 +346,17 @@ export function StorageItemList({
                           ? t('kindOne.buildCache')
                           : row.name}
                       </span>
+                      {row.kind === 'image' && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('layers.open', { name: row.name })}
+                          onClick={() => setLayersOf(row)}
+                        >
+                          {t('layers.button')}
+                        </Button>
+                      )}
                     </span>
                     <span className="text-sm tabular-nums">
                       {row.bytes === null ? (
@@ -389,6 +403,16 @@ export function StorageItemList({
             </div>
           ))}
         </div>
+      )}
+      {layersOf && (
+        <Suspense fallback={null}>
+          <ImageLayersSheet
+            node={node}
+            id={layersOf.id.replace(/^image:/, '')}
+            name={layersOf.name}
+            onClose={() => setLayersOf(null)}
+          />
+        </Suspense>
       )}
     </section>
   )

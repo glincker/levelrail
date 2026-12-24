@@ -71,6 +71,8 @@
   },
   "description": "Описание: {{text}}",
   "card": {
+    "copyLink": "Копировать ссылку на {{name}}",
+    "showQr": "Показать QR-код для {{name}}",
     "showMore": "Показать ещё (осталось {{count}})",
     "noPreviewYet": "Превью пока нет",
     "previewQueued": "Превью в очереди",

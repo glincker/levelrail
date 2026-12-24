@@ -69,6 +69,8 @@
   },
   "description": "説明: {{text}}",
   "card": {
+    "copyLink": "{{name}} のリンクをコピー",
+    "showQr": "{{name}} の QR コードを表示",
     "showMore": "さらに表示 (残り {{count}} 件)",
     "noPreviewYet": "プレビューはまだありません",
     "previewQueued": "プレビューは待機中です",

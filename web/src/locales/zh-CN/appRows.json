@@ -69,6 +69,8 @@
   },
   "description": "描述：{{text}}",
   "card": {
+    "copyLink": "复制 {{name}} 的链接",
+    "showQr": "显示 {{name}} 的二维码",
     "showMore": "显示更多（剩余 {{count}}）",
     "noPreviewYet": "暂无预览",
     "previewQueued": "预览已排队",

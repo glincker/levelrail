@@ -1,4 +1,14 @@
 {
+  "layers": {
+    "button": "Layers",
+    "open": "Show layers of {{name}}",
+    "title": "Layers of {{name}}",
+    "total": "{{size}} in total, largest first",
+    "loading": "Loading layers",
+    "error": "Could not load the layers.",
+    "empty": "This image reports no layers.",
+    "unknownStep": "Build step not recorded"
+  },
   "viewLabel": "Group the list",
   "view": { "type": "By type", "app": "By app" },
   "search": "Search by name or id",

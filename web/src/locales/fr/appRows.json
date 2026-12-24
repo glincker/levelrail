@@ -69,6 +69,8 @@
   },
   "description": "Description : {{text}}",
   "card": {
+    "copyLink": "Copier le lien de {{name}}",
+    "showQr": "Afficher le code QR de {{name}}",
     "showMore": "Afficher plus ({{count}} restantes)",
     "noPreviewYet": "Pas encore d'aperçu",
     "previewQueued": "Aperçu en file d'attente",
