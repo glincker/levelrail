@@ -1,9 +1,12 @@
 package store
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 )
@@ -28,9 +31,15 @@ const (
 	// AppliedFieldVolumes hashes the named volume mounts, which are fixed at
 	// container create.
 	AppliedFieldVolumes = "volumes"
+	// AppliedFieldBindMounts and AppliedFieldPublishedPorts hash the host
+	// directories and extra host ports, also fixed at container create.
+	AppliedFieldBindMounts     = "bind_mounts"
+	AppliedFieldPublishedPorts = "published_ports"
 	// AppliedFieldSecretKeys lists, comma-joined, which env keys were
 	// secret-backed; informational, never diffed as a setting.
 	AppliedFieldSecretKeys = "secret_keys"
+	// AppliedFieldUnknown is the value of a field nobody can vouch for. It matches no hash, so the field is pending.
+	AppliedFieldUnknown = "unknown"
 )
 
 // HashEnvValue is the short, service-scoped digest of one env value kept in
@@ -84,11 +93,50 @@ func AppliedFields(svc DesiredService) map[string]string {
 		AppliedFieldVolumes:     shortJSONHash(svc.Volumes),
 		AppliedFieldFiles:       filesAppliedHash(svc.Files),
 	}
+	maps.Copy(fields, AppliedMountPortFields(svc))
 	// Only present when set, so apps without runtime options hash exactly as before.
 	if svc.Runtime != nil {
 		fields[AppliedFieldRuntime] = shortJSONHash(svc.Runtime)
 	}
 	return fields
+}
+
+// AppliedMountPortFields is the part of AppliedFields that snapshots from
+// before these fields lack, see BackfillAppliedFields.
+func AppliedMountPortFields(svc DesiredService) map[string]string {
+	return map[string]string{
+		AppliedFieldBindMounts:     shortJSONHash(appliedBindMounts(svc.BindMounts)),
+		AppliedFieldPublishedPorts: shortJSONHash(appliedPublishedPorts(svc.PublishedPorts, svc.BindAddress)),
+	}
+}
+
+// appliedBindMounts ignores order and RequireMount, which is a check before
+// start and not part of the container.
+func appliedBindMounts(mounts []ServiceBindMount) []ServiceBindMount {
+	out := make([]ServiceBindMount, 0, len(mounts))
+	for _, m := range mounts {
+		m.RequireMount = false
+		out = append(out, m)
+	}
+	slices.SortFunc(out, func(a, b ServiceBindMount) int {
+		return cmp.Or(cmp.Compare(a.ContainerPath, b.ContainerPath), cmp.Compare(a.HostPath, b.HostPath))
+	})
+	return out
+}
+
+// appliedPublishedPorts resolves each port's defaults the way container
+// create does, so spelling out a default is not a change.
+func appliedPublishedPorts(ports []PublishedPort, bindAddress string) []PublishedPort {
+	out := make([]PublishedPort, 0, len(ports))
+	for _, p := range ports {
+		p.Protocol, p.Bind = p.EffectiveProtocol(), p.EffectiveBind(bindAddress)
+		out = append(out, p)
+	}
+	slices.SortFunc(out, func(a, b PublishedPort) int {
+		return cmp.Or(cmp.Compare(a.ContainerPort, b.ContainerPort), cmp.Compare(a.HostPort, b.HostPort),
+			cmp.Compare(a.Protocol, b.Protocol), cmp.Compare(a.Bind, b.Bind))
+	})
+	return out
 }
 
 func hostPortField(p *int) string {

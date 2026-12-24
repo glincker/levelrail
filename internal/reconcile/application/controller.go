@@ -351,6 +351,7 @@ type Controller struct {
 	now              func() time.Time // nil uses time.Now; tests step a fake clock
 	unconfirmedMu    sync.Mutex
 	unconfirmed      map[string]*store.AppliedConfig // created but not yet proven ready, by container name
+	backfilled       string                          // container whose older snapshot was completed, guarded by unconfirmedMu
 	createdResolved  map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
 	pinnedPortRetry  time.Duration                   // see WithPinnedPortRetry
 	reviveWatch      time.Duration                   // see WithReviveWatch
@@ -1687,7 +1688,7 @@ func (c *Controller) readinessVerdict(ctx context.Context, target string, state 
 func (c *Controller) confirmedOutcome(ctx context.Context, target string, state *docker.ContainerState, desired *store.DesiredService, justDeployed bool) (replicaOutcome, error) {
 	out, err := c.imageOutcome(ctx, state, desired, justDeployed)
 	if err == nil {
-		c.confirmApplied(ctx, target)
+		c.confirmApplied(ctx, target, desired)
 	}
 	return out, err
 }

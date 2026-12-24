@@ -230,6 +230,23 @@ func (db *DB) SaveAppliedConfig(ctx context.Context, c AppliedConfig) error {
 	return nil
 }
 
+// BackfillAppliedFields adds fields a snapshot of release does not have yet.
+// Known values are never replaced, so a pending change stays pending. When the app was saved after the container went
+// live, fields may name settings the container never got, so AppliedFieldUnknown is stored and they read as pending.
+func (db *DB) BackfillAppliedFields(ctx context.Context, name, release string, fields map[string]string) error {
+	for field, value := range fields {
+		if _, err := db.ExecContext(ctx, `
+			UPDATE applied_config SET fields = json_set(fields, '$.' || ?, CASE WHEN EXISTS (
+				SELECT 1 FROM desired_services s WHERE s.name = applied_config.service_name
+				AND julianday(s.updated_at) > julianday(applied_config.applied_at)) THEN ? ELSE ? END)
+			WHERE service_name = ? AND release = ? AND json_type(fields, '$.' || ?) IS NULL
+		`, field, AppliedFieldUnknown, value, name, release, field); err != nil {
+			return fmt.Errorf("store: backfill applied field %q for %q: %w", field, name, err)
+		}
+	}
+	return nil
+}
+
 // SetPreviousReleaseHeldUntil records when name's held previous release is
 // due for removal; the zero time clears it.
 func (db *DB) SetPreviousReleaseHeldUntil(ctx context.Context, name string, until time.Time) error {
