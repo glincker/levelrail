@@ -38,7 +38,9 @@ it('starts with a name the app can mount and says which prefix it needs', async 
       />
     </QueryClientProvider>,
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Restore as new volume' }))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Restore as new volume' }),
+  )
   const dialog = within(await screen.findByRole('dialog'))
   const name = dialog.getByLabelText<HTMLInputElement>(/New volume name/).value
   expect(name).toMatch(/^app-web-data-r[0-9a-f]{6}$/)
