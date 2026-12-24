@@ -419,6 +419,10 @@ func (rt *Router) startCandidateImage(w http.ResponseWriter, r *http.Request, sv
 	if _, ok := rt.policyGate(w, r, next, req.policyOverride); !ok {
 		return
 	}
+	contractDone, ok := rt.envContractDeployGuard(w, r, &svc, true)
+	if !ok {
+		return
+	}
 	// The copy writes to the app's own data, so the same snapshot is taken as for a deploy.
 	finish, err := rt.BeforeRelease(ctx, svc.Name, "")
 	if err != nil {
@@ -451,6 +455,7 @@ func (rt *Router) startCandidateImage(w http.ResponseWriter, r *http.Request, sv
 		rt.internalError(w, "api: deploy candidate: start failed", err, slog.String("name", svc.Name))
 		return
 	}
+	contractDone()
 	rt.writeCandidateState(w, r, http.StatusCreated, svc)
 }
 

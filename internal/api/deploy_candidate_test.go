@@ -20,7 +20,13 @@ import (
 
 func newCandidateRouter(t *testing.T) (*Router, *store.DB) {
 	t.Helper()
-	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	rt, db, _ := newSignedInCandidateRouter(t)
+	return rt, db
+}
+
+func newSignedInCandidateRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
+	t.Helper()
+	rt, db, cookie := newSafetyRouter(t, stubResolver{digest: newDigest})
 	rt.gateSecret = "test-gate" //nolint:gosec // not a credential
 	ctx := context.Background()
 	s, err := db.GetIngressSettings(ctx)
@@ -31,7 +37,7 @@ func newCandidateRouter(t *testing.T) (*Router, *store.DB) {
 	if err := db.UpdateIngressSettings(ctx, s); err != nil {
 		t.Fatal(err)
 	}
-	return rt, db
+	return rt, db, cookie
 }
 
 func candidateCall(t *testing.T, h http.HandlerFunc, method, body string) (*httptest.ResponseRecorder, deployCandidateState) {
@@ -177,6 +183,29 @@ func TestDeployCandidateStartRefusals(t *testing.T) {
 	}
 	if list, _ := db.ListDeployCandidates(ctx); len(list) != 0 {
 		t.Fatalf("a refused start left %+v", list)
+	}
+}
+
+func TestDeployCandidateImageChecksEnvContract(t *testing.T) {
+	rt, db, cookie := newSignedInCandidateRouter(t)
+	start := func() *httptest.ResponseRecorder {
+		return serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/candidate", `{"image":"nginx:2"}`))
+	}
+	requireEnvKey(t, db, "NEED_ME")
+	setEnvContractMode(rt, db, "block")
+	rec := start()
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("start without a required key = %d %s, want 409", rec.Code, rec.Body)
+	}
+	assertBlocked(t, rec.Body, "NEED_ME")
+	if list, err := db.ListDeployCandidates(t.Context()); err != nil || len(list) != 0 {
+		t.Fatalf("a refused start left %+v, %v", list, err)
+	}
+
+	setEnvContractMode(rt, db, "warn")
+	rec = start()
+	if rec.Code != http.StatusCreated || rec.Header().Get(envContractWarningHeader) != "NEED_ME" {
+		t.Fatalf("warn start = %d header %q %s", rec.Code, rec.Header().Get(envContractWarningHeader), rec.Body)
 	}
 }
 
