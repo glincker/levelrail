@@ -286,5 +286,16 @@
   "filter": {
     "label": "Filter by name",
     "none": "No variable name contains \"{{query}}\"."
+  },
+  "note": {
+    "add": "Add note",
+    "edit": "Edit note",
+    "title": "Note on {{key}}",
+    "label": "Note",
+    "placeholder": "What it is and where to get it",
+    "hint": "Everyone who can see this app can read the note. Do not put the value here. Clear the text to remove the note.",
+    "save": "Save note",
+    "saving": "Saving...",
+    "cancel": "Cancel"
   }
 }

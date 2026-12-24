@@ -198,6 +198,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	unlockName()
 
 	rt.copyEnvSettings(r.Context(), name, req.NewName)
+	rt.copyVariableNotes(r.Context(), name, req.NewName)
 	rt.copyResourceNotes(r, store.LabelKindApp, name, req.NewName)
 	if data != nil && !rt.copyCloneData(w, r, *source, req.NewName, data) {
 		return

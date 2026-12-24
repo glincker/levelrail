@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3222 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3224 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -332,6 +332,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRedacted", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/export", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleExportEnvRevealed", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/history", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListEnvHistory", Description: ""},
+	{Method: "GET", Path: "/api/v1/apps/{name}/env/notes", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListEnvNotes", Description: "Lists the short note on each variable, never a value."},
+	{Method: "PUT", Path: "/api/v1/apps/{name}/env/notes/{key}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePutEnvNote", Description: "Sets the short note on one variable; an empty note removes it."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/env/reveal", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevealEnv", Description: "Reveal and full export need read:sensitive plus a step-up (or the allow policy); the handlers enforce the rest and audit every value read."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/revisions", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListEnvRevisions", Description: "Revisions list variable names and diff them; a read token is refused because the names can themselves be sensitive."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/env/revisions/diff", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDiffEnvRevisions", Description: ""},

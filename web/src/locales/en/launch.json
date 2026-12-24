@@ -10,5 +10,19 @@
   "emptyTitle": "No apps yet",
   "emptyBody": "Deploy an app and it shows up here.",
   "loadFailed": "Could not load your apps.",
-  "more": "Show more"
+  "more": "Show more",
+  "group": "Group by project",
+  "noProject": "No project",
+  "otherProject": "Another project",
+  "groupFailed": "Could not load your projects, so apps are not grouped.",
+  "arrange": "Arrange",
+  "done": "Done",
+  "reset": "Reset order",
+  "arrangeHint": "Move or hide tiles. The layout is saved in this browser.",
+  "moveBack": "Move {{name}} earlier",
+  "moveForward": "Move {{name}} later",
+  "moved": "{{name}} is now {{position}} of {{total}}",
+  "hideApp": "Hide {{name}}",
+  "showApp": "Show {{name}}",
+  "allHidden": "Every loaded app is hidden. Choose Arrange to show one again."
 }

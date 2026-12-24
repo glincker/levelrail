@@ -23,6 +23,7 @@ import {
   useUpdateEnvSettings,
   type ExportFormat,
 } from '../../queries/envProtection'
+import { useEnvNotes } from '../../queries/envNotes'
 import { useEnvEditorState } from '../../hooks/useEnvEditorState'
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard'
 import { envFileTooLarge, useEnvFileDrop } from '../../hooks/useEnvFileDrop'
@@ -66,6 +67,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast, toastAction } from '@/components/ui/toast'
 
 const RenameVariableDialog = lazy(() => import('./RenameVariableDialog'))
+const EnvNoteDialog = lazy(() => import('./EnvNoteDialog'))
 
 // A name filter only helps once the list no longer fits on a screen.
 const REVEAL_KEYS = ['auth.secret_reveal'] as const
@@ -103,6 +105,8 @@ export function EnvironmentEditor({
   const state = useEnvEditorState(app)
   const { t: ti } = useTranslation('inlineSettings')
   const settings = useEnvSettings(app.name)
+  const notes = useEnvNotes(app.name).data
+  const [noteKey, setNoteKey] = useState<string | null>(null)
   const revealed = useRevealedValues()
   const updateSettings = useUpdateEnvSettings(app.name)
   const convert = useConvertToSecret(app.name)
@@ -360,6 +364,14 @@ export function EnvironmentEditor({
           : () => {
               setRenameKey(row.key)
             }
+      }
+      note={row.origin === 'own' ? notes?.[row.key] : undefined}
+      onNote={
+        notes && row.original
+          ? () => {
+              setNoteKey(row.key)
+            }
+          : undefined
       }
     />
   )
@@ -670,6 +682,18 @@ export function EnvironmentEditor({
         onOpenChange={setReviewOpen}
       />
       {guard}
+      {noteKey !== null ? (
+        <Suspense fallback={null}>
+          <EnvNoteDialog
+            app={app.name}
+            envKey={noteKey}
+            note={notes?.[noteKey] ?? ''}
+            onClose={() => {
+              setNoteKey(null)
+            }}
+          />
+        </Suspense>
+      ) : null}
       <StepUpDialog
         scope={gate.pending?.scope ?? null}
         subject={gate.pending?.subject}

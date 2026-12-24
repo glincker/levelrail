@@ -975,6 +975,8 @@ export function createResources(op: Bind) {
       listDeployNotifyTargets: op("handleListDeployNotifyTargets"),
       /** List Env History Requires `read`. GET /api/v1/apps/{name}/env/history */
       listEnvHistory: op("handleListEnvHistory"),
+      /** Lists the short note on each variable, never a value. Requires `read`. GET /api/v1/apps/{name}/env/notes */
+      listEnvNotes: op("handleListEnvNotes"),
       /** Revisions list variable names and diff them; a read token is refused because the names can themselves be se... Requires `read:sensitive`. GET /api/v1/apps/{name}/env/revisions */
       listEnvRevisions: op("handleListEnvRevisions"),
       /** List Errors Requires `read`. GET /api/v1/apps/{name}/errors */
@@ -1153,6 +1155,8 @@ export function createResources(op: Bind) {
       putDeploySafety: op("handlePutDeploySafety"),
       /** Put Env Contract Requires `write:sensitive`. PUT /api/v1/apps/{name}/env/contract */
       putEnvContract: op("handlePutEnvContract"),
+      /** Sets the short note on one variable; an empty note removes it. Requires `write`. PUT /api/v1/apps/{name}/env/notes/{key} */
+      putEnvNote: op("handlePutEnvNote"),
       /** Put Env Settings Requires `write:sensitive`. PUT /api/v1/apps/{name}/env/settings */
       putEnvSettings: op("handlePutEnvSettings"),
       /** Put Preview Requires `write`. PUT /api/v1/apps/{name}/preview */

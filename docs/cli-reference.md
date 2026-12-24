@@ -797,6 +797,7 @@ levelrail-cli apps build-cache remove <name>|--global
 levelrail-cli apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [--strict] [--apply|--no-apply] [flags]
 levelrail-cli apps env export <name> [--out FILE] [--reveal] [--format dotenv|json] [flags]
 levelrail-cli apps env list <name> [flags]
+levelrail-cli apps env note <name> <KEY> <text> [flags]
 levelrail-cli apps env get <name> <KEY> [--reveal] [flags]
 levelrail-cli apps env diff <app-a> <app-b> [flags]
 levelrail-cli apps env convert-to-secret <name> <KEY> [flags]

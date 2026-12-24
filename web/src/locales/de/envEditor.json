@@ -286,5 +286,16 @@
   "filter": {
     "label": "Nach Name filtern",
     "none": "Kein Variablenname enthält „{{query}}“."
+  },
+  "note": {
+    "add": "Notiz hinzufügen",
+    "edit": "Notiz bearbeiten",
+    "title": "Notiz zu {{key}}",
+    "label": "Notiz",
+    "placeholder": "Wofür die Variable ist und woher der Wert kommt",
+    "hint": "Alle, die diese App sehen, können die Notiz lesen. Tragen Sie hier nicht den Wert ein. Leeren Sie den Text, um die Notiz zu entfernen.",
+    "save": "Notiz speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen"
   }
 }

@@ -287,5 +287,16 @@
   "filter": {
     "label": "Filtrar por nome",
     "none": "Nenhum nome de variável contém \"{{query}}\"."
+  },
+  "note": {
+    "add": "Adicionar nota",
+    "edit": "Editar nota",
+    "title": "Nota sobre {{key}}",
+    "label": "Nota",
+    "placeholder": "O que é e onde obter",
+    "hint": "Quem vê este app pode ler a nota. Não coloque o valor aqui. Apague o texto para remover a nota.",
+    "save": "Salvar nota",
+    "saving": "Salvando...",
+    "cancel": "Cancelar"
   }
 }

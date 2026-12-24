@@ -1008,6 +1008,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/preview-policy/reveal-gate-password | AbilityReadSensitive | handleRevealPreviewGatePassword |
 | POST | /api/v1/apps/{name}/preview-policy/rotate-gate-password | AbilityWriteSensitive | handleRotatePreviewGatePassword |
 | GET | /api/v1/apps/{name}/move/preview | AbilityRoot | handlePreviewMove |
+| GET | /api/v1/apps/{name}/env/notes | AbilityRead | handleListEnvNotes |
+| PUT | /api/v1/apps/{name}/env/notes/{key} | AbilityWrite | handlePutEnvNote |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -3450,9 +3452,9 @@ Routes that do not fit an existing group.
 | GET | /api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download | AbilityRoot | handleDownloadExternalAppBackup |
 | GET | /api/v1/fixes/standing | AbilityRead | handleListFixStanding |
 | PUT | /api/v1/fixes/standing | AbilityRoot | handleSetFixStanding |
+| POST | /api/v1/functions/{name}/starter | AbilityDeploy | handleStageFunctionStarter |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
-| POST | /api/v1/functions/{name}/starter | AbilityDeploy | handleStageFunctionStarter |
 | GET | /api/v1/shell/live | AbilityRead |  |
 
 ## See also

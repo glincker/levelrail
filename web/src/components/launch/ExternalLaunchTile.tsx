@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,16 +13,29 @@ import { ExternalStatus } from '../externalApps/ExternalAppControls'
 import { externalUrl } from '../externalApps/externalTargets'
 import { TemplateLogo } from '../TemplateLogo'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { cn } from '@/lib/utils'
 
 export function ExternalLaunchTile({
   app,
   domains,
-}: Readonly<{ app: ExternalApp; domains: StandaloneDomain[] }>) {
+  hidden = false,
+  controls,
+}: Readonly<{
+  app: ExternalApp
+  domains: StandaloneDomain[]
+  hidden?: boolean
+  controls?: ReactNode
+}>) {
   const { t } = useTranslation('launch')
   const url = externalUrl(app, domains, window.location.hostname)
   const address = url?.replace(/^https?:\/\//, '')
   return (
-    <li className="relative flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted/50 motion-reduce:transition-none">
+    <li
+      className={cn(
+        'relative flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-muted/50 motion-reduce:transition-none',
+        hidden && 'border-dashed bg-transparent',
+      )}
+    >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
         <TemplateLogo
           id={logoIdForImage(app.containers?.[0]?.image ?? '') ?? ''}
@@ -42,7 +56,8 @@ export function ExternalLaunchTile({
           className="text-xs text-muted-foreground"
         />
       </span>
-      {url ? (
+      {controls}
+      {url && !controls ? (
         <a
           href={url}
           target="_blank"
@@ -54,14 +69,16 @@ export function ExternalLaunchTile({
           <ExternalLinkGlassIcon className="size-4" aria-hidden="true" />
         </a>
       ) : null}
-      <Link
-        to="/external-apps/$name"
-        params={{ name: app.name }}
-        aria-label={t('manageApp', { name: app.name })}
-        className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-      >
-        <SettingsGlassIcon className="size-5" aria-hidden="true" />
-      </Link>
+      {controls ? null : (
+        <Link
+          to="/external-apps/$name"
+          params={{ name: app.name }}
+          aria-label={t('manageApp', { name: app.name })}
+          className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <SettingsGlassIcon className="size-5" aria-hidden="true" />
+        </Link>
+      )}
     </li>
   )
 }

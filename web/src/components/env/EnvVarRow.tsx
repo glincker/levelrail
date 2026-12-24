@@ -48,6 +48,8 @@ export interface EnvVarRowProps {
   onConvert: () => void
   /** Absent while there are unsaved edits, which a rename would discard. */
   onRename?: () => void
+  note?: string
+  onNote?: () => void
 }
 
 export function EnvVarRow(props: EnvVarRowProps) {
@@ -88,6 +90,11 @@ export function EnvVarRow(props: EnvVarRowProps) {
             <LockGlassIcon size="1.4em" aria-hidden />
             {t('sensitive.badge')}
           </Badge>
+        ) : null}
+        {props.note ? (
+          <p className="w-full text-xs wrap-anywhere text-muted-foreground">
+            {props.note}
+          </p>
         ) : null}
       </div>
 
@@ -211,6 +218,12 @@ export function EnvVarRow(props: EnvVarRowProps) {
                 <DropdownMenuItem onClick={props.onRename}>
                   <PencilGlassIcon size="1.4em" />
                   {t('actions.rename')}
+                </DropdownMenuItem>
+              ) : null}
+              {props.onNote ? (
+                <DropdownMenuItem onClick={props.onNote}>
+                  <PencilGlassIcon size="1.4em" />
+                  {props.note ? t('note.edit') : t('note.add')}
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem

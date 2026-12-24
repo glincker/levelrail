@@ -28,6 +28,8 @@ func runAppsEnv(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runAppsEnvExport(prog, args[1:], stdout, stderr, lookupEnv)
 	case "list":
 		return runAppsEnvList(prog, args[1:], stdout, stderr, lookupEnv)
+	case "note":
+		return runAppsEnvNote(prog, args[1:], stdout, stderr, lookupEnv)
 	case "get":
 		return runAppsEnvGet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "pull":
@@ -57,7 +59,8 @@ func appsEnvUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps env import <name> --file .env [--dry-run] [--keep-existing] [--all-secrets|--all-plain] [--secret-pattern GLOBS] [flags]   merge a .env file: sensitive keys to secrets, the rest to plain env
   %[1]s apps env export <name> [--out FILE] [--reveal] [--format dotenv|json]      write an app's env vars as .env text
-  %[1]s apps env list <name> [flags]                                              list variable names and types, never values
+  %[1]s apps env list <name> [flags]                                              list variable names, types and notes, never values
+  %[1]s apps env note <name> <KEY> <text> [flags]                                 say what a variable is and where to get it
   %[1]s apps env get <name> <KEY> [--reveal] [flags]                              print one variable
   %[1]s apps env convert-to-secret <name> <KEY> [flags]                           move a plain variable into the secret store
   %[1]s apps env rename <name> <OLD> <NEW> [--overwrite-locked] [flags]           rename a variable or secret and keep its value

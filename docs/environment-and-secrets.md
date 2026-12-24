@@ -113,6 +113,7 @@ An app owner can also make one app's secrets write-only from **Protection** on t
 - **Table**: Key, Value, Type (Plain, Secret, Vault) and Scope (own value, or inherited from the organization, project or environment, with an **Override** action).
 - **Add variable** suggests Secret when the name looks sensitive.
 - **Convert to secret** moves an existing plain value into encrypted storage on the server. The value never passes through the browser. The running app keeps the old variable until you restart or redeploy.
+- **Add note** in a variable's menu says what it is and where to get it (up to 280 characters). The note shows under the name and in `apps env list`, and a cloned app keeps it. Set it from the CLI with `levelrail-cli apps env note <name> <KEY> "<text>"`, an empty text removes it. Everyone who can read the app can read its notes, so a note that contains the variable's masked plain value is refused.
 - **Edit as .env** switches the same rows to text. Masked lines keep what is stored, deleting a line removes the variable, and Vault rows stay in the table.
 - **Import .env file** merges a file into the table; a masked or empty value for a masked key keeps the stored value.
 - **Review changes** lists added, changed and removed keys before anything is saved, with sensitive values hidden.

@@ -10,5 +10,19 @@
   "emptyTitle": "Noch keine Apps",
   "emptyBody": "Stellen Sie eine App bereit, dann erscheint sie hier.",
   "loadFailed": "Ihre Apps konnten nicht geladen werden.",
-  "more": "Mehr anzeigen"
+  "more": "Mehr anzeigen",
+  "group": "Nach Projekt gruppieren",
+  "noProject": "Kein Projekt",
+  "otherProject": "Anderes Projekt",
+  "groupFailed": "Ihre Projekte konnten nicht geladen werden, daher sind die Apps nicht gruppiert.",
+  "arrange": "Anordnen",
+  "done": "Fertig",
+  "reset": "Reihenfolge zurücksetzen",
+  "arrangeHint": "Kacheln verschieben oder ausblenden. Die Anordnung wird in diesem Browser gespeichert.",
+  "moveBack": "{{name}} nach vorn verschieben",
+  "moveForward": "{{name}} nach hinten verschieben",
+  "moved": "{{name}} ist jetzt {{position}} von {{total}}",
+  "hideApp": "{{name}} ausblenden",
+  "showApp": "{{name}} einblenden",
+  "allHidden": "Alle geladenen Apps sind ausgeblendet. Wählen Sie Anordnen, um eine wieder einzublenden."
 }

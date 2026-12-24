@@ -396,6 +396,8 @@ export const operations = {
   handleExportEnvRedacted: ["GET","/api/v1/apps/{name}/env/export",0,0],
   handleExportEnvRevealed: ["POST","/api/v1/apps/{name}/env/export",1,0],
   handleListEnvHistory: ["GET","/api/v1/apps/{name}/env/history",0,0],
+  handleListEnvNotes: ["GET","/api/v1/apps/{name}/env/notes",0,0],
+  handlePutEnvNote: ["PUT","/api/v1/apps/{name}/env/notes/{key}",1,0],
   handleRevealEnv: ["POST","/api/v1/apps/{name}/env/reveal",1,0],
   handleListEnvRevisions: ["GET","/api/v1/apps/{name}/env/revisions",0,0],
   handleDiffEnvRevisions: ["GET","/api/v1/apps/{name}/env/revisions/diff",0,0],
