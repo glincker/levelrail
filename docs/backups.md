@@ -244,7 +244,10 @@ levelrail-cli app-volume-backups list <app> <volume>
 levelrail-cli app-volume-backups verify <app> <volume> --backup ID
 levelrail-cli app-volume-backups restore <app> <volume> --backup ID --confirm APP/VOLUME
 levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID
+levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID --switch   # add --yes --app-yaml-checked to skip the prompts
 ```
+
+`--switch` (on the dashboard, **Use restored data** after a restore into a new volume) mounts the restored volume at the same path, restarts the app and waits until it runs on it. If the app does not start, the old volume and its backup schedule are put back. The old volume is kept so you can go back. Its backup schedule is copied to the new volume and paused on the old one; retention buckets and hooks are not copied. If the schedule was already paused, the copy is paused too and you are told how to resume it. When the server cannot show what the containers mount, you get a warning to check by hand. An app with saved changes that are not applied yet is refused until you apply them. A later deploy of an `app.yaml` that declares the old volume mounts it again and leaves its schedule paused, so rename it there first; you confirm this before the switch. Stopped apps, apps that run to completion (`restart: "no"` or `on-failure`), services of a compose or managed stack, per-node services and apps with replicas on other servers are refused.
 
 ### Compression, encryption and consistency
 

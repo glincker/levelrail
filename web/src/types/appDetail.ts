@@ -42,6 +42,8 @@ export interface ServiceHealth {
   startup?: ServiceProbe | null
   // Nanoseconds; overrides how long a deploy waits for readiness.
   ready_timeout?: number
+  /** "no" or "on-failure[:N]" makes the app run to completion. */
+  restart?: string
 }
 
 // Matches internal/api/apps.go's appResource.Hooks exactly
@@ -127,6 +129,10 @@ export interface AppDetail {
   previous_release_held_until?: string
   // Name of the stack managing this app, absent when none or iac is off.
   managed_by_stack?: string
+  /** "per-node" runs one replica on every node. */
+  workload?: string
+  /** Node of each replica, '' being the control plane node; absent when they share one. */
+  replica_nodes?: string[]
   image: string
   /** The content image is pinned to; absent for a legacy unpinned tag. */
   image_digest?: string

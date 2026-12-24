@@ -1,13 +1,21 @@
-import { useMemo } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
 import { useVolumeCloneRestores } from '../queries/volumeCloneRestore'
 import { formatDate } from '../lib/format'
+import { appVolumePrefix, mountableLogicalName } from '../lib/volumeSwitch'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { VolumeCloneRestoreRecord } from '../types/volumeCloneRestore'
+
+const VolumeSwitchDialog = lazy(() =>
+  import('./backups/VolumeSwitchPanel').then((m) => ({
+    default: m.VolumeSwitchDialog,
+  })),
+)
 
 // The new volume name is plain text: a standalone Docker volume has no detail
 // page to link to.
@@ -21,6 +29,8 @@ export function VolumeCloneRestoreHistoryTable({
   const { t } = useTranslation('backups')
   const { data, isLoading, error } = useVolumeCloneRestores(appName, volumeName)
   const history = data ?? []
+  const [chosen, setChosen] = useState<VolumeCloneRestoreRecord>()
+  const [switched, setSwitched] = useState(false)
 
   const columns = useMemo<ResponsiveColumn<VolumeCloneRestoreRecord>[]>(
     () => [
@@ -67,14 +77,62 @@ export function VolumeCloneRestoreHistoryTable({
           </span>
         ),
       },
+      {
+        id: 'use',
+        header: t('useRestored.title'),
+        cell: (r) => {
+          if (r.status !== 'succeeded') return null
+          if (!mountableLogicalName(appName, r.new_volume_name)) {
+            return (
+              <span className="text-xs text-muted-foreground">
+                {t('useRestored.wrongName', {
+                  prefix: appVolumePrefix(appName),
+                })}
+              </span>
+            )
+          }
+          return (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setChosen(r)
+              }}
+            >
+              {t('useRestored.confirm')}
+            </Button>
+          )
+        },
+      },
     ],
-    [],
+    [appName, t],
   )
 
+  const dialog = chosen ? (
+    <Suspense fallback={null}>
+      <VolumeSwitchDialog
+        app={appName}
+        volume={volumeName}
+        restored={chosen.new_volume_name}
+        restoreId={chosen.id}
+        onSwitched={() => {
+          setSwitched(true)
+        }}
+        onClose={() => {
+          setChosen(undefined)
+          // The section above keeps the detached volume selected, so start it afresh.
+          if (switched) window.location.reload()
+        }}
+      />
+    </Suspense>
+  ) : null
+
+  // The dialog outlives the list: once switched, the old volume has no history to read.
   if (isLoading || history.length === 0) {
-    return null
+    return dialog
   }
-  if (error) {
+  if (error && !dialog) {
     return <p className="text-sm text-destructive">{error.message}</p>
   }
 
@@ -89,6 +147,7 @@ export function VolumeCloneRestoreHistoryTable({
         getRowId={(r) => r.id}
         ariaLabel={t('tables.cloneVolumes')}
       />
+      {dialog}
     </div>
   )
 }

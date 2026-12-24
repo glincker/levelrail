@@ -1416,7 +1416,7 @@ levelrail-cli app-volume-backups trigger <app> <volume> --target ID [flags]
 levelrail-cli app-volume-backups delete <app> <volume> <backup-id> [flags]
 levelrail-cli app-volume-backups download <app> <volume> <backup-id> [flags]
 levelrail-cli app-volume-backups restore <app> <volume> --backup ID --confirm APP/VOLUME [flags]
-levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID [--new-volume-name|--new-volume NAME] [--wait] [--timeout 5m] [flags]
+levelrail-cli app-volume-backups restore-as-new <app> <volume> --backup ID [--new-volume-name|--new-volume NAME] [--switch [--yes --app-yaml-checked]] [--wait] [--timeout 5m] [flags]
 levelrail-cli app-volume-backups restores <app> <volume> [flags]
 levelrail-cli app-volume-backups clone-restores <app> <volume> [flags]
 levelrail-cli app-volume-backups schedule set <app> <volume> --target ID --cron EXPR [flags]
@@ -1425,7 +1425,7 @@ levelrail-cli app-volume-backups verify <app> <volume> --backup ID [flags]
 levelrail-cli app-volume-backups verifications <app> <volume> --backup ID [flags]
 ```
 
-The same verbs as `backups`, for a named volume declared in the app's app.yaml (`apps volumes get <app>` lists them). `restore` is destructive and its `--confirm` takes `APP/VOLUME`; `restore-as-new` creates a standalone volume.
+The same verbs as `backups`, for a named volume declared in the app's app.yaml (`apps volumes get <app>` lists them). `restore` is destructive and its `--confirm` takes `APP/VOLUME`; `restore-as-new` creates a standalone volume; with `--switch` the app then mounts it in place of the old one and restarts, and the command waits until it runs. If it does not, or on Ctrl-C, the old volume and its schedule are put back. The old volume is kept, and the commands to go back are printed. Retention buckets and hooks are not copied.
 
 ## Point-in-time restore {#pitr-restores}
 

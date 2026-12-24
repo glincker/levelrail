@@ -152,8 +152,13 @@ type AppResource struct {
 	Replicas int `json:"replicas,omitempty"`
 	// ReplicaNodes is response-only: the node of each replica, "" being the control plane node.
 	ReplicaNodes []string `json:"replica_nodes,omitempty"`
-	Strategy     string   `json:"strategy,omitempty"`
-	Domains      []string `json:"domains,omitempty"`
+	// Workload, Suspended and ManagedByStack (GET only) are response-only: "per-node" for one
+	// replica on every node, whether the app is stopped, and the stack that owns it.
+	Workload       string   `json:"workload,omitempty"`
+	Suspended      bool     `json:"suspended,omitempty"`
+	ManagedByStack string   `json:"managed_by_stack,omitempty"`
+	Strategy       string   `json:"strategy,omitempty"`
+	Domains        []string `json:"domains,omitempty"`
 	// Env holds MaskedEnvValue for sensitive keys; sending it back keeps the stored value.
 	Env map[string]string `json:"env,omitempty"`
 	// SecretEnv mirrors internal/api's appResource.SecretEnv: names of
