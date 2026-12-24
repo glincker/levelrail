@@ -13,6 +13,7 @@ import type { DeployAttempt } from '../types/deployAttempt'
 import { DEPLOY_ATTEMPT_SOURCE_LABEL } from '../lib/deployAttemptPresentation'
 import { commitSubject, imageTag } from '../lib/deploymentPresentation'
 import { formatDurationMs } from '../lib/deployDuration'
+import { deployPace } from '../lib/deployPace'
 import type { DeployOutcome, RailStageId, RailStatus } from '../lib/deployRail'
 import { RelativeTime, StatusPill } from './kit'
 import { DeployRunActions } from './deployDetail/DeployRunActions'
@@ -57,6 +58,7 @@ export function DeployHeader({
   branch,
   isLive,
   previousGood,
+  lastGood,
   build,
 }: {
   appName: string
@@ -71,6 +73,8 @@ export function DeployHeader({
   isLive: boolean
   /** Newest earlier successful deploy with a different image. */
   previousGood?: DeployAttempt
+  /** Newest earlier successful deploy, the yardstick for duration. */
+  lastGood?: DeployAttempt
   /** Build row fields for the runner badge and queue wait; absent shows nothing. */
   build?: BuildRunnerInfo | null
 }) {
@@ -84,6 +88,7 @@ export function DeployHeader({
     attempt.author ||
     (attempt.source ? DEPLOY_ATTEMPT_SOURCE_LABEL[attempt.source] : null)
   const succeeded = TIMED.has(outcome)
+  const pace = deployPace(attempt, lastGood)
   const result =
     outcome === 'failed' && failedStage
       ? t('deployRail.result.failedAt', {
@@ -162,6 +167,21 @@ export function DeployHeader({
           ) : null}
         </div>
       </div>
+
+      {pace ? (
+        <p
+          className={
+            pace.kind === 'slower'
+              ? 'text-sm text-tone-warning'
+              : 'text-sm text-muted-foreground'
+          }
+        >
+          {t(`deployRail.pace.${pace.kind}`, {
+            diff: formatDurationMs(pace.diffMs),
+            last: formatDurationMs(pace.lastMs),
+          })}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

@@ -341,6 +341,7 @@ function DeployLogsPage() {
         previousGood={
           lastGood && lastGood.image !== attempt.image ? lastGood : undefined
         }
+        lastGood={lastGood}
         build={buildRow}
       />
 

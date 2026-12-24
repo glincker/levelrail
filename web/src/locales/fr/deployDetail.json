@@ -530,7 +530,14 @@
       "cached": "déjà sur ce serveur",
       "noCredential": "image publique, sans connexion",
       "other": "inutile"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} plus rapide que le dernier déploiement réussi ({{last}})",
+      "slower": "{{diff}} plus lent que le dernier déploiement réussi ({{last}})",
+      "same": "À peu près comme le dernier déploiement réussi ({{last}})",
+      "reference": "Le dernier déploiement réussi a duré {{last}}"
+    },
+    "fix": "Correctif : {{fix}}"
   },
   "liveUrl": {
     "title": "Votre application est en ligne",

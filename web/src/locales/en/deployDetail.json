@@ -531,7 +531,14 @@
       "cached": "already on this server",
       "noCredential": "public image, no sign-in",
       "other": "not needed"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} faster than the last successful deploy ({{last}})",
+      "slower": "{{diff}} slower than the last successful deploy ({{last}})",
+      "same": "About the same as the last successful deploy ({{last}})",
+      "reference": "The last successful deploy took {{last}}"
+    },
+    "fix": "Fix: {{fix}}"
   },
   "liveUrl": {
     "title": "Your app is live",

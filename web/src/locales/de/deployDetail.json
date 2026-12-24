@@ -526,7 +526,14 @@
       "cached": "bereits auf diesem Server",
       "noCredential": "öffentliches Image, keine Anmeldung",
       "other": "nicht nötig"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} schneller als das letzte erfolgreiche Deployment ({{last}})",
+      "slower": "{{diff}} langsamer als das letzte erfolgreiche Deployment ({{last}})",
+      "same": "Etwa so lange wie das letzte erfolgreiche Deployment ({{last}})",
+      "reference": "Das letzte erfolgreiche Deployment dauerte {{last}}"
+    },
+    "fix": "Lösung: {{fix}}"
   },
   "liveUrl": {
     "title": "Deine App ist online",

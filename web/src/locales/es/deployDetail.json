@@ -531,7 +531,14 @@
       "cached": "ya está en este servidor",
       "noCredential": "imagen pública, sin inicio de sesión",
       "other": "no necesario"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} más rápido que el último despliegue correcto ({{last}})",
+      "slower": "{{diff}} más lento que el último despliegue correcto ({{last}})",
+      "same": "Casi igual que el último despliegue correcto ({{last}})",
+      "reference": "El último despliegue correcto tardó {{last}}"
+    },
+    "fix": "Solución: {{fix}}"
   },
   "liveUrl": {
     "title": "Tu app está en línea",

@@ -40,10 +40,12 @@ function StepLine({
   ev,
   showService,
   live,
+  fix,
 }: {
   ev: DeployStepEvent
   showService: boolean
   live: boolean
+  fix?: string
 }) {
   const { t } = useDeployDetailT()
   const title = useStepTitle()(ev)
@@ -89,7 +91,13 @@ function StepLine({
   )
 
   return (
-    <li className="py-0.5 text-sm text-foreground">
+    <li
+      className={cn(
+        'py-0.5 text-sm text-foreground',
+        status === 'failed' &&
+          'rounded-md border border-tone-danger-border bg-tone-danger-soft px-2',
+      )}
+    >
       {technical.length > 0 ? (
         <details className="group/step">
           <Summary className="flex items-center gap-2 rounded-sm py-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
@@ -119,6 +127,11 @@ function StepLine({
           {ev.detail}
         </p>
       ) : null}
+      {status === 'failed' && fix ? (
+        <p className="pl-6 text-xs break-words text-foreground">
+          {t('deployRail.fix', { fix })}
+        </p>
+      ) : null}
       {percent !== null ? (
         <ProgressBar
           className="mt-1 ml-6 max-w-xs"
@@ -135,10 +148,13 @@ export function StepLines({
   events,
   showService,
   live,
+  fix,
 }: {
   events: DeployStepEvent[]
   showService: boolean
   live: boolean
+  /** Suggested fix for the failed attempt, shown under the failed step. */
+  fix?: string
 }) {
   const { t } = useDeployDetailT()
   const plain = events.filter((e) => !FOLDED_STEPS.has(e.step))
@@ -151,6 +167,7 @@ export function StepLines({
       ev={ev}
       showService={showService}
       live={live}
+      fix={fix}
     />
   )
   return (

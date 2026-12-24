@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { UseFormReset, UseFormWatch } from 'react-hook-form'
 import { useDebouncedValue } from './useDebouncedValue'
+import { redactDraft } from '../lib/draftRedact'
 
 const DRAFT_SAVE_DELAY_MS = 600
 
 function readDraft<T>(storageKey: string): Partial<T> | null {
   try {
     const raw = window.localStorage.getItem(storageKey)
-    return raw ? (JSON.parse(raw) as Partial<T>) : null
+    if (!raw) return null
+    const safe = JSON.stringify(redactDraft(JSON.parse(raw)))
+    if (safe !== raw) window.localStorage.setItem(storageKey, safe)
+    return JSON.parse(safe) as Partial<T>
   } catch {
     // Storage can throw or hold corrupt JSON in private-browsing/storage-
     // restricted contexts; a blank form is always a safe fallback.
@@ -17,7 +21,7 @@ function readDraft<T>(storageKey: string): Partial<T> | null {
 
 function writeDraft<T>(storageKey: string, value: T): void {
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify(value))
+    window.localStorage.setItem(storageKey, JSON.stringify(redactDraft(value)))
   } catch {
     // A blocked or full store just means this draft never persists, never
     // a reason to break the form itself.

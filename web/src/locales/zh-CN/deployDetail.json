@@ -527,7 +527,14 @@
       "cached": "本服务器已有",
       "noCredential": "公共镜像，无需登录",
       "other": "无需执行"
-    }
+    },
+    "pace": {
+      "faster": "比上次成功部署（{{last}}）快 {{diff}}",
+      "slower": "比上次成功部署（{{last}}）慢 {{diff}}",
+      "same": "与上次成功部署（{{last}}）基本持平",
+      "reference": "上次成功部署耗时 {{last}}"
+    },
+    "fix": "修复方法：{{fix}}"
   },
   "liveUrl": {
     "title": "应用已上线",

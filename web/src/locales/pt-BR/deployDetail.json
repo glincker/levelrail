@@ -535,7 +535,14 @@
       "cached": "já está neste servidor",
       "noCredential": "imagem pública, sem login",
       "other": "não necessário"
-    }
+    },
+    "pace": {
+      "faster": "{{diff}} mais rápido que o último deploy bem-sucedido ({{last}})",
+      "slower": "{{diff}} mais lento que o último deploy bem-sucedido ({{last}})",
+      "same": "Quase igual ao último deploy bem-sucedido ({{last}})",
+      "reference": "O último deploy bem-sucedido levou {{last}}"
+    },
+    "fix": "Como corrigir: {{fix}}"
   },
   "liveUrl": {
     "title": "Seu app está no ar",
