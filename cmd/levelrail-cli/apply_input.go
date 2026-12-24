@@ -77,7 +77,7 @@ func collectIaCEntries(paths []string) ([]iacEntry, error) {
 			out = append(out, iacEntry{file: apiclient.IaCFile{Name: "stdin", Content: string(data)}, rel: "stdin"})
 			continue
 		}
-		info, err := os.Stat(p)
+		info, err := os.Stat(p) //nolint:gosec // G703: path is the file argument the user passed on their own machine
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", p, err)
 		}

@@ -32,9 +32,9 @@ func seedStaticSite(t *testing.T, db *store.DB, root, name string, domains ...st
 	}
 }
 
-func ageStaticSite(t *testing.T, db *store.DB, name string, age time.Duration) {
+func ageStaticSite(t *testing.T, db *store.DB, name string) {
 	t.Helper()
-	ts := time.Now().UTC().Add(-age).Format("2006-01-02T15:04:05.000Z")
+	ts := time.Now().UTC().Add(-time.Hour).Format("2006-01-02T15:04:05.000Z")
 	if _, err := db.ExecContext(context.Background(), `UPDATE static_sites SET updated_at = ? WHERE name = ?`, ts, name); err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestSweepOrphanStaticSites(t *testing.T) {
 	seedStaticSite(t, db, root, "old-pending")
 	seedApp(t, db, "old-owned")
 	for _, n := range []string{"old-orphan", "old-owned", "old-pending"} {
-		ageStaticSite(t, db, n, time.Hour)
+		ageStaticSite(t, db, n)
 	}
 	if err := db.SaveDeployAttempt(context.Background(), store.DeployAttempt{
 		ID: "dep1", ServiceName: "old-pending", Status: store.DeployAttemptStatusRunning, StartedAt: time.Now(),

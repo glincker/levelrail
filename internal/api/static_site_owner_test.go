@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -54,7 +53,7 @@ func TestSweepOrphanStaticSites_KeepsSitesOfAnApp(t *testing.T) {
 			rt.staticRootDir = t.TempDir()
 			seedStaticSite(t, db, rt.staticRootDir, tc.site)
 			ownStaticSite(t, db, tc.site, tc.owner)
-			ageStaticSite(t, db, tc.site, time.Hour)
+			ageStaticSite(t, db, tc.site)
 			seedLeftoverAttempt(t, db, tc.site)
 			for _, g := range tc.groups {
 				seedAppGroup(t, db, g, "")
@@ -162,7 +161,7 @@ func TestDeleteLastService_StaticSiteOfTheApp(t *testing.T) {
 			linkService(t, db, tc.service, "shop")
 			seedStaticSite(t, db, rt.staticRootDir, "shop-docs")
 			ownStaticSite(t, db, "shop-docs", "shop")
-			ageStaticSite(t, db, "shop-docs", time.Hour)
+			ageStaticSite(t, db, "shop-docs")
 
 			do := func(path string) int {
 				rec := httptest.NewRecorder()
@@ -336,7 +335,7 @@ func TestHandleDeleteStaticSite_OwnerlessFreesTheGroup(t *testing.T) {
 	rt.staticRootDir = t.TempDir()
 	seedAppGroup(t, db, "shop", "")
 	seedStaticSite(t, db, rt.staticRootDir, "shop-docs")
-	ageStaticSite(t, db, "shop-docs", time.Hour)
+	ageStaticSite(t, db, "shop-docs")
 	if rt.deleteAppIfOrphaned(ctx, "shop") {
 		t.Fatal("group dropped while its site is live")
 	}
