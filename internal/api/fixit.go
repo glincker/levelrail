@@ -159,7 +159,7 @@ func (rt *Router) fixitFixes() []fixit.Fix {
 		}),
 		fixit.DiskFix(fixit.DiskDeps{
 			Free:            rt.fixitDiskFree,
-			Reclaimable:     rt.fixitReclaimable,
+			Reclaimable:     rt.fixitDiskReclaimable,
 			Prune:           rt.fixitPrune,
 			WarnFreePercent: envFloat("APP_FIXIT_DISK_FREE_PERCENT", 10),
 		}),
@@ -272,6 +272,10 @@ func (rt *Router) fixitReclaimable(ctx context.Context) (fixit.DiskReclaim, erro
 		}
 		r.ContainersBytes, r.ImagesBytes = u.ContainersReclaimableBytes, u.ImagesReclaimableBytes
 		r.VolumesBytes, r.BuildCacheBytes = u.VolumesReclaimableBytes, u.BuildCacheReclaimableBytes
+		if rt.janitor == nil {
+			// Mirrors fixitPrune: these are only ever removed by the janitor and its policy.
+			r.ContainersBytes, r.VolumesBytes = 0, 0
+		}
 	}
 	if names, err := rt.orphanNetworkNames(ctx); err == nil {
 		r.OrphanNetworks = names
@@ -279,29 +283,52 @@ func (rt *Router) fixitReclaimable(ctx context.Context) (fixit.DiskReclaim, erro
 	return r, nil
 }
 
+// fixitDiskReclaimable drops the networks fixitPrune leaves alone without a janitor.
+func (rt *Router) fixitDiskReclaimable(ctx context.Context) (fixit.DiskReclaim, error) {
+	r, err := rt.fixitReclaimable(ctx)
+	if rt.janitor == nil {
+		r.OrphanNetworks = nil
+	}
+	return r, err
+}
+
+// imageCachePruner is the part of a Docker client that cannot lose app data.
+type imageCachePruner interface {
+	PruneDanglingImagesKeeping(ctx context.Context, protected []string) (docker.PruneImagesResult, error)
+	PruneBuildCache(ctx context.Context) (docker.PruneBuildCacheResult, error)
+}
+
+var _ imageCachePruner = (*docker.Client)(nil)
+
+// fixitPrune runs the janitor, whose policy holds the volume opt-in. Without
+// one it removes only unused images and build cache.
 func (rt *Router) fixitPrune(ctx context.Context) (int64, error) {
 	if rt.janitor != nil {
 		freed, err := rt.janitorDiskFix(ctx)
 		_, _ = rt.pruneOrphanNetworks(ctx)
 		return freed, err
 	}
-	if rt.dockerPruner == nil {
+	p, ok := rt.dockerPruner.(imageCachePruner)
+	if !ok {
 		return 0, fixit.ErrCannotFixHere
 	}
-	keep, err := rt.desiredContainerNames(ctx)
+	protected, err := rt.stoppedAppImages(ctx)
 	if err != nil {
 		return 0, err
 	}
-	res, err := rt.pruneDocker(ctx, keep)
-	if err != nil {
-		return 0, err
+	images, imagesErr := p.PruneDanglingImagesKeeping(ctx, protected)
+	cache, cacheErr := p.PruneBuildCache(ctx)
+	freed := int64(images.ReclaimedBytes + cache.ReclaimedBytes) //nolint:gosec // byte counts fit int64
+	return freed, errors.Join(imagesErr, cacheErr)
+}
+
+// fixitPruneOrphans also removes empty orphan networks, which the orphans check counts.
+func (rt *Router) fixitPruneOrphans(ctx context.Context) (int64, error) {
+	freed, err := rt.fixitPrune(ctx)
+	if err == nil && rt.janitor == nil {
+		_, _ = rt.pruneOrphanNetworks(ctx)
 	}
-	_, _ = rt.pruneOrphanNetworks(ctx)
-	freed := int64(res.ContainersReclaimedBytes + res.ImagesReclaimedBytes + res.VolumesReclaimedBytes + res.BuildCacheReclaimedBytes) //nolint:gosec // byte counts fit int64
-	if len(res.Errors) > 0 {
-		return freed, errors.New(strings.Join(res.Errors, "; "))
-	}
-	return freed, nil
+	return freed, err
 }
 
 func (rt *Router) orphanNetworkNames(ctx context.Context) ([]string, error) {
