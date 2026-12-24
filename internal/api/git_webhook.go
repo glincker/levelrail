@@ -189,6 +189,11 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, "merge_group event handled\n"
 	}
 
+	// Before the GitHub check: Gitea sends X-GitHub-Event: release too.
+	if webhook.IsForgeReleaseEvent(header) {
+		return rt.processForgeReleaseEvent(ctx, name, gs, webhook.ForgeProvider(header), body)
+	}
+
 	if isGitHubReleaseEvent(header) {
 		return rt.processGitHubReleaseWebhookEvent(ctx, name, gs, body)
 	}
@@ -215,6 +220,7 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return http.StatusOK, fmt.Sprintf("ignored: push is for %s, this app tracks %s\n", pushed, repoIdentity(gs.RepoURL))
 	}
 
+	ev = forgeReleaseTagPush(gs, header, body, ev)
 	status, message = rt.processPushEvent(ctx, name, gs, body, ev)
 	if ev.TagPush == nil {
 		return status, message
@@ -334,7 +340,7 @@ func gitSourceTriggerMatchesPushMax(gs store.GitSource, ref string, maxRefBytes 
 	}
 	if effectiveGitSourceTriggerMode(gs.TriggerMode) == spec.TriggerModeRelease {
 		if !strings.HasPrefix(ref, "refs/tags/") {
-			return false, fmt.Sprintf("ignored: push to %q, trigger mode is %q which only deploys on a tag push or a published github release\n", truncatedRef(ref), spec.TriggerModeRelease)
+			return false, fmt.Sprintf("ignored: push to %q, trigger mode is %q which only deploys on a tag push or a published release\n", truncatedRef(ref), spec.TriggerModeRelease)
 		}
 		if gs.TagPattern == "" {
 			return true, ""
@@ -427,6 +433,10 @@ func (rt *Router) processGitHubReleaseWebhookEvent(ctx context.Context, name str
 	}
 	if !rt.releaseTagAllowed(ctx, gs, rel.TagName) {
 		return http.StatusOK, fmt.Sprintf("ignored: release tag %q does not match the tag pattern\n", truncatedRef(rel.TagName))
+	}
+	// A release payload reports no signature, so requiring signed commits refuses it.
+	if msg := rt.unsignedPushRefusal(ctx, name, webhook.PushEvent{Ref: "refs/tags/" + rel.TagName}); msg != "" {
+		return http.StatusOK, msg
 	}
 
 	if gs.WaitForCI {
@@ -715,7 +725,7 @@ func detectWebhookProviderAndEvent(header http.Header) (provider, eventType stri
 	case headerFields[webhook.HeaderGitLabEvent] != "":
 		return "gitlab", headerFields[webhook.HeaderGitLabEvent], headerFields
 	case headerFields[webhook.HeaderGiteaEventType] != "":
-		// Checked before X-GitHub-Event: Gitea also sends X-Hub-Signature-256 but never X-GitHub-Event, so this cannot shadow a GitHub delivery.
+		// Checked before X-GitHub-Event, which Gitea also sends; GitHub never sends the Gitea header.
 		if header.Get("X-Forgejo-Event") != "" {
 			return "forgejo", headerFields[webhook.HeaderGiteaEventType], headerFields
 		}

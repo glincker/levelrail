@@ -279,6 +279,7 @@ type createWebhookRequest struct {
 	TagPushEvents         bool   `json:"tag_push_events"`
 	MergeRequestsEvents   bool   `json:"merge_requests_events"`
 	NoteEvents            bool   `json:"note_events"`
+	ReleasesEvents        bool   `json:"releases_events"`
 	Token                 string `json:"token"`
 	EnableSSLVerification bool   `json:"enable_ssl_verification"`
 }
@@ -294,7 +295,7 @@ type createWebhookRequest struct {
 // note_events carries the merge request comments that comment commands read.
 func (c *Client) CreateProjectWebhook(ctx context.Context, instanceURL, accessToken string, projectID int64, hookURL, secretToken string) error {
 	body, err := json.Marshal(createWebhookRequest{
-		URL: hookURL, PushEvents: true, TagPushEvents: true, MergeRequestsEvents: true, NoteEvents: true, Token: secretToken, EnableSSLVerification: true,
+		URL: hookURL, PushEvents: true, TagPushEvents: true, MergeRequestsEvents: true, NoteEvents: true, ReleasesEvents: true, Token: secretToken, EnableSSLVerification: true,
 	})
 	if err != nil {
 		return fmt.Errorf("gitlabapp: marshal webhook request: %w", err)

@@ -997,10 +997,12 @@ func TestHandleGitPushWebhook_GitHubReleaseEvent_PushModeIgnored(t *testing.T) {
 	}
 }
 
-// TestHandleGitPushWebhook_ReleaseMode_BitbucketTagPush_KnownGap documents that Bitbucket tag pushes never match; it fails closed, so a fix must update it.
-func TestHandleGitPushWebhook_ReleaseMode_BitbucketTagPush_KnownGap(t *testing.T) {
+// TestHandleGitPushWebhook_ReleaseMode_BitbucketTagPush_TriggersDeploy checks a Bitbucket tag push deploys its target commit once.
+func TestHandleGitPushWebhook_ReleaseMode_BitbucketTagPush_TriggersDeploy(t *testing.T) {
 	rt, created := newConnectedGitSourceRouter(t, `{"repo_url":"https://bitbucket.org/org/web.git","branch":"main","trigger_mode":"release"}`)
 
+	var fetchCalls []fakeGitSourceFetchCall
+	rt.gitSourceFetch = newFakeGitSourceFetch(&fetchCalls, t.TempDir(), new(bool), nil)
 	fb := &fakeBuilder{tag: "web:bb-sha1"}
 	rt.builder = fb
 
@@ -1013,8 +1015,11 @@ func TestHandleGitPushWebhook_ReleaseMode_BitbucketTagPush_KnownGap(t *testing.T
 	})
 	rec := postGitWebhook(t, rt, "X-Hub-Signature", sign([]byte(created.WebhookSecret), body), body, map[string]string{"X-Event-Key": "repo:push"})
 	requireStatusOK(t, rec)
-	if fb.calls != 0 {
-		t.Errorf("builder called %d times, want 0 (known gap): a bitbucket tag push is indistinguishable from a same-named branch push today", fb.calls)
+	if fb.calls != 1 || fb.lastReq.CommitSHA != "bb-sha1" {
+		t.Errorf("builds = %d of %q, want 1 of bb-sha1", fb.calls, fb.lastReq.CommitSHA)
+	}
+	if len(fetchCalls) != 1 || fetchCalls[0].sha != "bb-sha1" {
+		t.Errorf("fetch calls = %+v, want one call checking out bb-sha1", fetchCalls)
 	}
 }
 

@@ -302,7 +302,7 @@ Every git source has a `trigger_mode`. It is independent of preview environments
 | Mode | Behavior |
 | --- | --- |
 | `push` (default) | Deploys on every push to the configured branch. |
-| `release` | Deploys only on a tag push, or (GitHub only) a `release` webhook event with action `published`. Branch pushes, including to the configured branch, never deploy. |
+| `release` | Deploys only on a tag push or a published release (GitHub, GitLab, Gitea and Forgejo). Branch pushes, including to the configured branch, never deploy. |
 
 Switching modes takes effect on the next webhook and never touches what is currently deployed. Set it from the **Deploy trigger** select on the app's git source card, or from the CLI:
 
@@ -316,9 +316,15 @@ How each provider handles `release` mode:
 | Provider | Tag push | `release` published event |
 | --- | --- | --- |
 | **GitHub** | Yes. A push to `refs/tags/<name>` deploys the tag's commit. | Yes. The release is checked out by its tag ref, and the image is tagged with the release's tag name (`/` replaced with `-`). |
-| **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Not supported. GitLab's separate Releases event is not subscribed to. |
+| **GitLab** | Yes. The Tag Push Hook shares the branch push payload shape. | Yes, the Releases event when a release is created. An upcoming release (dated in the future) does not deploy, and editing a release does not deploy. |
 | **Bitbucket** (beta) | Yes, on Bitbucket Cloud and Data Center. Bitbucket reports every ref of one `git push` in a single delivery: a branch and a tag pushed together are both handled, and when several tags arrive at once only the newest deploys. | Not supported. |
-| **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Not supported. Gitea's own `release` event is not subscribed to. |
+| **Gitea** | Yes. Gitea's push payload is GitHub-shaped. | Yes, the `release` event with action `published`. Drafts and prereleases do not deploy. |
+
+On GitLab, Gitea and Forgejo, a tag push and the release of the same tag deploy the same commit once.
+
+A release event reports no commit signature, so it does not deploy while `security.webhook_require_signed_commits` is on.
+
+A GitLab, Gitea or Forgejo webhook registered before release events were supported does not send them. Edit that webhook on the git host and turn on **Releases events** (GitLab) or **Release** (Gitea, Forgejo). Nothing detects a missing event: if no release delivery appears in the app's webhook history, check this setting.
 
 ### Path filters
 
