@@ -52,7 +52,7 @@ Treat the untested steps with care, and keep a copy of anything you cannot affor
 
 ## Ports
 
-DSM already uses 80, 443, 5000 and 5001 for its web interface and web services, so Levelrail must not take them.
+DSM already uses 80, 443, 5000 and 5001 for its web interface and web services, so Levelrail must not take them. On a detected Synology, the server address card under **Domains** shows the ports Levelrail listens on and a button to set up a tunnel.
 
 | Listener | Port in this guide | Setting |
 | --- | --- | --- |

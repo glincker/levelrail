@@ -868,6 +868,7 @@ type PublishApp struct {
 	Advice       PublishAdvice           `json:"advice"`
 	Manual       bool                    `json:"manual,omitempty"`
 	Service      string                  `json:"service"`
+	Target       string                  `json:"target,omitempty"`
 	TunnelName   string                  `json:"tunnel_name,omitempty"`
 	DryRun       bool                    `json:"dry_run"`
 	Changes      []DashboardTunnelChange `json:"changes"`

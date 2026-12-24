@@ -171,6 +171,41 @@ func seedHeldGitDeploy(t *testing.T, db *store.DB, gs store.GitSource) {
 	}
 }
 
+// A queued deploy's row must outlive its additional services, or a restart in between never deploys them.
+func TestQueuedGitDeployStaysRunningUntilSiblingsDeploy(t *testing.T) {
+	ctx := context.Background()
+	rt, db, _, gs := newWebhookQueueRouter(t)
+	gs.AdditionalServices = map[string]store.GitSourceBuild{"worker": {}}
+	seedHeldGitDeploy(t, db, gs)
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET status = ? WHERE id = 'dep_git'`, store.DeployAttemptStatusRunning); err != nil {
+		t.Fatal(err)
+	}
+	b := &crashBuilder{db: db, dieAfter: 100}
+	b.before = func(name string) {
+		if got := attemptStatus(t, db, "dep_git"); got.Status != store.DeployAttemptStatusRunning {
+			t.Fatalf("queued row while deploying %s = %q, want running", name, got.Status)
+		}
+		if want := 2 * rt.appBuildTimeout(ctx, "web"); name == "worker" && (want <= 0 || rt.reaper.bound("dep_git") != want) {
+			t.Fatalf("reaper bound while deploying %s = %s, want %s", name, rt.reaper.bound("dep_git"), want)
+		}
+	}
+	rt.builder = b
+	a := attemptStatus(t, db, "dep_git")
+	if err := rt.replayQueued(withAdoptedAttempt(ctx, a.ID), a); err != nil {
+		t.Fatal(err)
+	}
+	if b.saved != 2 {
+		t.Fatalf("deployed %d services, want web and worker", b.saved)
+	}
+	if got := attemptStatus(t, db, "dep_git"); got.Status != store.DeployAttemptStatusSucceeded {
+		t.Fatalf("queued row = %q, want succeeded", got.Status)
+	}
+	rows, err := db.ListDeployAttempts(ctx, "worker")
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("worker attempts = %+v, %v; want its own row", rows, err)
+	}
+}
+
 // A sibling building a newer commit from its own git source still wins over an older replay that fans out to it late.
 func TestGitReplayFanOutDoesNotSupersedeSiblingsOwnDeploy(t *testing.T) {
 	ctx := context.Background()

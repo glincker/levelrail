@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -183,9 +184,11 @@ func (rt *Router) handleCreateStandaloneDomain(w http.ResponseWriter, r *http.Re
 	if !rt.checkStandaloneConflict(w, r, domain) {
 		return
 	}
-	if !rt.prepareStandalone(w, r, &d, req.Confirm) {
+	release, ok := rt.prepareStandalone(w, r, &d, req.Confirm)
+	if !ok {
 		return
 	}
+	defer release()
 	err := st.CreateStandaloneDomain(r.Context(), d)
 	var taken *store.ErrDomainTaken
 	switch {
@@ -233,9 +236,11 @@ func (rt *Router) handleUpdateStandaloneDomain(w http.ResponseWriter, r *http.Re
 	previous := d.Target
 	req.apply(&d)
 	// The target was confirmed when it was saved; only a new one asks again.
-	if !rt.prepareStandalone(w, r, &d, req.Confirm || sameTarget(previous, d.Target)) {
+	release, ok := rt.prepareStandalone(w, r, &d, req.Confirm || sameTarget(previous, d.Target))
+	if !ok {
 		return
 	}
+	defer release()
 	if err := st.UpdateStandaloneDomain(r.Context(), d); err != nil {
 		rt.internalError(w, "api: update standalone domain", err, slog.String("domain", domain))
 		return
@@ -311,12 +316,13 @@ type standaloneValidation struct {
 }
 
 // prepareStandalone validates d's target and options in place and writes
-// the error or confirmation response itself; ok is false when it did.
-func (rt *Router) prepareStandalone(w http.ResponseWriter, r *http.Request, d *store.StandaloneDomain, confirm bool) bool {
+// the error or confirmation response itself; ok is false when it did. The
+// caller saves d before release, so a publish cannot start in between.
+func (rt *Router) prepareStandalone(w http.ResponseWriter, r *http.Request, d *store.StandaloneDomain, confirm bool) (release func(), ok bool) {
 	a, _, msg := rt.assessStandalone(r, d)
 	if msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
-		return false
+		return nil, false
 	}
 	if len(a.NeedsConfirmation) > 0 && !confirm {
 		writeJSON(w, http.StatusConflict, standaloneConfirmation{
@@ -324,9 +330,24 @@ func (rt *Router) prepareStandalone(w http.ResponseWriter, r *http.Request, d *s
 			NeedsConfirmation: a.NeedsConfirmation,
 			Assessment:        a,
 		})
-		return false
+		return nil, false
 	}
-	return true
+	if a.ControlPort == nil {
+		return func() {}, true
+	}
+	// Confirming exposes a control port on this server's own ingress, never through a public tunnel.
+	unlock := lockTunnelWrites()
+	entry, err := rt.publishedEntry(r.Context(), d.Domain)
+	if err == nil && entry == nil {
+		return unlock, true
+	}
+	unlock()
+	if err != nil {
+		rt.internalError(w, "api: standalone domain: read published", err, slog.String("domain", d.Domain))
+		return nil, false
+	}
+	writeError(w, http.StatusConflict, fmt.Sprintf("%s is published through a tunnel and port %d is this server's own %s; unpublish the domain first", d.Domain, a.ControlPort.Port, a.ControlPort.Label))
+	return nil, false
 }
 
 type standaloneConfirmation struct {

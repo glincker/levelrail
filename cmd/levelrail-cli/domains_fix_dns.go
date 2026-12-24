@@ -24,7 +24,8 @@ type fixDNSResult struct {
 	Replaces  []string              `json:"replaces,omitempty"`
 	Message   string                `json:"message,omitempty"`
 	Published *apiclient.PublishApp `json:"published,omitempty"`
-	GoLive    *goLiveResult         `json:"go_live,omitempty"`
+	planHash  string
+	GoLive    *goLiveResult `json:"go_live,omitempty"`
 }
 
 // fixDNSAutomation limits the run to this name: no www partner or redirect.
@@ -39,7 +40,7 @@ func planFixDNS(ctx context.Context, client *Client, app, domain string) (fixDNS
 	res := fixDNSResult{Create: []string{}}
 	pub, err := client.PublishApp(ctx, apiclient.PublishAppRequest{AppID: app, Hostname: domain, DryRun: true})
 	if err == nil && !pub.Manual && pub.Advice.Recommended == fixMethodTunnel {
-		res.Method = fixMethodTunnel
+		res.Method, res.planHash = fixMethodTunnel, pub.PlanHash
 		for _, c := range pub.Changes {
 			if c.ID == "dns_record" && c.Action != "keep" {
 				res.Create = append(res.Create, fmt.Sprintf("CNAME %s -> %s", domain, pub.TunnelName))
@@ -136,7 +137,7 @@ func runDomainsFixDNS(prog string, args []string, stdout, stderr io.Writer, look
 	}
 
 	if res.Method == fixMethodTunnel {
-		pub, err := client.PublishApp(apiclient.WithStepUpOTP(ctx, *otp), apiclient.PublishAppRequest{AppID: app, Hostname: domain, Overwrite: *replace, ReplaceConnector: *connector})
+		pub, err := client.PublishApp(apiclient.WithStepUpOTP(ctx, *otp), apiclient.PublishAppRequest{AppID: app, Hostname: domain, Overwrite: *replace, ReplaceConnector: *connector, PlanHash: res.planHash})
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("publish %q: %w", domain, stepUpHint(err)))
 		}

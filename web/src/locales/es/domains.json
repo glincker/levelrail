@@ -680,6 +680,8 @@
     "doneLabel": "Listo"
   },
   "serverAddress": {
+    "nasPorts": "Los puertos 80 y 443 pertenecen al sistema del NAS. Levelrail escucha en {{http}} (HTTP), {{https}} (HTTPS) y {{dashboard}} (panel).",
+    "nasTunnel": "Configurar un túnel",
     "title": "Dirección del servidor",
     "ipv4": "IPv4",
     "ipv6": "IPv6",

@@ -115,3 +115,13 @@ func TestAppTargetCreateHonorsDenyRuleOnNewName(t *testing.T) {
 		t.Fatalf("app row exists after a refused create: %v", err)
 	}
 }
+
+func TestK8sTargetDeployRequestRefusesRegistryLogin(t *testing.T) {
+	_, msg := k8sTargetDeployRequest(appResource{Name: "web", Image: "nginx:1", Port: 80, RegistryCredential: "ghcr"}, "default")
+	if !strings.Contains(msg, "registry login") {
+		t.Fatalf("msg = %q, want the registry login refusal", msg)
+	}
+	if _, msg := k8sTargetDeployRequest(appResource{Name: "web", Image: "nginx:1", Port: 80}, "default"); msg != "" {
+		t.Fatalf("plain app refused: %q", msg)
+	}
+}

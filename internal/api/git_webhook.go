@@ -623,7 +623,15 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	}
 	tag, err := rt.buildAndDeploy(buildCtx, buildReq, progress)
 	_, canceled := rt.cancels.Canceled(attemptID)
-	finishAttempt(err)
+	// A queued row stays running until its additional services are done, so a restart replays them too.
+	_, queued := adoptedAttemptID(ctx)
+	finishAfterSiblings := queued && err == nil && len(gs.AdditionalServices) > 0
+	if finishAfterSiblings {
+		// The row now covers every sibling's build too, so the reaper must allow for them.
+		defer rt.reaper.setBound(attemptID, rt.appBuildTimeout(ctx, name)*time.Duration(1+len(gs.AdditionalServices)))()
+	} else {
+		finishAttempt(err)
+	}
 	if canceled && err != nil {
 		return http.StatusOK, "not deployed: deploy canceled\n"
 	}
@@ -640,7 +648,11 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	}
 	rt.logger.Info("api: git push webhook: deploy triggered", slog.String("name", name), slog.String("commit", commitLabel), slog.String("tag", tag))
 
-	additionalFailed := rt.deployAdditionalServices(ctx, gs.AdditionalServices, sourceDir, commitLabel)
+	// Siblings mint their own rows instead of adopting the queued one.
+	additionalFailed := rt.deployAdditionalServices(withAdoptedAttempt(ctx, ""), gs.AdditionalServices, sourceDir, commitLabel)
+	if finishAfterSiblings {
+		finishAttempt(nil)
+	}
 
 	status = http.StatusOK
 	if additionalFailed > 0 {

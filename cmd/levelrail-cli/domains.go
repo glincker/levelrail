@@ -156,9 +156,9 @@ func domainsUsage(prog string) string {
   %[1]s domains list [flags]                    list every app's domains in one call
   %[1]s domains attach --app <name> <hostname>  point a hostname at an app: DNS, tunnel, domain and certificate
   %[1]s domains detach --app <name> <hostname>  remove it, with --remove-dns for the records Levelrail made
-  %[1]s domains publish <hostname> --app <name> public through a Cloudflare tunnel, --dry-run shows the path
+  %[1]s domains publish <hostname> [--app <name>] public through a Cloudflare tunnel, --dry-run shows the path
   %[1]s domains published <app>                list the hostnames publish set up
-  %[1]s domains unpublish <hostname> --app <name> remove only what publish created
+  %[1]s domains unpublish <hostname> [--app <name>] remove only what publish created
   %[1]s domains cloudflare-dns <verb> [flags]   configure wildcard-domain ACME DNS-01 via Cloudflare
   %[1]s domains route53-dns <verb> [flags]      configure wildcard-domain ACME DNS-01 via Route53
   %[1]s domains google-cloud-dns <verb> [flags] connect Google Cloud DNS for records and wildcard certificates

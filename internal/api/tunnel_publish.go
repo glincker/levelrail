@@ -15,6 +15,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/cloudflarehub"
 	"github.com/glincker/levelrail/internal/cutoververify"
+	"github.com/glincker/levelrail/internal/standalone"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -48,6 +49,7 @@ func lockTunnelWrites() func() {
 }
 
 type tunnelPublishRequest struct {
+	// AppID is an app, a static site, or standalone.Scope for a proxied domain.
 	AppID            string `json:"app_id"`
 	Hostname         string `json:"hostname"`
 	TunnelID         string `json:"tunnel_id"`
@@ -64,11 +66,13 @@ type tunnelPublishAdvice struct {
 }
 
 type tunnelPublishResponse struct {
-	Hostname     string                  `json:"hostname,omitempty"`
-	AppID        string                  `json:"app_id"`
-	Advice       tunnelPublishAdvice     `json:"advice"`
-	Manual       bool                    `json:"manual,omitempty"`
-	Service      string                  `json:"service"`
+	Hostname string              `json:"hostname,omitempty"`
+	AppID    string              `json:"app_id"`
+	Advice   tunnelPublishAdvice `json:"advice"`
+	Manual   bool                `json:"manual,omitempty"`
+	Service  string              `json:"service"`
+	// Target is where a proxied domain forwards to.
+	Target       string                  `json:"target,omitempty"`
 	TunnelName   string                  `json:"tunnel_name,omitempty"`
 	DryRun       bool                    `json:"dry_run"`
 	Changes      []dashboardTunnelChange `json:"changes"`
@@ -145,6 +149,8 @@ type publishPlan struct {
 	out    tunnelPublishResponse
 	entry  store.TunnelPublished
 	domain bool
+	// target is a proxied domain's saved upstream, part of what the caller reviewed.
+	target string
 	prev   *store.TunnelPublished
 	unlock func()
 }
@@ -155,11 +161,11 @@ func (rt *Router) handlePublishThroughTunnel(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	req.AppID = strings.TrimSpace(req.AppID)
-	if !rt.requireAppWrite(w, r, req.AppID) {
+	if !rt.requirePublishWrite(w, r, req.AppID) {
 		return
 	}
 	ctx := r.Context()
-	if _, err := rt.apps.GetDesiredService(ctx, req.AppID); err != nil {
+	if err := rt.publishOwnerExists(ctx, req.AppID); err != nil {
 		if errors.Is(err, store.ErrServiceNotFound) {
 			writeCloudflareError(w, http.StatusNotFound, "app_not_found", "app not found")
 			return
@@ -238,7 +244,150 @@ func tunnelPlanHash(p publishPlan) string {
 	for _, c := range p.out.Changes {
 		_, _ = fmt.Fprintf(h, "\n%q %q %q", c.ID, c.Action, c.Detail)
 	}
+	if p.target != "" {
+		_, _ = fmt.Fprintf(h, "\n%q", p.target)
+	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// requirePublishWrite is requireAppWrite plus what each other owner's own routes ask for.
+func (rt *Router) requirePublishWrite(w http.ResponseWriter, r *http.Request, id string) bool {
+	if !rt.requireAppWrite(w, r, id) {
+		return false
+	}
+	ability, ref := AbilityWrite, staticSiteRef(id)
+	if id == standalone.Scope {
+		ability, ref = AbilityWriteSensitive, appRef(id)
+	}
+	denied, err := rt.firstDeniedRef(r, ability, []resourceRef{ref})
+	if err != nil {
+		rt.internalError(w, "api: publish: authorize", err)
+		return false
+	}
+	if denied != nil {
+		writeCloudflareError(w, http.StatusForbidden, "forbidden", "you may not change this domain")
+		return false
+	}
+	return true
+}
+
+// publishOwnerExists accepts an app, a static site without a backing app, or the proxied domain scope.
+func (rt *Router) publishOwnerExists(ctx context.Context, id string) error {
+	err := rt.domainScopeExists(ctx, id)
+	if !errors.Is(err, store.ErrServiceNotFound) || id == standalone.Scope {
+		return err
+	}
+	getter, ok := rt.staticSites.(staticSiteGetter)
+	if !ok {
+		return err
+	}
+	_, err = getter.GetStaticSite(ctx, id)
+	return err
+}
+
+// publishHolder is who serves a hostname today.
+type publishHolder struct {
+	owner string
+	// service is true when an app holds it, whose certificate the ingress can switch to an internal one.
+	service bool
+	proxied *store.StandaloneDomain
+}
+
+func (rt *Router) publishHostOwner(ctx context.Context, host string) (publishHolder, error) {
+	app, err := rt.attachDomainOwner(ctx, host)
+	if err != nil || app != "" {
+		return publishHolder{owner: app, service: true}, err
+	}
+	sites, err := rt.staticSites.ListStaticSites(ctx)
+	if err != nil {
+		return publishHolder{}, err
+	}
+	for _, s := range sites {
+		if slices.ContainsFunc(s.Domains, func(d string) bool { return strings.EqualFold(d, host) }) {
+			return publishHolder{owner: s.Name}, nil
+		}
+	}
+	st := rt.standaloneStore()
+	if st == nil {
+		return publishHolder{}, nil
+	}
+	d, err := st.GetStandaloneDomain(ctx, host)
+	if errors.Is(err, store.ErrStandaloneDomainNotFound) {
+		return publishHolder{}, nil
+	}
+	if err != nil {
+		return publishHolder{}, err
+	}
+	return publishHolder{owner: standalone.Scope, proxied: &d}, nil
+}
+
+// checkPublishHost refuses a hostname the caller's owner does not hold, and one that would skip a sign-in.
+func (rt *Router) checkPublishHost(w http.ResponseWriter, r *http.Request, id, host string) (publishHolder, bool) {
+	ctx := r.Context()
+	h, err := rt.publishHostOwner(ctx, host)
+	if err != nil {
+		rt.internalError(w, "api: publish: list domains", err)
+		return h, false
+	}
+	if h.owner == "" {
+		// Only an app gets a new hostname here; a site or proxied domain adds it on its own page first.
+		_, err := rt.apps.GetDesiredService(ctx, id)
+		if err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+			rt.internalError(w, "api: publish: load app", err)
+			return h, false
+		}
+		if err != nil {
+			writeCloudflareError(w, http.StatusNotFound, "domain_not_found", "no static site or proxied domain here serves this hostname, add it first")
+			return h, false
+		}
+		return h, true
+	}
+	if h.owner != id {
+		writeCloudflareError(w, http.StatusConflict, "domain_in_use", "another app or domain already serves this hostname")
+		return h, false
+	}
+	if h.proxied != nil {
+		if msg := rt.proxiedPublishRefusal(r, *h.proxied); msg != "" {
+			writeCloudflareError(w, http.StatusConflict, "target_refused", msg)
+			return h, false
+		}
+	}
+	return h, true
+}
+
+// proxiedPublishRefusal checks the saved target again: gates and addresses may have changed since it was saved.
+func (rt *Router) proxiedPublishRefusal(r *http.Request, d store.StandaloneDomain) string {
+	ctx, domain := r.Context(), d.Domain
+	a, _, msg := rt.assessStandalone(r, &d)
+	if msg != "" {
+		return msg
+	}
+	if a.ControlPort != nil {
+		return fmt.Sprintf("port %d is this server's own %s and is not published from here", a.ControlPort.Port, a.ControlPort.Label)
+	}
+	t, err := standalone.ParseTarget(d.Target)
+	if err != nil {
+		return "the saved target is not valid"
+	}
+	if t.Kind != standalone.KindApp || rt.gate == nil {
+		return ""
+	}
+	const unchecked = "could not check the target against login gated apps, try again"
+	gated, err := rt.gate.ListLoginGatedApps(ctx)
+	if err != nil {
+		return unchecked
+	}
+	if _, ok := gated[strings.TrimSuffix(t.App, store.CanaryServiceSuffix)]; !ok {
+		return ""
+	}
+	gate, found, err := rt.gate.GetDomainAuthGate(ctx, domain)
+	if err != nil {
+		return unchecked
+	}
+	if !found || !gate.Enabled {
+		return "the target app has a login gate, add a sign-in to this domain first"
+	}
+	return ""
 }
 
 func (rt *Router) requireConnectorRoot(w http.ResponseWriter, r *http.Request) bool {
@@ -270,13 +419,12 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 		writeCloudflareError(w, http.StatusBadRequest, "invalid_hostname", "no zone of the connected Cloudflare account holds this hostname")
 		return p, false
 	}
-	owner, err := rt.attachDomainOwner(ctx, req.Hostname)
-	if err != nil {
-		return fail("api: publish: list domains", err)
-	}
-	if owner != "" && owner != req.AppID {
-		writeCloudflareError(w, http.StatusConflict, "domain_in_use", "another app already serves this hostname")
+	held, ok := rt.checkPublishHost(w, r, req.AppID, req.Hostname)
+	if !ok {
 		return p, false
+	}
+	if held.proxied != nil {
+		p.target, p.out.Target = fmt.Sprintf("%+v", *held.proxied), held.proxied.Target
 	}
 	all, err := tc.List(ctx)
 	if err != nil {
@@ -313,7 +461,7 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 	p.out.Changes = slices.DeleteFunc(p.resp.Changes, func(c dashboardTunnelChange) bool { return c.ID == changeURL })
 	p.out.NeedsConfirm = slices.DeleteFunc(p.resp.NeedsConfirm, func(c string) bool { return c == confirmURL || c == confirmPasskeys })
 
-	p.domain = owner == req.AppID
+	p.domain = held.owner == req.AppID
 	settings, err := rt.ingressSettings.GetIngressSettings(ctx)
 	if err != nil {
 		return fail("api: publish: ingress settings", err)
@@ -321,6 +469,10 @@ func (rt *Router) planPublish(w http.ResponseWriter, r *http.Request, tc *cloudf
 	// A domain the app already had may hold a public certificate, which is verified instead of replaced.
 	p.entry = store.TunnelPublished{Hostname: req.Hostname, AppID: req.AppID, ZoneID: zone.ID, Service: p.out.Service,
 		InternalCert: !p.domain || !settings.ACMEEnabled}
+	// The ingress issues an internal one for a tunneled site or proxied domain with no public certificate.
+	if p.domain && !held.service {
+		p.entry.InternalCert = !rt.publicCertSet(ctx)[strings.ToLower(req.Hostname)]
+	}
 	if p.prev, err = rt.publishedEntry(ctx, req.Hostname); err != nil {
 		return fail("api: publish: read published", err)
 	}
@@ -357,7 +509,8 @@ func (rt *Router) applyPublish(w http.ResponseWriter, r *http.Request, tc *cloud
 	}
 	p.entry.TunnelID = p.tunnel.ID
 	// Kept from an earlier publish, so running it again does not forget what it created.
-	p.entry.MadeDomain = !p.domain || (prev != nil && prev.MadeDomain)
+	// Another owner's domain is not ours to remove later.
+	p.entry.MadeDomain = !p.domain || (prev != nil && prev.MadeDomain && prev.AppID == app)
 	p.entry.MadeRoute = !hasTunnelHostname(*p.tunnel, host) || (prev != nil && prev.MadeRoute)
 	p.entry.MadeDNS = !p.pointed || (prev != nil && prev.MadeDNS)
 	// Saved first: the certificate choice must be in place before the domain is added.
@@ -424,7 +577,7 @@ func (rt *Router) handleUnpublishFromTunnel(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	req.AppID = strings.TrimSpace(req.AppID)
-	if !rt.requireAppWrite(w, r, req.AppID) {
+	if !rt.requirePublishWrite(w, r, req.AppID) {
 		return
 	}
 	host := strings.ToLower(strings.TrimSpace(req.Hostname))
@@ -436,6 +589,15 @@ func (rt *Router) handleUnpublishFromTunnel(w http.ResponseWriter, r *http.Reque
 	}
 	if entry == nil || entry.AppID != req.AppID {
 		writeCloudflareError(w, http.StatusNotFound, "not_published", "this hostname was not published from here")
+		return
+	}
+	// The hostname may have moved since; taking it offline needs write on whoever serves it now.
+	held, err := rt.publishHostOwner(r.Context(), host)
+	if err != nil {
+		rt.internalError(w, "api: unpublish: list domains", err)
+		return
+	}
+	if held.owner != "" && held.owner != req.AppID && !rt.requirePublishWrite(w, r, held.owner) {
 		return
 	}
 	out := tunnelPublishResponse{Hostname: host, AppID: req.AppID, Service: entry.Service, DryRun: wantsDryRun(r, req.DryRun), Changes: []dashboardTunnelChange{}}
@@ -544,7 +706,7 @@ type tunnelPublishedList struct {
 // handleListPublished answers for one app; it needs the same per-app access as publishing.
 func (rt *Router) handleListPublished(w http.ResponseWriter, r *http.Request) {
 	app := strings.TrimSpace(r.URL.Query().Get("app_id"))
-	if !rt.requireAppWrite(w, r, app) {
+	if !rt.requirePublishWrite(w, r, app) {
 		return
 	}
 	all, err := rt.publishedHosts(r.Context())

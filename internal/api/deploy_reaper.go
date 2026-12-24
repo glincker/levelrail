@@ -122,15 +122,20 @@ func (rt *Router) attemptOwned(a store.DeployAttempt) bool {
 // ownedOverdueAfter is the longest an owned attempt may work, or 0 for no bound.
 func (rt *Router) ownedOverdueAfter(ctx context.Context, id, app string) time.Duration {
 	allowance := time.Duration(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyDeployRolloutAllowanceSeconds)) * time.Second
-	base, _ := resolveBuildLimits(ctx, rt.buildPerf, build.LimitsFromEnv(os.LookupEnv))
-	eff, _ := resolveAppBuildLimits(ctx, rt.buildPerf, base, app)
+	timeout := rt.appBuildTimeout(ctx, app)
 	if own := rt.reaper.bound(id); own > 0 {
-		eff.Timeout = own
+		timeout = own
 	}
-	if allowance <= 0 || eff.Timeout <= 0 {
+	if allowance <= 0 || timeout <= 0 {
 		return 0
 	}
-	return eff.Timeout + allowance
+	return timeout + allowance
+}
+
+func (rt *Router) appBuildTimeout(ctx context.Context, app string) time.Duration {
+	base, _ := resolveBuildLimits(ctx, rt.buildPerf, build.LimitsFromEnv(os.LookupEnv))
+	eff, _ := resolveAppBuildLimits(ctx, rt.buildPerf, base, app)
+	return eff.Timeout
 }
 
 // ReapDeploys finishes running attempts nothing in this process owns once they have looked

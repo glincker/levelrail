@@ -253,11 +253,16 @@ func loggedInSessionClient(ctx context.Context, sf sessionFlags, prog string, lo
 		sessionClient.seedTrustedDevice(saved.TrustedDevice)
 	}
 	loginResp, err := sessionClient.Login(ctx, resolvedUsername, resolvedPassword)
-	if err == nil && loginResp.MFARequired {
-		err = twoFactorRequiredError(prog, "the password was accepted")
-	}
+	done := "the password was accepted"
 	if err == nil && loginResp.ApprovalRequired {
+		done = "approved"
 		loginResp, err = sessionClient.awaitApproval(ctx, prog, loginResp, lookupEnv, stderr)
+	}
+	if err == nil && loginResp.MFARequired {
+		err = sessionClient.finishTwoFactor(ctx, prog, done, loginResp.MFAToken, stdin, stderr)
+		if loginResp.Username == "" {
+			loginResp.Username = resolvedUsername
+		}
 	}
 	if err != nil {
 		return nil, loginResponse{}, fmt.Errorf("log in as %q: %w", resolvedUsername, err)

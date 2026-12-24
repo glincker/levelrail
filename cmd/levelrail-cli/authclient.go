@@ -134,7 +134,8 @@ type loginResponse struct {
 	ApprovalMatch     int        `json:"approval_match,omitempty"`
 	ApprovalExpiresAt *time.Time `json:"approval_expires_at,omitempty"`
 	// MFARequired means the password was right but no session was issued.
-	MFARequired bool `json:"mfa_required,omitempty"`
+	MFARequired bool   `json:"mfa_required,omitempty"`
+	MFAToken    string `json:"mfa_token,omitempty"`
 }
 
 // Login calls POST /api/v1/auth/login. On success, this client's cookie

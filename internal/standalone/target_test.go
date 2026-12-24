@@ -88,12 +88,16 @@ func TestAssessRejectsOutOfRangePort(t *testing.T) {
 }
 
 func TestAssess(t *testing.T) {
+	prev := interfaceAddrs
+	interfaceAddrs = func() []netip.Addr { return []netip.Addr{netip.MustParseAddr("192.168.1.50")} }
+	t.Cleanup(func() { interfaceAddrs = prev })
 	env := Env{
 		Resolver: fakeResolver{
 			"metadata.example": {netip.MustParseAddr("169.254.169.254")},
 			"mixed.example":    {netip.MustParseAddr("203.0.113.9"), netip.MustParseAddr("169.254.1.1")},
 			"self.example":     {netip.MustParseAddr("198.51.100.7")},
 			"lan.example":      {netip.MustParseAddr("192.168.1.20")},
+			"nas.example":      {netip.MustParseAddr("::ffff:192.168.1.50")},
 			"public.example":   {netip.MustParseAddr("203.0.113.9")},
 		},
 		ControlPorts: []ControlPort{{Port: 2019, Label: "ingress admin API", AlwaysBlock: true}, {Port: 8080, Label: "dashboard and API"}},
@@ -122,6 +126,12 @@ func TestAssess(t *testing.T) {
 		{name: "unspecified", target: "0.0.0.0:80", wantErr: ErrBlocked},
 		{name: "admin api always blocked", target: "2019", wantErr: ErrBlocked},
 		{name: "dashboard port needs confirm", target: "8080", internal: true, confirms: 2, control: true},
+		{name: "dashboard on own lan ip", target: "192.168.1.50:8080", internal: true, confirms: 2, control: true},
+		{name: "dashboard on mapped lan ip", target: "[::ffff:192.168.1.50]:8080", internal: true, confirms: 2, control: true},
+		{name: "dashboard via name on own lan ip", target: "nas.example:8080", internal: true, confirms: 2, control: true},
+		{name: "dashboard on own public ip", target: "198.51.100.7:8080", confirms: 1, control: true},
+		{name: "admin api on own lan ip", target: "192.168.1.50:2019", wantErr: ErrBlocked},
+		{name: "admin api via own public name", target: "self.example:2019", wantErr: ErrBlocked},
 		{name: "loop to own public ip", target: "self.example:443", wantErr: ErrLoop},
 		{name: "loop to own ingress port", target: "127.0.0.1:8443", wantErr: ErrLoop},
 		{name: "loop to local 80", target: "80", wantErr: ErrLoop},

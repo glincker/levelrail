@@ -673,6 +673,8 @@
     "doneLabel": "完了"
   },
   "serverAddress": {
+    "nasPorts": "ポート 80 と 443 は NAS のシステムが使用しています。Levelrail は {{http}} (HTTP)、{{https}} (HTTPS)、{{dashboard}} (ダッシュボード) で待ち受けています。",
+    "nasTunnel": "トンネルを設定",
     "title": "サーバーのアドレス",
     "ipv4": "IPv4",
     "ipv6": "IPv6",

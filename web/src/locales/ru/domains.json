@@ -694,6 +694,8 @@
     "doneLabel": "Готово"
   },
   "serverAddress": {
+    "nasPorts": "Порты 80 и 443 заняты системой NAS. Levelrail слушает порты {{http}} (HTTP), {{https}} (HTTPS) и {{dashboard}} (панель).",
+    "nasTunnel": "Настроить туннель",
     "title": "Адрес сервера",
     "ipv4": "IPv4",
     "ipv6": "IPv6",

@@ -673,6 +673,8 @@
     "doneLabel": "完成"
   },
   "serverAddress": {
+    "nasPorts": "端口 80 和 443 由 NAS 系统占用。Levelrail 监听 {{http}} (HTTP)、{{https}} (HTTPS) 和 {{dashboard}} (控制台)。",
+    "nasTunnel": "设置隧道",
     "title": "服务器地址",
     "ipv4": "IPv4",
     "ipv6": "IPv6",

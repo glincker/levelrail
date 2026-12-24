@@ -33,6 +33,7 @@ type approvalPollResponse struct {
 	Status      string `json:"status"`
 	Username    string `json:"username"`
 	MFARequired bool   `json:"mfa_required"`
+	MFAToken    string `json:"mfa_token"`
 }
 
 type approvalOptions struct {
@@ -189,7 +190,7 @@ func (c *authSessionClient) pollApproval(ctx context.Context, prog string, timeo
 			}
 		case "approved":
 			if poll.MFARequired {
-				return loginResponse{}, twoFactorRequiredError(prog, "approved")
+				return loginResponse{Username: poll.Username, MFARequired: true, MFAToken: poll.MFAToken}, nil
 			}
 			return loginResponse{Username: poll.Username}, nil
 		case "denied":
