@@ -1,36 +1,6 @@
 import type { CertificateCenterRow } from './certificateCenter'
+import type { CertHubFilter, CertHubView } from './certHubSearch'
 import { isInternalCert, isProxyManagedCert } from './certStatus'
-
-export type CertHubView = 'domains' | 'library' | 'trust' | 'settings'
-export const CERT_HUB_VIEWS: readonly CertHubView[] = [
-  'domains',
-  'library',
-  'trust',
-  'settings',
-]
-
-export function isCertHubView(v: unknown): v is CertHubView {
-  return (
-    typeof v === 'string' && (CERT_HUB_VIEWS as readonly string[]).includes(v)
-  )
-}
-
-export type CertHubFilter =
-  'all' | 'risk' | 'public' | 'internal' | 'own' | 'wildcard'
-export const CERT_HUB_FILTERS: readonly CertHubFilter[] = [
-  'all',
-  'risk',
-  'public',
-  'internal',
-  'own',
-  'wildcard',
-]
-
-export function isCertHubFilter(v: unknown): v is CertHubFilter {
-  return (
-    typeof v === 'string' && (CERT_HUB_FILTERS as readonly string[]).includes(v)
-  )
-}
 
 export type CertBadgeId =
   | 'public'

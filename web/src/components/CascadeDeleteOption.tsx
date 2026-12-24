@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { useCascadeMembers } from '../queries/projects'
+import type { useCascadeMembers } from '../queries/cascadeMembers'
 
 // Opt-in for deleting everything inside a project, environment or
 // organization together with it instead of leaving the members running.

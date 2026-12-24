@@ -1,11 +1,22 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { CleanupHistoryTab } from '../../components/cleanup/CleanupHistoryTab'
 import { CleanupOverviewTab } from '../../components/cleanup/CleanupOverviewTab'
-import { DiskDockerTab } from '../../components/cleanup/DiskDockerTab'
+
+const CleanupHistoryTab = lazy(() =>
+  import('../../components/cleanup/CleanupHistoryTab').then((m) => ({
+    default: m.CleanupHistoryTab,
+  })),
+)
+const DiskDockerTab = lazy(() =>
+  import('../../components/cleanup/DiskDockerTab').then((m) => ({
+    default: m.DiskDockerTab,
+  })),
+)
 
 type CleanupTab = 'overview' | 'disk' | 'history'
 
@@ -54,8 +65,10 @@ function CleanupPage() {
     >
       <div className="pb-24">
         {tab === 'overview' ? <CleanupOverviewTab /> : null}
-        {tab === 'disk' ? <DiskDockerTab /> : null}
-        {tab === 'history' ? <CleanupHistoryTab /> : null}
+        <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+          {tab === 'disk' ? <DiskDockerTab /> : null}
+          {tab === 'history' ? <CleanupHistoryTab /> : null}
+        </Suspense>
       </div>
     </PageTemplate>
   )

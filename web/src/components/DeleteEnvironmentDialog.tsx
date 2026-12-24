@@ -6,7 +6,7 @@ import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteEnvironment } from '../queries/environments'
-import { useCascadeMembers } from '../queries/projects'
+import { useCascadeMembers } from '../queries/cascadeMembers'
 
 // Without cascade, members survive untagged; with it, they go too.
 export function DeleteEnvironmentDialog({

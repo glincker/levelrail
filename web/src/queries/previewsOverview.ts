@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { ApiError, readErrorMessage } from '../lib/apiError'
-import { previewEnvironmentKeys } from './previewEnvironments'
+import { previewEnvironmentKeys } from './previewEnvironmentKeys'
 
 export interface PreviewsOverviewData {
   limits: { max_per_app: number; max_total: number; live_total: number }

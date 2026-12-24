@@ -19,8 +19,6 @@ import { CertHubList } from '../../components/certificates/CertHubList'
 import { CertTimeline } from '../../components/certificates/CertTimeline'
 import {
   domainHealth,
-  isHealthFilter,
-  type HealthFilter,
   type TimelineItem,
 } from '../../components/certificates/certHealth'
 import { certLifecycle } from '../../components/brand/certLifecycle'
@@ -50,15 +48,16 @@ import {
   mergeCertificateCenterRows,
   type CertificateCenterRow,
 } from '../../lib/certificateCenter'
+import { certHubCommands, isAtRisk } from '../../lib/certHub'
 import {
   CERT_HUB_VIEWS,
-  certHubCommands,
-  isAtRisk,
   isCertHubFilter,
   isCertHubView,
+  isHealthFilter,
   type CertHubFilter,
   type CertHubView,
-} from '../../lib/certHub'
+  type HealthFilter,
+} from '../../lib/certHubSearch'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { domainsQueryOptions } from '../../queries/domains'
 import { LazySourceFilterBar } from '../../components/cloudflareSource/lazy'

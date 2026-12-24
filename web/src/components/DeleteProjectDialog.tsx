@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
-import { useCascadeMembers, useDeleteProject } from '../queries/projects'
+import { useCascadeMembers } from '../queries/cascadeMembers'
+import { useDeleteProject } from '../queries/projects'
 
 // Without cascade the delete only removes the label; with it, members go too.
 export function DeleteProjectDialog({

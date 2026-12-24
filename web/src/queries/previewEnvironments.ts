@@ -14,13 +14,10 @@ import {
 import type { PreviewEnvironment } from '../types/previewEnvironment'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { gitSourceKeys } from './gitSources'
+import { previewEnvironmentKeys } from './previewEnvironmentKeys'
 import type { GitSourceResource } from '../types/gitSource'
 
-export const previewEnvironmentKeys = {
-  all: ['preview-environments'] as const,
-  list: (appName: string) =>
-    [...previewEnvironmentKeys.all, 'list', appName] as const,
-}
+export { previewEnvironmentKeys }
 
 export async function fetchPreviewEnvironments(
   appName: string,
