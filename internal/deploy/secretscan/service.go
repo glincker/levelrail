@@ -2,6 +2,7 @@ package secretscan
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -91,12 +92,7 @@ func (s *Service) BeforeDeploy(ctx context.Context, in Input) error {
 	}
 	run := s.evaluate(ctx, policy, in)
 	if in.AttemptID != "" {
-		saved := run
-		// One attempt can scan several services and stages; a later clean scan must not erase findings.
-		if prev, err := s.store.GetRun(ctx, in.AttemptID); err == nil {
-			saved = mergeRuns(prev, run)
-		}
-		if err := s.store.SaveRun(ctx, saved); err != nil {
+		if err := s.saveRun(ctx, run); err != nil {
 			s.log.Warn("secretscan: save run failed", slog.String("app", in.App), slog.String("attempt_id", in.AttemptID), slog.String("error", err.Error()))
 		}
 	}
@@ -104,6 +100,19 @@ func (s *Service) BeforeDeploy(ctx context.Context, in Input) error {
 		return &BlockedError{Reason: run.Reason}
 	}
 	return nil
+}
+
+// saveRun adds run to the attempt's record. One attempt can scan several services and stages, so a
+// later clean scan must not erase findings, and an unreadable record is left as it is.
+func (s *Service) saveRun(ctx context.Context, run Run) error {
+	prev, err := s.store.GetRun(ctx, run.AttemptID)
+	switch {
+	case errors.Is(err, ErrRunNotFound):
+		return s.store.SaveRun(ctx, run)
+	case err != nil:
+		return fmt.Errorf("read the earlier run: %w", err)
+	}
+	return s.store.SaveRun(ctx, mergeRuns(prev, run))
 }
 
 func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
@@ -165,12 +174,19 @@ func (s *Service) evaluate(ctx context.Context, policy Policy, in Input) Run {
 
 // mergeRuns adds next to the attempt's earlier run and keeps the stricter outcome.
 func mergeRuns(prev, next Run) Run {
-	rank := map[string]int{ActionWarn: 1, ActionBlock: 2}
+	actions := map[string]int{ActionWarn: 1, ActionBlock: 2}
+	statuses := map[string]int{StatusPartial: 1, StatusError: 2}
 	out := next
-	if rank[prev.Action] > rank[next.Action] {
+	if actions[prev.Action] > actions[next.Action] {
 		out = prev
 		out.ScannedAt = next.ScannedAt
 	}
+	// The status is its own fact: a stricter action from a complete scan must not hide a failed one.
+	worst := next
+	if statuses[prev.Status] > statuses[next.Status] {
+		worst = prev
+	}
+	out.Status, out.Error = worst.Status, worst.Error
 	out.Findings = slices.Clone(prev.Findings)
 	for _, f := range next.Findings {
 		if !slices.Contains(out.Findings, f) {

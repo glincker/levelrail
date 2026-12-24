@@ -23,9 +23,6 @@ func ScanText(path string, body []byte, lim Limits) Result {
 		raw, rest, _ := bytes.Cut(body, []byte("\n"))
 		body = rest
 		line := string(bytes.TrimSuffix(raw, []byte("\r")))
-		if len(line) > maxLineBytes {
-			line = line[:maxLineBytes]
-		}
 		addMatches(&res, seen, lim, line, func(m match) Finding {
 			return Finding{RuleID: m.rule, Source: SourceFile, Path: path, Line: n, Fingerprint: Fingerprint(m.rule, m.value)}
 		})

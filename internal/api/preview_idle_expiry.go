@@ -170,7 +170,11 @@ func (rt *Router) sweepIdlePreview(ctx context.Context, p store.PreviewEnvironme
 			previewIdleForget(p.ID)
 			return false, nil
 		}
-		status, msg := rt.teardownPreviewRecordReason(ctx, p, "This preview was idle for "+strconv.Itoa(days)+" days and was removed.")
+		status, msg := rt.teardownIdlePreviewRecord(ctx, p, "This preview was idle for "+strconv.Itoa(days)+" days and was removed.")
+		if status == http.StatusConflict {
+			previewIdleForget(p.ID)
+			return false, nil
+		}
 		if status >= http.StatusInternalServerError {
 			return false, fmt.Errorf("preview %q (app %q pr #%d): %s", p.ID, p.AppName, p.PRNumber, msg)
 		}

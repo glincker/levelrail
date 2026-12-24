@@ -216,7 +216,9 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
 	}
-	vars := previewEnvVars{PRNumber: ev.Number, Branch: ev.HeadRef, Fork: ev.IsFork(), Policy: policy, Siblings: rt.siblingPreviewURLs(ctx, appName, gs, ev)}
+	vars := previewEnvVars{PRNumber: ev.Number, Branch: ev.HeadRef, HeadSHA: ev.HeadSHA, Fork: ev.IsFork(), Policy: policy, Siblings: rt.siblingPreviewURLs(ctx, appName, gs, ev)}
+	current := *preview
+	vars.StillCurrent = func(ctx context.Context) error { return rt.previewStillCurrent(ctx, current) }
 
 	var (
 		usedDomain     string
@@ -251,6 +253,10 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 			wantDomain = h
 			usedDomain, domainConflict, deployErr = runDeploy(wantDomain)
 		}
+	}
+	if errors.Is(deployErr, errPreviewSuperseded) {
+		// The row belongs to whoever changed it, so no failure is written over it.
+		return http.StatusOK, "ignored: " + deployErr.Error() + "\n"
 	}
 	if deployErr != nil {
 		rt.logger.Error("api: pull request webhook: deploy failed", slog.String("error", deployErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
@@ -408,10 +414,14 @@ func (rt *Router) finishPreviewFailed(ctx context.Context, gs store.GitSource, p
 type previewEnvVars struct {
 	PRNumber int
 	Branch   string
+	// HeadSHA is the pull request commit being deployed.
+	HeadSHA string
 	// Fork marks a pull request from another repository.
 	Fork bool
 	// Policy is the app's preview policy at deploy time.
 	Policy store.PreviewAppSettings
+	// StillCurrent is checked before each build and before the deploy; nil means nothing to check.
+	StillCurrent func(ctx context.Context) error
 	// Siblings are the PREVIEW_URL_<APP> values of the group's other apps.
 	Siblings map[string]string
 }

@@ -74,6 +74,8 @@ type composePreview struct {
 	cpu    float64
 	// project is the production stack's, for policy, signature, quota and registry scope.
 	project string
+	// stillCurrent refuses a build or deploy whose pull request closed or moved on.
+	stillCurrent func(ctx context.Context) error
 	// noRegistryMatch keeps stored registry credentials away from the preview's image pulls.
 	noRegistryMatch bool
 	// leftover lists what the cleanup of a failed first deploy could not remove.
@@ -82,6 +84,13 @@ type composePreview struct {
 	maxServices int
 	maxMemory   int64
 	maxNanoCPUs int64
+}
+
+func (p *composePreview) checkCurrent(ctx context.Context) error {
+	if p.stillCurrent == nil {
+		return nil
+	}
+	return p.stillCurrent(ctx)
 }
 
 // prepareFile runs before magic vars resolve, so FQDN references see only the preview host.
@@ -234,7 +243,7 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	if err != nil {
 		return "", "", err
 	}
-	if err := checkRepoComposeKeys(body); err != nil {
+	if err := checkRepoComposeRefs(body); err != nil {
 		return "", "", err
 	}
 	members, err := rt.composeMembers(ctx, appName)
@@ -264,21 +273,33 @@ func (rt *Router) deployPreviewCompose(ctx context.Context, appName, previewName
 	}
 	p := &composePreview{name: previewName, public: public, domain: domain, env: env, memory: previewMemoryBytes(memory), cpu: cpu,
 		project:         project,
+		stillCurrent:    vars.StillCurrent,
 		noRegistryMatch: !previewInheritsEnv(vars.Fork, vars.Policy),
 		maxServices:     rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxServices),
 		maxMemory:       int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxMemoryMiB)) * bytesPerMiB,
 		maxNanoCPUs:     int64(rt.runtimeSettings.Limit(ctx, runtimesettings.KeyPreviewComposeMaxCPUMillis)) * nanoCPUsPerMilli,
 	}
 
+	fetched, err := rt.buildPreviewCompose(ctx, appName, p, gs, sourceDir, vars.HeadSHA, body)
+	if err != nil {
+		return "", "", err
+	}
+
+	if err := p.checkCurrent(ctx); err != nil {
+		rt.dropUnusedPreviewBuilds(ctx, previewName, fetched.builtKeys(previewName))
+		return "", "", err
+	}
+
 	// Same claim limits as a push deploy: there is no signed-in caller to authorize more.
 	claimCtx := withSystemDeploy(store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet))
 	req := httptest.NewRequestWithContext(claimCtx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(previewName)+"/compose", nil)
 	rec := httptest.NewRecorder()
-	resp, ok := rt.lockedComposeDeploy(rec, req, previewName, body, composeDeployOpts{
+	resp, ok := rt.lockedComposeDeploy(rec, req, previewName, fetched.body, composeDeployOpts{
 		source: store.ComposeRevisionSourceGit, actor: "preview", noCaller: true,
-		interpEnv: env, preview: p,
+		interpEnv: env, preview: p, built: fetched.built,
 	})
 	if !ok {
+		rt.dropUnusedPreviewBuilds(ctx, previewName, fetched.builtKeys(previewName))
 		reason := "compose deploy refused: " + importErrorText(rec.Body.Bytes())
 		if len(p.leftover) > 0 {
 			reason = cleanupPendingReason(reason, p.leftover)

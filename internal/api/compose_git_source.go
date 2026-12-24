@@ -108,25 +108,6 @@ func (rt *Router) readRepoComposeFile(ctx context.Context, dir, rel string) ([]b
 	return data, nil
 }
 
-// checkRepoComposeKeys is checkRepoComposeRefs for a caller that cannot build, such as a preview.
-func checkRepoComposeKeys(body []byte) error {
-	if err := checkRepoComposeRefs(body); err != nil {
-		return err
-	}
-	var doc struct {
-		Services map[string]map[string]any `yaml:"services"`
-	}
-	if err := yaml.Unmarshal(body, &doc); err != nil {
-		return nil //nolint:nilerr // the compose parser reports the syntax error with its own message
-	}
-	for name, svc := range doc.Services {
-		if _, ok := svc["build"]; ok {
-			return fmt.Errorf("service %q: build: is not supported here; set image: to a pre-built image instead", name)
-		}
-	}
-	return nil
-}
-
 // checkRepoComposeRefs refuses keys that would pull in other compose files, which are never resolved.
 func checkRepoComposeRefs(body []byte) error {
 	var doc map[string]any

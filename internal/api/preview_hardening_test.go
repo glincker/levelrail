@@ -191,9 +191,16 @@ func TestForkPreview_SkippedWithoutSecretsUntilApproved(t *testing.T) {
 	if len(builder.calls) != 0 {
 		t.Fatal("approve without confirm deployed")
 	}
+	for body, want := range map[string]int{`{"confirm":true}`: http.StatusBadRequest, `{"confirm":true,"head_sha":"sha0"}`: http.StatusConflict} {
+		rec = httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", body))
+		if rec.Code != want || len(builder.calls) != 0 {
+			t.Fatalf("approve %s: status = %d, builds = %d, want %d and no build", body, rec.Code, len(builder.calls), want)
+		}
+	}
 
 	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true,"head_sha":"sha1"}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("approve: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -208,7 +215,7 @@ func TestForkPreview_SkippedWithoutSecretsUntilApproved(t *testing.T) {
 	}
 
 	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true,"head_sha":"sha1"}`))
 	if rec.Code != http.StatusConflict {
 		t.Errorf("second approve: status = %d, want 409 (nothing awaiting)", rec.Code)
 	}
@@ -220,7 +227,7 @@ func TestForkPreview_NewForkPushAfterApprovalNeedsApprovalAgain(t *testing.T) {
 
 	sendPullRequestWebhook(rt, secret, githubPullRequestBodyFrom("opened", 42, "sha1", "main", "mallory/web"))
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true,"head_sha":"sha1"}`))
 	rt.previewDeploys.Wait()
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("approve: status = %d", rec.Code)

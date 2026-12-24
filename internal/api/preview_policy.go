@@ -109,7 +109,7 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 		return "Preview limit reached: " + plan[0].reason + ".", nil
 	}
 	for _, ev := range plan {
-		status, msg := rt.teardownPreviewRecordReason(ctx, ev.victim, "Evicted to make room for a newer preview: "+ev.reason+".")
+		status, msg := rt.teardownIdlePreviewRecord(ctx, ev.victim, "Evicted to make room for a newer preview: "+ev.reason+".")
 		rt.logger.Info("api: evicted oldest preview at the limit",
 			slog.String("app_name", ev.victim.AppName), slog.Int("pr_number", ev.victim.PRNumber),
 			slog.Int("teardown_status", status), slog.String("teardown_message", msg))

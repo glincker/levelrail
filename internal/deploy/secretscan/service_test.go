@@ -237,3 +237,60 @@ func TestLaterCleanScanKeepsEarlierFindings(t *testing.T) {
 		t.Fatalf("run = %+v, %v", run, err)
 	}
 }
+
+func TestLongLineIsScannedToTheEndWithWholeFingerprints(t *testing.T) {
+	secret := "gh" + "p_" + strings.Repeat("a1B2", 25)
+	want := Fingerprint("github-token", secret)
+	dir := t.TempDir()
+	for _, pad := range []int{3000, maxLineBytes - 60, 3 * maxLineBytes, 100_000} {
+		body := strings.Repeat("a ", pad/2) + secret + strings.Repeat(" b", maxLineBytes)
+		text := ScanText("a.js", []byte(body), DefaultLimits())
+		if err := os.WriteFile(filepath.Join(dir, "a.js"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		tree, err := ScanDir(context.Background(), dir, DefaultLimits())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, res := range map[string]Result{"text": text, "dir": tree} {
+			if len(res.Findings) != 1 || res.Findings[0].Fingerprint != want {
+				t.Errorf("%s at %d = %+v, want one finding %s", name, pad, res.Findings, want)
+			}
+		}
+	}
+}
+
+type unreadableRuns struct{ *SQLStore }
+
+func (unreadableRuns) GetRun(context.Context, string) (Run, error) {
+	return Run{}, errors.New("database is locked")
+}
+
+func TestLaterScanKeepsWorstStatusAndUnreadableRecord(t *testing.T) {
+	fail := true
+	scan := func(ctx context.Context, root string, lim Limits) (Result, error) {
+		if fail {
+			return Result{}, errors.New("disk read failed")
+		}
+		return findingScan()(ctx, root, lim)
+	}
+	svc, st := newService(t, scan)
+	ctx := context.Background()
+	in := Input{App: "s-web", AttemptID: "m2", Root: t.TempDir()}
+	for _, fail = range []bool{true, false} {
+		if err := svc.BeforeDeploy(ctx, in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run, err := st.GetRun(ctx, "m2")
+	if err != nil || run.Status != StatusError || run.Error == "" || len(run.Findings) != 1 {
+		t.Fatalf("run = %+v, %v, want the failed scan kept beside the finding", run, err)
+	}
+
+	if err := New(unreadableRuns{st}, DefaultLimits(), nil).BeforeDeploy(ctx, Input{App: "s-api", AttemptID: "m2", Env: map[string]string{"MODE": "x"}}); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := st.GetRun(ctx, "m2"); err != nil || len(again.Findings) != 1 || again.Status != StatusError {
+		t.Fatalf("run after a read error = %+v, %v, want it unchanged", again, err)
+	}
+}

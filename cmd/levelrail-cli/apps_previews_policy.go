@@ -113,6 +113,7 @@ Flags:
 func runAppsPreviewsApprove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps previews approve", "print the result as JSON to stdout and nothing else", stderr)
 	yes := fs.Bool("yes", false, "confirm that you reviewed the fork's changes and accept the security implication")
+	sha := fs.String("sha", "", "the full head commit you reviewed (required); the approval is refused if the pull request moved on")
 	shareSecrets := fs.Bool("share-secrets", false, "also give this one deploy the app's environment variables and secrets")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPreviewsApproveUsage(prog)) }
 
@@ -134,9 +135,12 @@ func runAppsPreviewsApprove(prog string, args []string, stdout, stderr io.Writer
 	if !*yes {
 		return reportError(stdout, stderr, jsonOut, newValidationError(forkApprovalWarning+" Re-run with --yes to approve."))
 	}
+	if *sha == "" {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--sha is required: pass the full head commit you reviewed (head_sha in \"apps previews list %s --json\")", appName))
+	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
-	result, err := client.ApprovePreviewEnvironmentShared(context.Background(), appName, prNumber, *shareSecrets)
+	result, err := client.ApprovePreviewEnvironmentShared(context.Background(), appName, prNumber, *sha, *shareSecrets)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve preview for app %q pr #%d: %w", appName, prNumber, err))
 	}
@@ -147,12 +151,13 @@ func runAppsPreviewsApprove(prog string, args []string, stdout, stderr io.Writer
 
 func appsPreviewsApproveUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s apps previews approve <app-name> <pr-number> --yes [flags]
+  %[1]s apps previews approve <app-name> <pr-number> --sha <commit> --yes [flags]
 
 Deploys a held fork pull request once. %[5]s
 
 Flags:
   --yes                   confirm the above (required)
+  --sha string            the full head commit you reviewed (required); refused if the pull request moved on
   --share-secrets         also give this deploy the app's environment variables and secrets
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)

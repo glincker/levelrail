@@ -78,7 +78,7 @@ One comment per pull request is created and then edited in place: building, read
 
 A pull request from a fork never deploys on its own, and never receives the app's environment variables, secrets or overrides. Three controls, in order of risk:
 
-1. Default: the pull request waits. A maintainer reviews it and approves a one-time deploy from the Previews page or `levelrail-cli apps previews approve <app> <pr> --yes`. The preview runs without the app's environment.
+1. Default: the pull request waits. A maintainer reviews it and approves a one-time deploy from the Previews page or `levelrail-cli apps previews approve <app> <pr> --sha <commit> --yes`. The approval covers only that commit, so a newer push refuses it. The preview runs without the app's environment.
 2. `--share-secrets` on approve (or the checkbox in the dialog) gives that one deploy the app's environment, secrets and overrides.
 3. `allow-forks` deploys fork pull requests without approval, still without environment. `fork-secrets` is what lets them have it: leave it off unless every contributor is trusted.
 
@@ -118,7 +118,7 @@ levelrail-cli previews redeploy <app> <pr> [--sha S] [--wait] [flags]
 levelrail-cli previews stop <app> <pr> [flags]
 levelrail-cli previews wake <app> <pr> [flags]
 levelrail-cli previews settings <app> [flags]
-levelrail-cli previews approve <app> <pr> --yes [--share-secrets]
+levelrail-cli previews approve <app> <pr> --sha <commit> --yes [--share-secrets]
 ```
 
 `previews` is the same command as `apps previews`. `settings` shows the policy, or changes it when you give flags: `--max-previews`, `--ttl-hours`, `--memory`, `--cpu`, `--idle-sleep-minutes`, `--database none|shared|fresh|seed`, `--seed-database`, `--allow-forks`, `--fork-secrets`, `--gate` (on by default, `--gate=false` turns it off), `--gate-username`, `--gate-password`, `--allow-indexing`.
@@ -143,7 +143,7 @@ The app needs a connected source repository with previews enabled. Image preview
 | `POST /api/v1/apps/{name}/previews/{number}/redeploy` | Rebuild one preview at its recorded head commit or image (optional `sha` must match; a held fork preview answers 409) |
 | `POST /api/v1/apps/{name}/previews/{number}/stop` | Stop one preview without removing it; its expiry keeps running |
 | `POST /api/v1/apps/{name}/previews/{number}/wake` | Start a stopped preview again |
-| `POST /api/v1/apps/{name}/previews/{number}/approve` | Deploy a held fork pull request once (`share_secrets` optional) |
+| `POST /api/v1/apps/{name}/previews/{number}/approve` | Deploy a held fork pull request once (`head_sha` required, 409 when the pull request moved on; `share_secrets` optional) |
 | `GET`, `PUT /api/v1/apps/{name}/preview-policy` | Read or change the policy |
 
 ## What this does not do

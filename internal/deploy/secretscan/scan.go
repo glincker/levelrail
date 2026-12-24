@@ -16,7 +16,9 @@ import (
 
 const (
 	maxLineBytes = 4096
-	binarySniff  = 8192
+	// lineOverlap is longer than any fixed-length rule, so a token cut by one chunk is whole in the next.
+	lineOverlap = 1024
+	binarySniff = 8192
 )
 
 var skipDirs = map[string]bool{".git": true, "node_modules": true, "vendor": true, "dist": true, "build": true, ".next": true, "__pycache__": true, ".venv": true, "target": true}
@@ -113,9 +115,6 @@ func scanFile(ctx context.Context, abs, rel string, lim Limits, seen map[string]
 			}
 		}
 		line, err := br.ReadString('\n')
-		if len(line) > maxLineBytes {
-			line = line[:maxLineBytes]
-		}
 		if line != "" {
 			addMatches(res, seen, lim, line, func(m match) Finding {
 				return Finding{RuleID: m.rule, Source: SourceFile, Path: rel, Line: n, Fingerprint: Fingerprint(m.rule, m.value)}
@@ -133,12 +132,36 @@ func scanFile(ctx context.Context, abs, rel string, lim Limits, seen map[string]
 	}
 }
 
-func addMatches(res *Result, seen map[string]bool, lim Limits, text string, mk func(match) Finding) {
-	ms := matchRules(text)
-	if len(ms) == 0 {
-		ms = entropyMatches(text)
+// lineMatches scans a line in overlapping chunks, so a long line is covered to its end.
+func lineMatches(line string) []match {
+	const step = maxLineBytes - lineOverlap
+	var out []match
+	for off := 0; ; off += step {
+		last := len(line)-off <= maxLineBytes
+		chunk := line[off:]
+		if !last {
+			chunk = chunk[:maxLineBytes]
+		}
+		ms := matchRules(chunk)
+		if len(ms) == 0 {
+			ms = entropyMatches(chunk)
+		}
+		for _, m := range ms {
+			// A cut value would get another fingerprint, so only the chunk that sees it whole reports it.
+			cutHere := !last && m.end == len(chunk) && m.start > step
+			cutBefore := off > 0 && m.start == 0
+			if !cutHere && !cutBefore {
+				out = append(out, m)
+			}
+		}
+		if last {
+			return out
+		}
 	}
-	for _, m := range ms {
+}
+
+func addMatches(res *Result, seen map[string]bool, lim Limits, text string, mk func(match) Finding) {
+	for _, m := range lineMatches(text) {
 		fnd := mk(m)
 		key := fnd.Fingerprint + "|" + fnd.Path + "|" + fmt.Sprint(fnd.Line) + "|" + fnd.Var
 		if seen[key] {

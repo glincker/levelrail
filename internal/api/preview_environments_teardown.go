@@ -49,7 +49,65 @@ func (rt *Router) teardownPreviewRecord(ctx context.Context, preview store.Previ
 
 // teardownPreviewRecordReason is teardownPreviewRecord with the reason shown
 // in the pull request's status comment once the preview is gone.
+// It waits for a running deploy of the same preview, so the caller must not hold that preview's
+// deploy lock or previewAdmitMu; a caller that does uses teardownIdlePreviewRecord.
 func (rt *Router) teardownPreviewRecordReason(ctx context.Context, preview store.PreviewEnvironment, reason string) (int, string) {
+	// The wait can outlive the request, and a half done teardown would leave the preview running.
+	ctx = context.WithoutCancel(ctx)
+	rt.previewClosing.Store(preview.ID, struct{}{})
+	defer rt.previewClosing.Delete(preview.ID)
+	defer rt.previewDeployLocks.lock(preview.PreviewAppID)()
+
+	cur, err := rt.previewEnvironments.GetPreviewEnvironmentByAppAndPR(ctx, preview.AppName, preview.PRNumber)
+	if errors.Is(err, store.ErrPreviewEnvironmentNotFound) || (err == nil && cur.ID != preview.ID) {
+		return http.StatusOK, fmt.Sprintf("preview %q was already torn down\n", preview.PreviewAppID)
+	}
+	if err != nil {
+		rt.logger.Error("api: preview teardown: reload failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
+		return http.StatusInternalServerError, "internal error\n"
+	}
+	return rt.teardownPreviewRecordLocked(ctx, *cur, reason)
+}
+
+// teardownIdlePreviewRecord is the teardown for automatic cleanup. It never waits: a preview that
+// is deploying, or that changed since the caller read it, is kept and reported as a conflict.
+func (rt *Router) teardownIdlePreviewRecord(ctx context.Context, preview store.PreviewEnvironment, reason string) (int, string) {
+	unlock, ok := rt.previewDeployLocks.tryLock(preview.PreviewAppID)
+	if !ok {
+		return http.StatusConflict, "preview is deploying\n"
+	}
+	defer unlock()
+	cur, err := rt.previewEnvironments.GetPreviewEnvironmentByAppAndPR(ctx, preview.AppName, preview.PRNumber)
+	if err != nil && !errors.Is(err, store.ErrPreviewEnvironmentNotFound) {
+		rt.logger.Error("api: preview teardown: reload failed", slog.String("error", err.Error()), slog.String("preview_id", preview.ID))
+		return http.StatusInternalServerError, "internal error\n"
+	}
+	if err != nil || cur.ID != preview.ID || cur.HeadSHA != preview.HeadSHA || cur.UpdatedAt != preview.UpdatedAt {
+		return http.StatusConflict, "preview changed meanwhile\n"
+	}
+	return rt.teardownPreviewRecordLocked(ctx, *cur, reason)
+}
+
+// errPreviewSuperseded stops a deploy whose preview was closed or moved to another commit.
+var errPreviewSuperseded = errors.New("the preview was closed or moved to another commit while it was building")
+
+// previewStillCurrent reports errPreviewSuperseded unless p is still the row and commit to deploy.
+func (rt *Router) previewStillCurrent(ctx context.Context, p store.PreviewEnvironment) error {
+	if _, closing := rt.previewClosing.Load(p.ID); closing {
+		return errPreviewSuperseded
+	}
+	cur, err := rt.previewEnvironments.GetPreviewEnvironmentByAppAndPR(ctx, p.AppName, p.PRNumber)
+	if err != nil && !errors.Is(err, store.ErrPreviewEnvironmentNotFound) {
+		return fmt.Errorf("check the preview before deploy: %w", err)
+	}
+	if err != nil || cur.ID != p.ID || cur.HeadSHA != p.HeadSHA || cur.Status != store.PreviewStatusDeploying {
+		return errPreviewSuperseded
+	}
+	return nil
+}
+
+// teardownPreviewRecordLocked does the work. The caller holds the preview's deploy lock.
+func (rt *Router) teardownPreviewRecordLocked(ctx context.Context, preview store.PreviewEnvironment, reason string) (int, string) {
 	failed := rt.removePreviewDNS(ctx, preview)
 	failed = append(failed, rt.teardownPreviewApp(ctx, preview.PreviewAppID)...)
 	failed = append(failed, rt.teardownPreviewStatic(ctx, preview.PreviewAppID)...)
@@ -140,11 +198,12 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 			continue
 		}
 		rt.dropRotationPolicies(ctx, svc.Name)
-		if len(svc.Volumes) == 0 || !rt.isLocalNode(svc.NodeID) {
+		builtHere := composePreview && svc.LocalImageID() != ""
+		if (len(svc.Volumes) == 0 && !builtHere) || !rt.isLocalNode(svc.NodeID) {
 			rt.teardownServiceContainers(svc.Name, svc.NodeID)
 			continue
 		}
-		// Containers must be gone before their volumes can be removed.
+		// Containers must be gone before their volumes and built images can be removed.
 		if err := rt.teardownServiceContainersSync(ctx, svc); err != nil {
 			rt.logger.Error("api: teardown preview app: remove containers failed", slog.String("error", err.Error()), slog.String("service", svc.Name))
 			failed = append(failed, svc.Name)
@@ -153,6 +212,9 @@ func (rt *Router) teardownPreviewApp(ctx context.Context, previewAppID string) [
 	}
 	if len(failed) > 0 {
 		return failed
+	}
+	if composePreview {
+		rt.removePreviewImages(ctx, previewAppID)
 	}
 	volumes, err = rt.previewEnvironments.ListPreviewPendingVolumes(ctx, previewAppID)
 	if err != nil {

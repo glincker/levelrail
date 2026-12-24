@@ -301,7 +301,7 @@ describe('ApprovePreviewDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Approve and deploy' }))
     await waitFor(() => {
-      expect(posts).toEqual([{ confirm: true }])
+      expect(posts).toEqual([{ confirm: true, head_sha: 'abc1234' }])
     })
   })
 
@@ -317,7 +317,9 @@ describe('ApprovePreviewDialog', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Approve and deploy' }))
     await waitFor(() => {
-      expect(posts).toEqual([{ confirm: true, share_secrets: true }])
+      expect(posts).toEqual([
+        { confirm: true, head_sha: 'abc1234', share_secrets: true },
+      ])
     })
   })
 })

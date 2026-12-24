@@ -97,7 +97,7 @@ func NewRemoteRequest(req Request, cache CacheConfig) (RemoteRequest, error) {
 		Tag:            req.Tag,
 		Target:         req.Target,
 		BuildArgs:      req.BuildArgs,
-		NoCache:        req.NoCache,
+		NoCache:        req.NoCache || req.PullBase,
 		Cache:          CacheConfig{RegistryRef: cache.ForApp(req.cacheID()).RegistryRef, RegistryInsecure: cache.RegistryInsecure},
 		Network:        req.Network,
 		Platform:       req.Platform,
@@ -154,7 +154,7 @@ func (c *Client) SolveRemote(ctx context.Context, req RemoteRequest, out io.Writ
 			Platform:       req.Platform,
 			BuildArgs:      req.BuildArgs,
 			NoCache:        req.NoCache,
-			// The wire has no pull flag, so a fresh build on a node also refreshes its bases.
+			// The wire has no pull flag: a fresh build refreshes its bases, and a pulling one is sent as fresh.
 			PullBase:   req.NoCache,
 			Network:    req.Network,
 			Push:       req.Push,

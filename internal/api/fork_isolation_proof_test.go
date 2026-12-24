@@ -50,7 +50,7 @@ func approveFork(t *testing.T, rt *Router, db *store.DB, pr int) {
 	t.Helper()
 	cookie := loginTestSession(t, rt, db)
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, fmt.Sprintf("/api/v1/apps/web/previews/%d/approve", pr), `{"confirm":true}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, fmt.Sprintf("/api/v1/apps/web/previews/%d/approve", pr), `{"confirm":true,"head_sha":"sha1"}`))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("approve: status = %d, body = %s", rec.Code, rec.Body.String())
 	}

@@ -107,18 +107,26 @@ named `<app>-pr-<number>`.
   compose previews, including approved fork ones. All production services must be in the same project.
 - The whole stack is capped by `preview.compose_max_services`,
   `preview.compose_max_memory_mib` and `preview.compose_max_cpu_millis`.
-- Images are not built. The preview runs the images the compose file names, so a
-  pull request that changes only source code needs a file that points at an image
-  built for it.
-- Closing the pull request removes the services, volumes and generated secrets.
+- Services with `build:` are built from the pull request head. Their images belong
+  to the preview and are named `<app>-pr-<number>-<service>`. Build arguments can
+  read only the preview variables above, never the app's own variables. A held
+  fork pull request builds nothing until someone approves it.
+- A preview cannot run an image this server built for another app, including the
+  production copy of the same app. Registry images work as before.
+- Single files mounted from the repository, `configs:` with `file:` and `env_file:`
+  are read from the pull request head too.
+- Closing the pull request removes the services, volumes, generated secrets and
+  the images built for it.
 
 ## Fork pull requests
 
 By default a pull request from a fork is held. It does not deploy until someone approves it. Approve a held pull request once with:
 
 ```sh
-levelrail-cli apps previews approve web 42 --yes
+levelrail-cli apps previews approve web 42 --sha <commit> --yes
 ```
+
+`--sha` is the full head commit you reviewed (`head_sha` in `apps previews list web --json`). If the pull request got a newer commit, the approval is refused.
 
 Add `--share-secrets` to give that one deploy the app's environment variables and secrets. Without it, a fork preview gets no app environment.
 

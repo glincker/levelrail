@@ -33,6 +33,17 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 	if err := p.scanSecrets(ctx, req); err != nil {
 		return ImageResolution{}, err
 	}
+	if req.CheckBaseImage != nil {
+		images, err := build.ExternalImages(dockerfilePathOrDefault(root, dockerfile), req.Service.Build.Args)
+		if err != nil {
+			return fail(err)
+		}
+		for _, image := range images {
+			if err := req.CheckBaseImage(ctx, image); err != nil {
+				return fail(err)
+			}
+		}
+	}
 	ctx = build.WithApp(build.WithAttempt(ctx, req.AttemptID), req.ServiceName)
 	if r := req.Service.Runtime; r != nil {
 		if err := r.Validate(); err != nil {
@@ -50,6 +61,8 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 		res, err = p.builder.Build(ctx, build.Request{
 			ContextDir: root, DockerfilePath: dockerfile, RootDir: req.SourceDir, Tag: tag, BuildArgs: args,
 			S3Cache: cache, Attest: p.attest, NoCache: req.NoCache, Target: req.Target, CacheID: railpackCacheID(ctx, req, tag),
+			// A base image can carry ONBUILD triggers that name local images, which no check here sees.
+			PullBase: req.PullBase || req.CheckBaseImage != nil,
 		}, cacheProgress)
 		cacheDone()
 		if err != nil {

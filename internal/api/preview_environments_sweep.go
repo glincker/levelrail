@@ -88,7 +88,10 @@ func (rt *Router) SweepStalePreviewEnvironments(ctx context.Context) (swept int,
 		if previewIdlePending(p.ID) || !rt.previewUnchanged(ctx, p) {
 			continue
 		}
-		status, message := rt.teardownPreviewRecordReason(ctx, p, "This preview expired after "+ttl.String()+" without updates and was removed.")
+		status, message := rt.teardownIdlePreviewRecord(ctx, p, "This preview expired after "+ttl.String()+" without updates and was removed.")
+		if status == http.StatusConflict {
+			continue
+		}
 		if status >= http.StatusInternalServerError {
 			errs = append(errs, fmt.Errorf("preview %q (app %q pr #%d): %s", p.ID, p.AppName, p.PRNumber, message))
 			continue

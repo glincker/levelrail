@@ -628,6 +628,8 @@ type Router struct {
 	previewAdmitMu sync.Mutex
 	// previewDeployLocks serializes deploys of the same preview.
 	previewDeployLocks keyedLocks
+	// previewClosing holds the row IDs a teardown is waiting to remove, so a running build stops early.
+	previewClosing sync.Map
 	// quotaMu makes a quota check and the create it guards one atomic step.
 	quotaMu sync.Mutex
 	// previewDeploys tracks approval-triggered background deploys.

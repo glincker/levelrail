@@ -53,7 +53,7 @@ func TestForkPreview_HoldWarnsWhenEarlierDeploymentCannotBeRemoved(t *testing.T)
 	cookie := loginTestSession(t, rt, db)
 	sendPullRequestWebhook(rt, secret, githubPullRequestBodyFrom("opened", 42, "sha1", "main", "mallory/web"))
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/previews/42/approve", `{"confirm":true,"head_sha":"sha1"}`))
 	rt.previewDeploys.Wait()
 	rt.appGroups = appDeleteFails{rt.appGroups}
 

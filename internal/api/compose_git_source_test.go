@@ -164,17 +164,16 @@ func TestComposeGitSourcePushDeploysConfiguredPath(t *testing.T) {
 	}
 }
 
-func TestCheckRepoComposeKeysRefusesOutsideFiles(t *testing.T) {
+func TestCheckRepoComposeRefsRefusesOutsideFiles(t *testing.T) {
 	for _, body := range []string{
-		"services:\n  web:\n    build: .\n",
 		"include:\n  - ../other.yml\nservices:\n  web:\n    image: nginx\n",
 		"services:\n  web:\n    image: nginx\n    extends:\n      file: ../base.yml\n      service: base\n",
 	} {
-		if err := checkRepoComposeKeys([]byte(body)); err == nil {
+		if err := checkRepoComposeRefs([]byte(body)); err == nil {
 			t.Errorf("accepted %q", body)
 		}
 	}
-	if err := checkRepoComposeKeys([]byte("services:\n  web:\n    image: nginx\n    env_file: .env\n")); err != nil {
+	if err := checkRepoComposeRefs([]byte("services:\n  web:\n    image: nginx\n    env_file: .env\n")); err != nil {
 		t.Errorf("env_file is ignored like a pasted file, got %v", err)
 	}
 }

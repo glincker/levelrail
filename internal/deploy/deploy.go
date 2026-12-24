@@ -193,6 +193,9 @@ type Request struct {
 	// Stored is the app Service was rebuilt from, so fields a spec cannot
 	// carry survive the save. Nil for a deploy of a user's own spec.
 	Stored *store.DesiredService
+	// CheckBaseImage, when set, vets every image the Dockerfile reads before BuildService builds
+	// it, for source this server does not trust. Bases then come from their registry, never a local copy.
+	CheckBaseImage func(ctx context.Context, image string) error
 	// Preview marks a pull request preview build, which may not use
 	// build.secrets unless APP_PREVIEW_BUILD_SECRETS is true.
 	Preview bool

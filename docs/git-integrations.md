@@ -644,7 +644,7 @@ levelrail-cli apps previews limits                      # platform usage and cap
 levelrail-cli apps previews limits storefront           # one app's policy and usage
 levelrail-cli apps previews limits storefront --on-limit reject --allow-forks --ttl-hours 48
 levelrail-cli apps previews list                        # previews across every app you can read
-levelrail-cli apps previews approve storefront 42 --yes
+levelrail-cli apps previews approve storefront 42 --sha <commit> --yes
 ```
 
 `--ttl-hours` overrides the platform TTL for one app, and `0` restores the default. `apps previews settings <name>` sets the same policy plus `--fork-secrets`, `--max-previews`, `--memory`, `--cpu`, `--idle-sleep-minutes`, `--database`, `--seed-database` and `--gate`.

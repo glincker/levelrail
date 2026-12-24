@@ -321,6 +321,8 @@ func (rt *Router) applyPreviewGateHosts(ctx context.Context, name string, req se
 
 type approvePreviewRequest struct {
 	Confirm bool `json:"confirm"`
+	// HeadSHA is the commit the reviewer looked at; a newer push refuses the approval.
+	HeadSHA string `json:"head_sha"`
 	// ShareSecrets also gives this one deploy the app's environment
 	// variables, secrets and preview overrides; off by default.
 	ShareSecrets bool `json:"share_secrets"`
@@ -347,6 +349,10 @@ func (rt *Router) handleApprovePreviewEnvironment(w http.ResponseWriter, r *http
 		writeError(w, http.StatusBadRequest, "confirm must be true: approving runs the fork's code on this server")
 		return
 	}
+	if req.HeadSHA == "" {
+		writeError(w, http.StatusBadRequest, "head_sha is required: name the commit you reviewed")
+		return
+	}
 	if rt.builder == nil {
 		writeError(w, http.StatusNotImplemented, "git push deploys are not configured on this control plane")
 		return
@@ -362,7 +368,7 @@ func (rt *Router) handleApprovePreviewEnvironment(w http.ResponseWriter, r *http
 		return
 	}
 
-	preview, status, msg := rt.claimApprovedPreview(ctx, name, prNumber)
+	preview, status, msg := rt.claimApprovedPreview(ctx, name, prNumber, req.HeadSHA)
 	if preview == nil {
 		writeError(w, status, msg)
 		return
@@ -390,7 +396,7 @@ func (rt *Router) handleApprovePreviewEnvironment(w http.ResponseWriter, r *http
 
 // claimApprovedPreview moves a held preview to deploying under the admission
 // lock, so a double click cannot start two deploys and the cap still applies.
-func (rt *Router) claimApprovedPreview(ctx context.Context, name string, prNumber int) (*store.PreviewEnvironment, int, string) {
+func (rt *Router) claimApprovedPreview(ctx context.Context, name string, prNumber int, reviewedSHA string) (*store.PreviewEnvironment, int, string) {
 	rt.previewAdmitMu.Lock()
 	defer rt.previewAdmitMu.Unlock()
 
@@ -404,6 +410,9 @@ func (rt *Router) claimApprovedPreview(ctx context.Context, name string, prNumbe
 	}
 	if preview.Status != store.PreviewStatusAwaitingApproval {
 		return nil, http.StatusConflict, "this preview is not waiting for approval"
+	}
+	if preview.HeadSHA != reviewedSHA {
+		return nil, http.StatusConflict, "the pull request has a different commit than the one you reviewed: review " + preview.HeadSHA + " and approve again"
 	}
 	reason, err := rt.admitPreview(ctx, name, preview, rt.previewSettings(ctx, name))
 	if err != nil {

@@ -46,6 +46,24 @@ func TestBuildServiceKeepsGatesAndHidesArgs(t *testing.T) {
 	}
 
 	req.Service.Build.BaseDirectory = ""
+	foreign := errors.New("image of another app")
+	req.CheckBaseImage = func(_ context.Context, image string) error {
+		if image == "other-web:prod" {
+			return foreign
+		}
+		return nil
+	}
+	if _, err := p.BuildService(context.Background(), req, nil); err != nil || !b.lastReq.PullBase {
+		t.Fatalf("checked build = %v, pull base %v, want bases from the registry", err, b.lastReq.PullBase)
+	}
+	calls = b.calls
+	if err := os.WriteFile(filepath.Join(src, "Dockerfile"), []byte("FROM scratch\nCOPY --from=other-web:prod / /\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.BuildService(context.Background(), req, nil); !errors.Is(err, foreign) || b.calls != calls {
+		t.Fatalf("foreign base = %v, builds %d, want a refusal before the build", err, b.calls-calls)
+	}
+	req.CheckBaseImage = nil
 	refused := errors.New("builder not allowed")
 	p.buildGate = refusingGate{refused}
 	if _, err := p.BuildService(context.Background(), req, nil); !errors.Is(err, refused) {

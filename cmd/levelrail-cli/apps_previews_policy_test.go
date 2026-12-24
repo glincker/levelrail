@@ -31,8 +31,8 @@ func TestRun_AppsPreviewsApprove_RequiresYesThenPostsConfirm(t *testing.T) {
 		t.Errorf("stderr = %q, want the security implication in plain words", errBuf.String())
 	}
 
-	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "approve", "web", "42", "--yes", "--api-url", srv.URL})
-	if gotMethod != http.MethodPost || gotPath != "/api/v1/apps/web/previews/42/approve" || !strings.Contains(gotBody, `"confirm":true`) {
+	stdout, _ := runCLIExpectOK(t, []string{"apps", "previews", "approve", "web", "42", "--sha", "abc1234", "--yes", "--api-url", srv.URL})
+	if gotMethod != http.MethodPost || gotPath != "/api/v1/apps/web/previews/42/approve" || !strings.Contains(gotBody, `"confirm":true`) || !strings.Contains(gotBody, `"head_sha":"abc1234"`) {
 		t.Errorf("request = %s %s %s", gotMethod, gotPath, gotBody)
 	}
 	if !strings.Contains(stdout, "approved") {
