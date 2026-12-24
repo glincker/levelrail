@@ -32,6 +32,9 @@ const RowEdits = lazy(() =>
 const EditRowButton = lazy(() =>
   import('./RowEditReview').then((m) => ({ default: m.EditRowButton })),
 )
+const CsvImportButton = lazy(() =>
+  import('./CsvImportDialog').then((m) => ({ default: m.CsvImportButton })),
+)
 const NO_EDITS: RowEditState = { pending: [], undo: [] }
 
 const PAGE_SIZE = 100
@@ -212,6 +215,15 @@ export function TableDataView({
           >
             {tStrip('data.refresh')}
           </Button>
+          {onEditsChange !== undefined && unlocked ? (
+            <Suspense fallback={null}>
+              <CsvImportButton
+                databaseName={databaseName}
+                schema={schema}
+                table={table}
+              />
+            </Suspense>
+          ) : null}
           <span className="text-xs text-muted-foreground">
             {selected.size > 0
               ? t('viewer.data.copySelected', { count: selected.size })

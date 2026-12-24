@@ -297,7 +297,9 @@
       "provider": "Elige un proveedor compatible."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Última etapa (predeterminada)",
+    "targetMissing": "{{stage}} (no está en el Dockerfile)"
   },
   "signing": {
     "title": "Commits firmados",

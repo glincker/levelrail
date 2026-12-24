@@ -56,6 +56,8 @@ export interface GitBuildDetection {
   root_has_app: boolean
   tools: string[]
   dockerfiles: string[]
+  /** Named build stages per Dockerfile, in file order. */
+  dockerfile_stages?: Record<string, string[]>
   compose_files: string[]
   suggestions: GitBuildSuggestion[]
   truncated: boolean

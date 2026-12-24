@@ -292,7 +292,9 @@
       "provider": "対応しているプロバイダーを選んでください。"
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "最後のステージ (デフォルト)",
+    "targetMissing": "{{stage}} (Dockerfile にありません)"
   },
   "signing": {
     "title": "署名付きコミット",

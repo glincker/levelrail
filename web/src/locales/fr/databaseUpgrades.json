@@ -143,5 +143,12 @@
     "majorWarning": "Il s'agit d'un saut de version majeure. Les fichiers de données changent de format et il n'existe aucun retour en arrière sur place. Effectuez et testez une sauvegarde, et vérifiez que votre application prend en charge la nouvelle version avant de continuer.",
     "rollbackAuto": "Rollback : si la mise à niveau échoue, la version précédente est restaurée automatiquement. Aucun rollback manuel en un clic n'est proposé, restaurez donc la sauvegarde de l'étape 1 si vous devez revenir en arrière plus tard.",
     "rollbackManual": "Rollback : le retour automatique est désactivé et il n'existe aucun rollback manuel en un clic. En cas de problème, restaurez la sauvegarde de l'étape 1. Activez le rollback en cas d'échec dans la carte de politique pour disposer d'un chemin automatique."
+  },
+  "strip": {
+    "label": "Mises à niveau des bases de données",
+    "waiting_one": "{{count}} base de données a une mise à niveau en attente",
+    "waiting_other": "{{count}} bases de données ont une mise à niveau en attente",
+    "security": "Correctif de sécurité",
+    "more": "Afficher {{count}} de plus"
   }
 }

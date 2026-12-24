@@ -1646,6 +1646,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleImportDNSZoneRecords": Operation("POST", "/api/v1/dns/zones/{zone}/records/import", True, False),
     "handleImportDashboard": Operation("POST", "/api/v1/dashboards/import", True, False),
     "handleImportDashboardURL": Operation("POST", "/api/v1/dashboards/import-url", True, False),
+    "handleImportDatabaseCSV": Operation("POST", "/api/v1/databases/{name}/tables/{schema}/{table}/rows/import", True, False),
     "handleImportK8s": Operation("POST", "/api/v1/import/k8s", True, False),
     "handleImportLoadBalancer": Operation("POST", "/api/v1/apps/{name}/loadbalancer/import", True, False),
     "handleImportMyAvatar": Operation("POST", "/api/v1/account/avatar/import", True, False),

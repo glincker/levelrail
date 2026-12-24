@@ -10,6 +10,7 @@ import (
 type AppBuildSettings struct {
 	Builder        string   `json:"builder"`
 	DockerfilePath string   `json:"dockerfile_path"`
+	BaseDirectory  string   `json:"base_directory,omitempty"`
 	Target         string   `json:"target"`
 	NoCache        bool     `json:"no_cache"`
 	Provider       string   `json:"provider"`

@@ -64,6 +64,29 @@ list until you choose **Review**, which shows the exact SQL, and **Apply**.
 - The audit log keeps the table and the number of rows, never a value.
 - `APP_DB_ROW_EDIT_MAX_CHANGES` caps the changes in one apply (default 100).
 
+### Import a CSV file
+
+With writes allowed, choose **Import CSV** above a table in the **Explorer**.
+Pick a file, check which file column fills which table column, and import. Columns
+with the same name are matched for you.
+
+```bash
+levelrail-cli databases import-csv main public.users --in users.csv --dry-run
+levelrail-cli databases import-csv main public.users --in users.csv --map mail=email
+```
+
+- PostgreSQL, MySQL and MariaDB tables are supported. All rows go in as one
+  transaction: if the database refuses one row, none is stored.
+- An empty cell becomes NULL unless you keep empty cells as text. A table column
+  no file column fills takes its default.
+- Rows are only added. To change existing rows, edit them or use the SQL console.
+- If the file fills an auto-numbered PostgreSQL column, move its sequence forward
+  afterwards, or a later insert can reuse one of those numbers.
+- For MySQL and MariaDB on the command line, name the table as `database.table`.
+- The file must be UTF-8. `APP_DB_CSV_IMPORT_MAX_BYTES` (default 5 MiB) and
+  `APP_DB_CSV_IMPORT_MAX_ROWS` (default 10000) cap one import.
+- The audit log keeps the table and the number of rows, never a value.
+
 ### Compare two schemas
 
 Use **Compare schemas** on the Databases page to see how two PostgreSQL

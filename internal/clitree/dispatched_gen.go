@@ -541,6 +541,7 @@ var DispatchedVerbs = []string{
 	"images",
 	"import",
 	"import-bundle",
+	"import-csv",
 	"import-hosted",
 	"import-metadata",
 	"import-nginx",

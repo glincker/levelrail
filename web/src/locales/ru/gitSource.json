@@ -307,7 +307,9 @@
       "provider": "Выберите поддерживаемого провайдера."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Последний этап (по умолчанию)",
+    "targetMissing": "{{stage}} (нет в Dockerfile)"
   },
   "signing": {
     "title": "Подписанные коммиты",

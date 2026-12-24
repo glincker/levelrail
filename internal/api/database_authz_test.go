@@ -34,7 +34,7 @@ var explorerHandlers = []string{
 	"handleDeleteDatabaseSavedQuery", "handleGetDatabaseEngineStats",
 	"handleGetDynamoTables", "handleDynamoQuery", "handleDynamoScan",
 	"handleGetRedisInfo", "handleGetRedisSlowlog", "handleGetRedisClients", "handleRedisWrite",
-	"handleGetDatabaseAdvisor", "handleEditDatabaseRows",
+	"handleGetDatabaseAdvisor", "handleEditDatabaseRows", "handleImportDatabaseCSV",
 }
 
 // TestDatabaseExplorerRoutesUseResolve fails when an explorer route loses the

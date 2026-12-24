@@ -1,0 +1,28 @@
+{
+  "title": "CSV をインポート",
+  "file": "CSV ファイル",
+  "delimiter": {
+    "label": "区切り文字",
+    "comma": "カンマ",
+    "semicolon": "セミコロン",
+    "tab": "タブ",
+    "pipe": "パイプ"
+  },
+  "header": "最初の行は列名です",
+  "emptyNull": "空のセルを NULL にする",
+  "unreadable": "ファイルを読み込めませんでした。",
+  "preview": "ファイルの最初の行",
+  "fills": "{{column}} を入れるテーブルの列",
+  "skip": "スキップ",
+  "status_one": "{{count}} 行を 1 つのトランザクションで追加します",
+  "status_other": "{{count}} 行を 1 つのトランザクションで追加します",
+  "noMatch": "少なくとも 1 つの列を対応付けてください。",
+  "hint": "インポートするまで何も変更されません。",
+  "cancel": "キャンセル",
+  "importing": "インポート中...",
+  "import_one": "{{count}} 行をインポート",
+  "import_other": "{{count}} 行をインポート",
+  "done_one": "{{count}} 行を追加しました",
+  "done_other": "{{count}} 行を追加しました",
+  "doneUnknown": "ファイルをインポートしました。追加された行数は不明です。"
+}

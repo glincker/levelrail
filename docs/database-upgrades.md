@@ -30,6 +30,9 @@ A floating tag such as `16` could be any 16.x release, so it is treated as the o
 
 The [attention center](/attention-center) shows **N databases have security updates available**, plus one item per database past end of life and per database whose last upgrade failed.
 
+The **Databases** page names every database with an upgrade waiting, security
+fixes first. Each name opens that database's upgrade settings.
+
 ## Automatic upgrades
 
 ```bash

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
 import { BuildPatchesEditor } from './BuildPatchesEditor'
+import { TargetStageField } from './TargetStageField'
 import { useBuildSettings, useSaveBuildSettings } from './queries'
 import {
   BUILDERS,
@@ -114,13 +115,12 @@ function BuildSettingsForm({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="bs-target">{t('buildSettings.target')}</Label>
-            <Input
+            <TargetStageField
               id="bs-target"
-              value={draft.target}
-              placeholder={t('buildSettings.targetPlaceholder')}
-              spellCheck={false}
-              className="font-mono text-xs"
-              onChange={(e) => setDraft({ ...draft, target: e.target.value })}
+              appName={appName}
+              draft={draft}
+              settings={settings}
+              onChange={(target) => setDraft({ ...draft, target })}
             />
             {err('target')}
           </div>

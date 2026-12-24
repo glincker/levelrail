@@ -143,5 +143,12 @@
     "majorWarning": "Dies ist ein Sprung auf eine neue Hauptversion. Die Datendateien ändern ihr Format, und es gibt keinen Weg zurück an Ort und Stelle. Legen Sie ein Backup an und testen Sie es, und prüfen Sie, ob Ihre Anwendung die neue Version unterstützt, bevor Sie fortfahren.",
     "rollbackAuto": "Rollback: Schlägt das Upgrade fehl, wird die vorherige Version automatisch wiederhergestellt. Ein manueller Ein-Klick-Rollback wird nicht angeboten, stellen Sie daher bei einer späteren Rückkehr das Backup aus Schritt 1 wieder her.",
     "rollbackManual": "Rollback: Die automatische Rücknahme ist aus, und es gibt keinen manuellen Ein-Klick-Rollback. Geht etwas schief, stellen Sie das Backup aus Schritt 1 wieder her. Aktivieren Sie in der Richtlinienkarte das Zurückrollen bei Fehler für einen automatischen Weg."
+  },
+  "strip": {
+    "label": "Datenbank-Upgrades",
+    "waiting_one": "Für {{count}} Datenbank steht ein Upgrade bereit",
+    "waiting_other": "Für {{count}} Datenbanken steht ein Upgrade bereit",
+    "security": "Sicherheitsfix",
+    "more": "{{count}} weitere anzeigen"
   }
 }

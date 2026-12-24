@@ -302,7 +302,9 @@
       "provider": "Escolha um provedor compatível."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Último estágio (padrão)",
+    "targetMissing": "{{stage}} (não está no Dockerfile)"
   },
   "signing": {
     "title": "Commits assinados",

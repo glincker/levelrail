@@ -297,7 +297,9 @@
       "provider": "Wählen Sie einen unterstützten Provider."
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "Letzte Stage (Standard)",
+    "targetMissing": "{{stage}} (nicht im Dockerfile)"
   },
   "signing": {
     "title": "Signierte Commits",

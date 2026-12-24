@@ -1,0 +1,28 @@
+{
+  "title": "Importar CSV",
+  "file": "Arquivo CSV",
+  "delimiter": {
+    "label": "Delimitador",
+    "comma": "Vírgula",
+    "semicolon": "Ponto e vírgula",
+    "tab": "Tabulação",
+    "pipe": "Barra vertical"
+  },
+  "header": "A primeira linha contém os nomes das colunas",
+  "emptyNull": "Células vazias viram NULL",
+  "unreadable": "Não foi possível ler o arquivo.",
+  "preview": "Primeiras linhas do arquivo",
+  "fills": "Coluna da tabela para {{column}}",
+  "skip": "Ignorar",
+  "status_one": "{{count}} linha será adicionada em uma transação",
+  "status_other": "{{count}} linhas serão adicionadas em uma transação",
+  "noMatch": "Associe pelo menos uma coluna.",
+  "hint": "Nada muda até você importar.",
+  "cancel": "Cancelar",
+  "importing": "Importando...",
+  "import_one": "Importar {{count}} linha",
+  "import_other": "Importar {{count}} linhas",
+  "done_one": "{{count}} linha adicionada",
+  "done_other": "{{count}} linhas adicionadas",
+  "doneUnknown": "Arquivo importado. O número de linhas adicionadas é desconhecido."
+}

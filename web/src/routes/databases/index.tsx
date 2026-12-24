@@ -50,6 +50,12 @@ const SleepSchedulesSection = lazy(
   () => import('../../components/sleep/SleepSchedulesSection'),
 )
 
+const UpgradeSummaryStrip = lazy(() =>
+  import('../../components/databases/UpgradeSummaryStrip').then((m) => ({
+    default: m.UpgradeSummaryStrip,
+  })),
+)
+
 export const Route = createFileRoute('/databases/')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(databaseListQueryOptions()),
@@ -249,6 +255,9 @@ function DatabaseListPage() {
             </Button>
           </div>
         </div>
+        <Suspense fallback={null}>
+          <UpgradeSummaryStrip />
+        </Suspense>
         <DatabasesStatusStrip
           counts={counts}
           active={filters.status}

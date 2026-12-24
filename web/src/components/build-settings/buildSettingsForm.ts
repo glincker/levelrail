@@ -6,6 +6,7 @@ import type { BuildPatch, BuildPatchesPayload } from './buildPatchesForm'
 export interface BuildSettings {
   builder: string
   dockerfile_path: string
+  base_directory?: string
   target: string
   no_cache: boolean
   provider: string
@@ -46,6 +47,26 @@ export function draftFrom(s: BuildSettings): BuildSettingsDraft {
     no_cache: s.no_cache,
     provider: s.provider,
   }
+}
+
+/** The Dockerfile a build of this draft reads, relative to the repository root. */
+export function dockerfileOf(d: BuildSettingsDraft, s: BuildSettings): string {
+  const path = d.dockerfile_path.trim()
+  if (path !== '') return path.replace(/^(\.\/)+/, '')
+  return s.base_directory ? `${s.base_directory}/Dockerfile` : 'Dockerfile'
+}
+
+/** A replaced or patched Dockerfile can have other stages than the one in the repository. */
+export function usesRepoDockerfile(
+  d: BuildSettingsDraft,
+  s: BuildSettings,
+): boolean {
+  return (
+    s.has_git_source &&
+    d.builder === 'dockerfile' &&
+    !s.dockerfile_override &&
+    (s.patches ?? []).length === 0
+  )
 }
 
 export function validateDraft(

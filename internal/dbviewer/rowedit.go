@@ -268,39 +268,12 @@ func (t Target) changeSQL(table string, meta editTable, c RowChange) string {
 func (t Target) ApplyRowEdit(ctx context.Context, p RowEditPlan) ([]RowChange, error) {
 	t.Limits = trustedLimits(t.Limits)
 	t.Limits.MaxRows = max(t.Limits.MaxRows, len(p.changes)+1)
-	// A caller that leaves must not cut the edit off half way: its result still has to be audited.
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), t.Limits.Timeout+timeoutMargin)
-	defer cancel()
-
-	var cmd []string
-	var script, sentinel string
-	if t.Dialect == DialectPostgres {
-		sentinel = nullSentinel()
-		cmd = postgresCmd(t.Limits, true, false, "")
-		if t.External {
-			cmd = postgresExternalCmd(t.Limits, true)
+	res, rowsLost, err := t.runWriteScript(ctx, func(sentinel string) string {
+		if t.Dialect == DialectPostgres {
+			return t.postgresEditScript(p, sentinel)
 		}
-		script = t.postgresEditScript(p, sentinel)
-	} else {
-		cmd = mysqlCmd()
-		if t.External {
-			cmd = mysqlExternalCmd(t.Dialect == DialectMariaDB)
-		}
-		script = t.mysqlEditScript(p)
-	}
-	rc, err := t.Exec.ExecWithInput(ctx, t.ContainerID, cmd, strings.NewReader(script))
-	if err != nil {
-		return nil, rowChanged(t.writeError(ctx, err))
-	}
-	defer func() { _ = rc.Close() }()
-	var res Result
-	var parseErr error
-	if t.Dialect == DialectPostgres {
-		res, parseErr = parseCSV(rc, sentinel, t.Limits)
-	} else {
-		res, parseErr = parseXML(rc, t.Limits)
-	}
-	rowsLost, err := t.settleWrite(ctx, rc, parseErr)
+		return t.mysqlEditScript(p)
+	})
 	if err != nil {
 		return nil, rowChanged(err)
 	}
@@ -309,6 +282,39 @@ func (t Target) ApplyRowEdit(ctx context.Context, p RowEditPlan) ([]RowChange, e
 		return nil, nil
 	}
 	return p.reverse(t.Dialect, res), nil
+}
+
+// runWriteScript sends a transaction to the database's client and reads its one result.
+func (t Target) runWriteScript(ctx context.Context, script func(sentinel string) string) (res Result, rowsLost bool, err error) {
+	// A caller that leaves must not cut the edit off half way: its result still has to be audited.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), t.Limits.Timeout+timeoutMargin)
+	defer cancel()
+
+	var cmd []string
+	sentinel := nullSentinel()
+	switch {
+	case t.Dialect == DialectPostgres && t.External:
+		cmd = postgresExternalCmd(t.Limits, true)
+	case t.Dialect == DialectPostgres:
+		cmd = postgresCmd(t.Limits, true, false, "")
+	case t.External:
+		cmd = mysqlExternalCmd(t.Dialect == DialectMariaDB)
+	default:
+		cmd = mysqlCmd()
+	}
+	rc, err := t.Exec.ExecWithInput(ctx, t.ContainerID, cmd, strings.NewReader(script(sentinel)))
+	if err != nil {
+		return Result{}, false, t.writeError(ctx, err)
+	}
+	defer func() { _ = rc.Close() }()
+	var parseErr error
+	if t.Dialect == DialectPostgres {
+		res, parseErr = parseCSV(rc, sentinel, t.Limits)
+	} else {
+		res, parseErr = parseXML(rc, t.Limits)
+	}
+	rowsLost, err = t.settleWrite(ctx, rc, parseErr)
+	return res, rowsLost, err
 }
 
 // rowChanged names the refusal the edit's own guard raises.
@@ -348,18 +354,23 @@ func (t Target) postgresEditScript(p RowEditPlan, sentinel string) string {
 // mysqlRowGuard fails unless @lr_n is 1, and the client stops at the first error, which rolls back.
 const mysqlRowGuard = "SET @lr_ok = (SELECT 1 FROM (SELECT 1 AS n UNION ALL SELECT 2) lr WHERE lr.n = 1 OR @lr_n <> 1);\n"
 
+// mysqlWritePrelude opens the transaction. Strict mode turns a value the column cannot hold
+// into an error instead of a silent cut.
+func (t Target) mysqlWritePrelude() string {
+	s := mysqlLockWaits(t.Limits.Timeout)
+	if t.Dialect == DialectMariaDB {
+		s += fmt.Sprintf("SET SESSION max_statement_time=%.3f;\n", t.Limits.Timeout.Seconds())
+	}
+	return s + "SET SESSION sql_mode=CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'STRICT_ALL_TABLES');\nSTART TRANSACTION;\n"
+}
+
 func (t Target) mysqlEditScript(p RowEditPlan) string {
 	names := make([]string, 0, len(p.meta.cols))
 	for _, c := range p.meta.cols {
 		names = append(names, t.quoteIdent(c.name))
 	}
 	var s strings.Builder
-	s.WriteString(mysqlLockWaits(t.Limits.Timeout))
-	if t.Dialect == DialectMariaDB {
-		fmt.Fprintf(&s, "SET SESSION max_statement_time=%.3f;\n", t.Limits.Timeout.Seconds())
-	}
-	// Strict mode turns a value the column cannot hold into an error instead of a silent cut.
-	s.WriteString("SET SESSION sql_mode=CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'STRICT_ALL_TABLES');\nSTART TRANSACTION;\n")
+	s.WriteString(t.mysqlWritePrelude())
 	for i, c := range p.changes {
 		if c.Op != RowInsert {
 			s.WriteString("SELECT COUNT(*) INTO @lr_n FROM " + p.table + " WHERE " + t.originalWhere(p.meta, c.Original) + " FOR UPDATE;\n" + mysqlRowGuard)
@@ -461,8 +472,17 @@ LEFT JOIN information_schema.engines e ON e.engine = t.engine
 WHERE c.table_schema = ` + quoteLiteral(schema) + ` AND c.table_name = ` + quoteLiteral(table) + ` ORDER BY c.ordinal_position`
 }
 
-// editTable reads what an edit needs to know, and refuses relations whose rows cannot be addressed or rolled back.
+// editTable is insertTable for changes to existing rows, which only a primary key can address.
 func (t Target) editTable(ctx context.Context, schema, table string) (editTable, error) {
+	m, err := t.insertTable(ctx, schema, table)
+	if err == nil && !slices.ContainsFunc(m.cols, func(c editColumn) bool { return c.pk }) {
+		return editTable{}, fmt.Errorf("%w: this table has no primary key, so a row cannot be addressed safely", ErrNotAllowed)
+	}
+	return m, err
+}
+
+// insertTable reads what a write needs to know, and refuses relations whose changes cannot be rolled back.
+func (t Target) insertTable(ctx context.Context, schema, table string) (editTable, error) {
 	sql := mysqlEditTableSQL(schema, table)
 	if t.Dialect == DialectPostgres {
 		sql = pgEditTableSQL(schema, table)
@@ -478,7 +498,7 @@ func (t Target) editTable(ctx context.Context, schema, table string) (editTable,
 		return editTable{}, fmt.Errorf("%w: this table has too many columns to edit here", ErrNotAllowed)
 	}
 	var m editTable
-	hasKey, isTable, transactional := false, false, true
+	isTable, transactional := false, true
 	for _, r := range res.Rows {
 		c := editColumn{name: cell(r, 0), pk: cell(r, 1) == "t"}
 		if !validIdent(c.name) {
@@ -497,14 +517,11 @@ func (t Target) editTable(ctx context.Context, schema, table string) (editTable,
 			transactional = strings.EqualFold(cell(r, 5), "YES")
 			m.referencedBy = cell(r, 6)
 		}
-		hasKey = hasKey || c.pk
 		m.cols = append(m.cols, c)
 	}
 	switch {
 	case !isTable:
 		return editTable{}, fmt.Errorf("%w: only tables can be edited", ErrNotAllowed)
-	case !hasKey:
-		return editTable{}, fmt.Errorf("%w: this table has no primary key, so a row cannot be addressed safely", ErrNotAllowed)
 	case !transactional:
 		return editTable{}, fmt.Errorf("%w: this table's storage engine has no transactions, so an edit could not be rolled back", ErrNotAllowed)
 	}

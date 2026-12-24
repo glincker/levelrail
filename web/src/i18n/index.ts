@@ -35,6 +35,7 @@ export const NAMESPACES = [
   'databases',
   'redisExplorer',
   'dbRowEdit',
+  'dbCsvImport',
   'createFrom',
   'https',
   'golive',

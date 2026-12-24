@@ -292,7 +292,9 @@
       "provider": "请选择受支持的提供方。"
     },
     "dockerfilePlaceholder": "Dockerfile",
-    "targetPlaceholder": "runtime"
+    "targetPlaceholder": "runtime",
+    "targetLast": "最后一个阶段（默认）",
+    "targetMissing": "{{stage}}（不在 Dockerfile 中）"
   },
   "signing": {
     "title": "签名提交",

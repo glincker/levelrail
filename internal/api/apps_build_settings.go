@@ -29,15 +29,17 @@ type BuildSettingsStore interface {
 // appBuildSettingsResource is the wire shape. Builder and Dockerfile path
 // live on the git source; the rest is app_build_settings.
 type appBuildSettingsResource struct {
-	Builder        string   `json:"builder"`
-	DockerfilePath string   `json:"dockerfile_path"`
-	Target         string   `json:"target"`
-	NoCache        bool     `json:"no_cache"`
-	Provider       string   `json:"provider"`
-	HasGitSource   bool     `json:"has_git_source"`
-	Providers      []string `json:"providers"`
-	MaxValueBytes  int      `json:"max_value_bytes"`
-	UpdatedAt      string   `json:"updated_at,omitempty"`
+	Builder        string `json:"builder"`
+	DockerfilePath string `json:"dockerfile_path"`
+	// BaseDirectory is where an empty DockerfilePath looks for the Dockerfile.
+	BaseDirectory string   `json:"base_directory,omitempty"`
+	Target        string   `json:"target"`
+	NoCache       bool     `json:"no_cache"`
+	Provider      string   `json:"provider"`
+	HasGitSource  bool     `json:"has_git_source"`
+	Providers     []string `json:"providers"`
+	MaxValueBytes int      `json:"max_value_bytes"`
+	UpdatedAt     string   `json:"updated_at,omitempty"`
 	// DockerfileOverride replaces the repo Dockerfile at build time; its hash is on the build log.
 	DockerfileOverride string       `json:"dockerfile_override"`
 	Patches            []buildPatch `json:"patches"`
@@ -83,6 +85,7 @@ func (rt *Router) loadAppBuildSettings(ctx context.Context, name string) (appBui
 		}
 		if err == nil && gs != nil {
 			out.HasGitSource, out.Builder, out.DockerfilePath = true, gs.BuildType, gs.BuildPath
+			out.BaseDirectory = gs.BaseDirectory
 		}
 	}
 	if rt.buildSettings != nil {

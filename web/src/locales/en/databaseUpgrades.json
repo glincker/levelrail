@@ -143,5 +143,12 @@
     "majorWarning": "This is a major version jump. Data files change format and there is no in-place way back. Take and test a backup, and check that your application supports the new version before continuing.",
     "rollbackAuto": "Rollback: if the upgrade fails, the previous version is restored automatically. A manual one-click rollback is not offered, so restore from the step 1 backup if you need to go back later.",
     "rollbackManual": "Rollback: automatic revert is off, and there is no manual one-click rollback. If something goes wrong, restore the step 1 backup. Turn on revert on failure in the policy card for an automatic path."
+  },
+  "strip": {
+    "label": "Database upgrades",
+    "waiting_one": "{{count}} database has an upgrade waiting",
+    "waiting_other": "{{count}} databases have an upgrade waiting",
+    "security": "Security fix",
+    "more": "Show {{count}} more"
   }
 }

@@ -2523,6 +2523,7 @@ type GitBuildDetection struct {
 	RootHasApp         bool                 `json:"root_has_app"`
 	Tools              []string             `json:"tools"`
 	Dockerfiles        []string             `json:"dockerfiles"`
+	DockerfileStages   map[string][]string  `json:"dockerfile_stages,omitempty"`
 	ComposeFiles       []string             `json:"compose_files"`
 	Suggestions        []GitBuildSuggestion `json:"suggestions"`
 	Truncated          bool                 `json:"truncated"`

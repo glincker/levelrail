@@ -27,6 +27,8 @@ const (
 	maxSuggestions = 12
 	maxAppDirs     = 6
 	maxDockerfiles = 40
+
+	dockerfileReadBytes = 32 * 1024
 )
 
 // Suggestion is one candidate build setting.
@@ -42,14 +44,16 @@ type Suggestion struct {
 
 // Result is what detection found in one repository at one ref.
 type Result struct {
-	LooksLikeMonorepo bool         `json:"looks_like_monorepo"`
-	RootHasApp        bool         `json:"root_has_app"`
-	Tools             []string     `json:"tools"`
-	Dockerfiles       []string     `json:"dockerfiles"`
-	ComposeFiles      []string     `json:"compose_files"`
-	Suggestions       []Suggestion `json:"suggestions"`
-	Truncated         bool         `json:"truncated"`
-	Packages          []Package    `json:"packages"`
+	LooksLikeMonorepo bool     `json:"looks_like_monorepo"`
+	RootHasApp        bool     `json:"root_has_app"`
+	Tools             []string `json:"tools"`
+	Dockerfiles       []string `json:"dockerfiles"`
+	// DockerfileStages lists the named build stages of each Dockerfile, in file order.
+	DockerfileStages map[string][]string `json:"dockerfile_stages,omitempty"`
+	ComposeFiles     []string            `json:"compose_files"`
+	Suggestions      []Suggestion        `json:"suggestions"`
+	Truncated        bool                `json:"truncated"`
+	Packages         []Package           `json:"packages"`
 	// PackagesTotal is the member count before the package cap, 0 when no workspace.
 	PackagesTotal int `json:"packages_total,omitempty"`
 	// StaticBuild is set when the repository root is a static-site
@@ -119,7 +123,19 @@ func Analyze(paths []string, read Reader) Result {
 	res.LooksLikeMonorepo = workspaceRoot || (!res.RootHasApp && (len(appDirs) >= 2 || hasNestedOnly(dockerfiles)))
 
 	for _, df := range dockerfiles {
-		res.Suggestions = append(res.Suggestions, suggestForDockerfile(df, workspaceRoot, read))
+		text := ""
+		if read != nil {
+			if b, err := read(df, dockerfileReadBytes); err == nil {
+				text = string(b)
+			}
+		}
+		if stages := dockerfileStages(text); len(stages) > 0 {
+			if res.DockerfileStages == nil {
+				res.DockerfileStages = map[string][]string{}
+			}
+			res.DockerfileStages[df] = stages
+		}
+		res.Suggestions = append(res.Suggestions, suggestForDockerfile(df, workspaceRoot, text))
 	}
 	if res.LooksLikeMonorepo && len(dockerfiles) == 0 {
 		for i, dir := range appDirs {
@@ -148,18 +164,12 @@ func Analyze(paths []string, read Reader) Result {
 	return res
 }
 
-func suggestForDockerfile(df string, workspaceRoot bool, read Reader) Suggestion {
+func suggestForDockerfile(df string, workspaceRoot bool, text string) Suggestion {
 	dir := path.Dir(df)
 	if dir == "." {
 		return Suggestion{
 			BuildType: buildTypeDockerfile, DockerfilePath: df, ReasonCode: ReasonRootDockerfile, Score: 90,
 			Reason: "Dockerfile at the repository root; build with the whole repository as context.",
-		}
-	}
-	text := ""
-	if read != nil {
-		if b, err := read(df, 32*1024); err == nil {
-			text = string(b)
 		}
 	}
 	switch {

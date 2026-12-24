@@ -109,6 +109,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesExport(prog, rest, stdout, stderr, lookupEnv)
 	case "import":
 		return runDatabasesImport(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
+	case "import-csv":
+		return runDatabasesImportCSV(prog, rest, os.Stdin, stdout, stderr, lookupEnv)
 	case "clone":
 		return runDatabasesClone(prog, rest, stdout, stderr, lookupEnv)
 	case "integrations":
@@ -205,6 +207,7 @@ func databasesUsage(prog string) string {
   %[1]s databases link <name> <app> [--env-var VAR] [--field F] [flags]  connect an app: injects the connection env var
   %[1]s databases links <name> [flags]  list the apps connected to a database
   %[1]s databases probe <name> [flags]  re-check an external database's connectivity
+  %[1]s databases import-csv <name> [<schema>.]<table> --in FILE|- [--map FILE_COLUMN=TABLE_COLUMN] [--dry-run] [--yes] [flags]  add the rows of a CSV file to a PostgreSQL, MySQL or MariaDB table
   %[1]s databases import-hosted <name> (--from-env VAR | --from-stdin) [--writes-frozen] [--allow-large] [--create-missing-roles] [--dry-run] [flags]  copy a hosted Postgres (Heroku) into this database
   %[1]s databases list [flags]         list databases
   %[1]s databases get <name> [flags]   show one database
