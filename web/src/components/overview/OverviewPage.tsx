@@ -22,6 +22,7 @@ import { registerPageActions } from '../../lib/pageActions'
 import type { AppDetail } from '../../types/appDetail'
 import type { ReconcileCondition } from '../../types/deploy'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { DebugCopyButton } from '../debugCopy/DebugCopyButton'
 import { DiagnosisCard } from './DiagnosisCard'
 import { useDiagnosisShown } from './useDiagnosisShown'
 import { RecommendedNextCard } from './RecommendedNextCard'
@@ -220,7 +221,16 @@ export function OverviewPage({
       </div>
     ),
     diagnosis: app.suspended ? null : (
-      <DiagnosisCard appName={app.name} latest={latest} />
+      <DiagnosisCard
+        appName={app.name}
+        latest={latest}
+        debugAction={
+          <DebugCopyButton
+            appName={app.name}
+            deployId={latest?.status === 'failed' ? latest.id : undefined}
+          />
+        }
+      />
     ),
     health: <AppHealthScorePanel appName={app.name} />,
     activity: (

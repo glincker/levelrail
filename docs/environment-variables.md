@@ -694,6 +694,12 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PG_POOLER_IMAGE` | [`databases.pooler_image`](/runtime-settings-deploys#databases) | `edoburu/pgbouncer:v1.26.1-p0` |
 | `APP_DATABASES_SCHEMA_DIFF_MAX_OBJECTS` | [`databases.schema_diff_max_objects`](/runtime-settings-deploys#databases) | `2000` |
 | `APP_DATABASES_SCHEMA_DIFF_TIMEOUT_SECONDS` | [`databases.schema_diff_timeout_seconds`](/runtime-settings-deploys#databases) | `20` |
+| `APP_DEBUG_COPY_CPU_LIMIT_MILLIS` | [`debug_copy.cpu_limit_millis`](/runtime-settings-deploys#debug_copy) | `1000` |
+| `APP_DEBUG_COPY_DEFAULT_TTL_SECONDS` | [`debug_copy.default_ttl_seconds`](/runtime-settings-deploys#debug_copy) | `1800` |
+| `APP_DEBUG_COPY_MAX_PER_APP` | [`debug_copy.max_per_app`](/runtime-settings-deploys#debug_copy) | `2` |
+| `APP_DEBUG_COPY_MAX_TTL_SECONDS` | [`debug_copy.max_ttl_seconds`](/runtime-settings-deploys#debug_copy) | `14400` |
+| `APP_DEBUG_COPY_MEMORY_LIMIT_MB` | [`debug_copy.memory_limit_mb`](/runtime-settings-deploys#debug_copy) | `512` |
+| `APP_DEBUG_COPY_SWEEP_INTERVAL_SECONDS` | [`debug_copy.sweep_interval_seconds`](/runtime-settings-deploys#debug_copy) | `30` |
 | `APP_DEPLOY_APPROVAL_CLAIM_TIMEOUT_SECONDS` | [`deploy.approval_claim_timeout_seconds`](/runtime-settings-deploys#deploy) | `900` |
 | `APP_DEPLOY_APPROVAL_MAX_REQUIRED` | [`deploy.approval_max_required`](/runtime-settings-deploys#deploy) | `10` |
 | `APP_APPROVE_DIGEST_CHECK_TIMEOUT_SECONDS` | [`deploy.approve_digest_check_timeout_seconds`](/runtime-settings-deploys#deploy) | `0` |

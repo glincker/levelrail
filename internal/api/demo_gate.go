@@ -42,6 +42,7 @@ var demoWriteAllowlist = []string{
 var demoReadDenylist = []string{
 	// Shell, PTY and host provisioning.
 	"/api/v1/apps/{name}/terminal",
+	"/api/v1/apps/{name}/debug-copies",
 	"/api/v1/apps/{name}/exec-access",
 	"/api/v1/ssh-node-provisions",
 	"/api/v1/ssh-node-provisions/{id}",

@@ -1,0 +1,18 @@
+{
+  "button": "调试此版本",
+  "title": "调试 {{name}}",
+  "description": "在此版本的副本中打开 Shell。副本只等待而不启动应用，您可以查看文件并手动运行启动命令。",
+  "factSame": "它使用应用的镜像、变量、密钥和网络。",
+  "factIsolated": "它没有域名、端口和存储卷，访客无法访问，已保存的数据也不受影响。",
+  "factLimit": "它有内存和时间限制，到时会被删除。",
+  "start": "启动副本并打开 Shell",
+  "starting": "正在启动副本...",
+  "existing": "正在运行的副本",
+  "expires": "将于 {{time}} 删除",
+  "open": "打开 Shell",
+  "remove": "删除副本",
+  "removing": "正在删除...",
+  "command": "应用的启动命令",
+  "copy": "复制",
+  "copied": "已复制"
+}

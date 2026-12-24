@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3235 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3238 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -264,6 +264,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/apps/{name}/credential-brokers", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListAppBrokers", Description: "Credential broker routes: AbilityWriteSensitive, they decide which upstream receives a stored secret."},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/credential-brokers", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppBroker", Description: "Adds or replaces one credential broker route after the upstream and header pass the decider."},
 	{Method: "DELETE", Path: "/api/v1/apps/{name}/credential-brokers/{route}", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteAppBroker", Description: "Removes one credential broker route, restoring plain behavior for that upstream."},
+	{Method: "GET", Path: "/api/v1/apps/{name}/debug-copies", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDebugCopies", Description: "Lists the debug copies of an app that still exist, with their time limit and the app's original start command."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/debug-copies", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCreateDebugCopy", Description: "Opens a shell in a copy of a version that will not start, through the terminal route above."},
+	{Method: "DELETE", Path: "/api/v1/apps/{name}/debug-copies/{id}", Ability: "AbilityRoot", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleDeleteDebugCopy", Description: "Removes a debug copy, which also ends every terminal opened in it."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/delivery-metrics", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleAppDeliveryMetrics", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-attempts", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListDeployAttempts", Description: "Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger paths, additional to (not a replacement for) the reconcile-conditions route above. See DeployAttemptStore's own doc comment for why this is a separate endpoint rather than a change to GET .../deploys's existing response shape. AbilityRead, matching every other passive view of an app's own state. Returns the newest page (limit, default from deploy.history_page_size); older rows follow the X-Next-Cursor header passed back as cursor."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/deploy-freeze", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetAppDeployFreeze", Description: "Returns the windows when deploys to an app are blocked."},

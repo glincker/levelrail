@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 584 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 590 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -343,6 +343,17 @@ description: The 584 runtime settings in the Deploys area, with defaults, ranges
 | `databases.promote_max_lag_seconds` | `30` | A read replica whose replication lag is above this many seconds, or unknown, cannot be promoted to primary. From 1 to 86400. | int; value must be between 1 and 86400 |
 | `databases.schema_diff_max_objects` | `2000` | Most tables and views one schema diff reads per database; a bigger schema is cut and the result says so. From 10 to 20000. The next diff uses a changed value. | int; value must be between 10 and 20000; seed `APP_DATABASES_SCHEMA_DIFF_MAX_OBJECTS` |
 | `databases.schema_diff_timeout_seconds` | `20` | Longest one schema diff may read a database before it is stopped. From 1 to 300. The next diff uses a changed value. | int; value must be between 1 and 300; seed `APP_DATABASES_SCHEMA_DIFF_TIMEOUT_SECONDS` |
+
+## debug_copy
+
+| Key | Default | Description | Type, range, seed |
+| --- | --- | --- | --- |
+| `debug_copy.cpu_limit_millis` | `1000` | CPU limit of a debug copy in thousandths of a core (1000 is one core). A lower limit set on the app wins. | int; value must be between 10 and 1048576; seed `APP_DEBUG_COPY_CPU_LIMIT_MILLIS` |
+| `debug_copy.default_ttl_seconds` | `1800` | Lifetime in seconds of a debug copy when the request names none. Capped by the maximum lifetime. | int; value must be between 60 and 86400; seed `APP_DEBUG_COPY_DEFAULT_TTL_SECONDS` |
+| `debug_copy.max_per_app` | `2` | How many debug copies of one app may exist at the same time. A new copy past the cap is refused with 429. | int; value must be between 1 and 20; seed `APP_DEBUG_COPY_MAX_PER_APP` |
+| `debug_copy.max_ttl_seconds` | `14400` | The longest a debug copy may live, in seconds. A longer request is lowered to this value. | int; value must be between 60 and 86400; seed `APP_DEBUG_COPY_MAX_TTL_SECONDS` |
+| `debug_copy.memory_limit_mb` | `512` | Memory limit in MB of a debug copy. A lower limit set on the app wins. | int; value must be between 16 and 1048576; seed `APP_DEBUG_COPY_MEMORY_LIMIT_MB` |
+| `debug_copy.sweep_interval_seconds` | `30` | How often in seconds expired debug copies are removed. The check only runs while a copy exists. | int; value must be between 5 and 3600; seed `APP_DEBUG_COPY_SWEEP_INTERVAL_SECONDS` |
 
 ## deploy
 

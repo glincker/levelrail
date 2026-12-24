@@ -94,6 +94,13 @@ func runAppsExecInteractiveFromFlags(args []string, prog string, creds credentia
 }
 
 func runAppsExecInteractive(prog, name string, command []string, creds terminalCredentials, stdout, stderr io.Writer) int {
+	return runInteractiveTerminal(prog, creds, func(rows, cols int) (string, error) {
+		return terminalURL(creds.APIURL, name, command, rows, cols)
+	}, stdout, stderr)
+}
+
+// runInteractiveTerminal attaches this terminal to the WebSocket targetFor names for its size.
+func runInteractiveTerminal(prog string, creds terminalCredentials, targetFor func(rows, cols int) (string, error), stdout, stderr io.Writer) int {
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
 		_, _ = fmt.Fprintf(stderr, "%s: --interactive needs a terminal on stdin; drop it to run a single command and read its output\n", prog)
@@ -104,7 +111,7 @@ func runAppsExecInteractive(prog, name string, command []string, creds terminalC
 		cols, rows = 80, 24
 	}
 
-	target, err := terminalURL(creds.APIURL, name, command, rows, cols)
+	target, err := targetFor(rows, cols)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s: %v\n", prog, err)
 		return exitValidation

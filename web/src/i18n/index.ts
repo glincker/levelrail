@@ -229,6 +229,7 @@ export const NAMESPACES = [
   'proxyAsCode',
   'appTimeTravel',
   'containerManager',
+  'debugCopy',
   'projectServices',
   'appDevices',
   'ups',

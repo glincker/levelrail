@@ -528,15 +528,8 @@ func (p *Pipeline) buildRailpack(ctx context.Context, req Request, rr build.Rail
 // finishDeploy is deployDockerfile and deployRailpack's shared tail: save
 // the built image, identified by its local image ID, as desired state.
 func (p *Pipeline) finishDeploy(ctx context.Context, req Request, res *build.Result) (string, error) {
-	if p.buildGate != nil {
-		if err := p.buildGate.CheckBuild(ctx, req.ServiceName, req.AttemptID, res.RecordID, res.Digest, res.BuilderTrust, res.BuilderNodeID); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-		}
-	}
-	if p.supplyChain != nil {
-		if err := p.supplyChain.AfterBuild(ctx, req.ServiceName, req.AttemptID, res.Attestations); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
-		}
+	if err := p.vetBuild(ctx, req, res); err != nil {
+		return "", err
 	}
 	desired, err := toDesiredService(req.ServiceName, res.Tag, req.Service)
 	if err != nil {
@@ -651,8 +644,10 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 	}
 	// Private registries need a credential the scanner container does not get, so they are skipped.
 	if h, ok := p.supplyChain.(ImageSupplyChainHook); ok && desired.RegistryCredentialID == "" {
-		if err := h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image); err != nil {
-			return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
+		if err := p.gated(ctx, req, func() error {
+			return h.AfterImage(ctx, req.ServiceName, req.AttemptID, desired.Image)
+		}); err != nil {
+			return "", err
 		}
 	}
 	if err := p.scanImageConfig(ctx, req, desired.Image); err != nil {

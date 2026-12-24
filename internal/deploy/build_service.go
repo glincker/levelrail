@@ -61,15 +61,8 @@ func (p *Pipeline) BuildService(ctx context.Context, req Request, progress func(
 		}
 		p.rememberBuild(ctx, res, settings)
 	}
-	if p.buildGate != nil {
-		if err := p.buildGate.CheckBuild(ctx, req.ServiceName, req.AttemptID, res.RecordID, res.Digest, res.BuilderTrust, res.BuilderNodeID); err != nil {
-			return fail(err)
-		}
-	}
-	if p.supplyChain != nil {
-		if err := p.supplyChain.AfterBuild(ctx, req.ServiceName, req.AttemptID, res.Attestations); err != nil {
-			return fail(err)
-		}
+	if err := p.vetBuild(ctx, req, res); err != nil {
+		return ImageResolution{}, err
 	}
 	out := p.buildResolution(ctx, res.Tag, res.ExporterResponse)
 	p.recordLocalBuild(ctx, req.ServiceName, res.Tag, out.Digest, res)

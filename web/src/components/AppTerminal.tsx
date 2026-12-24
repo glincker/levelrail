@@ -74,13 +74,17 @@ function prefersDarkTerminal(): boolean {
 export function AppTerminal({
   name,
   execEnabled = true,
+  debugCopyId,
 }: {
   name: string
   execEnabled?: boolean
+  /** Attach to this debug copy instead of the running app, and connect at once:
+   *  starting the copy was already the operator's explicit click. */
+  debugCopyId?: string
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
-  const [sessionId, setSessionId] = useState(0)
+  const [sessionId, setSessionId] = useState(debugCopyId ? 1 : 0)
   const [state, setState] = useState<TerminalState>('idle')
   const [notice, setNotice] = useState<string | null>(null)
   const socketRef = useRef<WebSocket | null>(null)
@@ -118,6 +122,7 @@ export function AppTerminal({
         name,
         { rows: term.rows, cols: term.cols },
         window.location,
+        debugCopyId,
       ),
     )
     socket.binaryType = 'arraybuffer'
@@ -188,7 +193,7 @@ export function AppTerminal({
       term.dispose()
       terminalRef.current = null
     }
-  }, [name, sessionId])
+  }, [name, sessionId, debugCopyId])
 
   // Theme changes retint the live terminal instead of restarting the
   // session, which would kill the operator's shell over a color change.

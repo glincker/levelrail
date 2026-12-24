@@ -706,6 +706,8 @@ levelrail-cli apps runtime set <name> [--service NAME] [--tmpfs P:size=64m] [--u
 ```
 levelrail-cli apps exec <name> -- <command> [args...] [flags]
 levelrail-cli apps run <name> [--service S] [--timeout D] [--retries N] -- <command> [args...] [flags]
+levelrail-cli apps debug <name> [--service S] [--deploy ID] [--ttl D] [--keep] [flags]
+levelrail-cli apps debug <name> --list | --attach ID | --stop ID [flags]
 levelrail-cli apps console <name> [-- <command> [args...]] [flags]
 levelrail-cli apps export <name> [--format compose] [--out DIR|-] [flags]
 levelrail-cli apps import-bundle <file|-> [--name NAME] [--dry-run] [--deploy] [--replace --confirm NAME] [flags]
@@ -736,6 +738,7 @@ levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 
 - `apps exec` runs a command in the app's container and exits with its real exit code.
 - `apps run` runs a command once (no retries unless `--retries N` is given) in a fresh container with the app's env and secrets, waits, prints the output and exits with the command's exit code (124 on timeout, 5 when the job failed without one). Output is printed when the command finishes. Ctrl-C cancels the run (the container is killed and removed, exit 130). See [Jobs](/jobs#run-a-command-with-apps-run).
+- `apps debug` opens a shell in a copy of an app that will not start and removes the copy when the shell ends (`--keep` leaves it until its time limit). See [Debug a version that will not start](/deploying-apps-operate#debug-a-version-that-will-not-start).
 - `apps console <app>` opens the console the app's template declares (Minecraft: `rcon-cli`) through the same exec path. With no command it opens a terminal; with `-- list` it runs once and prints the output. Templates that declare no console are refused with a pointer to `apps exec`. The console reads its credentials from the container's environment, nothing secret is passed on the command line.
 - `apps tunnel <app> [--service s] [--port p] [--local-port n]` listens on 127.0.0.1 and relays to a private container port, see [app tunnel](/app-tunnel).
 - `apps logs` searches an app's stored log entries (`--since 10m`, `--tail N` or `-n N`, `--service S`), or streams live with `--follow`. On a terminal with no search flag it follows live by default; `--no-follow` and piped or `--json` output give stored entries. For a capped excerpt see `logs query` under [Logs](#logs).

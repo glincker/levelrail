@@ -1,0 +1,18 @@
+{
+  "button": "Debug this version",
+  "title": "Debug {{name}}",
+  "description": "Opens a shell in a copy of this version that waits instead of starting the app, so you can look at files and run the start command by hand.",
+  "factSame": "It has the app's image, variables, secrets and network.",
+  "factIsolated": "It gets no domain, no ports and no volumes, so no visitor reaches it and stored data stays untouched.",
+  "factLimit": "It has a memory and time limit and is removed when its time is up.",
+  "start": "Start copy and open shell",
+  "starting": "Starting the copy...",
+  "existing": "Copies already running",
+  "expires": "Removed at {{time}}",
+  "open": "Open shell",
+  "remove": "Remove copy",
+  "removing": "Removing...",
+  "command": "The app starts with this command",
+  "copy": "Copy",
+  "copied": "Copied"
+}

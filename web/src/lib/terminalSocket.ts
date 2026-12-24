@@ -36,12 +36,14 @@ export function terminalSocketUrl(
   name: string,
   size: TerminalSize,
   location: Pick<Location, 'protocol' | 'host'>,
+  debugCopyId?: string,
 ): string {
   const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:'
   const query = new URLSearchParams({
     rows: String(size.rows),
     cols: String(size.cols),
   })
+  if (debugCopyId) query.set('debug_copy', debugCopyId)
   return `${scheme}//${location.host}/api/v1/apps/${encodeURIComponent(name)}/terminal?${query.toString()}`
 }
 

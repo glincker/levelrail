@@ -301,6 +301,7 @@ var DispatchedVerbs = []string{
 	"db-status",
 	"ddns",
 	"dead-letters",
+	"debug",
 	"decisions",
 	"default",
 	"defaults",

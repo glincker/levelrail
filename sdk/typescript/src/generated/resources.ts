@@ -397,6 +397,8 @@ export function createResources(op: Bind) {
       createCITrust: op("handleCreateCITrust"),
       /** Create DNS Record Requires `root`. POST /api/v1/apps/{name}/domains/{domain}/dns-records */
       createDNSRecord: op("handleCreateDNSRecord"),
+      /** Opens a shell in a copy of a version that will not start, through the terminal route above. Requires `root`. POST /api/v1/apps/{name}/debug-copies */
+      createDebugCopy: op("handleCreateDebugCopy"),
       /** Deploy-outcome notifications (wave-2 roadmap item #5): a Slack/ Discord/Telegram/generic-webhook/email ping... Requires `write`. POST /api/v1/apps/{name}/deploy-notify-targets */
       createDeployNotifyTarget: op("handleCreateDeployNotifyTarget"),
       /** Feature flags: CRUD at AbilityWrite/AbilityRead. Requires `write`. POST /api/v1/apps/{name}/flags */
@@ -457,6 +459,8 @@ export function createResources(op: Bind) {
       deleteComposeDBBackupSchedule: op("handleDeleteComposeDBBackupSchedule"),
       /** Delete DNS Record Requires `root`. DELETE /api/v1/apps/{name}/domains/{domain}/dns-records */
       deleteDNSRecord: op("handleDeleteDNSRecord"),
+      /** Removes a debug copy, which also ends every terminal opened in it. Requires `root`. DELETE /api/v1/apps/{name}/debug-copies/{id} */
+      deleteDebugCopy: op("handleDeleteDebugCopy"),
       /** Delete Deploy Notify Target Requires `write`. DELETE /api/v1/apps/{name}/deploy-notify-targets/{id} */
       deleteDeployNotifyTarget: op("handleDeleteDeployNotifyTarget"),
       /** Delete Domain Policy Requires `deploy`. DELETE /api/v1/apps/{name}/domains/{domain}/cache */
@@ -973,6 +977,8 @@ export function createResources(op: Bind) {
       listConnectableDatabases: op("handleListConnectableDatabases"),
       /** DNS records (dns_records.go): list/add/edit/delete the actual A/AAAA/CNAME/TXT/MX/SRV/CAA records in one ap... Requires `read`. GET /api/v1/apps/{name}/domains/{domain}/dns-records */
       listDNSRecords: op("handleListDNSRecords"),
+      /** Lists the debug copies of an app that still exist, with their time limit and the app's original start command. Requires `root`. GET /api/v1/apps/{name}/debug-copies */
+      listDebugCopies: op("handleListDebugCopies"),
       /** Real deploy-attempt history (deploy_attempts.go): a row per trigger call across all three real trigger path... Requires `read`. GET /api/v1/apps/{name}/deploy-attempts */
       listDeployAttempts: op("handleListDeployAttempts"),
       /** Lists the live deploy log links of an app. Requires `read:sensitive`. GET /api/v1/apps/{name}/deploy-log-shares */

@@ -1,0 +1,18 @@
+{
+  "button": "Depurar esta versão",
+  "title": "Depurar {{name}}",
+  "description": "Abre um shell em uma cópia desta versão que espera em vez de iniciar o app, para você ver os arquivos e executar o comando de início manualmente.",
+  "factSame": "Ela tem a imagem, as variáveis, os segredos e a rede do app.",
+  "factIsolated": "Ela não recebe domínio, portas nem volumes, então nenhum visitante chega a ela e os dados salvos não são alterados.",
+  "factLimit": "Ela tem limite de memória e de tempo e é removida quando o tempo acaba.",
+  "start": "Iniciar cópia e abrir shell",
+  "starting": "Iniciando a cópia...",
+  "existing": "Cópias já em execução",
+  "expires": "Removida em {{time}}",
+  "open": "Abrir shell",
+  "remove": "Remover cópia",
+  "removing": "Removendo...",
+  "command": "O app inicia com este comando",
+  "copy": "Copiar",
+  "copied": "Copiado"
+}

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useDeployDetail } from '../queries/deployDetail'
 import type { ContainerExit } from '../types/containerExit'
 import { ContainerExitBanner } from './ContainerExitBanner'
+import { DebugCopyButton } from './debugCopy/DebugCopyButton'
 
 export function DeployExitBody({ exit }: { exit: ContainerExit }) {
   const { t } = useTranslation('observability')
@@ -71,5 +72,10 @@ export function DeployExitCard({
   if (!failed || !data?.exit) {
     return null
   }
-  return <DeployExitBody exit={data.exit} />
+  return (
+    <div className="space-y-3">
+      <DeployExitBody exit={data.exit} />
+      <DebugCopyButton appName={appName} deployId={deployId} />
+    </div>
+  )
 }

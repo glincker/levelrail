@@ -49,6 +49,35 @@ const (
 	DeployReasonPolled = "DetectedByPoll"
 )
 
+// SetDeployAttemptGateBlocked records whether a build, supply chain or secret scan gate holds an attempt back.
+func (db *DB) SetDeployAttemptGateBlocked(ctx context.Context, id string, blocked bool) error {
+	if _, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET gate_blocked = ? WHERE id = ?`, blocked, id); err != nil {
+		return fmt.Errorf("store: set deploy attempt %q gate state: %w", id, err)
+	}
+	return nil
+}
+
+// DeployAttemptGateBlocked reports whether a gate refused the attempt, or refused a build of the
+// same app and tag that no later deploy replaced, since the tag then names the refused image.
+func (db *DB) DeployAttemptGateBlocked(ctx context.Context, id string) (bool, error) {
+	var blocked bool
+	err := db.QueryRowContext(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM deploy_attempts a
+			JOIN deploy_attempts b ON b.service_name = a.service_name AND b.image = a.image
+			WHERE a.id = ? AND b.gate_blocked = 1 AND b.status != ?
+			AND (b.id = a.id OR NOT EXISTS (
+				SELECT 1 FROM deploy_attempts c
+				WHERE c.service_name = b.service_name AND c.image = b.image AND c.status = ? AND c.started_at >= b.finished_at
+			))
+		)
+	`, id, DeployAttemptStatusSucceeded, DeployAttemptStatusSucceeded).Scan(&blocked)
+	if err != nil {
+		return false, fmt.Errorf("store: read deploy attempt %q gate state: %w", id, err)
+	}
+	return blocked, nil
+}
+
 // SetDeployAttemptDigest records the content identity an attempt resolved to.
 func (db *DB) SetDeployAttemptDigest(ctx context.Context, id, digest, reason string) error {
 	res, err := db.ExecContext(ctx, `UPDATE deploy_attempts SET image_digest = ?, digest_reason = ? WHERE id = ?`, digest, reason, id)

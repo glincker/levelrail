@@ -47,6 +47,29 @@ levelrail-cli apps exec NAME --interactive [-- sh]   # a real terminal
 
 The interactive terminal is `GET /api/v1/apps/{name}/terminal` over WebSocket: a full PTY with resize, a shell kept alive across requests, arrow keys and Ctrl-C working, behind the same `root` gate. In the dashboard, the **Exec** tab shows the terminal above the one-shot runner. The one-shot endpoint is deliberately not a shell. A remote command stuck on a container-side read is not guaranteed to stop the instant the timeout fires, only the HTTP handler is guaranteed to return on time.
 
+### Debug a version that will not start
+
+An app that exits at once has no container to open a terminal in. A debug copy is a new container of the same version that waits instead of running the start command, so you can look at files and run the command by hand.
+
+In the dashboard, press **Debug this version** on the app overview while the app is failing, or on the page of a deploy whose container stopped. The drawer shows the original start command to paste. From the CLI:
+
+```bash
+levelrail-cli apps debug NAME                      # the current version, removed when the shell ends
+levelrail-cli apps debug NAME --deploy DEPLOY_ID   # the version of one deploy
+levelrail-cli apps debug NAME --keep --ttl 1h      # keep it for later
+levelrail-cli apps debug NAME --list               # then --attach ID or --stop ID
+```
+
+- **What it gets:** the app's image, variables, secrets and network.
+- **What it never gets:** domains, published ports, volumes, host folders, devices or added capabilities. Data in volumes is not visible in it.
+- **Permission:** the same as exec: the `root` ability on the app, and exec access on. Start, attach, stop and removal are written to the audit log.
+- **Limits:** 30 minutes, 512 MB of memory, one CPU core and two copies per app by default. Change them with the `debug_copy.*` [runtime settings](/runtime-settings-deploys#debug_copy). A lower memory or CPU limit on the app wins.
+- **Cleanup:** a copy is removed at its time limit, when the app is deleted or when exec access is switched off, also after a control plane restart.
+
+A copy is refused when the image has no `/bin/sh` and `sleep`, when the deploy was never approved or its image is no longer on the server, when the app has an outbound network policy, and when the app runs on another server or on a Kubernetes cluster.
+
+The API is `POST`, `GET` and `DELETE /api/v1/apps/{name}/debug-copies`. Open the terminal with `GET /api/v1/apps/{name}/terminal?debug_copy=ID`.
+
 ### Scale, restart and read logs per service
 
 A multi-service app keeps each service as its own app named `<app>-<service>`. The CLI takes the service key so you do not have to spell that out:

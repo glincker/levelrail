@@ -165,6 +165,9 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if err != nil {
 		p.dropUnsavedFileSecrets(ctx, desired.Name, written)
 	}
+	if errors.Is(err, store.ErrDesiredImageRefused) {
+		err = errors.Join(err, p.setGateBlocked(ctx, req, true))
+	}
 	return false, err
 }
 

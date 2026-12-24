@@ -131,6 +131,7 @@ Usage:
   levelrail-cli apps overview [name ...] [flags]   CPU, memory, traffic and errors for every app in one request
   levelrail-cli apps exec <name> --<cmd> [args...]   run a command in the app's container, exits with its real exit code
   levelrail-cli apps run <name> [--service S] -- <cmd> [args...]   run a command once in a fresh container, exits with its exit code
+  levelrail-cli apps debug <name> [--deploy ID] [--ttl 30m]   open a shell in a copy of an app that will not start
   levelrail-cli apps console <name> [-- command...]   open the console its template declares (for example rcon-cli)
   levelrail-cli apps tunnel <name> [--service s] [--port p] [--local-port n]   reach a private app port from 127.0.0.1
   levelrail-cli apps exec-access enable|disable|status <name> [flags]   opt an app into (or out of) shell/exec access, on by default

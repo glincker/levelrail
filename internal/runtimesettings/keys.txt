@@ -640,6 +640,12 @@ databases.viewer_cache_seconds
 databases.volume_chown_timeout
 db.compact_min_free_percent
 db.space_report_rows
+debug_copy.cpu_limit_millis
+debug_copy.default_ttl_seconds
+debug_copy.max_per_app
+debug_copy.max_ttl_seconds
+debug_copy.memory_limit_mb
+debug_copy.sweep_interval_seconds
 delivery_metrics.max_window
 delivery_metrics.min_samples
 delivery_metrics.scan_limit

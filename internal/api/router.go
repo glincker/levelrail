@@ -952,6 +952,7 @@ type Router struct {
 	scheduledTasks               ScheduledTaskStore                                         // always set, same "core Store interface" shape as backupTargets above: CRUD on a scheduled task needs no runner configuration, only actually running one does
 	idempotency                  IdempotencyStore                                           // nil when the store lacks it: Idempotency-Key is then ignored
 	jobsMaxPerApp                int                                                        // 0 means defaultJobsMaxPerApp
+	debugCopySweep               debugCopySweeper                                           // timer that removes expired debug copies
 	scheduledTaskRunner          ScheduledTaskRunner                                        // nil is valid: POST .../scheduled-tasks/{id}/run returns 501, same shape as backupRunner above
 	preview                      PreviewService                                             // nil is valid: preview routes return 501 (SetPreview)
 	baseImages                   BaseImageService                                           // nil is valid: base image routes return 501 (SetBaseImages)
