@@ -125,6 +125,7 @@ func txCarryRenames(ctx context.Context, conn *sql.Conn, name string, plan EnvPl
 			`UPDATE secret_rotation_policies SET env_key = ?3 WHERE service_name = ?1 AND env_key = ?2`,
 			`INSERT OR IGNORE INTO preview_env_excludes (service_name, key) SELECT service_name, ?3 FROM preview_env_excludes WHERE service_name = ?1 AND key = ?2`,
 			`DELETE FROM preview_env_excludes WHERE service_name = ?1 AND key = ?2 AND ?3 <> ''`,
+			`UPDATE OR REPLACE app_variable_notes SET key = ?3 WHERE app_name = ?1 AND key = ?2`,
 		} {
 			if _, err := conn.ExecContext(ctx, q, name, from, to); err != nil {
 				return fmt.Errorf("carry key settings: %w", err)

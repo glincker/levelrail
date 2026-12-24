@@ -9,6 +9,7 @@
   "starting": "正在启动副本...",
   "existing": "正在运行的副本",
   "expires": "将于 {{time}} 删除",
+  "terminal": "这是此调试副本中的真实 shell，而不是正在运行的应用。关闭此面板会结束 shell，副本会保留到到期为止。",
   "open": "打开 Shell",
   "remove": "删除副本",
   "removing": "正在删除...",

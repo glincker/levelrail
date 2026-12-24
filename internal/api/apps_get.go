@@ -50,6 +50,7 @@ func (rt *Router) handleGetApp(w http.ResponseWriter, r *http.Request) {
 	helpers, helpersNote := rt.appHelpers(r.Context(), svc)
 	writeJSON(w, http.StatusOK, appWithRequests{
 		appResource:              resource,
+		Status:                   rt.appStatusOf(r.Context(), *svc),
 		Helpers:                  helpers,
 		HelpersNote:              helpersNote,
 		ManagedByStack:           rt.loadStackOwners(r.Context()).of("App", "App/"+name),
@@ -83,6 +84,8 @@ func (rt *Router) previousReleaseHeldUntil(ctx context.Context, name string) *ti
 // ingress request summary (rate, error rate, p95), omitted without telemetry.
 type appWithRequests struct {
 	appResource
+	// Status is the same summary the app list shows, omitted when it could not be read.
+	Status *appStatusSummary `json:"status,omitempty"`
 	// Helpers is the live state of each init step and sidecar instance.
 	Helpers        []appHelperResource       `json:"helpers,omitempty"`
 	HelpersNote    string                    `json:"helpers_note,omitempty"`

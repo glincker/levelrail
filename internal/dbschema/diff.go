@@ -2,6 +2,7 @@ package dbschema
 
 import (
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 )
@@ -19,6 +20,7 @@ const (
 	ObjectConstraint = "constraint"
 	ObjectView       = "view"
 	ObjectSequence   = "sequence"
+	ObjectEnum       = "enum"
 )
 
 // Change is one difference. Table is set for columns, indexes and constraints.
@@ -62,6 +64,7 @@ func Diff(base, head Snapshot) Result {
 	d.tables(base.Tables, head.Tables)
 	d.views(base.Views, head.Views)
 	d.sequences(base.Sequences, head.Sequences)
+	d.enums(base.Enums, head.Enums)
 	sort.SliceStable(d.changes, func(i, j int) bool {
 		a, b := d.changes[i], d.changes[j]
 		if a.Schema != b.Schema {
@@ -105,7 +108,11 @@ type differ struct {
 	addedSeqs, removedSeqs     []Sequence
 	changedSeqs                []Sequence
 	tableOps                   []tableOp
+	addedEnums, removedEnums   []Enum
+	changedEnums               []enumChange
 }
+
+type enumChange struct{ old, now Enum }
 
 type viewChange struct{ old, now View }
 
@@ -366,6 +373,45 @@ func (d *differ) sequences(base, head []Sequence) {
 			d.add(Change{Object: ObjectSequence, Kind: ChangeRemoved, Schema: s.Schema, Name: s.Name, Before: seqSummary(s)})
 		}
 	}
+}
+
+func (d *differ) enums(base, head []Enum) {
+	bm, hm := map[string]Enum{}, map[string]Enum{}
+	for _, e := range base {
+		bm[key(e.Schema, e.Name)] = e
+	}
+	for _, e := range head {
+		hm[key(e.Schema, e.Name)] = e
+	}
+	for _, e := range head {
+		old, ok := bm[key(e.Schema, e.Name)]
+		switch {
+		case !ok:
+			d.addedEnums = append(d.addedEnums, e)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeAdded, Schema: e.Schema, Name: e.Name, After: enumLabels(e)})
+		case !slices.Equal(old.Labels, e.Labels):
+			c := enumChange{old: old, now: e}
+			d.changedEnums = append(d.changedEnums, c)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeChanged, Schema: e.Schema, Name: e.Name, Before: enumLabels(old), After: enumLabels(e), Unsupported: c.unsupported()})
+		}
+	}
+	for _, e := range base {
+		if _, ok := hm[key(e.Schema, e.Name)]; !ok && !d.truncated {
+			d.removedEnums = append(d.removedEnums, e)
+			d.add(Change{Object: ObjectEnum, Kind: ChangeRemoved, Schema: e.Schema, Name: e.Name, Before: enumLabels(e)})
+		}
+	}
+}
+
+// unsupported is true when a label was removed or moved: Postgres can only add labels.
+func (c enumChange) unsupported() bool {
+	i := 0
+	for _, l := range c.now.Labels {
+		if i < len(c.old.Labels) && c.old.Labels[i] == l {
+			i++
+		}
+	}
+	return i != len(c.old.Labels)
 }
 
 func (d *differ) schemas(base, head []string) {

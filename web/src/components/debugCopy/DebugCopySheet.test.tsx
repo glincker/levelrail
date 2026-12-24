@@ -8,8 +8,17 @@ import { terminalSocketUrl } from '../../lib/terminalSocket'
 import { DebugCopySheet } from './DebugCopySheet'
 
 vi.mock('../AppTerminal', () => ({
-  AppTerminal: ({ debugCopyId }: { debugCopyId?: string }) => (
-    <div>shell in {debugCopyId}</div>
+  AppTerminal: ({
+    debugCopyId,
+    description,
+  }: {
+    debugCopyId?: string
+    description?: string
+  }) => (
+    <div>
+      <p>{description}</p>
+      <div>shell in {debugCopyId}</div>
+    </div>
   ),
 }))
 
@@ -55,6 +64,8 @@ it('starts a copy of the failed deploy and opens its shell', async () => {
     expect(screen.getByText('shell in dbg1')).toBeInTheDocument()
   })
   expect(screen.getByText(`node 'it'\\''s here.js'`)).toBeInTheDocument()
+  expect(screen.getByText(en.terminal)).toBeInTheDocument()
+  expect(screen.getByText(/^Will be removed at /)).toBeInTheDocument()
   const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
   expect(post?.[1]?.body).toBe('{"deploy_id":"dep_1"}')
 })

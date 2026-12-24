@@ -11,8 +11,10 @@ import (
 
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/healthpreset"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/secretmask"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/telemetry"
 )
 
 // Explain states, worst last.
@@ -157,6 +159,10 @@ func (rt *Router) explainFailingCheck(r *http.Request, attempts []store.DeployAt
 // Browsers ask for icons unprompted, so a missing one is not an app error.
 var missingIconLine = regexp.MustCompile(`(?i)(favicon|apple-touch-icon)[^ "]*\.(ico|png|svg).*(\b404\b|not found|no such file)`)
 
+// A web server logs a missing file as an error for every visitor that asks for it (nginx: "is not found" or
+// "No such file or directory" with the client and the request), so one such line says nothing about the app.
+var missingFileRequestLine = regexp.MustCompile(`(?i)(is not found|no such file or directory\)).*, client: .*, request: "`)
+
 // explainLogError returns the newest error level line in the diagnostic window, masked and shortened.
 func (rt *Router) explainLogError(r *http.Request, name string) string {
 	if rt.telemetry == nil {
@@ -167,8 +173,19 @@ func (rt *Router) explainLogError(r *http.Request, name string) string {
 	if err != nil {
 		return ""
 	}
+	isError := func(e telemetry.LogEntry) bool {
+		return classifyLogLevel(e) == "error" && !missingIconLine.MatchString(e.Message)
+	}
+	missing := 0
+	for _, e := range entries {
+		if isError(e) && missingFileRequestLine.MatchString(e.Message) {
+			missing++
+		}
+	}
+	limit := rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyHealthMissingFileErrors)
+	missingCounts := limit > 0 && missing >= limit
 	for i := len(entries) - 1; i >= 0; i-- {
-		if classifyLogLevel(entries[i]) != "error" || missingIconLine.MatchString(entries[i].Message) {
+		if !isError(entries[i]) || (!missingCounts && missingFileRequestLine.MatchString(entries[i].Message)) {
 			continue
 		}
 		line := secretmask.Mask(strings.TrimSpace(entries[i].Message))

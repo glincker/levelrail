@@ -39,7 +39,7 @@ func (c *Client) DialDatabaseTunnel(ctx context.Context, name string) (net.Conn,
 		if resp != nil {
 			defer func() { _ = resp.Body.Close() }()
 			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
-			return nil, fmt.Errorf("open tunnel to database %q: %s: %s", name, resp.Status, strings.TrimSpace(string(body)))
+			return nil, fmt.Errorf("open tunnel to database %q: %w", name, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(body), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, body)})
 		}
 		return nil, fmt.Errorf("open tunnel to database %q: %w", name, err)
 	}

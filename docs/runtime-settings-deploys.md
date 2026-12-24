@@ -1,6 +1,6 @@
 ---
 title: "Deploys runtime settings"
-description: The 590 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
+description: The 591 runtime settings in the Deploys area, with defaults, ranges and environment seed variables.
 "og:url": "https://docs.levelrail.com/runtime-settings-deploys"
 ---
 
@@ -483,6 +483,7 @@ description: The 590 runtime settings in the Deploys area, with defaults, ranges
 | --- | --- | --- | --- |
 | `health.liveness_failures` | `3` | Consecutive failed liveness probes before the container is restarted, when the app's probe sets no failure count, from 1 to 1000. Read on every pass. | int; value must be between 1 and 1000 |
 | `health.liveness_interval` | `30s` | How often a liveness probe runs when the app's probe sets no interval, from 1s to 1h. It cannot run more often than the reconcile loop. Read on every pass. | duration; value must be a duration between 1s and 1h0m0s |
+| `health.missing_file_errors` | `50` | How many log errors about a requested file that does not exist (a web server's 404) within 10 minutes mark an app degraded, from 0 (never) to 100000. Any other error line counts at once. Read on every check. | int; value must be between 0 and 100000 |
 | `health.probe_history` | `50` | How many liveness and startup probe results are kept for each app, from 1 to 500. | int; value must be between 1 and 500 |
 | `health.probe_persist_interval` | `5m` | Changed probe results are stored at once. An unchanged result is stored again after this long. | duration; any valid duration |
 | `health.ready_budget` | `1m` | How long a fresh container may take to pass its readiness probe before the deploy is marked failed, from 1s to 24h. An app's own health.readyTimeout wins. Read on every pass, so a change applies to the next wait. | duration; value must be a duration between 1s and 24h0m0s |

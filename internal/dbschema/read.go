@@ -49,6 +49,16 @@ FROM (SELECT q.* FROM pg_sequence q JOIN pg_class c ON c.oid = q.seqrelid JOIN p
   ORDER BY n.nspname, c.relname LIMIT ` + strconv.Itoa(limit) + `) s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_namespace n ON n.oid = c.relnamespace`
 }
 
+// Types an extension owns are left out: CREATE EXTENSION makes them.
+func enumsSQL(limit int) string {
+	return `SELECT COALESCE(json_agg(json_build_object('schema', e.schema, 'name', e.name, 'labels', e.labels) ORDER BY e.schema, e.name), '[]'::json)
+FROM (SELECT n.nspname AS schema, t.typname AS name,
+    (SELECT COALESCE(json_agg(l.enumlabel ORDER BY l.enumsortorder), '[]'::json) FROM pg_enum l WHERE l.enumtypid = t.oid) AS labels
+  FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+  WHERE t.typtype = 'e' AND ` + systemFilter + ` AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_type'::regclass AND d.objid = t.oid AND d.deptype = 'e')
+  ORDER BY n.nspname, t.typname LIMIT ` + strconv.Itoa(limit) + `) e`
+}
+
 func schemasSQL(limit int) string {
 	return `SELECT COALESCE(json_agg(n.nspname ORDER BY n.nspname), '[]'::json) FROM (SELECT * FROM pg_namespace n WHERE ` + systemFilter + ` ORDER BY n.nspname LIMIT ` + strconv.Itoa(limit) + `) n`
 }
@@ -87,7 +97,7 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 		}
 		rows = append(rows, part...)
 	}
-	snap := Snapshot{Tables: []Table{}, Views: []View{}, Sequences: []Sequence{}, Truncated: res.Truncated}
+	snap := Snapshot{Tables: []Table{}, Views: []View{}, Sequences: []Sequence{}, Enums: []Enum{}, Truncated: res.Truncated}
 	if len(rows) > maxObjects {
 		rows = rows[:maxObjects]
 		snap.Truncated = true
@@ -111,6 +121,19 @@ func Read(ctx context.Context, t dbviewer.Target, maxObjects int) (Snapshot, err
 	snap.Truncated = snap.Truncated || seq.Truncated
 	if len(snap.Sequences) > maxObjects {
 		snap.Sequences, snap.Truncated = snap.Sequences[:maxObjects], true
+	}
+	enums, err := t.RunTrusted(ctx, enumsSQL(maxObjects+1))
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if len(enums.Rows) > 0 && len(enums.Rows[0]) > 0 && enums.Rows[0][0] != nil {
+		if err := json.Unmarshal([]byte(*enums.Rows[0][0]), &snap.Enums); err != nil {
+			return Snapshot{}, fmt.Errorf("dbschema: decode enums: %w", err)
+		}
+	}
+	snap.Truncated = snap.Truncated || enums.Truncated
+	if len(snap.Enums) > maxObjects {
+		snap.Enums, snap.Truncated = snap.Enums[:maxObjects], true
 	}
 	sch, err := t.RunTrusted(ctx, schemasSQL(maxObjects+1))
 	if err != nil {

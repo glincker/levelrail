@@ -115,7 +115,14 @@ export function useBranchAction(name: string) {
 // Wire shape of GET .../branches/{branch}/schema-diff (internal/api/database_branches_schema_diff.go).
 export interface SchemaDiffChange {
   object:
-    'schema' | 'table' | 'column' | 'index' | 'constraint' | 'view' | 'sequence'
+    | 'schema'
+    | 'table'
+    | 'column'
+    | 'index'
+    | 'constraint'
+    | 'view'
+    | 'sequence'
+    | 'enum'
   kind: 'added' | 'removed' | 'changed'
   schema: string
   table?: string

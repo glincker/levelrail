@@ -56,12 +56,20 @@ type Sequence struct {
 	Cycle     bool   `json:"cycle"`
 }
 
+// Enum is an enum type with its labels in sort order.
+type Enum struct {
+	Schema string   `json:"schema"`
+	Name   string   `json:"name"`
+	Labels []string `json:"labels"`
+}
+
 // Snapshot is the schema of one database at one moment.
 type Snapshot struct {
 	Schemas   []string   `json:"schemas"`
 	Tables    []Table    `json:"tables"`
 	Views     []View     `json:"views"`
 	Sequences []Sequence `json:"sequences"`
+	Enums     []Enum     `json:"enums"`
 	// Truncated reports that the object cap cut the read short.
 	Truncated bool `json:"truncated"`
 }

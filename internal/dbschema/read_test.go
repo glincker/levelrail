@@ -11,8 +11,8 @@ import (
 	"github.com/glincker/levelrail/internal/dbviewer"
 )
 
-// catalogStub answers the three catalog queries, each with one JSON cell per row.
-type catalogStub struct{ relations, sequences, schemas []string }
+// catalogStub answers the four catalog queries, each with one JSON cell per row.
+type catalogStub struct{ relations, sequences, schemas, enums []string }
 
 func (s catalogStub) ExecWithInput(_ context.Context, _ string, _ []string, in io.Reader) (io.ReadCloser, error) {
 	script, _ := io.ReadAll(in)
@@ -22,6 +22,8 @@ func (s catalogStub) ExecWithInput(_ context.Context, _ string, _ []string, in i
 		rows = s.relations
 	case strings.Contains(string(script), "pg_sequence"):
 		rows = s.sequences
+	case strings.Contains(string(script), "pg_enum"):
+		rows = s.enums
 	}
 	var b strings.Builder
 	w := csv.NewWriter(&b)
@@ -39,16 +41,17 @@ func TestReadMarksEveryCutAsTruncated(t *testing.T) {
 		stub catalogStub
 		want bool
 	}{
-		"complete":           {catalogStub{[]string{`[{"schema":"public","name":"a","kind":"r"}]`}, []string{`[{"name":"s1"},{"name":"s2"}]`}, []string{`["a","b"]`}}, false},
+		"complete":           {catalogStub{[]string{`[{"schema":"public","name":"a","kind":"r"}]`}, []string{`[{"name":"s1"},{"name":"s2"}]`}, []string{`["a","b"]`}, []string{`[{"name":"e1","labels":["x"]}]`}}, false},
 		"relation rows cut":  {catalogStub{relations: []string{`[]`, `[]`, `[]`}}, true},
 		"sequences over cap": {catalogStub{sequences: []string{`[{"name":"s1"},{"name":"s2"},{"name":"s3"}]`}}, true},
+		"enums over cap":     {catalogStub{enums: []string{`[{"name":"e1"},{"name":"e2"},{"name":"e3"}]`}}, true},
 		"schemas over cap":   {catalogStub{schemas: []string{`["a","b","c"]`}}, true},
 		"sequences byte cap": {catalogStub{sequences: []string{long}}, true},
 		"schemas byte cap":   {catalogStub{schemas: []string{long}}, true},
 	} {
 		tg := dbviewer.Target{Exec: tc.stub, Dialect: dbviewer.DialectPostgres, Limits: dbviewer.Limits{MaxRows: 2, MaxBytes: 4096, MaxCellBytes: 64, Timeout: time.Second}}
 		snap, err := Read(t.Context(), tg, 2)
-		if err != nil || snap.Truncated != tc.want || len(snap.Sequences) > 2 || len(snap.Schemas) > 2 {
+		if err != nil || snap.Truncated != tc.want || len(snap.Sequences) > 2 || len(snap.Schemas) > 2 || len(snap.Enums) > 2 {
 			t.Errorf("%s: truncated %v want %v, %d sequences, %d schemas, err %v", name, snap.Truncated, tc.want, len(snap.Sequences), len(snap.Schemas), err)
 		}
 	}

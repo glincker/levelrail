@@ -72,6 +72,7 @@ function matchesSearch(
   if (!query) return true
   return (
     template.name.toLowerCase().includes(query) ||
+    template.id.includes(query) ||
     template.slogan.toLowerCase().includes(query) ||
     template.category.toLowerCase().includes(query) ||
     (template.tags ?? []).some((tag) => tag.includes(query))

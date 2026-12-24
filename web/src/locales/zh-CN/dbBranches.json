@@ -92,7 +92,8 @@
       "index": "索引",
       "constraint": "约束",
       "view": "视图",
-      "sequence": "序列"
+      "sequence": "序列",
+      "enum": "枚举类型"
     }
   },
   "masking": {

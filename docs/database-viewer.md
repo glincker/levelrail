@@ -72,8 +72,8 @@ databases both work. The promote dialog shows the same button when both apps
 use a PostgreSQL database.
 
 Pick the database to change and the one it should match. You get the added,
-removed and changed schemas, tables, columns, indexes, constraints, views and
-sequences, and SQL that makes the first match the second. Levelrail never runs
+removed and changed schemas, tables, columns, indexes, constraints, views,
+sequences and enum types, and SQL that makes the first match the second. Levelrail never runs
 this SQL. Changes that delete or may shorten stored data are marked, in the
 list and in the SQL.
 

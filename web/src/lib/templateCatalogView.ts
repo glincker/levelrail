@@ -21,7 +21,7 @@ export function normalizeText(value: string): string {
 function relevance(template: ServiceTemplateListItem, query: string): number {
   const name = normalizeText(template.name)
   if (name.startsWith(query)) return 0
-  if (name.includes(query)) return 1
+  if (name.includes(query) || template.id.includes(query)) return 1
   if (normalizeText(template.category).includes(query)) return 2
   if (template.tags?.some((tag) => tag.includes(query))) return 3
   if (normalizeText(template.slogan).includes(query)) return 4

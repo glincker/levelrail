@@ -89,6 +89,7 @@ export default defineConfig({
       '/api': {
         target: `http://localhost:${process.env.LOCAL_API_PORT ?? '8080'}`,
         changeOrigin: false, // keep the browser Host so the API same-origin CSRF check passes in dev
+        ws: true, // app terminals and the CLI console are WebSockets
       },
     },
   },

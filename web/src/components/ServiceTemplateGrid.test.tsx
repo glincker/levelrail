@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { createInstance } from 'i18next'
@@ -70,5 +70,15 @@ describe('ServiceTemplateGrid card', () => {
     expect(pill).toHaveAttribute('title', '~256 MiB RAM recommended')
     expect(pill.className).toContain('whitespace-normal')
     expect(pill.className).toContain('max-w-full')
+  })
+
+  it('finds a template by its id', async () => {
+    renderGrid()
+    await screen.findAllByText(LONG)
+    const search = screen.getByRole('textbox')
+    fireEvent.change(search, { target: { value: 'node-pg' } })
+    expect(screen.getAllByText(LONG)).not.toHaveLength(0)
+    fireEvent.change(search, { target: { value: 'node-pgx' } })
+    expect(screen.queryAllByText(LONG)).toHaveLength(0)
   })
 })

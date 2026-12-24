@@ -14,7 +14,7 @@ type appStatusSummary struct {
 	Message string `json:"message,omitempty"`
 	// Hint is the next step for a database that crash loops, omitted otherwise.
 	Hint string `json:"hint,omitempty"`
-	// Cause, Fix and FixTarget name the failure and the app page that fixes it, set on the app list only.
+	// Cause, Fix and FixTarget name the failure and the app page that fixes it, set on app list and app detail only.
 	Cause     string `json:"cause,omitempty"`
 	Fix       string `json:"fix,omitempty"`
 	FixTarget string `json:"fix_target,omitempty"`

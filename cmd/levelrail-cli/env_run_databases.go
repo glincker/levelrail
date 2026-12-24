@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"sort"
 	"strconv"
 	"strings"
@@ -250,15 +251,25 @@ func openRunTunnels(ctx context.Context, client *Client, dbs []envRunDatabase, s
 		cancel()
 		wg.Wait()
 	}
+	var refused []string
+	var refusal *apiError
 	for i := range dbs {
 		target := dbs[i].target
 		dial := func(dctx context.Context) (net.Conn, error) { return client.DialDatabaseTunnel(dctx, target) }
 		probe, err := dial(tctx)
+		var apiErr *apiError
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
+			refused, refusal = append(refused, target), apiErr
+			continue
+		}
 		if err != nil {
 			stop()
 			return nil, err
 		}
 		_ = probe.Close()
+		if refusal != nil {
+			continue
+		}
 		ln, err := (&net.ListenConfig{}).Listen(tctx, "tcp", net.JoinHostPort(localenv.LoopbackHost, "0"))
 		if err != nil {
 			stop()
@@ -274,6 +285,11 @@ func openRunTunnels(ctx context.Context, client *Client, dbs []envRunDatabase, s
 		if dbs[i].info.TLSEnabled {
 			_, _ = fmt.Fprintf(stderr, "env run: %s uses TLS with its own certificate; a client that checks the host name must trust that certificate or it will refuse %s\n", safeTerminalText(target), localenv.LoopbackHost)
 		}
+	}
+	if refusal != nil {
+		stop()
+		return nil, fmt.Errorf("your login may not open a local port to: %s. To run without databases, leave out --with-databases and --branch; the variables then keep their server addresses. %w",
+			safeTerminalText(strings.Join(refused, ", ")), refusal)
 	}
 	return stop, nil
 }

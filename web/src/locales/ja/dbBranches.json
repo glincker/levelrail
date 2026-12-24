@@ -92,7 +92,8 @@
       "index": "インデックス",
       "constraint": "制約",
       "view": "ビュー",
-      "sequence": "シーケンス"
+      "sequence": "シーケンス",
+      "enum": "列挙型"
     }
   },
   "masking": {

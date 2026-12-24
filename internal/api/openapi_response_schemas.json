@@ -814,6 +814,9 @@
         "secrets_write_only": {
           "type": "boolean"
         },
+        "status": {
+          "$ref": "#/components/schemas/AppStatusSummary"
+        },
         "storage_target_id": {
           "type": "string"
         },

@@ -9,6 +9,7 @@
   "starting": "Kopie wird gestartet...",
   "existing": "Bereits laufende Kopien",
   "expires": "Wird entfernt um {{time}}",
+  "terminal": "Eine echte Shell in dieser Debug-Kopie, nicht in der laufenden App. Beim Schließen des Fensters endet die Shell, die Kopie bleibt bis zu ihrem Ablauf bestehen.",
   "open": "Shell öffnen",
   "remove": "Kopie entfernen",
   "removing": "Wird entfernt...",

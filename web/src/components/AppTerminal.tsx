@@ -75,12 +75,15 @@ export function AppTerminal({
   name,
   execEnabled = true,
   debugCopyId,
+  description,
 }: {
   name: string
   execEnabled?: boolean
   /** Attach to this debug copy instead of the running app, and connect at once:
    *  starting the copy was already the operator's explicit click. */
   debugCopyId?: string
+  /** Replaces the text that says the shell runs in the app's own container. */
+  description?: string
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
@@ -187,6 +190,10 @@ export function AppTerminal({
       dataSub.dispose()
       binarySub.dispose()
       resizeSub.dispose()
+      // A replaced socket still fires events, which would describe the wrong session.
+      socket.onopen = null
+      socket.onmessage = null
+      socket.onerror = null
       socket.onclose = null
       socket.close(1000, 'terminal closed')
       socketRef.current = null
@@ -248,9 +255,8 @@ export function AppTerminal({
           Interactive terminal
         </CardTitle>
         <CardDescription>
-          A real shell inside this app&apos;s running container, with a PTY,
-          working arrow keys and Ctrl-C, and a terminal that resizes with this
-          panel. Closing this page ends the shell on the node.
+          {description ??
+            "A real shell inside this app's running container, with a PTY, working arrow keys and Ctrl-C, and a terminal that resizes with this panel. Closing this page ends the shell on the node."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

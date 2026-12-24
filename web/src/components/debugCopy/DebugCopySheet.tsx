@@ -190,7 +190,11 @@ function ActiveCopy({
           </div>
         </div>
       ) : null}
-      <AppTerminal name={copy.app} debugCopyId={copy.id} />
+      <AppTerminal
+        name={copy.app}
+        debugCopyId={copy.id}
+        description={t('terminal')}
+      />
     </>
   )
 }

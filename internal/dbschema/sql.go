@@ -26,6 +26,49 @@ func seqSummary(s Sequence) string {
 	return fmt.Sprintf("%s start %d increment %d min %d max %d%s", s.Type, s.Start, s.Increment, s.Min, s.Max, c)
 }
 
+// quoteLiteral keeps a backslash literal whatever standard_conforming_strings says.
+func quoteLiteral(s string) string {
+	q := "'" + strings.ReplaceAll(s, "'", "''") + "'"
+	if strings.Contains(s, `\`) {
+		return " E" + strings.ReplaceAll(q, `\`, `\\`)
+	}
+	return q
+}
+
+func enumLabels(e Enum) string {
+	q := make([]string, len(e.Labels))
+	for i, l := range e.Labels {
+		q[i] = quoteLiteral(l)
+	}
+	return strings.Join(q, ", ")
+}
+
+// alterEnum returns one block per type: each added label may name the one before it, so the order matters.
+func alterEnum(c enumChange) string {
+	t := qual(c.now.Schema, c.now.Name)
+	if c.unsupported() {
+		return fmt.Sprintf("-- unsupported change: type %s removes or reorders enum labels, rebuild the type by hand", commentName(t))
+	}
+	have := map[string]bool{}
+	for _, l := range c.old.Labels {
+		have[l] = true
+	}
+	var out []string
+	for i, l := range c.now.Labels {
+		if have[l] {
+			continue
+		}
+		pos := ""
+		if i > 0 {
+			pos = " AFTER " + quoteLiteral(c.now.Labels[i-1])
+		} else if len(c.old.Labels) > 0 {
+			pos = " BEFORE " + quoteLiteral(c.old.Labels[0])
+		}
+		out = append(out, fmt.Sprintf("ALTER TYPE %s ADD VALUE %s%s;", t, quoteLiteral(l), pos))
+	}
+	return strings.Join(out, "\n")
+}
+
 func columnDef(c Column) string {
 	s := quoteIdent(c.Name) + " " + c.Type
 	switch {
@@ -68,7 +111,7 @@ const dataLossNote = " -- data loss: check before running"
 // renderSQL orders the statements so drops come first and foreign keys last, which keeps the script valid
 // without knowing the dependency graph. Matching names sort so the text is stable.
 func renderSQL(d differ) string {
-	var dropViews, dropFKs, drops, dropTables, schemas, creates, alters, indexes, cons, fks, views, dropSeqs, dropSchemas []string
+	var dropViews, dropFKs, drops, dropTables, schemas, types, creates, alters, indexes, cons, fks, views, dropSeqs, dropTypes, dropSchemas []string
 
 	for _, v := range d.removedViews {
 		dropViews = append(dropViews, "DROP "+viewKind(v)+" "+qual(v.Schema, v.Name)+";")
@@ -101,6 +144,15 @@ func renderSQL(d differ) string {
 	}
 	for _, n := range d.removedSchemas {
 		dropSchemas = append(dropSchemas, "DROP SCHEMA "+quoteIdent(n)+";")
+	}
+	for _, e := range d.addedEnums {
+		types = append(types, fmt.Sprintf("CREATE TYPE %s AS ENUM (%s);", qual(e.Schema, e.Name), enumLabels(e)))
+	}
+	for _, c := range d.changedEnums {
+		types = append(types, alterEnum(c))
+	}
+	for _, e := range d.removedEnums {
+		dropTypes = append(dropTypes, "DROP TYPE "+qual(e.Schema, e.Name)+";")
 	}
 	for _, s := range d.addedSeqs {
 		creates = append(creates, seqCreate(s))
@@ -158,7 +210,7 @@ func renderSQL(d differ) string {
 		dropSeqs = append(dropSeqs, "DROP SEQUENCE IF EXISTS "+qual(s.Schema, s.Name)+";")
 	}
 
-	groups := [][]string{dropViews, dropFKs, drops, dropTables, schemas, creates, alters, indexes, cons, fks, views, dropSeqs, dropSchemas}
+	groups := [][]string{dropViews, dropFKs, drops, dropTables, schemas, types, creates, alters, indexes, cons, fks, views, dropSeqs, dropTypes, dropSchemas}
 	var out []string
 	for _, g := range groups {
 		sort.Strings(g)

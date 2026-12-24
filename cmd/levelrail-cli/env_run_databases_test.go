@@ -51,6 +51,7 @@ func (s *runDBServer) start(t *testing.T) *httptest.Server {
 		if db, ok := strings.CutSuffix(strings.TrimPrefix(path, "/databases/"), "/tunnel"); ok {
 			if s.denied {
 				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"error":"token lacks the required ability (needs root)"}`))
 				return
 			}
 			s.mu.Lock()
@@ -246,5 +247,20 @@ func TestEnvRunWithDatabases_SecretOnlyDatabaseIsStillFound(t *testing.T) {
 	}
 	if !strings.HasPrefix(childVar(out, "LEGACY_URL"), "postgres://u:p@127.0.0.1:") || !strings.Contains(strings.Join(s.opened(), " "), "other") {
 		t.Errorf("a database named only by a secret was not opened: %v", s.opened())
+	}
+}
+
+func TestEnvRunWithDatabases_RootRefusalNamesDatabasesAndWayOut(t *testing.T) {
+	code, out, errs := runWithDatabases(t, &runDBServer{envKind: "dev", denied: true}, false, "--with-databases")
+	if code != exitAPIError || strings.Contains(out, "ENV ") {
+		t.Fatalf("exit %d, want %d and no command: %s", code, exitAPIError, errs)
+	}
+	for _, want := range []string{"local port to: cache, main.", "leave out --with-databases", "needs root", "root token"} {
+		if !strings.Contains(errs, want) {
+			t.Errorf("stderr misses %q: %s", want, errs)
+		}
+	}
+	if strings.Contains(errs, `{"error"`) {
+		t.Errorf("stderr shows the raw response: %s", errs)
 	}
 }

@@ -92,7 +92,8 @@
       "index": "index",
       "constraint": "constraint",
       "view": "view",
-      "sequence": "sequence"
+      "sequence": "sequence",
+      "enum": "enum type"
     }
   },
   "masking": {
