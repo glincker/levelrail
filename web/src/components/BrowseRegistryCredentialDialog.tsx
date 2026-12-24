@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { FolderGlassIcon, TagGlassIcon } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import { CopyGlassIcon, FolderGlassIcon, TagGlassIcon } from '@thesvg/ui-react'
+import { Input } from '@/components/ui/input'
+import { toast } from '@/components/ui/toast'
+import { copyText } from '@/lib/clipboard'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
@@ -22,13 +26,34 @@ export function BrowseRegistryCredentialDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null)
+  const [filter, setFilter] = useState('')
+  const { t } = useTranslation('registryCredentials')
 
   const repos = useRegistryCredentialRepositories(credential.id, open)
   const tags = useRegistryCredentialTags(credential.id, selectedRepo, open)
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-    if (!next) setSelectedRepo(null)
+    if (!next) {
+      setSelectedRepo(null)
+      setFilter('')
+    }
+  }
+
+  const needle = filter.trim().toLowerCase()
+  const shownRepos = (repos.data ?? []).filter((r) =>
+    r.toLowerCase().includes(needle),
+  )
+
+  function copyRef(tag: string) {
+    const ref = `${credential.registry_host}/${selectedRepo ?? ''}:${tag}`
+    void copyText(ref).then((ok) => {
+      toast.add(
+        ok
+          ? { title: t('browse.copied', { ref }), type: 'success' }
+          : { title: t('browse.copyFailed'), type: 'error' },
+      )
+    })
   }
 
   return (
@@ -41,40 +66,44 @@ export function BrowseRegistryCredentialDialog({
         }}
       >
         <FolderGlassIcon className="size-5" aria-hidden="true" />
-        Browse
+        {t('browse.open')}
       </Button>
       <ModalShell
         open={open}
         onOpenChange={handleOpenChange}
         size="md"
-        title={<>Browse &ldquo;{credential.name}&rdquo;</>}
-        subtitle={
-          <>
-            Repositories and tags visible to this credential in{' '}
-            <span className="font-mono">{credential.registry_host}</span>.
-          </>
-        }
+        title={t('browse.title', { name: credential.name })}
+        subtitle={t('browse.subtitle', { host: credential.registry_host })}
         focusBody
       >
         <div className="grid gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Repositories
+                {t('browse.repositories')}
               </p>
+              <Input
+                type="search"
+                value={filter}
+                aria-label={t('browse.filter')}
+                placeholder={t('browse.filter')}
+                onChange={(e) => {
+                  setFilter(e.target.value)
+                }}
+              />
               {repos.isLoading ? (
                 <ListSkeleton rows={3} />
               ) : repos.isError ? (
                 <p className="text-sm text-destructive">
                   {repos.error.message}
                 </p>
-              ) : (repos.data ?? []).length === 0 ? (
+              ) : shownRepos.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No repositories found.
+                  {t('browse.noRepositories')}
                 </p>
               ) : (
                 <ul className="max-h-64 space-y-0.5 overflow-y-auto">
-                  {(repos.data ?? []).map((repo) => (
+                  {shownRepos.map((repo) => (
                     <li key={repo}>
                       <button
                         type="button"
@@ -94,29 +123,50 @@ export function BrowseRegistryCredentialDialog({
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">Tags</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {t('browse.tags')}
+              </p>
               {!selectedRepo ? (
                 <p className="text-sm text-muted-foreground">
-                  Select a repository.
+                  {t('browse.selectRepository')}
                 </p>
               ) : tags.isLoading ? (
                 <ListSkeleton rows={3} />
               ) : tags.isError ? (
                 <p className="text-sm text-destructive">{tags.error.message}</p>
               ) : (tags.data ?? []).length === 0 ? (
-                <p className="text-sm text-muted-foreground">No tags found.</p>
+                <p className="text-sm text-muted-foreground">
+                  {t('browse.noTags')}
+                </p>
               ) : (
                 <ul className="max-h-64 space-y-0.5 overflow-y-auto">
                   {(tags.data ?? []).map((tag) => (
                     <li
                       key={tag}
-                      className="flex items-center gap-1.5 truncate rounded px-2 py-1 font-mono text-sm text-muted-foreground"
+                      className="flex items-center gap-1.5 rounded px-2 py-1 font-mono text-sm text-muted-foreground"
                     >
                       <TagGlassIcon
                         className="size-4.5 shrink-0"
                         aria-hidden="true"
                       />
-                      {tag}
+                      <span className="min-w-0 flex-1 truncate" title={tag}>
+                        {tag}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t('browse.copy', { tag })}
+                        title={t('browse.copy', { tag })}
+                        onClick={() => {
+                          copyRef(tag)
+                        }}
+                      >
+                        <CopyGlassIcon
+                          className="size-4.5"
+                          aria-hidden="true"
+                        />
+                      </Button>
                     </li>
                   ))}
                 </ul>

@@ -360,7 +360,7 @@ function AppListPage() {
     emptyActions
   ) : (
     <>
-      {selected.length > 0 ? (
+      {selected.length > 0 || (narrowed && filteredApps.length > 0) ? (
         <Button
           size="sm"
           variant="outline"
@@ -521,6 +521,7 @@ function AppListPage() {
             onClear={() => {
               setSelected([])
             }}
+            onKeep={setSelected}
           />
         </Suspense>
       ) : null}

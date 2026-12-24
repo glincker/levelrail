@@ -78,5 +78,28 @@
     "until": "临时，截止 {{time}}",
     "toastTimed": "{{email}} 已临时成为 {{role}}。",
     "stepUp": "请确认是您本人以更改此角色。"
+  },
+  "userFilter": {
+    "search": "按邮箱或姓名搜索",
+    "label": "筛选用户",
+    "noMatch": "没有符合此筛选条件的用户。",
+    "states": {
+      "all": "全部",
+      "admin": "管理员",
+      "disabled": "已停用",
+      "passwordChange": "须修改密码",
+      "never": "从未登录"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "移除 {{count}} 个过期邀请",
+    "remove_other": "移除 {{count}} 个过期邀请"
+  },
+  "tokenCreated": {
+    "title": "令牌已创建",
+    "ready": "“{{name}}”已可使用。",
+    "copyNow": "请立即复制此令牌，之后不会再显示。",
+    "tryIt": "测试：将令牌存入 LEVELRAIL_TOKEN，然后运行以下命令。",
+    "done": "完成"
   }
 }

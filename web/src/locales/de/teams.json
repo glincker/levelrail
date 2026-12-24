@@ -47,7 +47,10 @@
     "transferTitle": "Inhaberschaft übertragen",
     "transferConfirm": "Inhaberschaft dieses Teams an {{email}} übertragen? Sie werden Admin und können dies nicht selbst rückgängig machen.",
     "transferred": "Inhaberschaft übertragen. Sie sind jetzt Admin.",
-    "roleLabel": "Rolle für {{email}}"
+    "roleLabel": "Rolle für {{email}}",
+    "removeTitle": "Mitglied entfernen",
+    "removeConfirm": "{{email}} aus diesem Team entfernen? Der Zugriff auf seine Projekte geht verloren.",
+    "leaveConfirm": "Dieses Team verlassen? Du verlierst den Zugriff auf seine Projekte, bis dich jemand erneut einlädt."
   },
   "invites": {
     "tableLabel": "Team-Einladungen",
@@ -171,5 +174,14 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "manage": {
+    "title": "Team-Einstellungen",
+    "rename": "Umbenennen",
+    "renamed": "Team umbenannt",
+    "delete": "Team löschen",
+    "deleteTitle": "Team {{name}} löschen?",
+    "deleteBody": "Mitglieder verlieren den über dieses Team gewährten Zugriff. Verschiebe oder lösche zuerst seine Projekte. Dies kann nicht rückgängig gemacht werden.",
+    "deleted": "Team gelöscht"
   }
 }

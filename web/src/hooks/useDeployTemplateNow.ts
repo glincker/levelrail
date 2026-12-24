@@ -49,6 +49,11 @@ export function useDeployTemplateNow(
   const [deployed, setDeployed] = useState<DeployedTemplate | null>(null)
 
   function deploy(templateId: string) {
+    // A second click elsewhere would replace the pending deploy and lose its result.
+    if (deployNow.isPending) {
+      toast.add({ title: t('result.stillDeploying'), type: 'info' })
+      return
+    }
     deployNow.mutate(templateId, {
       onSuccess: (result) => {
         void recordRecentTemplate(queryClient, templateId)

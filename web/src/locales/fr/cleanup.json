@@ -266,5 +266,14 @@
       "label": "Disque {{percent}}% utilisé",
       "title": "Le disque dépasse le seuil de nettoyage, ouvrir le centre de nettoyage"
     }
+  },
+  "pressure": {
+    "critical": "Disque presque plein",
+    "low": "L'espace disque devient faible",
+    "free": "{{size}} libres ({{percent}} %) sur le volume de données.",
+    "reclaimable": "Environ {{size}} de données Docker inutilisées peuvent être récupérées.",
+    "risk": "Les builds et déploiements peuvent échouer s'il n'en reste plus.",
+    "seeUsage": "Voir ce qui occupe le disque",
+    "dismiss": "Masquer pour l'instant"
   }
 }

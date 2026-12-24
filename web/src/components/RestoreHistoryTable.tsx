@@ -4,7 +4,10 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { useBackupHistory } from '../queries/backupHistory'
 import { useRestoreHistory } from '../queries/restoreHistory'
+import { BackupSourceRef } from './BackupSourceRef'
+import type { BackupHistoryRecord } from '../types/backupHistory'
 import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import { RestoreVerificationCell } from './RestoreVerificationCell'
@@ -17,8 +20,10 @@ export function RestoreHistoryTableView({
   isLoading,
   error,
   databaseName,
+  backups,
 }: {
   databaseName?: string
+  backups?: BackupHistoryRecord[]
   history: RestoreHistoryRecord[]
   isLoading: boolean
   error: Error | null
@@ -37,7 +42,7 @@ export function RestoreHistoryTableView({
         id: 'backup',
         header: 'From backup',
         cell: (r) => (
-          <span className="text-muted-foreground">{r.backup_history_id}</span>
+          <BackupSourceRef id={r.backup_history_id} backups={backups} />
         ),
       },
       ...(databaseName
@@ -76,7 +81,7 @@ export function RestoreHistoryTableView({
         ),
       },
     ],
-    [databaseName, tv],
+    [databaseName, tv, backups],
   )
 
   if (isLoading || history.length === 0) {
@@ -107,10 +112,12 @@ export function RestoreHistoryTable({
   databaseName: string
 }) {
   const { data, isLoading, error } = useRestoreHistory(databaseName)
+  const { data: backups } = useBackupHistory(databaseName)
   return (
     <RestoreHistoryTableView
       history={data ?? []}
       databaseName={databaseName}
+      backups={backups}
       isLoading={isLoading}
       error={error}
     />

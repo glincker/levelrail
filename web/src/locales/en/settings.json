@@ -1305,7 +1305,12 @@
       "test": "Test",
       "sending": "Sending...",
       "testOk": "Test notification sent.",
-      "testFailed": "Test notification failed."
+      "testFailed": "Test notification failed.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Channel \"{{name}}\" paused.",
+      "resumed": "Channel \"{{name}}\" resumed.",
+      "toggleFailed": "Could not change the channel."
     }
   },
   "registryPage": {
@@ -3915,5 +3920,25 @@
     "save": "Save mirror",
     "saved": "Image mirror saved",
     "error": "Could not save the image mirror"
+  },
+  "deliveryHistory": {
+    "button": "History",
+    "title": "\"{{name}}\" delivery history",
+    "description": "Recent send attempts through this channel, newest first.",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "failedOnly": "Failed only ({{n}})",
+    "empty": "No recorded deliveries yet. Send a test to create one.",
+    "sendTest": "Send test",
+    "sending": "Sending...",
+    "testOk": "Test notification sent.",
+    "testFailed": "Test notification failed.",
+    "trigger": {
+      "test": "Test",
+      "deploy-succeeded": "Deploy succeeded",
+      "deploy-failed": "Deploy failed",
+      "alert-fired": "Alert fired",
+      "alert-resolved": "Alert resolved"
+    }
   }
 }

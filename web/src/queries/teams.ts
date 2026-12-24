@@ -139,6 +139,16 @@ export function useCreateTeam() {
   )
 }
 
+export function useRenameTeam(teamId: string) {
+  return useTeamMutation((name: string) =>
+    request<void>('PATCH', teamPath(teamId), { name }),
+  )
+}
+
+export function useDeleteTeam(teamId: string) {
+  return useTeamMutation(() => request<void>('DELETE', teamPath(teamId)))
+}
+
 export function useSetMemberRole(teamId: string) {
   return useTeamMutation((v: { userId: string; role: TeamRole }) =>
     request<void>(

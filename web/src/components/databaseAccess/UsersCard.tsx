@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UserPlusGlassIcon, UsersGlassIcon } from '@thesvg/ui-react'
+import {
+  CopyGlassIcon,
+  UserPlusGlassIcon,
+  UsersGlassIcon,
+} from '@thesvg/ui-react'
+import { copyText } from '@/lib/clipboard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
@@ -110,7 +115,21 @@ function UsersTable({
         primary: true,
         cell: (user) => (
           <div>
-            <div className="font-mono text-xs">{user.name}</div>
+            <div className="flex items-center gap-1 font-mono text-xs">
+              <span className="min-w-0 break-all">{user.name}</span>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t('users.copyName', { name: user.name })}
+                onClick={() => {
+                  void copyText(user.name, undefined, {
+                    title: t('users.nameCopied'),
+                  })
+                }}
+              >
+                <CopyGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
             <div className="text-xs font-normal text-muted-foreground">
               {t(`users.kind.${user.kind}`)}
             </div>

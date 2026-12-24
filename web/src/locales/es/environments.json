@@ -210,5 +210,28 @@
     },
     "undo_of": "Deshace la promoción {{time}}",
     "undo_of_earlier": "Deshace una promoción anterior"
+  },
+  "panel": {
+    "title": "Entornos",
+    "compare": "Comparar",
+    "ladder": "Crear dev, staging y production",
+    "ladderFailed": "No se pudieron crear los entornos",
+    "empty": "Aún no hay entornos. Crea staging o production y asigna apps desde su página de resumen.",
+    "protected": "Protegido",
+    "default": "Predeterminado",
+    "makeDefault": "Usar por defecto",
+    "makeDefaultLabel": "Usar {{name}} como entorno predeterminado",
+    "defaultSet": "{{name}} es ahora el predeterminado"
+  },
+  "create": {
+    "title": "Nuevo entorno",
+    "description": "Una etiqueta como staging o production para este proyecto. Asigna apps desde su página de resumen.",
+    "submit": "Crear entorno",
+    "pending": "Creando...",
+    "name": "Nombre",
+    "placeholder": "p. ej. staging",
+    "protected": "Protegido: pedir confirmación antes de desplegar, revertir o promover a una app de este entorno",
+    "created": "Entorno \"{{name}}\" creado.",
+    "taken": "Este proyecto ya tiene un entorno con ese nombre."
   }
 }

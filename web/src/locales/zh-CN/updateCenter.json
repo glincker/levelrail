@@ -68,7 +68,8 @@
     "applying": "正在应用",
     "preview": "预览",
     "confirmTitle": "更新 {{name}}？",
-    "confirmBody": "将使用较新的镜像重新部署应用。回滚时不会恢复卷数据。"
+    "confirmBody": "将使用较新的镜像重新部署应用。回滚时不会恢复卷数据。",
+    "planFailed": "无法加载升级预览：{{message}}"
   },
   "backup": {
     "yes": "有备份",

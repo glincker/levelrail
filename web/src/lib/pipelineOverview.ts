@@ -1,7 +1,9 @@
 import type {
   PipelineOverviewFilters,
+  PipelineOverviewStatusFilter,
   PipelineRunRow,
 } from '../types/pipelineOverview'
+import type { PipelineTrigger } from '../types/pipelines'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -53,4 +55,29 @@ export function attentionRows(
 
 export function decisionLabel(row: PipelineRunRow): string {
   return row.hold_pending ? 'Held for approval' : 'Needs approval'
+}
+
+const STATUS_FILTERS: PipelineOverviewStatusFilter[] = [
+  'running',
+  'failed',
+  'succeeded',
+  'cancelled',
+  'waiting_approval',
+  'held',
+]
+
+export function parseOverviewFilters(
+  search: Record<string, unknown>,
+): PipelineOverviewFilters {
+  const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
+  const status = STATUS_FILTERS.find((s) => s === search.status)
+  const app = text(search.app)
+  const pipeline = text(search.pipeline)
+  const trigger = text(search.trigger) as PipelineTrigger | undefined
+  return {
+    ...(status ? { status } : {}),
+    ...(app ? { app } : {}),
+    ...(pipeline ? { pipeline } : {}),
+    ...(trigger ? { trigger } : {}),
+  }
 }

@@ -49,7 +49,9 @@
     "shownOf": "{{shown}} lignes sur {{total}}",
     "wrap": "Renvoyer à la ligne",
     "copySelection": "Copier la sélection",
-    "copyAll": "Copier tout le visible"
+    "copyAll": "Copier tout le visible",
+    "noErrors": "Aucune erreur dans ces lignes",
+    "errorPosition": "{{position}} sur {{total}}"
   },
   "filterChips": {
     "group": "Filtres actifs",

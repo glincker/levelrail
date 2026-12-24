@@ -646,6 +646,9 @@ type LogEntryResource struct {
 	FieldsJSON json.RawMessage `json:"fields,omitempty"`
 	// Level is the server-detected level, empty when the line has none.
 	Level string `json:"level,omitempty"`
+	// Container and Process say what wrote the line; Process is empty when unknown.
+	Container string `json:"container,omitempty"`
+	Process   string `json:"process,omitempty"`
 	// Count, First and Last describe a collapsed run of identical lines.
 	Count int       `json:"count,omitempty"`
 	First time.Time `json:"first,omitzero"`
@@ -2643,6 +2646,8 @@ type NotificationChannelResource struct {
 	FailingStreak            int    `json:"failing_streak"`
 	CreatedAt                string `json:"created_at"`
 	UpdatedAt                string `json:"updated_at"`
+	ProjectID                string `json:"project_id,omitempty"`
+	InteractiveApprovals     bool   `json:"interactive_approvals,omitempty"`
 }
 
 // CreateNotificationChannelRequest mirrors internal/api's
@@ -2658,6 +2663,10 @@ type CreateNotificationChannelRequest struct {
 	NotifyDeviceLoginExpired bool `json:"notify_device_login_expired,omitempty"`
 	// MessageTemplate replaces the text of deploy and alert messages.
 	MessageTemplate string `json:"message_template,omitempty"`
+	// ProjectID limits the channel to one project; blank is instance wide.
+	ProjectID string `json:"project_id,omitempty"`
+	// InteractiveApprovals keeps the Slack and Discord opt-in; a blank secret keeps the stored one.
+	InteractiveApprovals bool `json:"interactive_approvals,omitempty"`
 }
 
 // TestNotificationChannelRequest mirrors internal/api's

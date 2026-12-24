@@ -16,5 +16,11 @@
   "cleared": "Reinicio programado eliminado",
   "failed": "No se pudo cambiar el reinicio programado",
   "clear": "Quitar horario",
-  "hint": "Por ejemplo 0 3 * * * o @every 24h. Las apps detenidas, los entornos protegidos, las congelaciones y los despliegues en curso se omiten, nunca se fuerzan."
+  "hint": "Por ejemplo 0 3 * * * o @every 24h. Las apps detenidas, los entornos protegidos, las congelaciones y los despliegues en curso se omiten, nunca se fuerzan.",
+  "presets": {
+    "label": "Ajustes predefinidos",
+    "daily": "Cada día a las 03:00",
+    "weekly": "Cada domingo",
+    "halfDay": "Cada 12 horas"
+  }
 }

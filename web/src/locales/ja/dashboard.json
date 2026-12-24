@@ -169,7 +169,8 @@
       "canceled": "キャンセル済み",
       "pending": "ノードの復帰まで待機中",
       "refused": "拒否"
-    }
+    },
+    "connectRepo": "リポジトリを接続"
   },
   "strip": {
     "unchecked": "一部を確認できないため、状態は不明です",
@@ -203,7 +204,8 @@
       "grid": "グリッド表示",
       "list": "リスト表示"
     },
-    "open": "{{domain}} を開く"
+    "open": "{{domain}} を開く",
+    "clearSearch": "検索をクリア"
   },
   "widgets": {
     "attention": "おすすめの次のステップ",

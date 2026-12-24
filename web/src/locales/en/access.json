@@ -78,5 +78,28 @@
     "until": "Temporary until {{time}}",
     "toastTimed": "{{email}} is {{role}} for a limited time.",
     "stepUp": "Confirm it's you to change this role."
+  },
+  "userFilter": {
+    "search": "Search by email or name",
+    "label": "Filter users",
+    "noMatch": "No user matches this filter.",
+    "states": {
+      "all": "All",
+      "admin": "Admins",
+      "disabled": "Disabled",
+      "passwordChange": "Must change password",
+      "never": "Never signed in"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Remove {{count}} expired invite",
+    "remove_other": "Remove {{count}} expired invites"
+  },
+  "tokenCreated": {
+    "title": "Token created",
+    "ready": "\"{{name}}\" is ready to use.",
+    "copyNow": "Copy this token now. It will not be shown again.",
+    "tryIt": "Test it: put the token in LEVELRAIL_TOKEN, then run this.",
+    "done": "Done"
   }
 }

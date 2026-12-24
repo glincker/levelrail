@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -110,6 +111,7 @@ function WebhookRow({
   const action = useStatusWebhookAction()
   const test = useTestStatusWebhook()
   const del = useDeleteStatusWebhook()
+  const [removing, setRemoving] = useState<string | null>(null)
   const events =
     hook.events.length === 0 ? t('webhooks.allEvents') : hook.events.join(', ')
 
@@ -197,7 +199,7 @@ function WebhookRow({
             variant="ghost"
             size="icon"
             aria-label={t('webhooks.delete', { name: hook.label || hook.url })}
-            onClick={() => del.mutate(hook.id)}
+            onClick={() => setRemoving(hook.id)}
           >
             <TrashGlassIcon className="size-5" aria-hidden="true" />
           </Button>
@@ -208,6 +210,29 @@ function WebhookRow({
       ) : null}
       {testNote ? <p className="text-xs text-foreground">{testNote}</p> : null}
       {showLog ? <DeliveryLog id={hook.id} /> : null}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRemoving(null)
+            del.reset()
+          }
+        }}
+        title={t('webhooks.confirmTitle', { name: hook.label || hook.url })}
+        description={t('webhooks.confirmBody')}
+        confirmLabel={t('webhooks.confirmAction')}
+        tone="destructive"
+        pending={del.isPending}
+        error={del.isError ? del.error.message : null}
+        onConfirm={() => {
+          if (!removing) return
+          del.mutate(removing, {
+            onSuccess: () => {
+              setRemoving(null)
+            },
+          })
+        }}
+      />
     </li>
   )
 }

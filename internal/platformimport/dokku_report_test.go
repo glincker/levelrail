@@ -73,7 +73,7 @@ func TestDokkuReportSource(t *testing.T) {
 		{"image wins over branch", api.Image == "ghcr.io/acme/api:1.2" && api.Kind == SourceImage && api.GitBranch == ""},
 		{"env filtered", len(blog.Env) == 2 && blog.Env[0].Key == "LOG_LEVEL" && blog.Env[1].Key == "SECRET_KEY" && blog.Env[1].Secret},
 		{"postgres link", len(d.Databases) == 1 && d.Databases[0].Engine == "postgres" && d.Databases[0].Name == "blogdb"},
-		{"unmappable items become notes", hasNote(blog, "letsencrypt") && hasNote(blog, "process type worker") && hasNote(blog, "host paths")},
+		{"unmappable items become notes", hasNote(blog, "letsencrypt") && len(blog.Processes) == 1 && blog.Processes[0] == (Process{Name: "worker", Replicas: 1}) && hasNote(blog, "host paths")},
 	}
 	for _, c := range cases {
 		if !c.ok {

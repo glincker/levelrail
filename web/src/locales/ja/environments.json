@@ -206,5 +206,28 @@
     },
     "undo_of": "{{time}}のプロモーションを取り消し",
     "undo_of_earlier": "以前のプロモーションを取り消し"
+  },
+  "panel": {
+    "title": "環境",
+    "compare": "比較",
+    "ladder": "dev、staging、production を作成",
+    "ladderFailed": "環境を作成できませんでした",
+    "empty": "環境はまだありません。staging や production を作成し、各アプリの概要ページから割り当てます。",
+    "protected": "保護",
+    "default": "デフォルト",
+    "makeDefault": "デフォルトにする",
+    "makeDefaultLabel": "{{name}} をデフォルト環境にする",
+    "defaultSet": "{{name}} がデフォルトになりました"
+  },
+  "create": {
+    "title": "新しい環境",
+    "description": "このプロジェクトの staging や production などのラベルです。アプリの概要ページから割り当てます。",
+    "submit": "環境を作成",
+    "pending": "作成中...",
+    "name": "名前",
+    "placeholder": "例: staging",
+    "protected": "保護: この環境のアプリへのデプロイ、ロールバック、昇格の前に確認を求める",
+    "created": "環境「{{name}}」を作成しました。",
+    "taken": "このプロジェクトには同じ名前の環境がすでにあります。"
   }
 }

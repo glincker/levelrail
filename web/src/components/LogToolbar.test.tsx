@@ -37,6 +37,7 @@ function setup(
       onCopyAll={onCopyAll}
       onDownload={onDownload}
       onJumpToError={onJumpToError}
+      errorStep={null}
       wrap={wrap}
       onWrapChange={onWrapChange}
     />,

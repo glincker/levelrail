@@ -662,11 +662,10 @@
   "state"
  ],
  "get_app_status": [
-  "LastTransitionTime",
-  "Message",
-  "Reason",
-  "Status",
-  "Type"
+  "conditions",
+  "processes",
+  "processes_note",
+  "release_status"
  ],
  "get_app_timeline": [
   "items",
@@ -1398,6 +1397,7 @@
   "retry_backoff_seconds",
   "run_id",
   "running_since",
+  "runs",
   "schedule",
   "service_name",
   "source",
@@ -2394,27 +2394,9 @@
   "warn_after_seconds"
  ],
  "list_service_templates": [
-  "arch",
-  "category",
-  "description",
-  "documentation_url",
-  "id",
-  "license",
-  "listing",
-  "name",
-  "needs_domain",
-  "preview",
-  "recommended_memory_bytes",
-  "replaced_by",
-  "requires_gpu",
-  "slogan",
-  "status",
-  "status_reason",
-  "tags",
-  "trust",
-  "updated_at",
-  "verification",
-  "verified"
+  "next_offset",
+  "templates",
+  "total"
  ],
  "list_sso_connections": [
   "connections",

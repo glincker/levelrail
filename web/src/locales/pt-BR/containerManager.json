@@ -21,7 +21,13 @@
     "removed": "Imagem {{name}} removida.",
     "actionsFor": "Ações de {{name}}",
     "emptyTitle": "Nenhuma imagem",
-    "emptyDescription": "Este nó ainda não tem imagens."
+    "emptyDescription": "Este nó ainda não tem imagens.",
+    "retry": "Tentar novamente",
+    "filter": "Filtrar por tag",
+    "noMatch": "Nenhuma imagem corresponde a essa tag.",
+    "copy": "Copiar referência da imagem",
+    "copied": "Referência da imagem copiada.",
+    "copyFailed": "Não foi possível copiar para a área de transferência."
   },
   "events": {
     "title": "Eventos do Docker",

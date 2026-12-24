@@ -68,7 +68,8 @@
     "applying": "Applying",
     "preview": "Preview",
     "confirmTitle": "Update {{name}}?",
-    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back."
+    "confirmBody": "This redeploys the app with the newer image. Volume data is not restored if you roll back.",
+    "planFailed": "Could not load the upgrade preview: {{message}}"
   },
   "backup": {
     "yes": "Backup exists",

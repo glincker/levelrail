@@ -553,7 +553,11 @@
     "restoreStarting": "Iniciando...",
     "restoreCancel": "Cancelar",
     "restoreClose": "Cerrar",
-    "restoreAccepted": "Restauración iniciada. Copia de seguridad previa: {{id}}. Se ejecuta en segundo plano, revisa el historial y el registro de auditoría para ver el resultado."
+    "restoreAccepted": "Restauración iniciada. Copia de seguridad previa: {{id}}. Se ejecuta en segundo plano, revisa el historial y el registro de auditoría para ver el resultado.",
+    "pause": "Pausar programación",
+    "resume": "Reanudar programación",
+    "pausedToast": "Programación de copias en pausa.",
+    "resumedToast": "Programación de copias reanudada."
   },
   "sftpTarget": {
     "host": "Servidor",

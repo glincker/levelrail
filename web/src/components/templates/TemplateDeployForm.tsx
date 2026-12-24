@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { recordRecentTemplate } from '../../queries/templateFavorites'
 import { DraftBanner } from '../DraftBanner'
@@ -32,6 +32,7 @@ import type {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SecretInput } from '@/components/ui/secret-input'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -77,6 +78,7 @@ function EnvField({
     )
   }
   const required = !!error || (prompt.required && !prompt.default)
+  const ValueInput = prompt.secret ? SecretInput : Input
   return (
     <Field>
       <FieldLabel htmlFor={id}>
@@ -87,9 +89,8 @@ function EnvField({
           </span>
         ) : null}
       </FieldLabel>
-      <Input
+      <ValueInput
         id={id}
-        type={prompt.secret ? 'password' : 'text'}
         placeholder={prompt.default}
         aria-required={required}
         aria-invalid={!!error}
@@ -150,6 +151,7 @@ export function TemplateDeployForm({
   const [attempted, setAttempted] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [allowMismatch, setAllowMismatch] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const reviewed = grantsToReview(capabilities)
 
   const update = (next: FormValues) => {
@@ -160,12 +162,22 @@ export function TemplateDeployForm({
     update({ ...values, env: { ...values.env, [key]: value } })
   }
 
+  // Waits a frame so fields marked invalid by this submit can be found.
+  const focusFirstInvalid = () => {
+    requestAnimationFrame(() => {
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus()
+    })
+  }
+
   const submit = () => {
     const found = validateTemplateForm(prompts, values)
     setAttempted(true)
     setErrors(found)
     if (Object.keys(found).length > 0) {
       if (found.name !== undefined) setOptionalOpen(true)
+      focusFirstInvalid()
       return
     }
     if (reviewed.length > 0) {
@@ -228,6 +240,7 @@ export function TemplateDeployForm({
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="space-y-5 rounded-xl border border-border bg-card p-4 sm:p-5"
       onSubmit={(e) => {

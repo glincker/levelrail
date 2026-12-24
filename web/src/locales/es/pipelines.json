@@ -427,7 +427,8 @@
       }
     },
     "design": "Diseño",
-    "designNamed": "Mostrar el diseño de {{name}}"
+    "designNamed": "Mostrar el diseño de {{name}}",
+    "clearFilters": "Borrar filtros"
   },
   "designer": {
     "edit": "Editar",

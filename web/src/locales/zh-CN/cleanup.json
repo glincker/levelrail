@@ -247,5 +247,14 @@
       "label": "磁盘已用 {{percent}}%",
       "title": "磁盘超过清理阈值，打开清理中心"
     }
+  },
+  "pressure": {
+    "critical": "磁盘即将写满",
+    "low": "磁盘空间不足",
+    "free": "数据卷剩余 {{size}}（{{percent}}%）。",
+    "reclaimable": "可回收约 {{size}} 未使用的 Docker 数据。",
+    "risk": "空间耗尽后，构建和部署可能会失败。",
+    "seeUsage": "查看磁盘占用",
+    "dismiss": "暂时忽略"
   }
 }

@@ -3,6 +3,8 @@ package application
 import (
 	"strconv"
 	"strings"
+
+	appspec "github.com/glincker/levelrail/internal/spec"
 )
 
 // ReplicaContainerName returns the container name of replica index for the
@@ -38,4 +40,26 @@ func ReplicaIndex(serviceName, name string) (int, bool) {
 	}
 	i, err := strconv.Atoi(strings.TrimPrefix(rest, "-r"))
 	return i, err == nil
+}
+
+// WorkerProcess returns the worker process a container of serviceName runs.
+// Release and init containers are not workers. OwnsContainer stays web only:
+// the reconciler removes what it matches.
+func WorkerProcess(serviceName, name string) (string, bool) {
+	rest, ok := strings.CutPrefix(name, serviceName+processSep)
+	if !ok {
+		return "", false
+	}
+	for i := strings.Index(rest, "-"); i > 0; {
+		proc := rest[:i]
+		if ownsContainer(proc, rest) {
+			return proc, proc != appspec.ProcessRelease
+		}
+		next := strings.Index(rest[i+1:], "-")
+		if next < 0 {
+			break
+		}
+		i += 1 + next
+	}
+	return "", false
 }

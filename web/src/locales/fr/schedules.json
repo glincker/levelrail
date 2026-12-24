@@ -22,5 +22,10 @@
   "clashTotal": "Exécutions en conflit : {{total}}",
   "clashesWith": "En conflit avec {{others}}",
   "noRuns": "Rien ne s'exécute ce jour-là.",
-  "stripLabel": "Frise de 24 heures. Exécutions : {{total}}, en conflit : {{clashes}}."
+  "stripLabel": "Frise de 24 heures. Exécutions : {{total}}, en conflit : {{clashes}}.",
+  "search": "Filtrer par cible ou libellé",
+  "clashesOnly": "Conflits uniquement",
+  "next": "Prochain : {{kind}} {{target}}, {{when}}",
+  "edit": "Modifier",
+  "editLabel": "Modifier la planification {{kind}} de {{target}}"
 }

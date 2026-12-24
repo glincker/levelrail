@@ -125,7 +125,10 @@
       "medium": "До {{medium}} RAM",
       "large": "Более {{medium}} RAM"
     },
-    "clearAll": "Сбросить фильтры ({{count}})"
+    "clearAll": "Сбросить фильтры ({{count}})",
+    "starred": "Избранные ({{count}})",
+    "retry": "Повторить",
+    "savedFrom": "Сохранено из {{app}}"
   },
   "requirements": {
     "title": "Что нужно и что добавляет Levelrail",
@@ -343,7 +346,8 @@
       "failed": "Сервис {{service}} не запустился",
       "failedReason": "Сервис {{service}} не запустился: {{reason}}",
       "logs": "Открыть логи"
-    }
+    },
+    "stillDeploying": "Другой деплой ещё запускается. Повторите чуть позже."
   },
   "access": {
     "title": "Данные доступа",

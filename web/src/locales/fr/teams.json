@@ -48,7 +48,10 @@
     "transferTitle": "Transférer la propriété",
     "transferConfirm": "Transférer la propriété de cette équipe à {{email}} ? Vous devenez admin et ne pourrez pas annuler cela vous-même.",
     "transferred": "Propriété transférée. Vous êtes maintenant admin.",
-    "roleLabel": "Rôle pour {{email}}"
+    "roleLabel": "Rôle pour {{email}}",
+    "removeTitle": "Retirer le membre",
+    "removeConfirm": "Retirer {{email}} de cette équipe ? Cette personne perd l’accès à ses projets.",
+    "leaveConfirm": "Quitter cette équipe ? Vous perdez l’accès à ses projets jusqu’à une nouvelle invitation."
   },
   "invites": {
     "tableLabel": "Invitations à l'équipe",
@@ -172,5 +175,14 @@
       "read_sensitive": "Read secrets",
       "write_sensitive": "Write secrets"
     }
+  },
+  "manage": {
+    "title": "Paramètres de l'équipe",
+    "rename": "Renommer",
+    "renamed": "Équipe renommée",
+    "delete": "Supprimer l'équipe",
+    "deleteTitle": "Supprimer l'équipe {{name}} ?",
+    "deleteBody": "Les membres perdent l'accès accordé par cette équipe. Déplacez ou supprimez d'abord ses projets. Action irréversible.",
+    "deleted": "Équipe supprimée"
   }
 }

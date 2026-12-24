@@ -68,7 +68,8 @@
     "applying": "Aplicando",
     "preview": "Prévia",
     "confirmTitle": "Atualizar {{name}}?",
-    "confirmBody": "O app é reimplantado com a imagem mais nova. Os dados dos volumes não são restaurados em um rollback."
+    "confirmBody": "O app é reimplantado com a imagem mais nova. Os dados dos volumes não são restaurados em um rollback.",
+    "planFailed": "Não foi possível carregar a prévia da atualização: {{message}}"
   },
   "backup": {
     "yes": "Há backup",

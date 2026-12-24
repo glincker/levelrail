@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CirclePlusGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
@@ -193,6 +194,7 @@ export function StatusComponentsPanel() {
   const { t: tp } = useTranslation('statusPage')
   const { data, isLoading, error } = useStatusComponents()
   const del = useDeleteStatusComponent()
+  const [removing, setRemoving] = useState<StatusComponent | null>(null)
   const components = data ?? []
   const columns = useMemo<ResponsiveColumn<StatusComponent>[]>(
     () => [
@@ -264,7 +266,7 @@ export function StatusComponentsPanel() {
                 name: c.display_name,
               })}
               onClick={() => {
-                if (c.id) del.mutate(c.id)
+                setRemoving(c)
               }}
             >
               <TrashGlassIcon className="size-5" aria-hidden="true" />
@@ -273,6 +275,31 @@ export function StatusComponentsPanel() {
           )}
         />
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRemoving(null)
+            del.reset()
+          }
+        }}
+        title={tp('components.confirmTitle', {
+          name: removing?.display_name ?? '',
+        })}
+        description={tp('components.confirmBody')}
+        confirmLabel={tp('components.remove')}
+        tone="destructive"
+        pending={del.isPending}
+        error={del.isError ? del.error.message : null}
+        onConfirm={() => {
+          if (!removing?.id) return
+          del.mutate(removing?.id, {
+            onSuccess: () => {
+              setRemoving(null)
+            },
+          })
+        }}
+      />
     </div>
   )
 }

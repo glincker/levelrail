@@ -63,7 +63,9 @@
       "skipped": "Ignorado",
       "error": "Falhou"
     },
-    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)"
+    "force": "Incluir também apps que ficariam abaixo do mínimo de réplicas disponíveis (apps protegidos continuam ignorados)",
+    "keepFailed_one": "Fechar e manter {{count}} falha selecionada",
+    "keepFailed_other": "Fechar e manter {{count}} falhas selecionadas"
   },
   "description": "Descrição: {{text}}",
   "card": {
@@ -170,5 +172,9 @@
     "save": "Salvar verificações",
     "saving": "Salvando...",
     "saved": "Verificações salvas."
+  },
+  "listFilter": {
+    "search": "Buscar apps",
+    "clear": "Limpar"
   }
 }

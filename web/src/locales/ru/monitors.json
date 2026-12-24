@@ -192,5 +192,9 @@
     "unsupported": "Агент устарел",
     "unreachable": "Нет ответа",
     "refused": "Цель отклонена"
+  },
+  "cause": {
+    "label": "Причина: {{cause}}",
+    "code": "статус {{code}}"
   }
 }

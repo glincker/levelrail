@@ -22,5 +22,10 @@
   "clashTotal": "Läufe im Konflikt: {{total}}",
   "clashesWith": "Konflikt mit {{others}}",
   "noRuns": "An diesem Tag läuft nichts.",
-  "stripLabel": "24-Stunden-Leiste. Läufe: {{total}}, im Konflikt: {{clashes}}."
+  "stripLabel": "24-Stunden-Leiste. Läufe: {{total}}, im Konflikt: {{clashes}}.",
+  "search": "Nach Ziel oder Bezeichnung filtern",
+  "clashesOnly": "Nur Konflikte",
+  "next": "Als Nächstes: {{kind}} {{target}}, {{when}}",
+  "edit": "Bearbeiten",
+  "editLabel": "Zeitplan {{kind}} von {{target}} bearbeiten"
 }

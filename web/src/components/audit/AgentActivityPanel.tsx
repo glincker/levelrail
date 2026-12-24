@@ -9,6 +9,7 @@ import { TableSkeleton } from '../ui/table-skeleton'
 import {
   fetchAgentActivity,
   type AgentActivityEntry,
+  type AuditLogQueryOptions,
 } from '../../queries/auditLog'
 import { fetchDeployApprovals } from '../../queries/deployApprovals'
 import { auditFriendlyLabel } from '../../lib/auditLabels'
@@ -76,11 +77,17 @@ function ActivityRow({
   )
 }
 
-export default function AgentActivityPanel() {
+export default function AgentActivityPanel({
+  filters = {},
+}: {
+  // The page's own audit filters, honored by the agent-activity endpoint too.
+  filters?: AuditLogQueryOptions
+}) {
   const { t } = useTranslation('auditLog')
   const log = useQuery({
-    queryKey: ['agent-activity'],
-    queryFn: () => fetchAgentActivity({ limit: AGENT_ACTIVITY_LIMIT }),
+    queryKey: ['agent-activity', filters],
+    queryFn: () =>
+      fetchAgentActivity({ ...filters, limit: AGENT_ACTIVITY_LIMIT }),
   })
   const approvalsQuery = useQuery({
     queryKey: ['deploy-approvals', 'agent-activity'],

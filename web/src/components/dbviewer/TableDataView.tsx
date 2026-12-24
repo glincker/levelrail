@@ -47,6 +47,7 @@ export function TableDataView({
 }) {
   const { t } = useTranslation('databases')
   const { t: tErrors } = useTranslation('dbExplorerErrors')
+  const { t: tStrip } = useTranslation('dbExplorerStrip')
   const copy = useCopy()
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState<{ column: string; desc: boolean } | null>(
@@ -176,6 +177,17 @@ export function TableDataView({
           aria-label={t('viewer.data.copyAs')}
           className="flex items-center gap-1.5"
         >
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={isFetching}
+            onClick={() => {
+              void refetch()
+            }}
+          >
+            {tStrip('data.refresh')}
+          </Button>
           <span className="text-xs text-muted-foreground">
             {selected.size > 0
               ? t('viewer.data.copySelected', { count: selected.size })

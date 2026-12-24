@@ -33,7 +33,8 @@
     "redeployServiceLabel": "Пересоздать {{service}}",
     "redeployAll": "Пересоздать все",
     "redeployStarted": "Пересоздание: {{services}}",
-    "loadFailed": "Не удалось загрузить состояние стека: {{message}}"
+    "loadFailed": "Не удалось загрузить состояние стека: {{message}}",
+    "restartUnhealthy": "Перезапустить неисправные ({{n}})"
   },
   "rollback": {
     "button": "Откатить",

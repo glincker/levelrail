@@ -5,6 +5,7 @@ import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { BinaryTreeGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
+import { Button } from '@/components/ui/button'
 import { PipelineAttentionStrip } from '../../components/PipelineAttentionStrip'
 import { PipelineOIDCCard } from '../../components/PipelineOIDCCard'
 import { PipelineOverviewFilters } from '../../components/PipelineOverviewFilters'
@@ -15,7 +16,10 @@ import {
   TemplateCards,
   type TemplatePick,
 } from '../../components/pipelinesPage/TemplateCards'
-import { hasActiveFilters } from '../../lib/pipelineOverview'
+import {
+  hasActiveFilters,
+  parseOverviewFilters,
+} from '../../lib/pipelineOverview'
 import { usePipelineRunRows } from '../../queries/pipelineOverview'
 import type { PipelineOverviewFilters as Filters } from '../../types/pipelineOverview'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -38,13 +42,14 @@ const ScopedRunSheet = lazy(
 )
 
 // run (and project for a project pipeline) deep-links one scoped run.
-interface PipelinesSearch {
+interface PipelinesSearch extends Filters {
   run?: string
   project?: string
 }
 
 export const Route = createFileRoute('/pipelines/')({
   validateSearch: (search: Record<string, unknown>): PipelinesSearch => ({
+    ...parseOverviewFilters(search),
     run: typeof search.run === 'string' ? search.run : undefined,
     project: typeof search.project === 'string' ? search.project : undefined,
   }),
@@ -73,7 +78,9 @@ function PipelinesPage() {
     : openRun
   const showRun = (next: typeof openRun) => {
     setOpenRun(next)
-    if (linked.run) void navigate({ to: '/pipelines', search: {} })
+    if (linked.run) {
+      void navigate({ to: '/pipelines', search: parseOverviewFilters(linked) })
+    }
   }
   const projects = useQuery(projectListQueryOptions()).data ?? []
   const project = projects.find((p) => p.id === projectId) ?? projects[0]
@@ -178,7 +185,16 @@ function PipelinesPage() {
 
 function AppRuns() {
   const { t } = useTranslation('pipelines')
-  const [filters, setFilters] = useState<Filters>({})
+  const linked: PipelinesSearch = useSearch({ strict: false })
+  const navigate = useNavigate()
+  const filters = parseOverviewFilters({ ...linked })
+  const setFilters = (next: Filters) => {
+    void navigate({
+      to: '/pipelines',
+      search: parseOverviewFilters({ ...next }),
+      replace: true,
+    })
+  }
   const query = usePipelineRunRows(filters)
   const rows = query.data?.pages.flatMap((p) => p.runs) ?? []
   const filtered = hasActiveFilters(filters)
@@ -195,7 +211,14 @@ function AppRuns() {
       </h2>
       <PipelineSummaryTiles />
       <PipelineAttentionStrip />
-      <PipelineOverviewFilters filters={filters} onChange={setFilters} />
+      <div className="flex flex-wrap items-center gap-2">
+        <PipelineOverviewFilters filters={filters} onChange={setFilters} />
+        {filtered ? (
+          <Button variant="ghost" size="sm" onClick={() => setFilters({})}>
+            {t('page.clearFilters')}
+          </Button>
+        ) : null}
+      </div>
       {query.isLoading ? (
         <TableSkeleton columnCount={6} rowCount={6} />
       ) : isDemoFinalError(query.error) ? (

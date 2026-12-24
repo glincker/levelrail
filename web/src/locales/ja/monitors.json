@@ -192,5 +192,9 @@
     "unsupported": "エージェントが古すぎます",
     "unreachable": "応答なし",
     "refused": "対象は拒否されました"
+  },
+  "cause": {
+    "label": "原因: {{cause}}",
+    "code": "ステータス {{code}}"
   }
 }

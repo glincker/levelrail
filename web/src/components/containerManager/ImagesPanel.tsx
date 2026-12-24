@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { CircleAlertGlassIcon, ImagesGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { copyText } from '@/lib/clipboard'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -72,7 +75,8 @@ export function ImageRemoveDialog({
 export function ImagesPanel() {
   const t = useUntypedNamespaceT('containerManager')
   const isRoot = useIsRoot()
-  const { data, isLoading, isError, error } = useImageInventory('')
+  const { data, isLoading, isError, error, refetch } = useImageInventory('')
+  const [filter, setFilter] = useState('')
   const [removing, setRemoving] = useState<ImageEntry | null>(null)
 
   const columns: ResponsiveColumn<ImageEntry>[] = [
@@ -123,7 +127,18 @@ export function ImagesPanel() {
     return (
       <Alert variant="destructive">
         <CircleAlertGlassIcon className="text-tone-danger" size="1.4em" />
-        <AlertDescription>{error.message}</AlertDescription>
+        <AlertDescription className="flex flex-wrap items-center gap-3">
+          {error.message}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void refetch()
+            }}
+          >
+            {t('images.retry')}
+          </Button>
+        </AlertDescription>
       </Alert>
     )
   }
@@ -138,26 +153,62 @@ export function ImagesPanel() {
       />
     )
   }
+  const needle = filter.trim().toLowerCase()
+  const shown = images.filter((i) =>
+    imageLabel(i, t('images.untagged')).toLowerCase().includes(needle),
+  )
   return (
     <>
+      <Input
+        type="search"
+        value={filter}
+        className="mb-2 max-w-sm"
+        aria-label={t('images.filter')}
+        placeholder={t('images.filter')}
+        onChange={(e) => {
+          setFilter(e.target.value)
+        }}
+      />
+      {shown.length === 0 ? (
+        <p role="status" className="py-2 text-sm text-muted-foreground">
+          {t('images.noMatch')}
+        </p>
+      ) : null}
       <ResponsiveTable
-        rows={images}
+        rows={shown}
         columns={columns}
         getRowId={(i) => i.id}
         ariaLabel={t('images.title')}
-        actions={
-          isRoot
-            ? (i) => [
+        actions={(i) => [
+          ...(i.tags[0]
+            ? [
+                {
+                  id: 'copy',
+                  label: t('images.copy'),
+                  onSelect: () => {
+                    void copyText(i.tags[0] ?? '').then((ok) => {
+                      toast.add(
+                        ok
+                          ? { title: t('images.copied'), type: 'success' }
+                          : { title: t('images.copyFailed'), type: 'error' },
+                      )
+                    })
+                  },
+                },
+              ]
+            : []),
+          ...(isRoot
+            ? [
                 {
                   id: 'remove',
                   label: t('images.remove'),
-                  tone: 'danger',
+                  tone: 'danger' as const,
                   disabled: !i.removable,
                   onSelect: () => setRemoving(i),
                 },
               ]
-            : undefined
-        }
+            : []),
+        ]}
         actionsLabel={(i) =>
           t('images.actionsFor', { name: imageLabel(i, t('images.untagged')) })
         }

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LogLine } from '../hooks/useLogStream'
-import {
-  filterLogLines,
-  findFirstErrorIndex,
-  logLinesToText,
-} from './logFilter'
+import { filterLogLines, nextErrorStep, logLinesToText } from './logFilter'
 
 const lines: LogLine[] = [
   { id: 1, line: 'server started', stream: 'stdout' },
@@ -51,9 +47,19 @@ describe('level filters', () => {
     expect(filterLogLines(leveled, f).map((l) => l.id)).toEqual(ids)
   })
 
-  it('finds the first error index', () => {
-    expect(findFirstErrorIndex(leveled)).toBe(2)
-    expect(findFirstErrorIndex(leveled.slice(0, 2))).toBe(-1)
+  it('walks every error line in order and wraps', () => {
+    let last: number | null = null
+    const seen = [1, 2, 3].map(() => {
+      const step = nextErrorStep(leveled, last)
+      last = step?.id ?? null
+      return [step?.id, step?.position, step?.total]
+    })
+    expect(seen).toEqual([
+      [3, 1, 2],
+      [5, 2, 2],
+      [3, 1, 2],
+    ])
+    expect(nextErrorStep(leveled.slice(0, 2), null)).toBeNull()
   })
 })
 

@@ -1513,5 +1513,17 @@
     "amount": "{{used}} de {{total}}",
     "memory": "Memória",
     "disk": "Disco"
+  },
+  "filter": {
+    "search": "Filtrar por nome, endereço ou região",
+    "state": "Filtrar por estado",
+    "states": {
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Pendente",
+      "cordoned": "Isolado",
+      "outdated": "Agente desatualizado"
+    },
+    "noMatch": "Nenhum servidor carregado corresponde a este filtro."
   }
 }

@@ -1305,7 +1305,12 @@
       "test": "テスト",
       "sending": "送信中...",
       "testOk": "テスト通知を送信しました。",
-      "testFailed": "テスト通知の送信に失敗しました。"
+      "testFailed": "テスト通知の送信に失敗しました。",
+      "pause": "一時停止",
+      "resume": "再開",
+      "paused": "チャンネル「{{name}}」を一時停止しました。",
+      "resumed": "チャンネル「{{name}}」を再開しました。",
+      "toggleFailed": "チャンネルを変更できませんでした。"
     }
   },
   "registryPage": {
@@ -3915,5 +3920,25 @@
     "save": "ミラーを保存",
     "saved": "イメージミラーを保存しました",
     "error": "イメージミラーを保存できませんでした"
+  },
+  "deliveryHistory": {
+    "button": "履歴",
+    "title": "「{{name}}」の配信履歴",
+    "description": "このチャンネルの最近の送信試行（新しい順）。",
+    "delivered": "配信済み",
+    "failed": "失敗",
+    "failedOnly": "失敗のみ（{{n}}）",
+    "empty": "配信記録はまだありません。テストを送信してください。",
+    "sendTest": "テスト送信",
+    "sending": "送信中...",
+    "testOk": "テスト通知を送信しました。",
+    "testFailed": "テスト通知に失敗しました。",
+    "trigger": {
+      "test": "テスト",
+      "deploy-succeeded": "デプロイ成功",
+      "deploy-failed": "デプロイ失敗",
+      "alert-fired": "アラート発生",
+      "alert-resolved": "アラート解消"
+    }
   }
 }

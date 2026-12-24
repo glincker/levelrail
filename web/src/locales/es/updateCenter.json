@@ -68,7 +68,8 @@
     "applying": "Aplicando",
     "preview": "Vista previa",
     "confirmTitle": "¿Actualizar {{name}}?",
-    "confirmBody": "Se vuelve a desplegar la app con la imagen más reciente. Al revertir no se restauran los datos de los volúmenes."
+    "confirmBody": "Se vuelve a desplegar la app con la imagen más reciente. Al revertir no se restauran los datos de los volúmenes.",
+    "planFailed": "No se pudo cargar la vista previa de la actualización: {{message}}"
   },
   "backup": {
     "yes": "Hay copia de seguridad",

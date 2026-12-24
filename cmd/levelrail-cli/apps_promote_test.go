@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
 )
@@ -189,6 +190,35 @@ func TestRun_AppsPromote_APIError(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "multiple apps tagged") {
 		t.Errorf("stderr = %q, want the server's disambiguation error", stderr.String())
+	}
+}
+
+func TestRun_AppsPromote_WaitFailedRollout(t *testing.T) {
+	old := waitPollInterval
+	waitPollInterval = time.Millisecond
+	defer func() { waitPollInterval = old }()
+	promoted := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/promote/preview"):
+			_ = json.NewEncoder(w).Encode(promotePreviewResource{TargetApp: "web-prod"})
+		case strings.HasSuffix(r.URL.Path, "/promote"):
+			promoted = true
+			w.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(w).Encode(map[string]string{"name": "web-prod"})
+		case strings.HasSuffix(r.URL.Path, "/deploy-attempts") && promoted:
+			_ = json.NewEncoder(w).Encode([]map[string]string{{"id": "att_2", "status": "failed"}})
+		default:
+			_ = json.NewEncoder(w).Encode([]map[string]string{})
+		}
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"apps", "promote", "web-staging", "--to", "env_prod", "--wait", "--timeout", "5s", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got != exitDeployFailed {
+		t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitDeployFailed, stderr.String())
 	}
 }
 

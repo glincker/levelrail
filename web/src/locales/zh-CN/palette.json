@@ -399,7 +399,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "停止 {{name}}",
+    "start": "启动 {{name}}"
   },
   "problems": {
     "open": "打开",

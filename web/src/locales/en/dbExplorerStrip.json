@@ -49,5 +49,12 @@
   },
   "results": {
     "tableLabel": "Query results"
+  },
+  "data": {
+    "refresh": "Refresh rows"
+  },
+  "key": {
+    "reload": "Reload value",
+    "copyName": "Copy key name"
   }
 }

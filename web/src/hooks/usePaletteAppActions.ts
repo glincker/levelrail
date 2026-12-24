@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/components/ui/toast'
-import { useRestartApp } from '../queries/apps'
+import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
 import {
   applyTriggerDeployResult,
   isPendingApproval,
@@ -11,6 +11,8 @@ import {
 export function usePaletteAppActions() {
   const queryClient = useQueryClient()
   const restart = useRestartApp()
+  const stop = useStopApp()
+  const start = useStartApp()
   const redeploy = useMutation({
     mutationFn: ({ name, image }: { name: string; image: string }) =>
       triggerDeploy(name, { image }),
@@ -19,6 +21,18 @@ export function usePaletteAppActions() {
   })
 
   return {
+    stopApp: (name: string) =>
+      stop.mutate(name, {
+        onSuccess: () =>
+          toast.add({ title: `Stopped "${name}".`, type: 'success' }),
+        onError: (error) => toast.add({ title: error.message, type: 'error' }),
+      }),
+    startApp: (name: string) =>
+      start.mutate(name, {
+        onSuccess: () =>
+          toast.add({ title: `Starting "${name}".`, type: 'success' }),
+        onError: (error) => toast.add({ title: error.message, type: 'error' }),
+      }),
     restartApp: (name: string) =>
       restart.mutate(name, {
         onSuccess: () =>

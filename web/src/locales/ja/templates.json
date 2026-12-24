@@ -125,7 +125,10 @@
       "medium": "{{medium}} 以下のRAM",
       "large": "{{medium}} 超のRAM"
     },
-    "clearAll": "フィルターを解除 ({{count}})"
+    "clearAll": "フィルターを解除 ({{count}})",
+    "starred": "お気に入り ({{count}})",
+    "retry": "再試行",
+    "savedFrom": "{{app}} から保存"
   },
   "requirements": {
     "title": "必要なものと、Levelrailが追加するもの",
@@ -316,7 +319,8 @@
       "failed": "{{service}} の起動に失敗しました",
       "failedReason": "{{service}} の起動に失敗しました: {{reason}}",
       "logs": "ログを表示"
-    }
+    },
+    "stillDeploying": "別のデプロイを開始中です。少し待ってから再試行してください。"
   },
   "access": {
     "title": "アクセスの詳細",

@@ -43,7 +43,7 @@ func TestRun_NodesDelete_NotFound(t *testing.T) {
 // as-is, not replaced by a generic failure string.
 func TestRun_NodesDelete_Conflict(t *testing.T) {
 	srv := newJSONErrorServer(t, http.StatusConflict,
-		`{"error":"node \"nd_1\" still has 2 service(s) and 1 database(s) placed on it; drain it first via POST /api/v1/nodes/nd_1/drain"}`)
+		`{"error":"node \"nd_1\" still has 2 service(s) and 1 database(s) placed on it; drain it first"}`)
 
 	stderr := runCLIExpectAPIError(t, []string{"nodes", "delete", "nd_1", "--api-url", srv.URL})
 	if !strings.Contains(stderr, "drain it first") {
@@ -51,6 +51,9 @@ func TestRun_NodesDelete_Conflict(t *testing.T) {
 	}
 	if !strings.Contains(stderr, "2 service(s)") {
 		t.Errorf("stderr = %q, want the server's placement counts", stderr)
+	}
+	if !strings.Contains(stderr, "nodes drain nd_1 --wait") {
+		t.Errorf("stderr = %q, want the drain command", stderr)
 	}
 }
 

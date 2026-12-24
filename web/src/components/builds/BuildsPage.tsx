@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { BroomGlassIcon, HammerGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { EmptyState } from '@/components/ui/empty-state'
 import { MetricTile, SkeletonList } from '@/components/kit'
 import { PageBanner } from '../PageBanner'
@@ -20,6 +21,7 @@ import { BuildsTable } from './BuildsTable'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { FilterChips } from '../FilterChips'
 import {
+  matchesBuildQuery,
   matchesBuildStatus,
   parseBuildStatusFilter,
   type BuildStatusFilter,
@@ -34,10 +36,24 @@ export function BuildsPage() {
   const { t } = useTranslation('buildCenter')
   const { t: td } = useTranslation('deploys')
   const { t: tf } = useTranslation('uiShared')
-  const statusFilter = parseBuildStatusFilter(buildsRoute.useSearch().status)
+  const search = buildsRoute.useSearch()
+  const statusFilter = parseBuildStatusFilter(search.status)
+  const query = search.q ?? ''
   const navigate = buildsRoute.useNavigate()
   const setStatusFilter = (next: BuildStatusFilter | undefined) => {
-    void navigate({ search: next ? { status: next } : {}, replace: true })
+    void navigate({
+      search: (prev) => ({ ...prev, status: next }),
+      replace: true,
+    })
+  }
+  const setQuery = (next: string) => {
+    void navigate({
+      search: (prev) => ({ ...prev, q: next || undefined }),
+      replace: true,
+    })
+  }
+  const clearFilters = () => {
+    void navigate({ search: {}, replace: true })
   }
   const toggleStatus = (next: BuildStatusFilter) => {
     setStatusFilter(statusFilter === next ? undefined : next)
@@ -56,24 +72,39 @@ export function BuildsPage() {
   const cacheFull = data?.rows.some((r) => r.hint?.fix === 'prune_cache')
   const shownRows = useMemo(
     () =>
-      statusFilter && data
-        ? data.rows.filter((r) => matchesBuildStatus(r.status, statusFilter))
-        : (data?.rows ?? []),
-    [data, statusFilter],
+      (data?.rows ?? []).filter(
+        (r) =>
+          (!statusFilter || matchesBuildStatus(r.status, statusFilter)) &&
+          matchesBuildQuery(r, query),
+      ),
+    [data, statusFilter, query],
   )
-  const activeFilters = statusFilter
-    ? [
-        {
-          id: 'status',
-          label: tf('filterChips.status', {
-            value: t(`status.${statusFilter}`),
-          }),
-          onRemove: () => {
-            setStatusFilter(undefined)
+  const activeFilters = [
+    ...(statusFilter
+      ? [
+          {
+            id: 'status',
+            label: tf('filterChips.status', {
+              value: t(`status.${statusFilter}`),
+            }),
+            onRemove: () => {
+              setStatusFilter(undefined)
+            },
           },
-        },
-      ]
-    : []
+        ]
+      : []),
+    ...(query
+      ? [
+          {
+            id: 'q',
+            label: t('search.chip', { value: query }),
+            onRemove: () => {
+              setQuery('')
+            },
+          },
+        ]
+      : []),
+  ]
 
   return (
     <PageTemplate
@@ -218,14 +249,22 @@ export function BuildsPage() {
             {
               <div ref={setListContainer} className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    type="search"
+                    className="h-8 w-full sm:w-64"
+                    aria-label={t('search.label')}
+                    placeholder={t('search.placeholder')}
+                    value={query}
+                    onChange={(e) => {
+                      setQuery(e.target.value)
+                    }}
+                  />
                   <div className="min-w-0 flex-1">
                     <FilterChips
                       filters={activeFilters}
                       shown={shownRows.length}
                       total={data.rows.length}
-                      onClearAll={() => {
-                        setStatusFilter(undefined)
-                      }}
+                      onClearAll={clearFilters}
                     />
                   </div>
                   <Suspense fallback={null}>
@@ -239,7 +278,11 @@ export function BuildsPage() {
                   </Suspense>
                 </div>
                 <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-                {shownRows.length === 0 ? null : (
+                {shownRows.length === 0 ? (
+                  <p className="text-sm text-muted-foreground" role="status">
+                    {t('search.none')}
+                  </p>
+                ) : (
                   <BuildsTable
                     rows={shownRows}
                     running={data.counts.running}

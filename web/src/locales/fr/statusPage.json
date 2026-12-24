@@ -41,7 +41,9 @@
     "remove": "Retirer",
     "removeLabel": "Retirer {{name}}",
     "target": "Cible (privée)",
-    "addRunning": "Ajouter toutes les apps actives ({{n}})"
+    "addRunning": "Ajouter toutes les apps actives ({{n}})",
+    "confirmTitle": "Retirer {{name}} ?",
+    "confirmBody": "Il disparaît de la page de statut publique. L’application ou la vérification n’est pas modifiée."
   },
   "groups": {
     "add": "Ajouter un groupe",
@@ -98,7 +100,9 @@
     "typeIncident": "Incident",
     "typeMaintenance": "Maintenance planifiée",
     "updateMessage": "Message de mise à jour",
-    "updateStatus": "Statut de la mise à jour"
+    "updateStatus": "Statut de la mise à jour",
+    "confirmTitle": "Supprimer {{name}} ?",
+    "confirmBody": "Son historique public de mises à jour est supprimé avec lui. Action irréversible."
   },
   "links": {
     "atom": "Flux Atom",
@@ -150,7 +154,10 @@
     "empty": "No subscribers yet.",
     "remove": "Remove {{email}}",
     "pending": "Pending",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "confirmTitle": "Retirer {{email}} ?",
+    "confirmBody": "Cette adresse ne recevra plus d’e-mails d’incident.",
+    "confirmAction": "Retirer"
   },
   "webhooks": {
     "active": "Actif",
@@ -181,7 +188,10 @@
     "test": "Envoyer un test",
     "testFailed": "Échec du ping de test : {{error}}",
     "testOk": "Ping de test livré, le récepteur a répondu HTTP {{code}}.",
-    "url": "URL du webhook"
+    "url": "URL du webhook",
+    "confirmTitle": "Supprimer {{name}} ?",
+    "confirmBody": "Il ne recevra plus d’événements. Le secret de signature ne peut pas être récupéré.",
+    "confirmAction": "Supprimer"
   },
   "fields": {
     "webhook": {

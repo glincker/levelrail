@@ -29,6 +29,7 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	fs.BoolVar(&preview, "preview", false, "show what promoting would change, without applying it")
 	fs.BoolVar(&preview, "dry-run", false, "alias for --preview")
 	bindConfirmFlag(fs, &confirm, "confirm promoting into a protected environment; omit to be prompted interactively if needed")
+	waitP, timeoutP := opWaitFlags(fs, "the target app is healthy")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsPromoteUsage(prog)) }
 
 	client, name, jsonOut, of, exitCode, ok := parseSingleArgClient(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, stderr, singleArgCmd{prog, "apps promote", "app name"}, lookupEnv)
@@ -40,6 +41,9 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	}
 
 	ctx := context.Background()
+	if preview && *waitP {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--dry-run and --preview cannot be combined with --wait, nothing is promoted"))
+	}
 
 	if preview {
 		prev, err := client.PreviewPromotion(ctx, name, to, target)
@@ -51,6 +55,22 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 			return exitCodeForError(err)
 		}
 		return exitOK
+	}
+
+	var waitTimeout time.Duration
+	priorAttempt := ""
+	if *waitP {
+		d, derr := parseOpTimeout(*timeoutP)
+		if derr != nil {
+			return reportError(stdout, stderr, jsonOut, derr)
+		}
+		waitTimeout = d
+		// The target's newest attempt before promoting, so the wait only accepts a newer one.
+		prev, perr := client.PreviewPromotion(ctx, name, to, target)
+		if perr != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("find the target of the promotion for app %q: %w", name, perr))
+		}
+		priorAttempt = latestAttemptID(ctx, client, prev.TargetApp)
 	}
 
 	if idemKey == "" {
@@ -66,6 +86,9 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 
 	if result.PendingApproval != nil {
 		approval := *result.PendingApproval
+		if *waitP {
+			_, _ = fmt.Fprintln(stderr, "not waiting: the deploy needs approval first")
+		}
 		if err := renderResult(stdout, of.Format, of.Query, approval, func() {
 			printDeployApprovalPendingHuman(stderr, prog, approval)
 		}); err != nil {
@@ -82,6 +105,9 @@ func runAppsPromote(prog string, args []string, stdout, stderr io.Writer, lookup
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
+	}
+	if *waitP {
+		return waitForAppRollout(client, updated.Name, priorAttempt, waitTimeout, "promotion", stdout, stderr, jsonOut)
 	}
 	return exitOK
 }
@@ -197,6 +223,8 @@ Flags:
   --release string           promote this release id of the app instead of its bound one
   --force                    promote even if the source is unhealthy or its last deploy failed
   --override-soak            promote before the source passed the minimum healthy time (audited)
+  --wait                     block until the target app is healthy (exit 5 failed, 6 timed out)
+  --timeout duration         how long --wait waits
   --preview                 show what would change, don't apply it
   --dry-run                 alias for --preview
   --idempotency-key string   override the derived Idempotency-Key (default: from app, image and CI run id)

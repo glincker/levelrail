@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +17,10 @@ export function StatusSubscribersCard() {
   const { t } = useTranslation('statusPage')
   const { data, isLoading, error } = useStatusSubscribers()
   const del = useDeleteStatusSubscriber()
+  const [removing, setRemoving] = useState<{
+    id: string
+    email: string
+  } | null>(null)
   if (isLoading) return <ListSkeleton rows={2} />
   if (error) return <p className="text-sm text-destructive">{error.message}</p>
   if (!data) return null
@@ -76,7 +82,7 @@ export function StatusSubscribersCard() {
                   size="sm"
                   aria-label={t('subscribers.remove', { email: s.email })}
                   disabled={del.isPending}
-                  onClick={() => del.mutate(s.id)}
+                  onClick={() => setRemoving(s)}
                 >
                   <TrashGlassIcon size="1.2em" aria-hidden="true" />
                 </Button>
@@ -85,6 +91,29 @@ export function StatusSubscribersCard() {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRemoving(null)
+            del.reset()
+          }
+        }}
+        title={t('subscribers.confirmTitle', { email: removing?.email ?? '' })}
+        description={t('subscribers.confirmBody')}
+        confirmLabel={t('subscribers.confirmAction')}
+        tone="destructive"
+        pending={del.isPending}
+        error={del.isError ? del.error.message : null}
+        onConfirm={() => {
+          if (!removing?.id) return
+          del.mutate(removing?.id, {
+            onSuccess: () => {
+              setRemoving(null)
+            },
+          })
+        }}
+      />
     </section>
   )
 }

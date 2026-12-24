@@ -8,7 +8,11 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
 import { CreateFlowShell } from './CreateFlowKit'
-import { useCreateEnvironment } from '../queries/environments'
+import { useTranslation } from 'react-i18next'
+import {
+  useCreateEnvironment,
+  useEnvironmentListOptional,
+} from '../queries/environments'
 
 // A single name field, mirroring CreateProjectDialog: an environment is
 // a staging/production-style label scoped to one project, tagged onto
@@ -22,6 +26,11 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
   const [name, setName] = useState('')
   const [protectedFlag, setProtectedFlag] = useState(false)
   const createEnvironment = useCreateEnvironment(projectId)
+  const { t } = useTranslation('environments')
+  const { data: existing } = useEnvironmentListOptional(projectId)
+  const taken = (Array.isArray(existing) ? existing : []).some(
+    (e) => e.name.toLowerCase() === name.trim().toLowerCase(),
+  )
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -35,7 +44,7 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const trimmed = name.trim()
-    if (!trimmed) {
+    if (!trimmed || taken) {
       return
     }
     createEnvironment.mutate(
@@ -44,7 +53,7 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
         onSuccess: (created) => {
           handleOpenChange(false)
           toast.add({
-            title: `Environment "${created.name}" created.`,
+            title: t('create.created', { name: created.name }),
             type: 'success',
           })
         },
@@ -55,39 +64,39 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
   return (
     <ModalShell
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       size="sm"
       trigger={
         <DialogTrigger render={<Button size="sm" variant="outline" />}>
           <PlusGlassIcon size="1.4em" />
-          New environment
+          {t('create.title')}
         </DialogTrigger>
       }
       focusBody
     >
       <CreateFlowShell
         icon={<LayersGlassIcon className="size-5 text-muted-foreground" />}
-        title="New environment"
-        description={
-          <>
-            A staging/production-style label for this project. Tag an app with
-            it from the app&apos;s own Overview page.
-          </>
-        }
+        title={t('create.title')}
+        description={t('create.description')}
         onSubmit={handleSubmit}
         error={
-          createEnvironment.isError ? createEnvironment.error.message : null
+          taken
+            ? t('create.taken')
+            : createEnvironment.isError
+              ? createEnvironment.error.message
+              : null
         }
-        submitLabel="Create environment"
-        submitPendingLabel="Creating..."
+        submitLabel={t('create.submit')}
+        submitPendingLabel={t('create.pending')}
         pending={createEnvironment.isPending}
-        submitDisabled={name.trim() === ''}
+        submitDisabled={name.trim() === '' || taken}
       >
         <Field>
-          <FieldLabel htmlFor="environment-name">Name</FieldLabel>
+          <FieldLabel htmlFor="environment-name">{t('create.name')}</FieldLabel>
           <Input
             id="environment-name"
-            placeholder="e.g. staging"
+            placeholder={t('create.placeholder')}
+            aria-invalid={taken}
             value={name}
             onChange={(e) => {
               setName(e.target.value)
@@ -103,8 +112,7 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
               setProtectedFlag(checked === true)
             }}
           />
-          Protected: require confirmation before a deploy, rollback, or promote
-          can target an app tagged with this environment
+          {t('create.protected')}
         </label>
       </CreateFlowShell>
     </ModalShell>

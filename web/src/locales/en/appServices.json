@@ -18,6 +18,7 @@
     "description": "Background processes built from the same image. The next app.yaml deploy that declares processes sets the counts again.",
     "replicas": "Replicas for {{name}}",
     "stopped": "Stopped",
+    "running": "{{running}}/{{replicas}} running",
     "release": "Release command",
     "retry": "Retry release",
     "output": "Release output",

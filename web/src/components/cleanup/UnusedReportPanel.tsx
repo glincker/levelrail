@@ -43,7 +43,16 @@ export function UnusedReportPanel() {
       <CardContent className="text-sm">
         {report.error || !data ? (
           <p role="alert" className="text-destructive">
-            {t('unused.error')}
+            {t('unused.error')}{' '}
+            <button
+              type="button"
+              className="rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              onClick={() => {
+                void report.refetch()
+              }}
+            >
+              {t('retry')}
+            </button>
           </p>
         ) : data.total === 0 ? (
           <p className="text-muted-foreground">{t('unused.empty')}</p>

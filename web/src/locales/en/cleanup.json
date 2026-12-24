@@ -258,5 +258,14 @@
       "label": "Disk {{percent}}% used",
       "title": "Disk is over the cleanup threshold, open the cleanup center"
     }
+  },
+  "pressure": {
+    "critical": "Disk almost full",
+    "low": "Disk space is getting low",
+    "free": "{{size}} free ({{percent}}%) on the data volume.",
+    "reclaimable": "About {{size}} of unused Docker data can be reclaimed.",
+    "risk": "Builds and deploys may fail if it runs out.",
+    "seeUsage": "See what uses disk",
+    "dismiss": "Dismiss for now"
   }
 }

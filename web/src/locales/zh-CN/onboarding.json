@@ -127,7 +127,9 @@
     "deploy": "部署",
     "deploying": "正在部署...",
     "other": "Git 仓库、镜像或导入",
-    "error": "无法部署示例应用:{{message}}"
+    "error": "无法部署示例应用:{{message}}",
+    "starting": "正在启动 {{name}}...",
+    "view": "查看应用"
   },
   "first": {
     "title": "部署你的第一个应用",

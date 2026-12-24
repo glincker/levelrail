@@ -169,7 +169,8 @@
       "canceled": "已取消",
       "pending": "排队至节点恢复",
       "refused": "已拒绝"
-    }
+    },
+    "connectRepo": "连接仓库"
   },
   "strip": {
     "unchecked": "无法完成全部检查,状态未知",
@@ -203,7 +204,8 @@
       "grid": "网格视图",
       "list": "列表视图"
     },
-    "open": "打开 {{domain}}"
+    "open": "打开 {{domain}}",
+    "clearSearch": "清除搜索"
   },
   "widgets": {
     "attention": "推荐的下一步",

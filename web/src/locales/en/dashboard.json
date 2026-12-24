@@ -182,7 +182,8 @@
       "canceled": "Canceled",
       "pending": "Queued until node returns",
       "refused": "Refused"
-    }
+    },
+    "connectRepo": "Connect a repository"
   },
   "strip": {
     "unchecked": "Could not check everything, health is unknown",
@@ -223,7 +224,8 @@
       "grid": "Grid view",
       "list": "List view"
     },
-    "open": "Open {{domain}}"
+    "open": "Open {{domain}}",
+    "clearSearch": "Clear search"
   },
   "widgets": {
     "attention": "Recommended next steps",

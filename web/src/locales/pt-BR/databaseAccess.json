@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "Rotacionar a senha de {{name}}?",
     "rotateConsequence": "{{name}} recebe uma nova senha e as sessões abertas são encerradas. Os apps conectados podem reiniciar ou perder o acesso.",
     "disableConfirmTitle": "Desativar {{name}}?",
-    "disableConsequence": "{{name}} não poderá mais entrar. Os apps conectados podem perder o acesso."
+    "disableConsequence": "{{name}} não poderá mais entrar. Os apps conectados podem perder o acesso.",
+    "copyName": "Copiar o usuário {{name}}",
+    "nameCopied": "Usuário copiado"
   },
   "create": {
     "title": "Criar um usuário de banco de dados",

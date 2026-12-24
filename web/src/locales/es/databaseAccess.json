@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "¿Rotar la contraseña de {{name}}?",
     "rotateConsequence": "{{name}} recibe una contraseña nueva y las sesiones abiertas terminan. Las apps conectadas pueden reiniciarse o perder el acceso.",
     "disableConfirmTitle": "¿Desactivar {{name}}?",
-    "disableConsequence": "{{name}} ya no podrá iniciar sesión. Las apps conectadas pueden perder el acceso."
+    "disableConsequence": "{{name}} ya no podrá iniciar sesión. Las apps conectadas pueden perder el acceso.",
+    "copyName": "Copiar el usuario {{name}}",
+    "nameCopied": "Usuario copiado"
   },
   "create": {
     "title": "Crear un usuario de base de datos",

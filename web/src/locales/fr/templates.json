@@ -125,7 +125,10 @@
       "medium": "Jusqu'à {{medium}} de RAM",
       "large": "Plus de {{medium}} de RAM"
     },
-    "clearAll": "Effacer les filtres ({{count}})"
+    "clearAll": "Effacer les filtres ({{count}})",
+    "starred": "Favoris ({{count}})",
+    "retry": "Réessayer",
+    "savedFrom": "Enregistré depuis {{app}}"
   },
   "requirements": {
     "title": "Ce dont cela a besoin et ce que Levelrail ajoute",
@@ -334,7 +337,8 @@
       "failed": "{{service}} n'a pas démarré",
       "failedReason": "{{service}} n'a pas démarré : {{reason}}",
       "logs": "Voir les journaux"
-    }
+    },
+    "stillDeploying": "Un autre déploiement démarre encore. Réessayez dans un instant."
   },
   "access": {
     "title": "Détails d'accès",

@@ -33,7 +33,8 @@
     "redeployServiceLabel": "{{service}} neu erstellen",
     "redeployAll": "Alle neu erstellen",
     "redeployStarted": "{{services}} wird neu erstellt",
-    "loadFailed": "Der Stack-Status konnte nicht geladen werden: {{message}}"
+    "loadFailed": "Der Stack-Status konnte nicht geladen werden: {{message}}",
+    "restartUnhealthy": "Fehlerhafte neu starten ({{n}})"
   },
   "rollback": {
     "button": "Zurückrollen",

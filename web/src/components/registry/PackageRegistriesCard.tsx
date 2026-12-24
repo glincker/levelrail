@@ -11,6 +11,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import {
@@ -286,6 +287,7 @@ function Row({ registry }: { registry: PackageRegistry }) {
   const { t } = useTranslation(['settings', 'settingsSections'])
   const test = useTestPackageRegistry()
   const remove = useDeletePackageRegistry()
+  const { t: tr } = useTranslation('registryCredentials')
   const [result, setResult] = useState<ConnectionTestResult | null>(null)
   const eco = isEcosystem(registry.ecosystem) ? registry.ecosystem : 'npm'
   return (
@@ -323,18 +325,39 @@ function Row({ registry }: { registry: PackageRegistry }) {
           <PlugGlassIcon size="1.4em" aria-hidden="true" />
           {t('packageRegistries.test')}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-destructive"
-          disabled={remove.isPending}
-          aria-label={t('packageRegistries.remove', { name: registry.name })}
-          onClick={() => remove.mutate(registry.id)}
-        >
-          <TrashGlassIcon size="1.4em" aria-hidden="true" />
-        </Button>
+        <ConfirmAction
+          title={tr('packages.removeTitle', { name: registry.name })}
+          consequences={[tr('packages.removeConsequence')]}
+          confirmLabel={tr('packages.removeConfirm')}
+          pending={remove.isPending}
+          error={remove.isError ? remove.error.message : null}
+          onOpenChange={() => {
+            remove.reset()
+          }}
+          onConfirm={(close) => {
+            remove.mutate(registry.id, { onSuccess: close })
+          }}
+          trigger={(open) => (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              aria-label={t('packageRegistries.remove', {
+                name: registry.name,
+              })}
+              onClick={open}
+            >
+              <TrashGlassIcon size="1.4em" aria-hidden="true" />
+            </Button>
+          )}
+        />
       </div>
+      {test.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {test.error.message}
+        </p>
+      ) : null}
       {result ? (
         <Alert variant={result.ok ? 'default' : 'destructive'}>
           {result.ok ? (

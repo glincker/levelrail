@@ -5,7 +5,9 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { useBackupHistory } from '../queries/backupHistory'
 import { useCloneRestores } from '../queries/cloneRestore'
+import { BackupSourceRef } from './BackupSourceRef'
 import { formatDate } from '../lib/format'
 import { RestoreStatusCell } from './RestoreStatusCell'
 import type { CloneRestoreRecord } from '../types/cloneRestore'
@@ -20,6 +22,7 @@ export function CloneRestoreHistoryTable({
   const { t } = useTranslation('backups')
   const { data, isLoading, error } = useCloneRestores(databaseName)
   const history = data ?? []
+  const { data: backups } = useBackupHistory(databaseName)
 
   const columns = useMemo<ResponsiveColumn<CloneRestoreRecord>[]>(
     () => [
@@ -47,7 +50,7 @@ export function CloneRestoreHistoryTable({
         header: 'From backup',
         priority: 2,
         cell: (r) => (
-          <span className="text-muted-foreground">{r.backup_history_id}</span>
+          <BackupSourceRef id={r.backup_history_id} backups={backups} />
         ),
       },
       {
@@ -71,7 +74,7 @@ export function CloneRestoreHistoryTable({
         ),
       },
     ],
-    [],
+    [backups],
   )
 
   if (isLoading || history.length === 0) {

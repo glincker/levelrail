@@ -210,5 +210,28 @@
     },
     "undo_of": "Desfaz a promoção {{time}}",
     "undo_of_earlier": "Desfaz uma promoção anterior"
+  },
+  "panel": {
+    "title": "Ambientes",
+    "compare": "Comparar",
+    "ladder": "Criar dev, staging e production",
+    "ladderFailed": "Não foi possível criar os ambientes",
+    "empty": "Ainda não há ambientes. Crie staging ou production e associe apps pela página de visão geral.",
+    "protected": "Protegido",
+    "default": "Padrão",
+    "makeDefault": "Tornar padrão",
+    "makeDefaultLabel": "Tornar {{name}} o ambiente padrão",
+    "defaultSet": "{{name}} agora é o padrão"
+  },
+  "create": {
+    "title": "Novo ambiente",
+    "description": "Um rótulo como staging ou production para este projeto. Associe apps pela página de visão geral.",
+    "submit": "Criar ambiente",
+    "pending": "Criando...",
+    "name": "Nome",
+    "placeholder": "ex.: staging",
+    "protected": "Protegido: exigir confirmação antes de um deploy, rollback ou promoção atingir um app deste ambiente",
+    "created": "Ambiente \"{{name}}\" criado.",
+    "taken": "Este projeto já tem um ambiente com esse nome."
   }
 }

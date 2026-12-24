@@ -92,7 +92,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "编辑",
-    "disconnect": "断开连接"
+    "disconnect": "断开连接",
+    "openRepo": "打开仓库"
   },
   "justConnected": {
     "autoRegistered": "Git 来源已连接。已自动注册推送 Webhook，无需手动设置。",
@@ -328,5 +329,9 @@
     "title": "应用“{{name}}”已创建，但仓库未连接",
     "description": "连接之前，推送代码不会触发部署。{{reason}}",
     "action": "连接仓库"
+  },
+  "deliveries": {
+    "refresh": "刷新",
+    "failedOnly": "仅失败（{{n}}）"
   }
 }

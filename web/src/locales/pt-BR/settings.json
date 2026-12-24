@@ -1317,7 +1317,12 @@
       "test": "Testar",
       "sending": "Enviando...",
       "testOk": "Notificação de teste enviada.",
-      "testFailed": "A notificação de teste falhou."
+      "testFailed": "A notificação de teste falhou.",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "paused": "Canal \"{{name}}\" pausado.",
+      "resumed": "Canal \"{{name}}\" retomado.",
+      "toggleFailed": "Não foi possível alterar o canal."
     }
   },
   "registryPage": {
@@ -3960,5 +3965,25 @@
     "save": "Salvar espelho",
     "saved": "Espelho de imagens salvo",
     "error": "Não foi possível salvar o espelho de imagens"
+  },
+  "deliveryHistory": {
+    "button": "Histórico",
+    "title": "Histórico de envios de \"{{name}}\"",
+    "description": "Envios recentes por este canal, do mais novo ao mais antigo.",
+    "delivered": "Entregue",
+    "failed": "Falhou",
+    "failedOnly": "Só falhas ({{n}})",
+    "empty": "Nenhum envio ainda. Envie um teste.",
+    "sendTest": "Enviar teste",
+    "sending": "Enviando...",
+    "testOk": "Notificação de teste enviada.",
+    "testFailed": "A notificação de teste falhou.",
+    "trigger": {
+      "test": "Teste",
+      "deploy-succeeded": "Deploy concluído",
+      "deploy-failed": "Deploy falhou",
+      "alert-fired": "Alerta disparado",
+      "alert-resolved": "Alerta resolvido"
+    }
   }
 }

@@ -427,7 +427,8 @@
       }
     },
     "design": "设计",
-    "designNamed": "查看 {{name}} 的设计"
+    "designNamed": "查看 {{name}} 的设计",
+    "clearFilters": "清除筛选"
   },
   "designer": {
     "edit": "编辑",

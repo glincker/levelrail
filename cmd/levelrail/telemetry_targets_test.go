@@ -122,3 +122,31 @@ func TestTelemetryTargets_AnchoredMatch_SkipsPrefixSibling(t *testing.T) {
 		t.Errorf("targets = %+v, want web's replica 0 and 1 only", targets)
 	}
 }
+
+// Workers are logged with their app; release, init and a look alike app's containers are not.
+func TestLogTargets_IncludesWorkers(t *testing.T) {
+	db := openCredentialsTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "shop", Image: "img:v1", Port: 80}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	local := &fakeInspectRuntime{byName: map[string]*docker.ContainerState{}}
+	for _, n := range []string{"shop-abc12345", "shop_p_mail-queue-abc12345-r1", "shop_p_release", "shop_p_init-seed", "shop-api-abc12345", "shop-api_p_worker-abc12345"} {
+		local.byName[n] = &docker.ContainerState{ID: n, Running: true}
+	}
+	targets, err := logTargets(db, local, agent.NewRegistry(), nil, slog.Default())(ctx)
+	if err != nil {
+		t.Fatalf("logTargets: %v", err)
+	}
+	got := map[string]bool{}
+	for _, tg := range targets {
+		got[tg.ContainerID] = tg.ResourceID == "service:shop"
+	}
+	if len(got) != 2 || !got["shop-abc12345"] || !got["shop_p_mail-queue-abc12345-r1"] {
+		t.Fatalf("targets = %+v, want shop's web and worker", targets)
+	}
+	samples, err := telemetryTargets(db, local, agent.NewRegistry(), nil, slog.Default())(ctx)
+	if err != nil || len(samples) != 1 || samples[0].ContainerID != "shop-abc12345" {
+		t.Fatalf("metric targets = %+v, %v, want web only", samples, err)
+	}
+}

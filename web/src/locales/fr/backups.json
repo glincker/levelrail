@@ -562,7 +562,11 @@
     "restoreStarting": "Démarrage...",
     "restoreCancel": "Annuler",
     "restoreClose": "Fermer",
-    "restoreAccepted": "Restauration démarrée. Dump de sécurité : {{id}}. Elle s'exécute en arrière-plan, consultez donc l'historique des exécutions et le journal d'audit pour le résultat."
+    "restoreAccepted": "Restauration démarrée. Dump de sécurité : {{id}}. Elle s'exécute en arrière-plan, consultez donc l'historique des exécutions et le journal d'audit pour le résultat.",
+    "pause": "Suspendre la planification",
+    "resume": "Reprendre la planification",
+    "pausedToast": "Planification suspendue.",
+    "resumedToast": "Planification reprise."
   },
   "sftpTarget": {
     "host": "Serveur",

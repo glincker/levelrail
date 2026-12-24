@@ -23,7 +23,7 @@ func (t *RestartTracker) OOMKillsSince(resourceID string, since time.Time) int {
 }
 
 // pruneTimes drops entries at or before olderThan and removes emptied keys.
-func pruneTimes(m map[string][]time.Time, olderThan time.Time) {
+func pruneTimes[K comparable](m map[K][]time.Time, olderThan time.Time) {
 	for id, times := range m {
 		kept := times[:0]
 		for _, ts := range times {

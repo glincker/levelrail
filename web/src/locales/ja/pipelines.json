@@ -427,7 +427,8 @@
       }
     },
     "design": "設計",
-    "designNamed": "{{name}} の設計を表示"
+    "designNamed": "{{name}} の設計を表示",
+    "clearFilters": "フィルターを解除"
   },
   "designer": {
     "edit": "編集",

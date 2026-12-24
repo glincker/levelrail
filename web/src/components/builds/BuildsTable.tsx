@@ -1,6 +1,8 @@
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CopyGlassIcon } from '@thesvg/ui-react'
+import { copyText } from '@/lib/clipboard'
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/components/ui/button'
@@ -77,11 +79,35 @@ function BuildRowItem({
       <span className="col-span-3 flex min-w-0 items-center gap-2 @3xl:col-span-1">
         <AppLogo image={row.image ?? ''} />
         <span className="min-w-0">
-          <TruncatedText text={row.app} className="font-medium" />
-          <TruncatedText
-            text={`${row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}${row.branch ? ` ${row.branch}` : ''}`}
-            className="font-mono text-xs text-muted-foreground"
-          />
+          <Link
+            to="/apps/$name"
+            params={{ name: row.app }}
+            className="block min-w-0 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <TruncatedText text={row.app} className="font-medium" />
+          </Link>
+          <span className="flex min-w-0 items-center gap-1">
+            <TruncatedText
+              text={`${row.commit_sha ? row.commit_sha.slice(0, 8) : row.id}${row.branch ? ` ${row.branch}` : ''}`}
+              className="font-mono text-xs text-muted-foreground"
+            />
+            {row.commit_sha ? (
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={t('commit.copy', {
+                  sha: row.commit_sha.slice(0, 8),
+                })}
+                onClick={() => {
+                  void copyText(row.commit_sha ?? '', undefined, {
+                    title: t('commit.copied'),
+                  })
+                }}
+              >
+                <CopyGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
+          </span>
         </span>
       </span>
       <span className="flex min-w-0 flex-col items-end gap-1 @3xl:items-start">

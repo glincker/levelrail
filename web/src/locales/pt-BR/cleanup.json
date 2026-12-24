@@ -266,5 +266,14 @@
       "label": "Disco {{percent}}% usado",
       "title": "O disco passou do limite de limpeza, abrir a central de limpeza"
     }
+  },
+  "pressure": {
+    "critical": "Disco quase cheio",
+    "low": "O espaço em disco está ficando baixo",
+    "free": "{{size}} livres ({{percent}}%) no volume de dados.",
+    "reclaimable": "Cerca de {{size}} de dados do Docker sem uso podem ser recuperados.",
+    "risk": "Builds e deploys podem falhar se o espaço acabar.",
+    "seeUsage": "Ver o que ocupa o disco",
+    "dismiss": "Dispensar por enquanto"
   }
 }

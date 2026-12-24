@@ -192,5 +192,9 @@
     "unsupported": "Agent zu alt",
     "unreachable": "Keine Antwort",
     "refused": "Ziel abgelehnt"
+  },
+  "cause": {
+    "label": "Ursache: {{cause}}",
+    "code": "Status {{code}}"
   }
 }

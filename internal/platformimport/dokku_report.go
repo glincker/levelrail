@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -209,8 +210,9 @@ func dokkuApplyRow(a *dokkuApp, section, raw string) {
 				if n > 0 {
 					a.app.Replicas = n
 				}
-			} else if n > 0 {
-				a.app.Notes = append(a.app.Notes, Note{Area: "dokku", Reason: "process type " + m[1] + " is scaled to " + m[2], Manual: "create a separate app or worker for this process type"})
+			} else if n > 0 && !slices.ContainsFunc(a.app.Processes, func(p Process) bool { return p.Name == m[1] }) {
+				// The report carries counts only, the command stays in the repository's Procfile.
+				a.app.Processes = append(a.app.Processes, Process{Name: m[1], Replicas: n})
 			}
 		}
 	case "builder":

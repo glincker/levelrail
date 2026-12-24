@@ -78,5 +78,28 @@
     "until": "Temporaire jusqu'au {{time}}",
     "toastTimed": "{{email}} est {{role}} pour une durée limitée.",
     "stepUp": "Confirmez votre identité pour modifier ce rôle."
+  },
+  "userFilter": {
+    "search": "Rechercher par e-mail ou nom",
+    "label": "Filtrer les utilisateurs",
+    "noMatch": "Aucun utilisateur ne correspond à ce filtre.",
+    "states": {
+      "all": "Tous",
+      "admin": "Administrateurs",
+      "disabled": "Désactivés",
+      "passwordChange": "Mot de passe à changer",
+      "never": "Jamais connectés"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Supprimer {{count}} invitation expirée",
+    "remove_other": "Supprimer {{count}} invitations expirées"
+  },
+  "tokenCreated": {
+    "title": "Jeton créé",
+    "ready": "« {{name}} » est prêt à l’emploi.",
+    "copyNow": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
+    "tryIt": "Pour tester : placez le jeton dans LEVELRAIL_TOKEN, puis exécutez ceci.",
+    "done": "Terminé"
   }
 }

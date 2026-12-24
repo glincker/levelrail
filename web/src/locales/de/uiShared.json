@@ -49,7 +49,9 @@
     "shownOf": "{{shown}} von {{total}} Zeilen",
     "wrap": "Zeilen umbrechen",
     "copySelection": "Auswahl kopieren",
-    "copyAll": "Alle sichtbaren kopieren"
+    "copyAll": "Alle sichtbaren kopieren",
+    "noErrors": "Keine Fehler in diesen Zeilen",
+    "errorPosition": "{{position}} von {{total}}"
   },
   "filterChips": {
     "group": "Aktive Filter",

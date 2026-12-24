@@ -63,7 +63,9 @@
       "skipped": "Übersprungen",
       "error": "Fehlgeschlagen"
     },
-    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)"
+    "force": "Auch Apps einbeziehen, die unter ihre Mindestanzahl verfügbarer Replikate fallen würden (geschützte Apps bleiben ausgenommen)",
+    "keepFailed_one": "Schließen, {{count}} fehlgeschlagene App ausgewählt lassen",
+    "keepFailed_other": "Schließen, {{count}} fehlgeschlagene Apps ausgewählt lassen"
   },
   "description": "Beschreibung: {{text}}",
   "card": {
@@ -170,5 +172,9 @@
     "save": "Health Checks speichern",
     "saving": "Wird gespeichert...",
     "saved": "Health Checks gespeichert."
+  },
+  "listFilter": {
+    "search": "Apps suchen",
+    "clear": "Zurücksetzen"
   }
 }

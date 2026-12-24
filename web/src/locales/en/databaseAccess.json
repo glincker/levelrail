@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "Rotate the password for {{name}}?",
     "rotateConsequence": "{{name}} gets a new password and open sessions end. Connected apps may restart or lose access.",
     "disableConfirmTitle": "Disable {{name}}?",
-    "disableConsequence": "{{name}} can no longer log in. Connected apps may lose access."
+    "disableConsequence": "{{name}} can no longer log in. Connected apps may lose access.",
+    "copyName": "Copy username {{name}}",
+    "nameCopied": "Username copied"
   },
   "create": {
     "title": "Create a database user",

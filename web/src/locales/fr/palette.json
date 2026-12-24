@@ -401,7 +401,9 @@
     "checkTls": "Check TLS for {{name}}",
     "reissueCert": "Re-issue the certificate for {{name}}",
     "cordoned": "Cordoned \"{{name}}\".",
-    "uncordoned": "Uncordoned \"{{name}}\"."
+    "uncordoned": "Uncordoned \"{{name}}\".",
+    "stop": "Arrêter {{name}}",
+    "start": "Démarrer {{name}}"
   },
   "problems": {
     "open": "Ouvrir",

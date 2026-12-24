@@ -49,7 +49,9 @@
     "shownOf": "{{total}} 行中 {{shown}} 行",
     "wrap": "行を折り返す",
     "copySelection": "選択範囲をコピー",
-    "copyAll": "表示中をすべてコピー"
+    "copyAll": "表示中をすべてコピー",
+    "noErrors": "この範囲にエラーはありません",
+    "errorPosition": "{{total}} 件中 {{position}} 件目"
   },
   "filterChips": {
     "group": "有効なフィルター",

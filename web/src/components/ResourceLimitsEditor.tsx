@@ -7,6 +7,7 @@ import { CpuGlassIcon } from '@thesvg/ui-react'
 import type { AppDetail, ServiceResources } from '../types/appDetail'
 import { useQuery } from '@tanstack/react-query'
 import { useUpdateApp } from '../queries/apps'
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard'
 import { deployStatusQueryOptions } from '../queries/deploys'
 import { CpuWeightNotice } from './CpuWeightNotice'
 import { formatBytes, formatNanoCpus } from '../lib/format'
@@ -59,13 +60,13 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive whole number of MiB',
+          message: 'resources.editor.positiveMib',
           path: ['memoryMib'],
         })
       } else if (!Number.isInteger(n)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Memory must be a whole number of MiB',
+          message: 'resources.editor.memoryWhole',
           path: ['memoryMib'],
         })
       }
@@ -75,7 +76,7 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive number of CPU cores, e.g. 0.5',
+          message: 'resources.editor.positiveCores',
           path: ['cpuCores'],
         })
       }
@@ -84,7 +85,7 @@ const resourcesSchema = z
       if (!data.memoryEnabled) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Swap requires a memory limit to also be set',
+          message: 'resources.editor.swapNeedsMemory',
           path: ['swapMib'],
         })
       }
@@ -92,13 +93,13 @@ const resourcesSchema = z
       if (!Number.isFinite(n) || n <= 0) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Enter a positive whole number of MiB',
+          message: 'resources.editor.positiveMib',
           path: ['swapMib'],
         })
       } else if (!Number.isInteger(n)) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Swap must be a whole number of MiB',
+          message: 'resources.editor.swapWhole',
           path: ['swapMib'],
         })
       } else if (data.memoryEnabled) {
@@ -108,8 +109,7 @@ const resourcesSchema = z
         if (Number.isFinite(memoryN) && n < memoryN) {
           ctx.addIssue({
             code: 'custom',
-            message:
-              'Swap is memory+swap combined, so it must be at least the memory limit',
+            message: 'resources.editor.swapBelowMemory',
             path: ['swapMib'],
           })
         }
@@ -118,7 +118,7 @@ const resourcesSchema = z
     if (data.cpusetEnabled && !cpusetPattern.test(data.cpusetValue)) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Enter a CPU list/range, e.g. "0-3" or "0,2"',
+        message: 'resources.editor.cpuList',
         path: ['cpusetValue'],
       })
     }
@@ -182,26 +182,35 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const notifyRestartRequired = useRestartRequiredToast()
   const { data: conditions } = useQuery(deployStatusQueryOptions(app.name))
-  const { control, register, handleSubmit, formState } =
+  const { control, register, handleSubmit, formState, reset } =
     useForm<ResourcesFormValues>({
       resolver: zodResolver(resourcesSchema),
       values: toFieldValues(app.resources),
       resetOptions: { keepDirtyValues: true },
     })
 
+  const unsavedGuard = useUnsavedGuard(formState.isDirty)
+
+  const translated = (error?: { message?: string }) =>
+    error?.message ? { message: tp(error.message) } : undefined
+
   const onSubmit = handleSubmit((values) => {
     updateApp.mutate(
       { ...app, resources: toResources(values) },
       {
         onSuccess: (updated) => {
+          reset(values)
           // The backend pushes the new limits onto a running container
           // live (internal/api/apps.go's applyResourcesLiveToReplicas)
           // whenever one exists; only fall back to the restart-required
           // prompt when it genuinely couldn't (no container running yet).
           if (updated.resources_applied_live) {
-            toast.add({ title: 'Resource limits updated.', type: 'success' })
+            toast.add({
+              title: tp('resources.editor.updated'),
+              type: 'success',
+            })
           } else {
-            notifyRestartRequired(app.name, 'Resource limits saved.')
+            notifyRestartRequired(app.name, tp('resources.editor.saved'))
           }
         },
       },
@@ -213,7 +222,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CpuGlassIcon className="size-5" />
-          Resource limits
+          {tp('resources.editor.title')}
           <InfoTip>
             {tp('resources.tips.limits')}
             {app.memory_from_template
@@ -244,10 +253,14 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     />
                   )}
                 />
-                <FieldLabel htmlFor="memory-enabled">Memory limit</FieldLabel>
+                <FieldLabel htmlFor="memory-enabled">
+                  {tp('resources.editor.memory')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatBytes(app.resources?.memory_bytes)}
+                {tp('resources.editor.current', {
+                  value: formatBytes(app.resources?.memory_bytes),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -257,7 +270,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="memory-mib">
-                          Limit (MiB)
+                          {tp('resources.editor.limitMib')}
                         </FieldLabel>
                         <Input
                           id="memory-mib"
@@ -265,7 +278,9 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                           inputMode="numeric"
                           placeholder="512"
                         />
-                        <FieldError errors={[formState.errors.memoryMib]} />
+                        <FieldError
+                          errors={[translated(formState.errors.memoryMib)]}
+                        />
                         <NodeCapacityHint
                           nodeId={app.node_id}
                           dimension="memory"
@@ -274,7 +289,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No memory limit set.
+                      {tp('resources.editor.noMemory')}
                     </p>
                   )
                 }
@@ -294,10 +309,14 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     />
                   )}
                 />
-                <FieldLabel htmlFor="cpu-enabled">CPU limit</FieldLabel>
+                <FieldLabel htmlFor="cpu-enabled">
+                  {tp('resources.editor.cpu')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatNanoCpus(app.resources?.nano_cpus)}
+                {tp('resources.editor.current', {
+                  value: formatNanoCpus(app.resources?.nano_cpus),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -307,7 +326,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="cpu-cores">
-                          Limit (cores)
+                          {tp('resources.editor.limitCores')}
                         </FieldLabel>
                         <Input
                           id="cpu-cores"
@@ -315,7 +334,9 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                           inputMode="decimal"
                           placeholder="0.5"
                         />
-                        <FieldError errors={[formState.errors.cpuCores]} />
+                        <FieldError
+                          errors={[translated(formState.errors.cpuCores)]}
+                        />
                         <NodeCapacityHint
                           nodeId={app.node_id}
                           dimension="cpu"
@@ -324,7 +345,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No CPU limit set.
+                      {tp('resources.editor.noCpu')}
                     </p>
                   )
                 }
@@ -344,10 +365,14 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     />
                   )}
                 />
-                <FieldLabel htmlFor="swap-enabled">Swap limit</FieldLabel>
+                <FieldLabel htmlFor="swap-enabled">
+                  {tp('resources.editor.swap')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently: {formatBytes(app.resources?.swap_memory_bytes)}
+                {tp('resources.editor.current', {
+                  value: formatBytes(app.resources?.swap_memory_bytes),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -356,19 +381,23 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                   field.value ? (
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
-                        <FieldLabel htmlFor="swap-mib">Limit (MiB)</FieldLabel>
+                        <FieldLabel htmlFor="swap-mib">
+                          {tp('resources.editor.limitMib')}
+                        </FieldLabel>
                         <Input
                           id="swap-mib"
                           {...register('swapMib')}
                           inputMode="numeric"
                           placeholder="1024"
                         />
-                        <FieldError errors={[formState.errors.swapMib]} />
+                        <FieldError
+                          errors={[translated(formState.errors.swapMib)]}
+                        />
                       </Field>
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No swap limit set.
+                      {tp('resources.editor.noSwap')}
                     </p>
                   )
                 }
@@ -388,13 +417,15 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     />
                   )}
                 />
-                <FieldLabel htmlFor="cpuset-enabled">CPU pinning</FieldLabel>
+                <FieldLabel htmlFor="cpuset-enabled">
+                  {tp('resources.editor.pinning')}
+                </FieldLabel>
               </Field>
               <FieldDescription className="mt-1">
-                Currently:{' '}
-                {app.resources?.cpuset_cpus
-                  ? app.resources.cpuset_cpus
-                  : 'not set'}
+                {tp('resources.editor.current', {
+                  value:
+                    app.resources?.cpuset_cpus || tp('resources.editor.notSet'),
+                })}
               </FieldDescription>
               <Controller
                 control={control}
@@ -404,19 +435,21 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
                     <FieldGroup className="mt-3 gap-2">
                       <Field>
                         <FieldLabel htmlFor="cpuset-value">
-                          CPUs (Docker cpuset-cpus format)
+                          {tp('resources.editor.cpusLabel')}
                         </FieldLabel>
                         <Input
                           id="cpuset-value"
                           {...register('cpusetValue')}
                           placeholder="0-3"
                         />
-                        <FieldError errors={[formState.errors.cpusetValue]} />
+                        <FieldError
+                          errors={[translated(formState.errors.cpusetValue)]}
+                        />
                       </Field>
                     </FieldGroup>
                   ) : (
                     <p className="mt-3 text-sm text-muted-foreground">
-                      No CPU pinning set.
+                      {tp('resources.editor.noPinning')}
                     </p>
                   )
                 }
@@ -425,7 +458,9 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
           </div>
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" disabled={updateApp.isPending}>
-              {updateApp.isPending ? 'Saving...' : 'Save resource limits'}
+              {updateApp.isPending
+                ? tp('resources.editor.saving')
+                : tp('resources.editor.save')}
             </Button>
           </div>
           {updateApp.isError ? (
@@ -435,6 +470,7 @@ export function ResourceLimitsEditor({ app }: { app: AppDetail }) {
           ) : null}
         </form>
       </CardContent>
+      {unsavedGuard}
     </Card>
   )
 }

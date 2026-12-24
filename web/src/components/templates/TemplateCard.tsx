@@ -58,7 +58,11 @@ function MemoryChip({ bytes }: { bytes: number }) {
   )
 }
 
-function FavoriteButton({ template }: { template: ServiceTemplateListItem }) {
+export function FavoriteButton({
+  template,
+}: {
+  template: Pick<ServiceTemplateListItem, 'id' | 'name'>
+}) {
   const { t } = useTranslation('templates')
   const { doc, toggle } = useTemplateFavorites()
   if (!doc) return null

@@ -10,6 +10,19 @@ import { STARTER_STACKS } from '../../lib/templateStacks'
 import type { ServiceTemplateListItem } from '../../queries/serviceTemplates'
 import { TemplateLogoTile } from '../TemplateLogoTile'
 
+// Remembered per strip so a hidden band stays hidden on the next visit.
+function storageKey(id: string): string {
+  return `templates.strip.${id}.hidden`
+}
+
+function readOpen(id: string): boolean {
+  try {
+    return window.localStorage.getItem(storageKey(id)) !== '1'
+  } catch {
+    return true
+  }
+}
+
 /** TemplateFeaturedStrip is the collapsible hero band of starter kits above the catalog. */
 export function TemplateFeaturedStrip({
   templates,
@@ -28,7 +41,15 @@ export function TemplateFeaturedStrip({
   id?: string
 }) {
   const { t } = useTranslation('templates')
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(() => readOpen(id))
+  const toggle = () => {
+    setOpen(!open)
+    try {
+      window.localStorage.setItem(storageKey(id), open ? '1' : '0')
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit only.
+    }
+  }
   if (templates.length === 0) return null
   return (
     <section
@@ -50,9 +71,7 @@ export function TemplateFeaturedStrip({
           variant="ghost"
           aria-expanded={open}
           aria-controls={`${id}-list`}
-          onClick={() => {
-            setOpen((v) => !v)
-          }}
+          onClick={toggle}
         >
           <ChevronDownGlassIcon
             size="1.4em"
@@ -131,7 +150,9 @@ export function TemplateFeaturedStrip({
                   <RocketGlassIcon size="1.4em" aria-hidden="true" />
                   {deploying
                     ? t('marketplace.card.deploying')
-                    : t('marketplace.card.deploy')}
+                    : template.requires_configuration
+                      ? t('marketplace.card.deployNeedsSetup')
+                      : t('marketplace.card.deploy')}
                 </Button>
               </div>
             </li>

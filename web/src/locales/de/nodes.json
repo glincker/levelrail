@@ -1498,5 +1498,17 @@
     "amount": "{{used}} von {{total}}",
     "memory": "Arbeitsspeicher",
     "disk": "Festplatte"
+  },
+  "filter": {
+    "search": "Nach Name, Adresse oder Region filtern",
+    "state": "Nach Status filtern",
+    "states": {
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Ausstehend",
+      "cordoned": "Gesperrt",
+      "outdated": "Veralteter Agent"
+    },
+    "noMatch": "Kein geladener Server passt zu diesem Filter."
   }
 }

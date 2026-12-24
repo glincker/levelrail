@@ -130,5 +130,15 @@
     "chart": "Slots in use per hour, {{peak}} at the peak",
     "seconds": "{{value}} s",
     "sizeHint": "Peak close to the slot limit or a long p95 wait means the farm needs another node or more slots."
+  },
+  "search": {
+    "label": "Search builds",
+    "placeholder": "App, branch, commit or node",
+    "chip": "Search: {{value}}",
+    "none": "No builds match these filters."
+  },
+  "commit": {
+    "copy": "Copy commit {{sha}}",
+    "copied": "Commit copied"
   }
 }

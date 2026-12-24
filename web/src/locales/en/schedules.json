@@ -22,5 +22,10 @@
   "clashTotal": "Runs in a clash: {{total}}",
   "clashesWith": "Clashes with {{others}}",
   "noRuns": "Nothing runs on this day.",
-  "stripLabel": "24 hour strip. Runs: {{total}}, in a clash: {{clashes}}."
+  "stripLabel": "24 hour strip. Runs: {{total}}, in a clash: {{clashes}}.",
+  "search": "Filter by target or label",
+  "clashesOnly": "Clashes only",
+  "next": "Next: {{kind}} {{target}}, {{when}}",
+  "edit": "Edit",
+  "editLabel": "Edit the {{kind}} schedule of {{target}}"
 }

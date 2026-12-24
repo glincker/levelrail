@@ -553,7 +553,11 @@
     "restoreStarting": "Wird gestartet...",
     "restoreCancel": "Abbrechen",
     "restoreClose": "Schließen",
-    "restoreAccepted": "Wiederherstellung gestartet. Sicherheits-Dump: {{id}}. Sie läuft im Hintergrund, prüfen Sie den Ausführungsverlauf und das Audit-Log auf das Ergebnis."
+    "restoreAccepted": "Wiederherstellung gestartet. Sicherheits-Dump: {{id}}. Sie läuft im Hintergrund, prüfen Sie den Ausführungsverlauf und das Audit-Log auf das Ergebnis.",
+    "pause": "Zeitplan pausieren",
+    "resume": "Zeitplan fortsetzen",
+    "pausedToast": "Backup-Zeitplan pausiert.",
+    "resumedToast": "Backup-Zeitplan fortgesetzt."
   },
   "sftpTarget": {
     "host": "Server",

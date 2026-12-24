@@ -29,6 +29,17 @@ describe('page actions by route', () => {
     ).toEqual(['check-tls', 'reissue'])
   })
 
+  it('offers exactly one of stop or start, and neither for static sites', () => {
+    const power = (suspended?: boolean, isStatic?: boolean) =>
+      pageActionSpecs('app', { resource: 'web', suspended, isStatic })
+        .map((s) => s.id)
+        .filter((id) => id === 'stop' || id === 'start')
+    expect(power(false)).toEqual(['stop'])
+    expect(power(true)).toEqual(['start'])
+    expect(power(false, true)).toEqual([])
+    expect(power()).toEqual([])
+  })
+
   it('has no page actions on list and create pages', () => {
     expect(pageResource('/nodes')).toBeNull()
     expect(pageResource('/databases/new')).toBeNull()

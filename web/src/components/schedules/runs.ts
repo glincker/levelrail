@@ -88,6 +88,26 @@ export function targetRoute(resourceType: string) {
   return null
 }
 
+const APP_EDIT_ROUTE = {
+  task: '/apps/$name/scheduled-tasks',
+  restart: '/apps/$name/deploy-settings',
+  deploy: '/apps/$name/deploy-settings',
+  sleep: '/apps/$name/sleep',
+  wake: '/apps/$name/sleep',
+  backup: '/apps/$name/volumes',
+} as const
+
+/** The page where this schedule is changed, or null when there is no single one. */
+export function editRoute(entry: ScheduleEntry) {
+  if (entry.targets.length !== 1) return null
+  if (entry.resource_type === 'database' && entry.kind === 'backup') {
+    return '/databases/$name/overview' as const
+  }
+  if (entry.resource_type !== 'app') return null
+  if (entry.kind === 'maintenance' || entry.kind === 'pipeline') return null
+  return APP_EDIT_ROUTE[entry.kind]
+}
+
 /** Runs sorted by start, each with the other runs that overlap it on a shared target. */
 export function findRuns(
   items: ScheduleEntry[],

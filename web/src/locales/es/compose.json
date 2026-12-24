@@ -33,7 +33,8 @@
     "redeployServiceLabel": "Recrear {{service}}",
     "redeployAll": "Recrear todo",
     "redeployStarted": "Recreando {{services}}",
-    "loadFailed": "No se pudo cargar el estado del stack: {{message}}"
+    "loadFailed": "No se pudo cargar el estado del stack: {{message}}",
+    "restartUnhealthy": "Reiniciar los que fallan ({{n}})"
   },
   "rollback": {
     "button": "Revertir",

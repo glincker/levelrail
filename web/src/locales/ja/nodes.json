@@ -1481,5 +1481,17 @@
     "amount": "{{used}} / {{total}}",
     "memory": "メモリ",
     "disk": "ディスク"
+  },
+  "filter": {
+    "search": "名前、アドレス、リージョンで絞り込み",
+    "state": "状態で絞り込み",
+    "states": {
+      "online": "オンライン",
+      "offline": "オフライン",
+      "pending": "保留中",
+      "cordoned": "スケジュール停止",
+      "outdated": "古いエージェント"
+    },
+    "noMatch": "条件に一致する読み込み済みサーバーはありません。"
   }
 }

@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "轮换 {{name}} 的密码？",
     "rotateConsequence": "{{name}} 将获得新密码，现有会话会结束。已连接的应用可能会重启或失去访问权限。",
     "disableConfirmTitle": "停用 {{name}}？",
-    "disableConsequence": "{{name}} 将无法再登录。已连接的应用可能会失去访问权限。"
+    "disableConsequence": "{{name}} 将无法再登录。已连接的应用可能会失去访问权限。",
+    "copyName": "复制用户名 {{name}}",
+    "nameCopied": "已复制用户名"
   },
   "create": {
     "title": "创建数据库用户",

@@ -3,6 +3,7 @@ package alerting
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -539,5 +540,58 @@ func TestRestartTracker_CountContainersSince_IgnoresOtherReleases(t *testing.T) 
 	}
 	if got := tr.CountContainersSince([]string{"web-bbbbbbbb"}, base.Add(-time.Hour)); got != 2 {
 		t.Errorf("CountContainersSince(crashing release) = %d, want 2", got)
+	}
+}
+
+// A looping worker fires the app's alert by name, and only web's own loop rolls the release back.
+func TestEngine_WorkerCrashloopAlertsWithoutRollback(t *testing.T) {
+	now := time.Now()
+	tr := NewRestartTracker()
+	source := &fakeEventSource{events: make(chan docker.Event, 20), errs: make(chan error, 1)}
+	start := func(name string) {
+		source.events <- docker.Event{Action: docker.EventStart, ContainerName: name, Time: now}
+	}
+	for range 3 {
+		start("web_p_mail-queue-abc12345")
+		start("web_p_release")
+		start("web_p_init-seed")
+		start("web-api_p_worker-abc12345")
+	}
+	close(source.events)
+	if err := tr.Run(context.Background(), source, &fakeServiceLister{services: []store.DesiredService{{Name: "web"}}}, time.Hour, nil); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	r := Rule{ID: "cl1", Kind: KindCrashloop, ResourceID: "service:web", RestartCountThreshold: 2, RestartWindow: time.Hour, Enabled: true}
+	spy := &spyNotifier{}
+	engine := newTestEngine(newFakeRuleStore(r), nil, &fakeLogsSource{}, tr, spy)
+	st := &fakeAutoRollbackStore{
+		svc: store.DesiredService{Name: "web", Image: "web:v2", AutoRollbackOnCrashloop: true},
+		attempts: []store.DeployAttempt{
+			{Image: "web:v2", Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
+		},
+	}
+	engine.SetAutoRollback(st, &fakeAutoRollbackNudger{})
+	tick := func() {
+		t.Helper()
+		if err := engine.Tick(context.Background()); err != nil {
+			t.Fatalf("Tick: %v", err)
+		}
+	}
+	tick()
+	tick()
+	calls := spy.calls()
+	if len(calls) != 1 || !strings.Contains(summaryBody(calls[0]), "App: web worker mail-queue restarted 2 times") {
+		t.Fatalf("notifications = %+v, want one naming the worker", calls)
+	}
+	if len(st.savedServices) != 0 || tr.CountSince("service:web", now.Add(-time.Hour)) != 0 {
+		t.Fatalf("worker restarts counted against web: %+v", st.savedServices)
+	}
+	for range 3 {
+		tr.Observe("service:web", "web-abc12345", now)
+	}
+	tick()
+	if len(st.savedServices) != 1 {
+		t.Fatalf("saves = %+v, want one rollback once web loops too", st.savedServices)
 	}
 }

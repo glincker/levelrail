@@ -22,5 +22,10 @@
   "clashTotal": "Execuções em conflito: {{total}}",
   "clashesWith": "Em conflito com {{others}}",
   "noRuns": "Nada é executado neste dia.",
-  "stripLabel": "Faixa de 24 horas. Execuções: {{total}}, em conflito: {{clashes}}."
+  "stripLabel": "Faixa de 24 horas. Execuções: {{total}}, em conflito: {{clashes}}.",
+  "search": "Filtrar por destino ou rótulo",
+  "clashesOnly": "Somente conflitos",
+  "next": "Próximo: {{kind}} {{target}}, {{when}}",
+  "edit": "Editar",
+  "editLabel": "Editar o agendamento {{kind}} de {{target}}"
 }

@@ -182,7 +182,8 @@
       "canceled": "Abgebrochen",
       "pending": "In der Warteschlange, bis der Node zurückkehrt",
       "refused": "Abgelehnt"
-    }
+    },
+    "connectRepo": "Repository verbinden"
   },
   "strip": {
     "unchecked": "Nicht alles konnte geprüft werden, Zustand unbekannt",
@@ -223,7 +224,8 @@
       "grid": "Rasteransicht",
       "list": "Listenansicht"
     },
-    "open": "{{domain}} öffnen"
+    "open": "{{domain}} öffnen",
+    "clearSearch": "Suche leeren"
   },
   "widgets": {
     "attention": "Empfohlene nächste Schritte",

@@ -22,5 +22,10 @@
   "clashTotal": "冲突的运行：{{total}}",
   "clashesWith": "与 {{others}} 冲突",
   "noRuns": "当天没有任何运行。",
-  "stripLabel": "24 小时时间条。运行：{{total}}，冲突：{{clashes}}。"
+  "stripLabel": "24 小时时间条。运行：{{total}}，冲突：{{clashes}}。",
+  "search": "按目标或标签筛选",
+  "clashesOnly": "仅显示冲突",
+  "next": "下一个: {{kind}} {{target}}，{{when}}",
+  "edit": "编辑",
+  "editLabel": "编辑 {{target}} 的{{kind}}计划"
 }

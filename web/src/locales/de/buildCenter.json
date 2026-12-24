@@ -130,5 +130,15 @@
     "chart": "Belegte Slots pro Stunde, {{peak}} an der Spitze",
     "seconds": "{{value}} s",
     "sizeHint": "Liegt die Spitze nahe am Slot-Limit oder die p95-Wartezeit hoch, braucht die Farm einen weiteren Node oder mehr Slots."
+  },
+  "search": {
+    "label": "Builds durchsuchen",
+    "placeholder": "App, Branch, Commit oder Node",
+    "chip": "Suche: {{value}}",
+    "none": "Keine Builds passen zu diesen Filtern."
+  },
+  "commit": {
+    "copy": "Commit {{sha}} kopieren",
+    "copied": "Commit kopiert"
   }
 }

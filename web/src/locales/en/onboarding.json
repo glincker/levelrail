@@ -127,7 +127,9 @@
     "deploy": "Deploy",
     "deploying": "Deploying...",
     "other": "Git repo, image or import",
-    "error": "Could not deploy the sample app: {{message}}"
+    "error": "Could not deploy the sample app: {{message}}",
+    "starting": "Starting {{name}}...",
+    "view": "View app"
   },
   "first": {
     "title": "Deploy your first app",

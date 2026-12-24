@@ -73,6 +73,20 @@ function TemplateApply({ item }: { item: UpdateItem }) {
         {t(item.risk === 'low' ? 'action.apply' : 'action.preview')}
         <span className="sr-only"> {item.name}</span>
       </Button>
+      {plan.isError ? (
+        <p role="alert" className="mt-1 text-xs text-destructive">
+          {t('action.planFailed', { message: plan.error.message })}{' '}
+          <button
+            type="button"
+            className="rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            onClick={() => {
+              void plan.refetch()
+            }}
+          >
+            {t('error.retry')}
+          </button>
+        </p>
+      ) : null}
       {open && plan.data ? (
         <TemplateUpgradeConfirm
           plan={plan.data}

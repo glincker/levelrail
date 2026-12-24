@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/quota"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/spec"
@@ -26,6 +27,8 @@ type appProcessResource struct {
 	Name     string   `json:"name"`
 	Command  []string `json:"command,omitempty"`
 	Replicas int      `json:"replicas"`
+	// Running is the live container count, absent when the app's node cannot be read.
+	Running *int `json:"running,omitempty"`
 }
 
 type appReleaseResource struct {
@@ -38,6 +41,58 @@ type appReleaseResource struct {
 type appProcessesResource struct {
 	Processes []appProcessResource `json:"processes"`
 	Release   *appReleaseResource  `json:"release,omitempty"`
+}
+
+// fillRunning leaves the counts absent when the node cannot be read, so an
+// unreachable worker never shows as stopped.
+func (rt *Router) fillRunning(ctx context.Context, svc *store.DesiredService, procs []appProcessResource) {
+	states, err := rt.listProcessContainers(ctx, svc)
+	if err != nil {
+		rt.logger.Debug("api: app processes: running counts unavailable", slog.String("name", svc.Name), slog.String("error", err.Error()))
+		return
+	}
+	running := map[string]int{}
+	for _, s := range states {
+		if s.Running {
+			running[s.process]++
+		}
+	}
+	for i := range procs {
+		n := running[procs[i].Name]
+		procs[i].Running = &n
+	}
+}
+
+// processContainer is a live container with the process it runs.
+type processContainer struct {
+	docker.ContainerState
+	process string
+}
+
+// listProcessContainers lists svc's web and worker containers on its own node.
+func (rt *Router) listProcessContainers(ctx context.Context, svc *store.DesiredService) ([]processContainer, error) {
+	lister, err := rt.exposureLister(svc.NodeID)
+	if err != nil {
+		return nil, err
+	}
+	if lister == nil {
+		return nil, errors.New("container listing is not configured")
+	}
+	ctx, cancel := context.WithTimeout(ctx, dockerInspectTimeout)
+	defer cancel()
+	states, err := lister.ListByPrefix(ctx, svc.Name)
+	if err != nil {
+		return nil, err
+	}
+	var out []processContainer
+	for _, s := range states {
+		if application.OwnsContainer(svc.Name, s.Name) {
+			out = append(out, processContainer{s, spec.ProcessWeb})
+		} else if proc, ok := application.WorkerProcess(svc.Name, s.Name); ok {
+			out = append(out, processContainer{s, proc})
+		}
+	}
+	return out, nil
 }
 
 type scaleProcessRequest struct {
@@ -84,6 +139,7 @@ func (rt *Router) handleGetAppProcesses(w http.ResponseWriter, r *http.Request) 
 		}
 		out.Processes = append(out.Processes, p)
 	}
+	rt.fillRunning(r.Context(), svc, out.Processes)
 	if release, has := procs[spec.ProcessRelease]; has {
 		out.Release = &appReleaseResource{Command: release.Command, Status: "pending"}
 		run, err := ps.GetReleaseRun(r.Context(), svc.Name, application.NameImage(*svc))

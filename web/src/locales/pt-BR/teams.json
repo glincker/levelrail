@@ -48,7 +48,10 @@
     "transferTitle": "Transferir propriedade",
     "transferConfirm": "Transferir a propriedade desta equipe para {{email}}? Você passa a ser admin e não poderá desfazer isso por conta própria.",
     "transferred": "Propriedade transferida. Agora você é administrador.",
-    "roleLabel": "Papel de {{email}}"
+    "roleLabel": "Papel de {{email}}",
+    "removeTitle": "Remover membro",
+    "removeConfirm": "Remover {{email}} desta equipe? A pessoa perde o acesso aos projetos dela.",
+    "leaveConfirm": "Sair desta equipe? Você perde o acesso aos projetos até ser convidado novamente."
   },
   "invites": {
     "tableLabel": "Convites da equipe",
@@ -187,5 +190,14 @@
     "clear": "Limpar padrões",
     "saved": "Padrões do ambiente salvos",
     "cleared": "Padrões do ambiente limpos"
+  },
+  "manage": {
+    "title": "Configurações da equipe",
+    "rename": "Renomear",
+    "renamed": "Equipe renomeada",
+    "delete": "Excluir equipe",
+    "deleteTitle": "Excluir a equipe {{name}}?",
+    "deleteBody": "Os membros perdem o acesso concedido por esta equipe. Mova ou exclua os projetos antes. Não é possível desfazer.",
+    "deleted": "Equipe excluída"
   }
 }

@@ -18,6 +18,33 @@
       "sleep": "经过一段安静时间后停止应用，并在下一次请求时唤醒，因此闲置应用不产生费用。",
       "budget": "每月支出上限。达到上限时执行的操作（警告或停止）由你决定。",
       "labels": "自由格式的键值标签。用于对应用分组、过滤列表和追踪成本。"
+    },
+    "editor": {
+      "title": "资源限制",
+      "memory": "内存限制",
+      "cpu": "CPU 限制",
+      "swap": "交换分区限制",
+      "pinning": "CPU 绑定",
+      "current": "当前：{{value}}",
+      "notSet": "未设置",
+      "limitMib": "上限 (MiB)",
+      "limitCores": "上限（核心）",
+      "cpusLabel": "CPU（Docker cpuset-cpus 格式）",
+      "noMemory": "未设置内存限制。",
+      "noCpu": "未设置 CPU 限制。",
+      "noSwap": "未设置交换分区限制。",
+      "noPinning": "未设置 CPU 绑定。",
+      "save": "保存资源限制",
+      "saving": "正在保存...",
+      "updated": "资源限制已更新。",
+      "saved": "资源限制已保存。",
+      "positiveMib": "请输入正整数（MiB）",
+      "memoryWhole": "内存必须是整数 MiB",
+      "positiveCores": "请输入正的 CPU 核心数，例如 0.5",
+      "swapNeedsMemory": "设置交换分区前需要先设置内存限制",
+      "swapWhole": "交换分区必须是整数 MiB",
+      "swapBelowMemory": "交换分区值包含内存，因此不能小于内存限制",
+      "cpuList": "请输入 CPU 列表或范围，例如 \"0-3\" 或 \"0,2\""
     }
   },
   "static": {

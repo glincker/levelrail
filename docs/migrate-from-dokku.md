@@ -130,7 +130,7 @@ levelrail-cli import apps --session SESSION_ID --rollback
 ## What does not move
 | Item | What to do |
 | --- | --- |
-| Domains, cron, plugin config, Procfile process types | Add them by hand. `levelrail-cli import config` reads a `Procfile` offline |
+| Domains, cron, plugin config, Procfile process commands | Add them by hand. `levelrail-cli import config` reads a `Procfile` offline |
 | Heroku buildpacks | Build with a Dockerfile or Railpack |
 | Dokku certificates and deploy history | Certificates are issued here once DNS points here |
 
@@ -159,7 +159,7 @@ Echo each command line with a leading `$ ` so the output is matched to its app. 
 | --- | --- |
 | Config variables | Keys are listed without values; secrets go to the secret store and stay redacted |
 | Domains (without the default suffix), ports, storage mounts, web scale | Mapped to the app |
-| Other process types such as `worker` | A note to create a separate app |
+| Other process types such as `worker` | A worker with the same count under `processes` in the emitted `app.yaml`, with the command left for you to fill in from the `Procfile` |
 | Linked postgres, redis and similar services | A managed database entry and a note that the data stays on the Dokku host until you dump and restore it |
 | Let's Encrypt state | A note; certificates are issued again once DNS points here |
 | A command that fails or is not installed | A gap note naming the command |

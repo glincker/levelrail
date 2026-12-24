@@ -20,6 +20,7 @@ import { FirstAppStatus } from '../getStarted/FirstAppStatus'
 const CLOCK_TICK_MS = 5_000
 
 function SampleProgress({ name, since }: { name: string; since: number }) {
+  const t = useUntypedNamespaceT('onboarding')
   const apps = useQuery({
     ...appListQueryOptions(),
     refetchInterval: (q) => {
@@ -34,7 +35,21 @@ function SampleProgress({ name, since }: { name: string; since: number }) {
     return () => stop()
   }, [])
   const app = (apps.data ?? []).find((a) => a.name === name)
-  if (!app) return null
+  // The list can lag the deploy, so never leave the step blank meanwhile.
+  if (!app) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {t('sample.starting', { name })}{' '}
+        <Link
+          to="/apps/$name"
+          params={{ name }}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          {t('sample.view')}
+        </Link>
+      </p>
+    )
+  }
   const phase = firstAppPhase(app, since, now, APP_SLOW_AFTER_MS)
   return <FirstAppStatus app={app} phase={phase} />
 }

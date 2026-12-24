@@ -18,6 +18,7 @@
     "description": "Processos em segundo plano criados a partir da mesma imagem. O próximo deploy do app.yaml que declarar processes define as quantidades novamente.",
     "replicas": "Réplicas de {{name}}",
     "stopped": "Parado",
+    "running": "{{running}}/{{replicas}} em execução",
     "release": "Comando de release",
     "retry": "Tentar o release novamente",
     "output": "Saída do release",

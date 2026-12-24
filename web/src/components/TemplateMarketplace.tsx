@@ -35,15 +35,12 @@ import {
   useServiceTemplates,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
-import { useCustomTemplates } from '../queries/customTemplates'
+import { useCustomTemplateItems } from '../hooks/useCustomTemplateItems'
 import { useTemplateFavorites } from '../queries/templateFavorites'
 import { TemplateCategoryRail } from './templates/TemplateCategoryRail'
 import { TemplateFeaturedStrip } from './templates/TemplateFeaturedStrip'
 import { TemplateGrid } from './templates/TemplateGrid'
 import { TemplateToolbar } from './templates/TemplateToolbar'
-
-// Synthetic category for operator-defined templates; never a real catalog value.
-const YOUR_TEMPLATES_CATEGORY = 'Your templates'
 
 function LoadingGrid() {
   return (
@@ -80,6 +77,7 @@ export function TemplateMarketplace({
   const [category, setCategory] = useState<string>(initialFilters.category)
   const [sort, setSort] = useState<TemplateSort>(initialFilters.sort)
   const [verifiedOnly, setVerifiedOnly] = useState(initialFilters.verifiedOnly)
+  const [starredOnly, setStarredOnly] = useState(false)
   const [facets, setFacets] = useState<TemplateFacets>(initialFilters.facets)
   const [memory, setMemory] = useState<MemoryBucket | undefined>(
     initialFilters.memory,
@@ -93,20 +91,8 @@ export function TemplateMarketplace({
   }, [search, category, sort, verifiedOnly, facets, memory])
   const [density, setDensity] = useTemplateDensity()
   const templatesQuery = useServiceTemplates()
-  const customTemplatesQuery = useCustomTemplates()
 
-  const customAsListItems = useMemo<ServiceTemplateListItem[]>(
-    () =>
-      (customTemplatesQuery.data ?? []).map((tpl) => ({
-        id: tpl.id,
-        name: tpl.name,
-        slogan: tpl.description || 'Saved from ' + (tpl.source_app || 'an app'),
-        category: YOUR_TEMPLATES_CATEGORY,
-        documentation_url: '',
-        requires_configuration: tpl.requires_configuration,
-      })),
-    [customTemplatesQuery.data],
-  )
+  const customAsListItems = useCustomTemplateItems()
   const customTemplateIds = useMemo(
     () => new Set(customAsListItems.map((tpl) => tpl.id)),
     [customAsListItems],
@@ -126,10 +112,21 @@ export function TemplateMarketplace({
     [templates, ranking],
   )
   const { doc: pins } = useTemplateFavorites()
+  const starred = useMemo(() => new Set(pins?.favorites ?? []), [pins])
+  const starredCount = useMemo(
+    () => templates.filter((tpl) => starred.has(tpl.id)).length,
+    [templates, starred],
+  )
   const visible = useMemo(() => {
     const sorted = sortTemplates(
       filterByMemory(
-        filterTemplates(templates, search, category, verifiedOnly, facets),
+        filterTemplates(
+          templates,
+          search,
+          category,
+          verifiedOnly,
+          facets,
+        ).filter((tpl) => !starredOnly || starred.has(tpl.id)),
         memory,
       ),
       sort,
@@ -139,7 +136,18 @@ export function TemplateMarketplace({
     return sort === 'relevance' && search.trim() === ''
       ? pinTemplates(sorted, pins)
       : sorted
-  }, [templates, search, category, sort, verifiedOnly, facets, memory, pins])
+  }, [
+    templates,
+    search,
+    category,
+    sort,
+    verifiedOnly,
+    facets,
+    memory,
+    pins,
+    starred,
+    starredOnly,
+  ])
   const memoryCounts = useMemo(() => countMemoryBuckets(templates), [templates])
   const starterKits = useMemo(
     () => templates.filter((tpl) => tpl.category === STARTER_KITS_CATEGORY),
@@ -151,16 +159,18 @@ export function TemplateMarketplace({
     searching ||
     category !== ALL_CATEGORIES ||
     verifiedOnly ||
+    starredOnly ||
     !!facets.licenseClass ||
     !!facets.arch ||
     !!facets.tag ||
     !!facets.access ||
     !!memory
-  const showFeatured = !searching && category === ALL_CATEGORIES
+  const showFeatured = !searching && !starredOnly && category === ALL_CATEGORIES
   const clearFilters = () => {
     setSearch('')
     setCategory(ALL_CATEGORIES)
     setVerifiedOnly(false)
+    setStarredOnly(false)
     setFacets({})
     setMemory(undefined)
   }
@@ -174,7 +184,19 @@ export function TemplateMarketplace({
           size="1.7em"
           aria-hidden="true"
         />
-        <AlertDescription>{templatesQuery.error.message}</AlertDescription>
+        <AlertDescription className="flex flex-wrap items-center gap-3">
+          {templatesQuery.error.message}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void templatesQuery.refetch()
+            }}
+          >
+            {t('marketplace.retry')}
+          </Button>
+        </AlertDescription>
       </Alert>
     )
   }
@@ -198,6 +220,9 @@ export function TemplateMarketplace({
             onSort={setSort}
             verifiedOnly={verifiedOnly}
             onVerifiedOnly={setVerifiedOnly}
+            starredOnly={starredOnly}
+            onStarredOnly={setStarredOnly}
+            starredCount={starredCount}
             facets={facets}
             onFacets={setFacets}
             density={density}
@@ -211,14 +236,16 @@ export function TemplateMarketplace({
             memory={memory}
             onMemory={setMemory}
             memoryCounts={memoryCounts}
-            activeCount={activeFilterCount({
-              search,
-              category,
-              sort,
-              verifiedOnly,
-              facets,
-              memory,
-            })}
+            activeCount={
+              activeFilterCount({
+                search,
+                category,
+                sort,
+                verifiedOnly,
+                facets,
+                memory,
+              }) + (starredOnly ? 1 : 0)
+            }
             onClear={clearFilters}
           />
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
@@ -287,7 +314,7 @@ export function TemplateMarketplace({
             <TemplateGrid
               templates={visible}
               density={density}
-              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}|${memory ?? ''}`}
+              resetKey={`${starredOnly}|${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}|${memory ?? ''}`}
               onSelect={onSelect}
               onDeployNow={onDeployNow}
               deployingId={deployingId}

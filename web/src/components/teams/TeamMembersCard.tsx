@@ -52,6 +52,10 @@ export function TeamMembersCard({
   const remove = useRemoveMember(team.id)
   const transfer = useTransferTeam(team.id)
   const [transferTo, setTransferTo] = useState<TeamMemberResource | null>(null)
+  // 'me' means leaving; a member means removing them.
+  const [dropping, setDropping] = useState<TeamMemberResource | 'me' | null>(
+    null,
+  )
   const canManage = team.default
     ? root
     : root || team.role === 'owner' || team.role === 'admin'
@@ -143,7 +147,7 @@ export function TeamMembersCard({
           variant="outline"
           size="sm"
           onClick={() => {
-            remove.mutate('me', report('members.left'))
+            setDropping('me')
           }}
         >
           {t('members.leave')}
@@ -183,7 +187,7 @@ export function TeamMembersCard({
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      remove.mutate(m.user_id, report('members.removed'))
+                      setDropping(m)
                     }}
                   >
                     {t('members.remove')}
@@ -194,6 +198,39 @@ export function TeamMembersCard({
           }}
         />
       </CardContent>
+      <ConfirmDialog
+        open={dropping !== null}
+        onOpenChange={(open) => {
+          if (!open) setDropping(null)
+        }}
+        tone="destructive"
+        title={
+          dropping === 'me' ? t('members.leave') : t('members.removeTitle')
+        }
+        description={
+          dropping === 'me'
+            ? t('members.leaveConfirm')
+            : t('members.removeConfirm', { email: dropping?.email ?? '' })
+        }
+        confirmLabel={
+          dropping === 'me' ? t('members.leave') : t('members.remove')
+        }
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (dropping === null) return
+          const leaving = dropping === 'me'
+          const { onSuccess, onError } = report(
+            leaving ? 'members.left' : 'members.removed',
+          )
+          remove.mutate(leaving ? 'me' : dropping.user_id, {
+            onSuccess: () => {
+              setDropping(null)
+              onSuccess()
+            },
+            onError,
+          })
+        }}
+      />
       <ConfirmDialog
         open={transferTo !== null}
         onOpenChange={(open) => {

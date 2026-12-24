@@ -1498,5 +1498,17 @@
     "amount": "{{used}} of {{total}}",
     "memory": "Memory",
     "disk": "Disk"
+  },
+  "filter": {
+    "search": "Filter by name, address or region",
+    "state": "Filter by state",
+    "states": {
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Pending",
+      "cordoned": "Cordoned",
+      "outdated": "Outdated agent"
+    },
+    "noMatch": "No loaded server matches this filter."
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { CommandBlock } from '@/components/ui/code-block'
@@ -17,23 +18,26 @@ export function TokenCreatedView({
   created: CreateTokenResponse
   onDone: () => void
 }) {
+  const { t } = useTranslation('access')
+  // The header reads an env variable, so the secret stays out of shell history.
+  const curl = `curl -H "Authorization: Bearer $LEVELRAIL_TOKEN" ${window.location.origin}/api/v1/apps`
   return (
     <>
       <CreateFlowHeader
-        title="Token created"
-        description={<>&ldquo;{created.name}&rdquo; is ready to use.</>}
+        title={t('tokenCreated.title')}
+        description={t('tokenCreated.ready', { name: created.name })}
       />
       <CreateFlowSteps steps={TOKEN_STEPS} currentIndex={1} />
       <Alert variant="warning" className="flex items-start gap-2">
         <TriangleAlertGlassIcon className="mt-0.5 size-6 shrink-0 text-tone-warning" />
-        <p className="text-sm">
-          Copy this token now. It will not be shown again.
-        </p>
+        <p className="text-sm">{t('tokenCreated.copyNow')}</p>
       </Alert>
       <CommandBlock code={created.token} prompt={false} wrap />
+      <p className="text-sm text-muted-foreground">{t('tokenCreated.tryIt')}</p>
+      <CommandBlock code={curl} prompt={false} wrap />
       <ModalFooter>
         <Button type="button" onClick={onDone}>
-          Done
+          {t('tokenCreated.done')}
         </Button>
       </ModalFooter>
     </>

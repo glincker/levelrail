@@ -10,8 +10,8 @@ import (
 )
 
 // runRegistryCredentialsCreate implements "registry-credentials create":
-// POST /api/v1/registry-credentials. --password is always required here,
-// unlike "registry-credentials update" where rotating it is optional.
+// POST /api/v1/registry-credentials. A password is required: read from stdin
+// or a prompt when no flag is given, so it stays out of shell history.
 func runRegistryCredentialsCreate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry-credentials create", "print the created registry credential as JSON to stdout and nothing else", stderr)
 	var preset, region string
@@ -36,9 +36,6 @@ func runRegistryCredentialsCreate(prog string, args []string, stdout, stderr io.
 	if preset == "" && username == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--username is required"))
 	}
-	if preset == "" && password == "" {
-		return reportError(stdout, stderr, jsonOut, newValidationError("--password is required"))
-	}
 	if preset == "acr" && registryHost == "" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--registry-host is required for --preset acr"))
 	}
@@ -49,6 +46,14 @@ func runRegistryCredentialsCreate(prog string, args []string, stdout, stderr io.
 			return reportError(stdout, stderr, jsonOut, newValidationError("--expires-at must be RFC3339: %v", parseErr))
 		}
 		expiresAtPtr = &parsed
+	}
+
+	if preset == "" && password == "" {
+		read, err := readNodeProviderProtectedValue(stderr, "Registry password or token: ", "registry password")
+		if err != nil || read == "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--password is required: pipe it on stdin or run interactively"))
+		}
+		password = read
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -71,7 +76,7 @@ func runRegistryCredentialsCreate(prog string, args []string, stdout, stderr io.
 
 func registryCredentialsCreateUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s registry-credentials create --name NAME --registry-host HOST --username USER --password PASS [flags]
+  %[1]s registry-credentials create --name NAME --registry-host HOST --username USER [flags]
 
 Connects a new registry credential.
 
@@ -79,7 +84,7 @@ Flags:
   --name string             display name for the registry credential (required)
   --registry-host string    registry hostname, e.g. ghcr.io (required)
   --username string         registry username (required)
-  --password string         registry password or token (required)
+  --password string         registry password or token; omit to read it from stdin or a prompt (a flag value is visible in the process list)
   --expires-at string       optional RFC3339 expiry the operator already knows
   --preset string           ecr, artifact_registry or acr: mint and auto-refresh the login from the connected cloud account (no username or password needed)
   --region string           region for --preset; --registry-host overrides the default host

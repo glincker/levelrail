@@ -5,6 +5,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { ResourceLimitsEditor } from './ResourceLimitsEditor'
 import type { AppDetail } from '../types/appDetail'
 import { createTestQueryClient } from '@/test/testQueryClient'
+import { AllI18n } from '../test/allI18n'
+
+const guard = vi.hoisted(() => vi.fn<(dirty: boolean) => null>(() => null))
+vi.mock('../hooks/useUnsavedGuard', () => ({ useUnsavedGuard: guard }))
 
 function requestUrlOf(input: RequestInfo | URL): string {
   if (typeof input === 'string') return input
@@ -51,7 +55,9 @@ function renderEditor(app: AppDetail, fetchMock: ReturnType<typeof vi.fn>) {
   const queryClient = createTestQueryClient()
   return render(
     <QueryClientProvider client={queryClient}>
-      <ResourceLimitsEditor app={app} />
+      <AllI18n>
+        <ResourceLimitsEditor app={app} />
+      </AllI18n>
     </QueryClientProvider>,
   )
 }
@@ -166,5 +172,38 @@ describe('ResourceLimitsEditor', () => {
       )
     })
     expect(screen.queryByText(/currently has/)).not.toBeInTheDocument()
+  })
+
+  it('guards a changed field and releases it after save', async () => {
+    const app = fakeApp()
+    renderEditor(app, nodeAwareFetchMock(app))
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('switch', { name: 'CPU limit' }))
+    expect(guard).toHaveBeenLastCalledWith(true)
+    await user.type(screen.getByLabelText('Limit (cores)'), '1')
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+    await waitFor(() => {
+      expect(guard).toHaveBeenLastCalledWith(false)
+    })
+  })
+
+  it('links a validation message to its field', async () => {
+    const app = fakeApp()
+    renderEditor(app, nodeAwareFetchMock(app))
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('switch', { name: 'Memory limit' }))
+    await user.click(
+      screen.getByRole('button', { name: /save resource limits/i }),
+    )
+
+    const input = screen.getByLabelText('Limit (MiB)')
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+    expect(input).toHaveAccessibleDescription(/positive whole number/)
   })
 })

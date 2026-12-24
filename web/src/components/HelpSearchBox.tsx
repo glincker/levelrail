@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
@@ -18,6 +18,7 @@ export function HelpSearchBox({ manifest }: { manifest: DocsManifest }) {
   const { t } = useTranslation('help')
   const [query, setQuery] = useState('')
   const active = query.trim().length > 0
+  const navigate = useNavigate()
   // Search text is a separate lazy chunk, fetched on the first keystroke.
   const bodies = useQuery({
     queryKey: ['help', 'docs-search-bodies'],
@@ -44,6 +45,16 @@ export function HelpSearchBox({ manifest }: { manifest: DocsManifest }) {
         value={query}
         onChange={(event) => {
           setQuery(event.target.value)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setQuery('')
+          const first = results[0]
+          if (event.key !== 'Enter' || !active || !first) return
+          setQuery('')
+          void navigate({
+            to: '/help/$',
+            params: { _splat: first.path.slice(1) },
+          })
         }}
         placeholder={t('search.placeholder')}
         className="pl-8"

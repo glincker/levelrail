@@ -63,7 +63,9 @@
       "skipped": "Ignoré",
       "error": "Échec"
     },
-    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)"
+    "force": "Agir aussi sur les applications qui passeraient sous leur minimum de réplicas disponibles (les applications protégées restent ignorées)",
+    "keepFailed_one": "Fermer et garder {{count}} échec sélectionné",
+    "keepFailed_other": "Fermer et garder {{count}} échecs sélectionnés"
   },
   "description": "Description : {{text}}",
   "card": {
@@ -170,5 +172,9 @@
     "save": "Enregistrer les vérifications",
     "saving": "Enregistrement...",
     "saved": "Vérifications enregistrées."
+  },
+  "listFilter": {
+    "search": "Rechercher des applications",
+    "clear": "Effacer"
   }
 }

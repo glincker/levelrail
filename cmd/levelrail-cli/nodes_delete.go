@@ -2,8 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"strings"
 )
 
 // The server refuses with 409 while services or databases are placed on the node; its message is shown as-is.
@@ -26,7 +29,13 @@ func runNodesDelete(prog string, args []string, stdout, stderr io.Writer, lookup
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
 	if err := client.DeleteNode(context.Background(), id); err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
+		code := reportError(stdout, stderr, jsonOut, fmt.Errorf("delete node %q: %w", id, err))
+		var apiErr *apiError
+		// Other 409s on this route (spread replicas) are not fixed by a drain.
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict && strings.Contains(apiErr.Message, "drain it first") {
+			_, _ = fmt.Fprintf(stderr, "run: %s nodes drain %s --wait\n", prog, id)
+		}
+		return code
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"deleted": true}, func() {

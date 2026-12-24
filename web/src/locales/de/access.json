@@ -78,5 +78,28 @@
     "until": "Befristet bis {{time}}",
     "toastTimed": "{{email}} ist befristet {{role}}.",
     "stepUp": "Bestätigen Sie Ihre Identität, um diese Rolle zu ändern."
+  },
+  "userFilter": {
+    "search": "Nach E-Mail oder Name suchen",
+    "label": "Benutzer filtern",
+    "noMatch": "Kein Benutzer passt zu diesem Filter.",
+    "states": {
+      "all": "Alle",
+      "admin": "Administratoren",
+      "disabled": "Deaktiviert",
+      "passwordChange": "Muss Passwort ändern",
+      "never": "Nie angemeldet"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "{{count}} abgelaufene Einladung entfernen",
+    "remove_other": "{{count}} abgelaufene Einladungen entfernen"
+  },
+  "tokenCreated": {
+    "title": "Token erstellt",
+    "ready": "\"{{name}}\" ist einsatzbereit.",
+    "copyNow": "Kopiere dieses Token jetzt. Es wird nicht erneut angezeigt.",
+    "tryIt": "Testen: Token in LEVELRAIL_TOKEN ablegen und dann dies ausführen.",
+    "done": "Fertig"
   }
 }

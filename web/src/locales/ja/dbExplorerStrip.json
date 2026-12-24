@@ -49,5 +49,12 @@
   },
   "results": {
     "tableLabel": "クエリ結果"
+  },
+  "data": {
+    "refresh": "行を更新"
+  },
+  "key": {
+    "reload": "値を再読み込み",
+    "copyName": "キー名をコピー"
   }
 }

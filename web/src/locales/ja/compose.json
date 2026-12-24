@@ -33,7 +33,8 @@
     "redeployServiceLabel": "{{service}}を再作成",
     "redeployAll": "すべて再作成",
     "redeployStarted": "{{services}}を再作成しています",
-    "loadFailed": "スタックのステータスを読み込めませんでした: {{message}}"
+    "loadFailed": "スタックのステータスを読み込めませんでした: {{message}}",
+    "restartUnhealthy": "異常なサービスを再起動（{{n}}）"
   },
   "rollback": {
     "button": "ロールバック",

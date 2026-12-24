@@ -49,5 +49,12 @@
   },
   "results": {
     "tableLabel": "Abfrageergebnisse"
+  },
+  "data": {
+    "refresh": "Zeilen aktualisieren"
+  },
+  "key": {
+    "reload": "Wert neu laden",
+    "copyName": "Schlüsselnamen kopieren"
   }
 }

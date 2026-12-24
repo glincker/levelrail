@@ -145,24 +145,18 @@ func (s *HerokuSource) collect(ctx context.Context, d *Discovery, a herokuApp) {
 		Note{Reason: "Heroku keeps no repository for the app, its code only exists as slugs there", Manual: "import the repository with `import <repo>` and attach it to this app"},
 		Note{Reason: "Heroku injects PORT at runtime", Manual: "make sure the app listens on the port set after import"})
 
-	var workers []App
 	for _, p := range formation {
-		if p.Quantity < 1 {
-			continue
+		switch {
+		case p.Type == "web":
+			if p.Quantity > 0 {
+				app.Replicas = p.Quantity
+			}
+		// A process scaled to zero, as release always is, is worth keeping only with its command.
+		case p.Type != "" && (p.Quantity > 0 || p.Command != ""):
+			app.Processes = append(app.Processes, Process{Name: p.Type, Command: p.Command, Replicas: p.Quantity})
 		}
-		if p.Type == "web" {
-			app.Replicas = p.Quantity
-			continue
-		}
-		w := App{SourceID: a.ID + "/" + p.Type, Name: a.Name + "-" + p.Type, Project: project, Server: a.Region.Name, Kind: SourceUnknown,
-			Replicas: p.Quantity, Env: app.Env, Notes: []Note{
-				{Reason: fmt.Sprintf("Heroku %s process of %s, dyno size %s, not exposed over HTTP", p.Type, a.Name, p.Size), Manual: "create it as a worker from the same repository with the command from the Procfile"},
-				app.Notes[0],
-			}}
-		workers = append(workers, w)
 	}
 	d.Apps = append(d.Apps, app)
-	d.Apps = append(d.Apps, workers...)
 
 	for _, ad := range addons {
 		s.mapAddon(d, a, ad)

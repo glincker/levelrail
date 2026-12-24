@@ -192,5 +192,9 @@
     "unsupported": "Agente demasiado antiguo",
     "unreachable": "Sin respuesta",
     "refused": "Destino rechazado"
+  },
+  "cause": {
+    "label": "Causa: {{cause}}",
+    "code": "estado {{code}}"
   }
 }

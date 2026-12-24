@@ -107,7 +107,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Изменить",
-    "disconnect": "Отключить"
+    "disconnect": "Отключить",
+    "openRepo": "Открыть репозиторий"
   },
   "justConnected": {
     "autoRegistered": "Git-источник подключён. Вебхук для push зарегистрирован автоматически, ручная настройка не нужна.",
@@ -343,5 +344,9 @@
     "title": "Приложение «{{name}}» создано, но репозиторий не подключён",
     "description": "Push не будет запускать деплой, пока вы его не подключите. {{reason}}",
     "action": "Подключить репозиторий"
+  },
+  "deliveries": {
+    "refresh": "Обновить",
+    "failedOnly": "Только ошибки ({{n}})"
   }
 }

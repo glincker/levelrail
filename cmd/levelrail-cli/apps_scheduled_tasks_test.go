@@ -188,7 +188,9 @@ func TestRun_AppsScheduledTasksUpdate(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotMethod = r.Method
 		gotPath = r.URL.Path
-		_ = json.NewDecoder(r.Body).Decode(&gotBody)
+		if r.Method == http.MethodPut {
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(scheduledTaskResource{ID: "sct_1", ServiceName: "web", Command: gotBody.Command, Schedule: gotBody.Schedule, Enabled: gotBody.Enabled})
@@ -214,6 +216,23 @@ func TestRun_AppsScheduledTasksUpdate(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), `scheduled task "sct_1" updated`) {
 		t.Errorf("stdout = %q, want an update confirmation", stdout.String())
+	}
+}
+
+func TestRun_AppsScheduledTasksUpdate_KeepsUnpassedValues(t *testing.T) {
+	var gotBody scheduledTaskRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(scheduledTaskResource{ID: "sct_1", Command: []string{"echo", "hi"}, Schedule: "0 1 * * *", Enabled: false, ConcurrencyPolicy: "forbid"})
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"apps", "scheduled-tasks", "update", "web", "sct_1", "--schedule", "0 2 * * *", "--api-url", srv.URL})
+	if gotBody.Enabled || gotBody.ConcurrencyPolicy != "forbid" || gotBody.Schedule != "0 2 * * *" || len(gotBody.Command) != 2 {
+		t.Errorf("request body = %+v, want disabled, forbid, new schedule, saved command", gotBody)
 	}
 }
 

@@ -24,7 +24,7 @@ export type ComposeSchedule = {
   command: string[]
   schedule: string
   enabled: boolean
-  last_run_status?: string
+  last_run_status?: ScheduledTaskRunStatus
   running_since?: string
 }
 
@@ -154,6 +154,11 @@ export function ComposeSchedulesCard({ appId }: { appId: string }) {
                   </code>
                   {!s.enabled ? (
                     <Badge variant="muted">{t('schedules.paused')}</Badge>
+                  ) : null}
+                  {s.running_since ? (
+                    <JobStatusBadge status="running" />
+                  ) : s.last_run_status ? (
+                    <JobStatusBadge status={s.last_run_status} />
                   ) : null}
                   <span className="ml-auto flex gap-1">
                     <Button

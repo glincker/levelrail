@@ -346,7 +346,7 @@ var toolTable = map[string]Meta{
 	"get_email_settings":                    {clsR, "settings", sens},
 	"ai_control_status":                     {clsR, "settings", 0},
 	"list_scheduled_tasks":                  {clsR, "scheduled", 0},
-	"get_scheduled_task":                    {clsR, "scheduled", 0},
+	"get_scheduled_task":                    {clsR, "scheduled", unt},
 	"list_models":                           {clsR, "models", 0},
 	"get_model":                             {clsR, "models", 0},
 	"list_gpu_nodes":                        {clsR, "models", 0},

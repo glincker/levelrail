@@ -49,7 +49,9 @@
     "shownOf": "{{shown}} из {{total}} строк",
     "wrap": "Переносить строки",
     "copySelection": "Копировать выделенное",
-    "copyAll": "Копировать все видимое"
+    "copyAll": "Копировать все видимое",
+    "noErrors": "В этих строках ошибок нет",
+    "errorPosition": "{{position}} из {{total}}"
   },
   "filterChips": {
     "group": "Активные фильтры",

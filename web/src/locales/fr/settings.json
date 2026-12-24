@@ -1305,7 +1305,12 @@
       "test": "Tester",
       "sending": "Envoi...",
       "testOk": "Notification de test envoyée.",
-      "testFailed": "Échec de la notification de test."
+      "testFailed": "Échec de la notification de test.",
+      "pause": "Suspendre",
+      "resume": "Reprendre",
+      "paused": "Canal « {{name}} » suspendu.",
+      "resumed": "Canal « {{name}} » repris.",
+      "toggleFailed": "Impossible de modifier le canal."
     }
   },
   "registryPage": {
@@ -3926,5 +3931,25 @@
     "save": "Enregistrer le miroir",
     "saved": "Miroir d'images enregistré",
     "error": "Impossible d'enregistrer le miroir d'images"
+  },
+  "deliveryHistory": {
+    "button": "Historique",
+    "title": "Historique des envois de « {{name}} »",
+    "description": "Derniers envois par ce canal, du plus récent au plus ancien.",
+    "delivered": "Remis",
+    "failed": "Échec",
+    "failedOnly": "Échecs seulement ({{n}})",
+    "empty": "Aucun envoi enregistré. Envoyez un test.",
+    "sendTest": "Envoyer un test",
+    "sending": "Envoi...",
+    "testOk": "Notification de test envoyée.",
+    "testFailed": "La notification de test a échoué.",
+    "trigger": {
+      "test": "Test",
+      "deploy-succeeded": "Déploiement réussi",
+      "deploy-failed": "Échec du déploiement",
+      "alert-fired": "Alerte déclenchée",
+      "alert-resolved": "Alerte résolue"
+    }
   }
 }

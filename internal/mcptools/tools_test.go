@@ -222,21 +222,34 @@ func TestRestartApp(t *testing.T) {
 
 func TestGetAppStatus(t *testing.T) {
 	session := newTestSession(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v1/apps/web/deploys" {
-			t.Errorf("path = %q, want /api/v1/apps/web/deploys", r.URL.Path)
-		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode([]apiclient.ConditionResource{{Type: "Ready", Status: "True", Reason: "Reconciled"}})
+		switch r.URL.Path {
+		case "/api/v1/apps/web/deploys":
+			_ = json.NewEncoder(w).Encode([]apiclient.ConditionResource{{Type: "Ready", Status: "True", Reason: "Reconciled"}})
+		case "/api/v1/apps/web/processes":
+			_ = json.NewEncoder(w).Encode(apiclient.AppProcesses{
+				Processes: []apiclient.AppProcess{{Name: "web", Replicas: 1}, {Name: "jobs", Command: []string{"run", "--key=hidden-value"}}},
+				Release:   &apiclient.AppRelease{Status: "failed", Output: "hidden-value"},
+			})
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
 	})
 
 	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "get_app_status", Arguments: map[string]any{"name": "web"}})
 	if err != nil {
 		t.Fatalf("CallTool(get_app_status) error = %v", err)
 	}
-	var conditions []apiclient.ConditionResource
-	decodeStructured(t, result, &conditions)
-	if len(conditions) != 1 || conditions[0].Type != "Ready" {
-		t.Errorf("conditions = %+v, want one Ready condition", conditions)
+	var out appStatusOutput
+	decodeStructured(t, result, &out)
+	if len(out.Conditions) != 1 || out.Conditions[0].Type != "Ready" {
+		t.Errorf("conditions = %+v, want one Ready condition", out.Conditions)
+	}
+	if len(out.Processes) != 2 || out.Processes[1].Replicas != 0 || out.ReleaseStatus != "failed" {
+		t.Errorf("status = %+v, want a stopped worker and a failed release", out)
+	}
+	if raw, _ := json.Marshal(result); strings.Contains(string(raw), "hidden-value") {
+		t.Errorf("result leaks release output or command: %s", raw)
 	}
 }
 
@@ -393,17 +406,20 @@ func TestListServiceTemplates(t *testing.T) {
 			t.Errorf("path = %q, want /api/v1/service-templates", r.URL.Path)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode([]apiclient.ServiceTemplateListItem{{ID: "postgres", Name: "Postgres", Category: "database"}})
+		_ = json.NewEncoder(w).Encode([]apiclient.ServiceTemplateListItem{{ID: "redis", Name: "Redis", Category: "database"}, {ID: "ghost", Name: "Ghost", Category: "cms"}, {ID: "postgres", Name: "Postgres", Category: "database"}})
 	})
 
-	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_service_templates", Arguments: map[string]any{}})
+	result, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_service_templates", Arguments: map[string]any{"category": "Database", "limit": 1, "offset": 1}})
 	if err != nil {
 		t.Fatalf("CallTool(list_service_templates) error = %v", err)
 	}
-	var templates []apiclient.ServiceTemplateListItem
-	decodeStructured(t, result, &templates)
-	if len(templates) != 1 || templates[0].ID != "postgres" {
-		t.Errorf("templates = %+v, want one postgres entry", templates)
+	var out listTemplatesOutput
+	decodeStructured(t, result, &out)
+	if len(out.Templates) != 1 || out.Templates[0].ID != "postgres" || out.Total != 2 || out.NextOffset != 0 {
+		t.Errorf("out = %+v, want the second database entry of 2", out)
+	}
+	if got := pageTemplates([]apiclient.ServiceTemplateListItem{{ID: "a", Tags: []string{"blog"}}, {ID: "b"}}, listTemplatesInput{Query: "BLOG"}); got.Total != 1 {
+		t.Errorf("query total = %d, want 1", got.Total)
 	}
 }
 

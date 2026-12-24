@@ -210,5 +210,28 @@
     },
     "undo_of": "Rückgängig gemacht: Promotion {{time}}",
     "undo_of_earlier": "Rückgängig gemacht: frühere Promotion"
+  },
+  "panel": {
+    "title": "Umgebungen",
+    "compare": "Vergleichen",
+    "ladder": "dev, staging, production anlegen",
+    "ladderFailed": "Umgebungen konnten nicht angelegt werden",
+    "empty": "Noch keine Umgebungen. Lege staging oder production an und ordne Apps auf ihrer Übersichtsseite zu.",
+    "protected": "Geschützt",
+    "default": "Standard",
+    "makeDefault": "Als Standard",
+    "makeDefaultLabel": "{{name}} als Standardumgebung festlegen",
+    "defaultSet": "{{name}} ist jetzt Standard"
+  },
+  "create": {
+    "title": "Neue Umgebung",
+    "description": "Eine Kennzeichnung wie staging oder production für dieses Projekt. Ordne Apps auf ihrer Übersichtsseite zu.",
+    "submit": "Umgebung anlegen",
+    "pending": "Wird angelegt...",
+    "name": "Name",
+    "placeholder": "z. B. staging",
+    "protected": "Geschützt: Bestätigung verlangen, bevor ein Deployment, Rollback oder Promote eine App dieser Umgebung trifft",
+    "created": "Umgebung \"{{name}}\" angelegt.",
+    "taken": "Dieses Projekt hat bereits eine Umgebung mit diesem Namen."
   }
 }

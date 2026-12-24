@@ -206,5 +206,28 @@
     },
     "undo_of": "撤销{{time}}的推广",
     "undo_of_earlier": "撤销较早的推广"
+  },
+  "panel": {
+    "title": "环境",
+    "compare": "对比",
+    "ladder": "创建 dev、staging、production",
+    "ladderFailed": "无法创建环境",
+    "empty": "暂无环境。创建 staging 或 production，然后在应用的概览页面进行归类。",
+    "protected": "受保护",
+    "default": "默认",
+    "makeDefault": "设为默认",
+    "makeDefaultLabel": "将 {{name}} 设为默认环境",
+    "defaultSet": "{{name}} 现在是默认环境"
+  },
+  "create": {
+    "title": "新建环境",
+    "description": "此项目的 staging 或 production 标签。在应用的概览页面进行归类。",
+    "submit": "创建环境",
+    "pending": "正在创建...",
+    "name": "名称",
+    "placeholder": "例如 staging",
+    "protected": "受保护：对该环境中的应用执行部署、回滚或晋级前需要确认",
+    "created": "环境“{{name}}”已创建。",
+    "taken": "此项目中已存在同名环境。"
   }
 }

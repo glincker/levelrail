@@ -1305,7 +1305,12 @@
       "test": "Test",
       "sending": "Wird gesendet...",
       "testOk": "Test-Benachrichtigung gesendet.",
-      "testFailed": "Test-Benachrichtigung fehlgeschlagen."
+      "testFailed": "Test-Benachrichtigung fehlgeschlagen.",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "paused": "Kanal \"{{name}}\" pausiert.",
+      "resumed": "Kanal \"{{name}}\" fortgesetzt.",
+      "toggleFailed": "Kanal konnte nicht geändert werden."
     }
   },
   "registryPage": {
@@ -3915,5 +3920,25 @@
     "save": "Spiegel speichern",
     "saved": "Image-Spiegel gespeichert",
     "error": "Image-Spiegel konnte nicht gespeichert werden"
+  },
+  "deliveryHistory": {
+    "button": "Verlauf",
+    "title": "Zustellverlauf von \"{{name}}\"",
+    "description": "Letzte Sendeversuche über diesen Kanal, neueste zuerst.",
+    "delivered": "Zugestellt",
+    "failed": "Fehlgeschlagen",
+    "failedOnly": "Nur Fehler ({{n}})",
+    "empty": "Noch keine Zustellungen. Senden Sie einen Test.",
+    "sendTest": "Test senden",
+    "sending": "Wird gesendet...",
+    "testOk": "Testbenachrichtigung gesendet.",
+    "testFailed": "Testbenachrichtigung fehlgeschlagen.",
+    "trigger": {
+      "test": "Test",
+      "deploy-succeeded": "Deployment erfolgreich",
+      "deploy-failed": "Deployment fehlgeschlagen",
+      "alert-fired": "Alarm ausgelöst",
+      "alert-resolved": "Alarm behoben"
+    }
   }
 }

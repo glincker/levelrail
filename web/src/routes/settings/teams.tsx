@@ -16,6 +16,7 @@ import { TeamEventsCard } from '../../components/teams/TeamEventsCard'
 import { TeamInvitesCard } from '../../components/teams/TeamInvitesCard'
 import { TeamMembersCard } from '../../components/teams/TeamMembersCard'
 import { TeamRoleBadge } from '../../components/teams/TeamRoleBadge'
+import { TeamSettingsCard } from '../../components/teams/TeamSettingsCard'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { teamListQueryOptions, useCreateTeam } from '../../queries/teams'
 
@@ -26,6 +27,9 @@ const TeamGrantsCard = lazy(
 export const Route = createFileRoute('/settings/teams')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(teamListQueryOptions()),
+  // ?team= keeps the picked team across reloads and shared links.
+  validateSearch: (s: Record<string, unknown>): { team?: string } =>
+    typeof s.team === 'string' && s.team ? { team: s.team } : {},
   component: TeamsSettingsPage,
   pendingComponent: () => <TableSkeleton columnCount={4} />,
 })
@@ -74,7 +78,8 @@ function TeamsSettingsPage() {
   const { t } = useTranslation('teams')
   const { data: teams } = useSuspenseQuery(teamListQueryOptions())
   const root = useIsRoot()
-  const [selected, setSelected] = useState('')
+  const { team: selected } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const team = teams.find((tm) => tm.id === selected) ?? teams[0]
   const manager =
     team !== undefined &&
@@ -129,7 +134,7 @@ function TeamsSettingsPage() {
                 size="sm"
                 className="aria-selected:border-state-accent aria-selected:bg-state-selected"
                 onClick={() => {
-                  setSelected(tm.id)
+                  void navigate({ search: { team: tm.id }, replace: true })
                 }}
               >
                 {tm.default ? t('page.defaultTeam') : tm.name}
@@ -149,6 +154,13 @@ function TeamsSettingsPage() {
           </Suspense>
           {manager && <TeamInvitesCard team={team} root={root} />}
           {manager && <TeamEventsCard teamId={team.id} />}
+          {manager && !team.default && (
+            <TeamSettingsCard
+              key={team.id}
+              team={team}
+              canDelete={root || team.role === 'owner'}
+            />
+          )}
         </>
       )}
     </PageTemplate>

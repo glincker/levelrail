@@ -131,5 +131,15 @@
     "chart": "Slots em uso por hora, {{peak}} no pico",
     "seconds": "{{value}} s",
     "sizeHint": "Pico perto do limite de slots ou espera p95 longa indica que o farm precisa de outro nó ou mais slots."
+  },
+  "search": {
+    "label": "Buscar builds",
+    "placeholder": "App, branch, commit ou nó",
+    "chip": "Busca: {{value}}",
+    "none": "Nenhum build corresponde a esses filtros."
+  },
+  "commit": {
+    "copy": "Copiar commit {{sha}}",
+    "copied": "Commit copiado"
   }
 }

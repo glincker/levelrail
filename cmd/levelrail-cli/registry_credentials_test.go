@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -351,5 +352,58 @@ func TestRun_RegistryCredentials_UnknownSubcommand(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "unknown registry-credentials subcommand") {
 		t.Errorf("stderr = %q, want an unknown-subcommand error", stderr.String())
+	}
+}
+
+func TestRun_RegistryCredentialsPasswordFromStdin(t *testing.T) {
+	var gotBody createRegistryCredentialRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			_ = json.NewDecoder(r.Body).Decode(&gotBody)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]string{"id": "rc_1", "name": "n"})
+	}))
+	defer srv.Close()
+	saved := nodeProviderStdinReader
+	defer func() { nodeProviderStdinReader = saved }()
+
+	for _, args := range [][]string{
+		{"registry-credentials", "create", "--name", "n", "--registry-host", "ghcr.io", "--username", "u"},
+		{"registry-credentials", "update", "rc_1", "--name", "n", "--registry-host", "ghcr.io", "--username", "u", "--password-stdin"},
+	} {
+		gotBody = createRegistryCredentialRequest{}
+		nodeProviderStdinReader = bufio.NewReader(strings.NewReader("piped-value\n"))
+		stdout, stderr := runCLIExpectOK(t, append(args, "--api-url", srv.URL))
+		if gotBody.Password != "piped-value" {
+			t.Errorf("%v: password not taken from stdin", args[1])
+		}
+		if strings.Contains(stdout+stderr, "piped-value") {
+			t.Errorf("%v: password was printed", args[1])
+		}
+	}
+}
+
+func TestRun_RegistryCredentialsDeleteInUseNeedsYes(t *testing.T) {
+	deletes := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodDelete {
+			deletes++
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string][]string{"services": {"web", "api"}})
+	}))
+	defer srv.Close()
+
+	var stdout, stderr bytes.Buffer
+	got := run("levelrail-cli-test", []string{"registry-credentials", "delete", "rc_1", "--api-url", srv.URL}, &stdout, &stderr, envMap())
+	if got == exitOK || deletes != 0 || !strings.Contains(stderr.String(), "web, api") {
+		t.Errorf("exit = %d, deletes = %d, stderr = %q; want refusal naming both apps", got, deletes, stderr.String())
+	}
+	runCLIExpectOK(t, []string{"registry-credentials", "delete", "rc_1", "--yes", "--api-url", srv.URL})
+	if deletes != 1 {
+		t.Errorf("deletes = %d after --yes, want 1", deletes)
 	}
 }

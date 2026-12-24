@@ -195,7 +195,8 @@
       "canceled": "Cancelado",
       "pending": "Na fila até o node voltar",
       "refused": "Recusado"
-    }
+    },
+    "connectRepo": "Conectar um repositório"
   },
   "strip": {
     "unchecked": "Não foi possível verificar tudo, estado desconhecido",
@@ -243,7 +244,8 @@
       "grid": "Visualização em grade",
       "list": "Visualização em lista"
     },
-    "open": "Abrir {{domain}}"
+    "open": "Abrir {{domain}}",
+    "clearSearch": "Limpar busca"
   },
   "widgets": {
     "attention": "Próximos passos recomendados",

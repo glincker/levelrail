@@ -127,7 +127,9 @@
     "deploy": "Implantar",
     "deploying": "Implantando...",
     "other": "Repositório Git, imagem ou importação",
-    "error": "Não foi possível implantar o app de exemplo: {{message}}"
+    "error": "Não foi possível implantar o app de exemplo: {{message}}",
+    "starting": "Iniciando {{name}}...",
+    "view": "Ver app"
   },
   "first": {
     "title": "Implante seu primeiro app",

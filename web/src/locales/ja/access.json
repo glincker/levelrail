@@ -78,5 +78,28 @@
     "until": "{{time}} まで一時的",
     "toastTimed": "{{email}} は期間限定で {{role}} になりました。",
     "stepUp": "このロールを変更するには本人確認をしてください。"
+  },
+  "userFilter": {
+    "search": "メールまたは名前で検索",
+    "label": "ユーザーを絞り込む",
+    "noMatch": "この条件に一致するユーザーはいません。",
+    "states": {
+      "all": "すべて",
+      "admin": "管理者",
+      "disabled": "無効",
+      "passwordChange": "パスワード変更が必要",
+      "never": "未サインイン"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "期限切れの招待 {{count}} 件を削除",
+    "remove_other": "期限切れの招待 {{count}} 件を削除"
+  },
+  "tokenCreated": {
+    "title": "トークンを作成しました",
+    "ready": "「{{name}}」を利用できます。",
+    "copyNow": "このトークンを今すぐコピーしてください。再表示されません。",
+    "tryIt": "動作確認: トークンを LEVELRAIL_TOKEN に設定して次を実行します。",
+    "done": "完了"
   }
 }

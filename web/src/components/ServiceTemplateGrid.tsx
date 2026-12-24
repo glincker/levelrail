@@ -38,6 +38,7 @@ import {
   useServiceTemplates,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
+import { useCustomTemplateItems } from '../hooks/useCustomTemplateItems'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // internal/catalog/catalog.go's current Category values. Unlisted or
@@ -192,7 +193,8 @@ export function ServiceTemplateGrid({
   const [search, setSearch] = useState('')
   const templatesQuery = useServiceTemplates()
 
-  const allTemplates = templatesQuery.data ?? []
+  const custom = useCustomTemplateItems()
+  const allTemplates = [...custom, ...(templatesQuery.data ?? [])]
   const templates = onlyCategories
     ? allTemplates.filter((tpl) => onlyCategories.includes(tpl.category))
     : allTemplates
@@ -236,7 +238,19 @@ export function ServiceTemplateGrid({
       ) : templatesQuery.isError ? (
         <Alert variant="destructive">
           <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
-          <AlertDescription>{templatesQuery.error.message}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            {templatesQuery.error.message}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void templatesQuery.refetch()
+              }}
+            >
+              {t('marketplace.retry')}
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : (
         <div className="space-y-4">
@@ -259,11 +273,25 @@ export function ServiceTemplateGrid({
             </div>
           ))}
           {filtered.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {templates.length === 0
-                ? t('marketplace.empty.catalogDescription')
-                : t('card.noMatch', { search })}
-            </p>
+            <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted-foreground">
+              <p>
+                {templates.length === 0
+                  ? t('marketplace.empty.catalogDescription')
+                  : t('card.noMatch', { search })}
+              </p>
+              {search !== '' ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSearch('')
+                  }}
+                >
+                  {t('marketplace.empty.clear')}
+                </Button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       )}

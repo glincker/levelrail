@@ -14,7 +14,7 @@ Usage:
   levelrail-cli jobs create <app> <name> --schedule CRON --spark FILE [--spark-arg ARG]...
   levelrail-cli jobs create <app> <name> --after JOB [flags] -- <command> [args...]
   levelrail-cli jobs update <app> <job> [flags] [-- <command> [args...]]
-  levelrail-cli jobs run <app> <job>
+  levelrail-cli jobs run <app> <job> [--wait] [--poll D]
   levelrail-cli jobs run <app> --command "CMD" [--completions N] [--parallelism P] [--backoff-limit B] [--timeout D] [--wait]
   levelrail-cli jobs rerun <app> <job-id> <run-id> [-- <command> [args...]]
   levelrail-cli jobs cancel <job-id>                 cancel a running one-off job

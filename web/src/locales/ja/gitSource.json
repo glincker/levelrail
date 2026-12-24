@@ -92,7 +92,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "編集",
-    "disconnect": "接続を解除"
+    "disconnect": "接続を解除",
+    "openRepo": "リポジトリを開く"
   },
   "justConnected": {
     "autoRegistered": "Gitソースを接続しました。プッシュ用のWebhookが自動で登録されたため、手動での設定は不要です。",
@@ -328,5 +329,9 @@
     "title": "アプリ「{{name}}」を作成しましたが、リポジトリを接続できませんでした",
     "description": "接続するまでプッシュしてもデプロイされません。{{reason}}",
     "action": "リポジトリを接続"
+  },
+  "deliveries": {
+    "refresh": "更新",
+    "failedOnly": "失敗のみ（{{n}}）"
   }
 }

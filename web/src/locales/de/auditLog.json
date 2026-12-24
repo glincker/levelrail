@@ -64,7 +64,9 @@
     "exportCsv": "CSV exportieren (alle passenden Zeilen)",
     "exporting": "Exportiere...",
     "exportFailed": "Export fehlgeschlagen. Erneut versuchen.",
-    "clearAgentId": "Agent-Filter entfernen ({{id}})"
+    "clearAgentId": "Agent-Filter entfernen ({{id}})",
+    "clearAll": "Filter zurücksetzen",
+    "onlyActor": "Nur {{actor}} anzeigen"
   },
   "anchor": {
     "title": "Audit-Anker",

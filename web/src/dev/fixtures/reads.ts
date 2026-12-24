@@ -59,6 +59,9 @@ import { NO_FIXTURE } from './noFixture'
 import { databaseRead } from './databaseReads'
 import { dialogRead } from './dialogReads'
 import type { ClonePreview } from '../../queries/apps'
+import type { AppGroup } from '../../types/appGroup'
+import type { AppProcesses } from '../../queries/appProcesses'
+import type { RuntimeOptionsResource } from '../../queries/runtimeOptions'
 import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
@@ -506,7 +509,6 @@ export function isAbsentRead(path: string): boolean {
   return ABSENT.some((re) => re.test(path))
 }
 
-// Reads keyed by app, domain, database or project name.
 // Only the first app owns a volume, matching the storage inventory fixture.
 function clonePreview(data: ScenarioData, name: string): ClonePreview {
   const app = data.apps.find((a) => a.name === name)
@@ -520,6 +522,35 @@ function clonePreview(data: ScenarioData, name: string): ClonePreview {
   }
 }
 
+// A scenario app is a single service group, so app_id (compose only) stays unset.
+function appGroup(data: ScenarioData, name: string): AppGroup | null {
+  const app = data.apps.find((a) => a.name === name)
+  return app ? { services: [app], status: app.status } : null
+}
+
+function runtimeOptions(app: string, service: string): RuntimeOptionsResource {
+  return {
+    app,
+    service,
+    revision: 'demo',
+    runtime: {},
+    editable: ['init', 'stop_timeout', 'pids_limit', 'tmpfs', 'dns'],
+    bounds: {
+      tmpfs_max: 8,
+      tmpfs_bytes_max: 1 << 30,
+      extra_hosts_max: 16,
+      dns_max: 3,
+      stop_timeout_max_seconds: 600,
+      pids_limit_max: 4096,
+      ulimit_count_max: 1 << 20,
+      ulimit_bytes_max: 1 << 30,
+      ulimits: ['nofile', 'nproc'],
+      sysctls: ['net.core.somaxconn'],
+    },
+  }
+}
+
+// Reads keyed by app, domain, database or project name.
 function scopedRead(data: ScenarioData, path: string): unknown {
   const m = /^\/api\/v1\/(apps|databases|projects)\/([^/]+)\/(.+)$/.exec(path)
   if (!m) return dialogRead(path) ?? NO_FIXTURE
@@ -536,6 +567,8 @@ function scopedRead(data: ScenarioData, path: string): unknown {
     }
     return body
   }
+  const service = /^services\/([^/]+)\/runtime$/.exec(tail)
+  if (service) return runtimeOptions(name, decodeURIComponent(service[1] ?? ''))
   switch (tail) {
     case 'deploy-attempts':
     case 'secret-leaks':
@@ -545,6 +578,10 @@ function scopedRead(data: ScenarioData, path: string): unknown {
       return []
     case 'timeline':
       return { items: [] }
+    case 'group':
+      return appGroup(data, name) ?? NO_FIXTURE
+    case 'processes':
+      return { processes: [] } satisfies AppProcesses
     case 'clone/preview':
       return clonePreview(data, name)
     case 'restart-schedule':

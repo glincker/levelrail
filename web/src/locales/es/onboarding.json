@@ -127,7 +127,9 @@
     "deploy": "Desplegar",
     "deploying": "Desplegando...",
     "other": "Repo Git, imagen o importar",
-    "error": "No se pudo desplegar la app de ejemplo: {{message}}"
+    "error": "No se pudo desplegar la app de ejemplo: {{message}}",
+    "starting": "Iniciando {{name}}...",
+    "view": "Ver app"
   },
   "first": {
     "title": "Despliega tu primera app",

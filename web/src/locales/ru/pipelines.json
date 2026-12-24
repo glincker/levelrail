@@ -431,7 +431,8 @@
       }
     },
     "design": "Схема",
-    "designNamed": "Показать схему {{name}}"
+    "designNamed": "Показать схему {{name}}",
+    "clearFilters": "Сбросить фильтры"
   },
   "designer": {
     "edit": "Изменить",

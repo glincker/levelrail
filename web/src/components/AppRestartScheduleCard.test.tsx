@@ -38,6 +38,8 @@ describe('AppRestartScheduleCard', () => {
       await screen.findByText(/a deploy freeze is active/),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clear schedule' })).toBeEnabled()
+    expect(screen.getByLabelText('Cron or @every')).toHaveValue('0 3 * * *')
+    expect(screen.getByRole('button', { name: 'Save schedule' })).toBeDisabled()
     fireEvent.change(screen.getByLabelText('Cron or @every'), {
       target: { value: '@every 24h' },
     })

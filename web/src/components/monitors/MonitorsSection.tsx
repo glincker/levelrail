@@ -16,6 +16,7 @@ import { toast } from '@/components/ui/toast'
 import {
   deriveMonitorState,
   latestByLocation,
+  latestFailure,
   lastCheckAt,
   monitorTarget,
   uptimePercent,
@@ -79,6 +80,14 @@ export function MonitorRow({
   const lastIso = last === undefined ? undefined : new Date(last).toISOString()
   const uptime = uptimePercent(data)
   const byLocation = latestByLocation(data)
+  const failure =
+    state === 'up' || state === 'paused' ? undefined : latestFailure(data)
+  const cause = [
+    failure?.code ? t('cause.code', { code: failure.code }) : '',
+    failure?.reason ?? '',
+  ]
+    .filter(Boolean)
+    .join(', ')
   const { data: nodes } = useNodeListOptional()
   const locationName = (id: string) => {
     if (id === CONTROL_PLANE) return t('form.controlPlane')
@@ -157,6 +166,11 @@ export function MonitorRow({
           aria-hidden="true"
         />
       </Button>
+      {cause ? (
+        <p className="basis-full text-xs break-words text-destructive">
+          {t('cause.label', { cause })}
+        </p>
+      ) : null}
       {byLocation.length > 0 ? (
         <ul className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           {byLocation.map((r) => (

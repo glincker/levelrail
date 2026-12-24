@@ -1,11 +1,13 @@
 import { absoluteUrl } from '@/lib/utils'
 import { Suspense, lazy } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { AppDetail } from '../types/appDetail'
 import type { GitSourceResource } from '../types/gitSource'
 import { TRIGGER_MODES } from '../lib/gitSourceForm'
 import { isSshRepoUrl } from '../lib/gitSshUrl'
+import { gitRepoWebUrl } from '../lib/gitRepoWebUrl'
 import { GitAccessValidate } from './GitAccessValidate'
 import { GitBuildSettings } from './GitBuildSettings'
 import { GitSourceCopyField } from './GitSourceCopyField'
@@ -49,6 +51,7 @@ export function GitSourceConnectedView({
   const { t } = useTranslation('gitSource')
   const additional = Object.keys(source.additional_services ?? {})
   const services = Object.keys(source.services ?? {})
+  const repoWebUrl = gitRepoWebUrl(source.repo_url)
   return (
     <div className="space-y-3">
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -123,7 +126,20 @@ export function GitSourceConnectedView({
         </p>
       ) : null}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {repoWebUrl ? (
+          <Button
+            size="sm"
+            variant="outline"
+            render={
+              <a href={repoWebUrl} target="_blank" rel="noopener noreferrer" />
+            }
+            nativeButton={false}
+          >
+            <ExternalLinkGlassIcon className="size-5" aria-hidden="true" />
+            {t('connected.openRepo')}
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="outline" onClick={onEdit}>
           {t('connected.edit')}
         </Button>

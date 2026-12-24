@@ -1,4 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRightGlassIcon,
   LayersGlassIcon,
@@ -11,7 +13,9 @@ import { toast } from '@/components/ui/toast'
 import {
   useCreateEnvironmentLadder,
   useEnvironments,
+  useSetDefaultEnvironment,
 } from '../queries/environments'
+import { projectDetailQueryOptions } from '../queries/projects'
 import { CreateEnvironmentDialog } from './CreateEnvironmentDialog'
 import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
 
@@ -24,6 +28,10 @@ import { DeleteEnvironmentDialog } from './DeleteEnvironmentDialog'
 export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
   const { data: environments } = useEnvironments(projectId)
   const ladder = useCreateEnvironmentLadder(projectId)
+  const { t } = useTranslation('environments')
+  const { data: project } = useQuery(projectDetailQueryOptions(projectId))
+  const setDefault = useSetDefaultEnvironment(projectId)
+  const defaultId = project?.default_environment_id
   const names = new Set(environments.map((e) => e.name.toLowerCase()))
   const ladderComplete = ['dev', 'staging', 'production'].every((n) =>
     names.has(n),
@@ -34,7 +42,7 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <CardTitle className="flex items-center gap-2">
           <LayersGlassIcon className="size-5" />
-          Environments
+          {t('panel.title')}
         </CardTitle>
         <div className="flex items-center gap-2">
           {environments.length >= 2 ? (
@@ -53,7 +61,7 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
                 className="size-5"
                 data-icon="inline-start"
               />
-              Compare
+              {t('panel.compare')}
             </Button>
           ) : null}
           {ladderComplete ? null : (
@@ -65,14 +73,14 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
                 ladder.mutate(undefined, {
                   onError: (err) =>
                     toast.add({
-                      title: 'Could not set up environments',
+                      title: t('panel.ladderFailed'),
                       description: err.message,
                       type: 'error',
                     }),
                 })
               }
             >
-              Set up dev, staging, production
+              {t('panel.ladder')}
             </Button>
           )}
           <CreateEnvironmentDialog projectId={projectId} />
@@ -80,10 +88,7 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
       </CardHeader>
       <CardContent>
         {environments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No environments yet. Create staging or production to tag apps with,
-            from any app&apos;s Overview page.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('panel.empty')}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {environments.map((env) => (
@@ -100,11 +105,37 @@ export function ProjectEnvironmentsPanel({ projectId }: { projectId: string }) {
                   {env.protected ? (
                     <ShieldAlertGlassIcon
                       className="size-5 text-destructive"
-                      aria-label="Protected"
+                      aria-label={t('panel.protected')}
                     />
                   ) : null}
                   {env.name}
                 </Link>
+                {env.id === defaultId ? (
+                  <Badge variant="muted">{t('panel.default')}</Badge>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={setDefault.isPending}
+                    aria-label={t('panel.makeDefaultLabel', {
+                      name: env.name,
+                    })}
+                    onClick={() => {
+                      setDefault.mutate(env.id, {
+                        onSuccess: () =>
+                          toast.add({
+                            title: t('panel.defaultSet', { name: env.name }),
+                            type: 'success',
+                          }),
+                        onError: (err) =>
+                          toast.add({ title: err.message, type: 'error' }),
+                      })
+                    }}
+                  >
+                    {t('panel.makeDefault')}
+                  </Button>
+                )}
                 <DeleteEnvironmentDialog
                   id={env.id}
                   name={env.name}

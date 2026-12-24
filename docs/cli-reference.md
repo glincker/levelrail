@@ -530,7 +530,7 @@ levelrail-cli apps deploy-compose <name> --file compose.yaml [flags]
 levelrail-cli apps deploy-spec <name> --file app.yaml --repo-url <url> --ref <ref> [flags]
 levelrail-cli apps builds trigger <name> --repo URL --ref REF [flags]
 levelrail-cli apps rollback <name> [--image IMAGE | --release RELEASE_ID] [--wait] [--timeout 5m] [flags]
-levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--release RELEASE_ID] [--preview] [flags]
+levelrail-cli apps promote <name> --to ENVIRONMENT_ID|next [--target NAME] [--release RELEASE_ID] [--preview] [--wait] [--timeout D] [flags]
 levelrail-cli apps wait <name> [--attempt-id ID] [--timeout 5m] [--poll-interval 3s] [flags]
 levelrail-cli apps restart <name> [--service S] [flags]
 levelrail-cli apps apply <name> [flags]
@@ -725,10 +725,10 @@ levelrail-cli apps log-drain get <name> [flags]
 levelrail-cli apps log-drain set <name> [flags]
 levelrail-cli apps log-drain clear <name> [flags]
 levelrail-cli apps scheduled-tasks create <app> --schedule CRON [--disabled] -- <command> [args...]
-levelrail-cli apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
+levelrail-cli apps scheduled-tasks update <app> <id> [--schedule CRON] [--disabled] [-- <command> [args...]]
 levelrail-cli apps scheduled-tasks list <app> [flags]
 levelrail-cli apps scheduled-tasks get <app> <id> [flags]
-levelrail-cli apps scheduled-tasks run <app> <id> [flags]
+levelrail-cli apps scheduled-tasks run <app> <id> [--wait] [--poll D] [flags]
 levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
 ```
 
@@ -1475,13 +1475,13 @@ Configures resolving app secrets live from an external HashiCorp Vault, as an al
 ```
 levelrail-cli channels list [flags]
 levelrail-cli channels create --name NAME --kind KIND --notify-url URL [flags]
-levelrail-cli channels update <id> --name NAME --kind KIND --notify-url URL [flags]
+levelrail-cli channels update <id> [--name NAME] [--notify-url URL] [--disabled] [flags]
 levelrail-cli channels delete <id> [flags]
 levelrail-cli channels test <id> [flags]
 levelrail-cli channels deliveries <id> [flags]
 levelrail-cli channels quiet-hours <id> [--start HH:MM --end HH:MM [--timezone Z] | --clear]
 ```
-Valid `--kind` values: `generic`, `slack`, `discord`, `telegram`, `email`, `pushover`, `pagerduty`, `teams`, `resend`, `ntfy`, `gotify`, `mattermost`, `lark`, `rocketchat`, `opsgenie`, `webex`, `googlechat`, `matrix`, `zulip`. For `telegram`, add `&message_thread_id=N` to the sendMessage URL to post into one forum topic. `update` fully replaces a channel's configuration. `--notify-device-login` opts a channel into a link-only notice when a CLI login is waiting. `test` sends a real test message; `deliveries` lists a channel's recorded send history, newest first. See [Email notifications](/email-notifications).
+Valid `--kind` values: `generic`, `slack`, `discord`, `telegram`, `email`, `pushover`, `pagerduty`, `teams`, `resend`, `ntfy`, `gotify`, `mattermost`, `lark`, `rocketchat`, `opsgenie`, `webex`, `googlechat`, `matrix`, `zulip`. For `telegram`, add `&message_thread_id=N` to the sendMessage URL to post into one forum topic. `update` changes only what you pass and keeps the stored destination; changing `--kind` needs a new one. `--notify-device-login` opts a channel into a link-only notice when a CLI login is waiting. `test` sends a real test message; `deliveries` lists a channel's recorded send history, newest first. See [Email notifications](/email-notifications).
 
 ## Connections
 
@@ -1644,9 +1644,9 @@ Runs the platform's own built-in image registry (`registry:2`). The first `enabl
 ```
 levelrail-cli registry-credentials list [flags]
 levelrail-cli registry-credentials get <id> [flags]
-levelrail-cli registry-credentials create --name NAME --registry-host HOST --username USER --password PASS [flags]
-levelrail-cli registry-credentials update <id> --name NAME --registry-host HOST --username USER [flags]
-levelrail-cli registry-credentials delete <id> [flags]
+levelrail-cli registry-credentials create --name NAME --registry-host HOST --username USER [--password PASS] [flags]
+levelrail-cli registry-credentials update <id> --name NAME --registry-host HOST --username USER [--password-stdin] [flags]
+levelrail-cli registry-credentials delete <id> [--yes] [flags]
 levelrail-cli registry-credentials test <id> [flags]
 levelrail-cli registry-credentials repositories <id> [flags]
 levelrail-cli registry-credentials tags <id> <repository> [flags]
@@ -2252,7 +2252,7 @@ levelrail-cli audit-log [flags]
 levelrail-cli audit-purge [flags]
 ```
 
-`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--format csv` with `--output-file FILE`. `--agent`, `--search` and `--failed` are applied server side and carry into csv exports.
+`audit-log` lists every recorded write, deploy and root tier request plus automatic certificate renewals, newest first. Read only requests are not recorded. It needs an admin or root scoped token. Flags: `--limit N`, `--before RFC3339`, `--path`, `--method`, `--client-kind cli|dashboard|mcp|api`, `--agent <name>` (entries made with a token labeled with that agent name), `--search <text>` (case-insensitive substring across actor, ability, method, path and remote address), `--resource domain:<name>|zone:<name>|app:<name>` (one resource's own trail), `--actions <prefixes>` (comma separated action prefixes such as `dns_record.,proxy_route.,domain.`), `--failed` (status 400 or higher), `--format csv` with `--output-file FILE`, `--follow` with `--interval D` (print new entries until Ctrl-C). `--agent`, `--search` and `--failed` are applied server side and carry into csv exports.
 
 `audit-purge` deletes every entry older than the retention window (`APP_AUDIT_LOG_RETENTION_DAYS`, default 90 days) right now instead of waiting for the automatic sweep. Security-family entries are kept for `APP_AUDIT_LOG_SECURITY_RETENTION_DAYS` (default 365). It needs an admin or root scoped token.
 

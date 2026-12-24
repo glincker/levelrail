@@ -49,5 +49,12 @@
   },
   "results": {
     "tableLabel": "查询结果"
+  },
+  "data": {
+    "refresh": "刷新行"
+  },
+  "key": {
+    "reload": "重新加载值",
+    "copyName": "复制键名"
   }
 }

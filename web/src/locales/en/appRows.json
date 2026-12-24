@@ -63,7 +63,9 @@
       "skipped": "Skipped",
       "error": "Failed"
     },
-    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)"
+    "force": "Also act on apps that would drop below their minimum available replicas (protected apps stay skipped)",
+    "keepFailed_one": "Close, keep {{count}} failed selected",
+    "keepFailed_other": "Close, keep {{count}} failed selected"
   },
   "description": "Description: {{text}}",
   "card": {
@@ -170,5 +172,9 @@
     "save": "Save health checks",
     "saving": "Saving...",
     "saved": "Health checks saved."
+  },
+  "listFilter": {
+    "search": "Search apps",
+    "clear": "Clear"
   }
 }

@@ -62,6 +62,12 @@ export function AppProcessesCard({ appName }: { appName: string }) {
                 </div>
                 {p.replicas === 0 ? (
                   <Badge variant="muted">{t('stopped')}</Badge>
+                ) : p.running !== undefined ? (
+                  <Badge
+                    variant={p.running < p.replicas ? 'destructive' : 'outline'}
+                  >
+                    {t('running', { running: p.running, replicas: p.replicas })}
+                  </Badge>
                 ) : null}
                 <NumberStepper
                   label={t('replicas', { name: p.name })}

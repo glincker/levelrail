@@ -127,7 +127,9 @@
     "deploy": "Déployer",
     "deploying": "Déploiement...",
     "other": "Dépôt Git, image ou import",
-    "error": "Impossible de déployer l’application d’exemple : {{message}}"
+    "error": "Impossible de déployer l’application d’exemple : {{message}}",
+    "starting": "Démarrage de {{name}}...",
+    "view": "Voir l'application"
   },
   "first": {
     "title": "Déployez votre première application",

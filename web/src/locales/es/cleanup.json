@@ -258,5 +258,14 @@
       "label": "Disco {{percent}}% usado",
       "title": "El disco supera el umbral de limpieza, abrir el centro de limpieza"
     }
+  },
+  "pressure": {
+    "critical": "Disco casi lleno",
+    "low": "El espacio en disco se está agotando",
+    "free": "{{size}} libres ({{percent}} %) en el volumen de datos.",
+    "reclaimable": "Se pueden recuperar unos {{size}} de datos de Docker sin usar.",
+    "risk": "Las compilaciones y los despliegues pueden fallar si se agota.",
+    "seeUsage": "Ver qué ocupa el disco",
+    "dismiss": "Ocultar por ahora"
   }
 }

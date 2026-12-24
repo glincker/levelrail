@@ -63,7 +63,9 @@
       "skipped": "Omitida",
       "error": "Falló"
     },
-    "force": "Incluir también las apps que quedarían por debajo de su mínimo de réplicas disponibles (las protegidas se siguen omitiendo)"
+    "force": "Incluir también las apps que quedarían por debajo de su mínimo de réplicas disponibles (las protegidas se siguen omitiendo)",
+    "keepFailed_one": "Cerrar y mantener {{count}} fallida seleccionada",
+    "keepFailed_other": "Cerrar y mantener {{count}} fallidas seleccionadas"
   },
   "description": "Descripción: {{text}}",
   "card": {
@@ -170,5 +172,9 @@
     "save": "Guardar comprobaciones",
     "saving": "Guardando...",
     "saved": "Comprobaciones guardadas."
+  },
+  "listFilter": {
+    "search": "Buscar apps",
+    "clear": "Borrar"
   }
 }

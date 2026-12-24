@@ -138,11 +138,18 @@ export function MongoDocuments({
 
   function run() {
     if (!filterCheck.ok || !sortCheck.ok || !projCheck.ok) return
-    setApplied({
+    const next = {
       filter: filterCheck.value,
       sort: sortCheck.value,
       projection: projCheck.value,
-    })
+    }
+    // An unchanged query keeps its key, so run it again by hand.
+    if (
+      cursors.length === 0 &&
+      JSON.stringify(next) === JSON.stringify(applied)
+    )
+      void find.refetch()
+    setApplied(next)
     setCursors([])
   }
 

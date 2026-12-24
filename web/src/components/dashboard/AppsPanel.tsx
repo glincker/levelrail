@@ -180,7 +180,20 @@ export function AppsPanel() {
           </div>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('apps.none')}</p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          <p>{t('apps.none')}</p>
+          {q !== '' ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuery('')
+              }}
+            >
+              {t('apps.clearSearch')}
+            </Button>
+          ) : null}
+        </div>
       ) : (
         <ul
           className={cn(

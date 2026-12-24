@@ -68,7 +68,8 @@
     "applying": "Wird angewendet",
     "preview": "Vorschau",
     "confirmTitle": "{{name}} aktualisieren?",
-    "confirmBody": "Die App wird mit dem neueren Image neu bereitgestellt. Volume-Daten werden bei einem Rollback nicht wiederhergestellt."
+    "confirmBody": "Die App wird mit dem neueren Image neu bereitgestellt. Volume-Daten werden bei einem Rollback nicht wiederhergestellt.",
+    "planFailed": "Upgrade-Vorschau konnte nicht geladen werden: {{message}}"
   },
   "backup": {
     "yes": "Sicherung vorhanden",

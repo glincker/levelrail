@@ -398,9 +398,16 @@ func (rt *Router) handleDeleteNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(services) > 0 || len(databases) > 0 {
+		apps, dbs := make([]string, len(services)), make([]string, len(databases))
+		for i, s := range services {
+			apps[i] = s.Name
+		}
+		for i, d := range databases {
+			dbs[i] = d.Name
+		}
 		writeError(w, http.StatusConflict, fmt.Sprintf(
-			"node %q still has %d service(s) and %d database(s) placed on it; drain it first via POST /api/v1/nodes/%s/drain",
-			id, len(services), len(databases), id,
+			"node %q still has %d service(s)%s and %d database(s)%s placed on it; drain it first",
+			id, len(apps), namedSample(apps), len(dbs), namedSample(dbs),
 		))
 		return
 	}
@@ -931,6 +938,20 @@ func (rt *Router) nodeByName(ctx context.Context, name string) (*store.Node, err
 		}
 	}
 	return nil, store.ErrNodeNotFound
+}
+
+// namedInMessage caps how many names an error message lists.
+const namedInMessage = 5
+
+// namedSample renders " (a, b)", or "" when there is nothing to name.
+func namedSample(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	if len(names) > namedInMessage {
+		return fmt.Sprintf(" (%s and %d more)", strings.Join(names[:namedInMessage], ", "), len(names)-namedInMessage)
+	}
+	return " (" + strings.Join(names, ", ") + ")"
 }
 
 // fillNodeWorkloads adds the placed apps and databases and the labels to a

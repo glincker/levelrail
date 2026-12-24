@@ -192,5 +192,9 @@
     "unsupported": "代理版本过旧",
     "unreachable": "无响应",
     "refused": "目标被拒绝"
+  },
+  "cause": {
+    "label": "原因：{{cause}}",
+    "code": "状态码 {{code}}"
   }
 }

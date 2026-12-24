@@ -125,7 +125,10 @@
       "medium": "最多 {{medium}} RAM",
       "large": "超过 {{medium}} RAM"
     },
-    "clearAll": "清除筛选 ({{count}})"
+    "clearAll": "清除筛选 ({{count}})",
+    "starred": "已收藏 ({{count}})",
+    "retry": "重试",
+    "savedFrom": "保存自 {{app}}"
   },
   "requirements": {
     "title": "此模板的需求，以及 Levelrail 会添加什么",
@@ -316,7 +319,8 @@
       "failed": "{{service}} 启动失败",
       "failedReason": "{{service}} 启动失败: {{reason}}",
       "logs": "查看日志"
-    }
+    },
+    "stillDeploying": "另一个部署仍在启动，请稍后重试。"
   },
   "access": {
     "title": "访问详情",

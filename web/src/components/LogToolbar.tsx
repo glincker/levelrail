@@ -7,7 +7,7 @@ import {
 } from '@thesvg/ui-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { LogFilter, LogLevelFilter } from '../lib/logFilter'
+import type { ErrorStep, LogFilter, LogLevelFilter } from '../lib/logFilter'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { SegmentedControl } from './ui/segmented-control'
@@ -29,6 +29,7 @@ export function LogToolbar({
   onCopyAll,
   onDownload,
   onJumpToError,
+  errorStep,
   wrap,
   onWrapChange,
 }: {
@@ -41,6 +42,7 @@ export function LogToolbar({
   onCopyAll: () => Promise<boolean | void>
   onDownload: () => void
   onJumpToError: () => void
+  errorStep: ErrorStep | 'none' | null
   wrap: boolean
   onWrapChange: (next: boolean) => void
 }) {
@@ -94,6 +96,19 @@ export function LogToolbar({
         />
         {t('logToolbar.jumpToError')}
       </Button>
+      <span
+        role="status"
+        className="text-xs tabular-nums text-muted-foreground empty:hidden"
+      >
+        {errorStep === 'none'
+          ? t('logToolbar.noErrors')
+          : errorStep
+            ? t('logToolbar.errorPosition', {
+                position: errorStep.position,
+                total: errorStep.total,
+              })
+            : ''}
+      </span>
       <Button
         type="button"
         size="xs"

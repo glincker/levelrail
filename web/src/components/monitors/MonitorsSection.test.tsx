@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   deriveMonitorState,
+  latestFailure,
   uptimePercent,
   suggestMonitorName,
 } from '@/lib/monitors'
@@ -112,5 +113,12 @@ describe('MonitorsList pause toggle', () => {
     fireEvent.click(screen.getByLabelText(/resume\.action/))
     expect(onToggle).toHaveBeenCalledTimes(2)
     expect(screen.getByLabelText(/pause\.action/)).toBeTruthy()
+  })
+})
+
+describe('latestFailure', () => {
+  it('returns the newest failed result only', () => {
+    expect(latestFailure(results([false, false, true]))?.at).toBe(2)
+    expect(latestFailure(results([true]))).toBeUndefined()
   })
 })

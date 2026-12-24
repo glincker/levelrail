@@ -195,7 +195,8 @@
       "canceled": "Annulé",
       "pending": "En file jusqu'au retour du node",
       "refused": "Refusé"
-    }
+    },
+    "connectRepo": "Connecter un dépôt"
   },
   "strip": {
     "unchecked": "Vérification incomplète, état inconnu",
@@ -243,7 +244,8 @@
       "grid": "Vue en grille",
       "list": "Vue en liste"
     },
-    "open": "Ouvrir {{domain}}"
+    "open": "Ouvrir {{domain}}",
+    "clearSearch": "Effacer la recherche"
   },
   "widgets": {
     "attention": "Prochaines étapes recommandées",

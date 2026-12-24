@@ -192,5 +192,9 @@
     "unsupported": "Agent too old",
     "unreachable": "No answer",
     "refused": "Target refused"
+  },
+  "cause": {
+    "label": "Cause: {{cause}}",
+    "code": "status {{code}}"
   }
 }

@@ -18,6 +18,7 @@
     "description": "同じイメージから作られたバックグラウンドプロセスです。processes を宣言する次の app.yaml のデプロイで、数が再設定されます。",
     "replicas": "{{name}} のレプリカ数",
     "stopped": "停止中",
+    "running": "{{running}}/{{replicas}} 実行中",
     "release": "リリースコマンド",
     "retry": "リリースを再試行",
     "output": "リリースの出力",

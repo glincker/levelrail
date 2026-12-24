@@ -79,6 +79,13 @@ type Cron struct {
 	Command  string
 }
 
+// Process is one extra process of an app. Command is empty when the source does not report it.
+type Process struct {
+	Name     string `json:"name"`
+	Command  string `json:"command,omitempty"`
+	Replicas int    `json:"replicas"`
+}
+
 // App is one application in the neutral model.
 type App struct {
 	SourceID    string
@@ -110,6 +117,8 @@ type App struct {
 	Replicas    int
 	Health      *HealthCheck
 	Crons       []Cron
+	// Processes are the workers and release command that run from the app's own image.
+	Processes   []Process
 	MemoryBytes int64
 	NanoCPUs    int64
 	// Policy carries the source's proxy flags. Never a credential or hash.

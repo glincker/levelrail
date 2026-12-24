@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -39,5 +41,54 @@ func TestAppProcessesScaleAndRetry(t *testing.T) {
 	got, err := db.GetServiceProcesses(ctx, "shop")
 	if err != nil || got["worker"].Replicas == nil || *got["worker"].Replicas != 4 {
 		t.Fatalf("processes = %+v, %v", got, err)
+	}
+}
+
+type processLister struct{ states []docker.ContainerState }
+
+func (l processLister) ListByPrefix(_ context.Context, prefix string) ([]docker.ContainerState, error) {
+	if l.states == nil {
+		return nil, errors.New("node unreachable")
+	}
+	var out []docker.ContainerState
+	for _, s := range l.states {
+		if strings.HasPrefix(s.Name, prefix) {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}
+
+func TestAppProcessesRunningCount(t *testing.T) {
+	ctx := context.Background()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "shop", Image: "shop:v1", Port: 3000}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	three := 3
+	if err := db.SaveServiceProcesses(ctx, "shop", "shop:v1", map[string]spec.Process{"worker": {Command: []string{"work"}, Replicas: &three}}); err != nil {
+		t.Fatalf("save processes: %v", err)
+	}
+	get := func() string {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/apps/shop/processes", nil)
+		req.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec.Body.String()
+	}
+	rt.containers = processLister{states: []docker.ContainerState{
+		{Name: "shop-abc12345", Running: true},
+		{Name: "shop_p_worker-abc12345", Running: true},
+		{Name: "shop_p_worker-abc12345-r1", Running: false},
+		{Name: "shop-api_p_worker-abc12345", Running: true},
+	}}
+	if got := get(); !strings.Contains(got, `"replicas":1,"running":1`) || !strings.Contains(got, `"replicas":3,"running":1`) {
+		t.Fatalf("processes = %s, want web 1/1 and worker 1/3", got)
+	}
+	rt.containers = processLister{}
+	if got := get(); strings.Contains(got, `"running"`) || !strings.Contains(got, `"replicas":3`) {
+		t.Fatalf("processes = %s, want no running count for an unreachable node", got)
 	}
 }

@@ -332,13 +332,41 @@ func TestRun_ChannelsUpdate_Disabled(t *testing.T) {
 }
 
 func TestRun_ChannelsUpdate_MissingDestination(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `[{"id":"chn_1","name":"x","kind":"slack","notify_url":"https://hooks.slack.com/****"}]`)
+	}))
+	defer srv.Close()
+
 	var stdout, stderr bytes.Buffer
-	got := run("levelrail-cli-test", []string{"channels", "update", "chn_1", "--name", "x", "--kind", "pushover"}, &stdout, &stderr, envMap())
+	got := run("levelrail-cli-test", []string{"channels", "update", "chn_1", "--kind", "pushover", "--api-url", srv.URL}, &stdout, &stderr, envMap())
 	if got != exitValidation {
 		t.Fatalf("exit = %d, want %d (stdout=%q stderr=%q)", got, exitValidation, stdout.String(), stderr.String())
 	}
 	if !strings.Contains(stderr.String(), "--notify-url is required") {
 		t.Errorf("stderr = %q, want a missing destination error", stderr.String())
+	}
+}
+
+func TestRun_ChannelsUpdate_OnlyDisabledKeepsDestination(t *testing.T) {
+	var gotBody updateNotificationChannelRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, `[{"id":"chn_2","name":"Noisy","kind":"slack","notify_url":"https://hooks.slack.com/****","enabled":true,"project_id":"prj_1","message_template":"hi"}]`)
+			return
+		}
+		if err := json.NewDecoder(r.Body).Decode(&gotBody); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		_, _ = io.WriteString(w, `{"id":"chn_2"}`)
+	}))
+	defer srv.Close()
+
+	runCLIExpectOK(t, []string{"channels", "update", "chn_2", "--disabled", "--api-url", srv.URL})
+	if gotBody.Name != "Noisy" || gotBody.Kind != "slack" || gotBody.NotifyURL != "https://hooks.slack.com/****" {
+		t.Errorf("request = %+v, want stored name, kind and masked destination", gotBody)
+	}
+	if gotBody.Enabled == nil || *gotBody.Enabled || gotBody.ProjectID != "prj_1" || gotBody.MessageTemplate != "hi" {
+		t.Errorf("request = %+v, want disabled with project and template kept", gotBody)
 	}
 }
 

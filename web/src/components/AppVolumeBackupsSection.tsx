@@ -169,8 +169,10 @@ function VolumeRestoreHistoryTable({
     appName,
     volumeName,
   )
+  const { data: backups } = useVolumeBackupHistory(appName, volumeName)
   return (
     <RestoreHistoryTableView
+      backups={backups}
       history={data ?? []}
       isLoading={isLoading}
       error={error}

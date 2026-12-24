@@ -18,6 +18,7 @@
     "description": "基于同一镜像运行的后台进程。下一次声明了 processes 的 app.yaml 部署会重新设置数量。",
     "replicas": "{{name}} 的副本数",
     "stopped": "已停止",
+    "running": "{{running}}/{{replicas}} 运行中",
     "release": "发布命令",
     "retry": "重试发布",
     "output": "发布输出",

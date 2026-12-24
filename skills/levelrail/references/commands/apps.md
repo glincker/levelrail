@@ -1915,7 +1915,7 @@ Usage:
   levelrail-cli apps scheduled-tasks create <app> --schedule CRON [--disabled] -- <command> [args...]
   levelrail-cli apps scheduled-tasks list <app> [flags]
   levelrail-cli apps scheduled-tasks get <app> <id> [flags]
-  levelrail-cli apps scheduled-tasks update <app> <id> --schedule CRON [--disabled] -- <command> [args...]
+  levelrail-cli apps scheduled-tasks update <app> <id> [--schedule CRON] [--disabled] [-- <command> [args...]]
   levelrail-cli apps scheduled-tasks delete <app> <id> [flags]
   levelrail-cli apps scheduled-tasks run <app> <id> [flags]
   levelrail-cli apps scheduled-tasks runs <app> <id> [--status S] [--grep TEXT] [--since 7d] [--until T]

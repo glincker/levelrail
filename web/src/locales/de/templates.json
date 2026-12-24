@@ -125,7 +125,10 @@
       "medium": "Bis {{medium}} RAM",
       "large": "Mehr als {{medium}} RAM"
     },
-    "clearAll": "Filter löschen ({{count}})"
+    "clearAll": "Filter löschen ({{count}})",
+    "starred": "Markiert ({{count}})",
+    "retry": "Erneut versuchen",
+    "savedFrom": "Gespeichert aus {{app}}"
   },
   "requirements": {
     "title": "Was dies benötigt und was Levelrail hinzufügt",
@@ -325,7 +328,8 @@
       "failed": "{{service}} konnte nicht starten",
       "failedReason": "{{service}} konnte nicht starten: {{reason}}",
       "logs": "Logs ansehen"
-    }
+    },
+    "stillDeploying": "Ein anderes Deployment startet noch. Versuchen Sie es gleich erneut."
   },
   "access": {
     "title": "Zugriffsdetails",

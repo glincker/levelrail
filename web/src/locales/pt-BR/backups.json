@@ -562,7 +562,11 @@
     "restoreStarting": "Iniciando...",
     "restoreCancel": "Cancelar",
     "restoreClose": "Fechar",
-    "restoreAccepted": "Restauração iniciada. Dump de segurança: {{id}}. Ela roda em segundo plano, então confira o histórico de execuções e o log de auditoria para ver o resultado."
+    "restoreAccepted": "Restauração iniciada. Dump de segurança: {{id}}. Ela roda em segundo plano, então confira o histórico de execuções e o log de auditoria para ver o resultado.",
+    "pause": "Pausar agendamento",
+    "resume": "Retomar agendamento",
+    "pausedToast": "Agendamento de backup pausado.",
+    "resumedToast": "Agendamento de backup retomado."
   },
   "sftpTarget": {
     "host": "Servidor",

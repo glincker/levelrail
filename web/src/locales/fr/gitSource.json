@@ -102,7 +102,8 @@
     "rotateDescription": "Generates a fresh secret and makes it this app's live webhook secret immediately. The current secret keeps verifying for the grace period set in runtime settings (none when it is 0), so update the repository's webhook settings before it ends or deliveries will fail signature verification.",
     "rotateRevokeOld": "Stop the old secret working right now",
     "edit": "Modifier",
-    "disconnect": "Déconnecter"
+    "disconnect": "Déconnecter",
+    "openRepo": "Ouvrir le dépôt"
   },
   "justConnected": {
     "autoRegistered": "Source Git connectée. Un webhook de push a été enregistré automatiquement, aucune configuration manuelle n'est nécessaire.",
@@ -338,5 +339,9 @@
     "title": "Application « {{name}} » créée, mais le dépôt n'a pas été connecté",
     "description": "Les push ne déploieront rien tant qu'il n'est pas connecté. {{reason}}",
     "action": "Connecter le dépôt"
+  },
+  "deliveries": {
+    "refresh": "Actualiser",
+    "failedOnly": "Échecs seulement ({{n}})"
   }
 }

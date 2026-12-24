@@ -17,6 +17,8 @@ export interface ProjectResource {
   // under any organization. Response-only, set via
   // PUT /api/v1/projects/{id}/organization (useSetProjectOrganization).
   org_id?: string
+  // The environment new apps land in when none is picked.
+  default_environment_id?: string
   // Literal facts for the wall card (internal/api/project_summary.go).
   summary?: ProjectSummary
 }

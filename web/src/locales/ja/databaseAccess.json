@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "{{name}} のパスワードをローテーションしますか？",
     "rotateConsequence": "{{name}} に新しいパスワードが発行され、接続中のセッションは終了します。接続しているアプリは再起動するか、アクセスできなくなる場合があります。",
     "disableConfirmTitle": "{{name}} を無効にしますか？",
-    "disableConsequence": "{{name}} はログインできなくなります。接続しているアプリはアクセスできなくなる場合があります。"
+    "disableConsequence": "{{name}} はログインできなくなります。接続しているアプリはアクセスできなくなる場合があります。",
+    "copyName": "ユーザー名 {{name}} をコピー",
+    "nameCopied": "ユーザー名をコピーしました"
   },
   "create": {
     "title": "データベースユーザーを作成",

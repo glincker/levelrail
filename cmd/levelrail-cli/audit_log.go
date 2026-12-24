@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"text/tabwriter"
 	"time"
 )
@@ -37,6 +39,10 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 	fs.StringVar(&actorFlag, "actor", "", "only entries by this exact actor name")
 	fs.StringVar(&statusFlag, "status", "", `"failed" keeps only failed requests (same as --failed)`)
 	fs.StringVar(&exportFlag, "export", "", `shorthand for --format: "csv" exports the filtered entries`)
+	var followFlag bool
+	var intervalFlag time.Duration
+	fs.BoolVar(&followFlag, "follow", false, "keep printing new entries until interrupted")
+	fs.DurationVar(&intervalFlag, "interval", 5*time.Second, "poll interval with --follow")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, auditLogUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -77,11 +83,26 @@ func runAuditLog(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return exitUsage
 	}
 
+	if followFlag && (formatFlag == "csv" || beforeFlag != "" || untilFlag != "" || intervalFlag <= 0) {
+		_, _ = fmt.Fprintf(stderr, "%s: --follow cannot be combined with --format csv, --before or --until, and needs a positive --interval\n\n", prog)
+		fs.Usage()
+		return exitUsage
+	}
+
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 	opts := listAuditLogOptions{Limit: limitFlag, Before: beforeFlag, Path: pathFlag, Method: methodFlag, ClientKind: clientKindFlag, Search: searchFlag, FailedOnly: failedFlag, Agent: agentFlag, Resource: resourceFlag, Actions: actionsFlag, Since: sinceTS, Until: untilFlag, Actor: actorFlag}
 
 	if formatFlag == "csv" {
 		return runAuditLogExportCSV(context.Background(), client, opts, outputFileFlag, stdout, stderr, of)
+	}
+
+	if followFlag {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := followAuditLog(ctx, client, opts, intervalFlag, of, stdout); err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("follow audit log: %w", err))
+		}
+		return exitOK
 	}
 
 	entries, err := client.ListAuditLog(context.Background(), opts)
@@ -159,6 +180,8 @@ Flags:
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
   --json                    print entries as a JSON array to stdout, nothing else
   --limit int              max entries to return (default: server default)
+  --follow                 keep printing new entries, oldest first, until Ctrl-C (--json: one object per line)
+  --interval duration      poll interval with --follow (default 5s)
   --before string          only show entries created before this RFC3339 timestamp
   --path string             only show entries for this exact request path
   --method string          only show entries for this exact HTTP method

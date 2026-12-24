@@ -18,6 +18,7 @@
     "description": "Processus en arrière-plan créés à partir de la même image. Le prochain deploy de app.yaml qui déclare processes remettra les nombres à jour.",
     "replicas": "Réplicas pour {{name}}",
     "stopped": "Arrêté",
+    "running": "{{running}}/{{replicas}} en cours",
     "release": "Commande de release",
     "retry": "Relancer la release",
     "output": "Sortie de la release",

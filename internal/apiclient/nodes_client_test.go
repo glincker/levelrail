@@ -106,7 +106,7 @@ func TestClient_DeleteNode_Conflict(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusConflict)
-		_, _ = w.Write([]byte(`{"error":"node \"nd_1\" still has 1 service(s) and 0 database(s) placed on it; drain it first via POST /api/v1/nodes/nd_1/drain"}`))
+		_, _ = w.Write([]byte(`{"error":"node \"nd_1\" still has 1 service(s) and 0 database(s) placed on it; drain it first"}`))
 	}))
 	defer srv.Close()
 

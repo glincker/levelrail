@@ -68,7 +68,9 @@
     "rotateConfirmTitle": "Renouveler le mot de passe de {{name}} ?",
     "rotateConsequence": "{{name}} reçoit un nouveau mot de passe et les sessions ouvertes prennent fin. Les applications connectées peuvent redémarrer ou perdre l'accès.",
     "disableConfirmTitle": "Désactiver {{name}} ?",
-    "disableConsequence": "{{name}} ne pourra plus se connecter. Les applications connectées peuvent perdre l'accès."
+    "disableConsequence": "{{name}} ne pourra plus se connecter. Les applications connectées peuvent perdre l'accès.",
+    "copyName": "Copier le nom d’utilisateur {{name}}",
+    "nameCopied": "Nom d’utilisateur copié"
   },
   "create": {
     "title": "Créer un utilisateur de base de données",

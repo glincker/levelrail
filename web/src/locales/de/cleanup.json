@@ -258,5 +258,14 @@
       "label": "Speicher {{percent}}% belegt",
       "title": "Der Speicher liegt über dem Grenzwert, Bereinigungscenter öffnen"
     }
+  },
+  "pressure": {
+    "critical": "Festplatte fast voll",
+    "low": "Speicherplatz wird knapp",
+    "free": "{{size}} frei ({{percent}} %) auf dem Datenvolume.",
+    "reclaimable": "Etwa {{size}} ungenutzte Docker-Daten können freigegeben werden.",
+    "risk": "Builds und Deployments können fehlschlagen, wenn der Platz ausgeht.",
+    "seeUsage": "Speicherbelegung ansehen",
+    "dismiss": "Vorerst ausblenden"
   }
 }

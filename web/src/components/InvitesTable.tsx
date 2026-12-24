@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RevokeInviteDialog } from './RevokeInviteDialog'
 import { InviteCreatedModal } from './invite/InviteCreatedModal'
-import { useReplaceInvite } from '../queries/invites'
+import { useReplaceInvite, useRevokeInvite } from '../queries/invites'
 import type { CreateInviteResponse, InviteResource } from '../queries/invites'
 import { formatDate } from '@/lib/formatDate'
 
@@ -57,6 +57,23 @@ export function InvitesTable({
   const replace = useReplaceInvite()
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
   const [newLinks, setNewLinks] = useState<Record<string, string>>({})
+  const { t: ta } = useTranslation('access')
+  const revoke = useRevokeInvite()
+  const [clearing, setClearing] = useState(false)
+  const expired = invites.filter(
+    (inv) => inv.expired && (isRoot || inv.created_by === ownUserID),
+  )
+
+  async function clearExpired() {
+    setClearing(true)
+    try {
+      for (const inv of expired) await revoke.mutateAsync(inv.id)
+    } catch {
+      // The mutation's own error state renders below.
+    } finally {
+      setClearing(false)
+    }
+  }
 
   function newLink(invite: InviteResource) {
     replace.mutate(invite, {
@@ -120,6 +137,27 @@ export function InvitesTable({
   return (
     <>
       {feedback}
+      {revoke.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{revoke.error.message}</AlertDescription>
+        </Alert>
+      ) : null}
+      {expired.length > 0 ? (
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={clearing}
+            onClick={() => {
+              void clearExpired()
+            }}
+          >
+            <TrashGlassIcon size="1.4em" aria-hidden="true" />
+            {ta('invitesExpired.remove', { count: expired.length })}
+          </Button>
+        </div>
+      ) : null}
       <ul aria-label={t('tables.invites')}>
         {invites.map((invite) => (
           <InviteRow

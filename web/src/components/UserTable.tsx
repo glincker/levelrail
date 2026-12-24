@@ -11,6 +11,13 @@ import {
 } from '@thesvg/ui-react'
 import { formatDate } from '../lib/format'
 import { Badge } from './ui/badge'
+import { Input } from './ui/input'
+import {
+  USER_STATES,
+  countUsers,
+  filterUsers,
+  type UserState,
+} from './access/userFilter'
 import { Button } from './ui/button'
 import { DataListRow } from './ui/data-list-row'
 import {
@@ -41,6 +48,10 @@ export function UserTable({ users }: { users: UserResource[] }) {
   // Client-side "who am I" only decides which controls render; the server
   // enforces the real self-lockout rule on PUT .../abilities.
   const ownEmail = useAuthUsername()
+  const { t: ta } = useTranslation('access')
+  const [query, setQuery] = useState('')
+  const [state, setState] = useState<UserState>('all')
+  const shown = filterUsers(users, query, state)
 
   if (users.length === 0) {
     return (
@@ -57,8 +68,50 @@ export function UserTable({ users }: { users: UserResource[] }) {
       icon={<UsersGlassIcon className="size-5" />}
       title={t('usersPage.table.label')}
     >
+      {users.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2 pb-3">
+          <Input
+            type="search"
+            className="w-full sm:w-64"
+            aria-label={ta('userFilter.search')}
+            placeholder={ta('userFilter.search')}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+            }}
+          />
+          <div
+            role="group"
+            aria-label={ta('userFilter.label')}
+            className="flex flex-wrap gap-1"
+          >
+            {USER_STATES.filter(
+              (s) => s === 'all' || s === state || countUsers(users, s) > 0,
+            ).map((s) => (
+              <Button
+                key={s}
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={state === s}
+                className="aria-pressed:border-state-accent aria-pressed:bg-state-selected"
+                onClick={() => {
+                  setState(s)
+                }}
+              >
+                {ta(`userFilter.states.${s}`)} ({countUsers(users, s)})
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {shown.length === 0 ? (
+        <p role="status" className="py-4 text-sm text-muted-foreground">
+          {ta('userFilter.noMatch')}
+        </p>
+      ) : null}
       <ul aria-label={t('usersPage.table.label')}>
-        {users.map((user) => (
+        {shown.map((user) => (
           <UserRow
             key={user.id}
             user={user}

@@ -10,7 +10,7 @@ Subcommands: create, delete, deliveries, list, quiet-hours, test, update
 Usage:
   levelrail-cli channels list [flags]                                           list connected notification channels
   levelrail-cli channels create --name NAME --kind KIND [flags]              connect a new notification channel
-  levelrail-cli channels update <id> --name NAME --kind KIND [flags]         fully replace a channel's configuration
+  levelrail-cli channels update <id> [flags]                                  change only what you pass
   levelrail-cli channels delete <id> [flags]                                    disconnect a channel
   levelrail-cli channels test <id> [flags]                                       send a real test message to a connected channel
   levelrail-cli channels deliveries <id> [flags]                                lists a channel's recorded send history, newest first

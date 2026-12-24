@@ -1513,5 +1513,17 @@
     "amount": "{{used}} sur {{total}}",
     "memory": "Mémoire",
     "disk": "Disque"
+  },
+  "filter": {
+    "search": "Filtrer par nom, adresse ou région",
+    "state": "Filtrer par état",
+    "states": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "pending": "En attente",
+      "cordoned": "Isolé",
+      "outdated": "Agent obsolète"
+    },
+    "noMatch": "Aucun serveur chargé ne correspond à ce filtre."
   }
 }

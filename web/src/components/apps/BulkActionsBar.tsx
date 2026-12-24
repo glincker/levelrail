@@ -143,7 +143,7 @@ export function BulkDialog({
   action: BulkAction
   value: string
   names: string[]
-  onClose: (applied: boolean) => void
+  onClose: (applied: boolean, failed?: string[]) => void
 }) {
   const { t } = useTranslation(['appRows', 'appBulkScale', 'appBulkResources'])
   const queryClient = useQueryClient()
@@ -208,15 +208,16 @@ export function BulkDialog({
     }
   }
 
-  const failed = applied
-    ? applied.results.filter((r) => r.status !== 'ok').length
-    : 0
+  const failedNames = (applied?.results ?? [])
+    .filter((r) => r.status !== 'ok')
+    .map((r) => r.name)
+  const failed = failedNames.length
 
   return (
     <ModalShell
       open
       onOpenChange={(open) => {
-        if (!open && !running) onClose(applied !== null)
+        if (!open && !running) onClose(applied !== null, failedNames)
       }}
       size="md"
       focusBody
@@ -311,10 +312,14 @@ export function BulkDialog({
             variant="outline"
             disabled={running}
             onClick={() => {
-              onClose(applied !== null)
+              onClose(applied !== null, failedNames)
             }}
           >
-            {applied ? t('bulkBar.close') : t('bulkBar.cancel')}
+            {applied
+              ? failed > 0
+                ? t('bulkBar.keepFailed', { count: failed })
+                : t('bulkBar.close')
+              : t('bulkBar.cancel')}
           </Button>
           {applied ? null : (
             <Button
@@ -344,16 +349,31 @@ export function BulkActionsBar({
   selected,
   canAct,
   onClear,
+  onKeep,
 }: {
   selected: string[]
   canAct: boolean
   onClear: () => void
+  // Leaves the apps an action failed on selected, ready for another try.
+  onKeep?: (names: string[]) => void
 }) {
   const { t } = useTranslation(['appRows', 'appBulkScale', 'appBulkResources'])
   const [pending, setPending] = useState<BulkAction | null>(null)
   const [more, setMore] = useState<BulkAction | ''>('')
   const [value, setValue] = useState('')
   const count = selected.length
+  useEffect(() => {
+    if (count === 0 || pending) return
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (el.closest('input, textarea, select, [role="dialog"]')) return
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return
+      onClear()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [count, pending, onClear])
   const moreSpec = MORE.find((m) => m.value === more)
   const valueLabel = moreSpec?.needsValue
     ? isResourceAction(moreSpec.value)
@@ -476,12 +496,12 @@ export function BulkActionsBar({
           action={pending}
           value={value.trim()}
           names={selected}
-          onClose={(applied) => {
+          onClose={(applied, failed = []) => {
             setPending(null)
-            if (applied) {
-              setMore('')
-              onClear()
-            }
+            if (!applied) return
+            setMore('')
+            if (onKeep && failed.length > 0) onKeep(failed)
+            else onClear()
           }}
         />
       ) : null}

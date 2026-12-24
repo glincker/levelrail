@@ -49,5 +49,12 @@
   },
   "results": {
     "tableLabel": "Resultados da consulta"
+  },
+  "data": {
+    "refresh": "Atualizar linhas"
+  },
+  "key": {
+    "reload": "Recarregar valor",
+    "copyName": "Copiar nome da chave"
   }
 }

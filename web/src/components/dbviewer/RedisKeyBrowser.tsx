@@ -10,6 +10,7 @@ import { RedisInfoPanel } from './RedisInfoPanel'
 import { RedisValuePanel } from './RedisValuePanel'
 import { cn } from '@/lib/utils'
 import { PickedSummary } from './explorer/TableTree'
+import { useCopy } from './explorer/useCopy'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { useRedisKey, useRedisKeys } from '../../queries/databaseViewer'
@@ -20,6 +21,8 @@ import { ClipReveal } from '@/components/ui/ClipReveal'
 // server-side; nothing here can write.
 export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databases')
+  const { t: tStrip } = useTranslation('dbExplorerStrip')
+  const copy = useCopy()
   const [patternInput, setPatternInput] = useState('*')
   const [pattern, setPattern] = useState('*')
   const [selected, setSelected] = useState<string | null>(null)
@@ -67,7 +70,10 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
 
   function submit() {
     setSelected(null)
-    setPattern(patternInput.trim() || '*')
+    const next = patternInput.trim() || '*'
+    // The same pattern is the same query key, so scan again to pick up new keys.
+    if (next === pattern) void scan.refetch()
+    else setPattern(next)
   }
 
   const tabs = (
@@ -228,13 +234,38 @@ export function RedisKeyBrowser({ databaseName }: { databaseName: string }) {
             </p>
           ) : (
             <div className="space-y-2">
-              <h2
-                ref={headingRef}
-                tabIndex={-1}
-                className="break-all font-mono text-sm font-medium"
-              >
-                {selected}
-              </h2>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="min-w-0 break-all font-mono text-sm font-medium"
+                >
+                  {selected}
+                </h2>
+                <div className="flex gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      copy(selected)
+                    }}
+                  >
+                    {tStrip('key.copyName')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={value.isFetching}
+                    onClick={() => {
+                      void value.refetch()
+                    }}
+                  >
+                    {tStrip('key.reload')}
+                  </Button>
+                </div>
+              </div>
               {value.isLoading ? (
                 <Skeleton className="h-24 w-full" />
               ) : value.error ? (

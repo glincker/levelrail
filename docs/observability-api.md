@@ -126,7 +126,7 @@ levelrail-cli alerts history [--app NAME] [--rule ID] [--outcome OUTCOME] [--eve
 ```bash
 levelrail-cli channels list
 levelrail-cli channels create --name NAME --kind KIND --notify-url URL
-levelrail-cli channels update <id> --name NAME --kind KIND [flags]
+levelrail-cli channels update <id> [flags]
 levelrail-cli channels delete <id>
 levelrail-cli channels test <id>
 levelrail-cli channels deliveries <id> [--limit N]

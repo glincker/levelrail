@@ -54,7 +54,14 @@ func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now ti
 	if threshold > 0 {
 		r.RestartCountThreshold = threshold
 	}
-	worst, count := tracker.WorstSince(now.Add(-r.RestartWindow))
+	since := now.Add(-r.RestartWindow)
+	worst, count := tracker.WorstSince(since)
+	workerApp, process, workerCount := tracker.worstWorkerAnyApp(since)
+	if workerCount > count {
+		worst, count = workerApp, workerCount
+	} else {
+		process = ""
+	}
 	next := r
 	next.LastEvaluatedAt = &now
 	v := float64(count)
@@ -63,6 +70,9 @@ func EvaluateCrashloopAll(tracker *RestartTracker, r Rule, threshold int, now ti
 	if count >= r.RestartCountThreshold {
 		next.Subject = strings.TrimPrefix(worst, "service:")
 		notice = fmt.Sprintf("%s restarted %d times in %s", strings.TrimPrefix(worst, "service:"), count, r.RestartWindow)
+		if process != "" {
+			notice = workerNotice(next.Subject, process, count, r.RestartWindow)
+		}
 	}
 	return advanceState(next, r, count >= r.RestartCountThreshold, 0, now), notice
 }

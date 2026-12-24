@@ -68,7 +68,8 @@
     "applying": "Application",
     "preview": "Aperçu",
     "confirmTitle": "Mettre à jour {{name}} ?",
-    "confirmBody": "L'application est redéployée avec l'image plus récente. Les données des volumes ne sont pas restaurées en cas de retour arrière."
+    "confirmBody": "L'application est redéployée avec l'image plus récente. Les données des volumes ne sont pas restaurées en cas de retour arrière.",
+    "planFailed": "Impossible de charger l'aperçu de la mise à niveau : {{message}}"
   },
   "backup": {
     "yes": "Sauvegarde disponible",

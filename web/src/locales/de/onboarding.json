@@ -127,7 +127,9 @@
     "deploy": "Bereitstellen",
     "deploying": "Wird bereitgestellt...",
     "other": "Git-Repo, Image oder Import",
-    "error": "Die Beispiel-App konnte nicht bereitgestellt werden: {{message}}"
+    "error": "Die Beispiel-App konnte nicht bereitgestellt werden: {{message}}",
+    "starting": "{{name}} wird gestartet...",
+    "view": "App ansehen"
   },
   "first": {
     "title": "Deine erste App bereitstellen",

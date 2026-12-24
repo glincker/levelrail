@@ -538,7 +538,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if r.ID == DefaultCrashloopRuleID && r.ResourceID == DefaultRuleResource {
 				next, backupMissingNoticeText = EvaluateCrashloopAll(e.tracker, r, e.defaultThresholds(ctx).CrashloopRestarts, now)
 			} else {
-				next = EvaluateCrashloop(e.tracker, r, now)
+				next, backupMissingNoticeText = evaluateCrashloop(e.tracker, r, now)
 			}
 		case KindOOMKilled:
 			next = EvaluateOOMKilled(e.tracker, r, now)
@@ -1085,7 +1085,7 @@ func (e *Engine) Tick(ctx context.Context) error {
 			if e.onFiring != nil {
 				e.onFiring(ctx, next)
 			}
-			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource {
+			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}
 			if r.Kind == KindSLOBurn && e.sloAutoRollback != nil {
@@ -1145,7 +1145,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 			}
 			// A still-firing rule sends no repeat notification, so re-check auto-rollback each tick for a new bad deploy.
 			// Gated on an existing autoRollbackTracker entry to skip a store round trip for other rules.
-			if r.Kind == KindCrashloop && e.autoRollback != nil && e.autoRollbackTracker.armed(next.ResourceID) {
+			// A rule a worker set firing still owes web its first check once web loops too.
+			if r.Kind == KindCrashloop && e.autoRollback != nil && r.ResourceID != DefaultRuleResource && e.tracker.webCrashlooping(r, now) &&
+				(e.autoRollbackTracker.armed(next.ResourceID) || e.tracker.workerCrashlooping(r, now)) {
 				MaybeAutoRollback(ctx, e.autoRollback, e.autoRollbackNudger, e.autoRollbackTracker, next.ResourceID, e.logger)
 			}
 			// Same as the crashloop check above, for SLO-burn rules.
@@ -1218,7 +1220,7 @@ func (e *Engine) dispatch(ctx context.Context, r Rule, resolved bool, certNotice
 	if (r.Kind == KindDomainHealth || r.Kind == KindDomainNotResolving || r.Kind == KindDomainTrafficDrop) && !resolved {
 		ev.DomainHealthNotices = domainHealthNotices
 	}
-	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || IsDefaultRule(r)) && !resolved {
+	if (r.Kind == KindBackupMissing || IsDatabaseKind(r.Kind) || IsDatabaseHealthKind(r.Kind) || r.Kind == KindControlPlaneBackupStale || r.Kind == KindLogArchiveStale || r.Kind == KindExportBehind || r.Kind == KindBackupCopyBehind || r.Kind == KindBackupSizeAnomaly || r.Kind == KindCostAnomaly || r.Kind == KindBackupUnprotected || r.Kind == KindDeployDurationRegression || r.Kind == KindRegistryRefreshFailing || r.Kind == KindDNSCredentialFailing || r.Kind == KindRestoreDrillFailed || r.Kind == KindReconcilerLagging || r.Kind == KindAuditChainBroken || r.Kind == KindSecretRefFailing || r.Kind == KindSecretExpiring || r.Kind == KindCertWriteFailing || r.Kind == KindCertServedMismatch || r.Kind == KindDeployFailed || r.Kind == KindMonitorDown || r.Kind == KindMonitorUnknown || r.Kind == KindVolumeUsage || r.Kind == KindAppUnhealthy || r.Kind == KindAdvisoryMatch || r.Kind == KindVulnNewCritical || r.Kind == KindQueryWatch || r.Kind == KindMeshLinkDown || r.Kind == KindCrashloop || IsDefaultRule(r)) && !resolved {
 		ev.BackupMissingNotice = backupMissingNotice
 	}
 	if r.Kind == KindVersionSkew && !resolved {

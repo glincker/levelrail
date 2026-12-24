@@ -2681,7 +2681,12 @@
       "test": "Probar",
       "testFailed": "La notificación de prueba falló.",
       "testOk": "Notificación de prueba enviada.",
-      "type": "Tipo"
+      "type": "Tipo",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "paused": "Canal \"{{name}}\" en pausa.",
+      "resumed": "Canal \"{{name}}\" reanudado.",
+      "toggleFailed": "No se pudo cambiar el canal."
     },
     "title": "Canales de notificación"
   },
@@ -3915,5 +3920,25 @@
     "save": "Guardar espejo",
     "saved": "Espejo de imágenes guardado",
     "error": "No se pudo guardar el espejo de imágenes"
+  },
+  "deliveryHistory": {
+    "button": "Historial",
+    "title": "Historial de envíos de \"{{name}}\"",
+    "description": "Intentos de envío recientes por este canal, los más nuevos primero.",
+    "delivered": "Entregado",
+    "failed": "Fallido",
+    "failedOnly": "Solo fallidos ({{n}})",
+    "empty": "Aún no hay envíos. Envía una prueba.",
+    "sendTest": "Enviar prueba",
+    "sending": "Enviando...",
+    "testOk": "Notificación de prueba enviada.",
+    "testFailed": "La notificación de prueba falló.",
+    "trigger": {
+      "test": "Prueba",
+      "deploy-succeeded": "Despliegue correcto",
+      "deploy-failed": "Despliegue fallido",
+      "alert-fired": "Alerta activada",
+      "alert-resolved": "Alerta resuelta"
+    }
   }
 }

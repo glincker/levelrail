@@ -323,7 +323,7 @@ levelrail-cli databases import-hosted mydb --from-env SOURCE_DATABASE_URL --writ
 5. Run it. Without `--writes-frozen` it refuses. It copies, restores and compares row counts per table. Follow it with `migrate db-status mydb`.
 6. Verify the counts, link the app to the new database so its connection variable changes, and deploy. `heroku maintenance:off` is not needed after the cutover, because the old app is retired.
 
-The same two steps are available over the API: `POST /api/v1/imports/platform/databases/{name}/hosted/preflight` and `.../hosted/run` (ability `write:sensitive`). The body is `{"url", "writes_frozen", "allow_large", "create_missing_roles"}`. The URL is held in memory for the request and the helper container, never stored or logged, and every response shows it with the password masked. Run answers `409` until `writes_frozen` is true, and `202` once the move starts.
+The same two steps are available over the API: `POST /api/v1/imports/platform/databases/{name}/hosted/preflight` and `.../hosted/run` (ability `root`, the same as a database import). The body is `{"url", "writes_frozen", "allow_large", "create_missing_roles"}`. The URL is held in memory for the request and the helper container, never stored or logged, and every response shows it with the password masked. Run answers `409` until `writes_frozen` is true, and `202` once the move starts.
 
 Limits, stated plainly:
 

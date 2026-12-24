@@ -544,7 +544,11 @@
     "restoreStarting": "启动中...",
     "restoreCancel": "取消",
     "restoreClose": "关闭",
-    "restoreAccepted": "恢复已开始。安全转储：{{id}}。它在后台运行，请在运行历史和审计日志中查看结果。"
+    "restoreAccepted": "恢复已开始。安全转储：{{id}}。它在后台运行，请在运行历史和审计日志中查看结果。",
+    "pause": "暂停计划",
+    "resume": "恢复计划",
+    "pausedToast": "备份计划已暂停。",
+    "resumedToast": "备份计划已恢复。"
   },
   "sftpTarget": {
     "host": "服务器",

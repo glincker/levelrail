@@ -154,6 +154,9 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
   }
 
   const data = stack.data
+  const unhealthy = data.services.filter(
+    (s) => s.ready === 'False' && !s.suspended,
+  )
   const runRedeploy = (service?: string) => {
     redeploy.mutate(service, {
       onSuccess: (res) =>
@@ -181,6 +184,10 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         onError: (err) => toast.add({ title: err.message, type: 'error' }),
       },
     )
+  }
+
+  const restartUnhealthy = () => {
+    for (const svc of unhealthy) runAction(svc.key, 'restart')
   }
 
   return (
@@ -229,6 +236,18 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
             <RotateCwGlassIcon size="1.4em" />
             {t('stack.redeployAll')}
           </Button>
+          {unhealthy.length > 0 ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={serviceAction.isPending}
+              onClick={restartUnhealthy}
+            >
+              <RotateCwGlassIcon size="1.4em" />
+              {t('stack.restartUnhealthy', { n: unhealthy.length })}
+            </Button>
+          ) : null}
           <ComposeRollbackDialog
             appId={data.app_id}
             currentRevision={data.revision}

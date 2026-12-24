@@ -1305,7 +1305,12 @@
       "test": "测试",
       "sending": "发送中...",
       "testOk": "测试通知已发送。",
-      "testFailed": "测试通知失败。"
+      "testFailed": "测试通知失败。",
+      "pause": "暂停",
+      "resume": "恢复",
+      "paused": "渠道“{{name}}”已暂停。",
+      "resumed": "渠道“{{name}}”已恢复。",
+      "toggleFailed": "无法更改该渠道。"
     }
   },
   "registryPage": {
@@ -3915,5 +3920,25 @@
     "save": "保存镜像源",
     "saved": "镜像源已保存",
     "error": "无法保存镜像源"
+  },
+  "deliveryHistory": {
+    "button": "历史",
+    "title": "“{{name}}”的投递历史",
+    "description": "此渠道最近的发送记录，最新的在前。",
+    "delivered": "已送达",
+    "failed": "失败",
+    "failedOnly": "仅失败（{{n}}）",
+    "empty": "暂无投递记录。请发送测试消息。",
+    "sendTest": "发送测试",
+    "sending": "发送中...",
+    "testOk": "测试通知已发送。",
+    "testFailed": "测试通知发送失败。",
+    "trigger": {
+      "test": "测试",
+      "deploy-succeeded": "部署成功",
+      "deploy-failed": "部署失败",
+      "alert-fired": "告警触发",
+      "alert-resolved": "告警已解除"
+    }
   }
 }

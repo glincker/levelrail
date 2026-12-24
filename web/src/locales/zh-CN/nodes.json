@@ -1481,5 +1481,17 @@
     "amount": "{{used}} / {{total}}",
     "memory": "内存",
     "disk": "磁盘"
+  },
+  "filter": {
+    "search": "按名称、地址或区域筛选",
+    "state": "按状态筛选",
+    "states": {
+      "online": "在线",
+      "offline": "离线",
+      "pending": "待处理",
+      "cordoned": "已封锁",
+      "outdated": "代理版本过旧"
+    },
+    "noMatch": "没有已加载的服务器符合此筛选条件。"
   }
 }

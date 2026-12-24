@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Full replace; an omitted --password keeps the stored one, a given one rotates it.
+// Full replace; with neither password flag the stored one is kept.
 func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "registry-credentials update", "print the updated registry credential as JSON to stdout and nothing else", stderr)
 	var name, registryHost, username, password, expiresAt string
@@ -15,6 +15,8 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 	fs.StringVar(&registryHost, "registry-host", "", "registry hostname, e.g. ghcr.io (required)")
 	fs.StringVar(&username, "username", "", "registry username (required)")
 	fs.StringVar(&password, "password", "", "new registry password or token; omit to keep the existing one")
+	var passwordStdin bool
+	fs.BoolVar(&passwordStdin, "password-stdin", false, "read the new password from stdin or a prompt")
 	fs.StringVar(&expiresAt, "expires-at", "", "optional RFC3339 expiry the operator already knows; omit to keep it, pass an empty value to clear it")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, registryCredentialsUpdateUsage(prog)) }
 
@@ -44,6 +46,20 @@ func runRegistryCredentialsUpdate(prog string, args []string, stdout, stderr io.
 			return reportError(stdout, stderr, jsonOut, newValidationError("--expires-at must be RFC3339: %v", parseErr))
 		}
 		expiresAtPtr = &parsed
+	}
+
+	if passwordStdin {
+		if password != "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("use --password or --password-stdin, not both"))
+		}
+		read, err := readNodeProviderProtectedValue(stderr, "New registry password or token: ", "registry password")
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, err)
+		}
+		if read == "" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--password-stdin read an empty password"))
+		}
+		password = read
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
@@ -77,7 +93,7 @@ func registryCredentialsUpdateUsage(prog string) string {
   %[1]s registry-credentials update <id> --name NAME --registry-host HOST --username USER [flags]
 
 Updates a registry credential's name/registry host/username/expiry. Add
---password to rotate its stored password in the same call; omit it to
+--password-stdin (or --password) to rotate its stored password in the same call; omit it to
 leave the password unchanged. Omit --expires-at to keep a previously-set
 expiry, or pass an empty value to clear it.
 
@@ -86,6 +102,7 @@ Flags:
   --registry-host string    registry hostname, e.g. ghcr.io (required)
   --username string         registry username (required)
   --password string         new registry password or token, omit to keep the existing one
+  --password-stdin          read the new password from stdin or a prompt
   --expires-at string       optional RFC3339 expiry, omit to keep it
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string        control plane base URL (default: %[3]s env var, then %[4]s)

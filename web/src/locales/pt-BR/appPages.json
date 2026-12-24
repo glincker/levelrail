@@ -18,6 +18,33 @@
       "sleep": "Para o app após um período sem uso e o acorda na próxima requisição, então apps ociosos não custam nada.",
       "budget": "Um teto de gasto mensal. O que acontece ao atingir o teto (avisar ou parar) fica a seu critério.",
       "labels": "Tags livres de chave e valor. Use-as para agrupar apps, filtrar listas e acompanhar custos."
+    },
+    "editor": {
+      "title": "Limites de recursos",
+      "memory": "Limite de memória",
+      "cpu": "Limite de CPU",
+      "swap": "Limite de swap",
+      "pinning": "Fixação de CPU",
+      "current": "Atual: {{value}}",
+      "notSet": "não definido",
+      "limitMib": "Limite (MiB)",
+      "limitCores": "Limite (núcleos)",
+      "cpusLabel": "CPUs (formato cpuset-cpus do Docker)",
+      "noMemory": "Sem limite de memória.",
+      "noCpu": "Sem limite de CPU.",
+      "noSwap": "Sem limite de swap.",
+      "noPinning": "Sem fixação de CPU.",
+      "save": "Salvar limites de recursos",
+      "saving": "Salvando...",
+      "updated": "Limites de recursos atualizados.",
+      "saved": "Limites de recursos salvos.",
+      "positiveMib": "Informe um número inteiro positivo de MiB",
+      "memoryWhole": "A memória deve ser um número inteiro de MiB",
+      "positiveCores": "Informe um número positivo de núcleos de CPU, ex.: 0.5",
+      "swapNeedsMemory": "O swap exige que o limite de memória também esteja definido",
+      "swapWhole": "O swap deve ser um número inteiro de MiB",
+      "swapBelowMemory": "O swap soma memória e swap, então deve ser pelo menos o limite de memória",
+      "cpuList": "Informe uma lista ou faixa de CPUs, ex.: \"0-3\" ou \"0,2\""
     }
   },
   "static": {

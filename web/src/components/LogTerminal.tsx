@@ -11,7 +11,8 @@ import {
 import type { LogLine } from '../hooks/useLogStream'
 import {
   filterLogLines,
-  findFirstErrorIndex,
+  nextErrorStep,
+  type ErrorStep,
   logFileName,
   logLinesToText,
   type LogFilter,
@@ -106,6 +107,8 @@ export function LogTerminal({
     stderrOnly: false,
     level: 'all',
   })
+  // null before the first press, 'none' when a press found no error.
+  const [errorStep, setErrorStep] = useState<ErrorStep | 'none' | null>(null)
   const lines = useMemo(
     () => filterLogLines(allLines, filter),
     [allLines, filter],
@@ -289,7 +292,11 @@ export function LogTerminal({
   const virtualItems = virtualizer.getVirtualItems()
 
   const handleJumpToError = () => {
-    const target = lines[findFirstErrorIndex(lines)]
+    const target = nextErrorStep(
+      lines,
+      errorStep && errorStep !== 'none' ? errorStep.id : null,
+    )
+    setErrorStep(target ?? 'none')
     if (!target) {
       return
     }
@@ -344,13 +351,17 @@ export function LogTerminal({
     >
       <LogToolbar
         filter={filter}
-        onFilterChange={setFilter}
+        onFilterChange={(next) => {
+          setFilter(next)
+          setErrorStep(null)
+        }}
         shown={lines.length}
         total={allLines.length}
         onCopySelection={handleCopySelection}
         onCopyAll={handleCopyAll}
         onDownload={handleDownload}
         onJumpToError={handleJumpToError}
+        errorStep={errorStep}
         wrap={wrap}
         onWrapChange={setWrap}
       />

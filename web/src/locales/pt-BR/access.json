@@ -78,5 +78,28 @@
     "until": "Temporária até {{time}}",
     "toastTimed": "{{email}} é {{role}} por tempo limitado.",
     "stepUp": "Confirme sua identidade para alterar esta função."
+  },
+  "userFilter": {
+    "search": "Buscar por e-mail ou nome",
+    "label": "Filtrar usuários",
+    "noMatch": "Nenhum usuário corresponde a este filtro.",
+    "states": {
+      "all": "Todos",
+      "admin": "Administradores",
+      "disabled": "Desativados",
+      "passwordChange": "Precisam trocar a senha",
+      "never": "Nunca entraram"
+    }
+  },
+  "invitesExpired": {
+    "remove_one": "Remover {{count}} convite expirado",
+    "remove_other": "Remover {{count}} convites expirados"
+  },
+  "tokenCreated": {
+    "title": "Token criado",
+    "ready": "\"{{name}}\" está pronto para uso.",
+    "copyNow": "Copie este token agora. Ele não será exibido novamente.",
+    "tryIt": "Teste: coloque o token em LEVELRAIL_TOKEN e execute isto.",
+    "done": "Concluído"
   }
 }

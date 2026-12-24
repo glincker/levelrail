@@ -167,8 +167,7 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 					slog.String("service", svc.Name), slog.String("node_id", nodeID), slog.String("error", err.Error()))
 				continue
 			}
-			listing := listingFor(listings, nodeID, nodeRuntime)
-			containers, err := listing.withPrefix(ctx, svc.Name+"-")
+			containers, err := appLogContainers(ctx, listingFor(listings, nodeID, nodeRuntime), svc.Name)
 			if err != nil {
 				if nodeID == "" {
 					return nil, fmt.Errorf("list containers for %s: %w", svc.Name, err)
@@ -178,9 +177,6 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 				continue
 			}
 			for _, c := range containers {
-				if !application.OwnsContainer(svc.Name, c.Name) {
-					continue
-				}
 				targets = append(targets, telemetry.LogTarget{
 					ResourceID:  "service:" + svc.Name,
 					ContainerID: c.ID,
@@ -197,6 +193,22 @@ func logTargets(db *store.DB, runtime docker.Runtime, registry *agent.Registry, 
 		targets = append(targets, dbTargets...)
 		return targets, nil
 	}
+}
+
+// appLogContainers lists the app's web and worker containers. Metrics leave
+// workers out, they would skew the web average autoscaling reads.
+func appLogContainers(ctx context.Context, listing *tickListing, app string) ([]docker.ContainerState, error) {
+	all, err := listing.withPrefix(ctx, app)
+	if err != nil {
+		return nil, err
+	}
+	var out []docker.ContainerState
+	for _, c := range all {
+		if _, worker := application.WorkerProcess(app, c.Name); worker || application.OwnsContainer(app, c.Name) {
+			out = append(out, c)
+		}
+	}
+	return out, nil
 }
 
 // databaseLogTargets is logTargets' database-kind counterpart, with the same exact-name match.
