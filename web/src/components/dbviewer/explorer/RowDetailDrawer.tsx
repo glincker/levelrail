@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronLeftGlassIcon,
@@ -51,6 +52,7 @@ export function RowDetailDrawer({
   rowIndex,
   onRowChange,
   cellCapBytes,
+  actions,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -60,6 +62,7 @@ export function RowDetailDrawer({
   rowIndex: number
   onRowChange: (index: number) => void
   cellCapBytes?: number
+  actions?: ReactNode
 }) {
   const { t } = useTranslation('databases')
   const copy = useCopy()
@@ -101,6 +104,7 @@ export function RowDetailDrawer({
               {t('viewer.grid.nextRow')}
               <ChevronRightGlassIcon className="size-5" aria-hidden="true" />
             </Button>
+            {actions}
           </div>
         </SheetHeader>
         <dl className="space-y-3 px-4 pb-6">

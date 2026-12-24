@@ -65,6 +65,7 @@ func (rt *Router) registerDatabaseRoutes(mux *http.ServeMux) {
 	// AbilityReadSensitive; the write console is AbilityRoot (admin only).
 	mux.HandleFunc("GET /api/v1/databases/{name}/schema", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseSchema))
 	mux.HandleFunc("GET /api/v1/databases/{name}/tables/{schema}/{table}/rows", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseTableRows))
+	mux.HandleFunc("POST /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleEditDatabaseRows))
 	mux.HandleFunc("GET /api/v1/databases/{name}/tables/{schema}/{table}/structure", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionRead, rt.handleGetDatabaseTableStructure))
 	mux.HandleFunc("POST /api/v1/databases/{name}/query", rt.requireAbilityForDatabase(AbilityReadSensitive, dbauthz.ActionQuery, rt.handleDatabaseQuery))
 	mux.HandleFunc("POST /api/v1/databases/{name}/query/write", rt.requireAbilityForDatabase(AbilityRoot, dbauthz.ActionWrite, rt.handleDatabaseQueryWrite))

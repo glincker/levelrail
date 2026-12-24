@@ -1,0 +1,43 @@
+{
+  "label": "Zeilen bearbeiten",
+  "hint": "Öffnen Sie eine Zeile, um sie zu bearbeiten, oder wählen Sie Zeilen zum Löschen aus.",
+  "pending_one": "{{count}} Änderung wartet auf Prüfung",
+  "pending_other": "{{count}} Änderungen warten auf Prüfung",
+  "applied": "Die Änderungen wurden angewendet.",
+  "noKey": "Diese Tabelle hat keinen Primärschlüssel, daher können ihre Zeilen hier nicht bearbeitet werden.",
+  "locked": "Geben Sie oben das Schreiben frei, um fortzufahren.",
+  "edit": "Zeile bearbeiten",
+  "add": "Zeile hinzufügen",
+  "delete_one": "{{count}} Zeile löschen",
+  "delete_other": "{{count}} Zeilen löschen",
+  "discard": "Verwerfen",
+  "undo": "Rückgängig",
+  "undoNote": "Rückgängig stellt nur die bearbeiteten Zeilen wieder her, nicht die Folgen von Triggern oder kaskadierenden Löschungen.",
+  "conflictHint": "Verwerfen Sie die Änderungen, aktualisieren Sie die Zeilen und bearbeiten Sie sie erneut.",
+  "cancel": "Abbrechen",
+  "form": {
+    "editTitle": "Zeile bearbeiten",
+    "addTitle": "Zeile hinzufügen",
+    "addHint": "Unveränderte Spalten erhalten ihren Standardwert.",
+    "useDefault": "Standardwert verwenden",
+    "default": "Standardwert",
+    "setNull": "{{column}} auf NULL setzen",
+    "status": "Es wird erst beim Anwenden geschrieben.",
+    "save": "Änderung behalten"
+  },
+  "op": {
+    "update": "Ändern",
+    "insert": "Einfügen",
+    "delete": "Löschen"
+  },
+  "review": {
+    "open": "Prüfen",
+    "title": "Änderungen prüfen",
+    "sql": "Auszuführendes SQL",
+    "drop": "Entfernen",
+    "referenced": "Diese Tabellen verweisen auf diese Tabelle: {{tables}}. Rückgängig stellt dort kaskadierend gelöschte Zeilen nicht wieder her.",
+    "status": "Alles oder nichts, in einer Transaktion.",
+    "apply_one": "{{count}} Änderung anwenden",
+    "apply_other": "{{count}} Änderungen anwenden"
+  }
+}

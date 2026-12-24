@@ -1,0 +1,43 @@
+{
+  "label": "Row edits",
+  "hint": "Open a row to edit it, or select rows to delete them.",
+  "pending_one": "{{count}} change waiting for review",
+  "pending_other": "{{count}} changes waiting for review",
+  "applied": "The changes were applied.",
+  "noKey": "This table has no primary key, so its rows cannot be edited here.",
+  "locked": "Unlock writes above to continue.",
+  "edit": "Edit row",
+  "add": "Add row",
+  "delete_one": "Delete {{count}} row",
+  "delete_other": "Delete {{count}} rows",
+  "discard": "Discard",
+  "undo": "Undo",
+  "undoNote": "Undo restores the edited rows only, not what triggers or cascading deletes changed.",
+  "conflictHint": "Discard the changes, refresh the rows and edit them again.",
+  "cancel": "Cancel",
+  "form": {
+    "editTitle": "Edit row",
+    "addTitle": "Add row",
+    "addHint": "Columns you leave alone take their default.",
+    "useDefault": "Use default",
+    "default": "Default",
+    "setNull": "Set {{column}} to NULL",
+    "status": "Nothing is written until you apply.",
+    "save": "Keep change"
+  },
+  "op": {
+    "update": "Update",
+    "insert": "Insert",
+    "delete": "Delete"
+  },
+  "review": {
+    "open": "Review",
+    "title": "Review the changes",
+    "sql": "SQL to run",
+    "drop": "Remove",
+    "referenced": "These tables reference this one: {{tables}}. Undo does not bring back rows a cascading delete removes there.",
+    "status": "All or nothing, in one transaction.",
+    "apply_one": "Apply {{count}} change",
+    "apply_other": "Apply {{count}} changes"
+  }
+}

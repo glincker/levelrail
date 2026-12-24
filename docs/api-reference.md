@@ -1298,6 +1298,7 @@ Endpoints for:
 | POST | /api/v1/databases/{name}/restart | AbilityWriteSensitive | handleRestartDatabase |
 | POST | /api/v1/databases/{name}/redis/write | AbilityRoot | handleRedisWrite |
 | GET | /api/v1/databases/{name}/schema-compare | AbilityReadSensitive | handleCompareDatabaseSchemas |
+| POST | /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit | AbilityRoot | handleEditDatabaseRows |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

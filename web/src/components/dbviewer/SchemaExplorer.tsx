@@ -27,12 +27,14 @@ import { PickedSummary, TableTree } from './explorer/TableTree'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { BELOW_LG_QUERY } from '../../lib/explorerTree'
 import { TableDataView } from './TableDataView'
+import type { RowEditState } from '../../queries/databaseRowEdit'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 const SchemaMap = lazy(() => import('./explorer/SchemaMap'))
 
 const CONSOLE_PREVIEW_LIMIT = 100
+const ROW_EDIT_ENGINES = ['postgres', 'mysql', 'mariadb']
 
 interface Selected {
   schema: string
@@ -77,6 +79,8 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
   const copy = useDatabaseDataCopy(databaseName)
   const [picked, setPicked] = useState<Selected | null>(null)
   const [tab, setTab] = useState('data')
+  // Kept per table here, so undo survives a look at another table or tab.
+  const [edits, setEdits] = useState<Record<string, RowEditState>>({})
   const [mode, setMode] = useState<'list' | 'diagram'>('list')
   const compact = useMediaQuery(BELOW_LG_QUERY)
   const [listOpen, setListOpen] = useState(false)
@@ -273,6 +277,18 @@ export function SchemaExplorer({ databaseName }: { databaseName: string }) {
                     table={table.name}
                     columns={structure.data?.columns}
                     limits={data.limits}
+                    edits={edits[tableKey(selected.schema, table.name)]}
+                    onEditsChange={
+                      table.kind === 'table' &&
+                      ROW_EDIT_ENGINES.includes(data.engine)
+                        ? (next) => {
+                            setEdits((all) => ({
+                              ...all,
+                              [tableKey(selected.schema, table.name)]: next,
+                            }))
+                          }
+                        : undefined
+                    }
                   />
                 </TabsContent>
                 <TabsContent value="structure">

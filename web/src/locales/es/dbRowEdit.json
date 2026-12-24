@@ -1,0 +1,43 @@
+{
+  "label": "Edición de filas",
+  "hint": "Abre una fila para editarla o selecciona filas para eliminarlas.",
+  "pending_one": "{{count}} cambio pendiente de revisión",
+  "pending_other": "{{count}} cambios pendientes de revisión",
+  "applied": "Los cambios se aplicaron.",
+  "noKey": "Esta tabla no tiene clave primaria, así que sus filas no se pueden editar aquí.",
+  "locked": "Desbloquea la escritura arriba para continuar.",
+  "edit": "Editar fila",
+  "add": "Añadir fila",
+  "delete_one": "Eliminar {{count}} fila",
+  "delete_other": "Eliminar {{count}} filas",
+  "discard": "Descartar",
+  "undo": "Deshacer",
+  "undoNote": "Deshacer solo restaura las filas editadas, no lo que cambiaron los triggers o los borrados en cascada.",
+  "conflictHint": "Descarta los cambios, actualiza las filas y edítalas de nuevo.",
+  "cancel": "Cancelar",
+  "form": {
+    "editTitle": "Editar fila",
+    "addTitle": "Añadir fila",
+    "addHint": "Las columnas que no toques usan su valor predeterminado.",
+    "useDefault": "Usar predeterminado",
+    "default": "Predeterminado",
+    "setNull": "Poner {{column}} en NULL",
+    "status": "No se escribe nada hasta que apliques.",
+    "save": "Guardar cambio"
+  },
+  "op": {
+    "update": "Actualizar",
+    "insert": "Insertar",
+    "delete": "Eliminar"
+  },
+  "review": {
+    "open": "Revisar",
+    "title": "Revisar los cambios",
+    "sql": "SQL que se ejecutará",
+    "drop": "Quitar",
+    "referenced": "Estas tablas hacen referencia a esta: {{tables}}. Deshacer no recupera las filas que un borrado en cascada elimine allí.",
+    "status": "Todo o nada, en una sola transacción.",
+    "apply_one": "Aplicar {{count}} cambio",
+    "apply_other": "Aplicar {{count}} cambios"
+  }
+}

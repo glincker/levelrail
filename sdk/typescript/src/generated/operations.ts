@@ -1481,6 +1481,7 @@ export const operations = {
   handleDatabaseStatus: ["GET","/api/v1/databases/{name}/status",0,0],
   handleStopDatabase: ["POST","/api/v1/databases/{name}/stop",1,0],
   handleGetDatabaseTableRows: ["GET","/api/v1/databases/{name}/tables/{schema}/{table}/rows",0,0],
+  handleEditDatabaseRows: ["POST","/api/v1/databases/{name}/tables/{schema}/{table}/rows/edit",1,0],
   handleGetDatabaseTableStructure: ["GET","/api/v1/databases/{name}/tables/{schema}/{table}/structure",0,0],
   handleListDatabaseTags: ["GET","/api/v1/databases/{name}/tags",0,0],
   handleAttachDatabaseTag: ["POST","/api/v1/databases/{name}/tags",1,0],

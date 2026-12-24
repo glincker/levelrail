@@ -33,6 +33,7 @@ export const NAMESPACES = [
   'privateNetworks',
   'databases',
   'redisExplorer',
+  'dbRowEdit',
   'createFrom',
   'https',
   'golive',

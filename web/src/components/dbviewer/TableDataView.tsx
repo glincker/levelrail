@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,16 @@ import { ResultWarnings } from './ResultWarnings'
 import { RowDetailDrawer } from './explorer/RowDetailDrawer'
 import { useCopy } from './explorer/useCopy'
 import { formatSize } from '../../lib/format'
+import { useWriteUnlock } from '../../hooks/useWriteUnlock'
+import type { RowEditState } from '../../queries/databaseRowEdit'
+
+const RowEdits = lazy(() =>
+  import('./RowEditReview').then((m) => ({ default: m.RowEdits })),
+)
+const EditRowButton = lazy(() =>
+  import('./RowEditReview').then((m) => ({ default: m.EditRowButton })),
+)
+const NO_EDITS: RowEditState = { pending: [], undo: [] }
 
 const PAGE_SIZE = 100
 const FILTER_DEBOUNCE_MS = 350
@@ -37,6 +47,8 @@ export function TableDataView({
   table,
   columns: meta,
   limits,
+  edits = NO_EDITS,
+  onEditsChange,
 }: {
   databaseName: string
   engine: string
@@ -44,6 +56,9 @@ export function TableDataView({
   table: string
   columns?: DbColumn[]
   limits?: DbViewerLimits
+  edits?: RowEditState
+  /** Present only for a table whose rows can be edited. */
+  onEditsChange?: (next: RowEditState) => void
 }) {
   const { t } = useTranslation('databases')
   const { t: tErrors } = useTranslation('dbExplorerErrors')
@@ -58,6 +73,15 @@ export function TableDataView({
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set())
   const [activeRow, setActiveRow] = useState(0)
   const [drawerRow, setDrawerRow] = useState<number | null>(null)
+  const [editing, setEditing] = useState<number | 'new' | null>(null)
+  const { unlocked } = useWriteUnlock(databaseName)
+  // Pending changes and undo stay visible when the unlock window ends.
+  const showEdits =
+    onEditsChange !== undefined &&
+    meta !== undefined &&
+    (unlocked || edits.pending.length > 0 || edits.undo.length > 0)
+  const canEditRow =
+    showEdits && unlocked && meta.some((column) => column.primary_key)
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -242,6 +266,22 @@ export function TableDataView({
             </div>
           ) : null}
           {data ? <ResultWarnings warnings={data.warnings} /> : null}
+          {data && showEdits ? (
+            <Suspense fallback={null}>
+              <RowEdits
+                databaseName={databaseName}
+                schema={schema}
+                table={table}
+                columns={gridColumns}
+                rows={data.rows}
+                selected={selected}
+                editing={editing}
+                onEditingChange={setEditing}
+                state={edits}
+                onStateChange={onEditsChange}
+              />
+            </Suspense>
+          ) : null}
           {data && data.rows.length === 0 ? (
             <p className="rounded-lg border border-border bg-muted/30 px-4 py-4 text-center text-sm text-muted-foreground">
               {filtering || offset > 0
@@ -332,6 +372,18 @@ export function TableDataView({
                   setActiveRow(i)
                 }}
                 cellCapBytes={limits?.max_cell_bytes}
+                actions={
+                  canEditRow ? (
+                    <Suspense fallback={null}>
+                      <EditRowButton
+                        onClick={() => {
+                          setEditing(drawerRow)
+                          setDrawerRow(null)
+                        }}
+                      />
+                    </Suspense>
+                  ) : null
+                }
               />
             </>
           ) : null}

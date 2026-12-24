@@ -217,6 +217,8 @@ func auditOpKind(pattern string) string {
 		return "tunnel"
 	case strings.HasSuffix(p, "/users"):
 		return "user_create"
+	case strings.HasSuffix(p, "/rows/edit"):
+		return "rows_edit"
 	case strings.HasSuffix(p, "/rows"):
 		return "rows"
 	case strings.HasSuffix(p, "/structure"), strings.HasSuffix(p, "/schema"), strings.HasSuffix(p, "/mongo/collections"),

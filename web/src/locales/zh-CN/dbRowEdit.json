@@ -1,0 +1,43 @@
+{
+  "label": "编辑行",
+  "hint": "打开一行进行编辑，或选择要删除的行。",
+  "pending_one": "{{count}} 项更改待检查",
+  "pending_other": "{{count}} 项更改待检查",
+  "applied": "更改已应用。",
+  "noKey": "此表没有主键，因此无法在这里编辑行。",
+  "locked": "请先在上方解锁写入。",
+  "edit": "编辑行",
+  "add": "添加行",
+  "delete_one": "删除 {{count}} 行",
+  "delete_other": "删除 {{count}} 行",
+  "discard": "放弃",
+  "undo": "撤销",
+  "undoNote": "撤销只恢复已编辑的行，不会恢复触发器或级联删除造成的更改。",
+  "conflictHint": "请放弃更改，刷新行后重新编辑。",
+  "cancel": "取消",
+  "form": {
+    "editTitle": "编辑行",
+    "addTitle": "添加行",
+    "addHint": "未填写的列使用默认值。",
+    "useDefault": "使用默认值",
+    "default": "默认值",
+    "setNull": "将 {{column}} 设为 NULL",
+    "status": "应用之前不会写入任何内容。",
+    "save": "保留更改"
+  },
+  "op": {
+    "update": "更新",
+    "insert": "插入",
+    "delete": "删除"
+  },
+  "review": {
+    "open": "检查",
+    "title": "检查更改",
+    "sql": "要执行的 SQL",
+    "drop": "移除",
+    "referenced": "以下表引用了此表：{{tables}}。撤销无法恢复其中被级联删除的行。",
+    "status": "在一个事务中全部应用或全部不应用。",
+    "apply_one": "应用 {{count}} 项更改",
+    "apply_other": "应用 {{count}} 项更改"
+  }
+}

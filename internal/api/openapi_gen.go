@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3240 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3241 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1133,6 +1133,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/databases/{name}/slow-queries", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleQueryDatabaseSlowQueries", Description: "Slow query log, Postgres/MySQL only (database_slow_queries.go's own doc comment explains why Redis and every other engine return 400): parses the same stored container log lines the routes above expose, rather than a new telemetry source."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/status", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleDatabaseStatus", Description: "Conditions are the only place a postgres database waiting on credentials shows up."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseTableRows", Description: ""},
+	{Method: "POST", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/rows/edit", Ability: "AbilityRoot", Group: "Databases CRUD / Engines / Resources", Handler: "handleEditDatabaseRows", Description: "Updates, inserts and deletes rows of one table in one transaction, or with dry_run only returns the SQL."},
 	{Method: "GET", Path: "/api/v1/databases/{name}/tables/{schema}/{table}/structure", Ability: "AbilityReadSensitive", Group: "Databases CRUD / Engines / Resources", Handler: "handleGetDatabaseTableStructure", Description: ""},
 	{Method: "GET", Path: "/api/v1/databases/{name}/tags", Ability: "AbilityRead", Group: "Databases CRUD / Engines / Resources", Handler: "handleListDatabaseTags", Description: ""},
 	{Method: "POST", Path: "/api/v1/databases/{name}/tags", Ability: "AbilityWrite", Group: "Databases CRUD / Engines / Resources", Handler: "handleAttachDatabaseTag", Description: ""},

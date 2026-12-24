@@ -49,6 +49,21 @@ statement then runs in its own committed transaction and is recorded in the
 audit log with its fingerprint (never its text or results). Write mode is off
 again whenever the page is reloaded.
 
+### Edit table rows
+
+With writes allowed, an administrator can change a table in the **Explorer**
+without writing SQL. Edit cells, add rows or delete rows. The changes wait in a
+list until you choose **Review**, which shows the exact SQL, and **Apply**.
+
+- All changes run in one transaction. If a row no longer holds the values you
+  saw, nothing is applied.
+- **Undo** is offered until you leave the page. It restores the edited rows
+  only, not what triggers or cascading deletes changed elsewhere.
+- PostgreSQL, MySQL and MariaDB tables with a primary key are supported. MySQL
+  and MariaDB tables also need a storage engine with transactions, such as InnoDB.
+- The audit log keeps the table and the number of rows, never a value.
+- `APP_DB_ROW_EDIT_MAX_CHANGES` caps the changes in one apply (default 100).
+
 ### Compare two schemas
 
 Use **Compare schemas** on the Databases page to see how two PostgreSQL
@@ -135,6 +150,7 @@ Defaults are tunable through environment variables on the control plane.
 | `GET /api/v1/databases/{name}/schema-compare?with={other}` | Differences between two PostgreSQL databases and the SQL that makes `{name}` match `{other}`. Needs read access to both. |
 | `GET /api/v1/databases/{name}/tables/{schema}/{table}/rows` | One page of rows (`limit`, `offset`, `sort`, `dir`, `filter_column`, `filter_op`, `filter_value`). |
 | `POST /api/v1/databases/{name}/query` | Read-only statement (`{"sql": "..."}`). |
+| `POST /api/v1/databases/{name}/tables/{schema}/{table}/rows/edit` | Row changes in one transaction (`{"changes": [...], "confirm": "<name>"}`), or only their SQL with `"dry_run": true`. `root` only. |
 | `POST /api/v1/databases/{name}/query/write` | Write statement (`{"sql": "...", "confirm": "<name>"}`), `root` only. |
 | `POST /api/v1/databases/{name}/explain` | Query plan (`{"sql": "...", "analyze": false}`). |
 | `GET /api/v1/databases/{name}/keys`, `GET /api/v1/databases/{name}/key?key=` | Redis-compatible key browser. |
