@@ -55,7 +55,7 @@ func sharedEnvUsage(prog string) string {
   %[1]s shared-env set    --scope SCOPE --id ID <key> <value> [--secret]    set (or replace) one shared var
   %[1]s shared-env delete --scope SCOPE --id ID <key> [--secret] [--force]  remove one shared var
   %[1]s shared-env usage  --scope SCOPE --id ID [key]                       show which apps inherit each shared var
-  %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value V]           rotate a secret shared var and restart its apps one at a time
+  %[1]s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|-]  rotate a secret shared var and restart its apps one at a time
 
 SCOPE is one of: project, organization, environment.
 
@@ -301,9 +301,10 @@ func setPlainSharedEnv(ctx context.Context, client *Client, scope, id string, va
 func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, _, _ := apiFlagSet(prog, "shared-env rotate", "unused for this subcommand", stderr)
 	scopeP, idP := sharedEnvScopeFlags(fs)
-	value := fs.String("value", "", "the new value (default: a generated one)")
+	value := fs.String("value", "", "the new value (default: a generated one). Prefer --value-file, which keeps it out of shell history")
+	valueFile := fs.String("value-file", "", `file holding the new value, or "-" for stdin`)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nAfter a failed restart, run it again to restart only the apps that did not finish.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s shared-env rotate --scope SCOPE --id ID <key> [--value-file PATH|- | --value V] [flags]\n\nRotates a secret shared var and restarts the apps that inherit it, one at a time.\nWithout a value the server generates a random one: do not do that for a key another company issued.\nAfter a failed restart, run it again to restart only the apps that did not finish.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
@@ -318,6 +319,19 @@ func runSharedEnvRotate(prog string, args []string, stdout, stderr io.Writer, lo
 	key, ok := requireOneArg(fs, stderr, prog, "shared-env rotate", "key")
 	if !ok {
 		return exitUsage
+	}
+	given := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
+	if given["value"] && given["value-file"] {
+		return reportError(stdout, stderr, *jsonOutP, newValidationError("use either --value-file or --value, not both"))
+	}
+	// Checked by presence: an empty path (an unset shell variable) must not turn into a generated value.
+	if given["value-file"] {
+		v, err := readNewSecretValue(*valueFile, stderr)
+		if err != nil {
+			return reportError(stdout, stderr, *jsonOutP, err)
+		}
+		*value = v
 	}
 	client := apiClientFromFlags(prog, *apiURLFlagP, *tokenFlagP, *profileFlagP, lookupEnv)
 	if err := client.RotateSharedEnvSecret(context.Background(), *scopeP, *idP, key, *value); err != nil {

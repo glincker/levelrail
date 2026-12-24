@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"strings"
@@ -97,5 +98,33 @@ func TestLeakRunFlushesOnItsOwnInterval(t *testing.T) {
 	case <-sink.calls:
 	case <-time.After(5 * time.Second):
 		t.Fatal("detector did not write without a stream flush")
+	}
+}
+
+type failingSink struct{ err error }
+
+func (s *failingSink) RecordLeaks(context.Context, []LeakObservation) error { return s.err }
+
+func TestLeakConfirmRefusesWhenHitsWereLost(t *testing.T) {
+	ctx := context.Background()
+	cfg := LeakConfig{Alerts: true, Shapes: true, ScanBytes: 4096, MaxPending: 10}
+	sink := &failingSink{err: errors.New("disk")}
+	d := NewLeakDetector(sink, func(context.Context) LeakConfig { return cfg }, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	at := time.Now()
+	d.mask("service:web", LogEntry{Message: "AKIA" + strings.Repeat("F", 16), Timestamp: at}, cfg)
+	d.Flush(ctx)
+	sink.err = nil
+	if err := d.Confirm(ctx, "web", at.Add(-time.Second)); !errors.Is(err, ErrLeaksUnconfirmed) {
+		t.Fatalf("a hit dropped after since = %v, want a refusal", err)
+	}
+	if err := d.Confirm(ctx, "web", at.Add(time.Second)); err != nil {
+		t.Fatalf("a hit dropped before since = %v", err)
+	}
+	if err := d.Confirm(ctx, "other", at.Add(-time.Second)); err != nil {
+		t.Fatalf("another app = %v", err)
+	}
+	cfg.Alerts = false
+	if err := d.Confirm(ctx, "web", at.Add(time.Second)); !errors.Is(err, ErrLeaksUnconfirmed) {
+		t.Fatalf("detection off = %v, want a refusal", err)
 	}
 }

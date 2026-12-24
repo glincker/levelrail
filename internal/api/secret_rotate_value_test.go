@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +36,30 @@ func TestRotateSecretValueNeverReturnsOldValueAndRecordsAudit(t *testing.T) {
 	}
 	if rec := rotationDo(t, rt, cookie, http.MethodPost, "/api/v1/apps/web/secrets/JWT_SECRET_PREVIOUS/rotate", ""); rec.Code != http.StatusBadRequest {
 		t.Fatalf("grace key = %d, want 400", rec.Code)
+	}
+
+	same := rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"original-value"}`)
+	if same.Code != http.StatusConflict || strings.Contains(same.Body.String(), "original-value") {
+		t.Fatalf("unchanged value = %d, want 409 without the value", same.Code)
+	}
+	if kept, _ := mgr.Exists(ctx, "web", "JWT_SECRET_PREVIOUS"); kept {
+		t.Fatal("a refused replacement must not keep a previous value")
+	}
+	if err := mgr.SetLocked(ctx, "web", "JWT_SECRET", true); err != nil {
+		t.Fatal(err)
+	}
+	// The request id differs per call by design.
+	refusal := func(rec *httptest.ResponseRecorder) string {
+		msg, _, _ := strings.Cut(rec.Body.String(), `"request_id"`)
+		return msg
+	}
+	right := rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"original-value"}`)
+	wrong := rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"a-guess"}`)
+	if right.Code != http.StatusConflict || right.Code != wrong.Code || refusal(right) != refusal(wrong) {
+		t.Fatalf("a locked secret tells guesses apart: %d %s / %d %s", right.Code, right.Body, wrong.Code, wrong.Body)
+	}
+	if err := mgr.SetLocked(ctx, "web", "JWT_SECRET", false); err != nil {
+		t.Fatal(err)
 	}
 
 	rec := rotationDo(t, rt, cookie, http.MethodPost, path, `{"value":"brand-new-value"}`)

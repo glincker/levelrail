@@ -37,3 +37,12 @@ func (c *Client) ListSecretLeaks(ctx context.Context, app string, includeDismiss
 func (c *Client) DismissSecretLeak(ctx context.Context, app, id string) error {
 	return c.do(ctx, http.MethodPost, secretLeaksPath(app)+"/"+url.PathEscape(id)+"/dismiss", nil, nil)
 }
+
+// ResolveSecretLeak closes one finding as fixed at since. The server refuses with 409 when the secret was
+// logged after that time, and reopens the finding on any later hit.
+func (c *Client) ResolveSecretLeak(ctx context.Context, app, id string, since time.Time) error {
+	body := struct {
+		ResolvedSince time.Time `json:"resolved_since"`
+	}{since}
+	return c.do(ctx, http.MethodPost, secretLeaksPath(app)+"/"+url.PathEscape(id)+"/dismiss", body, nil)
+}

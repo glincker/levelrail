@@ -249,6 +249,7 @@ type Router struct {
 	secrets              SecretSetter                        // nil is valid: a control plane with no master key configured serves everything except secret-setting
 	compliance           *compliance.Service                 // nil until SetCompliance: compliance routes answer 501
 	rotation             atomic.Pointer[secretRotationState] // nil until SetSecretRotation: rotation policy endpoints answer 501
+	secretLeakChecker    atomic.Pointer[SecretLeakChecker]   // nil until SetSecretLeakChecker: a finding cannot be closed as resolved
 	composeSecrets       ComposeSecretStore                  // nil is valid: a compose file needing a generated secret fails loudly instead, see handleDeployCompose
 	crashBreaker         atomic.Pointer[CrashBreaker]
 	restartCounter       atomic.Pointer[RestartCounter]

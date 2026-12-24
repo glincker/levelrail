@@ -25,6 +25,10 @@ func rotationGraceHours() int {
 	return secretrotation.IntFromEnv(os.Getenv, secretrotation.EnvGraceHours, secretrotation.DefaultGraceHrs)
 }
 
+func writeSameSecretValue(w http.ResponseWriter) {
+	writeCodedError(w, http.StatusConflict, "secret_same_value", "the new value is the same as the stored one, nothing was changed")
+}
+
 // handleRotateSecretValue handles POST /api/v1/apps/{name}/secrets/{key}/rotate.
 // It writes a new value (the request's, or a generated one), keeps the old
 // one under <key>_PREVIOUS for the grace window and never restarts the app,
@@ -78,6 +82,10 @@ func (rt *Router) handleRotateSecretValue(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if rotErr := state.engine.RotateValue(r.Context(), name, key, req.Value, actor); rotErr != nil {
+		if errors.Is(rotErr, secretrotation.ErrSameValue) {
+			writeSameSecretValue(w)
+			return
+		}
 		p, perr := state.store.GetSecretRotationPolicy(r.Context(), name, key)
 		if perr == nil && p.State == store.SecretRotationFailed {
 			writeError(w, http.StatusConflict, p.LastError)

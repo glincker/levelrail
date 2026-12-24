@@ -3,6 +3,7 @@ package secretrotation
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -39,6 +40,9 @@ const (
 // ErrNotAuto is returned when rotation is requested for a policy that is
 // not marked auto-rotatable.
 var ErrNotAuto = errors.New("secretrotation: policy is not auto-rotatable")
+
+// ErrSameValue means the supplied value is already the stored one. Nothing was changed.
+var ErrSameValue = errors.New("secretrotation: the new value is the same as the stored one")
 
 // Store is the policy persistence the engine needs.
 type Store interface {
@@ -218,6 +222,12 @@ func (e *Engine) apply(ctx context.Context, p store.SecretRotationPolicy, actor,
 	old, err := e.Backend.Value(ctx, p.ServiceName, p.EnvKey)
 	if err != nil {
 		return e.fail(ctx, p, ReasonMissing, actor)
+	}
+	// After the lock check, so a locked secret answers the same for a right and a wrong guess. Audited like
+	// any refusal, but the policy keeps its state.
+	if value != "" && subtle.ConstantTimeCompare([]byte(old), []byte(value)) == 1 {
+		e.audit(ctx, ActionRotateFailed, p.ServiceName, p.EnvKey, actor)
+		return ErrSameValue
 	}
 	next := value
 	if next == "" {

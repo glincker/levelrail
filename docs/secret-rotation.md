@@ -53,6 +53,25 @@ levelrail-cli apps secrets rotation replace web JWT_SECRET --value-file ./new-se
 
 `rotation replace` writes a new value without restarting the app. Pass the value with `--value-file` (a path, or `-` for stdin), or leave it out to have one generated. The old value is kept as `<KEY>_PREVIOUS` for the grace window, and `--yes` is required. Redeploy the app to pick the new value up. Never pass the value as a command argument.
 
+## Replace a secret that leaked into the logs
+
+`apps secrets leaks <name>` lists secrets the app printed in its own logs, with the next command for each one in the NEXT column. For one of the app's own secrets, one command does the whole repair:
+
+```sh
+levelrail-cli apps secrets leaks web --replace sl_1a2b --value-file ./new-secret.txt
+```
+
+It shows what will change and asks first (`--yes` skips the question, `--dry-run` only shows the plan). Then it stores the new value, restarts the app, waits until that restart is healthy and dismisses the finding. Use `--value-file -` to read the value from stdin; piped input also needs `--yes`. `--generate` lets the server create a random value: use it only for a secret your own app defines, never for a key another company issued.
+
+- **Revoke the old key at its issuer.** Levelrail cannot do that for you. The app can also still read the old value as `<KEY>_PREVIOUS` until the grace window ends.
+- **If the restart fails or takes too long, the finding stays open** and the new value stays stored. The command prints what to run next. Do not replace the value a second time.
+- **If the app prints the secret again after the restart began, the finding stays open.** Fix the code that prints it first. A finding closed this way opens again on the next hit, without the quiet window a plain `--dismiss` has.
+- **If log leak detection is off, or hits were dropped, the finding stays open**, because nothing can prove the app stopped printing the secret.
+- A value equal to the stored one is refused, because it would not replace anything.
+- Like `rotation replace`, it creates a rotation policy for the secret when none exists.
+
+These are refused before anything changes, with the command to use instead: shared secrets, database and bucket credentials, values from an external secret store or an integration, key shapes that are not stored secrets, locked secrets, secrets also used while building, and apps that are stopped, protected or on Kubernetes.
+
 ## API
 
 | Route | Purpose |
@@ -137,9 +156,9 @@ Still stuck: See [Dashboard](/secret-rotation#dashboard) or [Environment](/envir
 A secret shared variable at a project, organization or environment scope can be rotated in one call:
 
 ```
-lrail shared-env rotate --scope project --id <id> DB_PASS
+lrail shared-env rotate --scope project --id <id> DB_PASS --value-file ./new-secret.txt
 ```
 
-The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.
+The route is `POST /api/v1/{projects|organizations|environments}/{id}/env/secrets/{key}/rotate`. `--value-file -` reads the value from stdin. Without a value the server generates a random one, so always pass one for a key another company issued. It writes a new value (the request value, or a generated one) and restarts the apps that inherit the scope one at a time, stopping at the first failed restart. Run it again after a failure: the value already written is kept and only the apps that have not restarted since the rotation are restarted. Apps are matched by their project or environment, and an organization covers the apps of its projects.
 
 Each app that picks up the new value gets its own audit entry (`secret.rotate.consumer`, or `secret.rotate.consumer_failed` for the one that stopped the run). A failed run names the apps updated so far in the server log. Two live settings pace the run: `secrets.rotation_batch_size` (apps per run, 0 for all, the next call or sweep continues with the rest) and `secrets.rotation_pause` (wait between apps, default 5s). This path is covered by unit tests with fakes and is unproven on a real host.

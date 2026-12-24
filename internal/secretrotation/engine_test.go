@@ -343,6 +343,23 @@ func TestRotateValueSetsSuppliedValueWithoutRestartAndExpiresGrace(t *testing.T)
 	}
 }
 
+func TestRotateValueSameValue(t *testing.T) {
+	ctx := context.Background()
+	e, st, be, au := newRig(basePolicy())
+	if err := e.RotateValue(ctx, "web", "JWT_SECRET", "old-value", "alice"); !errors.Is(err, ErrSameValue) {
+		t.Fatalf("same value = %v", err)
+	}
+	if _, kept := be.values["web/JWT_SECRET_PREVIOUS"]; kept || st.policies["web/JWT_SECRET"].State == store.SecretRotationFailed || len(au.actions) != 1 {
+		t.Fatalf("a refused value must only be audited: %v", au.actions)
+	}
+	be.locked["web/JWT_SECRET"] = true
+	right := e.RotateValue(ctx, "web", "JWT_SECRET", "old-value", "alice")
+	wrong := e.RotateValue(ctx, "web", "JWT_SECRET", "a-guess", "alice")
+	if right == nil || wrong == nil || right.Error() != wrong.Error() || errors.Is(right, ErrSameValue) {
+		t.Fatalf("a locked secret tells guesses apart: %v / %v", right, wrong)
+	}
+}
+
 func TestRotateValueGeneratesWhenEmpty(t *testing.T) {
 	p := basePolicy()
 	p.AutoRotate = false

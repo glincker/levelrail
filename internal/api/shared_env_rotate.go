@@ -248,6 +248,8 @@ func (rt *Router) handleRotateSharedEnvSecret(w http.ResponseWriter, r *http.Req
 	rotErr := state.engine.RotateNow(r.Context(), name, key, req.Value, actor)
 	p, perr := state.store.GetSecretRotationPolicy(r.Context(), name, key)
 	switch {
+	case errors.Is(rotErr, secretrotation.ErrSameValue):
+		writeSameSecretValue(w)
 	case perr == nil && p.State == store.SecretRotationFailed:
 		writeError(w, http.StatusConflict, p.LastError)
 	case perr == nil && p.State == store.SecretRotationRestartFailed:
