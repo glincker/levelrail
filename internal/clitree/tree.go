@@ -346,6 +346,7 @@ var Tree = map[string]*Node{
 		"encryption":   {Subs: map[string]*Node{"get": nil, "set": nil}},
 		"destinations": {Subs: map[string]*Node{"copy": {Subs: map[string]*Node{"show": nil, "set": nil}}}},
 		"copies":       {Subs: map[string]*Node{"list": nil}},
+		"drive":        {Subs: map[string]*Node{"init": nil, "status": nil}},
 		"targets":      {Subs: map[string]*Node{"add": nil, "list": nil}},
 		"drill":        {Subs: map[string]*Node{"run": nil, "list": nil, "show": nil}},
 		"volumes":      {Subs: map[string]*Node{"list": nil, "policy": {Subs: map[string]*Node{"get": nil, "set": nil}}, "restore": nil}},

@@ -56,6 +56,14 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 					return attentionDoctorFix(ctx, c, prog, stderr, it, it.Params["code"], f)
 				case "disk":
 					return attentionDoctorFix(ctx, c, prog, stderr, it, diskCheckID, f)
+				case attention.KindMaintenanceLong:
+					return attentionEndMaintenance(ctx, c, prog, stderr, it, f)
+				case attention.KindBaseImageRebuild:
+					return attentionRebuildBase(ctx, c, prog, stderr, it, f)
+				case "node_cert":
+					return attentionRenewCert(ctx, c, prog, stderr, it, f)
+				case "node_agent":
+					return attentionAgentUpdate(ctx, c, prog, it)
 				}
 				return noAttentionFix(it, it.Command)
 			}
@@ -65,7 +73,11 @@ func attentionFixCommand(prog string, stderr io.Writer) apiCmd {
 }
 
 func noAttentionFix(it attention.Item, next string) (any, func(io.Writer), error) {
-	return actionOutput(actionResult{ID: it.ID, Status: actionNone, Detail: "no automatic fix: " + it.Action, Next: next})
+	detail := "no automatic fix: " + it.Action
+	if why := attention.NoCommandReason(it.Kind); next == "" && why != "" {
+		detail += " (no CLI command: " + why + ")"
+	}
+	return actionOutput(actionResult{ID: it.ID, Status: actionNone, Detail: detail, Next: next})
 }
 
 func attentionRetry(ctx context.Context, c *Client, prog string, stderr io.Writer, it attention.Item, f attentionFixFlags) (any, func(io.Writer), error) {

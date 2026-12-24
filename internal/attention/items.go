@@ -2,6 +2,7 @@ package attention
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -168,38 +169,154 @@ func ShellArg(s string) string {
 // ClientCommand is set by importers from the brand, which this package must not import (fan-in).
 var ClientCommand = "cli"
 
+// NoCommandReason is why a kind carries no command, "" when it has one.
+func NoCommandReason(kind string) string {
+	switch kind {
+	case KindDeviceLogin:
+		return "a CLI login is approved only by a person signed in to the dashboard"
+	case KindTokenGraceSweepFailing:
+		return "the expiry loop error is only on the dashboard Status page"
+	case KindGitHostUnreachable:
+		return "nothing to run, queued pushes retry when the host answers"
+	}
+	return ""
+}
+
+// Feed kinds the server names itself and this package has no constant for.
+const (
+	kindCertRevoked       = "certificate_revoked"
+	kindCertOCSP          = "certificate_ocsp"
+	kindBackupUnprotected = "backup_unprotected"
+	kindRestoreUnproven   = "backup_restore_unproven"
+	kindOrphanedData      = "orphaned_data"
+	kindRestoreNeeds      = "restore_needs_attention"
+	kindAnnouncement      = "announcement"
+	kindAnnouncementOptIn = "announcements_optin"
+)
+
+var untitledKinds = []string{
+	kindCertRevoked, kindCertOCSP, kindBackupUnprotected, kindRestoreUnproven, kindOrphanedData, kindRestoreNeeds,
+	kindAnnouncement, kindAnnouncementOptIn, KindDeployInterrupted, KindDeployRefused, KindBuildQueuePaused,
+}
+
+// Kinds lists every kind an item can have.
+func Kinds() []string {
+	out := slices.Clone(untitledKinds)
+	for k := range kindInfos {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
 // commandFor returns the CLI next step for an item, or "" when there is none.
 func commandFor(it Item) string {
-	// A control character could disguise what a pasted command does.
-	if strings.IndexFunc(it.Subject, unicode.IsControl) >= 0 {
-		return ""
+	// A control character could disguise what a pasted command does, a leading dash would read as a flag.
+	unsafeArg := false
+	arg := func(v string) string {
+		if v == "" || strings.HasPrefix(v, "-") || strings.IndexFunc(v, unicode.IsControl) >= 0 {
+			unsafeArg = true
+		}
+		return ShellArg(v)
 	}
-	name := ShellArg(it.Subject)
+	// with appends the argument, so a command never prints without the one it needs.
+	with := func(words string, values ...string) string {
+		for _, v := range values {
+			words += " " + arg(v)
+		}
+		return words
+	}
 	var args string
 	switch it.Kind {
-	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing:
-		args = "attention fix " + ShellArg(it.ID)
+	case "deploy", "doctor", "disk", KindBackupOverdue, KindRestoreDrillFailed, KindScheduledTaskFailing,
+		"node_cert", "node_agent", KindBaseImageRebuild:
+		args = with("attention fix", it.ID)
+	case KindMaintenanceLong:
+		// A domain no app owns has no maintenance switch in the CLI.
+		if it.Params["app"] != "" {
+			args = with("attention fix", it.ID)
+		}
 	case "app":
-		args = "apps diagnose " + name
-	case "node", "node_cert", "node_agent", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity:
-		args = "nodes get " + name
-	case "certificate", "cert_renewal", "certificate_revoked", "certificate_ocsp":
-		args = "domains diagnose " + name
+		args = with("apps diagnose", it.Subject)
+	case "node", "node_enroll", KindNodeFailure, KindNodeHostKey, KindNodeReenroll, KindNodeCapacity:
+		args = with("nodes get", it.Subject)
+	case "certificate", "cert_renewal", kindCertRevoked, kindCertOCSP:
+		args = with("domains diagnose", it.Subject)
 	case KindDataCopy:
-		args = "databases get " + name
+		args = with("databases get", it.Subject)
 	case KindDBEOL, KindDBUpgradeFailed:
-		args = "databases upgrades " + name
+		args = with("databases upgrades", it.Subject)
 	case KindDBSecurityUpdates:
 		args = "databases upgrades"
 	case KindApproval:
-		args = "deploy-approvals list --service " + name
+		args = with("deploy-approvals list --service", it.Subject)
 	case KindLoginApproval, KindLoginCode:
 		args = "auth sign-in-requests list"
+	case KindDeviceLoginResolved:
+		args = "auth login --device"
 	case KindTokenExpiring, KindTokenExpired, KindTokenExpiredInUse, KindTokenUnused:
 		args = "tokens list"
+	case KindGitConnectionReauth, KindGitTokenExpiring:
+		args = "git-providers"
 	case "update":
-		args = "upgrade check"
-	default:
+		args = "upgrade --check"
+	case KindUpgradeBlocked:
+		args = "upgrade schedule show"
+	case KindInvites:
+		args = "invites list"
+	case KindLoginAnomaly:
+		args = "audit-log --failed"
+	case KindAccountFlagged:
+		args = "security sessions list"
+	case KindDockerGuard:
+		args = "docker-guard status"
+	case KindHostPressure:
+		args = "status"
+	case KindUncleanRestart:
+		args = "doctor"
+	case KindResourceAdvice:
+		args = "advisor findings"
+	case KindSecretRotationDue, KindSecretRotationFail:
+		args = with("apps secrets rotation list", it.Params["app"])
+	case KindEnvChanged:
+		args = with("apps env history", it.Subject)
+	case KindQuotaNearLimit:
+		args = with("quota show", it.Params["scope"], it.Params["scope_id"])
+	case KindStackDrift:
+		args = with("stack drift", it.Subject)
+	case KindAdvisoryMatch:
+		args = "security advisories match"
+	case KindFirewallAttackSuggested:
+		args = "firewall ingress status"
+	case KindLogBudgetNear:
+		args = with("apps log-budget get", it.Subject)
+	case KindFixStandingStopped:
+		args = "fixes auto"
+	case KindAccessReviewOverdue:
+		args = "compliance access-review list"
+	case KindDeployInterrupted, KindDeployRefused:
+		args = with("apps deploys list", it.Subject)
+	case KindBuildQueuePaused:
+		args = "builds queue"
+	case kindBackupUnprotected:
+		args = "backups coverage --unprotected"
+	case kindRestoreUnproven:
+		args = "backups coverage"
+	case kindOrphanedData:
+		args = "volumes-orphaned"
+	case kindRestoreNeeds:
+		// Undo leaves different things behind per app, the timeline names them.
+		if app := it.Params["app"]; app != "" {
+			args = with("apps timeline", app)
+		} else {
+			args = with("apps projects restore-schedule get", it.Params["project"])
+		}
+	case kindAnnouncement:
+		args = "announcements ls"
+	case kindAnnouncementOptIn:
+		args = "settings runtime get updates.announcements"
+	}
+	if args == "" || unsafeArg {
 		return ""
 	}
 	return ClientCommand + " " + args

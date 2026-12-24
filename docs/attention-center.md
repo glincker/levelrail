@@ -26,6 +26,26 @@ Existing items (failing apps, failed deploys, offline nodes, disk pressure, expi
 
 Every item has a stable id, a severity (`critical`, `warning` or `info`), a one-line title, a next action and a dashboard link. A token only receives the items its abilities allow, so a read-only token gets a shorter list instead of an error.
 
+## Fix from the terminal
+
+`levelrail-cli attention` prints a command for each item. `levelrail-cli attention fix <id>` acts on these, and `--dry-run` shows what would happen:
+
+| Item | What `attention fix` does |
+| --- | --- |
+| Failed deploy | Retries it |
+| Overdue backup, failed restore drill, failing scheduled task | Starts the backup, drill or run |
+| Doctor or disk check | Applies the safe automatic fix, when there is one |
+| Domain in maintenance for a long time | Shows the current page text, then turns maintenance off with `--yes` |
+| Apps behind their base image | Previews the rebuild, then rebuilds those apps with `--yes`. Protected, frozen and compose apps are skipped |
+| Agent certificate | Asks a connected server to renew. For an offline, expired or revoked one it prints the re-enroll command |
+| Agent out of date | Changes nothing. It shows why the update waits. Holds, maintenance windows and rollout waves stay in place |
+
+Other items print the command to read or act on them. Three kinds have no command:
+
+- **CLI login waiting:** only a person signed in to the dashboard can approve it.
+- **Rotated tokens not revoked:** the error is on the Status page.
+- **Git host unreachable:** nothing to run, queued pushes retry when the host answers.
+
 ## Approving a CLI login
 
 A pending login raises a banner on every page of the dashboard with the code, where the request came from, the device name, and a countdown. The banner cannot be dismissed. It goes away when the login is approved, denied, or expires (10 minutes by default, `APP_DEVICE_CODE_TTL`).
