@@ -40,5 +40,23 @@
     "kinds": {
       "database": "Base de données"
     }
+  },
+  "bulk": {
+    "open": "Trouver des contrôles de santé",
+    "reason": "Ces apps n'ont pas de contrôle de santé, un déploiement peut donc basculer le trafic avant que l'app réponde.",
+    "probing": "Sonde de chaque app, cela peut prendre un moment.",
+    "app": "App",
+    "now": "Actuel",
+    "next": "Nouveau contrôle de disponibilité",
+    "none": "Aucun contrôle",
+    "startupOnly": "Contrôle de démarrage seul",
+    "noPath": "Aucun chemin n'a répondu",
+    "also": "Ont aussi répondu : {{paths}}",
+    "effect": "L'enregistrement ne redéploie ni ne redémarre rien. Le prochain déploiement attend le nouveau contrôle.",
+    "apply": "Appliquer la sélection ({{n}})",
+    "saved": "Enregistré",
+    "changed": "Ignorée : le contrôle a changé depuis la création de cette liste. Relancez la recherche.",
+    "tick": "Utiliser {{path}} pour {{app}}",
+    "cancel": "Annuler"
   }
 }

@@ -1336,6 +1336,7 @@ Usage:
   levelrail-cli apps health clear <name> [--probe readiness|liveness|startup]   remove one probe, or all
   levelrail-cli apps health explain <name>                                       say why an app is red or amber and what to try next
   levelrail-cli apps health discover <name>                                      actively probe well-known paths, report what each one really did
+  levelrail-cli apps health discover --all [--apply]                            probe every app with no check, save the paths that answered
 
 A probe is either an HTTP(S) check (--path, with --scheme, --host,
 --tls-skip-verify, --follow-redirects, --expected-status) or a command run

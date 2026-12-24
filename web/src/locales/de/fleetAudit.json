@@ -40,5 +40,23 @@
     "kinds": {
       "database": "Datenbank"
     }
+  },
+  "bulk": {
+    "open": "Health-Checks finden",
+    "reason": "Diese Apps haben keinen Health-Check, daher kann ein Deployment den Traffic umschalten, bevor die App antwortet.",
+    "probing": "Jede App wird geprüft, das kann eine Weile dauern.",
+    "app": "App",
+    "now": "Aktuell",
+    "next": "Neuer Readiness-Check",
+    "none": "Kein Check",
+    "startupOnly": "Nur Startup-Check",
+    "noPath": "Kein Pfad hat geantwortet",
+    "also": "Ebenfalls geantwortet: {{paths}}",
+    "effect": "Beim Speichern wird nichts neu deployt oder neu gestartet. Das nächste Deployment wartet auf den neuen Check.",
+    "apply": "Auswahl übernehmen ({{n}})",
+    "saved": "Gespeichert",
+    "changed": "Übersprungen: Der Health-Check wurde seit dem Erstellen dieser Liste geändert. Bitte erneut ausführen.",
+    "tick": "{{path}} für {{app}} verwenden",
+    "cancel": "Abbrechen"
   }
 }

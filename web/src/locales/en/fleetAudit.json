@@ -31,5 +31,23 @@
     "empty": "No apps to order yet.",
     "loadError": "Could not load the start order.",
     "kinds": { "database": "Database" }
+  },
+  "bulk": {
+    "open": "Find health checks",
+    "reason": "These apps have no health check, so a deploy can switch traffic before the app answers.",
+    "probing": "Probing each app, this can take a while.",
+    "app": "App",
+    "now": "Now",
+    "next": "New readiness check",
+    "none": "No check",
+    "startupOnly": "Startup check only",
+    "noPath": "No path answered",
+    "also": "Also answered: {{paths}}",
+    "effect": "Saving does not redeploy or restart anything. The next deploy waits for the new check.",
+    "apply": "Apply selected ({{n}})",
+    "saved": "Saved",
+    "changed": "Skipped: the health check changed since this list was built. Run it again.",
+    "tick": "Use {{path}} for {{app}}",
+    "cancel": "Cancel"
   }
 }

@@ -31,5 +31,23 @@
     "empty": "Aún no hay apps que ordenar.",
     "loadError": "No se pudo cargar el orden de inicio.",
     "kinds": { "database": "Base de datos" }
+  },
+  "bulk": {
+    "open": "Buscar comprobaciones de salud",
+    "reason": "Estas apps no tienen comprobación de salud, así que un despliegue puede cambiar el tráfico antes de que la app responda.",
+    "probing": "Sondeando cada app, puede tardar un poco.",
+    "app": "App",
+    "now": "Ahora",
+    "next": "Nueva comprobación de disponibilidad",
+    "none": "Sin comprobación",
+    "startupOnly": "Solo comprobación de arranque",
+    "noPath": "Ninguna ruta respondió",
+    "also": "También respondieron: {{paths}}",
+    "effect": "Guardar no vuelve a desplegar ni reinicia nada. El próximo despliegue espera la nueva comprobación.",
+    "apply": "Aplicar selección ({{n}})",
+    "saved": "Guardado",
+    "changed": "Omitida: la comprobación cambió desde que se creó esta lista. Vuelve a ejecutarla.",
+    "tick": "Usar {{path}} en {{app}}",
+    "cancel": "Cancelar"
   }
 }
