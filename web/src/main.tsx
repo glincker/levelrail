@@ -12,11 +12,7 @@ import './lib/appearanceBoot'
 import './lib/density'
 import './lib/pageWidth'
 import './lib/pwaInstall'
-import {
-  isUnauthorized,
-  retryDelayForQuery,
-  shouldRetryQuery,
-} from './lib/apiError'
+import { retryDelayForQuery, shouldRetryQuery } from './lib/apiError'
 import { toastMutationError } from './lib/mutationErrorToast'
 import { clearStoredUsername, getStoredUsername } from './lib/authStore'
 import {
@@ -86,7 +82,8 @@ const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
       reportError(error)
-      if (isUnauthorized(error)) endSession()
+      // A link session gets 401 on user-only reads while still signed in, so ask before ending it.
+      void endSessionIfGone(error, endSession)
     },
     onSuccess: reportSuccess,
   }),

@@ -151,3 +151,35 @@ func TestSignInLink_RouteMintedToken(t *testing.T) {
 		t.Fatalf("consume = %d: %s", got.Code, got.Body.String())
 	}
 }
+
+// A link session is refused user-only reads with 401 while it is still signed in, so the
+// dashboard must ask /auth/session before it treats a 401 as signed out.
+func TestSignInLink_UserOnlyReadsDoNotEndTheSession(t *testing.T) {
+	h := newCodeHarness(t, false)
+	raw := ownedToken(t, h.db, h.user.ID, "tok_open", "", []string{AbilityRead})
+	minted := mintSignInLink(h.rt, raw, nil)
+	if minted.Code != http.StatusCreated {
+		t.Fatalf("mint = %d: %s", minted.Code, minted.Body.String())
+	}
+	used := postSessionLink(h.rt, "consume", signInLinkSecret(t, minted), `,"confirm":true`)
+	if used.Code != http.StatusOK {
+		t.Fatalf("consume = %d: %s", used.Code, used.Body.String())
+	}
+	cookie := sessionCookieFromRecorder(t, used)
+	for _, path := range []string{"/api/v1/auth/2fa", "/api/v1/auth/passkeys"} {
+		if rec := sessionRequest(h.rt, http.MethodGet, path, "", cookie); rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s = %d, want 401 for a session with no user", path, rec.Code)
+		}
+	}
+	for _, path := range []string{"/api/v1/auth/session", "/api/v1/shell"} {
+		if rec := sessionRequest(h.rt, http.MethodGet, path, "", cookie); rec.Code != http.StatusOK {
+			t.Errorf("%s = %d: %s", path, rec.Code, rec.Body.String())
+		}
+	}
+	if err := h.db.RevokeAPIToken(context.Background(), "tok_open"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := sessionRequest(h.rt, http.MethodGet, "/api/v1/auth/session", "", cookie); rec.Code != http.StatusUnauthorized {
+		t.Errorf("session after revoke = %d, want 401", rec.Code)
+	}
+}

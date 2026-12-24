@@ -425,25 +425,23 @@ func (p *Protection) RefreshProtection(ctx context.Context, targetIDs []string) 
 }
 
 // VolumeExists reports whether a volume of that name is already on the
-// runtime's node. known is false when the node cannot list volumes, in which
-// case only a freshly generated name may be used.
+// runtime's node, whatever instance label it carries. known is false when the
+// node cannot check, in which case only a freshly generated name may be used.
 func (p *Protection) VolumeExists(ctx context.Context, rtm docker.Runtime, name string) (exists, known bool, err error) {
-	lister, ok := rtm.(interface {
-		ListVolumesByPrefix(ctx context.Context, prefix string) ([]docker.NamedVolume, error)
+	checker, ok := rtm.(interface {
+		VolumeExists(ctx context.Context, name string) (bool, error)
 	})
 	if !ok {
 		return false, false, nil
 	}
-	vols, err := lister.ListVolumesByPrefix(ctx, name)
+	exists, err = checker.VolumeExists(ctx, name)
+	if errors.Is(err, docker.ErrVolumeExistsUnsupported) {
+		return false, false, nil
+	}
 	if err != nil {
-		return false, false, fmt.Errorf("list volumes on node: %w", err)
+		return false, false, fmt.Errorf("check volume on node: %w", err)
 	}
-	for _, v := range vols {
-		if v.Name == name {
-			return true, true, nil
-		}
-	}
-	return false, true, nil
+	return exists, true, nil
 }
 
 // RestoreVolumeTo restores a volume backup into a brand-new volume on the
